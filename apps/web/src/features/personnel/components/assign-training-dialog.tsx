@@ -46,6 +46,7 @@ export function AssignTrainingDialog({
   open,
   onOpenChange,
   competenceId,
+  competenceRecordId,
   userId,
   userName,
   onAssigned,
@@ -53,6 +54,7 @@ export function AssignTrainingDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   competenceId: string
+  competenceRecordId: number
   userId: string
   userName: string
   onAssigned: () => void
@@ -84,7 +86,7 @@ export function AssignTrainingDialog({
   })
   const availableTrainingRecords = filterAssignableTrainingRecords(
     data?.data ?? [],
-    competenceId,
+    competenceRecordId,
   )
 
   const done = () => {

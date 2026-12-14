@@ -526,7 +526,7 @@ export function StandardDetailPage({ id }: { id: string }) {
           </div>
         </RecordSection>
 
-        <StandardSpcPanel standardId={id} />
+        <StandardSpcPanel standardId={standard.id} />
 
         <RecordSection title={t`Documento do certificado`}>
           <StandardCertificateDocumentPanel standard={standard} />

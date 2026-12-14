@@ -82,7 +82,7 @@ const columns: ColumnDef<VisitRow>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/visits/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium tabular-nums hover:underline"
       >
@@ -217,7 +217,7 @@ export function VisitsPage() {
     void setPage(1)
   }
   const openVisit = (visit: VisitRow) =>
-    navigate({ to: '/dashboard/visits/$id', params: { id: String(visit.id) } })
+    navigate({ to: '/dashboard/visits/$id', params: { id: visit.publicId } })
 
   const proposed = counts.PROPOSED ?? 0
   const metaItems = [
@@ -412,7 +412,7 @@ export function VisitsPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/visits/$id"
-                          params={{ id: String(visit.id) }}
+                          params={{ id: visit.publicId }}
                           {...props}
                         />
                       )}

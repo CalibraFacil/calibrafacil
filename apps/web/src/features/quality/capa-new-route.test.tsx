@@ -150,7 +150,11 @@ describe('new CAPA route workflow', () => {
     vi.clearAllMocks()
     fetchers.list.mockClear()
     fetchers.summary.mockClear()
-    apiMocks.createCapa.mockResolvedValue({ id: 77, capaNumber: 'CAPA-77' })
+    apiMocks.createCapa.mockResolvedValue({
+      id: 77,
+      publicId: 'capa-77',
+      capaNumber: 'CAPA-77',
+    })
   })
 
   afterEach(() => {
@@ -215,7 +219,7 @@ describe('new CAPA route workflow', () => {
       )
       expect(navigate).toHaveBeenCalledWith({
         to: '/dashboard/capa/$id',
-        params: { id: '77' },
+        params: { id: 'capa-77' },
       })
       await waitFor(() => expect(fetchers.list).toHaveBeenCalledTimes(2))
       await waitFor(() => expect(fetchers.summary).toHaveBeenCalledTimes(2))

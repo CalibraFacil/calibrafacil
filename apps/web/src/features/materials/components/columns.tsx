@@ -76,7 +76,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
       <TruncatedText className={FLEX_FILL} text={row.original.name}>
         <Link
           to="/dashboard/materials/$id/edit"
-          params={{ id: String(row.original.id) }}
+          params={{ id: row.original.publicId }}
           tabIndex={-1}
           className="font-medium hover:underline"
         >
@@ -155,7 +155,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
               render={
                 <Link
                   to="/dashboard/materials/$id/edit"
-                  params={{ id: String(row.original.id) }}
+                  params={{ id: row.original.publicId }}
                 />
               }
             >

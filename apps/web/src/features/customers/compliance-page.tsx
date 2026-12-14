@@ -369,7 +369,7 @@ function ClientComplianceForm({
                   <FieldDescription>
                     <Link
                       to="/dashboard/finance/contracts/$id"
-                      params={{ id: String(activeCommercialAgreement.id) }}
+                      params={{ id: activeCommercialAgreement.publicId }}
                       className="underline underline-offset-4"
                     >
                       {t`Abrir contrato no Financeiro`}

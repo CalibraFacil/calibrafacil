@@ -313,7 +313,7 @@ export function QualityOverviewPage() {
                   onRowClick={(row) =>
                     void navigate({
                       to: '/dashboard/nc/$id',
-                      params: { id: String(row.id) },
+                      params: { id: row.publicId },
                     })
                   }
                 />
@@ -329,7 +329,7 @@ export function QualityOverviewPage() {
                         link={(props) => (
                           <Link
                             to="/dashboard/nc/$id"
-                            params={{ id: String(row.id) }}
+                            params={{ id: row.publicId }}
                             {...props}
                           />
                         )}
@@ -402,7 +402,9 @@ const chainColumns: ColumnDef<ChainRow>[] = [
       row.original.jobId ? (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: String(row.original.jobId) }}
+          params={{
+            id: row.original.jobPublicId ?? String(row.original.jobId),
+          }}
           tabIndex={-1}
           onClick={(event) => event.stopPropagation()}
           className="text-link hover:underline"
@@ -422,7 +424,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
       <span className="flex items-center gap-2">
         <Link
           to="/dashboard/nc/$id"
-          params={{ id: String(row.original.id) }}
+          params={{ id: row.original.publicId }}
           tabIndex={-1}
           className="font-medium font-mono hover:underline"
         >
@@ -451,7 +453,9 @@ const chainColumns: ColumnDef<ChainRow>[] = [
         return row.original.capaId ? (
           <Link
             to="/dashboard/capa/$id"
-            params={{ id: String(row.original.capaId) }}
+            params={{
+              id: row.original.capaPublicId ?? String(row.original.capaId),
+            }}
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
             className="text-link hover:underline"
@@ -466,7 +470,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
         <span className="flex items-center gap-2">
           <Link
             to="/dashboard/capa/$id"
-            params={{ id: String(capa.id) }}
+            params={{ id: capa.publicId }}
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
             className="font-mono text-link hover:underline"

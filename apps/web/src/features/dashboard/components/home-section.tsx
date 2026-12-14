@@ -494,7 +494,7 @@ export function VisitRow({ visit }: { visit: HomeVisit }) {
     <li className={ROW_CLASS}>
       <Link
         to="/dashboard/visits/$id"
-        params={{ id: String(visit.id) }}
+        params={{ id: visit.publicId }}
         preload="intent"
         className={ROW_LINK_CLASS}
       >

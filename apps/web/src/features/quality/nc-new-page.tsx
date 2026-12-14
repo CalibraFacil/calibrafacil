@@ -161,7 +161,7 @@ function NewNCForm({
       toast.success(t`NC ${ncNumber} registrada com sucesso`)
       void navigate({
         to: '/dashboard/nc/$id',
-        params: { id: String(result.id) },
+        params: { id: result.publicId },
       })
     },
     onError: (error) => toast.error(error.message),

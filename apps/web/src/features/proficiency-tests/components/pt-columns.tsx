@@ -31,7 +31,7 @@ export const ptColumns: ColumnDef<PtRound>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/proficiency-tests/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >
@@ -80,7 +80,7 @@ export const ptColumns: ColumnDef<PtRound>[] = [
       return capaId ? (
         <Link
           to="/dashboard/capa/$id"
-          params={{ id: String(capaId) }}
+          params={{ id: row.original.capaPublicId ?? String(capaId) }}
           tabIndex={-1}
           className="font-medium font-mono hover:underline"
         >

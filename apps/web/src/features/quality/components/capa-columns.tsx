@@ -61,7 +61,7 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/capa/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >

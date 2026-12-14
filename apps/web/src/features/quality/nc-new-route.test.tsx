@@ -109,6 +109,7 @@ describe('new NC route workflow', () => {
     vi.clearAllMocks()
     apiMocks.createNonConformance.mockResolvedValue({
       id: 12,
+      publicId: 'nc-12',
       ncNumber: 'NC-12',
     })
   })
@@ -159,7 +160,7 @@ describe('new NC route workflow', () => {
     )
     expect(navigate).toHaveBeenCalledWith({
       to: '/dashboard/nc/$id',
-      params: { id: '12' },
+      params: { id: 'nc-12' },
     })
   })
 

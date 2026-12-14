@@ -241,7 +241,7 @@ function NcReference({ recall }: { recall: StandardRecall }) {
         Não conformidade vinculada:{' '}
         <Link
           to="/dashboard/nc/$id"
-          params={{ id: String(recall.ncId) }}
+          params={{ id: recall.ncPublicId }}
           className="font-mono font-medium text-primary underline-offset-4 hover:underline"
         >
           {ncNumber}

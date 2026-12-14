@@ -8,10 +8,7 @@ export const Route = createFileRoute(
   '/dashboard/clients/groups/$groupId/gestor',
 )({
   loader: ({ context, params }) =>
-    loadCustomerGroupGestorData(
-      context.queryClient,
-      Number.parseInt(params.groupId, 10),
-    ),
+    loadCustomerGroupGestorData(context.queryClient, params.groupId),
   head: () => routeHead('/dashboard/clients/groups/$groupId/gestor'),
   component: CustomerGroupGestorRoute,
 })
@@ -19,5 +16,5 @@ export const Route = createFileRoute(
 function CustomerGroupGestorRoute() {
   const { groupId } = Route.useParams()
 
-  return <CustomerGroupGestorTab groupId={Number.parseInt(groupId, 10)} />
+  return <CustomerGroupGestorTab groupId={groupId} />
 }

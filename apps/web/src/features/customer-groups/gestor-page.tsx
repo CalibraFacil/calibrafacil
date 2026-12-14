@@ -79,7 +79,7 @@ import {
 } from '@/features/customers/components/client-detail-ui'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
+export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteError, setInviteError] = useState<string | null>(null)

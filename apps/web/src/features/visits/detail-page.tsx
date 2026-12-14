@@ -99,7 +99,7 @@ import { formatInstant } from '@calibra-facil/shared/format'
 import { visitKeys } from '@/features/visits/keys'
 import { STATUS_HELP } from '@/lib/status-help'
 
-export function VisitDetailPage({ visitId }: { visitId: number }) {
+export function VisitDetailPage({ visitId }: { visitId: string }) {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
@@ -243,7 +243,9 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
 
   async function invalidate() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: visitKeys.detail(visit.id) }),
+      queryClient.invalidateQueries({
+        queryKey: visitKeys.detail(visit.publicId),
+      }),
       queryClient.invalidateQueries({ queryKey: visitKeys.all }),
     ])
   }
@@ -448,7 +450,10 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
           render: (
             <Link
               to="/dashboard/requests/$id"
-              params={{ id: String(visit.sourceRequestId) }}
+              params={{
+                id:
+                  visit.sourceRequestPublicId ?? String(visit.sourceRequestId),
+              }}
             />
           ),
         },
@@ -728,7 +733,7 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
               <DetailsItem label={t`Cliente`}>
                 <Link
                   to="/dashboard/clients/$id/overview"
-                  params={{ id: String(visit.customerId) }}
+                  params={{ id: visit.customerPublicId }}
                   className="hover:underline"
                 >
                   {visit.customerName}
@@ -929,7 +934,7 @@ function VisitJobRow({
     <li className="flex items-center">
       <Link
         to="/dashboard/jobs/$id"
-        params={{ id: String(job.jobId) }}
+        params={{ id: job.jobPublicId ?? String(job.jobId) }}
         className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <span

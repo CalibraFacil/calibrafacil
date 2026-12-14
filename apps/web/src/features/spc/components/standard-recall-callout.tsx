@@ -10,10 +10,12 @@ function openStandardLabel(standardName: string | null, standardId: number) {
 
 export function StandardRecallCallout({
   standardId,
+  standardPublicId,
   standardName,
   message,
 }: {
   standardId: number
+  standardPublicId: string
   standardName: string | null
   message: string
 }) {
@@ -24,7 +26,7 @@ export function StandardRecallCallout({
         {message}{' '}
         <Link
           to="/dashboard/standards/$id"
-          params={{ id: String(standardId) }}
+          params={{ id: standardPublicId }}
           className="font-medium underline underline-offset-2 hover:no-underline"
         >
           {openStandardLabel(standardName, standardId)}

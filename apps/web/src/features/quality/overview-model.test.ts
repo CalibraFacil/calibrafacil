@@ -73,8 +73,10 @@ describe('openChainRows', () => {
     detectedAt: string,
   ) => ({
     id,
+    publicId: `nc-${id}`,
     ncNumber: `NC-${id}`,
     jobId: null,
+    jobPublicId: null,
     type: 'work' as const,
     description: 'x',
     detectedBy: 'u',
@@ -88,6 +90,7 @@ describe('openChainRows', () => {
     resolvedBy: null,
     status,
     capaId: null,
+    capaPublicId: null,
     createdAt: detectedAt,
     updatedAt: detectedAt,
     detectedByName: null,

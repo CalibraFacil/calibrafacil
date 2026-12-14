@@ -122,7 +122,7 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
       toast.success(t`Rascunho criado a partir do modelo — pendente de revisão`)
       navigate({
         to: '/dashboard/methods/$id',
-        params: { id: String(method.id) },
+        params: { id: method.publicId },
       })
     },
     onError: (mutationError) =>

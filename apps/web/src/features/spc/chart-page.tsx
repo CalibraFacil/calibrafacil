@@ -201,7 +201,7 @@ export function SpcChartPage({ id }: { id: string }) {
       label: (
         <Link
           to="/dashboard/standards/$id"
-          params={{ id: String(chart.standardId) }}
+          params={{ id: chart.standardPublicId }}
           className="hover:text-foreground hover:underline"
         >
           {chart.standardName ?? standardFallbackName(chart.standardId)}
@@ -257,7 +257,9 @@ export function SpcChartPage({ id }: { id: string }) {
                   render: (
                     <Link
                       to="/dashboard/capa/$id"
-                      params={{ id: String(chart.capaId) }}
+                      params={{
+                        id: chart.capaPublicId ?? String(chart.capaId),
+                      }}
                     />
                   ),
                 },
@@ -276,6 +278,7 @@ export function SpcChartPage({ id }: { id: string }) {
       {chart.status === 'out_of_control' ? (
         <StandardRecallCallout
           standardId={chart.standardId}
+          standardPublicId={chart.standardPublicId}
           standardName={chart.standardName}
           message={t`Carta fora de controle: considere revisar os certificados emitidos com este padrão (recall de padrão).`}
         />
@@ -365,7 +368,7 @@ export function SpcChartPage({ id }: { id: string }) {
               <DetailsItem label={t`Padrão`}>
                 <Link
                   to="/dashboard/standards/$id"
-                  params={{ id: String(chart.standardId) }}
+                  params={{ id: chart.standardPublicId }}
                   className="hover:underline"
                 >
                   {chart.standardName ?? standardFallbackName(chart.standardId)}
@@ -398,7 +401,7 @@ export function SpcChartPage({ id }: { id: string }) {
                 <DetailsItem label={t`CAPA`}>
                   <Link
                     to="/dashboard/capa/$id"
-                    params={{ id: String(chart.capaId) }}
+                    params={{ id: chart.capaPublicId ?? String(chart.capaId) }}
                     className="hover:underline"
                   >
                     CAPA #{chart.capaId}
@@ -409,7 +412,7 @@ export function SpcChartPage({ id }: { id: string }) {
                 <DetailsItem label={t`NC`}>
                   <Link
                     to="/dashboard/nc/$id"
-                    params={{ id: String(chart.ncId) }}
+                    params={{ id: chart.ncPublicId ?? String(chart.ncId) }}
                     className="hover:underline"
                   >
                     NC #{chart.ncId}
@@ -726,7 +729,11 @@ function ReadingsSection({
                           {reading.sourceJobId ? (
                             <Link
                               to="/dashboard/jobs/$id"
-                              params={{ id: String(reading.sourceJobId) }}
+                              params={{
+                                id:
+                                  reading.sourceJobPublicId ??
+                                  String(reading.sourceJobId),
+                              }}
                               className="hover:underline"
                             >
                               {calibrationLabel(reading.sourceJobId)}
@@ -797,7 +804,11 @@ function ReadingsSection({
                       {reading.sourceJobId ? (
                         <Link
                           to="/dashboard/jobs/$id"
-                          params={{ id: String(reading.sourceJobId) }}
+                          params={{
+                            id:
+                              reading.sourceJobPublicId ??
+                              String(reading.sourceJobId),
+                          }}
                           className="underline-offset-2 hover:underline"
                         >
                           {calibrationLabel(reading.sourceJobId)}

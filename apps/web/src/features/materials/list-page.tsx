@@ -278,7 +278,7 @@ export function MaterialsListPage() {
                   onRowClick={(material) =>
                     navigate({
                       to: '/dashboard/materials/$id/edit',
-                      params: { id: String(material.id) },
+                      params: { id: material.publicId },
                     })
                   }
                 />
@@ -294,7 +294,7 @@ export function MaterialsListPage() {
                         link={(props) => (
                           <Link
                             to="/dashboard/materials/$id/edit"
-                            params={{ id: String(material.id) }}
+                            params={{ id: material.publicId }}
                             {...props}
                           />
                         )}

@@ -260,7 +260,7 @@ export function SpcOverviewPage() {
   )
 
   const openChart = (chart: SpcChart) =>
-    navigate({ to: '/dashboard/spc/$id', params: { id: String(chart.id) } })
+    navigate({ to: '/dashboard/spc/$id', params: { id: chart.publicId } })
 
   return (
     <PageContainer>
@@ -354,7 +354,7 @@ export function SpcOverviewPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/spc/$id"
-                          params={{ id: String(chart.id) }}
+                          params={{ id: chart.publicId }}
                           {...props}
                         />
                       )}
@@ -472,7 +472,7 @@ function NewChartDialog({
         onOpenChange(false)
         void navigate({
           to: '/dashboard/spc/$id',
-          params: { id: String(chart.id) },
+          params: { id: chart.publicId },
         })
       },
     })

@@ -201,7 +201,7 @@ export function NewCAPAPage() {
       toast.success(t`${capaNumber} criada com sucesso`)
       void navigate({
         to: '/dashboard/capa/$id',
-        params: { id: String(result.id) },
+        params: { id: result.publicId },
       })
     },
     onError: (error) => toast.error(error.message),

@@ -597,7 +597,11 @@ function RequestWorkbench({
                         render={
                           <Link
                             to="/dashboard/jobs/$id"
-                            params={{ id: String(item.convertedJobId) }}
+                            params={{
+                              id:
+                                item.convertedJobPublicId ??
+                                String(item.convertedJobId),
+                            }}
                           />
                         }
                       >
@@ -839,7 +843,9 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
       render: (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: String(item.convertedJobId) }}
+          params={{
+            id: item.convertedJobPublicId ?? String(item.convertedJobId),
+          }}
         />
       ),
     }
@@ -880,7 +886,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
             label: (
               <Link
                 to="/dashboard/clients/$id/overview"
-                params={{ id: String(request.customerId) }}
+                params={{ id: request.customerPublicId }}
                 className="hover:text-foreground hover:underline"
               >
                 {request.customerName}

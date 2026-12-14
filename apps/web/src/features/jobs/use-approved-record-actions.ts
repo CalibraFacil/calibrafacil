@@ -168,7 +168,7 @@ export function useApprovedRecordActions({
 
       navigate({
         to: '/dashboard/jobs/$id',
-        params: { id: result.amendedJob.jobId },
+        params: { id: result.amendedJob.publicId },
       })
     } catch (error) {
       toast.error(

@@ -13,9 +13,9 @@ function chartSummary(chartType: string, count: number): string {
   return t`${chartType} · ${count} leituras`
 }
 
-export function StandardSpcPanel({ standardId }: { standardId: string }) {
+export function StandardSpcPanel({ standardId }: { standardId: number }) {
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
-  const numericStandardId = Number(standardId)
+  const numericStandardId = standardId
   const canLoad =
     !cloudOnlyUnavailable &&
     Number.isInteger(numericStandardId) &&
@@ -63,7 +63,7 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
               <Link
                 key={chart.id}
                 to="/dashboard/spc/$id"
-                params={{ id: String(chart.id) }}
+                params={{ id: chart.publicId }}
                 className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 py-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07)] transition-colors hover:bg-muted/60 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]"
               >
                 <span className="min-w-0">

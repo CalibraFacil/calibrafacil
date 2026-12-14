@@ -111,7 +111,12 @@ export type ApprovedJobRecordData = {
     changedAt: string | null
     reason: string | null
   } | null
-  amendmentInProgress?: { id: number; jobId: string; status: string } | null
+  amendmentInProgress?: {
+    id: number
+    publicId: string
+    jobId: string
+    status: string
+  } | null
   allowedActions?: JobAllowedActions
   asFoundConformity?: AsFoundConformity | null
   asFoundMargins?: number[] | null

@@ -73,7 +73,7 @@ function makeContractColumns({
           primary={
             <Link
               to="/dashboard/finance/contracts/$id"
-              params={{ id: String(row.original.id) }}
+              params={{ id: row.original.publicId }}
               tabIndex={-1}
               className="font-medium hover:underline"
             >
@@ -275,7 +275,7 @@ export function FinanceContractsPage() {
           onRowClick={(row) =>
             navigate({
               to: '/dashboard/finance/contracts/$id',
-              params: { id: String(row.id) },
+              params: { id: row.publicId },
             })
           }
           emptyIcon={FileIcon}
@@ -292,7 +292,7 @@ export function FinanceContractsPage() {
               link={(props) => (
                 <Link
                   to="/dashboard/finance/contracts/$id"
-                  params={{ id: String(contract.id) }}
+                  params={{ id: contract.publicId }}
                   {...props}
                 />
               )}

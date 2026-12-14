@@ -66,10 +66,7 @@ function summaryOf(ref: RecordRef): RecordSummary {
           ? t`A revisão técnica foi feita: falta a aprovação da qualidade e a publicação, por quem não revisou.`
           : t`Aguarda a revisão técnica: conferir fórmulas, incertezas e validações compiladas.`,
         link: (
-          <Link
-            to="/dashboard/methods/$id"
-            params={{ id: String(method.id) }}
-          />
+          <Link to="/dashboard/methods/$id" params={{ id: method.publicId }} />
         ),
         linkLabel: reviewed
           ? t`Publicar na página do método`
@@ -92,7 +89,7 @@ function summaryOf(ref: RecordRef): RecordSummary {
         ],
         body: nc.description,
         decision: t`Sem disposição: definir o que fazer com o trabalho afetado, com justificativa. Aprovar uma disposição é do gestor.`,
-        link: <Link to="/dashboard/nc/$id" params={{ id: String(nc.id) }} />,
+        link: <Link to="/dashboard/nc/$id" params={{ id: nc.publicId }} />,
         linkLabel: t`Definir disposição na página da NC`,
       }
     }
@@ -126,9 +123,7 @@ function summaryOf(ref: RecordRef): RecordSummary {
         ],
         body: capa.description,
         decision: t`Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar.`,
-        link: (
-          <Link to="/dashboard/capa/$id" params={{ id: String(capa.id) }} />
-        ),
+        link: <Link to="/dashboard/capa/$id" params={{ id: capa.publicId }} />,
         linkLabel: t`Verificar na página da CAPA`,
       }
     }
@@ -154,7 +149,7 @@ function summaryOf(ref: RecordRef): RecordSummary {
         link: (
           <Link
             to="/dashboard/personnel/$id"
-            params={{ id: String(competence.id) }}
+            params={{ id: competence.publicId }}
           />
         ),
         linkLabel: t`Avaliar na página da competência`,

@@ -88,7 +88,7 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
                     primary={
                       <Link
                         to="/dashboard/assets/$id"
-                        params={{ id: String(event.assetId) }}
+                        params={{ id: event.assetPublicId }}
                         className="font-medium font-mono hover:underline"
                       >
                         {event.assetTag}

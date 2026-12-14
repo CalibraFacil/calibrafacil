@@ -133,6 +133,7 @@ describe('buildAssetTimeline', () => {
     status: 'OPEN',
     detectedAt: '2026-12-01T09:00:00.000Z',
     assetId: 7,
+    assetPublicId: 'asset-7',
     assetTag: 'BAL-001',
     assetName: 'Balança',
     jobId: 3,

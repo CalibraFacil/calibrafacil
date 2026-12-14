@@ -194,7 +194,12 @@ describe('ApprovedJobRecord certificate lifecycle (7.8.8 amendments, 7.10 withdr
 
   it('says an original with an amendment in progress is still valid, links the amendment and offers no second amendment', () => {
     renderApprovedJobRecord({
-      amendmentInProgress: { id: 8, jobId: 'CAL-0007-R1', status: 'DRAFT' },
+      amendmentInProgress: {
+        id: 8,
+        publicId: 'job-8',
+        jobId: 'CAL-0007-R1',
+        status: 'DRAFT',
+      },
       certificateLifecycle: {
         status: 'ISSUED',
         changedAt: '2026-05-20T10:00:00.000Z',

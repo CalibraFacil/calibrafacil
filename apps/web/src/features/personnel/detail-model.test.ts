@@ -49,7 +49,7 @@ describe('personnel detail model', () => {
     ]
 
     expect(
-      filterAssignableTrainingRecords(records, '42').map((item) => item.id),
+      filterAssignableTrainingRecords(records, 42).map((item) => item.id),
     ).toEqual([1, 2])
     expect(toggleTrainingSelection([1], 2, true)).toEqual([1, 2])
     expect(toggleTrainingSelection([1, 2], 2, true)).toEqual([1, 2])

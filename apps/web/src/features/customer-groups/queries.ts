@@ -44,7 +44,7 @@ export function useCustomerGroupsList(
   return { query, available }
 }
 
-function customerGroupDetailQueryOptions(groupId: number) {
+function customerGroupDetailQueryOptions(groupId: string) {
   return queryOptions({
     queryKey: customerGroupKeys.detail(groupId),
     queryFn: (): Promise<CustomerGroupDetailData> =>
@@ -54,18 +54,18 @@ function customerGroupDetailQueryOptions(groupId: number) {
 
 export async function loadCustomerGroupDetailData(
   queryClient: QueryClient,
-  groupId: number,
+  groupId: string,
 ) {
   await ensureRouteQueries(queryClient, [
     customerGroupDetailQueryOptions(groupId),
   ])
 }
 
-export function useCustomerGroupDetailData(groupId: number) {
+export function useCustomerGroupDetailData(groupId: string) {
   return useQuery(customerGroupDetailQueryOptions(groupId))
 }
 
-function customerGroupMembersQueryOptions(groupId: number) {
+function customerGroupMembersQueryOptions(groupId: string) {
   return queryOptions({
     queryKey: customerGroupKeys.members(groupId),
     queryFn: () =>
@@ -73,7 +73,7 @@ function customerGroupMembersQueryOptions(groupId: number) {
   })
 }
 
-function customerGroupInvitationsQueryOptions(groupId: number) {
+function customerGroupInvitationsQueryOptions(groupId: string) {
   return queryOptions({
     queryKey: customerGroupKeys.invitations(groupId),
     queryFn: () =>
@@ -83,7 +83,7 @@ function customerGroupInvitationsQueryOptions(groupId: number) {
 
 export async function loadCustomerGroupGestorData(
   queryClient: QueryClient,
-  groupId: number,
+  groupId: string,
 ) {
   await ensureRouteQueries(queryClient, [
     customerGroupDetailQueryOptions(groupId),
@@ -92,11 +92,11 @@ export async function loadCustomerGroupGestorData(
   ])
 }
 
-export function useCustomerGroupMembersData(groupId: number) {
+export function useCustomerGroupMembersData(groupId: string) {
   return useQuery(customerGroupMembersQueryOptions(groupId))
 }
 
-export function useCustomerGroupInvitationsData(groupId: number) {
+export function useCustomerGroupInvitationsData(groupId: string) {
   return useQuery(customerGroupInvitationsQueryOptions(groupId))
 }
 
@@ -118,7 +118,7 @@ function invalidateGroupAndCustomerCaches(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: customerKeys.all })
 }
 
-export function useAssignBranchMutation(groupId: number) {
+export function useAssignBranchMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (customerId: number) =>
@@ -130,7 +130,7 @@ export function useAssignBranchMutation(groupId: number) {
   })
 }
 
-export function useRemoveBranchMutation(groupId: number) {
+export function useRemoveBranchMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (customerId: number) =>
@@ -142,7 +142,7 @@ export function useRemoveBranchMutation(groupId: number) {
 }
 
 export function useInviteGroupManagerMutation(
-  groupId: number,
+  groupId: string,
   role: PortalManageableMemberRole,
 ) {
   const queryClient = useQueryClient()
@@ -160,7 +160,7 @@ export function useInviteGroupManagerMutation(
   })
 }
 
-export function useResendGroupInvitationMutation(groupId: number) {
+export function useResendGroupInvitationMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (invitationId: string) =>
@@ -175,7 +175,7 @@ export function useResendGroupInvitationMutation(groupId: number) {
   })
 }
 
-export function useCancelGroupInvitationMutation(groupId: number) {
+export function useCancelGroupInvitationMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (invitationId: string) =>
@@ -190,7 +190,7 @@ export function useCancelGroupInvitationMutation(groupId: number) {
   })
 }
 
-export function useRemoveGroupMemberMutation(groupId: number) {
+export function useRemoveGroupMemberMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (memberId: string) =>
@@ -203,4 +203,8 @@ export function useRemoveGroupMemberMutation(groupId: number) {
       })
     },
   })
+}
+
+export function loadCustomerGroupRef(id: string) {
+  return calibraApi.customerGroups.get({ params: { id } })
 }
