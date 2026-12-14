@@ -18,7 +18,7 @@ import { portalRequestsRouter } from "../../portal/routes/portal-requests";
 import { serviceOrdersRouter } from "./service-orders";
 
 const MIGRATION = new URL(
-  "../../../../../../packages/db/drizzle/0150_lab_time_zone_followups.sql",
+  "../../../../../../packages/db/drizzle/0155_lab_time_zone_followups.sql",
   import.meta.url,
 );
 

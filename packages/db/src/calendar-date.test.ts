@@ -75,7 +75,7 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
   });
 });
 
-describe("schema.ts and migrations 0116, 0149 and 0150 name the same calendar-date columns (REQ-CAL-002)", () => {
+describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-date columns (REQ-CAL-002)", () => {
   function declaredCalendarColumns(): string[] {
     const found: string[] = [];
     for (const value of Object.values(schema)) {
@@ -104,7 +104,7 @@ describe("schema.ts and migrations 0116, 0149 and 0150 name the same calendar-da
     const sql = [
       read("0116_calendar_date_columns.sql"),
       read("0149_organization_time_zone.sql"),
-      read("0150_lab_time_zone_followups.sql"),
+      read("0155_lab_time_zone_followups.sql"),
     ].join("\n");
     return [
       ...Array.from(sql.matchAll(timestamp), (m) => `${m[1]}.${m[2]}`),
