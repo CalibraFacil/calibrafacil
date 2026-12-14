@@ -1,7 +1,8 @@
-import { SearchIcon } from 'lucide-react'
+import { HistoryIcon, SearchIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
+import { EmptyState } from '@calibra-facil/ui/empty'
 
 import { NavAnchor } from '@/app/shell/nav-anchor'
 import { useLocalStore } from '@/app/shell/local-store'
@@ -49,9 +50,14 @@ export function MemberRecords({
         </Button>
       </div>
       {records.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t`Os registros que você abrir ou fixar aparecem aqui.`}
-        </p>
+        <Card size="sm" className="p-4">
+          <EmptyState
+            size="sm"
+            icon={HistoryIcon}
+            title={t`Nenhum registro recente`}
+            description={t`Os registros que você abrir ou fixar aparecem aqui.`}
+          />
+        </Card>
       ) : (
         <Card size="sm" className="overflow-hidden">
           <ul className="divide-y">

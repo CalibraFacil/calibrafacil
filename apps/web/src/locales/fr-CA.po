@@ -19305,8 +19305,8 @@ msgid "Nada na fila de envio"
 msgstr "Rien dans la file d’envoi"
 
 #: apps/web/src/features/dashboard/components/my-calibrations.tsx
-msgid "Nada na sua bancada: nenhuma calibração devolvida, atrasada ou com prazo nesta semana."
-msgstr "Rien sur votre banc : aucun étalonnage renvoyé, en retard ou à échéance cette semaine."
+msgid "Nada na sua bancada"
+msgstr "Rien sur votre banc"
 
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Nada nesta etapa"
@@ -20606,6 +20606,10 @@ msgstr "Aucun enregistrement de cette étape ne correspond à la recherche et au
 msgid "Nenhum registro encontrado."
 msgstr "Aucun enregistrement trouvé."
 
+#: apps/web/src/features/dashboard/components/home-member.tsx
+msgid "Nenhum registro recente"
+msgstr "Aucun dossier récent"
+
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/page.tsx
@@ -20801,6 +20805,10 @@ msgstr "Aucun étalonnage ne correspond à la recherche ou au filtre."
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "Nenhuma calibração decidida neste período."
 msgstr "Aucun étalonnage décidé dans cette période."
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Nenhuma calibração devolvida, atrasada ou com prazo nesta semana."
+msgstr "Aucun étalonnage renvoyé, en retard ou à échéance cette semaine."
 
 #: apps/web/src/features/assets/detail-page.tsx
 msgid "Nenhuma calibração registrada para este instrumento."

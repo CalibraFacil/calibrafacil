@@ -19305,8 +19305,8 @@ msgid "Nada na fila de envio"
 msgstr "Nada en la cola de envío"
 
 #: apps/web/src/features/dashboard/components/my-calibrations.tsx
-msgid "Nada na sua bancada: nenhuma calibração devolvida, atrasada ou com prazo nesta semana."
-msgstr "Nada en su banco: ninguna calibración devuelta, atrasada o con plazo esta semana."
+msgid "Nada na sua bancada"
+msgstr "Nada en su banco"
 
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Nada nesta etapa"
@@ -20606,6 +20606,10 @@ msgstr "Ningún registro de esta etapa coincide con la búsqueda y el filtro."
 msgid "Nenhum registro encontrado."
 msgstr "No se encontró ningún registro."
 
+#: apps/web/src/features/dashboard/components/home-member.tsx
+msgid "Nenhum registro recente"
+msgstr "Ningún registro reciente"
+
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/page.tsx
@@ -20801,6 +20805,10 @@ msgstr "Ninguna calibración coincide con la búsqueda o el filtro."
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "Nenhuma calibração decidida neste período."
 msgstr "Ninguna calibración decidida en este período."
+
+#: apps/web/src/features/dashboard/components/my-calibrations.tsx
+msgid "Nenhuma calibração devolvida, atrasada ou com prazo nesta semana."
+msgstr "Ninguna calibración devuelta, atrasada o con plazo esta semana."
 
 #: apps/web/src/features/assets/detail-page.tsx
 msgid "Nenhuma calibração registrada para este instrumento."

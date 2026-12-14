@@ -4,6 +4,8 @@ import { t } from '@lingui/core/macro'
 import { labCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
 import { Card } from '@calibra-facil/ui/card'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
@@ -194,9 +196,14 @@ export function MyCalibrations({
           {t`Não foi possível carregar suas calibrações agora.`}
         </p>
       ) : empty ? (
-        <p className="flex min-h-8 items-center text-sm text-muted-foreground">
-          {t`Nada na sua bancada: nenhuma calibração devolvida, atrasada ou com prazo nesta semana.`}
-        </p>
+        <Card size="sm" className="p-4">
+          <EmptyState
+            size="sm"
+            icon={CalibrationIcon}
+            title={t`Nada na sua bancada`}
+            description={t`Nenhuma calibração devolvida, atrasada ou com prazo nesta semana.`}
+          />
+        </Card>
       ) : (
         <Card size="sm" className="overflow-hidden">
           <ul className="divide-y">
