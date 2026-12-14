@@ -12,6 +12,10 @@ import {
   seedService,
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import {
+  loginAsPortalUser,
+  seedAccessFor,
+} from "../../../../test/integration/portal-world";
 
 const LOCAL_ORIGIN = { origin: "http://localhost" };
 
@@ -80,12 +84,12 @@ async function seedApprovedCertificate(params: {
   return row.id;
 }
 
-describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () => {
+describe("portalRouter certificate routes — portal access gate (SEC-05)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  it("REQ-SEC-PORT-001: SUSPENDED client org is rejected (403) on all 4 certificate routes", async () => {
+  it("REQ-SEC-PORT-001: a portal user whose only access was revoked is rejected (403) on all 4 certificate routes", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
       clientOrgId: "portal-client-a",
@@ -113,18 +117,14 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
       createdBy: ctx.portalUserId,
       jobId: "CAL-SUSP-1",
     });
-
-    await withStatusRepair((tx) =>
-      tx
-        .update(organization)
-        .set({ status: "SUSPENDED" })
-        .where(eq(organization.id, ctx.clientOrgId)),
-    );
-
-    loginAsPortal({
-      userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+    await seedAccessFor({
+      portalUserId: ctx.portalUserId,
+      labOrganizationId: ctx.labOrgId,
+      customerId: ctx.customerId,
+      status: "revoked",
     });
+
+    loginAsPortalUser(ctx.portalUserId);
 
     const paths = [
       "/certificates",
@@ -135,12 +135,136 @@ describe("portalRouter certificate routes — SUSPENDED org gate (SEC-05)", () =
 
     for (const path of paths) {
       const res = await portalRouter.request(path, { headers: LOCAL_ORIGIN });
-      expect(res.status, `suspended org must be blocked on ${path}`).toBe(403);
-      const bodyText = await res.text();
+      expect(res.status, `revoked access must be blocked on ${path}`).toBe(403);
       expect(
-        bodyText,
-        `403 on ${path} must come from the suspension gate`,
-      ).toContain("suspensa");
+        (await res.json()).code,
+        `403 on ${path} must come from the portal access gate`,
+      ).toBe("portal_access_required");
+    }
+  });
+
+  it("REQ-SEC-PORT-003: a suspended or deleted laboratory's portal refuses its customers (403) and lists no access", async () => {
+    const ctx = await seedPortalContext({
+      labOrgId: "portal-lab-1",
+      clientOrgId: "portal-client-a",
+      portalUserId: "portal-user-a",
+      customerName: "Customer A",
+    });
+    await seedAccessFor({
+      portalUserId: ctx.portalUserId,
+      labOrganizationId: ctx.labOrgId,
+      customerId: ctx.customerId,
+    });
+    loginAsPortalUser(ctx.portalUserId);
+
+    const open = await portalRouter.request("/certificates", {
+      headers: LOCAL_ORIGIN,
+    });
+    expect(open.status).toBe(200);
+
+    for (const closing of [
+      { status: "SUSPENDED", deletedAt: null },
+      { status: "SUSPENDED", deletedAt: new Date("2026-01-03T00:00:00.000Z") },
+    ]) {
+      await withStatusRepair((tx) =>
+        tx
+          .update(organization)
+          .set(closing)
+          .where(eq(organization.id, ctx.labOrgId)),
+      );
+      for (const path of ["/certificates", "/overview", "/assets"]) {
+        const res = await portalRouter.request(path, { headers: LOCAL_ORIGIN });
+        expect(res.status, `${closing.status} lab must close ${path}`).toBe(
+          403,
+        );
+        expect((await res.json()).code).toBe("portal_access_required");
+      }
+      const accesses = await portalRouter.request("/accesses", {
+        headers: LOCAL_ORIGIN,
+      });
+      expect(accesses.status).toBe(200);
+      expect(await accesses.json()).toEqual([]);
+    }
+  });
+
+  it("REQ-SEC-PORT-001: a revoked access never leaves its customer's certificates reachable through the person's other access", async () => {
+    const ctx = await seedPortalContext({
+      labOrgId: "portal-lab-1",
+      clientOrgId: "portal-client-a",
+      portalUserId: "portal-user-a",
+      customerName: "Customer A",
+    });
+    const customerCId = await seedPortalCustomer({
+      labOrgId: ctx.labOrgId,
+      clientOrgId: "portal-client-c",
+      portalUserId: "portal-user-c",
+      customerName: "Customer C",
+    });
+    const assetTypeId = await seedAssetType();
+    const serviceId = await seedService({
+      organizationId: ctx.labOrgId,
+      unitId: ctx.labUnitId,
+      name: "Calibração",
+    });
+    const revokedCertId = await seedApprovedCertificate({
+      labOrgId: ctx.labOrgId,
+      labUnitId: ctx.labUnitId,
+      customerId: ctx.customerId,
+      assetId: await seedAsset({
+        labUnitId: ctx.labUnitId,
+        customerId: ctx.customerId,
+        assetTypeId,
+        tag: "EQ-A1",
+      }),
+      serviceId,
+      createdBy: ctx.portalUserId,
+      jobId: "CAL-REVOKED-1",
+    });
+    await seedApprovedCertificate({
+      labOrgId: ctx.labOrgId,
+      labUnitId: ctx.labUnitId,
+      customerId: customerCId,
+      assetId: await seedAsset({
+        labUnitId: ctx.labUnitId,
+        customerId: customerCId,
+        assetTypeId,
+        tag: "EQ-C1",
+      }),
+      serviceId,
+      createdBy: ctx.portalUserId,
+      jobId: "CAL-KEPT-1",
+    });
+    const revoked = await seedAccessFor({
+      portalUserId: ctx.portalUserId,
+      labOrganizationId: ctx.labOrgId,
+      customerId: ctx.customerId,
+      status: "revoked",
+    });
+    await seedAccessFor({
+      portalUserId: ctx.portalUserId,
+      labOrganizationId: ctx.labOrgId,
+      customerId: customerCId,
+    });
+    expect(revoked.customerId).toBe(ctx.customerId);
+
+    loginAsPortalUser(ctx.portalUserId);
+
+    const listRes = await portalRouter.request("/certificates", {
+      headers: LOCAL_ORIGIN,
+    });
+    expect(listRes.status).toBe(200);
+    const listedJobIds = (await listRes.json()).data.map(
+      (row: { jobId: string }) => row.jobId,
+    );
+    expect(listedJobIds).toEqual(["CAL-KEPT-1"]);
+
+    for (const path of [
+      `/certificates/${revokedCertId}`,
+      `/certificates/${revokedCertId}/download`,
+      `/certificates/CAL-REVOKED-1`,
+    ]) {
+      const res = await portalRouter.request(path, { headers: LOCAL_ORIGIN });
+      expect(res.status, path).toBe(404);
     }
   });
 
