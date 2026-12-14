@@ -11,6 +11,7 @@ import {
   AssetOotImpactDecisionSchema,
   AddressSchema,
   CertificateLanguageSchema,
+  PartyIdentifierSchema,
 } from "@calibra-facil/schemas";
 import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
 
@@ -36,6 +37,8 @@ const customerSchema = z.object({
   name: z.string(),
   tradeName: nullableString.optional(),
   taxId: nullableString,
+  country: nullableString.optional(),
+  identifiers: z.array(PartyIdentifierSchema).optional(),
   email: nullableString,
   phone: nullableString,
   address: AddressSchema.nullable(),

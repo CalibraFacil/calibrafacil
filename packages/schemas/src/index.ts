@@ -1,6 +1,11 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
 import {
+  CountryCodeSchema,
+  PartyIdentifiersInputSchema,
+  type PostalAddressInput,
+} from "./parties";
+import {
   CERTIFICATE_SECTION_DISPLAYS,
   ECCENTRICITY_INDICATOR_VARIANTS,
   ENVIRONMENT_FIELDS,
@@ -86,6 +91,7 @@ export * from "./service-orders";
 export * from "./query-flag";
 export * from "./units";
 export * from "./nfse";
+export * from "./parties";
 
 export const AddressSchema = z.object({
   cep: z.string().optional(),
@@ -95,7 +101,14 @@ export const AddressSchema = z.object({
   neighbourhood: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
-}) satisfies z.ZodType<Address>;
+  country: CountryCodeSchema.optional(),
+  unit: z.string().max(64).optional(),
+  locality: z.string().max(120).optional(),
+  cityCode: z.string().max(16).optional(),
+  subdivision: z.string().max(16).optional(),
+  postalCode: z.string().max(16).optional(),
+  addressLanguage: z.enum(["nl", "fr", "de"]).optional(),
+}) satisfies z.ZodType<Address & PostalAddressInput>;
 
 export const CertificateLanguageSchema = z.enum(CERTIFICATE_LANGUAGES);
 
@@ -110,6 +123,8 @@ export const CreateCustomerSchema = z.object({
     .or(z.literal("")),
   phone: z.string().optional(),
   address: AddressSchema.optional(),
+  country: CountryCodeSchema.nullable().optional(),
+  identifiers: PartyIdentifiersInputSchema.optional(),
   groupId: z.number().int().positive().nullable().optional(),
   certificateLanguage: CertificateLanguageSchema.nullable().optional(),
 });

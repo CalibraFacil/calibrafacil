@@ -1,6 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 
 export const CreateUnitSchema = z.object({
   name: z.string().trim().min(2, uiText("Nome da unidade é obrigatório")),
@@ -29,6 +30,13 @@ export const CalibratingBodySchema = z.object({
   city: bodyText(120),
   state: bodyText(2),
   cep: bodyText(20),
+  country: CountryCodeSchema.nullable().optional(),
+  postalCode: bodyText(16),
+  subdivision: bodyText(16),
+  locality: bodyText(120),
+  cityCode: bodyText(16),
+  unitDetail: bodyText(64),
+  identifiers: PartyIdentifiersInputSchema.optional(),
 });
 
 export const UpdateUnitSchema = z.object({
