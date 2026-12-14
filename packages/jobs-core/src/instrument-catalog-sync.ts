@@ -24,6 +24,7 @@ import {
   isBlockPage,
   parseResultPage,
   readActText,
+  scopeOf,
 } from "@calibra-facil/instrument-catalog/pam";
 import { count, desc, eq, inArray, isNotNull } from "drizzle-orm";
 
@@ -219,6 +220,7 @@ export async function runInstrumentCatalogSync(
       }
       if (seen.has(listing.seqAto)) continue;
       seen.add(listing.seqAto);
+      if (scopeOf(list, listing.ementa) === "fora") continue;
       fresh.push({ list, listing });
     }
     return { empty: rows.length === 0, reachedKnown };

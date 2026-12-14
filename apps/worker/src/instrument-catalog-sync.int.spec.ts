@@ -7,9 +7,8 @@ import {
 } from "@calibra-facil/db/schema";
 import { seedInstrumentCatalog } from "@calibra-facil/db/seed-instrument-catalog";
 import {
-  INMETRO_FIXTURE_DIR,
-  readCachedPages,
   readGoldenAct,
+  readGoldenPage,
 } from "@calibra-facil/instrument-catalog/fixtures";
 import {
   INMETRO_LISTS,
@@ -28,9 +27,7 @@ const SETTINGS: InstrumentCatalogSyncSettings = {
 };
 
 const SCALE_PARAM = INMETRO_LISTS[0]?.param ?? "";
-const scalePage =
-  readCachedPages(INMETRO_FIXTURE_DIR).find((page) => page.list === "balanca")
-    ?.html ?? "";
+const scalePage = readGoldenPage("balanca-1.html");
 const NEW_SEQ = 9999;
 const pageWithNewAct = scalePage
   .replaceAll("seq_ato=8894", `seq_ato=${NEW_SEQ}`)
@@ -44,18 +41,16 @@ const BLOCK_PAGE = "<html><title>Aplicação Bloqueada</title></html>";
 
 function fakeInmetro(firstScalePage: string) {
   const requests: string[] = [];
-  const encoder = new TextEncoder();
+  const latin1 = (text: string) => Uint8Array.from(Buffer.from(text, "latin1"));
   return {
     requests,
     fetchBytes: async (url: string) => {
       requests.push(url);
-      if (url.endsWith(".pdf")) return encoder.encode("pdf");
+      if (url.endsWith(".pdf")) return latin1("pdf");
       const params = new URL(url).searchParams;
       const isScale = params.get("sel_tipo_instrumento_medida") === SCALE_PARAM;
       const page = params.get("vPagina");
-      return encoder.encode(
-        isScale && page === "1" ? firstScalePage : EMPTY_PAGE,
-      );
+      return latin1(isScale && page === "1" ? firstScalePage : EMPTY_PAGE);
     },
   };
 }
@@ -198,9 +193,9 @@ describe("weekly reading of Inmetro's model approvals", () => {
       sql`insert into instrument_brand (id, name) values ('b-x', 'X')`,
       sql`insert into inmetro_catalog_sync_run (note) values ('x')`,
     ]) {
-      await expect(application.db.execute(statement)).rejects.toThrow(
-        /permission denied/,
-      );
+      await expect(application.db.execute(statement)).rejects.toMatchObject({
+        cause: { code: "42501" },
+      });
     }
   });
 });
