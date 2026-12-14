@@ -581,6 +581,10 @@ async function screenShots() {
     "../../../packages/contracts/src/index.ts",
     import.meta.url,
   );
+  const publicAccess = await tsImport(
+    "../../../packages/contracts/src/public-access.ts",
+    import.meta.url,
+  );
   const E = contracts.ENDPOINT_GROUPS;
   if (!args.job || !args.token || !args.customer) {
     throw new Error("--job, --token and --customer name the records to show");
@@ -607,7 +611,7 @@ async function screenShots() {
   const VERIFY = [
     /^\/api\/verify\/[^/]+$/,
     (body) => ({ ...body, certificateLanguage: "en" }),
-    contracts.verificationResponseSchema,
+    publicAccess.verificationResponseSchema,
   ];
 
   const shots = [

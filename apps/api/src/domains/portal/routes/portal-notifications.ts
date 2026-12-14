@@ -1,6 +1,6 @@
 import { createRouter } from "../../../server/router";
 import { requirePortalLabScope } from "../portal-lab-scope";
-import { portalNotificationEndpoints } from "@calibra-facil/contracts";
+import { portalNotificationEndpoints } from "@calibra-facil/contracts/portal-client";
 import { notification } from "@calibra-facil/db/schema";
 import { PORTAL_NOTIFICATION_TYPES } from "@calibra-facil/schemas";
 import {

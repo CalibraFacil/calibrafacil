@@ -1,10 +1,8 @@
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
-import {
-  portalServiceOrderEndpoints,
-  serviceOrderEndpoints,
-} from "@calibra-facil/contracts";
+import { serviceOrderEndpoints } from "@calibra-facil/contracts";
+import { portalServiceOrderEndpoints } from "@calibra-facil/contracts/portal-client";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { serviceOrder } from "@calibra-facil/db/schema";

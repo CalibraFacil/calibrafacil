@@ -5,7 +5,7 @@ import {
   resolvePortalLabScope,
 } from "../portal-lab-scope";
 import { organization } from "@calibra-facil/db/schema";
-import { portalShellEndpoints } from "@calibra-facil/contracts";
+import { portalShellEndpoints } from "@calibra-facil/contracts/portal-client";
 import { eq } from "drizzle-orm";
 import {
   requirePortalAuth,

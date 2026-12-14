@@ -6,7 +6,7 @@ import { calibrationJob, portalExportJob } from "@calibra-facil/db/schema";
 import {
   portalAuditPackEndpoints,
   type PortalAuditPackRequestedResponse,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import { eq, and, inArray, desc, isNull, isNotNull, sql } from "drizzle-orm";
 import {
   requirePermission,

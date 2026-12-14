@@ -11,11 +11,11 @@ import {
   assetOotEvent,
   assetOotImpactAssessment,
 } from "@calibra-facil/db/schema";
+import { type ServerShape } from "@calibra-facil/contracts";
 import {
   portalReliabilityEndpoints,
   type PortalOotAssessmentResponse,
-  type ServerShape,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import { eq, and, inArray, desc, isNull, gte, sql } from "drizzle-orm";
 import { ASSET_OOT_EVENT_MACHINE } from "@calibra-facil/schemas/machines";
 import {

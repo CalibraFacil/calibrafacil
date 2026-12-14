@@ -21,7 +21,7 @@ import {
   portalUnitsSummaryResponseSchema,
   signatureVerificationResponseSchema,
   verificationResponseSchema,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import { db } from "@calibra-facil/db";
 import {
   asset,

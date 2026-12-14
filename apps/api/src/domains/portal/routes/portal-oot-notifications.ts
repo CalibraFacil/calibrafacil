@@ -7,11 +7,11 @@ import {
   nonConformance,
   ootNotification,
 } from "@calibra-facil/db/schema";
+import { type ServerShape } from "@calibra-facil/contracts";
 import {
   portalOotNotificationEndpoints,
   type PortalOotAcknowledgeResponse,
-  type ServerShape,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/portal-client";
 import { notify } from "@calibra-facil/notifications";
 import { eq, and, inArray, desc, isNull } from "drizzle-orm";
 import { OOT_NOTIFICATION_MACHINE } from "@calibra-facil/schemas/machines";

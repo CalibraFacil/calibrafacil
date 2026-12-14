@@ -24,13 +24,6 @@ export {
   type ResponseValidationMode,
   type ResponseValidationOptions,
 } from "./response-validation";
-export * from "./portal";
-export * from "./portal-shell";
 export * from "./common";
 export * from "./endpoints";
-export * from "./portal-fleet";
-export * from "./portal-certificates";
-export * from "./portal-engagement";
-export * from "./portal-reliability";
-export * from "./public-access";
 export * from "./record-routes";

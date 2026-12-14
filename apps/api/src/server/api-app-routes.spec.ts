@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  ENDPOINT_GROUPS,
-  PORTAL_ENDPOINT_GROUPS,
-  endpointLabel,
-} from "@calibra-facil/contracts";
+import { ENDPOINT_GROUPS, endpointLabel } from "@calibra-facil/contracts";
+import { PORTAL_ENDPOINT_GROUPS } from "@calibra-facil/contracts/portal-client";
 import { createApiApp } from "../app";
 
 describe("endpoint definitions", () => {

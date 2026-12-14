@@ -11,7 +11,7 @@ import {
   service,
   referenceStandardCertificateDocument,
 } from "@calibra-facil/db/schema";
-import { portalCertificateEndpoints } from "@calibra-facil/contracts";
+import { portalCertificateEndpoints } from "@calibra-facil/contracts/portal-client";
 import { eq, and, inArray, desc, count, ilike, or, sql } from "drizzle-orm";
 import {
   issuedSealOf,

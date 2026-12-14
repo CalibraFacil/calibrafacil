@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ENDPOINT_GROUPS,
-  PORTAL_ENDPOINT_GROUPS,
-  endpointLabel,
-  type EndpointDef,
-} from "./index";
+import { ENDPOINT_GROUPS, endpointLabel, type EndpointDef } from "./index";
+import { PORTAL_ENDPOINT_GROUPS } from "./portal-groups";
 import { buildEndpointRequest, endpointRequestUrl } from "./request";
 import { buildPortalOverview } from "../fixtures";
 import * as fixtures from "../portal.fixtures";

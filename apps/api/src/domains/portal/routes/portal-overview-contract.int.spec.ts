@@ -1,6 +1,6 @@
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
-import { portalOverviewResponseSchema } from "@calibra-facil/contracts";
+import { portalOverviewResponseSchema } from "@calibra-facil/contracts/portal-client";
 import { db } from "@calibra-facil/db";
 import {
   asset,
