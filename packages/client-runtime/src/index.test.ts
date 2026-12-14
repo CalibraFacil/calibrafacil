@@ -753,6 +753,7 @@ describe("api keys runtime adapter", () => {
 function storedMethod(overrides: Record<string, unknown> = {}) {
   return {
     id: 12,
+    publicId: "5f0c8a2e-7b1d-4c3e-9a6f-2d8e1b4c7a90",
     name: "Massa",
     description: null,
     version: 1,
