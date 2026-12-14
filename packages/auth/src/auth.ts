@@ -933,6 +933,8 @@ export type OrganizationProvisioning = {
   cnpj?: string;
   phone?: string;
   email?: string;
+  country?: string;
+  timeZone?: string;
 };
 
 const organizationProvisioning =
@@ -1015,6 +1017,13 @@ function createOrganizationPlugin() {
             required: false,
             defaultValue: "America/Sao_Paulo",
           },
+          country: { type: "string", input: false, required: false },
+          countryConfirmed: {
+            type: "boolean",
+            input: false,
+            required: false,
+            defaultValue: false,
+          },
         },
       },
     },
@@ -1055,6 +1064,12 @@ function createOrganizationPlugin() {
               : {}),
             ...(provisioning.email !== undefined
               ? { email: provisioning.email }
+              : {}),
+            ...(provisioning.country !== undefined
+              ? { country: provisioning.country, countryConfirmed: true }
+              : {}),
+            ...(provisioning.timeZone !== undefined
+              ? { timeZone: provisioning.timeZone }
               : {}),
           },
         };
