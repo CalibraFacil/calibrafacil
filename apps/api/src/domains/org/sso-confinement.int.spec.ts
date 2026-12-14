@@ -260,7 +260,7 @@ describe("the slug of a laboratory that signs in through its own provider is fix
   });
 });
 
-describe("migration 0164: open sessions that came through a provider are confined", () => {
+describe("migration 0165: open sessions that came through a provider are confined", () => {
   beforeEach(async () => {
     await truncateAll();
     await seedTwoLabs();
@@ -294,7 +294,7 @@ describe("migration 0164: open sessions that came through a provider are confine
 
     const statements = readFileSync(
       new URL(
-        "../../../../../packages/db/drizzle/0164_sso_session_laboratory.sql",
+        "../../../../../packages/db/drizzle/0165_sso_session_laboratory.sql",
         import.meta.url,
       ),
       "utf8",
