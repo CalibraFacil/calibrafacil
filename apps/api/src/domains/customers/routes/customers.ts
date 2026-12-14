@@ -13,7 +13,9 @@ import {
   assetOotEvent,
   assetOotImpactAssessment,
   calibrationJob,
+  partyIdentifier,
 } from "@calibra-facil/db/schema";
+import { listIdentifiersByOwner } from "../../../lib/party-identifiers";
 import {
   PORTAL_MANAGEABLE_MEMBER_ROLES,
   PORTAL_VISIBLE_MEMBER_ROLES,
@@ -69,13 +71,23 @@ function getStringProperty(value: unknown, key: string) {
   return typeof property === "string" ? property : undefined;
 }
 
-function customerSearchCondition(query: string) {
+const IDENTIFIER_SEARCH_MIN_LENGTH = 3;
+
+function normalizedIdentifierQuery(query: string): string {
+  return query.toUpperCase().replace(/[^0-9A-Z]/g, "");
+}
+
+function customerSearchCondition(query: string, organizationId: string) {
   const pattern = `%${query}%`;
+  const identifierQuery = normalizedIdentifierQuery(query);
   return or(
     sql`lower(immutable_unaccent(${customer.name})) like lower(immutable_unaccent(${pattern}))`,
     sql`lower(immutable_unaccent(${customer.tradeName})) like lower(immutable_unaccent(${pattern}))`,
     ilike(customer.taxId, pattern),
     ilike(customer.email, pattern),
+    identifierQuery.length >= IDENTIFIER_SEARCH_MIN_LENGTH
+      ? sql`${customer.id} in (select ${partyIdentifier.customerId} from ${partyIdentifier} where ${partyIdentifier.organizationId} = ${organizationId} and ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.value} like ${`%${identifierQuery}%`})`
+      : undefined,
   );
 }
 
@@ -157,7 +169,7 @@ customersRouter.get(
         .where(
           and(
             eq(customer.labOrganizationId, memberData.organizationId),
-            customerSearchCondition(query)!,
+            customerSearchCondition(query, memberData.organizationId)!,
           ),
         )
         .orderBy(customer.name)
@@ -209,7 +221,10 @@ mount(
     ];
 
     if (query) {
-      const searchCondition = customerSearchCondition(query);
+      const searchCondition = customerSearchCondition(
+        query,
+        memberData.organizationId,
+      );
       if (searchCondition) {
         conditions.push(searchCondition);
       }
@@ -254,8 +269,15 @@ mount(
         }
       }
 
+      const identifiersByCustomer = await listIdentifiersByOwner(
+        o,
+        "customer",
+        customers.map((row) => row.id),
+      );
+
       const data = customers.map((row) => ({
         ...row,
+        identifiers: identifiersByCustomer.get(row.id) ?? [],
         groupName:
           row.groupId === null
             ? null

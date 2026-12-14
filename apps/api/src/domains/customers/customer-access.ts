@@ -8,6 +8,7 @@ import {
 } from "../finance";
 import { invalid, notFound } from "../../lib/domain-errors";
 import { resolveCustomerRouteId } from "../../lib/customer-route-id";
+import { listPartyIdentifiers } from "../../lib/party-identifiers";
 
 export async function getLabCustomerById(
   customerId: number,
@@ -46,8 +47,13 @@ export async function getLabCustomerById(
       .limit(1);
     group = groupRow ?? null;
   }
+  const identifiers = await listPartyIdentifiers(executor, {
+    kind: "customer",
+    customerId: foundCustomer.id,
+  });
   return {
     ...foundCustomer,
+    identifiers,
     financialSummary,
     activeCommercialAgreement,
     group,
