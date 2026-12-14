@@ -7310,9 +7310,21 @@ msgstr "Certificado substituído"
 msgid "Certificado Substituído"
 msgstr "Certificado Substituído"
 
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Certificado válido"
+msgstr "Certificado válido"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Certificado vence em {STANDARD_EXPIRING_DAYS} dias"
+msgstr "Certificado vence em {STANDARD_EXPIRING_DAYS} dias"
+
 #: apps/web/src/features/jobs/standard-warnings.ts
 msgid "certificado vencido"
 msgstr "certificado vencido"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Certificado vencido"
+msgstr "Certificado vencido"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Certificado:"
