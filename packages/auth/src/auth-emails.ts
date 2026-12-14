@@ -11,11 +11,9 @@ import {
 } from "@calibra-facil/email-sender";
 import { labEmailSenderResolver } from "@calibra-facil/lab-email-domain";
 import {
-  EmailConfirmationEmail,
   LabAccessLinkEmail,
   LabOtpEmail,
   OrganizationInvitationEmail,
-  PasswordResetEmail,
   PortalInvitationEmail,
   PortalMagicLinkEmail,
   type EmailBrand,
@@ -290,54 +288,5 @@ export async function deliverOrganizationInvitationEmail(input: {
       role: input.role,
       logoSrc: getEmailLogoSrc(),
     }),
-  });
-}
-
-export async function deliverPasswordResetEmail(input: {
-  to: string;
-  resetUrl: string;
-}): Promise<void> {
-  await sendAuthEmail({
-    from: platformFromEmail(),
-    to: input.to,
-    subject: "Defina sua senha no CalibraFácil",
-    react: PasswordResetEmail({
-      recipientName: input.to,
-      resetUrl: input.resetUrl,
-      logoSrc: getEmailLogoSrc(),
-    }),
-    text: [
-      "Defina sua senha no CalibraFácil",
-      "",
-      "Use o link abaixo para definir ou redefinir sua senha:",
-      input.resetUrl,
-      "",
-      "Se você não esperava este email, ignore esta mensagem.",
-    ].join("\n"),
-  });
-}
-
-export async function deliverEmailConfirmationEmail(input: {
-  to: string;
-  recipientName: string;
-  confirmationUrl: string;
-}): Promise<void> {
-  await sendAuthEmail({
-    from: platformFromEmail(),
-    to: input.to,
-    subject: "Confirme seu e-mail no CalibraFácil",
-    react: EmailConfirmationEmail({
-      recipientName: input.recipientName,
-      confirmationUrl: input.confirmationUrl,
-      logoSrc: getEmailLogoSrc(),
-    }),
-    text: [
-      "Confirme seu e-mail no CalibraFácil",
-      "",
-      "Use o link abaixo para confirmar seu endereço de e-mail:",
-      input.confirmationUrl,
-      "",
-      "Se você não criou uma conta, ignore esta mensagem.",
-    ].join("\n"),
   });
 }

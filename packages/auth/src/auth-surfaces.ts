@@ -2,8 +2,6 @@ import { createHash } from "node:crypto";
 
 export type AuthSurface = "lab" | "portal";
 
-export const AUTH_SURFACES: readonly AuthSurface[] = ["lab", "portal"];
-
 export const CLIENT_ADDRESS_HEADER = "x-calibra-client-address";
 
 type SurfaceStore = {
