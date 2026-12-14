@@ -52,12 +52,20 @@ import {
   useServiceOrderDetail,
 } from "./queries";
 import { itemTypeLabel, quoteDecisionEvent, quoteSentAt } from "./quote-lib";
+import {
+  approvalQuestion,
+  approvedCentsOf,
+  hasOptionals,
+  optionalTag,
+  QuoteOptionalsChoice,
+} from "./quote-optionals";
 
 type Quote = NonNullable<PortalServiceOrderDetail["quotes"]>[number];
 
 export function QuoteApprovalPage({ id }: { id: string }) {
   const orderQuery = useServiceOrderDetail(id);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [chosenOptionals, setChosenOptionals] = useState<number[]>([]);
   const [approveError, setApproveError] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -139,7 +147,15 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   const sentAt = quoteSentAt(order.events);
   const decision = quoteDecisionEvent(order.events, quote.status);
   const midJob = isMidJobQuote(order.status);
-  const total = formatMoney(quote.totalCents, order.currency);
+  const quoteItems = quote.items ?? [];
+  const offersOptionals = hasOptionals(quoteItems);
+  const total = formatMoney(
+    approvedCentsOf(quote, quoteItems, chosenOptionals),
+    order.currency,
+  );
+  const chosenItems = quoteItems.filter((item) =>
+    chosenOptionals.includes(item.id),
+  );
   const quoteNumber = quote.quoteNumber;
 
   return (
@@ -263,12 +279,28 @@ export function QuoteApprovalPage({ id }: { id: string }) {
                   : t`Ao aprovar, você autoriza o laboratório a executar o serviço orçado, no valor de ${total}. Se recusar, o serviço orçado não é feito.`}
               </AlertDescription>
             </Alert>
+            <QuoteOptionalsChoice
+              items={quoteItems}
+              quote={quote}
+              chosen={chosenOptionals}
+              onChosenChange={(next) => {
+                setChosenOptionals(next);
+                setAcknowledged(false);
+              }}
+              currency={order.currency}
+              disabled={deciding}
+            />
             <QuoteAcknowledgement
               checked={acknowledged}
               onCheckedChange={setAcknowledged}
               disabled={deciding}
               total={total}
             />
+            {offersOptionals ? (
+              <p className="text-sm text-pretty">
+                {approvalQuestion(total, chosenItems)}
+              </p>
+            ) : null}
             {stale ? (
               <p
                 role="status"
@@ -294,6 +326,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
                   approveMutation.mutate({
                     quoteId: quote.id,
                     acceptedTerms: acknowledged,
+                    optionalItemIds: [...chosenOptionals].sort((a, b) => a - b),
                   })
                 }
                 loading={approveMutation.isPending}
@@ -354,6 +387,7 @@ function QuoteItemsTable({
   currency: string | undefined;
 }) {
   const items = quote.items ?? [];
+  const offersOptionals = hasOptionals(items);
   return (
     <TableFrame label={t`Itens do orçamento`} density="rich">
       <TableHeader>
@@ -380,6 +414,7 @@ function QuoteItemsTable({
                 <span className="block text-xs text-muted-foreground">
                   {[
                     itemTypeLabel(item.type),
+                    optionalTag(item, quote),
                     item.warrantyCovered ? t`coberto pela garantia` : null,
                   ]
                     .filter(Boolean)
@@ -401,13 +436,32 @@ function QuoteItemsTable({
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell className="font-medium">{t`Total`}</TableCell>
+          <TableCell className="font-medium">
+            {offersOptionals ? t`Total sem opcionais` : t`Total`}
+          </TableCell>
           <TableCell className="max-sm:hidden" />
           <TableCell />
           <TableCell className="text-end text-base font-semibold whitespace-nowrap tabular-nums">
             {formatMoney(quote.totalCents, currency)}
           </TableCell>
         </TableRow>
+        {offersOptionals && quote.status === "approved" ? (
+          <TableRow>
+            <TableCell className="font-medium">{t`Aprovado, com os opcionais aceitos`}</TableCell>
+            <TableCell className="max-sm:hidden" />
+            <TableCell />
+            <TableCell className="text-end text-base font-semibold whitespace-nowrap tabular-nums">
+              {formatMoney(
+                approvedCentsOf(
+                  quote,
+                  items,
+                  quote.approvedOptionalItemIds ?? [],
+                ),
+                currency,
+              )}
+            </TableCell>
+          </TableRow>
+        ) : null}
       </TableFooter>
     </TableFrame>
   );

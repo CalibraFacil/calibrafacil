@@ -28,6 +28,13 @@ import {
 import { QuoteAcknowledgement } from "@/features/service-orders/quote-acknowledgement";
 import { QuoteRejectDialog } from "@/features/service-orders/quote-reject-dialog";
 import {
+  approvalQuestion,
+  approvedCentsOf,
+  hasOptionals,
+  optionalTag,
+  QuoteOptionalsChoice,
+} from "@/features/service-orders/quote-optionals";
+import {
   QuoteAlreadyRespondedError,
   usePublicServiceOrder,
   submitQuoteDecision,
@@ -41,6 +48,7 @@ export function PublicQuotePage({ token }: { token: string }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
+  const [chosenOptionals, setChosenOptionals] = useState<number[]>([]);
   const [decisionError, setDecisionError] = useState<string | null>(null);
   const [answeredElsewhere, setAnsweredElsewhere] = useState(false);
 
@@ -129,6 +137,17 @@ export function PublicQuotePage({ token }: { token: string }) {
   const specs = order.assetSnapshot?.displaySpecs ?? [];
   const canAnswer = quote?.status === "sent" && decision === null;
   const midJob = isMidJobQuote(order.status);
+  const quoteItems = quote?.items ?? [];
+  const offersOptionals = hasOptionals(quoteItems);
+  const approvedTotal = quote
+    ? formatMoney(
+        approvedCentsOf(quote, quoteItems, chosenOptionals),
+        order.currency,
+      )
+    : "";
+  const chosenItems = quoteItems.filter((item) =>
+    chosenOptionals.includes(item.id),
+  );
 
   const quoteState =
     decision ?? SERVICE_ORDER_QUOTE_STATUS.parse(quote?.status);
@@ -194,9 +213,11 @@ export function PublicQuotePage({ token }: { token: string }) {
                 decision === "approved"
                   ? t`Obrigado! O laboratório foi avisado e segue com o serviço.`
                   : t`Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato.`,
-                quote
-                  ? t`Total do orçamento: ${{ amount: formatMoney(quote.totalCents, order.currency) }}.`
-                  : null,
+                quote && decision === "approved" && offersOptionals
+                  ? t`Total aprovado: ${{ amount: approvedTotal }}.`
+                  : quote
+                    ? t`Total do orçamento: ${{ amount: formatMoney(quote.totalCents, order.currency) }}.`
+                    : null,
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -240,7 +261,9 @@ export function PublicQuotePage({ token }: { token: string }) {
           {quote ? (
             <div className="sm:text-end">
               <p className="text-xs text-muted-foreground">
-                {quoteStatusLabel}
+                {offersOptionals
+                  ? `${quoteStatusLabel} · ${t`Total sem opcionais`}`
+                  : quoteStatusLabel}
               </p>
               <p className="text-2xl font-semibold tabular-nums">
                 {formatMoney(quote.totalCents, order.currency)}
@@ -262,6 +285,9 @@ export function PublicQuotePage({ token }: { token: string }) {
                     <p className="text-xs text-muted-foreground tabular-nums">
                       {item.quantity ?? 1} {item.unit ?? t`un`}{" "}
                       {t`× ${{ amount: formatMoney(item.unitPriceCents, order.currency) }}`}
+                      {optionalTag(item, quote) ? (
+                        <> · {optionalTag(item, quote)}</>
+                      ) : null}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-medium tabular-nums">
@@ -291,12 +317,28 @@ export function PublicQuotePage({ token }: { token: string }) {
                     ? t`Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre.`
                     : t`Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito.`}
                 </p>
+                <QuoteOptionalsChoice
+                  items={quoteItems}
+                  quote={quote}
+                  chosen={chosenOptionals}
+                  onChosenChange={(next) => {
+                    setChosenOptionals(next);
+                    setAcknowledged(false);
+                  }}
+                  currency={order.currency}
+                  disabled={decisionMutation.isPending}
+                />
                 <QuoteAcknowledgement
                   checked={acknowledged}
                   onCheckedChange={setAcknowledged}
                   disabled={decisionMutation.isPending}
-                  total={formatMoney(quote.totalCents, order.currency)}
+                  total={approvedTotal}
                 />
+                {offersOptionals ? (
+                  <p className="text-sm text-pretty">
+                    {approvalQuestion(approvedTotal, chosenItems)}
+                  </p>
+                ) : null}
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                   <Button
                     variant="destructive-outline"
@@ -311,6 +353,9 @@ export function PublicQuotePage({ token }: { token: string }) {
                       decisionMutation.mutate({
                         token,
                         decision: "approved",
+                        optionalItemIds: [...chosenOptionals].sort(
+                          (a, b) => a - b,
+                        ),
                       })
                     }
                     loading={

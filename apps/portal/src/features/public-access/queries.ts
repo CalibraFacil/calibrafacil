@@ -101,6 +101,7 @@ export async function submitQuoteDecision(params: {
   token: string;
   decision: QuoteDecision;
   rejectionReason?: string;
+  optionalItemIds?: number[];
 }): Promise<QuoteDecision> {
   const path =
     params.decision === "approved" ? "approve-quote" : "reject-quote";
@@ -112,7 +113,7 @@ export async function submitQuoteDecision(params: {
         "POST",
         params.decision === "rejected"
           ? { rejectionReason: params.rejectionReason ?? null }
-          : {},
+          : { optionalItemIds: params.optionalItemIds ?? [] },
       ),
     },
   );
