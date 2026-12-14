@@ -13,6 +13,7 @@ import { NavAnchor } from '@/app/shell/nav-anchor'
 import { ActivationChecklist } from '@/features/onboarding/activation-checklist'
 import { useActivationChecklist } from '@/features/onboarding/queries'
 import { buildActivationChecklistView } from '@/features/onboarding/steps'
+import { useChecklistCountry } from '@/features/onboarding/checklist-country'
 
 const setupDismissedStore = createLocalStore<boolean>({
   parse: (raw) => raw === true,
@@ -27,9 +28,10 @@ export function SetupFootStrip({ organizationId }: { organizationId: string }) {
   const key = dismissalKey(organizationId)
   const dismissed = useLocalStore(setupDismissedStore, key)
   const { data } = useActivationChecklist({ enabled: !dismissed })
+  const checklistCountry = useChecklistCountry()
 
   if (dismissed || !data) return null
-  const view = buildActivationChecklistView(data)
+  const view = buildActivationChecklistView(data, checklistCountry)
   if (view.complete) return null
   const next = view.remaining.find((step) => !step.locked)
   const completedCount = view.completedCount

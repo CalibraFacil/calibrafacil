@@ -1,4 +1,3 @@
-import { i18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
 
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -8,7 +7,12 @@ import type { ActivationStepId } from '@calibra-facil/client-runtime'
 import { Button } from '@calibra-facil/ui/button'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
-import { ACTIVATION_STEPS, type ActivationStep } from './steps'
+import { useChecklistCountry } from './checklist-country'
+import {
+  ACTIVATION_STEPS,
+  activationStepCopy,
+  type ActivationStep,
+} from './steps'
 import { pointAt } from './tour'
 
 export function OnboardingStepHint({
@@ -30,12 +34,13 @@ export function OnboardingStepHint({
 
 function StepHint({ definition }: { definition: ActivationStep }) {
   const { pointer } = definition
+  const copy = activationStepCopy(definition, useChecklistCountry())
   const show = pointer
     ? () =>
         pointAt({
           target: pointer.target,
-          title: i18n._(definition.label),
-          description: i18n._(pointer.description),
+          title: copy.label,
+          description: copy.pointer ?? '',
         })
     : undefined
 
@@ -49,9 +54,9 @@ function StepHint({ definition }: { definition: ActivationStep }) {
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-medium">{i18n._(definition.label)}</p>
+        <p className="text-sm font-medium">{copy.label}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-          {i18n._(definition.help)}
+          {copy.help}
         </p>
       </div>
       {show ? (

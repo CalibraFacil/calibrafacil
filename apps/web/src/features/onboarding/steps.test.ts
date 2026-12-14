@@ -149,3 +149,35 @@ describe('onboarding search', () => {
     ).toEqual({ status: 'IN_PROGRESS', page: 2 })
   })
 })
+
+describe('checklist wording by country', () => {
+  const label = (
+    view: ReturnType<typeof buildActivationChecklistView>,
+    id: string,
+  ) => view.steps.find((step) => step.id === id)
+
+  it('keeps the Brazilian wording for a Brazilian laboratory', () => {
+    const view = buildActivationChecklistView(checklist())
+    expect(label(view, 'signingCertificate')?.label).toBe(
+      'Enviar o certificado ICP-Brasil A1',
+    )
+    expect(label(view, 'customer')?.help).toBe(
+      'O CNPJ preenche razão social, endereço e contato.',
+    )
+  })
+
+  it('asks for a signing certificate and names no CNPJ elsewhere', () => {
+    const view = buildActivationChecklistView(checklist(), {
+      brazilianLab: false,
+      icpBrasil: false,
+    })
+    expect(label(view, 'signingCertificate')?.label).toBe(
+      'Adicionar um certificado de assinatura',
+    )
+    expect(label(view, 'organizationProfile')?.help).not.toContain('CNPJ')
+    expect(label(view, 'customer')?.help).not.toContain('CNPJ')
+    expect(label(view, 'firstCertificate')?.blockedBy).toContain(
+      'Adicionar um certificado de assinatura',
+    )
+  })
+})
