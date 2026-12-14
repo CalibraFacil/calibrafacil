@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import {
   buildApprovedJobDetail,
   buildJobDownloadUrlResponse,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 
 import {
@@ -11,6 +12,8 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+
+const JOB_PUBLIC_ID = fixturePublicId(7)
 
 declare global {
   interface Window {
@@ -49,7 +52,7 @@ test.describe('certificate distribution', () => {
       activeOrganization: lab,
     })
     await mockNotifications(page)
-    await routeJson(page, '**/api/jobs/CAL-0007', {
+    await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
       body: buildApprovedJobDetail({
         customerName: 'Cliente Exemplo',
       }),
@@ -59,7 +62,7 @@ test.describe('certificate distribution', () => {
       onRequest: (payload) => downloadRequests.push(payload),
     })
 
-    await page.goto('/dashboard/jobs/CAL-0007')
+    await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}`)
 
     await expect(
       page.getByRole('navigation', { name: 'Trilha' }),

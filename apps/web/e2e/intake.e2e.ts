@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 import {
   labOrganization,
   mockDashboardOrganizations,
   mockLabSession,
   mockNotifications,
 } from './helpers'
+
+const REQUEST_31 = fixturePublicId(31)
 
 const pageOf = (rows: unknown[]) => ({
   data: rows,
@@ -14,6 +17,7 @@ const pageOf = (rows: unknown[]) => ({
 function requestRow(id: number, status: string, submittedAt: string) {
   return {
     id,
+    publicId: fixturePublicId(id),
     status,
     observations: null,
     requestedDueDate: null,
@@ -53,6 +57,7 @@ function orderRow(publicId: string, status: string) {
 function requestDetail(status: string) {
   return {
     id: 31,
+    publicId: REQUEST_31,
     status,
     observations: 'Precisamos até o fim do mês.',
     internalNotes: 'confirmar faixa',
@@ -129,9 +134,12 @@ async function mockIntakeApi(
       ),
     })
   })
-  await page.route('**/api/calibration-requests/31', async (route) => {
-    await route.fulfill({ json: requestDetail(state.requestStatus) })
-  })
+  await page.route(
+    `**/api/calibration-requests/${REQUEST_31}`,
+    async (route) => {
+      await route.fulfill({ json: requestDetail(state.requestStatus) })
+    },
+  )
   await page.route('**/api/services?*', async (route) => {
     await route.fulfill({
       json: {
@@ -148,24 +156,30 @@ async function mockIntakeApi(
       },
     })
   })
-  await page.route('**/api/calibration-requests/31/approve', async (route) => {
-    writes.push({
-      path: 'approve',
-      body: route.request().postDataJSON(),
-    })
-    state.requestStatus = 'APPROVED'
-    await route.fulfill({ json: { success: true } })
-  })
-  await page.route('**/api/calibration-requests/31/convert', async (route) => {
-    writes.push({
-      path: 'convert',
-      body: route.request().postDataJSON(),
-    })
-    await route.fulfill({
-      status: 422,
-      json: { error: 'Serviço sem método publicado' },
-    })
-  })
+  await page.route(
+    `**/api/calibration-requests/${REQUEST_31}/approve`,
+    async (route) => {
+      writes.push({
+        path: 'approve',
+        body: route.request().postDataJSON(),
+      })
+      state.requestStatus = 'APPROVED'
+      await route.fulfill({ json: { success: true } })
+    },
+  )
+  await page.route(
+    `**/api/calibration-requests/${REQUEST_31}/convert`,
+    async (route) => {
+      writes.push({
+        path: 'convert',
+        body: route.request().postDataJSON(),
+      })
+      await route.fulfill({
+        status: 422,
+        json: { error: 'Serviço sem método publicado' },
+      })
+    },
+  )
   return writes
 }
 
@@ -196,7 +210,7 @@ test('Entrada: lanes, keyboard selection and approve-then-convert with a failed 
 
   await list.getByRole('option').first().focus()
   await page.keyboard.press('j')
-  await expect(page).toHaveURL(/item=sol-31/)
+  await expect(page).toHaveURL(new RegExp(`item=sol-${REQUEST_31}`))
   await expect(
     page.getByRole('button', { name: 'Aprovar e converter' }),
   ).toBeEnabled()
@@ -264,7 +278,7 @@ test('Entrada at 390: the selected request opens full width with the notes acros
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openIntakeAsAdmin(page)
-  await page.goto('/dashboard/intake?item=sol-31')
+  await page.goto(`/dashboard/intake?item=sol-${REQUEST_31}`)
   await expect(page.getByText('Precisamos até o fim do mês.')).toBeVisible()
   const notes = page.getByText('Precisamos até o fim do mês.')
   const box = await notes.boundingBox()

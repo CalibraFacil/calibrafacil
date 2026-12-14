@@ -5,6 +5,7 @@ import {
   mockLabSession,
   mockNotifications,
 } from './helpers'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 function jobRow(
   id: number,
@@ -13,6 +14,7 @@ function jobRow(
 ) {
   return {
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     certificateName: null,
     status,

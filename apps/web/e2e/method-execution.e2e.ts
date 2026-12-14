@@ -3,6 +3,7 @@ import {
   buildExecutableJobDetail,
   buildJobMutationResponse,
   buildStandardsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 
 import {
@@ -13,6 +14,8 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+
+const JOB_PUBLIC_ID = fixturePublicId(7)
 
 test.describe('method execution', () => {
   test('submits normalized execution data for review', async ({ page }) => {
@@ -29,13 +32,13 @@ test.describe('method execution', () => {
       activeOrganization: lab,
     })
     await mockNotifications(page)
-    await routeJson(page, '**/api/jobs/CAL-0007', {
+    await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
       body: buildExecutableJobDetail(),
     })
     await routeJson(page, '**/api/standards?*', {
       body: buildStandardsList([]),
     })
-    await routeJson(page, '**/api/jobs/CAL-0007/submit', {
+    await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}/submit`, {
       body: buildJobMutationResponse(
         { status: 'REVIEW' },
         'Calibração enviada para revisão',
@@ -43,7 +46,7 @@ test.describe('method execution', () => {
       onRequest: (payload) => submitRequests.push(payload),
     })
 
-    await page.goto('/dashboard/jobs/CAL-0007/execute')
+    await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}/execute`)
 
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toContainText(

@@ -6,6 +6,7 @@ import {
   buildSimpleMethodSnapshot,
   buildStandard,
   buildStandardsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 import {
   labOrganization,
@@ -15,6 +16,9 @@ import {
   routeJson,
 } from './helpers'
 
+const JOB_PUBLIC_ID = fixturePublicId(7)
+const STANDARD_PUBLIC_ID = fixturePublicId(1)
+
 const SCHEMES = ['light', 'dark'] as const
 
 const TOTAL = 142
@@ -23,6 +27,7 @@ const PAGE_SIZE = 25
 function job(id: number) {
   return {
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     certificateName: null,
     status: id % 3 === 0 ? 'REVIEW' : 'IN_PROGRESS',
@@ -76,6 +81,7 @@ const LONG_NAME =
 function calibrationRequest(id: number) {
   return {
     id,
+    publicId: fixturePublicId(id),
     status: id % 2 === 0 ? 'UNDER_REVIEW' : 'PENDING',
     observations: null,
     requestedDueDate: id % 3 === 0 ? null : '2026-12-20',
@@ -94,6 +100,7 @@ function calibrationRequest(id: number) {
 function standard(id: number) {
   return buildStandard({
     id,
+    publicId: fixturePublicId(id),
     name: id === 2 ? `Conjunto de massas padrão ${LONG_NAME}` : `Massa ${id}`,
     serialNumber: `SN-STD-${id}`,
     certificateNumber: `CERT-${String(id).padStart(4, '0')}`,
@@ -770,18 +777,24 @@ async function openStandardDetail(page: Page) {
     unit: 'g',
     coverageFactor: 2,
   }))
-  await routeJson(page, '**/api/standards/1', {
+  await routeJson(page, `**/api/standards/${STANDARD_PUBLIC_ID}`, {
     body: buildStandard({ certifiedValues }),
   })
-  await routeJson(page, '**/api/standards/1/recall', { body: { data: null } })
-  await routeJson(page, '**/api/standards/1/impacted-certificates*', {
-    body: {
-      data: [],
-      inFlight: [],
-      window: { from: '2026-01-10', to: '2026-12-10' },
-    },
+  await routeJson(page, `**/api/standards/${STANDARD_PUBLIC_ID}/recall`, {
+    body: { data: null },
   })
-  await page.goto('/dashboard/standards/1')
+  await routeJson(
+    page,
+    `**/api/standards/${STANDARD_PUBLIC_ID}/impacted-certificates*`,
+    {
+      body: {
+        data: [],
+        inFlight: [],
+        window: { from: '2026-01-10', to: '2026-12-10' },
+      },
+    },
+  )
+  await page.goto(`/dashboard/standards/${STANDARD_PUBLIC_ID}`)
   const table = page.getByRole('table', { name: 'Valores certificados' })
   await expect(table.locator('tbody tr').nth(1)).toBeVisible()
   return table
@@ -838,7 +851,7 @@ for (const scheme of SCHEMES) {
         media: load + 0.0007,
         erro: 0.0007,
       }))
-      await routeJson(page, '**/api/jobs/CAL-0007', {
+      await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
         body: buildExecutableJobDetail({
           status: 'IN_PROGRESS',
           methodSnapshot: {
@@ -859,7 +872,7 @@ for (const scheme of SCHEMES) {
       await routeJson(page, '**/api/standards?*', {
         body: buildStandardsList([]),
       })
-      await page.goto('/dashboard/jobs/CAL-0007/execute')
+      await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}/execute`)
       await expect(
         page.getByRole('heading', { name: 'CAL-0007' }),
       ).toBeVisible()

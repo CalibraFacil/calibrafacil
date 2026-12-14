@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { buildJobDetail } from '@calibra-facil/contracts/fixtures'
+import {
+  buildJobDetail,
+  fixturePublicId,
+} from '@calibra-facil/contracts/fixtures'
 
 import {
   labOrganization,
@@ -7,6 +10,18 @@ import {
   mockLabSession,
   routeJson,
 } from './helpers'
+
+const JOBS = [
+  { id: 6, code: 'CAL-0006' },
+  { id: 7, code: 'CAL-0007' },
+  { id: 8, code: 'CAL-0008' },
+].map((job) => ({ ...job, publicId: fixturePublicId(job.id) }))
+
+function jobPublicId(code: string): string {
+  const job = JOBS.find((entry) => entry.code === code)
+  if (!job) throw new Error(`no fixture job ${code}`)
+  return job.publicId
+}
 
 const EMPTY_ACTIVITY = {
   data: [],
@@ -21,24 +36,28 @@ test.describe('the record frame on a calibration', () => {
       organizations: [lab],
       activeOrganization: lab,
     })
-    for (const code of ['CAL-0006', 'CAL-0007', 'CAL-0008']) {
-      await routeJson(page, `**/api/jobs/${code}`, {
-        body: buildJobDetail({ jobId: code, status: 'REVIEW' }),
+    for (const job of JOBS) {
+      await routeJson(page, `**/api/jobs/${job.publicId}`, {
+        body: buildJobDetail({
+          id: job.id,
+          publicId: job.publicId,
+          jobId: job.code,
+          status: 'REVIEW',
+        }),
       })
-      await routeJson(page, `**/api/jobs/${code}/activity`, {
+      await routeJson(page, `**/api/jobs/${job.publicId}/activity`, {
         body: EMPTY_ACTIVITY,
       })
     }
-    await page.addInitScript(() => {
-      window.sessionStorage.setItem(
-        'calibra.record-queue',
-        JSON.stringify({
-          kind: 'jobs',
-          label: 'Em revisão',
-          ids: ['CAL-0006', 'CAL-0007', 'CAL-0008'],
-        }),
-      )
-    })
+    await page.addInitScript(
+      (ids) => {
+        window.sessionStorage.setItem(
+          'calibra.record-queue',
+          JSON.stringify({ kind: 'jobs', label: 'Em revisão', ids }),
+        )
+      },
+      JOBS.map((job) => job.publicId),
+    )
   })
 
   test('says where the record sits in the queue it came from, and J moves to the next', async ({
@@ -47,7 +66,7 @@ test.describe('the record frame on a calibration', () => {
     await routeJson(page, '**/api/records/calibration_job/*/comments', {
       body: { data: [] },
     })
-    await page.goto('/dashboard/jobs/CAL-0007')
+    await page.goto(`/dashboard/jobs/${jobPublicId('CAL-0007')}`)
     const bar = page.locator('[data-slot="record-top-bar"]')
     await expect(bar).toContainText('CAL-0007', { timeout: 15_000 })
     await expect(bar).toContainText('2 / 3 em Em revisão')
@@ -59,11 +78,15 @@ test.describe('the record frame on a calibration', () => {
     ).toHaveCount(0)
 
     await page.locator('body').press('j')
-    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0008$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/jobs/${jobPublicId('CAL-0008')}$`),
+    )
     await expect(bar).toContainText('3 / 3 em Em revisão')
 
     await page.locator('body').press('k')
-    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/jobs/${jobPublicId('CAL-0007')}$`),
+    )
   })
 
   test('posts a comment with Ctrl+Enter and shows it as a card', async ({
@@ -99,7 +122,7 @@ test.describe('the record frame on a calibration', () => {
         })
       },
     )
-    await page.goto('/dashboard/jobs/CAL-0007')
+    await page.goto(`/dashboard/jobs/${jobPublicId('CAL-0007')}`)
     const box = page.getByRole('textbox', { name: 'Comentário' })
     await expect(box).toBeVisible({ timeout: 15_000 })
     await box.fill('  Conferido contra o certificado do padrão.  ')

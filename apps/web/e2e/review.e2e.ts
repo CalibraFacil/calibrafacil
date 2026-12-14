@@ -4,6 +4,7 @@ import {
   buildJobDetail,
   buildJobMutationResponse,
   buildJobsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 import {
   labOrganization,
@@ -32,6 +33,7 @@ function row(id: number, asset: string, updatedAt: string) {
   return {
     ...base,
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     status: 'REVIEW',
     assetId: 100 + id,
@@ -66,17 +68,17 @@ async function mockReviewApi(
     if (status === 'RENDER_FAILED') return route.fulfill({ json: pageOf([]) })
     return route.fulfill({ json: pageOf([]) })
   })
-  await page.route(/\/api\/jobs\/CAL-2026-012[23](\?.*)?$/, async (route) => {
-    const code = decodeURIComponent(
-      decodeURIComponent(
-        new URL(route.request().url()).pathname.split('/').pop() ?? '',
-      ),
-    )
-    const first = code === FIRST.jobId
+  const detailPath = new RegExp(
+    `/api/jobs/(${FIRST.publicId}|${SECOND.publicId})(\\?.*)?$`,
+  )
+  await page.route(detailPath, async (route) => {
+    const publicId = new URL(route.request().url()).pathname.split('/').pop()
+    const first = publicId === FIRST.publicId
     const source = first ? FIRST : SECOND
     await route.fulfill({
       json: buildJobDetail({
         id: source.id,
+        publicId: source.publicId,
         jobId: source.jobId,
         status: first ? state.firstStatus : 'REVIEW',
         assetId: source.assetId,

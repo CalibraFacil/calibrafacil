@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import {
   buildExecutableJobDetail,
   buildStandardsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 
 import {
@@ -11,6 +12,8 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+
+const JOB_PUBLIC_ID = fixturePublicId(7)
 
 async function openBench(page: Page) {
   const lab = labOrganization({
@@ -34,14 +37,14 @@ async function openBench(page: Page) {
     activeOrganization: lab,
   })
   await mockNotifications(page)
-  await routeJson(page, '**/api/jobs/CAL-0007', {
+  await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
     body: buildExecutableJobDetail(),
   })
   await routeJson(page, '**/api/standards?*', {
     body: buildStandardsList([]),
   })
 
-  await page.goto('/dashboard/jobs/CAL-0007/execute')
+  await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}/execute`)
   await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible({
     timeout: 15_000,
   })

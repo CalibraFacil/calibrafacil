@@ -6,6 +6,9 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
+
+const REQUEST_77 = fixturePublicId(77)
 
 const emptyPage = {
   data: [],
@@ -215,11 +218,15 @@ test('Registrar solicitação: the lab logs a phone or e-mail request and lands 
   await page.route('**/api/calibration-requests', async (route) => {
     if (route.request().method() !== 'POST') return route.abort()
     posted.push(route.request().postDataJSON())
-    await route.fulfill({ status: 201, json: { id: 77, status: 'PENDING' } })
+    await route.fulfill({
+      status: 201,
+      json: { id: 77, publicId: REQUEST_77, status: 'PENDING' },
+    })
   })
-  await routeJson(page, '**/api/calibration-requests/77', {
+  await routeJson(page, `**/api/calibration-requests/${REQUEST_77}`, {
     body: {
       id: 77,
+      publicId: REQUEST_77,
       status: 'PENDING',
       channel: 'email',
       observations: 'Pedido da Joana',
@@ -279,5 +286,5 @@ test('Registrar solicitação: the lab logs a phone or e-mail request and lands 
     observations: 'Pedido da Joana',
     deliveryMethod: 'dropoff',
   })
-  await expect(page).toHaveURL(/\/dashboard\/requests\/77/)
+  await expect(page).toHaveURL(new RegExp(`/dashboard/requests/${REQUEST_77}`))
 })

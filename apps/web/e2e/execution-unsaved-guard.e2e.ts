@@ -3,6 +3,7 @@ import {
   buildExecutableJobDetail,
   buildJobMutationResponse,
   buildStandardsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 
 import {
@@ -12,6 +13,8 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+
+const JOB_PUBLIC_ID = fixturePublicId(7)
 
 const DRAFT_KEY = 'calibra:execution-draft:v1:lab-1:7:user-1'
 
@@ -28,17 +31,17 @@ async function openExecutionPage(page: Page) {
     activeOrganization: lab,
   })
   await mockNotifications(page)
-  await routeJson(page, '**/api/jobs/CAL-0007', {
+  await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
     body: buildExecutableJobDetail(),
   })
   await routeJson(page, '**/api/standards?*', {
     body: buildStandardsList([]),
   })
-  await routeJson(page, '**/api/jobs/CAL-0007/execute', {
+  await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}/execute`, {
     body: buildJobMutationResponse({ status: 'DRAFT' }),
   })
 
-  await page.goto('/dashboard/jobs/CAL-0007/execute')
+  await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}/execute`)
   await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible({
     timeout: 15_000,
   })
@@ -61,9 +64,11 @@ test.describe('execution unsaved-readings guard', () => {
       .getByRole('button', { name: /Sair/ })
 
     await exit.click()
-    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/jobs/${JOB_PUBLIC_ID}$`),
+    )
 
-    await page.goto('/dashboard/jobs/CAL-0007/execute')
+    await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}/execute`)
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible({
       timeout: 15_000,
     })
@@ -86,7 +91,9 @@ test.describe('execution unsaved-readings guard', () => {
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Sair sem salvar' })
       .click()
-    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/jobs/${JOB_PUBLIC_ID}$`),
+    )
   })
 
   test('arms the browser beforeunload prompt only while dirty', async ({

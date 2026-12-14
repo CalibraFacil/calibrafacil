@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { buildJobDetail } from '@calibra-facil/contracts/fixtures'
+import {
+  buildJobDetail,
+  fixturePublicId,
+} from '@calibra-facil/contracts/fixtures'
 
 import {
   labOrganization,
@@ -7,6 +10,8 @@ import {
   mockLabSession,
   routeJson,
 } from './helpers'
+
+const JOB_PUBLIC_ID = fixturePublicId(7)
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -150,7 +155,7 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
       organizations: [lab],
       activeOrganization: lab,
     })
-    await routeJson(page, '**/api/jobs/CAL-0007', {
+    await routeJson(page, `**/api/jobs/${JOB_PUBLIC_ID}`, {
       body: buildJobDetail({
         status: 'REVIEW',
         allowedActions: {
@@ -164,7 +169,7 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
         },
       }),
     })
-    await page.goto('/dashboard/jobs/CAL-0007')
+    await page.goto(`/dashboard/jobs/${JOB_PUBLIC_ID}`)
     await expect(
       page.getByRole('navigation', { name: 'Trilha' }),
     ).toContainText('CAL-0007', { timeout: 15_000 })
@@ -193,7 +198,9 @@ test.describe('the calibration record on a phone: the decision bar keeps the rea
     await expect(note).toContainText('outro aprovador deve liberar')
     await expect(note).toBeInViewport()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/jobs/${JOB_PUBLIC_ID}$`),
+    )
   })
 
   test('a tapped locked stage keeps the open stage and shows what unlocks it', async ({
