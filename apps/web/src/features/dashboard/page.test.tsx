@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from 'react'
 import {
   buildDashboardRequestProgress,
+  fixturePublicId,
   buildDashboardRequestProgressData,
   buildDashboardStats,
   buildDashboardWorkload,
@@ -424,7 +425,9 @@ describe('Meu trabalho, operador', () => {
     const row = (
       await within(requests).findByText('Laticínios Coxilha Branca')
     ).closest('a')
-    expect(row?.getAttribute('href')).toBe('#/dashboard/requests/7')
+    expect(row?.getAttribute('href')).toBe(
+      `#/dashboard/requests/${fixturePublicId(7)}`,
+    )
     expect(row?.textContent).toContain('1 de 4')
     expect(row?.textContent).toContain('Atrasada')
     expect(row?.textContent).toContain('1 calibração atrasada')

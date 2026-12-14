@@ -101,7 +101,7 @@ export function RequestProgressSection({
                 <li key={request.id}>
                   <Link
                     to="/dashboard/requests/$id"
-                    params={{ id: String(request.id) }}
+                    params={{ id: request.publicId }}
                     preload="intent"
                     className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 outline-none sm:grid-cols-[auto_minmax(0,1fr)_auto] transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                   >

@@ -387,7 +387,7 @@ export function ClientOverviewTab({ id }: { id: string }) {
                     code={
                       <Link
                         to="/dashboard/requests/$id"
-                        params={{ id: String(request.id) }}
+                        params={{ id: request.publicId }}
                         className="font-sans text-link text-sm hover:underline"
                       >
                         {t`Solicitação nº ${requestId}`}

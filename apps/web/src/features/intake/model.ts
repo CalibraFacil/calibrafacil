@@ -94,7 +94,7 @@ export function requestToRow(
 ): IntakeRow {
   const since = requestStageSince(row)
   return {
-    key: intakeItemKey({ kind: 'request', id: String(row.id) }),
+    key: intakeItemKey({ kind: 'request', id: row.publicId }),
     kind: 'request',
     code: `#${row.id}`,
     customer: row.customerName,

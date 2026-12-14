@@ -23,6 +23,7 @@ export type CalibrationRequestStatus = z.infer<
 
 const calibrationRequestListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: calibrationRequestStatusSchema,
   channel: CalibrationRequestChannelSchema.default("portal"),
   observations: nullableString,
@@ -60,6 +61,7 @@ const calibrationRequestItemSchema = z.object({
   assetTypeId: nullableNumber,
   assetTypeName: nullableString,
   convertedJobId: nullableNumber,
+  convertedJobPublicId: nullableString,
   convertedJobCode: nullableString,
   convertedJobStatus: nullableString,
   convertedServiceName: nullableString,
@@ -70,6 +72,7 @@ export type CalibrationRequestItem = z.infer<
 
 export const calibrationRequestDetailSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: calibrationRequestStatusSchema,
   channel: CalibrationRequestChannelSchema.default("portal"),
   observations: nullableString,
@@ -85,6 +88,7 @@ export const calibrationRequestDetailSchema = z.object({
   rejectionReason: nullableString,
   convertedAt: nullableString,
   customerId: z.number(),
+  customerPublicId: z.string(),
   customerName: z.string(),
   submittedBy: z.string(),
   submittedByName: nullableString,
@@ -106,6 +110,7 @@ const successSchema = z.object({ success: z.literal(true) });
 
 export const calibrationRequestCreateResponseSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: calibrationRequestStatusSchema,
 });
 
@@ -115,6 +120,7 @@ const convertResponseSchema = z.object({
     z.object({
       requestItemId: z.number(),
       jobId: z.number(),
+      jobPublicId: z.string(),
       jobCode: z.string(),
       status: z.string(),
     }),

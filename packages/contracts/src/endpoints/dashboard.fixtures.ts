@@ -1,3 +1,4 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type {
   DashboardJob,
   DashboardRequestProgress,
@@ -96,7 +97,8 @@ export function buildDashboardRequestProgress(
   overrides: Partial<DashboardRequestProgress> = {},
 ): DashboardRequestProgress {
   return {
-    id: 1,
+    id: overrides.id ?? 1,
+    publicId: fixturePublicId(overrides.id ?? 1),
     customerName: "Metalúrgica Alfa Ltda",
     requestedDueDate: null,
     convertedAt: "2026-02-01T12:00:00.000Z",

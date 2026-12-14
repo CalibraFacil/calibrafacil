@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 import type { CalibrationRequestListItem } from '@/features/requests/types'
 import type { ServiceOrderListItem } from '@/features/service-orders/types'
@@ -18,7 +19,8 @@ function request(
   overrides: Partial<CalibrationRequestListItem> = {},
 ): CalibrationRequestListItem {
   return {
-    id: 31,
+    id: overrides.id ?? 31,
+    publicId: fixturePublicId(overrides.id ?? 31),
     status: 'PENDING',
     channel: 'portal',
     observations: null,
@@ -67,7 +69,7 @@ describe('Entrada rows', () => {
       NOW,
     )
     expect(row).toMatchObject({
-      key: 'sol-31',
+      key: `sol-${fixturePublicId(31)}`,
       kind: 'request',
       code: '#31',
       customer: 'Acme',
@@ -166,6 +168,10 @@ describe('Entrada rows', () => {
         NOW,
       ),
     ])
-    expect(rows.map((row) => row.key)).toEqual(['os-pub7', 'sol-2', 'sol-1'])
+    expect(rows.map((row) => row.key)).toEqual([
+      'os-pub7',
+      `sol-${fixturePublicId(2)}`,
+      `sol-${fixturePublicId(1)}`,
+    ])
   })
 })

@@ -1,3 +1,5 @@
+import { isRecordPublicId } from '@calibra-facil/shared/route-identifiers'
+
 import {
   isIntakeLaneId,
   isIntakeTypeFilter,
@@ -29,7 +31,9 @@ export function parseIntakeItemKey(value: unknown): IntakeItemRef | null {
   if (typeof value !== 'string') return null
   if (value.startsWith(REQUEST_PREFIX)) {
     const id = value.slice(REQUEST_PREFIX.length)
-    return /^\d+$/.test(id) ? { kind: 'request', id } : null
+    return /^\d+$/.test(id) || isRecordPublicId(id)
+      ? { kind: 'request', id }
+      : null
   }
   if (value.startsWith(SERVICE_ORDER_PREFIX)) {
     const publicId = value.slice(SERVICE_ORDER_PREFIX.length)

@@ -137,7 +137,7 @@ export function RequestCreateDialog({
       onOpenChange(false)
       void navigate({
         to: '/dashboard/requests/$id',
-        params: { id: String(id) },
+        params: { id: result.publicId },
       })
     },
     onError: (error) => toast.error(error.message),

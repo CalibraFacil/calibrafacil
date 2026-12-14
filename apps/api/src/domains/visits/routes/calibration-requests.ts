@@ -43,6 +43,7 @@ const converterUser = alias(user, "calibrationRequestConverter");
 type ConvertedRequestJob = {
   requestItemId: number;
   jobId: number;
+  jobPublicId: string;
   jobCode: string;
   status: string;
   technicianId: string | null;
@@ -75,6 +76,7 @@ async function getRequestItems(
       assetTypeId: asset.assetTypeId,
       assetTypeName: assetType.name,
       convertedJobId: calibrationRequestItem.convertedJobId,
+      convertedJobPublicId: calibrationJob.publicId,
       convertedJobCode: calibrationJob.jobId,
       convertedJobStatus: calibrationJob.status,
       convertedServiceName: service.name,
@@ -105,6 +107,7 @@ async function getRequestDetail(
   const [request] = await o
     .select({
       id: calibrationRequest.id,
+      publicId: calibrationRequest.publicId,
       status: calibrationRequest.status,
       channel: calibrationRequest.channel,
       observations: calibrationRequest.observations,
@@ -120,6 +123,7 @@ async function getRequestDetail(
       rejectionReason: calibrationRequest.rejectionReason,
       convertedAt: calibrationRequest.convertedAt,
       customerId: calibrationRequest.customerId,
+      customerPublicId: customer.publicId,
       customerName: customer.name,
       submittedBy: calibrationRequest.submittedBy,
       submittedByName: submitterUser.name,
@@ -214,6 +218,7 @@ mount(
       const requests = await o
         .select({
           id: calibrationRequest.id,
+          publicId: calibrationRequest.publicId,
           status: calibrationRequest.status,
           channel: calibrationRequest.channel,
           observations: calibrationRequest.observations,
@@ -392,7 +397,11 @@ mount(
       },
     );
 
-    return { id: created.id, status: created.status };
+    return {
+      id: created.id,
+      publicId: created.publicId,
+      status: created.status,
+    };
   },
 );
 
@@ -788,6 +797,7 @@ mount(
           createdJobs.push({
             requestItemId: requestItem.id,
             jobId: newJob.id,
+            jobPublicId: newJob.publicId,
             jobCode: newJob.jobId,
             status: newJob.status,
             technicianId: newJob.technicianId,

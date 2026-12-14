@@ -150,7 +150,7 @@ export function useIntakeLaneRows({
     for (const item of data.data) {
       if (read.source === 'request') {
         if ('itemCount' in item) rows.push(requestToRow(item, now))
-      } else if ('publicId' in item) {
+      } else if ('serviceOrderNumber' in item) {
         rows.push(serviceOrderToRow(item))
       }
     }

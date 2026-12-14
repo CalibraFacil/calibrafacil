@@ -159,6 +159,7 @@ export async function loadRequestProgress(
   const rows = await o
     .select({
       id: calibrationRequest.id,
+      publicId: calibrationRequest.publicId,
       customerName: customer.name,
       requestedDueDate: calibrationRequest.requestedDueDate,
       convertedAt: calibrationRequest.convertedAt,
@@ -194,6 +195,7 @@ export async function loadRequestProgress(
   const requests = rows
     .map((row) => ({
       id: row.id,
+      publicId: row.publicId,
       customerName: row.customerName,
       requestedDueDate: row.requestedDueDate
         ? calendarDateKey(new Date(row.requestedDueDate))
