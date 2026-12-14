@@ -1,7 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type { ShortcutBinding } from "../lib/shortcuts";
 import { cn } from "../lib/utils";
+import { Button } from "./button";
+import { ShortcutKeys } from "./shortcuts";
 
 const emptyMediaVariants = cva(
   "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -150,12 +153,56 @@ export function EmptyContent({
   );
 }
 
+export type EmptyStateAction = {
+  label: ReactNode;
+  onClick?: () => void;
+  render?: ReactElement;
+  shortcut?: ShortcutBinding;
+  disabled?: boolean;
+};
+
+function EmptyStateButton({
+  action,
+  variant,
+  size,
+}: {
+  action: EmptyStateAction;
+  variant: "default" | "outline";
+  size: "default" | "sm";
+}): ReactElement {
+  return (
+    <Button
+      type={action.render ? undefined : "button"}
+      variant={variant}
+      size={size === "sm" ? "sm" : "default"}
+      onClick={action.onClick}
+      disabled={action.disabled}
+      {...(action.render ? { render: action.render } : {})}
+    >
+      {action.label}
+      {action.shortcut ? (
+        <ShortcutKeys
+          aria-hidden
+          binding={action.shortcut}
+          className={cn(
+            "ms-1 -me-1",
+            variant === "default" &&
+              "text-primary-foreground/72 [&_[data-slot=kbd]]:bg-primary-foreground/16 [&_[data-slot=kbd]]:text-primary-foreground",
+          )}
+        />
+      ) : null}
+    </Button>
+  );
+}
+
 export function EmptyState({
   icon: Icon,
   title,
   titleAs,
   description,
   actions,
+  primaryAction,
+  secondaryAction,
   size = "default",
   className,
   ...props
@@ -165,8 +212,30 @@ export function EmptyState({
   titleAs?: EmptyTitleElement;
   description?: ReactNode;
   actions?: ReactNode;
+  primaryAction?: EmptyStateAction;
+  secondaryAction?: EmptyStateAction;
   size?: "default" | "sm";
 }): ReactElement {
+  const formulaActions =
+    primaryAction || secondaryAction ? (
+      <>
+        {primaryAction ? (
+          <EmptyStateButton
+            action={primaryAction}
+            variant="default"
+            size={size}
+          />
+        ) : null}
+        {secondaryAction ? (
+          <EmptyStateButton
+            action={secondaryAction}
+            variant="outline"
+            size={size}
+          />
+        ) : null}
+      </>
+    ) : null;
+  const allActions = actions ?? formulaActions;
   return (
     <Empty
       data-size={size}
@@ -186,9 +255,9 @@ export function EmptyState({
           <EmptyDescription>{description}</EmptyDescription>
         ) : null}
       </EmptyHeader>
-      {actions ? (
+      {allActions ? (
         <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-          {actions}
+          {allActions}
         </EmptyContent>
       ) : null}
     </Empty>
