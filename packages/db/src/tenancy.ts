@@ -64,6 +64,11 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "service_fiscal_code",
 ];
 
+export const ORG_ID_UNIQUES_ADDED_AFTER_0118: readonly string[] = [
+  "customer_id_lab_org_uidx",
+  "supplier_id_org_uidx",
+];
+
 export type OrganizationBackfill = {
   table: string;
   column: string;
