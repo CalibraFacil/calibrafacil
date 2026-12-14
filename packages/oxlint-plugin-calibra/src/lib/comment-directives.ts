@@ -6,6 +6,7 @@ const COMMENT_EXEMPT_PATHS: readonly RegExp[] = [
   /(^|\/)\.env\.example$/,
   /\.gen\.[cm]?[jt]sx?$/,
   /\.generated\.[^/]+$/,
+  /(^|\/)__golden__\//,
 ];
 
 export function isCommentExemptPath(path: string): boolean {

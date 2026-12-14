@@ -138,6 +138,17 @@ describe("comment exemptions", () => {
       isCommentExemptPath("apps/web/src/features/methods/validation/x.ts"),
     ).toBe(false);
   });
+
+  it("exempts golden files, whose bytes pin a rendered output", () => {
+    expect(
+      isCommentExemptPath(
+        "packages/jobs-core/src/certificate/__golden__/pt-BR/amendment-current.html",
+      ),
+    ).toBe(true);
+    expect(
+      isCommentExemptPath("packages/jobs-core/src/certificate/golden.ts"),
+    ).toBe(false);
+  });
 });
 
 describe("comment directive allowlist", () => {

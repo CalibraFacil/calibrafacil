@@ -24,13 +24,14 @@ test("other .env files are stripped", () => {
   assert.equal(text, "PORT=3000\n");
 });
 
-test("the math engine, its validation dossiers and generated files are left alone", () => {
+test("the math engine, its validation dossiers, generated and golden files are left alone", () => {
   for (const file of [
     "packages/math-engine/src/index.ts",
     "packages/math-engine/scripts/statistics-reference.py",
     "validation/math-engine/v0.6.0/dossier.tex",
     "apps/web/src/routeTree.gen.ts",
     "packages/signing/src/trust-store.generated.ts",
+    "packages/jobs-core/src/certificate/__golden__/pt-BR/amendment-current.html",
   ]) {
     assert.equal(excluded(file), true, file);
   }
