@@ -401,14 +401,9 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
         ? optionalTrimmed(draft.accreditationBody)
         : undefined,
     accreditationActive: draft.accreditationActive,
-    accreditationValidFrom: dateInputToIso(
-      draft.accreditationValidFrom,
-      'start',
-    ),
-    accreditationValidUntil: dateInputToIso(
-      draft.accreditationValidUntil,
-      'end',
-    ),
+    // Calendar days travel as the day ("2027-03-01"); "" clears the bound.
+    accreditationValidFrom: draft.accreditationValidFrom.trim(),
+    accreditationValidUntil: draft.accreditationValidUntil.trim(),
     permissionariaAuthorizationNumber: optionalTrimmed(
       draft.permissionariaAuthorizationNumber,
     ),

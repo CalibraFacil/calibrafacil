@@ -17,7 +17,6 @@ import {
   QUANTITY_KIND_OPTIONS_PT,
   type QuantityKind,
 } from '@calibra-facil/shared'
-import { dateInputToIso } from '@/features/settings/organization-model'
 import { formatLocalDay } from '@calibra-facil/shared/format'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 
@@ -117,12 +116,9 @@ export function buildScopeLinePayload(
     cmcB,
     cmcUnit: form.cmcUnit,
     description: form.description.trim() || null,
-    validFrom: form.validFrom
-      ? dateInputToIso(format(form.validFrom, 'yyyy-MM-dd'), 'start') || null
-      : null,
-    validUntil: form.validUntil
-      ? dateInputToIso(format(form.validUntil, 'yyyy-MM-dd'), 'end') || null
-      : null,
+    // Calendar days travel as the day ("2026-10-15").
+    validFrom: form.validFrom ? format(form.validFrom, 'yyyy-MM-dd') : null,
+    validUntil: form.validUntil ? format(form.validUntil, 'yyyy-MM-dd') : null,
   }
 
   const parsed = AccreditedScopeLineSchema.safeParse(candidate)

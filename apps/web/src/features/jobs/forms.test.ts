@@ -13,7 +13,8 @@ describe('job feature forms', () => {
       assetId: 20,
       serviceId: 30,
       technicianId: 'tech-1',
-      dueDate: new Date('2026-05-20T00:00:00.000Z'),
+      // A date picker hands over local midnight of the day chosen.
+      dueDate: new Date(2026, 4, 20),
     })
 
     expect(result).toEqual({
@@ -22,7 +23,7 @@ describe('job feature forms', () => {
         assetId: 20,
         serviceId: 30,
         technicianId: 'tech-1',
-        dueDate: '2026-05-20T00:00:00.000Z',
+        dueDate: '2026-05-20',
       },
     })
   })

@@ -1,5 +1,6 @@
 // Tables of the "quality" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
+import { calendarDate } from "../calendar-date";
 import type {
   SpcStatus,
   PtOverallStatus,
@@ -117,8 +118,8 @@ export const accreditedScopeLine = pgTable(
     description: text("description"),
     // Vigência window of this scope line; null bounds impose no constraint
     // (mirrors organization-level accreditation vigência).
-    validFrom: timestamp("valid_from"),
-    validUntil: timestamp("valid_until"),
+    validFrom: calendarDate("valid_from"),
+    validUntil: calendarDate("valid_until"),
     // Audit
     updatedBy: text("updated_by").references(() => user.id),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -246,7 +247,7 @@ export const correctiveAction = pgTable(
     // Description
     title: text("title").notNull().default(""),
     description: text("description").notNull().default(""),
-    detectionDate: timestamp("detection_date"),
+    detectionDate: calendarDate("detection_date"),
 
     // Classification
     type: text("type")
@@ -275,7 +276,7 @@ export const correctiveAction = pgTable(
     // Responsible person
     responsibleId: text("responsible_id").references(() => user.id),
     // Target date for completion
-    dueDate: timestamp("due_date"),
+    dueDate: calendarDate("due_date"),
 
     // Implementation tracking
     implementationEvidence: text("implementation_evidence"),
@@ -573,7 +574,7 @@ export const personnelCompetence = pgTable(
       .default("REQUESTED")
       .notNull(),
     qualifiedAt: timestamp("qualified_at"),
-    expiresAt: timestamp("expires_at"),
+    expiresAt: calendarDate("expires_at"),
     certificateR2Key: text("certificate_r2_key"),
     certificateFileName: text("certificate_file_name"),
     notes: text("notes"),
@@ -649,8 +650,8 @@ export const trainingRecord = pgTable(
     status: text("status").$type<TrainingStatus>().default("planned").notNull(),
     provider: text("provider"),
     description: text("description"),
-    startDate: timestamp("start_date").notNull(),
-    endDate: timestamp("end_date"),
+    startDate: calendarDate("start_date").notNull(),
+    endDate: calendarDate("end_date"),
     hoursCompleted: integer("hours_completed"),
     certificateR2Key: text("certificate_r2_key"),
     certificateFileName: text("certificate_file_name"),
@@ -933,8 +934,8 @@ export const proficiencyTest = pgTable(
       onDelete: "restrict",
     }),
 
-    registrationDate: timestamp("registration_date"),
-    participationDate: timestamp("participation_date"),
+    registrationDate: calendarDate("registration_date"),
+    participationDate: calendarDate("participation_date"),
     resultReportedAt: timestamp("result_reported_at"),
 
     results: jsonb("results").$type<PtResultPoint[]>(),
@@ -988,7 +989,7 @@ export const ptPlanItem = pgTable(
 
     // Denormalized from satisfactory rounds; drives due-date alerts
     lastSatisfactoryAt: timestamp("last_satisfactory_at"),
-    nextDueAt: timestamp("next_due_at"),
+    nextDueAt: calendarDate("next_due_at"),
 
     // Audit
     createdBy: text("created_by")

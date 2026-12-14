@@ -275,9 +275,8 @@ export function NewRequestPage({
     createMutation.mutate({
       assetIds: selectedAssets.map((asset) => asset.id),
       observations: observations || undefined,
-      requestedDueDate: requestedDueDate
-        ? new Date(`${requestedDueDate}T12:00:00`).toISOString()
-        : undefined,
+      // Calendar days travel as the day ("2026-10-15").
+      requestedDueDate: requestedDueDate || undefined,
       deliveryMethod,
       invoiceRemittanceNumber: isCarrier ? nfNumber || undefined : undefined,
       invoiceRemittanceKey: isCarrier ? nfKeyDigits || undefined : undefined,
@@ -289,9 +288,7 @@ export function NewRequestPage({
       onsiteAddress:
         isOnsite && hasOnsiteAddress ? onsiteAddressPayload : undefined,
       preferredVisitDate:
-        isOnsite && preferredVisitDate
-          ? new Date(`${preferredVisitDate}T12:00:00`).toISOString()
-          : undefined,
+        isOnsite && preferredVisitDate ? preferredVisitDate : undefined,
     });
   }
 

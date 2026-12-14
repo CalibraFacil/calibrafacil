@@ -7,7 +7,7 @@ import type {
 } from './types'
 import { COMPETENCE_MACHINE } from '@calibra-facil/schemas/machines'
 import { dateOnlyDaysBetween } from '@calibra-facil/shared/calendar-date'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export const COMPETENCE_WORKFLOW_STEPS: CompetenceStatus[] = [
@@ -54,8 +54,12 @@ export type CreateTrainingRecordDraft = {
   endDate: string
 }
 
+/**
+ * A competence or training day (a `date`: the expiry, the training's start
+ * and end), or the qualification moment, on the laboratory's day.
+ */
 export function formatCompetenceDate(dateString: string | null | undefined) {
-  return formatInstant(dateString, 'date', { empty: '-' })
+  return formatCalendarDate(dateString, 'date', { empty: '-' })
 }
 
 export function getTodayDateInputValue(now = new Date()) {
@@ -65,11 +69,11 @@ export function getTodayDateInputValue(now = new Date()) {
   return `${year}-${month}-${day}`
 }
 
-// A date field ("2026-05-20") names a day on the user's own calendar, and the
-// screens read dates back in the browser's zone: so it is local midnight.
-// `new Date("2026-05-20")` would be UTC midnight, the evening before in Brazil.
+// A date field ("2026-05-20") names a calendar day and travels as that day:
+// the API stores it in a `date` column. Local midnight would be the previous
+// UTC day anywhere east of UTC (Lisbon, Berlin, Kolkata, Auckland).
 function toISOStringFromDateInput(value: string) {
-  return new Date(`${value}T00:00:00`).toISOString()
+  return value.trim()
 }
 
 export function isTrainingType(value: string): value is TrainingType {

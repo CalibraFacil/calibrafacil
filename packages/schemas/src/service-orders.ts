@@ -11,6 +11,7 @@ import {
   SERVICE_ORDER_STATUSES,
 } from "@calibra-facil/shared";
 import { z } from "zod";
+import { calendarDayInputSchema } from "./calendar-day";
 import { queryFlag } from "./query-flag";
 const nullableText = z.string().trim().max(5000).optional().nullable();
 const moneyCents = z.coerce.number().int().min(0).max(999999999);
@@ -78,7 +79,8 @@ const ServiceOrderInputBaseSchema = z.object({
   internalNotes: nullableText,
   clientVisibleNotes: nullableText,
   evaluationFeeCents: moneyCents.default(0),
-  warrantyUntil: z.string().datetime().optional().nullable(),
+  /** A calendar day ("2026-10-15"). */
+  warrantyUntil: calendarDayInputSchema.optional().nullable(),
   warrantyTerms: nullableText,
   // When the technician actually started the service/budget work (not auto-set).
   serviceStartedAt: z.string().datetime().optional().nullable(),
@@ -162,7 +164,8 @@ const ServiceOrderPricedItemSchema = z.object({
   unitPriceCents: signedMoneyCents,
   taxable: z.boolean().default(true),
   warrantyCovered: z.boolean().default(false),
-  warrantyUntil: z.string().datetime().optional().nullable(),
+  /** A calendar day ("2026-10-15"). */
+  warrantyUntil: calendarDayInputSchema.optional().nullable(),
   warrantyTerms: nullableText,
   notes: nullableText,
 });
@@ -337,7 +340,8 @@ export const CloseServiceOrderSchema = z.object({
   closingReason: ServiceOrderClosingReasonSchema,
   notes: nullableText,
   createBillingDocument: z.boolean().default(false),
-  dueDate: z.string().datetime().optional(),
+  /** A calendar day ("2026-10-15"). */
+  dueDate: calendarDayInputSchema.optional(),
 });
 
 export const CancelServiceOrderSchema = z.object({

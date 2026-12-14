@@ -7,6 +7,11 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { invalid } from "../../../lib/domain-errors";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
+import {
+  calendarDateKey,
+  labCalendarDayKey,
+} from "@calibra-facil/shared/calendar-date";
 import { isAssignableTechnician } from "../../../lib/tenant-refs";
 
 type Reader = Pick<OrgExecutor, "select">;
@@ -108,7 +113,14 @@ async function competenceHeld(
     .limit(1);
 
   if (!active) return false;
-  return !active.expiresAt || active.expiresAt >= params.performedAt;
+  if (!active.expiresAt) return true;
+  // The competence is valid through its expiry DAY: work done on that day, at
+  // any hour, is covered (both read as the laboratory's days).
+  const timeZone = await readLabTimeZone(reader, params.organizationId);
+  return (
+    calendarDateKey(active.expiresAt, timeZone) >=
+    labCalendarDayKey(params.performedAt, timeZone)
+  );
 }
 
 /**

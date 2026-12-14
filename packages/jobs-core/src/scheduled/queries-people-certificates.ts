@@ -1,5 +1,8 @@
 import { type OrgSession } from "../pdf-render.js";
-import { LAB_TODAY_OF_SWEPT_LAB_SQL as TODAY } from "./shared.js";
+import {
+  LAB_TODAY_OF_SWEPT_LAB_SQL as TODAY,
+  LAB_ZONE_OF_SWEPT_LAB_SQL,
+} from "./shared.js";
 import {
   type AccreditationExpiringRow,
   type AccreditedScopeLineExpiringRow,
@@ -29,13 +32,13 @@ export async function checkCompetencesExpiring(
       pc.scope_description,
       pc.organization_id,
       pc.expires_at,
-      EXTRACT(DAY FROM pc.expires_at - CURRENT_DATE)::int as days_until_expiry
+      (pc.expires_at - ${TODAY})::int as days_until_expiry
     FROM personnel_competence pc
     JOIN "user" u ON pc.user_id = u.id
     WHERE pc.status = 'ACTIVE'
       AND pc.deleted_at IS NULL
       AND pc.expires_at IS NOT NULL
-      AND pc.expires_at BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+      AND pc.expires_at BETWEEN ${TODAY} AND ${TODAY} + 30
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'competence'
@@ -75,13 +78,13 @@ export async function checkCompetencesExpired(
       pc.scope_description,
       pc.organization_id,
       pc.expires_at,
-      EXTRACT(DAY FROM CURRENT_DATE - pc.expires_at)::int as days_expired
+      (${TODAY} - pc.expires_at)::int as days_expired
     FROM personnel_competence pc
     JOIN "user" u ON pc.user_id = u.id
     WHERE pc.status = 'ACTIVE'
       AND pc.deleted_at IS NULL
       AND pc.expires_at IS NOT NULL
-      AND pc.expires_at < CURRENT_DATE
+      AND pc.expires_at < ${TODAY}
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'competence'
@@ -106,6 +109,9 @@ export async function checkCompetencesExpired(
  * Duplicate prevention: each visit is reminded once per 3-day window, so a
  * visit confirmed far ahead still gets exactly one heads-up as it approaches.
  */
+// The laboratory day a visit is scheduled on (`scheduled_at` is a timestamptz).
+const VISIT_DAY = `(v.scheduled_at AT TIME ZONE ${LAB_ZONE_OF_SWEPT_LAB_SQL})::date`;
+
 export async function checkVisitsDueSoon(
   lab: OrgSession,
   offset = 0,
@@ -117,11 +123,11 @@ export async function checkVisitsDueSoon(
       v.id,
       v.organization_id,
       v.scheduled_at,
-      (v.scheduled_at::date - CURRENT_DATE)::int as days_until_visit
+      (${VISIT_DAY} - ${TODAY})::int as days_until_visit
     FROM calibration_visit v
     WHERE v.status = 'CONFIRMED'
       AND v.scheduled_at IS NOT NULL
-      AND v.scheduled_at::date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '3 days'
+      AND ${VISIT_DAY} BETWEEN ${TODAY} AND ${TODAY} + 3
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'visit'

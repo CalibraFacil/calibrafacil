@@ -1,5 +1,6 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
+import { calendarDayInputSchema } from "@calibra-facil/schemas";
 import {
   AUTOMATIC_SEND_MILESTONES,
   BILLING_BLOCKER_CODES,
@@ -80,7 +81,8 @@ export const EligibleJobsQuerySchema = z.object({
 export const CreateDocumentSchema = z.object({
   mode: z.enum(["single", "consolidated"]).default("single"),
   jobIds: z.array(z.number().int().positive()).min(1),
-  dueDate: z.string().datetime().optional(),
+  /** A calendar day ("2026-10-15"). */
+  dueDate: calendarDayInputSchema.optional(),
   notes: z.string().trim().max(5000).optional(),
   discountCents: z.number().int().min(0).default(0),
 });
@@ -93,7 +95,8 @@ const UpdateDocumentItemSchema = z.object({
 });
 
 export const UpdateDocumentSchema = z.object({
-  dueDate: z.string().datetime().optional(),
+  /** A calendar day ("2026-10-15"). */
+  dueDate: calendarDayInputSchema.optional(),
   notes: z.string().trim().max(5000).optional(),
   discountCents: z.number().int().min(0).default(0),
   reason: z.string().trim().max(500).optional(),
@@ -120,8 +123,9 @@ export const CreateAgreementSchema = z.object({
   agreementCode: z.string().trim().max(60).optional(),
   externalReference: z.string().trim().max(120).optional(),
   currency: CurrencyCodeSchema.optional(),
-  effectiveFrom: z.string().datetime(),
-  effectiveTo: z.string().datetime().optional(),
+  /** Calendar days ("2026-10-15"). */
+  effectiveFrom: calendarDayInputSchema,
+  effectiveTo: calendarDayInputSchema.optional(),
   defaultPaymentTermDays: z.number().int().min(1).max(180).default(28),
   notes: z.string().trim().max(5000).optional(),
   unitIds: z.array(z.number().int().positive()).default([]),

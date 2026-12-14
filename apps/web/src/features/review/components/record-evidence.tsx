@@ -8,7 +8,7 @@ import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 
 import {
   CAPA_CATEGORY_LABELS,
@@ -126,7 +126,9 @@ function summaryOf(ref: RecordRef): RecordSummary {
           },
           {
             label: t`Prazo`,
-            value: formatInstant(capa.dueDate, 'date', { empty: t`Sem prazo` }),
+            value: formatCalendarDate(capa.dueDate, 'date', {
+              empty: t`Sem prazo`,
+            }),
           },
         ],
         body: capa.description,

@@ -1,4 +1,6 @@
 import { toRecord } from "@calibra-facil/shared/record";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
+import { memberTimeZone } from "../../middleware/permission";
 import { asset, customer } from "@calibra-facil/db/schema";
 import { CreateServiceOrderSchema } from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
@@ -166,7 +168,11 @@ export async function applyCreateLocalServiceOrderIntake(
         internalNotes: values.internalNotes ?? null,
         clientVisibleNotes: values.clientVisibleNotes ?? null,
         evaluationFeeCents: values.evaluationFeeCents,
-        warrantyUntil: parseSyncDate(values.warrantyUntil),
+        // A calendar day, read in the laboratory's zone.
+        warrantyUntil: calendarDateFromInput(
+          values.warrantyUntil,
+          memberTimeZone(input.memberData),
+        ),
         warrantyTerms: values.warrantyTerms ?? null,
       },
     },

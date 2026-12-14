@@ -1,4 +1,5 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import {
   referenceStandard,
   referenceStandardCalibration,
@@ -180,6 +181,8 @@ export async function judgeSnapshotStandards(
       backdateReason: input.backdateReason,
       mode: input.mode,
       requireBackdateReason: input.requireBackdateReason,
+      // The day of the work and today, in the laboratory's own zone.
+      timeZone: await readLabTimeZone(executor, input.organizationId),
     },
     facts,
   );

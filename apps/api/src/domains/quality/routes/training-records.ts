@@ -1,4 +1,8 @@
 import { createRouter } from "../../../server/router";
+import {
+  calendarDateFromInput,
+  labToday,
+} from "@calibra-facil/shared/calendar-date";
 import { trainingRecordEndpoints } from "@calibra-facil/contracts";
 import { zValidator } from "@hono/zod-validator";
 import { mount } from "../../../lib/endpoint-mount";
@@ -13,6 +17,7 @@ import { isNull, eq, and, desc, count } from "drizzle-orm";
 import { TRAINING_MACHINE } from "@calibra-facil/schemas/machines";
 import { UpdateTrainingRecordSchema } from "@calibra-facil/schemas";
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -222,8 +227,16 @@ mount(
             status: "planned",
             provider: input.provider ?? null,
             description: input.description ?? null,
-            startDate: new Date(input.startDate),
-            endDate: input.endDate ? new Date(input.endDate) : null,
+            // Calendar days, read in the laboratory's zone.
+            startDate:
+              calendarDateFromInput(
+                input.startDate,
+                memberTimeZone(memberData),
+              ) ?? labToday(new Date(), memberTimeZone(memberData)),
+            endDate: calendarDateFromInput(
+              input.endDate,
+              memberTimeZone(memberData),
+            ),
             hoursCompleted: input.hoursCompleted ?? null,
             score: input.score ?? null,
             passingScore: input.passingScore ?? null,
@@ -302,10 +315,18 @@ trainingRecordsRouter.put(
         if (input.provider !== undefined) updateData.provider = input.provider;
         if (input.description !== undefined)
           updateData.description = input.description;
-        if (input.startDate !== undefined)
-          updateData.startDate = new Date(input.startDate);
+        if (input.startDate !== undefined) {
+          const startDate = calendarDateFromInput(
+            input.startDate,
+            memberTimeZone(memberData),
+          );
+          if (startDate) updateData.startDate = startDate;
+        }
         if (input.endDate !== undefined)
-          updateData.endDate = input.endDate ? new Date(input.endDate) : null;
+          updateData.endDate = calendarDateFromInput(
+            input.endDate,
+            memberTimeZone(memberData),
+          );
         if (input.hoursCompleted !== undefined)
           updateData.hoursCompleted = input.hoursCompleted;
         if (input.score !== undefined) updateData.score = input.score;
@@ -377,7 +398,9 @@ trainingRecordsRouter.post(
               existing.status,
               "complete",
             ),
-            endDate: existing.endDate ?? new Date(),
+            endDate:
+              existing.endDate ??
+              labToday(new Date(), memberTimeZone(memberData)),
           })
           .where(eq(trainingRecord.id, id))
           .returning();

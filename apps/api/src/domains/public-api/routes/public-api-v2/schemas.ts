@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calendarDayInputSchema } from "@calibra-facil/schemas";
 import { REPORT_PERIODS } from "@calibra-facil/contracts";
 import {
   CreateAssetSchema,
@@ -66,7 +67,8 @@ export const PublicCreateRequestSchema = CreateCalibrationRequestSchema.extend({
 
 export const UpdateRequestPublicSchema = z.object({
   observations: z.string().trim().max(2000).optional(),
-  requestedDueDate: z.string().datetime().nullable().optional(),
+  /** A calendar day ("2026-10-15"); an ISO instant is read as the laboratory's day. */
+  requestedDueDate: calendarDayInputSchema.nullable().optional(),
 });
 
 export const CancelRequestPublicSchema = z.object({

@@ -27,13 +27,13 @@ import {
   PanelHeader,
   type SignalTone,
 } from "@calibra-facil/ui/instrument-panel";
-import {
-  dateInputToNoonIso,
-  instantToDateInputValue,
-} from "@calibra-facil/shared/calendar-date";
+import { instantToDateInputValue } from "@calibra-facil/shared/calendar-date";
 import { useAssessOotEvent, useOotEvents } from "./queries";
 import { isOotDecision, type OotDecision, type OotEvent } from "./types";
-import { formatInstant } from "@calibra-facil/shared/format";
+import {
+  formatCalendarDate,
+  formatInstant,
+} from "@calibra-facil/shared/format";
 
 const DECISION_META: Record<
   OotDecision,
@@ -125,8 +125,9 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
       decision,
       rationale: rationale.trim(),
       suspectProductShipped: suspectShipped,
-      affectedPeriodStart: dateInputToNoonIso(periodStart) ?? undefined,
-      affectedPeriodEnd: dateInputToNoonIso(periodEnd) ?? undefined,
+      // Calendar days travel as the day ("2026-10-15").
+      affectedPeriodStart: periodStart.trim() || undefined,
+      affectedPeriodEnd: periodEnd.trim() || undefined,
       // The schema requires an answer when suspect product was shipped — the
       // checkbox IS the answer (checked = sim, unchecked = não).
       customerNotified: suspectShipped ? customerNotified : undefined,
@@ -294,7 +295,7 @@ function OotAssessmentRecord({ event }: { event: OotEvent }) {
 
   const period =
     event.assessmentPeriodStart || event.assessmentPeriodEnd
-      ? `${formatInstant(event.assessmentPeriodStart, "date-medium")} — ${formatInstant(event.assessmentPeriodEnd, "date-medium")}`
+      ? `${formatCalendarDate(event.assessmentPeriodStart, "date-medium")} — ${formatCalendarDate(event.assessmentPeriodEnd, "date-medium")}`
       : "—";
 
   return (

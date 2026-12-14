@@ -21,7 +21,17 @@ import {
   zPrimeScore,
   zScore,
 } from "@calibra-facil/interval-analysis";
-import { type AuthVariables } from "../../../middleware/permission";
+import {
+  type AuthVariables,
+  memberTimeZone,
+} from "../../../middleware/permission";
+import {
+  calendarDateFromInput,
+  calendarDaysBetween,
+  isCalendarDatePast,
+  labToday,
+  toCalendarDate,
+} from "@calibra-facil/shared/calendar-date";
 import { createCorrectiveActionRecord } from "../corrective-actions";
 import { resolveAccessibleUnitContext } from "../../org";
 import { eq, and, or, ilike, desc, asc, count } from "drizzle-orm";
@@ -91,10 +101,28 @@ function overallStatusFromResults(results: PtResultPoint[]): PtOverallStatus {
   return "satisfactory";
 }
 
-function addMonths(date: Date, months: number): Date {
-  const next = new Date(date.getTime());
-  next.setMonth(next.getMonth() + months);
-  return next;
+/**
+ * A calendar date (UTC midnight) `months` later, clamped to the last day of a
+ * shorter month; zone-proof (it never reads the process's zone).
+ */
+function addCalendarMonths(day: Date, months: number): Date {
+  const absolute = day.getUTCMonth() + months;
+  const year = day.getUTCFullYear() + Math.floor(absolute / 12);
+  const month = ((absolute % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(day.getUTCDate(), lastDay)));
+}
+
+/** The next PT due DAY: the laboratory day of the last satisfactory one + the frequency. */
+function nextPtDueDay(
+  lastSatisfactoryAt: Date,
+  frequencyMonths: number,
+  timeZone: string,
+): Date {
+  return addCalendarMonths(
+    toCalendarDate(lastSatisfactoryAt, timeZone),
+    frequencyMonths,
+  );
 }
 
 /** The laboratory's PT round, or a 404. */
@@ -262,14 +290,19 @@ mount(
       for (const row of rows) {
         byStatus[row.overallStatus] = row.total;
       }
-      const now = new Date();
-      const soon = addMonths(now, 3);
+      // next_due_at is a calendar day: overdue once the laboratory's day is
+      // past it, due soon within three months of today.
+      const timeZone = memberTimeZone(member);
+      const today = labToday(new Date(), timeZone);
+      const soon = addCalendarMonths(today, 3);
       let planOverdue = 0;
       let planDueSoon = 0;
       for (const item of planItems) {
         if (!item.nextDueAt) continue;
-        if (item.nextDueAt < now) planOverdue += 1;
-        else if (item.nextDueAt <= soon) planDueSoon += 1;
+        if (isCalendarDatePast(item.nextDueAt, today, timeZone))
+          planOverdue += 1;
+        else if (calendarDaysBetween(item.nextDueAt, soon, timeZone) >= 0)
+          planDueSoon += 1;
       }
 
       return {
@@ -328,9 +361,11 @@ mount(
         ? null
         : resolveAccessibleUnitContext(member, input.unitId).unitId;
 
-    const lastSatisfactoryAt = input.lastSatisfactoryAt
-      ? new Date(input.lastSatisfactoryAt)
-      : null;
+    // The day of the last satisfactory round (a calendar day from the form).
+    const lastSatisfactoryAt = calendarDateFromInput(
+      input.lastSatisfactoryAt,
+      memberTimeZone(member),
+    );
     const created = await withOrg(
       member.organizationId,
       requestActor(c),
@@ -345,8 +380,12 @@ mount(
             frequencyMonths: input.frequencyMonths,
             lastSatisfactoryAt,
             nextDueAt: lastSatisfactoryAt
-              ? addMonths(lastSatisfactoryAt, input.frequencyMonths)
-              : new Date(),
+              ? nextPtDueDay(
+                  lastSatisfactoryAt,
+                  input.frequencyMonths,
+                  memberTimeZone(member),
+                )
+              : labToday(new Date(), memberTimeZone(member)),
             createdBy: ctx.actor.userId,
           })
           .returning();
@@ -393,9 +432,10 @@ mount(
         const lastSatisfactoryAt =
           input.lastSatisfactoryAt === undefined
             ? existing.lastSatisfactoryAt
-            : input.lastSatisfactoryAt === null
-              ? null
-              : new Date(input.lastSatisfactoryAt);
+            : calendarDateFromInput(
+                input.lastSatisfactoryAt,
+                memberTimeZone(member),
+              );
 
         const [item] = await ctx.o
           .update(ptPlanItem)
@@ -408,7 +448,11 @@ mount(
             frequencyMonths,
             lastSatisfactoryAt,
             nextDueAt: lastSatisfactoryAt
-              ? addMonths(lastSatisfactoryAt, frequencyMonths)
+              ? nextPtDueDay(
+                  lastSatisfactoryAt,
+                  frequencyMonths,
+                  memberTimeZone(member),
+                )
               : existing.nextDueAt,
           })
           .where(
@@ -582,12 +626,15 @@ mount(
             scopePart: input.scopePart,
             metrologyKind: input.metrologyKind ?? null,
             standardId: input.standardId ?? null,
-            registrationDate: input.registrationDate
-              ? new Date(input.registrationDate)
-              : null,
-            participationDate: input.participationDate
-              ? new Date(input.participationDate)
-              : null,
+            // Calendar days, read in the laboratory's zone.
+            registrationDate: calendarDateFromInput(
+              input.registrationDate,
+              memberTimeZone(member),
+            ),
+            participationDate: calendarDateFromInput(
+              input.participationDate,
+              memberTimeZone(member),
+            ),
             overallStatus: "pending",
             notes: input.notes ?? null,
             createdBy: ctx.actor.userId,
@@ -661,15 +708,17 @@ mount(
             registrationDate:
               input.registrationDate === undefined
                 ? existing.registrationDate
-                : input.registrationDate === null
-                  ? null
-                  : new Date(input.registrationDate),
+                : calendarDateFromInput(
+                    input.registrationDate,
+                    memberTimeZone(member),
+                  ),
             participationDate:
               input.participationDate === undefined
                 ? existing.participationDate
-                : input.participationDate === null
-                  ? null
-                  : new Date(input.participationDate),
+                : calendarDateFromInput(
+                    input.participationDate,
+                    memberTimeZone(member),
+                  ),
             notes: input.notes === undefined ? existing.notes : input.notes,
           })
           .where(
@@ -808,9 +857,10 @@ mount(
               .update(ptPlanItem)
               .set({
                 lastSatisfactoryAt: resultReportedAt,
-                nextDueAt: addMonths(
+                nextDueAt: nextPtDueDay(
                   resultReportedAt,
                   planItem.frequencyMonths,
+                  memberTimeZone(member),
                 ),
               })
               .where(eq(ptPlanItem.id, planItem.id));

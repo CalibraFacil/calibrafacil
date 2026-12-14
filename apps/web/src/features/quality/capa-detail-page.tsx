@@ -252,7 +252,7 @@ export function CAPADetailPage({ id }: { id: string }) {
   )
   const closed = capa.status === 'CLOSED'
   const next = capaNextAction(capa)
-  const detectedOn = formatInstant(capa.detectionDate, 'date')
+  const detectedOn = formatCalendarDate(capa.detectionDate, 'date')
   const methodLabel =
     labelOf(RCA_METHOD_LABELS, capa.rootCauseAnalysisMethod) ?? ''
   const implementedOn = formatInstant(capa.implementedAt, 'date')

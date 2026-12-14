@@ -1,4 +1,6 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
   asset,
   customer,
@@ -181,7 +183,11 @@ export async function createServiceOrder(
         internalNotes: values.internalNotes ?? null,
         clientVisibleNotes: values.clientVisibleNotes ?? null,
         evaluationFeeCents: values.evaluationFeeCents,
-        warrantyUntil: parseDate(values.warrantyUntil),
+        // A calendar day, read in the laboratory's zone.
+        warrantyUntil: calendarDateFromInput(
+          values.warrantyUntil,
+          await readLabTimeZone(ctx.o, ctx.org),
+        ),
         warrantyTerms: values.warrantyTerms ?? null,
         serviceStartedAt: parseDate(values.serviceStartedAt),
       },
@@ -604,7 +610,12 @@ export async function closeServiceOrder(
   if (values.createBillingDocument) {
     await createBillingDocumentFromServiceOrder(ctx, {
       serviceOrderId,
-      dueDate: parseDate(values.dueDate) ?? undefined,
+      // A calendar day, read in the laboratory's zone.
+      dueDate:
+        calendarDateFromInput(
+          values.dueDate,
+          await readLabTimeZone(ctx.o, ctx.org),
+        ) ?? undefined,
     });
   }
 

@@ -9,8 +9,10 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import {
   type AuthVariables,
+  memberTimeZone,
   requireRole,
 } from "../../../middleware/permission";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { mount } from "../../../lib/endpoint-mount";
 
 /**
@@ -137,15 +139,21 @@ mount(
     // on from now on; no stored value is rewritten, and an approved
     // certificate keeps the zone frozen in its input.
     if (input.timeZone !== undefined) set.timeZone = input.timeZone;
+    // The vigência bounds are calendar days ("2026-10-15"); an instant from an
+    // older client is read as the laboratory's day, in the zone this same
+    // request may be setting.
+    const boundZone = input.timeZone ?? memberTimeZone(member);
     if (input.accreditationValidFrom !== undefined) {
-      set.accreditationValidFrom = input.accreditationValidFrom
-        ? new Date(input.accreditationValidFrom)
-        : null;
+      set.accreditationValidFrom = calendarDateFromInput(
+        input.accreditationValidFrom,
+        boundZone,
+      );
     }
     if (input.accreditationValidUntil !== undefined) {
-      set.accreditationValidUntil = input.accreditationValidUntil
-        ? new Date(input.accreditationValidUntil)
-        : null;
+      set.accreditationValidUntil = calendarDateFromInput(
+        input.accreditationValidUntil,
+        boundZone,
+      );
     }
     const fields = Object.keys(set).filter(
       (key): key is ProfileField => key in PROFILE_COLUMNS,

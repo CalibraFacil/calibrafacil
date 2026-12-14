@@ -1,4 +1,6 @@
 import { createRouter } from "../../../server/router";
+import { requiredCalendarDate } from "../../../lib/lab-time-zone";
+import { labDayBound } from "@calibra-facil/shared/calendar-date";
 import { createHash, randomUUID } from "node:crypto";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
@@ -986,8 +988,15 @@ mount(
               input.calibrationProviderAccreditationNumber?.trim() || null,
             calibrationProviderMraRecognized:
               input.calibrationProviderMraRecognized ?? false,
-            calibrationDate: new Date(input.calibrationDate),
-            nextCalibrationDate: new Date(input.nextCalibrationDate),
+            // Calendar days, read in the laboratory's zone.
+            calibrationDate: requiredCalendarDate(
+              input.calibrationDate,
+              memberTimeZone(member),
+            ),
+            nextCalibrationDate: requiredCalendarDate(
+              input.nextCalibrationDate,
+              memberTimeZone(member),
+            ),
             referenceValue: input.referenceValue ?? null,
             uncertainty: input.uncertainty ?? null,
             uncertaintyUnit: input.uncertaintyUnit ?? null,
@@ -1130,7 +1139,10 @@ mount(
             providerFacts.mraRecognized;
         }
         if (input.calibrationDate !== undefined) {
-          const newDate = new Date(input.calibrationDate);
+          const newDate = requiredCalendarDate(
+            input.calibrationDate,
+            memberTimeZone(member),
+          );
           if (
             calendarDateKey(newDate) !==
             calendarDateKey(existing.calibrationDate)
@@ -1143,7 +1155,10 @@ mount(
           }
         }
         if (input.nextCalibrationDate !== undefined) {
-          const newDate = new Date(input.nextCalibrationDate);
+          const newDate = requiredCalendarDate(
+            input.nextCalibrationDate,
+            memberTimeZone(member),
+          );
           if (
             calendarDateKey(newDate) !==
             calendarDateKey(existing.nextCalibrationDate)
@@ -1334,8 +1349,18 @@ mount(
 
       // Default window: the standard's (now suspect) certificate validity
       // start → now. Both bounds editable (over-notification mitigation).
-      const from = query.from ? new Date(query.from) : standard.calibrationDate;
-      const to = query.to ? new Date(query.to) : new Date();
+      // The bounds are laboratory days ("2026-10-15"): from the start of the
+      // first to the end of the last, in the laboratory's zone.
+      const from =
+        labDayBound(query.from, "start", memberTimeZone(member)) ??
+        labDayBound(
+          standard.calibrationDate,
+          "start",
+          memberTimeZone(member),
+        ) ??
+        standard.calibrationDate;
+      const to =
+        labDayBound(query.to, "end", memberTimeZone(member)) ?? new Date();
 
       const impacted = await findImpactedCertificates(
         {
@@ -1574,8 +1599,14 @@ mount(
               recall.status,
               "send",
             ),
-            fromDate: input.from ? new Date(input.from) : recall.fromDate,
-            toDate: input.to ? new Date(input.to) : new Date(),
+            // A window over approval instants: from the start of the first
+            // laboratory day to the end of the last one.
+            fromDate:
+              labDayBound(input.from, "start", memberTimeZone(member)) ??
+              recall.fromDate,
+            toDate:
+              labDayBound(input.to, "end", memberTimeZone(member)) ??
+              new Date(),
             approvedBy: session.user.id,
             approvedAt: new Date(),
           })

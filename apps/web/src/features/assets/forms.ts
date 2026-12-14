@@ -1,3 +1,4 @@
+import { pickedDayToCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { t } from '@lingui/core/macro'
 import {
   CreateAssetSchema,
@@ -507,8 +508,11 @@ export function parseAssetForm(
   const name = data.name.trim()
   const manufacturer = optionalText(data.manufacturer)
   const model = optionalText(data.model)
-  const lastCalibrationDate = data.lastCalibrationDate?.toISOString()
-  const installedAt = data.installedAt?.toISOString()
+  // Calendar days travel as the day picked ("2026-10-15").
+  const lastCalibrationDate = pickedDayToCalendarDayKey(
+    data.lastCalibrationDate,
+  )
+  const installedAt = pickedDayToCalendarDayKey(data.installedAt)
   const comments = optionalText(data.comments)
   const specifications =
     Object.keys(data.specifications).length > 0
@@ -636,8 +640,11 @@ export function parseAssetEditForm(
   const name = data.name.trim()
   const manufacturer = optionalText(data.manufacturer)
   const model = optionalText(data.model)
-  const lastCalibrationDate = data.lastCalibrationDate?.toISOString()
-  const installedAt = data.installedAt?.toISOString()
+  // Calendar days travel as the day picked ("2026-10-15").
+  const lastCalibrationDate = pickedDayToCalendarDayKey(
+    data.lastCalibrationDate,
+  )
+  const installedAt = pickedDayToCalendarDayKey(data.installedAt)
   const comments = optionalText(data.comments)
   const specifications =
     Object.keys(data.specifications).length > 0

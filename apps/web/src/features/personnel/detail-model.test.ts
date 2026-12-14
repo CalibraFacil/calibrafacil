@@ -77,8 +77,8 @@ describe('personnel detail model', () => {
       type: 'internal',
       provider: 'SENAI',
       description: 'Conteudo',
-      // A date field names a day in the user's own time zone.
-      startDate: new Date(2026, 4, 20).toISOString(),
+      // A calendar day travels as the day itself.
+      startDate: '2026-05-20',
       endDate: undefined,
     })
 
@@ -93,7 +93,7 @@ describe('personnel detail model', () => {
       passed: true,
       notes: undefined,
       qualifiedAt: '2026-05-20T10:00:00.000Z',
-      expiresAt: new Date(2027, 4, 20).toISOString(),
+      expiresAt: '2027-05-20',
     })
     expect(
       createCompetenceEvaluationPayload({

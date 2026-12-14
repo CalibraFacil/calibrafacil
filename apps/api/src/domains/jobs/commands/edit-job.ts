@@ -1,11 +1,12 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import {
   appendJobEvent,
   type JobUpdatedChanges,
 } from "@calibra-facil/db/job-events";
 import { calibrationJob, type JobStatus } from "@calibra-facil/db/schema";
 import { targetOf } from "@calibra-facil/schemas/job-transitions";
-import { calendarDateKey } from "@calibra-facil/shared";
+import { calendarDateFromInput, calendarDateKey } from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
 import { invalid, type DomainError } from "../../../lib/domain-errors";
 import { orgDb } from "../../../lib/org-db";
@@ -155,10 +156,13 @@ async function editJobIn(
   }
 
   if (command.dueDate !== undefined) {
-    const newDueDate = command.dueDate ? new Date(command.dueDate) : null;
+    // due_date is a calendar day: the day sent, or an instant read as the
+    // laboratory's day; the same day typed at another hour is not a change.
+    const newDueDate = calendarDateFromInput(
+      command.dueDate,
+      await readLabTimeZone(o, organizationId),
+    );
     const oldDueDate = existing.dueDate;
-    // due_date is a calendar day: the same day typed at another hour is not a
-    // change.
     if (
       (newDueDate ? calendarDateKey(newDueDate) : null) !==
       (oldDueDate ? calendarDateKey(oldDueDate) : null)

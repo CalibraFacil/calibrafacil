@@ -1,3 +1,4 @@
+import { labDaysUntil } from '@calibra-facil/shared/calendar-date'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { i18n, type MessageDescriptor } from '@lingui/core'
@@ -5,7 +6,7 @@ import { msg, plural, t } from '@lingui/core/macro'
 import { useForm } from 'react-hook-form'
 import { NotebookIcon, Trash2Icon } from 'lucide-react'
 
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -70,11 +71,12 @@ const DUE_PRESENTATION: Record<
 
 function dueState(item: PtPlanItem, now = new Date()): DueState {
   if (!item.nextDueAt) return 'unscheduled'
+  // A calendar day: overdue once the laboratory's day is past it.
   const due = new Date(item.nextDueAt)
-  if (due < now) return 'overdue'
-  const soon = new Date(now)
-  soon.setDate(soon.getDate() + DUE_SOON_WINDOW_DAYS)
-  if (due <= soon) return 'due_soon'
+  if (Number.isNaN(due.getTime())) return 'unscheduled'
+  const days = labDaysUntil(due, now)
+  if (days < 0) return 'overdue'
+  if (days <= DUE_SOON_WINDOW_DAYS) return 'due_soon'
   return 'ok'
 }
 
@@ -275,7 +277,7 @@ export function ProficiencyTestPlanPage() {
                       <TableCell numeric>{item.frequencyMonths}</TableCell>
                       <TableCell>
                         {item.lastSatisfactoryAt ? (
-                          formatInstant(item.lastSatisfactoryAt, 'date')
+                          formatCalendarDate(item.lastSatisfactoryAt, 'date')
                         ) : (
                           <EmptyValue />
                         )}
@@ -290,7 +292,7 @@ export function ProficiencyTestPlanPage() {
                         }
                       >
                         {item.nextDueAt ? (
-                          formatInstant(item.nextDueAt, 'date')
+                          formatCalendarDate(item.nextDueAt, 'date')
                         ) : (
                           <EmptyValue />
                         )}
@@ -330,7 +332,7 @@ export function ProficiencyTestPlanPage() {
                 other: 'A cada # meses',
               })
               const dueOn = item.nextDueAt
-                ? formatInstant(item.nextDueAt, 'date')
+                ? formatCalendarDate(item.nextDueAt, 'date')
                 : null
               return (
                 <li

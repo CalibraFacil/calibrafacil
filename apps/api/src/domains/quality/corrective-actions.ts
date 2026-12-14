@@ -10,6 +10,8 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { insertWithSequentialNumber } from "./sequential-number";
 
 /**
@@ -26,7 +28,11 @@ export type CreateCorrectiveActionRecordParams = {
   sourceReference?: string | null;
   title: string;
   description: string;
-  detectionDate?: Date | null;
+  /**
+   * The day the problem was detected: a day key ("2026-10-15") from a client,
+   * or an instant (an NC's detection moment), read as the laboratory's day.
+   */
+  detectionDate?: Date | string | null;
   type?: CorrectiveActionType;
   severity?: CorrectiveActionSeverity;
   category?: CorrectiveActionCategory;
@@ -35,7 +41,8 @@ export type CreateCorrectiveActionRecordParams = {
   actionPlan?: string | null;
   preventiveMeasures?: string | null;
   responsibleId?: string | null;
-  dueDate?: Date | null;
+  /** The due day, as `detectionDate`. */
+  dueDate?: Date | string | null;
   ipAddress?: string | null;
   /** Payload recorded in the audit-log "create" entry. */
   auditChanges?: Record<string, unknown>;
@@ -55,6 +62,11 @@ export async function createCorrectiveActionRecord(
   params: CreateCorrectiveActionRecordParams,
   o: OrgDb,
 ): Promise<typeof correctiveAction.$inferSelect> {
+  // Both are calendar days (`date` columns): stored as the day they name in
+  // the laboratory, never as an instant the column would read in another zone.
+  const timeZone = await readLabTimeZone(o, params.organizationId);
+  const detectionDate = calendarDateFromInput(params.detectionDate, timeZone);
+  const dueDate = calendarDateFromInput(params.dueDate, timeZone);
   const newCapa = await insertWithSequentialNumber(o, {
     table: correctiveAction,
     organizationColumn: correctiveAction.organizationId,
@@ -70,7 +82,7 @@ export async function createCorrectiveActionRecord(
           sourceReference: params.sourceReference ?? null,
           title: params.title,
           description: params.description,
-          detectionDate: params.detectionDate ?? null,
+          detectionDate,
           type: params.type ?? "corrective",
           severity: params.severity ?? "minor",
           category: params.category ?? "procedure",
@@ -79,7 +91,7 @@ export async function createCorrectiveActionRecord(
           actionPlan: params.actionPlan ?? null,
           preventiveMeasures: params.preventiveMeasures ?? null,
           responsibleId: params.responsibleId ?? null,
-          dueDate: params.dueDate ?? null,
+          dueDate,
           status: "OPEN",
           createdBy: params.actorUserId,
         })

@@ -1,4 +1,5 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
   parseNumericRouteIdentifier,
   slugifyRouteIdentifier,
@@ -18,6 +19,7 @@ import type { MeasurementUnit } from "@calibra-facil/shared";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { eq, ilike, or, count, and, isNull, desc } from "drizzle-orm";
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
   type MemberData,
@@ -548,13 +550,20 @@ mount(
           // Parse dates if provided. The lab does NOT set the next-calibration date
           // / interval — periodicity is the customer's decision (portal); any
           // client-supplied `nextCalibrationDate` is ignored here (§7.8.4.3 + ILAC-G24).
+          // Calendar days ("2026-10-15"), read in the laboratory's zone.
           const lastCalibrationDate = input.lastCalibrationDate
-            ? new Date(input.lastCalibrationDate)
+            ? (calendarDateFromInput(
+                input.lastCalibrationDate,
+                memberTimeZone(member),
+              ) ?? undefined)
             : undefined;
           // Installation date (Track-2 install anchor). undefined → not provided in this
           // PATCH; only persisted when the client sends it. (REQ-INSTALL-002/004)
           const installedAt = input.installedAt
-            ? new Date(input.installedAt)
+            ? (calendarDateFromInput(
+                input.installedAt,
+                memberTimeZone(member),
+              ) ?? undefined)
             : undefined;
 
           const updateData: Record<string, unknown> = {

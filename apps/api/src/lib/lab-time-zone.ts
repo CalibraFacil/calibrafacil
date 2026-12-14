@@ -1,11 +1,14 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { organization } from "@calibra-facil/db/schema";
 import {
+  calendarDateFromInput,
   labTodaySql,
   resolveLabTimeZone,
   timeZoneSqlLiteral,
 } from "@calibra-facil/shared/calendar-date";
 import { eq, sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { orgDb } from "./org-db";
+import { invalid } from "./domain-errors";
 
 /**
  * The laboratory's time zone on the server.
@@ -62,4 +65,25 @@ export function labDayOfInstantInRowZone(
   organizationIdColumn: SQLWrapper,
 ): SQL {
   return sql`((${column} at time zone 'UTC') at time zone ${organizationTimeZoneOf(organizationIdColumn)})::date`;
+}
+
+/**
+ * The time zone of `organizationId`, read outside a caller's transaction (a
+ * portal or public-API route that resolves the laboratory first).
+ */
+export function labTimeZoneOf(organizationId: string): Promise<string> {
+  return readLabTimeZone(orgDb(organizationId), organizationId);
+}
+
+/**
+ * A required date-only input as the calendar date it names in `timeZone`
+ * (`calendarDateFromInput`); an unreadable value is a 400.
+ */
+export function requiredCalendarDate(
+  value: string | Date | null | undefined,
+  timeZone: string,
+): Date {
+  const day = calendarDateFromInput(value, timeZone);
+  if (!day) throw invalid("invalid_request", "Data inválida");
+  return day;
 }

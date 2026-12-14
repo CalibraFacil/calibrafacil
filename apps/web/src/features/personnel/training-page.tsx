@@ -2,7 +2,7 @@ import { FileBadgeIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 
 import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -79,12 +79,12 @@ export function TrainingTab({ id }: { id: string }) {
                 </Fact>
                 <Fact label={t({ message: 'Início', context: 'start date' })}>
                   <span className="tabular-nums">
-                    {formatInstant(training.startDate, 'date')}
+                    {formatCalendarDate(training.startDate, 'date')}
                   </span>
                 </Fact>
                 <Fact label={t`Término`}>
                   <span className="tabular-nums">
-                    {formatInstant(training.endDate, 'date')}
+                    {formatCalendarDate(training.endDate, 'date')}
                   </span>
                 </Fact>
                 <Fact label={t`Horas`}>

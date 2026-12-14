@@ -11,7 +11,11 @@ import {
 } from 'lucide-react'
 
 import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
-import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import {
+  formatCalendarDate,
+  formatInstant,
+  formatNumber,
+} from '@calibra-facil/shared/format'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -141,7 +145,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
     }),
   )
   const isUnsatisfactory = pt.overallStatus === 'unsatisfactory'
-  const participatedOn = formatInstant(pt.participationDate, 'date')
+  const participatedOn = formatCalendarDate(pt.participationDate, 'date')
   const reportedOn = pt.resultReportedAt
     ? formatInstant(pt.resultReportedAt, 'date')
     : null
@@ -393,7 +397,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
               ) : null}
               <DetailsItem label={t`Inscrição`}>
                 <span className="tabular-nums">
-                  {formatInstant(pt.registrationDate, 'date')}
+                  {formatCalendarDate(pt.registrationDate, 'date')}
                 </span>
               </DetailsItem>
               <DetailsItem label={t`Registrado por`}>

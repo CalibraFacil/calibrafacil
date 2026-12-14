@@ -9,7 +9,7 @@ import {
   ptActivityTypeLabel,
   type PtRound,
 } from '@/features/proficiency-tests/types'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
 
 export function PtResultBadge({
@@ -66,7 +66,8 @@ export const ptColumns: ColumnDef<PtRound>[] = [
   {
     accessorKey: 'participationDate',
     header: () => t`Participação`,
-    cell: ({ row }) => formatInstant(row.original.participationDate, 'date'),
+    cell: ({ row }) =>
+      formatCalendarDate(row.original.participationDate, 'date'),
   },
   {
     accessorKey: 'overallStatus',

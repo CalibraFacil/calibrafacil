@@ -1,5 +1,6 @@
 // Tables of the "service-orders" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
+import { calendarDate } from "../calendar-date";
 import {
   pgTable,
   text,
@@ -325,7 +326,7 @@ export const serviceOrder = pgTable(
     evaluationFeeApplied: boolean("evaluation_fee_applied")
       .default(false)
       .notNull(),
-    warrantyUntil: timestamp("warranty_until"),
+    warrantyUntil: calendarDate("warranty_until"),
     warrantyTerms: text("warranty_terms"),
     closingReason: text("closing_reason").$type<ServiceOrderClosingReason>(),
     billingDocumentId: integer("billing_document_id").references(
@@ -688,7 +689,7 @@ export const serviceOrderQuoteItem = pgTable(
     totalPriceCents: integer("total_price_cents").notNull(),
     taxable: boolean("taxable").default(true).notNull(),
     warrantyCovered: boolean("warranty_covered").default(false).notNull(),
-    warrantyUntil: timestamp("warranty_until"),
+    warrantyUntil: calendarDate("warranty_until"),
     warrantyTerms: text("warranty_terms"),
     notes: text("notes"),
     sortOrder: integer("sort_order").default(0).notNull(),

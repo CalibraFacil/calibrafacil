@@ -1,4 +1,6 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
   asset,
   calibrationJob,
@@ -142,12 +144,15 @@ export async function createLabAsset(
     }
   }
 
-  const lastCalibrationDate = input.lastCalibrationDate
-    ? new Date(input.lastCalibrationDate)
-    : null;
+  // Calendar days ("2026-10-15"), read in the laboratory's zone.
+  const labZone = await readLabTimeZone(ctx.o, ctx.org);
+  const lastCalibrationDate = calendarDateFromInput(
+    input.lastCalibrationDate,
+    labZone,
+  );
   // Installation date anchors the legal-metrology verification ceiling
   // (regulated_interval.kind = 'max_months_from_install'). (REQ-INSTALL-002/003)
-  const installedAt = input.installedAt ? new Date(input.installedAt) : null;
+  const installedAt = calendarDateFromInput(input.installedAt, labZone);
   const normalizedSpecifications = normalizeAssetSpecificationsFromInput({
     specifications: input.specifications || null,
     definition: foundAssetType.definition,

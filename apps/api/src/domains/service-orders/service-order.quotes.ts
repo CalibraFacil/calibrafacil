@@ -5,6 +5,8 @@ import {
   serviceOrderAssetSnapshot,
   customer,
 } from "@calibra-facil/db/schema";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { isServiceOrderFinalStatus } from "@calibra-facil/shared";
 import {
   SERVICE_ORDER_MACHINE,
@@ -99,10 +101,15 @@ function parseDate(value: string | null | undefined) {
   return value ? new Date(value) : null;
 }
 
-function quoteItemsWithDates(items: CreateQuoteInput["items"]) {
+/** The items with their warranty as a calendar day, read in the laboratory's zone. */
+async function quoteItemsWithDates(
+  ctx: OrgContext,
+  items: CreateQuoteInput["items"],
+) {
+  const timeZone = await readLabTimeZone(ctx.o, ctx.org);
   return items.map((item) => ({
     ...item,
-    warrantyUntil: parseDate(item.warrantyUntil),
+    warrantyUntil: calendarDateFromInput(item.warrantyUntil, timeZone),
   }));
 }
 
@@ -164,7 +171,7 @@ export async function createServiceOrderQuote(
     {
       organizationId: order.organizationId,
       quoteId: quote.id,
-      items: quoteItemsWithDates(values.items),
+      items: await quoteItemsWithDates(ctx, values.items),
     },
     ctx.o,
   );
@@ -241,7 +248,7 @@ export async function updateServiceOrderQuoteDraft(
         {
           organizationId: order.organizationId,
           quoteId,
-          items: quoteItemsWithDates(values.items),
+          items: await quoteItemsWithDates(ctx, values.items),
         },
         ctx.o,
       )

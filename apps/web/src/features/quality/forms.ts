@@ -1,3 +1,4 @@
+import { pickedDayToCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { t } from '@lingui/core/macro'
 
 import {
@@ -124,13 +125,13 @@ export function parseCapaForm(
     description: data.description,
     source: data.source,
     sourceReference: data.sourceReference || undefined,
-    detectionDate: detectionDate?.toISOString(),
+    detectionDate: pickedDayToCalendarDayKey(detectionDate),
     type: data.type,
     severity: data.severity,
     category: data.category,
     actionPlan: data.actionPlan,
     responsibleId: data.responsibleId,
-    dueDate: dueDate?.toISOString(),
+    dueDate: pickedDayToCalendarDayKey(dueDate),
     rootCauseAnalysis: data.rootCauseAnalysis || undefined,
     rootCauseAnalysisMethod: data.rootCauseAnalysisMethod || undefined,
     preventiveMeasures: data.preventiveMeasures || undefined,

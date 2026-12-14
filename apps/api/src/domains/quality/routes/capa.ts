@@ -1,4 +1,5 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { entityLabelEndpoints, capaEndpoints } from "@calibra-facil/contracts";
 import {
   correctiveAction,
@@ -375,7 +376,7 @@ mount(capaRouter, PREFIX, capaEndpoints.create, async (c, { body: input }) => {
           sourceReference: input.sourceReference || null,
           title: input.title,
           description: input.description,
-          detectionDate: new Date(input.detectionDate),
+          detectionDate: input.detectionDate,
           type: input.type,
           severity: input.severity,
           category: input.category,
@@ -384,7 +385,7 @@ mount(capaRouter, PREFIX, capaEndpoints.create, async (c, { body: input }) => {
           actionPlan: input.actionPlan,
           preventiveMeasures: input.preventiveMeasures ?? null,
           responsibleId: input.responsibleId,
-          dueDate: new Date(input.dueDate),
+          dueDate: input.dueDate,
           ipAddress: ctx.actor.ipAddress,
           auditChanges: { initial: input },
         },
@@ -442,7 +443,10 @@ mount(
         if (input.responsibleId !== undefined)
           updateData.responsibleId = input.responsibleId;
         if (input.dueDate !== undefined)
-          updateData.dueDate = input.dueDate ? new Date(input.dueDate) : null;
+          updateData.dueDate = calendarDateFromInput(
+            input.dueDate,
+            memberTimeZone(member),
+          );
         if (input.rootCauseAnalysis !== undefined)
           updateData.rootCauseAnalysis = input.rootCauseAnalysis;
         if (input.rootCauseAnalysisMethod !== undefined)
