@@ -306,6 +306,11 @@ msgstr "{0, plural, =0 {Aucun numéro copié} one {# numéro copié} other {# nu
 msgid "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
 msgstr "{0, plural, =0 {Aucun sélectionné} one {# sélectionné} other {# sélectionnés}}"
 
+#. placeholder {0}: ibsCbs.totalServices
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "{0, plural, =0 {Nenhum serviço ativo} one {{ibsCbsComplete} de # serviço com IBS e CBS completos} other {{ibsCbsComplete} de # serviços com IBS e CBS completos}}"
+msgstr "{0, plural, =0 {Aucun service actif} one {{ibsCbsComplete} sur # service avec IBS et CBS complets} other {{ibsCbsComplete} sur # services avec IBS et CBS complets}}"
+
 #. placeholder {0}: selection.count
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
@@ -2383,6 +2388,10 @@ msgstr "203 ppp"
 msgid "20kg-M1"
 msgstr "20kg-M1"
 
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "3 dígitos (ex.: 000, tributação integral)."
+msgstr "3 chiffres (ex. : 000, imposition intégrale)."
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "3 dígitos, quando o município exige um código complementar."
 msgstr "3 chiffres, quand la municipalité exige un code complémentaire."
@@ -2420,9 +2429,21 @@ msgstr "50 · Facturer (Omie facture le BT)"
 msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
 msgstr "50 caractères, comme sur le DANFSe. Avec le XML, la clé est lue dans le fichier."
 
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos, começando pelos 3 da situação (ex.: 000001)."
+msgstr "6 chiffres, commençant par les 3 de la situation fiscale (ex. : 000001)."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos, para o serviço feito nas instalações do cliente (ex.: 050102). A nota usa um ou outro conforme o local informado ao emitir."
+msgstr "6 chiffres, pour le service fait dans les installations du client (ex. : 050102). La note utilise l’un ou l’autre selon le lieu indiqué à l’émission."
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "6 dígitos: o item e o subitem da lista nacional de serviços mais o desdobro nacional (ex.: 17.09.01)."
 msgstr "6 chiffres : l’élément et le sous-élément de la liste nationale des services plus le détail national (p. ex. 17.09.01)."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "6 dígitos. Diz onde o IBS e a CBS são devidos quando o serviço é feito no laboratório (ex.: 050101)."
+msgstr "6 chiffres. Indique où l’IBS et la CBS sont dus quand le service est fait au laboratoire (ex. : 050101)."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "61–90 dias"
@@ -2437,8 +2458,8 @@ msgid "7 dígitos. É o município emissor da nota."
 msgstr "7 chiffres. C’est la municipalité émettrice de la note."
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
-msgstr "9 chiffres (p. ex. 1.1404.42.00). Exigé avec les champs d’IBS et de CBS."
+msgid "9 dígitos (ex.: 1.1404.42.00). Obrigatório: a nota que declara IBS e CBS exige o NBS."
+msgstr "9 chiffres (ex. : 1.1404.42.00). Obligatoire : la note qui déclare l’IBS et la CBS exige le NBS."
 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 #: apps/web/src/features/reports/model.ts
@@ -2912,6 +2933,10 @@ msgstr "La note apparaît ici lorsqu’elle est émise ou liée."
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "A nota de teste foi autorizada no ambiente de testes e não tem valor fiscal."
 msgstr "La note d’essai a été autorisée dans l’environnement d’essai et n’a pas de valeur fiscale."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "A nota declara só a classificação; os valores são calculados pelo sistema nacional."
+msgstr "La note ne déclare que la classification; les montants sont calculés par le système national."
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "A nota deixou de valer. As linhas dela podem entrar em outra nota."
@@ -3482,10 +3507,6 @@ msgstr "Ouvrir la navigation"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Abrir o cadastro do cliente"
 msgstr "Ouvrir la fiche du client"
-
-#: apps/web/src/features/nfse/forms.ts
-msgid "Abrir o Emissor Nacional"
-msgstr "Ouvrir l’Emissor Nacional"
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Abrir o portal"
@@ -5605,6 +5626,14 @@ msgstr "Activité de la méthode"
 msgid "Atividade do padrão"
 msgstr "Activité de l’étalon"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Atividade do Simples"
+msgstr "Activité du Simples"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Atividade do Simples Nacional"
+msgstr "Activité du Simples Nacional"
+
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/email-domain-page.tsx
@@ -6697,6 +6726,10 @@ msgstr "Calculés"
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Calculados a partir das leituras e dos padrões selecionados."
 msgstr "Calculés à partir des lectures et des étalons sélectionnés."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Calculados pelo sistema nacional na autorização"
+msgstr "Calculées par le système national à l’autorisation"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Cálculo"
@@ -8149,6 +8182,10 @@ msgstr "Classification de gestion par défaut."
 msgid "Classificação NCM padrão."
 msgstr "Classification NCM par défaut."
 
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Classificação tributária do IBS e da CBS"
+msgstr "Classification fiscale de l’IBS et de la CBS"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Client ID"
@@ -8755,6 +8792,10 @@ msgstr "Commercial"
 #: apps/web/src/features/quality/components/capa-verify-dialog.tsx
 msgid "Como a eficácia foi verificada e o que foi observado."
 msgstr "Comment l’efficacité a été vérifiée et ce qui a été observé."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Como a empresa paga o IBS e a CBS a partir de 2027. É uma escolha feita com o contador; sem ela, as notas de 2027 não podem ser emitidas aqui."
+msgstr "Comment l’entreprise paie l’IBS et la CBS à partir de 2027. C’est un choix fait avec le comptable; sans lui, les notes de 2027 ne peuvent pas être émises ici."
 
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
@@ -9480,6 +9521,10 @@ msgstr "Confirmer la visite"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Confirme a retirada e gere o comprovante de entrega."
 msgstr "Confirmez la récupération et générez le bon de livraison."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirme como o IBS e a CBS entram na nota"
+msgstr "Confirmez comment l’IBS et la CBS entrent dans la note"
 
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
@@ -13183,6 +13228,10 @@ msgstr "Essais d’aptitude indisponibles hors ligne"
 msgid "Ensaios, medições e laudos técnicos"
 msgstr "Essais, mesures et rapports techniques"
 
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Entendi: emitir a nota com o IBS e a CBS somados ao valor cobrado"
+msgstr "Compris : émettre la note avec l’IBS et la CBS ajoutés au montant facturé"
+
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Entendo que isto cria um RASCUNHO; o método não calibra até passar por Revisão técnica e Aprovação da qualidade (Publicado)."
 msgstr "Je comprends que ceci crée un BROUILLON; la méthode ne sert pas à étalonner tant qu’elle n’a pas passé la Revue technique et l’Approbation de la qualité (Publiée)."
@@ -14070,6 +14119,7 @@ msgstr "Choisissez une succursale"
 msgid "Escolha, em Configurações → NFS-e, uma série usada só por este sistema."
 msgstr "Dans Paramètres → NFS-e, choisissez une série utilisée seulement par ce système."
 
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Escolha…"
@@ -15932,6 +15982,10 @@ msgstr "La spécification obligatoire « {label} » manque."
 msgid "Falta definir a data e o técnico para confirmar."
 msgstr "Il reste à définir la date et le technicien pour confirmer."
 
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
+msgstr "Il reste à choisir comment l’IBS et la CBS sont payés, dans le régime fiscal."
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Falta o motivo da etapa"
 msgstr "Le motif de l’étape manque"
@@ -16478,6 +16532,10 @@ msgstr "Mode de livraison"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Forma de pagamento"
 msgstr "Mode de paiement"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Forma de pagar no Simples"
+msgstr "Mode de paiement dans le Simples"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Forma de preenchimento"
@@ -17076,6 +17134,26 @@ msgstr "https://lab.com.br"
 msgid "I-MR (individuais)"
 msgstr "I-MR (individuelles)"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "IBS e CBS"
+msgstr "IBS et CBS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "IBS e CBS · atividade {activity} · {atLab} / {onSite} · {classification}"
+msgstr "IBS et CBS · activité {activity} · {atLab} / {onSite} · {classification}"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "IBS e CBS (notas a partir de 2027)"
+msgstr "IBS et CBS (notes à partir de 2027)"
+
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "IBS e CBS (notas de 2027)"
+msgstr "IBS et CBS (notes de 2027)"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "IBS e CBS no Simples Nacional"
+msgstr "IBS et CBS dans le Simples Nacional"
+
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
@@ -17442,6 +17520,18 @@ msgstr "Indication moyenne"
 msgid "Indicador"
 msgstr "Indicateur"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Indicador da operação"
+msgstr "Indicateur d’opération"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Indicador da operação, serviço no cliente"
+msgstr "Indicateur d’opération, service chez le client"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Indicador da operação, serviço no laboratório"
+msgstr "Indicateur d’opération, service au laboratoire"
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Indicador de excentricidade"
 msgstr "Indicateur d’excentricité"
@@ -17602,6 +17692,10 @@ msgstr "Indiquez le CNPJ du client : raison sociale, adresse et contact sont re
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Informe o código de tributação nacional"
 msgstr "Indiquez le code de taxation national"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe o código NBS: a nota que declara IBS e CBS exige"
+msgstr "Indiquez le code NBS : la note qui déclare l’IBS et la CBS l’exige"
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe o defeito reclamado"
@@ -22344,6 +22438,10 @@ msgstr "Facture d’expédition et messages pour le client et pour l’équipe."
 msgid "nota fiscal de serviço"
 msgstr "facture de services"
 
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (versão 1.04.02), campo do regime do IBS e da CBS no Simples Nacional"
+msgstr "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (version 1.04.02), champ du régime de l’IBS et de la CBS dans le Simples Nacional"
+
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Nota vinculada. Confira:"
 msgstr "Note liée. Vérifiez :"
@@ -23003,6 +23101,14 @@ msgstr "Le diagnostic est la base de la soumission envoyée au client."
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "O documento a entregar ao cliente. Correções só por retificação (menu ⋯)."
 msgstr "Le document à remettre au client. Corrections uniquement par modification (menu ⋯)."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O documento de cobrança cobra {billed}. Nesta nota o IBS e a CBS são pagos fora do Simples Nacional e somam-se a esse valor: o total da nota será {billed} mais o IBS e a CBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+msgstr "Le document de facturation facture {billed}. Dans cette note, l’IBS et la CBS sont payés hors du Simples Nacional et s’ajoutent à ce montant : le total de la note sera {billed} plus l’IBS et la CBS, que le système national calcule à l’autorisation. Le client doit alors plus que le montant facturé. Le système ne modifie pas la facturation : au besoin, ajustez-la après avoir vu le total de la note."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O documento de cobrança cobra {billed}. Nesta nota o IBS é pago fora do Simples Nacional e soma-se a esse valor: o total da nota será {billed} mais o IBS, que o sistema nacional calcula na autorização. O cliente passa a dever mais que o valor cobrado. O sistema não altera a cobrança: se for o caso, ajuste-a depois de ver o total na nota."
+msgstr "Le document de facturation facture {billed}. Dans cette note, l’IBS est payé hors du Simples Nacional et s’ajoute à ce montant : le total de la note sera {billed} plus l’IBS, que le système national calcule à l’autorisation. Le client doit alors plus que le montant facturé. Le système ne modifie pas la facturation : au besoin, ajustez-la après avoir vu le total de la note."
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "O documento é enviado à integração financeira e passa a constar como enviado. Se falhar, continua na fila para nova tentativa."
@@ -23729,6 +23835,10 @@ msgstr "Le type définit les spécifications que porte l’instrument."
 #: apps/web/src/features/nfse/forms.ts
 msgid "O tomador da nota é diferente do cliente deste documento."
 msgstr "Le client de la note diffère du client de ce document."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "O total da nota será maior que o valor cobrado"
+msgstr "Le total de la note sera supérieur au montant facturé"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "o TXT encontrado {position} de {total}"
@@ -25105,8 +25215,8 @@ msgid "Para o laboratório"
 msgstr "Pour le laboratoire"
 
 #: apps/web/src/features/nfse/forms.ts
-msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
-msgstr "Pour les services conclus à partir du 01/01/2027, la NFS-e doit déclarer l’IBS et la CBS, ce que ce système ne fait pas encore. Émettez la note dans l’Emissor Nacional (l’émetteur national), puis utilisez « Lier une NFS-e » dans ce document."
+msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: {missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+msgstr "Pour les services conclus à partir du 01/01/2027, la NFS-e doit déclarer l’IBS et la CBS, et il manque des données pour cela : {missing}. Complétez-les dans Paramètres → NFS-e, ou émettez la note dans l’Emissor Nacional (l’émetteur national), puis utilisez « Lier une NFS-e » dans ce document."
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
@@ -29446,8 +29556,8 @@ msgid "Salvo no dispositivo <0>{savedAt}</0>"
 msgstr "Enregistré sur l’appareil <0>{savedAt}</0>"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
-msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
-msgstr "Ce sont les classifications les plus courantes, chacune avec sa source. Utiliser une suggestion remplit seulement le code national et le NBS dans ce formulaire : vérifiez avec le comptable et la municipalité avant d’enregistrer. Ce n’est pas un conseil fiscal."
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional, o NBS e os campos de IBS e CBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "Ce sont les classements les plus courants, chacun avec sa source. Utiliser une suggestion remplit seulement le code national, le NBS et les champs de l’IBS et de la CBS dans ce formulaire : vérifiez avec le comptable et la municipalité avant d’enregistrer. Ce n’est pas un conseil fiscal."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "São Paulo"
@@ -29989,6 +30099,10 @@ msgstr "Aucun courriel au dossier"
 msgid "sem erros"
 msgstr "sans erreur"
 
+#: apps/web/src/features/settings/nfse/nfse-readiness.tsx
+msgid "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
+msgstr "Sans ces données, les notes datées de 2027 ne peuvent pas être émises ici."
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Sem eventos datados."
 msgstr "Aucun événement daté."
@@ -30487,6 +30601,10 @@ msgstr "Service exécuté"
 msgid "Serviço externo"
 msgstr "Service externe"
 
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Serviço feito sobre um bem do cliente: o IBS e a CBS são devidos onde o serviço é prestado, com um indicador para o laboratório e outro para fora dele. Tributação integral do IBS e da CBS."
+msgstr "Service fait sur un bien du client : l’IBS et la CBS sont dus là où le service est rendu, avec un indicateur pour le laboratoire et un autre pour l’extérieur. Imposition intégrale de l’IBS et de la CBS."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Serviço iniciado"
 msgstr "Service commencé"
@@ -30925,6 +31043,10 @@ msgstr "État des notifications"
 msgid "Situação do certificado"
 msgstr "Situation du certificat"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Situação e classificação"
+msgstr "Situation et classification"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Situação perante o Simples Nacional"
 msgstr "Situation à l’égard du Simples Nacional"
@@ -30932,6 +31054,10 @@ msgstr "Situation à l’égard du Simples Nacional"
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Situação por unidade"
 msgstr "Situation par succursale"
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Situação tributária do IBS e da CBS"
+msgstr "Situation fiscale de l’IBS et de la CBS"
 
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Situacionais"
@@ -31048,6 +31174,10 @@ msgstr "Propriétaire du laboratoire seulement"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
 msgstr "Seul le symbole de la Cgcre (RBC) est pris en charge. Avec un autre organisme, le certificat ne porte aucun symbole : il imprime le nom de l’organisme et le numéro, sous forme de texte."
+
+#: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
+msgid "Só para ME/EPP. O anexo do Simples em que a receita deste serviço é tributada."
+msgstr "ME/EPP seulement. L’annexe du Simples sous laquelle le revenu de ce service est imposé."
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Só para mim"
@@ -31556,6 +31686,22 @@ msgstr "Suspendu"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Tabela"
 msgstr "Tableau"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.01"
+msgstr "Table de correspondance de la NFS-e nationale (Anexo VIII, version 1.02.00, du 26/10/2026), élément 14.01"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 14.02"
+msgstr "Table de correspondance de la NFS-e nationale (Anexo VIII, version 1.02.00, du 26/10/2026), élément 14.02"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 17.09"
+msgstr "Table de correspondance de la NFS-e nationale (Anexo VIII, version 1.02.00, du 26/10/2026), élément 17.09"
+
+#: apps/web/src/features/settings/nfse/legal-references.ts
+msgid "Tabela de correlação da NFS-e nacional (Anexo VIII, versão 1.02.00, de 26/10/2026), item 8.02"
+msgstr "Table de correspondance de la NFS-e nationale (Anexo VIII, version 1.02.00, du 26/10/2026), élément 8.02"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Tabela sem colunas definidas."
@@ -32416,6 +32562,10 @@ msgstr "Formation et cours"
 #: apps/web/src/components/audit-timeline.tsx
 msgid "Treinamento iniciado"
 msgstr "Formation commencée"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Treinamento presencial: o IBS e a CBS são devidos onde a aula é dada, com um indicador para o laboratório e outro para fora dele. Um curso a distância usa outro indicador: confirme com o contador."
+msgstr "Formation en personne : l’IBS et la CBS sont dus là où le cours est donné, avec un indicateur pour le laboratoire et un autre pour l’extérieur. Un cours à distance utilise un autre indicateur : vérifiez avec le comptable."
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/personnel/detail-layout.tsx
