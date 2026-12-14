@@ -1,5 +1,7 @@
 import type { ServiceOrdersListData as ClientRuntimeServiceOrdersListData } from '@calibra-facil/client-runtime'
 
+import type { JobStatus } from '@calibra-facil/schemas'
+
 import type { calibraApi } from '@/utils/api'
 import type {
   ServiceOrderQuoteStatus,
@@ -63,11 +65,22 @@ export type ServiceOrderQuoteItem = {
   optional?: boolean
 }
 
+export type ServiceOrderCalibration = {
+  id: number
+  jobId: string
+  status: JobStatus
+  serviceName?: string | null
+  technicianName?: string | null
+  dueDate?: string | null
+  approvedAt?: string | null
+}
+
 export type ServiceOrderQuote = {
   id: number
   status: ServiceOrderQuoteStatus
   totalCents: number
   version: number
+  sentAt?: string | null
   validUntil?: string | null
   paymentTerms?: string | null
   deliveryEstimate?: string | null
@@ -144,7 +157,12 @@ export type ServiceOrderDetail = {
   assetTag?: string | null
   assetSerialNumber?: string | null
   assetMetrologyRegime?: 'INDUSTRIAL' | 'LEGAL' | 'UNKNOWN' | null
+  assetModelId?: string | null
+  assetModelApproval?: string | null
+  assetTakesModelApproval?: boolean
   unitName?: string | null
+  intakeType?: string
+  responsibleTechnicianName?: string | null
   assetSnapshot?: {
     assetName: string
     assetType?: string | null
@@ -184,6 +202,7 @@ export type ServiceOrderDetail = {
   quotes: ServiceOrderQuote[]
   execution?: ServiceOrderExecution | null
   deliveryDocuments: ServiceOrderDeliveryDocument[]
+  calibrations?: ServiceOrderCalibration[]
   events: Array<{
     id: number
     eventType: string

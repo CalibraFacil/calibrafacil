@@ -8,7 +8,11 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import {
   CircleCheckIcon,
   FileTextIcon,
+  HourglassIcon,
+  MailIcon,
+  MessageSquareReplyIcon,
   PlusIcon,
+  ReceiptTextIcon,
   SendIcon,
   WrenchIcon,
 } from 'lucide-react'
@@ -72,15 +76,19 @@ import {
   type QuoteManualApprovalValues,
 } from '@/features/service-orders/components/quote-manual-approval-dialog'
 import {
-  ServiceOrderProperties,
-  ServiceOrderRecordHeader,
-} from '@/features/service-orders/components/record-header'
+  ServiceOrderCalibrations,
+  ServiceOrderPropertyRows,
+  ServiceOrderTitle,
+  ServiceOrderTopBar,
+} from '@/features/service-orders/components/service-order-record-frame'
+import { ModelApprovalProperty } from '@/features/assets/components/model-approval-property'
 import {
   buildServiceOrderCommunications,
   buildServiceOrderPrimaryAction,
   buildServiceOrderTimelineEvents,
   mergeServiceOrderActivity,
   buildServiceOrderStageTabs,
+  serviceOrderHealth,
   serviceOrderNextAction,
 } from '@/features/service-orders/record-model'
 import { EvaluationRevisionDialog } from '@/features/service-orders/components/evaluation-revision-dialog'
@@ -93,12 +101,10 @@ import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { usePeekCan } from '@/components/list/peek-access'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { PrimaryCommandButton } from '@/components/record/primary-command-button'
-import { Property } from '@/components/record/properties-list'
+import { PropertyRow } from '@/components/record/property-rows'
+import { RecordHistory } from '@/components/record/record-history'
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
-import {
-  RecordActivity,
-  RecordSection,
-} from '@/components/record/record-section'
+import { RecordSection } from '@/components/record/record-section'
 import { registerNcAction } from '@/features/quality/register-nc-action'
 import { EmailText } from '@/shared/email-text'
 import { cn } from '@calibra-facil/ui/utils'
@@ -234,20 +240,22 @@ export function ServiceOrderFinancialProperty({
   onRetry: () => void
   matters: boolean
 }) {
+  const label = t`Faturamento`
   if (loading) {
     return (
-      <Property label={t`Faturamento`}>
+      <PropertyRow icon={<ReceiptTextIcon />} label={label}>
         <span aria-live="polite" className="text-muted-foreground">
           {t`Carregando…`}
         </span>
-      </Property>
+      </PropertyRow>
     )
   }
   if (error) {
     return (
-      <Property
-        label={t`Faturamento`}
-        detail={
+      <PropertyRow
+        icon={<ReceiptTextIcon />}
+        label={label}
+        sub={
           <Button
             type="button"
             variant="link"
@@ -260,7 +268,7 @@ export function ServiceOrderFinancialProperty({
         }
       >
         <span className="text-muted-foreground">{t`Indisponível no momento`}</span>
-      </Property>
+      </PropertyRow>
     )
   }
   if (!status) return null
@@ -274,9 +282,12 @@ export function ServiceOrderFinancialProperty({
       status.status === 'OVERDUE' ||
       summary.overdueCents > 0)
   return (
-    <Property
-      label={t`Faturamento`}
-      detail={
+    <PropertyRow
+      icon={<ReceiptTextIcon />}
+      label={label}
+      valueTone={alarm ? 'critical' : undefined}
+      subTone={alarm ? 'critical' : undefined}
+      sub={
         summary.evidenceReconnectPath ? (
           <>
             {showDetail ? <>{detail} · </> : null}
@@ -291,10 +302,9 @@ export function ServiceOrderFinancialProperty({
           detail
         ) : null
       }
-      {...(alarm ? { detailTone: 'critical' as const } : {})}
     >
       {status.label}
-    </Property>
+    </PropertyRow>
   )
 }
 
@@ -1010,7 +1020,11 @@ function ServiceOrderDetailContent({
   const timelineEvents = useMemo(
     () =>
       mergeServiceOrderActivity(
-        buildServiceOrderTimelineEvents(order.events),
+        buildServiceOrderTimelineEvents(
+          order.events.filter(
+            (event) => event.eventType !== 'service_order.comment_added',
+          ),
+        ),
         new Map(
           order.events.map((event) => [String(event.id), event.eventType]),
         ),
@@ -1134,6 +1148,24 @@ function ServiceOrderDetailContent({
     }
   })()
 
+  const health = serviceOrderHealth(order)
+  const awaitingQuote =
+    latestQuote?.status === 'sent' && order.status === 'awaiting_quote_approval'
+      ? latestQuote
+      : null
+  const awaitingReply = awaitingQuote !== null && primaryButton === null
+  const replyButton = awaitingQuote ? (
+    <RailCommand
+      availability={approveQuoteManuallyAvailability}
+      disabledReason={undefined}
+      pending={approveQuoteManually.isPending}
+      onClick={() => setManualApprovalQuoteId(awaitingQuote.id)}
+    >
+      <MessageSquareReplyIcon />
+      {t`Registrar aprovação do cliente`}
+    </RailCommand>
+  ) : null
+
   const documentNumber = latestDeliveryDocument?.documentNumber
   const documentVersion = latestDeliveryDocument?.version
   const evaluatedAtLabel = formatDateTime(latestEvaluation?.evaluatedAt)
@@ -1149,8 +1181,8 @@ function ServiceOrderDetailContent({
         onConfirm={(reason) => saveEvaluation.mutate(reason)}
       />
       <RecordLayout
-        header={
-          <ServiceOrderRecordHeader
+        topBar={
+          <ServiceOrderTopBar
             order={order}
             actions={[
               ...documentActions([
@@ -1194,15 +1226,31 @@ function ServiceOrderDetailContent({
             ]}
           />
         }
+        header={<ServiceOrderTitle order={order} />}
         notices={<SyncConflictReturnNotice search={conflictReturn} />}
         rail={
           <>
             <NextActionCard
               title={next.title}
               description={next.description}
-              primary={primaryButton}
+              health={health ? { ...health, icon: <HourglassIcon /> } : null}
+              primary={primaryButton ?? replyButton}
+              note={
+                awaitingReply
+                  ? t`Aprovação pelo portal avança a OS sozinha.`
+                  : undefined
+              }
             />
-            <ServiceOrderProperties order={order}>
+            <ServiceOrderPropertyRows order={order}>
+              {order.assetTakesModelApproval ||
+              order.assetMetrologyRegime === 'LEGAL' ? (
+                <ModelApprovalProperty
+                  approval={order.assetModelApproval}
+                  legal={order.assetMetrologyRegime === 'LEGAL'}
+                  assetTag={order.assetTag}
+                  canEdit={can({ equipment: ['update'] })}
+                />
+              ) : null}
               {showFinancialStatus ? (
                 <ServiceOrderFinancialProperty
                   status={financialStatus}
@@ -1212,7 +1260,11 @@ function ServiceOrderDetailContent({
                   matters={billingMatters}
                 />
               ) : null}
-              <Property label={t`E-mails`} detail={communications.summary}>
+              <PropertyRow
+                icon={<MailIcon />}
+                label={t`E-mails`}
+                sub={communications.summary}
+              >
                 {communications.recipient ? (
                   <span
                     className="[overflow-wrap:normal]"
@@ -1221,11 +1273,11 @@ function ServiceOrderDetailContent({
                     <EmailText email={communications.recipient} />
                   </span>
                 ) : null}
-              </Property>
-            </ServiceOrderProperties>
+              </PropertyRow>
+            </ServiceOrderPropertyRows>
           </>
         }
-        phoneBar={primaryButton !== null}
+        phoneBar={primaryButton !== null || replyButton !== null}
       >
         <RecordStages
           key={order.status}
@@ -1673,7 +1725,8 @@ function ServiceOrderDetailContent({
                             quote={quote}
                             currency={order.currency}
                           />
-                          {quote.status === 'sent' ? (
+                          {quote.status === 'sent' &&
+                          quote.id !== awaitingQuote?.id ? (
                             <ActionAvailabilityGate
                               availability={approveQuoteManuallyAvailability}
                             >
@@ -2077,6 +2130,8 @@ function ServiceOrderDetailContent({
           }}
         />
 
+        <ServiceOrderCalibrations order={order} />
+
         {showFinancialStatus ? (
           <ServiceOrderFinancialStatusBlock status={financialStatus} />
         ) : null}
@@ -2107,7 +2162,13 @@ function ServiceOrderDetailContent({
           </p>
         ) : null}
 
-        <RecordActivity label={t`Atividade da OS`} events={timelineEvents} />
+        <RecordHistory
+          recordType="service_order"
+          recordId={order.id}
+          code={order.serviceOrderNumber}
+          label={t`Atividade da OS`}
+          events={timelineEvents}
+        />
       </RecordLayout>
     </>
   )

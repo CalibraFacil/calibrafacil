@@ -4,11 +4,8 @@ import { msg, t } from '@lingui/core/macro'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   CircleCheckIcon,
-  EyeIcon,
   FileTextIcon,
-  MailIcon,
   PackageSearchIcon,
-  UserCheckIcon,
   WrenchIcon,
 } from 'lucide-react'
 
@@ -37,7 +34,6 @@ import type {
   MaterialsListData,
   ServiceOrderCommunicationStatus,
 } from '@calibra-facil/client-runtime'
-import type { EventTimelineItem } from '@/components/event-timeline'
 import {
   isServiceOrderFinalStatus,
   SERVICE_ORDER_EVENT_TYPES,
@@ -959,54 +955,6 @@ export function toApiItems(items: QuoteDraftItem[]) {
       warrantyCovered: false,
       materialId: item.materialId ?? null,
       optional: item.optional === true,
-    }
-  })
-}
-
-export function buildServiceOrderTimelineItems(
-  events: ServiceOrderDetail['events'],
-): EventTimelineItem[] {
-  return events.map((event) => {
-    const isDocument = event.eventType.includes('document')
-    const isExecution =
-      event.eventType.includes('repair') ||
-      event.eventType.includes('execution')
-    const isApproval = event.eventType.includes('approved')
-    const isDelivery =
-      event.eventType.includes('delivered') ||
-      event.eventType.includes('ready_for_pickup')
-    const isCustomerView =
-      event.eventType.includes('viewed') || event.eventType.includes('redeemed')
-    const isEmail = event.eventType.includes('email')
-    return {
-      id: String(event.id),
-      title: serviceOrderEventLabel(event.eventType),
-      timestamp: event.createdAt,
-      actor:
-        event.actorName ??
-        (event.actorType === 'system'
-          ? t`Sistema`
-          : event.actorType === 'portal_user'
-            ? t`Cliente no portal`
-            : event.actorType === 'public_token'
-              ? t`Link público`
-              : null),
-      icon: isCustomerView
-        ? EyeIcon
-        : isEmail
-          ? MailIcon
-          : isDocument
-            ? FileTextIcon
-            : isExecution
-              ? WrenchIcon
-              : isApproval
-                ? UserCheckIcon
-                : isDelivery
-                  ? PackageSearchIcon
-                  : CircleCheckIcon,
-      dotClassName:
-        'border-primary/20 bg-background text-primary shadow-[inset_0_0_0_0.5rem_color-mix(in_oklab,var(--primary)_12%,transparent)]',
-      status: 'completed' as const,
     }
   })
 }

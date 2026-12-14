@@ -72,9 +72,46 @@ function currentCaption(stage: WorkflowTabValue, order: StageInput): string {
   }
 }
 
+export const SERVICE_ORDER_AT_RISK_DAYS = 5
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export function serviceOrderCustomerWaitDays(
+  order: Pick<ServiceOrderDetail, 'status' | 'quotes'>,
+  now: Date = new Date(),
+): number | null {
+  if (order.status !== 'awaiting_quote_approval') return null
+  const sent = order.quotes.find((quote) => quote.status === 'sent')
+  if (!sent?.sentAt) return null
+  const since = new Date(sent.sentAt).getTime()
+  if (!Number.isFinite(since)) return null
+  return Math.max(0, Math.floor((now.getTime() - since) / DAY_MS))
+}
+
+function daysText(days: number): string {
+  return plural(days, {
+    0: '# dias',
+    one: '# dia',
+    other: '# dias',
+  })
+}
+
+export function serviceOrderHealth(
+  order: Pick<ServiceOrderDetail, 'status' | 'quotes'>,
+  now: Date = new Date(),
+): { tone: 'warning'; label: string } | null {
+  const days = serviceOrderCustomerWaitDays(order, now)
+  if (days === null || days < SERVICE_ORDER_AT_RISK_DAYS) return null
+  const age = daysText(days)
+  return { tone: 'warning', label: t`Em risco: sem resposta há ${age}` }
+}
+
 export function buildServiceOrderStageTabs(
   order: StageInput,
+  now: Date = new Date(),
 ): StageTab<WorkflowTabValue>[] {
+  const waitDays = serviceOrderCustomerWaitDays(order, now)
+  const waitAge = waitDays !== null && waitDays > 0 ? daysText(waitDays) : null
   const affordances = buildServiceOrderStageAffordances(order)
   const step = buildServiceOrderNextStep(order)
   const final = isServiceOrderFinalStatus(order.status)
@@ -104,7 +141,13 @@ export function buildServiceOrderStageTabs(
     }
     if (stage.state === 'current') {
       return step.tone === 'waiting' && step.stage === stage.value
-        ? { ...base, state: 'waiting', caption: t`Aguardando cliente` }
+        ? {
+            ...base,
+            state: 'waiting',
+            caption: waitAge
+              ? t`Aguardando cliente · ${waitAge}`
+              : t`Aguardando cliente`,
+          }
         : {
             ...base,
             state: 'current',

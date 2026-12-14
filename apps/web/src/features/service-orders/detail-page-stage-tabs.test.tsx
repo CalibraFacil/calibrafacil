@@ -221,7 +221,11 @@ describe('service order page: stage tabs', () => {
     expect(card?.textContent).toContain(
       'O orçamento v1 foi enviado; a OS segue quando o cliente aprovar ou recusar.',
     )
-    expect(card?.querySelector('button')).toBeNull()
+    expect(
+      [...(card?.querySelectorAll('button') ?? [])].map(
+        (button) => button.textContent,
+      ),
+    ).toEqual(['Registrar aprovação do cliente'])
     expect(screen.queryByRole('button', { name: 'Salvar rascunho' })).toBeNull()
     fireEvent.click(
       screen.getByRole('button', { name: 'Nova versão do orçamento' }),
@@ -277,7 +281,12 @@ describe('service order page: stage tabs', () => {
     const header = document.querySelector<HTMLElement>(
       '[data-slot="page-header"]',
     )
-    expect(header?.querySelectorAll('button')).toHaveLength(1)
+    expect(header?.querySelectorAll('button')).toHaveLength(0)
+    expect(
+      document
+        .querySelector('[data-slot="record-top-bar"]')
+        ?.querySelector('button[aria-label="Ações da OS"]'),
+    ).toBeTruthy()
   })
 
   it('says each identity fact once: customer, tag and serial live in the header line only', () => {
@@ -296,7 +305,7 @@ describe('service order page: stage tabs', () => {
     ).toBeNull()
   })
 
-  it('keeps the record skeleton while the customer decides: no command', () => {
+  it('keeps the record skeleton while the customer decides: the only command records the approval', () => {
     renderPage(
       order({
         status: 'awaiting_quote_approval',
@@ -306,7 +315,36 @@ describe('service order page: stage tabs', () => {
         ],
       }),
     )
-    expectRecordSkeleton({ primary: null })
+    expectRecordSkeleton({ primary: /Registrar aprovação do cliente/ })
+    expect(
+      screen.getAllByRole('button', { name: /Registrar aprovação do cliente/ }),
+    ).toHaveLength(1)
+  })
+
+  it('says the order is at risk after five days without the customer', () => {
+    const sentAt = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString()
+    renderPage(
+      order({
+        status: 'awaiting_quote_approval',
+        evaluations: [evaluation],
+        quotes: [
+          {
+            id: 1,
+            status: 'sent',
+            totalCents: 25000,
+            version: 1,
+            sentAt,
+            items: [],
+          },
+        ],
+      }),
+    )
+    expect(
+      document.querySelector('[data-slot="next-action-health"]')?.textContent,
+    ).toBe('Em risco: sem resposta há 6 dias')
+    expect(
+      screen.getByRole('tab', { name: /Aguardando cliente · 6 dias/ }),
+    ).toBeTruthy()
   })
 
   it('keeps the record skeleton in execution', () => {
