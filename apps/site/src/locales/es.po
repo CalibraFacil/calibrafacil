@@ -64,8 +64,8 @@ msgid "A página diz o que o PDF é"
 msgstr "La página dice qué es el PDF"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito)."
-msgstr "La página pública de verificación que abre el código QR del certificado: registro encontrado, CAL-2026-0093, emitido por el Laboratório Modelo, calibración del {date}, con el aviso de que este certificado no tiene firma digital y el botón para descargar el PDF original; en la identificación, la Balança Analítica Marte AUY220, LCB-BAL-009, el cliente Laticínios Coxilha Branca Ltda, el servicio, la fecha y el laboratorio (en un celular, solo el veredicto)."
+msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
+msgstr "La página pública de verificación que abre el código QR del certificado: registro encontrado, CAL-2026-0093, emitido por el Laboratório Modelo, calibración del {date}, con el aviso de que este certificado no tiene firma digital y el botón para descargar el PDF original; en la identificación, la Balança Analítica Marte AUY220, LCB-BAL-009, el cliente Laticínios Coxilha Branca Ltda, el servicio, la fecha, el laboratorio y el idioma del certificado, español de México (en un celular, solo el veredicto)."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página pública que o QR code do certificado abre."

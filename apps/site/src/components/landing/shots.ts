@@ -109,7 +109,7 @@ const ISSUED_ON = "2026-12-04";
 export function verificationShot(): ShotSpec {
   const date = day(CALIBRATED_ON);
   return {
-    alt: t`A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de ${date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito).`,
+    alt: t`A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de ${date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito).`,
     ...VERIFICATION_VARIANTS,
   };
 }
@@ -118,24 +118,24 @@ const VERIFICATION_VARIANTS = {
   desktop: {
     name: "verify",
     width: 880,
-    height: 1104,
-    heights: { en: 1208, "fr-CA": 1208, es: 1248 },
+    height: 1336,
+    heights: { en: 1296, "fr-CA": 1296 },
     widths: [440, 880],
     sizes: "440px",
   },
   tablet: {
     name: "verify-tablet",
     width: 1440,
-    height: 942,
-    heights: { en: 958, "fr-CA": 998, es: 998 },
+    height: 1046,
+    heights: { "fr-CA": 1086, es: 1086 },
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
   phone: {
     name: "verify-phone",
     width: 1029,
-    height: 738,
-    heights: { en: 960, "fr-CA": 1020, es: 960 },
+    height: 1020,
+    heights: { en: 960, es: 960 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },

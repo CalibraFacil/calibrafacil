@@ -77,7 +77,9 @@ differs). Point the dev stack at a throwaway copy of the seeded demo database, n
 one: both `DATABASE_URL` and `DATABASE_OWNER_URL` name the copy, and you drop it by name
 afterwards. `scripts/capture-shots.mjs` captures the app from it, one language per run
 (`--locale pt-BR|en|fr-CA|es`, `--only record,portal,verify,portal-cert,og`): it signs in through
-Mailpit, aborts every other request that is not a GET and freezes the clock. The pt-BR run also
+Mailpit, aborts every other request that is not a GET and freezes the clock. On the public
+verification page it sets the response's certificate language to the one the page's certificate
+crops show, since the demo record predates certificate languages. The pt-BR run also
 writes `public/og-image.jpg`, the lab app's home at 1200×630, shared by every language.
 
 ```bash

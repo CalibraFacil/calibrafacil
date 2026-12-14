@@ -185,6 +185,17 @@ describe.each([
   });
 });
 
+describe("the verification page's description", () => {
+  it("names the certificate language the page shows", () => {
+    expect(section(FR, "certificado")).toContain(
+      "la langue du certificat, le français canadien",
+    );
+    expect(section(ES, "certificado")).toContain(
+      "el idioma del certificado, español de México",
+    );
+  });
+});
+
 describe("the certificate's caption", () => {
   it("names the page's language and the other three", () => {
     expect(text(section(FR, "certificado"))).toContain(

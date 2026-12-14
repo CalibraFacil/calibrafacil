@@ -326,6 +326,9 @@ describe("home page", () => {
     );
     expect(verification).toContain("registro encontrado, CAL-2026-0093");
     expect(verification).toContain("não tem assinatura digital");
+    expect(verification).toContain(
+      "o idioma do certificado, português do Brasil",
+    );
   });
 
   it("follows one calibration from the record to the certificate and the portal", () => {
