@@ -1155,7 +1155,9 @@ describe("what else stops a second note for the same service", () => {
     const blocker = refused.body.details.blockers.find(
       (entry: { code: string }) => entry.code === "retention_outside_incidence",
     );
-    expect(blocker?.message).toContain("E0031");
+    expect(blocker?.message).toContain(
+      "O sistema nacional recusa a retenção pelo tomador",
+    );
     expect(await db.select().from(nfseDocument)).toHaveLength(0);
 
     await db

@@ -129,7 +129,7 @@ export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
   retention_not_allowed_for_mei:
     "O MEI não informa retenção nem alíquota do ISS na nota.",
   retention_outside_incidence:
-    "O ISS deste serviço é devido no município do laboratório (LC 116, art. 3º, regra geral), e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso (regra E0031): nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador.",
+    "O ISS deste serviço é devido no município do laboratório, e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso: nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador.",
 };
 
 export const PROVIDER_INCIDENCE_TAX_CODES: readonly string[] = [
