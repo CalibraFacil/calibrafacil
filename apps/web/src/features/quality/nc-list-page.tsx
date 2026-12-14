@@ -402,11 +402,10 @@ export function NCListPage() {
                 icon={NonconformityIcon}
                 title={t`Nenhuma não conformidade com estes filtros`}
                 description={t`Nenhuma não conformidade combina com a busca e os filtros aplicados.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             ) : (
               <EmptyState
@@ -414,14 +413,10 @@ export function NCListPage() {
                 icon={NonconformityIcon}
                 title={t`Nenhuma não conformidade ainda`}
                 description={t`Registre aqui o trabalho não conforme detectado no laboratório: da disposição à resolução, tudo fica no histórico.`}
-                actions={
-                  <Button
-                    variant="outline"
-                    render={<Link to="/dashboard/nc/new" />}
-                  >
-                    {t`Registrar NC`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Registrar NC`,
+                  render: <Link to="/dashboard/nc/new" />,
+                }}
               />
             )}
           </TableState>

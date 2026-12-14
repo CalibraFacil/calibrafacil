@@ -684,11 +684,10 @@ function JobsList({
                     ? hiddenMessage
                     : t`Nada combina com a busca e os filtros aplicados.`
                 }
-                actions={
-                  <Button variant="outline" onClick={clearAll}>
-                    <Trans>Limpar filtros</Trans>
-                  </Button>
-                }
+                primaryAction={{
+                  label: <Trans>Limpar filtros</Trans>,
+                  onClick: clearAll,
+                }}
               />
             ) : (
               <EmptyState
@@ -696,12 +695,15 @@ function JobsList({
                 icon={CalibrationIcon}
                 title={t`Nenhuma calibração ainda`}
                 description={t`Abra uma calibração para um instrumento de cliente; ela segue da execução à emissão do certificado.`}
-                actions={
-                  <Button render={<Link to="/dashboard/jobs/new" />}>
-                    <PlusIcon />
-                    <Trans>Nova calibração</Trans>
-                  </Button>
-                }
+                primaryAction={{
+                  label: (
+                    <>
+                      <PlusIcon />
+                      <Trans>Nova calibração</Trans>
+                    </>
+                  ),
+                  render: <Link to="/dashboard/jobs/new" />,
+                }}
               />
             )}
           </TableState>

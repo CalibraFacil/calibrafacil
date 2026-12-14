@@ -210,12 +210,15 @@ export function ClientsPage({
             icon={Building2Icon}
             title={t`Nenhum cliente ainda`}
             description={t`Cadastre o primeiro cliente para registrar seus instrumentos, abrir calibrações e dar acesso ao portal.`}
-            actions={
-              <Button render={<Link to="/dashboard/clients/new" />}>
-                <PlusIcon />
-                {t`Novo cliente`}
-              </Button>
-            }
+            primaryAction={{
+              label: (
+                <>
+                  <PlusIcon />
+                  {t`Novo cliente`}
+                </>
+              ),
+              render: <Link to="/dashboard/clients/new" />,
+            }}
           />
         </TableState>
       ) : (
@@ -273,18 +276,14 @@ export function ClientsPage({
                 icon={Building2Icon}
                 title={t`Nenhum cliente com esta busca`}
                 description={t`Nenhum cliente corresponde à busca.`}
-                actions={
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      searchBox.reset()
-                      void setSearch('')
-                      void setPage(1)
-                    }}
-                  >
-                    {t`Limpar busca`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar busca`,
+                  onClick: () => {
+                    searchBox.reset()
+                    void setSearch('')
+                    void setPage(1)
+                  },
+                }}
               />
             </TableState>
           ) : (

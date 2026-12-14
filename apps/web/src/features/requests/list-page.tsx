@@ -13,7 +13,6 @@ import { PlusIcon } from 'lucide-react'
 import { useRef } from 'react'
 
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
-import { Button } from '@calibra-facil/ui/button'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
@@ -435,11 +434,10 @@ export function RequestsPage() {
                 icon={CalibrationRequestIcon}
                 title={t`Nenhuma solicitação com estes filtros`}
                 description={t`Nenhuma solicitação combina com a busca e o filtro aplicados.`}
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    {t`Limpar filtros`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Limpar filtros`,
+                  onClick: clearFilters,
+                }}
               />
             ) : (
               <EmptyState
@@ -447,14 +445,10 @@ export function RequestsPage() {
                 icon={CalibrationRequestIcon}
                 title={t`Nenhuma solicitação ainda`}
                 description={t`Os pedidos enviados pelos clientes pelo portal aparecem aqui, prontos para triagem.`}
-                actions={
-                  <Button
-                    variant="outline"
-                    render={<Link to="/dashboard/service-orders/new" />}
-                  >
-                    {t`Nova OS`}
-                  </Button>
-                }
+                primaryAction={{
+                  label: t`Nova OS`,
+                  render: <Link to="/dashboard/service-orders/new" />,
+                }}
               />
             )}
           </TableState>
