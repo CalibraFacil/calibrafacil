@@ -98,7 +98,56 @@ export * from "./units";
 export * from "./integrations";
 export * from "./list-views";
 
-export const ENDPOINT_GROUPS = {
+export type EndpointGroups = {
+  readonly assets: typeof assetEndpoints;
+  readonly assetTypes: typeof assetTypeEndpoints;
+  readonly customerGroups: typeof customerGroupEndpoints;
+  readonly customers: typeof customerEndpoints;
+  readonly methods: typeof methodEndpoints;
+  readonly nonConformances: typeof nonConformanceEndpoints;
+  readonly capas: typeof capaEndpoints;
+  readonly spc: typeof spcEndpoints;
+  readonly finance: typeof financeEndpoints;
+  readonly nfse: typeof nfseEndpoints;
+  readonly serviceOrders: typeof serviceOrderEndpoints;
+  readonly jobs: typeof jobEndpoints;
+  readonly dashboard: typeof dashboardEndpoints;
+  readonly entityLabels: typeof entityLabelEndpoints;
+  readonly reports: typeof reportEndpoints;
+  readonly standards: typeof standardEndpoints;
+  readonly services: typeof serviceEndpoints;
+  readonly certificateLanguage: typeof certificateLanguageEndpoints;
+  readonly certificateNumbering: typeof certificateNumberingEndpoints;
+  readonly competences: typeof competenceEndpoints;
+  readonly trainingRecords: typeof trainingRecordEndpoints;
+  readonly proficiencyTests: typeof proficiencyTestEndpoints;
+  readonly signatures: typeof signatureEndpoints;
+  readonly visits: typeof visitEndpoints;
+  readonly calibrationRequests: typeof calibrationRequestEndpoints;
+  readonly environmentalLimits: typeof environmentalLimitEndpoints;
+  readonly accreditedScope: typeof accreditedScopeEndpoints;
+  readonly materials: typeof materialEndpoints;
+  readonly integrations: typeof integrationEndpoints;
+  readonly portalDomains: typeof portalDomainEndpoints;
+  readonly sso: typeof ssoEndpoints;
+  readonly signingCertificates: typeof signingCertificateEndpoints;
+  readonly publicInvitations: typeof publicInvitationEndpoints;
+  readonly units: typeof unitEndpoints;
+  readonly notifications: typeof notificationEndpoints;
+  readonly apiKeys: typeof apiKeyEndpoints;
+  readonly emailDomains: typeof emailDomainEndpoints;
+  readonly organizationLifecycle: typeof organizationLifecycleEndpoints;
+  readonly organizationProfile: typeof organizationProfileEndpoints;
+  readonly organizationMedia: typeof organizationMediaEndpoints;
+  readonly profileMedia: typeof profileMediaEndpoints;
+  readonly onboarding: typeof onboardingEndpoints;
+  readonly access: typeof accessEndpoints;
+  readonly sessions: typeof sessionEndpoints;
+  readonly labSetup: typeof labSetupEndpoints;
+  readonly listViews: typeof listViewEndpoints;
+};
+
+export const ENDPOINT_GROUPS: EndpointGroups = {
   assets: assetEndpoints,
   assetTypes: assetTypeEndpoints,
   customerGroups: customerGroupEndpoints,
@@ -145,6 +194,4 @@ export const ENDPOINT_GROUPS = {
   sessions: sessionEndpoints,
   labSetup: labSetupEndpoints,
   listViews: listViewEndpoints,
-} as const satisfies Record<string, EndpointGroup>;
-
-export type EndpointGroups = typeof ENDPOINT_GROUPS;
+} satisfies Record<keyof EndpointGroups, EndpointGroup>;
