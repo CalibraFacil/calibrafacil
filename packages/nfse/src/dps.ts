@@ -126,7 +126,7 @@ export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
   competence_after_issue:
     "A data de competência não pode ser posterior à data de emissão.",
   competence_requires_ibscbs:
-    "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento.",
+    'A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.',
   nbs_required_with_ibscbs:
     "Uma nota que declara IBS e CBS precisa do código NBS do serviço. Informe-o nos códigos fiscais do serviço, em Configurações → NFS-e.",
   ibscbs_operation_invalid:
@@ -381,8 +381,7 @@ function readingsOf(input: DpsInput): DpsReadings {
 
 function declaresSimplesFields(input: DpsInput): boolean {
   return (
-    input.provider.simplesOption === "me_epp" &&
-    readingsOf(input).simplesFields
+    input.provider.simplesOption === "me_epp" && readingsOf(input).simplesFields
   );
 }
 
