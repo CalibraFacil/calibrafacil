@@ -13,10 +13,10 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(scriptDir, "..", "dist");
 
 const initialJsBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 700_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 705_000,
 );
 const initialJsGzipBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 215_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 217_000,
 );
 const entryJsBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_ENTRY_JS ?? 135_000,

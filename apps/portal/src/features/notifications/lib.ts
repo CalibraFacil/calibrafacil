@@ -5,7 +5,7 @@ import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import {
   PORTAL_NOTIFICATION_TYPES,
   type PortalNotificationType,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/notification-types";
 import {
   CalendarDaysIcon,
   CircleCheckIcon,
