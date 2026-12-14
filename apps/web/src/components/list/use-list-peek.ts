@@ -5,6 +5,7 @@ import type { DataTableRowProps } from '@calibra-facil/ui/data-table'
 import { useListNavigation } from '@calibra-facil/ui/split-view'
 import { useSingleKeyShortcuts } from '@/app/shell/shell-preferences'
 
+import { matchesListShortcut } from './list-shortcuts'
 import { PEEK_PARAM, peekIdFrom } from './peek-search'
 
 function listStateOf(search: string): string {
@@ -20,6 +21,7 @@ export type ListPeekOptions<TRow> = {
   label: string
   onOpenRecord: (id: string) => void
   prefetch?: (id: string) => void
+  onToggleSelect?: (id: string) => void
 }
 
 export type ListPeek<TRow = unknown> = {
@@ -44,6 +46,7 @@ export function useListPeek<TRow>({
   label,
   onOpenRecord,
   prefetch,
+  onToggleSelect,
 }: ListPeekOptions<TRow>): ListPeek<TRow> {
   const singleKeyShortcuts = useSingleKeyShortcuts()
   const [rawPeek, setPeekParam] = useQueryState(PEEK_PARAM, parseAsString)
@@ -114,6 +117,15 @@ export function useListPeek<TRow>({
       'aria-current': selected ? 'true' : undefined,
       onClick: () => openPeek(id),
       onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => {
+        if (
+          onToggleSelect &&
+          event.target === event.currentTarget &&
+          matchesListShortcut(event, 'select')
+        ) {
+          event.preventDefault()
+          onToggleSelect(id)
+          return
+        }
         if (
           event.target !== event.currentTarget &&
           (event.key === 'Enter' || event.key === ' ')

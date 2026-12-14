@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BulkActionBar } from "./bulk-action-bar";
 import { DataTable } from "./data-table";
-import { FilterBar, HiddenByFilters } from "./filter-bar";
+import { FilterBar, FilterMenuButton, HiddenByFilters } from "./filter-bar";
 import { ListDisplayOptions } from "./list-display-options";
 
 type Row = { id: string; name: string; status: "open" | "done" };
@@ -171,6 +171,20 @@ describe("FilterBar", () => {
       screen.getByRole("button", { name: "Remover filtro Prazo" }),
     );
     expect(onChange).toHaveBeenCalledWith("due", []);
+  });
+
+  it("opens the property menu and lists each property", async () => {
+    render(
+      <FilterMenuButton
+        activeCount={0}
+        properties={properties}
+        values={{}}
+        onChange={() => {}}
+        open
+      />,
+    );
+    expect(await screen.findByRole("menuitem", { name: /Prazo/ })).toBeTruthy();
+    expect(screen.getByText("Filtrar por")).toBeTruthy();
   });
 
   it("says how many rows the filters hide", () => {

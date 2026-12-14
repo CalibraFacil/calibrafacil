@@ -2,22 +2,22 @@ import { t } from '@lingui/core/macro'
 
 import { toast } from '@calibra-facil/ui/toast-facade'
 
-export type BulkOutcome = {
+export type BulkOutcome<TId = number> = {
   total: number
   ok: number
   failed: number
-  failedIds: number[]
+  failedIds: TId[]
   firstError: string | null
 }
 
 const BULK_CONCURRENCY = 4
 
-export async function runBulk(
-  ids: ReadonlyArray<number>,
-  action: (id: number) => Promise<unknown>,
+export async function runBulk<TId = number>(
+  ids: ReadonlyArray<TId>,
+  action: (id: TId) => Promise<unknown>,
   { concurrency = BULK_CONCURRENCY }: { concurrency?: number } = {},
-): Promise<BulkOutcome> {
-  const refused = new Map<number, string | null>()
+): Promise<BulkOutcome<TId>> {
+  const refused = new Map<TId, string | null>()
   let next = 0
   async function worker() {
     while (next < ids.length) {
@@ -48,8 +48,8 @@ export async function runBulk(
   }
 }
 
-export function toastBulkOutcome(
-  outcome: BulkOutcome,
+export function toastBulkOutcome<TId>(
+  outcome: BulkOutcome<TId>,
   copy: {
     done: (count: number) => string
     failure: (count: number) => string

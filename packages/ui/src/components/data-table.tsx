@@ -16,6 +16,7 @@ import {
 } from "@tanstack/react-table";
 import { ChevronDownIcon } from "lucide-react";
 import {
+  useMemo,
   useState,
   type ComponentProps,
   type CSSProperties,
@@ -140,7 +141,10 @@ export function DataTable<TData, TValue>({
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
   const sortingIsControlled = sorting !== undefined;
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const rowsData = groups ? groups.flatMap((group) => group.rows) : data;
+  const rowsData = useMemo(
+    () => (groups ? groups.flatMap((group) => group.rows) : data),
+    [groups, data],
+  );
 
   const table = useReactTable({
     data: rowsData,
