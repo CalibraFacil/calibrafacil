@@ -1,5 +1,8 @@
 import { Client } from "pg";
-import { formatIntegrationCustomerAddress } from "@calibra-facil/shared";
+import {
+  formatIntegrationCustomerAddress,
+  integrationCustomerAddressParts,
+} from "@calibra-facil/shared";
 import type { IntegrationSyncTarget } from "@calibra-facil/shared";
 import { type SyncPayload, toIso } from "./helpers.js";
 
@@ -36,7 +39,7 @@ export async function loadPayloads(
       email: row.email,
       phone: row.phone,
       address: formatIntegrationCustomerAddress(row.address),
-      addressParts: row.address,
+      addressParts: integrationCustomerAddressParts(row.address),
       createdAt: toIso(row.created_at),
       updatedAt: toIso(row.updated_at),
     }));
