@@ -3,9 +3,9 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { NfseDocument } from '@calibra-facil/contracts'
 import {
-  NFSE_ENVIRONMENT_LABELS,
   NFSE_SERVICE_PLACES,
   NFSE_SERVICE_PLACE_LABELS,
+  type NfseServicePlace,
 } from '@calibra-facil/schemas'
 import { todayDateInputValue } from '@calibra-facil/shared/calendar-date'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -19,9 +19,9 @@ import {
 } from '@calibra-facil/ui/dialog'
 import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
-import { Radio, RadioGroup } from '@calibra-facil/ui/radio-group'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 
+import { RadioOptionList } from '@/shared/radio-option-list'
 import { calibraApi } from '@/utils/api'
 
 import {
@@ -31,20 +31,25 @@ import {
   type IssueNfseErrors,
   type IssueNfseForm,
 } from './forms'
+import { BlockerList, EnvironmentLine, FlowSteps } from './nfse-parts'
 import { nfseIssueCheckQueryOptions } from './queries'
 
-function isServicePlace(
-  value: unknown,
-): value is (typeof NFSE_SERVICE_PLACES)[number] {
-  return NFSE_SERVICE_PLACES.some((place) => place === value)
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function placeHint(place: NfseServicePlace): string {
+  return place === 'provider'
+    ? t`O instrumento veio até o laboratório.`
+    : t`O serviço foi feito em campo, no endereço do cliente.`
 }
 
 export function IssueNfseDialog({
   billingDocumentId,
+  customerId,
   onPrepared,
   onCancel,
 }: {
   billingDocumentId: number
+  customerId?: number
   onPrepared: (drafts: NfseDocument[]) => void
   onCancel: () => void
 }) {
@@ -65,6 +70,11 @@ export function IssueNfseDialog({
   const blocked = check.data ? !check.data.canIssue : false
   const environment = check.data?.environment ?? null
   const noteCount = check.data?.noteCount ?? 0
+
+  const setDate = (competenceDate: string) => {
+    setForm((previous) => ({ ...previous, competenceDate }))
+    setErrors((previous) => ({ ...previous, competenceDate: undefined }))
+  }
 
   return (
     <DialogContent>
@@ -96,32 +106,18 @@ export function IssueNfseDialog({
           <Alert variant="warning">
             <AlertTitle>{t`Esta nota ainda não pode ser emitida`}</AlertTitle>
             <AlertDescription>
-              <ul className="list-disc pl-4">
-                {check.data?.blockers.map((blocker) => (
-                  <li key={blocker.code}>{blocker.message}</li>
-                ))}
-              </ul>
+              <BlockerList
+                blockers={check.data?.blockers ?? []}
+                customerId={customerId}
+                label={t`O que falta para emitir`}
+              />
             </AlertDescription>
           </Alert>
         ) : (
           <>
-            {environment === 'production' ? (
-              <Alert variant="warning">
-                <AlertTitle>{NFSE_ENVIRONMENT_LABELS.production}</AlertTitle>
-                <AlertDescription>
-                  {t`As notas desta unidade são emitidas em produção e têm valor fiscal.`}
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <Alert variant="info">
-                <AlertTitle>
-                  {NFSE_ENVIRONMENT_LABELS.restricted_production}
-                </AlertTitle>
-                <AlertDescription>
-                  {t`A unidade está no ambiente de testes do sistema nacional: a nota não tem valor fiscal.`}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FlowSteps current="prepare" />
+
+            {environment ? <EnvironmentLine environment={environment} /> : null}
 
             {noteCount > 1 ? (
               <Alert variant="info">
@@ -133,33 +129,26 @@ export function IssueNfseDialog({
 
             <Field
               label={t`Onde o serviço foi prestado?`}
-              description={t`Informe o local real. É o município do local da prestação na nota; onde o ISS é devido, o sistema nacional calcula pelo código do serviço (para calibração e manutenção, o município do laboratório).`}
+              description={t`Informe o local real: é o município da prestação que vai na nota. Onde o ISS é devido, o sistema nacional calcula pelo código do serviço.`}
               error={errors.servicePlace}
             >
-              <RadioGroup
+              <RadioOptionList
                 aria-label={t`Onde o serviço foi prestado?`}
                 value={form.servicePlace}
-                onValueChange={(value) => {
-                  setForm((previous) => ({
-                    ...previous,
-                    servicePlace: isServicePlace(value) ? value : '',
-                  }))
+                disabled={pending}
+                onValueChange={(servicePlace) => {
+                  setForm((previous) => ({ ...previous, servicePlace }))
                   setErrors((previous) => ({
                     ...previous,
                     servicePlace: undefined,
                   }))
                 }}
-              >
-                {NFSE_SERVICE_PLACES.map((place) => (
-                  <label
-                    key={place}
-                    className="flex items-center gap-2 text-sm"
-                  >
-                    <Radio value={place} disabled={pending} />
-                    {NFSE_SERVICE_PLACE_LABELS[place]}
-                  </label>
-                ))}
-              </RadioGroup>
+                options={NFSE_SERVICE_PLACES.map((place) => ({
+                  value: place,
+                  label: NFSE_SERVICE_PLACE_LABELS[place],
+                  hint: placeHint(place),
+                }))}
+              />
             </Field>
 
             <Field
@@ -170,20 +159,38 @@ export function IssueNfseDialog({
               <Input
                 type="date"
                 max={today}
+                className="sm:w-44"
                 value={form.competenceDate}
                 readOnly={pending}
-                onChange={(event) => {
-                  setForm((previous) => ({
-                    ...previous,
-                    competenceDate: event.target.value,
-                  }))
-                  setErrors((previous) => ({
-                    ...previous,
-                    competenceDate: undefined,
-                  }))
-                }}
+                onChange={(event) => setDate(event.target.value)}
               />
             </Field>
+            <div
+              className="-mt-2 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label={t`Atalhos de data`}
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={pending}
+                onClick={() => setDate(today)}
+              >
+                {t`Hoje`}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={pending}
+                onClick={() =>
+                  setDate(todayDateInputValue(new Date(Date.now() - DAY_MS)))
+                }
+              >
+                {t`Ontem`}
+              </Button>
+            </div>
           </>
         )}
 

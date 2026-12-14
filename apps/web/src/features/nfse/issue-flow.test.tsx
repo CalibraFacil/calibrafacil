@@ -9,7 +9,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   listDocuments: vi.fn(),
@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 const toasts = vi.hoisted(() => ({
+  info: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
   error: vi.fn(),
@@ -36,6 +37,19 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { nfse: mocks },
 }))
 vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toasts }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    to,
+    hash,
+    params: _params,
+    ...rest
+  }: React.PropsWithChildren<Record<string, unknown>>) => (
+    <a href={`${String(to)}${hash ? `#${String(hash)}` : ''}`} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 import { NfseSection } from './nfse-section'
 import { draftFixture } from './test-fixtures'
@@ -87,7 +101,12 @@ function renderSection(canManage = true) {
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <NfseSection billingDocumentId={7} currency="BRL" canManage={canManage} />
+      <NfseSection
+        billingDocumentId={7}
+        currency="BRL"
+        canManage={canManage}
+        customerId={31}
+      />
     </QueryClientProvider>,
   )
 }
@@ -99,13 +118,29 @@ const READY = {
   blockers: [],
 }
 
+const LINES_HELD = {
+  canIssue: false,
+  environment: 'restricted_production',
+  noteCount: 0,
+  blockers: [
+    {
+      code: 'nothing_to_invoice',
+      message: 'Todas as linhas deste documento já têm NFS-e.',
+    },
+  ],
+}
+
+beforeEach(() => {
+  mocks.checkIssue.mockResolvedValue(LINES_HELD)
+})
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
 })
 
 describe('issuing an NFS-e', () => {
-  it('says why a note cannot be issued and offers nothing to send', async () => {
+  it('says why a note cannot be issued, where to fix it, and offers nothing to send', async () => {
     mocks.listDocuments.mockResolvedValue({ data: [] })
     mocks.checkIssue.mockResolvedValue({
       canIssue: false,
@@ -117,17 +152,86 @@ describe('issuing an NFS-e', () => {
           message:
             'Há linhas sem códigos fiscais. O sistema não escolhe um código fiscal: peça os códigos ao contador.',
         },
+        {
+          code: 'customer_tax_id_invalid',
+          message: 'O cliente não tem um CNPJ ou CPF válido.',
+        },
       ],
     })
     renderSection()
-    fireEvent.click(await screen.findByRole('button', { name: 'Emitir NFS-e' }))
-    expect(
-      await screen.findByText('Esta nota ainda não pode ser emitida'),
-    ).toBeTruthy()
+    expect(await screen.findByText('Antes de emitir a NFS-e')).toBeTruthy()
     expect(screen.getByText(/peça os códigos ao contador/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Preparar nota' })).toBeNull()
-    expect(screen.queryByLabelText(/Data em que o serviço/)).toBeNull()
+    expect(
+      screen
+        .getByRole('link', { name: 'Abrir as configurações da NFS-e' })
+        .getAttribute('href'),
+    ).toBe('/dashboard/settings/nfse#codigos-fiscais')
+    expect(
+      screen.getByRole('link', { name: 'Abrir o cadastro do cliente' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Emitir NFS-e' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Vincular NFS-e' })).toBeTruthy()
     expect(mocks.prepareIssue).not.toHaveBeenCalled()
+  })
+
+  it('when the integration of the unit issues the notes, offers to link and nothing that issues', async () => {
+    mocks.listDocuments.mockResolvedValue({ data: [] })
+    mocks.checkIssue.mockResolvedValue({
+      canIssue: false,
+      environment: 'production',
+      noteCount: 1,
+      blockers: [
+        {
+          code: 'erp_issues_notes',
+          message: 'As cobranças desta unidade vão para o Omie.',
+        },
+      ],
+    })
+    renderSection()
+    expect(
+      await screen.findByText(
+        'As notas desta unidade são emitidas pela integração financeira',
+      ),
+    ).toBeTruthy()
+    expect(
+      screen.getByText('As cobranças desta unidade vão para o Omie.'),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Emitir NFS-e' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Vincular NFS-e' })).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: 'Abrir a integração financeira' })
+        .getAttribute('href'),
+    ).toBe('/dashboard/finance/erp')
+  })
+
+  it('offers to issue again on the refused note only while the lines are free', async () => {
+    const refused = note({
+      status: 'REJECTED',
+      draft: null,
+      dpsNumber: 5,
+      rejections: [{ code: 'E0312', message: 'Código não administrado.' }],
+    })
+    mocks.listDocuments.mockResolvedValue({ data: [refused] })
+    mocks.checkIssue.mockResolvedValue(READY)
+    renderSection()
+    const card = await screen.findByTestId('nfse-9')
+    expect(within(card).getByText(/é uma nova declaração/)).toBeTruthy()
+    fireEvent.click(
+      await within(card).findByRole('button', { name: 'Emitir de novo' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Preparar nota' }),
+    ).toBeTruthy()
+    cleanup()
+
+    mocks.checkIssue.mockResolvedValue(LINES_HELD)
+    renderSection()
+    const held = await screen.findByTestId('nfse-9')
+    await waitFor(() => expect(mocks.checkIssue).toHaveBeenCalledTimes(3))
+    expect(
+      within(held).queryByRole('button', { name: 'Emitir de novo' }),
+    ).toBeNull()
   })
 
   it('asks where and when the service was rendered, with nothing preselected, before preparing', async () => {
@@ -136,7 +240,16 @@ describe('issuing an NFS-e', () => {
     renderSection()
     fireEvent.click(await screen.findByRole('button', { name: 'Emitir NFS-e' }))
     const prepare = await screen.findByRole('button', { name: 'Preparar nota' })
-    expect(screen.getByText(/não tem valor fiscal/)).toBeTruthy()
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText(/não tem valor fiscal/)).toBeTruthy()
+    for (const radio of within(dialog).getAllByRole('radio')) {
+      expect(radio.getAttribute('aria-checked')).toBe('false')
+    }
+    expect(
+      within(dialog)
+        .getByLabelText('Data em que o serviço foi concluído')
+        .getAttribute('value'),
+    ).toBe('')
 
     fireEvent.click(prepare)
     expect(
@@ -149,11 +262,19 @@ describe('issuing an NFS-e', () => {
   })
 
   it('prepares the draft, then shows the whole declaration and sends only when the person confirms', async () => {
-    mocks.listDocuments.mockResolvedValue({ data: [] })
+    mocks.listDocuments
+      .mockResolvedValueOnce({ data: [] })
+      .mockResolvedValue({ data: [note()] })
     mocks.checkIssue.mockResolvedValue(READY)
     mocks.prepareIssue.mockResolvedValue({ data: [note()] })
     mocks.confirmIssue.mockResolvedValue({
-      data: note({ status: 'SENT', draft: null, dpsNumber: 5 }),
+      data: note({
+        status: 'SENT',
+        draft: null,
+        dpsSeries: 1,
+        dpsNumber: 5,
+        sendAttempts: 1,
+      }),
     })
     renderSection()
     fireEvent.click(await screen.findByRole('button', { name: 'Emitir NFS-e' }))
@@ -177,12 +298,14 @@ describe('issuing an NFS-e', () => {
     )
 
     const confirm = await screen.findByRole('button', {
-      name: 'Confirmar e enviar a nota de teste',
+      name: /^Enviar nota de teste de R\$\s450,00$/,
     })
     expect(mocks.confirmIssue).not.toHaveBeenCalled()
     expect(screen.getByText('11.222.333/0001-81')).toBeTruthy()
     expect(screen.getByText('45.997.418/0001-53')).toBeTruthy()
-    expect(screen.getByText('170901 (item 17.09 da LC 116)')).toBeTruthy()
+    expect(
+      screen.getByText('17.09.01 (item 17.09 da lista de serviços)'),
+    ).toBeTruthy()
     expect(screen.getByText('No laboratório · São Paulo/SP')).toBeTruthy()
     expect(
       screen.getByText('Calibração de balança; Ref. documento FAT-12'),
@@ -192,11 +315,101 @@ describe('issuing an NFS-e', () => {
     await waitFor(() =>
       expect(mocks.confirmIssue).toHaveBeenCalledWith({ params: { id: 9 } }),
     )
-    await waitFor(() =>
-      expect(toasts.success).toHaveBeenCalledWith(
-        'NFS-e enviada ao sistema nacional',
-      ),
+    const tracking = await screen.findByRole('dialog', {
+      name: 'Enviando a NFS-e',
+    })
+    expect(
+      within(tracking).getByText('Numerada e assinada: série 1, número 5'),
+    ).toBeTruthy()
+    expect(within(tracking).getByText('Aguardando a resposta')).toBeTruthy()
+    expect(within(tracking).getByText(/o envio continua/)).toBeTruthy()
+    expect(
+      within(tracking).queryByRole('button', { name: /Enviar nota/ }),
+    ).toBeNull()
+  })
+
+  it('follows the note in the same window until the national system answers', async () => {
+    const sent = note({
+      status: 'SENT',
+      draft: null,
+      dpsSeries: 1,
+      dpsNumber: 5,
+      sendAttempts: 1,
+    })
+    mocks.listDocuments.mockResolvedValueOnce({ data: [note()] })
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        {
+          ...sent,
+          status: 'AUTHORIZED',
+          environment: 'production',
+          nfseNumber: '12',
+          accessKey: KEY,
+          hasXml: true,
+          hasPdf: true,
+          issuedAt: '2026-12-10T18:01:00.000Z',
+          verifiedAt: '2026-12-10T18:01:00.000Z',
+        },
+      ],
+    })
+    mocks.confirmIssue.mockResolvedValue({ data: sent })
+    mocks.getDocumentFile.mockResolvedValue({
+      url: 'about:blank',
+      fileName: 'x',
+    })
+    renderSection()
+    const card = await screen.findByTestId('nfse-9')
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Conferir e enviar' }),
     )
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Enviar nota de teste de/ }),
+    )
+    const done = await screen.findByRole('dialog', {
+      name: 'NFS-e nº 12 autorizada',
+    })
+    expect(within(done).getByText(/3550 3082 2112/)).toBeTruthy()
+    expect(
+      within(done).getByRole('button', { name: 'Copiar a chave de acesso' }),
+    ).toBeTruthy()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    fireEvent.click(within(done).getByRole('button', { name: 'Baixar DANFSe' }))
+    await waitFor(() =>
+      expect(mocks.getDocumentFile).toHaveBeenCalledWith({
+        params: { id: 9, kind: 'pdf' },
+      }),
+    )
+    open.mockRestore()
+  })
+
+  it('reviews each note of a document with two fiscal codes on its own, and says which one it is', async () => {
+    const first = note({ id: 21 })
+    const second = note({ id: 22, nationalTaxCode: '140101' })
+    mocks.listDocuments.mockResolvedValue({ data: [first, second] })
+    mocks.confirmIssue.mockResolvedValue({
+      data: {
+        ...first,
+        status: 'SENT',
+        draft: null,
+        dpsSeries: 1,
+        dpsNumber: 5,
+      },
+    })
+    renderSection()
+    const card = await screen.findByTestId('nfse-21')
+    expect(screen.getByText('2 notas (rascunho: 2)')).toBeTruthy()
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Conferir e enviar' }),
+    )
+    expect(await screen.findByText('Nota 1 de 2')).toBeTruthy()
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Enviar nota de teste de/ }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Conferir a próxima nota' }),
+    )
+    expect(await screen.findByText('Nota 2 de 2')).toBeTruthy()
+    expect(mocks.confirmIssue).toHaveBeenCalledTimes(1)
   })
 
   it('a production draft says the note has fiscal value on the confirmation', async () => {
@@ -215,7 +428,7 @@ describe('issuing an NFS-e', () => {
     )
     expect(await screen.findByText(/Esta nota tem valor fiscal/)).toBeTruthy()
     expect(
-      screen.getByRole('button', { name: 'Confirmar e emitir a nota' }),
+      screen.getByRole('button', { name: /^Emitir nota de R\$\s450,00$/ }),
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
     expect(mocks.confirmIssue).not.toHaveBeenCalled()
@@ -234,9 +447,7 @@ describe('issuing an NFS-e', () => {
       within(card).getByRole('button', { name: 'Conferir e enviar' }),
     )
     fireEvent.click(
-      await screen.findByRole('button', {
-        name: 'Confirmar e enviar a nota de teste',
-      }),
+      await screen.findByRole('button', { name: /^Enviar nota de teste de/ }),
     )
     expect(await screen.findByText(/O ambiente da NFS-e mudou/)).toBeTruthy()
   })
@@ -262,10 +473,22 @@ describe('issuing an NFS-e', () => {
     renderSection()
 
     const card = await screen.findByTestId('nfse-11')
-    expect(within(card).getByText(/NÃO foi emitida/)).toBeTruthy()
+    expect(
+      within(card).getByText('O número desta declaração pertence a outra nota'),
+    ).toBeTruthy()
+    expect(within(card).getByText(/3550 3082 2112/)).toBeTruthy()
+    expect(
+      within(card)
+        .getByRole('link', { name: 'Abrir as configurações da NFS-e' })
+        .getAttribute('href'),
+    ).toBe('/dashboard/settings/nfse#emissao')
     expect(
       within(card).getByText(/encerrar o registro libera as linhas/),
     ).toBeTruthy()
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Ver a resposta completa' }),
+    )
+    expect(await within(card).findByText(/NÃO foi emitida/)).toBeTruthy()
     expect(within(card).queryByText(/nunca cria uma segunda nota/)).toBeNull()
     fireEvent.click(
       within(card).getByRole('button', { name: 'Encerrar registro' }),
@@ -431,7 +654,15 @@ describe('issuing an NFS-e', () => {
     expect(
       within(card).queryByRole('button', { name: /Remover|Descartar/ }),
     ).toBeNull()
-    fireEvent.click(within(card).getByRole('button', { name: 'Cancelar nota' }))
+    expect(
+      within(card).queryByRole('button', { name: 'Cancelar nota' }),
+    ).toBeNull()
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Mais ações da NFS-e nº 12' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Cancelar nota' }),
+    )
 
     const submit = await screen.findByRole('button', {
       name: 'Cancelar a nota',

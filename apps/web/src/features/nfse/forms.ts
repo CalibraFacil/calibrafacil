@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
 import type {
+  NfseDocument,
   NfseImportResponse,
   NfseLinkWarning,
 } from '@calibra-facil/contracts'
@@ -20,11 +21,15 @@ import {
   type CloseHeldNfseInput,
   type LinkNfseInput,
   type NfseCancelReason,
+  type NfseDocumentStatus,
   type NfseDpsDraft,
   type NfseServicePlace,
   type PrepareNfseInput,
 } from '@calibra-facil/schemas'
 import { formatCnpj } from '@calibra-facil/shared/cnpj'
+import { formatLocale } from '@calibra-facil/shared/format'
+
+import { formatNationalTaxCode } from '@/features/settings/nfse/forms'
 
 export type LinkNfseForm = {
   accessKey: string
@@ -213,8 +218,14 @@ function formatTaxId(taxId: string): string {
 }
 
 export type DraftPreviewSection = {
+  id: 'provider' | 'customer' | 'service' | 'amounts'
   title: string
-  rows: Array<{ label: string; value: string }>
+  rows: Array<{
+    label: string
+    value: string
+    missing?: boolean
+    emphasis?: boolean
+  }>
 }
 
 export function draftPreview(
@@ -224,11 +235,12 @@ export function draftPreview(
   const { provider, customer, service, amounts, iss } = draft
   const address = customer.address
   const net = amounts.serviceCents - amounts.unconditionalDiscountCents
-  const code = service.nationalTaxCode
-  const lc116 = lc116ItemOf(code)
+  const code = formatNationalTaxCode(service.nationalTaxCode)
+  const lc116 = lc116ItemOf(service.nationalTaxCode)
 
   return [
     {
+      id: 'provider',
       title: t`Prestador`,
       rows: [
         { label: t`CNPJ`, value: formatCnpj(provider.cnpj) },
@@ -250,14 +262,15 @@ export function draftPreview(
       ],
     },
     {
+      id: 'customer',
       title: t`Tomador`,
       rows: [
         { label: t`CNPJ ou CPF`, value: formatTaxId(customer.taxId) },
         { label: t`Nome`, value: customer.name },
-        {
-          label: t`Endereço`,
-          value: address
-            ? [
+        address
+          ? {
+              label: t`Endereço`,
+              value: [
                 `${address.street}, ${address.number}`,
                 address.complement,
                 address.neighbourhood,
@@ -265,12 +278,17 @@ export function draftPreview(
                 address.cep,
               ]
                 .filter(Boolean)
-                .join(' · ')
-            : t`Não informado na nota (o cadastro do cliente está incompleto)`,
-        },
+                .join(' · '),
+            }
+          : {
+              label: t`Endereço`,
+              value: t`Não informado na nota (o cadastro do cliente está incompleto)`,
+              missing: true,
+            },
       ],
     },
     {
+      id: 'service',
       title: t`Serviço`,
       rows: [
         {
@@ -282,7 +300,7 @@ export function draftPreview(
         { label: t`Data do serviço`, value: formatDay(draft.competenceDate) },
         {
           label: t`Código de tributação nacional`,
-          value: lc116 ? t`${code} (item ${lc116} da LC 116)` : code,
+          value: lc116 ? t`${code} (item ${lc116} da lista de serviços)` : code,
         },
         ...(service.municipalTaxCode
           ? [
@@ -297,6 +315,7 @@ export function draftPreview(
       ],
     },
     {
+      id: 'amounts',
       title: t`Valores`,
       rows: [
         {
@@ -309,7 +328,11 @@ export function draftPreview(
                 label: t`Desconto incondicionado`,
                 value: formatMoney(amounts.unconditionalDiscountCents),
               },
-              { label: t`Valor líquido`, value: formatMoney(net) },
+              {
+                label: t`Valor líquido`,
+                value: formatMoney(net),
+                emphasis: true,
+              },
             ]
           : []),
         {
@@ -330,4 +353,234 @@ export function draftPreview(
       ],
     },
   ]
+}
+
+export function draftNetCents(draft: NfseDpsDraft): number {
+  return draft.amounts.serviceCents - draft.amounts.unconditionalDiscountCents
+}
+
+export type BlockerFix =
+  | { kind: 'settings'; hash: string }
+  | { kind: 'customer' }
+  | { kind: 'erp' }
+
+const SETTINGS_FIX: Record<string, string> = {
+  profile_missing: 'identificacao-fiscal',
+  emitter_cnpj_missing: 'identificacao-fiscal',
+  provider_cnpj_invalid: 'identificacao-fiscal',
+  provider_municipality_unknown: 'identificacao-fiscal',
+  provider_not_in_simples: 'regime-tributario',
+  simples_regime_missing: 'regime-tributario',
+  certificate_missing: 'certificado-digital',
+  certificate_refused: 'certificado-digital',
+  production_not_enabled: 'emissao',
+  series_out_of_range: 'emissao',
+  lines_without_codes: 'codigos-fiscais',
+  national_tax_code_invalid: 'codigos-fiscais',
+  retention_rate_missing: 'codigos-fiscais',
+  retention_not_allowed_for_mei: 'codigos-fiscais',
+  retention_outside_incidence: 'codigos-fiscais',
+}
+
+const CUSTOMER_FIX = new Set([
+  'customer_tax_id_invalid',
+  'customer_name_missing',
+  'customer_address_incomplete',
+  'customer_address_required_for_retention',
+  'place_municipality_unknown',
+])
+
+export function blockerFix(code: string): BlockerFix | null {
+  if (code === 'erp_issues_notes') return { kind: 'erp' }
+  if (CUSTOMER_FIX.has(code)) return { kind: 'customer' }
+  const hash = SETTINGS_FIX[code]
+  return hash ? { kind: 'settings', hash } : null
+}
+
+export function blockerFixLabel(fix: BlockerFix): string {
+  switch (fix.kind) {
+    case 'settings':
+      return t`Abrir as configurações da NFS-e`
+    case 'customer':
+      return t`Abrir o cadastro do cliente`
+    case 'erp':
+      return t`Abrir a integração financeira`
+  }
+}
+
+export const ERP_BLOCKER = 'erp_issues_notes'
+export const LINES_HELD_BLOCKER = 'nothing_to_invoice'
+
+export type NoteSituation =
+  | 'draft'
+  | 'waiting'
+  | 'no_answer'
+  | 'held'
+  | 'authorized'
+  | 'rejected'
+  | 'closed_without_note'
+  | 'canceled'
+  | 'substituted'
+
+export function noteSituation(
+  note: Pick<
+    NfseDocument,
+    'status' | 'lastError' | 'heldNoteAccessKey' | 'rejections'
+  >,
+): NoteSituation {
+  switch (note.status) {
+    case 'DRAFT':
+      return 'draft'
+    case 'SENT':
+      if (note.heldNoteAccessKey) return 'held'
+      return note.lastError ? 'no_answer' : 'waiting'
+    case 'AUTHORIZED':
+      return 'authorized'
+    case 'REJECTED':
+      return note.rejections.length > 0 &&
+        note.rejections.every((rejection) => rejection.code === '')
+        ? 'closed_without_note'
+        : 'rejected'
+    case 'CANCELED':
+      return 'canceled'
+    case 'SUBSTITUTED':
+      return 'substituted'
+  }
+}
+
+export function noteTitle(
+  note: Pick<NfseDocument, 'nfseNumber' | 'status' | 'dpsSeries' | 'dpsNumber'>,
+): string {
+  const number = note.nfseNumber
+  if (number) return t`NFS-e nº ${number}`
+  if (note.status === 'DRAFT') return t`NFS-e em rascunho`
+  if (note.dpsSeries !== null && note.dpsNumber !== null) {
+    const series = note.dpsSeries
+    const dpsNumber = note.dpsNumber
+    return t`Declaração ${series}-${dpsNumber}`
+  }
+  return t`NFS-e sem número`
+}
+
+export function statusDescription(status: NfseDocumentStatus): string {
+  switch (status) {
+    case 'DRAFT':
+      return t`Preparada e ainda não enviada. Confira a declaração e confirme para emitir.`
+    case 'SENT':
+      return t`A declaração foi assinada e enviada. A nota só existe quando o sistema nacional autorizar.`
+    case 'AUTHORIZED':
+      return t`A nota existe no sistema nacional. O XML é o documento fiscal.`
+    case 'REJECTED':
+      return t`Nenhuma nota foi criada. As linhas do documento estão livres para uma nova declaração.`
+    case 'CANCELED':
+      return t`A nota deixou de valer. As linhas dela podem entrar em outra nota.`
+    case 'SUBSTITUTED':
+      return t`A nota foi trocada por outra, que cobre o mesmo serviço.`
+  }
+}
+
+export type SendStageId = 'signed' | 'sent' | 'answer'
+
+export type SendStage = {
+  id: SendStageId
+  label: string
+  detail?: string
+  state: 'done' | 'current' | 'blocked' | 'todo'
+}
+
+export function sendStages(
+  note: Pick<
+    NfseDocument,
+    | 'status'
+    | 'dpsSeries'
+    | 'dpsNumber'
+    | 'sendAttempts'
+    | 'lastError'
+    | 'heldNoteAccessKey'
+    | 'rejections'
+  >,
+): SendStage[] {
+  const situation = noteSituation(note)
+  const series = note.dpsSeries
+  const dpsNumber = note.dpsNumber
+  const attempts = note.sendAttempts
+  const queued = situation === 'waiting' && attempts === 0
+  const answer: SendStage['state'] =
+    situation === 'authorized'
+      ? 'done'
+      : situation === 'waiting'
+        ? queued
+          ? 'todo'
+          : 'current'
+        : 'blocked'
+  return [
+    {
+      id: 'signed',
+      label:
+        series !== null && dpsNumber !== null
+          ? t`Numerada e assinada: série ${series}, número ${dpsNumber}`
+          : t`Numerada e assinada`,
+      state: 'done',
+    },
+    {
+      id: 'sent',
+      label:
+        attempts > 1
+          ? t`Enviada ao sistema nacional (${attempts} tentativas)`
+          : t`Enviada ao sistema nacional`,
+      detail: queued ? t`Na fila de envio` : undefined,
+      state: queued ? 'current' : 'done',
+    },
+    {
+      id: 'answer',
+      label:
+        situation === 'authorized'
+          ? t`Autorizada`
+          : situation === 'rejected'
+            ? t`Recusada pelo sistema nacional`
+            : situation === 'no_answer'
+              ? t`Envio não concluído`
+              : situation === 'held'
+                ? t`O número pertence a outra nota`
+                : t`Resposta do sistema nacional`,
+      detail: answer === 'current' ? t`Aguardando a resposta` : undefined,
+      state: answer,
+    },
+  ]
+}
+
+export function notesSummary(
+  notes: ReadonlyArray<Pick<NfseDocument, 'status'>>,
+  label: (status: NfseDocumentStatus) => string,
+): string | null {
+  if (notes.length < 2) return null
+  const counts = new Map<NfseDocumentStatus, number>()
+  for (const note of notes) {
+    counts.set(note.status, (counts.get(note.status) ?? 0) + 1)
+  }
+  const parts = [...counts.entries()].map(
+    ([status, count]) =>
+      `${label(status).toLocaleLowerCase(formatLocale())}: ${count}`,
+  )
+  const total = notes.length
+  const breakdown = parts.join(', ')
+  return t`${total} notas (${breakdown})`
+}
+
+export function accessKeyProgress(input: string): {
+  length: number
+  valid: boolean
+} {
+  const key = normalizeNfseAccessKey(input.trim())
+  return { length: key.length, valid: isNfseAccessKey(key) }
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+export function textLength(text: string): number {
+  return text.trim().length
 }
