@@ -1,10 +1,6 @@
 import { flushWorkerErrorReporter, reportWorkerError } from "./observability";
 import { processSpcRecompute } from "./spc-recompute";
 import { processEmailDomainHealth } from "./email-domain-health";
-import {
-  processPortalDigest,
-  processScheduledNotifications,
-} from "./scheduled.js";
 import { processIntegrationSync } from "./integrations.js";
 import {
   backgroundJobType,
@@ -55,10 +51,6 @@ async function processBackgroundJobUnreported(
       return processNfseIssue(env, message, delivery);
     case "NFSE_DANFSE":
       return processNfseDanfse(env, message);
-    case "SCHEDULED_NOTIFICATIONS":
-      return processScheduledNotifications(env);
-    case "PORTAL_DIGEST":
-      return processPortalDigest();
     case "SPC_RECOMPUTE":
       return processSpcRecompute();
     case "EMAIL_DOMAIN_HEALTH":

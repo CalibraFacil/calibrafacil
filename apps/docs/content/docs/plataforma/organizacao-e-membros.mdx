@@ -128,9 +128,11 @@ Mudar o fuso **não reescreve nada**:
   antes desta configuração existir saem no horário de Brasília, como foram emitidos.
 
 <Aside type="note">
-  Os envios agendados (lembretes de vencimento, resumo do portal) rodam em um horário fixo em UTC
-  para todos os laboratórios, e cada laboratório conta os dias no próprio fuso. O lembrete das
-  08:00 UTC chega às 05:00 em São Paulo e às 03:00 ou 04:00 em Montreal.
+  Os envios agendados saem no horário local de cada laboratório: os lembretes de vencimento às 05:00
+  e o resumo do portal às 06:00, no fuso escolhido aqui (num fuso de meia hora, como o da Índia, às
+  05:30 e às 06:30). Com horário de verão, o horário local continua o mesmo; no dia em que o relógio
+  pula essa hora, o envio sai na hora seguinte, e no dia em que ela se repete, sai uma vez só. O
+  resumo semanal do portal sai na segunda-feira do laboratório.
 </Aside>
 
 ## Membros e convites

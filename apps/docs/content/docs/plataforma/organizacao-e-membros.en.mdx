@@ -129,9 +129,11 @@ Changing the time zone **rewrites nothing**:
   before this setting existed come out in Brasília time, as they were issued.
 
 <Aside type="note">
-  Scheduled sends (due reminders, the portal digest) run at one fixed UTC time for every
-  laboratory, and each laboratory counts days in its own zone. The 08:00 UTC reminder arrives at
-  05:00 in São Paulo and at 03:00 or 04:00 in Montreal.
+  Scheduled sends go out at each laboratory's local time: the due reminders at 05:00 and the portal
+  digest at 06:00, in the zone chosen here (in a half-hour zone such as India's, at 05:30 and
+  06:30). Daylight saving time does not move them; on the day the clock skips that hour the send
+  goes out the hour after, and on the day it repeats, it goes out once. The weekly portal digest
+  goes out on the laboratory's Monday.
 </Aside>
 
 ## Members and invitations

@@ -71,21 +71,6 @@ describe("enqueueBackgroundJob — database queue mode", () => {
     }
     expect(mocks.processBackgroundJob).not.toHaveBeenCalled();
   });
-
-  it("runs the cron-only messages in this process", async () => {
-    const message: BackgroundJobMessage = { type: "SCHEDULED_NOTIFICATIONS" };
-
-    const result = await enqueueBackgroundJob(message);
-
-    expect(result.messageId).toMatch(/^local-/);
-    expect(mocks.enqueueQueueJob).not.toHaveBeenCalled();
-    await vi.waitFor(() =>
-      expect(mocks.processBackgroundJob).toHaveBeenCalledWith(
-        expect.anything(),
-        message,
-      ),
-    );
-  });
 });
 
 describe("enqueueBackgroundJob — local mode", () => {

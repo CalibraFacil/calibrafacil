@@ -1,5 +1,9 @@
 import { type ScheduledEnv } from "./types.js";
-import { withOrgSession, withSystemDbClient } from "../pdf-render.js";
+import {
+  type OrgSession,
+  withOrgSession,
+  withSystemDbClient,
+} from "../pdf-render.js";
 import {
   processAssetsDueForLegalVerification,
   processAssetsDueForRecalibration,
@@ -18,23 +22,59 @@ import {
 } from "./steps-people-certificates.js";
 import { log } from "../log";
 
-export async function processScheduledNotifications(
-  env: ScheduledEnv,
-): Promise<{
-  assetsProcessed: number;
-  legalVerificationsProcessed: number;
-  standardsProcessed: number;
-  standardsExpiredProcessed: number;
-  jobsProcessed: number;
-  competencesExpiringProcessed: number;
-  competencesExpiredProcessed: number;
-  visitsProcessed: number;
-  signingCertsProcessed: number;
-  accreditationsProcessed: number;
-  scopeLinesProcessed: number;
-  ptPlanItemsProcessed: number;
-}> {
-  const totals = {
+const COMPLIANCE_TOTAL_KEYS = [
+  "assetsProcessed",
+  "legalVerificationsProcessed",
+  "standardsProcessed",
+  "standardsExpiredProcessed",
+  "jobsProcessed",
+  "competencesExpiringProcessed",
+  "competencesExpiredProcessed",
+  "visitsProcessed",
+  "signingCertsProcessed",
+  "accreditationsProcessed",
+  "scopeLinesProcessed",
+  "ptPlanItemsProcessed",
+] as const;
+
+export type ComplianceReminderTotals = Record<
+  (typeof COMPLIANCE_TOTAL_KEYS)[number],
+  number
+>;
+
+export type Laboratory = { id: string; timeZone: string | null };
+
+export function listLaboratories(env: ScheduledEnv): Promise<Laboratory[]> {
+  return withSystemDbClient(env, async (client) => {
+    const result = await client.query<{ id: string; time_zone: string | null }>(
+      "select id, time_zone from organization where coalesce(type, 'LAB') = 'LAB' order by id",
+    );
+    return result.rows.map((row) => ({ id: row.id, timeZone: row.time_zone }));
+  });
+}
+
+export async function processComplianceRemindersForLab(
+  lab: OrgSession,
+): Promise<ComplianceReminderTotals> {
+  return {
+    assetsProcessed: await processAssetsDueForRecalibration(lab),
+    legalVerificationsProcessed:
+      await processAssetsDueForLegalVerification(lab),
+    standardsProcessed: await processStandardsExpiring(lab),
+    standardsExpiredProcessed: await processStandardsExpired(lab),
+    jobsProcessed: await processOverdueJobs(lab),
+    competencesExpiringProcessed: await processCompetencesExpiring(lab),
+    competencesExpiredProcessed: await processCompetencesExpired(lab),
+    visitsProcessed: await processVisitReminders(lab),
+    signingCertsProcessed: await processSigningCertificatesExpiring(lab),
+    accreditationsProcessed: await processAccreditationsExpiring(lab),
+    scopeLinesProcessed: await processAccreditedScopeLinesExpiring(lab),
+    ptPlanItemsProcessed: await processPtPlanDue(lab),
+  };
+}
+
+function emptyTotals(): ComplianceReminderTotals {
+  return {
     assetsProcessed: 0,
     legalVerificationsProcessed: 0,
     standardsProcessed: 0,
@@ -48,37 +88,23 @@ export async function processScheduledNotifications(
     scopeLinesProcessed: 0,
     ptPlanItemsProcessed: 0,
   };
+}
 
-  const laboratories = await withSystemDbClient(env, async (client) => {
-    const result = await client.query<{ id: string }>(
-      "select id from organization where coalesce(type, 'LAB') = 'LAB' order by id",
-    );
-    return result.rows.map((row) => row.id);
-  });
+export async function processScheduledNotifications(
+  env: ScheduledEnv,
+): Promise<ComplianceReminderTotals> {
+  const totals = emptyTotals();
+  const laboratories = await listLaboratories(env);
 
   let firstFailure: { error: unknown } | null = null;
-  for (const organizationId of laboratories) {
+  for (const { id: organizationId } of laboratories) {
     try {
-      await withOrgSession(env, organizationId, async (lab) => {
-        totals.assetsProcessed += await processAssetsDueForRecalibration(lab);
-        totals.legalVerificationsProcessed +=
-          await processAssetsDueForLegalVerification(lab);
-        totals.standardsProcessed += await processStandardsExpiring(lab);
-        totals.standardsExpiredProcessed += await processStandardsExpired(lab);
-        totals.jobsProcessed += await processOverdueJobs(lab);
-        totals.competencesExpiringProcessed +=
-          await processCompetencesExpiring(lab);
-        totals.competencesExpiredProcessed +=
-          await processCompetencesExpired(lab);
-        totals.visitsProcessed += await processVisitReminders(lab);
-        totals.signingCertsProcessed +=
-          await processSigningCertificatesExpiring(lab);
-        totals.accreditationsProcessed +=
-          await processAccreditationsExpiring(lab);
-        totals.scopeLinesProcessed +=
-          await processAccreditedScopeLinesExpiring(lab);
-        totals.ptPlanItemsProcessed += await processPtPlanDue(lab);
-      });
+      const lab = await withOrgSession(
+        env,
+        organizationId,
+        processComplianceRemindersForLab,
+      );
+      for (const key of COMPLIANCE_TOTAL_KEYS) totals[key] += lab[key];
     } catch (error) {
       log.error(`[Scheduled] Error sweeping laboratory ${organizationId}:`, {
         error,

@@ -1,6 +1,6 @@
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { createRoleDatabase } from "@calibra-facil/db/role-connection";
 import {
   asset,
@@ -10,6 +10,7 @@ import {
   member,
   notification,
   notificationPreference,
+  organization,
   organizationIntegration,
   serviceOrderEmailLog,
   serviceOrderEmailOutbox,
@@ -232,6 +233,49 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     expect(String(toA?.html)).not.toContain("TAG-lab-b");
     expect(String(toB?.html)).toContain("TAG-lab-b");
     expect(String(toB?.html)).not.toContain("TAG-lab-a");
+  });
+
+  it("REQ-18H-NOTIF-4: scoped to one lab, the digest reaches only that lab's users, and a weekly digest follows the lab's Monday", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
+    vi.stubEnv("RESEND_FROM_EMAIL", "noreply@calibrafacil.com");
+    const a = await seedBillingLab("lab-a");
+    const b = await seedBillingLab("lab-b");
+    await db
+      .update(organization)
+      .set({ timeZone: "Pacific/Auckland" })
+      .where(eq(organization.id, b.orgId));
+    const userA = await seedPortalUser(a, { digest: true });
+    const userB = await seedPortalUser(b, { digest: true });
+    await db
+      .update(notificationPreference)
+      .set({ digestFrequency: "WEEKLY" })
+      .where(inArray(notificationPreference.userId, [userA, userB]));
+    for (const lab of [a, b]) {
+      await db
+        .update(asset)
+        .set({ nextCalibrationDate: new Date("2026-06-28T00:00:00.000Z") })
+        .where(eq(asset.id, lab.assetId));
+    }
+    const sundayInSaoPauloMondayInAuckland = new Date(
+      "2026-06-21T12:00:00.000Z",
+    );
+
+    const forA = await asApp(() =>
+      sendPortalDueDigests(sundayInSaoPauloMondayInAuckland, {
+        labOrganizationId: a.orgId,
+      }),
+    );
+    expect(forA).toMatchObject({ recipients: 0, sent: 0 });
+
+    const forB = await asApp(() =>
+      sendPortalDueDigests(sundayInSaoPauloMondayInAuckland, {
+        labOrganizationId: b.orgId,
+      }),
+    );
+    expect(forB).toMatchObject({ recipients: 1, sent: 1, errors: 0 });
+    expect(sendMock.mock.calls.map((call) => Object(call[0]).to)).toEqual([
+      "portal-lab-b@cliente.test",
+    ]);
   });
 
   it("REQ-18H-DRAIN-1: the service-order e-mail drain mails each lab's own order and loads nothing across labs", async () => {

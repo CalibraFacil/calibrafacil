@@ -2,8 +2,7 @@ import type { CronEntry } from "../lib/cron-scheduler";
 
 export const CRON_SCHEDULE = {
   integrations: { schedule: "*/30 * * * *", leaseSeconds: 120 },
-  notifications: { schedule: "0 8 * * *", leaseSeconds: 120 },
-  "portal-digest": { schedule: "0 9 * * *", leaseSeconds: 120 },
+  "scheduled-emails": { schedule: "0 * * * *", leaseSeconds: 3000 },
   "auth-maintenance": { schedule: "30 4 * * 1", leaseSeconds: 120 },
   "service-order-emails": { schedule: "*/30 * * * *", leaseSeconds: 120 },
   "oot-emails": { schedule: "*/30 * * * *", leaseSeconds: 120 },
