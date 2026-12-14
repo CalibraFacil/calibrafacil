@@ -228,6 +228,8 @@ async function newContext(browser, { locale, storageState, fixtures }) {
     reducedMotion: "reduce",
     storageState,
   });
+  context.setDefaultNavigationTimeout(180_000);
+  context.setDefaultTimeout(90_000);
   await guard(context, fixtures);
   await context.clock.setFixedTime(CLOCK);
   await context.addInitScript((appLocale) => {
