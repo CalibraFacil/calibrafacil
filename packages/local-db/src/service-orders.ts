@@ -708,6 +708,9 @@ function toLocalQuote(database: LocalDatabase, row: LocalServiceOrderQuoteRow) {
     discountCents: row.discount_cents,
     freightCents: row.freight_cents,
     totalCents: row.total_cents,
+    approvedOptionalItemIds: parseApprovedOptionalItemIds(
+      row.approved_optional_item_ids_json,
+    ),
     validUntil: row.valid_until,
     paymentTerms: row.payment_terms,
     deliveryEstimate: row.delivery_estimate,
@@ -719,6 +722,14 @@ function toLocalQuote(database: LocalDatabase, row: LocalServiceOrderQuoteRow) {
     syncState: row.sync_state,
     items: listLocalQuoteItems(database, row.id),
   };
+}
+
+function parseApprovedOptionalItemIds(json: string | null): number[] {
+  if (!json) return [];
+  const parsed: unknown = JSON.parse(json);
+  return Array.isArray(parsed)
+    ? parsed.filter((value): value is number => typeof value === "number")
+    : [];
 }
 
 function listLocalQuoteItems(database: LocalDatabase, quoteId: string) {
@@ -738,6 +749,8 @@ ORDER BY sort_order ASC
     type: row.type,
     description: row.description,
     materialId: row.material_id,
+    code: row.code,
+    optional: row.optional === 1,
     quantity: row.quantity,
     unit: row.unit,
     unitCostCents: row.unit_cost_cents,
@@ -1141,6 +1154,7 @@ type LocalServiceOrderQuoteRow = {
   discount_cents: number;
   freight_cents: number;
   total_cents: number;
+  approved_optional_item_ids_json: string | null;
   valid_until: string | null;
   payment_terms: string | null;
   delivery_estimate: string | null;
@@ -1158,6 +1172,8 @@ type LocalServiceOrderQuoteItemRow = {
   type: LocalServiceOrderItemType;
   description: string;
   material_id: number | null;
+  code: string | null;
+  optional: number;
   quantity: number;
   unit: string;
   unit_cost_cents: number | null;
