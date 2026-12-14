@@ -182,13 +182,15 @@ preparado.
 
 ### Quando um ERP emite as notas
 
-Se a integração financeira do laboratório envia as cobranças ao **Omie** como ordem de serviço, ou
-ao **Conta Azul** como venda, a NFS-e nasce lá. Emitir também por aqui daria duas notas para o
-mesmo serviço, então a emissão fica bloqueada enquanto a integração estiver ativa nesse modo: mude
-a integração para enviar só contas a receber, ou desative-a. A seção troca o botão de emitir por
-esse aviso, com **Vincular NFS-e** e o atalho para a integração: com a nota emitida no ERP, use
-**Vincular NFS-e**. A regra vale para o laboratório inteiro, porque a integração é do laboratório
-e não de uma unidade.
+Se a integração financeira da unidade do documento envia as cobranças ao **Omie** como ordem de
+serviço, ou ao **Conta Azul** como venda, a NFS-e nasce lá. Emitir também por aqui daria duas notas
+para o mesmo serviço, então a emissão fica bloqueada enquanto a integração estiver ativa nesse
+modo: mude a integração para enviar só contas a receber, ou desative-a. A seção troca o botão de
+emitir por esse aviso, com **Vincular NFS-e** e o atalho para a integração: com a nota emitida no
+ERP, use **Vincular NFS-e**. A regra vale por unidade: só ficam bloqueadas as unidades cuja
+integração emite as notas, ou todas, quando a integração vale para todas as unidades. Uma unidade
+com outro CNPJ e sem ERP emite por aqui normalmente. Veja
+[Integrações por unidade](../integracoes/unidades.mdx).
 
 ### Conferir e enviar
 

@@ -111,10 +111,16 @@ Whatever turns out to differ is corrected in `wire.ts` (and the constant), nowhe
 10. Linking and issuing exclude each other in both directions, each checked again inside its own
     transaction: `refuseLinkOverIssuedNfse` (409 `nfse_issue_in_progress`) and the linked-note
     check of `confirmNfseDraft` (409 `nfse_already_linked`).
-11. A laboratory whose ERP issues the notes does not issue here: `erpIssuesServiceInvoices`
+11. A unit whose ERP issues the notes does not issue here: `erpIssuesServiceInvoices`
     (Omie in `service_order` mode, Conta Azul in every export mode but `receivable_event`) gives
     the blocker `erp_issues_notes`, checked at the issue check, at prepare and at confirm. The rule
-    is per laboratory because an integration has no unit.
+    is per unit (`loadErpIssuingNotes(o, org, unitId)` in `nfse/erp-issuing.ts`): it looks only at
+    the active integrations that serve the billing document's unit, the ones scoped to that unit
+    and the ones for all units (`organization_integration.unit_id` null). A unit with another CNPJ
+    and no ERP issues normally. The issue check and the unit's NFS-e settings both return the
+    structured `erpIssuingNotes` (`provider`, `erpName`, `integrationId`, `integrationName`,
+    `scope: "unit" | "all_units"`, `unitId`, `unitName`, or `null`), so a screen renders the block
+    without parsing the message.
 
 `apps/worker/src/nfse-issue.int.spec.ts` proves these against a simulator that keeps one note per
 DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` covers the requests.

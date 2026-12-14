@@ -187,13 +187,14 @@ that the prepared notes add up to the document's total; when they do not, nothin
 
 ### When an ERP issues the notes
 
-If the laboratory's financial integration sends billing to **Omie** as a service order, or to
-**Conta Azul** as a sale, the NFS-e is born there. Issuing from here as well would give the same
-service two notes, so issuing is blocked while the integration is active in that mode: switch the
-integration to send receivables only, or turn it off. The section replaces the issue button with
-this notice, with **Link NFS-e** and a shortcut to the integration: with the note issued in the
-ERP, use **Link NFS-e**. The rule covers the whole laboratory, because the integration belongs to the laboratory
-and not to a unit.
+If the financial integration of the document's unit sends billing to **Omie** as a service order,
+or to **Conta Azul** as a sale, the NFS-e is born there. Issuing from here as well would give the
+same service two notes, so issuing is blocked while the integration is active in that mode: switch
+the integration to send receivables only, or turn it off. The section replaces the issue button
+with this notice, with **Link NFS-e** and a shortcut to the integration: with the note issued in
+the ERP, use **Link NFS-e**. The rule applies per unit: only the units whose integration issues
+the notes are blocked, or every unit when the integration covers all units. A unit with another
+CNPJ and no ERP issues from here as usual. See [Integrations per unit](../integracoes/unidades.mdx).
 
 ### Review and send
 

@@ -490,6 +490,7 @@ const responses = {
   list: (state) =>
     contracts.integrationEndpoints.list.response.parse({
       data: state === "none" ? [] : [omieIntegration({ billingMode: state })],
+      units: [],
     }),
   categories:
     contracts.integrationEndpoints.listOmieCatalog.response.parse(CATEGORIES),

@@ -18,9 +18,10 @@ and the [generic HTTP connector](./conectores-erp.mdx).
 - **API access in Omie.** The company needs Omie API access (the API add-on) active on its plan.
   Without it, Omie refuses the connection (see [Troubleshooting](#troubleshooting)).
 - **An admin user in Omie**, to see the company's app and its keys.
-- **No other financial ERP active here.** Omie is never active next to another financial ERP:
-  disable Conta Azul or the HTTP connector first, if there is one. While Omie is active, no other one
-  can be connected or enabled.
+- **One ERP per unit.** Each unit sends its billing to a single financial ERP. Choose the unit of the
+  Omie account when connecting (or **All units**, when every unit invoices under the same CNPJ); a
+  unit already served by another active integration does not take Omie. See
+  [Integrations per unit](./unidades.mdx).
 - **Clean records.** Customers with a valid CNPJ or CPF and a full address, and services with a
   price, go to Omie without rework.
 - **Amounts in reais.** Omie only takes amounts in reais (BRL). Services and billing documents (the
@@ -211,7 +212,7 @@ The messages come from the server in Portuguese; the English below is what they 
 | An Omie message about a field (for example, _O preenchimento da tag [cep] é obrigatório_)             | Omie refused a value of the record. Fix the record here and reprocess.                                                                                  |
 | _Escolha a categoria de receita padrão do Omie_ (choose the default revenue category)                 | The **Revenue category** is missing on the **Defaults** tab.                                                                                            |
 | _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_       | Service-order mode: sync the catalog or fill in both default codes.                                                                                     |
-| _Desative a integração … antes de conectar o Omie_ (disable the other integration first)              | Another financial ERP is active. Disable it and connect Omie.                                                                                           |
+| _A integração … já está ativa para …_ (the integration is already active for …)                       | Another active integration already receives that unit's billing. Disable it or choose another unit (see [Integrations per unit](./unidades.mdx)).       |
 | _O Omie recebe valores em reais (BRL), e este registro está em CAD_ (Omie takes reais; this record is in CAD) | The service or document is in another currency (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)). It was not sent and no amount is converted: enter it in Omie by hand. |
 
 A document in another currency shows on the **Activity** tab as a failed item, with the code
