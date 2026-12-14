@@ -20,6 +20,7 @@ function request(
   return {
     id: 31,
     status: 'PENDING',
+    channel: 'portal',
     observations: null,
     requestedDueDate: null,
     submittedAt: '2026-12-07T09:00:00.000Z',

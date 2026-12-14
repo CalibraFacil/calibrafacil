@@ -25,6 +25,8 @@ export const requestKeys = {
       search,
       statusFilter,
     ] as const,
+  composerAssets: (customerId: number | null) =>
+    ['assets', 'request-composer', customerId] as const,
   detail: (organizationId: string, id: string | number) =>
     ['calibration-request', organizationId, String(id)] as const,
 }
