@@ -3403,6 +3403,7 @@ msgstr "Synced with warnings"
 msgid "Só peças, serviços e serviços externos podem ser opcionais."
 msgstr "Only parts, services and external services can be optional."
 
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Só um identificador pode ser o principal"
 msgstr "Only one identifier can be the primary one"
 

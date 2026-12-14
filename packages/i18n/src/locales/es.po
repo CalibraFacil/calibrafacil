@@ -3403,6 +3403,7 @@ msgstr "Sincronizado con avisos"
 msgid "Só peças, serviços e serviços externos podem ser opcionais."
 msgstr "Solo piezas, servicios y servicios externos pueden ser opcionales."
 
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Só um identificador pode ser o principal"
 msgstr "Solo un identificador puede ser el principal"
 

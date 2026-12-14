@@ -2122,13 +2122,13 @@ msgstr "{title} (indicator)"
 msgid "{title} autorizada"
 msgstr "{title} authorised"
 
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "{title}: o envio continua e a resposta aparece nesta página."
-msgstr "{title}: the send continues and the answer appears on this page."
-
 #: apps/web/src/components/country-module-gate.tsx
 msgid "{title} não está ativo neste laboratório"
 msgstr "{title} is not on for this laboratory"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "{title}: o envio continua e a resposta aparece nesta página."
+msgstr "{title}: the send continues and the answer appears on this page."
 
 #: apps/web/src/features/service-orders/peek-model.ts
 msgid "{title}. {description}"
@@ -2934,10 +2934,6 @@ msgstr "The NC becomes “Resolved” and stops accepting changes: the correctio
 msgid "A NFS-e é a nota fiscal de serviço municipal brasileira."
 msgstr "NFS-e is the Brazilian municipal service invoice."
 
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "A nota ainda não foi autorizada"
-msgstr "The note has not been authorized yet"
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "A nota ainda não foi conferida no sistema nacional."
 msgstr "The invoice has not been checked against the national system yet."
@@ -3631,6 +3627,10 @@ msgstr "Recommended action"
 msgid "Aceita apenas: {allowedIps}"
 msgstr "Accepts only: {allowedIps}"
 
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Aceita o sufixo CEDEX."
+msgstr "A CEDEX suffix is accepted."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "aceitar"
 msgstr "accept"
@@ -3638,10 +3638,6 @@ msgstr "accept"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Aceitar"
 msgstr "Accept"
-
-#: apps/web/src/shared/country/address-fields.tsx
-msgid "Aceita o sufixo CEDEX."
-msgstr "A CEDEX suffix is accepted."
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Aceitar convite"
@@ -8090,7 +8086,7 @@ msgstr "Signing certificates"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Certificados de assinatura e política de assinatura"
-msgstr"Signing certificates and signing policy"
+msgstr "Signing certificates and signing policy"
 
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
@@ -11313,13 +11309,13 @@ msgstr "Depends on customers and orders already resolved in the ERP."
 msgid "Dependência ausente na nuvem"
 msgstr "Missing dependency in the cloud"
 
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
-msgstr "Once authorised, a note is corrected only by cancelling it. Something wrong? Discard the draft, correct the record and prepare the note again."
-
 #: apps/web/src/features/dashboard/country-confirmation.tsx
 msgid "Depois"
 msgstr "Later"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
+msgstr "Once authorised, a note is corrected only by cancelling it. Something wrong? Discard the draft, correct the record and prepare the note again."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível."
@@ -11329,13 +11325,13 @@ msgstr "After publishing, we confirm the record. Until then, SSO sign-in is unav
 msgid "Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta."
 msgstr "After closure the CAPA no longer accepts changes and cannot be reopened."
 
-#: apps/web/src/features/nfse/nfse-note-card.tsx
-msgid "Depois, encerre este registro para liberar as linhas."
-msgstr "Then close this record to free the lines."
-
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte."
 msgstr "After the first certificate or billing document is issued, the country can only be changed through support."
+
+#: apps/web/src/features/nfse/nfse-note-card.tsx
+msgid "Depois, encerre este registro para liberar as linhas."
+msgstr "Then close this record to free the lines."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
@@ -18843,6 +18839,10 @@ msgstr "LCL"
 msgid "LIC (limite inferior)"
 msgstr "LCL (lower limit)"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Licença estadual de imposto sobre vendas"
+msgstr "State sales tax permit"
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Ligada"
 msgstr "On"
@@ -18850,10 +18850,6 @@ msgstr "On"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Ligada; ainda não rodou."
 msgstr "On; it has not run yet."
-
-#: apps/web/src/shared/country/identifier-labels.ts
-msgid "Licença estadual de imposto sobre vendas"
-msgstr "State sales tax permit"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Limite a partir da instalação"
@@ -23099,13 +23095,13 @@ msgstr "Legal unit number"
 msgid "Número de acreditação"
 msgstr "Accreditation number"
 
-#: apps/web/src/features/assets/catalog-form.ts
-msgid "Número de divisões (n)"
-msgstr "Number of scale intervals (n)"
-
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de cidadão"
 msgstr "Citizen service number"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Número de divisões (n)"
+msgstr "Number of scale intervals (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
@@ -23312,6 +23308,10 @@ msgstr "the catalog of manufacturers and models"
 msgid "O catálogo de marcas e modelos das portarias do Inmetro"
 msgstr "The catalog of brands and models from Inmetro's approval acts"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
+msgstr "The portaria catalog, the permissionária authorization and the approved-model catalog."
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
 msgstr "The catalog is shared by every laboratory on this installation; the laboratory that runs it does the review."
@@ -23319,10 +23319,6 @@ msgstr "The catalog is shared by every laboratory on this installation; the labo
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "The catalog offered when registering instruments, built from Inmetro's model approvals. New models only appear there once accepted here."
-
-#: apps/web/src/shared/country/module-labels.ts
-msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
-msgstr "The portaria catalog, the permissionária authorization and the approved-model catalog."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
@@ -25202,10 +25198,6 @@ msgstr "Other reason"
 msgid "Outro organismo"
 msgstr "Other body"
 
-#: apps/web/src/features/assets/components/instrument-model-picker.tsx
-msgid "Outro: preencher fabricante e modelo à mão"
-msgstr "Other: fill in manufacturer and model by hand"
-
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "Outro país"
 msgstr "Another country"
@@ -25213,6 +25205,10 @@ msgstr "Another country"
 #: apps/web/src/shared/country/country-select.tsx
 msgid "Outro país (perfil genérico)"
 msgstr "Another country (generic profile)"
+
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Outro: preencher fabricante e modelo à mão"
+msgstr "Other: fill in manufacturer and model by hand"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -25651,7 +25647,7 @@ msgstr "Role"
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgctxt "paper size"
 msgid "Papel"
-msgstr"Paper"
+msgstr "Paper"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Papel da grandeza"

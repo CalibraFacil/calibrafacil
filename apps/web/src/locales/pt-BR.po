@@ -2122,13 +2122,13 @@ msgstr "{title} (indicador)"
 msgid "{title} autorizada"
 msgstr "{title} autorizada"
 
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "{title}: o envio continua e a resposta aparece nesta página."
-msgstr "{title}: o envio continua e a resposta aparece nesta página."
-
 #: apps/web/src/components/country-module-gate.tsx
 msgid "{title} não está ativo neste laboratório"
 msgstr "{title} não está ativo neste laboratório"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "{title}: o envio continua e a resposta aparece nesta página."
+msgstr "{title}: o envio continua e a resposta aparece nesta página."
 
 #: apps/web/src/features/service-orders/peek-model.ts
 msgid "{title}. {description}"
@@ -2934,10 +2934,6 @@ msgstr "A NC passa a “Resolvida” e deixa de aceitar alterações: a correç�
 msgid "A NFS-e é a nota fiscal de serviço municipal brasileira."
 msgstr "A NFS-e é a nota fiscal de serviço municipal brasileira."
 
-#: apps/web/src/features/nfse/nfse-section.tsx
-msgid "A nota ainda não foi autorizada"
-msgstr "A nota ainda não foi autorizada"
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "A nota ainda não foi conferida no sistema nacional."
 msgstr "A nota ainda não foi conferida no sistema nacional."
@@ -3631,6 +3627,10 @@ msgstr "Ação recomendada"
 msgid "Aceita apenas: {allowedIps}"
 msgstr "Aceita apenas: {allowedIps}"
 
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Aceita o sufixo CEDEX."
+msgstr "Aceita o sufixo CEDEX."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "aceitar"
 msgstr "aceitar"
@@ -3638,10 +3638,6 @@ msgstr "aceitar"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Aceitar"
 msgstr "Aceitar"
-
-#: apps/web/src/shared/country/address-fields.tsx
-msgid "Aceita o sufixo CEDEX."
-msgstr "Aceita o sufixo CEDEX."
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Aceitar convite"
@@ -11313,13 +11309,13 @@ msgstr "Depende de clientes e ordens já resolvidos no ERP."
 msgid "Dependência ausente na nuvem"
 msgstr "Dependência ausente na nuvem"
 
-#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
-msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
-msgstr "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
-
 #: apps/web/src/features/dashboard/country-confirmation.tsx
 msgid "Depois"
 msgstr "Depois"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
+msgstr "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível."
@@ -11329,13 +11325,13 @@ msgstr "Depois de publicar, confirmamos o registro. Até lá, o login por SSO fi
 msgid "Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta."
 msgstr "Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta."
 
-#: apps/web/src/features/nfse/nfse-note-card.tsx
-msgid "Depois, encerre este registro para liberar as linhas."
-msgstr "Depois, encerre este registro para liberar as linhas."
-
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte."
 msgstr "Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte."
+
+#: apps/web/src/features/nfse/nfse-note-card.tsx
+msgid "Depois, encerre este registro para liberar as linhas."
+msgstr "Depois, encerre este registro para liberar as linhas."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
@@ -18843,6 +18839,10 @@ msgstr "LIC"
 msgid "LIC (limite inferior)"
 msgstr "LIC (limite inferior)"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Licença estadual de imposto sobre vendas"
+msgstr "Licença estadual de imposto sobre vendas"
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Ligada"
 msgstr "Ligada"
@@ -18850,10 +18850,6 @@ msgstr "Ligada"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Ligada; ainda não rodou."
 msgstr "Ligada; ainda não rodou."
-
-#: apps/web/src/shared/country/identifier-labels.ts
-msgid "Licença estadual de imposto sobre vendas"
-msgstr "Licença estadual de imposto sobre vendas"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Limite a partir da instalação"
@@ -23099,13 +23095,13 @@ msgstr "Número da unidade legal"
 msgid "Número de acreditação"
 msgstr "Número de acreditação"
 
-#: apps/web/src/features/assets/catalog-form.ts
-msgid "Número de divisões (n)"
-msgstr "Número de divisões (n)"
-
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de cidadão"
 msgstr "Número de cidadão"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Número de divisões (n)"
+msgstr "Número de divisões (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
@@ -23312,6 +23308,10 @@ msgstr "o catálogo de fabricantes e modelos"
 msgid "O catálogo de marcas e modelos das portarias do Inmetro"
 msgstr "O catálogo de marcas e modelos das portarias do Inmetro"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
+msgstr "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
 msgstr "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
@@ -23319,10 +23319,6 @@ msgstr "O catálogo é o mesmo para todos os laboratórios desta instalação; q
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
-
-#: apps/web/src/shared/country/module-labels.ts
-msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
-msgstr "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
@@ -25202,10 +25198,6 @@ msgstr "Outro motivo"
 msgid "Outro organismo"
 msgstr "Outro organismo"
 
-#: apps/web/src/features/assets/components/instrument-model-picker.tsx
-msgid "Outro: preencher fabricante e modelo à mão"
-msgstr "Outro: preencher fabricante e modelo à mão"
-
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "Outro país"
 msgstr "Outro país"
@@ -25213,6 +25205,10 @@ msgstr "Outro país"
 #: apps/web/src/shared/country/country-select.tsx
 msgid "Outro país (perfil genérico)"
 msgstr "Outro país (perfil genérico)"
+
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Outro: preencher fabricante e modelo à mão"
+msgstr "Outro: preencher fabricante e modelo à mão"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
