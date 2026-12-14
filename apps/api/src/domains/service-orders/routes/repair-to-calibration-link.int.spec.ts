@@ -455,13 +455,19 @@ describe("DOM-02 — repair OS → calibration link", () => {
     expect(res.status).toBe(200);
     const body: {
       data: {
-        calibrations: Array<{ id: number; jobId: string; status: string }>;
+        calibrations: Array<{
+          id: number;
+          publicId: string;
+          jobId: string;
+          status: string;
+        }>;
         assetTakesModelApproval: boolean;
         assetModelApproval: string | null;
       };
     } = await res.json();
     expect(body.data.calibrations.map((job) => job.id)).toEqual([linked.id]);
     expect(body.data.calibrations[0]?.jobId).toBe(linked.jobId);
+    expect(body.data.calibrations[0]?.publicId).toBe(linked.publicId);
     expect(body.data.assetTakesModelApproval).toBe(false);
     expect(body.data.assetModelApproval).toBeNull();
 
