@@ -150,18 +150,20 @@ describe('onboarding search', () => {
   })
 })
 
-describe('checklist wording by country', () => {
-  const label = (
-    view: ReturnType<typeof buildActivationChecklistView>,
-    id: string,
-  ) => view.steps.find((step) => step.id === id)
+function stepOf(
+  view: ReturnType<typeof buildActivationChecklistView>,
+  id: string,
+) {
+  return view.steps.find((step) => step.id === id)
+}
 
+describe('checklist wording by country', () => {
   it('keeps the Brazilian wording for a Brazilian laboratory', () => {
     const view = buildActivationChecklistView(checklist())
-    expect(label(view, 'signingCertificate')?.label).toBe(
+    expect(stepOf(view, 'signingCertificate')?.label).toBe(
       'Enviar o certificado ICP-Brasil A1',
     )
-    expect(label(view, 'customer')?.help).toBe(
+    expect(stepOf(view, 'customer')?.help).toBe(
       'O CNPJ preenche razão social, endereço e contato.',
     )
   })
@@ -171,12 +173,12 @@ describe('checklist wording by country', () => {
       brazilianLab: false,
       icpBrasil: false,
     })
-    expect(label(view, 'signingCertificate')?.label).toBe(
+    expect(stepOf(view, 'signingCertificate')?.label).toBe(
       'Adicionar um certificado de assinatura',
     )
-    expect(label(view, 'organizationProfile')?.help).not.toContain('CNPJ')
-    expect(label(view, 'customer')?.help).not.toContain('CNPJ')
-    expect(label(view, 'firstCertificate')?.blockedBy).toContain(
+    expect(stepOf(view, 'organizationProfile')?.help).not.toContain('CNPJ')
+    expect(stepOf(view, 'customer')?.help).not.toContain('CNPJ')
+    expect(stepOf(view, 'firstCertificate')?.blockedBy).toContain(
       'Adicionar um certificado de assinatura',
     )
   })
