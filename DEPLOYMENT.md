@@ -304,14 +304,14 @@ Take a backup first. The API's start-up applies migrations 0143 to 0166 and the
   new one applies local migration 0029 (`country` and `identifiers_json` on the customers mirror,
   searched offline). The minimum desktop version does not need raising: the cloud only adds fields
   to the customer sync, and an older desktop ignores them.
-- **Separate portal accounts (0166).** The client portal gets accounts of its own (`portal_user`),
+- **Separate portal accounts (0167).** The client portal gets accounts of its own (`portal_user`),
   separate from laboratory accounts, and the laboratory grants each one access to a customer or a
   customer group (`customer_portal_access`). The migration moves every portal user, every customer
   membership and every pending portal invitation to the new tables, and the portal users'
   notifications under the laboratory; it compares the counts before and after and aborts, leaving
   the database unchanged, if any differs. See what it will move first with a dry run that writes
-  nothing (it connects with `DATABASE_OWNER_URL`, runs the migration in a transaction and rolls it
-  back; `--json` for machine-readable output), with the new release's code and before `init`:
+  nothing (it connects with `DATABASE_OWNER_URL`, runs the pending migrations up to and including
+  this one in a transaction and rolls them back; `--json` for machine-readable output), with the new release's code and before `init`:
 
   ```bash
   pnpm --dir apps/api portal-identity:report
