@@ -2,74 +2,122 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { settingsNavGroupsFor } from './route-meta'
+import { settingsNavGroupsFor } from '@/app/router/route-meta'
+
+import { SETTINGS_PAGES } from './registry'
 import {
-  SETTINGS_PAGE_KEYWORDS,
-  SETTINGS_SETTINGS,
+  groupSearchResults,
   normalizeSearchText,
   searchSettings,
-} from './settings-search'
+} from './search'
 
 const pageSources: Record<string, ReadonlyArray<string>> = {
   profile: ['profile-page.tsx'],
   notifications: ['notifications-page.tsx'],
+  appearance: ['appearance-page.tsx'],
+  security: ['security-page.tsx'],
   authentication: ['authentication-page.tsx'],
   organization: [
     'organization/profile-section.tsx',
     'organization/currency-section.tsx',
   ],
+  units: ['organization/units-section.tsx'],
+  members: ['organization/members-section.tsx'],
   environment: ['environment-page.tsx'],
+  'accredited-scope': ['accredited-scope-page.tsx'],
+  'certificate-numbering': ['certificate-numbering-page.tsx'],
+  signature: ['signature-page.tsx'],
   certificates: ['certificates-page.tsx'],
   'certificate-release': ['certificate-release-page.tsx'],
   'automatic-send': ['automatic-send-page.tsx'],
   'email-domain': ['email-domain-page.tsx'],
 }
 
-describe('settings search index', () => {
-  it('has keywords for every settings page', () => {
+const REGULATED_ANCHORS = [
+  'organization#acreditacao',
+  'organization#moeda',
+  'organization#identificacao',
+  'organization#responsavel-tecnico',
+  'certificate-numbering#formato',
+  'certificate-numbering#sequencia',
+  'signature#imagem',
+  'certificates#carteira',
+  'certificates#politica-de-assinatura',
+  'certificate-release#politica-padrao',
+  'authentication#sso',
+  'authentication#api-keys',
+  'members#membros',
+  'environment#limites-padrao',
+]
+
+describe('settings registry', () => {
+  it('describes every settings page of the nav', () => {
     const pages = settingsNavGroupsFor(true).flatMap((group) =>
       group.items.map((item) => item.to),
     )
-    expect(Object.keys(SETTINGS_PAGE_KEYWORDS).sort()).toEqual(
-      [...pages].sort(),
-    )
+    expect(Object.keys(SETTINGS_PAGES).sort()).toEqual([...pages].sort())
   })
 
-  it('points every setting at a section id that the page renders', () => {
-    for (const setting of SETTINGS_SETTINGS) {
-      const page = setting.to.split('/').at(-1) ?? ''
-      const files = pageSources[page]
-      expect(files, `no source registered for ${setting.to}`).toBeTruthy()
+  it('points every setting at an id that its page renders', () => {
+    for (const [to, page] of Object.entries(SETTINGS_PAGES)) {
+      if (page.settings.length === 0) continue
+      const key = to.split('/').at(-1) ?? ''
+      const files = pageSources[key]
+      expect(files, `no source registered for ${to}`).toBeTruthy()
       const source = (files ?? [])
-        .map((file) =>
-          readFileSync(
-            new URL(`../../features/settings/${file}`, import.meta.url),
-            'utf8',
-          ),
-        )
+        .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
         .join('\n')
-      expect(
-        source.includes(`id="${setting.anchor}"`),
-        `${setting.to} has no id="${setting.anchor}"`,
-      ).toBe(true)
+      for (const setting of page.settings) {
+        expect(
+          source.includes(`id="${setting.anchor}"`),
+          `${to} has no id="${setting.anchor}"`,
+        ).toBe(true)
+      }
     }
   })
 
+  it('never autosaves a regulated or financial setting', () => {
+    for (const [to, page] of Object.entries(SETTINGS_PAGES)) {
+      for (const setting of page.settings) {
+        if (setting.regulated) {
+          expect(setting.save, `${to}#${setting.anchor}`).not.toBe('autosave')
+        }
+      }
+    }
+  })
+
+  it('marks the audited settings as regulated', () => {
+    for (const id of REGULATED_ANCHORS) {
+      const [page, anchor] = id.split('#')
+      const definition = Object.entries(SETTINGS_PAGES).find(([to]) =>
+        to.endsWith(`/${page}`),
+      )?.[1]
+      const setting = definition?.settings.find(
+        (item) => item.anchor === anchor,
+      )
+      expect(setting?.regulated, id).toBe(true)
+    }
+  })
+})
+
+describe('settings search', () => {
   it('normalizes accents and case', () => {
     expect(normalizeSearchText('  Numeração  DO  Certificado ')).toBe(
       'numeracao do certificado',
     )
   })
 
-  it('ranks a title match above a keyword match and a page above its settings', () => {
+  it('ranks a title match first and returns pages and settings', () => {
     const results = searchSettings('assinatura', true)
     expect(results[0]?.label).toMatch(/assinatura/i)
-    const kinds = results.map((result) => result.kind)
-    expect(kinds).toContain('page')
+    expect(results.map((result) => result.kind)).toContain('page')
+    expect(results.map((result) => result.kind)).toContain('setting')
   })
 
-  it('puts the specific setting first when only a keyword matches', () => {
+  it('finds an individual setting by a keyword', () => {
     expect(searchSettings('cnpj', true)[0]?.label).toBe('Dados fiscais')
+    expect(searchSettings('selo', true)[0]?.anchor).toBe('acreditacao')
+    expect(searchSettings('brl', true)[0]?.anchor).toBe('moeda')
   })
 
   it('requires every word to match', () => {
@@ -79,8 +127,16 @@ describe('settings search index', () => {
 
   it('shows a non-manager only the personal pages', () => {
     expect(
-      searchSettings('senha', false).every((r) => r.path.startsWith('Conta')),
+      searchSettings('tema', false).every((r) => r.groupLabel === 'Conta'),
     ).toBe(true)
     expect(searchSettings('cnpj', false)).toEqual([])
+  })
+
+  it('groups results under their page, in rank order', () => {
+    const groups = groupSearchResults(searchSettings('moeda', true))
+    expect(groups[0]?.pageLabel).toBe('Geral')
+    expect(groups[0]?.settings.map((setting) => setting.anchor)).toContain(
+      'moeda',
+    )
   })
 })

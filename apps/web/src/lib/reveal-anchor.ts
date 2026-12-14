@@ -1,11 +1,14 @@
+const REVEAL_HIGHLIGHT_MS = 1600
+
 export function revealAnchor(id: string): boolean {
   const target = document.getElementById(id)
   if (!target) return false
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches
   target.scrollIntoView({
     block: 'start',
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth',
+    behavior: reduceMotion ? 'auto' : 'smooth',
   })
   const focusable =
     target.querySelector<HTMLElement>(
@@ -14,5 +17,11 @@ export function revealAnchor(id: string): boolean {
   if (!focusable.hasAttribute('tabindex')) focusable.tabIndex = -1
   focusable.classList.add('outline-none')
   focusable.focus({ preventScroll: true })
+  if (target.dataset.slot === 'setting-row') {
+    target.dataset.revealed = ''
+    window.setTimeout(() => {
+      delete target.dataset.revealed
+    }, REVEAL_HIGHLIGHT_MS)
+  }
   return true
 }

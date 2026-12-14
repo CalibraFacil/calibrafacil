@@ -42,6 +42,7 @@ import { Route as DashboardAssetsRouteRouteImport } from './routes/dashboard/ass
 import { Route as DashboardVisitsIndexRouteImport } from './routes/dashboard/visits/index'
 import { Route as DashboardStandardsIndexRouteImport } from './routes/dashboard/standards/index'
 import { Route as DashboardSpcIndexRouteImport } from './routes/dashboard/spc/index'
+import { Route as DashboardSettingsIndexRouteImport } from './routes/dashboard/settings/index'
 import { Route as DashboardServicesIndexRouteImport } from './routes/dashboard/services/index'
 import { Route as DashboardServiceOrdersIndexRouteImport } from './routes/dashboard/service-orders/index'
 import { Route as DashboardRequestsIndexRouteImport } from './routes/dashboard/requests/index'
@@ -322,6 +323,11 @@ const DashboardSpcIndexRoute = DashboardSpcIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardSpcRouteRoute,
+} as any)
+const DashboardSettingsIndexRoute = DashboardSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardSettingsRouteRoute,
 } as any)
 const DashboardServicesIndexRoute = DashboardServicesIndexRouteImport.update({
   id: '/',
@@ -1059,6 +1065,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/requests/': typeof DashboardRequestsIndexRoute
   '/dashboard/service-orders/': typeof DashboardServiceOrdersIndexRoute
   '/dashboard/services/': typeof DashboardServicesIndexRoute
+  '/dashboard/settings/': typeof DashboardSettingsIndexRoute
   '/dashboard/spc/': typeof DashboardSpcIndexRoute
   '/dashboard/standards/': typeof DashboardStandardsIndexRoute
   '/dashboard/visits/': typeof DashboardVisitsIndexRoute
@@ -1111,7 +1118,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/claim-account': typeof ClaimAccountRoute
   '/magic-link': typeof MagicLinkRoute
-  '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
   '/dashboard/inbox': typeof DashboardInboxRoute
   '/dashboard/intake': typeof DashboardIntakeRoute
@@ -1185,6 +1191,7 @@ export interface FileRoutesByTo {
   '/dashboard/requests': typeof DashboardRequestsIndexRoute
   '/dashboard/service-orders': typeof DashboardServiceOrdersIndexRoute
   '/dashboard/services': typeof DashboardServicesIndexRoute
+  '/dashboard/settings': typeof DashboardSettingsIndexRoute
   '/dashboard/spc': typeof DashboardSpcIndexRoute
   '/dashboard/standards': typeof DashboardStandardsIndexRoute
   '/dashboard/visits': typeof DashboardVisitsIndexRoute
@@ -1333,6 +1340,7 @@ export interface FileRoutesById {
   '/dashboard/requests/': typeof DashboardRequestsIndexRoute
   '/dashboard/service-orders/': typeof DashboardServiceOrdersIndexRoute
   '/dashboard/services/': typeof DashboardServicesIndexRoute
+  '/dashboard/settings/': typeof DashboardSettingsIndexRoute
   '/dashboard/spc/': typeof DashboardSpcIndexRoute
   '/dashboard/standards/': typeof DashboardStandardsIndexRoute
   '/dashboard/visits/': typeof DashboardVisitsIndexRoute
@@ -1483,6 +1491,7 @@ export interface FileRouteTypes {
     | '/dashboard/requests/'
     | '/dashboard/service-orders/'
     | '/dashboard/services/'
+    | '/dashboard/settings/'
     | '/dashboard/spc/'
     | '/dashboard/standards/'
     | '/dashboard/visits/'
@@ -1535,7 +1544,6 @@ export interface FileRouteTypes {
     | '/'
     | '/claim-account'
     | '/magic-link'
-    | '/dashboard/settings'
     | '/accept-invitation/$id'
     | '/dashboard/inbox'
     | '/dashboard/intake'
@@ -1609,6 +1617,7 @@ export interface FileRouteTypes {
     | '/dashboard/requests'
     | '/dashboard/service-orders'
     | '/dashboard/services'
+    | '/dashboard/settings'
     | '/dashboard/spc'
     | '/dashboard/standards'
     | '/dashboard/visits'
@@ -1756,6 +1765,7 @@ export interface FileRouteTypes {
     | '/dashboard/requests/'
     | '/dashboard/service-orders/'
     | '/dashboard/services/'
+    | '/dashboard/settings/'
     | '/dashboard/spc/'
     | '/dashboard/standards/'
     | '/dashboard/visits/'
@@ -2047,6 +2057,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/spc/'
       preLoaderRoute: typeof DashboardSpcIndexRouteImport
       parentRoute: typeof DashboardSpcRouteRoute
+    }
+    '/dashboard/settings/': {
+      id: '/dashboard/settings/'
+      path: '/'
+      fullPath: '/dashboard/settings/'
+      preLoaderRoute: typeof DashboardSettingsIndexRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/services/': {
       id: '/dashboard/services/'
@@ -3263,6 +3280,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsSecurityRoute: typeof DashboardSettingsSecurityRoute
   DashboardSettingsSignatureRoute: typeof DashboardSettingsSignatureRoute
   DashboardSettingsUnitsRoute: typeof DashboardSettingsUnitsRoute
+  DashboardSettingsIndexRoute: typeof DashboardSettingsIndexRoute
 }
 
 const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
@@ -3295,6 +3313,7 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsSecurityRoute: DashboardSettingsSecurityRoute,
     DashboardSettingsSignatureRoute: DashboardSettingsSignatureRoute,
     DashboardSettingsUnitsRoute: DashboardSettingsUnitsRoute,
+    DashboardSettingsIndexRoute: DashboardSettingsIndexRoute,
   }
 
 const DashboardSettingsRouteRouteWithChildren =

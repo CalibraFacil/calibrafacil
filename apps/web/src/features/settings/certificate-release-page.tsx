@@ -1,11 +1,6 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useRef, useState } from 'react'
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CERTIFICATE_RELEASE_POLICY_MODES,
   MODE_HOLDS_FOR_PAYMENT,
@@ -39,6 +34,12 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { financeKeys } from '@/features/finance/keys'
 
+import {
+  MODE_LABEL,
+  listPoliciesQueryOptions,
+  type PolicyDTO,
+  type FinanceRuleScope,
+} from './finance-policy-queries'
 import { settingsFocusTarget } from './focus'
 import { StagedChoice } from './staged-choice'
 import {
@@ -51,29 +52,7 @@ import {
 } from './settings-page'
 import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
 
-type Scope = 'customer' | 'agreement' | 'service' | 'organization'
-
-interface PolicyDTO {
-  id: number
-  mode: CertificateReleasePolicyMode
-  customerId: number | null
-  customerName?: string | null
-  commercialAgreementId: number | null
-  serviceCategory: string | null
-  priority: number
-  scope: Scope
-  archivedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-const MODE_LABEL: Record<CertificateReleasePolicyMode, MessageDescriptor> = {
-  release_after_invoice: msg`Após emissão da fatura`,
-  release_after_first_installment: msg`Após primeira parcela paga`,
-  release_after_full_payment: msg`Após pagamento integral`,
-  trusted_customer: msg`Cliente de confiança (sempre liberar)`,
-  manual_only: msg`Sem retenção por pagamento`,
-}
+type Scope = FinanceRuleScope
 
 const MODE_DESCRIPTION: Record<
   CertificateReleasePolicyMode,
@@ -112,13 +91,6 @@ const SCOPE_LABEL: Record<Scope, MessageDescriptor> = {
   agreement: msg`Contrato`,
   service: msg`Serviço`,
   organization: msg`Organização (padrão)`,
-}
-
-function listPoliciesQueryOptions() {
-  return queryOptions<{ data: PolicyDTO[] }>({
-    queryKey: financeKeys.certificateReleasePolicies,
-    queryFn: () => calibraApi.finance.listCertificateReleasePolicies(),
-  })
 }
 
 const PAGE_TITLE = msg`Liberação ao cliente`
