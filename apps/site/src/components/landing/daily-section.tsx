@@ -24,7 +24,7 @@ function dailyFeatures(): Feature[] {
       key: "palette",
       icon: CommandIcon,
       title: t`Qualquer registro a um Ctrl+K`,
-      text: t`A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência.`,
+      text: t`A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência.`,
     },
     {
       key: "inbox",

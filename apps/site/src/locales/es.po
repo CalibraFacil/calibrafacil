@@ -72,8 +72,8 @@ msgid "A página pública que o QR code do certificado abre."
 msgstr "La página pública que abre el código QR del certificado."
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
-msgstr "La paleta de comandos busca en todos los módulos, lleva a cualquier página y comienza un registro nuevo. Todos los atajos de teclado están en una sola hoja de referencia."
+msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgstr "La paleta de comandos busca en todos los módulos y en la configuración, lleva a cualquier página y comienza un registro nuevo. Todos los atajos de teclado están en una sola hoja de referencia."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
@@ -538,8 +538,8 @@ msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker so
 msgstr "Requiere Node.js 24, pnpm 11, Bun 1.x y Docker con Compose. Docker levanta PostgreSQL, almacenamiento S3, Gotenberg y la bandeja de entrada local."
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele."
-msgstr "Precios y facturación en la moneda del laboratorio, sin conversión. Plazos, vencimientos y las fechas de los documentos y de los correos electrónicos en su zona horaria."
+msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
+msgstr "Precios y facturación en la moneda del laboratorio, sin conversión. Plazos, vencimientos y las fechas de los documentos y de los correos electrónicos en su zona horaria, y los correos electrónicos programados salen a la hora local del laboratorio."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"
