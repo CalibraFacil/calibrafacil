@@ -1640,6 +1640,10 @@ msgid "Falha ao carregar a análise."
 msgstr "Could not load the analysis."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a carga da equipe"
+msgstr "Could not load the team load"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a identidade do laboratório."
 msgstr "Could not load the lab identity."
 
@@ -1682,6 +1686,10 @@ msgstr "Could not load the organizations"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Could not load the notification preferences"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações em andamento"
+msgstr "Could not load the requests in progress"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as solicitações."
