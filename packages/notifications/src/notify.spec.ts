@@ -1482,6 +1482,38 @@ describe("notify", () => {
     }
   });
 
+  it("a request the lab logged by phone or e-mail sends no customer-facing notice to the lab user who logged it", async () => {
+    const originalSelect = fakeDb.select;
+    fakeDb.select = (fields) =>
+      fields && "channel" in fields
+        ? queryResolvingTo([
+            {
+              id: 5,
+              organizationId: "org-lab",
+              authOrganizationId: "org-client",
+              submittedBy: "operator-1",
+              channel: "phone",
+              requestedDueDate: null,
+              customerName: "ACME",
+              labName: "Lab Acme",
+              labTimeZone: "America/Sao_Paulo",
+            },
+          ])
+        : originalSelect(fields);
+    try {
+      for (const type of [
+        "CALIBRATION_REQUEST_UNDER_REVIEW",
+        "CALIBRATION_REQUEST_APPROVED",
+      ] as const) {
+        await notify(type, { requestId: 5, actorUserId: "boss" });
+      }
+    } finally {
+      fakeDb.select = originalSelect;
+    }
+    expect(recorded.inserts).toEqual([]);
+    expect(recorded.emails).toEqual([]);
+  });
+
   it("delivers rows one at a time: the second recipient is read after the first was sent", async () => {
     const order: string[] = [];
     const originalSelect = fakeDb.select;
