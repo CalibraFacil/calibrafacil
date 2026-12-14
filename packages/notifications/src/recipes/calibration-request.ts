@@ -17,6 +17,7 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
   organizationId: string;
   authOrganizationId: string;
   submittedBy: string;
+  loggedByLab: boolean;
   customerName: string;
   labName: string;
   labTimeZone: string;
@@ -33,6 +34,7 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
         organizationId: calibrationRequest.organizationId,
         authOrganizationId: calibrationRequest.authOrganizationId,
         submittedBy: calibrationRequest.submittedBy,
+        channel: calibrationRequest.channel,
         requestedDueDate: calibrationRequest.requestedDueDate,
         customerName: customer.name,
         labName: organization.name,
@@ -59,8 +61,10 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
         ),
       );
 
+    const { channel, ...rest } = request;
     return {
-      ...request,
+      ...rest,
+      loggedByLab: channel === "phone" || channel === "email",
       itemCount: items.length,
     };
   });
@@ -124,7 +128,8 @@ export const calibrationRequestRecipes = {
 
   async *CALIBRATION_REQUEST_UNDER_REVIEW({ requestId, actorUserId }) {
     const details = await getCalibrationRequestDetails(requestId);
-    if (!details || details.submittedBy === actorUserId) return;
+    if (!details || details.loggedByLab || details.submittedBy === actorUserId)
+      return;
 
     const actorName = await getUserName(actorUserId, "Um usuário");
     const emailBrand = await getLabEmailBrand(details.organizationId);
@@ -151,7 +156,8 @@ export const calibrationRequestRecipes = {
 
   async *CALIBRATION_REQUEST_APPROVED({ requestId, actorUserId }) {
     const details = await getCalibrationRequestDetails(requestId);
-    if (!details || details.submittedBy === actorUserId) return;
+    if (!details || details.loggedByLab || details.submittedBy === actorUserId)
+      return;
 
     const actorName = await getUserName(actorUserId, "Um usuário");
     const emailBrand = await getLabEmailBrand(details.organizationId);
@@ -178,7 +184,8 @@ export const calibrationRequestRecipes = {
 
   async *CALIBRATION_REQUEST_REJECTED({ requestId, actorUserId, reason }) {
     const details = await getCalibrationRequestDetails(requestId);
-    if (!details || details.submittedBy === actorUserId) return;
+    if (!details || details.loggedByLab || details.submittedBy === actorUserId)
+      return;
 
     const actorName = await getUserName(actorUserId, "Um usuário");
     const emailBrand = await getLabEmailBrand(details.organizationId);
@@ -208,7 +215,8 @@ export const calibrationRequestRecipes = {
 
   async *CALIBRATION_REQUEST_CONVERTED({ requestId, actorUserId, jobCodes }) {
     const details = await getCalibrationRequestDetails(requestId);
-    if (!details || details.submittedBy === actorUserId) return;
+    if (!details || details.loggedByLab || details.submittedBy === actorUserId)
+      return;
 
     const actorName = await getUserName(actorUserId, "Um usuário");
     const emailBrand = await getLabEmailBrand(details.organizationId);
