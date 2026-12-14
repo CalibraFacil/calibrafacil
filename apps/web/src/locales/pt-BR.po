@@ -1022,6 +1022,14 @@ msgstr "{dueSoonPhrase} em {dueSoonDays} dias"
 msgid "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
 msgstr "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "{email}, com o papel {role}."
+msgstr "{email}, com o papel {role}."
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "{email}."
+msgstr "{email}."
+
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "{emittedDocuments, plural, =0 {0 documentos} one {# documento} other {# documentos}}"
 msgstr "{emittedDocuments, plural, =0 {0 documentos} one {# documento} other {# documentos}}"
@@ -9824,11 +9832,16 @@ msgstr "Convide um gestor para acessar o portal consolidado do grupo."
 msgid "Convide usuários para acessar o portal do cliente."
 msgstr "Convide usuários para acessar o portal do cliente."
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Convite aceito"
+msgstr "Convite aceito"
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Convite aceito com sucesso!"
 msgstr "Convite aceito com sucesso!"
 
 #: apps/web/src/features/customers/compliance-page.tsx
+#: apps/web/src/features/settings/organization-model.ts
 msgid "Convite cancelado"
 msgstr "Convite cancelado"
 
@@ -9848,6 +9861,10 @@ msgstr "Convite do portal cancelado"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Convite do portal gerado"
 msgstr "Convite do portal gerado"
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Convite enviado"
+msgstr "Convite enviado"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
@@ -18995,6 +19012,14 @@ msgstr "Melhor taxa de aprovação"
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Membro"
 msgstr "Membro"
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Membro adicionado"
+msgstr "Membro adicionado"
+
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Membro removido"
+msgstr "Membro removido"
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Membro removido com sucesso"

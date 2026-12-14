@@ -20,6 +20,10 @@ msgid "A chave de acesso deve ter 44 dígitos"
 msgstr "A chave de acesso deve ter 44 dígitos"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A conta de um cliente só recebe acesso ao portal."
+msgstr "A conta de um cliente só recebe acesso ao portal."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A data de emissão está fora da vigência da acreditação do laboratório."
 msgstr "A data de emissão está fora da vigência da acreditação do laboratório."
 
@@ -2706,6 +2710,10 @@ msgstr "Motivo e obrigatorio para alteracoes de conformidade"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Muitas tentativas. Solicite um novo código e tente novamente."
 msgstr "Muitas tentativas. Solicite um novo código e tente novamente."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
+msgstr "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não exportado"
