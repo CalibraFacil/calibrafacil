@@ -52,6 +52,17 @@ vi.mock('@/contexts/dashboard-context', () => ({
   }),
 }))
 
+vi.mock('@/components/record/use-record-comments', () => ({
+  useRecordComments: () => ({
+    available: true,
+    unavailableMessage: null,
+    comments: [],
+    isLoading: false,
+    error: null,
+    pending: false,
+    publish: vi.fn(),
+  }),
+}))
 vi.mock('@/runtime/sync-status', () => ({
   useDesktopCloudOnlyUnavailable: () => false,
   CloudOnlyOfflineState: () => null,

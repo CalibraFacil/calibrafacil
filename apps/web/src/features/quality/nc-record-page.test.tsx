@@ -55,6 +55,17 @@ vi.mock('@/contexts/dashboard-context', () => ({
   }),
 }))
 
+vi.mock('@/components/record/use-record-comments', () => ({
+  useRecordComments: () => ({
+    available: true,
+    unavailableMessage: null,
+    comments: [],
+    isLoading: false,
+    error: null,
+    pending: false,
+    publish: vi.fn(),
+  }),
+}))
 vi.mock('@/runtime/sync-status', () => ({
   useDesktopCloudOnlyUnavailable: () => false,
   CloudOnlyOfflineState: () => null,
@@ -213,12 +224,18 @@ describe('NC record (spec §4, §3.7)', () => {
         .getAttribute('href'),
     ).toBe('/dashboard/jobs/job-41')
     expect(within(chain).queryByText('este registro')).toBeNull()
-    expect(within(chain).getAllByRole('listitem')).toHaveLength(1)
+    const rows = within(chain).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(
+      within(rows[1] ?? chain).getByRole('button', {
+        name: 'Escalar para CAPA',
+      }),
+    ).toBeTruthy()
     expect(screen.queryByText('Sem CAPA')).toBeNull()
     expect(screen.queryByText('Não se aplica')).toBeNull()
     expect(
       document.querySelector('[data-slot="quality-chain-absent"]')?.textContent,
-    ).toBe('Avaliação de impacto não se aplica · sem CAPA vinculada.')
+    ).toBe('Avaliação de impacto não se aplica.')
     const current = screen
       .getAllByRole('tab')
       .find((tab) => tab.getAttribute('aria-current') === 'step')
@@ -239,8 +256,12 @@ describe('NC record (spec §4, §3.7)', () => {
     expect(
       within(header).queryByRole('button', { name: /Definir disposição/ }),
     ).toBeNull()
+    const topBar = document.querySelector<HTMLElement>(
+      '[data-slot="record-top-bar"]',
+    )
+    if (!topBar) throw new Error('no top bar')
     expect(
-      within(header).getByRole('button', { name: 'Ações da NC' }),
+      within(topBar).getByRole('button', { name: 'Ações da NC' }),
     ).toBeTruthy()
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       expect.stringContaining('Registro'),
@@ -250,7 +271,12 @@ describe('NC record (spec §4, §3.7)', () => {
     const evidence = document.querySelector('[data-slot="record-evidence"]')
     const sections = evidence?.querySelectorAll(':scope > section')
     expect(sections?.[sections.length - 1]?.textContent).toContain('Atividade')
-    expect(screen.getAllByText('Sem disposição')).toHaveLength(1)
+    expect(
+      topBar
+        .querySelector('[data-slot="status-glyph"][role="img"]')
+        ?.getAttribute('aria-label'),
+    ).toBeTruthy()
+    expect(document.querySelectorAll('[data-slot="badge"]')).toHaveLength(0)
     expect(
       screen.getAllByText('Leitura do ponto 3 fora da faixa esperada'),
     ).toHaveLength(1)
@@ -333,7 +359,7 @@ describe('NC record (spec §4, §3.7)', () => {
       screen.getByRole('heading', { name: 'Notificação ao cliente' }),
     ).toBeTruthy()
     expect(screen.queryByText('Natureza e magnitude do desvio')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar avaliação' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }))
     expect(screen.getByText('Natureza e magnitude do desvio')).toBeTruthy()
   })
 })

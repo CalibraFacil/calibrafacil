@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 
 import type { NonConformanceAuditLogEntry } from '@calibra-facil/contracts'
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
@@ -24,11 +24,18 @@ export type NcStage = 'record' | 'disposition' | 'resolution'
 type NcStageInput = {
   status: NonConformanceStatus
   disposition: NonConformanceDisposition
+  ageDays?: number
+}
+
+function ageText(days: number | undefined): string | null {
+  if (days === undefined || days < 1) return null
+  return plural(days, { 0: '# dias', one: '# dia', other: '# dias' })
 }
 
 export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
   const resolved = nc.status === 'resolved'
   const hasDisposition = Boolean(nc.disposition)
+  const age = ageText(nc.ageDays)
 
   const disposition: StageTab<NcStage> = hasDisposition
     ? {
@@ -50,7 +57,7 @@ export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
           value: 'disposition',
           label: t`Disposição`,
           state: 'current',
-          caption: t`Aguardando decisão`,
+          caption: age ? t`Aguardando decisão · ${age}` : t`Aguardando decisão`,
           current: true,
         }
 
@@ -67,7 +74,9 @@ export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
           value: 'resolution',
           label: t`Resolução`,
           state: 'current',
-          caption: t`Aguardando correção`,
+          caption: age
+            ? t`Aguardando correção · ${age}`
+            : t`Aguardando correção`,
           current: true,
         }
       : {
@@ -296,4 +305,26 @@ export function ncDescriptionBeyondTitle(description: string): string | null {
   const text = description.trim()
   const title = ncTitle(description)
   return text === title || text.replace(/[.!?]+$/, '') === title ? null : text
+}
+
+type NcTitleInput = {
+  type: string
+  description: string
+  standard?: { name: string } | null
+}
+
+export function ncRecordTitle(nc: NcTitleInput): string {
+  const standardName = nc.standard?.name
+  if (nc.type === 'out_of_tolerance' && standardName) {
+    return t`${standardName} encontrado fora de tolerância`
+  }
+  return ncTitle(nc.description)
+}
+
+export function ncRecordBody(nc: NcTitleInput): string | null {
+  if (nc.type === 'out_of_tolerance' && nc.standard?.name) {
+    const text = nc.description.trim()
+    return text === '' ? null : text
+  }
+  return ncDescriptionBeyondTitle(nc.description)
 }
