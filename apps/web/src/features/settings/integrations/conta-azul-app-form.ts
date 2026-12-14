@@ -60,6 +60,8 @@ export function contaAzulOAuthErrorMessage(reason: string | null) {
       return t`O Conta Azul não aceitou a autorização. Confira se a URL de redirecionamento do aplicativo é exatamente a mostrada aqui e conecte de novo.`
     case 'app_missing':
       return t`Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret abaixo.`
+    case 'scope_taken':
+      return t`Outra integração ativa já envia as cobranças dessa unidade, então esta conta Conta Azul não foi salva. Desative a outra integração ou escolha outra unidade e conecte de novo.`
     default:
       return t`Não foi possível conectar o Conta Azul. Tente de novo.`
   }

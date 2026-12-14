@@ -2248,6 +2248,10 @@ msgid "Falha ao montar prévia"
 msgstr "No se pudo generar la vista previa"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao mudar a unidade da integração"
+msgstr "No se pudo cambiar la sucursal de la integración"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "No se pudo rechazar la cotización."
 

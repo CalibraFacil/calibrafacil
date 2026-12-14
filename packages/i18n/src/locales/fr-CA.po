@@ -2248,6 +2248,10 @@ msgid "Falha ao montar prévia"
 msgstr "Impossible de générer l’aperçu"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao mudar a unidade da integração"
+msgstr "Impossible de changer la succursale de l’intégration"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "Impossible de refuser la soumission."
 

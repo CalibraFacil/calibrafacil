@@ -59,17 +59,30 @@ import { useConnectorMutations } from './mutations'
 import { IntegrationActivity } from './activity'
 import { IntegrationTargetList } from './target-list'
 import { MetricTile, SectionTitle } from './shared'
+import { ConnectUnitField, IntegrationScopeBar } from './unit-scope'
+import {
+  findScopeConflict,
+  scopeConflictMessage,
+  type UnitOption,
+} from './unit-scope-model'
 
 export function NewGenericConnectorForm({
+  integrations = [],
   onRefresh,
+  units = [],
 }: {
+  integrations?: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
+  units?: readonly UnitOption[]
 }) {
   const [draft, setDraft] = useState(getDefaultIntegrationDraft)
+  const [unitId, setUnitId] = useState<number | null>(null)
   const [baseUrlError, setBaseUrlError] = useState<string | null>(null)
+  const conflict = findScopeConflict(integrations, unitId, null)
 
   const createMutation = useMutation({
-    mutationFn: async () => calibraApi.integrations.create({ body: draft }),
+    mutationFn: async () =>
+      calibraApi.integrations.create({ body: { ...draft, unitId } }),
     onSuccess: async () => {
       toast.success(t`Conector criado`)
       setDraft(getDefaultIntegrationDraft())
@@ -149,11 +162,26 @@ export function NewGenericConnectorForm({
           onChange={(e) => setField('billingDocumentPath', e.target.value)}
         />
       </Field>
+      <div className="@2xl:col-span-2">
+        <ConnectUnitField units={units} value={unitId} onChange={setUnitId} />
+      </div>
+      {conflict ? (
+        <Alert className="@2xl:col-span-2">
+          <AlertDescription className="text-pretty">
+            {scopeConflictMessage(conflict)}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <div className="md:col-span-2 flex justify-end">
         <Button
           onClick={() => createMutation.mutate()}
           loading={createMutation.isPending}
-          disabled={!draft.baseUrl || !draft.authToken || !!baseUrlError}
+          disabled={
+            !draft.baseUrl ||
+            !draft.authToken ||
+            !!baseUrlError ||
+            conflict !== null
+          }
         >
           {t`Criar conector`}
         </Button>
@@ -165,9 +193,11 @@ export function NewGenericConnectorForm({
 export function GenericConnectorCard({
   integration,
   onRefresh,
+  units = [],
 }: {
   integration: IntegrationSummary
   onRefresh: () => Promise<void>
+  units?: readonly UnitOption[]
 }) {
   const connector = useConnectorMutations({
     integrationId: integration.id,
@@ -300,6 +330,13 @@ export function GenericConnectorCard({
           )}
         />
       </div>
+
+      <IntegrationScopeBar
+        bare
+        integration={integration}
+        onRefresh={onRefresh}
+        units={units}
+      />
 
       {integration.lastValidationError ? (
         <Alert variant="destructive">

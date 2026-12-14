@@ -2248,6 +2248,10 @@ msgid "Falha ao montar prévia"
 msgstr "Falha ao montar prévia"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao mudar a unidade da integração"
+msgstr "Falha ao mudar a unidade da integração"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "Falha ao recusar orçamento."
 

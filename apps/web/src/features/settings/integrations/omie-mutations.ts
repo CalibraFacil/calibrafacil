@@ -16,8 +16,9 @@ export function useOmieConnectMutation({
   onConnected: () => Promise<void> | void
 }) {
   return useMutation({
-    mutationFn: async (body: OmieCredentialsDraft) =>
-      calibraApi.integrations.connectOmie({ body }),
+    mutationFn: async (
+      body: OmieCredentialsDraft & { unitId: number | null },
+    ) => calibraApi.integrations.connectOmie({ body }),
     onSuccess: async (data) => {
       toast.success(
         data.companyName
