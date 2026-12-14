@@ -19,6 +19,11 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { loadErpIssuingNotes, type ErpIssuingNotes } from "./erp-issuing";
 import { invalid } from "../../../lib/domain-errors";
 import type { MemberData } from "../../../middleware/permission";
+import {
+  brazilianCnpjFor,
+  listPartyIdentifiers,
+  readUnitCnpj,
+} from "../../../lib/party-identifiers";
 
 type UnitScopedMember = Pick<
   MemberData,
@@ -92,10 +97,11 @@ export async function loadNfseEmitter(
     .limit(1);
   if (!row) return null;
 
-  if (row.unitCnpj?.trim()) {
+  const unitCnpj = await readUnitCnpj(o, unitId, row.unitCnpj);
+  if (unitCnpj?.trim()) {
     return {
       source: "unit",
-      cnpj: row.unitCnpj,
+      cnpj: unitCnpj,
       legalName: row.unitLegalName ?? row.orgName,
       street: row.unitStreet,
       number: row.unitNumber,
@@ -110,7 +116,10 @@ export async function loadNfseEmitter(
   }
   return {
     source: "organization",
-    cnpj: row.orgCnpj,
+    cnpj: brazilianCnpjFor(
+      await listPartyIdentifiers(o, { kind: "organization" }),
+      row.orgCnpj,
+    ),
     legalName: row.orgName,
     street: row.orgStreet,
     number: row.orgNumber,

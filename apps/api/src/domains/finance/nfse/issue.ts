@@ -67,6 +67,7 @@ import {
   type ErpIssuingNotes,
 } from "./erp-issuing";
 import { lockBillingDocument, nfseOfBillingDocument } from "./guards";
+import { readCustomerTaxId } from "../../../lib/party-identifiers";
 
 export type IssueBlocker = { code: string; message: string };
 
@@ -287,7 +288,9 @@ async function loadIssueContext(
     lines,
     customer: {
       name: billed?.name ?? "",
-      taxId: billed?.taxId ?? null,
+      taxId: billed
+        ? await readCustomerTaxId(o, document.customerId, billed.taxId)
+        : null,
       email: textOrNull(billed?.email),
       address: {
         cep: textOrNull(billed?.address?.cep),

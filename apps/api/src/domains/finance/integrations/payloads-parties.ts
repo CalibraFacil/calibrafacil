@@ -2,6 +2,7 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import { customer, serviceOrder } from "@calibra-facil/db/schema";
 import {
   formatIntegrationCustomerAddress,
+  type IntegrationCustomerAddress,
   type IntegrationCustomerPayload,
   type IntegrationSupplierPayload,
   type IntegrationTransporterPayload,
@@ -12,6 +13,7 @@ import {
   unitScopeCondition,
   type IntegrationUnitScope,
 } from "./unit-scope";
+import { readCustomerTaxIds } from "../../../lib/party-identifiers";
 
 export async function loadCustomerPayloads(
   organizationId: string,
@@ -39,7 +41,33 @@ export async function loadCustomerPayloads(
     )
     .limit(limit)
     .orderBy(desc(customer.updatedAt));
-  return rows.map((row) => mapCustomerRowToPayload(row, organizationId));
+  const withTaxIds = await readCustomerTaxIds(executor, rows);
+  return withTaxIds.map((row) => mapCustomerRowToPayload(row, organizationId));
+}
+
+const LEGACY_ADDRESS_KEYS = [
+  "cep",
+  "number",
+  "street",
+  "complement",
+  "neighbourhood",
+  "city",
+  "state",
+] as const;
+
+function integrationAddressParts(
+  address: (typeof customer.$inferSelect)["address"],
+): IntegrationCustomerAddress {
+  if (!address) return address;
+  const parts: NonNullable<IntegrationCustomerAddress> = {};
+  for (const key of LEGACY_ADDRESS_KEYS) {
+    const value = address[key];
+    if (value !== undefined) parts[key] = value;
+  }
+  if (address.country && address.country !== "BR") {
+    parts.country = address.country;
+  }
+  return parts;
 }
 
 function mapCustomerRowToPayload(
@@ -63,7 +91,7 @@ function mapCustomerRowToPayload(
     email: row.email,
     phone: row.phone,
     address: formatIntegrationCustomerAddress(row.address),
-    addressParts: row.address,
+    addressParts: integrationAddressParts(row.address),
     createdAt: row.createdAt?.toISOString?.() ?? null,
     updatedAt: row.updatedAt?.toISOString?.() ?? null,
   };
@@ -97,7 +125,9 @@ export async function loadCustomerPayloadByExternalId(
       ),
     )
     .limit(1);
-  return row ? mapCustomerRowToPayload(row, organizationId) : null;
+  if (!row) return null;
+  const [withTaxId] = await readCustomerTaxIds(executor, [row]);
+  return mapCustomerRowToPayload(withTaxId ?? row, organizationId);
 }
 
 function normalizeDocumentDigits(value: string | null | undefined) {
