@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-77 evidence tables out of 153; 440 foreign keys in schema.ts, 123 of them ON DELETE CASCADE.
+77 evidence tables out of 153; 441 foreign keys in schema.ts, 124 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
