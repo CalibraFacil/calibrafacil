@@ -4,6 +4,7 @@ import {
   portalCertificateEndpoints,
   portalDashboardEndpoints,
   portalReliabilityEndpoints,
+  portalInvitationEndpoints,
   portalShellEndpoints,
 } from "./portal";
 import {
@@ -17,6 +18,7 @@ import type { EndpointGroup } from "./define";
 
 export const PORTAL_ENDPOINT_GROUPS = {
   shell: portalShellEndpoints,
+  invitations: portalInvitationEndpoints,
   dashboard: portalDashboardEndpoints,
   assets: portalAssetEndpoints,
   certificates: portalCertificateEndpoints,

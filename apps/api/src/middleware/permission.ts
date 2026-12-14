@@ -1,8 +1,4 @@
-import {
-  roleNameFromUnknown,
-  PORTAL_ACCESS_ROLES,
-  roles,
-} from "@calibra-facil/auth/access";
+import { roleNameFromUnknown, roles } from "@calibra-facil/auth/access";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import {
@@ -25,6 +21,10 @@ import {
 } from "../lib/units";
 import { orgDb } from "../lib/org-db";
 import { forbidden } from "../lib/domain-errors";
+import {
+  resolveActivePortalAccess,
+  type PortalAccessData,
+} from "../lib/portal-access";
 import { toRecord } from "@calibra-facil/shared/record";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 
@@ -47,6 +47,7 @@ export interface SessionData {
     userId: string;
     activeOrganizationId?: string | null;
     ssoOrganizationId?: string | null;
+    activeAccessId?: number | null;
     expiresAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -83,6 +84,7 @@ export interface AuthVariables {
   session: SessionData;
   member: MemberData;
   authSource: AuthSource;
+  portalAccess: PortalAccessData;
   serverTiming?: ServerTimingMetric[];
   requestLabAuth?: ReturnType<typeof createLabAuth>;
   requestPortalAuth?: ReturnType<typeof createPortalAuth>;
@@ -146,6 +148,9 @@ function isSessionData(value: unknown): value is SessionData {
     (session.ssoOrganizationId === undefined ||
       session.ssoOrganizationId === null ||
       typeof session.ssoOrganizationId === "string") &&
+    (session.activeAccessId === undefined ||
+      session.activeAccessId === null ||
+      typeof session.activeAccessId === "number") &&
     isDate(session.expiresAt) &&
     isDate(session.createdAt) &&
     isDate(session.updatedAt) &&
@@ -584,23 +589,26 @@ export const requireLabProtected = [
 const requirePortalAccess = createMiddleware<{
   Variables: AuthVariables;
 }>(async (c, next) => {
-  const member = c.get("member");
-  const hasPortalRole = PORTAL_ACCESS_ROLES.some(
-    (allowedRole) => allowedRole === member.role,
-  );
+  const session = c.get("session");
+  const access = await resolveActivePortalAccess({
+    portalUserId: session.user.id,
+    preferredAccessId: session.session.activeAccessId ?? null,
+    labScope: null,
+  });
 
-  if (member.organizationType !== "CLIENT" || !hasPortalRole) {
-    throw new HTTPException(403, {
-      message: "Portal client access required",
-    });
+  if (!access) {
+    throw forbidden(
+      "portal_access_required",
+      "Esta conta não tem acesso ativo a nenhum cliente.",
+    );
   }
 
+  c.set("portalAccess", access);
   await next();
 });
 
 export const requirePortalProtected = [
   requirePortalAuth,
-  requireOrganization,
   requirePortalAccess,
 ] as const;
 

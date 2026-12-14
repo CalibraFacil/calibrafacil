@@ -8,6 +8,8 @@ import {
   portalFleetAssetSchema,
   portalFleetAssetsResponseSchema,
   portalIntervalInsightSchema,
+  portalAccessesResponseSchema,
+  portalInvitationSummarySchema,
   portalOrganizationsResponseSchema,
   portalUnitsResponseSchema,
   portalUnitsSummaryResponseSchema,
@@ -57,6 +59,14 @@ const registry = {
   buildPortalOrganizations: [
     fixtures.buildPortalOrganizations,
     portalOrganizationsResponseSchema,
+  ],
+  buildPortalAccesses: [
+    fixtures.buildPortalAccesses,
+    portalAccessesResponseSchema,
+  ],
+  buildPortalInvitationSummary: [
+    fixtures.buildPortalInvitationSummary,
+    portalInvitationSummarySchema,
   ],
   buildPortalUnits: [fixtures.buildPortalUnits, portalUnitsResponseSchema],
   buildPortalUnitsSummary: [

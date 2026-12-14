@@ -1648,6 +1648,10 @@ msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Invalid range: the upper limit must be greater than the lower one"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao aceitar o convite"
+msgstr "Could not accept the invitation"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
 msgstr "Could not attach the local file"
 
@@ -2068,6 +2072,10 @@ msgid "Falha ao carregar ordens de serviço."
 msgstr "Could not load the service orders."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os acessos"
+msgstr "Could not load your accesses"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "Could not load the certificates"
 
@@ -2466,6 +2474,10 @@ msgstr "Could not save the preferences."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao solicitar o pacote."
 msgstr "Could not request the package."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao trocar de cliente"
+msgstr "Could not switch customer"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao validar conexão"

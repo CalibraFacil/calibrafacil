@@ -36,6 +36,7 @@ const PUBLIC_PREFIXES = [
   "/api/magic-link",
   "/api/invitations",
   "/api/lab-setup",
+  "/api/portal/invitations",
   "/api/public/oot-ack",
   "/api/public/service-order-access",
 ];

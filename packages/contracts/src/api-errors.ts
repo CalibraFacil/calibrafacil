@@ -246,6 +246,8 @@ export const API_ERROR_CODES = [
   "sso_domain_not_verified",
   "sso_unavailable",
   "sso_session_confined",
+  "portal_access_required",
+  "portal_invitation_unavailable",
   "session_not_found",
   "notification_not_found",
   "invitation_not_found",
