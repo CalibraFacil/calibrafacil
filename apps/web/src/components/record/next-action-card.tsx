@@ -15,6 +15,35 @@ import { cn } from '@calibra-facil/ui/utils'
 import { NoBreakCodes } from './code-text'
 import { BlockedCommandNoteSlot } from './primary-command-button'
 
+export type NextActionHealth = {
+  tone: SignalTone
+  label: string
+  icon: ReactNode
+}
+
+function HealthLine({ health }: { health: NextActionHealth }) {
+  return (
+    <p
+      className={cn(
+        'flex min-w-0 items-start gap-2 rounded-lg px-3 py-2 text-sm',
+        STATUS_TONE[health.tone].surface,
+      )}
+      data-slot="next-action-health"
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'mt-0.5 flex size-4 shrink-0 [&_svg]:size-4',
+          STATUS_TONE[health.tone].icon,
+        )}
+      >
+        {health.icon}
+      </span>
+      <span className="min-w-0 flex-1 text-pretty">{health.label}</span>
+    </p>
+  )
+}
+
 export type NextActionCheck = {
   id: string
   label: string
@@ -118,6 +147,7 @@ export function NextActionCard({
   title,
   description,
   checks,
+  health,
   primary,
   secondary,
   note,
@@ -127,6 +157,7 @@ export function NextActionCard({
   title: string
   description?: ReactNode
   checks?: ReadonlyArray<NextActionCheck>
+  health?: NextActionHealth | null
   primary?: ReactNode
   secondary?: ReactNode
   note?: ReactNode
@@ -143,7 +174,10 @@ export function NextActionCard({
   const hasCommands = Boolean(primary || secondary)
   const hasChecks = Boolean(checks && checks.length > 0)
   const slim =
-    !hasChecks && (!note || !noteOnPhone) && (!hasCommands || phoneBar)
+    !hasChecks &&
+    !health &&
+    (!note || !noteOnPhone) &&
+    (!hasCommands || phoneBar)
 
   return (
     <Card
@@ -189,6 +223,7 @@ export function NextActionCard({
             </p>
           ) : null}
         </div>
+        {health ? <HealthLine health={health} /> : null}
         {checks && checks.length > 0 ? <ChecksSummary checks={checks} /> : null}
         {hasCommands ? (
           <BlockedCommandNoteSlot.Provider value={slots}>
