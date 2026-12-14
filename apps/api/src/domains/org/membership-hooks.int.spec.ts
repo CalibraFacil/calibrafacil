@@ -355,6 +355,33 @@ describe("membership changes go through Better Auth hooks: guarded and audited",
     expect(await roleOf(org.memberId)).toBe("owner");
   });
 
+  it("REQ-MD-UNIT-2: a role change reaches the lab's own member with one event; another lab's member answers 404 and is untouched", async () => {
+    const org = await seedOrg({ orgId: "lab-h", role: "admin" });
+    const other = await seedOrg({ orgId: "lab-i", role: "admin" });
+    const colleague = await addMember(org.orgId, "tech-h", "technician");
+    const foreign = await addMember(other.orgId, "tech-i", "technician");
+    const cookie = await signedIn(emailOf(org));
+
+    const response = await changeRole(
+      org,
+      cookie,
+      colleague.memberId,
+      "operator",
+    );
+
+    expect(response.status).toBe(200);
+    expect(await roleOf(colleague.memberId)).toBe("operator");
+    expect((await events(org.orgId)).map((event) => event.action)).toEqual([
+      "member.role.updated",
+    ]);
+
+    const cross = await changeRole(org, cookie, foreign.memberId, "operator");
+
+    expect(cross.status).toBe(404);
+    expect(await roleOf(foreign.memberId)).toBe("technician");
+    expect(await events(other.orgId)).toEqual([]);
+  });
+
   it("a staff role cannot enter a customer organization, even through a pending invitation", async () => {
     await seedOrg({ orgId: "lab-h", userId: "owner-h", role: "owner" });
     await seedLab("client-h", "CLIENT");

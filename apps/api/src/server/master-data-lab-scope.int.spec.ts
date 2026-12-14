@@ -28,7 +28,6 @@ import { loginAs } from "../../test/integration/setup";
 import { truncateAll } from "../../test/integration/db";
 import { organizationOf } from "../../test/integration/organization-of";
 import { seedOrg } from "../../test/integration/seed";
-import { seedExtraMember } from "../../test/integration/tenant-refs";
 import { assetsRouter } from "../domains/assets/routes/assets";
 import { calibrationRequestsRouter } from "../domains/visits/routes/calibration-requests";
 import { customerGroupsRouter } from "../domains/customers/routes/customer-groups";
@@ -872,57 +871,6 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
       expect(activityBody.data).toHaveLength(1);
       expect(activityBody.data[0].action).toBe("unit.created");
       expect(activityBody.data[0].entityId).not.toBe("foreign");
-    });
-
-    it("REQ-MD-UNIT-2: PATCH /admin/members/:id/role changes the lab's member with an event; another lab's member answers 404 and is untouched", async () => {
-      const { a, b } = await seedTwoLabs();
-      const colleague = await seedExtraMember({
-        orgId: a.orgId,
-        userId: "tech-a",
-        role: "technician",
-      });
-      const foreign = await seedExtraMember({
-        orgId: b.orgId,
-        userId: "tech-b",
-        role: "technician",
-      });
-
-      const res = await unitsRouter.request(
-        `/admin/members/${colleague.memberId}/role`,
-        {
-          method: "PATCH",
-          headers: JSON_HEADERS,
-          body: JSON.stringify({ role: "operator" }),
-        },
-      );
-      expect(res.status).toBe(200);
-      const [row] = await db
-        .select()
-        .from(member)
-        .where(eq(member.id, colleague.memberId));
-      expect(row?.role).toBe("operator");
-      const events = await db
-        .select()
-        .from(organizationEventLog)
-        .where(eq(organizationEventLog.organizationId, a.orgId));
-      expect(events.map((event) => event.action)).toEqual([
-        "member.role.updated",
-      ]);
-
-      const cross = await unitsRouter.request(
-        `/admin/members/${foreign.memberId}/role`,
-        {
-          method: "PATCH",
-          headers: JSON_HEADERS,
-          body: JSON.stringify({ role: "operator" }),
-        },
-      );
-      expect(cross.status).toBe(404);
-      const [other] = await db
-        .select()
-        .from(member)
-        .where(eq(member.id, foreign.memberId));
-      expect(other?.role).toBe("technician");
     });
   });
 
