@@ -69,7 +69,7 @@
       "project": ["src/**/*.ts"]
     },
     "apps/site": {
-      "entry": ["scripts/capture-shots.mjs"],
+      "entry": ["scripts/capture-shots.mjs", "scripts/capture-certificate.mjs"],
       "ignoreDependencies": ["next", "@playwright/test"]
     },
     "packages/auth": {
@@ -92,9 +92,7 @@
     "packages/math-engine": {
       "entry": ["scripts/*.ts"],
       "project": ["src/**/*.ts", "scripts/*.ts"],
-      "ignore": [
-        "src/testing/index.ts"
-      ]
+      "ignore": ["src/testing/index.ts"]
     },
     "packages/oxlint-plugin-calibra": {
       "entry": ["scripts/*.ts"],

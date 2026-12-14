@@ -153,15 +153,14 @@ describe.each([
 ])("the %s page's screenshots", (_, markup, folder) => {
   const shots = pictures(markup);
 
-  it("show the app in the page's language and share the pt-BR certificate", () => {
-    const app = shots.filter(
-      ({ larger }) => !larger.startsWith("/shots/cert-"),
-    );
+  it("show the app and the certificate in the page's language", () => {
     const certificate = shots.filter(({ larger }) =>
-      larger.startsWith("/shots/cert-"),
+      larger.startsWith(`${folder}cert-`),
     );
-    expect(app.length).toBeGreaterThan(0);
-    expect(app.filter(({ larger }) => !larger.startsWith(folder))).toEqual([]);
+    expect(shots.length).toBeGreaterThan(0);
+    expect(shots.filter(({ larger }) => !larger.startsWith(folder))).toEqual(
+      [],
+    );
     expect(certificate.length).toBeGreaterThan(0);
   });
 
@@ -187,18 +186,18 @@ describe.each([
 });
 
 describe("the certificate's caption", () => {
-  it("says the demo certificate is in Portuguese and certificates come in four languages", () => {
+  it("names the page's language and the other three", () => {
     expect(text(section(FR, "certificado"))).toContain(
-      "Le certificat CAL-2026-0093, en portugais,",
+      "Le certificat CAL-2026-0093 en français canadien,",
     );
     expect(text(section(FR, "certificado"))).toContain(
-      "en anglais, en français et en espagnol",
+      "en portugais, en anglais et en espagnol",
     );
     expect(text(section(ES, "certificado"))).toContain(
-      "El certificado CAL-2026-0093, en portugués,",
+      "El certificado CAL-2026-0093 en español de México,",
     );
     expect(text(section(ES, "certificado"))).toContain(
-      "en inglés, francés y español",
+      "en portugués, inglés y francés",
     );
   });
 });

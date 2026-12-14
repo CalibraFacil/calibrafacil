@@ -283,7 +283,7 @@ const PORTAL = {
         const sixth = await rows.nth(5).boundingBox();
         const frame = await box(page, "[data-slot='list-frame']");
         return {
-          x: frame.x,
+          x: frame.x - Math.max(0, (1136 - frame.width) / 2),
           y: first.y - 48,
           width: 1136,
           height: bottom(sixth) + 8 - (first.y - 48),
@@ -301,7 +301,7 @@ const PORTAL = {
         const sixth = await rows.nth(5).boundingBox();
         const frame = await box(page, "[data-slot='list-frame']");
         return {
-          x: frame.x,
+          x: frame.x - Math.max(0, (680 - frame.width) / 2),
           y: first.y - 48,
           width: 680,
           height: bottom(sixth) + 8 - (first.y - 48),
@@ -471,6 +471,48 @@ async function capture(browser, sessions, view, variant, theme, scale) {
   }
 }
 
+async function captureOpenGraph(browser, sessions) {
+  const context = await newContext(browser, {
+    width: 1200,
+    height: 630,
+    scale: 2,
+    theme: "light",
+    storageState: sessions.lab,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${args.web}/dashboard`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("main h1").first().waitFor();
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600);
+    const dismiss = page.getByRole("button", {
+      name: /^(Ocultar configuração|Agora não)$/,
+    });
+    for (let left = await dismiss.count(); left > 0; left -= 1) {
+      await dismiss.first().click();
+      await page.waitForTimeout(200);
+    }
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600);
+    const png = await page.screenshot({
+      animations: "disabled",
+      caret: "hide",
+    });
+    const jpeg = await sharp(png)
+      .resize({ width: 1200, kernel: "lanczos3" })
+      .jpeg({ quality: 86, progressive: true, mozjpeg: true })
+      .toBuffer();
+    const file = args.out
+      ? new URL("og-image.jpg", OUT)
+      : new URL("../public/og-image.jpg", import.meta.url);
+    await writeFile(file, jpeg);
+    console.log("  og-image.jpg  1200×630");
+  } finally {
+    await context.close();
+  }
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium",
   args: ["--hide-scrollbars"],
@@ -479,7 +521,8 @@ try {
   await mkdir(OUT, { recursive: true });
   const sessions = {};
   const views = Object.entries(VIEWS).filter(([key]) => wanted(key));
-  if (views.some(([, view]) => view.session === "lab")) {
+  const openGraph = LOCALE === "pt-BR" && wanted("og");
+  if (openGraph || views.some(([, view]) => view.session === "lab")) {
     sessions.lab = await labSession(browser);
   }
   if (views.some(([, view]) => view.session === "portal")) {
@@ -506,6 +549,10 @@ try {
         }
       }
     }
+  }
+  if (openGraph) {
+    console.log("og");
+    await captureOpenGraph(browser, sessions);
   }
   console.log(JSON.stringify(sizes, null, 2));
 } finally {

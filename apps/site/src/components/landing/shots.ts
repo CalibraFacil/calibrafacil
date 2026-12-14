@@ -51,24 +51,22 @@ const RECORD_VARIANTS = {
   desktop: {
     name: "record",
     width: 2272,
-    height: 1502,
-    heights: { en: 1474, "fr-CA": 1474, es: 1474 },
+    height: 1474,
     widths: [1136, 2272],
     sizes: WIDE_SIZES,
   },
   tablet: {
     name: "record-tablet",
     width: 1440,
-    height: 1602,
-    heights: { en: 1894, "fr-CA": 1894, es: 1894 },
+    height: 1894,
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
   phone: {
     name: "record-phone",
     width: 1029,
-    height: 2838,
-    heights: { en: 3138, "fr-CA": 3186, es: 3186 },
+    height: 3138,
+    heights: { "fr-CA": 3186, es: 3186 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -92,16 +90,14 @@ const PORTAL_VARIANTS = {
   tablet: {
     name: "portal-tablet",
     width: 1360,
-    height: 936,
-    heights: { en: 784, "fr-CA": 784, es: 784 },
+    height: 784,
     widths: [680, 1360],
     sizes: "680px",
   },
   phone: {
     name: "portal-phone",
     width: 1029,
-    height: 1350,
-    heights: { en: 1389, "fr-CA": 1389, es: 1389 },
+    height: 1389,
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -152,8 +148,8 @@ export function portalCertificateShot(): ShotSpec {
     desktop: {
       name: "portal-cert",
       width: 724,
-      height: 364,
-      heights: { en: 304, "fr-CA": 328, es: 368 },
+      height: 368,
+      heights: { en: 304, "fr-CA": 328 },
       widths: [362, 724],
       sizes: "362px",
     },
@@ -201,11 +197,11 @@ export function certificatePage(): ShotSpec {
 
 const CERTIFICATE_PAGE_VARIANTS = {
   themed: false,
-  localized: false,
   desktop: {
     name: "cert-page",
     width: 1200,
-    height: 1459,
+    height: 1479,
+    heights: { en: 1438 },
     widths: [600, 1200],
     sizes: SHEET_SIZES,
   },
@@ -215,11 +211,10 @@ export function certificatePhoneTitle(): ShotSpec {
   return {
     alt: t`Título do certificado: Certificado de Calibração, CAL-2026-0093.`,
     themed: false,
-    localized: false,
     desktop: {
       name: "cert-title-phone",
       width: 933,
-      height: 122,
+      height: 128,
       widths: [622, 933],
       sizes: PHONE_SHEET_SIZES,
     },
@@ -235,7 +230,6 @@ export function certificatePhoneResults(): ShotSpec {
   return {
     alt: t`A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: ${results}.`,
     themed: false,
-    localized: false,
     desktop: {
       name: "cert-results-phone",
       width: 933,
