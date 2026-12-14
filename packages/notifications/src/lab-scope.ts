@@ -66,6 +66,7 @@ export async function findAuditPackLaboratory(
 
 export async function listPortalDigestRecipients(
   frequencies: PortalDigestFrequency[],
+  labOrganizationId?: string,
 ) {
   const optedInWhere = and(
     eq(organization.type, "CLIENT"),
@@ -91,7 +92,11 @@ export async function listPortalDigestRecipients(
       notificationPreference,
       eq(notificationPreference.userId, member.userId),
     )
-    .where(optedInWhere);
+    .where(
+      labOrganizationId
+        ? and(optedInWhere, eq(customer.labOrganizationId, labOrganizationId))
+        : optedInWhere,
+    );
 
   const groupRecipients = await systemDb
     .selectDistinct({
@@ -113,7 +118,14 @@ export async function listPortalDigestRecipients(
       notificationPreference,
       eq(notificationPreference.userId, member.userId),
     )
-    .where(optedInWhere);
+    .where(
+      labOrganizationId
+        ? and(
+            optedInWhere,
+            eq(customerGroup.labOrganizationId, labOrganizationId),
+          )
+        : optedInWhere,
+    );
 
   const branchesByGroup = new Map<number, number[]>();
   const groupIds = [...new Set(groupRecipients.map((row) => row.groupId))];

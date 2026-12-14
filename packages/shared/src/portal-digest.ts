@@ -1,7 +1,11 @@
+import { labCalendarDayKey } from "./calendar-date";
+
 export type PortalDigestFrequency = "DAILY" | "WEEKLY";
 
 export function portalDigestFrequenciesFor(
-  date: Date,
+  now: Date,
+  timeZone: string,
 ): PortalDigestFrequency[] {
-  return date.getUTCDay() === 1 ? ["DAILY", "WEEKLY"] : ["DAILY"];
+  const localDay = new Date(`${labCalendarDayKey(now, timeZone)}T00:00:00Z`);
+  return localDay.getUTCDay() === 1 ? ["DAILY", "WEEKLY"] : ["DAILY"];
 }

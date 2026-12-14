@@ -117,6 +117,7 @@ describe("schema.ts and migrations 0116, 0149 and 0150 name the same calendar-da
     "nfse_document.competence_date",
     "reference_standard_calibration.calibration_date",
     "reference_standard_calibration.next_calibration_date",
+    "scheduled_email_run.local_day",
   ];
 
   it("converts every date column schema.ts declares, with the display rule, and nothing else", () => {

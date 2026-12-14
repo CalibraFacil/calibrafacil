@@ -128,14 +128,7 @@ const EmailDomainHealthJobMessageSchema = z.object({
   type: z.literal("EMAIL_DOMAIN_HEALTH"),
 });
 
-const ScheduledNotificationsJobMessageSchema = z.object({
-  type: z.literal("SCHEDULED_NOTIFICATIONS"),
-});
-
-const PortalDigestJobMessageSchema = z.object({
-  type: z.literal("PORTAL_DIGEST"),
-});
-
+/** Every job that can be written to `app_queue_job`. */
 export const QueueMessageSchema = z.discriminatedUnion("type", [
   CertificateJobMessageSchema,
   LabelJobMessageSchema,
@@ -157,8 +150,6 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
 
 export const BackgroundJobMessageSchema = z.discriminatedUnion("type", [
   ...QueueMessageSchema.options,
-  ScheduledNotificationsJobMessageSchema,
-  PortalDigestJobMessageSchema,
 ]);
 
 export type DocumentBackgroundJobMessage =
@@ -234,8 +225,6 @@ const BACKGROUND_JOB_TYPES = {
   NFSE_DANFSE: { queue: true, retry: INTERNAL_RETRY },
   SPC_RECOMPUTE: { queue: true, retry: INTERNAL_RETRY },
   EMAIL_DOMAIN_HEALTH: { queue: true, retry: INTERNAL_RETRY },
-  SCHEDULED_NOTIFICATIONS: { queue: false },
-  PORTAL_DIGEST: { queue: false },
 } as const satisfies Record<
   BackgroundJobType,
   { queue: true; retry: RetryPolicy } | { queue: false }

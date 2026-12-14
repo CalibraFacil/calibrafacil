@@ -176,8 +176,14 @@ them:
 | `auth-maintenance`           | `30 4 * * 1`   | Authentication housekeeping                                          |
 | `records-purge`              | `0 5 * * 0`    | Purges deleted labs (off by default)                                 |
 | `certificate-drift`          | `0 6 * * *`    | Flags PDFs whose bytes differ from what was issued                   |
-| `notifications`              | `0 8 * * *`    | Daily notifications                                                  |
-| `portal-digest`              | `0 9 * * *`    | Daily portal digest                                                  |
+| `scheduled-emails`           | `0 * * * *`    | Due reminders and the portal digest, at each lab's local hour        |
+
+`scheduled-emails` runs every hour and sends, for each laboratory, what its local clock has
+reached: the reminders at 05:00 and the portal digest at 06:00. Each send is recorded per
+laboratory, recipe and local day (`scheduled_email_run`): a repeated or doubled run never sends
+again, and a missed hour is caught up by the next run of the same day. It replaces the
+`notifications` and `portal-digest` jobs; an external scheduler now calls
+`/api/cron/scheduled-emails` every hour.
 
 `records-purge` only deletes with `RECORDS_PURGE_ENABLED=true` and `RECORDS_PURGE_MODE=execute`;
 read the

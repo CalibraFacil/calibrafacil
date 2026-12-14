@@ -16,7 +16,9 @@ import {
   serial,
   jsonb,
   integer,
+  primaryKey,
 } from "drizzle-orm/pg-core";
+import { calendarDate } from "../calendar-date";
 import { organization, user } from "./identity";
 
 export type EmailSuppressionScope = "marketing" | "all";
@@ -207,6 +209,33 @@ export const scheduledNotification = pgTable(
     ),
   ],
 );
+
+export const scheduledEmailRun = pgTable(
+  "scheduled_email_run",
+  {
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    recipe: text("recipe").notNull(),
+    localDay: calendarDate("local_day").notNull(),
+    timeZone: text("time_zone").notNull(),
+    claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+    claimedUntil: timestamp("claimed_until"),
+    completedAt: timestamp("completed_at"),
+    attempts: integer("attempts").default(1).notNull(),
+    lastError: text("last_error"),
+  },
+  (table) => [
+    primaryKey({
+      name: "scheduled_email_run_pkey",
+      columns: [table.organizationId, table.recipe, table.localDay],
+    }),
+  ],
+);
+
+// =============================================================================
+// APP QUEUE JOBS - Postgres-backed background queue
+// =============================================================================
 
 export const appQueueJob = pgTable(
   "app_queue_job",

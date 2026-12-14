@@ -20,11 +20,4 @@ describe("routesToDatabaseQueue", () => {
     vi.stubEnv("BACKGROUND_JOBS_MODE", "");
     expect(routesToDatabaseQueue(certificate)).toBe(false);
   });
-
-  it("keeps the cron-only messages in this process", () => {
-    vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
-    expect(routesToDatabaseQueue({ type: "SCHEDULED_NOTIFICATIONS" })).toBe(
-      false,
-    );
-  });
 });

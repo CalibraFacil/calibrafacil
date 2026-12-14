@@ -23,6 +23,7 @@ import {
   labDaysUntil,
   labToday,
   portalDigestFrequenciesFor,
+  resolveLabTimeZone,
 } from "@calibra-facil/shared";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
@@ -45,6 +46,7 @@ import {
 } from "@calibra-facil/email";
 import { log } from "./log";
 
+/** Instruments listed in the email body; the rest become "e mais N". */
 const PORTAL_DIGEST_MAX_ITEMS = 15;
 
 export type PortalDigestRunResult = {
@@ -92,6 +94,7 @@ async function getPortalDigestBaseUrl(
 
 export async function sendPortalDueDigests(
   now: Date = new Date(),
+  scope: { labOrganizationId?: string } = {},
 ): Promise<PortalDigestRunResult> {
   const result: PortalDigestRunResult = {
     recipients: 0,
@@ -109,8 +112,11 @@ export async function sendPortalDueDigests(
     return result;
   }
 
-  const frequencies = portalDigestFrequenciesFor(now);
-
+  // A digest recipient is a (user, scope) pair where the scope is the set of
+  // branch customers to aggregate. Branch-org members scope to their one
+  // customer; group-org members scope to all of the group's branches (one
+  // consolidated digest). The "client_user" literal mirrors PORTAL_ACCESS_ROLES
+  // (packages/auth/src/access.ts), which this package doesn't depend on.
   type DigestRecipient = {
     userId: string;
     email: string | null;
@@ -122,7 +128,10 @@ export async function sendPortalDueDigests(
   };
 
   const { customerRecipients, groupRecipients, branchesByGroup } =
-    await listPortalDigestRecipients(frequencies);
+    await listPortalDigestRecipients(
+      ["DAILY", "WEEKLY"],
+      scope.labOrganizationId,
+    );
 
   const recipients: DigestRecipient[] = [
     ...customerRecipients.map((row) => ({
@@ -151,24 +160,37 @@ export async function sendPortalDueDigests(
     }),
   ];
 
-  result.recipients = recipients.length;
-  if (recipients.length === 0) return result;
+  const timeZoneByLab = new Map<string, string>();
+  for (const labOrganizationId of new Set(
+    recipients.map((recipient) => recipient.labOrganizationId),
+  )) {
+    timeZoneByLab.set(
+      labOrganizationId,
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await getLabTimeZone(labOrganizationId),
+    );
+  }
+  const timeZoneOf = (labOrganizationId: string) =>
+    resolveLabTimeZone(timeZoneByLab.get(labOrganizationId));
+  const due = recipients.filter((recipient) =>
+    portalDigestFrequenciesFor(
+      now,
+      timeZoneOf(recipient.labOrganizationId),
+    ).some((frequency) => frequency === recipient.frequency),
+  );
+
+  result.recipients = due.length;
+  if (due.length === 0) return result;
 
   const logoSrc = getEmailLogoSrc();
   const brandByLab = new Map<string, EmailBrand | undefined>();
   const portalUrlByLab = new Map<string, string>();
 
-  const timeZoneByLab = new Map<string, string>();
-
-  for (const recipient of recipients) {
+  for (const recipient of due) {
     if (!recipient.email || recipient.customerIds.length === 0) continue;
 
     try {
-      const timeZone =
-        timeZoneByLab.get(recipient.labOrganizationId) ??
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        (await getLabTimeZone(recipient.labOrganizationId));
-      timeZoneByLab.set(recipient.labOrganizationId, timeZone);
+      const timeZone = timeZoneOf(recipient.labOrganizationId);
       const today = labToday(now, timeZone);
       const soon = addCalendarDays(today, FLEET_DUE_SOON_DAYS, timeZone);
 

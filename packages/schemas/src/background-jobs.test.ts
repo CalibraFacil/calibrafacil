@@ -98,14 +98,7 @@ const PRODUCER_FIXTURES = {
   },
   "spc recompute timer": { type: "SPC_RECOMPUTE" },
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
-  "scheduled notifications timer": { type: "SCHEDULED_NOTIFICATIONS" },
-  "portal digest timer": { type: "PORTAL_DIGEST" },
 } satisfies Record<string, BackgroundJobMessage>;
-
-const CRON_ONLY = new Set([
-  "scheduled notifications timer",
-  "portal digest timer",
-]);
 
 describe("background job union", () => {
   it.each(Object.entries(PRODUCER_FIXTURES))(
@@ -116,9 +109,7 @@ describe("background job union", () => {
     },
   );
 
-  it.each(
-    Object.entries(PRODUCER_FIXTURES).filter(([name]) => !CRON_ONLY.has(name)),
-  )(
+  it.each(Object.entries(PRODUCER_FIXTURES))(
     "REQ-Q-1 the queue schema accepts the queue shape: %s",
     (_name, fixture) => {
       expect(parseQueueMessage(fixture)).toEqual({
@@ -129,14 +120,6 @@ describe("background job union", () => {
     },
   );
 
-  it("REQ-Q-1 the cron-only timers are in the union but not in the queue union", () => {
-    for (const type of ["SCHEDULED_NOTIFICATIONS", "PORTAL_DIGEST"]) {
-      expect(BackgroundJobMessageSchema.safeParse({ type }).success).toBe(true);
-      const queue = parseQueueMessage({ type });
-      expect(queue.ok).toBe(false);
-    }
-  });
-
   it("REQ-Q-1 the certificate render is the only member that may omit `type`", () => {
     const types = BackgroundJobMessageSchema.options.map(
       (member) => member.shape.type,
@@ -145,7 +128,7 @@ describe("background job union", () => {
       schema.safeParse(undefined).success ? ["(omitted)"] : [],
     );
     expect(values).toEqual(["(omitted)"]);
-    expect(types).toHaveLength(18);
+    expect(types).toHaveLength(16);
   });
 
   it("REQ-Q-3 an unknown type is rejected with a reason naming it", () => {

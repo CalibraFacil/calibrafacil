@@ -10,6 +10,7 @@ import {
   sweepIssuedCertificateAutomaticSends,
 } from "../domains/finance";
 import { processScheduledIntegrationSyncs } from "@calibra-facil/jobs-core/integrations";
+import { processScheduledEmails } from "@calibra-facil/jobs-core/scheduled";
 import { cleanupExpiredAuthRecords, runRecordsPurge } from "../domains/org";
 import {
   drainOotEmailOutbox,
@@ -147,11 +148,12 @@ type CronTask = {
 
 const CRON_TASKS = {
   integrations: { run: runIntegrations },
-  notifications: {
-    run: () => enqueueBackgroundJob({ type: "SCHEDULED_NOTIFICATIONS" }),
-  },
-  "portal-digest": {
-    run: () => enqueueBackgroundJob({ type: "PORTAL_DIGEST" }),
+  "scheduled-emails": {
+    run: () => processScheduledEmails(createWorkerRuntimeEnv()),
+    failed: (result) =>
+      typeof result === "object" &&
+      result !== null &&
+      Number(Reflect.get(result, "failures")) > 0,
   },
   "auth-maintenance": { run: cleanupExpiredAuthRecords },
   "service-order-emails": { run: drainServiceOrderEmailOutbox },
