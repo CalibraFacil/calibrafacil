@@ -1,4 +1,4 @@
-/* oxlint-disable no-await-in-loop -- one shot at a time against a shared dev stack */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
