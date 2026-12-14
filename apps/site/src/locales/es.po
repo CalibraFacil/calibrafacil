@@ -55,6 +55,10 @@ msgstr "La lista de instrumentos en el portal del cliente de Laticínios Coxilha
 msgid "A moeda e o fuso horário do laboratório"
 msgstr "La moneda y la zona horaria del laboratorio"
 
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "A nota de cada cobrança sai pelo sistema nacional só depois que uma pessoa confere, com o DANFSe gerado na hora. Nesta versão, para prestadores do Simples Nacional."
+msgstr "La factura de servicio de cada documento de cobro sale por el sistema nacional solo después de que una persona la revisa, con el DANFSe generado al momento. En esta versión, para prestadores del Simples Nacional."
+
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página diz o que o PDF é"
 msgstr "La página dice qué es el PDF"
@@ -364,6 +368,10 @@ msgstr "Ninguna hoja de cálculo que armar ni verificar. El sistema calcula la i
 #: apps/site/src/components/landing/field-section.tsx
 msgid "No aplicativo desktop, executa as calibrações atribuídas, abre ordens de serviço e cadastra instrumentos. A fila sincroniza ao reconectar."
 msgstr "En la aplicación de escritorio, ejecuta las calibraciones asignadas, abre órdenes de servicio y registra instrumentos. La cola se sincroniza al reconectarse."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "No Brasil, a NFS-e pelo sistema nacional"
+msgstr "En Brasil, la NFS-e por el sistema nacional"
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "No Brasil, com o certificado A1 <0>ICP-Brasil</0> do laboratório, o PDF sai assinado em PAdES e a página confere a assinatura. Sem ele, como nesta demonstração, a página avisa que o PDF não tem assinatura."

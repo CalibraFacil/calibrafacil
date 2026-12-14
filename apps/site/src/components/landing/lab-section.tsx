@@ -8,6 +8,7 @@ import {
   KeyRoundIcon,
   LanguagesIcon,
   PlugIcon,
+  ReceiptTextIcon,
 } from "lucide-react";
 
 import { ACCREDITATION_BODIES } from "@calibra-facil/shared/accreditation";
@@ -78,6 +79,12 @@ function labFeatures(): Feature[] {
       icon: PlugIcon,
       title: t`No Brasil, Conta Azul e Omie`,
       text: t`Clientes, serviços e cobranças sincronizam com o ERP. Os dois lançam só em reais; para outro ERP, há um conector HTTP genérico.`,
+    },
+    {
+      key: "nfse",
+      icon: ReceiptTextIcon,
+      title: t`No Brasil, a NFS-e pelo sistema nacional`,
+      text: t`A nota de cada cobrança sai pelo sistema nacional só depois que uma pessoa confere, com o DANFSe gerado na hora. Nesta versão, para prestadores do Simples Nacional.`,
     },
   ];
 }
