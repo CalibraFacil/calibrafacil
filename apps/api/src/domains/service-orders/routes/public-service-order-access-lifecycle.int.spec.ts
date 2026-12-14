@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
 import { orgDb } from "../../../lib/org-db";
 import { withOrg } from "../../../lib/org-context";
-import { getPortalCustomerForAuthOrganization } from "../service-order.list-queries";
+import { getPortalCustomerForAccess } from "../service-order.list-queries";
 import {
   publicServiceOrderAccessRouter,
   serviceOrdersRouter,
@@ -32,6 +32,7 @@ import {
   rejectServiceOrderQuoteByPortalUser,
 } from "../service-order.quotes";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { seedAccessFor } from "../../../../test/integration/portal-world";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 const RUNTIME_ENV = { PORTAL_APP_URL: "https://portal.example.test" };
@@ -412,8 +413,14 @@ describe("public quote-access token lifecycle (real DB)", () => {
       quoteId: world.quoteId,
     });
 
-    const customer = await getPortalCustomerForAuthOrganization("client-dec5");
+    const access = await seedAccessFor({
+      portalUserId: "portal-user-dec5",
+      labOrganizationId: world.org.orgId,
+      customerId: world.customerId,
+    });
+    const customer = await getPortalCustomerForAccess(access);
     if (!customer) throw new Error("the portal customer was not seeded");
+    expect(customer.id).toBe(world.customerId);
     await withOrg(
       customer.labOrganizationId,
       { userId: world.org.userId, ipAddress: null },
@@ -438,8 +445,14 @@ describe("public quote-access token lifecycle (real DB)", () => {
       quoteId: world.quoteId,
     });
 
-    const customer = await getPortalCustomerForAuthOrganization("client-dec6");
+    const access = await seedAccessFor({
+      portalUserId: "portal-user-dec6",
+      labOrganizationId: world.org.orgId,
+      customerId: world.customerId,
+    });
+    const customer = await getPortalCustomerForAccess(access);
     if (!customer) throw new Error("the portal customer was not seeded");
+    expect(customer.id).toBe(world.customerId);
     await withOrg(
       customer.labOrganizationId,
       { userId: world.org.userId, ipAddress: null },

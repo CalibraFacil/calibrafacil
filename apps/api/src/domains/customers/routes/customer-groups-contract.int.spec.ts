@@ -5,10 +5,8 @@ import { db } from "@calibra-facil/db";
 import {
   customer,
   customerGroup,
-  invitation,
-  member,
+  customerPortalAccess,
   organization,
-  user,
 } from "@calibra-facil/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { customerGroupsRouter } from "./customer-groups";
@@ -16,6 +14,11 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import {
+  seedPortalAccess,
+  seedPortalInvitation,
+  seedPortalUser,
+} from "../../../../test/integration/identity-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -65,26 +68,50 @@ async function seedLab() {
     .returning({ id: customerGroup.id });
   if (!group) throw new Error("seedLab: group insert failed");
 
-  await db.insert(user).values({
-    id: "portal-user-groups-contract",
-    name: "Gestora",
-    email: "gestora@rede.test",
+  const manager = await seedPortalUser(
+    "portal-user-groups-contract",
+    "gestora@rede.test",
+  );
+  await seedPortalAccess({
+    labOrganizationId: org.orgId,
+    portalUserId: manager.id,
+    customerGroupId: group.id,
   });
-  await db.insert(member).values({
-    id: "member-groups-contract",
-    organizationId: groupOrgId,
-    userId: "portal-user-groups-contract",
-    role: "client_user",
-    createdAt: new Date("2026-01-02T00:00:00.000Z"),
+  const former = await seedPortalUser(
+    "portal-user-groups-former",
+    "antiga@rede.test",
+  );
+  const formerAccess = await seedPortalAccess({
+    labOrganizationId: org.orgId,
+    portalUserId: former.id,
+    customerGroupId: group.id,
   });
-  await db.insert(invitation).values({
+  await db
+    .update(customerPortalAccess)
+    .set({ status: "revoked", revokedAt: new Date("2026-01-03T00:00:00.000Z") })
+    .where(eq(customerPortalAccess.id, formerAccess));
+  const branchUser = await seedPortalUser(
+    "portal-user-groups-branch",
+    "filial@rede.test",
+  );
+  await seedPortalAccess({
+    labOrganizationId: org.orgId,
+    portalUserId: branchUser.id,
+    customerId,
+  });
+  await seedPortalInvitation({
     id: "invitation-groups-contract",
-    organizationId: groupOrgId,
+    labOrganizationId: org.orgId,
     email: "convidado@rede.test",
-    role: "client_user",
-    status: "pending",
-    expiresAt: new Date("2026-12-31T00:00:00.000Z"),
-    inviterId: org.userId,
+    invitedByUserId: org.userId,
+    customerGroupId: group.id,
+  });
+  await seedPortalInvitation({
+    id: "invitation-groups-branch",
+    labOrganizationId: org.orgId,
+    email: "convidado-filial@rede.test",
+    invitedByUserId: org.userId,
+    customerId,
   });
   return { org, groupId: group.id, customerId };
 }
@@ -177,7 +204,7 @@ describe("customer-groups endpoints: real responses honor the definitions' respo
     expect(row?.groupId).toBeNull();
   });
 
-  it("listMembers and listInvitations answer the group's portal managers and invitations", async () => {
+  it("listMembers and listInvitations answer the group's portal users and invitations, never a revoked access or a branch's own", async () => {
     const { groupId } = await seedLab();
 
     const members = await parsedBody(

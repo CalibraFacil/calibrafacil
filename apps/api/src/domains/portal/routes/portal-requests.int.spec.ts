@@ -281,6 +281,7 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
     const [persisted] = await db
       .select({
         customerId: calibrationRequest.customerId,
+        organizationId: calibrationRequest.organizationId,
         authOrganizationId: calibrationRequest.authOrganizationId,
         submittedBy: calibrationRequest.submittedBy,
       })
@@ -290,7 +291,8 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     expect(persisted?.customerId).toBe(ctxA.customerId);
     expect(persisted?.customerId).not.toBe(customerBId);
-    expect(persisted?.authOrganizationId).toBe(ctxA.clientOrgId);
+    expect(persisted?.organizationId).toBe(ctxA.labOrgId);
+    expect(persisted?.authOrganizationId).toBeNull();
     expect(persisted?.submittedBy).toBe(ctxA.portalUserId);
 
     const items = await db

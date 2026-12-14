@@ -39,17 +39,24 @@ vi.mock("@calibra-facil/email-sender", async (importOriginal) => {
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
 import { db } from "@calibra-facil/db";
-import { invitation, organizationCustomDomain } from "@calibra-facil/db/schema";
+import {
+  customer,
+  organizationCustomDomain,
+  portalInvitation,
+} from "@calibra-facil/db/schema";
 import { createLabAuth } from "@calibra-facil/auth";
+import { eq } from "drizzle-orm";
 import { truncateAll } from "../../test/integration/db";
 import { asApplicationRole } from "../../test/integration/application-role";
-import { seedPortalContext } from "../../test/integration/seed";
 import {
   NOW,
   seedLab,
   seedMember,
+  seedPortalAccess,
+  seedPortalUser,
   seedUser,
 } from "../../test/integration/identity-fixtures";
+import { invitePortalUser } from "../domains/customers/portal-access-admin";
 import { mountAuthRoutes } from "./auth-routes";
 import type { Env } from "./env";
 
@@ -120,6 +127,32 @@ async function seedLabWithCustomDomain(labOrgId: string, hostname: string) {
   });
 }
 
+async function seedPortalCustomer(labOrgId: string) {
+  await seedLab(labOrgId);
+  const owner = await seedUser(`owner-${labOrgId}`);
+  await seedMember(labOrgId, owner.id, NOW, "owner");
+  const [row] = await db
+    .insert(customer)
+    .values({ name: `Cliente de ${labOrgId}`, labOrganizationId: labOrgId })
+    .returning({ id: customer.id });
+  if (!row) throw new Error("seedPortalCustomer: no customer");
+  return { customerId: row.id, ownerId: owner.id };
+}
+
+async function seedPortalPerson(labOrgId = "lab-a") {
+  const { customerId, ownerId } = await seedPortalCustomer(labOrgId);
+  const person = await seedPortalUser(
+    `portal-${labOrgId}`,
+    `contato@cliente-${labOrgId}.test`,
+  );
+  await seedPortalAccess({
+    labOrganizationId: labOrgId,
+    portalUserId: person.id,
+    customerId,
+  });
+  return { email: person.email, customerId, ownerId };
+}
+
 async function seedLabMember() {
   await seedLab("lab-a");
   const staff = await seedUser("staff", "staff@lab.test");
@@ -140,8 +173,7 @@ afterEach(() => {
 
 describe("portal sign-in e-mail links are built from the recipient's laboratory", () => {
   it("keeps the token on the laboratory's portal when the request names a foreign callback and x-sso-issuer-origin", async () => {
-    const context = await seedPortalContext();
-    const email = `${context.portalUserId}@client.test`;
+    const { email } = await seedPortalPerson();
 
     await post(
       "portal",
@@ -159,8 +191,7 @@ describe("portal sign-in e-mail links are built from the recipient's laboratory"
   });
 
   it("links to the laboratory's portal when the request carries the header with a portal callback", async () => {
-    const context = await seedPortalContext();
-    const email = `${context.portalUserId}@client.test`;
+    const { email } = await seedPortalPerson();
 
     const response = await post(
       "portal",
@@ -178,8 +209,7 @@ describe("portal sign-in e-mail links are built from the recipient's laboratory"
   });
 
   it("never points a customer of laboratory A at laboratory B's custom domain", async () => {
-    const context = await seedPortalContext({ labOrgId: "lab-a" });
-    const email = `${context.portalUserId}@client.test`;
+    const { email } = await seedPortalPerson("lab-a");
     await seedLabWithCustomDomain("lab-b", "portal.lab-b.example");
 
     const response = await post(
@@ -200,11 +230,10 @@ describe("portal sign-in e-mail links are built from the recipient's laboratory"
   });
 
   it("links a customer of a laboratory with a custom domain to that domain", async () => {
-    const context = await seedPortalContext({ labOrgId: "lab-a" });
-    const email = `${context.portalUserId}@client.test`;
+    const { email, ownerId } = await seedPortalPerson("lab-a");
     await seedCustomDomain({
       organizationId: "lab-a",
-      userId: context.portalUserId,
+      userId: ownerId,
       hostname: "portal.lab-a.example",
     });
 
@@ -224,40 +253,64 @@ describe("portal sign-in e-mail links are built from the recipient's laboratory"
   });
 
   it("sends an invitation e-mail to the inviting laboratory's portal, whatever custom origin asked", async () => {
-    await seedPortalContext({ labOrgId: "lab-a", clientOrgId: "client-a" });
+    const { customerId, ownerId } = await seedPortalCustomer("lab-a");
     await seedLabWithCustomDomain("lab-b", "portal.lab-b.example");
-    const inviter = await seedUser("inviter", "inviter@lab.test");
-    await db.insert(invitation).values({
-      id: "inv-portal-1",
-      organizationId: "client-a",
-      email: "novo@cliente.test",
-      role: "client_user",
-      status: "pending",
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      inviterId: inviter.id,
-    });
 
+    const invited = await asApplicationRole(() =>
+      invitePortalUser({
+        labOrganizationId: "lab-a",
+        target: { customerId },
+        email: "Novo@Cliente.test",
+        invitedByUserId: ownerId,
+      }),
+    );
+    const [stored] = await db
+      .select({
+        email: portalInvitation.email,
+        status: portalInvitation.status,
+        labOrganizationId: portalInvitation.labOrganizationId,
+        customerId: portalInvitation.customerId,
+      })
+      .from(portalInvitation)
+      .where(eq(portalInvitation.id, invited.id));
+    expect(stored).toEqual({
+      email: "novo@cliente.test",
+      status: "pending",
+      labOrganizationId: "lab-a",
+      customerId,
+    });
+    const acceptPath = `/accept-invite?token=${invited.id}`;
+
+    expect(outbox.sent).toHaveLength(1);
+    const invitationLink = linkSentTo("novo@cliente.test");
+    expect(invitationLink.origin).toBe(PORTAL);
+    expect(invitationLink.searchParams.get("token")).toBeTruthy();
+    expect(invitationLink.searchParams.get("callbackURL")).toBe(
+      `${PORTAL}${acceptPath}`,
+    );
+
+    outbox.sent.length = 0;
     const response = await post(
       "portal",
       "/sign-in/magic-link",
       {
         email: "novo@cliente.test",
-        callbackURL: `${LAB_B_PORTAL}/accept-invite?token=inv-portal-1`,
+        callbackURL: `${LAB_B_PORTAL}${acceptPath}`,
       },
-      { origin: LAB_B_PORTAL },
+      { origin: LAB_B_PORTAL, "x-sso-issuer-origin": ATTACKER },
     );
 
     expect(response.status).toBe(200);
+    expect(outbox.sent).toHaveLength(1);
     const link = linkSentTo("novo@cliente.test");
     expect(link.origin).toBe(PORTAL);
-    expect(link.searchParams.get("callbackURL")).toBe(
-      `${PORTAL}/accept-invite?token=inv-portal-1`,
-    );
+    expect(link.searchParams.get("callbackURL")).toBe(`${PORTAL}${acceptPath}`);
+    expect(link.toString()).not.toContain("lab-b.example");
+    expect(link.toString()).not.toContain("attacker.example");
   });
 
   it("the link in the e-mail signs the customer in", async () => {
-    const context = await seedPortalContext();
-    const email = `${context.portalUserId}@client.test`;
+    const { email } = await seedPortalPerson();
 
     await post(
       "portal",

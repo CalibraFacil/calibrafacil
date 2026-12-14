@@ -25,7 +25,6 @@ import { seedOrg, type SeededOrg } from "../../../test/integration/seed";
 import {
   seedLab,
   signInWithMagicLink,
-  signInWithPortalMagicLink,
 } from "../../../test/integration/identity-fixtures";
 import { createApiApp } from "../../app";
 
@@ -382,7 +381,7 @@ describe("membership changes go through Better Auth hooks: guarded and audited",
     expect(await events(other.orgId)).toEqual([]);
   });
 
-  it("a staff role cannot enter a customer organization, even through a pending invitation", async () => {
+  it("a staff role cannot enter a customer organization, even through a pending invitation accepted on the lab surface", async () => {
     await seedOrg({ orgId: "lab-h", userId: "owner-h", role: "owner" });
     await seedLab("client-h", "CLIENT");
     await db.insert(user).values({
@@ -399,12 +398,12 @@ describe("membership changes go through Better Auth hooks: guarded and audited",
       expiresAt: FUTURE,
       inviterId: "owner-h",
     });
-    const { cookie } = await signInWithPortalMagicLink("customer@client.test");
+    const cookie = await signedIn("customer@client.test");
 
     const response = await call(
-      "/api/auth/portal/organization/accept-invitation",
+      "/api/auth/lab/organization/accept-invitation",
       cookie,
-      { body: { invitationId: "inv-staff-role" }, origin: PORTAL },
+      { body: { invitationId: "inv-staff-role" } },
     );
 
     expect(response.status).toBe(403);

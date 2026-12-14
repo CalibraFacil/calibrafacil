@@ -14,7 +14,6 @@ import { seedPortalContext } from "../../../test/integration/seed";
 import { openAppRoleDb } from "../../../test/integration/rls";
 import { orgSetDb } from "../../lib/org-db";
 import {
-  listPortalClientOrganizations,
   resolvePortalAccessibleCustomers,
   resolvePortalCustomerScope,
   resolvePortalLinkedCustomer,
@@ -27,6 +26,8 @@ import {
   resolveLabOrganizationIdByPortalHostname,
 } from "../org/portal-domains";
 import { withStatusRepair } from "../../../test/integration/state-fixtures";
+import { seedAccessFor } from "../../../test/integration/portal-world";
+import { listPortalAccesses } from "../../lib/portal-access";
 
 type Lab = Awaited<ReturnType<typeof seedLab>>;
 
@@ -102,8 +103,15 @@ async function seedLab(tag: "a" | "b", assetTypeId: number) {
     createdBy: ctx.portalUserId,
   });
 
+  const access = await seedAccessFor({
+    portalUserId: ctx.portalUserId,
+    labOrganizationId: ctx.labOrgId,
+    customerId: ctx.customerId,
+  });
+
   return {
     ctx,
+    access,
     assetId: assetRow.id,
     notificationId: bell.id,
     packId: pack.id,
@@ -126,13 +134,13 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
   }, 120_000);
 
   describe("the system-path resolvers", () => {
-    it("the scope of lab A's client organization is lab A's customer, on any host and on lab A's", async () => {
+    it("the scope of lab A's portal access is lab A's customer, on any host and on lab A's", async () => {
       const anywhere = await resolvePortalCustomerScope({
-        activeOrgId: labA.ctx.clientOrgId,
+        access: labA.access,
         labScope: null,
       });
       const onOwnHost = await resolvePortalCustomerScope({
-        activeOrgId: labA.ctx.clientOrgId,
+        access: labA.access,
         labScope: labA.ctx.labOrgId,
       });
       for (const scope of [anywhere, onOwnHost]) {
@@ -141,22 +149,30 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
       }
     });
 
-    it("lab B's client organization on lab A's host resolves to nothing (cross-tenant guard)", async () => {
+    it("lab B's portal access on lab A's host resolves to nothing (cross-tenant guard)", async () => {
       expect(
         await resolvePortalCustomerScope({
-          activeOrgId: labB.ctx.clientOrgId,
+          access: labB.access,
           labScope: labA.ctx.labOrgId,
         }),
       ).toBeNull();
       expect(
         await resolvePortalLinkedCustomer({
-          authOrganizationId: labB.ctx.clientOrgId,
+          access: labB.access,
           labScope: labA.ctx.labOrgId,
         }),
       ).toBeNull();
+      expect(
+        (
+          await resolvePortalLinkedCustomer({
+            access: labB.access,
+            labScope: labB.ctx.labOrgId,
+          })
+        )?.id,
+      ).toBe(labB.ctx.customerId);
     });
 
-    it("a user of lab A reaches only lab A's customers, laboratories, organizations and notification orgs", async () => {
+    it("a user of lab A reaches only lab A's customers, laboratories, accesses and notification orgs", async () => {
       const accessible = await resolvePortalAccessibleCustomers({
         userId: labA.ctx.portalUserId,
         labScope: null,
@@ -166,18 +182,20 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
         labOrganizationIds: [labA.ctx.labOrgId],
       });
 
-      const switcher = await listPortalClientOrganizations({
-        userId: labA.ctx.portalUserId,
+      const switcher = await listPortalAccesses({
+        portalUserId: labA.ctx.portalUserId,
         labScope: null,
       });
-      expect(switcher.map((row) => row.id)).toEqual([labA.ctx.clientOrgId]);
+      expect(switcher.map((row) => [row.id, row.labOrganizationId])).toEqual([
+        [labA.access.id, labA.ctx.labOrgId],
+      ]);
 
       expect(
         await resolvePortalNotificationOrgIds({
           userId: labA.ctx.portalUserId,
           labScope: null,
         }),
-      ).toEqual([labA.ctx.clientOrgId]);
+      ).toEqual([labA.ctx.labOrgId]);
 
       expect(
         await resolvePortalAccessibleCustomers({
@@ -185,6 +203,18 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
           labScope: labB.ctx.labOrgId,
         }),
       ).toEqual({ customerIds: [], labOrganizationIds: [] });
+      expect(
+        await listPortalAccesses({
+          portalUserId: labA.ctx.portalUserId,
+          labScope: labB.ctx.labOrgId,
+        }),
+      ).toEqual([]);
+      expect(
+        await resolvePortalNotificationOrgIds({
+          userId: labA.ctx.portalUserId,
+          labScope: labB.ctx.labOrgId,
+        }),
+      ).toEqual([]);
     });
 
     it("the host name finds its own laboratory, and a laboratory never reads another's domain", async () => {

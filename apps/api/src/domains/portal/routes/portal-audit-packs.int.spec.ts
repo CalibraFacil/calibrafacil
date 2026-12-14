@@ -146,7 +146,10 @@ async function readExportRows() {
   return db
     .select({
       id: portalExportJob.id,
+      labOrganizationId: portalExportJob.labOrganizationId,
       authOrganizationId: portalExportJob.authOrganizationId,
+      customerId: portalExportJob.customerId,
+      customerGroupId: portalExportJob.customerGroupId,
       status: portalExportJob.status,
       params: portalExportJob.params,
     })
@@ -188,7 +191,12 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     expect(rows).toHaveLength(1);
     const row = rows[0];
     if (!row) throw new Error("export row missing");
-    expect(row.authOrganizationId).toBe(ctx.clientOrgId);
+    expect(row).toMatchObject({
+      labOrganizationId: ctx.labOrgId,
+      customerId: ctx.customerId,
+      customerGroupId: null,
+      authOrganizationId: null,
+    });
     expect(row.params.customerIds).toEqual([ctx.customerId]);
 
     expect(vi.mocked(enqueueBackgroundJob)).toHaveBeenCalledWith({
@@ -285,9 +293,9 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     expect(await readExportRows()).toHaveLength(0);
   });
 
-  it("REQ-AP-005 [HIGH RISK] GET lists only the active CLIENT org's packs — customer B's never leak", async () => {
+  it("REQ-AP-005 [HIGH RISK] GET lists only the active access's packs — customer B's never leak", async () => {
     const ctx = await seedPortalContext();
-    await seedPortalCustomer({
+    const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
       clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
@@ -304,26 +312,30 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
         verificationIndex: true,
       },
     };
-    await withStatusRepair((tx) =>
-      tx.insert(portalExportJob).values([
-        {
-          kind: "AUDIT_PACK",
-          labOrganizationId: ctx.labOrgId,
-          authOrganizationId: ctx.clientOrgId,
-          requestedByUserId: ctx.portalUserId,
-          params: { ...baseParams, customerIds: [ctx.customerId] },
-          status: "COMPLETED",
-        },
-        {
-          kind: "AUDIT_PACK",
-          labOrganizationId: ctx.labOrgId,
-          authOrganizationId: "portal-client-b",
-          requestedByUserId: "portal-user-b",
-          params: { ...baseParams, customerIds: [999] },
-          status: "COMPLETED",
-        },
-      ]),
+    const [own] = await withStatusRepair((tx) =>
+      tx
+        .insert(portalExportJob)
+        .values([
+          {
+            kind: "AUDIT_PACK",
+            labOrganizationId: ctx.labOrgId,
+            customerId: ctx.customerId,
+            requestedByUserId: ctx.portalUserId,
+            params: { ...baseParams, customerIds: [ctx.customerId] },
+            status: "COMPLETED",
+          },
+          {
+            kind: "AUDIT_PACK",
+            labOrganizationId: ctx.labOrgId,
+            customerId: customerBId,
+            requestedByUserId: "portal-user-b",
+            params: { ...baseParams, customerIds: [customerBId] },
+            status: "COMPLETED",
+          },
+        ])
+        .returning({ id: portalExportJob.id }),
     );
+    if (!own) throw new Error("own export row missing");
 
     loginAsPortal({
       userId: ctx.portalUserId,
@@ -335,7 +347,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.data).toHaveLength(1);
+    expect(body.data.map((row: { id: number }) => row.id)).toEqual([own.id]);
   });
 
   it("REQ-AP-006 download guards: not-ready 400, expired 410, and a since-held certificate blocks with 409", async () => {
@@ -352,7 +364,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const baseRow = {
       kind: "AUDIT_PACK" as const,
       labOrganizationId: ctx.labOrgId,
-      authOrganizationId: ctx.clientOrgId,
+      customerId: ctx.customerId,
       requestedByUserId: ctx.portalUserId,
       params: {
         dateFrom: "2026-01-01",
@@ -446,9 +458,9 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     );
   });
 
-  it("REQ-AP-007 tenant scope on download: another CLIENT org's pack id is a 404", async () => {
+  it("REQ-AP-007 tenant scope on download: another customer's pack id is a 404", async () => {
     const ctx = await seedPortalContext();
-    await seedPortalCustomer({
+    const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
       clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
@@ -460,7 +472,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
         .values({
           kind: "AUDIT_PACK",
           labOrganizationId: ctx.labOrgId,
-          authOrganizationId: "portal-client-b",
+          customerId: customerBId,
           requestedByUserId: "portal-user-b",
           params: {
             dateFrom: "2026-01-01",
@@ -471,7 +483,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
               fleetReport: true,
               verificationIndex: true,
             },
-            customerIds: [999],
+            customerIds: [customerBId],
           },
           status: "COMPLETED",
           r2Key: "org/test/portal-exports/9/pacote.zip",

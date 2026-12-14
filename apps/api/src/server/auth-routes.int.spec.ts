@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
-import { member, organization } from "@calibra-facil/db/schema";
+import {
+  customer as customerTable,
+  member,
+  organization,
+  portalSession as portalSessionTable,
+} from "@calibra-facil/db/schema";
 import {
   createLabAuth,
   createPortalAuth,
@@ -14,6 +19,8 @@ import { inSequence } from "../../test/integration/in-sequence";
 import {
   seedLab,
   seedMember,
+  seedPortalAccess,
+  seedPortalUser,
   seedUser,
   sessionRowFor,
   signInWithMagicLink,
@@ -77,22 +84,28 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
   let labCookie: string;
   let ownerCookie: string;
   let portalCookie: string;
+  let portalAccessId: number;
 
   beforeEach(async () => {
     await truncateAll();
     const member1 = await seedUser("lab-member");
     const owner1 = await seedUser("lab-owner");
-    const customer = await seedUser("portal-customer");
     await seedLab("lab-a");
-    await seedLab("client-org", "CLIENT");
     await seedMember("lab-a", member1.id, new Date("2021-01-01"), "member");
     await seedMember("lab-a", owner1.id, new Date("2021-02-01"), "owner");
-    await seedMember(
-      "client-org",
-      customer.id,
-      new Date("2021-03-01"),
-      "client_user",
+    const customer = await seedPortalUser(
+      "portal-customer",
+      "contato@cliente.test",
     );
+    const [customerRow] = await db
+      .insert(customerTable)
+      .values({ name: "Cliente", labOrganizationId: "lab-a" })
+      .returning({ id: customerTable.id });
+    portalAccessId = await seedPortalAccess({
+      labOrganizationId: "lab-a",
+      portalUserId: customer.id,
+      customerId: customerRow?.id ?? -1,
+    });
     labCookie = (await signInWithMagicLink(member1.email)).cookie;
     ownerCookie = (await signInWithMagicLink(owner1.email)).cookie;
     portalCookie = (await signInWithPortalMagicLink(customer.email)).cookie;
@@ -212,7 +225,7 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
     expect(statuses).toEqual(labOnly.map(() => 404));
   });
 
-  it("REQ-P01-2: behind the mount the plugin refuses a signed-in user's creation (403) and creates nothing", async () => {
+  it("REQ-P01-2: behind the mount the lab plugin refuses a signed-in user's creation (403), the portal instance has no organization endpoint at all (404), and nothing is created", async () => {
     const before = await organizationCount();
 
     const attempts: Array<{
@@ -259,9 +272,14 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
             ).status,
         ),
     );
-    expect(statuses).toEqual([403, 403, 403]);
+    expect(statuses).toEqual([403, 403, 404]);
 
     expect(await organizationCount()).toBe(before);
+    expect(
+      Object.keys(createPortalAuth().api).filter((name) =>
+        /organization|invitation|member/i.test(name),
+      ),
+    ).toEqual([]);
   });
 
   it("REQ-P01-3: the endpoints the apps call still work through the mount", async () => {
@@ -339,24 +357,20 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
       cookie: portalCookie,
     });
     expect(portalSession.status).toBe(200);
-    expect((await portalSession.json()).user.id).toBe("portal-customer");
+    const portalSessionBody = await portalSession.json();
+    expect(portalSessionBody.user.id).toBe("portal-customer");
+    expect(portalSessionBody.session.activeAccessId).toBe(portalAccessId);
 
-    const portalList = await call(app, "portal", "GET", "/organization/list", {
+    const portalSignOut = await call(app, "portal", "POST", "/sign-out", {
       cookie: portalCookie,
     });
-    expect(portalList.status).toBe(200);
+    expect(portalSignOut.status).toBe(200);
     expect(
-      (await portalList.json()).map((org: { id: string }) => org.id),
-    ).toEqual(["client-org"]);
-
-    const portalSetActive = await call(
-      app,
-      "portal",
-      "POST",
-      "/organization/set-active",
-      { cookie: portalCookie, body: { organizationId: "client-org" } },
-    );
-    expect(portalSetActive.status).toBe(200);
+      await db
+        .select({ id: portalSessionTable.id })
+        .from(portalSessionTable)
+        .where(eq(portalSessionTable.userId, "portal-customer")),
+    ).toEqual([]);
 
     const signOut = await call(app, "lab", "POST", "/sign-out", {
       cookie: ownerCookie,

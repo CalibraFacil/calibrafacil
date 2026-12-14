@@ -4,17 +4,16 @@ import { eq, inArray } from "drizzle-orm";
 import { createRoleDatabase } from "@calibra-facil/db/role-connection";
 import {
   asset,
+  customer,
   integrationConnection,
   integrationEventLog,
   integrationSyncRun,
-  member,
   notification,
   notificationPreference,
   organization,
   organizationIntegration,
   serviceOrderEmailLog,
   serviceOrderEmailOutbox,
-  user,
 } from "@calibra-facil/db/schema";
 
 const appRole = vi.hoisted(() => {
@@ -65,6 +64,10 @@ import {
 } from "../../test/integration/billing-fixtures";
 import { assertHarnessWorkerDb } from "../../test/integration/guard";
 import { seedStandard } from "../../test/integration/seed";
+import {
+  seedPortalAccess,
+  seedPortalUser,
+} from "../../test/integration/identity-fixtures";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 async function asApp<T>(run: () => Promise<T>): Promise<T> {
@@ -81,22 +84,16 @@ async function asApp<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-async function seedPortalUser(
+async function seedPortalPerson(
   lab: BillingLab,
   options: { digest?: boolean } = {},
 ) {
   const userId = `portal-${lab.orgId}`;
-  await db.insert(user).values({
-    id: userId,
-    name: `Portal ${lab.orgId}`,
-    email: `${userId}@cliente.test`,
-  });
-  await db.insert(member).values({
-    id: `member-${userId}`,
-    organizationId: lab.clientOrgId,
-    userId,
-    role: "client_user",
-    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  await seedPortalUser(userId, `${userId}@cliente.test`);
+  await seedPortalAccess({
+    labOrganizationId: lab.orgId,
+    portalUserId: userId,
+    customerId: lab.customerId,
   });
   if (options.digest) {
     await db.insert(notificationPreference).values({
@@ -187,22 +184,39 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     ]);
   });
 
-  it("REQ-18H-NOTIF-2: a portal notification is written under the customer's CLIENT organization, for its users only", async () => {
+  it("REQ-18H-NOTIF-2: a portal notification is written under the laboratory, for the job customer's portal users only", async () => {
     const a = await seedBillingLab("lab-a");
     const b = await seedBillingLab("lab-b");
     const jobA = await seedApprovedJob(a, "CAL-A-0001");
-    const portalA = await seedPortalUser(a);
-    const portalB = await seedPortalUser(b);
+    const portalA = await seedPortalPerson(a);
+    const portalB = await seedPortalPerson(b);
+    const [otherCustomerOfA] = await db
+      .insert(customer)
+      .values({ name: "Outro cliente", labOrganizationId: a.orgId })
+      .returning({ id: customer.id });
+    await seedPortalUser("portal-other-a", "outro@cliente.test");
+    await seedPortalAccess({
+      labOrganizationId: a.orgId,
+      portalUserId: "portal-other-a",
+      customerId: otherCustomerOfA?.id ?? -1,
+    });
 
     await asApp(() => notify("CERTIFICATE_READY", { jobId: jobA }));
 
-    expect(await notificationsIn(a.clientOrgId)).toEqual([
+    expect(await notificationsIn(a.orgId)).toEqual([
       { recipientUserId: portalA, type: "CERTIFICATE_READY" },
     ]);
-    expect(await notificationsIn(b.clientOrgId)).toEqual([]);
-    expect(await notificationsIn(a.orgId)).toEqual([]);
     expect(await notificationsIn(b.orgId)).toEqual([]);
-    expect(portalB).toBe("portal-lab-b");
+    expect(await notificationsIn(a.clientOrgId)).toEqual([]);
+    expect(await notificationsIn(b.clientOrgId)).toEqual([]);
+    expect(
+      await db
+        .select({ id: notification.id })
+        .from(notification)
+        .where(
+          inArray(notification.recipientUserId, [portalB, "portal-other-a"]),
+        ),
+    ).toEqual([]);
   });
 
   it("REQ-18H-NOTIF-3: the portal digest sends each opted-in user only their own customer's instruments", async () => {
@@ -210,8 +224,8 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
     vi.stubEnv("RESEND_FROM_EMAIL", "noreply@calibrafacil.com");
     const a = await seedBillingLab("lab-a");
     const b = await seedBillingLab("lab-b");
-    await seedPortalUser(a, { digest: true });
-    await seedPortalUser(b, { digest: true });
+    await seedPortalPerson(a, { digest: true });
+    await seedPortalPerson(b, { digest: true });
     await db
       .update(asset)
       .set({ nextCalibrationDate: new Date("2026-06-28T00:00:00.000Z") })
@@ -244,8 +258,8 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       .update(organization)
       .set({ timeZone: "Pacific/Auckland" })
       .where(eq(organization.id, b.orgId));
-    const userA = await seedPortalUser(a, { digest: true });
-    const userB = await seedPortalUser(b, { digest: true });
+    const userA = await seedPortalPerson(a, { digest: true });
+    const userB = await seedPortalPerson(b, { digest: true });
     await db
       .update(notificationPreference)
       .set({ digestFrequency: "WEEKLY" })

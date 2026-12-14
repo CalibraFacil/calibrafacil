@@ -11,7 +11,6 @@ import { db } from "@calibra-facil/db";
 import {
   asset,
   cronRun,
-  member,
   notificationPreference,
   organization,
   scheduledEmailRun,
@@ -27,6 +26,10 @@ import {
 } from "@calibra-facil/shared/calendar-date";
 import { truncateAll } from "../../../test/integration/db";
 import { seedBillingLab } from "../../../test/integration/billing-fixtures";
+import {
+  seedPortalAccess,
+  seedPortalUser,
+} from "../../../test/integration/identity-fixtures";
 import { GET } from "../dispatch";
 
 const originalEnv = { ...process.env };
@@ -281,17 +284,11 @@ async function seedDigestLab() {
       ),
     })
     .where(eq(asset.id, lab.assetId));
-  await db.insert(user).values({
-    id: "portal-alias",
-    name: "Portal",
-    email: "portal-alias@cliente.test",
-  });
-  await db.insert(member).values({
-    id: "member-portal-alias",
-    organizationId: lab.clientOrgId,
-    userId: "portal-alias",
-    role: "client_user",
-    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  await seedPortalUser("portal-alias", "portal-alias@cliente.test");
+  await seedPortalAccess({
+    labOrganizationId: lab.orgId,
+    portalUserId: "portal-alias",
+    customerId: lab.customerId,
   });
   await db.insert(notificationPreference).values({
     userId: "portal-alias",
