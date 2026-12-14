@@ -121,7 +121,6 @@ export const CreateAgreementSchema = z.object({
   agreementCode: z.string().trim().max(60).optional(),
   externalReference: z.string().trim().max(120).optional(),
   currency: CurrencyCodeSchema.optional(),
-  /** Calendar days ("2026-10-15"). */
   effectiveFrom: calendarDayInputSchema,
   effectiveTo: calendarDayInputSchema.optional(),
   defaultPaymentTermDays: z.number().int().min(1).max(180).default(28),

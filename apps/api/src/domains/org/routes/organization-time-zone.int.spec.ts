@@ -1,15 +1,3 @@
-/**
- * organization-time-zone.int.spec.ts: the laboratory's time zone as a setting.
- * Real middleware, real database.
- *
- *   REQ-TZ-1  migration 0149 adds `organization.time_zone`, and every existing
- *             laboratory reads America/Sao_Paulo.
- *   REQ-TZ-2  an admin sets the zone in the profile; the row, the response and
- *             the audit event (before/after) agree; nothing else is rewritten.
- *   REQ-TZ-3  a zone the runtime does not support is a 400 and nothing changes.
- *   REQ-TZ-4  the zone reaches what the server writes for the laboratory: its
- *             document numbers (the year) and its e-mails (the brand's zone).
- */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";

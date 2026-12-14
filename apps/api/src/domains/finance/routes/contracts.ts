@@ -322,7 +322,6 @@ mount(
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
             currency,
-            // Calendar days, read in the laboratory's zone.
             effectiveFrom:
               calendarDateFromInput(
                 input.effectiveFrom,
@@ -441,7 +440,6 @@ financeContractsRouter.put(
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
             currency: input.currency ?? existing.currency,
-            // Calendar days, read in the laboratory's zone.
             effectiveFrom:
               calendarDateFromInput(
                 input.effectiveFrom,
