@@ -3968,3 +3968,10 @@ CREATE TRIGGER "member_refuse_portal_actor" BEFORE INSERT OR UPDATE OF "user_id"
 DROP TRIGGER IF EXISTS "user_portal_actor_email" ON "user";
 CREATE TRIGGER "user_portal_actor_email" BEFORE UPDATE OF "email" ON "user"
   FOR EACH ROW EXECUTE FUNCTION calibra_portal_actor_email();
+
+ALTER TABLE "portal_export_job" DROP CONSTRAINT IF EXISTS "portal_export_job_customer_id_customer_id_fk";
+ALTER TABLE "portal_export_job" ADD CONSTRAINT "portal_export_job_customer_id_customer_id_fk"
+  FOREIGN KEY ("customer_id") REFERENCES "public"."customer"("id") ON DELETE cascade;
+ALTER TABLE "portal_export_job" DROP CONSTRAINT IF EXISTS "portal_export_job_customer_group_id_customer_group_id_fk";
+ALTER TABLE "portal_export_job" ADD CONSTRAINT "portal_export_job_customer_group_id_customer_group_id_fk"
+  FOREIGN KEY ("customer_group_id") REFERENCES "public"."customer_group"("id") ON DELETE cascade;
