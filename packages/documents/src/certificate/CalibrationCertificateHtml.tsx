@@ -370,6 +370,11 @@ export function CalibrationCertificateHtml({
             <p className="masthead__name">{data.lab.name}</p>
             <div className="masthead__meta">
               {data.lab.cnpj ? <div>CNPJ {data.lab.cnpj}</div> : null}
+              {data.lab.identifiers?.map((identifier) => (
+                <div key={`${identifier.label}-${identifier.display}`}>
+                  {identifier.label} {identifier.display}
+                </div>
+              ))}
               {data.lab.addressText ? <div>{data.lab.addressText}</div> : null}
               <div>
                 {[data.lab.phone, data.lab.email, data.lab.website]
@@ -421,7 +426,7 @@ export function CalibrationCertificateHtml({
               wide
             />
             <FieldRow
-              label={t.tx("fieldTaxId")}
+              label={data.customer.taxIdLabel ?? t.tx("fieldTaxId")}
               value={data.customer.taxId}
               mono
             />
@@ -512,6 +517,23 @@ export function CalibrationCertificateHtml({
               value={data.calibratingBody?.cnpj}
               mono
             />
+            {data.calibratingBody?.identifiers?.map((identifier) => (
+              <FieldRow
+                key={`${identifier.label}-${identifier.display}`}
+                label={t.both(
+                  fillMessage(t.m.fieldCalibratingBodyIdentifier, {
+                    label: identifier.label,
+                  }),
+                  t.m2
+                    ? fillMessage(t.m2.fieldCalibratingBodyIdentifier, {
+                        label: identifier.label,
+                      })
+                    : null,
+                )}
+                value={identifier.display}
+                mono
+              />
+            ))}
             <FieldRow
               label={t.tx("fieldCalibratingBodyAddress")}
               value={data.calibratingBody?.addressText}

@@ -19,6 +19,7 @@ export type OotNotificationDocumentData = {
   lab: {
     name: string;
     taxId?: string | null;
+    identifiers?: Array<{ label: string; display: string }> | null;
     address?: string | null;
     email?: string | null;
     phone?: string | null;
@@ -98,9 +99,20 @@ function Header({ data }: { data: OotNotificationDocumentData }) {
               <div>
                 <div className="lab-name">{data.lab.name}</div>
                 <div className="header-info">
-                  <div className="header-info-line">
-                    CNPJ: {text(data.lab.taxId)}
-                  </div>
+                  {data.lab.identifiers ? (
+                    data.lab.identifiers.map((identifier) => (
+                      <div
+                        className="header-info-line"
+                        key={`${identifier.label}-${identifier.display}`}
+                      >
+                        {identifier.label}: {identifier.display}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="header-info-line">
+                      CNPJ: {text(data.lab.taxId)}
+                    </div>
+                  )}
                   <div className="header-info-line">
                     {text(data.lab.address)}
                   </div>
