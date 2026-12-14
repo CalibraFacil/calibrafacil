@@ -17,10 +17,6 @@ const { notifications, ootNotifications, visits, requests, serviceOrders } =
 
 const responses: Array<[EndpointDef, unknown]> = [
   [PORTAL_ENDPOINT_GROUPS.shell.branding, fixtures.buildPortalBranding()],
-  [
-    PORTAL_ENDPOINT_GROUPS.shell.organizations,
-    fixtures.buildPortalOrganizations(),
-  ],
   [PORTAL_ENDPOINT_GROUPS.shell.accesses, fixtures.buildPortalAccesses()],
   [PORTAL_ENDPOINT_GROUPS.shell.setActiveAccess, { activeAccessId: 1 }],
   [

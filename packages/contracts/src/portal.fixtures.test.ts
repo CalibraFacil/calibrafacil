@@ -10,7 +10,6 @@ import {
   portalIntervalInsightSchema,
   portalAccessesResponseSchema,
   portalInvitationSummarySchema,
-  portalOrganizationsResponseSchema,
   portalUnitsResponseSchema,
   portalUnitsSummaryResponseSchema,
 } from "./portal-fleet";
@@ -55,10 +54,6 @@ const registry = {
   buildPortalBranding: [
     fixtures.buildPortalBranding,
     portalBrandingResponseSchema,
-  ],
-  buildPortalOrganizations: [
-    fixtures.buildPortalOrganizations,
-    portalOrganizationsResponseSchema,
   ],
   buildPortalAccesses: [
     fixtures.buildPortalAccesses,

@@ -20,23 +20,6 @@ export type PortalBrandingResponse = z.infer<
   typeof portalBrandingResponseSchema
 >;
 
-export const portalOrganizationsResponseSchema = z.array(
-  z.object({
-    id: z.string(),
-    name: z.string(),
-    slug: z.string(),
-    logo: nullableString,
-    type: nullableString,
-    createdAt: z.string(),
-    memberRole: z.string(),
-    kind: z.enum(["unit", "group"]),
-    labTimeZone: z.string().optional(),
-  }),
-);
-export type PortalOrganizationsResponse = z.infer<
-  typeof portalOrganizationsResponseSchema
->;
-
 export const portalAccessesResponseSchema = z.array(
   z.object({
     id: z.number(),

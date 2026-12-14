@@ -59,32 +59,6 @@ mount(portalRouter, PREFIX, portalShellEndpoints.branding, [], async (c) => {
 mount(
   portalRouter,
   PREFIX,
-  portalShellEndpoints.organizations,
-  [requirePortalAuth],
-  async (c) => {
-    const session = c.get("session");
-    const accesses = await listPortalAccesses({
-      portalUserId: session.user.id,
-      labScope: await requirePortalLabScope(c),
-    });
-
-    return accesses.map((access) => ({
-      id: String(access.id),
-      name: access.name,
-      slug: `access-${access.id}`,
-      logo: access.labLogo,
-      type: "CLIENT",
-      createdAt: access.createdAt.toISOString(),
-      memberRole: "client_user",
-      kind: access.kind,
-      labTimeZone: access.labTimeZone,
-    }));
-  },
-);
-
-mount(
-  portalRouter,
-  PREFIX,
   portalShellEndpoints.accesses,
   [requirePortalAuth],
   async (c) => {

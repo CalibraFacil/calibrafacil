@@ -37,7 +37,6 @@ import type {
   PortalIntervalInsight,
   PortalAccessesResponse,
   PortalInvitationSummary,
-  PortalOrganizationsResponse,
   PortalUnitsResponse,
   PortalUnitsSummaryResponse,
 } from "./portal-fleet";
@@ -79,21 +78,6 @@ export function buildPortalInvitationSummary(): PortalInvitationSummary {
     labName: "Laboratório Exemplo",
     expiresAt: "2030-01-01T00:00:00.000Z",
   };
-}
-
-export function buildPortalOrganizations(): PortalOrganizationsResponse {
-  return [
-    {
-      id: "org-a",
-      name: "Cliente A",
-      slug: "cliente-a",
-      logo: null,
-      type: "CLIENT",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      memberRole: "CLIENT_ADMIN",
-      kind: "unit",
-    },
-  ];
 }
 
 export function buildPortalUnits(): PortalUnitsResponse {
