@@ -12,6 +12,7 @@ export * from "./units/convert";
 export * from "./mass-units";
 export * from "./service-orders";
 export * from "./quote-optionals";
+export * from "./record-comments";
 export * from "./method-model";
 export * from "./format";
 export * from "./money";

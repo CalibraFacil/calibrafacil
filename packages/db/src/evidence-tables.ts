@@ -25,6 +25,7 @@ export const APPEND_ONLY_EVIDENCE_TABLES: readonly string[] = [
   "proficiency_test_audit_log",
   "reference_standard_audit_log",
   "reference_standard_calibration",
+  "record_comment",
   "service_audit_log",
   "service_order_event_log",
   "training_record_audit_log",

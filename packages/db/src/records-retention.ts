@@ -99,6 +99,7 @@ export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
   job_commercial_snapshot: "finance",
   nfse_document: "finance",
   nfse_document_line: "finance",
+  record_comment: "event-log",
 };
 
 export function evidenceCategory(table: string): EvidenceCategory | null {
