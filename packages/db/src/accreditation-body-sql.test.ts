@@ -7,7 +7,7 @@ function read(path: string): string {
 }
 
 const MIGRATION = read("../drizzle/0147_accreditation_body_code.sql");
-const LATEST_CHECK = read("../drizzle/0162_scope_decides_accreditation.sql");
+const LATEST_CHECK = read("../drizzle/0159_scope_decides_accreditation.sql");
 const EXTRAS = read("../sql/schema-extras.sql");
 
 function checkedCodes(sqlText: string): string[] {
