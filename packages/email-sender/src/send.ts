@@ -1,3 +1,4 @@
+import { undeliverableRecipient } from "./recipients";
 import { Resend, type CreateEmailOptions } from "resend";
 import {
   classifyResendErrorName,
@@ -48,6 +49,14 @@ async function sendOnce(
   | { ok: true; emailId?: string }
   | { ok: false; errorName: string; message: string }
 > {
+  const refused = undeliverableRecipient(payload);
+  if (refused) {
+    return {
+      ok: false,
+      errorName: "validation_error",
+      message: `Refusing to send to the undeliverable address ${refused}`,
+    };
+  }
   try {
     const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send(payload);
