@@ -15,7 +15,8 @@ import {
   accreditationUsesSeal,
   normalizeAccreditationNumber,
 } from '@calibra-facil/shared'
-import { isValidCnpj, normalizeCnpj } from '@calibra-facil/shared/cnpj'
+import type { OrganizationProfileResponse } from '@calibra-facil/contracts'
+import { subdivisionFromBrazilianState } from '@calibra-facil/shared/country'
 import { calibraApi } from '@/utils/api'
 import {
   keepOrFill,
@@ -23,6 +24,24 @@ import {
   type CnpjLookupResult,
 } from '@/lib/cnpj-lookup'
 import { useDashboardUnitsData } from '@/features/settings/queries'
+import { useLabCurrencyQuery } from '@/hooks/use-lab-currency'
+import {
+  labUsesAllModules,
+  useCountryModuleEnabled,
+  useOrganizationProfileQuery,
+} from '@/hooks/use-lab-country'
+import { sessionKeys } from '@/lib/query-keys'
+import { AddressFields } from '@/shared/country/address-fields'
+import { addressSectionHint } from '@/shared/country/address-labels'
+import { IdentifiersList } from '@/shared/country/identifiers-list'
+import {
+  buildLabIdentityPayload,
+  createLabIdentityDraft,
+  labIdentityDirty,
+  mergeProfilePayload,
+  type LabIdentityDraft,
+} from '@/features/settings/organization-identity-model'
+import { RegionSection } from '@/features/settings/organization/region-section'
 import type { GovernanceViewer } from '@/features/settings/types'
 import {
   accreditationMissing,
@@ -63,15 +82,11 @@ import {
   SelectValue,
 } from '@calibra-facil/ui/select'
 import { Switch } from '@calibra-facil/ui/switch'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@calibra-facil/ui/native-select'
 import { Fieldset } from '@calibra-facil/ui/fieldset'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { brazilPhoneMask, cepMask, cnpjMask } from '@/lib/input-masks'
+import { brazilPhoneMask } from '@/lib/input-masks'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import {
@@ -144,12 +159,38 @@ export function OrganizationProfileSection({
     <div className="flex flex-col">
       <ScopeSection governanceViewer={governanceViewer} activeOrg={activeOrg} />
       {canManageOrganizationSettings ? (
-        <OrganizationForms
+        <OrganizationFormsLoader
           activeOrg={activeOrg}
           UnsavedChangesGate={UnsavedChangesGate}
         />
       ) : null}
     </div>
+  )
+}
+
+function OrganizationFormsLoader({
+  activeOrg,
+  UnsavedChangesGate,
+}: {
+  activeOrg: ActiveOrganization
+  UnsavedChangesGate: UnsavedChangesGate
+}) {
+  const profileQuery = useOrganizationProfileQuery()
+  if (profileQuery.isPending) {
+    return (
+      <div className="flex flex-col gap-4 py-6" aria-busy="true">
+        <Skeleton className="h-9 w-full max-w-2xl" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    )
+  }
+  return (
+    <OrganizationForms
+      activeOrg={activeOrg}
+      profile={profileQuery.data ?? null}
+      UnsavedChangesGate={UnsavedChangesGate}
+    />
   )
 }
 
@@ -221,16 +262,27 @@ function ScopeSection({
 
 function OrganizationForms({
   activeOrg,
+  profile,
   UnsavedChangesGate,
 }: {
   activeOrg: ActiveOrganization
+  profile: OrganizationProfileResponse | null
   UnsavedChangesGate: UnsavedChangesGate
 }) {
   const queryClient = useQueryClient()
   const [baseline, setBaseline] = useState(() => ({
     identity: createOrganizationIdentityDraft(activeOrg),
-    iso: createOrganizationIsoDraft(activeOrg),
+    iso: createOrganizationIsoDraft(
+      profile ? { ...activeOrg, ...profile } : activeOrg,
+    ),
+    lab: createLabIdentityDraft(activeOrg, profile),
   }))
+  const [lab, setLab] = useState<LabIdentityDraft>(baseline.lab)
+  const [blockedIdentifiers, setBlockedIdentifiers] = useState(false)
+  const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const currencyQuery = useLabCurrencyQuery()
+  const labCountry = lab.country ?? 'BR'
+  const brazilianContact = labUsesAllModules(lab.country)
   const [name, setName] = useState(baseline.identity.name)
   const [slug, setSlug] = useState(baseline.identity.slug)
   const [iso, setIso] = useState<OrganizationIsoDraft>(baseline.iso)
@@ -260,21 +312,35 @@ function OrganizationForms({
       ...current,
       email: keepOrFill(current.email, result.email),
       phone: keepOrFill(current.phone, result.phone),
-      cep: keepOrFill(current.cep, result.address.cep),
-      street: keepOrFill(current.street, result.address.street),
-      number: keepOrFill(current.number, result.address.number),
-      complement: keepOrFill(current.complement, result.address.complement),
-      neighbourhood: keepOrFill(
-        current.neighbourhood,
-        result.address.neighbourhood,
-      ),
-      city: keepOrFill(current.city, result.address.city),
-      state: keepOrFill(current.state, result.address.state),
+    }))
+    setLab((current) => ({
+      ...current,
+      address: {
+        ...current.address,
+        postalCode: keepOrFill(current.address.postalCode, result.address.cep),
+        street: keepOrFill(current.address.street, result.address.street),
+        number: keepOrFill(current.address.number, result.address.number),
+        complement: keepOrFill(
+          current.address.complement,
+          result.address.complement,
+        ),
+        locality: keepOrFill(
+          current.address.locality,
+          result.address.neighbourhood,
+        ),
+        city: keepOrFill(current.address.city, result.address.city),
+        subdivision: keepOrFill(
+          current.address.subdivision,
+          subdivisionFromBrazilianState(result.address.state),
+        ),
+      },
     }))
   }, [])
 
+  const labCnpj =
+    lab.identifiers.find((draft) => draft.scheme === 'BR_CNPJ')?.value ?? ''
   const cnpjLookup = useCnpjLookup({
-    cnpj: iso.cnpj,
+    cnpj: labCnpj,
     disabled: isSaving,
     onResolved: handleCnpjResolved,
   })
@@ -310,7 +376,8 @@ function OrganizationForms({
   })
 
   const identityDirty = !formValuesEqual({ name, slug }, baseline.identity)
-  const isoDirty = !formValuesEqual(iso, baseline.iso)
+  const labDirty = labIdentityDirty(lab, baseline.lab)
+  const isoDirty = !formValuesEqual(iso, baseline.iso) || labDirty
   const dirty = identityDirty || isoDirty
   const [savedAt, markSaved] = useSavedAt()
   const logoBusy = logoUploadMutation.isPending || logoDeleteMutation.isPending
@@ -319,6 +386,8 @@ function OrganizationForms({
     setName(baseline.identity.name)
     setSlug(baseline.identity.slug)
     setIso(baseline.iso)
+    setLab(baseline.lab)
+    setBlockedIdentifiers(false)
     setNameError(null)
   }
 
@@ -332,6 +401,13 @@ function OrganizationForms({
       return
     }
     if (isoDirty && accreditationNumberError(iso)) return
+    const labPayload = buildLabIdentityPayload(lab, baseline.lab)
+    if (!labPayload.ok) {
+      setBlockedIdentifiers(true)
+      toast.error(t`Corrija os identificadores marcados antes de salvar.`)
+      return
+    }
+    setBlockedIdentifiers(false)
 
     setIsSaving(true)
     const outcome = await saveOrganizationChanges({
@@ -359,7 +435,13 @@ function OrganizationForms({
         }
       },
       updateProfile: async (body) => {
-        await calibraApi.organizationProfile.update({ body })
+        const saved = await calibraApi.organizationProfile.update({
+          body: mergeProfilePayload(body, labPayload.payload),
+        })
+        queryClient.setQueryData(
+          sessionKeys.organizationProfile(activeOrg.id),
+          saved,
+        )
       },
     })
 
@@ -367,7 +449,18 @@ function OrganizationForms({
       setBaseline((current) => ({ ...current, identity: { name, slug } }))
     }
     if (outcome.saved.includes('iso')) {
-      setBaseline((current) => ({ ...current, iso }))
+      const savedProfile =
+        queryClient.getQueryData<OrganizationProfileResponse>(
+          sessionKeys.organizationProfile(activeOrg.id),
+        ) ?? null
+      const nextLab = savedProfile
+        ? createLabIdentityDraft(
+            { ...activeOrg, country: lab.country },
+            savedProfile,
+          )
+        : lab
+      setLab(nextLab)
+      setBaseline((current) => ({ ...current, iso, lab: nextLab }))
       labAuthClient.$store.notify('$activeOrgSignal')
     }
 
@@ -396,8 +489,6 @@ function OrganizationForms({
       : accreditationStatusBadge(
           accreditationUsesSeal(iso.accreditationBodyCode || null),
         )[sealStatus]
-  const cnpjInvalid =
-    normalizeCnpj(iso.cnpj).length === 14 && !isValidCnpj(iso.cnpj)
 
   return (
     <>
@@ -489,36 +580,55 @@ function OrganizationForms({
           </SettingsFormCard>
         </SettingsSection>
 
+        <RegionSection
+          country={lab.country}
+          savedCountry={baseline.lab.country}
+          onCountryChange={(country) =>
+            setLab((current) => ({ ...current, country }))
+          }
+          currency={currencyQuery.data?.currency ?? null}
+          timeZone={iso.timeZone}
+          onTimeZoneChange={(zone) => setField('timeZone', zone)}
+          zoneOptions={zoneOptions}
+          zoneChanging={zoneChanging}
+        />
+
         <SettingsSection
           id="dados-fiscais"
-          title={t`Dados fiscais`}
-          description={t`CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato.`}
+          title={t`Identidade legal`}
+          description={t`Os números que identificam o laboratório. Saem nos orçamentos, nas cobranças e, onde o país espera, nos certificados.`}
         >
           <SettingsFormCard>
-            <Field
-              label="CNPJ"
-              description={
-                cnpjLookup.status === 'loading'
-                  ? t`Buscando os dados do CNPJ.`
-                  : cnpjLookup.status === 'success'
-                    ? t`Preenchemos os campos que estavam em branco. Confira antes de salvar.`
-                    : undefined
+            <IdentifiersList
+              idPrefix="lab-identifier"
+              country={labCountry}
+              partyKind="lab"
+              owner="lab"
+              drafts={lab.identifiers}
+              disabled={isSaving}
+              onChange={(identifiers) => {
+                setBlockedIdentifiers(false)
+                setLab((current) => ({ ...current, identifiers }))
+              }}
+              onValueInput={(draft, value) => {
+                if (draft.scheme === 'BR_CNPJ') cnpjLookup.lookupCnpj(value)
+              }}
+              rowHint={(draft) =>
+                draft.scheme !== 'BR_CNPJ' ? null : cnpjLookup.status ===
+                  'loading' ? (
+                  <p className="text-muted-foreground text-xs">
+                    {t`Buscando os dados do CNPJ.`}
+                  </p>
+                ) : cnpjLookup.status === 'success' ? (
+                  <p className="text-muted-foreground text-xs">
+                    {t`Preenchemos os campos que estavam em branco. Confira antes de salvar.`}
+                  </p>
+                ) : null
               }
-            >
-              <MaskedInput
-                maskOptions={cnpjMask}
-                value={iso.cnpj}
-                onInput={(e) => {
-                  setField('cnpj', e.currentTarget.value)
-                  cnpjLookup.lookupCnpj(e.currentTarget.value)
-                }}
-                placeholder="00.000.000/0000-00"
-                className="font-mono"
-              />
-            </Field>
-            {cnpjInvalid ? (
-              <p className="-mt-3 text-sm text-warning-foreground">
-                {t`CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.`}
+            />
+            {blockedIdentifiers ? (
+              <p className="text-destructive-foreground text-sm" role="alert">
+                {t`Corrija os identificadores marcados antes de salvar.`}
               </p>
             ) : null}
           </SettingsFormCard>
@@ -688,110 +798,66 @@ function OrganizationForms({
           </SettingsFormCard>
         </SettingsSection>
 
-        <SettingsSection
-          id="autorizacao-de-reparo"
-          title={t`Autorização de reparo`}
-          description={t`Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo.`}
-        >
-          <SettingsFormCard>
-            <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
-              <Field label={t`Nº de autorização`}>
-                <Input
-                  className="font-mono"
-                  value={iso.permissionariaAuthorizationNumber}
-                  onChange={(e) =>
-                    setField(
-                      'permissionariaAuthorizationNumber',
-                      e.target.value,
-                    )
-                  }
-                  placeholder="0123"
-                />
-              </Field>
-              <Field label="UF">
-                <Input
-                  maxLength={2}
-                  value={iso.permissionariaAuthorizationState}
-                  onChange={(e) =>
-                    setField(
-                      'permissionariaAuthorizationState',
-                      e.target.value
-                        .toUpperCase()
-                        .replace(/[^A-Z]/g, '')
-                        .slice(0, 2),
-                    )
-                  }
-                  placeholder="RS"
-                />
-              </Field>
-            </div>
-          </SettingsFormCard>
-        </SettingsSection>
+        {inmetroEnabled ? (
+          <SettingsSection
+            id="autorizacao-de-reparo"
+            title={t`Autorização de reparo`}
+            description={t`Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo.`}
+          >
+            <SettingsFormCard>
+              <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
+                <Field label={t`Nº de autorização`}>
+                  <Input
+                    className="font-mono"
+                    value={iso.permissionariaAuthorizationNumber}
+                    onChange={(e) =>
+                      setField(
+                        'permissionariaAuthorizationNumber',
+                        e.target.value,
+                      )
+                    }
+                    placeholder="0123"
+                  />
+                </Field>
+                <Field label="UF">
+                  <Input
+                    maxLength={2}
+                    value={iso.permissionariaAuthorizationState}
+                    onChange={(e) =>
+                      setField(
+                        'permissionariaAuthorizationState',
+                        e.target.value
+                          .toUpperCase()
+                          .replace(/[^A-Z]/g, '')
+                          .slice(0, 2),
+                      )
+                    }
+                    placeholder="RS"
+                  />
+                </Field>
+              </div>
+            </SettingsFormCard>
+          </SettingsSection>
+        ) : null}
 
         <SettingsSection
           id="endereco"
           title={t`Endereço`}
-          description={t`Sai no cabeçalho dos certificados.`}
+          description={addressSectionHint(labCountry)}
         >
           <SettingsFormCard>
-            <div className="grid gap-5 @lg:grid-cols-3">
-              <Field label={t`Rua`} className="@lg:col-span-2">
-                <Input
-                  value={iso.street}
-                  onChange={(e) => setField('street', e.target.value)}
-                  placeholder={t`Rua das Calibrações`}
-                />
-              </Field>
-              <Field label={t`Número`}>
-                <Input
-                  value={iso.number}
-                  onChange={(e) => setField('number', e.target.value)}
-                  placeholder="123"
-                />
-              </Field>
-            </div>
-            <SettingsFormRow>
-              <Field label={t`Complemento`}>
-                <Input
-                  value={iso.complement}
-                  onChange={(e) => setField('complement', e.target.value)}
-                  placeholder={t`Sala 101`}
-                />
-              </Field>
-              <Field label={t`Bairro`}>
-                <Input
-                  value={iso.neighbourhood}
-                  onChange={(e) => setField('neighbourhood', e.target.value)}
-                  placeholder={t`Centro`}
-                />
-              </Field>
-            </SettingsFormRow>
-            <div className="grid gap-5 @lg:grid-cols-[1fr_5rem_9rem]">
-              <Field label={t`Cidade`}>
-                <Input
-                  value={iso.city}
-                  onChange={(e) => setField('city', e.target.value)}
-                  placeholder={t`São Paulo`}
-                />
-              </Field>
-              <Field label="UF">
-                <Input
-                  value={iso.state}
-                  onChange={(e) => setField('state', e.target.value)}
-                  placeholder="SP"
-                  maxLength={2}
-                />
-              </Field>
-              <Field label="CEP">
-                <MaskedInput
-                  maskOptions={cepMask}
-                  value={iso.cep}
-                  onInput={(e) => setField('cep', e.currentTarget.value)}
-                  placeholder="00000-000"
-                  className="tabular-nums"
-                />
-              </Field>
-            </div>
+            <AddressFields
+              idPrefix="lab-address"
+              country={labCountry}
+              value={lab.address}
+              disabled={isSaving}
+              onChange={(update) =>
+                setLab((current) => ({
+                  ...current,
+                  address: update(current.address),
+                }))
+              }
+            />
           </SettingsFormCard>
         </SettingsSection>
 
@@ -803,15 +869,26 @@ function OrganizationForms({
           <SettingsFormCard>
             <SettingsFormRow>
               <Field label={t`Telefone`}>
-                <MaskedInput
-                  type="tel"
-                  inputMode="tel"
-                  maskOptions={brazilPhoneMask}
-                  value={iso.phone}
-                  onInput={(e) => setField('phone', e.currentTarget.value)}
-                  placeholder="(11) 99999-9999"
-                  className="tabular-nums"
-                />
+                {brazilianContact ? (
+                  <MaskedInput
+                    type="tel"
+                    inputMode="tel"
+                    maskOptions={brazilPhoneMask}
+                    value={iso.phone}
+                    onInput={(e) => setField('phone', e.currentTarget.value)}
+                    placeholder="(11) 99999-9999"
+                    className="tabular-nums"
+                  />
+                ) : (
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    value={iso.phone}
+                    onChange={(e) => setField('phone', e.target.value)}
+                    placeholder="+33 1 23 45 67 89"
+                    className="tabular-nums"
+                  />
+                )}
               </Field>
               <Field label={t`Email`}>
                 <Input
@@ -859,33 +936,6 @@ function OrganizationForms({
               </Field>
             </SettingsFormRow>
           </SettingsFormCard>
-        </SettingsSection>
-
-        <SettingsSection
-          id="fuso-horario"
-          title={t`Fuso horário`}
-          description={t`O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso.`}
-        >
-          <Field
-            label={t`Fuso horário do laboratório`}
-            description={
-              zoneChanging
-                ? t`Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão.`
-                : t`Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo.`
-            }
-          >
-            <NativeSelect
-              value={iso.timeZone}
-              onChange={(e) => setField('timeZone', e.target.value)}
-              className="w-full @lg:max-w-md"
-            >
-              {zoneOptions.map((option) => (
-                <NativeSelectOption key={option.value} value={option.value}>
-                  {option.label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
         </SettingsSection>
 
         <SettingsFormActions
