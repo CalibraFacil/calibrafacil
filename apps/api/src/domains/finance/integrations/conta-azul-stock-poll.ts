@@ -19,6 +19,7 @@ import { isContaAzulReconnectRequiredError } from "./errors";
 import { CONTA_AZUL_PRODUCT_STOCK_CURSOR_TYPE } from "./constants";
 import { upsertIntegrationCursor } from "./conta-azul-schedule-state";
 import { requireLabContaAzulIntegration } from "./integration-access";
+import { integrationServesUnit, unitScopeCondition } from "./unit-scope";
 
 const ERP_STOCK_NO_INTEGRATION =
   "Nenhuma integração Conta Azul ativa encontrada";
@@ -38,6 +39,16 @@ export async function adjustMaterialErpStock(params: {
   const { integrationRow, record, link } = await orgDb(
     params.organizationId,
   ).transaction(async (o) => {
+    const [owner] = await o
+      .select({ unitId: material.unitId })
+      .from(material)
+      .where(
+        and(
+          eq(material.id, params.materialId),
+          eq(material.organizationId, params.organizationId),
+        ),
+      )
+      .limit(1);
     const [integrationRow] = await o
       .select({ integrationId: organizationIntegration.id })
       .from(organizationIntegration)
@@ -47,9 +58,13 @@ export async function adjustMaterialErpStock(params: {
           eq(organizationIntegration.type, "financial_erp"),
           eq(organizationIntegration.provider, "conta_azul"),
           eq(organizationIntegration.status, "ACTIVE"),
+          owner ? integrationServesUnit(owner.unitId) : undefined,
         ),
       )
-      .orderBy(desc(organizationIntegration.updatedAt))
+      .orderBy(
+        sql`${organizationIntegration.unitId} is null`,
+        desc(organizationIntegration.updatedAt),
+      )
       .limit(1);
     if (!integrationRow) {
       throw conflict("integration_inactive", ERP_STOCK_NO_INTEGRATION);
@@ -193,6 +208,7 @@ export async function pollContaAzulProductStock(params: {
           eq(integrationObjectLink.integrationId, params.integrationId),
           eq(integrationObjectLink.target, "catalog_item"),
           eq(material.organizationId, params.organizationId),
+          unitScopeCondition(material.unitId, record.integration.unitId),
           eq(material.isActive, true),
         ),
       )
