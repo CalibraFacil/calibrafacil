@@ -103,6 +103,7 @@ export * from "./instrument-catalog";
 export type EndpointGroups = {
   readonly assets: typeof assetEndpoints;
   readonly assetTypes: typeof assetTypeEndpoints;
+  readonly instrumentCatalog: typeof instrumentCatalogEndpoints;
   readonly customerGroups: typeof customerGroupEndpoints;
   readonly customers: typeof customerEndpoints;
   readonly methods: typeof methodEndpoints;
