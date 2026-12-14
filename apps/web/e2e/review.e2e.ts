@@ -44,9 +44,14 @@ function row(id: number, asset: string, updatedAt: string) {
 const FIRST = row(122, 'Tacômetro digital', '2026-12-01T10:00:00.000Z')
 const SECOND = row(123, 'Dinamômetro', '2026-12-05T10:00:00.000Z')
 
+type ScopeAssessment = ReturnType<typeof buildJobDetail>['scopeAssessment']
+
 async function mockReviewApi(
   page: Page,
-  { selfExecuted = false }: { selfExecuted?: boolean } = {},
+  {
+    selfExecuted = false,
+    scopeAssessment = null,
+  }: { selfExecuted?: boolean; scopeAssessment?: ScopeAssessment } = {},
 ) {
   const state: { firstStatus: JobStatus } = { firstStatus: 'REVIEW' }
   const writes: Array<{ path: string; body: unknown }> = []
@@ -77,6 +82,7 @@ async function mockReviewApi(
         assetId: source.assetId,
         assetName: source.assetName,
         technicianName: 'Tina Técnica',
+        scopeAssessment,
         allowedActions:
           selfExecuted && first
             ? {
@@ -124,7 +130,10 @@ async function mockReviewApi(
   return { writes, state }
 }
 
-async function openAsAdmin(page: Page, options?: { selfExecuted?: boolean }) {
+async function openAsAdmin(
+  page: Page,
+  options?: { selfExecuted?: boolean; scopeAssessment?: ScopeAssessment },
+) {
   await page.route('**/api/**', (route) => route.abort())
   await mockLabSession(page)
   const lab = labOrganization({
@@ -238,4 +247,56 @@ test('Decisões: the executor cannot approve, and a return needs a reason code',
         'Leituras incompletas ou inconsistentes: Falta a leitura de retorno do ponto 3.',
     },
   })
+})
+
+test('Decisões: a result partly outside the scope of accreditation is approved only after the approver confirms', async ({
+  page,
+}, testInfo) => {
+  const { writes } = await openAsAdmin(page, {
+    scopeAssessment: {
+      verdict: 'partly_outside',
+      status: 'U_BELOW_CMC',
+      findings: [
+        {
+          kind: 'u_below_cmc',
+          pointValue: 1000,
+          pointUnit: 'g',
+          reportedU: 0.004,
+          cmcValue: 0.52,
+          cmcUnit: 'g',
+          scopeLineId: 41,
+          message: '',
+        },
+      ],
+      pointsTotal: 3,
+      pointsEvaluated: 3,
+    },
+  })
+  await page.goto('/dashboard/review')
+  const list = page.getByRole('listbox', { name: /Calibrações aguardando/ })
+  await expect(list.getByRole('option')).toHaveCount(2)
+
+  await page.getByRole('button', { name: /^Aprovar e assinar\b/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(
+    dialog.getByText('Parte dos pontos fora do escopo da acreditação'),
+  ).toBeVisible()
+  await expect(dialog.getByText(/menor que a CMC/)).toBeVisible()
+  const approve = dialog.getByRole('button', { name: 'Aprovar fora do escopo' })
+  await expect(approve).toBeDisabled()
+  await page.screenshot({ path: testInfo.outputPath('review-scope.png') })
+
+  await dialog
+    .getByRole('checkbox', {
+      name: /confirmo a emissão fora do escopo da acreditação/,
+    })
+    .click()
+  await approve.click()
+  await expect(page.getByText(/Aprovação registrada/)).toBeVisible()
+  expect(writes).toEqual([
+    {
+      path: 'approve',
+      body: expect.objectContaining({ outsideScopeConfirmed: true }),
+    },
+  ])
 })
