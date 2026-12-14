@@ -12,7 +12,6 @@ import {
 } from '@calibra-facil/shared'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { msg, plural, t } from '@lingui/core/macro'
-import { AccreditedScopeIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { useDashboardUnits } from '@/hooks/use-dashboard-units'
@@ -229,7 +228,6 @@ export function AccreditedScopeSettingsPage() {
         description={i18n._(pageDescription)}
       >
         <SettingsEmpty
-          icon={AccreditedScopeIcon}
           title={
             isConsolidated
               ? t`Escolha uma unidade`
@@ -370,7 +368,6 @@ export function AccreditedScopeSettingsPage() {
             </div>
           ) : lines.length === 0 ? (
             <SettingsEmpty
-              icon={AccreditedScopeIcon}
               title={t`Nenhuma linha de escopo`}
               description={t`Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC.`}
               actions={

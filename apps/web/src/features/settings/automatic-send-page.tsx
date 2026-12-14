@@ -50,7 +50,6 @@ import {
   SettingsRow,
   SettingsSection,
 } from './settings-page'
-import { ServiceOrderIcon } from '@calibra-facil/ui/metrology-icons'
 
 type Scope = FinanceRuleScope
 
@@ -301,7 +300,6 @@ export function AutomaticSendSettingsPage({
             />
           ) : (
             <SettingsEmpty
-              icon={ServiceOrderIcon}
               title={t`Sem regra padrão`}
               description={t`Sem regra padrão, nada é enviado sozinho ao financeiro: alguém envia cada ordem. Exceções por cliente, contrato ou serviço continuam valendo.`}
               actions={
@@ -324,7 +322,6 @@ export function AutomaticSendSettingsPage({
         >
           {overrides.length === 0 ? (
             <SettingsEmpty
-              icon={ServiceOrderIcon}
               title={t`Nenhuma exceção`}
               description={
                 orgDefault

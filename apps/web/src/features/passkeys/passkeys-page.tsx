@@ -155,7 +155,6 @@ export function PasskeysSettingsPage() {
           />
         ) : passkeys.length === 0 ? (
           <SettingsEmpty
-            icon={FingerprintPatternIcon}
             title={t`Nenhuma passkey ainda`}
             description={t`Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email.`}
             actions={

@@ -2,14 +2,7 @@ import { useRef, useState } from 'react'
 import { InvitationStatusBadge } from '@/components/invitation-status-badge'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import {
-  LockIcon,
-  MailIcon,
-  PlusIcon,
-  SendIcon,
-  Trash2Icon,
-  UsersIcon,
-} from 'lucide-react'
+import { MailIcon, PlusIcon, SendIcon, Trash2Icon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -316,7 +309,6 @@ export function OrganizationMembersSection({
   if (!canManageOrganizationSettings) {
     return (
       <SettingsEmpty
-        icon={LockIcon}
         title={t`Só administradores gerenciam membros`}
         description={t`Peça a um proprietário ou administrador para convidar pessoas ou mudar funções.`}
       />
@@ -380,7 +372,6 @@ export function OrganizationMembersSection({
           />
         ) : members.length === 0 ? (
           <SettingsEmpty
-            icon={UsersIcon}
             title={t`Nenhum membro encontrado`}
             description={t`Convide a primeira pessoa da equipe por email.`}
             actions={

@@ -50,7 +50,6 @@ import {
   SettingsSection,
   SettingsRow,
 } from './settings-page'
-import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
 
 type Scope = FinanceRuleScope
 
@@ -295,7 +294,6 @@ export function CertificateReleasePolicyPage({
             />
           ) : (
             <SettingsEmpty
-              icon={CalibrationCertificateIcon}
               title={t`Sem política padrão`}
               description={t`Sem política, o cliente acessa o certificado assim que ele é aprovado: o pagamento não segura nada. Defina uma política padrão para exigir fatura ou pagamento.`}
               actions={
@@ -318,7 +316,6 @@ export function CertificateReleasePolicyPage({
         >
           {overrides.length === 0 ? (
             <SettingsEmpty
-              icon={CalibrationCertificateIcon}
               title={t`Nenhuma exceção`}
               description={
                 orgDefault

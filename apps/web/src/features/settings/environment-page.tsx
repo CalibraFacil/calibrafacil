@@ -13,7 +13,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { msg, t } from '@lingui/core/macro'
-import { EnvironmentalConditionsIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { useDashboardUnits } from '@/hooks/use-dashboard-units'
@@ -245,7 +244,6 @@ export function EnvironmentSettingsPage() {
         description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsEmpty
-          icon={EnvironmentalConditionsIcon}
           title={
             isConsolidated
               ? t`Escolha uma unidade`
@@ -338,7 +336,6 @@ export function EnvironmentSettingsPage() {
             </>
           ) : (
             <SettingsEmpty
-              icon={EnvironmentalConditionsIcon}
               title={t`Sem limites padrão`}
               description={t`Sem limites, as calibrações desta unidade são feitas sem verificar as condições ambientais.`}
               actions={
@@ -362,7 +359,6 @@ export function EnvironmentSettingsPage() {
             </div>
           ) : overrides.length === 0 ? (
             <SettingsEmpty
-              icon={ThermometerIcon}
               title={t`Nenhuma exceção`}
               description={t`Todos os tipos de instrumento seguem os limites padrão da unidade.`}
               actions={

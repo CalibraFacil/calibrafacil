@@ -243,7 +243,6 @@ export function CertificatesSettingsPage({
           expected="signingCertificate"
         />
         <SettingsEmpty
-          icon={DigitalSignatureIcon}
           title={
             isConsolidated
               ? t`Escolha uma unidade`
@@ -403,7 +402,6 @@ export function CertificatesSettingsPage({
         >
           {certificates.length === 0 ? (
             <SettingsEmpty
-              icon={DigitalSignatureIcon}
               title={t`Nenhum certificado cadastrado`}
               description={t`Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade.`}
               actions={

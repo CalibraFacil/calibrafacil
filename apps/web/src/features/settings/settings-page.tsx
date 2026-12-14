@@ -15,7 +15,7 @@ import {
   AlertTitle,
 } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { EmptyState } from '@calibra-facil/ui/empty'
+import type { EmptyState } from '@calibra-facil/ui/empty'
 import { FormActions } from '@calibra-facil/ui/form-actions'
 import type { FormSection } from '@calibra-facil/ui/form-section'
 import { Fieldset, FieldsetLegend } from '@calibra-facil/ui/fieldset'
@@ -287,12 +287,36 @@ export function SettingsRow({
 }
 
 export function SettingsEmpty({
-  titleAs = 'h2',
-  ...props
-}: ComponentProps<typeof EmptyState>) {
+  titleAs: Heading = 'h2',
+  title,
+  description,
+  actions,
+  className,
+}: Pick<
+  ComponentProps<typeof EmptyState>,
+  'title' | 'description' | 'actions' | 'className'
+> & { titleAs?: 'h2' | 'h3' | 'h4' }) {
   return (
-    <div className="rounded-xl border bg-card">
-      <EmptyState size="sm" titleAs={titleAs} {...props} />
+    <div
+      data-slot="settings-empty"
+      className={cn(
+        '@container/settings flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border bg-card px-4 py-3.5',
+        className,
+      )}
+    >
+      <div className="min-w-0 flex-1 basis-64 space-y-0.5">
+        <Heading className="font-medium text-sm">{title}</Heading>
+        {description ? (
+          <p className="text-pretty text-muted-foreground text-sm">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      ) : null}
     </div>
   )
 }
