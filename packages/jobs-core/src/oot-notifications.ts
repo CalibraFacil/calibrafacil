@@ -18,6 +18,11 @@ import {
   sha256Hex,
 } from "./storage-helpers.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import {
+  freezeIdentifiers,
+  invoiceLabIdentifiers,
+  printsAsBrazil,
+} from "@calibra-facil/certificate-data";
 
 type OotNotificationRow = {
   id: number;
@@ -36,6 +41,7 @@ type OotNotificationRow = {
   lab_name: string | null;
   lab_time_zone: string | null;
   lab_cnpj: string | null;
+  lab_country: string | null;
   lab_phone: string | null;
   lab_email: string | null;
   lab_logo: string | null;
@@ -101,6 +107,7 @@ export async function processOotNotification(
           o.name as lab_name,
           o.time_zone as lab_time_zone,
           o.cnpj as lab_cnpj,
+          o.country as lab_country,
           o.phone as lab_phone,
           o.email as lab_email,
           o.logo as lab_logo,
@@ -145,15 +152,47 @@ export async function processOotNotification(
         `,
           [found.asset_id, found.job_id, toDateOrNull(found.approved_at)],
         );
+        const identifiers = printsAsBrazil(found.lab_country)
+          ? null
+          : (
+              await client.query<{
+                scheme: string;
+                display: string;
+                issuing_country: string | null;
+                is_primary: boolean;
+              }>(
+                `
+        SELECT p.scheme, p.display, p.issuing_country, p.is_primary
+        FROM party_identifier p
+        WHERE p.organization_id = $1
+          AND p.owner_kind = 'organization'
+        ORDER BY p.is_primary DESC, p.id
+        `,
+                [found.organization_id],
+              )
+            ).rows;
         return {
           row: found,
           previousCalibration: toDateOrNull(previous.rows[0]?.performed_at),
+          labIdentifiers: identifiers
+            ? invoiceLabIdentifiers(
+                found.lab_country,
+                freezeIdentifiers(
+                  identifiers.map((identifier) => ({
+                    scheme: identifier.scheme,
+                    display: identifier.display,
+                    issuingCountry: identifier.issuing_country,
+                    isPrimary: identifier.is_primary,
+                  })),
+                ),
+              )
+            : null,
         };
       },
     );
 
     if (!loaded) return { success: false, error: "OOT notification not found" };
-    const { row, previousCalibration } = loaded;
+    const { row, previousCalibration, labIdentifiers } = loaded;
 
     const labLogoUrl = await resolveOrganizationLogoDataUrl(
       env,
@@ -178,7 +217,8 @@ export async function processOotNotification(
       timeZone: resolveLabTimeZone(row.lab_time_zone),
       lab: {
         name: row.lab_name ?? "Laboratório",
-        taxId: row.lab_cnpj,
+        taxId: labIdentifiers ? null : row.lab_cnpj,
+        identifiers: labIdentifiers,
         address: null,
         email: row.lab_email,
         phone: row.lab_phone,
