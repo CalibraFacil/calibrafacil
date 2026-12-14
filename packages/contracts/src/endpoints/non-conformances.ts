@@ -109,6 +109,15 @@ export const ncDetailSchema = ncRowSchema.extend({
       status: z.string(),
     })
     .nullable(),
+  standard: z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      serialNumber: nullableString,
+      certificateNumber: nullableString,
+    })
+    .nullable()
+    .optional(),
   ageDays: z.number(),
 });
 export type NonConformanceDetail = z.infer<typeof ncDetailSchema>;
