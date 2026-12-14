@@ -440,31 +440,6 @@ export function RecordTimeline({
   );
 }
 
-export function Timeline({
-  label,
-  events,
-  empty,
-  className,
-}: {
-  label: string;
-  events: ReadonlyArray<TimelineEntry>;
-  empty?: ReactNode;
-  className?: string;
-  density?: "rows" | "default" | "compact";
-  groupByDay?: boolean;
-  headingLevel?: 2 | 3 | 4;
-}) {
-  return (
-    <RecordTimeline
-      label={label}
-      title={null}
-      entries={events}
-      empty={empty}
-      className={className}
-    />
-  );
-}
-
 export function RecordCommentComposer({
   onSubmit,
   pending,

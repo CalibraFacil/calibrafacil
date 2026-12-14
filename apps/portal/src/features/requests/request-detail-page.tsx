@@ -36,7 +36,10 @@ import {
 } from "@/components/query-error-alert";
 import { isPortalNotFound } from "@/lib/api-fetch";
 import { StatusPill } from "@/components/status-pill";
-import { Timeline, type TimelineItem } from "@/components/timeline";
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from "@calibra-facil/ui/record-timeline";
 import { VISIT_STATUS } from "@calibra-facil/schemas/machines";
 import type { PortalRequestDetail } from "@calibra-facil/contracts/portal-client";
 import { useRequestDetail } from "./queries";
@@ -57,25 +60,33 @@ const DELIVERY_LABEL = {
   dropoff: msg`Entrega no laboratório`,
 } as const;
 
-function requestActivity(data: PortalRequestDetail): Array<TimelineItem> {
-  const events: Array<{ at: string; title: string }> = [
-    { at: data.submittedAt, title: t`Solicitação enviada` },
+function requestActivity(data: PortalRequestDetail): Array<TimelineEvent> {
+  const events: Array<{ id: string; at: string; title: string }> = [
+    { id: "submitted", at: data.submittedAt, title: t`Solicitação enviada` },
   ];
   if (data.reviewedAt)
-    events.push({ at: data.reviewedAt, title: t`Análise iniciada` });
-  if (data.approvedAt) events.push({ at: data.approvedAt, title: t`Aprovada` });
-  if (data.rejectedAt) events.push({ at: data.rejectedAt, title: t`Recusada` });
+    events.push({
+      id: "reviewed",
+      at: data.reviewedAt,
+      title: t`Análise iniciada`,
+    });
+  if (data.approvedAt)
+    events.push({ id: "approved", at: data.approvedAt, title: t`Aprovada` });
+  if (data.rejectedAt)
+    events.push({ id: "rejected", at: data.rejectedAt, title: t`Recusada` });
   if (data.convertedAt)
-    events.push({ at: data.convertedAt, title: t`Calibrações abertas` });
-  return events
-    .map((event, index) => ({ ...event, index }))
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || b.index - a.index)
-    .map((event) => ({
-      title: event.title,
-      meta: formatInstant(event.at, "date-time-medium"),
-      tone: "neutral",
-      state: "done",
-    }));
+    events.push({
+      id: "converted",
+      at: data.convertedAt,
+      title: t`Calibrações abertas`,
+    });
+  return events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    at: event.at,
+    timeLabel: formatInstant(event.at, "date-time-medium"),
+    type: "status",
+  }));
 }
 
 function itemProgress(status: string | null): {
@@ -379,7 +390,11 @@ export function RequestDetailPage({ id }: { id: string }) {
 
           <section className="flex flex-col gap-3">
             <h2 className="text-sm font-semibold">{t`Atividade`}</h2>
-            <Timeline items={activity} />
+            <RecordTimeline
+              label={t`Atividade`}
+              title={null}
+              entries={activity}
+            />
           </section>
         </div>
 
