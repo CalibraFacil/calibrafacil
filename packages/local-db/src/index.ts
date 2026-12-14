@@ -47,6 +47,7 @@ export {
   getLocalAssetDetail,
   listLocalAssets,
 } from "./assets";
+export { searchLocalAssetsForIntake } from "./asset-intake-search";
 export { listLocalAssetTypes } from "./asset-types";
 export {
   createLocalAttachment,

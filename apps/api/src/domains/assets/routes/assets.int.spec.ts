@@ -7,6 +7,7 @@ import {
   customer,
   organization,
   assetAuditLog,
+  serviceOrder,
 } from "@calibra-facil/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
@@ -829,5 +830,99 @@ describe("assetsRouter — real DB + real middleware", () => {
       .from(asset)
       .where(eq(asset.tag, "DASH-SHARED-PUT"));
     expect(holders).toHaveLength(2);
+  });
+});
+
+describe("assetsRouter — intake search across customers", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  it("finds instruments of every customer of the lab, with the customer and the open OS, and never another lab's", async () => {
+    const lab = await seedOrg({ orgId: "org-intake", role: "operator" });
+    const otherLab = await seedOrg({ orgId: "org-elsewhere", role: "admin" });
+    const typeId = await seedAssetType("type-intake");
+    const dairy = await seedCustomer({
+      labOrganizationId: lab.orgId,
+      name: "Laticínios Coxilha",
+    });
+    const mill = await seedCustomer({
+      labOrganizationId: lab.orgId,
+      name: "Moinho Sul",
+    });
+    const foreign = await seedCustomer({
+      labOrganizationId: otherLab.orgId,
+      name: "Outro Laticínio",
+    });
+    const inLab = await seedAsset({
+      unitId: lab.unitId,
+      customerId: dairy,
+      assetTypeId: typeId,
+      tag: "LCB-BAL-001",
+      name: "Balança Ohaus",
+    });
+    await seedAsset({
+      unitId: lab.unitId,
+      customerId: mill,
+      assetTypeId: typeId,
+      tag: "MS-BAL-001",
+      name: "Balança Filizola",
+    });
+    await seedAsset({
+      unitId: otherLab.unitId,
+      customerId: foreign,
+      assetTypeId: typeId,
+      tag: "OL-BAL-001",
+      name: "Balança Toledo",
+    });
+    await withStatusRepair((tx) =>
+      tx.insert(serviceOrder).values({
+        organizationId: lab.orgId,
+        unitId: lab.unitId,
+        serviceOrderNumber: "OS-2026-000003",
+        customerId: dairy,
+        assetId: inLab,
+        openedByUserId: lab.userId,
+        claimedDefect: "Display oscila",
+        intakeCondition: "Riscos leves",
+        status: "under_evaluation",
+      }),
+    );
+
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    const res = await assetsRouter.request("/intake-search?query=bal", {
+      headers: JSON_HEADERS,
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data.map((match: { tag: string }) => match.tag).sort()).toEqual(
+      ["LCB-BAL-001", "MS-BAL-001"],
+    );
+    const dairyMatch = body.data.find(
+      (match: { tag: string }) => match.tag === "LCB-BAL-001",
+    );
+    expect(dairyMatch.customerName).toBe("Laticínios Coxilha");
+    expect(dairyMatch.openServiceOrder).toMatchObject({
+      serviceOrderNumber: "OS-2026-000003",
+      status: "under_evaluation",
+    });
+    expect(
+      body.data.find((match: { tag: string }) => match.tag === "MS-BAL-001")
+        .openServiceOrder,
+    ).toBeNull();
+
+    const byCustomer = await assetsRouter.request(
+      "/intake-search?query=moinho",
+      { headers: JSON_HEADERS },
+    );
+    expect(
+      (await byCustomer.json()).data.map((match: { tag: string }) => match.tag),
+    ).toEqual(["MS-BAL-001"]);
+
+    const exactFirst = await assetsRouter.request(
+      "/intake-search?query=ms-bal-001",
+      { headers: JSON_HEADERS },
+    );
+    expect((await exactFirst.json()).data[0].tag).toBe("MS-BAL-001");
   });
 });

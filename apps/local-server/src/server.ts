@@ -41,6 +41,7 @@ import {
   openLocalDatabase,
   requeueDeadOutboxEvent,
   resolveSyncConflict,
+  searchLocalAssetsForIntake,
   SyncConflictReasonRequiredError,
   type LocalDatabase,
 } from "@calibra-facil/local-db";
@@ -54,6 +55,7 @@ import {
   REFERENCE_STANDARD_STATUS,
 } from "@calibra-facil/schemas/machines";
 import {
+  assetIntakeSearchQuerySchema,
   localAttachmentSchema,
   localAttachmentsResponseSchema,
   localBlockedOutboxEventsResponseSchema,
@@ -572,6 +574,14 @@ export function createLocalServerRuntime(
         query: c.req.query("query") || undefined,
       }),
     });
+  });
+
+  app.get("/api/assets/intake-search", (c) => {
+    const input = assetIntakeSearchQuerySchema.parse({
+      query: c.req.query("query"),
+      limit: c.req.query("limit"),
+    });
+    return c.json(searchLocalAssetsForIntake(database, input));
   });
 
   app.post("/api/assets", async (c) => {

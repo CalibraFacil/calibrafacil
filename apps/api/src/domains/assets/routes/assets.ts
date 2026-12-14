@@ -12,12 +12,24 @@ import {
   assetAuditLog,
   customer,
   assetType,
+  serviceOrder,
   user,
   type AssetTypeFieldDefinition,
 } from "@calibra-facil/db/schema";
 import type { MeasurementUnit } from "@calibra-facil/shared";
 import type { OrgDb } from "@calibra-facil/db/for-org";
-import { eq, ilike, or, count, and, isNull, desc } from "drizzle-orm";
+import {
+  eq,
+  ilike,
+  or,
+  count,
+  and,
+  isNull,
+  desc,
+  inArray,
+  sql,
+} from "drizzle-orm";
+import { SERVICE_ORDER_IN_LAB_STATUSES } from "@calibra-facil/shared/service-orders";
 import {
   memberTimeZone,
   withLabPermission,
@@ -407,6 +419,111 @@ assetsRouter.get(
         id: foundAsset.id,
         label: foundAsset.label,
       });
+    });
+  },
+);
+
+mount(
+  assetsRouter,
+  PREFIX,
+  assetEndpoints.intakeSearch,
+  async (c, { query: { query, limit } }) => {
+    const member = c.get("member");
+    if (!query) return { data: [] };
+    const pattern = `%${query}%`;
+    const prefix = `${query}%`;
+
+    return await orgDb(member.organizationId).transaction(async (o) => {
+      const matches = await o
+        .select({
+          id: asset.id,
+          name: asset.name,
+          tag: asset.tag,
+          serialNumber: asset.serialNumber,
+          manufacturer: asset.manufacturer,
+          model: asset.model,
+          assetTypeName: assetType.name,
+          status: asset.status,
+          metrologyRegime: asset.metrologyRegime,
+          lastCalibrationDate: asset.lastCalibrationDate,
+          nextCalibrationDate: asset.nextCalibrationDate,
+          customerId: customer.id,
+          customerName: customer.name,
+          customerTaxId: customer.taxId,
+          customerSuspended: sql<boolean>`coalesce(${customer.compliance}->>'qualificationStatus' = 'suspended', false)`,
+        })
+        .from(asset)
+        .innerJoin(customer, eq(asset.customerId, customer.id))
+        .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
+        .where(
+          and(
+            isNull(asset.deletedAt),
+            eq(customer.labOrganizationId, member.organizationId),
+            getAssetScopeCondition(member),
+            or(
+              ilike(asset.tag, pattern),
+              ilike(asset.serialNumber, pattern),
+              ilike(asset.name, pattern),
+              ilike(asset.manufacturer, pattern),
+              ilike(asset.model, pattern),
+              ilike(customer.name, pattern),
+            )!,
+          ),
+        )
+        .orderBy(
+          sql`case when lower(${asset.tag}) = lower(${query}) or lower(${asset.serialNumber}) = lower(${query}) then 0 when ${asset.tag} ilike ${prefix} or ${asset.serialNumber} ilike ${prefix} then 1 else 2 end`,
+          customer.name,
+          asset.tag,
+        )
+        .limit(limit);
+
+      const openOrders =
+        matches.length === 0
+          ? []
+          : await o
+              .select({
+                assetId: serviceOrder.assetId,
+                publicId: serviceOrder.publicId,
+                serviceOrderNumber: serviceOrder.serviceOrderNumber,
+                status: serviceOrder.status,
+              })
+              .from(serviceOrder)
+              .where(
+                and(
+                  eq(serviceOrder.organizationId, member.organizationId),
+                  inArray(
+                    serviceOrder.assetId,
+                    matches.map((match) => match.id),
+                  ),
+                  inArray(serviceOrder.status, [
+                    ...SERVICE_ORDER_IN_LAB_STATUSES,
+                  ]),
+                ),
+              )
+              .orderBy(desc(serviceOrder.openedAt));
+
+      const openByAsset = new Map<number, (typeof openOrders)[number]>();
+      for (const order of openOrders) {
+        if (!openByAsset.has(order.assetId))
+          openByAsset.set(order.assetId, order);
+      }
+
+      return {
+        data: matches.map((match) => {
+          const open = openByAsset.get(match.id);
+          return {
+            ...match,
+            customerSuspended: match.customerSuspended === true,
+            openServiceOrder: open
+              ? {
+                  publicId: open.publicId,
+                  serviceOrderNumber: open.serviceOrderNumber,
+                  status: open.status,
+                }
+              : null,
+          };
+        }),
+      };
     });
   },
 );
