@@ -1,0 +1,158 @@
+import type {
+  JobActivityChange,
+  JobActivityEntry,
+} from "@calibra-facil/contracts";
+import { isRecord } from "@calibra-facil/shared/record";
+
+type Summary = Pick<
+  JobActivityEntry,
+  | "status"
+  | "changes"
+  | "changedFields"
+  | "channel"
+  | "certificateInputSha256"
+  | "signed"
+  | "commentId"
+>;
+
+const META_KEYS = new Set([
+  "source",
+  "channel",
+  "deviceClockSkewMs",
+  "apiKeyId",
+  "apiKeyName",
+  "apiKeyPrefix",
+  "approvedVia",
+  "officialExecution",
+  "standardsJudgedAt",
+  "standardsWarnings",
+  "calibrationRecordCheck",
+  "desktopSubmittedResults",
+  "clientSubmittedResults",
+  "unitConversions",
+  "certificateInputSha256",
+  "signatureMetadata",
+  "commentId",
+  "bodySha256",
+  "initial",
+  "technicianId",
+  "status",
+]);
+
+function scalarText(value: unknown): string | null | undefined {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return undefined;
+}
+
+function isChange(value: unknown): value is { old: unknown; new: unknown } {
+  return isRecord(value) && "old" in value && "new" in value;
+}
+
+function channelOf(changes: Record<string, unknown>): Summary["channel"] {
+  if (changes.channel === "api_key" || isRecord(changes.approvedVia)) {
+    return "api_key";
+  }
+  if (changes.source === "desktop_sync") return "desktop_sync";
+  if (changes.source === "public_api") return "public_api";
+  if (changes.source === "worker") return "worker";
+  return null;
+}
+
+function statusOf(value: unknown): Summary["status"] {
+  if (isChange(value)) {
+    const from = scalarText(value.old);
+    const to = scalarText(value.new);
+    return { from: from ?? null, to: to ?? null };
+  }
+  return null;
+}
+
+function signedOf(value: unknown): boolean | null {
+  if (!isRecord(value)) return null;
+  return typeof value.signed === "boolean" ? value.signed : null;
+}
+
+export function summarizeJobAuditChanges(changes: unknown): Summary {
+  const empty: Summary = {
+    status: null,
+    changes: [],
+    changedFields: [],
+    channel: null,
+    certificateInputSha256: null,
+    signed: null,
+    commentId: null,
+  };
+  if (!isRecord(changes)) return empty;
+
+  const scalarChanges: JobActivityChange[] = [];
+  const changedFields: string[] = [];
+  for (const [field, value] of Object.entries(changes)) {
+    if (META_KEYS.has(field) || !isChange(value)) continue;
+    const from = scalarText(value.old);
+    const to = scalarText(value.new);
+    if (from === undefined || to === undefined) {
+      changedFields.push(field);
+      continue;
+    }
+    if (from === to) continue;
+    scalarChanges.push({ field, from, to });
+  }
+
+  return {
+    status: statusOf(changes.status),
+    changes: scalarChanges,
+    changedFields,
+    channel: channelOf(changes),
+    certificateInputSha256:
+      typeof changes.certificateInputSha256 === "string"
+        ? changes.certificateInputSha256
+        : null,
+    signed: signedOf(changes.signatureMetadata),
+    commentId:
+      typeof changes.commentId === "number" &&
+      Number.isInteger(changes.commentId)
+        ? changes.commentId
+        : null,
+  };
+}
+
+type ChainRow = {
+  chainSeq: number | null;
+  prevHash: string | null;
+  rowHash: string | null;
+  recomputed: string | null;
+  previousLinkHash: string | null;
+};
+
+export function judgeJobAuditChain(rows: readonly ChainRow[]): {
+  state: "intact" | "broken" | "unchained";
+  links: number;
+  firstBreakSeq: number | null;
+} {
+  let links = 0;
+  let unchained = false;
+  let firstBreakSeq: number | null = null;
+  for (const row of rows) {
+    if (row.chainSeq === null) {
+      unchained = true;
+      continue;
+    }
+    links += 1;
+    const expectedPrev = row.chainSeq === 1 ? null : row.previousLinkHash;
+    const broken =
+      row.rowHash === null ||
+      row.rowHash !== row.recomputed ||
+      (row.chainSeq > 1 && expectedPrev === null) ||
+      row.prevHash !== expectedPrev;
+    if (broken && (firstBreakSeq === null || row.chainSeq < firstBreakSeq)) {
+      firstBreakSeq = row.chainSeq;
+    }
+  }
+  if (firstBreakSeq !== null) return { state: "broken", links, firstBreakSeq };
+  if (unchained) return { state: "unchained", links, firstBreakSeq: null };
+  return { state: "intact", links, firstBreakSeq: null };
+}

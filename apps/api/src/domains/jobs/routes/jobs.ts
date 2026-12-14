@@ -61,6 +61,7 @@ import type {
   ServerShape,
 } from "@calibra-facil/contracts";
 import { flagJobOutOfTolerance } from "../oot/oot-notifications";
+import { loadJobActivity } from "../job-activity";
 import { syncJobStandardLinks } from "../job-standards";
 import {
   memberTimeZone,
@@ -597,6 +598,19 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   };
 
   return result;
+});
+
+mount(jobsRouter, PREFIX, jobEndpoints.activity, async (c, { params }) => {
+  const memberData = c.get("member");
+  const activity = await orgDb(memberData.organizationId).transaction(
+    async (o) => {
+      const id = await resolveJobRouteId(params.id, memberData, o);
+      if (id === null) return null;
+      return loadJobActivity(o, memberData.organizationId, id);
+    },
+  );
+  if (activity === null) throw jobNotFound();
+  return activity;
 });
 
 mount(jobsRouter, PREFIX, jobEndpoints.create, async (c, { body }) => {

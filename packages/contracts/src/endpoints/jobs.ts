@@ -14,6 +14,7 @@ import {
 } from "@calibra-facil/schemas";
 
 import {
+  jobActivityResponseSchema,
   jobAmendResponseSchema,
   jobCreateResponseSchema,
   jobDetailSchema,
@@ -66,6 +67,15 @@ export const jobEndpoints = {
     response: jobDetailSchema,
     failure: uiText("Falha ao carregar job"),
     policy: "local-first-read-through-sync",
+    permission: { calibration: ["read"] },
+  }),
+  activity: endpoint({
+    method: "get",
+    path: "/api/jobs/:id/activity",
+    response: jobActivityResponseSchema,
+    failure: uiText("Falha ao carregar a trilha de auditoria"),
+    policy: "cloud-only",
+    desktopLabel: "Trilha de auditoria",
     permission: { calibration: ["read"] },
   }),
   approve: endpoint({
