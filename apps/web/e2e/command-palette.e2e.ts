@@ -94,8 +94,14 @@ test('command palette supports keyboard navigation, root search and organization
   await page.keyboard.press('Control+k')
   const dialog = page.getByRole('dialog', { name: 'Paleta de comandos' })
   await expect(dialog).toBeVisible()
-  const hints = page.locator('kbd:not([data-tour="search"] kbd)')
-  await expect(hints).toHaveCount(0)
+  await expect(
+    dialog
+      .getByRole('option', { name: /^Operação/ })
+      .locator('[data-slot=shortcut-keys]'),
+  ).toHaveText('GentãoO')
+  await expect(
+    dialog.getByRole('option', { name: /^Nova calibração/ }).locator('kbd'),
+  ).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('command-palette.png') })
 
   await dialog.getByRole('combobox').fill('CAL-2026-0125')
@@ -111,7 +117,7 @@ test('command palette supports keyboard navigation, root search and organization
   await expect(dialog.getByText('Abrir calibração')).toBeVisible()
   await expect(page.locator('[data-slot="action-panel"]')).toHaveCount(0)
   await expect(page.locator('[role="dialog"]')).toHaveCount(1)
-  await expect(hints).toHaveCount(0)
+  await expect(dialog.locator('kbd')).toHaveCount(0)
   await expect(dialog.getByRole('combobox')).toBeFocused()
   await page.screenshot({
     path: testInfo.outputPath('command-palette-actions.png'),
