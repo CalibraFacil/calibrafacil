@@ -479,7 +479,7 @@ const SHOTS = [
     url: `/service-order-access/${TOKEN}`,
     routes: [[PUBLIC_PATH, PUBLIC_VIEW]],
     region: async (page) => {
-      const status = page.getByRole("status").filter({ hasText: /Total/ });
+      const status = page.getByRole("status").filter({ hasText: /total/i });
       await status.waitFor();
       await page.getByRole("checkbox", { name: /Capa protetora/ }).click();
       await page.waitForTimeout(300);
