@@ -1,17 +1,20 @@
 import {
   CERTIFICATE_ISSUED_JOB_STATUSES,
   IN_FLIGHT_JOB_STATUSES,
+  type JobStatus,
 } from "@calibra-facil/schemas";
 import type { OrgDb, OrgExecutor } from "@calibra-facil/db/for-org";
 import {
+  asset,
   calibrationJob,
   customer,
   jobStandard,
   ootNotification,
   standardRecall,
   type StandardSnapshot,
+  user,
 } from "@calibra-facil/db/schema";
-import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
 
 export async function syncJobStandardLinks(
   jobId: number,
@@ -201,4 +204,76 @@ export async function findInFlightJobsUsingStandard(
     performedAt: row.performedAt,
     customer: { id: row.customerId, name: row.customerName },
   }));
+}
+
+export const STANDARD_USAGE_IN_USE_LIMIT = 50;
+
+export type StandardUsage = {
+  inUse: Array<{
+    id: number;
+    jobId: string;
+    status: JobStatus;
+    assetName: string | null;
+    technicianName: string | null;
+  }>;
+  inUseTotal: number;
+  issuedCount: number;
+};
+
+export async function findStandardUsage(
+  input: { standardId: number; organizationId: string },
+  executor: Pick<OrgExecutor, "select">,
+): Promise<StandardUsage> {
+  const usedBy = and(
+    eq(jobStandard.standardId, input.standardId),
+    eq(jobStandard.organizationId, input.organizationId),
+    eq(calibrationJob.organizationId, input.organizationId),
+  );
+  const [inUse, [inUseCount], [issued]] = await Promise.all([
+    executor
+      .select({
+        id: calibrationJob.id,
+        jobId: calibrationJob.jobId,
+        status: calibrationJob.status,
+        assetName: asset.name,
+        technicianName: user.name,
+      })
+      .from(jobStandard)
+      .innerJoin(calibrationJob, eq(jobStandard.jobId, calibrationJob.id))
+      .leftJoin(asset, eq(calibrationJob.assetId, asset.id))
+      .leftJoin(user, eq(calibrationJob.technicianId, user.id))
+      .where(
+        and(
+          usedBy,
+          inArray(calibrationJob.status, [...IN_FLIGHT_JOB_STATUSES]),
+        ),
+      )
+      .orderBy(desc(calibrationJob.updatedAt), desc(calibrationJob.id))
+      .limit(STANDARD_USAGE_IN_USE_LIMIT),
+    executor
+      .select({ total: count() })
+      .from(jobStandard)
+      .innerJoin(calibrationJob, eq(jobStandard.jobId, calibrationJob.id))
+      .where(
+        and(
+          usedBy,
+          inArray(calibrationJob.status, [...IN_FLIGHT_JOB_STATUSES]),
+        ),
+      ),
+    executor
+      .select({ total: count() })
+      .from(jobStandard)
+      .innerJoin(calibrationJob, eq(jobStandard.jobId, calibrationJob.id))
+      .where(
+        and(
+          usedBy,
+          inArray(calibrationJob.status, [...CERTIFICATE_ISSUED_JOB_STATUSES]),
+        ),
+      ),
+  ]);
+  return {
+    inUse,
+    inUseTotal: inUseCount?.total ?? 0,
+    issuedCount: issued?.total ?? 0,
+  };
 }

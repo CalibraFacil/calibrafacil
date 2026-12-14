@@ -40,6 +40,7 @@ import {
   type RecallStandardIdentity,
   findImpactedCertificates,
   findInFlightJobsUsingStandard,
+  findStandardUsage,
 } from "../../jobs";
 import {
   memberTimeZone,
@@ -1338,6 +1339,29 @@ mount(
         data: impacted,
         inFlight,
         window: { from: from.toISOString(), to: to.toISOString() },
+      };
+    });
+  },
+);
+
+mount(
+  standardsRouter,
+  PREFIX,
+  standardEndpoints.getUsage,
+  async (c, { params }) => {
+    const member = c.get("member");
+    return await orgDb(member.organizationId).transaction(async (tx) => {
+      const id = await requireLabStandardId(
+        params.id,
+        member,
+        tx,
+        "Padrao nao encontrado",
+      );
+      return {
+        data: await findStandardUsage(
+          { standardId: id, organizationId: member.organizationId },
+          tx,
+        ),
       };
     });
   },
