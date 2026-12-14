@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { ArchiveIcon, PencilLineIcon, PlusIcon } from 'lucide-react'
+import { ArchiveIcon, IdCardIcon, PencilLineIcon, PlusIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 
 import { calibraApi } from '@/utils/api'
 import { isLabManagerRole } from '@/hooks/use-current-role'
+import { useLabCountry } from '@/hooks/use-lab-country'
+import { countryDisplayName } from '@/shared/country/country-options'
+import { UnitIdentityDialog } from './unit-identity-dialog'
 import { useOrganizationGovernanceActivityData } from '@/features/settings/queries'
 import type {
   GovernanceMember,
@@ -119,6 +122,10 @@ export function OrganizationUnitsSection({
   )
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [updatingUnitId, setUpdatingUnitId] = useState<number | null>(null)
+  const [identityUnit, setIdentityUnit] = useState<OrganizationUnit | null>(
+    null,
+  )
+  const { country: labCountry } = useLabCountry()
 
   const governanceActivityQuery = useOrganizationGovernanceActivityData({
     organizationId: activeOrg.id,
@@ -412,7 +419,16 @@ export function OrganizationUnitsSection({
                       </StatusBadge>
                     </>
                   }
-                  subtitle={<span className="font-mono">{unit.slug}</span>}
+                  subtitle={
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono">{unit.slug}</span>
+                      {unit.country && unit.country !== (labCountry ?? 'BR') ? (
+                        <Badge variant="outline">
+                          {countryDisplayName(unit.country)}
+                        </Badge>
+                      ) : null}
+                    </span>
+                  }
                   actions={
                     canManageOrganizationUnits ? (
                       <>
@@ -425,6 +441,17 @@ export function OrganizationUnitsSection({
                         >
                           <PencilLineIcon />
                           {t`Renomear`}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          data-testid={`unit-identity-${unit.id}`}
+                          onClick={() => setIdentityUnit(unit)}
+                        >
+                          <IdCardIcon />
+                          {t`Identidade e endereço`}
                         </Button>
                         {unit.isDefault ? null : (
                           <Button
@@ -645,6 +672,22 @@ export function OrganizationUnitsSection({
             </p>
           )}
         </section>
+      ) : null}
+
+      {identityUnit ? (
+        <UnitIdentityDialog
+          unit={identityUnit}
+          labCountry={labCountry}
+          open={identityUnit !== null}
+          onOpenChange={(open) => {
+            if (!open) setIdentityUnit(null)
+          }}
+          onSaved={async () => {
+            await invalidateQueryKeys(
+              organizationUnitGovernanceQueryKeys(activeOrg.id),
+            )
+          }}
+        />
       ) : null}
 
       <ConfirmActionDialog
