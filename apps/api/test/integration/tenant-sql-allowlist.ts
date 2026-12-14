@@ -79,6 +79,15 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "auth-session",
+    file: "(untagged)",
+    tables: ["sso_provider"],
+    kinds: ["select"],
+    sql: /^select "id", "issuer", "oidc_config", "saml_config", "user_id", "provider_id", "organization_id", "domain", "domain_verified" from "sso_provider" where "sso_provider"\."provider_id" = \$1$/,
+    reason:
+      "System path (getSystemDb): the same SSO callback provider lookup as the packages/auth/src/auth.ts entry, issued by Better Auth's SSO plugin through its own adapter, where the stack sometimes carries no repository frame. Exactly this statement: one row, by provider_id only, before anyone is signed in.",
+  },
+  {
+    category: "auth-session",
     file: "packages/auth/src/sso-confinement.ts",
     tables: ["sso_provider"],
     kinds: ["select"],
