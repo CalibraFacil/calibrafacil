@@ -266,3 +266,7 @@ export function useServicesStatusCounts({
     inactive: countOf(2),
   }
 }
+
+export function loadServiceRef(id: string) {
+  return calibraApi.services.get({ params: { id } })
+}

@@ -502,3 +502,7 @@ export function useCustomerCertificatesData({
     placeholderData: (previous) => previous,
   })
 }
+
+export function loadCustomerRef(id: string) {
+  return calibraApi.customers.get({ params: { id } })
+}
