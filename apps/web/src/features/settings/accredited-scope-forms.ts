@@ -116,7 +116,6 @@ export function buildScopeLinePayload(
     cmcB,
     cmcUnit: form.cmcUnit,
     description: form.description.trim() || null,
-    // Calendar days travel as the day ("2026-10-15").
     validFrom: form.validFrom ? format(form.validFrom, 'yyyy-MM-dd') : null,
     validUntil: form.validUntil ? format(form.validUntil, 'yyyy-MM-dd') : null,
   }

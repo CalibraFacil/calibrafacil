@@ -54,11 +54,6 @@ export interface MemberData {
   role: RoleName;
   organizationId: string;
   organizationType: OrgType;
-  /**
-   * The active organization's IANA time zone (`organization.time_zone`): pass
-   * it to every date helper and formatter that answers for this laboratory.
-   * Absent only on hand-built test members (read it with `memberTimeZone`).
-   */
   timeZone?: string;
   userId: string;
   activeUnitId: number | null;
@@ -72,10 +67,6 @@ export interface MemberData {
 
 export type GovernanceAccess = UnitGovernanceAccess;
 
-/**
- * The time zone of the member's laboratory: the one every "today", overdue
- * and formatted date of a request answers in.
- */
 export function memberTimeZone(member: Pick<MemberData, "timeZone">): string {
   return resolveLabTimeZone(member.timeZone);
 }

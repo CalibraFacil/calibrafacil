@@ -1,17 +1,3 @@
-/**
- * picked-days.int.spec.ts: a day a person picks is the day stored and shown,
- * in every laboratory zone. Real middleware, real database.
- *
- *   REQ-DAY-1  a CAPA's detection and due dates sent as "YYYY-MM-DD" are stored
- *              as those `date`s, whatever the laboratory's zone (Montreal, UTC,
- *              Lisbon, Berlin, Kolkata, Auckland).
- *   REQ-DAY-2  an older client's local-midnight instant (the day before in UTC
- *              east of UTC) is stored as the day it named in the lab's zone.
- *   REQ-DAY-3  "overdue" flips at the laboratory's midnight: a CAPA due on the
- *              laboratory's today is not overdue, one due yesterday is.
- *   REQ-DAY-4  migration 0147 converts the picked-day timestamps to `date`
- *              keeping the day every existing (São Paulo) row named.
- */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
@@ -119,7 +105,6 @@ describe("days a person picks", () => {
         dueDate: "2026-11-30",
       });
 
-      // An older client: the picker's local midnight as an instant.
       const asInstants = await idOf(
         await createCapa({
           responsibleId: lab.userId,
@@ -179,15 +164,12 @@ describe("days a person picks", () => {
 
   it("REQ-DAY-4: migration 0147 keeps the day every São Paulo row named", async () => {
     const lab = await seedOrg({ orgId: "lab-day-mig", role: "admin" });
-    // The test database is built from schema.ts (already `date`): put the
-    // columns back as the timestamps they were, holding what browsers sent.
     await db.execute(
       sql.raw(
         `ALTER TABLE "corrective_action" ALTER COLUMN "detection_date" TYPE timestamp USING "detection_date"::timestamp, ALTER COLUMN "due_date" TYPE timestamp USING "due_date"::timestamp`,
       ),
     );
     const rows: Array<[string, string, string]> = [
-      // [stored instant (UTC wall clock), expected detection day, label]
       ["2026-10-15 03:00:00", "2026-10-15", "picker's local midnight in SP"],
       ["2026-10-15 15:00:00", "2026-10-15", "local noon in SP"],
       ["2026-10-15 00:00:00", "2026-10-15", "a day typed at UTC midnight"],

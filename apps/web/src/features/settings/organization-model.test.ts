@@ -204,10 +204,6 @@ describe('organization-model', () => {
       technicalManagerName: 'Ana',
     })
 
-    // Vigência travels as the calendar days themselves (the API stores them
-    // in `date` columns, whatever the laboratory's zone). Empty stays "" so
-    // the server clears the stored date (undefined would be skipped by the
-    // partial update).
     expect(
       buildOrganizationIsoPayload({
         ...isoDraft,

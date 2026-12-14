@@ -242,7 +242,6 @@ export function evaluateScopeCompliance(input: {
   scopeLines: readonly AccreditedScopeLineLike[];
   points: readonly ScopeEvaluationPoint[];
   atDate?: Date;
-  /** The laboratory's IANA time zone (the day `atDate` falls on). */
   timeZone?: string;
 }): ScopeComplianceResult {
   const atDate = input.atDate ?? /* @__PURE__ */ new Date();

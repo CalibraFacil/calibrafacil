@@ -311,10 +311,6 @@ export type AccreditationProfile = AccreditationBodyFields & {
   /** Vigência window. Null bounds impose no constraint (REQ-CMP-VIG-004). */
   accreditationValidFrom?: Date | string | null;
   accreditationValidUntil?: Date | string | null;
-  /**
-   * The laboratory's IANA time zone: the day an instant falls on is read in it.
-   * Absent = the active zone (America/Sao_Paulo on the server).
-   */
   timeZone?: string | null;
 };
 
@@ -347,12 +343,6 @@ function labDayKey(date: Date, timeZone: string): string {
 
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/**
- * A window day ("2027-03-05", the value of a date field) as the instant the
- * laboratory's day starts (00:00) or ends (23:59:59.999) in its zone (the
- * active one by default), so the final vigência day is inclusive. Null for
- * anything that is not a real `YYYY-MM-DD` calendar day.
- */
 export function accreditationDayToInstant(
   day: string,
   bound: "start" | "end",

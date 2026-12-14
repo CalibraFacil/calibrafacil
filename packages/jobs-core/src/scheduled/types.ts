@@ -108,7 +108,6 @@ export interface PtPlanDueRow {
 
 export interface AccreditationExpiringRow {
   organization_id: string;
-  /** The laboratory's IANA time zone (`organization.time_zone`). */
   time_zone?: string | null;
   valid_until: Date;
   alerted_lead_days: number[];

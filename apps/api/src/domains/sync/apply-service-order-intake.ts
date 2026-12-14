@@ -168,7 +168,6 @@ export async function applyCreateLocalServiceOrderIntake(
         internalNotes: values.internalNotes ?? null,
         clientVisibleNotes: values.clientVisibleNotes ?? null,
         evaluationFeeCents: values.evaluationFeeCents,
-        // A calendar day, read in the laboratory's zone.
         warrantyUntil: calendarDateFromInput(
           values.warrantyUntil,
           memberTimeZone(input.memberData),

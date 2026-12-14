@@ -227,7 +227,6 @@ mount(
             status: "planned",
             provider: input.provider ?? null,
             description: input.description ?? null,
-            // Calendar days, read in the laboratory's zone.
             startDate:
               calendarDateFromInput(
                 input.startDate,

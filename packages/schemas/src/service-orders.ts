@@ -79,7 +79,6 @@ const ServiceOrderInputBaseSchema = z.object({
   internalNotes: nullableText,
   clientVisibleNotes: nullableText,
   evaluationFeeCents: moneyCents.default(0),
-  /** A calendar day ("2026-10-15"). */
   warrantyUntil: calendarDayInputSchema.optional().nullable(),
   warrantyTerms: nullableText,
   // When the technician actually started the service/budget work (not auto-set).
@@ -164,7 +163,6 @@ const ServiceOrderPricedItemSchema = z.object({
   unitPriceCents: signedMoneyCents,
   taxable: z.boolean().default(true),
   warrantyCovered: z.boolean().default(false),
-  /** A calendar day ("2026-10-15"). */
   warrantyUntil: calendarDayInputSchema.optional().nullable(),
   warrantyTerms: nullableText,
   notes: nullableText,
@@ -340,7 +338,6 @@ export const CloseServiceOrderSchema = z.object({
   closingReason: ServiceOrderClosingReasonSchema,
   notes: nullableText,
   createBillingDocument: z.boolean().default(false),
-  /** A calendar day ("2026-10-15"). */
   dueDate: calendarDayInputSchema.optional(),
 });
 

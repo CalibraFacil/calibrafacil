@@ -141,7 +141,6 @@ export async function dispatchNovoOrcamentoEmail(
     // Resolve the lab white-label brand (REQ-SOEMAIL-003).
     const brand = await getLabEmailBrand(input.organizationId);
 
-    // In the laboratory's own zone (carried by its brand).
     const intakeDate = formatInstant(input.openedAt, "date", {
       timeZone: brand?.timeZone,
     });

@@ -45,7 +45,6 @@ import { assetKeys } from '@/features/assets/keys'
 /** The asset record returned by `assets.update` (used to refresh selection). */
 export type UpdatedAsset = AssetDetail
 
-/** A stored calendar date as the local date the picker shows (its own day). */
 function parseDate(date: string | Date | null | undefined): Date | undefined {
   return dateOnlyToLocalDate(date)
 }

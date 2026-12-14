@@ -371,7 +371,6 @@ export async function listPortalClientOrganizations(params: {
       kind: sql<
         "unit" | "group"
       >`case when ${customerGroup.id} is not null then 'group' else 'unit' end`,
-      // The zone of the laboratory the client organization belongs to.
       labTimeZone: sql<string>`coalesce(${organizationTimeZoneOf(
         sql`coalesce(${customer.labOrganizationId}, ${customerGroup.labOrganizationId})`,
       )}, ${DEFAULT_LAB_TIME_ZONE})`,

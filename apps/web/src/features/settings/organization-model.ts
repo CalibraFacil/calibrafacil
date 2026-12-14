@@ -231,15 +231,6 @@ function toDateInputValue(value: Date | string | null | undefined): string {
   return accreditationBoundDay(value) ?? ''
 }
 
-/**
- * Form date ("2027-03-01") → ISO instant for the Better Auth payload;
- * empty stays "" so the field clears (the server transform stores "" as
- * NULL; undefined would be skipped by the partial update, leaving a stale
- * date in place). `validFrom` anchors at 00:00 and `validUntil` at 23:59:59.999
- * of that day in the laboratory's (active) zone, so the final
- * vigência day is inclusive (a certificate emitted at 23:30 -03:00 on the
- * validUntil date is still inside the window).
- */
 export function dateInputToIso(value: string, bound: 'start' | 'end'): string {
   const trimmed = value.trim()
   if (!trimmed) return ''
@@ -401,7 +392,6 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
         ? optionalTrimmed(draft.accreditationBody)
         : undefined,
     accreditationActive: draft.accreditationActive,
-    // Calendar days travel as the day ("2027-03-01"); "" clears the bound.
     accreditationValidFrom: draft.accreditationValidFrom.trim(),
     accreditationValidUntil: draft.accreditationValidUntil.trim(),
     permissionariaAuthorizationNumber: optionalTrimmed(
@@ -422,19 +412,12 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
     website: optionalTrimmed(draft.website),
     technicalManagerName: optionalTrimmed(draft.technicalManagerName),
     technicalManagerTitle: optionalTrimmed(draft.technicalManagerTitle),
-    // Never cleared: a laboratory always has a zone.
     timeZone: draft.timeZone || undefined,
   }
 }
 
 export type TimeZoneOption = { value: string; label: string }
 
-/**
- * The time zones the laboratory can choose, as "America/Toronto (UTC−05:00)":
- * the browser's supported zones (the API refuses any other), with today's
- * offset (DST included). The stored zone stays listed even when this browser
- * does not list it under that name (an alias such as America/Montreal).
- */
 export function timeZoneOptions(
   current: string,
   now: Date = new Date(),
@@ -449,7 +432,6 @@ export function timeZoneOptions(
     }))
 }
 
-/** Whether saving `draft` would move the laboratory to another time zone. */
 export function timeZoneChanged(
   draft: Pick<OrganizationIsoDraft, 'timeZone'>,
   baseline: Pick<OrganizationIsoDraft, 'timeZone'>,

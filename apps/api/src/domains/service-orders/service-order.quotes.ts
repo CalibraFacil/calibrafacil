@@ -101,7 +101,6 @@ function parseDate(value: string | null | undefined) {
   return value ? new Date(value) : null;
 }
 
-/** The items with their warranty as a calendar day, read in the laboratory's zone. */
 async function quoteItemsWithDates(
   ctx: OrgContext,
   items: CreateQuoteInput["items"],

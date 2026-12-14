@@ -15,7 +15,6 @@ export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
   currency?: string | null;
   openedAt: Date | string;
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
   lab: {
     name: string;
@@ -100,7 +99,6 @@ export type ServiceOrderTagData = {
   patrimonyNumber?: string | null;
   openedAt: Date | string;
   qrCodeDataUrl?: string | null;
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
 };
 

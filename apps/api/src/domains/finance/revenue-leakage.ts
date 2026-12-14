@@ -68,7 +68,6 @@ function daysSinceCalendarDate(
 export function evaluateRevenueLeakage(
   input: RevenueLeakageInput,
   now: Date,
-  /** The laboratory's IANA time zone (the day each anchor falls on). */
   timeZone?: string,
 ): RevenueLeakageClass[] {
   const classes: RevenueLeakageClass[] = [];

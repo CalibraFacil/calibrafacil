@@ -424,7 +424,6 @@ export async function loadCustomerActiveCommercialAgreement(
   // Reads only: any executor with `select` (an org-bound transaction handle).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<ActiveCommercialAgreementSummary | null> {
-  // The laboratory's today: the effective dates are calendar days.
   const now = labToday(
     new Date(),
     await readLabTimeZone(executor, organizationId),

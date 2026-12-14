@@ -547,10 +547,6 @@ mount(
             );
           }
 
-          // Parse dates if provided. The lab does NOT set the next-calibration date
-          // / interval — periodicity is the customer's decision (portal); any
-          // client-supplied `nextCalibrationDate` is ignored here (§7.8.4.3 + ILAC-G24).
-          // Calendar days ("2026-10-15"), read in the laboratory's zone.
           const lastCalibrationDate = input.lastCalibrationDate
             ? (calendarDateFromInput(
                 input.lastCalibrationDate,

@@ -84,10 +84,6 @@ mount(
       throw invalid("invalid_request", "Unidade inválida");
     }
 
-    // Candidate set: latest (non-superseded) approved certificates whose
-    // approval date falls in the requested window. Same timezone
-    // semantics as the /certificates list.
-    // The approval day in the certificate's own laboratory's zone.
     const approvedAtPortalDate = labDayOfInstantInRowZone(
       calibrationJob.approvedAt,
       calibrationJob.organizationId,

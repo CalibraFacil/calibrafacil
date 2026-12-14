@@ -108,7 +108,6 @@ function buildServiceOrderCommercialNotes(
 
 export function mapServiceOrderToSalePayload(
   payload: IntegrationServiceOrderPayload,
-  /** The laboratory's IANA time zone (the day the sale is dated on). */
   timeZone?: string,
 ): IntegrationSalePayload {
   const saleDate = getServiceOrderCommercialDate(payload, timeZone);

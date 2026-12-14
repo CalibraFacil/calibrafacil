@@ -365,7 +365,6 @@ mount(
             ...snapshots.map((snapshot) => snapshot.paymentTermDays),
             DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
           ) || DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS;
-        // A calendar day, read in the laboratory's zone.
         const dueDate =
           calendarDateFromInput(input.dueDate, memberTimeZone(member)) ??
           buildDefaultDueDate(paymentTermDays);

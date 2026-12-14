@@ -67,7 +67,6 @@ export const PublicCreateRequestSchema = CreateCalibrationRequestSchema.extend({
 
 export const UpdateRequestPublicSchema = z.object({
   observations: z.string().trim().max(2000).optional(),
-  /** A calendar day ("2026-10-15"); an ISO instant is read as the laboratory's day. */
   requestedDueDate: calendarDayInputSchema.nullable().optional(),
 });
 

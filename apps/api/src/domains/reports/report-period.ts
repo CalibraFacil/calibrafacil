@@ -11,7 +11,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function resolvePeriodRange(
   period: ReportPeriod,
   now = new Date(),
-  /** The laboratory's IANA time zone (where its month begins). */
   timeZone?: string,
 ) {
   if (period === "month") {

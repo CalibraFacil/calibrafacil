@@ -31,10 +31,6 @@ import { deriveRegulatedNextDate } from "./regulated-interval";
 export type AssetCalibrationAdvanceInput = {
   /** The job's calibration date (`performed_at` ?? approval time). */
   calibrationDate: Date | null;
-  /**
-   * The laboratory's IANA time zone: an instant is read as the laboratory day
-   * it fell on. Absent = the default zone.
-   */
   timeZone?: string;
   asset: {
     lastCalibrationDate: Date | null;
@@ -57,8 +53,6 @@ export function decideAssetCalibrationAdvance(
   input: AssetCalibrationAdvanceInput,
 ): AssetCalibrationAdvance | null {
   if (!input.calibrationDate) return null;
-  // The day the calibration was performed on in the laboratory: the columns
-  // are calendar days, and the next due date counts from that day.
   const calibrationDate = toCalendarDate(input.calibrationDate, input.timeZone);
 
   const { lastCalibrationDate, calibrationIntervalMonths } = input.asset;

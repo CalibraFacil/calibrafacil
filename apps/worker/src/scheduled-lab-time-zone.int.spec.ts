@@ -9,14 +9,8 @@ import {
   seedScheduledOrg,
 } from "../test/integration/seed-scheduled";
 
-// REQ-TZ-SWEEP: the compliance sweep reads TODAY in each laboratory's own zone
-// (`organization.time_zone`), not in São Paulo's. Two zones 25 hours apart
-// (UTC+14 and UTC−11) never share a calendar day, so the expectations hold at
-// any hour: a standard valid through Pago Pago's today is still valid there,
-// and already over in Kiritimati.
-
-const AHEAD = "Pacific/Kiritimati"; // UTC+14
-const BEHIND = "Pacific/Pago_Pago"; // UTC−11
+const AHEAD = "Pacific/Kiritimati";
+const BEHIND = "Pacific/Pago_Pago";
 
 function buildEnv() {
   const databaseUrl = process.env.DATABASE_URL;

@@ -103,7 +103,6 @@ describe("schema.ts and migrations 0116 and 0147 name the same calendar-date col
   function migratedColumns(): string[] {
     const timestamp =
       /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN "\2" = date_trunc\('day', "\2"\) THEN "\2"::date ELSE \(\("\2" AT TIME ZONE 'UTC'\) AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
-    // A timestamptz column: its UTC wall clock decides UTC midnight.
     const timestamptz =
       /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN \("\2" AT TIME ZONE 'UTC'\) = date_trunc\('day', "\2" AT TIME ZONE 'UTC'\) THEN \("\2" AT TIME ZONE 'UTC'\)::date ELSE \("\2" AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
     const sql = [
@@ -128,7 +127,6 @@ describe("schema.ts and migrations 0116 and 0147 name the same calendar-date col
         (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
       ),
     );
-    // 13 in 0116, 21 picked days in 0147.
     expect(migratedColumns()).toHaveLength(34);
   });
 

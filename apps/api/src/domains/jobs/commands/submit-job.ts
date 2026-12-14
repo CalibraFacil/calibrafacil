@@ -125,6 +125,7 @@ export type JobExecutionCommand = {
   actor: JobExecutionActor;
   jobId: number;
   organizationId: string;
+  timeZone?: string;
   /**
    * The units the caller may act in; `null` is organization-wide (an API key
    * has no unit scope). Never a client-supplied value.
@@ -472,6 +473,7 @@ async function runJobExecutionIn(
     const judgeInput = {
       standardIds: snapshotStandardIds(nextStandardsSnapshot),
       organizationId,
+      timeZone: command.timeZone,
       unitScope:
         isDesktop && command.unitScope
           ? buildUnitScopeCondition(referenceStandard.unitId, command.unitScope)

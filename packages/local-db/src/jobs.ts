@@ -106,7 +106,6 @@ export function listLocalJobs(
 ): LocalJobsListData {
   const page = Math.max(1, input.page);
   const limit = Math.max(1, Math.min(input.limit, 100));
-  // Overdue in the laboratory's own zone (from its bootstrap snapshot).
   const timeZone = readLocalLabTimeZone(database);
   const now = new Date();
   const offset = (page - 1) * limit;

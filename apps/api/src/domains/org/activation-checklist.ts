@@ -96,7 +96,6 @@ async function buildActivationChecklist(
     .from(organization)
     .where(eq(organization.id, organizationId))
     .limit(1);
-  // A standard still valid today, in the laboratory's own calendar.
   const today = labToday(new Date(), resolveLabTimeZone(org?.timeZone));
 
   const [

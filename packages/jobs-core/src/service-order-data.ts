@@ -191,7 +191,6 @@ async function buildServiceOrderDocumentData(
     serviceOrderNumber: row.service_order_number,
     currency: row.currency,
     openedAt: row.opened_at,
-    // The laboratory's zone: every moment on the document is shown in it.
     timeZone: resolveLabTimeZone(row.lab_time_zone),
     intakeType: row.intake_type,
     isExternalService: row.is_external_service ?? false,

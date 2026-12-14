@@ -125,7 +125,6 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
       decision,
       rationale: rationale.trim(),
       suspectProductShipped: suspectShipped,
-      // Calendar days travel as the day ("2026-10-15").
       affectedPeriodStart: periodStart.trim() || undefined,
       affectedPeriodEnd: periodEnd.trim() || undefined,
       // The schema requires an answer when suspect product was shipped — the

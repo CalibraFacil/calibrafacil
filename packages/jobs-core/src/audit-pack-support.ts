@@ -114,7 +114,6 @@ export function renderAuditPackIndexHtml(params: {
   certificates: AuditPackCertificateRow[];
   verificationBaseUrl: string;
   showUnit: boolean;
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
 }): string {
   const rows = params.certificates
@@ -193,7 +192,6 @@ export function buildAuditPackReadme(params: {
   certificateCount: number;
   missingCount: number;
   include: AuditPackParams["include"];
-  /** The laboratory's IANA time zone; the default zone when absent. */
   timeZone?: string;
 }): string {
   const lines = [

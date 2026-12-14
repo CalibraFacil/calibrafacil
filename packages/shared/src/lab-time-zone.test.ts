@@ -27,10 +27,8 @@ import {
 } from "./format";
 
 const SAO_PAULO = "America/Sao_Paulo";
-// Montreal's IANA name is an alias of America/Toronto (same rules).
 const MONTREAL = "America/Toronto";
 const UTC = "UTC";
-// +05:30 all year, no DST: a zone whose offset is not a whole hour.
 const KOLKATA = "Asia/Kolkata";
 
 afterEach(() => {
@@ -96,7 +94,6 @@ describe("the laboratory's time zone", () => {
 });
 
 describe("formatInstant across zones", () => {
-  // 01:30 UTC on 3 October.
   const instant = "2026-10-03T01:30:00.000Z";
 
   it.each([
@@ -133,7 +130,6 @@ describe("formatInstant across zones", () => {
 
 describe("which day an instant belongs to", () => {
   it("is the laboratory's day in its zone", () => {
-    // 22:30 in Montreal on 15 October is already the 16th in UTC and Kolkata.
     const lateEvening = new Date("2026-10-16T02:30:00.000Z");
     expect(labCalendarDayKey(lateEvening, SAO_PAULO)).toBe("2026-10-15");
     expect(labCalendarDayKey(lateEvening, MONTREAL)).toBe("2026-10-15");
@@ -142,7 +138,6 @@ describe("which day an instant belongs to", () => {
   });
 
   it("changes at Montreal's midnight on the days DST starts and ends", () => {
-    // 7 March is still EST (−05:00); 1 November begins in EDT (−04:00).
     expect(
       labCalendarDayKey(new Date("2026-03-08T04:59:00.000Z"), MONTREAL),
     ).toBe("2026-03-07");
@@ -179,7 +174,6 @@ describe("which day an instant belongs to", () => {
     expect(startOfLabDay(2026, 10, 3, SAO_PAULO).toISOString()).toBe(
       "2026-10-03T03:00:00.000Z",
     );
-    // The 25-hour day when DST ends.
     expect(
       endOfLabDayOf(
         new Date("2026-11-01T12:00:00.000Z"),
@@ -201,7 +195,6 @@ describe("which day an instant belongs to", () => {
   });
 
   it("finds the first minute of a day whose midnight DST skips (São Paulo, 4 November 2018)", () => {
-    // Brazil's last DST began at 00:00 on 4 November 2018: the day starts at 01:00 (03:00Z).
     expect(startOfLabDay(2018, 11, 4, SAO_PAULO).toISOString()).toBe(
       "2018-11-04T03:00:00.000Z",
     );
@@ -227,7 +220,6 @@ describe("date-only values (Postgres `date` columns)", () => {
   );
 
   it("any other instant names its day in the laboratory's zone (a date picker's local midnight)", () => {
-    // Local midnight of 15 October, as each zone's picker stores it.
     expect(
       getDateOnlyDay(new Date("2026-10-15T04:00:00.000Z"), MONTREAL),
     ).toEqual({ year: 2026, month: 10, day: 15 });
@@ -239,7 +231,6 @@ describe("date-only values (Postgres `date` columns)", () => {
         timeZone: SAO_PAULO,
       }),
     ).toBe("15/10/2026");
-    // Local noon reads the same day in Montreal.
     expect(
       formatCalendarDate("2026-10-15T16:00:00.000Z", "date", {
         timeZone: MONTREAL,
@@ -255,8 +246,6 @@ describe("date-only values (Postgres `date` columns)", () => {
 });
 
 describe("today, overdue and day counts", () => {
-  // 22:30 on 15 October in Montreal, 23:30 in São Paulo, already the 16th in
-  // UTC and in Kolkata.
   const now = new Date("2026-10-16T02:30:00.000Z");
   const dueOn15 = new Date("2026-10-15T00:00:00.000Z");
 

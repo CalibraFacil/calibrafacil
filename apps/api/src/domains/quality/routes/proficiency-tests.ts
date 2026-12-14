@@ -101,10 +101,6 @@ function overallStatusFromResults(results: PtResultPoint[]): PtOverallStatus {
   return "satisfactory";
 }
 
-/**
- * A calendar date (UTC midnight) `months` later, clamped to the last day of a
- * shorter month; zone-proof (it never reads the process's zone).
- */
 function addCalendarMonths(day: Date, months: number): Date {
   const absolute = day.getUTCMonth() + months;
   const year = day.getUTCFullYear() + Math.floor(absolute / 12);
@@ -113,7 +109,6 @@ function addCalendarMonths(day: Date, months: number): Date {
   return new Date(Date.UTC(year, month, Math.min(day.getUTCDate(), lastDay)));
 }
 
-/** The next PT due DAY: the laboratory day of the last satisfactory one + the frequency. */
 function nextPtDueDay(
   lastSatisfactoryAt: Date,
   frequencyMonths: number,
@@ -290,8 +285,6 @@ mount(
       for (const row of rows) {
         byStatus[row.overallStatus] = row.total;
       }
-      // next_due_at is a calendar day: overdue once the laboratory's day is
-      // past it, due soon within three months of today.
       const timeZone = memberTimeZone(member);
       const today = labToday(new Date(), timeZone);
       const soon = addCalendarMonths(today, 3);
@@ -361,7 +354,6 @@ mount(
         ? null
         : resolveAccessibleUnitContext(member, input.unitId).unitId;
 
-    // The day of the last satisfactory round (a calendar day from the form).
     const lastSatisfactoryAt = calendarDateFromInput(
       input.lastSatisfactoryAt,
       memberTimeZone(member),
@@ -626,7 +618,6 @@ mount(
             scopePart: input.scopePart,
             metrologyKind: input.metrologyKind ?? null,
             standardId: input.standardId ?? null,
-            // Calendar days, read in the laboratory's zone.
             registrationDate: calendarDateFromInput(
               input.registrationDate,
               memberTimeZone(member),

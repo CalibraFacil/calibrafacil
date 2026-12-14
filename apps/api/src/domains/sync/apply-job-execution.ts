@@ -1,4 +1,5 @@
 import { orgDb } from "../../lib/org-db";
+import { memberTimeZone } from "../../middleware/permission";
 import { toRecord } from "@calibra-facil/shared/record";
 import { desktopEventCarriesCalibrationRecordRule } from "@calibra-facil/schemas";
 import {
@@ -123,6 +124,7 @@ export async function applyLocalJobExecution(
     },
     jobId: remoteEntityId,
     organizationId: input.memberData.organizationId,
+    timeZone: memberTimeZone(input.memberData),
     unitScope: input.memberData,
     data: nextData,
     // What the desktop computed: never stored, only recorded.

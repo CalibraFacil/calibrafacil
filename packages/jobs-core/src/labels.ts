@@ -49,9 +49,6 @@ async function fetchLabelData(
       cj.verification_token,
       o.name as lab_name,
       a.tag as asset_tag,
-      -- The certificate's zone: the one frozen with its input (none on an input
-      -- frozen before the setting existed: the default zone), else the
-      -- laboratory's current zone.
       CASE
         WHEN ci.id IS NOT NULL THEN ci.input->'job'->'lab'->>'timeZone'
         ELSE o.time_zone

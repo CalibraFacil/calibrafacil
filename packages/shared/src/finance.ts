@@ -972,13 +972,6 @@ export function calculateFinancialDueDate(
   return dueDate;
 }
 
-/**
- * The due date a billing document is issued with. A due date is a calendar
- * day: the negotiated one stands when it is AFTER the issue day in the
- * laboratory (its zone, `timeZone`); otherwise (today, past, or none) the default terms
- * apply. Comparing instants instead replaced "tomorrow in the lab" between
- * 21:00 and 24:00, when the UTC day is already tomorrow.
- */
 export function resolveIssuedDueDate(
   existingDueDate: Date | null | undefined,
   issueDate: Date,

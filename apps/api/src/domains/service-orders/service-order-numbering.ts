@@ -138,7 +138,6 @@ export async function generateServiceOrderNumber(
     throw new Error("Unidade nao encontrada");
   }
 
-  // The laboratory's year, in its own zone.
   const { year } = getLabCalendarDay(
     context.generatedAt,
     await readLabTimeZone(tx, context.organizationId),

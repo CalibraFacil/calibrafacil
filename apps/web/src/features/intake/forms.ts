@@ -58,7 +58,6 @@ export function buildRejectPayload(
   return { ok: true, payload: parsed.data }
 }
 
-/** Noon of a calendar day: the visit's scheduled moment (an instant). */
 function noonIso(day: string): string {
   return new Date(`${day}T12:00:00`).toISOString()
 }
@@ -83,7 +82,6 @@ export function buildConvertPayload(
       itemId: line.itemId,
       serviceId: line.serviceId,
       technicianId: undefined,
-      // A calendar day travels as the day ("2026-10-15").
       dueDate: dueDate || undefined,
     })),
     visit:

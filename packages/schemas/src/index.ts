@@ -2048,7 +2048,6 @@ export const AccreditedScopeLineSchema = z
     // preserve the stored value instead of silently resetting it to 2.
     coverageFactor: z.number().positive().optional(),
     description: z.string().max(500).nullable().optional(),
-    // Calendar days ("2026-10-15").
     validFrom: calendarDayInputSchema.nullable().optional(),
     validUntil: calendarDayInputSchema.nullable().optional(),
   })

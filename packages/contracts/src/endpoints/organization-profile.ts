@@ -5,13 +5,6 @@ import { UpdateOrganizationProfileSchema } from "@calibra-facil/schemas";
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-/**
- * The laboratory profile: CNPJ, accreditation claim, address, contacts, the
- * technical manager and the time zone. Written only here (admin or owner). The response schema
- * is the wire body of `apps/api/src/domains/org/routes/organization-profile.ts`.
- * Cloud-only.
- */
-
 /** The laboratory profile as `PATCH /api/organization/profile` answers it. */
 export const organizationProfileResponseSchema = z.object({
   cnpj: nullableString,
@@ -35,7 +28,6 @@ export const organizationProfileResponseSchema = z.object({
   website: nullableString,
   technicalManagerName: nullableString,
   technicalManagerTitle: nullableString,
-  /** The laboratory's IANA time zone (the API always sends it). */
   timeZone: z.string().optional(),
 });
 export type OrganizationProfileResponse = z.infer<

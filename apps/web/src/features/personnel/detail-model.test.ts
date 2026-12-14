@@ -77,7 +77,6 @@ describe('personnel detail model', () => {
       type: 'internal',
       provider: 'SENAI',
       description: 'Conteudo',
-      // A calendar day travels as the day itself.
       startDate: '2026-05-20',
       endDate: undefined,
     })

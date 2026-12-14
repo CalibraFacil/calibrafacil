@@ -258,7 +258,6 @@ mount(
       cmcB: input.cmcType === "linear" ? (input.cmcB ?? null) : null,
       cmcUnit: input.cmcUnit,
       description: input.description ?? null,
-      // Calendar days, read in the laboratory's zone.
       validFrom: calendarDateFromInput(
         input.validFrom,
         memberTimeZone(memberData),

@@ -11,11 +11,6 @@ import {
 } from "./index";
 import { readLocalLabTimeZone } from "./tenant-snapshot";
 
-// REQ-TZ-OFFLINE: the desktop reads "today" and overdue in the laboratory's
-// own zone, which the cloud's bootstrap carries (`organization.timeZone`) and
-// the local snapshot keeps, so an offline Auckland laboratory flips "overdue"
-// at Auckland's midnight, not São Paulo's.
-
 const tempDirectories: string[] = [];
 
 afterEach(() => {
@@ -102,9 +97,7 @@ describe("the laboratory's zone offline (REQ-TZ-OFFLINE)", () => {
 
   it("flips a job overdue at the laboratory's midnight (Auckland, UTC+13 in October)", () => {
     const auckland = databaseFor("Pacific/Auckland");
-    // 23:30 on the 15th in Auckland.
     expect(overdueAt(auckland, "2026-10-15T10:30:00.000Z")).toBe(false);
-    // 00:10 on the 16th in Auckland (still the 15th in São Paulo).
     expect(overdueAt(auckland, "2026-10-15T11:10:00.000Z")).toBe(true);
 
     const saoPaulo = databaseFor(undefined);
@@ -115,7 +108,6 @@ describe("the laboratory's zone offline (REQ-TZ-OFFLINE)", () => {
 
   it("flips it at Montreal's midnight for a Montreal laboratory", () => {
     const montreal = databaseFor("America/Toronto");
-    // 23:30 on the 15th in Montreal (EDT) is already the 16th in São Paulo.
     expect(overdueAt(montreal, "2026-10-16T03:30:00.000Z")).toBe(false);
     expect(overdueAt(montreal, "2026-10-16T04:10:00.000Z")).toBe(true);
     montreal.close();

@@ -1,40 +1,7 @@
-/**
- * Calendar dates: the days a value NAMES (a due date, a standard's next
- * calibration date, an accreditation bound), as opposed to the moments an event
- * happened.
- *
- * The columns that hold them are Postgres `date` columns. In memory a calendar
- * date stays a `Date` at exactly UTC midnight of the day it names, so
- * `.toISOString().slice(0, 10)` is that day in any zone. Values arrive in other
- * shapes (typed as UTC midnight, as local noon ~15:00Z, or generated with a time
- * of day), and ONE rule says which day each names:
- *
- *   an exact-UTC-midnight value names its UTC day; any other instant names its
- *   day in the laboratory's time zone.
- *
- * That rule is `getDateOnlyDay` below; `formatCalendarDate` (./format) renders
- * the day it names, and @calibra-facil/documents re-exports these helpers under
- * their historical names (`formatDateOnlyKey`, `formatLabDayKey`).
- */
-
-/**
- * The time zone a laboratory reads its calendar in until it chooses another
- * (Settings → Laboratório), and the zone of every record made before the
- * setting existed. Moments (when an order was opened, a calibration performed,
- * a document issued) are shown in the laboratory's zone, and the process's own
- * zone (UTC on a server, anything in a browser) never decides.
- */
 export const DEFAULT_LAB_TIME_ZONE = "America/Sao_Paulo";
 
-/**
- * The default laboratory zone under its historical name. Code that renders for
- * a given laboratory passes that laboratory's zone instead.
- */
 export const LAB_TIME_ZONE: typeof DEFAULT_LAB_TIME_ZONE = "America/Sao_Paulo";
 
-// An IANA name ("America/Toronto", "UTC", "Etc/GMT+5"): letters, digits and
-// `_ / + -`. Offsets ("+05:30") and anything with a quote never pass, so a
-// validated zone can be written into SQL as a literal.
 const TIME_ZONE_PATTERN = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
 let supportedZones: ReadonlySet<string> | null = null;
@@ -46,26 +13,15 @@ function runtimeTimeZones(): ReadonlySet<string> {
       ? Intl.supportedValuesOf("timeZone")
       : [],
   );
-  // Some runtimes (Node's ICU) leave UTC out of the list; every one supports it.
   zones.add("UTC");
   supportedZones = zones;
   return zones;
 }
 
-/**
- * The IANA time zones this runtime supports (`Intl.supportedValuesOf`), UTC
- * included, sorted: the choices the laboratory's zone setting offers.
- */
 export function supportedTimeZones(): string[] {
   return [...runtimeTimeZones()].sort();
 }
 
-/**
- * Whether `zone` is an IANA time zone this runtime supports: listed by
- * `Intl.supportedValuesOf("timeZone")`, or an alias the runtime resolves to a
- * listed zone (`America/Montreal` → `America/Toronto`, `Asia/Kolkata` ↔
- * `Asia/Calcutta`, which runtimes list under either name).
- */
 export function isSupportedTimeZone(zone: unknown): zone is string {
   if (typeof zone !== "string" || !TIME_ZONE_PATTERN.test(zone)) return false;
   const zones = runtimeTimeZones();
@@ -80,29 +36,16 @@ export function isSupportedTimeZone(zone: unknown): zone is string {
   }
 }
 
-/**
- * The zone to read a laboratory's calendar in: its stored zone when it is a
- * supported one, else {@link DEFAULT_LAB_TIME_ZONE} (a laboratory that never
- * chose, a record frozen before the setting existed).
- */
 export function resolveLabTimeZone(zone: string | null | undefined): string {
   return isSupportedTimeZone(zone) ? zone : DEFAULT_LAB_TIME_ZONE;
 }
 
 let activeLabTimeZone = DEFAULT_LAB_TIME_ZONE;
 
-/**
- * Makes `zone` the zone every helper here (and every formatter in ./format)
- * uses when it is not given one: the browser apps call it with the session's
- * laboratory, the way `setFormatLocale` sets the locale. An unsupported or
- * missing zone sets the default. The server never calls it: one process serves
- * every laboratory, so a server caller passes the laboratory's zone explicitly.
- */
 export function setLabTimeZone(zone: string | null | undefined): void {
   activeLabTimeZone = resolveLabTimeZone(zone);
 }
 
-/** The zone the helpers and formatters use when they are not given one. */
 export function labTimeZone(): string {
   return activeLabTimeZone;
 }
@@ -170,7 +113,6 @@ export function getLabCalendarDay(
   return { year, month, day };
 }
 
-/** The laboratory's calendar day of an instant: "2026-10-15". */
 export function labCalendarDayKey(
   instant: Date,
   timeZone: string = activeLabTimeZone,
@@ -188,11 +130,6 @@ export function startOfLabMonth(
   return startOfLabDay(year, month, 1, timeZone);
 }
 
-/**
- * The instant the laboratory's calendar day `year-month-day` begins: its 00:00,
- * or the first minute that exists when a DST change skips midnight. Offsets
- * need not be whole hours (Asia/Kolkata is +05:30, Asia/Kathmandu +05:45).
- */
 export function startOfLabDay(
   year: number,
   month: number,
@@ -202,8 +139,6 @@ export function startOfLabDay(
   const key = dayKey(year, month, day);
   const wallClockAsUtc = Date.UTC(year, month - 1, day);
   let instant = wallClockAsUtc;
-  // The zone's offset on that day, found by reading the guess back in the zone
-  // (a second pass settles days whose offset differs from the first guess's).
   for (let pass = 0; pass < 2; pass += 1) {
     const read = getLabClock(new Date(instant), timeZone);
     const readAsUtc = Date.UTC(
@@ -216,9 +151,6 @@ export function startOfLabDay(
     );
     instant = wallClockAsUtc - (readAsUtc - instant);
   }
-  // A day whose midnight does not exist can leave the guess on either side of
-  // the day's first minute. Every zone offset and DST change is a multiple of
-  // 15 minutes, so quarter-hour steps land on it exactly.
   const dayOf = (at: number) => labCalendarDayKey(new Date(at), timeZone);
   for (let step = 0; step < 200 && dayOf(instant) < key; step += 1) {
     instant += QUARTER_HOUR_MS;
@@ -233,7 +165,6 @@ export function startOfLabDay(
   return new Date(instant);
 }
 
-/** The last millisecond of the laboratory's calendar day of `instant`. */
 export function endOfLabDayOf(
   instant: Date,
   timeZone: string = activeLabTimeZone,
@@ -250,7 +181,6 @@ export function endOfLabDayOf(
   );
 }
 
-/** The instant the laboratory's calendar day of `instant` began. */
 export function startOfLabDayOf(
   instant: Date,
   timeZone: string = activeLabTimeZone,
@@ -268,14 +198,6 @@ function isUtcMidnight(date: Date): boolean {
   );
 }
 
-/**
- * The calendar day a stored calendar-date value names, as numbers (a standard's
- * calibration date, a due date, a visit day). These are typed into date fields
- * and stored at exactly UTC midnight, which read in Sao Paulo (or any zone
- * west of UTC) is the evening before, so an exact-UTC-midnight value names its
- * UTC day. Any other instant (a value stored at local noon, a date picker's
- * local midnight, or a real moment) names its day in the laboratory's zone.
- */
 export function getDateOnlyDay(
   value: Date,
   timeZone: string = activeLabTimeZone,
@@ -339,7 +261,6 @@ function calendarDateOf(value: Date, timeZone: string): Date {
 
 const CALENDAR_DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Whether `value` is a calendar day as it travels: exactly "2026-10-15". */
 export function isCalendarDayKey(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -348,15 +269,6 @@ export function isCalendarDayKey(value: unknown): value is string {
   );
 }
 
-/**
- * A date-only value received from a client or another system (a due date, a
- * validity, a calibration day), as the calendar date it names (UTC midnight
- * of its day), ready for a `date` column. Clients send the day itself
- * ("2026-10-15"); an instant (an older client's local midnight or local noon,
- * a full ISO string) is read by the date-only rule in the laboratory's zone,
- * so it names the day the person picked wherever the laboratory is. Null for
- * an absent or unreadable value.
- */
 export function calendarDateFromInput(
   value: string | Date | null | undefined,
   timeZone: string = activeLabTimeZone,
@@ -373,12 +285,6 @@ export function calendarDateFromInput(
   return Number.isNaN(value.getTime()) ? null : calendarDateOf(value, timeZone);
 }
 
-/**
- * The first (`"start"`) or last (`"end"`, 23:59:59.999) instant of the
- * laboratory day a date-only input names: the bounds of a window over
- * instants (a recall over the certificates approved in a period). Null for an
- * absent or unreadable value.
- */
 export function labDayBound(
   value: string | Date | null | undefined,
   bound: "start" | "end",
@@ -405,12 +311,6 @@ export function labDayBound(
   );
 }
 
-/**
- * The day a date PICKER chose (a `Date` at local midnight, built from local
- * fields), as it must travel: "2026-10-15". `toISOString()` would send the
- * local midnight as an instant, which is the previous UTC day anywhere east of
- * UTC (Lisbon in summer, Berlin, Kolkata, Auckland). Undefined for no date.
- */
 export function pickedDayToCalendarDayKey(
   value: Date | null | undefined,
 ): string | undefined {
@@ -418,12 +318,6 @@ export function pickedDayToCalendarDayKey(
   return dayKey(value.getFullYear(), value.getMonth() + 1, value.getDate());
 }
 
-/**
- * The calendar date (UTC midnight of its day) a value names in `timeZone`:
- * an instant becomes the laboratory day it fell on, an exact-UTC-midnight
- * value stays as it is. Write this, not the instant, to a `date` column: the
- * column type can only read a bare instant in the default zone.
- */
 export function toCalendarDate(
   value: Date,
   timeZone: string = activeLabTimeZone,
@@ -431,11 +325,6 @@ export function toCalendarDate(
   return calendarDateOf(value, timeZone);
 }
 
-/**
- * `timeZone` as a SQL string literal ('America/Toronto'), for raw SQL. Throws
- * for anything that is not a supported zone, so nothing else can reach the
- * statement.
- */
 export function timeZoneSqlLiteral(timeZone: string): string {
   if (!isSupportedTimeZone(timeZone)) {
     throw new RangeError(`Unsupported time zone: ${String(timeZone)}`);
@@ -443,23 +332,10 @@ export function timeZoneSqlLiteral(timeZone: string): string {
   return `'${timeZone}'`;
 }
 
-/**
- * Today in a laboratory as a Postgres `date` expression, for raw SQL that
- * compares a calendar-date column with "today": the database clock runs in
- * UTC, so `now()`, `CURRENT_DATE` and `now() at time zone 'utc'` all name
- * tomorrow between 21:00 and 24:00 in Sao Paulo.
- *
- *   where due_date < (now() AT TIME ZONE 'America/Toronto')::date
- *
- * Add days with plain integers (`<expr> + 30`); subtract two dates for a day
- * count (`due_date - <expr>`). A sweep over every laboratory names each row's
- * own zone instead: `(now() AT TIME ZONE o.time_zone)::date`.
- */
 export function labTodaySql(timeZone: string): string {
   return `(now() AT TIME ZONE ${timeZoneSqlLiteral(timeZone)})::date`;
 }
 
-/** {@link labTodaySql} in the default zone (America/Sao_Paulo). */
 export const LAB_TODAY_SQL = labTodaySql(DEFAULT_LAB_TIME_ZONE);
 
 /** Today in the laboratory, as a calendar date (UTC midnight of its day). */
@@ -472,10 +348,6 @@ export function labToday(
   return today;
 }
 
-/**
- * A calendar date `days` days later (earlier when negative). The zone only
- * reads a value that is not at UTC midnight (see {@link getDateOnlyDay}).
- */
 export function addCalendarDays(
   date: Date,
   days: number,

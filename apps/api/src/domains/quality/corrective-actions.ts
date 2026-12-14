@@ -28,10 +28,6 @@ export type CreateCorrectiveActionRecordParams = {
   sourceReference?: string | null;
   title: string;
   description: string;
-  /**
-   * The day the problem was detected: a day key ("2026-10-15") from a client,
-   * or an instant (an NC's detection moment), read as the laboratory's day.
-   */
   detectionDate?: Date | string | null;
   type?: CorrectiveActionType;
   severity?: CorrectiveActionSeverity;
@@ -41,7 +37,6 @@ export type CreateCorrectiveActionRecordParams = {
   actionPlan?: string | null;
   preventiveMeasures?: string | null;
   responsibleId?: string | null;
-  /** The due day, as `detectionDate`. */
   dueDate?: Date | string | null;
   ipAddress?: string | null;
   /** Payload recorded in the audit-log "create" entry. */
@@ -62,8 +57,6 @@ export async function createCorrectiveActionRecord(
   params: CreateCorrectiveActionRecordParams,
   o: OrgDb,
 ): Promise<typeof correctiveAction.$inferSelect> {
-  // Both are calendar days (`date` columns): stored as the day they name in
-  // the laboratory, never as an instant the column would read in another zone.
   const timeZone = await readLabTimeZone(o, params.organizationId);
   const detectionDate = calendarDateFromInput(params.detectionDate, timeZone);
   const dueDate = calendarDateFromInput(params.dueDate, timeZone);

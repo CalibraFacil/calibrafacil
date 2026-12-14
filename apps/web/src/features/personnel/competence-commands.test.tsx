@@ -89,7 +89,6 @@ describe('EvaluationDialog', () => {
     expect(onSubmit).toHaveBeenLastCalledWith(
       expect.objectContaining({
         passed: true,
-        // A calendar day travels as the day picked.
         expiresAt: '2026-12-20',
       }),
     )

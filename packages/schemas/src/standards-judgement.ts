@@ -61,10 +61,6 @@ export type StandardsJudgementInput = {
    * is back-dated; a draft save is advisory and does not. Default: true.
    */
   requireBackdateReason?: boolean;
-  /**
-   * The laboratory's IANA time zone: the day the work was performed on, and
-   * today. The active zone when absent (the server always passes it).
-   */
   timeZone?: string;
 };
 

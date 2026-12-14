@@ -146,12 +146,6 @@ export async function applyCreateLocalAsset(
     };
   }
 
-  // The desktop never authors `nextCalibrationDate` — the calibration interval /
-  // next-cal date is the customer's decision, set in the portal (§7.8.4.3 +
-  // ILAC-G24); the field is not in the schema, so a desktop-sent value is
-  // stripped and a freshly created asset lands with no next-cal date.
-  // Calendar days, read in the laboratory's zone (a desktop day key, or an
-  // older desktop's local-midnight instant).
   const labZone = memberTimeZone(input.memberData);
   const lastCalibrationDate = calendarDateFromInput(
     values.lastCalibrationDate,

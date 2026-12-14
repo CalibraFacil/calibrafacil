@@ -54,10 +54,6 @@ export type CreateTrainingRecordDraft = {
   endDate: string
 }
 
-/**
- * A competence or training day (a `date`: the expiry, the training's start
- * and end), or the qualification moment, on the laboratory's day.
- */
 export function formatCompetenceDate(dateString: string | null | undefined) {
   return formatCalendarDate(dateString, 'date', { empty: '-' })
 }
@@ -69,9 +65,6 @@ export function getTodayDateInputValue(now = new Date()) {
   return `${year}-${month}-${day}`
 }
 
-// A date field ("2026-05-20") names a calendar day and travels as that day:
-// the API stores it in a `date` column. Local midnight would be the previous
-// UTC day anywhere east of UTC (Lisbon, Berlin, Kolkata, Auckland).
 function toISOStringFromDateInput(value: string) {
   return value.trim()
 }

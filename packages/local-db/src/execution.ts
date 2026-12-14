@@ -620,7 +620,6 @@ export function judgeLocalStandards(
       backdateReason: input.backdateReason,
       mode: input.mode ?? "desktop_explicit",
       requireBackdateReason: input.requireBackdateReason,
-      // In the laboratory's zone, from its bootstrap snapshot.
       timeZone: readLocalLabTimeZone(database),
     },
     localStandardFacts(loadLocalStandardRows(database, input.standardIds)),

@@ -456,13 +456,6 @@ function buildResultTables(
 
 // ── standards, uncertainty statement, signatory ─────────────────────────────
 
-/**
- * The zone the certificate's dates are written in: the laboratory's zone as
- * frozen with the certificate input at approval (`job.lab.timeZone`). An input
- * frozen before the setting existed has none and was issued in the default
- * zone (America/Sao_Paulo), so it re-renders exactly as issued; a later change
- * of the laboratory's zone never reaches an approved certificate.
- */
 function certificateTimeZone(job: CertificateJobData): string {
   return resolveLabTimeZone(job.lab.timeZone);
 }

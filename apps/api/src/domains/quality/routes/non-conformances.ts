@@ -893,7 +893,6 @@ mount(
           deviationMagnitude: input.deviationMagnitude ?? null,
           customerTolerance: input.customerTolerance ?? null,
           toleranceUnit: input.toleranceUnit ?? null,
-          // Calendar days, read in the laboratory's zone.
           affectedFrom: calendarDateFromInput(
             input.affectedFrom,
             memberTimeZone(member),
