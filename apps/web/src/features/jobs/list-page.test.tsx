@@ -9,6 +9,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -68,6 +69,9 @@ vi.mock('@/utils/api', () => ({
   calibraApi: {
     jobs: { list: listMock, get: getMock },
     dashboard: { getStats: statsMock },
+    listViews: {
+      list: () => Promise.resolve({ data: [], canManageLabViews: false }),
+    },
   },
 }))
 
@@ -207,7 +211,9 @@ describe('jobs list page states', () => {
     listMock.mockResolvedValue(page([], 1, 0))
     renderPage('?query=zzz')
 
-    expect(await screen.findByText('Nenhum resultado')).toBeTruthy()
+    expect(
+      await screen.findByText('Nenhuma calibração com estes filtros'),
+    ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeTruthy()
     cleanup()
 
@@ -350,9 +356,12 @@ describe('jobs list page states', () => {
     const chips = screen.getByRole('group', { name: 'Filtros aplicados' })
     expect(chips.textContent).toContain('Atribuídas a mim')
     expect(chips.textContent).toContain('Atrasadas')
+    expect(
+      screen.getByRole('group', { name: 'Filtro: Prazo é Atrasadas' }),
+    ).toBeTruthy()
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Atribuídas a mim: remover filtro' }),
+      screen.getByRole('button', { name: 'Remover filtro Técnico' }),
     )
     await waitFor(() =>
       expect(urlUpdates.at(-1)?.searchParams.has('technician')).toBe(false),
@@ -379,5 +388,59 @@ describe('jobs list page states', () => {
     expect(getMock).toHaveBeenCalledWith({
       params: { id: 'CAL-2026-0007' },
     })
+  })
+
+  it('groups the loaded rows by status under headers with their count', async () => {
+    dashboard.current = ORG
+    listMock.mockResolvedValue(
+      page(
+        [
+          { ...job(1), status: 'REVIEW' },
+          { ...job(2), status: 'DRAFT' },
+          { ...job(3), status: 'REVIEW' },
+        ],
+        1,
+        3,
+      ),
+    )
+    renderPage('?grouping=status')
+    const review = await screen.findByRole('button', { name: /Em revisão\s*2/ })
+    expect(review.getAttribute('aria-expanded')).toBe('true')
+    expect(sentQueries().some((query) => query.limit === 100)).toBe(true)
+    fireEvent.click(review)
+    await waitFor(() =>
+      expect(screen.queryAllByText('Balança 1')).toHaveLength(0),
+    )
+  })
+
+  it('x selects the focused row; the bar offers assignment only for the open ones', async () => {
+    dashboard.current = ORG
+    listMock.mockResolvedValue(
+      page([{ ...job(1), status: 'APPROVED' }, job(2)], 1, 2),
+    )
+    renderPage()
+    const [cell] = await screen.findAllByText('Balança 1')
+    const first = cell?.closest('tr')
+    if (!first) throw new Error('row not found')
+    fireEvent.keyDown(first, { key: 'x' })
+    const bar = await screen.findByRole('toolbar', { name: 'Ações na seleção' })
+    expect(bar.textContent).toContain('1 selecionada')
+    expect(
+      within(bar).getByRole('button', { name: /Atribuir técnico/ }),
+    ).toHaveProperty('disabled', true)
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Selecionar CAL-2026-0002' }),
+    )
+    expect(
+      await within(bar).findByRole('button', {
+        name: 'Atribuir técnico (1 de 2)',
+      }),
+    ).toHaveProperty('disabled', false)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('toolbar', { name: 'Ações na seleção' }),
+      ).toBeNull(),
+    )
   })
 })

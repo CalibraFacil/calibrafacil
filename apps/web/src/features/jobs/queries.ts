@@ -32,7 +32,7 @@ async function fetchJobsList(input: JobsListQueryInput): Promise<JobsListData> {
   return calibraApi.jobs.list({
     query: {
       page: input.page,
-      limit: JOBS_LIST_LIMIT,
+      limit: input.limit ?? JOBS_LIST_LIMIT,
       query: input.search || undefined,
       status: input.statusFilter || undefined,
       overdue: input.due === 'overdue' ? true : undefined,

@@ -12,6 +12,7 @@ export function useJobsListData({
   statusFilter,
   due,
   technicianId,
+  limit,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
@@ -20,6 +21,7 @@ export function useJobsListData({
   statusFilter: JobsListStatus | ''
   due?: JobsListDue | ''
   technicianId?: string
+  limit?: number
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'
   const queryInput = useMemo(
@@ -30,8 +32,9 @@ export function useJobsListData({
       statusFilter,
       ...(due ? { due } : {}),
       ...(technicianId ? { technicianId } : {}),
+      ...(limit ? { limit } : {}),
     }),
-    [organizationId, page, search, statusFilter, due, technicianId],
+    [organizationId, page, search, statusFilter, due, technicianId, limit],
   )
 
   return useQuery({

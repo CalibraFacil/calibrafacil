@@ -250,7 +250,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
       <TwoLineCell
         primary={
           <span className="flex items-center gap-1.5">
-            <JobStatusBadge status={row.original.status} />
+            <JobStatusBadge status={row.original.status} appearance="plain" />
             <SyncStateBadge syncState={row.original.syncState} />
           </span>
         }

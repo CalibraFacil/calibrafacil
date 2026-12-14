@@ -31,14 +31,18 @@ function LoadingDots() {
 
 export function JobStatusBadge({
   status,
+  appearance = 'pill',
   className,
 }: {
   status: JobStatus
+  appearance?: 'pill' | 'plain'
   className?: string
 }) {
   if (status !== 'GENERATING_PDF') {
     return (
       <StatusBadge
+        appearance={appearance}
+        glyph={JOB_STATUS.glyph(status)}
         tone={JOB_STATUS.tone(status)}
         description={STATUS_HELP.job[status]}
         className={className}
@@ -49,6 +53,8 @@ export function JobStatusBadge({
   }
   return (
     <StatusBadge
+      appearance={appearance}
+      glyph={JOB_STATUS.glyph(status)}
       tone={JOB_STATUS.tone(status)}
       description={STATUS_HELP.job[status]}
       descriptionLabel={JOB_STATUS.label(status)}
