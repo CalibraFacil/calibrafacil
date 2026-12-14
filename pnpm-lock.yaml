@@ -159,6 +159,9 @@ importers:
       '@calibra-facil/email-sender':
         specifier: workspace:^
         version: link:../../packages/email-sender
+      '@calibra-facil/instrument-catalog':
+        specifier: workspace:^
+        version: link:../../packages/instrument-catalog
       '@calibra-facil/interval-analysis':
         specifier: workspace:^
         version: link:../../packages/interval-analysis
@@ -624,6 +627,9 @@ importers:
       '@calibra-facil/i18n':
         specifier: workspace:^
         version: link:../../packages/i18n
+      '@calibra-facil/instrument-catalog':
+        specifier: workspace:^
+        version: link:../../packages/instrument-catalog
       '@calibra-facil/label-rendering':
         specifier: workspace:^
         version: link:../../packages/label-rendering
@@ -799,6 +805,9 @@ importers:
       '@calibra-facil/db':
         specifier: workspace:^
         version: link:../../packages/db
+      '@calibra-facil/instrument-catalog':
+        specifier: workspace:^
+        version: link:../../packages/instrument-catalog
       '@calibra-facil/jobs-core':
         specifier: workspace:^
         version: link:../../packages/jobs-core
@@ -1241,6 +1250,9 @@ importers:
       '@calibra-facil/email-sender':
         specifier: workspace:^
         version: link:../email-sender
+      '@calibra-facil/instrument-catalog':
+        specifier: workspace:^
+        version: link:../instrument-catalog
       '@calibra-facil/interval-analysis':
         specifier: workspace:^
         version: link:../interval-analysis
@@ -1268,6 +1280,9 @@ importers:
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
       pg:
         specifier: ^8.21.0
         version: 8.21.0

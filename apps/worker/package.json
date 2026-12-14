@@ -17,6 +17,7 @@
     "@calibra-facil/certificate-data": "workspace:^",
     "@calibra-facil/config": "workspace:^",
     "@calibra-facil/db": "workspace:^",
+    "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/jobs-core": "workspace:^",
     "@calibra-facil/notifications": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",

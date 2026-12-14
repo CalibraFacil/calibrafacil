@@ -1,6 +1,7 @@
 import { flushWorkerErrorReporter, reportWorkerError } from "./observability";
 import { processSpcRecompute } from "./spc-recompute";
 import { processEmailDomainHealth } from "./email-domain-health";
+import { processInstrumentCatalogSync } from "./instrument-catalog-sync";
 import { processIntegrationSync } from "./integrations.js";
 import {
   backgroundJobType,
@@ -55,6 +56,8 @@ async function processBackgroundJobUnreported(
       return processSpcRecompute();
     case "EMAIL_DOMAIN_HEALTH":
       return processEmailDomainHealth();
+    case "INSTRUMENT_CATALOG_SYNC":
+      return processInstrumentCatalogSync();
     case undefined:
     case "CERTIFICATE":
     case "LABEL":
