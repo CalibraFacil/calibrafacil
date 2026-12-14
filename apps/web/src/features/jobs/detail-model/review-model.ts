@@ -37,8 +37,8 @@ export function buildScopeComplianceWarnings(
       {
         key: 'scope-compliance-not-evaluated',
         message: usesSeal
-          ? t`O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.`
-          : t`O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.`,
+          ? t`O escopo da acreditação não pôde ser verificado automaticamente para esta calibração. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.`
+          : t`O escopo da acreditação não pôde ser verificado automaticamente para esta calibração. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar.`,
         severity: 'warning',
         status: 'warning',
       },
@@ -50,8 +50,8 @@ export function buildScopeComplianceWarnings(
       {
         key: 'scope-compliance-no-scope-lines',
         message: usesSeal
-          ? t`A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação.`
-          : t`A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação.`,
+          ? t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem o símbolo de acreditação.`
+          : t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem a acreditação.`,
         severity: 'warning',
         status: 'warning',
       },
@@ -66,8 +66,8 @@ export function buildScopeComplianceWarnings(
           {
             key: 'scope-compliance-partial',
             message: usesSeal
-              ? t`Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação.`
-              : t`Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação.`,
+              ? t`Parte dos pontos não pôde ser comparada ao escopo da acreditação. O certificado será emitido sem o símbolo de acreditação.`
+              : t`Parte dos pontos não pôde ser comparada ao escopo da acreditação. O certificado será emitido sem a acreditação.`,
             severity: 'warning' as const,
             status: 'warning' as const,
           },
@@ -101,8 +101,8 @@ export function buildScopeComplianceWarnings(
       key: 'scope-compliance',
       message:
         status === 'OUT_OF_SCOPE'
-          ? t`Ponto calibrado fora do escopo acreditado (CMC).`
-          : t`Incerteza reportada menor que a CMC do escopo acreditado.`,
+          ? t`Ponto calibrado fora do escopo da acreditação.`
+          : t`Incerteza reportada menor que a CMC: fora do escopo da acreditação.`,
       severity: 'warning',
       status: 'warning',
     },

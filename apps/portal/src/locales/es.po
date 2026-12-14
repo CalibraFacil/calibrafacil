@@ -2188,6 +2188,10 @@ msgstr "Fuera de tolerancia por período"
 msgid "Fora de tolerância por tipo de instrumento"
 msgstr "Fuera de tolerancia por tipo de instrumento"
 
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Fora do escopo da acreditação"
+msgstr "Fuera del alcance de la acreditación"
+
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Forma"
 msgstr "Forma"
@@ -2705,10 +2709,6 @@ msgstr "Aún no hay nada registrado. Solicite una calibración para enviar este 
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Não"
 msgstr "No"
-
-#: apps/portal/src/features/certificates/certificate-detail-view.tsx
-msgid "Não acreditada"
-msgstr "No acreditada"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Não confirmada"
@@ -4257,6 +4257,10 @@ msgstr "Seleccione al menos un contenido para el paquete."
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Selecione o período"
 msgstr "Seleccione el período"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Sem acreditação"
+msgstr "Sin acreditación"
 
 #: apps/portal/src/lib/calibration-status.ts
 msgid "Sem agenda"

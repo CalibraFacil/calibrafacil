@@ -9,10 +9,9 @@ export type JobApprovalState = {
 
 export function buildJobApprovalInput(
   envJustification: string,
-  scopeOverrideJustification = '',
+  outsideScopeConfirmed = false,
 ) {
   const environmentalJustification = envJustification.trim()
-  const scopeOverride = scopeOverrideJustification.trim()
 
   return {
     reason: 'Aprovado',
@@ -20,9 +19,18 @@ export function buildJobApprovalInput(
       environmentalJustification.length > 0
         ? environmentalJustification
         : undefined,
-    scopeOverrideJustification:
-      scopeOverride.length > 0 ? scopeOverride : undefined,
+    ...(outsideScopeConfirmed ? { outsideScopeConfirmed: true } : {}),
   }
+}
+
+export function needsOutsideScopeConfirmation(
+  verdict: string | null | undefined,
+): boolean {
+  return (
+    verdict === 'outside' ||
+    verdict === 'partly_outside' ||
+    verdict === 'unverified'
+  )
 }
 
 export function isJobApprovalBlockedByEnvironment(

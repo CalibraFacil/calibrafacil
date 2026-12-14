@@ -7,3 +7,16 @@ export function useLabAccreditationUsesSeal(): boolean {
     activeOrg ?? {}
   return accreditationUsesSeal(organization.accreditationBodyCode ?? null)
 }
+
+export function useLabAccreditationBodyCode(): string | null {
+  const { data: activeOrg } = useActiveOrganization()
+  const organization: { accreditationBodyCode?: string | null } =
+    activeOrg ?? {}
+  return organization.accreditationBodyCode ?? null
+}
+
+export function useLabAccreditationActive(): boolean {
+  const { data: activeOrg } = useActiveOrganization()
+  const organization: { accreditationActive?: boolean | null } = activeOrg ?? {}
+  return organization.accreditationActive === true
+}

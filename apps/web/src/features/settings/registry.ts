@@ -360,15 +360,18 @@ export const SETTINGS_PAGES: Record<
   },
   '/dashboard/settings/accredited-scope': {
     icon: BadgeCheckIcon,
-    description: msg`Linhas de CMC e a guarda de emissão`,
+    description: msg`Linhas de CMC que decidem o símbolo de acreditação`,
     keywords: ['cmc', msg`acreditação`, 'cgcre', msg`escopo`],
     settings: [
       {
-        anchor: 'guarda-de-emissao',
-        label: msg`Guarda de emissão`,
-        keywords: [msg`fora do escopo`, msg`bloquear`],
-        save: 'confirm',
-        regulated: true,
+        anchor: 'o-que-decide',
+        label: msg`O que decide o símbolo`,
+        keywords: [
+          msg`fora do escopo`,
+          msg`dentro do escopo`,
+          msg`sem acreditação`,
+        ],
+        save: 'action',
       },
       {
         anchor: 'linhas-de-escopo',

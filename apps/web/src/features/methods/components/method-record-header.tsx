@@ -23,12 +23,6 @@ export function MethodRecordHeader({
   if (method.assetTypeName) {
     identity.push({ key: 'type', node: method.assetTypeName })
   }
-  identity.push({
-    key: 'scope',
-    node: method.accreditedScope
-      ? t`Escopo acreditado (RBC)`
-      : t`Fora do escopo acreditado`,
-  })
 
   return (
     <RecordHeader

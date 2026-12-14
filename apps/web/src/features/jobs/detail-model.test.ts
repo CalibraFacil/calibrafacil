@@ -522,7 +522,7 @@ describe('buildScopeComplianceWarnings', () => {
       scopeComplianceStatus: 'OUT_OF_SCOPE',
     })
     expect(items).toHaveLength(1)
-    expect(items[0]?.message).toContain('fora do escopo acreditado')
+    expect(items[0]?.message).toContain('fora do escopo da acreditação')
   })
 
   it('appends scope warnings to quickAlertItems in the review model', () => {

@@ -55,10 +55,6 @@ function summaryOf(ref: RecordRef): RecordSummary {
           },
           { label: t`Tipo de instrumento`, value: method.assetTypeName ?? '—' },
           {
-            label: t`Escopo acreditado`,
-            value: method.accreditedScope ? t`Sim` : t`Não`,
-          },
-          {
             label: t`Compilado em`,
             value: formatInstant(method.methodCompiledAt ?? null, 'date-time', {
               empty: t`Não compilado`,

@@ -864,7 +864,9 @@ export function CertificateDetailView({
               <DetailsItem label={t`Acreditação`}>
                 {accredited
                   ? accreditationLabel(certificate.accreditation)
-                  : t`Não acreditada`}
+                  : certificate.accreditation.verdict === "not_accredited"
+                    ? t`Sem acreditação`
+                    : t`Fora do escopo da acreditação`}
               </DetailsItem>
               <DetailsItem label={t`Laboratório`}>
                 {certificate.labName}

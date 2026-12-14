@@ -116,8 +116,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     setEnvJustification,
     scopeViolationBlocked,
     setScopeViolationBlocked,
-    scopeOverrideJustification,
-    setScopeOverrideJustification,
+    outsideScopeConfirmed,
+    setOutsideScopeConfirmed,
   } = useJobDialogs()
 
   const refreshJob = useCallback(() => {
@@ -183,10 +183,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     mutationFn: async () => {
       return calibraApi.jobs.approve({
         params: { id: apiJobId },
-        body: buildJobApprovalInput(
-          envJustification,
-          scopeViolationBlocked ? scopeOverrideJustification : '',
-        ),
+        body: buildJobApprovalInput(envJustification, outsideScopeConfirmed),
       })
     },
     onSuccess: async () => {
@@ -590,8 +587,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         envJustification={envJustification}
         setEnvJustification={setEnvJustification}
         scopeViolationBlocked={scopeViolationBlocked}
-        scopeOverrideJustification={scopeOverrideJustification}
-        setScopeOverrideJustification={setScopeOverrideJustification}
+        outsideScopeConfirmed={outsideScopeConfirmed}
+        setOutsideScopeConfirmed={setOutsideScopeConfirmed}
         approveMutation={approveMutation}
         finalFocus={dialogFinalFocus}
       />

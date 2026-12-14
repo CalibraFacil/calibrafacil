@@ -2188,6 +2188,10 @@ msgstr "Out of tolerance by period"
 msgid "Fora de tolerância por tipo de instrumento"
 msgstr "Out of tolerance by instrument type"
 
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Fora do escopo da acreditação"
+msgstr "Outside the scope of accreditation"
+
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Forma"
 msgstr "Shape"
@@ -2705,10 +2709,6 @@ msgstr "Nothing recorded yet. Request a calibration to send this instrument to t
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Não"
 msgstr "No"
-
-#: apps/portal/src/features/certificates/certificate-detail-view.tsx
-msgid "Não acreditada"
-msgstr "Not accredited"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Não confirmada"
@@ -4257,6 +4257,10 @@ msgstr "Select at least one item of content for the package."
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Selecione o período"
 msgstr "Select the period"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Sem acreditação"
+msgstr "No accreditation"
 
 #: apps/portal/src/lib/calibration-status.ts
 msgid "Sem agenda"

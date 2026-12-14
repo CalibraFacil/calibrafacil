@@ -26,6 +26,9 @@ export interface ScopeLineFormState {
   description: string
   validFrom: Date | undefined
   validUntil: Date | undefined
+  assetTypeId: number | null
+  methodMode: 'all' | 'some'
+  methodRootIds: number[]
 }
 
 export const emptyScopeLineForm: ScopeLineFormState = {
@@ -40,6 +43,9 @@ export const emptyScopeLineForm: ScopeLineFormState = {
   description: '',
   validFrom: undefined,
   validUntil: undefined,
+  assetTypeId: null,
+  methodMode: 'all',
+  methodRootIds: [],
 }
 
 function numberFromForm(value: string): number | null {
@@ -99,6 +105,8 @@ export function buildScopeLinePayload(
     description: form.description.trim() || null,
     validFrom: form.validFrom ? format(form.validFrom, 'yyyy-MM-dd') : null,
     validUntil: form.validUntil ? format(form.validUntil, 'yyyy-MM-dd') : null,
+    assetTypeId: form.assetTypeId,
+    methodRootIds: form.methodMode === 'all' ? null : form.methodRootIds,
   }
 
   const parsed = AccreditedScopeLineSchema.safeParse(candidate)
@@ -132,7 +140,14 @@ export function scopeLineToFormState(
     description: line.description ?? '',
     validFrom: boundToPickerDate(line.validFrom),
     validUntil: boundToPickerDate(line.validUntil),
+    assetTypeId: line.assetTypeId,
+    methodMode: line.methodRootIds === null ? 'all' : 'some',
+    methodRootIds: line.methodRootIds ?? [],
   }
+}
+
+export function scopeLineCoversNoMethod(line: AccreditedScopeLine): boolean {
+  return line.methodRootIds !== null && line.methodRootIds.length === 0
 }
 
 export function formatCmcExpression(line: AccreditedScopeLine): string {
