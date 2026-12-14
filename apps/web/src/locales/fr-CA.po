@@ -31386,3 +31386,196 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (écart-type)"
+
+
+#: apps/web/src/features/command-palette/groups/preference-groups.tsx
+msgid "(atual)"
+msgstr "(actuel)"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
+msgstr "{count, plural, =0 {Aucune file vide} one {# file vide} other {# files vides}}"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "{label} copiado"
+msgstr "{label} copié"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "{unreadCount, plural, =0 {Nenhuma não lida} one {# não lida} other {# não lidas}}"
+msgstr "{unreadCount, plural, =0 {Aucune non lue} one {# non lue} other {# non lues}}"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "aba"
+msgstr "onglet"
+
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "abrir"
+msgstr "ouvrir"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Abrir caixa de entrada"
+msgstr "Ouvrir la boîte de réception"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Abrir registro"
+msgstr "Ouvrir l’enregistrement"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "atalho"
+msgstr "raccourci"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Avisos de calibrações, certificados e prazos do laboratório."
+msgstr "Avis sur les étalonnages, les certificats et les échéances du laboratoire."
+
+#: apps/web/src/app/shell/shortcuts-sheet.tsx
+msgid "Buscar atalhos"
+msgstr "Rechercher des raccourcis"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/shell/app-shell.tsx
+#: apps/web/src/app/shell/shortcuts.ts
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Caixa de entrada"
+msgstr "Boîte de réception"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "CGCRE/Inmetro"
+msgstr "CGCRE/Inmetro"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "compartilhar"
+msgstr "partager"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "copiar"
+msgstr "copier"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Copiar “{label}”"
+msgstr "Copier « {label} »"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Copiar link"
+msgstr "Copier le lien"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+msgstr "Données du symbole RBC/Inmetro. Hors de la période de validité, les certificats sont émis sans le symbole."
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Desafixar do painel"
+msgstr "Désépingler du panneau"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Escolha uma notificação na lista para lê-la aqui."
+msgstr "Choisissez une notification dans la liste pour la lire ici."
+
+#: apps/web/src/features/command-palette/command-palette.tsx
+msgid "Escolher o idioma…"
+msgstr "Choisir la langue…"
+
+#: apps/web/src/features/command-palette/command-palette.tsx
+msgid "Escolher o tema…"
+msgstr "Choisir le thème…"
+
+#: apps/web/src/features/command-palette/commands.ts
+msgid "Este registro"
+msgstr "Cet enregistrement"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "favorito"
+msgstr "favori"
+
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "fechar"
+msgstr "fermer"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "fixar"
+msgstr "épingler"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Fixar no painel"
+msgstr "Épingler dans le panneau"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "idioma língua language langue idioma"
+msgstr "langue language idioma língua"
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Informe o número de acreditação para concluir a ativação do selo."
+msgstr "Saisissez le numéro d’accréditation pour terminer l’activation du symbole."
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "janela"
+msgstr "fenêtre"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "Link copiado"
+msgstr "Lien copié"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "Mudar o idioma…"
+msgstr "Changer la langue…"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "Mudar o tema…"
+msgstr "Changer le thème…"
+
+#: apps/web/src/features/command-palette/palette-root.tsx
+msgid "navegar"
+msgstr "naviguer"
+
+#: apps/web/src/app/shell/shortcuts-sheet.tsx
+msgid "Nenhum atalho para “{query}”."
+msgstr "Aucun raccourci pour « {query} »."
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Nenhuma notificação selecionada"
+msgstr "Aucune notification sélectionnée"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Notificação anterior"
+msgstr "Notification précédente"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "notificações avisos ir abrir"
+msgstr "notifications avis aller ouvrir"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Órgão acreditador"
+msgstr "Organisme d’accréditation"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Página {page} de {totalPages}"
+msgstr "Page {page} sur {totalPages}"
+
+#: apps/web/src/features/command-palette/commands.ts
+msgid "Preferências"
+msgstr "Préférences"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Próxima notificação"
+msgstr "Notification suivante"
+
+#: apps/web/src/features/finance/contract-detail-page.tsx
+msgid "Real (BRL)"
+msgstr "Réal (BRL)"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "teclas teclado ajuda atalhos"
+msgstr "touches clavier aide raccourcis"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "tema claro escuro aparência cores"
+msgstr "thème clair sombre apparence couleurs"
+
+#: apps/web/src/features/command-palette/use-record-scope.tsx
+msgid "url"
+msgstr "url"
+
+#: apps/web/src/features/notifications/inbox-page.tsx
+msgid "Você já leu todas as notificações."
+msgstr "Vous avez lu toutes les notifications."

@@ -103,6 +103,7 @@ export function InboxPage({
   })
   const notifications = inbox.data?.data ?? []
   const pagination = inbox.data?.pagination
+  const totalPages = pagination?.totalPages ?? 1
   const [readHere, setReadHere] = useState<ReadonlySet<number>>(new Set())
 
   const refresh = () =>
@@ -273,7 +274,7 @@ export function InboxPage({
       {pagination && pagination.totalPages > 1 ? (
         <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
           <p className="text-muted-foreground text-xs tabular-nums">
-            {t`Página ${page} de ${pagination.totalPages}`}
+            {t`Página ${page} de ${totalPages}`}
           </p>
           <div className="flex gap-1">
             <Button
@@ -341,6 +342,7 @@ export function InboxPage({
                     id: 'unread',
                     tone: 'info',
                     label: plural(unreadCount, {
+                      0: 'Nenhuma não lida',
                       one: '# não lida',
                       other: '# não lidas',
                     }),

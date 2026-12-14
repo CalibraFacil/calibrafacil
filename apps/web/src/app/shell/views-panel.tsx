@@ -253,6 +253,7 @@ function FoldedQueues({
         />
         <span className="min-w-0 flex-1 truncate text-start">
           {plural(count, {
+            0: 'Nenhuma fila vazia',
             one: '# fila vazia',
             other: '# filas vazias',
           })}
