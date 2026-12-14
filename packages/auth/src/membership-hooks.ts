@@ -1,13 +1,16 @@
 import { tryGetCurrentAuthEndpointContext } from "@better-auth/core/context";
 import { APIError } from "better-auth/api";
-import { getDb } from "@calibra-facil/db";
+import { getDb, getSystemDb } from "@calibra-facil/db";
 import { forOrg } from "@calibra-facil/db/for-org";
 import {
   authorizedSignatory,
   authorizedSignatoryAuditLog,
   member,
+  organization as organizationTable,
   organizationEventLog,
+  ssoProvider,
 } from "@calibra-facil/db/schema";
+import { readAuthConfig } from "@calibra-facil/config";
 import { and, count, eq, inArray, isNull, ne } from "drizzle-orm";
 import { toRecord } from "@calibra-facil/shared/record";
 import {
@@ -19,6 +22,7 @@ import {
 export const MEMBERSHIP_ERRORS = {
   lastCalibrationApprover: "last_calibration_approver",
   clientOrganizationRole: "client_organization_role",
+  organizationSlugLocked: "organization_slug_locked",
 } as const;
 
 type OrganizationRef = { id: string } & Record<string, unknown>;
@@ -180,7 +184,41 @@ async function revokeSignatoryAuthorizations(
   });
 }
 
+async function slugIsLocked(organizationId: string): Promise<{
+  locked: boolean;
+  slug: string | null;
+}> {
+  const db = getSystemDb();
+  const [row] = await db
+    .select({ slug: organizationTable.slug })
+    .from(organizationTable)
+    .where(eq(organizationTable.id, organizationId))
+    .limit(1);
+  if (!row) return { locked: false, slug: null };
+  const [provider] = await db
+    .select({ providerId: ssoProvider.providerId })
+    .from(ssoProvider)
+    .where(eq(ssoProvider.organizationId, organizationId))
+    .limit(1);
+  const instanceSlug = readAuthConfig().ssoDefaultOrganization;
+  return {
+    locked: Boolean(provider) || row.slug === instanceSlug,
+    slug: row.slug,
+  };
+}
+
 export const membershipHooks = {
+  async beforeUpdateOrganization(data: {
+    organization: { slug?: string };
+    member: { organizationId: string };
+  }) {
+    const requested = data.organization.slug;
+    if (requested === undefined) return;
+    const current = await slugIsLocked(data.member.organizationId);
+    if (current.locked && requested !== current.slug) {
+      refuse(MEMBERSHIP_ERRORS.organizationSlugLocked);
+    }
+  },
   async beforeCreateInvitation(data: {
     invitation: { role: string };
     organization: OrganizationRef;
