@@ -617,6 +617,68 @@ describe("preparing the drafts", () => {
   });
 });
 
+describe("a competence date from 2027-01-01", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("REQ-NFSE-IBSCBS-GUARD: a note whose competence is in 2027 is not prepared, and the reason sends the lab to the national issuer and the link", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-04T13:00:00.000Z"));
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+
+    const refused = await call(lab, "/documents/prepare", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        servicePlace: "provider",
+        competenceDate: "2027-01-01",
+      },
+    });
+    expect(refused.status).toBe(422);
+    expect(
+      refused.body.details.blockers.map((b: { code: string }) => b.code),
+    ).toEqual(["competence_requires_ibscbs"]);
+    expect(refused.body.error).toContain("Emissor Nacional");
+    expect(await db.select().from(nfseDocument)).toEqual([]);
+
+    const december = await call(lab, "/documents/prepare", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        servicePlace: "provider",
+        competenceDate: "2026-12-31",
+      },
+    });
+    expect(december.status).toBe(200);
+  });
+
+  it("REQ-NFSE-IBSCBS-GUARD: a draft whose competence reached 2027 is not signed, and no number is spent", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const prepared = await prepare(lab, document.id);
+    const id: number = prepared.body.data[0].id;
+    const record = await recordOf(id);
+    await db
+      .update(nfseDocument)
+      .set({ dpsDraft: { ...record.dpsDraft, competenceDate: "2027-01-02" } })
+      .where(eq(nfseDocument.id, id));
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-04T13:00:00.000Z"));
+    const confirmed = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(confirmed.status).toBe(422);
+    expect(JSON.stringify(confirmed.body)).toContain("Vincular NFS-e");
+    expect((await recordOf(id)).status).toBe("DRAFT");
+    const [profile] = await db.select().from(nfseFiscalProfile);
+    expect(profile?.nextDpsNumber).toBe(5);
+    expect(await queuedIssueJobs()).toEqual([]);
+  });
+});
+
 describe("confirming a draft", () => {
   it("REQ-NFSE-CONFIRM: the declaration takes the next number, is signed with the wallet's certificate, stored and queued", async () => {
     const lab = await seedIssuingLab();
