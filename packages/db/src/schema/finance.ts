@@ -421,6 +421,10 @@ export const commercialAgreement = pgTable(
   "commercial_agreement",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "restrict" }),

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -37,6 +38,10 @@ export const customer = pgTable(
   "customer",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     name: text("name").notNull(),
     tradeName: text("trade_name"),
     taxId: text("tax_id"),
@@ -74,6 +79,10 @@ export const customerGroup = pgTable(
   "customer_group",
   {
     id: serial("id").primaryKey(),
+    publicId: text("public_id")
+      .notNull()
+      .unique()
+      .default(sql`gen_random_uuid()`),
     name: text("name").notNull(),
     authOrganizationId: text("auth_organization_id")
       .notNull()
