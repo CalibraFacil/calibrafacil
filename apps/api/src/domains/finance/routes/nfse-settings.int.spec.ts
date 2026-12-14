@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
+  billingDocument,
   financialAuditLog,
+  nfseDocument,
   nfseFiscalProfile,
+  organizationUnit,
   serviceFiscalCode,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
+import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import {
   seedBillingLab,
   type BillingLab,
@@ -335,6 +339,106 @@ describe("NFS-e fiscal settings", () => {
       body: fiscalProfileBody({ dpsSeries: 70000 }),
     });
     expect(outOfRange.status).toBe(400);
+  });
+
+  it("REQ-NFSE-SET-6: a series already used in this laboratory continues after its last number, whatever was typed", async () => {
+    const a = await lab();
+    await call(a, "/settings", { method: "PUT", body: fiscalProfileBody() });
+    const [document] = await withStatusRepair((tx) =>
+      tx
+        .insert(billingDocument)
+        .values({
+          organizationId: a.orgId,
+          unitId: a.unitId,
+          customerId: a.customerId,
+          status: "ISSUED",
+          dueDate: new Date("2026-12-31T00:00:00.000Z"),
+          currency: "BRL",
+          subtotalCents: 1,
+          discountCents: 0,
+          totalCents: 1,
+          createdBy: a.userId,
+          updatedBy: a.userId,
+        })
+        .returning({ id: billingDocument.id }),
+    );
+    if (!document) throw new Error("fixture");
+    await withStatusRepair((tx) =>
+      tx.insert(nfseDocument).values({
+        organizationId: a.orgId,
+        unitId: a.unitId,
+        billingDocumentId: document.id,
+        source: "issued",
+        status: "REJECTED",
+        environment: "restricted_production",
+        dpsSeries: 7,
+        dpsNumber: 12,
+        dpsId: `DPS35503082${LAB_CNPJ}00007000000000000012`,
+        createdBy: a.userId,
+      }),
+    );
+
+    const back = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ dpsSeries: 7 }),
+    });
+    expect(back.status).toBe(200);
+    expect(back.body.profile).toMatchObject({
+      dpsSeries: 7,
+      nextDpsNumber: 13,
+    });
+
+    await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ dpsSeries: 1 }),
+    });
+    const lowered = await call(a, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ dpsSeries: 7, nextDpsNumber: 12 }),
+    });
+    expect(lowered.status).toBe(409);
+    expect(lowered.body.code).toBe("nfse_dps_number_lowered");
+    expect(lowered.body.error).toContain("13");
+  });
+
+  it("REQ-NFSE-SET-6: two units that issue with the same CNPJ in the same municipality cannot share a series", async () => {
+    const a = await lab();
+    await call(a, "/settings", { method: "PUT", body: fiscalProfileBody() });
+    const [second] = await withStatusRepair((tx) =>
+      tx
+        .insert(organizationUnit)
+        .values({
+          organizationId: a.orgId,
+          name: "Filial Campinas",
+          slug: "filial-campinas",
+          status: "ACTIVE",
+          isDefault: false,
+        })
+        .returning({ id: organizationUnit.id }),
+    );
+    if (!second) throw new Error("fixture");
+    const branch = { ...a, unitId: second.id };
+
+    const taken = await call(branch, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody(),
+    });
+    expect(taken.status).toBe(409);
+    expect(taken.body.code).toBe("nfse_series_taken");
+    expect(taken.body.error).toContain("série 1");
+    expect(await db.select().from(nfseFiscalProfile)).toHaveLength(1);
+
+    const own = await call(branch, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ dpsSeries: 2 }),
+    });
+    expect(own.status).toBe(200);
+
+    const elsewhere = await call(branch, "/settings", {
+      method: "PUT",
+      body: fiscalProfileBody({ dpsSeries: 1, municipalityCode: "3509502" }),
+    });
+    expect(elsewhere.status).toBe(200);
   });
 });
 

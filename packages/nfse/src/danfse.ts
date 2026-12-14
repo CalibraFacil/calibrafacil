@@ -216,7 +216,10 @@ function orDash(value: string | null | undefined): string {
 }
 
 export function ellipsis(value: string, max: number): string {
-  return value.length <= max ? value : `${value.slice(0, max - 3)}...`;
+  const points = Array.from(value);
+  return points.length <= max
+    ? value
+    : `${points.slice(0, max - 3).join("")}...`;
 }
 
 function digits(value: string | null): string {

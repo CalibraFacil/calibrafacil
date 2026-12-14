@@ -257,7 +257,7 @@ describe("importing an NFS-e from the national system", () => {
     ["canceled", "CANCELED"],
     ["substituted", "SUBSTITUTED"],
   ] as const)(
-    "REQ-NFSE-IMPORT-3: a note the national system says is %s becomes %s and releases its billing lines",
+    "REQ-NFSE-IMPORT-3: a note the national system says is %s becomes %s; only a cancellation frees its billing lines, a substitution keeps them for the substitute",
     async (state, status) => {
       const { lab, document, id } = await seedLinkedNote();
       if (!fakes.provider) throw new Error("no provider");
@@ -283,7 +283,20 @@ describe("importing an NFS-e from the national system", () => {
         .select({ releasedAt: nfseDocumentLine.releasedAt })
         .from(nfseDocumentLine)
         .where(eq(nfseDocumentLine.nfseDocumentId, id));
-      expect(line?.releasedAt).not.toBeNull();
+      const check = await call(
+        lab,
+        `/documents/issue-check?billingDocumentId=${document.id}`,
+      );
+      const blockers: string[] = check.body.blockers.map(
+        (blocker: { code: string }) => blocker.code,
+      );
+      if (state === "canceled") {
+        expect(line?.releasedAt).not.toBeNull();
+        expect(blockers).not.toContain("substitute_not_linked");
+      } else {
+        expect(line?.releasedAt).toBeNull();
+        expect(blockers).toContain("substitute_not_linked");
+      }
 
       const again = await call(lab, `/documents/${id}/import`, {
         method: "POST",

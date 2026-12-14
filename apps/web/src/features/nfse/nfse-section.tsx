@@ -392,6 +392,12 @@ function NfseCard({
             <Badge variant="outline">{t`Não conferida`}</Badge>
           )
         ) : null}
+        {note.source === 'linked' &&
+        note.hasXml &&
+        !note.signatureVerified &&
+        !note.verifiedAt ? (
+          <Badge variant="warning">{t`Assinatura não verificada`}</Badge>
+        ) : null}
       </div>
 
       {note.accessKey ? (

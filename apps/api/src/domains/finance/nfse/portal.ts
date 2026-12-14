@@ -1,5 +1,9 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
-import { nfseDocument, serviceOrder } from "@calibra-facil/db/schema";
+import {
+  billingDocument,
+  nfseDocument,
+  serviceOrder,
+} from "@calibra-facil/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { nfseFileName, type NfseObjectStore } from "./storage";
 
@@ -20,11 +24,24 @@ export async function listCustomerNfseOfServiceOrder(
       serviceAmountCents: nfseDocument.serviceAmountCents,
       xmlObjectKey: nfseDocument.xmlObjectKey,
       pdfObjectKey: nfseDocument.pdfObjectKey,
+      verifiedAt: nfseDocument.verifiedAt,
+      signatureVerifiedAt: nfseDocument.signatureVerifiedAt,
     })
     .from(serviceOrder)
     .innerJoin(
+      billingDocument,
+      and(
+        eq(billingDocument.id, serviceOrder.billingDocumentId),
+        eq(billingDocument.organizationId, organizationId),
+        eq(billingDocument.customerId, serviceOrder.customerId),
+      ),
+    )
+    .innerJoin(
       nfseDocument,
-      eq(nfseDocument.billingDocumentId, serviceOrder.billingDocumentId),
+      and(
+        eq(nfseDocument.billingDocumentId, billingDocument.id),
+        eq(nfseDocument.organizationId, organizationId),
+      ),
     )
     .where(
       and(
@@ -46,7 +63,9 @@ export async function toPortalNfseRows(
 ) {
   const visible = rows.filter(
     (row): row is CustomerNfseRow & { accessKey: string } =>
-      row.accessKey !== null && row.environment !== "restricted_production",
+      row.accessKey !== null &&
+      row.environment === "production" &&
+      (row.verifiedAt !== null || row.signatureVerifiedAt !== null),
   );
   return Promise.all(
     visible.map(async (row) => ({

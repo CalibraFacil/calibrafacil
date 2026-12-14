@@ -99,3 +99,12 @@ export { DPS_SIGNATURE_PROFILE } from "./signature";
 export { DANFSE_CONSULT_URL, DANFSE_EMPTY, readDanfseFields } from "./danfse";
 export type { DanfseFields, DanfseParty } from "./danfse";
 export { nfseLogoDataUrl } from "./danfse-logo";
+
+export { DPS_MISMATCHES, compareNoteWithDps } from "./dps-match";
+export type { DpsMismatch } from "./dps-match";
+export { NFSE_SIGNATURE_FAILURES, verifyNfseSignature } from "./nfse-signature";
+export type {
+  NfseSignatureCheck,
+  NfseSignatureFailure,
+} from "./nfse-signature";
+export { isRuleCode } from "./national/wire";

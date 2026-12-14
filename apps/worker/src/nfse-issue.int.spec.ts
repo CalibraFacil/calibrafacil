@@ -112,6 +112,11 @@ function simulator(script: Behaviour[]) {
   const calls: string[] = [];
   const credentials: NfseCredential[] = [];
 
+  const faults: {
+    refuseDuplicatesWith: { code: string; message: string } | null;
+    lookupFails: boolean;
+  } = { refuseDuplicatesWith: null, lookupFails: false };
+
   const dpsIdOf = (dpsXml: string) =>
     /<infDPS[^>]* Id="([^"]+)"/.exec(dpsXml)?.[1] ?? "";
 
@@ -121,6 +126,9 @@ function simulator(script: Behaviour[]) {
       calls.push("issue");
       received.push(dpsXml);
       const id = dpsIdOf(dpsXml);
+      if (notes.has(id) && faults.refuseDuplicatesWith) {
+        return { kind: "rejected", messages: [faults.refuseDuplicatesWith] };
+      }
       if (notes.has(id)) {
         return {
           kind: "duplicate",
@@ -186,6 +194,14 @@ function simulator(script: Behaviour[]) {
     },
     async findByDpsId({ dpsId }) {
       calls.push("findByDpsId");
+      if (faults.lookupFails) {
+        throw new NfseProviderError({
+          failure: "unavailable",
+          retryable: true,
+          status: 503,
+          message: "O sistema nacional está indisponível: HTTP 503",
+        });
+      }
       return notes.has(dpsId)
         ? { kind: "found", accessKey: ACCESS_KEY }
         : { kind: "not_found" };
@@ -205,6 +221,7 @@ function simulator(script: Behaviour[]) {
 
   return {
     notes,
+    faults,
     received,
     calls,
     credentials,
@@ -648,7 +665,149 @@ describe("transmitting a confirmed NFS-e declaration", () => {
       undefined,
       national.deps,
     );
-    expect(national.calls).toEqual(["issue"]);
+    expect(national.calls).toEqual(["issue", "findByDpsId"]);
+  });
+
+  it("REQ-NFSE-IDEM-5: a refusal by rule on a resend does not free the lines of a note that exists (the answer of the first send was lost)", async () => {
+    const seeded = await seedSentRecord();
+    const national = simulator(["accept_then_drop"]);
+    await expect(
+      processNfseIssue(
+        seeded.env,
+        messageOf(seeded),
+        FIRST_OF_FIVE,
+        national.deps,
+      ),
+    ).rejects.toBeInstanceOf(NfseProviderError);
+    expect(national.notes.size).toBe(1);
+
+    national.faults.refuseDuplicatesWith = {
+      code: "E0160",
+      message: "Certificado de assinatura da DPS expirado.",
+    };
+    await processNfseIssue(
+      seeded.env,
+      messageOf(seeded),
+      { attempt: 2, maxAttempts: 5 },
+      national.deps,
+    );
+
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("AUTHORIZED");
+    expect(record.accessKey).toBe(ACCESS_KEY);
+    expect(record.rejections ?? []).toEqual([]);
+    expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
+    expect(national.calls).toEqual([
+      "issue",
+      "issue",
+      "findByDpsId",
+      "fetchByAccessKey",
+    ]);
+    expect(await auditActions()).toEqual(["nfse.authorized"]);
+  });
+
+  it("REQ-NFSE-IDEM-5: a refusal is not acted on while the DPS identity cannot be looked up", async () => {
+    const seeded = await seedSentRecord();
+    const national = simulator(["reject"]);
+    national.faults.lookupFails = true;
+    await expect(
+      processNfseIssue(
+        seeded.env,
+        messageOf(seeded),
+        FIRST_OF_FIVE,
+        national.deps,
+      ),
+    ).rejects.toBeInstanceOf(NfseProviderError);
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("SENT");
+    expect(record.lastError).toContain("indisponível");
+    expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
+    expect(await auditActions()).toEqual([]);
+  });
+
+  it("REQ-NFSE-IDEM-6: a duplicate whose note is another software's (same série and number, another customer and amount) is never recorded as ours", async () => {
+    const seeded = await seedSentRecord();
+    const national = simulator([]);
+    national.notes.set(
+      DPS_ID,
+      NOTE_XML.replace(
+        "<CNPJ>45997418000153</CNPJ>",
+        "<CNPJ>04252011000110</CNPJ>",
+      )
+        .replace("<vServ>450.00</vServ>", "<vServ>900.00</vServ>")
+        .replace(
+          "<dhEmi>2026-12-10T14:32:00-03:00</dhEmi>",
+          "<dhEmi>2026-11-03T09:10:00-03:00</dhEmi>",
+        ),
+    );
+
+    await processNfseIssue(
+      seeded.env,
+      messageOf(seeded),
+      FIRST_OF_FIVE,
+      national.deps,
+    );
+
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("SENT");
+    expect(record.accessKey).toBeNull();
+    expect(record.serviceAmountCents).toBe(45_000);
+    expect(record.xmlObjectKey).toBeNull();
+    expect(record.lastError).toContain("série 1");
+    expect(record.lastError).toContain("NÃO foi emitida");
+    expect(record.lastError).toContain("customer, amount, issued_at");
+    expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
+    expect(await auditActions()).toEqual([]);
+  });
+
+  it("REQ-NFSE-VOID: a billing document voided before the send is never transmitted; the declaration ends and frees its line", async () => {
+    const seeded = await seedSentRecord();
+    await withStatusRepair((tx) =>
+      tx.update(billingDocument).set({ status: "VOID" }),
+    );
+    const national = simulator(["accept"]);
+    await processNfseIssue(
+      seeded.env,
+      messageOf(seeded),
+      FIRST_OF_FIVE,
+      national.deps,
+    );
+
+    expect(national.calls).toEqual(["findByDpsId"]);
+    expect(national.received).toEqual([]);
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("REJECTED");
+    expect(record.sendAttempts).toBe(0);
+    expect(record.rejections?.[0]?.message).toContain(
+      "deixou de estar emitido antes do envio",
+    );
+    expect((await lineOf(seeded.recordId)).releasedAt).not.toBeNull();
+  });
+
+  it("REQ-NFSE-VOID: when an earlier send already produced the note, the voided document's record shows it instead of hiding it", async () => {
+    const seeded = await seedSentRecord();
+    const national = simulator(["accept_then_drop"]);
+    await expect(
+      processNfseIssue(
+        seeded.env,
+        messageOf(seeded),
+        FIRST_OF_FIVE,
+        national.deps,
+      ),
+    ).rejects.toBeInstanceOf(NfseProviderError);
+    await withStatusRepair((tx) =>
+      tx.update(billingDocument).set({ status: "VOID" }),
+    );
+    await processNfseIssue(
+      seeded.env,
+      messageOf(seeded),
+      { attempt: 2, maxAttempts: 5 },
+      national.deps,
+    );
+    expect(national.received).toHaveLength(1);
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("AUTHORIZED");
+    expect(record.accessKey).toBe(ACCESS_KEY);
   });
 
   it.each([

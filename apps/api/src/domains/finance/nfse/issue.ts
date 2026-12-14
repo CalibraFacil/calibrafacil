@@ -14,6 +14,7 @@ import {
   DPS_PROBLEM_MESSAGES,
   buildSignedDps,
   customerRegistration,
+  dpsIdOf,
   findDpsProblems,
   findMunicipalityByCode,
   findMunicipalityByName,
@@ -48,6 +49,12 @@ import {
   toNfseDocumentDto,
 } from "./documents";
 import { loadNfseSettings, type NfseSettingsView } from "./fiscal-settings";
+import {
+  erpIssuesNotesMessage,
+  loadErpIssuingNotes,
+  lockBillingDocument,
+  nfseOfBillingDocument,
+} from "./guards";
 
 export type IssueBlocker = { code: string; message: string };
 
@@ -79,6 +86,8 @@ type IssueContext = {
     };
   };
   hasLinkedNote: boolean;
+  hasSubstitutedNote: boolean;
+  erpIssuingNotes: string | null;
 };
 
 function textOrNull(value: string | null | undefined): string | null {
@@ -246,6 +255,10 @@ async function loadIssueContext(
       },
     },
     hasLinkedNote: await hasLiveLinkedNfse(o, organizationId, document.id),
+    hasSubstitutedNote: (
+      await nfseOfBillingDocument(o, organizationId, document.id)
+    ).some((record) => record.status === "SUBSTITUTED"),
+    erpIssuingNotes: await loadErpIssuingNotes(o, organizationId),
   };
 }
 
@@ -316,6 +329,19 @@ function evaluateIssue(
         "A NFS-e é emitida em reais e este documento está em outra moeda. A conversão é uma decisão fiscal do contador: emita pelo emissor nacional e vincule a nota.",
     });
   }
+  if (context.erpIssuingNotes) {
+    blockers.push({
+      code: "erp_issues_notes",
+      message: erpIssuesNotesMessage(context.erpIssuingNotes),
+    });
+  }
+  if (context.hasSubstitutedNote) {
+    blockers.push({
+      code: "substitute_not_linked",
+      message:
+        "Uma NFS-e deste documento foi substituída por outra, que já cobre o serviço. Vincule a nota substituta a este documento; emitir uma nova geraria uma terceira nota.",
+    });
+  }
   if (context.hasLinkedNote) {
     blockers.push({
       code: "already_linked",
@@ -333,6 +359,7 @@ function evaluateIssue(
   const plan = planNfse({
     lines: context.lines,
     documentDiscountCents: document.discountCents,
+    documentTotalCents: document.totalCents,
     reference: document.documentNumber
       ? `Ref. documento ${document.documentNumber}`
       : null,
@@ -446,6 +473,13 @@ function dpsInputFromDraft(
   };
 }
 
+function dpsNumberTaken(series: number, number: number) {
+  return conflict(
+    "nfse_dps_number_taken",
+    `A série ${series}, número ${number}, já foi usada por outra declaração deste CNPJ neste laboratório (outra unidade com o mesmo CNPJ e município, ou uma série usada antes). Nada foi enviado. Em Configurações → NFS-e, escolha para esta unidade uma série que nenhuma outra usa, ou avance o próximo número, e confirme de novo.`,
+  );
+}
+
 function cannotIssue(blockers: IssueBlocker[]) {
   return unprocessable(
     "nfse_cannot_issue",
@@ -465,6 +499,7 @@ export async function checkNfseIssue(
   const plan = planNfse({
     lines: context.lines,
     documentDiscountCents: context.document.discountCents,
+    documentTotalCents: context.document.totalCents,
   });
   return {
     canIssue: evaluation.blockers.length === 0,
@@ -480,6 +515,7 @@ export async function prepareNfseDrafts(
   input: PrepareNfseInput,
   now = new Date(),
 ) {
+  await lockBillingDocument(ctx.o, ctx.org, input.billingDocumentId);
   const context = await loadIssueContext(
     ctx.o,
     member,
@@ -606,12 +642,47 @@ export async function confirmNfseDraft(
   openCredential: (unitId: number) => Promise<NfseCredential>,
   now = new Date(),
 ) {
+  const [target] = await ctx.o
+    .select({ billingDocumentId: nfseDocument.billingDocumentId })
+    .from(nfseDocument)
+    .where(
+      and(eq(nfseDocument.id, id), eq(nfseDocument.organizationId, ctx.org)),
+    )
+    .limit(1);
+  if (!target) {
+    throw notFound("nfse_document_not_found", "NFS-e não encontrada");
+  }
+  const locked = await lockBillingDocument(
+    ctx.o,
+    ctx.org,
+    target.billingDocumentId,
+  );
   const row = await lockRecord(ctx, member, id);
   if (row.status !== "DRAFT") {
     throw conflict(
       "nfse_not_draft",
       "Esta NFS-e já foi confirmada; ela não é mais um rascunho.",
     );
+  }
+  if (!locked) {
+    throw notFound("billing_document_not_found", "Documento nao encontrado");
+  }
+  requireIssuedBillingDocument(locked);
+  if (locked.currency !== "BRL") {
+    throw conflict(
+      "nfse_draft_stale",
+      "O documento de cobrança não está em reais. Descarte este rascunho.",
+    );
+  }
+  if (await hasLiveLinkedNfse(ctx.o, ctx.org, row.billingDocumentId)) {
+    throw conflict(
+      "nfse_already_linked",
+      "Este documento recebeu uma NFS-e vinculada, emitida fora do sistema, depois que este rascunho foi preparado. Enviar este rascunho geraria uma segunda nota: descarte-o.",
+    );
+  }
+  const erp = await loadErpIssuingNotes(ctx.o, ctx.org);
+  if (erp) {
+    throw unprocessable("nfse_cannot_issue", erpIssuesNotesMessage(erp));
   }
   const parsed = NfseDpsDraftSchema.safeParse(row.dpsDraft);
   if (!parsed.success) {
@@ -672,6 +743,23 @@ export async function confirmNfseDraft(
       problems.map((problem) => DPS_PROBLEM_MESSAGES[problem]).join(" "),
     );
   }
+  const dpsId = dpsIdOf({
+    municipalityCode: draft.provider.municipalityCode,
+    providerCnpj: draft.provider.cnpj,
+    series: profile.dpsSeries,
+    number: profile.nextDpsNumber,
+  });
+  const [taken] = await ctx.o
+    .select({ id: nfseDocument.id })
+    .from(nfseDocument)
+    .where(
+      and(
+        eq(nfseDocument.organizationId, ctx.org),
+        eq(nfseDocument.dpsId, dpsId),
+      ),
+    )
+    .limit(1);
+  if (taken) throw dpsNumberTaken(profile.dpsSeries, profile.nextDpsNumber);
   const signed = buildSignedDps(dpsInput, credential);
   if (!verifyDpsSignature(signed.xml)) {
     throw new Error("The signed DPS does not verify against its certificate");
@@ -692,26 +780,34 @@ export async function confirmNfseDraft(
     "send",
     "SENT",
   );
-  const [sent] = await ctx.o
-    .update(nfseDocument)
-    .set({
-      status,
-      dpsSeries: profile.dpsSeries,
-      dpsNumber: profile.nextDpsNumber,
-      dpsId: signed.dpsId,
-      dpsXml: signed.xml,
-      sentBy: ctx.actor.userId,
-      sentAt: now,
-      lastError: null,
-    })
-    .where(
-      and(
-        eq(nfseDocument.id, row.id),
-        eq(nfseDocument.organizationId, ctx.org),
-        eq(nfseDocument.status, "DRAFT"),
-      ),
-    )
-    .returning();
+  let sent: typeof nfseDocument.$inferSelect | undefined;
+  try {
+    [sent] = await ctx.o
+      .update(nfseDocument)
+      .set({
+        status,
+        dpsSeries: profile.dpsSeries,
+        dpsNumber: profile.nextDpsNumber,
+        dpsId: signed.dpsId,
+        dpsXml: signed.xml,
+        sentBy: ctx.actor.userId,
+        sentAt: now,
+        lastError: null,
+      })
+      .where(
+        and(
+          eq(nfseDocument.id, row.id),
+          eq(nfseDocument.organizationId, ctx.org),
+          eq(nfseDocument.status, "DRAFT"),
+        ),
+      )
+      .returning();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw dpsNumberTaken(profile.dpsSeries, profile.nextDpsNumber);
+    }
+    throw error;
+  }
   if (!sent) {
     throw conflict(
       "nfse_not_draft",

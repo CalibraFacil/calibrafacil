@@ -16,6 +16,7 @@ import {
   type NationalResponse,
 } from "./client";
 import {
+  MAX_UNPACKED_BYTES,
   NATIONAL_BASE_URLS,
   packXml,
   readMessages,
@@ -63,6 +64,11 @@ describe("the wire format (see wire.ts for what is official)", () => {
     expect(unpackXml(packXml(xml))).toBe(xml);
     expect(unpackXml("not base64 gzip")).toBeNull();
     expect(unpackXml(Buffer.from("plain").toString("base64"))).toBeNull();
+  });
+
+  it("refuses to unpack more than a fiscal XML could ever be", () => {
+    expect(unpackXml(packXml("a".repeat(MAX_UNPACKED_BYTES)))).not.toBeNull();
+    expect(unpackXml(packXml("a".repeat(MAX_UNPACKED_BYTES + 1)))).toBeNull();
   });
 
   it("reads the error list whatever the letter case of its properties", () => {
@@ -181,6 +187,20 @@ describe("consulting a note by access key", () => {
         "credential",
         false,
       ],
+      [
+        Object.assign(new Error("unable to get local issuer certificate"), {
+          code: "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+        }),
+        "server_trust",
+        true,
+      ],
+      [
+        Object.assign(new Error("certificate has expired"), {
+          code: "CERT_HAS_EXPIRED",
+        }),
+        "server_trust",
+        true,
+      ],
       [{ status: 503, body: "" }, "unavailable", true],
       [{ status: 429, body: "" }, "unavailable", true],
       [{ status: 400, body: "{}" }, "unexpected_response", false],
@@ -294,6 +314,27 @@ describe("transmitting a DPS", () => {
       ],
       [
         { status: 201, body: JSON.stringify({ chaveAcesso: KEY }) },
+        "unexpected_response",
+        false,
+      ],
+      [
+        {
+          status: 400,
+          body: JSON.stringify({
+            code: "WAF_BLOCK",
+            message: "Request blocked",
+          }),
+        },
+        "unexpected_response",
+        false,
+      ],
+      [
+        {
+          status: 400,
+          body: JSON.stringify({
+            erros: [{ Codigo: "400", Descricao: "Bad Request" }],
+          }),
+        },
         "unexpected_response",
         false,
       ],

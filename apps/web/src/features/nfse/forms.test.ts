@@ -82,6 +82,9 @@ describe('link NFS-e form', () => {
     expect(linkWarningText('not_verified')).toContain('sistema nacional')
     expect(linkWarningText('customer_differs')).toContain('tomador')
     expect(linkWarningText('amount_differs')).toContain('valor')
+    expect(linkWarningText('signature_not_verified')).toContain(
+      'só aparece no portal do cliente depois de conferida',
+    )
   })
 
   it('says what the import found: the state of the note and whether the record changed', () => {

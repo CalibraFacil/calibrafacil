@@ -174,6 +174,7 @@ export const nfseDocument = pgTable(
     xmlSha256: text("xml_sha256"),
     pdfObjectKey: text("pdf_object_key"),
     verifiedAt: timestamp("verified_at"),
+    signatureVerifiedAt: timestamp("signature_verified_at"),
     rejections: jsonb("rejections").$type<NfseRejection[]>(),
     cancelReasonCode: text("cancel_reason_code"),
     cancelReason: text("cancel_reason"),

@@ -24,6 +24,8 @@ export const NFSE_PLAN_BLOCKERS = [
   "lines_without_codes",
   "discount_with_mixed_codes",
   "amount_not_positive",
+  "negative_lines",
+  "total_mismatch",
 ] as const;
 export type NfsePlanBlockerCode = (typeof NFSE_PLAN_BLOCKERS)[number];
 
@@ -44,6 +46,10 @@ export const NFSE_PLAN_BLOCKER_MESSAGES: Record<NfsePlanBlockerCode, string> = {
     "Este documento tem um desconto e linhas com códigos fiscais diferentes, que viram notas separadas. A nota tem um desconto só, e a qual delas ele pertence é uma decisão fiscal: fature os serviços em documentos separados ou emita pelo emissor nacional e vincule as notas.",
   amount_not_positive:
     "O valor dos serviços de uma das notas não é maior que zero.",
+  negative_lines:
+    "Este documento tem linhas com valor negativo (créditos ou abatimentos). A nota declara descontos em campo próprio, e como um abatimento entra nela é uma decisão fiscal do contador: fature sem a linha negativa, usando o desconto do documento, ou emita pelo emissor nacional e vincule a nota.",
+  total_mismatch:
+    "A soma das notas preparadas não fecha com o total do documento de cobrança. Nada foi preparado: confira os itens e o desconto do documento.",
 };
 
 export type PlannedNfse = {
@@ -87,6 +93,7 @@ function blocker(
 export function planNfse(input: {
   lines: NfseBillingLine[];
   documentDiscountCents: number;
+  documentTotalCents: number;
   reference?: string | null;
 }): NfsePlan {
   const open = input.lines.filter((line) => !line.held);
@@ -98,6 +105,8 @@ export function planNfse(input: {
   const materials = open.filter((line) => line.isMaterial);
   if (materials.length > 0) blockers.push(blocker("material_lines", materials));
   const services = open.filter((line) => !line.isMaterial);
+  const negative = services.filter((line) => line.totalCents < 0);
+  if (negative.length > 0) blockers.push(blocker("negative_lines", negative));
   const uncoded = services.filter((line) => line.codes === null);
   if (uncoded.length > 0) {
     blockers.push(blocker("lines_without_codes", uncoded));
@@ -145,6 +154,16 @@ export function planNfse(input: {
       unconditionalDiscountCents: coversWholeDocument ? discount : 0,
       description: texts.join("; "),
     });
+  }
+
+  if (blockers.length === 0 && open.length === input.lines.length) {
+    const declared = notes.reduce(
+      (sum, note) => sum + note.serviceCents - note.unconditionalDiscountCents,
+      0,
+    );
+    if (declared !== input.documentTotalCents) {
+      blockers.push(blocker("total_mismatch", services));
+    }
   }
 
   if (blockers.length > 0) return { ok: false, blockers };

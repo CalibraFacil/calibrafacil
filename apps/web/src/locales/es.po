@@ -2232,6 +2232,10 @@ msgstr "La firma congela el registro: la evaluación ya no podrá editarse ni la
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "La firma digital volvió a ser obligatoria en esta sucursal"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
+msgstr "No se pudo verificar la firma del XML enviado. La nota queda guardada, pero solo aparece en el portal del cliente después de comprobarla en el sistema nacional."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "La firma pide confirmación y queda registrada con su nombre y la fecha. Quien revisa no aprueba."
@@ -4817,6 +4821,10 @@ msgstr "La firma digital ahora es opcional en esta sucursal"
 #: apps/web/src/app/router/settings-search.ts
 msgid "assinatura manuscrita"
 msgstr "firma manuscrita"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Assinatura não verificada"
+msgstr "Firma no verificada"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"

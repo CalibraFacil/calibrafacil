@@ -210,6 +210,11 @@ export function nfseFixtureXml(): string {
   );
 }
 
+export function nfseXmlFor(dpsXml: string): string {
+  const declaration = dpsXml.replace(/^<\?xml[^>]*\?>\s*/, "");
+  return nfseFixtureXml().replace(/<DPS[\s>][\s\S]*<\/DPS>/, () => declaration);
+}
+
 export function memoryNfseStore() {
   const objects = new Map<string, Uint8Array>();
   return {

@@ -45,6 +45,7 @@ import {
   prepareNfseDrafts,
   resendNfse,
 } from "../nfse/issue";
+import { resolveDpsNumbering } from "../nfse/guards";
 import { nfseProviderFor } from "../nfse/provider-factory";
 import {
   insertLinkedNfse,
@@ -206,15 +207,25 @@ mount(
         }
 
         const sameSeries = existing?.dpsSeries === input.dpsSeries;
-        const nextDpsNumber =
-          input.nextDpsNumber ??
-          (existing && sameSeries ? existing.nextDpsNumber : 1);
-        if (existing && sameSeries && nextDpsNumber < existing.nextDpsNumber) {
+        if (
+          existing &&
+          sameSeries &&
+          input.nextDpsNumber !== undefined &&
+          input.nextDpsNumber < existing.nextDpsNumber
+        ) {
           throw conflict(
             "nfse_dps_number_lowered",
             "O próximo número da DPS não pode ser menor que o atual nesta série",
           );
         }
+        const nextDpsNumber = await resolveDpsNumbering(ctx, {
+          unitId: unit.unitId,
+          emitterCnpj: emitter?.cnpj ?? null,
+          municipalityCode: input.municipalityCode,
+          series: input.dpsSeries,
+          requestedNumber: input.nextDpsNumber,
+          currentNumber: existing && sameSeries ? existing.nextDpsNumber : null,
+        });
 
         const values = {
           municipalRegistration: input.municipalRegistration,

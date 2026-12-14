@@ -11,7 +11,11 @@ export type { SignatureMetadata } from "./types.js";
 
 export { SigningError } from "./types.js";
 
-export { getIcpBrasilTrustAnchors } from "./chain-validation.js";
+export {
+  getIcpBrasilTrustAnchors,
+  parsePemCertificates,
+  validateCertificateChain,
+} from "./chain-validation.js";
 
 export { verifyPdf } from "./verify.js";
 export type { VerifyPdfResult, VerifyPdfTimestamp } from "./verify.js";

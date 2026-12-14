@@ -2,16 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
   appQueueJob,
+  billingDocument,
   billingDocumentItem,
   customer,
   financialAuditLog,
+  integrationConnection,
   material,
   nfseDocument,
   nfseDocumentLine,
   nfseFiscalProfile,
+  organizationIntegration,
   service,
   serviceFiscalCode,
 } from "@calibra-facil/db/schema";
+import {
+  normalizeContaAzulConnectionConfig,
+  normalizeOmieConnectionConfig,
+} from "@calibra-facil/shared";
 import { processNfseIssue } from "@calibra-facil/jobs-core";
 import {
   NfseProviderError,
@@ -38,10 +45,12 @@ import {
   OTHER_CNPJ,
   memoryNfseStore,
   nfseFixtureXml,
+  nfseXmlFor,
   seedIssuedBillingDocument,
   seedNfseFiscalProfile,
   setOrganizationCnpj,
 } from "../../../../test/integration/nfse-fixtures";
+import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { workerEnvForSpecs } from "../../../../test/integration/worker-env";
 
 type MemoryStore = {
@@ -50,7 +59,7 @@ type MemoryStore = {
 };
 
 type FakeProvider = {
-  issue: NfseIssueOutcome | Error;
+  issue: NfseIssueOutcome | Error | "authorize";
   event: NfseEventOutcome | Error;
   events: NfseEventsOutcome;
   calls: string[];
@@ -75,6 +84,9 @@ function fakeProvider(): NfseProvider {
       fake.calls.push("issue");
       fake.dpsReceived.push(dpsXml);
       if (fake.issue instanceof Error) throw fake.issue;
+      if (fake.issue === "authorize") {
+        return { kind: "authorized", nfseXml: nfseXmlFor(dpsXml) };
+      }
       return fake.issue;
     },
     findByDpsId: async () => {
@@ -131,6 +143,79 @@ async function call(
   );
   const text = await res.text();
   return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+
+async function voidDocument(target: BillingLab, billingDocumentId: number) {
+  const res = await financeRouter.request(
+    `/documents/${billingDocumentId}/void`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-active-unit-id": String(target.unitId),
+      },
+      body: JSON.stringify({ reason: "Cobrança emitida por engano" }),
+    },
+    NFSE_ENV,
+  );
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+
+async function billingStatusOf(id: number) {
+  const [row] = await db
+    .select({ status: billingDocument.status })
+    .from(billingDocument)
+    .where(eq(billingDocument.id, id));
+  return row?.status;
+}
+
+async function seedErp(
+  lab: BillingLab,
+  erp:
+    | { provider: "omie"; billingMode: "receivable" | "service_order" }
+    | { provider: "conta_azul"; exportMode: "receivable_event" | "sale" },
+  status: "ACTIVE" | "DISABLED" = "ACTIVE",
+) {
+  const integrationId = `int-${lab.orgId}-${erp.provider}`;
+  await withStatusRepair((tx) =>
+    tx.insert(organizationIntegration).values({
+      id: integrationId,
+      organizationId: lab.orgId,
+      type: "financial_erp",
+      provider: erp.provider,
+      name: erp.provider,
+      status,
+      createdBy: lab.userId,
+      updatedBy: lab.userId,
+    }),
+  );
+  await db.insert(integrationConnection).values({
+    id: `conn-${integrationId}`,
+    integrationId,
+    organizationId: lab.orgId,
+    credentialType: "bearer",
+    config:
+      erp.provider === "omie"
+        ? normalizeOmieConnectionConfig({ billingMode: erp.billingMode })
+        : normalizeContaAzulConnectionConfig({ exportMode: erp.exportMode }),
+    encryptedSecret: "dummy-encrypted",
+    secretIv: "dummy-iv",
+    createdBy: lab.userId,
+    updatedBy: lab.userId,
+  });
+  return integrationId;
+}
+
+async function blockersOf(lab: BillingLab, billingDocumentId: number) {
+  const check = await call(
+    lab,
+    `/documents/issue-check?billingDocumentId=${billingDocumentId}`,
+  );
+  const codes: string[] = check.body.blockers.map(
+    (blocker: { code: string }) => blocker.code,
+  );
+  return { codes, body: check.body };
 }
 
 const CALIBRATION = "170901";
@@ -210,7 +295,7 @@ beforeEach(async () => {
   vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
   fakes.store = memoryNfseStore();
   fakes.provider = {
-    issue: { kind: "authorized", nfseXml: nfseFixtureXml() },
+    issue: "authorize",
     event: { kind: "registered", eventXml: null },
     events: { kind: "known", state: "authorized" },
     calls: [],
@@ -801,13 +886,275 @@ describe("from the queue to the settled record", () => {
     const [profile] = await db.select().from(nfseFiscalProfile);
     expect(profile?.nextDpsNumber).toBe(6);
 
-    fakes.provider.issue = { kind: "authorized", nfseXml: nfseFixtureXml() };
+    fakes.provider.issue = "authorize";
     await runQueuedJob();
     const settled = await call(lab, `/documents/${id}/resend`, {
       method: "POST",
     });
     expect(settled.status).toBe(409);
     expect(settled.body.code).toBe("nfse_not_sent");
+  });
+});
+
+describe("what else stops a second note for the same service", () => {
+  async function insertedNote(
+    lab: BillingLab,
+    billingDocumentId: number,
+    values: Partial<typeof nfseDocument.$inferInsert>,
+  ) {
+    const [row] = await withStatusRepair((tx) =>
+      tx
+        .insert(nfseDocument)
+        .values({
+          organizationId: lab.orgId,
+          unitId: lab.unitId,
+          billingDocumentId,
+          source: "issued",
+          status: "AUTHORIZED",
+          createdBy: lab.userId,
+          ...values,
+        })
+        .returning({ id: nfseDocument.id }),
+    );
+    if (!row) throw new Error("fixture");
+    return row.id;
+  }
+
+  it("REQ-NFSE-VOID-1: a billing document with a note in transit cannot be voided", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+    await call(lab, `/documents/${id}/confirm`, { method: "POST" });
+
+    const refused = await voidDocument(lab, document.id);
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("billing_document_has_nfse");
+    expect(refused.body.error).toContain("aguardando");
+    expect(await billingStatusOf(document.id)).toBe("ISSUED");
+    expect((await recordOf(id)).status).toBe("SENT");
+  });
+
+  it("REQ-NFSE-VOID-1: a billing document with an authorised production note, issued or linked, cannot be voided until the note is canceled", async () => {
+    const lab = await seedIssuingLab();
+    const issued = await seedIssuedBillingDocument(lab);
+    await insertedNote(lab, issued.id, {
+      environment: "production",
+      nfseNumber: "77",
+    });
+    const refused = await voidDocument(lab, issued.id);
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("billing_document_has_nfse");
+    expect(refused.body.error).toContain("nº 77");
+    expect(await billingStatusOf(issued.id)).toBe("ISSUED");
+
+    const linked = await seedIssuedBillingDocument(lab);
+    await call(lab, "/documents/link", {
+      method: "POST",
+      body: {
+        billingDocumentId: linked.id,
+        accessKey: NFSE_FIXTURE_ACCESS_KEY,
+      },
+    });
+    const refusedLinked = await voidDocument(lab, linked.id);
+    expect(refusedLinked.status).toBe(409);
+    expect(refusedLinked.body.error).toContain("desvincule");
+    expect(await billingStatusOf(linked.id)).toBe("ISSUED");
+
+    await db
+      .update(nfseDocument)
+      .set({ status: "CANCELED" })
+      .where(eq(nfseDocument.billingDocumentId, issued.id));
+    expect((await voidDocument(lab, issued.id)).status).toBe(200);
+    expect(await billingStatusOf(issued.id)).toBe("VOID");
+  });
+
+  it("REQ-NFSE-VOID-1: voiding discards a draft, with an audit row, and a test note does not hold the document", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+    const other = await seedIssuedBillingDocument(lab);
+    await insertedNote(lab, other.id, {
+      environment: "restricted_production",
+    });
+
+    expect((await voidDocument(lab, document.id)).status).toBe(200);
+    expect(await billingStatusOf(document.id)).toBe("VOID");
+    expect(
+      await db.select().from(nfseDocument).where(eq(nfseDocument.id, id)),
+    ).toHaveLength(0);
+    const audit = await db
+      .select({ action: financialAuditLog.action })
+      .from(financialAuditLog)
+      .where(eq(financialAuditLog.entityType, "nfse_document"));
+    expect(audit.map((entry) => entry.action)).toContain(
+      "nfse.draft_discarded",
+    );
+    const confirm = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(confirm.status).toBe(404);
+
+    expect((await voidDocument(lab, other.id)).status).toBe(200);
+  });
+
+  it("REQ-NFSE-VOID-2: a draft is not confirmed once its billing document stopped being issued", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+    await withStatusRepair((tx) =>
+      tx
+        .update(billingDocument)
+        .set({ status: "VOID" })
+        .where(eq(billingDocument.id, document.id)),
+    );
+    const refused = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("nfse_billing_document_not_issued");
+    expect((await recordOf(id)).status).toBe("DRAFT");
+    expect(await queuedIssueJobs()).toHaveLength(0);
+  });
+
+  it("REQ-NFSE-LINK-5: a draft is not confirmed when an outside note was linked meanwhile", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+    await insertedNote(lab, document.id, {
+      source: "linked",
+      accessKey: NFSE_FIXTURE_ACCESS_KEY,
+    });
+
+    const refused = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("nfse_already_linked");
+    expect((await recordOf(id)).status).toBe("DRAFT");
+    expect(await queuedIssueJobs()).toHaveLength(0);
+    const [profile] = await db.select().from(nfseFiscalProfile);
+    expect(profile?.nextDpsNumber).toBe(5);
+  });
+
+  it("REQ-NFSE-ERP: an ERP that issues the notes (Omie by service order, Conta Azul by sale) stops the issue here; one that only carries receivables does not", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const receivables = await seedErp(lab, {
+      provider: "omie",
+      billingMode: "receivable",
+    });
+    expect((await blockersOf(lab, document.id)).codes).toEqual([]);
+
+    await db
+      .update(integrationConnection)
+      .set({
+        config: normalizeOmieConnectionConfig({ billingMode: "service_order" }),
+      })
+      .where(eq(integrationConnection.integrationId, receivables));
+    const omie = await blockersOf(lab, document.id);
+    expect(omie.codes).toEqual(["erp_issues_notes"]);
+    expect(omie.body.blockers[0].message).toContain("Omie");
+    const refused = await prepare(lab, document.id);
+    expect(refused.status).toBe(422);
+    expect(await db.select().from(nfseDocument)).toHaveLength(0);
+
+    await db.delete(integrationConnection);
+    await db.delete(organizationIntegration);
+    await seedErp(lab, { provider: "conta_azul", exportMode: "sale" });
+    const contaAzul = await blockersOf(lab, document.id);
+    expect(contaAzul.codes).toEqual(["erp_issues_notes"]);
+    expect(contaAzul.body.blockers[0].message).toContain("Conta Azul");
+
+    await db.update(integrationConnection).set({
+      config: normalizeContaAzulConnectionConfig({
+        exportMode: "receivable_event",
+      }),
+    });
+    expect((await blockersOf(lab, document.id)).codes).toEqual([]);
+  });
+
+  it("REQ-NFSE-ERP: a disabled integration does not stop the issue, and one turned on after the draft stops the confirmation", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const integrationId = await seedErp(
+      lab,
+      { provider: "omie", billingMode: "service_order" },
+      "DISABLED",
+    );
+    expect((await blockersOf(lab, document.id)).codes).toEqual([]);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+
+    await withStatusRepair((tx) =>
+      tx
+        .update(organizationIntegration)
+        .set({ status: "ACTIVE" })
+        .where(eq(organizationIntegration.id, integrationId)),
+    );
+    const refused = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(refused.status).toBe(422);
+    expect(refused.body.code).toBe("nfse_cannot_issue");
+    expect(refused.body.error).toContain("Omie");
+    expect((await recordOf(id)).status).toBe("DRAFT");
+    expect(await queuedIssueJobs()).toHaveLength(0);
+  });
+
+  it("REQ-NFSE-DPSID: a declaration id already used in this laboratory is found before signing: a 409 that says what to change, no number spent", async () => {
+    const lab = await seedIssuingLab();
+    const earlier = await seedIssuedBillingDocument(lab);
+    await insertedNote(lab, earlier.id, {
+      environment: "restricted_production",
+      dpsSeries: 1,
+      dpsNumber: 5,
+      dpsId: `DPS35503082${LAB_CNPJ}00001000000000000005`,
+    });
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+
+    const refused = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("nfse_dps_number_taken");
+    expect(refused.body.error).toContain("série 1");
+    expect(refused.body.error).toContain("número 5");
+    const record = await recordOf(id);
+    expect(record.status).toBe("DRAFT");
+    expect(record.dpsXml).toBeNull();
+    const [profile] = await db.select().from(nfseFiscalProfile);
+    expect(profile?.nextDpsNumber).toBe(5);
+    expect(await queuedIssueJobs()).toHaveLength(0);
+
+    await db.update(nfseFiscalProfile).set({ nextDpsNumber: 6 });
+    const sent = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(sent.status).toBe(200);
+    expect(sent.body.data.dpsNumber).toBe(6);
+  });
+
+  it("REQ-NFSE-PLAN: a negative line stops the issue, and so does a set of notes that does not add up to the document", async () => {
+    const lab = await seedIssuingLab();
+    const credit = await seedIssuedBillingDocument(lab, [
+      { description: "Calibração de balança", totalCents: 45_000 },
+      { description: "Abatimento", totalCents: -5_000 },
+    ]);
+    const negative = await blockersOf(lab, credit.id);
+    expect(negative.codes).toContain("negative_lines");
+    expect(negative.body.blockers[0].message).toContain("contador");
+    expect((await prepare(lab, credit.id)).status).toBe(422);
+
+    const document = await seedIssuedBillingDocument(lab);
+    await db
+      .update(billingDocument)
+      .set({ totalCents: 44_000 })
+      .where(eq(billingDocument.id, document.id));
+    expect((await blockersOf(lab, document.id)).codes).toEqual([
+      "total_mismatch",
+    ]);
+    expect((await prepare(lab, document.id)).status).toBe(422);
+    expect(await db.select().from(nfseDocument)).toHaveLength(0);
   });
 });
 

@@ -87,6 +87,8 @@ export function linkWarningText(warning: NfseLinkWarning): string {
       return t`O valor do serviço na nota é diferente do total deste documento.`
     case 'not_verified':
       return t`A nota ainda não foi conferida no sistema nacional.`
+    case 'signature_not_verified':
+      return t`A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional.`
   }
 }
 

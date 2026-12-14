@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS "nfse_document" (
   "xml_sha256" text,
   "pdf_object_key" text,
   "verified_at" timestamp,
+  "signature_verified_at" timestamp,
   "rejections" jsonb,
   "cancel_reason_code" text,
   "cancel_reason" text,

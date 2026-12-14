@@ -2232,6 +2232,10 @@ msgstr "Signing freezes the record: the assessment can no longer be edited and t
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "Digital signature is required again in this unit"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
+msgstr "The signature of the uploaded XML could not be verified. The invoice is kept, but it only shows in the customer's portal after it has been checked against the national system."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "Signing asks for confirmation and is recorded with your name and the date. Whoever reviews does not approve."
@@ -4817,6 +4821,10 @@ msgstr "Digital signature is now optional in this unit"
 #: apps/web/src/app/router/settings-search.ts
 msgid "assinatura manuscrita"
 msgstr "handwritten signature"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Assinatura não verificada"
+msgstr "Signature not verified"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"

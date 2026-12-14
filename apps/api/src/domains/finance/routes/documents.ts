@@ -39,6 +39,7 @@ import {
   requireDocumentInUnitScope,
   requireLabDocument,
 } from "../billing-document-access";
+import { settleNfseBeforeVoid } from "../nfse/guards";
 import {
   assertJobsNotAmendments,
   assertJobsNotOfServiceOrders,
@@ -668,6 +669,8 @@ mount(
             "Documento ja esta anulado",
           );
         }
+
+        await settleNfseBeforeVoid(ctx, id);
 
         await ctx.o
           .update(billingDocument)
