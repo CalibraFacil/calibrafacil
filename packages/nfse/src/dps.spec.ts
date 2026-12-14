@@ -312,6 +312,38 @@ describe("what stops a DPS before it is built", () => {
     ).toThrow();
   });
 
+  it("a competence date from 2027-01-01 is refused while the DPS cannot declare IBS and CBS", () => {
+    const inJanuary = { issuedAt: new Date("2027-01-04T13:00:00.000Z") };
+    expect(
+      findDpsProblems(input({ ...inJanuary, competenceDate: "2026-12-31" })),
+    ).toEqual([]);
+    expect(
+      findDpsProblems(input({ ...inJanuary, competenceDate: "2027-01-01" })),
+    ).toEqual(["competence_requires_ibscbs"]);
+    expect(
+      findDpsProblems(
+        input({
+          ...inJanuary,
+          competenceDate: "2027-01-04",
+          provider: {
+            ...input().provider,
+            simplesOption: "mei",
+            simplesTaxRegime: null,
+          },
+        }),
+      ),
+    ).toEqual(["competence_requires_ibscbs"]);
+    expect(DPS_PROBLEM_MESSAGES.competence_requires_ibscbs).toContain(
+      "Emissor Nacional",
+    );
+    expect(DPS_PROBLEM_MESSAGES.competence_requires_ibscbs).toContain(
+      "Vincular NFS-e",
+    );
+    expect(() =>
+      buildInfDps(input({ ...inJanuary, competenceDate: "2027-01-01" })),
+    ).toThrow(/competence_requires_ibscbs/);
+  });
+
   it("names each missing or wrong piece of data", () => {
     const cases: Array<[Partial<DpsInput>, string]> = [
       [{ series: 70000 }, "series_out_of_range"],
