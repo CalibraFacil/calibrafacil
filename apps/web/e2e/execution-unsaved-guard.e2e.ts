@@ -56,10 +56,12 @@ test.describe('execution unsaved-readings guard', () => {
     page,
   }) => {
     await openExecutionPage(page)
-    const jobsLink = page.locator('a[href="/dashboard/jobs"]').first()
+    const exit = page
+      .locator('[data-slot="focus-shell-top"]')
+      .getByRole('button', { name: /Sair/ })
 
-    await jobsLink.click()
-    await expect(page).toHaveURL(/\/dashboard\/jobs$/)
+    await exit.click()
+    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
 
     await page.goto('/dashboard/jobs/CAL-0007/execute')
     await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible({
@@ -67,7 +69,7 @@ test.describe('execution unsaved-readings guard', () => {
     })
 
     await loadInput(page).fill('12.5')
-    await jobsLink.click()
+    await exit.click()
 
     const dialog = page.getByRole('alertdialog')
     await expect(dialog.getByText('Sair sem salvar?')).toBeVisible()
@@ -79,12 +81,12 @@ test.describe('execution unsaved-readings guard', () => {
     await expect(page).toHaveURL(/\/execute$/)
     await expect(loadInput(page)).toHaveValue('12,5')
 
-    await jobsLink.click()
+    await exit.click()
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Sair sem salvar' })
       .click()
-    await expect(page).toHaveURL(/\/dashboard\/jobs$/)
+    await expect(page).toHaveURL(/\/dashboard\/jobs\/CAL-0007$/)
   })
 
   test('arms the browser beforeunload prompt only while dirty', async ({
