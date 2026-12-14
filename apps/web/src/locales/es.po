@@ -2368,6 +2368,10 @@ msgstr "Por confirmar"
 msgid "A consulta automática está desligada."
 msgstr "La consulta automática está desactivada."
 
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "A Conta Azul recebe valores só em reais. Documentos em {selected} não são enviados a ela; o conector de ERP genérico só os envia quando o mapeamento inclui o campo da moeda."
+msgstr "Conta Azul solo recibe montos en reales. Los documentos en {selected} no se le envían; el conector de ERP genérico solo los envía cuando el mapeo incluye el campo de la moneda."
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo."
 msgstr "La cuenta conectada deja de sincronizar hasta que el laboratorio registre una aplicación y conecte de nuevo."
@@ -2529,6 +2533,10 @@ msgstr "La liberación queda registrada en la auditoría con su usuario y el mot
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "A margem aparece quando houver receita faturada e custos lançados nas ordens."
 msgstr "El margen aparece cuando haya ingresos facturados y costos registrados en las órdenes."
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "A moeda dos preços, orçamentos e cobranças que o laboratório cria."
+msgstr "La moneda de los precios, cotizaciones y cobros que crea el laboratorio."
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "A NC foi tratada sem ação corretiva."
@@ -10608,6 +10616,10 @@ msgstr "Dimensional"
 msgid "Diminuir quantidade"
 msgstr "Disminuir cantidad"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "dinheiro"
+msgstr "dinero"
+
 #: apps/web/src/features/finance/payment-methods.ts
 msgid "Dinheiro"
 msgstr "Efectivo"
@@ -17600,10 +17612,24 @@ msgstr "Modo sin conexión. Los cambios locales se sincronizarán cuando vuelva 
 msgid "Módulos"
 msgstr "Módulos"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "moeda"
+msgstr "moneda"
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/services/detail-page.tsx
+#: apps/web/src/features/settings/organization/currency-section.tsx
 msgid "Moeda"
 msgstr "Moneda"
+
+#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Moeda do laboratório"
+msgstr "Moneda del laboratorio"
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Moeda do laboratório: {label}"
+msgstr "Moneda del laboratorio: {label}"
 
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Moeda em unidade"
@@ -17881,6 +17907,10 @@ msgstr "¿Cambiar la función de {changeMemberName} a {changeRoleLabel}?"
 msgid "Mudar a função?"
 msgstr "¿Cambiar la función?"
 
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Mudar a moeda para {selectedLabel}?"
+msgstr "¿Cambiar la moneda a {selectedLabel}?"
+
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Mudar a política de {changeTarget} para “{modeLabel}”?"
 msgstr "¿Cambiar la política de {changeTarget} a “{modeLabel}”?"
@@ -17900,6 +17930,10 @@ msgstr "¿Cambiar la regla predeterminada a “{milestoneLabel}”?"
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Mudar função"
 msgstr "Cambiar función"
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Mudar moeda"
+msgstr "Cambiar moneda"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Mudar política"
@@ -23385,6 +23419,10 @@ msgstr "requiere una decisión"
 msgid "precisam de novo envio"
 msgstr "necesitan un nuevo envío"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "preço"
+msgstr "precio"
+
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/materials/new-page.tsx
@@ -23420,6 +23458,10 @@ msgstr "Precios negociados, vigencia y condiciones comerciales por cliente."
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Preços por serviço"
 msgstr "Precios por servicio"
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Preços, orçamentos e cobranças criados a partir de agora ficam em {selected}. Serviços, materiais, contratos, ordens de serviço e documentos que já existem continuam na moeda em que foram criados; nenhum valor é convertido."
+msgstr "Los precios, cotizaciones y cobros creados a partir de ahora quedan en {selected}. Los servicios, materiales, contratos, órdenes de servicio y documentos que ya existen conservan la moneda en que se crearon; ningún monto se convierte."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Preencha {fieldLabel}"
@@ -24385,10 +24427,6 @@ msgstr "Reprogramar"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reagende ou troque o técnico; o cliente é avisado da mudança."
 msgstr "Reprograme o cambie el técnico; se avisa al cliente del cambio."
-
-#: apps/web/src/features/finance/contract-detail-page.tsx
-msgid "Real (BRL)"
-msgstr "Real (BRL)"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico."
@@ -26412,6 +26450,10 @@ msgstr "Guardar mapeo"
 msgid "Salvar Marca de Reparo"
 msgstr "Guardar marca de reparación"
 
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Salvar moeda"
+msgstr "Guardar moneda"
+
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Salvar nome"
 msgstr "Guardar nombre"
@@ -27455,6 +27497,10 @@ msgstr "Servicios del catálogo, con precio y códigos fiscales."
 #: apps/web/src/features/services/new-page.tsx
 msgid "Serviços inativos ficam fora do catálogo para novos itens."
 msgstr "Los servicios inactivos quedan fuera del catálogo para nuevos ítems."
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Serviços, materiais, contratos e ordens de serviço criados depois de uma mudança usam a nova moeda. O que já existe continua na moeda em que foi criado: nenhum valor é convertido."
+msgstr "Los servicios, materiales, contratos y órdenes de servicio creados después de un cambio usan la nueva moneda. Lo que ya existe conserva la moneda en que se creó: ningún monto se convierte."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Serviços, peças e prazo, no mesmo formato do PDF enviado ao cliente."
@@ -29434,6 +29480,10 @@ msgstr "Un técnico evalúa el instrumento y define cotización, calibración o 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Um tipo de instrumento que precisa de uma faixa própria substitui o padrão da unidade."
 msgstr "Un tipo de instrumento que necesita un rango propio reemplaza el predeterminado de la sucursal."
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
+msgstr "Un monto se muestra así: {sample}. Los separadores siguen el idioma de quien lee."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Uma alteração"
