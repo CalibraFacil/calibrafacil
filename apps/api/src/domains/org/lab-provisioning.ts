@@ -1,4 +1,5 @@
 import { slugify } from "@calibra-facil/shared/text";
+import { getCountryProfile } from "@calibra-facil/shared/country";
 import { randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -15,6 +16,7 @@ import {
   userCreateErrorWasDuplicate,
 } from "./auth-user-errors";
 import { orgDb } from "../../lib/org-db";
+import { syncLegacyIdentifier } from "../../lib/party-identifiers";
 import { removeLabOrganization } from "./records-retention";
 import { toRecord } from "@calibra-facil/shared/record";
 import { reportServerError } from "../../lib/observability";
@@ -67,7 +69,31 @@ export type LabProvisioningOrganization = {
   cnpj?: string;
   phone?: string;
   email?: string;
+  country?: string;
+  currency?: string;
+  timeZone?: string;
 };
+
+export function labCountryDefaults(lab: LabProvisioningOrganization): {
+  country?: string;
+  currency?: string;
+  timeZone?: string;
+} {
+  if (!lab.country) {
+    return {
+      ...(lab.currency ? { currency: lab.currency } : {}),
+      ...(lab.timeZone ? { timeZone: lab.timeZone } : {}),
+    };
+  }
+  const defaults = getCountryProfile(lab.country).defaults;
+  const timeZone = lab.timeZone ?? defaults.timeZones[0];
+  const currency = lab.currency ?? (defaults.currency || undefined);
+  return {
+    country: lab.country,
+    ...(currency ? { currency } : {}),
+    ...(timeZone ? { timeZone } : {}),
+  };
+}
 
 export async function createLabOrganizationWithUniqueSlug(input: {
   auth: ReturnType<typeof createLabAuth>;
@@ -75,6 +101,7 @@ export async function createLabOrganizationWithUniqueSlug(input: {
   ownerUserId: string;
   ownerEmail: string;
 }) {
+  const countryDefaults = labCountryDefaults(input.lab);
   for (let attempt = 1; attempt <= 50; attempt += 1) {
     const resolvedSlug = labSlugCandidate(input.lab, attempt);
     // oxlint-disable-next-line no-await-in-loop
@@ -94,6 +121,12 @@ export async function createLabOrganizationWithUniqueSlug(input: {
           cnpj: input.lab.cnpj ?? "",
           phone: input.lab.phone ?? "",
           email: input.lab.email ?? input.ownerEmail,
+          ...(countryDefaults.country
+            ? { country: countryDefaults.country }
+            : {}),
+          ...(countryDefaults.timeZone
+            ? { timeZone: countryDefaults.timeZone }
+            : {}),
         },
         () =>
           input.auth.api.createOrganization({
@@ -111,6 +144,18 @@ export async function createLabOrganizationWithUniqueSlug(input: {
         throw new HTTPException(502, {
           message: "Lab auth returned an invalid organization payload",
         });
+      }
+
+      const organizationId = org.id;
+      const currency = countryDefaults.currency;
+      if (currency) {
+        // oxlint-disable-next-line no-await-in-loop
+        await orgDb(organizationId).transaction((lab) =>
+          lab
+            .update(organization)
+            .set({ currency })
+            .where(eq(organization.id, organizationId)),
+        );
       }
 
       return {
@@ -280,6 +325,18 @@ export async function provisionLabAccount(input: {
       organizationId: org.id,
       userId: owner.user.id,
     });
+
+    const cnpj = input.lab.cnpj?.trim();
+    if (cnpj) {
+      await orgDb(org.id).transaction((lab) =>
+        syncLegacyIdentifier(
+          lab,
+          { kind: "organization" },
+          cnpj,
+          owner.user.id,
+        ),
+      );
+    }
 
     return {
       organization: { id: org.id, slug: org.slug, name: input.lab.name },

@@ -113,6 +113,13 @@ const organizationPluginConfig = organizationClient({
           required: false,
           defaultValue: "America/Sao_Paulo",
         },
+        country: { type: "string", input: false, required: false },
+        countryConfirmed: {
+          type: "boolean",
+          input: false,
+          required: false,
+          defaultValue: false,
+        },
       },
     },
   },
