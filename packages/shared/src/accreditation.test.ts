@@ -17,15 +17,21 @@ import {
   formatAccreditationNumber,
   getAccreditationStatus,
   normalizeAccreditationNumber,
-  shouldRenderAccreditationSeal,
   decideAccreditationSeal,
   isAccreditationSealEligible,
+  issuedScopeVerdict,
+  scopeVerdictOfEvaluation,
+  type AccreditationSealEligibilityParams,
   resolveIssuedAccreditationSeal,
   accreditationSealWithheldMessage,
   ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT,
 } from "./accreditation";
 
 const PASS = { status: "PASS", findings: [] };
+
+const shouldRenderAccreditationSeal = (
+  params: AccreditationSealEligibilityParams & { scopeEvaluation?: unknown },
+) => isAccreditationSealEligible(params);
 
 describe("normalizeAccreditationNumber", () => {
   it("REQ-ACCR-001: strips prefix and separators, returns digits only", () => {
@@ -125,7 +131,7 @@ describe("getAccreditationStatus", () => {
   });
 });
 
-describe("shouldRenderAccreditationSeal", () => {
+describe("legacy eligibility (records approved before migration 0120)", () => {
   const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
   const inactiveLab = {
     accreditationActive: false,
@@ -387,7 +393,7 @@ describe("accreditation vigência window", () => {
   });
 });
 
-describe("shouldRenderAccreditationSeal — scope-override downgrade", () => {
+describe("legacy eligibility — scope-override downgrade", () => {
   const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
 
   it("suppresses the seal when a scope-override justification is frozen on the job", () => {
@@ -514,7 +520,7 @@ describe("accreditation vigência window — laboratory calendar days", () => {
   });
 });
 
-describe("decideAccreditationSeal — scope verdict (Q42)", () => {
+describe("decideAccreditationSeal — the registered scope decides", () => {
   const lab = {
     accreditationActive: true,
     accreditationNumber: "9999",
@@ -527,66 +533,158 @@ describe("decideAccreditationSeal — scope verdict (Q42)", () => {
   ) =>
     decideAccreditationSeal({
       lab,
-      methodAccreditedScope: true,
       atDate: issueDate,
-      scopeEvaluation: PASS,
+      scopeEvaluation: { ...PASS, pointsTotal: 3 },
       ...overrides,
     });
+  const out = { kind: "out_of_scope" };
+  const below = { kind: "u_below_cmc" };
+  const unresolved = { kind: "not_evaluated" };
 
-  it("seals a positive PASS inside the window for a method in scope", () => {
-    expect(decide()).toEqual({ accredited: true, withheldReason: null });
+  it("seals a calibration whose every point is inside the scope, with no per-method switch", () => {
+    expect(decide()).toEqual({
+      accredited: true,
+      withheldReason: null,
+      verdict: "inside",
+      outsidePointsMarked: false,
+    });
   });
 
   it.each([
-    ["OUT_OF_SCOPE", "scope_out_of_scope"],
-    ["U_BELOW_CMC", "scope_u_below_cmc"],
-    ["PARTIALLY_EVALUATED", "scope_partially_evaluated"],
-    ["NOT_EVALUATED", "scope_not_evaluated"],
-    ["NO_SCOPE_LINES", "scope_no_scope_lines"],
-    ["SOMETHING_NEW", "scope_not_assessed"],
-  ])("withholds the seal on %s", (status, reason) => {
-    expect(decide({ scopeEvaluation: { status, findings: [] } })).toEqual({
+    ["OUT_OF_SCOPE", [out, out, out], "scope_out_of_scope", "outside"],
+    ["U_BELOW_CMC", [below, below, below], "scope_u_below_cmc", "outside"],
+    ["OUT_OF_SCOPE", [out, below, below], "scope_out_of_scope", "outside"],
+    ["NO_SCOPE_LINES", [], "scope_no_scope_lines", "outside"],
+    [
+      "PARTIALLY_EVALUATED",
+      [unresolved],
+      "scope_partially_evaluated",
+      "unverified",
+    ],
+    ["NOT_EVALUATED", [], "scope_not_evaluated", "unverified"],
+    ["SOMETHING_NEW", [], "scope_partially_evaluated", "unverified"],
+  ])("withholds the mark on %s %j", (status, findings, reason, verdict) => {
+    expect(
+      decide({ scopeEvaluation: { status, findings, pointsTotal: 3 } }),
+    ).toEqual({
       accredited: false,
       withheldReason: reason,
+      verdict,
+      outsidePointsMarked: false,
     });
   });
 
-  it("withholds the seal when there is no evaluation at all", () => {
+  it("a stated U below the CMC is outside the scope, never marked", () => {
+    const decision = decide({
+      scopeEvaluation: {
+        status: "U_BELOW_CMC",
+        findings: [below],
+        pointsTotal: 1,
+      },
+    });
+    expect(decision.accredited).toBe(false);
+    expect(decision.verdict).toBe("outside");
+    expect(decision.withheldReason).toBe("scope_u_below_cmc");
+  });
+
+  it("with Cgcre, a certificate with some points outside the scope carries no mark", () => {
+    const decision = decide({
+      scopeEvaluation: {
+        status: "OUT_OF_SCOPE",
+        findings: [out],
+        pointsTotal: 3,
+      },
+    });
+    expect(decision).toEqual({
+      accredited: false,
+      withheldReason: "scope_partly_outside",
+      verdict: "partly_outside",
+      outsidePointsMarked: false,
+    });
+  });
+
+  it.each(["ukas", "cofrac", "inab", "rva", "aa"])(
+    "with %s, a partly outside certificate keeps the mark and identifies the outside points",
+    (code) => {
+      const decision = decide({
+        lab: { ...lab, accreditationBodyCode: code },
+        scopeEvaluation: {
+          status: "U_BELOW_CMC",
+          findings: [below],
+          pointsTotal: 3,
+        },
+      });
+      expect(decision).toEqual({
+        accredited: true,
+        withheldReason: null,
+        verdict: "partly_outside",
+        outsidePointsMarked: true,
+      });
+    },
+  );
+
+  it.each(["enac", "ipac", "accredia", "a2la", "dakks", "other"])(
+    "with %s, a partly outside certificate carries no mark",
+    (code) => {
+      expect(
+        decide({
+          lab: {
+            ...lab,
+            accreditationBodyCode: code,
+            accreditationBody: "Some body",
+          },
+          scopeEvaluation: {
+            status: "OUT_OF_SCOPE",
+            findings: [out],
+            pointsTotal: 3,
+          },
+        }).accredited,
+      ).toBe(false);
+    },
+  );
+
+  it("is not partly outside when the other points could not be compared", () => {
+    expect(
+      decide({
+        scopeEvaluation: {
+          status: "OUT_OF_SCOPE",
+          findings: [out, unresolved],
+          pointsTotal: 2,
+        },
+      }).verdict,
+    ).toBe("outside");
+  });
+
+  it("withholds the mark when there is no evaluation at all", () => {
     expect(decide({ scopeEvaluation: null })).toEqual({
       accredited: false,
       withheldReason: "scope_not_assessed",
+      verdict: "unverified",
+      outsidePointsMarked: false,
     });
   });
 
-  it("a legacy PASS that carries a not_evaluated finding never seals", () => {
+  it("a PASS that carries a not_evaluated finding never seals", () => {
     expect(
       decide({
         scopeEvaluation: {
           status: "PASS",
-          findings: [{ kind: "not_evaluated" }],
+          findings: [unresolved],
         },
-      }),
-    ).toEqual({
-      accredited: false,
-      withheldReason: "scope_partially_evaluated",
-    });
+      }).withheldReason,
+    ).toBe("scope_partially_evaluated");
   });
 
-  it("a PASS without findings stays positive", () => {
-    expect(
-      decide({ scopeEvaluation: { status: "PASS", findings: [] } }).accredited,
-    ).toBe(true);
-    expect(
-      decide({ scopeEvaluation: { status: "PASS", findings: null } })
-        .accredited,
-    ).toBe(true);
-  });
-
-  it("a PASS cannot rescue an ineligible lab, method or issuance", () => {
-    expect(decide({ methodAccreditedScope: false })).toEqual({
-      accredited: false,
-      withheldReason: "method_not_in_scope",
-    });
+  it("a lab without an active accreditation is 'not accredited', whatever the points", () => {
+    for (const changed of [
+      { lab: { ...lab, accreditationActive: false } },
+      { lab: { ...lab, accreditationNumber: "" } },
+      { atDate: new Date("2027-06-01T12:00:00.000Z") },
+    ]) {
+      const decision = decide(changed);
+      expect(decision.accredited).toBe(false);
+      expect(decision.verdict).toBe("not_accredited");
+    }
     expect(
       decide({ lab: { ...lab, accreditationActive: false } }).withheldReason,
     ).toBe("lab_accreditation_inactive");
@@ -594,15 +692,11 @@ describe("decideAccreditationSeal — scope verdict (Q42)", () => {
       decide({ lab: { ...lab, accreditationNumber: "" } }).withheldReason,
     ).toBe("lab_accreditation_incomplete");
     expect(
-      decide({ atDate: new Date("2027-06-01T12:00:00.000Z") }).withheldReason,
-    ).toBe("lab_accreditation_expired");
-    expect(
       decide({ atDate: new Date("2025-06-01T12:00:00.000Z") }).withheldReason,
     ).toBe("lab_accreditation_expired");
-    expect(decide({ scopeOverrideJustification: "  cliente pediu " })).toEqual({
-      accredited: false,
-      withheldReason: "scope_override",
-    });
+  });
+
+  it("external-provider results withhold the mark", () => {
     expect(decide({ hasExternalProviderResults: true }).withheldReason).toBe(
       "external_provider_results",
     );
@@ -618,14 +712,58 @@ describe("decideAccreditationSeal — scope verdict (Q42)", () => {
     ).toBe(true);
   });
 
-  it("every reason has a pt-BR message", () => {
+  it("every reason has a pt-BR message without 'rastreável'", () => {
     for (const [code, message] of Object.entries(
       ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT,
     )) {
       expect(message.length).toBeGreaterThan(10);
+      expect(message.toLowerCase()).not.toContain("rastreáv");
       expect(accreditationSealWithheldMessage(code)).toBe(message);
     }
     expect(accreditationSealWithheldMessage(null)).toBeNull();
+  });
+});
+
+describe("scope verdicts", () => {
+  it("counts the points: some confirmed inside and some outside is partly outside", () => {
+    expect(
+      scopeVerdictOfEvaluation({
+        status: "OUT_OF_SCOPE",
+        findings: [{ kind: "out_of_scope" }],
+        pointsTotal: 4,
+      }),
+    ).toBe("partly_outside");
+    expect(
+      scopeVerdictOfEvaluation({
+        status: "OUT_OF_SCOPE",
+        findings: [{ kind: "out_of_scope" }],
+      }),
+    ).toBe("outside");
+  });
+
+  it("reads a verdict back from an input frozen before verdicts existed", () => {
+    expect(issuedScopeVerdict({ accredited: true })).toBe("inside");
+    expect(
+      issuedScopeVerdict({
+        accredited: false,
+        withheldReason: "lab_accreditation_inactive",
+      }),
+    ).toBe("not_accredited");
+    expect(
+      issuedScopeVerdict({
+        accredited: false,
+        withheldReason: "scope_not_evaluated",
+      }),
+    ).toBe("unverified");
+    expect(
+      issuedScopeVerdict({
+        accredited: false,
+        withheldReason: "method_not_in_scope",
+      }),
+    ).toBe("outside");
+    expect(
+      issuedScopeVerdict({ accredited: false, verdict: "partly_outside" }),
+    ).toBe("partly_outside");
   });
 });
 
@@ -647,6 +785,7 @@ describe("resolveIssuedAccreditationSeal", () => {
     ).toEqual({
       accredited: false,
       withheldReason: "scope_out_of_scope",
+      verdict: "outside",
       source: "frozen",
     });
     expect(
@@ -660,7 +799,12 @@ describe("resolveIssuedAccreditationSeal", () => {
   it("a record without a frozen decision keeps the rule it was issued under", () => {
     expect(
       resolveIssuedAccreditationSeal({ frozenSeal: null, legacy }),
-    ).toEqual({ accredited: true, withheldReason: null, source: "legacy" });
+    ).toEqual({
+      accredited: true,
+      withheldReason: null,
+      verdict: "inside",
+      source: "legacy",
+    });
     expect(
       resolveIssuedAccreditationSeal({
         frozenSeal: { accredited: "yes" },
@@ -686,6 +830,12 @@ describe("accrediting body", () => {
       "cofrac",
       "enac",
       "accredia",
+      "belac",
+      "inab",
+      "ipac",
+      "rva",
+      "pca",
+      "aa",
       "other",
     ]);
     expect(isAccreditationBodyCode("a2la")).toBe(true);
@@ -880,12 +1030,13 @@ describe("getAccreditationStatus with a body", () => {
           accreditationBodyCode: null,
           accreditationNumber: "0123",
         },
-        methodAccreditedScope: true,
         scopeEvaluation: PASS,
       }),
     ).toEqual({
       accredited: false,
       withheldReason: "lab_accreditation_incomplete",
+      verdict: "not_accredited",
+      outsidePointsMarked: false,
     });
   });
 });

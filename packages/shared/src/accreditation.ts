@@ -1,5 +1,6 @@
 import { uiText, uiTextRecord } from "./ui-text.js";
 import { getLabClock, labTimeZone, startOfLabDay } from "./calendar-date.js";
+import { accreditationBodyRules } from "./accreditation-rules.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
 
@@ -81,6 +82,42 @@ export const ACCREDITATION_BODIES = [
     name: "ACCREDIA",
     fullName: "Ente Italiano di Accreditamento",
     country: "IT",
+  },
+  {
+    code: "belac",
+    name: "BELAC",
+    fullName: "Belgian Accreditation Body",
+    country: "BE",
+  },
+  {
+    code: "inab",
+    name: "INAB",
+    fullName: "Irish National Accreditation Board",
+    country: "IE",
+  },
+  {
+    code: "ipac",
+    name: "IPAC",
+    fullName: "Instituto Português de Acreditação",
+    country: "PT",
+  },
+  {
+    code: "rva",
+    name: "RvA",
+    fullName: "Raad voor Accreditatie",
+    country: "NL",
+  },
+  {
+    code: "pca",
+    name: "PCA",
+    fullName: "Polskie Centrum Akredytacji",
+    country: "PL",
+  },
+  {
+    code: "aa",
+    name: "Akkreditierung Austria",
+    fullName: "Akkreditierung Austria",
+    country: "AT",
   },
 ] as const;
 
@@ -340,6 +377,7 @@ export function isAccreditationSealEligible(
 export type AccreditationSealScopeEvaluation = {
   status: string;
   findings?: ReadonlyArray<{ kind: string }> | null;
+  pointsTotal?: number | null;
 };
 
 export type AccreditationSealWithheldReason =
@@ -350,15 +388,40 @@ export type AccreditationSealWithheldReason =
   | "method_not_in_scope"
   | "scope_override"
   | "scope_out_of_scope"
+  | "scope_partly_outside"
   | "scope_u_below_cmc"
   | "scope_partially_evaluated"
   | "scope_not_evaluated"
   | "scope_no_scope_lines"
   | "scope_not_assessed";
 
+export const SCOPE_VERDICTS = [
+  "inside",
+  "partly_outside",
+  "outside",
+  "unverified",
+  "not_accredited",
+] as const;
+
+export type ScopeVerdict = (typeof SCOPE_VERDICTS)[number];
+
+export function isScopeVerdict(value: unknown): value is ScopeVerdict {
+  return SCOPE_VERDICTS.some((verdict) => verdict === value);
+}
+
 export type AccreditationSealDecision =
-  | { accredited: true; withheldReason: null }
-  | { accredited: false; withheldReason: AccreditationSealWithheldReason };
+  | {
+      accredited: true;
+      withheldReason: null;
+      verdict: ScopeVerdict;
+      outsidePointsMarked: boolean;
+    }
+  | {
+      accredited: false;
+      withheldReason: AccreditationSealWithheldReason;
+      verdict: ScopeVerdict;
+      outsidePointsMarked: false;
+    };
 
 function eligibilityWithheldReason(
   params: AccreditationSealEligibilityParams,
@@ -366,7 +429,18 @@ function eligibilityWithheldReason(
   if (params.hasExternalProviderResults === true) {
     return "external_provider_results";
   }
-  switch (getAccreditationStatus(params.lab, params.atDate)) {
+  const labReason = labWithheldReason(params.lab, params.atDate);
+  if (labReason) return labReason;
+  if (params.methodAccreditedScope !== true) return "method_not_in_scope";
+  if (params.scopeOverrideJustification?.trim()) return "scope_override";
+  return null;
+}
+
+function labWithheldReason(
+  lab: AccreditationProfile,
+  atDate: Date | undefined,
+): AccreditationSealWithheldReason | null {
+  switch (getAccreditationStatus(lab, atDate)) {
     case "inactive":
       return "lab_accreditation_inactive";
     case "incomplete":
@@ -374,56 +448,120 @@ function eligibilityWithheldReason(
     case "expired":
       return "lab_accreditation_expired";
     case "active":
-      break;
+      return null;
   }
-  if (params.methodAccreditedScope !== true) return "method_not_in_scope";
-  if (params.scopeOverrideJustification?.trim()) return "scope_override";
-  return null;
+}
+
+function isAdverseFinding(finding: { kind: string }): boolean {
+  return finding.kind === "out_of_scope" || finding.kind === "u_below_cmc";
+}
+
+export function scopeVerdictOfEvaluation(
+  evaluation: AccreditationSealScopeEvaluation | null | undefined,
+): Exclude<ScopeVerdict, "not_accredited"> {
+  if (!evaluation) return "unverified";
+  if (evaluation.status === "NO_SCOPE_LINES") return "outside";
+  const findings = evaluation.findings ?? [];
+  const adverse = findings.filter(isAdverseFinding).length;
+  const unresolved = findings.filter(
+    (finding) => finding.kind === "not_evaluated",
+  ).length;
+  const total = evaluation.pointsTotal;
+  if (adverse > 0) {
+    return typeof total === "number" && adverse + unresolved < total
+      ? "partly_outside"
+      : "outside";
+  }
+  if (
+    evaluation.status === "OUT_OF_SCOPE" ||
+    evaluation.status === "U_BELOW_CMC"
+  ) {
+    return "outside";
+  }
+  if (evaluation.status === "PASS" && unresolved === 0) return "inside";
+  return "unverified";
+}
+
+export function scopeVerdictOf(params: {
+  lab: AccreditationProfile;
+  atDate?: Date;
+  scopeEvaluation: AccreditationSealScopeEvaluation | null | undefined;
+}): ScopeVerdict {
+  if (getAccreditationStatus(params.lab, params.atDate) !== "active") {
+    return "not_accredited";
+  }
+  return scopeVerdictOfEvaluation(params.scopeEvaluation);
+}
+
+export function accreditationBodyAllowsMarkedOutsideResults(
+  bodyCode: string | null | undefined,
+): boolean {
+  return accreditationBodyRules(bodyCode).partlyOutside === "mark_and_identify";
 }
 
 function scopeWithheldReason(
   evaluation: AccreditationSealScopeEvaluation | null | undefined,
-): AccreditationSealWithheldReason | null {
+  verdict: ScopeVerdict,
+): AccreditationSealWithheldReason {
   if (!evaluation) return "scope_not_assessed";
-  switch (evaluation.status) {
-    case "PASS":
-      return (evaluation.findings ?? []).some(
-        (finding) => finding.kind === "not_evaluated",
-      )
-        ? "scope_partially_evaluated"
-        : null;
-    case "OUT_OF_SCOPE":
-      return "scope_out_of_scope";
-    case "U_BELOW_CMC":
-      return "scope_u_below_cmc";
-    case "PARTIALLY_EVALUATED":
-      return "scope_partially_evaluated";
-    case "NOT_EVALUATED":
-      return "scope_not_evaluated";
-    case "NO_SCOPE_LINES":
-      return "scope_no_scope_lines";
-    default:
-      return "scope_not_assessed";
+  if (verdict === "partly_outside") return "scope_partly_outside";
+  if (evaluation.status === "NO_SCOPE_LINES") return "scope_no_scope_lines";
+  if (verdict === "outside") {
+    const findings = evaluation.findings ?? [];
+    const onlyBelowCmc =
+      findings.some((finding) => finding.kind === "u_below_cmc") &&
+      !findings.some((finding) => finding.kind === "out_of_scope");
+    return onlyBelowCmc || evaluation.status === "U_BELOW_CMC"
+      ? "scope_u_below_cmc"
+      : "scope_out_of_scope";
   }
+  return evaluation.status === "NOT_EVALUATED"
+    ? "scope_not_evaluated"
+    : "scope_partially_evaluated";
 }
 
-export function decideAccreditationSeal(
-  params: AccreditationSealEligibilityParams & {
-    scopeEvaluation: AccreditationSealScopeEvaluation | null;
-  },
-): AccreditationSealDecision {
-  const reason =
-    eligibilityWithheldReason(params) ??
-    scopeWithheldReason(params.scopeEvaluation);
-  return reason === null
-    ? { accredited: true, withheldReason: null }
-    : { accredited: false, withheldReason: reason };
-}
-
-export function shouldRenderAccreditationSeal(
-  params: Parameters<typeof decideAccreditationSeal>[0],
-): boolean {
-  return decideAccreditationSeal(params).accredited;
+export function decideAccreditationSeal(params: {
+  lab: AccreditationProfile;
+  atDate?: Date;
+  hasExternalProviderResults?: boolean;
+  scopeEvaluation: AccreditationSealScopeEvaluation | null;
+}): AccreditationSealDecision {
+  const verdict = scopeVerdictOf(params);
+  const withheld = (
+    withheldReason: AccreditationSealWithheldReason,
+  ): AccreditationSealDecision => ({
+    accredited: false,
+    withheldReason,
+    verdict,
+    outsidePointsMarked: false,
+  });
+  if (params.hasExternalProviderResults === true) {
+    return withheld("external_provider_results");
+  }
+  const labReason = labWithheldReason(params.lab, params.atDate);
+  if (labReason) return withheld(labReason);
+  if (verdict === "inside") {
+    return {
+      accredited: true,
+      withheldReason: null,
+      verdict,
+      outsidePointsMarked: false,
+    };
+  }
+  if (
+    verdict === "partly_outside" &&
+    accreditationBodyAllowsMarkedOutsideResults(
+      params.lab.accreditationBodyCode,
+    )
+  ) {
+    return {
+      accredited: true,
+      withheldReason: null,
+      verdict,
+      outsidePointsMarked: true,
+    };
+  }
+  return withheld(scopeWithheldReason(params.scopeEvaluation, verdict));
 }
 
 export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
@@ -433,35 +571,40 @@ export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
     "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado.",
   ),
   lab_accreditation_inactive: uiText(
-    "A acreditação do laboratório não está ativa nas configurações.",
+    "Sem acreditação: o laboratório não tem acreditação ativa nas configurações.",
   ),
   lab_accreditation_incomplete: uiText(
-    "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório.",
+    "Sem acreditação: o organismo ou o número da acreditação não está preenchido nas configurações do laboratório.",
   ),
   lab_accreditation_expired: uiText(
-    "A data de emissão está fora da vigência da acreditação do laboratório.",
+    "Sem acreditação: a data de emissão está fora da vigência da acreditação do laboratório.",
   ),
-  method_not_in_scope: uiText("O método não está no escopo acreditado."),
+  method_not_in_scope: uiText(
+    "O método estava marcado como fora do escopo da acreditação.",
+  ),
   scope_override: uiText(
-    "A emissão foi liberada com justificativa de desvio do escopo acreditado.",
+    "A emissão foi confirmada fora do escopo da acreditação, com justificativa.",
   ),
   scope_out_of_scope: uiText(
-    "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo).",
+    "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método).",
+  ),
+  scope_partly_outside: uiText(
+    "Parte dos pontos está fora do escopo da acreditação: um certificado com o símbolo só pode conter resultados dentro do escopo.",
   ),
   scope_u_below_cmc: uiText(
-    "A incerteza expandida reportada é menor que a CMC do escopo acreditado.",
+    "Fora do escopo da acreditação: a incerteza expandida reportada é menor que a CMC do escopo.",
   ),
   scope_partially_evaluated: uiText(
-    "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza).",
+    "Parte dos pontos não pôde ser comparada ao escopo da acreditação (unidade incompatível com a CMC ou ponto sem incerteza).",
   ),
   scope_not_evaluated: uiText(
-    "Nenhum ponto pôde ser comparado ao escopo acreditado.",
+    "Nenhum ponto pôde ser comparado ao escopo da acreditação.",
   ),
   scope_no_scope_lines: uiText(
-    "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado.",
+    "Fora do escopo da acreditação: a unidade não tem linhas de escopo cadastradas.",
   ),
   scope_not_assessed: uiText(
-    "O escopo acreditado não foi avaliado para este job.",
+    "O escopo da acreditação não foi avaliado para esta calibração.",
   ),
 });
 
@@ -475,31 +618,64 @@ export function accreditationSealWithheldMessage(
   return known ? known[1] : reason;
 }
 
+export function issuedScopeVerdict(params: {
+  accredited: boolean;
+  verdict?: unknown;
+  withheldReason?: unknown;
+}): ScopeVerdict {
+  if (isScopeVerdict(params.verdict)) return params.verdict;
+  if (params.accredited) return "inside";
+  switch (params.withheldReason) {
+    case "lab_accreditation_inactive":
+    case "lab_accreditation_incomplete":
+    case "lab_accreditation_expired":
+      return "not_accredited";
+    case "scope_partially_evaluated":
+    case "scope_not_evaluated":
+    case "scope_not_assessed":
+      return "unverified";
+    default:
+      return "outside";
+  }
+}
+
 export function resolveIssuedAccreditationSeal(params: {
   frozenSeal:
-    | { accredited?: unknown; withheldReason?: unknown }
+    | { accredited?: unknown; withheldReason?: unknown; verdict?: unknown }
     | null
     | undefined;
   legacy: AccreditationSealEligibilityParams;
 }): {
   accredited: boolean;
   withheldReason: string | null;
+  verdict: ScopeVerdict;
   source: "frozen" | "legacy";
 } {
   const frozen = params.frozenSeal;
   if (frozen && typeof frozen.accredited === "boolean") {
+    const withheldReason =
+      frozen.accredited || typeof frozen.withheldReason !== "string"
+        ? null
+        : frozen.withheldReason;
     return {
       accredited: frozen.accredited,
-      withheldReason:
-        frozen.accredited || typeof frozen.withheldReason !== "string"
-          ? null
-          : frozen.withheldReason,
+      withheldReason,
+      verdict: issuedScopeVerdict({
+        accredited: frozen.accredited,
+        verdict: frozen.verdict,
+        withheldReason,
+      }),
       source: "frozen",
     };
   }
+  const legacyReason = eligibilityWithheldReason(params.legacy);
   return {
-    accredited: isAccreditationSealEligible(params.legacy),
+    accredited: legacyReason === null,
     withheldReason: null,
+    verdict: issuedScopeVerdict({
+      accredited: legacyReason === null,
+      withheldReason: legacyReason,
+    }),
     source: "legacy",
   };
 }

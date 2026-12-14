@@ -18,6 +18,7 @@ export * from "./money";
 export * from "./format-specifications";
 export * from "./portal-digest";
 export * from "./accreditation";
+export * from "./accreditation-rules";
 export * from "./scope-compliance";
 export * from "./legal-metrology";
 export * from "./calendar-date";

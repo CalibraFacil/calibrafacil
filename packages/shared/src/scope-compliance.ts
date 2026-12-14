@@ -39,18 +39,6 @@ export function quantityKindLabelPt(kind: string): string {
   );
 }
 
-export type ScopeEnforcementMode = "warn" | "enforce";
-
-export function resolveScopeEnforcementMode(params: {
-  stored: ScopeEnforcementMode | null | undefined;
-  accreditationActive: boolean | null | undefined;
-}): ScopeEnforcementMode {
-  if (params.stored === "warn" || params.stored === "enforce") {
-    return params.stored;
-  }
-  return params.accreditationActive === true ? "enforce" : "warn";
-}
-
 export type AccreditedScopeLineLike = {
   id?: number | null;
   quantityKind: string;
@@ -64,7 +52,26 @@ export type AccreditedScopeLineLike = {
   coverageFactor?: number | null;
   validFrom?: Date | string | null;
   validUntil?: Date | string | null;
+  assetTypeId?: number | null;
+  methodRootIds?: readonly number[] | null;
 };
+
+export type ScopeService = {
+  assetTypeId?: number | null;
+  methodRootId?: number | null;
+};
+
+export function scopeLineCoversService(
+  line: Pick<AccreditedScopeLineLike, "assetTypeId" | "methodRootIds">,
+  service: ScopeService | null | undefined,
+): boolean {
+  if (line.assetTypeId != null && line.assetTypeId !== service?.assetTypeId) {
+    return false;
+  }
+  if (line.methodRootIds == null) return true;
+  const methodRootId = service?.methodRootId;
+  return methodRootId != null && line.methodRootIds.includes(methodRootId);
+}
 
 export type ScopeEvaluationPoint = {
   value: number;
@@ -72,6 +79,8 @@ export type ScopeEvaluationPoint = {
   expandedUncertainty: number | null;
   uncertaintyUnit: string;
   coverageFactor?: number | null;
+  tableKey?: string | null;
+  rowIndex?: number | null;
 };
 
 export type ScopeComplianceStatus =
@@ -91,6 +100,8 @@ export type ScopeComplianceFinding = {
   cmcUnit: string | null;
   scopeLineId: number | null;
   message: string;
+  tableKey?: string | null;
+  rowIndex?: number | null;
 };
 
 export type ScopeComplianceResult = {
@@ -141,15 +152,28 @@ function withinRange(value: number, min: number, max: number): boolean {
   return value >= min - eps && value <= max + eps;
 }
 
+function pointLocation(point: ScopeEvaluationPoint): {
+  tableKey?: string | null;
+  rowIndex?: number | null;
+} {
+  return point.tableKey != null && point.rowIndex != null
+    ? { tableKey: point.tableKey, rowIndex: point.rowIndex }
+    : {};
+}
+
 export function evaluateScopeCompliance(input: {
   scopeLines: readonly AccreditedScopeLineLike[];
   points: readonly ScopeEvaluationPoint[];
   atDate?: Date;
   timeZone?: string;
+  service?: ScopeService | null;
 }): ScopeComplianceResult {
   const atDate = input.atDate ?? /* @__PURE__ */ new Date();
-  const activeLines = input.scopeLines.filter((line) =>
-    isScopeLineActive(line, atDate, input.timeZone),
+  const activeLines = input.scopeLines.filter(
+    (line) =>
+      isScopeLineActive(line, atDate, input.timeZone) &&
+      (input.service === undefined ||
+        scopeLineCoversService(line, input.service)),
   );
 
   const findings: ScopeComplianceFinding[] = [];
@@ -181,7 +205,8 @@ export function evaluateScopeCompliance(input: {
         cmcValue: null,
         cmcUnit: null,
         scopeLineId: null,
-        message: `Ponto ${point.value} ${point.unit} fora do escopo acreditado (nenhuma linha de escopo cobre este ponto).`,
+        message: `Ponto ${point.value} ${point.unit} fora do escopo da acreditação (nenhuma linha do escopo cobre este ponto).`,
+        ...pointLocation(point),
       });
       continue;
     }
@@ -196,6 +221,7 @@ export function evaluateScopeCompliance(input: {
         cmcUnit: null,
         scopeLineId: null,
         message: `Ponto ${point.value} ${point.unit} sem incerteza expandida reportada (sem incerteza): não pôde ser comparado ao escopo. Verifique manualmente.`,
+        ...pointLocation(point),
       });
       continue;
     }
@@ -247,6 +273,7 @@ export function evaluateScopeCompliance(input: {
         cmcUnit: null,
         scopeLineId: null,
         message: `Ponto ${point.value} ${point.unit} não pôde ser comparado ao escopo (incerteza em unidade incompatível com a CMC da linha). Verifique manualmente.`,
+        ...pointLocation(point),
       });
       continue;
     }
@@ -261,7 +288,8 @@ export function evaluateScopeCompliance(input: {
         cmcValue: best.cmc,
         cmcUnit: best.line.cmcUnit,
         scopeLineId: best.line.id ?? null,
-        message: `Incerteza reportada (${best.reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${best.cmc} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}.`,
+        message: `Incerteza reportada (${best.reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${best.cmc} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}: fora do escopo da acreditação.`,
+        ...pointLocation(point),
       });
     }
   }
@@ -503,6 +531,8 @@ function extractPointsForTable(params: {
       expandedUncertainty,
       uncertaintyUnit,
       coverageFactor: kValues[i] ?? null,
+      tableKey,
+      rowIndex: i,
     });
   }
 

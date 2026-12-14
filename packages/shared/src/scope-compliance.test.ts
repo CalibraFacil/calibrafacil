@@ -2,46 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   evaluateScopeCompliance,
   extractScopeEvaluationPoints,
-  resolveScopeEnforcementMode,
   roundToSignificantDigits,
   type AccreditedScopeLineLike,
   type ScopeEvaluationPoint,
 } from "./scope-compliance";
-
-describe("resolveScopeEnforcementMode (Q45)", () => {
-  it("a lab that never chose is enforced while accredited and warned otherwise", () => {
-    expect(
-      resolveScopeEnforcementMode({ stored: null, accreditationActive: true }),
-    ).toBe("enforce");
-    expect(
-      resolveScopeEnforcementMode({
-        stored: undefined,
-        accreditationActive: true,
-      }),
-    ).toBe("enforce");
-    expect(
-      resolveScopeEnforcementMode({ stored: null, accreditationActive: false }),
-    ).toBe("warn");
-    expect(
-      resolveScopeEnforcementMode({ stored: null, accreditationActive: null }),
-    ).toBe("warn");
-  });
-
-  it("an explicit choice is never overridden by the default", () => {
-    expect(
-      resolveScopeEnforcementMode({
-        stored: "warn",
-        accreditationActive: true,
-      }),
-    ).toBe("warn");
-    expect(
-      resolveScopeEnforcementMode({
-        stored: "enforce",
-        accreditationActive: false,
-      }),
-    ).toBe("enforce");
-  });
-});
 
 const AT_DATE = new Date("2026-07-15T12:00:00Z");
 
@@ -432,6 +396,8 @@ describe("extractScopeEvaluationPoints", () => {
         expandedUncertainty: 0.02,
         uncertaintyUnit: "g",
         coverageFactor: 2.0,
+        tableKey: "pontos_indicacao",
+        rowIndex: 0,
       },
       {
         value: 200,
@@ -439,6 +405,8 @@ describe("extractScopeEvaluationPoints", () => {
         expandedUncertainty: 0.03,
         uncertaintyUnit: "g",
         coverageFactor: 2.65,
+        tableKey: "pontos_indicacao",
+        rowIndex: 1,
       },
     ]);
   });
@@ -487,6 +455,8 @@ describe("extractScopeEvaluationPoints", () => {
         expandedUncertainty: 0.02,
         uncertaintyUnit: "g",
         coverageFactor: null,
+        tableKey: "pontos_indicacao",
+        rowIndex: 0,
       },
     ]);
   });
@@ -587,6 +557,8 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
         expandedUncertainty: 2,
         uncertaintyUnit: "g",
         coverageFactor: null,
+        tableKey: "pontos_indicacao",
+        rowIndex: 0,
       },
     ]);
     const verdict = evaluateScopeCompliance({
@@ -909,5 +881,77 @@ describe("evaluateScopeCompliance — Q42 verdict precedence", () => {
     });
     expect(result.status).toBe("PASS");
     expect(result.findings).toHaveLength(0);
+  });
+});
+
+describe("evaluateScopeCompliance — instrument type and method of a scope line", () => {
+  const line: AccreditedScopeLineLike = {
+    id: 7,
+    quantityKind: "mass",
+    rangeMin: 0,
+    rangeMax: 500,
+    rangeUnit: "g",
+    cmcType: "fixed",
+    cmcA: 0.01,
+    cmcUnit: "g",
+  };
+  const point: ScopeEvaluationPoint = {
+    value: 100,
+    unit: "g",
+    expandedUncertainty: 0.02,
+    uncertaintyUnit: "g",
+    tableKey: "pontos",
+    rowIndex: 2,
+  };
+  const evaluate = (
+    scopeLine: AccreditedScopeLineLike,
+    service: { assetTypeId: number | null; methodRootId: number | null },
+  ) =>
+    evaluateScopeCompliance({
+      scopeLines: [scopeLine],
+      points: [point],
+      atDate: AT_DATE,
+      service,
+    });
+
+  it("a line without instrument type or method covers any of them", () => {
+    expect(evaluate(line, { assetTypeId: 3, methodRootId: 9 }).status).toBe(
+      "PASS",
+    );
+  });
+
+  it("a line limited to an instrument type covers only that type", () => {
+    const limited = { ...line, assetTypeId: 3 };
+    expect(evaluate(limited, { assetTypeId: 3, methodRootId: 9 }).status).toBe(
+      "PASS",
+    );
+    const other = evaluate(limited, { assetTypeId: 4, methodRootId: 9 });
+    expect(other.status).toBe("OUT_OF_SCOPE");
+    expect(other.findings[0]).toMatchObject({
+      kind: "out_of_scope",
+      tableKey: "pontos",
+      rowIndex: 2,
+    });
+  });
+
+  it("a line limited to methods covers only their lineage, and an empty list covers none", () => {
+    expect(
+      evaluate(
+        { ...line, methodRootIds: [9, 11] },
+        { assetTypeId: 3, methodRootId: 11 },
+      ).status,
+    ).toBe("PASS");
+    expect(
+      evaluate(
+        { ...line, methodRootIds: [9] },
+        { assetTypeId: 3, methodRootId: 12 },
+      ).status,
+    ).toBe("OUT_OF_SCOPE");
+    expect(
+      evaluate(
+        { ...line, methodRootIds: [] },
+        { assetTypeId: 3, methodRootId: 9 },
+      ).status,
+    ).toBe("OUT_OF_SCOPE");
   });
 });
