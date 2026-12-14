@@ -441,7 +441,10 @@ function JobsList({
     })
     return navigate({ to: '/dashboard/jobs/$id', params: { id } })
   }
-  const selection = useListSelection({ rows: visibleRows, getId: recordRouteId })
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: recordRouteId,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
     getId: recordRouteId,
