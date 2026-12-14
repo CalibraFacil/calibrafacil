@@ -86,7 +86,7 @@ describe("loadCatalogItemPayloads — services + materials (real DB)", () => {
     });
 
     const payloads = await orgDb(orgA.orgId).transaction((o) =>
-      loadCatalogItemPayloads(orgA.orgId, 50, o),
+      loadCatalogItemPayloads(orgA.orgId, 50, o, null),
     );
     const byExternalId = new Map(
       payloads.map((payload) => [payload.externalId, payload]),
@@ -132,7 +132,7 @@ describe("loadCatalogItemPayloads — services + materials (real DB)", () => {
     });
 
     const payloads = await orgDb(org.orgId).transaction((o) =>
-      loadCatalogItemPayloads(org.orgId, 50, o),
+      loadCatalogItemPayloads(org.orgId, 50, o, null),
     );
     expect(payloads).toHaveLength(2);
 

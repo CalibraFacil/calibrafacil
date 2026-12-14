@@ -11,9 +11,7 @@ import {
   commercialAgreement,
   customer,
   financialAuditLog,
-  integrationConnection,
   jobCommercialSnapshot,
-  organizationIntegration,
   organizationUnit,
   receivableInstallment,
   calibrationJob,
@@ -59,6 +57,11 @@ import {
   writeIntegrationEvent,
 } from "./integrations/records";
 import { pushBillingDocument } from "./integrations/billing-push";
+import {
+  findUnitFinancialErp,
+  unitScopeCondition,
+  type IntegrationUnitScope,
+} from "./integrations/unit-scope";
 import {
   assertServiceOrderJobsNotBilledElsewhere,
   isCalibrationBilled,
@@ -906,6 +909,7 @@ export async function loadBillingDocumentPayloadsForIntegration(
   organizationId: string,
   limit: number,
   executor: Pick<OrgExecutor, "select">,
+  unitId: IntegrationUnitScope,
 ) {
   const documents = await executor
     .select({
@@ -916,6 +920,7 @@ export async function loadBillingDocumentPayloadsForIntegration(
       and(
         eq(billingDocument.organizationId, organizationId),
         inArray(billingDocument.status, ISSUED_BILLING_DOCUMENT_STATUSES),
+        unitScopeCondition(billingDocument.unitId, unitId),
       ),
     )
     .orderBy(desc(billingDocument.issueDate), desc(billingDocument.createdAt))
@@ -944,22 +949,22 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
 }) {
   const { record, payload } = await orgDb(params.organizationId).transaction(
     async (o) => {
-      const [active] = await o
-        .select({ integrationId: organizationIntegration.id })
-        .from(organizationIntegration)
-        .innerJoin(
-          integrationConnection,
-          eq(integrationConnection.integrationId, organizationIntegration.id),
-        )
+      const [document] = await o
+        .select({ unitId: billingDocument.unitId })
+        .from(billingDocument)
         .where(
           and(
-            eq(organizationIntegration.organizationId, params.organizationId),
-            eq(organizationIntegration.type, "financial_erp"),
-            eq(organizationIntegration.status, "ACTIVE"),
+            eq(billingDocument.id, params.documentId),
+            eq(billingDocument.organizationId, params.organizationId),
           ),
         )
-        .orderBy(desc(organizationIntegration.updatedAt))
         .limit(1);
+      if (!document) return { record: null, payload: null };
+      const active = await findUnitFinancialErp(
+        o,
+        params.organizationId,
+        document.unitId,
+      );
       if (!active) return { record: null, payload: null };
 
       const loaded = await getIntegrationRecord(

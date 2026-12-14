@@ -124,6 +124,7 @@ export async function fetchRuntime(
   encryptedSecret: string;
   secretIv: string;
   status: "ACTIVE" | "DISABLED";
+  unitId: number | null;
   lastValidatedAt: string | null;
   lastValidationError: string | null;
 } | null> {
@@ -134,6 +135,7 @@ export async function fetchRuntime(
           ic.encrypted_secret,
           ic.secret_iv,
           oi.status,
+          oi.unit_id,
           oi.last_validated_at,
           oi.last_validation_error
         FROM organization_integration oi
@@ -154,6 +156,7 @@ export async function fetchRuntime(
     encryptedSecret: row.encrypted_secret,
     secretIv: row.secret_iv,
     status: row.status,
+    unitId: typeof row.unit_id === "number" ? row.unit_id : null,
     lastValidatedAt: toIso(row.last_validated_at),
     lastValidationError: row.last_validation_error ?? null,
   };

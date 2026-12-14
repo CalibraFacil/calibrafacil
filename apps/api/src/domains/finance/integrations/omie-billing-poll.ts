@@ -15,6 +15,7 @@ import {
   RECEIVABLE_INSTALLMENT_MACHINE,
 } from "@calibra-facil/schemas/machines";
 import { and, asc, eq } from "drizzle-orm";
+import { unitScopeCondition, type IntegrationUnitScope } from "./unit-scope";
 import { orgDb } from "../../../lib/org-db";
 import { recomputeCertificateReleasesForBillingDocument } from "../certificate-release-reconciliation";
 import {
@@ -92,6 +93,7 @@ async function resolveDocumentId(params: {
 
 async function reconcileReceivable(params: {
   organizationId: string;
+  unitId: IntegrationUnitScope;
   recordedBy: string;
   documentId: number;
   installmentNumber: number;
@@ -118,6 +120,7 @@ async function reconcileReceivable(params: {
         and(
           eq(billingDocument.id, params.documentId),
           eq(billingDocument.organizationId, params.organizationId),
+          unitScopeCondition(billingDocument.unitId, params.unitId),
           eq(receivableInstallment.installmentNumber, params.installmentNumber),
         ),
       )
@@ -374,6 +377,7 @@ export async function pollOmieReceivables(params: {
 
     const reconciled = await reconcileReceivable({
       organizationId: params.organizationId,
+      unitId: record.integration.unitId,
       recordedBy: record.integration.createdBy,
       documentId,
       installmentNumber: match.installmentNumber,

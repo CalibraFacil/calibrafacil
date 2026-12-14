@@ -11,6 +11,7 @@ import {
   type RemoteStatusPollResult,
 } from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
+import { unitScopeCondition } from "./unit-scope";
 import {
   BILLING_DOCUMENT_MACHINE,
   RECEIVABLE_INSTALLMENT_MACHINE,
@@ -164,6 +165,10 @@ export async function pollContaAzulBillingStatus(params: {
             and(
               eq(billingDocument.id, matched.documentId),
               eq(billingDocument.organizationId, params.organizationId),
+              unitScopeCondition(
+                billingDocument.unitId,
+                record.integration.unitId,
+              ),
               eq(
                 receivableInstallment.installmentNumber,
                 matched.installmentNumber,

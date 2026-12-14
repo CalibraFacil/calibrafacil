@@ -72,7 +72,12 @@ export async function processIntegrationSync(
         const coverageSummaries = await Promise.all(
           INTEGRATION_TARGETS.map(async (target) => {
             const [localCount, linkedCount] = await Promise.all([
-              countLocalTargetRecords(client, message.organizationId, target),
+              countLocalTargetRecords(
+                client,
+                message.organizationId,
+                target,
+                runtime.unitId,
+              ),
               countLinkedTargetRecords(client, message.integrationId, target),
             ]);
 
@@ -158,6 +163,7 @@ export async function processIntegrationSync(
           message.organizationId,
           message.target,
           message.limit,
+          runtime.unitId,
         );
 
         return { kind: "ready", config: runtime.config, secret, payloads };
