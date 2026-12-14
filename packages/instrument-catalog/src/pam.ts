@@ -30,9 +30,26 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   raquo: "»",
 };
 
+function oneSpace(text: string): string {
+  return text.replace(/\s+/g, " ");
+}
+
+function withoutTags(fragment: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const open = fragment.indexOf("<", from);
+    if (open < 0) break;
+    const close = fragment.indexOf(">", open);
+    if (close < 0) break;
+    out += `${fragment.slice(from, open)} `;
+    from = close + 1;
+  }
+  return out + fragment.slice(from);
+}
+
 export function htmlText(fragment: string): string {
-  return fragment
-    .replace(/<[^>]*>/g, " ")
+  return withoutTags(fragment)
     .replace(/&#(\d+);/g, (_, code: string) =>
       String.fromCodePoint(Number(code)),
     )
@@ -62,7 +79,24 @@ function readStatus(text: string): ApprovalStatus | null {
 }
 
 const LISTING_HEADER =
-  /seq_ato=(\d+)"[^>]*>\s*<strong>\s*Portaria[^<]*?n[uú]mero\s*(\d+)\s*-?\s*de\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*--\s*([^<]*)<\/strong>([\s\S]*?)(?:»|&raquo;)\s*Informa/g;
+  /^seq_ato=(\d+)"[^>]*> ?<strong> ?Portaria[^<]*?n[uú]mero ?(\d+) ?-? ?de ?(\d{1,2})\/(\d{1,2})\/(\d{4}) ?-- ?([^<]*)<\/strong>([\s\S]*?)(?:»|&raquo;) ?Informa/;
+
+const SEQ_ATO = "seq_ato=";
+
+function listingSegments(html: string): { at: number; text: string }[] {
+  const starts: number[] = [];
+  for (
+    let at = html.indexOf(SEQ_ATO);
+    at >= 0;
+    at = html.indexOf(SEQ_ATO, at + 1)
+  ) {
+    starts.push(at);
+  }
+  return starts.map((at, index) => ({
+    at,
+    text: oneSpace(html.slice(at, starts[index + 1] ?? html.length)),
+  }));
+}
 
 function listingDate(day: number, month: number, year: number): string {
   if (month > 12 || day > 31) return `${year}-01-01`;
@@ -71,7 +105,9 @@ function listingDate(day: number, month: number, year: number): string {
 
 export function parseResultPage(html: string): PamListing[] {
   const rows: { at: number; listing: PamListing }[] = [];
-  for (const match of html.matchAll(LISTING_HEADER)) {
+  for (const segment of listingSegments(html)) {
+    const match = LISTING_HEADER.exec(segment.text);
+    if (!match) continue;
     const status = readStatus(htmlText(match[6] ?? ""));
     const [seqAto, number, day, month, year] = [
       match[1],
@@ -82,7 +118,7 @@ export function parseResultPage(html: string): PamListing[] {
     ].map(Number);
     if (!status || !seqAto || !number || !day || !month || !year) continue;
     rows.push({
-      at: match.index,
+      at: segment.at,
       listing: {
         seqAto,
         number,
@@ -96,7 +132,7 @@ export function parseResultPage(html: string): PamListing[] {
   }
   return rows.map(({ at, listing }, index) => {
     const end = rows[index + 1]?.at ?? html.length;
-    const pdf = /PAM0*(\d+)\.pdf/i.exec(html.slice(at, end));
+    const pdf = /PAM(\d+)\.pdf/i.exec(html.slice(at, end));
     return {
       ...listing,
       hasPdf: pdf !== null && Number(pdf[1]) === listing.seqAto,
@@ -104,17 +140,16 @@ export function parseResultPage(html: string): PamListing[] {
   });
 }
 
-const ARTICLE_LEAD = /^[\s\-–•]*(?:Art\.?\s*1[ºo°]?\s*[-–.]?\s*)?/i;
+const ARTICLE_LEAD = /^[ \-–•]*(?:Art\.? ?1[ºo°]? ?[-–.]? ?)?/i;
 
 export function actCategoryOf(ementa: string): ActCategory {
-  const body = ementa.replace(ARTICLE_LEAD, "");
+  const body = oneSpace(ementa).replace(ARTICLE_LEAD, "");
   const verb = body.split(/[\s,]/)[0]?.toLowerCase() ?? "";
   if (verb === "") return "outro";
   if (verb.startsWith("aprov")) {
-    const next =
-      /^\S+\s*,?\s*(?:a\s+|o\s+)?(inclus|altera|modifica|substitui)/i.exec(
-        body,
-      );
+    const next = /^\S+ ?,? ?(?:a |o )?(inclus|altera|modifica|substitui)/i.exec(
+      body,
+    );
     if (!next) return "aprovacao";
     return next[1]?.toLowerCase().startsWith("inclus")
       ? "inclusao"
@@ -210,23 +245,31 @@ const NOT_A_BRAND =
   /^(?:ou nome do fabricante|do fabricante|de fabrica[cç][aã]o|registrada|comercial|nova|opcional)$|^(?:do\s+(?:modelo|item)|de\s+selagem)\b|^(?:se|que|ser|foi|passa|passam)\s/i;
 
 const BRAND_PHRASE =
-  /\b(?:a\s+|as\s+|de\s+|da\s+|na\s+)?(?<!nov[ao]s?\s)(marcas?)\s*:?\s+(.+?)(?=,?\s+(?:nas?|nos?|aos?|em|para|aprovad[oa]s?|que|com\s+a\s+inclus|do\s+requerente|da\s+requerente|fabricad[oa]s?|publicad[oa]s?|por\s+ocasi|e\s+condi|com\s+uso|conforme|relativ)\b|[;:(]|\.(?:\s|$)|$)/gi;
+  /\b(?:a |as |de |da |na )?(?<!nov[ao]s? )(marcas?) ?:? (.+?)(?=,? (?:nas?|nos?|aos?|em|para|aprovad[oa]s?|que|com a inclus|do requerente|da requerente|fabricad[oa]s?|publicad[oa]s?|por ocasi|e condi|com uso|conforme|relativ)\b|[;:(]|\.(?: |$)|$)/gi;
+
+function withoutTrailing(text: string, chars: string): string {
+  let end = text.length;
+  while (end > 0 && chars.includes(text.charAt(end - 1))) end -= 1;
+  return text.slice(0, end);
+}
 
 function cleanBrand(raw: string): string {
-  return raw
-    .replace(/\s+-\s+portaria\b.*$/i, "")
-    .replace(/^["'“”‘’]+|["'“”‘’.]+$/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const unquoted = withoutTrailing(
+    oneSpace(raw)
+      .replace(/ - portaria\b.*$/i, "")
+      .replace(/^["'“”‘’]+/, ""),
+    "\"'“”‘’.",
+  );
+  return oneSpace(unquoted).trim();
 }
 
 export function brandsIn(ementa: string): string[] {
   const out: string[] = [];
-  for (const match of ementa.matchAll(BRAND_PHRASE)) {
+  for (const match of oneSpace(ementa).matchAll(BRAND_PHRASE)) {
     const plural = (match[1] ?? "").toLowerCase() === "marcas";
     const captured = (match[2] ?? "").trim();
     const list = plural ? captured : (captured.split(",")[0] ?? "");
-    for (const raw of list.split(/\s*,\s*|\s+e\s+|\s+ou\s+|\s+\/\s+/)) {
+    for (const raw of list.split(/ ?, ?| e | ou | \/ /)) {
       const name = cleanBrand(raw);
       if (name.length < 2 || name.length > 60) continue;
       if (NOT_A_BRAND.test(name) || !/[A-Za-zÀ-ÿ]/.test(name)) continue;
@@ -329,15 +372,14 @@ function fixedLength(segment: string): number {
 }
 
 export function splitModels(list: string, family: boolean): NamedModel[] {
-  const cleaned = list
-    .replace(/^[\s,:]+|[\s,]+$/g, "")
+  const cleaned = withoutTrailing(oneSpace(list).replace(/^[ ,:]+/, ""), " ,")
     .replace(/^(?:da\s+)?fam[ií]lias?\s+(?:de\s+modelos\s+)?/i, "")
     .replace(/^de\s+modelos\s+/i, "")
     .replace(/\bcomposta\s+pelos\s+modelos\b/i, ",");
-  const parts = expandRanges(
-    expandGroups(cleaned).replace(/(\d{3,}),(?=\d{3,})/g, "$1, "),
+  const parts = oneSpace(
+    expandRanges(expandGroups(cleaned).replace(/(\d{3,}),(?=\d{3,})/g, "$1, ")),
   )
-    .split(/\s*;\s*|,\s+|(?<!\d),|,(?!\d)|\s+e\s+(?=\S)|\s+ou\s+/)
+    .split(/ ?; ?|, |(?<!\d),|,(?!\d)| e (?=\S)| ou /)
     .flatMap(splitUpperCaseE)
     .map(cleanModelPart)
     .filter(
@@ -371,7 +413,7 @@ export function splitModels(list: string, family: boolean): NamedModel[] {
 }
 
 const MODELS_END =
-  /\s*(?:,\s*)?(?:(?:\b|(?<=\d))d[eao]\s+(?:instrumentos?|balan[cç]as?|dispositivos?|medidor(?:es)?|hidr[oô]m[eê]tros?|pesos?|sistemas?|"?kit|ipna|indicador|equil[ií]brio|fabrica[cç][aã]o)\b|\bnas?\s+portarias?\b|\bnas?\s+fam[ií]lias?\b|\bna\s+vers[aã]o\b|\bcom\s+o\b|\bpara\s+venda\b|\bclasses?\b|\bmarcas?\b|\bcom\s+uso\b|\bcom\s+os\b|\bcomo\s+dispositivo|\baprovad[oa]s?\b|\bque\b|\bpara\s+(?:instrumentos?|utiliza|medi[cç])|\bem\s+formato\b|\bdo\s+requerente\b|\bfabricad[oa]s?\b|\bpublicad[oa]s?\b|\bvaz[aã]o\b|\bconstantes?\b|\bdescrit[oa]s?\b|\babaixo\b|\bsupra\b|\bquando\b|\bconforme\b|\bincluíd|\bpertinentes?\b|[;(]\s*$|\.\s|\.$|$)/i;
+  / ?(?:, ?)?(?:(?:\b|(?<=\d))d[eao] (?:instrumentos?|balan[cç]as?|dispositivos?|medidor(?:es)?|hidr[oô]m[eê]tros?|pesos?|sistemas?|"?kit|ipna|indicador|equil[ií]brio|fabrica[cç][aã]o)\b|\bnas? portarias?\b|\bnas? fam[ií]lias?\b|\bna vers[aã]o\b|\bcom o\b|\bpara venda\b|\bclasses?\b|\bmarcas?\b|\bcom uso\b|\bcom os\b|\bcomo dispositivo|\baprovad[oa]s?\b|\bque\b|\bpara (?:instrumentos?|utiliza|medi[cç])|\bem formato\b|\bdo requerente\b|\bfabricad[oa]s?\b|\bpublicad[oa]s?\b|\bvaz[aã]o\b|\bconstantes?\b|\bdescrit[oa]s?\b|\babaixo\b|\bsupra\b|\bquando\b|\bconforme\b|\bincluíd|\bpertinentes?\b|[;(] ?$|\. |\.$|$)/i;
 
 const MODELS_START =
   /\b(?:(?:os\s+)?modelos\s+que\s+constituem\s+(?:as\s+)?fam[ií]lias?|(?:os\s+)?modelos\s+da\s+linha|(?:diversos\s+)?modelos\s+(?:do\s+)?tipo|(?:a\s+)?linha|(a\s+)?fam[ií]lia\s+de\s+modelos|(os\s+)?modelos\s+das?\s+fam[ií]lias?|(a\s+)?fam[ií]lia|os\s+modelos|o\s+modelo|dos\s+modelos|do\s+modelo|nos\s+modelos|no\s+modelo|modelos?)\s*,?\s+/gi;
@@ -389,16 +431,16 @@ function modelsFrom(ementa: string): NamedModel[] {
   return [];
 }
 
-export function modelsIn(ementa: string): NamedModel[] {
-  const relative = /,?\s+que\s+aprovam?\b/i.exec(ementa);
+export function modelsIn(raw: string): NamedModel[] {
+  const ementa = oneSpace(raw);
+  const relative = /,? que aprovam?\b/i.exec(ementa);
   if (relative && /^\W*(?:incluir|autorizar|alterar|modificar)/i.test(ementa)) {
     const head = modelsFrom(ementa.slice(0, relative.index));
     if (head.length > 0) return head;
     const tail = ementa.slice(relative.index);
-    const own =
-      /,\s*(?=(?:o|os)\s+modelos?\b|(?:os\s+)?modelos\s+das?\s+fam)/i.exec(
-        tail,
-      );
+    const own = /, ?(?=(?:o|os) modelos?\b|(?:os )?modelos das? fam)/i.exec(
+      tail,
+    );
     if (own) {
       const found = modelsFrom(tail.slice(own.index + 1));
       if (found.length > 0) return found;
@@ -416,7 +458,8 @@ export type EmentaReading = {
   addsBrand: boolean;
 };
 
-export function readEmenta(ementa: string): EmentaReading {
+export function readEmenta(raw: string): EmentaReading {
+  const ementa = oneSpace(raw);
   const category = actCategoryOf(ementa);
   const addsBrand =
     /\b(?:incluir|autorizar|inclus[aã]o)\b[^.;]*?\b(?:a|as|da|das|uso\s+da|uso\s+das)\s+marcas?\b/i.test(
@@ -507,6 +550,68 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function positionsOf(text: string, pattern: RegExp): number[] {
+  return Array.from(text.matchAll(pattern), (match) => match.index);
+}
+
+function firstAtLeast(
+  sorted: readonly number[],
+  value: number,
+): number | undefined {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if ((sorted[middle] ?? Number.POSITIVE_INFINITY) < value) low = middle + 1;
+    else high = middle;
+  }
+  return sorted[low];
+}
+
+const ANNEX_START = /Anexo \d+ ?[–-]/gi;
+const ANNEX_NEXT = / Anexo \d+/iy;
+
+export function annexModelLists(flat: string): string[] {
+  const dots = positionsOf(flat, /\./g);
+  const modelWords = positionsOf(flat, /\bmodelos /gi);
+  const nextAnnexes = positionsOf(flat, / Anexo \d/gi);
+  const lists: string[] = [];
+  const start = new RegExp(ANNEX_START.source, "gi");
+  let from = 0;
+  for (;;) {
+    start.lastIndex = from;
+    const annex = start.exec(flat);
+    if (!annex) break;
+    from = annex.index + 1;
+    const afterPrefix = annex.index + annex[0].length;
+    const word = firstAtLeast(modelWords, afterPrefix);
+    const firstDot = firstAtLeast(dots, afterPrefix);
+    if (word === undefined) continue;
+    if (firstDot !== undefined && firstDot < word) continue;
+    const capture = word + "modelos ".length;
+    const dot = firstAtLeast(dots, capture);
+    const next = firstAtLeast(nextAnnexes, capture);
+    if (next !== undefined && (dot === undefined || next < dot)) {
+      const sticky = new RegExp(ANNEX_NEXT.source, "iy");
+      sticky.lastIndex = next;
+      const terminator = sticky.exec(flat);
+      lists.push(flat.slice(capture, next));
+      from = next + (terminator?.[0].length ?? 0);
+      continue;
+    }
+    if (dot !== undefined) {
+      const afterDot = flat.charAt(dot + 1);
+      if (dot + 1 < flat.length && afterDot !== " ") continue;
+      lists.push(flat.slice(capture, dot));
+      from = dot + 1 + (afterDot === " " ? 1 : 0);
+      continue;
+    }
+    lists.push(flat.slice(capture));
+    from = flat.length;
+  }
+  return lists;
+}
+
 export function familyMembersIn(
   text: string,
   models: readonly NamedModel[],
@@ -587,11 +692,8 @@ export function familyMembersIn(
     }
   }
   if (members.length === 0) {
-    const flat = text.replace(/\s+/g, " ");
-    for (const match of flat.matchAll(
-      /Anexo\s+\d+\s*[–-][^.]*?\bmodelos\s+([^.]*?)(?:\.(?:\s|$)|\s+Anexo\s+\d+|$)/gi,
-    )) {
-      for (const cell of (match[1] ?? "").split(/\s*,\s*|\s+e\s+/)) {
+    for (const list of annexModelLists(oneSpace(text))) {
+      for (const cell of list.split(/ ?, ?| e /)) {
         take(cell.trim());
       }
     }

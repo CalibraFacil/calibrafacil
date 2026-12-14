@@ -19,9 +19,28 @@ export function hasWildcard(name: string, family: boolean): boolean {
   return family ? /x{2,}/i.test(name) : /x{3,}/i.test(name);
 }
 
+function isStemSeparator(char: string): boolean {
+  return /[\s\-_/.]/.test(char);
+}
+
+function trailingWildcardStart(name: string): number {
+  if (name.endsWith("...")) return name.length - 3;
+  if (name.endsWith("…")) return name.length - 1;
+  let start = name.length;
+  while (start > 0 && /x/i.test(name.charAt(start - 1))) start -= 1;
+  return name.length - start >= 2 ? start : -1;
+}
+
+function withoutTrailingWildcard(name: string): string {
+  let start = trailingWildcardStart(name);
+  if (start < 0) return name;
+  while (start > 0 && isStemSeparator(name.charAt(start - 1))) start -= 1;
+  return name.slice(0, start);
+}
+
 export function familyStem(name: string): string {
   if (!hasWildcard(name, true)) return name;
-  const trimmed = name.replace(/[\s\-_/.]*(?:\.{3}|…|x{2,})$/i, "");
+  const trimmed = withoutTrailingWildcard(name);
   const stem = trimmed
     .replace(/\.{3}|…|x{2,}/gi, "…")
     .replace(/\s+/g, " ")
