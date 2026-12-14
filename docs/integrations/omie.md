@@ -111,7 +111,7 @@ cursors, as a Conta Azul reconnect to another account does.
 ## One financial ERP per unit
 
 An integration is scoped to one unit (`organization_integration.unit_id`) or to all units
-(`unit_id` null, what every integration created before migration 0161 keeps). Every
+(`unit_id` null, what every integration created before migration 0162 keeps). Every
 outbound path routes by the record's unit: the export of a billing document picks the
 active financial ERP serving the document's unit (a unit-scoped one first, else an
 all-units one; none means `not_configured` and nothing is sent), and a sync run of an
@@ -127,7 +127,7 @@ enabling, creating or moving an integration is refused (409
 active one covers the same unit, and an all-units integration overlaps every unit. The
 checks run under one advisory lock per laboratory (`integration:financial_erp:<org>`);
 the partial unique index `organization_integration_unit_active_uidx` backs the per-unit
-case. Rows that already overlapped before 0161 (two all-units integrations) are left
+case. Rows that already overlapped before 0162 (two all-units integrations) are left
 alone. The Conta Azul OAuth state carries the unit, and a callback that would overlap
 redirects with `reason=scope_taken`. `PUT /api/integrations/:id/unit` moves an
 integration; a provider keeps at most one row per scope, so the upsert of a reconnect
