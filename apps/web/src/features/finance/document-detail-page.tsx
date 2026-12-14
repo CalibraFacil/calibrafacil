@@ -368,9 +368,8 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 updateMutation.mutate(
                   {
                     id: document.id,
-                    dueDate: draft.dueDate
-                      ? new Date(draft.dueDate).toISOString()
-                      : undefined,
+                    // A calendar day travels as the day ("2026-10-15").
+                    dueDate: draft.dueDate || undefined,
                     notes: draft.notes,
                     discountCents: draft.discountCents,
                   },

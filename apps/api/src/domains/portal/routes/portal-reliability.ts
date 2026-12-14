@@ -1,5 +1,7 @@
 // The portal's fleet reliability analytics and out-of-tolerance impact assessments.
 
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { requirePortalLabScope } from "../portal-lab-scope";
@@ -268,12 +270,15 @@ mount(
             eventId: id,
             decision: input.decision,
             rationale: input.rationale,
-            affectedPeriodStart: input.affectedPeriodStart
-              ? new Date(input.affectedPeriodStart)
-              : null,
-            affectedPeriodEnd: input.affectedPeriodEnd
-              ? new Date(input.affectedPeriodEnd)
-              : null,
+            // Calendar days, read in the laboratory's zone.
+            affectedPeriodStart: calendarDateFromInput(
+              input.affectedPeriodStart,
+              await readLabTimeZone(ctx.o, event.labOrganizationId),
+            ),
+            affectedPeriodEnd: calendarDateFromInput(
+              input.affectedPeriodEnd,
+              await readLabTimeZone(ctx.o, event.labOrganizationId),
+            ),
             suspectProductShipped: input.suspectProductShipped ?? null,
             customerNotified: input.customerNotified ?? null,
             portalUserId: session.user.id,

@@ -1,4 +1,5 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { accreditedScopeEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
@@ -14,6 +15,7 @@ import {
   requireLabProtected,
   requireOrgType,
   requirePermission,
+  memberTimeZone,
   type AuthVariables,
 } from "../../../middleware/permission";
 import {
@@ -256,8 +258,15 @@ mount(
       cmcB: input.cmcType === "linear" ? (input.cmcB ?? null) : null,
       cmcUnit: input.cmcUnit,
       description: input.description ?? null,
-      validFrom: input.validFrom ? new Date(input.validFrom) : null,
-      validUntil: input.validUntil ? new Date(input.validUntil) : null,
+      // Calendar days, read in the laboratory's zone.
+      validFrom: calendarDateFromInput(
+        input.validFrom,
+        memberTimeZone(memberData),
+      ),
+      validUntil: calendarDateFromInput(
+        input.validUntil,
+        memberTimeZone(memberData),
+      ),
       updatedBy: session.user.id,
     };
 

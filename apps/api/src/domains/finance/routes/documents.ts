@@ -1,4 +1,5 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { financeEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
@@ -364,9 +365,10 @@ mount(
             ...snapshots.map((snapshot) => snapshot.paymentTermDays),
             DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
           ) || DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS;
-        const dueDate = input.dueDate
-          ? new Date(input.dueDate)
-          : buildDefaultDueDate(paymentTermDays);
+        // A calendar day, read in the laboratory's zone.
+        const dueDate =
+          calendarDateFromInput(input.dueDate, memberTimeZone(member)) ??
+          buildDefaultDueDate(paymentTermDays);
         const discountCents = input.discountCents ?? 0;
         const totalCents = Math.max(subtotalCents - discountCents, 0);
 
@@ -512,7 +514,9 @@ mount(
         await ctx.o
           .update(billingDocument)
           .set({
-            dueDate: input.dueDate ? new Date(input.dueDate) : existing.dueDate,
+            dueDate:
+              calendarDateFromInput(input.dueDate, memberTimeZone(member)) ??
+              existing.dueDate,
             notes:
               input.notes === undefined
                 ? existing.notes

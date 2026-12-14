@@ -238,7 +238,10 @@ lock on a small table). None needs a manual step; what they change is below.
   Remove that setting or set it to `UTC`. (A laboratory's own time zone is not a process or
   database setting: since migration 0149 it is `organization.time_zone`, chosen in Settings →
   Organization, default `America/Sao_Paulo`. The scheduled jobs in `apps/api/src/cron/schedule.ts`
-  run at fixed UTC times for every laboratory; each run reads "today" in each laboratory's zone.)
+  run at fixed UTC times for every laboratory; each run reads "today" in each laboratory's zone.
+  The same migration turns 21 date-only `timestamp` columns (CAPA, scope, competence, training, PT,
+  request, agreement, installation, warranty and OOT dates) into `date`, keeping the day each row
+  named; the rewrite takes a brief lock on each of those tables.)
 - **Customer-configured URLs** (public-API webhooks, the generic HTTP ERP integration) must be
   `https://` in production and must not resolve to private, loopback or link-local addresses.
   `OUTBOUND_ALLOW_INSECURE_HTTP=true` allows plain http, and `OUTBOUND_ALLOW_PRIVATE_HOSTS` lists the

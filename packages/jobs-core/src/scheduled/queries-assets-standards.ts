@@ -176,7 +176,7 @@ export async function checkPtPlanDue(
       pp.next_due_at
     FROM pt_plan_item pp
     WHERE pp.next_due_at IS NOT NULL
-      AND pp.next_due_at <= CURRENT_DATE + INTERVAL '90 days'
+      AND pp.next_due_at <= ${TODAY} + 90
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'pt_plan_item'

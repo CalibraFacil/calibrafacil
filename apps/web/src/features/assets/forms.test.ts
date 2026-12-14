@@ -87,7 +87,8 @@ describe('asset feature forms', () => {
       manufacturer: '  Mettler Toledo  ',
       model: '  XPE205  ',
       comments: '  Bancada analitica  ',
-      lastCalibrationDate: new Date('2026-05-20T00:00:00.000Z'),
+      // A date picker hands over local midnight of the day chosen.
+      lastCalibrationDate: new Date(2026, 4, 20),
     })
 
     expect(result).toMatchObject({
@@ -104,19 +105,16 @@ describe('asset feature forms', () => {
         comments: 'Bancada analitica',
       },
     })
-    expect(result.success && result.data.lastCalibrationDate).toBe(
-      '2026-05-20T00:00:00.000Z',
-    )
+    // A calendar day travels as the day picked.
+    expect(result.success && result.data.lastCalibrationDate).toBe('2026-05-20')
   })
 
-  it('REQ-INSTALL-004: carries the installation date through create as an ISO string', () => {
+  it('REQ-INSTALL-004: carries the installation date through create as the calendar day picked', () => {
     const result = parseAssetForm({
       ...validAssetForm(),
-      installedAt: new Date('2021-07-15T00:00:00.000Z'),
+      installedAt: new Date(2021, 6, 15),
     })
-    expect(result.success && result.data.installedAt).toBe(
-      '2021-07-15T00:00:00.000Z',
-    )
+    expect(result.success && result.data.installedAt).toBe('2021-07-15')
   })
 
   it('REQ-INSTALL-004: omits installedAt from the create payload when unset', () => {
@@ -124,14 +122,12 @@ describe('asset feature forms', () => {
     expect(result.success && result.data.installedAt).toBeUndefined()
   })
 
-  it('REQ-INSTALL-004: carries the installation date through update as an ISO string', () => {
+  it('REQ-INSTALL-004: carries the installation date through update as the calendar day picked', () => {
     const result = parseAssetEditForm({
       ...validAssetEditForm(),
-      installedAt: new Date('2020-03-01T00:00:00.000Z'),
+      installedAt: new Date(2020, 2, 1),
     })
-    expect(result.success && result.data.installedAt).toBe(
-      '2020-03-01T00:00:00.000Z',
-    )
+    expect(result.success && result.data.installedAt).toBe('2020-03-01')
   })
 
   it('maps shared schema issues and required field checks to route fields', () => {

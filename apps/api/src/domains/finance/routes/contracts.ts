@@ -21,9 +21,14 @@ import {
   syncComplianceWithActiveAgreement,
 } from "../finance";
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
+import {
+  calendarDateFromInput,
+  labToday,
+} from "@calibra-facil/shared/calendar-date";
 import {
   servicesBelongToOrganization,
   unitsBelongToOrganization,
@@ -317,8 +322,16 @@ mount(
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
             currency,
-            effectiveFrom: new Date(input.effectiveFrom),
-            effectiveTo: input.effectiveTo ? new Date(input.effectiveTo) : null,
+            // Calendar days, read in the laboratory's zone.
+            effectiveFrom:
+              calendarDateFromInput(
+                input.effectiveFrom,
+                memberTimeZone(member),
+              ) ?? labToday(new Date(), memberTimeZone(member)),
+            effectiveTo: calendarDateFromInput(
+              input.effectiveTo,
+              memberTimeZone(member),
+            ),
             defaultPaymentTermDays: input.defaultPaymentTermDays,
             notes: input.notes?.trim() || null,
             createdBy: ctx.actor.userId,
@@ -428,8 +441,16 @@ financeContractsRouter.put(
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
             currency: input.currency ?? existing.currency,
-            effectiveFrom: new Date(input.effectiveFrom),
-            effectiveTo: input.effectiveTo ? new Date(input.effectiveTo) : null,
+            // Calendar days, read in the laboratory's zone.
+            effectiveFrom:
+              calendarDateFromInput(
+                input.effectiveFrom,
+                memberTimeZone(member),
+              ) ?? labToday(new Date(), memberTimeZone(member)),
+            effectiveTo: calendarDateFromInput(
+              input.effectiveTo,
+              memberTimeZone(member),
+            ),
             defaultPaymentTermDays: input.defaultPaymentTermDays,
             notes: input.notes?.trim() || null,
             updatedBy: ctx.actor.userId,

@@ -1,4 +1,6 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { toCalendarDate } from "@calibra-facil/shared/calendar-date";
 import {
   commercialAgreement,
   commercialAgreementServiceTerm,
@@ -31,7 +33,13 @@ export async function resolveApplicableAgreement(
   },
   executor: Pick<OrgExecutor, "select">,
 ): Promise<AgreementResolution> {
-  const referenceDate = params.referenceDate ?? new Date();
+  // The effective dates are calendar days: compare them with the laboratory's
+  // day of the reference instant (a `date` column would read a bare instant in
+  // the default zone).
+  const referenceDate = toCalendarDate(
+    params.referenceDate ?? new Date(),
+    await readLabTimeZone(executor, params.organizationId),
+  );
   const agreements = await executor
     .select()
     .from(commercialAgreement)

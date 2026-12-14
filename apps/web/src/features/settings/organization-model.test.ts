@@ -204,11 +204,10 @@ describe('organization-model', () => {
       technicalManagerName: 'Ana',
     })
 
-    // Vigência travels as an ISO string (Better Auth rejects Date-typed
-    // fields on JSON bodies), start-of-day / end-of-day anchored in the
-    // laboratory's zone (America/Sao_Paulo, -03:00). Empty stays
-    // "" so the server clears the stored date (undefined would be skipped by
-    // the partial update).
+    // Vigência travels as the calendar days themselves (the API stores them
+    // in `date` columns, whatever the laboratory's zone). Empty stays "" so
+    // the server clears the stored date (undefined would be skipped by the
+    // partial update).
     expect(
       buildOrganizationIsoPayload({
         ...isoDraft,
@@ -216,8 +215,8 @@ describe('organization-model', () => {
         accreditationValidUntil: '2027-03-05',
       }),
     ).toMatchObject({
-      accreditationValidFrom: '2027-03-01T03:00:00.000Z',
-      accreditationValidUntil: '2027-03-06T02:59:59.999Z',
+      accreditationValidFrom: '2027-03-01',
+      accreditationValidUntil: '2027-03-05',
     })
     expect(buildOrganizationIsoPayload(isoDraft)).toMatchObject({
       accreditationValidFrom: '',

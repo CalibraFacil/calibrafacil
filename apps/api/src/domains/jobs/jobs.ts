@@ -14,7 +14,10 @@ import {
 } from "@calibra-facil/db/schema";
 import { normalizeMethodValidationsInput } from "@calibra-facil/schemas";
 import { requireTargetOf } from "@calibra-facil/schemas/job-transitions";
-import { addLabBusinessDays } from "@calibra-facil/shared";
+import {
+  addLabBusinessDays,
+  calendarDateFromInput,
+} from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
 import {
   assertServiceOrderTakesCalibrations,
@@ -362,19 +365,13 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     capturedAt: new Date().toISOString(),
   };
 
-  let dueDate: Date | null = null;
-  if (params.dueDate) {
-    dueDate =
-      params.dueDate instanceof Date
-        ? params.dueDate
-        : new Date(params.dueDate);
-  } else if (serviceData.tat !== null && serviceData.tat !== undefined) {
-    // The turnaround counts the laboratory's own working days.
-    dueDate = addLabBusinessDays(
-      new Date(),
-      serviceData.tat,
-      await readLabTimeZone(executor, params.organizationId),
-    );
+  // due_date is a calendar day: the day the client sent ("2026-10-15"), or an
+  // instant read as the laboratory's day, else the turnaround counted in the
+  // laboratory's own working days.
+  const labZone = await readLabTimeZone(executor, params.organizationId);
+  let dueDate: Date | null = calendarDateFromInput(params.dueDate, labZone);
+  if (!dueDate && serviceData.tat !== null && serviceData.tat !== undefined) {
+    dueDate = addLabBusinessDays(new Date(), serviceData.tat, labZone);
   }
 
   // Record the source repair OS, but only if it belongs to the caller's

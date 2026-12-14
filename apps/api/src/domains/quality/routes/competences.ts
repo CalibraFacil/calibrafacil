@@ -1,5 +1,10 @@
 import { createRouter } from "../../../server/router";
 import {
+  addCalendarDays,
+  calendarDateFromInput,
+  labToday,
+} from "@calibra-facil/shared/calendar-date";
+import {
   competenceEndpoints,
   entityLabelEndpoints,
 } from "@calibra-facil/contracts";
@@ -25,6 +30,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { UpdatePersonnelCompetenceSchema } from "@calibra-facil/schemas";
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -70,13 +76,17 @@ mount(
       conditions.push(eq(personnelCompetence.status, status));
     }
     if (expiringWithinDays) {
-      const futureDate = new Date();
-      futureDate.setDate(futureDate.getDate() + expiringWithinDays);
+      // expires_at is a calendar day: valid through it, so "expiring" runs
+      // from the laboratory's today to today + N, inclusive.
+      const today = labToday(new Date(), memberTimeZone(memberData));
       conditions.push(
         and(
           eq(personnelCompetence.status, "ACTIVE"),
-          lte(personnelCompetence.expiresAt, futureDate),
-          gte(personnelCompetence.expiresAt, new Date()),
+          lte(
+            personnelCompetence.expiresAt,
+            addCalendarDays(today, expiringWithinDays),
+          ),
+          gte(personnelCompetence.expiresAt, today),
         )!,
       );
     }
@@ -722,7 +732,11 @@ mount(
           const qualifiedAt = input.qualifiedAt
             ? new Date(input.qualifiedAt)
             : new Date();
-          const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
+          // A calendar day, read in the laboratory's zone.
+          const expiresAt = calendarDateFromInput(
+            input.expiresAt,
+            memberTimeZone(memberData),
+          );
 
           const [approved] = await ctx.o
             .update(personnelCompetence)
@@ -995,7 +1009,11 @@ mount(
         const qualifiedAt = input.qualifiedAt
           ? new Date(input.qualifiedAt)
           : new Date();
-        const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
+        // A calendar day, read in the laboratory's zone.
+        const expiresAt = calendarDateFromInput(
+          input.expiresAt,
+          memberTimeZone(memberData),
+        );
 
         const [updated] = await ctx.o
           .update(personnelCompetence)

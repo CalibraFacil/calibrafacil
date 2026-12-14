@@ -32,6 +32,7 @@ import {
 } from "@calibra-facil/shared/calibration-record";
 import type { Address } from "@calibra-facil/shared/address";
 import { z } from "zod";
+import { calendarDayInputSchema } from "./calendar-day";
 import {
   CorrectiveActionCategorySchema,
   CorrectiveActionSeveritySchema,
@@ -57,6 +58,7 @@ import { CALIBRATION_REQUEST_STATUSES } from "./machines/calibration-request";
 import { JobStatusSchema } from "./job-status";
 import { ReferenceStandardKindSchema } from "./reference-standard-kind";
 export * from "./background-jobs";
+export * from "./calendar-day";
 export * from "./notification-types";
 export * from "./calibration-record";
 export * from "./execution-performed-at";
@@ -2046,8 +2048,9 @@ export const AccreditedScopeLineSchema = z
     // preserve the stored value instead of silently resetting it to 2.
     coverageFactor: z.number().positive().optional(),
     description: z.string().max(500).nullable().optional(),
-    validFrom: z.string().datetime().nullable().optional(),
-    validUntil: z.string().datetime().nullable().optional(),
+    // Calendar days ("2026-10-15").
+    validFrom: calendarDayInputSchema.nullable().optional(),
+    validUntil: calendarDayInputSchema.nullable().optional(),
   })
   .refine((line) => line.rangeMax >= line.rangeMin, {
     message: uiText(

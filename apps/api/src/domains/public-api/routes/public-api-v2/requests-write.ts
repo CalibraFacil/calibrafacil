@@ -1,4 +1,6 @@
 import { createRouter } from "../../../../server/router";
+import { readLabTimeZone } from "../../../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { orgDb } from "../../../../lib/org-db";
 import { zValidator } from "@hono/zod-validator";
 import { asset, calibrationRequest, customer } from "@calibra-facil/db/schema";
@@ -154,9 +156,11 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
           };
         }
 
-        const requestedDueDate = input.requestedDueDate
-          ? new Date(input.requestedDueDate)
-          : null;
+        // A calendar day, read in the laboratory's zone.
+        const requestedDueDate = calendarDateFromInput(
+          input.requestedDueDate,
+          await readLabTimeZone(ctx.o, ctx.org),
+        );
 
         const externalId = input.externalId?.trim();
         const created = await submitCalibrationRequest(ctx, {
@@ -263,9 +267,10 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
               requestedDueDate:
                 input.requestedDueDate === undefined
                   ? existing.requestedDueDate
-                  : input.requestedDueDate
-                    ? new Date(input.requestedDueDate)
-                    : null,
+                  : calendarDateFromInput(
+                      input.requestedDueDate,
+                      await readLabTimeZone(ctx.o, ctx.org),
+                    ),
             })
             // Only while the request is still editable (CAS on the status read).
             .where(

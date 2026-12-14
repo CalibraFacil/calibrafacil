@@ -1,5 +1,6 @@
 // Tables of the "oot" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
+import { calendarDate } from "../calendar-date";
 import type {
   AssetOotEventStatus,
   OotNotificationStatus,
@@ -133,8 +134,8 @@ export const ootImpactAssessment = pgTable(
     customerTolerance: real("customer_tolerance"),
     toleranceUnit: text("tolerance_unit"),
     // Affected period (defaults suggested from the notification context).
-    affectedFrom: timestamp("affected_from"),
-    affectedTo: timestamp("affected_to"),
+    affectedFrom: calendarDate("affected_from"),
+    affectedTo: calendarDate("affected_to"),
     // Per-measurement/item dispositions.
     items: jsonb("items").$type<OotImpactAssessmentItem[]>(),
     conclusion: text("conclusion").$type<OotImpactAssessmentConclusion>(),
@@ -357,8 +358,8 @@ export const assetOotImpactAssessment = pgTable(
     decision: text("decision").$type<AssetOotImpactDecision>().notNull(),
     rationale: text("rationale").notNull(),
     // Suspect window: last known-good calibration → the failing calibration.
-    affectedPeriodStart: timestamp("affected_period_start"),
-    affectedPeriodEnd: timestamp("affected_period_end"),
+    affectedPeriodStart: calendarDate("affected_period_start"),
+    affectedPeriodEnd: calendarDate("affected_period_end"),
     // IATF 16949 §7.1.5.2.1 fields
     suspectProductShipped: boolean("suspect_product_shipped"),
     customerNotified: boolean("customer_notified"),

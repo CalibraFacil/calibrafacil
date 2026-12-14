@@ -337,6 +337,87 @@ function calendarDateOf(value: Date, timeZone: string): Date {
   return day;
 }
 
+const CALENDAR_DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Whether `value` is a calendar day as it travels: exactly "2026-10-15". */
+export function isCalendarDayKey(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    CALENDAR_DAY_KEY.test(value) &&
+    calendarDateFromKey(value) !== null
+  );
+}
+
+/**
+ * A date-only value received from a client or another system (a due date, a
+ * validity, a calibration day), as the calendar date it names (UTC midnight
+ * of its day), ready for a `date` column. Clients send the day itself
+ * ("2026-10-15"); an instant (an older client's local midnight or local noon,
+ * a full ISO string) is read by the date-only rule in the laboratory's zone,
+ * so it names the day the person picked wherever the laboratory is. Null for
+ * an absent or unreadable value.
+ */
+export function calendarDateFromInput(
+  value: string | Date | null | undefined,
+  timeZone: string = activeLabTimeZone,
+): Date | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (CALENDAR_DAY_KEY.test(trimmed)) return calendarDateFromKey(trimmed);
+    const instant = new Date(trimmed);
+    return Number.isNaN(instant.getTime())
+      ? null
+      : calendarDateOf(instant, timeZone);
+  }
+  return Number.isNaN(value.getTime()) ? null : calendarDateOf(value, timeZone);
+}
+
+/**
+ * The first (`"start"`) or last (`"end"`, 23:59:59.999) instant of the
+ * laboratory day a date-only input names: the bounds of a window over
+ * instants (a recall over the certificates approved in a period). Null for an
+ * absent or unreadable value.
+ */
+export function labDayBound(
+  value: string | Date | null | undefined,
+  bound: "start" | "end",
+  timeZone: string = activeLabTimeZone,
+): Date | null {
+  const day = calendarDateFromInput(value, timeZone);
+  if (!day) return null;
+  if (bound === "start") {
+    return startOfLabDay(
+      day.getUTCFullYear(),
+      day.getUTCMonth() + 1,
+      day.getUTCDate(),
+      timeZone,
+    );
+  }
+  const next = new Date(day.getTime() + MS_PER_DAY);
+  return new Date(
+    startOfLabDay(
+      next.getUTCFullYear(),
+      next.getUTCMonth() + 1,
+      next.getUTCDate(),
+      timeZone,
+    ).getTime() - 1,
+  );
+}
+
+/**
+ * The day a date PICKER chose (a `Date` at local midnight, built from local
+ * fields), as it must travel: "2026-10-15". `toISOString()` would send the
+ * local midnight as an instant, which is the previous UTC day anywhere east of
+ * UTC (Lisbon in summer, Berlin, Kolkata, Auckland). Undefined for no date.
+ */
+export function pickedDayToCalendarDayKey(
+  value: Date | null | undefined,
+): string | undefined {
+  if (!value || Number.isNaN(value.getTime())) return undefined;
+  return dayKey(value.getFullYear(), value.getMonth() + 1, value.getDate());
+}
+
 /**
  * The calendar date (UTC midnight of its day) a value names in `timeZone`:
  * an instant becomes the laboratory day it fell on, an exact-UTC-midnight

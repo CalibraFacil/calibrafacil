@@ -74,12 +74,15 @@ const ACKNOWLEDGED_VIA_LABELS: Record<
   manual: msg`registro manual`,
 }
 
+// The recall window travels as laboratory days ("2026-10-15"); the API
+// bounds it at the start of the first and the end of the last, in the
+// laboratory's zone.
 function dateInputToIsoStart(value: string): string | undefined {
-  return value ? `${value}T00:00:00.000Z` : undefined
+  return value || undefined
 }
 
 function dateInputToIsoEnd(value: string): string | undefined {
-  return value ? `${value}T23:59:59.999Z` : undefined
+  return value || undefined
 }
 
 /**

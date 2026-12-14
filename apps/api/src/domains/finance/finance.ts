@@ -1,5 +1,6 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { labToday } from "@calibra-facil/shared/calendar-date";
 import { withOrg } from "../../lib/org-context";
 import type { OrgDb, OrgExecutor } from "@calibra-facil/db/for-org";
 import {
@@ -423,7 +424,11 @@ export async function loadCustomerActiveCommercialAgreement(
   // Reads only: any executor with `select` (an org-bound transaction handle).
   executor: Pick<OrgExecutor, "select">,
 ): Promise<ActiveCommercialAgreementSummary | null> {
-  const now = new Date();
+  // The laboratory's today: the effective dates are calendar days.
+  const now = labToday(
+    new Date(),
+    await readLabTimeZone(executor, organizationId),
+  );
   const [agreement] = await executor
     .select({
       id: commercialAgreement.id,

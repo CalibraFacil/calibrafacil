@@ -1,4 +1,6 @@
 import { createRouter } from "../../../../server/router";
+import { readLabTimeZone } from "../../../../lib/lab-time-zone";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { orgDb } from "../../../../lib/org-db";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
@@ -131,12 +133,12 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
               // `lastCalibrationDate`, the next-cal date is re-derived from the
               // customer-owned interval — null when no interval is set
               // (REQ-INTERVAL-003), mirroring the dashboard asset-update route.
+              // Calendar days, read in the laboratory's zone.
+              const labZone = await readLabTimeZone(ctx.o, ctx.org);
               const lastCalibrationDate =
                 input.lastCalibrationDate === undefined
                   ? undefined
-                  : input.lastCalibrationDate
-                    ? new Date(input.lastCalibrationDate)
-                    : null;
+                  : calendarDateFromInput(input.lastCalibrationDate, labZone);
               const nextCalibrationDate =
                 lastCalibrationDate === undefined
                   ? existing.nextCalibrationDate
@@ -149,9 +151,7 @@ export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
               const installedAt =
                 input.installedAt === undefined
                   ? undefined
-                  : input.installedAt
-                    ? new Date(input.installedAt)
-                    : null;
+                  : calendarDateFromInput(input.installedAt, labZone);
               // Install anchor + legal-metrology regime: the lab's rule.
               const regimeUpdate = planAssetRegimeUpdate(existing, {
                 metrologyRegime: input.metrologyRegime,

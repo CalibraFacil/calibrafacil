@@ -1,4 +1,6 @@
 import { toRecord } from "@calibra-facil/shared/record";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
+import { memberTimeZone } from "../../middleware/permission";
 import {
   asset,
   assetAuditLog,
@@ -21,7 +23,6 @@ import {
   writeDesktopSyncAudit,
 } from "./desktop-sync-support";
 import { DesktopCreateAssetSchema } from "./desktop-schemas";
-import { parseSyncDate } from "./snapshot-parsers";
 
 export async function applyCreateLocalAsset(
   input: ApplyDesktopSyncEventInput,
@@ -149,11 +150,17 @@ export async function applyCreateLocalAsset(
   // next-cal date is the customer's decision, set in the portal (§7.8.4.3 +
   // ILAC-G24); the field is not in the schema, so a desktop-sent value is
   // stripped and a freshly created asset lands with no next-cal date.
-  const lastCalibrationDate = parseSyncDate(values.lastCalibrationDate);
+  // Calendar days, read in the laboratory's zone (a desktop day key, or an
+  // older desktop's local-midnight instant).
+  const labZone = memberTimeZone(input.memberData);
+  const lastCalibrationDate = calendarDateFromInput(
+    values.lastCalibrationDate,
+    labZone,
+  );
   // Legal-metrology (mirrors the cloud asset-create route): resolve the regime
   // trio + derive next_legal_verification_date so a desktop-created LEGAL instrument lands
   // consistent (REQ-MLR-003/030/031 + REQ-INSTALL-002), not as a half-set state.
-  const installedAt = parseSyncDate(values.installedAt);
+  const installedAt = calendarDateFromInput(values.installedAt, labZone);
   const regimeWrite = resolveAssetRegimeWrite({
     metrologyRegime: values.metrologyRegime,
     regulatedInterval: values.regulatedInterval,

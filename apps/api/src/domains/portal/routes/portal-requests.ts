@@ -1,4 +1,6 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
+import { labTimeZoneOf } from "../../../lib/lab-time-zone";
 import { requirePortalLabScope } from "../portal-lab-scope";
 import { portalRequestEndpoints } from "@calibra-facil/contracts";
 import { zValidator } from "@hono/zod-validator";
@@ -314,9 +316,12 @@ portalRequestsRouter.post(
       );
     }
 
-    const requestedDueDate = input.requestedDueDate
-      ? new Date(input.requestedDueDate)
-      : null;
+    // Calendar days, read in the laboratory's zone.
+    const labZone = await labTimeZoneOf(linkedCustomer.labOrganizationId);
+    const requestedDueDate = calendarDateFromInput(
+      input.requestedDueDate,
+      labZone,
+    );
 
     // Remittance details only apply when shipping via a carrier; drop them
     // otherwise so a later toggle to drop-off can't leave stale invoice data.
@@ -332,10 +337,9 @@ portalRequestsRouter.post(
     const onsiteAddress = isOnsite
       ? (input.onsiteAddress ?? linkedCustomer.address ?? null)
       : null;
-    const preferredVisitDate =
-      isOnsite && input.preferredVisitDate
-        ? new Date(input.preferredVisitDate)
-        : null;
+    const preferredVisitDate = isOnsite
+      ? calendarDateFromInput(input.preferredVisitDate, labZone)
+      : null;
 
     const request = await withOrg(
       linkedCustomer.labOrganizationId,
@@ -494,9 +498,12 @@ mount(
       }
     }
 
-    const requestedDueDate = input.requestedDueDate
-      ? new Date(input.requestedDueDate)
-      : null;
+    // Calendar days, read in the laboratory's zone.
+    const labZone = await labTimeZoneOf(scope.labOrganizationId);
+    const requestedDueDate = calendarDateFromInput(
+      input.requestedDueDate,
+      labZone,
+    );
     const isCarrier = input.deliveryMethod === "carrier";
     const invoiceRemittanceIssuedAt =
       isCarrier && input.invoiceRemittanceIssuedAt
@@ -506,10 +513,9 @@ mount(
     // visit address from the form (one trip), applied to each group's request.
     const isOnsite = input.deliveryMethod === "onsite";
     const onsiteAddress = isOnsite ? (input.onsiteAddress ?? null) : null;
-    const preferredVisitDate =
-      isOnsite && input.preferredVisitDate
-        ? new Date(input.preferredVisitDate)
-        : null;
+    const preferredVisitDate = isOnsite
+      ? calendarDateFromInput(input.preferredVisitDate, labZone)
+      : null;
 
     const created = await withOrg(
       scope.labOrganizationId,

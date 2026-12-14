@@ -81,7 +81,7 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
   });
 });
 
-describe("schema.ts and migration 0116 name the same calendar-date columns (REQ-CAL-002)", () => {
+describe("schema.ts and migrations 0116 and 0147 name the same calendar-date columns (REQ-CAL-002)", () => {
   function declaredCalendarColumns(): string[] {
     const found: string[] = [];
     for (const value of Object.values(schema)) {
@@ -96,17 +96,24 @@ describe("schema.ts and migration 0116 name the same calendar-date columns (REQ-
     return found.sort();
   }
 
+  function read(file: string): string {
+    return readFileSync(new URL(`../drizzle/${file}`, import.meta.url), "utf8");
+  }
+
   function migratedColumns(): string[] {
-    const migration = readFileSync(
-      new URL("../drizzle/0116_calendar_date_columns.sql", import.meta.url),
-      "utf8",
-    );
-    return Array.from(
-      migration.matchAll(
-        /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN "\2" = date_trunc\('day', "\2"\) THEN "\2"::date ELSE \(\("\2" AT TIME ZONE 'UTC'\) AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g,
-      ),
-      (match) => `${match[1]}.${match[2]}`,
-    ).sort();
+    const timestamp =
+      /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN "\2" = date_trunc\('day', "\2"\) THEN "\2"::date ELSE \(\("\2" AT TIME ZONE 'UTC'\) AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
+    // A timestamptz column: its UTC wall clock decides UTC midnight.
+    const timestamptz =
+      /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN \("\2" AT TIME ZONE 'UTC'\) = date_trunc\('day', "\2" AT TIME ZONE 'UTC'\) THEN \("\2" AT TIME ZONE 'UTC'\)::date ELSE \("\2" AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
+    const sql = [
+      read("0116_calendar_date_columns.sql"),
+      read("0147_organization_time_zone.sql"),
+    ].join("\n");
+    return [
+      ...Array.from(sql.matchAll(timestamp), (m) => `${m[1]}.${m[2]}`),
+      ...Array.from(sql.matchAll(timestamptz), (m) => `${m[1]}.${m[2]}`),
+    ].sort();
   }
 
   /** Columns created as `date` by a later migration (nothing to convert). */
@@ -121,7 +128,8 @@ describe("schema.ts and migration 0116 name the same calendar-date columns (REQ-
         (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
       ),
     );
-    expect(migratedColumns()).toHaveLength(13);
+    // 13 in 0116, 21 picked days in 0147.
+    expect(migratedColumns()).toHaveLength(34);
   });
 
   it("is journaled, with a `when` after the one before it", () => {

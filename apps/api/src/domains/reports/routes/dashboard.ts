@@ -436,8 +436,8 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             and(
               eq(personnelCompetence.organizationId, memberData.organizationId),
               eq(personnelCompetence.status, "ACTIVE"),
-              gte(personnelCompetence.expiresAt, now),
-              lte(personnelCompetence.expiresAt, thirtyDaysFromNow),
+              gte(personnelCompetence.expiresAt, today),
+              lte(personnelCompetence.expiresAt, thirtyDaysFromToday),
             ),
           ),
 
@@ -488,7 +488,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .where(
             and(
               eq(ptPlanItem.organizationId, memberData.organizationId),
-              lte(ptPlanItem.nextDueAt, now),
+              lte(ptPlanItem.nextDueAt, today),
             ),
           ),
 

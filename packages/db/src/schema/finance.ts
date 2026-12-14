@@ -443,8 +443,8 @@ export const commercialAgreement = pgTable(
     title: text("title").notNull(),
     externalReference: text("external_reference"),
     currency: text("currency").default("BRL").notNull(),
-    effectiveFrom: timestamp("effective_from").notNull(),
-    effectiveTo: timestamp("effective_to"),
+    effectiveFrom: calendarDate("effective_from").notNull(),
+    effectiveTo: calendarDate("effective_to"),
     defaultPaymentTermDays: integer("default_payment_term_days")
       .default(28)
       .notNull(),

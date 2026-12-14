@@ -1,4 +1,5 @@
 import { createRouter } from "../../../server/router";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
   entityLabelEndpoints,
   nonConformanceEndpoints,
@@ -13,7 +14,10 @@ import {
   user,
 } from "@calibra-facil/db/schema";
 import { notify } from "@calibra-facil/notifications";
-import { type AuthVariables } from "../../../middleware/permission";
+import {
+  type AuthVariables,
+  memberTimeZone,
+} from "../../../middleware/permission";
 import {
   createNonConformanceRecord,
   requireLabNonConformance,
@@ -618,7 +622,7 @@ mount(
             rootCauseAnalysis: input.rootCauseAnalysis || null,
             actionPlan: input.actionPlan || null,
             responsibleId: input.responsibleId || null,
-            dueDate: input.dueDate ? new Date(input.dueDate) : null,
+            dueDate: input.dueDate || null,
             ipAddress: ctx.actor.ipAddress,
           },
           ctx.o,
@@ -889,10 +893,15 @@ mount(
           deviationMagnitude: input.deviationMagnitude ?? null,
           customerTolerance: input.customerTolerance ?? null,
           toleranceUnit: input.toleranceUnit ?? null,
-          affectedFrom: input.affectedFrom
-            ? new Date(input.affectedFrom)
-            : null,
-          affectedTo: input.affectedTo ? new Date(input.affectedTo) : null,
+          // Calendar days, read in the laboratory's zone.
+          affectedFrom: calendarDateFromInput(
+            input.affectedFrom,
+            memberTimeZone(member),
+          ),
+          affectedTo: calendarDateFromInput(
+            input.affectedTo,
+            memberTimeZone(member),
+          ),
           items: input.items,
           conclusion: input.conclusion ?? null,
           correctiveActionNote: input.correctiveActionNote ?? null,

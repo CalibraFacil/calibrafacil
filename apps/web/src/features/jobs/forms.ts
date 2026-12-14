@@ -1,3 +1,4 @@
+import { pickedDayToCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { t } from '@lingui/core/macro'
 
 import {
@@ -64,7 +65,8 @@ export function parseJobForm(
     assetId: data.assetId ?? 0,
     serviceId: data.serviceId ?? 0,
     technicianId: data.technicianId || undefined,
-    dueDate: data.dueDate?.toISOString(),
+    // A calendar day travels as the day picked ("2026-10-15").
+    dueDate: pickedDayToCalendarDayKey(data.dueDate),
     // Only carried when present so a standalone calibration's payload is
     // unchanged (keeps the existing forms.test.ts contract exact).
     sourceServiceOrderId: data.sourceServiceOrderId ?? undefined,

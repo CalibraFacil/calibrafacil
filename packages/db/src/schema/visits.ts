@@ -1,5 +1,6 @@
 // Tables of the "visits" area. Part of the schema entry packages/db/src/schema.ts.
 import { sql } from "drizzle-orm";
+import { calendarDate } from "../calendar-date";
 import type {
   CalibrationRequestStatus,
   VisitRescheduleRequestStatus,
@@ -45,9 +46,7 @@ export const calibrationRequest = pgTable(
       .notNull(),
     observations: text("observations"),
     internalNotes: text("internal_notes"),
-    requestedDueDate: timestamp("requested_due_date", {
-      withTimezone: true,
-    }),
+    requestedDueDate: calendarDate("requested_due_date"),
     // How the customer will get the assets to the lab. When shipping via a
     // carrier, they provide the "nota fiscal de remessa para conserto" so the
     // lab can receive the goods and later issue the return invoice. When
@@ -68,9 +67,7 @@ export const calibrationRequest = pgTable(
     // customer's preferred date. Address defaults to the customer's registered
     // address but can be overridden (e.g. a branch/temporary location).
     onsiteAddress: jsonb("onsite_address").$type<CustomerAddress>(),
-    preferredVisitDate: timestamp("preferred_visit_date", {
-      withTimezone: true,
-    }),
+    preferredVisitDate: calendarDate("preferred_visit_date"),
     submittedBy: text("submitted_by")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),

@@ -145,7 +145,7 @@ export const asset = pgTable(
     // legal-metrology verification ceiling for `regulated_interval.kind =
     // 'max_months_from_install'` (hidrômetros): `next_legal_verification_date`
     // = `installed_at` + valueMonths. NULL → no fabricated date (REQ-INSTALL-003).
-    installedAt: timestamp("installed_at"),
+    installedAt: calendarDate("installed_at"),
     comments: text("comments"), // Additional notes about the equipment
     // Calibration interval (periodicity) — OWNED BY THE CUSTOMER, never the lab
     // (ISO/IEC 17025:2017 §7.8.4.3 + ILAC-G24 / OIML D 10). NULL = "aguardando

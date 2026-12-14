@@ -12,7 +12,7 @@ import {
   PT_OVERALL_STATUS,
   type PtOverallStatus,
 } from '@calibra-facil/schemas/machines'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
@@ -73,7 +73,7 @@ function statusTabs(): ReadonlyArray<{
 }
 
 function roundFacts(round: PtRound) {
-  const participatedOn = formatInstant(round.participationDate, 'date')
+  const participatedOn = formatCalendarDate(round.participationDate, 'date')
   const capaId = round.capaId
   return [
     round.scopePart,

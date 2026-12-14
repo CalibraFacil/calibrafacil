@@ -37,7 +37,7 @@ describe('buildScopeLinePayload', () => {
     expect(built.payload.id).toBeUndefined()
   })
 
-  it('anchors validUntil at end-of-day so the stated last day stays valid (#647 semantics)', () => {
+  it('sends the validity as the calendar days picked, so the stated last day stays valid (#647 semantics)', () => {
     const built = buildScopeLinePayload(
       form({
         validFrom: new Date(2026, 0, 15), // local 15/01/2026
@@ -48,10 +48,10 @@ describe('buildScopeLinePayload', () => {
     expect(built.ok).toBe(true)
     if (!built.ok) return
     expect(built.payload.id).toBe(7)
-    // Anchored on the laboratory's calendar days (America/Sao_Paulo, -03:00),
-    // like the org-level window: intentional change from the UTC anchor.
-    expect(built.payload.validFrom).toBe('2026-01-15T03:00:00.000Z')
-    expect(built.payload.validUntil).toBe('2027-01-01T02:59:59.999Z')
+    // The days themselves: the API stores them in `date` columns and reads
+    // the last day as valid through its end, in the laboratory's zone.
+    expect(built.payload.validFrom).toBe('2026-01-15')
+    expect(built.payload.validUntil).toBe('2026-12-31')
   })
 
   it('rejects non-numeric input instead of sending NaN to the API', () => {

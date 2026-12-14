@@ -7,7 +7,8 @@
  *
  * A standard is valid THROUGH the calendar day its certificate names
  * (`nextCalibrationDate`, a date, not an instant). It is judged on the
- * laboratory's (America/Sao_Paulo) day of `performedAt`: work done at 23:30 on
+ * laboratory's day of `performedAt` (in its zone, `timeZone`; the active zone
+ * when absent): work done at 23:30 on
  * the last valid day is accepted, work done at 00:10 the next day is refused.
  * `performedAt` is when the work was done, never when it was synced or saved.
  */
@@ -41,11 +42,15 @@ function readValidityDay(value: Date | string): Date | null {
 export function isStandardValidOn(
   nextCalibrationDate: Date | string,
   performedAt: Date,
+  timeZone?: string,
 ): boolean {
   const validThrough = readValidityDay(nextCalibrationDate);
   if (!validThrough || Number.isNaN(performedAt.getTime())) return false;
   // "YYYY-MM-DD" keys order like the days they name.
-  return labCalendarDayKey(performedAt) <= calendarDateKey(validThrough);
+  return (
+    labCalendarDayKey(performedAt, timeZone) <=
+    calendarDateKey(validThrough, timeZone)
+  );
 }
 
 /**
@@ -56,10 +61,11 @@ export function isStandardValidOn(
 export function standardDaysUntilExpiry(
   nextCalibrationDate: Date | string,
   now: Date = new Date(),
+  timeZone?: string,
 ): number | null {
   const validThrough = readValidityDay(nextCalibrationDate);
   if (!validThrough) return null;
-  return calendarDaysBetween(labToday(now), validThrough);
+  return calendarDaysBetween(labToday(now, timeZone), validThrough, timeZone);
 }
 
 /**
@@ -79,12 +85,17 @@ export function isCalibrationValidOn(
     nextCalibrationDate: Date | string;
   },
   performedAt: Date,
+  timeZone?: string,
 ): boolean {
-  if (!isStandardValidOn(calibration.nextCalibrationDate, performedAt)) {
+  if (
+    !isStandardValidOn(calibration.nextCalibrationDate, performedAt, timeZone)
+  ) {
     return false;
   }
   if (calibration.calibrationDate === null) return true;
   const from = readValidityDay(calibration.calibrationDate);
   if (!from) return false;
-  return calendarDateKey(from) <= labCalendarDayKey(performedAt);
+  return (
+    calendarDateKey(from, timeZone) <= labCalendarDayKey(performedAt, timeZone)
+  );
 }

@@ -61,6 +61,11 @@ export type StandardsJudgementInput = {
    * is back-dated; a draft save is advisory and does not. Default: true.
    */
   requireBackdateReason?: boolean;
+  /**
+   * The laboratory's IANA time zone: the day the work was performed on, and
+   * today. The active zone when absent (the server always passes it).
+   */
+  timeZone?: string;
 };
 
 /** A standard as the caller's store has it. Absent from the list = not found. */
@@ -174,10 +179,10 @@ export function judgeExecutionStandards(
   const validAt = (fact: JudgedStandardFacts, at: Date) =>
     fact.calibrations && fact.calibrations.length > 0
       ? fact.calibrations.some((calibration) =>
-          isCalibrationValidOn(calibration, at),
+          isCalibrationValidOn(calibration, at, input.timeZone),
         )
       : fact.nextCalibrationDate !== null &&
-        isStandardValidOn(fact.nextCalibrationDate, at);
+        isStandardValidOn(fact.nextCalibrationDate, at, input.timeZone);
 
   const expired = judged.filter((fact) => !validAt(fact, judgedAt));
   if (expired.length > 0) return refuse("standard_expired", expired);

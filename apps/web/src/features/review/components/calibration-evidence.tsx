@@ -23,7 +23,7 @@ import {
   TableRow,
 } from '@calibra-facil/ui/table'
 import { TableFrame } from '@calibra-facil/ui/table-frame'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 
 import { buildJobReviewModel } from '@/features/jobs/detail-model'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
@@ -385,7 +385,7 @@ function LastCalibrationComparison({
 }
 
 function validityText(validity: ReturnType<typeof standardValidityAt>) {
-  const date = formatInstant(validity.validUntil, 'date')
+  const date = formatCalendarDate(validity.validUntil, 'date')
   return validity.state === 'valid'
     ? t`Válido até ${date}`
     : validity.state === 'expired'

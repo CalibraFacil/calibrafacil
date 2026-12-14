@@ -43,9 +43,11 @@ export async function recordScheduledNotification(
 export const BATCH_SIZE = 100;
 
 /**
- * Today in the laboratory a sweep query runs for, as a Postgres `date`: the
- * database clock read in that laboratory's own zone (`organization.time_zone`).
- * Every sweep query binds the laboratory's id as `$3`; a laboratory without a
- * stored zone reads the default one.
+ * The zone of the laboratory a sweep query runs for (`organization.time_zone`),
+ * and its today as a Postgres `date`. Every sweep query binds the laboratory's
+ * id as `$3`; a laboratory without a stored zone reads the default one.
  */
-export const LAB_TODAY_OF_SWEPT_LAB_SQL = `(now() AT TIME ZONE COALESCE((SELECT swept_lab.time_zone FROM organization swept_lab WHERE swept_lab.id = $3), '${DEFAULT_LAB_TIME_ZONE}'))::date`;
+export const LAB_ZONE_OF_SWEPT_LAB_SQL = `COALESCE((SELECT swept_lab.time_zone FROM organization swept_lab WHERE swept_lab.id = $3), '${DEFAULT_LAB_TIME_ZONE}')`;
+
+/** {@link LAB_ZONE_OF_SWEPT_LAB_SQL}'s today. */
+export const LAB_TODAY_OF_SWEPT_LAB_SQL = `(now() AT TIME ZONE ${LAB_ZONE_OF_SWEPT_LAB_SQL})::date`;

@@ -20,7 +20,11 @@ import { PageHeader } from "@calibra-facil/ui/page-header";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import type { PortalServiceOrderDetail } from "@calibra-facil/contracts/portal-client";
-import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
+import {
+  formatCalendarDate,
+  formatInstant,
+  formatMoney,
+} from "@calibra-facil/shared/format";
 import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
@@ -368,7 +372,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
             ? [
                 {
                   id: "warranty",
-                  label: t`Garantia até ${{ date: formatInstant(order.warrantyUntil, "date") }}`,
+                  label: t`Garantia até ${{ date: formatCalendarDate(order.warrantyUntil, "date") }}`,
                 },
               ]
             : []),

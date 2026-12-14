@@ -1,3 +1,4 @@
+import { pickedDayToCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 
@@ -92,8 +93,8 @@ export function parsePtRoundForm(
     scopePart: data.scopePart,
     metrologyKind: data.metrologyKind.trim() || undefined,
     standardId: data.standardId ? Number(data.standardId) : undefined,
-    registrationDate: registrationDate?.toISOString(),
-    participationDate: participationDate?.toISOString(),
+    registrationDate: pickedDayToCalendarDayKey(registrationDate),
+    participationDate: pickedDayToCalendarDayKey(participationDate),
     notes: data.notes.trim() || undefined,
   }
 
@@ -322,7 +323,7 @@ export function parsePtPlanItemForm(
     riskJustification: data.riskJustification.trim() || undefined,
     frequencyMonths:
       data.frequencyMonths.trim() === '' ? undefined : data.frequencyMonths,
-    lastSatisfactoryAt: lastSatisfactoryAt?.toISOString(),
+    lastSatisfactoryAt: pickedDayToCalendarDayKey(lastSatisfactoryAt),
   }
 
   const parsed = CreatePtPlanItemSchema.safeParse(payload)
