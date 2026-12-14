@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { InfoIcon, SearchIcon } from 'lucide-react'
 
 import { isSupportedCountry } from '@calibra-facil/shared/country'
@@ -132,7 +132,11 @@ export function CountryStep({
             />
             <InputGroupAddon align="inline-end">
               <InputGroupText className="text-xs">
-                {t`${options.length} países`}
+                {plural(options.length, {
+                  0: '0 países',
+                  one: '# país',
+                  other: '# países',
+                })}
               </InputGroupText>
             </InputGroupAddon>
           </InputGroup>

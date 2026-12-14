@@ -35125,3 +35125,1174 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
+
+#: apps/web/src/features/jobs/bench/bench-steps.tsx
+msgid ", bloqueada"
+msgstr ", blocked"
+
+#: apps/web/src/features/jobs/bench/bench-steps.tsx
+msgid ", concluída"
+msgstr ", done"
+
+#: apps/web/src/features/jobs/bench/bench-steps.tsx
+msgid ", etapa atual"
+msgstr ", current step"
+
+#. placeholder {0}: options.length
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{0, plural, =0 {0 países} one {# país} other {# países}}"
+msgstr "{0, plural, =0 {0 countries} one {# country} other {# countries}}"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "{description} Regra de decisão: {rule}."
+msgstr "{description} Decision rule: {rule}."
+
+#: apps/web/src/components/event-timeline.tsx
+msgid "{hiddenCount, plural, =0 {Mostrar mais 0 eventos} one {Mostrar mais # evento} other {Mostrar mais # eventos}}"
+msgstr "{hiddenCount, plural, one {Show # more event} other {Show # more events}}"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "{label} é obrigatório neste país."
+msgstr "{label} is required in this country."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{label} por unidade"
+msgstr "{label} per unit"
+
+#: apps/web/src/features/jobs/components/execute-measurement-card.tsx
+msgid "{manualFieldCount, plural, =0 {0 campos} one {# campo} other {# campos}}"
+msgstr "{manualFieldCount, plural, one {# field} other {# fields}}"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{name}: padrões regionais"
+msgstr "{name}: regional defaults"
+
+#: apps/web/src/components/country-module-gate.tsx
+msgid "{title} não está ativo neste laboratório"
+msgstr "{title} is not on for this laboratory"
+
+#: apps/web/src/features/jobs/bench/bench-steps.tsx
+msgid "<0>Esc</0> fora de um campo volta à calibração; num campo, cancela a edição. Colar uma coluna de planilha preenche os pontos."
+msgstr "<0>Esc</0> outside a field goes back to the calibration; inside a field, it cancels the edit. Pasting a spreadsheet column fills in the points."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
+msgstr "9 digits (e.g. 1.1404.42.00). Required with the IBS and CBS fields."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação."
+msgstr "Approval only goes through with a documented justification, and the certificate is issued without the accreditation."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação."
+msgstr "Approval only goes through with a documented justification, and the certificate is issued without the accreditation mark."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "A calibração foi executada sem padrão: não tem rastreabilidade."
+msgstr "The calibration was performed without a standard: it has no traceability."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A etapa do certificado ICP-Brasil A1 no início e os textos de assinatura brasileiros."
+msgstr "The ICP-Brasil A1 certificate step at setup and the Brazilian signing texts."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
+msgstr "ICP-Brasil is Brazil's digital certificate chain; elsewhere, your own country's signing certificate applies."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A NFS-e é a nota fiscal de serviço municipal brasileira."
+msgstr "NFS-e is the Brazilian municipal service invoice."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota ainda não foi autorizada"
+msgstr "The note has not been authorized yet"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem a acreditação."
+msgstr "The unit has no accredited scope (CMC) lines, so the scope could not be checked. The certificate will be issued without the accreditation."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas, então o escopo não pôde ser verificado. O certificado será emitido sem o símbolo de acreditação."
+msgstr "The unit has no accredited scope (CMC) lines on record, so the scope could not be checked. The certificate will be issued without the accreditation mark."
+
+#: apps/web/src/components/country-module-gate.tsx
+msgid "Abrir Módulos"
+msgstr "Open Modules"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Abrir o Emissor Nacional"
+msgstr "Open the Emissor Nacional"
+
+#: apps/web/src/features/customers/compliance-page.tsx
+msgid "Ação"
+msgstr "Action"
+
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Aceita o sufixo CEDEX."
+msgstr "A CEDEX suffix is accepted."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Ações de {name}"
+msgstr "Actions for {name}"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Adicionar identificador"
+msgstr "Add identifier"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Adicionar um certificado de assinatura"
+msgstr "Add a signing certificate"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Alguns números verdadeiros do Reino Unido falham nesta conta. Confirme no serviço da HMRC antes de faturar."
+msgstr "Some genuine UK numbers fail this check. Confirm it with HMRC's service before invoicing."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Alguns números verdadeiros falham nesta conta. Confirme no registro da CRA."
+msgstr "Some genuine numbers fail this check. Confirm it in the CRA registry."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Alguns recursos só existem em um país. Os que não valem no país do laboratório ficam escondidos; ative aqui os que você usa mesmo assim. Nenhum dado é apagado."
+msgstr "Some features only exist in one country. Those that do not apply in the laboratory's country are hidden; turn on here the ones you use anyway. No data is deleted."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Apenas avisar"
+msgstr "Warn only"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem acreditação"
+msgstr "Approve without accreditation"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Aprovar sem selo"
+msgstr "Approve without mark"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "As condições ambientais são registradas na execução."
+msgstr "Environmental conditions are recorded during execution."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "As integrações com os ERPs brasileiros."
+msgstr "The integrations with Brazilian ERPs."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "The lines of the scope published by Cgcre: quantity, range and the lowest uncertainty the laboratory may declare. Accredited certificates are checked against them on submission and signing."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura."
+msgstr "The lines of the scope published by the accreditation body: quantity, range and the lowest uncertainty the laboratory may declare. Accredited certificates are checked against them on submission and signing."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "As portarias e o catálogo de modelos do Inmetro só valem no Brasil."
+msgstr "Inmetro's portarias and model catalog only apply in Brazil."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Assinatura ICP-Brasil"
+msgstr "ICP-Brasil signing"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Ativado"
+msgstr "On"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "ativar"
+msgstr "turn on"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "bloquear"
+msgstr "block"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Bloquear emissão acreditada"
+msgstr "Block accredited issuance"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Bloqueia"
+msgstr "Blocks"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Brasil"
+msgstr "Brazil"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Buscar país"
+msgstr "Search countries"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Cadastro de Pessoas Físicas"
+msgstr "Brazilian individual taxpayer registry"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Cadastro Nacional da Pessoa Jurídica"
+msgstr "Brazilian national company registry"
+
+#: apps/web/src/features/jobs/bench/bench-header.tsx
+msgid "Características do instrumento"
+msgstr "Instrument characteristics"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Certificado <0>{certificateNumber}</0>"
+msgstr "Certificate <0>{certificateNumber}</0>"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização."
+msgstr "Accredited certificates that violate the scope (a point outside the range or an uncertainty below the CMC) are no longer blocked at approval: the system only shows the warning. In either mode, a certificate with an adverse point is issued without the accreditation. The change applies to the whole organization."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
+msgstr "Accredited certificates that violate the scope (point outside the range or uncertainty below the CMC) stop being blocked on approval: the system only shows the warning. In either mode, a certificate with an adverse point is issued without the accreditation mark. The change applies to the whole organization."
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "Certificados de assinatura"
+msgstr "Signing certificates"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Certificados em"
+msgstr "Certificates in"
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Certificates issued with this method carry the NBR ISO/IEC 17025 accreditation mark when the laboratory's accreditation is active. Methods that are only traceable must keep this option off."
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada."
+msgstr "Certificates issued with this method carry the laboratory's ISO/IEC 17025 accreditation (the body and the number) when it is active. Methods that are only traceable must keep this option off."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Código fiscal"
+msgstr "Tax code"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Código postal"
+msgstr "Postal code"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com a acreditação"
+msgstr "with the accreditation"
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "com o símbolo de acreditação"
+msgstr "with the accreditation mark"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
+msgstr "How the system reacts when an accredited certificate violates the scope: point outside the range or uncertainty lower than the CMC."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Como os clientes falam com o laboratório"
+msgstr "How customers reach the laboratory"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Condado"
+msgstr "County"
+
+#: apps/web/src/features/settings/integrations-page.tsx
+msgid "Conecte o CalibraFácil ao ERP financeiro por um conector HTTP para sincronizar pessoas, catálogo e faturamento."
+msgstr "Connect CalibraFácil to your finance ERP through an HTTP connector to sync people, catalog and billing."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Conectores HTTP com o ERP do laboratório"
+msgstr "HTTP connectors to the laboratory's ERP"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Confira agora; cada um pode mudar depois em Configurações."
+msgstr "Check them now; each one can be changed later in Settings."
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Confirmar {chosenName}"
+msgstr "Confirm {chosenName}"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Confirme o país do laboratório"
+msgstr "Confirm the laboratory's country"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Conta Azul e Omie"
+msgstr "Conta Azul and Omie"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Conta Azul e Omie atendem empresas brasileiras e recebem valores só em reais."
+msgstr "Conta Azul and Omie serve Brazilian companies and only take amounts in reais."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Contatos"
+msgstr "Contacts"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Contém o número de cidadão; use o btw-id"
+msgstr "Contains the citizen service number; use the btw-id"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Corrija o identificador antes de continuar."
+msgstr "Fix the identifier before continuing."
+
+#: apps/web/src/features/customers/forms.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Corrija os identificadores marcados antes de salvar."
+msgstr "Fix the flagged identifiers before saving."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "dados fiscais"
+msgstr "tax details"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Define os identificadores, o formato do endereço e os módulos que você vê."
+msgstr "Sets the identifiers, the address format and the modules you see."
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Definimos o país do seu laboratório como {inferredName} a partir das configurações dele. Confirme ou troque: o país decide os identificadores, o formato do endereço e os módulos que aparecem."
+msgstr "We set your laboratory's country to {inferredName} from its settings. Confirm or change it: the country decides the identifiers, the address format and the modules you see."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Deixar a guarda só avisar?"
+msgstr "Let the guard only warn?"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Depois"
+msgstr "Later"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte."
+msgstr "After the first certificate or billing document is issued, the country can only be changed through support."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "desativar"
+msgstr "turn off"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Digite o CEP primeiro: rua, bairro, cidade e UF são preenchidos. Confira o que veio."
+msgstr "Type the CEP first: street, bairro, city and state fill in. Check what was filled."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Dígito verificador não confere"
+msgstr "Check digit doesn't match"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Distrito"
+msgstr "District"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "elegível para cobrança"
+msgstr "eligible for billing"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "em preparo"
+msgstr "in preparation"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "In either mode, the accreditation is printed only when all points were compared to the scope and none is adverse."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "In either mode, the accreditation is printed only when all points were compared to the scope and none is adverse. This is the default setting: laboratories with an active accreditation block."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso."
+msgstr "In either mode, the mark is applied only when all points were compared to the scope and none is adverse."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam."
+msgstr "In either mode, the mark is applied only when all points were compared to the scope and none is adverse. This is the default setting: laboratories with active accreditation block."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Emissão da nota fiscal de serviço eletrônica e os dados fiscais do laboratório."
+msgstr "Electronic service invoice issuance and the laboratory's tax details."
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Empresa"
+msgstr "Company"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Endereço (linha 1)"
+msgstr "Address line 1"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Endereço (linha 2)"
+msgstr "Address line 2"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Endereço, acreditação e responsável técnico ficam em Configurações."
+msgstr "Address, accreditation and technical manager are in Settings."
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "entregue com atraso"
+msgstr "delivered late"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "entregue no prazo"
+msgstr "delivered on time"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Erro ao alterar o modo da guarda"
+msgstr "Could not change the guard mode"
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Escolha o país"
+msgstr "Choose the country"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Escolha o país do cliente; os identificadores e o endereço seguem o formato dele."
+msgstr "Choose the customer's country; the identifiers and address follow its format."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Escondido"
+msgstr "Hidden"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/jobs/detail-model/record-checks.ts
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Escopo acreditado (CMC)"
+msgstr "Accredited scope (CMC)"
+
+#: apps/web/src/features/methods/builder/method-builder.tsx
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Escopo acreditado (RBC)"
+msgstr "Accredited scope (RBC)"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Este fuso não é de {countryName}."
+msgstr "This time zone is not in {countryName}."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Este número não tem dígito verificador; só o formato é conferido."
+msgstr "This number has no check digit; only the format is checked."
+
+#: apps/web/src/components/country-module-gate.tsx
+msgid "Este recurso só vale em outro país. Um administrador pode ativá-lo em Configurações → Módulos."
+msgstr "This feature only applies in another country. An administrator can turn it on in Settings → Modules."
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Estes campos não se aplicam a {current} e saem ao salvar: {fields}."
+msgstr "These fields do not apply to {current} and are dropped on save: {fields}."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Etapa {current} de {total}"
+msgstr "Step {current} of {total}"
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Ex.: número do regulamento ou da aprovação de modelo"
+msgstr "E.g. regulation or model approval number"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Faixa {deleteRangeMin} a {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados."
+msgstr "Range {deleteRangeMin} to {deleteRangeMax} {deleteRangeUnit}, CMC {deleteCmc}. Accredited certificates in this range are no longer checked against it and may be blocked."
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Falha ao salvar o país"
+msgstr "Could not save the country"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Falha ao salvar os módulos"
+msgstr "Could not save the modules"
+
+#: apps/web/src/features/methods/components/method-record-header.tsx
+msgid "Fora do escopo acreditado"
+msgstr "Outside the accredited scope"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Fora do escopo acreditado (CMC)"
+msgstr "Outside the accredited scope (CMC)"
+
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Formato de {label} não reconhecido. Confira; você ainda pode salvar."
+msgstr "{label} format not recognised. Check it; you can still save."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Formato não reconhecido"
+msgstr "Format not recognised"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Formato não reconhecido. Confira; você ainda pode salvar."
+msgstr "Format not recognised. Check it; you can still save."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Formato não reconhecido. Corrija para salvar."
+msgstr "Format not recognised. Fix it to save."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Guarda de emissão"
+msgstr "Issuance guard"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: apenas avisa"
+msgstr "Guard: warn only"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Guarda: bloqueia emissão"
+msgstr "Guard: blocks issuance"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identidade da unidade {unitName} salva"
+msgstr "Identity of unit {unitName} saved"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Identidade e endereço"
+msgstr "Identity and address"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identidade e endereço de {unitName}"
+msgstr "Identity and address of {unitName}"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Identidade legal"
+msgstr "Legal identity"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Identidade legal do laboratório"
+msgstr "The laboratory's legal identity"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Identificador"
+msgstr "Identifier"
+
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "Identificador copiado"
+msgstr "Identifier copied"
+
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "Identificador fiscal"
+msgstr "Tax identifier"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador fiscal do país"
+msgstr "Country tax identifier"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador para contratos federais"
+msgstr "Identifier for federal contracts"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador sem tipo"
+msgstr "Untyped identifier"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "identificadores"
+msgstr "identifiers"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identificadores"
+msgstr "Identifiers"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Impostos, identificadores e documentos desta unidade passam a seguir o país dela, não o do laboratório."
+msgstr "Taxes, identifiers and documents of this unit then follow its own country, not the laboratory's."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Incerteza reportada menor que a CMC do escopo acreditado."
+msgstr "Reported uncertainty smaller than the CMC of the accredited scope."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
+msgstr "Not available in {countryName} and hidden: {hiddenNames}. Turn them on in Settings → Modules if you need them."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Indisponível em {countryName}:"
+msgstr "Not available in {countryName}:"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Isso define seus identificadores fiscais, o formato do endereço, a moeda, o papel e os módulos que você vê. Os padrões regionais podem mudar depois."
+msgstr "This sets your tax identifiers, address format, currency, paper size and the modules you see. You can change the regional defaults later."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem a acreditação…"
+msgstr "Justify issuing without the accreditation…"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Justifique a emissão sem o selo de acreditação…"
+msgstr "Justify issuing without the accreditation mark…"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Licença estadual de imposto sobre vendas"
+msgstr "State sales tax permit"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Linhas de CMC e a guarda de emissão"
+msgstr "CMC lines and the issuance guard"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Localidade"
+msgstr "Locality"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida"
+msgstr "Largest expanded uncertainty"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Maior incerteza expandida ({at})"
+msgstr "Largest expanded uncertainty ({at})"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Menção do registro de comércio"
+msgstr "Trade register mention"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "módulos"
+msgstr "modules"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Módulos atualizados"
+msgstr "Modules updated"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/modules/modules-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Módulos por país"
+msgstr "Modules by country"
+
+#: apps/web/src/components/event-timeline.tsx
+msgid "Mostrar menos"
+msgstr "Show less"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Nação"
+msgstr "Nation"
+
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "Não aceito no envio · validade não informada"
+msgstr "Not accepted on submission · validity not provided"
+
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "Não aceito no envio · válido até {date}"
+msgstr "Not accepted on submission · valid until {date}"
+
+#: apps/web/src/features/jobs/components/job-record-frame.tsx
+msgid "não elegível para cobrança"
+msgstr "not eligible for billing"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Não guarde este número"
+msgstr "Don't store this number"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Não usados em {name}"
+msgstr "Not used in {name}"
+
+#: apps/web/src/components/event-timeline.tsx
+#: apps/web/src/features/proficiency-tests/detail-page.tsx
+#: apps/web/src/features/requests/detail-page.tsx
+#: apps/web/src/features/visits/detail-page.tsx
+msgid "Nenhum evento registrado"
+msgstr "No events recorded"
+
+#: apps/web/src/features/finance/document-timeline.tsx
+msgid "Nenhum evento registrado ainda."
+msgstr "No events recorded yet."
+
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "Nenhum padrão selecionado."
+msgstr "No standard selected."
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Nenhum país encontrado"
+msgstr "No country found"
+
+#: apps/web/src/features/customers/compliance-page.tsx
+msgid "Nenhum registro"
+msgstr "No records"
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Nenhuma especificação técnica foi congelada nesta calibração."
+msgstr "No technical specification was frozen in this calibration."
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Neste país o endereço não pede estado nem região."
+msgstr "Addresses in this country need no state or region."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da entidade jurídica"
+msgstr "Legal entity number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da seguridade social"
+msgstr "Social security number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da unidade legal"
+msgstr "Legal unit number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de cidadão"
+msgstr "Citizen service number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa (Canadá)"
+msgstr "Business Number (Canada)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa (KBO/BCE)"
+msgstr "Enterprise number (KBO/BCE)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa do Quebec"
+msgstr "Quebec enterprise number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de GST/HST"
+msgstr "GST/HST number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação do empregador"
+msgstr "Employer identification number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação econômica"
+msgstr "Economic identification number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação fiscal"
+msgstr "Tax identification number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de IVA"
+msgstr "VAT number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de IVA intracomunitário"
+msgstr "EU VAT number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de PST provincial"
+msgstr "Provincial PST number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de QST (Quebec)"
+msgstr "QST number (Quebec)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de seguro social"
+msgstr "Social insurance number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de VAT do Reino Unido"
+msgstr "UK VAT number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número do estabelecimento"
+msgstr "Establishment number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número do registro nacional de pessoas"
+msgstr "National register number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número estatístico"
+msgstr "Statistical number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número fiscal da empresa"
+msgstr "Company tax number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número fiscal pessoal"
+msgstr "Personal tax number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número na Câmara de Comércio"
+msgstr "Chamber of Commerce number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número na Companies House"
+msgstr "Companies House number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro comercial"
+msgstr "Commercial register number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro de empresas"
+msgstr "Companies registry number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro judicial"
+msgstr "Court register number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número pessoal de identificação"
+msgstr "Personal identification number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número pessoal do serviço público"
+msgstr "Personal public service number"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
+msgstr "Numbers starting with 2 to 8 are establishment units. Enter the enterprise number (starts with 0 or 1)."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
+msgstr "The portaria catalog, the permissionária authorization and the approved-model catalog."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O dia a que cada registro pertence e os horários mostrados seguem este fuso. {defaultHint}."
+msgstr "The day each record belongs to and the times shown follow this time zone. {defaultHint}."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "O dígito verificador não confere. Confira; você ainda pode salvar."
+msgstr "The check digit doesn't match. Check it; you can still save."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "O dígito verificador não confere. Corrija para salvar."
+msgstr "The check digit doesn't match. Fix it to save."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem a acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "The accredited scope (CMC) could not be checked automatically for this job. The certificate will be issued without the accreditation. Check the points and the uncertainty against the scope by hand before signing."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "O escopo acreditado (CMC) não pôde ser verificado automaticamente para este job. O certificado será emitido sem o símbolo de acreditação. Confira os pontos e a incerteza manualmente contra o escopo antes de assinar."
+msgstr "The accredited scope (CMC) could not be checked automatically for this job. The certificate will be issued without the accreditation mark. Check the points and the uncertainty against the scope by hand before signing."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "O formato deste país-membro não é conferido; confirme no VIES."
+msgstr "This member state's format is not checked; confirm it in VIES."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "O método não define tolerância nem critérios de aceitação: o certificado declara erro e incerteza, sem declaração de conformidade. Regra de decisão: {rule}."
+msgstr "The method defines no tolerance and no acceptance criteria: the certificate states error and uncertainty, with no statement of conformity. Decision rule: {rule}."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "O método não define tolerância nem critérios de aceitação. Vale a aceitação simples: o certificado declara erro e incerteza, sem declaração de conformidade."
+msgstr "The method defines no tolerance and no acceptance criteria. Simple acceptance applies: the certificate states error and uncertainty, with no statement of conformity."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "O nome e o identificador principal em {countryName}. Os demais números ficam em Configurações."
+msgstr "The name and the main identifier in {countryName}. The other numbers are in Settings."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
+msgstr "Omie is never active next to another financial ERP. Disable {otherActiveErpName} before connecting Omie."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O padrão para {countryName} é {defaultCurrency}; mude em Moeda, abaixo."
+msgstr "The default for {countryName} is {defaultCurrency}; change it in Currency, below."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "O país define seus identificadores fiscais, o formato do endereço, a moeda, o papel e os módulos que você vê."
+msgstr "The country sets your tax identifiers, address format, currency, paper size and the modules you see."
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "O país do cliente define os identificadores e o formato do endereço."
+msgstr "The customer's country sets the identifiers and the address format."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem a acreditação."
+msgstr "The result violates the laboratory's accredited scope. To approve anyway, justify it: the certificate will be issued without the accreditation."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "O resultado viola o escopo acreditado do laboratório. Para aprovar mesmo assim, justifique: o certificado será emitido sem o selo de acreditação."
+msgstr "The result violates the laboratory's accredited scope. To approve anyway, justify it: the certificate will be issued without the accreditation mark."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição."
+msgstr "The system shows the warning and does not stop the approval, but a certificate that violates the scope is issued without the accreditation. Use it only during a transition."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição."
+msgstr "The system shows the warning and does not prevent approval, but a certificate that violates the scope is issued without the mark. Use only during a transition."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "O tamanho não é de CNPJ nem de CPF."
+msgstr "The length is neither a CNPJ nor a CPF."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Onde fica o seu laboratório?"
+msgstr "Where is your laboratory?"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Os estabelecimentos dos Correios franceses seguem outra conta."
+msgstr "La Poste establishments follow a different check."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "os módulos"
+msgstr "the modules"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Os números e o endereço próprios desta unidade. Em branco, valem os do laboratório."
+msgstr "This unit's own numbers and address. Left blank, the laboratory's apply."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Os números que identificam o laboratório. Saem nos orçamentos, nas cobranças e, onde o país espera, nos certificados."
+msgstr "The numbers that identify the laboratory. They print on quotes, invoices and, where the country expects it, on certificates."
+
+#: apps/web/src/features/jobs/components/job-record-evidence.tsx
+msgid "Os padrões são vinculados na execução: sem eles não há rastreabilidade."
+msgstr "Standards are linked during execution: without them there is no traceability."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Os Países Baixos usam duas contas para este número; confirme no VIES."
+msgstr "The Netherlands uses two checks for this number; confirm it in VIES."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Outro país"
+msgstr "Another country"
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Outro país (perfil genérico)"
+msgstr "Another country (generic profile)"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão para {countryName}"
+msgstr "Default for {countryName}"
+
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "Padrões em uso"
+msgstr "Standards in use"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "país"
+msgstr "country"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/customers/components/customer-peek.tsx
+msgid "País"
+msgstr "Country"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "País da unidade"
+msgstr "Unit country"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+#: apps/web/src/features/onboarding/country-step.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "País do laboratório"
+msgstr "Laboratory country"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "País do laboratório: {chosenName}"
+msgstr "Laboratory country: {chosenName}"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "País do laboratório: {countryName}."
+msgstr "Laboratory country: {countryName}."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "País e região"
+msgstr "Country and region"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "País mudou de {previous}. Estes campos não se aplicam a {current}: {fields}. Os valores ficam guardados até você salvar; volte o país para recuperá-los."
+msgstr "Country changed from {previous}. These fields do not apply to {current}: {fields}. Their values are kept until you save; switch the country back to recover them."
+
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "País necessário"
+msgstr "Country needed"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "País sugerido pelos dados do cliente. Confira antes de salvar."
+msgstr "Country suggested from the customer's details. Check it before saving."
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Países com perfil"
+msgstr "Countries with a profile"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+msgstr "For services concluded from 01/01/2027, the NFS-e must declare IBS and CBS, which this system does not do yet. Issue the note through the Emissor Nacional (the national issuer), then use \"Link NFS-e\" on this document."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem a acreditação."
+msgstr "Some points could not be compared to the accredited scope (CMC). The certificate will be issued without the accreditation."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (CMC). O certificado será emitido sem o símbolo de acreditação."
+msgstr "Some points could not be compared with the accredited scope (CMC). The certificate will be issued without the accreditation mark."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Peça a um administrador do laboratório para ativar ou desativar um módulo."
+msgstr "Ask a laboratory administrator to turn a module on or off."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "perfil genérico"
+msgstr "generic profile"
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "Ponto calibrado fora do escopo acreditado (CMC)."
+msgstr "Point calibrated outside the accredited scope (CMC)."
+
+#: apps/web/src/components/audit-timeline.tsx
+msgid "por {actor}"
+msgstr "by {actor}"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Por padrão a unidade segue o país do laboratório ({labCountryName})."
+msgstr "By default the unit follows the laboratory's country ({labCountryName})."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Portarias do Inmetro"
+msgstr "Inmetro portarias"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Principal"
+msgstr "Main"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Província"
+msgstr "Province"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
+msgstr "Draft · Not accredited — requires your laboratory's verification before use."
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Razão social da unidade"
+msgstr "Unit legal name"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Razão social, identificadores, contato e endereço saem impressos nos documentos."
+msgstr "Legal name, identifiers, contact and address are printed on the documents."
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Reação a violação do escopo"
+msgstr "Reaction to a scope violation"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Recursos que dependem do país do laboratório"
+msgstr "Features that depend on the laboratory's country"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro comercial"
+msgstr "Commercial register"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro econômico e administrativo"
+msgstr "Economic and administrative register"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro Federal de Contribuintes"
+msgstr "Federal Taxpayer Registry"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se aplica."
+msgstr "Generic RFC for a customer without its own RFC; the check digit does not apply."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sai na cobrança"
+msgstr "Prints on invoices"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Sai no cabeçalho dos documentos."
+msgstr "Printed in the document header."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sai no certificado"
+msgstr "Prints on certificates"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Sala, andar ou conjunto"
+msgstr "Suite, floor or unit"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Salvar {chosenName}"
+msgstr "Save {chosenName}"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Salvar unidade"
+msgstr "Save unit"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "These are the most common classifications, each with its source. Using a suggestion only fills in the national code and the NBS on this form: check with the accountant and the municipality before saving. This is not tax advice."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem a acreditação"
+msgstr "without the accreditation"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
+msgstr "With no lines registered, accredited certificates are issued without checking scope and CMC."
+
+#: apps/web/src/features/jobs/components/job-certificate-panel.tsx
+msgid "sem o símbolo de acreditação"
+msgstr "without the accreditation mark"
+
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "Sem país, os identificadores e o endereço do cliente não são conferidos. Escolha o país em Editar."
+msgstr "Without a country, the customer's identifiers and address are not checked. Choose the country in Edit."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sem verificação"
+msgstr "Not checked"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Seu laboratório"
+msgstr "Your laboratory"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Só administradores mudam os módulos"
+msgstr "Only administrators change modules"
+
+#: apps/web/src/features/settings/summaries.tsx
+msgid "Só avisa"
+msgstr "Warns only"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só avisar"
+msgstr "Warn only"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Só o administrador da organização altera a guarda."
+msgstr "Only the organization administrator changes the guard."
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Só se for diferente da razão social do laboratório."
+msgstr "Only if it differs from the laboratory's legal name."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Sugerido pelo seu navegador"
+msgstr "Suggested by your browser"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Tipo de cliente"
+msgstr "Customer type"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Every template comes in as <0>Draft · Not accredited</0> and requires your laboratory's verification before use."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Todos os módulos ficam visíveis em {countryName}."
+msgstr "Every module stays visible in {countryName}."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Todos os países"
+msgstr "All countries"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Tornar principal"
+msgstr "Make primary"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
+msgstr "One line per quantity and range, with the CMC declared at k=2. Ranges with a stepped CMC are entered as separate lines."
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Unidade em outro país"
+msgstr "Unit in another country"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Usar {suggestedZone}"
+msgstr "Use {suggestedZone}"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "valores nunca convertidos"
+msgstr "amounts never converted"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Vamos pedir"
+msgstr "You'll be asked for"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Vazio"
+msgstr "Empty"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Verificado · {verifiedAt}"
+msgstr "Verified · {verifiedAt}"
