@@ -38,6 +38,7 @@ import {
   type MetrologyRegimeFormValues,
 } from '@/features/assets/forms'
 import { useLegalMetrologyRegulationsData } from '@/features/assets/queries'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 
 function technologyOption(technology: string, months: number) {
   return t`${technology} — ${plural(months, { 0: '0 meses', one: '# mês', other: '# meses' })}`
@@ -73,8 +74,11 @@ export function MetrologyRegimeFields({
         : null
 
   const isLegal = values.metrologyRegime === 'LEGAL'
-  const catalogQuery = useLegalMetrologyRegulationsData(isLegal)
-  const fullCatalog = catalogQuery.data ?? []
+  const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const catalogQuery = useLegalMetrologyRegulationsData(
+    isLegal && inmetroEnabled,
+  )
+  const fullCatalog = inmetroEnabled ? (catalogQuery.data ?? []) : []
   const scopedCategory = regulationCategoryForAssetTypeSlug(assetTypeSlug)
   const catalog =
     scopedCategory !== null
@@ -231,7 +235,11 @@ export function MetrologyRegimeFields({
               onChange={(e) =>
                 onChange({ regulationReference: e.target.value })
               }
-              placeholder={t`Ex.: Portaria Inmetro nº 157/2022`}
+              placeholder={
+                inmetroEnabled
+                  ? t`Ex.: Portaria Inmetro nº 157/2022`
+                  : t`Ex.: número do regulamento ou da aprovação de modelo`
+              }
               disabled={disabled}
               autoComplete="off"
             />

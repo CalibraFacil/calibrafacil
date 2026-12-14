@@ -90,7 +90,7 @@ export function buildUnitIdentityPayload(
       baseline.address,
       baselineCountry,
     )
-  if (draft.legalName.trim() !== baseline.legalName.trim()) {
+  if (draft.legalName.trim() || baseline.legalName.trim()) {
     calibratingBody.legalName = draft.legalName.trim()
   }
   if (
