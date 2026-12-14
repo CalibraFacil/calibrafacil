@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { MetrologyRegime } from "@calibra-facil/schemas";
 import type { AssetStatus } from "@calibra-facil/schemas/machines";
 import type { LocalDatabase } from "./database";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import { LocalDomainError, LocalNotFoundError } from "./errors";
 
 type LocalAssetStatus = AssetStatus;
@@ -21,7 +21,9 @@ export type LocalAssetsListInput = {
 export type LocalAssetsListData = {
   data: Array<{
     id: number;
+    publicId: string;
     customerId: number;
+    customerPublicId: string;
     customerName: string;
     customerTaxId: string | null;
     assetTypeId: number;
@@ -84,8 +86,10 @@ export type LocalAsset = LocalAssetsListData["data"][number];
 type LocalAssetListRow = {
   id: string;
   remote_id: number | null;
+  public_id: string | null;
   customer_id: string;
   customer_remote_id: number | null;
+  customer_public_id: string | null;
   customer_name: string | null;
   customer_tax_id: string | null;
   asset_type_id: string;
@@ -323,8 +327,10 @@ WHERE ${whereClause}
 SELECT
   a.id,
   a.remote_id,
+  a.public_id,
   a.customer_id,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.asset_type_id,
@@ -377,8 +383,10 @@ function getLocalAssetById(database: LocalDatabase, id: string): LocalAsset {
 SELECT
   a.id,
   a.remote_id,
+  a.public_id,
   a.customer_id,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.asset_type_id,
@@ -435,8 +443,10 @@ export function getLocalAssetDetail(
 SELECT
   a.id,
   a.remote_id,
+  a.public_id,
   a.customer_id,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.asset_type_id,
@@ -499,8 +509,10 @@ function getLocalAssetDetailByDirectIdentifier(
 SELECT
   a.id,
   a.remote_id,
+  a.public_id,
   a.customer_id,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.name AS customer_name,
   c.tax_id AS customer_tax_id,
   a.asset_type_id,
@@ -531,6 +543,7 @@ LEFT JOIN asset_types at ON at.id = a.asset_type_id
 WHERE a.deleted_at IS NULL
   AND (
     a.id = @identifier OR
+    a.public_id = @identifier OR
     a.tag = @identifier OR
     a.serial_number = @identifier OR
     (@hasNumericIdentifier = 1 AND a.remote_id = @numericIdentifier)
@@ -563,7 +576,17 @@ LIMIT 1
 function toLocalAsset(row: LocalAssetListRow): LocalAsset {
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
+    publicId: localRecordPublicId({
+      publicId: row.public_id,
+      remoteId: row.remote_id,
+      localId: row.id,
+    }),
     customerId: row.customer_remote_id ?? stableLocalNumericId(row.customer_id),
+    customerPublicId: localRecordPublicId({
+      publicId: row.customer_public_id,
+      remoteId: row.customer_remote_id,
+      localId: row.customer_id,
+    }),
     customerName: row.customer_name ?? "Cliente local",
     customerTaxId: row.customer_tax_id,
     assetTypeId:

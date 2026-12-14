@@ -219,6 +219,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO customers (
   id,
   remote_id,
+  public_id,
   organization_id,
   unit_id,
   name,
@@ -232,6 +233,7 @@ INSERT INTO customers (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @organizationId,
   @unitId,
   @name,
@@ -244,6 +246,7 @@ INSERT INTO customers (
   'synced'
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   deleted_at = NULL,
   name = excluded.name,
   tax_id = excluded.tax_id,
@@ -258,6 +261,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("customer", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           organizationId,
           unitId: activeUnitId,
           name: getString(row, "name") ?? `Cliente ${id}`,
@@ -283,6 +287,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO assets (
   id,
   remote_id,
+  public_id,
   organization_id,
   unit_id,
   customer_id,
@@ -307,6 +312,7 @@ INSERT INTO assets (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @organizationId,
   @unitId,
   @customerId,
@@ -330,6 +336,7 @@ INSERT INTO assets (
   'synced'
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   deleted_at = NULL,
   customer_id = excluded.customer_id,
   asset_type_id = excluded.asset_type_id,
@@ -355,6 +362,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("asset", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           organizationId,
           unitId: getNumber(row, "unitId") ?? activeUnitId ?? 0,
           customerId: mirrorLocalId("customer", customerId),
@@ -390,6 +398,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO services (
   id,
   remote_id,
+  public_id,
   organization_id,
   asset_type_id,
   name,
@@ -401,6 +410,7 @@ INSERT INTO services (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @organizationId,
   @assetTypeId,
   @name,
@@ -411,6 +421,7 @@ INSERT INTO services (
   'synced'
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   asset_type_id = excluded.asset_type_id,
   name = excluded.name,
   description = excluded.description,
@@ -423,6 +434,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("service", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           organizationId,
           assetTypeId: getNumber(row, "assetTypeId")
             ? mirrorLocalId("asset_type", getNumber(row, "assetTypeId")!)
@@ -446,6 +458,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO published_methods (
   id,
   remote_id,
+  public_id,
   organization_id,
   asset_type_id,
   name,
@@ -460,6 +473,7 @@ INSERT INTO published_methods (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @organizationId,
   @assetTypeId,
   @name,
@@ -473,6 +487,7 @@ INSERT INTO published_methods (
   @pulledAt
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   name = excluded.name,
   version = excluded.version,
   method_fingerprint = excluded.method_fingerprint,
@@ -487,6 +502,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("published_method", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           organizationId,
           assetTypeId: getNumber(row, "assetTypeId")
             ? mirrorLocalId("asset_type", getNumber(row, "assetTypeId")!)
@@ -517,6 +533,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO reference_standards (
   id,
   remote_id,
+  public_id,
   organization_id,
   unit_id,
   name,
@@ -530,6 +547,7 @@ INSERT INTO reference_standards (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @organizationId,
   @unitId,
   @name,
@@ -542,6 +560,7 @@ INSERT INTO reference_standards (
   'synced'
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   name = excluded.name,
   serial_number = excluded.serial_number,
   certificate_number = excluded.certificate_number,
@@ -555,6 +574,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("reference_standard", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           organizationId,
           unitId: getNumber(row, "unitId"),
           name: getString(row, "name") ?? `Padrao ${id}`,
@@ -672,6 +692,7 @@ ON CONFLICT(id) DO UPDATE SET
 INSERT INTO calibration_jobs (
   id,
   remote_id,
+  public_id,
   job_id,
   certificate_name,
   organization_id,
@@ -701,6 +722,7 @@ INSERT INTO calibration_jobs (
 ) VALUES (
   @id,
   @remoteId,
+  @publicId,
   @jobId,
   @certificateName,
   @organizationId,
@@ -729,6 +751,7 @@ INSERT INTO calibration_jobs (
   'synced'
 )
 ON CONFLICT(id) DO UPDATE SET
+  public_id = COALESCE(excluded.public_id, public_id),
   deleted_at = NULL,
   job_id = excluded.job_id,
   certificate_name = excluded.certificate_name,
@@ -753,6 +776,7 @@ ON CONFLICT(id) DO UPDATE SET
         .run({
           id: mirrorLocalId("calibration_job", id),
           remoteId: id,
+          publicId: getNullableString(row, "publicId"),
           jobId: getString(row, "jobId") ?? String(id),
           certificateName: getNullableString(row, "certificateName"),
           organizationId,

@@ -1,7 +1,7 @@
 import { SyncCommandOperation } from "@calibra-facil/contracts/sync-protocol";
 import { randomUUID } from "node:crypto";
 import type { LocalDatabase } from "./database";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import {
   SERVICE_ORDER_STATUS,
   type ServiceOrderStatus,
@@ -497,8 +497,18 @@ export function getLocalServiceOrderDetail(
     publicId: row.public_id ?? row.id,
     serviceOrderNumber: row.service_order_number,
     customerId: row.customer_remote_id ?? stableLocalNumericId(row.customer_id),
+    customerPublicId: localRecordPublicId({
+      publicId: row.customer_public_id,
+      remoteId: row.customer_remote_id,
+      localId: row.customer_id,
+    }),
     customerName: row.customer_name ?? "",
     assetId: row.asset_remote_id ?? stableLocalNumericId(row.asset_id),
+    assetPublicId: localRecordPublicId({
+      publicId: row.asset_public_id,
+      remoteId: row.asset_remote_id,
+      localId: row.asset_id,
+    }),
     assetName: row.asset_name ?? "",
     assetSerialNumber: row.asset_serial_number,
     status: row.status,
@@ -584,9 +594,11 @@ function selectServiceOrderDetail(database: LocalDatabase) {
 SELECT
   so.*,
   c.remote_id AS customer_remote_id,
+  c.public_id AS customer_public_id,
   c.id AS customer_local_id,
   c.name AS customer_name,
   a.remote_id AS asset_remote_id,
+  a.public_id AS asset_public_id,
   a.id AS asset_local_id,
   a.name AS asset_name,
   a.serial_number AS asset_serial_number,
@@ -1097,6 +1109,8 @@ type LocalServiceOrderDetailRow = {
   id: string;
   remote_id: number | null;
   public_id: string | null;
+  customer_public_id: string | null;
+  asset_public_id: string | null;
   service_order_number: string;
   customer_id: string;
   customer_remote_id: number | null;

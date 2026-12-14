@@ -15,6 +15,7 @@ import { migration0024AttachmentUploadLeg } from "./0024_attachment_upload_leg";
 import { migration0025OutboxOrderingAndDiscard } from "./0025_outbox_ordering_and_discard";
 import { migration0026StatusGuards } from "./0026_status_guards";
 import { migration0027QuoteOptionals } from "./0027_quote_optionals";
+import { migration0028RecordPublicIds } from "./0028_record_public_ids";
 import { migration0012ServiceOrderItemMaterial } from "./0012_service_order_item_material";
 import { migration0013OfficialSealingMarkTerminology } from "./0013_official_sealing_mark_terminology";
 import { migration0014SyncBaseVersionAnchor } from "./0014_sync_base_version_anchor";
@@ -61,6 +62,7 @@ export const localDbMigrations: LocalDbMigration[] = [
   migration0025OutboxOrderingAndDiscard,
   migration0026StatusGuards,
   migration0027QuoteOptionals,
+  migration0028RecordPublicIds,
 ];
 
 export const currentLocalDbSchemaVersion =

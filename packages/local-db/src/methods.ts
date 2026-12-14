@@ -1,6 +1,6 @@
 import { slugifyRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import type { LocalDatabase } from "./database";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import { toRecord } from "@calibra-facil/shared/record";
 
 export type LocalMethodsListInput = {
@@ -14,6 +14,7 @@ export type LocalMethodsListInput = {
 export type LocalMethodsListData = {
   data: Array<{
     id: number;
+    publicId: string;
     name: string;
     description: string | null;
     version: number;
@@ -53,6 +54,7 @@ export type LocalMethod = LocalMethodsListData["data"][number];
 type LocalMethodRow = {
   id: string;
   remote_id: number;
+  public_id: string | null;
   name: string;
   version: number;
   method_fingerprint: string;
@@ -113,6 +115,7 @@ WHERE ${whereClause}
 SELECT
   pm.id,
   pm.remote_id,
+  pm.public_id,
   pm.name,
   pm.version,
   pm.method_fingerprint,
@@ -159,7 +162,11 @@ function resolveLocalMethodRow(
 ): LocalMethodRow | null {
   const numericIdentifier = Number(identifier);
   const params: Record<string, string | number> = { identifier };
-  const directConditions = ["pm.id = @identifier", "pm.name = @identifier"];
+  const directConditions = [
+    "pm.id = @identifier",
+    "pm.public_id = @identifier",
+    "pm.name = @identifier",
+  ];
 
   if (Number.isInteger(numericIdentifier)) {
     directConditions.push("pm.remote_id = @numericIdentifier");
@@ -172,6 +179,7 @@ function resolveLocalMethodRow(
 SELECT
   pm.id,
   pm.remote_id,
+  pm.public_id,
   pm.name,
   pm.version,
   pm.method_fingerprint,
@@ -200,6 +208,7 @@ LIMIT 1
 SELECT
   pm.id,
   pm.remote_id,
+  pm.public_id,
   pm.name,
   pm.version,
   pm.method_fingerprint,
@@ -246,6 +255,11 @@ function toLocalMethod(row: LocalMethodRow): LocalMethod {
 
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
+    publicId: localRecordPublicId({
+      publicId: row.public_id,
+      remoteId: row.remote_id,
+      localId: row.id,
+    }),
     name: getString(normalized, "name") ?? row.name,
     description: getNullableString(normalized, "description"),
     version: row.version,

@@ -1,6 +1,6 @@
 import { slugifyRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import type { LocalDatabase } from "./database";
-import { stableLocalNumericId } from "./ids";
+import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import { toRecord } from "@calibra-facil/shared/record";
 
 export type LocalCustomersListInput = {
@@ -12,6 +12,7 @@ export type LocalCustomersListInput = {
 export type LocalCustomersListData = {
   data: Array<{
     id: number;
+    publicId: string;
     name: string;
     taxId: string | null;
     email: string | null;
@@ -43,6 +44,7 @@ export type LocalCustomer = LocalCustomersListData["data"][number];
 type LocalCustomerListRow = {
   id: string;
   remote_id: number | null;
+  public_id: string | null;
   name: string;
   tax_id: string | null;
   email: string | null;
@@ -90,6 +92,7 @@ WHERE ${whereClause}
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   tax_id,
   email,
@@ -145,6 +148,7 @@ function resolveLocalCustomerRow(
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   tax_id,
   email,
@@ -157,6 +161,7 @@ FROM customers
 WHERE deleted_at IS NULL
   AND (
     id = @identifier OR
+    public_id = @identifier OR
     tax_id = @identifier OR
     (@hasNumericIdentifier = 1 AND remote_id = @numericIdentifier)
   )
@@ -177,6 +182,7 @@ LIMIT 1
 SELECT
   id,
   remote_id,
+  public_id,
   name,
   tax_id,
   email,
@@ -211,6 +217,11 @@ WHERE deleted_at IS NULL
 function toLocalCustomer(row: LocalCustomerListRow): LocalCustomer {
   return {
     id: row.remote_id ?? stableLocalNumericId(row.id),
+    publicId: localRecordPublicId({
+      publicId: row.public_id,
+      remoteId: row.remote_id,
+      localId: row.id,
+    }),
     name: row.name,
     taxId: row.tax_id,
     email: row.email,
