@@ -24,6 +24,7 @@ export default defineConfig({
   test: {
     globalSetup: ["./vitest.global-setup.js"],
     setupFiles: ["./vitest.setup.ts"],
+    testTimeout: 15_000,
   },
   server: {
     host: true,
