@@ -3836,6 +3836,7 @@ const pages: FixturePage[] = [
       ["`2026-06-26`",3],
       ["Em inglês e em francês canadense a data sai no formato ISO (ano-mês-dia), que ninguém lê com o mês\ntrocado. O espanhol usa a vírgula decimal, como o VIM em espanhol e os",3],
       ["Num certificado com o símbolo da Cgcre, duas frases têm a redação dada pela NIE-Cgcre-009: a do\ncabeçalho das páginas de continuação (\"Laboratório de Calibração acreditado pela",4],
+
       ["O início da primeira página de uma mesma calibração (fictícia), do cabeçalho à tabela de resultados.\nOs números são os mesmos; mudam os textos, o separador decimal e as datas. O",5],
       ["**Os números.** O arredondamento é o mesmo em todos os idiomas: a incerteza expandida com no máximo\ndois algarismos significativos, o valor no último algarismo da incerteza, k com",6],
       ["**Unidades e símbolos** (SI): U, k, ν(eff), g, °C, hPa, %. O grau Celsius sai com o sinal de grau\n(°C). Certificados em português aprovados antes desta versão imprimiam \"ºC\" (com",6],
