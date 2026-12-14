@@ -172,14 +172,14 @@ Take a backup first, as always.
   them in the offline search. The minimum version does not need raising: an older desktop ignores the
   new fields and keeps syncing.
 
-#### Separate portal accounts (0166)
+#### Separate portal accounts (0167)
 
 The customer portal gets accounts of its own, separate from laboratory accounts. Before, each
 customer had a hidden organization, owned by a portal service account, and portal users were
 members of it. Now each portal person has a portal account, and the laboratory grants it access to
 a customer or to a customer group ([Portal accounts](./seguranca.mdx#portal-accounts)).
 
-Migration 0166 moves every portal user, every customer or group membership and every pending portal
+Migration 0167 moves every portal user, every customer or group membership and every pending portal
 invitation to the new tables, and moves the portal users' notifications under the laboratory. It
 compares the counts before and after inside the migration and, if any differs, aborts and leaves
 the database as it was.

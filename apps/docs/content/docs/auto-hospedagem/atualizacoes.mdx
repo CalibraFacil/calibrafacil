@@ -168,14 +168,14 @@ uma tabela por mais que um instante. Faça o backup antes, como sempre.
   os inclui na busca sem conexão. Não é preciso subir a versão mínima: um desktop antigo ignora os
   campos novos e continua sincronizando.
 
-#### Contas separadas do portal (0166)
+#### Contas separadas do portal (0167)
 
 O portal do cliente passa a ter contas próprias, separadas das contas do laboratório. Antes, cada
 cliente tinha uma organização oculta, dona de uma conta de serviço do portal, e os usuários do
 portal eram membros dela. Agora cada pessoa do portal tem uma conta do portal, e o laboratório dá
 a ela acesso a um cliente ou a um grupo de clientes ([Contas do portal](./seguranca.mdx#contas-do-portal)).
 
-A migração 0166 leva para as tabelas novas todo usuário do portal, todo vínculo com um cliente ou
+A migração 0167 leva para as tabelas novas todo usuário do portal, todo vínculo com um cliente ou
 grupo e todo convite pendente do portal, e passa para o laboratório as notificações dos usuários
 do portal. Ela compara as contagens antes e depois dentro da própria migração e, se alguma
 diferir, aborta e deixa o banco como estava.
