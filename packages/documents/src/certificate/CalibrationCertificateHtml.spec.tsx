@@ -179,6 +179,57 @@ describe("CalibrationCertificateHtml", () => {
       expect(header).toContain("&lt;b&gt;Org&lt;/b&gt;");
       expect(header).not.toContain("<b>");
     });
+
+    it("speaks the certificate's language, since no Cgcre sentence is prescribed", () => {
+      const data = a2la();
+      data.language = "en";
+      const top = masthead(body(data));
+      expect(top).toContain("Accreditation No.");
+      expect(top).not.toContain("Acreditação");
+      expect(certificateHeaderHtmlFor(data)).toBe(
+        certificateHeaderHtml({
+          certificateNumber: data.certificateNumber,
+          language: "en",
+          accreditationNumberText: "7486.01",
+          accreditationBodyName: "A2LA",
+        }),
+      );
+      expect(certificateHeaderHtmlFor(data)).toContain(
+        "Calibration laboratory accredited according to ISO/IEC 17025 by the accreditation body A2LA, under number 7486.01",
+      );
+      expect(certificateHeaderHtmlFor(data)).not.toContain("Laboratório");
+
+      data.accredited = false;
+      const unsealed = body(data);
+      expect(unsealed).toContain(
+        "The results in this certificate are not covered by the laboratory&#x27;s accreditation (A2LA).",
+      );
+      expect(unsealed).not.toContain("não estão cobertos");
+    });
+
+    it("a bilingual certificate gives both languages, French first", () => {
+      const data = a2la();
+      data.language = "fr-CA+en";
+      expect(masthead(body(data))).toContain(
+        "Nº d&#x27;accréditation / Accreditation No.",
+      );
+      const header = certificateHeaderHtmlFor(data);
+      expect(header).toContain(
+        "Laboratoire d&#39;étalonnage accrédité selon l&#39;ISO/IEC 17025 par l&#39;organisme d&#39;accréditation A2LA, sous le numéro 7486.01",
+      );
+      expect(header).toContain(
+        '<span lang="en" style="display:block;">Calibration laboratory accredited according to ISO/IEC 17025 by the accreditation body A2LA, under number 7486.01</span>',
+      );
+
+      data.accredited = false;
+      const unsealed = body(data);
+      expect(unsealed).toContain(
+        "Les résultats de ce certificat ne sont pas couverts par l&#x27;accréditation du laboratoire (A2LA).",
+      );
+      expect(unsealed).toContain(
+        "The results in this certificate are not covered by the laboratory&#x27;s accreditation (A2LA).",
+      );
+    });
   });
 
   describe("conditional sections", () => {

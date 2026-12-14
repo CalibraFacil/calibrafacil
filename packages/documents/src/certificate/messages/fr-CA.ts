@@ -6,6 +6,10 @@ export const frCA: CertificateMessages = {
   endOfCertificate: "Fin du certificat",
   runningHeaderAccredited:
     "Laboratoire d'étalonnage accrédité par la Cgcre selon l'ABNT NBR ISO/IEC 17025, sous le numéro {number}",
+  runningHeaderAccreditedBody:
+    "Laboratoire d'étalonnage accrédité selon l'{standard} par l'organisme d'accréditation {body}, sous le numéro {number}",
+  runningHeaderAccreditedUnnamedBody:
+    "Laboratoire d'étalonnage accrédité selon l'{standard}, sous le numéro {number}",
   runningFooterPage: "Page {page} de {pages}",
 
   sectionCustomer: "Client",
@@ -127,6 +131,11 @@ export const frCA: CertificateMessages = {
     "La Cgcre est signataire de l'Arrangement de reconnaissance mutuelle de l'ILAC.",
   declarationNotAccredited:
     "Les résultats de ce certificat ne sont pas couverts par l'accréditation Cgcre/Inmetro.",
+  declarationNotCoveredBody:
+    "Les résultats de ce certificat ne sont pas couverts par l'accréditation du laboratoire ({body}).",
+  declarationNotCovered:
+    "Les résultats de ce certificat ne sont pas couverts par l'accréditation du laboratoire.",
+  accreditationMarkNumberLabel: "Nº d'accréditation",
 
   provenanceEngine: "moteur {version}",
   provenanceMethod: "méthode {fingerprint}",

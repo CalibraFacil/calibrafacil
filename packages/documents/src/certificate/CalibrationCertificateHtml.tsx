@@ -375,6 +375,11 @@ export function CalibrationCertificateHtml({
             <AccreditationTextMark
               bodyName={accreditationScheme.bodyName}
               numberText={accreditationText}
+              numberLabel={
+                m2
+                  ? `${m.accreditationMarkNumberLabel} / ${m2.accreditationMarkNumberLabel}`
+                  : m.accreditationMarkNumberLabel
+              }
               style={{ flex: "0 0 auto", width: "38mm", fontSize: "7pt" }}
             />
           ) : null}
@@ -727,8 +732,17 @@ export function CalibrationCertificateHtml({
               showSeal ? null : (
                 <li>
                   {accreditationScheme.bodyName
-                    ? `Os resultados deste certificado não estão cobertos pela acreditação do laboratório (${accreditationScheme.bodyName}).`
-                    : "Os resultados deste certificado não estão cobertos pela acreditação do laboratório."}
+                    ? t.both(
+                        fillMessage(m.declarationNotCoveredBody, {
+                          body: accreditationScheme.bodyName,
+                        }),
+                        m2
+                          ? fillMessage(m2.declarationNotCoveredBody, {
+                              body: accreditationScheme.bodyName,
+                            })
+                          : null,
+                      )
+                    : t.tx("declarationNotCovered")}
                 </li>
               )
             ) : showSeal ? (
