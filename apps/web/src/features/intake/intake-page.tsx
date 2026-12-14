@@ -1,5 +1,6 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeftIcon, PlusIcon } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { ChevronLeftIcon } from 'lucide-react'
+import { NewServiceOrderButton } from '@/features/create-flows/create-buttons'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -289,10 +290,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
         description={t`Solicitações e ordens de serviço que chegaram e ainda não foram para a bancada.`}
         primaryAction={
           can({ service_order: ['create'] }) ? (
-            <Button render={<Link to="/dashboard/service-orders/new" />}>
-              <PlusIcon />
-              <Trans>Nova OS</Trans>
-            </Button>
+            <NewServiceOrderButton />
           ) : undefined
         }
       />

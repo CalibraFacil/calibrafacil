@@ -10,6 +10,7 @@ import {
 import { AppShell } from '@/app/shell/app-shell'
 import { CommandPalette } from '@/features/command-palette/command-palette'
 import { CommandPaletteProvider } from '@/features/command-palette/command-context'
+import { CreateDialogsProvider } from '@/features/create-flows/create-dialogs'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { DashboardContextStateContext } from '@/contexts/dashboard-context'
@@ -136,34 +137,36 @@ export function DashboardLayout() {
       ) : null}
       {!isContextSwitching ? <DashboardReadyMarker /> : null}
       <CommandPaletteProvider>
-        {focusSurface ? (
-          shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
-            <main aria-busy="true" className="grid h-dvh place-items-center">
-              <Skeleton className="h-8 w-64" />
-            </main>
-          ) : shouldBlockCloudOnlyRoute ? (
-            <main>
-              <CloudOnlyOfflineState title={t`Disponível apenas online`} />
-            </main>
-          ) : (
-            <Outlet key={labZone} />
-          )
-        ) : (
-          <AppShell>
-            {shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
-              <PageContainer aria-busy="true">
+        <CreateDialogsProvider>
+          {focusSurface ? (
+            shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
+              <main aria-busy="true" className="grid h-dvh place-items-center">
                 <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-28 rounded-2xl" />
-                <Skeleton className="h-72 rounded-2xl" />
-              </PageContainer>
+              </main>
             ) : shouldBlockCloudOnlyRoute ? (
-              <CloudOnlyOfflineState title={t`Disponível apenas online`} />
+              <main>
+                <CloudOnlyOfflineState title={t`Disponível apenas online`} />
+              </main>
             ) : (
               <Outlet key={labZone} />
-            )}
-          </AppShell>
-        )}
-        <CommandPalette />
+            )
+          ) : (
+            <AppShell>
+              {shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
+                <PageContainer aria-busy="true">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-28 rounded-2xl" />
+                  <Skeleton className="h-72 rounded-2xl" />
+                </PageContainer>
+              ) : shouldBlockCloudOnlyRoute ? (
+                <CloudOnlyOfflineState title={t`Disponível apenas online`} />
+              ) : (
+                <Outlet key={labZone} />
+              )}
+            </AppShell>
+          )}
+          <CommandPalette />
+        </CreateDialogsProvider>
       </CommandPaletteProvider>
     </DashboardContextStateContext.Provider>
   )

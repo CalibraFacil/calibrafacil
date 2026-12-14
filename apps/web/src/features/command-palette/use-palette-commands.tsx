@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import {
   CalibrationIcon,
+  CalibrationRequestIcon,
   MeasuringInstrumentIcon,
   NonconformityIcon,
   ServiceOrderIcon,
@@ -37,6 +38,10 @@ import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { moduleShortcutId, SHELL_SHORTCUT } from '@/app/shell/shortcuts'
 import { INBOX_PATH } from '@/features/notifications/inbox-path'
+import {
+  useOptionalCreateDialogs,
+  type CreateDialogKind,
+} from '@/features/create-flows/create-dialogs'
 import {
   SETTINGS_PAGES,
   type SettingsKeyword,
@@ -68,6 +73,7 @@ type CreateCommand = {
   icon: LucideIcon
   to: DashboardRouteId
   needs: PermissionCheck
+  dialog?: CreateDialogKind
 }
 
 const CREATE_COMMANDS: readonly CreateCommand[] = [
@@ -86,6 +92,16 @@ const CREATE_COMMANDS: readonly CreateCommand[] = [
     icon: ServiceOrderIcon,
     to: '/dashboard/service-orders/new',
     needs: { service_order: ['create'] },
+    dialog: 'service-order',
+  },
+  {
+    id: 'create-request',
+    label: msg`Registrar solicitação`,
+    keywords: msg`pedido telefone e-mail cliente calibração`,
+    icon: CalibrationRequestIcon,
+    to: '/dashboard/requests',
+    needs: { request: ['create'] },
+    dialog: 'request',
   },
   {
     id: 'create-asset',
@@ -110,6 +126,7 @@ export function usePaletteCommands(): PaletteCommand[] {
   const { contextActions, setPages, setSearchValue, setShortcutsOpen } =
     useCommandPalette()
   const recordScope = useRecordScope()
+  const createDialogs = useOptionalCreateDialogs()
   const role = useCurrentRole()
   const isLabManager = useIsLabManager()
   const financeAvailable = useFinanceModuleAvailable()
@@ -122,6 +139,10 @@ export function usePaletteCommands(): PaletteCommand[] {
   const can = (permission: PermissionCheck) =>
     checkRolePermission(role, permission)
   const go = (href: string) => () => void router.navigate({ href })
+
+  const openDialog = (kind: CreateDialogKind) => () => {
+    createDialogs?.openCreate(kind)
+  }
 
   const openPage = (page: string) => () => {
     setSearchValue('')
@@ -155,7 +176,10 @@ export function usePaletteCommands(): PaletteCommand[] {
       icon: icon(create.icon),
       keywords: words(i18n._(create.keywords)),
       featured: true,
-      run: go(create.to),
+      run:
+        create.dialog && createDialogs
+          ? openDialog(create.dialog)
+          : go(create.to),
     })
   }
 

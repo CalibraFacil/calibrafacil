@@ -18,6 +18,10 @@ import {
 
 import type { DashboardRouteId } from '@/app/router/route-registry'
 import { isDesktopOfflineRoute } from '@/runtime/desktop-offline-routes'
+import {
+  useOptionalCreateDialogs,
+  type CreateDialogKind,
+} from '@/features/create-flows/create-dialogs'
 import { navIcons } from './icons'
 import { ShellTooltip } from './shell-tooltip'
 import { SHELL_SHORTCUT } from './shortcuts'
@@ -29,6 +33,7 @@ type CreateItem = {
   to: DashboardRouteId
   icon: LucideIcon
   permission: Permission
+  dialog?: CreateDialogKind
 }
 
 const CREATE_ITEMS = [
@@ -37,6 +42,14 @@ const CREATE_ITEMS = [
     to: '/dashboard/service-orders/new',
     icon: navIcons.serviceOrders,
     permission: { service_order: ['create'] },
+    dialog: 'service-order',
+  },
+  {
+    label: msg`Solicitação recebida`,
+    to: '/dashboard/requests',
+    icon: navIcons.requests,
+    permission: { request: ['create'] },
+    dialog: 'request',
   },
   {
     label: msg`Calibração avulsa`,
@@ -104,6 +117,7 @@ export function CreateMenu({
   singleKeyShortcuts?: boolean
 }) {
   const router = useRouter()
+  const createDialogs = useOptionalCreateDialogs()
   const items = createItemsFor(role)
   if (items.length === 0) return null
 
@@ -149,7 +163,11 @@ export function CreateMenu({
               <MenuItem
                 key={item.to}
                 disabled={unavailable}
-                onClick={() => void router.navigate({ to: item.to })}
+                onClick={() => {
+                  const dialog = 'dialog' in item ? item.dialog : undefined
+                  if (dialog && createDialogs) createDialogs.openCreate(dialog)
+                  else void router.navigate({ to: item.to })
+                }}
               >
                 <item.icon />
                 {i18n._(item.label)}
