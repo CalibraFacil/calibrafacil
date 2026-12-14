@@ -283,6 +283,7 @@ describe("job lifecycle audit rows through appendJobEvent (real Postgres)", () =
         changes: {
           supersedesId: jobId,
           amendmentNumber,
+          certificateLanguage: "pt-BR",
           reason: "Erro de digitacao no certificado",
         },
         performedBy: USER,
