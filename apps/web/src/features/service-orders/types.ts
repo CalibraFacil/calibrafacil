@@ -1,4 +1,6 @@
 import type { ServiceOrdersListData as ClientRuntimeServiceOrdersListData } from '@calibra-facil/client-runtime'
+
+import type { calibraApi } from '@/utils/api'
 import type {
   ServiceOrderQuoteStatus,
   ServiceOrderStatus,
@@ -218,3 +220,7 @@ type NewServiceOrderAsset = {
 export type NewServiceOrderAssetsData = {
   data: NewServiceOrderAsset[]
 }
+
+export type IntakeInstrument = Awaited<
+  ReturnType<typeof calibraApi.assets.intakeSearch>
+>['data'][number]

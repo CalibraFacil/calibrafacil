@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   isServiceStartDirty,
+  missingServiceOrderFields,
   nextInstrumentFormData,
   parseServiceOrderForm,
   serviceOrderCloudCommandTarget,
@@ -326,5 +327,31 @@ describe('counter flow: "Salvar e abrir outra"', () => {
     expect(key({})).toBeNull()
     expect(key({ shiftKey: true })).toBeNull()
     expect(key({ key: 'a', ctrlKey: true })).toBeNull()
+  })
+})
+
+describe('missingServiceOrderFields', () => {
+  it('names what the create still needs, once each, from the same parser', () => {
+    expect(
+      missingServiceOrderFields({
+        ...validServiceOrderForm(),
+        customerId: null,
+        assetId: null,
+        claimedDefect: ' ',
+        intakeCondition: '',
+      }),
+    ).toEqual(['instrumento', 'defeito reclamado', 'condição aparente'])
+  })
+
+  it('asks for the carrier only when the intake came by carrier', () => {
+    const form = { ...validServiceOrderForm(), intakeType: 'carrier' as const }
+    expect(missingServiceOrderFields(form)).toEqual(['transportadora'])
+    expect(
+      missingServiceOrderFields({ ...form, carrierName: 'Braspress' }),
+    ).toEqual([])
+  })
+
+  it('is empty for a valid form', () => {
+    expect(missingServiceOrderFields(validServiceOrderForm())).toEqual([])
   })
 })

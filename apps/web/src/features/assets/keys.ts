@@ -47,6 +47,8 @@ export const assetKeys = {
   legalMetrologyRegulations: ['legal-metrology-regulations'] as const,
   forCustomer: (customerId: number | null | undefined) =>
     ['assets', 'customer', customerId] as const,
+  intakeSearch: (search: string) =>
+    ['assets', 'intake-search', search] as const,
   serviceOrderOpen: (customerId: number | null | undefined, search: string) =>
     ['assets', 'service-order-open', customerId, search] as const,
   jobsPage: (assetId: number, page: number, limit: number) =>

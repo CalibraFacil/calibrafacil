@@ -12,6 +12,7 @@ export const SHELL_SHORTCUT = {
   help: 'shell.help',
   inbox: INBOX_SHORTCUT_ID,
   close: 'shell.close',
+  createSubmit: 'shell.create-submit',
 } as const
 
 export function moduleShortcutId(module: DashboardModuleId): string {
@@ -116,5 +117,19 @@ export function filterShortcut(run: () => boolean | void): ShortcutDefinition {
     group: shellGroupLabels().general,
     order: 3,
     run: () => run(),
+  }
+}
+
+export function createSubmitShortcut(
+  run: (event: KeyboardEvent) => boolean | void,
+): ShortcutDefinition {
+  return {
+    id: SHELL_SHORTCUT.createSubmit,
+    binding: { keys: ['Enter'], mod: true },
+    label: t`Criar (no formulário aberto)`,
+    group: shellGroupLabels().general,
+    order: 7,
+    anywhere: true,
+    run,
   }
 }

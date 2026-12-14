@@ -1,4 +1,9 @@
-import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  queryOptions,
+  useQueries,
+  useQuery,
+} from '@tanstack/react-query'
 
 import type { MaterialsListData } from '@calibra-facil/client-runtime'
 import {
@@ -208,6 +213,26 @@ export function newServiceOrderAssetsQueryOptions({
       })
     },
   })
+}
+
+const INTAKE_SEARCH_LIMIT = 20
+
+export function intakeInstrumentSearchQueryOptions(search: string) {
+  const query = search.trim()
+  return queryOptions({
+    queryKey: assetKeys.intakeSearch(query),
+    queryFn: () =>
+      calibraApi.assets.intakeSearch({
+        query: { query, limit: INTAKE_SEARCH_LIMIT },
+      }),
+    enabled: query.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+  })
+}
+
+export function useIntakeInstrumentSearch(search: string) {
+  return useQuery(intakeInstrumentSearchQueryOptions(search))
 }
 
 const SERVICE_ORDER_MATERIAL_PICKER_LIMIT = 20
