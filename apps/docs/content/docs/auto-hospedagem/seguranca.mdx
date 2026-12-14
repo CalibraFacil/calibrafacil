@@ -87,6 +87,20 @@ cada operação do portal. Esse reparo acabou: os ganchos agora recusam esse ví
 ficado de antes não dá acesso a nada, porque o portal só admite o papel do portal e o app só
 laboratórios.
 
+### Login corporativo (SSO)
+
+O provedor de identidade de um laboratório responde só por esse laboratório. Uma sessão que começa
+por ele fica presa ao laboratório dono do provedor: trocar para outro laboratório de que a mesma
+pessoa participa é recusado, assim como qualquer requisição cujo laboratório ativo seja outro. Para
+trabalhar no outro laboratório, a pessoa entra de novo pelo método desse laboratório (passkey, link,
+código ou o provedor dele). Cada laboratório cadastra no máximo um provedor, e quem é proprietário
+de vários laboratórios pode cadastrar um para cada. Enquanto um laboratório tem provedor, ou é o
+`SSO_DEFAULT_ORGANIZATION` da instância, o identificador (slug) dele não muda, porque a página de
+entrada encontra o provedor por ele.
+
+A atualização prende ao laboratório as sessões abertas num laboratório com provedor, de pessoas
+vinculadas a esse provedor. Ninguém é desconectado; quem quiser outro laboratório entra de novo.
+
 ### Links nos e-mails de entrada
 
 O endereço de um e-mail de entrada ou de convite é escolhido no servidor, nunca tirado da
