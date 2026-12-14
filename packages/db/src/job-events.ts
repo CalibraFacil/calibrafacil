@@ -105,6 +105,8 @@ export type JobApprovedChanges = {
   };
   scopeComplianceStatus?: Change;
   scopeOverrideJustification?: Change;
+  scopeVerdict?: string;
+  outsideScopeConfirmed?: boolean;
   certificateInputSha256?: string;
 };
 

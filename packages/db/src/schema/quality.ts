@@ -91,6 +91,8 @@ export const accreditedScopeLine = pgTable(
     cmcUnit: text("cmc_unit").$type<MeasurementUnit>().notNull(),
     coverageFactor: doublePrecision("coverage_factor").default(2).notNull(),
     description: text("description"),
+    assetTypeId: integer("asset_type_id").references(() => assetType.id),
+    methodRootIds: integer("method_root_ids").array(),
     validFrom: calendarDate("valid_from"),
     validUntil: calendarDate("valid_until"),
     updatedBy: text("updated_by").references(() => user.id),

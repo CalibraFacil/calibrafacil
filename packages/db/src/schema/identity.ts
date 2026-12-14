@@ -17,7 +17,6 @@ import {
   integer,
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
-import type { ScopeEnforcementMode } from "@calibra-facil/shared";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 
 export const user = pgTable("user", {
@@ -165,9 +164,6 @@ export const organization = pgTable(
       .$type<CertificateLanguage>()
       .default("pt-BR")
       .notNull(),
-    scopeEnforcementMode: text(
-      "scope_enforcement_mode",
-    ).$type<ScopeEnforcementMode>(),
     permissionariaAuthorizationNumber: text(
       "permissionaria_authorization_number",
     ),

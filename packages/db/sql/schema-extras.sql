@@ -3730,7 +3730,8 @@ ALTER TABLE organization
   ADD CONSTRAINT organization_accreditation_body_code_known CHECK (
     accreditation_body_code IS NULL OR accreditation_body_code IN (
       'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'ema', 'oaa',
-      'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'other'
+      'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'belac', 'inab',
+      'ipac', 'rva', 'pca', 'aa', 'other'
     )
   );
 

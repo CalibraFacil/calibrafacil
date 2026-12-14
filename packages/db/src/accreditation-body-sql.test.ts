@@ -7,6 +7,7 @@ function read(path: string): string {
 }
 
 const MIGRATION = read("../drizzle/0147_accreditation_body_code.sql");
+const LATEST_CHECK = read("../drizzle/0162_scope_decides_accreditation.sql");
 const EXTRAS = read("../sql/schema-extras.sql");
 
 function checkedCodes(sqlText: string): string[] {
@@ -18,8 +19,8 @@ function checkedCodes(sqlText: string): string[] {
 }
 
 describe("organization.accreditation_body_code", () => {
-  it("the migration and schema-extras.sql check exactly ACCREDITATION_BODY_CODES", () => {
-    expect(checkedCodes(MIGRATION)).toEqual([...ACCREDITATION_BODY_CODES]);
+  it("the latest migration and schema-extras.sql check exactly ACCREDITATION_BODY_CODES", () => {
+    expect(checkedCodes(LATEST_CHECK)).toEqual([...ACCREDITATION_BODY_CODES]);
     expect(checkedCodes(EXTRAS)).toEqual([...ACCREDITATION_BODY_CODES]);
   });
 
