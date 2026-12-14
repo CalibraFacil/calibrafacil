@@ -146,6 +146,9 @@ export function PropertyPicker<TValue extends string>({
   disabled,
   children,
   triggerClassName,
+  trigger,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
   "data-testid": testId,
 }: {
   label: string;
@@ -161,9 +164,17 @@ export function PropertyPicker<TValue extends string>({
   disabled?: boolean;
   children?: ReactNode;
   triggerClassName?: string;
+  trigger?: ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   "data-testid"?: string;
 }): ReactElement {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChangeProp?.(next);
+  };
   const [search, setSearch] = useState("");
   const [highlight, setHighlight] = useState(0);
   const listId = useId();
@@ -174,20 +185,17 @@ export function PropertyPicker<TValue extends string>({
   const choose = (option: PropertyOption<TValue> | undefined) => {
     if (!option) return;
     onValueChange(option.value);
-    if (!keepOpenFor?.(option.value)) setOpen(false);
+    if (!keepOpenFor?.(option.value)) onOpenChange(false);
   };
 
+  const current = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   const onOpenChange = (next: boolean) => {
     setOpen(next);
-    if (next) {
-      setSearch("");
-      setHighlight(
-        Math.max(
-          0,
-          options.findIndex((option) => option.value === value),
-        ),
-      );
-    }
+    setSearch("");
+    setHighlight(current);
   };
 
   const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -221,14 +229,16 @@ export function PropertyPicker<TValue extends string>({
       <PopoverTrigger
         disabled={disabled}
         render={
-          <PropertyPill
-            aria-label={label}
-            className={triggerClassName}
-            data-testid={testId}
-            icon={icon}
-            tone={tone}
-            unset={unset}
-          />
+          trigger ?? (
+            <PropertyPill
+              aria-label={label}
+              className={triggerClassName}
+              data-testid={testId}
+              icon={icon}
+              tone={tone}
+              unset={unset}
+            />
+          )
         }
       >
         {display}
