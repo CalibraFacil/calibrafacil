@@ -13,11 +13,25 @@ import { useQueryState } from 'nuqs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SavedViewTabs, type SavedView } from './saved-view-tabs'
-import { usePersonalViews } from './use-personal-views'
+import { useSavedViews } from './use-saved-views'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
   useSession: () => ({ data: { user: { id: 'user-1' } } }),
+}))
+const runtime = vi.hoisted(() => ({ desktop: true }))
+const api = vi.hoisted(() => ({
+  list: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+}))
+vi.mock('@/runtime/desktop', () => ({
+  isDesktopRuntime: () => runtime.desktop,
+}))
+vi.mock('@/utils/api', () => ({
+  calibraApi: { listViews: api },
 }))
 vi.mock('@/contexts/dashboard-context', () => ({
   useDashboardContextState: () => ({
@@ -37,7 +51,7 @@ const VIEWS: SavedView<Tab>[] = [
 
 function Harness() {
   const [status, setStatus] = useQueryState('status')
-  const personal = usePersonalViews({
+  const personal = useSavedViews({
     listKey: 'jobs',
     keys: ['status', 'query', 'due'],
     tabKey: 'status',
@@ -54,14 +68,19 @@ function Harness() {
 
 function renderTabs(searchParams = '') {
   const updates: UrlUpdateEvent[] = []
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
   render(
-    <NuqsTestingAdapter
-      searchParams={searchParams}
-      hasMemory
-      onUrlUpdate={(event) => updates.push(event)}
-    >
-      <Harness />
-    </NuqsTestingAdapter>,
+    <QueryClientProvider client={queryClient}>
+      <NuqsTestingAdapter
+        searchParams={searchParams}
+        hasMemory
+        onUrlUpdate={(event) => updates.push(event)}
+      >
+        <Harness />
+      </NuqsTestingAdapter>
+    </QueryClientProvider>,
   )
   return updates
 }
@@ -70,10 +89,14 @@ function desktopTabs() {
   return screen.getByRole('group', { name: 'Visões da lista' })
 }
 
-beforeEach(() => window.localStorage.clear())
+beforeEach(() => {
+  window.localStorage.clear()
+  runtime.desktop = true
+  vi.clearAllMocks()
+})
 afterEach(cleanup)
 
-describe('SavedViewTabs personal views (L1)', () => {
+describe('SavedViewTabs on the desktop: views kept on this computer', () => {
   it('offers no save while the list only picks a tab: a tab is already a view', () => {
     renderTabs('?status=REVIEW')
     expect(screen.queryByRole('button', { name: /Salvar visão/ })).toBeNull()
@@ -167,12 +190,85 @@ describe('SavedViewTabs personal views (L1)', () => {
         }),
       ).toBeNull(),
     )
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBe('[]')
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 
   it('ignores stored data it cannot read', () => {
     window.localStorage.setItem(STORAGE_KEY, '{not json')
     renderTabs()
     expect(within(desktopTabs()).getAllByRole('button')).toHaveLength(2)
+  })
+})
+
+describe('SavedViewTabs in the cloud: views kept by the laboratory', () => {
+  beforeEach(() => {
+    runtime.desktop = false
+  })
+
+  it("shows the lab views and the user's own, and saves a lab view when allowed", async () => {
+    api.list.mockResolvedValue({
+      canManageLabViews: true,
+      data: [
+        {
+          id: 'lab-1',
+          listKey: 'jobs',
+          name: 'Revisões do laboratório',
+          params: { status: 'REVIEW' },
+          scope: 'lab',
+          position: 0,
+          canManage: true,
+        },
+      ],
+    })
+    api.create.mockResolvedValue({})
+    renderTabs('?status=REVIEW&due=overdue')
+    expect(
+      await within(desktopTabs()).findByRole('button', {
+        name: 'Revisões do laboratório',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar visão' }))
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /Para o laboratório/ }),
+    )
+    fireEvent.change(screen.getByLabelText('Nome da visão'), {
+      target: { value: 'Atrasadas em revisão' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith({
+        body: {
+          listKey: 'jobs',
+          name: 'Atrasadas em revisão',
+          params: { status: 'REVIEW', due: 'overdue' },
+          scope: 'lab',
+        },
+      }),
+    )
+  })
+
+  it('moves the views this browser kept into the account once', async () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: 'v1', name: 'Antiga', search: { due: 'overdue' } },
+      ]),
+    )
+    api.create.mockResolvedValue({})
+    api.list.mockResolvedValue({ canManageLabViews: false, data: [] })
+    renderTabs()
+    await waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith({
+        body: {
+          listKey: 'jobs',
+          name: 'Antiga',
+          params: { due: 'overdue' },
+          scope: 'personal',
+        },
+      }),
+    )
+    await waitFor(() =>
+      expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull(),
+    )
   })
 })

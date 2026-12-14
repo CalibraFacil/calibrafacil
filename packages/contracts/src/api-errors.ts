@@ -225,6 +225,8 @@ export const API_ERROR_CODES = [
   "payload_too_large",
 
   "api_key_not_found",
+  "list_view_not_found",
+  "list_view_forbidden",
   "email_domain_not_found",
   "email_domain_not_verified",
   "email_domain_provider_failed",

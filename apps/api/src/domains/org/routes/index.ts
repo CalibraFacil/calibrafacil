@@ -3,6 +3,7 @@ export { certificateLanguageRouter } from "./certificate-language";
 export { emailDomainsRouter } from "./email-domains";
 export { invitationsRouter } from "./invitations";
 export { labSetupRouter } from "./lab-setup";
+export { listViewsRouter } from "./list-views";
 export { magicLinkRouter } from "./magic-link";
 export { onboardingRouter } from "./onboarding";
 export { organizationLifecycleRouter } from "./organization-lifecycle";

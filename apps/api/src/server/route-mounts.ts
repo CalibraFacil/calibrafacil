@@ -12,6 +12,7 @@ import {
 } from "../domains/quality/routes";
 import {
   apiKeysRouter,
+  listViewsRouter,
   onboardingRouter,
   invitationsRouter,
   labSetupRouter,
@@ -173,6 +174,7 @@ export function mountApiRoutes(
     .route("/api/sessions", sessionsRouter)
     .route("/api/sso", ssoRouter)
     .route("/api/api-keys", apiKeysRouter)
+    .route("/api/list-views", listViewsRouter)
     .route("/api/portal-domains", portalDomainsRouter)
     .route("/api/email-domains", emailDomainsRouter)
     .route("/api/certificate-numbering", certificateNumberingRouter)

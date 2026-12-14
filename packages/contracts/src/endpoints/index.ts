@@ -44,6 +44,7 @@ import { standardEndpoints } from "./standards";
 import { trainingRecordEndpoints } from "./training-records";
 import { unitEndpoints } from "./units";
 import { visitEndpoints } from "./visits";
+import { listViewEndpoints } from "./list-views";
 
 export * from "./define";
 export * from "./public-invitations";
@@ -95,6 +96,7 @@ export * from "./environmental-limits";
 export * from "./materials";
 export * from "./units";
 export * from "./integrations";
+export * from "./list-views";
 
 export const ENDPOINT_GROUPS = {
   assets: assetEndpoints,
@@ -142,6 +144,7 @@ export const ENDPOINT_GROUPS = {
   access: accessEndpoints,
   sessions: sessionEndpoints,
   labSetup: labSetupEndpoints,
+  listViews: listViewEndpoints,
 } as const satisfies Record<string, EndpointGroup>;
 
 export type EndpointGroups = typeof ENDPOINT_GROUPS;

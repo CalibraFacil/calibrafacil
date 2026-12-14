@@ -77,7 +77,7 @@ import {
   type FilterChip,
 } from '@/components/list/list-filters'
 import { useListPeek } from '@/components/list/use-list-peek'
-import { usePersonalViews } from '@/components/list/use-personal-views'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import {
   JobPeek,
   jobPeekQueryOptions,
@@ -282,7 +282,7 @@ function JobsList({
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
   })
 
-  const personalViews = usePersonalViews({
+  const personalViews = useSavedViews({
     listKey: 'jobs',
     keys: ['status', 'query', 'due', 'technician'],
     tabKey: 'status',

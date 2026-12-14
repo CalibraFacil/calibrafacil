@@ -50,7 +50,7 @@ import {
   type SavedView,
 } from '@/components/list/saved-view-tabs'
 import { FilterChips, type FilterChip } from '@/components/list/list-filters'
-import { usePersonalViews } from '@/components/list/use-personal-views'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { ListErrorState } from '@/components/list/list-states'
 import { useListPeek } from '@/components/list/use-list-peek'
 import { ServiceOrderPeek } from '@/features/service-orders/components/service-order-peek'
@@ -264,7 +264,7 @@ export function ServiceOrdersPage({
     parseAsStringLiteral([...SERVICE_ORDER_STATUS.states, '']).withDefault(''),
   )
   const [, setTechnicianParam] = useQueryState('technician')
-  const personalViews = usePersonalViews({
+  const personalViews = useSavedViews({
     listKey: 'service-orders',
     keys: ['status', 'query', 'technician'],
     tabKey: 'status',

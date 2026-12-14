@@ -43,7 +43,7 @@ import {
   ListFilterMenu,
   type FilterChip,
 } from '@/components/list/list-filters'
-import { usePersonalViews } from '@/components/list/use-personal-views'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { useListPeek } from '@/components/list/use-list-peek'
 import { AssetPeek } from '@/features/assets/components/asset-peek'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
@@ -209,7 +209,7 @@ export function AssetsPage() {
       ? undefined
       : rows.find((asset) => asset.customerId === customerIdParam)?.customerName
 
-  const personalViews = usePersonalViews({
+  const personalViews = useSavedViews({
     listKey: 'assets',
     keys: ['status', 'query', 'customerId', 'assetTypeId'],
     tabKey: 'status',
