@@ -1,0 +1,119 @@
+---
+title: "País do laboratório"
+description: "Onde o laboratório fica: o que o país decide, como escolher no início e em Configurações, quando ele deixa de mudar, a confirmação depois da atualização e os módulos que só existem no Brasil."
+---
+
+O **país do laboratório** decide como o sistema fala com a lei do lugar onde você trabalha:
+
+- os **identificadores** que o laboratório e os clientes informam (CNPJ no Brasil, SIREN na França,
+  USt-IdNr. na Alemanha, EIN nos Estados Unidos…) e como cada um é conferido (veja
+  [Identificadores e endereços](./identificadores-e-enderecos.mdx));
+- o **formato do endereço**: os campos, a ordem, o rótulo do código postal e se o estado ou a
+  província é obrigatório;
+- os **padrões regionais** sugeridos: moeda, fuso horário, tamanho do papel e idioma dos
+  certificados. Cada um continua mudando à parte;
+- os **módulos** que aparecem. NFS-e, assinatura ICP-Brasil, portarias do Inmetro, Conta Azul e Omie
+  só existem no Brasil e ficam escondidos em outro país.
+
+Um laboratório brasileiro não vê nada novo para preencher: o CNPJ, o CEP e a UF funcionam como antes.
+
+Só o **proprietário** e os **administradores** escolhem ou mudam o país.
+
+## Escolher o país no início
+
+A primeira etapa da configuração inicial pergunta **Onde fica o seu laboratório?**. A lista
+sugere o país do idioma do seu navegador; digite para buscar. Ao escolher, o quadro ao lado mostra os
+**padrões regionais** daquele país, o que **Vamos pedir** (os identificadores do país) e o que fica
+**Não usados** lá.
+
+![Etapa 1 de 3, Onde fica o seu laboratório?, com França escolhida: os padrões regionais (Euro, Europe/Paris, A4), os identificadores SIREN, TVA intracommunautaire, RCS e SIRET por unidade, e NFS-e, Assinatura ICP-Brasil, Portarias do Inmetro e Conta Azul e Omie riscados](./pais-onboarding.webp)
+
+**Outro país** usa um **perfil genérico**: um identificador fiscal livre, sem conferência, e um
+endereço sem regras de formato. Use-o para um país que ainda não tem perfil próprio.
+
+As etapas seguintes pedem a **identidade legal** (os identificadores do país escolhido) e os
+**contatos**. Ao concluir, a moeda e o fuso do laboratório passam a ser os que você confirmou.
+
+<Aside type="note">
+  Os valores **nunca são convertidos**. A moeda escolhida vale para os preços,
+  orçamentos e cobranças criados a partir daí; veja
+  [Moeda](./organizacao-e-membros.mdx#moeda).
+</Aside>
+
+## Mudar em Configurações
+
+**Configurações → Organização** (no menu lateral, **Geral**) tem a seção **País e região**: o
+**País do laboratório**, os padrões daquele país (moeda, papel e idioma dos certificados, cada um com
+a marca **Padrão para** o país quando coincide) e o **Fuso horário do laboratório**. Se o fuso não é
+do país escolhido, a seção avisa e oferece o fuso do país.
+
+![Seção País e região de um laboratório na França: País do laboratório França, Euro (EUR), A4, English, fuso Europe/Paris e o aviso de que NFS-e, Assinatura ICP-Brasil, Portarias do Inmetro, Conta Azul e Omie estão indisponíveis e escondidos](./pais-e-regiao.webp)
+
+Ao trocar o país, mudam na hora os campos de **Identidade legal** e de **Endereço** da mesma tela.
+A moeda e o fuso **não** mudam sozinhos: a seção mostra o padrão do novo país e você muda cada um no
+seu lugar (**Moeda**, mais abaixo, e o fuso).
+
+### Quando o país deixa de mudar
+
+Depois do **primeiro certificado ou documento de cobrança emitido**, o país fica só para leitura. Um
+documento emitido guarda os identificadores e o endereço da emissão, e trocar o país depois dele
+deixaria os documentos novos e os antigos falando de leis diferentes. Se o país foi cadastrado errado,
+peça a mudança ao suporte (em uma instalação própria, a quem administra o servidor).
+
+![A mesma seção com o país só para leitura e o aviso de que o laboratório já emitiu certificados ou documentos de cobrança](./pais-bloqueado.webp)
+
+## Confirmar o país depois da atualização
+
+Laboratórios que já usavam o sistema antes desta versão receberam um país deduzido das próprias
+configurações. Ele é dado como certo só quando o laboratório tem um CNPJ válido, a moeda é o real e o
+fuso é brasileiro. Nos outros casos, o país vem da moeda e do fuso (dólar canadense com
+`America/Toronto` vira Canadá, por exemplo), e um administrador confirma ao entrar:
+
+![Diálogo Confirme o país do laboratório: Definimos o país do seu laboratório como Canadá a partir das configurações dele, com a lista País do laboratório e os botões Depois e Confirmar Canadá](./pais-confirmacao.webp)
+
+- **Confirmar** grava o país mostrado. Se você escolher outro na lista, o botão vira **Salvar** com o
+  nome dele.
+- **Depois** fecha o diálogo até a próxima sessão. Enquanto isso, o sistema usa o país deduzido.
+
+Quem não é administrador não vê o diálogo. No aplicativo desktop ele não aparece; confirme pelo
+navegador.
+
+## Módulos que só existem no Brasil
+
+Estes módulos dependem da lei brasileira e ficam **escondidos** quando o laboratório está em outro
+país: somem do menu, da paleta de comandos e da busca de configurações. No quadro **Configuração**, a
+etapa do certificado ICP-Brasil vira **Adicionar um certificado de assinatura**.
+
+| Módulo                    | O que inclui                                                                                |
+| :------------------------ | :------------------------------------------------------------------------------------------ |
+| **NFS-e**                 | Emissão da nota fiscal de serviço e os dados fiscais do laboratório.                        |
+| **Assinatura ICP-Brasil** | A etapa do certificado ICP-Brasil A1 no início e os textos de assinatura brasileiros.       |
+| **Portarias do Inmetro**  | O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados. |
+| **Conta Azul e Omie**     | As integrações com os ERPs brasileiros, que recebem valores só em reais.                    |
+
+No menu de Configurações de um laboratório na França, por exemplo, não há **NFS-e**, e **Módulos**
+aparece no grupo **Laboratório**:
+
+![Menu de Configurações de um laboratório na França: Geral, Unidades e governança, Módulos, Membros e convites, sem NFS-e](./navegacao-fr.webp)
+
+Esconder **não apaga nada**: os dados que o laboratório já tinha nesses módulos continuam guardados.
+Quem abrir o endereço de um módulo escondido vê que ele **não está ativo neste laboratório**, com o
+atalho para **Módulos**.
+
+### Configurações → Módulos
+
+Se o laboratório usa um desses módulos mesmo assim (um grupo com uma unidade no Brasil, por exemplo),
+um administrador o liga em **Configurações → Módulos**. Cada linha diz o que o módulo inclui, por que
+não vale no país do laboratório e se ele está **Escondido** ou **Ativado**.
+
+![Módulos por país de um laboratório na França: NFS-e, Assinatura ICP-Brasil, Portarias do Inmetro e Conta Azul e Omie, todos Escondido, cada um com o motivo e o interruptor desligado](./modulos.webp)
+
+Num laboratório no Brasil todos os módulos ficam visíveis, e a tela só confirma isso. Quem não é
+administrador vê a tela, mas não muda os interruptores.
+
+## Próximos passos
+
+- [Identificadores e endereços](./identificadores-e-enderecos.mdx): os números do laboratório, das
+  unidades e dos clientes, e o endereço de cada país.
+- [Clientes de outros países](../cadastros/clientes.mdx#clientes-de-outros-países).
+- [Organização e membros](./organizacao-e-membros.mdx): o resto da tela **Organização**.
