@@ -13,8 +13,14 @@ import {
   service,
   user,
 } from "@calibra-facil/db/schema";
-import { and, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
-import { CALIBRATION_REQUEST_MACHINE } from "@calibra-facil/schemas/machines";
+import { and, count, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
+import {
+  AWAITING_CONVERSION_CALIBRATION_REQUEST_STATUSES,
+  CALIBRATION_REQUEST_MACHINE,
+} from "@calibra-facil/schemas/machines";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
+import { submitCalibrationRequest } from "../calibration-request-submission";
 import { type AuthVariables } from "../../../middleware/permission";
 import { createCalibrationJob } from "../../jobs";
 import { notify } from "@calibra-facil/notifications";
@@ -100,6 +106,7 @@ async function getRequestDetail(
     .select({
       id: calibrationRequest.id,
       status: calibrationRequest.status,
+      channel: calibrationRequest.channel,
       observations: calibrationRequest.observations,
       internalNotes: calibrationRequest.internalNotes,
       requestedDueDate: calibrationRequest.requestedDueDate,
@@ -208,6 +215,7 @@ mount(
         .select({
           id: calibrationRequest.id,
           status: calibrationRequest.status,
+          channel: calibrationRequest.channel,
           observations: calibrationRequest.observations,
           requestedDueDate: calibrationRequest.requestedDueDate,
           submittedAt: calibrationRequest.submittedAt,
@@ -257,6 +265,134 @@ mount(
         },
       };
     });
+  },
+);
+
+mount(
+  calibrationRequestsRouter,
+  PREFIX,
+  calibrationRequestEndpoints.create,
+  async (c, { body }) => {
+    const member = c.get("member");
+
+    const created = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) => {
+        const [foundCustomer] = await ctx.o
+          .select({
+            id: customer.id,
+            authOrganizationId: customer.authOrganizationId,
+          })
+          .from(customer)
+          .where(
+            and(
+              eq(customer.id, body.customerId),
+              eq(customer.labOrganizationId, member.organizationId),
+            ),
+          )
+          .limit(1);
+
+        if (!foundCustomer) {
+          throw notFound("customer_not_found", "Cliente nao encontrado");
+        }
+
+        const assets = await ctx.o
+          .select({ id: asset.id, unitId: asset.unitId })
+          .from(asset)
+          .where(
+            and(
+              inArray(asset.id, body.assetIds),
+              eq(asset.customerId, foundCustomer.id),
+              eq(asset.status, "ACTIVE"),
+              isNull(asset.deletedAt),
+              buildUnitScopeCondition(asset.unitId, member),
+            ),
+          );
+
+        if (assets.length !== body.assetIds.length) {
+          throw invalid(
+            "invalid_assets",
+            "Um ou mais instrumentos nao pertencem ao cliente",
+          );
+        }
+
+        const unitIds = [...new Set(assets.map((item) => item.unitId))];
+        const [unitId] = unitIds;
+        if (unitIds.length !== 1 || unitId === undefined) {
+          throw invalid(
+            "multi_unit_request_not_allowed",
+            "Selecione instrumentos da mesma unidade para registrar a solicitacao",
+          );
+        }
+
+        for (const assetId of [...body.assetIds].sort((a, b) => a - b)) {
+          await ctx.o.advisoryXactLock(foundCustomer.id, assetId);
+        }
+
+        const [alreadyActive] = await ctx.o
+          .select({ assetId: calibrationRequestItem.assetId })
+          .from(calibrationRequestItem)
+          .innerJoin(
+            calibrationRequest,
+            eq(calibrationRequestItem.requestId, calibrationRequest.id),
+          )
+          .where(
+            and(
+              inArray(calibrationRequestItem.assetId, body.assetIds),
+              eq(calibrationRequest.customerId, foundCustomer.id),
+              inArray(
+                calibrationRequest.status,
+                AWAITING_CONVERSION_CALIBRATION_REQUEST_STATUSES,
+              ),
+            ),
+          )
+          .limit(1);
+
+        if (alreadyActive) {
+          throw invalid(
+            "request_already_active",
+            "Um ou mais instrumentos ja possuem uma solicitacao ativa",
+          );
+        }
+
+        const labZone = await readLabTimeZone(ctx.o, ctx.org);
+        const isCarrier = body.deliveryMethod === "carrier";
+        const isOnsite = body.deliveryMethod === "onsite";
+
+        return submitCalibrationRequest(ctx, {
+          unitId,
+          customerId: foundCustomer.id,
+          authOrganizationId: foundCustomer.authOrganizationId,
+          assetIds: body.assetIds,
+          observations: body.observations,
+          requestedDueDate: calendarDateFromInput(
+            body.requestedDueDate,
+            labZone,
+          ),
+          channel: body.channel,
+          fields: {
+            deliveryMethod: body.deliveryMethod,
+            invoiceRemittanceNumber: isCarrier
+              ? body.invoiceRemittanceNumber || null
+              : null,
+            invoiceRemittanceKey: isCarrier
+              ? body.invoiceRemittanceKey || null
+              : null,
+            invoiceRemittanceIssuedAt: isCarrier
+              ? calendarDateFromInput(body.invoiceRemittanceIssuedAt, labZone)
+              : null,
+            carrierName: isCarrier ? body.carrierName || null : null,
+            onsiteAddress: isOnsite ? (body.onsiteAddress ?? null) : null,
+            preferredVisitDate: isOnsite
+              ? calendarDateFromInput(body.preferredVisitDate, labZone)
+              : null,
+          },
+        });
+      },
+    );
+
+    return { id: created.id, status: created.status };
   },
 );
 

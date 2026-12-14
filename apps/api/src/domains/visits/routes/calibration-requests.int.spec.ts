@@ -4,6 +4,7 @@ import { calibrationRequestsRouter } from "./calibration-requests";
 import { db } from "@calibra-facil/db";
 import {
   calibrationRequest,
+  calibrationRequestAuditLog,
   calibrationRequestItem,
   calibrationJob,
   calibrationVisit,
@@ -914,5 +915,130 @@ describe("calibrationRequestsRouter — convert: visit.technicianId is tenant-sc
       .from(calibrationVisit);
     expect(visit?.technicianId).toBe(tech.userId);
     expect(visit?.status).toBe("CONFIRMED");
+  });
+});
+
+describe("calibrationRequestsRouter — the lab logs a request received by phone or e-mail", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  it("creates a PENDING request with its channel, audited, in the lab's organization", async () => {
+    const lab = await seedRequestFixture({
+      orgId: "org-log",
+      userId: "user-log",
+      role: "operator",
+      tagSuffix: "log",
+    });
+    loginAs({ userId: "user-log", organizationId: "org-log" });
+
+    const res = await calibrationRequestsRouter.request("/", {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        customerId: lab.customerId,
+        assetIds: [lab.assetId],
+        channel: "phone",
+        observations: "Ligou a Joana da qualidade",
+      }),
+    });
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.status).toBe("PENDING");
+
+    const [row] = await db
+      .select()
+      .from(calibrationRequest)
+      .where(eq(calibrationRequest.id, body.id));
+    expect(row?.organizationId).toBe("org-log");
+    expect(row?.channel).toBe("phone");
+    expect(row?.submittedBy).toBe("user-log");
+    expect(row?.authOrganizationId).toBe(lab.clientOrgId);
+
+    const audit = await db
+      .select()
+      .from(calibrationRequestAuditLog)
+      .where(eq(calibrationRequestAuditLog.requestId, body.id));
+    expect(audit.map((entry) => entry.action)).toEqual(["create"]);
+    expect(JSON.stringify(audit[0]?.changes)).toContain('"channel":"phone"');
+
+    const detail = await calibrationRequestsRouter.request(`/${body.id}`, {
+      headers: JSON_HEADERS,
+    });
+    expect((await detail.json()).channel).toBe("phone");
+  });
+
+  it("refuses another lab's customer, an instrument already in an open request and the portal channel", async () => {
+    const lab = await seedRequestFixture({
+      orgId: "org-own",
+      userId: "user-own",
+      tagSuffix: "own",
+    });
+    const other = await seedRequestFixture({
+      orgId: "org-other",
+      userId: "user-other",
+      tagSuffix: "other",
+    });
+    loginAs({ userId: "user-own", organizationId: "org-own" });
+
+    const post = (payload: Record<string, unknown>) =>
+      calibrationRequestsRouter.request("/", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify(payload),
+      });
+
+    const foreign = await post({
+      customerId: other.customerId,
+      assetIds: [other.assetId],
+      channel: "email",
+    });
+    expect(foreign.status).toBe(404);
+
+    const portal = await post({
+      customerId: lab.customerId,
+      assetIds: [lab.assetId],
+      channel: "portal",
+    });
+    expect(portal.status).toBe(400);
+
+    const first = await post({
+      customerId: lab.customerId,
+      assetIds: [lab.assetId],
+      channel: "email",
+    });
+    expect(first.status).toBe(201);
+    const again = await post({
+      customerId: lab.customerId,
+      assetIds: [lab.assetId],
+      channel: "phone",
+    });
+    expect(again.status).toBe(400);
+    expect((await again.json()).code).toBe("request_already_active");
+
+    const rows = await db.select().from(calibrationRequest);
+    expect(rows.map((row) => row.organizationId)).toEqual(["org-own"]);
+  });
+
+  it("is refused to a role without request:create", async () => {
+    const lab = await seedRequestFixture({
+      orgId: "org-tech",
+      userId: "user-tech",
+      role: "technician",
+      tagSuffix: "tech",
+    });
+    loginAs({ userId: "user-tech", organizationId: "org-tech" });
+
+    const res = await calibrationRequestsRouter.request("/", {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        customerId: lab.customerId,
+        assetIds: [lab.assetId],
+        channel: "phone",
+      }),
+    });
+    expect(res.status).toBe(403);
+    expect(await db.select().from(calibrationRequest)).toEqual([]);
   });
 });

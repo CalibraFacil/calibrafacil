@@ -373,6 +373,7 @@ portalRequestsRouter.post(
           assetIds: input.assetIds,
           observations: input.observations,
           requestedDueDate,
+          channel: "portal",
           fields: {
             deliveryMethod: input.deliveryMethod,
             invoiceRemittanceNumber: isCarrier
@@ -545,6 +546,7 @@ mount(
             assetIds: group.assetIds,
             observations: input.observations,
             requestedDueDate,
+            channel: "portal",
             fields: {
               deliveryMethod: input.deliveryMethod,
               invoiceRemittanceNumber: isCarrier

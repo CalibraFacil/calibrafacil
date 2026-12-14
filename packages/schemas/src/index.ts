@@ -55,7 +55,11 @@ import {
   REFERENCE_STANDARD_STATUSES,
 } from "./machines/inventory";
 import { METHOD_STATUSES } from "./machines/calibration-method";
-import { CALIBRATION_REQUEST_STATUSES } from "./machines/calibration-request";
+import {
+  CALIBRATION_REQUEST_CHANNELS,
+  CALIBRATION_REQUEST_STATUSES,
+  LAB_CALIBRATION_REQUEST_CHANNELS,
+} from "./machines/calibration-request";
 import { JobStatusSchema } from "./job-status";
 import { ReferenceStandardKindSchema } from "./reference-standard-kind";
 export * from "./background-jobs";
@@ -450,6 +454,19 @@ export const CreateCalibrationRequestSchema = z.object({
     .optional()
     .nullable(),
 });
+
+export const CalibrationRequestChannelSchema = z.enum(
+  CALIBRATION_REQUEST_CHANNELS,
+);
+
+export const LabCreateCalibrationRequestSchema =
+  CreateCalibrationRequestSchema.extend({
+    customerId: z.coerce.number().int().min(1, uiText("Selecione um cliente")),
+    channel: z.enum(LAB_CALIBRATION_REQUEST_CHANNELS),
+  });
+export type LabCreateCalibrationRequestInput = z.input<
+  typeof LabCreateCalibrationRequestSchema
+>;
 
 export const ListCalibrationRequestsQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
