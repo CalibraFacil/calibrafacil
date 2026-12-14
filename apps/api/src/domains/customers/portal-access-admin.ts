@@ -235,7 +235,7 @@ export async function invitePortalUser(params: {
   return { id: invitationId, email, role: PORTAL_ROLE, expiresAt };
 }
 
-export async function findPortalInvitationForTarget(
+async function findPortalInvitationForTarget(
   labOrganizationId: string,
   target: PortalAccessTarget,
   invitationId: string,
