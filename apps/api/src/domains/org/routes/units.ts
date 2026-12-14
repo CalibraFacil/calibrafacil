@@ -6,6 +6,7 @@ import {
   member,
   memberUnitAssignment,
   type MemberUnitRole,
+  organization,
   organizationEventLog,
   organizationUnit,
   user,
@@ -20,6 +21,17 @@ import {
   requireOrgType,
 } from "../../../middleware/permission";
 import { mount } from "../../../lib/endpoint-mount";
+import { addressColumnsDualWrite } from "../../../lib/party-address";
+import {
+  listIdentifiersByOwner,
+  listPartyIdentifiers,
+  replacePartyIdentifiers,
+  syncLegacyIdentifier,
+  type PartyIdentifierRecord,
+} from "../../../lib/party-identifiers";
+import type { UpdateUnitSchema } from "@calibra-facil/schemas";
+import { normalizeIdentifier } from "@calibra-facil/shared/country";
+import type { z } from "zod";
 import { orgDb } from "../../../lib/org-db";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import {
@@ -35,6 +47,26 @@ import {
   roleIsOneOf,
 } from "@calibra-facil/auth/access";
 
+type UpdateUnitInput = z.infer<typeof UpdateUnitSchema>;
+
+function identifierSummary(records: readonly PartyIdentifierRecord[]) {
+  return records.map((record) => ({
+    scheme: record.scheme,
+    value: record.value,
+    isPrimary: record.isPrimary,
+  }));
+}
+
+function sameIdentifierList(
+  a: readonly PartyIdentifierRecord[],
+  b: readonly PartyIdentifierRecord[],
+): boolean {
+  return (
+    JSON.stringify(identifierSummary(a)) ===
+    JSON.stringify(identifierSummary(b))
+  );
+}
+
 function isCalibrationApprover(role: string): boolean {
   return roleIsOneOf(role, CALIBRATION_APPROVER_ROLES);
 }
@@ -49,7 +81,77 @@ const CALIBRATING_BODY_FIELDS = [
   "city",
   "state",
   "cep",
+  "country",
+  "postalCode",
+  "subdivision",
+  "locality",
+  "cityCode",
+  "unitDetail",
 ] as const;
+
+type CalibratingBodyInput = NonNullable<UpdateUnitInput["calibratingBody"]>;
+
+function cnpjFromIdentifierInputs(
+  identifiers: NonNullable<CalibratingBodyInput["identifiers"]>,
+): string | null {
+  const cnpj =
+    identifiers.find(
+      (identifier) => identifier.scheme === "BR_CNPJ" && identifier.isPrimary,
+    ) ?? identifiers.find((identifier) => identifier.scheme === "BR_CNPJ");
+  return cnpj ? normalizeIdentifier("BR_CNPJ", cnpj.value) || null : null;
+}
+
+function calibratingBodyChanges(
+  body: CalibratingBodyInput,
+  labCountry: string | null,
+): Partial<Record<(typeof CALIBRATING_BODY_FIELDS)[number], string | null>> {
+  const country = body.country === undefined ? labCountry : body.country;
+  const next: Partial<
+    Record<(typeof CALIBRATING_BODY_FIELDS)[number], string | null>
+  > = {
+    legalName: body.legalName,
+    street: body.street,
+    number: body.number,
+    complement: body.complement,
+    city: body.city,
+    country: body.country,
+    cityCode: body.cityCode,
+    unitDetail: body.unitDetail,
+    cnpj:
+      body.identifiers !== undefined
+        ? cnpjFromIdentifierInputs(body.identifiers)
+        : body.cnpj,
+    ...addressColumnsDualWrite(
+      {
+        cep: body.cep,
+        neighbourhood: body.neighbourhood,
+        state: body.state,
+        postalCode: body.postalCode,
+        locality: body.locality,
+        subdivision: body.subdivision,
+      },
+      country,
+    ),
+  };
+  return next;
+}
+
+async function withUnitIdentifiers<T extends { id: number }>(
+  organizationId: string,
+  units: readonly T[],
+): Promise<Array<T & { identifiers: PartyIdentifierRecord[] }>> {
+  const byUnit = await orgDb(organizationId).transaction((o) =>
+    listIdentifiersByOwner(
+      o,
+      "unit",
+      units.map((unit) => unit.id),
+    ),
+  );
+  return units.map((unit) => ({
+    ...unit,
+    identifiers: byUnit.get(unit.id) ?? [],
+  }));
+}
 
 async function requireLabUnit(
   id: number,
@@ -235,6 +337,12 @@ mount(
           city: organizationUnit.city,
           state: organizationUnit.state,
           cep: organizationUnit.cep,
+          country: organizationUnit.country,
+          postalCode: organizationUnit.postalCode,
+          subdivision: organizationUnit.subdivision,
+          locality: organizationUnit.locality,
+          cityCode: organizationUnit.cityCode,
+          unitDetail: organizationUnit.unitDetail,
         })
         .from(organizationUnit)
         .where(
@@ -248,7 +356,10 @@ mount(
         .orderBy(asc(organizationUnit.name)),
     );
 
-    return { data: units, viewer };
+    return {
+      data: await withUnitIdentifiers(memberData.organizationId, units),
+      viewer,
+    };
   },
 );
 
@@ -328,7 +439,7 @@ mount(
       throw new Error("Falha ao criar unidade");
     }
 
-    return created;
+    return { ...created, identifiers: [] };
   },
 );
 
@@ -352,9 +463,17 @@ mount(
       throw invalid("invalid_request", "ID inválido");
     }
 
-    const existing = await orgDb(memberData.organizationId).transaction((o) =>
-      requireLabUnit(id, memberData.organizationId, o),
-    );
+    const { existing, labCountry } = await orgDb(
+      memberData.organizationId,
+    ).transaction(async (o) => {
+      const unit = await requireLabUnit(id, memberData.organizationId, o);
+      const [lab] = await o
+        .select({ country: organization.country })
+        .from(organization)
+        .where(eq(organization.id, memberData.organizationId))
+        .limit(1);
+      return { existing: unit, labCountry: lab?.country ?? null };
+    });
 
     if (input.status === "ARCHIVED" && existing.isDefault) {
       throw invalid(
@@ -380,23 +499,40 @@ mount(
 
     const bodyBefore: Record<string, string | null> = {};
     const bodyAfter: Record<string, string | null> = {};
+    const bodyChanges = input.calibratingBody
+      ? calibratingBodyChanges(input.calibratingBody, labCountry)
+      : {};
     for (const field of CALIBRATING_BODY_FIELDS) {
-      const next = input.calibratingBody?.[field];
+      const next = bodyChanges[field];
       if (next === undefined || next === existing[field]) continue;
       bodyBefore[field] = existing[field];
       bodyAfter[field] = next;
       updateData[field] = next;
     }
 
-    if (Object.keys(updateData).length === 0) {
-      return existing;
+    const identifierInputs = input.calibratingBody?.identifiers;
+    const legacyCnpj =
+      identifierInputs === undefined && "cnpj" in bodyAfter
+        ? bodyAfter.cnpj
+        : undefined;
+    const writesIdentifiers =
+      identifierInputs !== undefined || legacyCnpj !== undefined;
+
+    if (Object.keys(updateData).length === 0 && !writesIdentifiers) {
+      const [withIdentifiers] = await withUnitIdentifiers(
+        memberData.organizationId,
+        [existing],
+      );
+      return withIdentifiers ?? { ...existing, identifiers: [] };
     }
 
     const updated = await withOrg(
       memberData.organizationId,
       requestActor(c),
       async (ctx) => {
-        let result: typeof existing | undefined;
+        let result:
+          | (typeof existing & { identifiers: PartyIdentifierRecord[] })
+          | undefined;
 
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
@@ -409,16 +545,49 @@ mount(
                 });
               }
 
-              const rows = await o
-                .update(organizationUnit)
-                .set(updateData)
-                .where(
-                  and(
-                    eq(organizationUnit.id, id),
-                    eq(organizationUnit.status, existing.status),
-                  ),
-                )
-                .returning();
+              const unitFilter = and(
+                eq(organizationUnit.id, id),
+                eq(organizationUnit.status, existing.status),
+              );
+              const rows =
+                Object.keys(updateData).length === 0
+                  ? await o.select().from(organizationUnit).where(unitFilter)
+                  : await o
+                      .update(organizationUnit)
+                      .set(updateData)
+                      .where(unitFilter)
+                      .returning();
+              if (rows.length === 0) return [];
+
+              const identifiersBefore = await listPartyIdentifiers(o, {
+                kind: "unit",
+                unitId: id,
+              });
+              let identifiersAfter = identifiersBefore;
+              if (identifierInputs !== undefined) {
+                identifiersAfter = await replacePartyIdentifiers(
+                  o,
+                  { kind: "unit", unitId: id },
+                  identifierInputs,
+                  ctx.actor.userId,
+                );
+              } else if (legacyCnpj !== undefined) {
+                identifiersAfter = await syncLegacyIdentifier(
+                  o,
+                  { kind: "unit", unitId: id },
+                  legacyCnpj,
+                  ctx.actor.userId,
+                );
+              }
+              const identifierDetails = sameIdentifierList(
+                identifiersBefore,
+                identifiersAfter,
+              )
+                ? {}
+                : {
+                    identifiersBefore: identifierSummary(identifiersBefore),
+                    identifiersAfter: identifierSummary(identifiersAfter),
+                  };
 
               await o.insert(organizationEventLog).values({
                 organizationId: memberData.organizationId,
@@ -442,10 +611,14 @@ mount(
                     ...bodyBefore,
                   },
                   after: updateData,
+                  ...identifierDetails,
                 },
               });
 
-              return rows;
+              return rows.map((row) => ({
+                ...row,
+                identifiers: identifiersAfter,
+              }));
             });
             break;
           } catch (error) {
