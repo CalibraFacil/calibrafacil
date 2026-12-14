@@ -26,6 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@calibra-facil/ui/tooltip'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { syncKeys } from '@/features/sync/keys'
 import { localPartitionKeys } from '@/runtime/local-partition-keys'
@@ -92,6 +93,12 @@ function getServerBrowserOnlineSnapshot() {
   return true
 }
 
+/**
+ * `navigator.onLine` as a subscribed store, and *only* on desktop: in the
+ * browser the value would be a claim about the same connection that serves
+ * every request, so acting on it adds a false negative without adding a
+ * fallback.
+ */
 export function useBrowserOnlineStatus(isDesktop: boolean) {
   return useSyncExternalStore(
     isDesktop ? subscribeToBrowserOnlineStatus : subscribeToNothing,
@@ -107,6 +114,14 @@ export type SyncStatusContextValue = SyncStatusSnapshot & {
 
 const SyncStatusContext = createContext<SyncStatusContextValue | null>(null)
 
+/**
+ * Tell the local server to sync when the world outside it changes.
+ *
+ * The renderer sees two signals the main process cannot: the OS reporting the
+ * network back, and the operator returning to the window. Both are advisory —
+ * the scheduler coalesces and debounces, so a flapping connection or a user
+ * alt-tabbing produces one sync, not a storm.
+ */
 function useSyncWakeTriggers(isDesktop: boolean) {
   useMountEffect(() => {
     if (!isDesktop || typeof window === 'undefined') return
@@ -128,6 +143,19 @@ function useSyncWakeTriggers(isDesktop: boolean) {
   })
 }
 
+/**
+ * Refetch cached entity data once a sync has changed it underneath.
+ *
+ * A cloud command's availability is derived from the entity's local
+ * `syncState`, which sync rewrites in SQLite without React Query hearing about
+ * it. Without this, a job whose execution has just been pushed keeps reporting
+ * "pending local changes" and stays unapprovable after the sync it was waiting
+ * for succeeded.
+ *
+ * Everything is invalidated except the sync surfaces themselves — narrowing to
+ * a list of entity keys would silently miss whichever one is added next, and
+ * the cost here is a refetch of what is on screen.
+ */
 function useRefetchOnSyncCompletion(isDesktop: boolean) {
   const queryClient = useQueryClient()
 
@@ -209,6 +237,15 @@ export function useSyncStatus() {
   return context
 }
 
+/**
+ * The sync snapshot when there is one, `null` otherwise.
+ *
+ * Availability gating is used far outside the dashboard shell — public routes,
+ * isolated component tests, anything rendered before the provider mounts — and
+ * in those trees "no provider" is a fact, not a bug. Throwing there would turn
+ * a missing wrapper into a blank screen on a page that has no sync surface to
+ * report in the first place.
+ */
 export function useOptionalSyncStatus() {
   return useContext(SyncStatusContext)
 }
@@ -220,6 +257,11 @@ export function useDesktopCloudOnlyUnavailable() {
   return isDesktopCloudOnlyUnavailableSnapshot(sync, { isBrowserOnline })
 }
 
+/**
+ * What the desktop can do without a connection. The routes
+ * are the entries of `desktopOfflineRoutes`; this is the short list shown to a
+ * user who landed on an online-only screen.
+ */
 const OFFLINE_AREAS = [
   { to: '/dashboard/jobs', label: msg`Calibrações` },
   { to: '/dashboard/service-orders', label: msg`Ordens de serviço` },
@@ -296,21 +338,27 @@ export function CloudOnlyOfflineState({
 export function OfflineBanner() {
   const sync = useSyncStatus()
 
-  const showState = sync.state !== 'idle' && sync.state !== 'syncing'
+  const needsAction = sync.state === 'conflict' || sync.state === 'error'
   const deadLabel = getDeadEventsBannerLabel(sync.deadOutboxCount)
 
   const updateRequired = sync.updateRequiredVersion
     ? updateRequiredMessage(sync.updateRequiredVersion)
     : null
 
-  if (!sync.isDesktop || (!showState && !deadLabel && !updateRequired)) {
+  if (!sync.isDesktop || (!needsAction && !deadLabel && !updateRequired)) {
     return null
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-medium text-amber-900">
+    <div
+      role="status"
+      className={cn(
+        'flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-b px-4 py-2 text-center text-sm font-medium',
+        STATUS_TONE.warning.alert,
+      )}
+    >
       {updateRequired ? <span>{updateRequired}</span> : null}
-      {showState && !updateRequired ? (
+      {needsAction && !updateRequired ? (
         <div className="flex items-center gap-3">
           <span>{getSyncStatusLabel(sync.state)}</span>
           {sync.state === 'conflict' ? (
@@ -412,6 +460,11 @@ export function DesktopSyncButton() {
   )
 }
 
+/**
+ * The "sincronizar agora" affordance, shared by the status chip and by every
+ * action that a sync could unblock — so pressing it from a blocked button does
+ * exactly what pressing it in the header does.
+ */
 export function useDesktopManualSyncAction(sync: SyncStatusContextValue) {
   const [isSyncing, setIsSyncing] = useState(false)
   const canSync =

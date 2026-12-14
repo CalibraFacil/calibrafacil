@@ -57,7 +57,7 @@ function RootComponent() {
             </SyncStatusProvider>
           </DesktopLifecycleProvider>
           <Suspense fallback={null}>
-            <ThemedToaster position="top-center" />
+            <ThemedToaster position="bottom-right" />
           </Suspense>
         </MotionConfig>
       </ThemeProvider>
