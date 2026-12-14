@@ -53,7 +53,12 @@
       }
     ],
     "react/incompatible-library": "warn",
-    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/no-unstable-nested-components": [
+      "error",
+      {
+        "allowAsProps": true
+      }
+    ],
     "react/jsx-no-constructed-context-values": "error",
     "react/memo-dependencies": "error",
     "react/iframe-missing-sandbox": "error",
@@ -117,6 +122,74 @@
               {
                 "name": "@calibra-facil/contracts",
                 "message": "The portal imports its contracts from @calibra-facil/contracts/portal-client: the barrel pulls the lab's schemas into the portal bundle (see scripts check-bundle-size)."
+              },
+              {
+                "name": "@calibra-facil/auth/client",
+                "message": "The portal signs in through @calibra-facil/auth/portal-client: @calibra-facil/auth/client builds the lab's auth client (passkey, SSO, organization roles) and puts it in the portal bundle."
+              },
+              {
+                "name": "@calibra-facil/schemas",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas is a barrel: it pulls every lab schema or machine into the portal bundle. Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/schemas/machines",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas/machines is a barrel: it pulls every lab schema or machine into the portal bundle. Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/shared",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/shared is a barrel: it pulls every lab schema or machine into the portal bundle. Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@calibra-facil/db/testing"],
+                "message": "@calibra-facil/db/testing holds test seams for the transaction scope: tests and test harnesses only (the override below lists them), never production code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/contracts/src/common.ts",
+        "packages/contracts/src/portal.ts",
+        "packages/contracts/src/portal-*.ts",
+        "packages/contracts/src/public-access.ts",
+        "packages/contracts/src/endpoint-client.ts",
+        "packages/contracts/src/response-validation.ts",
+        "packages/contracts/src/endpoints/define.ts",
+        "packages/contracts/src/endpoints/request.ts",
+        "packages/contracts/src/endpoints/portal.ts",
+        "packages/contracts/src/endpoints/portal-*.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["useEffect"],
+                "message": "Direct useEffect is banned. Use derived state, event handlers, data-fetching hooks, keyed remounts, or useMountEffect (@calibra-facil/ui/use-mount-effect)."
+              },
+              {
+                "name": "@calibra-facil/schemas",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas is a barrel: it pulls every lab schema or machine into the portal bundle (these contract modules are the portal's). Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/schemas/machines",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas/machines is a barrel: it pulls every lab schema or machine into the portal bundle (these contract modules are the portal's). Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/shared",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/shared is a barrel: it pulls every lab schema or machine into the portal bundle (these contract modules are the portal's). Import the module by subpath (e.g. @calibra-facil/schemas/asset-query, @calibra-facil/schemas/machines/visits, @calibra-facil/shared/service-orders); a type-only import is fine."
               }
             ],
             "patterns": [

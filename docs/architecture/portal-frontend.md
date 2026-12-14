@@ -34,7 +34,7 @@ apps/portal/src/
                      # list-search-box, stacked-rows, record-icon-tile, status-pill,
                      # certificate-lifecycle-pill, timeline, route-boundaries…
                      # (primitives, page patterns and instrument-panel come from @calibra-facil/ui)
-  lib/               # calibration-status, status-labels, format, platform, api-fetch (getApiBaseUrl), portal-api (portalApi)
+  lib/               # calibration-status, status-labels, format, platform, api-fetch (getApiBaseUrl), portal-api (createPortalClient), portal-clients/ (one client per endpoint group)
   hooks/             # use-large-screen (use-mount-effect and use-mobile come from @calibra-facil/ui)
 ```
 
@@ -187,16 +187,20 @@ authenticated `/api/portal/*` surface with raw `fetch`, wrapped in TanStack Quer
 Each endpoint is declared **once**, as an endpoint definition in
 `packages/contracts/src/endpoints/portal*.ts` (method, path, query/body schemas,
 response schema, failure message), grouped in `PORTAL_ENDPOINT_GROUPS`. The portal
-turns a definition into a typed call with `portalApi` (`lib/portal-api.ts`):
+turns a group into a typed client with `createPortalClient` (`lib/portal-api.ts`),
+one module per group in `lib/portal-clients/` (`portalShellApi`,
+`portalDashboardApi`, `portalAssetsApi`, ...):
 
 ```ts
-const overview = await portalApi.dashboard.overview();
-const { data } = await portalApi.assets.list({ query: { page: 2, limit: 20 } });
-await portalApi.visits.confirm(
-  { params: { id } },
-  { serverErrorMessage: true },
-);
+const overview = await portalDashboardApi.overview();
+const { data } = await portalAssetsApi.list({ query: { page: 2, limit: 20 } });
+await portalVisitsApi.confirm({ params: { id } }, { serverErrorMessage: true });
 ```
+
+A page imports only the groups it calls, so its chunk carries only their
+response schemas. There is no object over every group: the authenticated route
+sits in the initial graph and calls the shell group, and one client over all
+twelve groups put every portal schema on every page.
 
 - The input is one object, `{ params, query, body }` (each key only when the
   endpoint has it); the result is the response schema's type. Never write a
@@ -256,9 +260,23 @@ imports `client-runtime` or `@calibra-facil/api`. Only business data under
 - **Contracts come from `@calibra-facil/contracts/portal-client`, never the
   barrel** (`packages/contracts/src/portal-client.ts`, a lint error otherwise).
   The barrel builds every Zod schema of the lab app, the sync protocol and the
-  desktop at import time, which a bundler cannot drop, and the portal loads its
-  contracts on every page (~90 KiB raw in the initial graph). A name the portal
-  needs and the entry lacks is added to the entry. The initial graph is held by
+  desktop at import time, which a bundler cannot drop. A name the portal needs
+  and the entry lacks is added to the entry. What the initial graph needs has
+  smaller entries: `@calibra-facil/contracts/portal-shell` (the shell group and
+  its schemas) and `@calibra-facil/contracts/endpoint-client` (the request builder
+  and response validation).
+- **No barrel of the lab reaches the portal.** The portal's contract modules
+  import `@calibra-facil/schemas` and `@calibra-facil/shared` by subpath
+  (`schemas/asset-query`, `schemas/machines/visits`, `shared/service-orders`, ...),
+  never `@calibra-facil/schemas`, `@calibra-facil/schemas/machines` or
+  `@calibra-facil/shared` (each pulls every lab schema or machine, which a bundler
+  cannot drop either); the portal's own code does the same for values (a
+  type-only import is erased). Sign-in and the session come from
+  `@calibra-facil/auth/portal-client`, never `@calibra-facil/auth/client`, which
+  builds the lab's client (passkey, SSO, organization roles). A route file is in
+  the initial graph (its `validateSearch` and `beforeLoad` are not split), so it
+  imports small modules only (`features/fleet/instrument-view.ts`, not the
+  feature's `types.ts`). The initial graph is held by
   `apps/portal/scripts/check-bundle-size.mjs`, which CI runs after the build
   (`Bundle budgets` step); the script's header says what the budget contains.
 - Início is powered by `GET /api/portal/overview` (an aggregation endpoint

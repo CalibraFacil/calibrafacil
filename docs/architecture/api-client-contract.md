@@ -107,8 +107,8 @@ The client portal's `/api/portal/*` surface is declared the same way
 (`endpoints/portal.ts`, `endpoints/portal-engagement.ts`), as `PORTAL_ENDPOINT_GROUPS`
 beside `ENDPOINT_GROUPS`, not inside it: the lab SDK, the policy registry and the
 desktop stubs are computed from `ENDPOINT_GROUPS`, and none of them call the portal.
-The portal calls the definitions through its own transport (`portalApi` in
-`apps/portal/src/lib/portal-api.ts`, see `portal-frontend.md`); both clients build
+The portal calls the definitions through its own transport (one client per group,
+`createPortalClient` in `apps/portal/src/lib/portal-api.ts`, see `portal-frontend.md`); both clients build
 the request from the definition with `buildEndpointRequest`. The API serves them with
 `mount(...)` (`domains/portal/routes/*`, and `portalServiceOrdersRouter` in
 `domains/service-orders/routes/service-orders.ts`), and `api-app-routes.spec.ts` checks
