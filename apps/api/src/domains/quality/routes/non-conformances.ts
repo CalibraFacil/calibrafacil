@@ -313,6 +313,7 @@ mount(
       const [standard] = await o
         .select({
           id: referenceStandard.id,
+          publicId: referenceStandard.publicId,
           name: referenceStandard.name,
           serialNumber: referenceStandard.serialNumber,
           certificateNumber: referenceStandard.certificateNumber,

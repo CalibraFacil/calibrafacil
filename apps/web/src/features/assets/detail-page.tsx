@@ -257,7 +257,7 @@ export function AssetDetailPage({ id }: { id: string }) {
               <ModelApprovalProperty
                 approval={typeof approval === 'string' ? approval : null}
                 legal={asset.metrologyRegime === 'LEGAL'}
-                assetTag={asset.tag}
+                assetPublicId={id}
                 canEdit={canEdit}
                 catalogApproval={catalogModel.data?.approval ?? null}
               />
