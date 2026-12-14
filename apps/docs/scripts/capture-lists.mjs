@@ -1,4 +1,4 @@
-/* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack is shared and the captures must not race. */
+/* oxlint-disable no-await-in-loop */
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";

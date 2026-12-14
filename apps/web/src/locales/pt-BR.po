@@ -285,6 +285,26 @@ msgstr "{0, plural, =0 {0 visitas na unidade} one {# visita na unidade} other {#
 msgid "{0, plural, =0 {expirou há 0 dias} one {expirou há # dia} other {expirou há # dias}}"
 msgstr "{0, plural, =0 {expirou há 0 dias} one {expirou há # dia} other {expirou há # dias}}"
 
+#. placeholder {0}: selected.length
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+msgstr "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+
+#. placeholder {0}: selection.count
+#: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/customers/list-page.tsx
+#: apps/web/src/features/standards/list-page.tsx
+msgid "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+msgstr "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+
+#. placeholder {0}: selection.count
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+msgstr "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} de {total} clientes confirmaram"
@@ -746,9 +766,36 @@ msgstr "{count, plural, =0 {Não foi possível emitir 0 documentos.} one {Não f
 msgid "{count, plural, =0 {Não foi possível enviar 0 documentos.} one {Não foi possível enviar # documento.} other {Não foi possível enviar # documentos.}}"
 msgstr "{count, plural, =0 {Não foi possível enviar 0 documentos.} one {Não foi possível enviar # documento.} other {Não foi possível enviar # documentos.}}"
 
+#: apps/web/src/features/customers/list-page.tsx
+msgid "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
+msgstr "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+msgstr "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
+msgstr "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
+msgstr "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
+msgstr "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
+
 #: apps/web/src/app/shell/views-panel.tsx
 msgid "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
 msgstr "{count, plural, =0 {Nenhuma fila vazia} one {# fila vazia} other {# filas vazias}}"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
+msgstr "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count, plural, =0 {padrões} one {padrão} other {padrões}}"
@@ -916,6 +963,10 @@ msgstr "{dueSoonCount, plural, =0 {0 vencem em {windowDays} dias} one {# vence e
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "{dueSoonPhrase} em {dueSoonDays} dias"
 msgstr "{dueSoonPhrase} em {dueSoonDays} dias"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
+msgstr "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "{emittedDocuments, plural, =0 {0 documentos} one {# documento} other {# documentos}}"
@@ -1086,6 +1137,10 @@ msgstr "{groupTotal, plural, =0 {# classes} one {# classe} other {# classes}}: {
 #: apps/web/src/components/event-timeline.tsx
 msgid "{hiddenCount, plural, =0 {Mostrar mais 0 eventos} one {Mostrar mais # evento} other {Mostrar mais # eventos}}"
 msgstr "{hiddenCount, plural, =0 {Mostrar mais 0 eventos} one {Mostrar mais # evento} other {Mostrar mais # eventos}}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
+msgstr "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
 
 #: apps/web/src/features/requests/components/request-peek.tsx
 msgid "{hiddenItems, plural, =0 {e mais 0 instrumentos} one {e mais # instrumento} other {e mais # instrumentos}}"
@@ -1715,13 +1770,17 @@ msgstr "{salutation}, {firstName}"
 msgid "{sectionCount, plural, =0 {0 seções} one {# seção} other {# seções}}"
 msgstr "{sectionCount, plural, =0 {0 seções} one {# seção} other {# seções}}"
 
-#: apps/web/src/features/finance/components/finance-data-table.tsx
-msgid "{selectedCount, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
-msgstr "{selectedCount, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
-
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "{selectedCount, plural, =0 {certificados selecionados} one {certificado selecionado} other {certificados selecionados}}"
 msgstr "{selectedCount, plural, =0 {certificados selecionados} one {certificado selecionado} other {certificados selecionados}}"
+
+#: apps/web/src/features/finance/components/finance-data-table.tsx
+msgid "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+msgstr "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+msgstr "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "{selectedCustomers, plural, =0 {clientes} one {cliente} other {clientes}}"
@@ -3152,6 +3211,10 @@ msgstr "Abrir navegação"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Abrir o portal"
 msgstr "Abrir o portal"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Abrir o registro"
+msgstr "Abrir o registro"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/record-model.ts
@@ -5144,7 +5207,6 @@ msgstr "Atividade do método"
 msgid "Atividade do padrão"
 msgstr "Atividade do padrão"
 
-#: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/email-domain-page.tsx
@@ -5214,6 +5276,7 @@ msgid "Atribuído"
 msgstr "Atribuído"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "Atribuir"
 msgstr "Atribuir"
 
@@ -5222,10 +5285,15 @@ msgid "Atribuir selecionados"
 msgstr "Atribuir selecionados"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Atribuir técnico"
 msgstr "Atribuir técnico"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Atribuir técnico ({eligibleCount} de {selectedCount})"
+msgstr "Atribuir técnico ({eligibleCount} de {selectedCount})"
 
 #: apps/web/src/features/jobs/new-page.tsx
 msgid "Atribuir técnico..."
@@ -5766,6 +5834,10 @@ msgstr "Buscar material..."
 msgid "Buscar método pelo nome…"
 msgstr "Buscar método pelo nome…"
 
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Buscar na lista"
+msgstr "Buscar na lista"
+
 #: apps/web/src/components/settings-nav.tsx
 msgid "Buscar nas configurações"
 msgstr "Buscar nas configurações"
@@ -6001,6 +6073,10 @@ msgstr "Cada serviço usa o preço negociado nas calibrações novas do cliente.
 msgid "Cada solicitação, treinamento, avaliação, suspensão e renovação desta competência, com autor e data."
 msgstr "Cada solicitação, treinamento, avaliação, suspensão e renovação desta competência, com autor e data."
 
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Cada troca fica registrada no histórico da calibração."
+msgstr "Cada troca fica registrada no histórico da calibração."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
 msgstr "Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
@@ -6164,6 +6240,7 @@ msgstr "calibração"
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
+#: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
@@ -6304,6 +6381,7 @@ msgid "Calibração válida"
 msgstr "Calibração válida"
 
 #: apps/web/src/features/assets/detail-model.ts
+#: apps/web/src/features/assets/list-page.tsx
 msgid "Calibração vencida"
 msgstr "Calibração vencida"
 
@@ -6574,6 +6652,7 @@ msgstr "Cancelamento, exclusão e inativação remotos."
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/detail-page.tsx
@@ -6685,6 +6764,7 @@ msgstr "Cancelar visita"
 #: apps/web/src/app/shell/record-memory.ts
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/quality/overview-page.tsx
@@ -7019,6 +7099,7 @@ msgid "Catálogo vazio"
 msgstr "Catálogo vazio"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
@@ -7140,6 +7221,7 @@ msgstr "certificado"
 #: apps/web/src/features/standards/components/standard-peek.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/standards/components/standard-record-header.tsx
+#: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Certificado"
@@ -7536,9 +7618,11 @@ msgstr "cliente"
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/assets/forms.ts
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/certificates/components/certificate-peek.tsx
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 #: apps/web/src/features/customers/components/columns.tsx
+#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
@@ -7719,10 +7803,6 @@ msgstr "Cliente, instrumento e serviço publicado. Prazo e técnico podem ficar 
 msgid "Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade."
 msgstr "Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade."
 
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Cliente: {label}"
-msgstr "Cliente: {label}"
-
 #: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "clientes"
@@ -7821,6 +7901,7 @@ msgid "CNPJ próprio da unidade"
 msgstr "CNPJ próprio da unidade"
 
 #: apps/web/src/features/customers/components/columns.tsx
+#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "CNPJ/CPF"
 msgstr "CNPJ/CPF"
@@ -9007,6 +9088,7 @@ msgstr "contato"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Contato"
 msgstr "Contato"
@@ -9377,6 +9459,10 @@ msgstr "Copiar CNPJ"
 msgid "Copiar convite"
 msgstr "Copiar convite"
 
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Copiar e-mails"
+msgstr "Copiar e-mails"
+
 #: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "Copiar link"
 msgstr "Copiar link"
@@ -9393,9 +9479,25 @@ msgstr "Copiar número"
 msgid "Copiar número do certificado"
 msgstr "Copiar número do certificado"
 
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "Copiar números"
+msgstr "Copiar números"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Copiar padrões"
+msgstr "Copiar padrões"
+
 #: apps/web/src/features/assets/record-model.ts
 msgid "Copiar tag"
 msgstr "Copiar tag"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Copiar tags"
+msgstr "Copiar tags"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Copie o link e envie ao cliente para acessar o portal."
@@ -10597,6 +10699,7 @@ msgstr "Descreva o reparo, ajuste ou procedimento realizado."
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 #: apps/web/src/features/services/new-page.tsx
@@ -10798,6 +10901,7 @@ msgid "detectada"
 msgstr "detectada"
 
 #: apps/web/src/features/quality/components/nc-columns.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Detectada em"
 msgstr "Detectada em"
@@ -11122,6 +11226,7 @@ msgstr "Disponível quando a OS estiver pronta para retirada."
 
 #: apps/web/src/features/quality/components/nc-columns.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "Disposição"
@@ -11767,6 +11872,7 @@ msgstr "Em calibração externa"
 msgid "Em conexões HTTPS, abra <0>https://localhost:9101</0> uma vez e aceite o certificado do Browser Print."
 msgstr "Em conexões HTTPS, abra <0>https://localhost:9101</0> uma vez e aceite o certificado do Browser Print."
 
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Em dia"
 msgstr "Em dia"
@@ -13603,6 +13709,7 @@ msgid "Estruture a operação do laboratório por unidade operacional."
 msgstr "Estruture a operação do laboratório por unidade operacional."
 
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
 msgid "Etapa"
 msgstr "Etapa"
 
@@ -15105,6 +15212,7 @@ msgid "Filtra serviços ao criar uma ordem de serviço."
 msgstr "Filtra serviços ao criar uma ordem de serviço."
 
 #: apps/web/src/app/shell/shortcuts.ts
+#: apps/web/src/components/list/list-shortcuts.ts
 msgid "Filtrar a lista"
 msgstr "Filtrar a lista"
 
@@ -15149,10 +15257,6 @@ msgstr "Filtrar parcelas por situação"
 msgid "Filtrar por atividade"
 msgstr "Filtrar por atividade"
 
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Filtrar por categoria"
-msgstr "Filtrar por categoria"
-
 #: apps/web/src/features/assets/list-page.tsx
 msgid "Filtrar por cliente"
 msgstr "Filtrar por cliente"
@@ -15177,10 +15281,6 @@ msgstr "Filtrar por etapa"
 msgid "Filtrar por resultado"
 msgstr "Filtrar por resultado"
 
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Filtrar por severidade"
-msgstr "Filtrar por severidade"
-
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 #: apps/web/src/features/finance/components/finance-data-table.tsx
 msgid "Filtrar por situação"
@@ -15189,6 +15289,8 @@ msgstr "Filtrar por situação"
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
 #: apps/web/src/features/jobs/list-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/requests/list-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Filtrar por status"
@@ -15196,7 +15298,6 @@ msgstr "Filtrar por status"
 
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/intake/intake-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Filtrar por tipo"
 msgstr "Filtrar por tipo"
 
@@ -15774,6 +15875,7 @@ msgstr "Graus de liberdade"
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/components/customer-peek.tsx
+#: apps/web/src/features/customers/list-page.tsx
 msgid "Grupo"
 msgstr "Grupo"
 
@@ -15796,6 +15898,10 @@ msgstr "Grupo | Visão geral"
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Grupo criado"
 msgstr "Grupo criado"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Grupo de clientes"
+msgstr "Grupo de clientes"
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 #: apps/web/src/features/customer-groups/overview-page.tsx
@@ -15823,8 +15929,8 @@ msgid "Grupos de clientes"
 msgstr "Grupos de clientes"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador."
-msgstr "Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador."
+msgid "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
+msgstr "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Guarda de emissão"
@@ -16016,9 +16122,11 @@ msgid "I-MR (individuais)"
 msgstr "I-MR (individuais)"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "Idade"
 msgstr "Idade"
@@ -16752,6 +16860,7 @@ msgstr "Instalado em"
 #: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/assets/detail-page.tsx
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/certificates/components/certificate-peek.tsx
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -16830,6 +16939,7 @@ msgstr "Instrumento descartado: fora do controle de calibração."
 
 #: apps/web/src/features/certificates/components/columns.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
+#: apps/web/src/features/jobs/list-page.tsx
 msgid "Instrumento e cliente"
 msgstr "Instrumento e cliente"
 
@@ -17464,6 +17574,10 @@ msgstr "Limites padrão da unidade"
 msgid "Limites removidos"
 msgstr "Limites removidos"
 
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Limpar a seleção"
+msgstr "Limpar a seleção"
+
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
@@ -17501,10 +17615,6 @@ msgstr "Limpar filtro de padrão"
 msgid "Limpar filtros"
 msgstr "Limpar filtros"
 
-#: apps/web/src/features/finance/components/finance-data-table.tsx
-msgid "Limpar seleção"
-msgstr "Limpar seleção"
-
 #: apps/web/src/app/router/settings-search.ts
 msgid "língua"
 msgstr "língua"
@@ -17512,6 +17622,10 @@ msgstr "língua"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Linguagem"
 msgstr "Linguagem"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Linha anterior"
+msgstr "Linha anterior"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Linha de escopo removida"
@@ -18218,6 +18332,7 @@ msgid "Métodos em aprovação"
 msgstr "Métodos em aprovação"
 
 #: apps/web/src/features/standards/components/columns.tsx
+#: apps/web/src/features/standards/list-page.tsx
 msgid "Metrologia"
 msgstr "Metrologia"
 
@@ -18776,6 +18891,10 @@ msgstr "nada aguardando você."
 msgid "Nada atrasado nem aguardando revisão"
 msgstr "Nada atrasado nem aguardando revisão"
 
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Nada combina com a busca e os filtros aplicados."
+msgstr "Nada combina com a busca e os filtros aplicados."
+
 #: apps/web/src/features/finance/components/finance-data-table.tsx
 msgid "Nada corresponde à busca e aos filtros atuais."
 msgstr "Nada corresponde à busca e aos filtros atuais."
@@ -19052,6 +19171,10 @@ msgstr "Não foi possível abrir o comprovante"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Não foi possível abrir o comprovante de entrega"
 msgstr "Não foi possível abrir o comprovante de entrega"
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível alterar a visão"
+msgstr "Não foi possível alterar a visão"
 
 #: apps/web/src/features/search/search-page.tsx
 msgid "Não foi possível buscar agora"
@@ -19368,6 +19491,14 @@ msgstr "Não foi possível consultar o CNPJ. Preencha manualmente."
 msgid "Não foi possível copiar"
 msgstr "Não foi possível copiar"
 
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Não foi possível copiar os números"
+msgstr "Não foi possível copiar os números"
+
+#: apps/web/src/components/list/copy-selection-action.tsx
+msgid "Não foi possível copiar para a área de transferência"
+msgstr "Não foi possível copiar para a área de transferência"
+
 #: apps/web/src/shared/copy-button.tsx
 msgid "Não foi possível copiar. Selecione o texto e copie à mão."
 msgstr "Não foi possível copiar. Selecione o texto e copie à mão."
@@ -19394,6 +19525,10 @@ msgstr "Não foi possível entrar com SSO"
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Não foi possível enviar o link mágico."
 msgstr "Não foi possível enviar o link mágico."
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível excluir a visão"
+msgstr "Não foi possível excluir a visão"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Não foi possível gerar a etiqueta"
@@ -19451,6 +19586,10 @@ msgstr "Não foi possível remover a passkey."
 #: apps/web/src/features/passkeys/queries.ts
 msgid "Não foi possível renomear a passkey."
 msgstr "Não foi possível renomear a passkey."
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível salvar a visão"
+msgstr "Não foi possível salvar a visão"
 
 #: apps/web/src/features/command-palette/groups/organization-group.tsx
 msgid "Não foi possível trocar de organização."
@@ -19655,6 +19794,7 @@ msgstr "NBS {nbs}"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/components/nc-columns.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/overview-page.tsx
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/spc/chart-page.tsx
@@ -19770,6 +19910,10 @@ msgstr "Nenhum certificado sem exceção passa a esperar fatura ou pagamento."
 #: apps/web/src/features/customers/list-page.tsx
 msgid "Nenhum cliente ainda"
 msgstr "Nenhum cliente ainda"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Nenhum cliente com esta busca"
+msgstr "Nenhum cliente com esta busca"
 
 #: apps/web/src/features/customers/list-page.tsx
 msgid "Nenhum cliente corresponde à busca."
@@ -19910,6 +20054,10 @@ msgid "Nenhum instrumento cadastrado"
 msgstr "Nenhum instrumento cadastrado"
 
 #: apps/web/src/features/assets/list-page.tsx
+msgid "Nenhum instrumento com estes filtros"
+msgstr "Nenhum instrumento com estes filtros"
+
+#: apps/web/src/features/assets/list-page.tsx
 msgid "Nenhum instrumento corresponde à busca ou aos filtros aplicados."
 msgstr "Nenhum instrumento corresponde à busca ou aos filtros aplicados."
 
@@ -19995,6 +20143,10 @@ msgid "Nenhum padrão cadastrado"
 msgstr "Nenhum padrão cadastrado"
 
 #: apps/web/src/features/standards/list-page.tsx
+msgid "Nenhum padrão com estes filtros"
+msgstr "Nenhum padrão com estes filtros"
+
+#: apps/web/src/features/standards/list-page.tsx
 msgid "Nenhum padrão corresponde à busca e ao filtro escolhidos."
 msgstr "Nenhum padrão corresponde à busca e ao filtro escolhidos."
 
@@ -20076,29 +20228,21 @@ msgstr "Nenhum registro desta etapa combina com a busca e o filtro."
 msgid "Nenhum registro encontrado."
 msgstr "Nenhum registro encontrado."
 
-#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
 #: apps/web/src/features/customers/certificates-page.tsx
-#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/components/finance-data-table.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/intake/intake-page.tsx
-#: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/materials/list-page.tsx
 #: apps/web/src/features/methods/list-page.tsx
 #: apps/web/src/features/personnel/list-page.tsx
 #: apps/web/src/features/proficiency-tests/list-page.tsx
-#: apps/web/src/features/quality/capa-list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-#: apps/web/src/features/requests/list-page.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/services/list-page.tsx
 #: apps/web/src/features/spc/overview-page.tsx
-#: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Nenhum resultado"
 msgstr "Nenhum resultado"
@@ -20207,6 +20351,10 @@ msgid "Nenhuma ação corretiva ainda"
 msgstr "Nenhuma ação corretiva ainda"
 
 #: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Nenhuma ação corretiva com estes filtros"
+msgstr "Nenhuma ação corretiva com estes filtros"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Nenhuma ação corretiva combina com a busca e os filtros aplicados."
 msgstr "Nenhuma ação corretiva combina com a busca e os filtros aplicados."
 
@@ -20256,13 +20404,13 @@ msgstr "Nenhuma calibração ainda"
 msgid "Nenhuma calibração avulsa a faturar"
 msgstr "Nenhuma calibração avulsa a faturar"
 
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Nenhuma calibração com estes filtros"
+msgstr "Nenhuma calibração com estes filtros"
+
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Nenhuma calibração com estes filtros."
 msgstr "Nenhuma calibração com estes filtros."
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Nenhuma calibração combina com a busca e os filtros aplicados."
-msgstr "Nenhuma calibração combina com a busca e os filtros aplicados."
 
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Nenhuma calibração corresponde à busca ou ao filtro."
@@ -20324,6 +20472,10 @@ msgstr "Nenhuma competência está neste status."
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Nenhuma das {pageRowCount} visitas desta página combina com “{query}”. A busca filtra só a página aberta."
 msgstr "Nenhuma das {pageRowCount} visitas desta página combina com “{query}”. A busca filtra só a página aberta."
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
+msgstr "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "Nenhuma decisão no período"
@@ -20440,6 +20592,10 @@ msgid "Nenhuma não conformidade ainda"
 msgstr "Nenhuma não conformidade ainda"
 
 #: apps/web/src/features/quality/nc-list-page.tsx
+msgid "Nenhuma não conformidade com estes filtros"
+msgstr "Nenhuma não conformidade com estes filtros"
+
+#: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Nenhuma não conformidade combina com a busca e os filtros aplicados."
 msgstr "Nenhuma não conformidade combina com a busca e os filtros aplicados."
 
@@ -20509,6 +20665,10 @@ msgid "Nenhuma organização selecionada"
 msgstr "Nenhuma organização selecionada"
 
 #: apps/web/src/features/service-orders/list-page.tsx
+msgid "Nenhuma OS com estes filtros"
+msgstr "Nenhuma OS com estes filtros"
+
+#: apps/web/src/features/service-orders/list-page.tsx
 msgid "Nenhuma OS combina com a busca e o filtro aplicados."
 msgstr "Nenhuma OS combina com a busca e o filtro aplicados."
 
@@ -20571,6 +20731,10 @@ msgstr "Nenhuma solicitação"
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Nenhuma solicitação ainda"
 msgstr "Nenhuma solicitação ainda"
+
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Nenhuma solicitação com estes filtros"
+msgstr "Nenhuma solicitação com estes filtros"
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Nenhuma solicitação combina com a busca e o filtro aplicados."
@@ -20751,6 +20915,7 @@ msgstr "Nº de autorização"
 
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/columns.tsx
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
@@ -20758,6 +20923,7 @@ msgstr "Nº de autorização"
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/components/standard-peek.tsx
+#: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Nº de série"
 msgstr "Nº de série"
@@ -23181,6 +23347,7 @@ msgstr "padrão"
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
+#: apps/web/src/features/standards/list-page.tsx
 msgid "Padrão"
 msgstr "Padrão"
 
@@ -23577,6 +23744,10 @@ msgstr "Para linhas cujo serviço não foi sincronizado."
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Para o faturamento fluir"
 msgstr "Para o faturamento fluir"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Para o laboratório"
+msgstr "Para o laboratório"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
@@ -24349,6 +24520,7 @@ msgstr "portal"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
+#: apps/web/src/features/customers/list-page.tsx
 msgid "Portal"
 msgstr "Portal"
 
@@ -24392,6 +24564,7 @@ msgstr "Posição financeira"
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -24445,6 +24618,10 @@ msgstr "Prazo de pagamento"
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Prazo de pagamento (dias)"
 msgstr "Prazo de pagamento (dias)"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Prazo depois"
+msgstr "Prazo depois"
 
 #: apps/web/src/features/services/forms.ts
 msgid "Prazo deve ser pelo menos 1 dia"
@@ -24648,6 +24825,10 @@ msgstr "Prévia (não salva)"
 #: apps/web/src/features/jobs/components/certificate-preview.tsx
 msgid "Prévia do certificado"
 msgstr "Prévia do certificado"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Prévia do registro"
+msgstr "Prévia do registro"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Prévia local"
@@ -24924,9 +25105,11 @@ msgstr "próxima / anterior"
 
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/components/standard-peek.tsx
+#: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Próxima calibração"
 msgstr "Próxima calibração"
@@ -24942,6 +25125,10 @@ msgstr "Próxima calibração é obrigatória"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Próxima execução: {nextRun}"
 msgstr "Próxima execução: {nextRun}"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Próxima linha"
+msgstr "Próxima linha"
 
 #: apps/web/src/features/notifications/inbox-page.tsx
 msgid "Próxima notificação"
@@ -25161,6 +25348,7 @@ msgstr "Qualidade: filas e cadeias abertas"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
+#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "Qualificação"
@@ -25223,7 +25411,6 @@ msgid "Qualquer instrumento"
 msgstr "Qualquer instrumento"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
-#: apps/web/src/features/jobs/list-page.tsx
 msgid "Qualquer prazo"
 msgstr "Qualquer prazo"
 
@@ -25431,6 +25618,10 @@ msgstr "Quem organiza a rodada e emite o relatório final."
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Quem será qualificado."
 msgstr "Quem será qualificado."
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Quem vê a visão"
+msgstr "Quem vê a visão"
 
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Rascunho"
@@ -26879,6 +27070,7 @@ msgid "Responsáveis comerciais e donos da conta."
 msgstr "Responsáveis comerciais e donos da conta."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
@@ -27512,8 +27704,8 @@ msgid "Saldos"
 msgstr "Saldos"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Salva só para você, neste navegador."
-msgstr "Salva só para você, neste navegador."
+msgid "Salva só neste computador."
+msgstr "Salva só neste computador."
 
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
@@ -27801,9 +27993,31 @@ msgstr "Segurança"
 msgid "Selecionar"
 msgstr "Selecionar"
 
+#. placeholder {0}: asset.tag
+#. placeholder {0}: capa.capaNumber
+#. placeholder {0}: client.name
+#: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/customers/list-page.tsx
+#: apps/web/src/features/jobs/list-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Selecionar {0}"
+msgstr "Selecionar {0}"
+
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Selecionar {jobId}"
 msgstr "Selecionar {jobId}"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Selecionar a linha"
+msgstr "Selecionar a linha"
+
+#. placeholder {0}: request.id
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Selecionar a solicitação {0}"
+msgstr "Selecionar a solicitação {0}"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Selecionar certificado {certificateNumber}"
@@ -27995,6 +28209,7 @@ msgid "Selecione um técnico"
 msgstr "Selecione um técnico"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "Selecione um técnico…"
 msgstr "Selecione um técnico…"
 
@@ -28210,6 +28425,7 @@ msgid "Sem fórmulas explícitas — resultado via modelo de medição (GUM) aba
 msgstr "Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo."
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/customers/list-page.tsx
 msgid "Sem grupo"
 msgstr "Sem grupo"
 
@@ -28375,6 +28591,10 @@ msgstr "Sem prazo"
 msgid "Sem prazo definido"
 msgstr "Sem prazo definido"
 
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Sem prazo pendente"
+msgstr "Sem prazo pendente"
+
 #: apps/web/src/features/finance/billing-lines.tsx
 msgid "Sem preço"
 msgstr "Sem preço"
@@ -28382,6 +28602,10 @@ msgstr "Sem preço"
 #: apps/web/src/features/jobs/execution/display.ts
 msgid "Sem prévia nesta tela: calculado ao salvar as leituras."
 msgstr "Sem prévia nesta tela: calculado ao salvar as leituras."
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Sem próxima calibração"
+msgstr "Sem próxima calibração"
 
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Sem reconhecimento MRA"
@@ -28583,6 +28807,7 @@ msgstr "serviço"
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
+#: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
@@ -28881,15 +29106,12 @@ msgstr "seu-dominio"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Severidade"
 msgstr "Severidade"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Severidade: {severityLabel}"
-msgstr "Severidade: {severityLabel}"
 
 #: apps/web/src/app/router/settings-search.ts
 msgid "signatário"
@@ -29117,6 +29339,10 @@ msgstr "Só administradores globais gerenciam integrações"
 msgid "Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
 msgstr "Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
 
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
+msgstr "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só avisar"
 msgstr "Só avisar"
@@ -29157,9 +29383,17 @@ msgstr "Só o padrão que a sua primeira calibração vai usar. Os demais podem 
 msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
 msgstr "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
 
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só para mim"
+msgstr "Só para mim"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
 msgstr "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só quem administra o laboratório a altera."
+msgstr "Só quem administra o laboratório a altera."
 
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um aprovador abre a retificação."
@@ -29184,6 +29418,10 @@ msgstr "Só um resultado fora de tolerância exige avaliar o impacto (7.10)."
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão."
 msgstr "Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão."
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só você vê, em qualquer computador."
+msgstr "Só você vê, em qualquer computador."
 
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/detail-page.tsx
@@ -29453,6 +29691,7 @@ msgstr "SSO corporativo"
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -29465,13 +29704,16 @@ msgstr "SSO corporativo"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
+#: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/methods/components/columns.tsx
 #: apps/web/src/features/methods/record-model.ts
 #: apps/web/src/features/personnel/components/columns.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/requests/list-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/services/components/columns.tsx
@@ -29480,6 +29722,7 @@ msgstr "SSO corporativo"
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
+#: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/features/visits/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -29684,6 +29927,8 @@ msgstr "teclas teclado ajuda atalhos"
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+#: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/personnel/competence-commands.tsx
 #: apps/web/src/features/personnel/components/columns.tsx
@@ -30022,7 +30267,6 @@ msgstr "Textos e blocos que acompanham os certificados gerados."
 
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
-#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
@@ -30035,6 +30279,7 @@ msgstr "Textos e blocos que acompanham os certificados gerados."
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
@@ -30135,10 +30380,6 @@ msgstr "Tipo selecionado"
 msgid "Tipo vinculado"
 msgstr "Tipo vinculado"
 
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Tipo: {label}"
-msgstr "Tipo: {label}"
-
 #: apps/web/src/features/review/review-page.tsx
 msgid "Tipos de decisão"
 msgstr "Tipos de decisão"
@@ -30149,6 +30390,7 @@ msgstr "Titular"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 msgid "Título"
@@ -30193,10 +30435,6 @@ msgstr "Todas as atividades"
 msgid "Todas as calibrações"
 msgstr "Todas as calibrações"
 
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Todas as categorias"
-msgstr "Todas as categorias"
-
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Todas as etapas desta OS foram concluídas."
 msgstr "Todas as etapas desta OS foram concluídas."
@@ -30218,10 +30456,6 @@ msgstr "Todas as OS"
 msgid "Todas as OS seguem a regra padrão."
 msgstr "Todas as OS seguem a regra padrão."
 
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Todas as severidades"
-msgstr "Todas as severidades"
-
 #: apps/web/src/app/router/route-registry.ts
 msgid "Todas as solicitações"
 msgstr "Todas as solicitações"
@@ -30237,6 +30471,7 @@ msgid "Todas as unidades"
 msgstr "Todas as unidades"
 
 #: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/finance/components/finance-data-table.tsx
 #: apps/web/src/features/intake/intake-page.tsx
 #: apps/web/src/features/materials/list-page.tsx
@@ -30283,11 +30518,6 @@ msgstr "Todos os outros dispositivos saem da sua conta agora e precisarão entra
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Todos os status"
 msgstr "Todos os status"
-
-#: apps/web/src/features/assets/list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-msgid "Todos os tipos"
-msgstr "Todos os tipos"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Todos os tipos de instrumento já têm exceção."
@@ -31247,6 +31477,7 @@ msgid "Validade de cada padrão no dia em que a calibração foi executada."
 msgstr "Validade de cada padrão no dia em que a calibração foi executada."
 
 #: apps/web/src/features/standards/detail-page.tsx
+#: apps/web/src/features/standards/list-page.tsx
 msgid "Validade do certificado"
 msgstr "Validade do certificado"
 
@@ -31584,6 +31815,7 @@ msgid "Vence em <0>{nextDate}</0> <1>({distance})</1>."
 msgstr "Vence em <0>{nextDate}</0> <1>({distance})</1>."
 
 #: apps/web/src/features/assets/detail-model.ts
+#: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Vence em breve"
 msgstr "Vence em breve"
@@ -32191,6 +32423,10 @@ msgstr "Visão consolidada"
 msgid "Visão consolidada da organização"
 msgstr "Visão consolidada da organização"
 
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Visão do laboratório: todos da equipe a veem."
+msgstr "Visão do laboratório: todos da equipe a veem."
+
 #: apps/web/src/features/reports/page.tsx
 msgid "Visão executiva multiunidade."
 msgstr "Visão executiva multiunidade."
@@ -32299,6 +32535,10 @@ msgstr "Visíveis só para a equipe do laboratório."
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Visões da lista"
 msgstr "Visões da lista"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Visões de clientes"
+msgstr "Visões de clientes"
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Visões dos recebíveis"
@@ -32532,309 +32772,3 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desvio-padrão)"
-
-
-#. placeholder {0}: selected.length
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
-msgstr "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
-
-#. placeholder {0}: selection.count
-#: apps/web/src/features/assets/list-page.tsx
-#: apps/web/src/features/customers/list-page.tsx
-#: apps/web/src/features/standards/list-page.tsx
-msgid "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
-msgstr "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
-
-#. placeholder {0}: selection.count
-#: apps/web/src/features/quality/capa-list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-#: apps/web/src/features/requests/list-page.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
-msgid "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
-msgstr "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
-
-#: apps/web/src/features/customers/list-page.tsx
-msgid "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
-msgstr "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-#: apps/web/src/features/requests/list-page.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
-msgid "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
-msgstr "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
-
-#: apps/web/src/features/standards/list-page.tsx
-msgid "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
-msgstr "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
-msgstr "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
-msgstr "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
-msgstr "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
-msgstr "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
-msgstr "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
-
-#: apps/web/src/app/shell/module-rail.tsx
-msgid "{label} · G {chord}"
-msgstr "{label} · G {chord}"
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
-msgstr "{rangeStart}–{rangeEnd} de {rangeTotal}"
-
-#: apps/web/src/features/finance/components/finance-data-table.tsx
-msgid "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
-msgstr "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
-msgstr "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Abrir o registro"
-msgstr "Abrir o registro"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "Atribuir técnico ({eligibleCount} de {selectedCount})"
-msgstr "Atribuir técnico ({eligibleCount} de {selectedCount})"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Buscar ({shortcut})"
-msgstr "Buscar ({shortcut})"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Buscar na lista"
-msgstr "Buscar na lista"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "Cada troca fica registrada no histórico da calibração."
-msgstr "Cada troca fica registrada no histórico da calibração."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CGCRE/Inmetro"
-msgstr "CGCRE/Inmetro"
-
-#: apps/web/src/features/customers/list-page.tsx
-msgid "Copiar e-mails"
-msgstr "Copiar e-mails"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-#: apps/web/src/features/quality/capa-list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-#: apps/web/src/features/requests/list-page.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
-msgid "Copiar números"
-msgstr "Copiar números"
-
-#: apps/web/src/features/standards/list-page.tsx
-msgid "Copiar padrões"
-msgstr "Copiar padrões"
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Copiar tags"
-msgstr "Copiar tags"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
-msgstr "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
-
-#: apps/web/src/features/customers/list-page.tsx
-msgid "Grupo de clientes"
-msgstr "Grupo de clientes"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
-msgstr "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
-
-#: apps/web/src/features/settings/accreditation-seal-preview.tsx
-msgid "Informe o número de acreditação para concluir a ativação do selo."
-msgstr "Informe o número de acreditação para concluir a ativação do selo."
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Limpar a seleção"
-msgstr "Limpar a seleção"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Linha anterior"
-msgstr "Linha anterior"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Nada combina com a busca e os filtros aplicados."
-msgstr "Nada combina com a busca e os filtros aplicados."
-
-#: apps/web/src/components/list/use-saved-views.ts
-msgid "Não foi possível alterar a visão"
-msgstr "Não foi possível alterar a visão"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "Não foi possível copiar os números"
-msgstr "Não foi possível copiar os números"
-
-#: apps/web/src/components/list/copy-selection-action.tsx
-msgid "Não foi possível copiar para a área de transferência"
-msgstr "Não foi possível copiar para a área de transferência"
-
-#: apps/web/src/components/list/use-saved-views.ts
-msgid "Não foi possível excluir a visão"
-msgstr "Não foi possível excluir a visão"
-
-#: apps/web/src/components/list/use-saved-views.ts
-msgid "Não foi possível salvar a visão"
-msgstr "Não foi possível salvar a visão"
-
-#: apps/web/src/features/customers/list-page.tsx
-msgid "Nenhum cliente com esta busca"
-msgstr "Nenhum cliente com esta busca"
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Nenhum instrumento com estes filtros"
-msgstr "Nenhum instrumento com estes filtros"
-
-#: apps/web/src/features/standards/list-page.tsx
-msgid "Nenhum padrão com estes filtros"
-msgstr "Nenhum padrão com estes filtros"
-
-#: apps/web/src/features/quality/capa-list-page.tsx
-msgid "Nenhuma ação corretiva com estes filtros"
-msgstr "Nenhuma ação corretiva com estes filtros"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Nenhuma calibração com estes filtros"
-msgstr "Nenhuma calibração com estes filtros"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
-msgstr "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
-
-#: apps/web/src/features/quality/nc-list-page.tsx
-msgid "Nenhuma não conformidade com estes filtros"
-msgstr "Nenhuma não conformidade com estes filtros"
-
-#: apps/web/src/features/service-orders/list-page.tsx
-msgid "Nenhuma OS com estes filtros"
-msgstr "Nenhuma OS com estes filtros"
-
-#: apps/web/src/features/requests/list-page.tsx
-msgid "Nenhuma solicitação com estes filtros"
-msgstr "Nenhuma solicitação com estes filtros"
-
-#: apps/web/src/app/shell/create-menu.tsx
-msgid "Novo (C)"
-msgstr "Novo (C)"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Órgão acreditador"
-msgstr "Órgão acreditador"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Para o laboratório"
-msgstr "Para o laboratório"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Prazo depois"
-msgstr "Prazo depois"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Prévia do registro"
-msgstr "Prévia do registro"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Próxima linha"
-msgstr "Próxima linha"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Quem vê a visão"
-msgstr "Quem vê a visão"
-
-#: apps/web/src/features/finance/contract-detail-page.tsx
-msgid "Real (BRL)"
-msgstr "Real (BRL)"
-
-#: apps/web/src/app/shell/views-panel.tsx
-msgid "Recolher painel ([)"
-msgstr "Recolher painel ([)"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Salva só neste computador."
-msgstr "Salva só neste computador."
-
-#. placeholder {0}: asset.tag
-#. placeholder {0}: capa.capaNumber
-#. placeholder {0}: client.name
-#: apps/web/src/features/assets/list-page.tsx
-#: apps/web/src/features/customers/list-page.tsx
-#: apps/web/src/features/jobs/list-page.tsx
-#: apps/web/src/features/quality/capa-list-page.tsx
-#: apps/web/src/features/quality/nc-list-page.tsx
-#: apps/web/src/features/service-orders/list-page.tsx
-#: apps/web/src/features/standards/list-page.tsx
-msgid "Selecionar {0}"
-msgstr "Selecionar {0}"
-
-#: apps/web/src/components/list/list-shortcuts.ts
-msgid "Selecionar a linha"
-msgstr "Selecionar a linha"
-
-#. placeholder {0}: request.id
-#: apps/web/src/features/requests/list-page.tsx
-msgid "Selecionar a solicitação {0}"
-msgstr "Selecionar a solicitação {0}"
-
-#: apps/web/src/features/jobs/list-page.tsx
-msgid "Sem prazo pendente"
-msgstr "Sem prazo pendente"
-
-#: apps/web/src/features/assets/list-page.tsx
-msgid "Sem próxima calibração"
-msgstr "Sem próxima calibração"
-
-#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
-msgid "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
-msgstr "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Só para mim"
-msgstr "Só para mim"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Só quem administra o laboratório a altera."
-msgstr "Só quem administra o laboratório a altera."
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Só você vê, em qualquer computador."
-msgstr "Só você vê, em qualquer computador."
-
-#: apps/web/src/features/notifications/notification-center.tsx
-msgid "Sua caixa de entrada"
-msgstr "Sua caixa de entrada"
-
-#: apps/web/src/features/standards/list-page.tsx
-msgid "Válidos"
-msgstr "Válidos"
-
-#: apps/web/src/features/standards/list-page.tsx
-msgid "Vencem em {STANDARD_EXPIRING_DAYS} dias"
-msgstr "Vencem em {STANDARD_EXPIRING_DAYS} dias"
-
-#: apps/web/src/components/list/saved-view-tabs.tsx
-msgid "Visão do laboratório: todos da equipe a veem."
-msgstr "Visão do laboratório: todos da equipe a veem."
-
-#: apps/web/src/features/customers/list-page.tsx
-msgid "Visões de clientes"
-msgstr "Visões de clientes"
