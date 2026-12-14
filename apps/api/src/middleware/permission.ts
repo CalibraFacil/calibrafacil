@@ -505,61 +505,21 @@ const requireOrganization = createMiddleware<{
 export function requirePermission(permissions: PermissionCheck) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const permStartedAt = performance.now();
-    const authSource = c.get("authSource");
     const member = c.get("member");
 
-    if (member) {
-      const hasPermission = hasPermissionLocally(
+    if (
+      !member ||
+      !hasPermissionLocally(
         getEffectivePermissionRole(member, permissions),
         permissions,
-      );
-
-      if (!hasPermission) {
-        throw new HTTPException(403, {
-          message: "Insufficient permissions",
-        });
-      }
-
-      addServerTiming(c, "perm", permStartedAt, `${authSource}-local`);
-
-      try {
-        await next();
-      } finally {
-        applyServerTimingHeader(c);
-      }
-
-      return;
-    }
-
-    let result: { success?: boolean } | null = null;
-
-    if (authSource === "lab") {
-      const labAuth = getRequestLabAuth(c);
-      result = await labAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    } else if (authSource === "portal") {
-      const portalAuth = getRequestPortalAuth(c);
-      result = await portalAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    } else {
-      const labAuth = getRequestLabAuth(c);
-      result = await labAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    }
-
-    if (!result?.success) {
+      )
+    ) {
       throw new HTTPException(403, {
         message: "Insufficient permissions",
       });
     }
 
-    addServerTiming(c, "perm", permStartedAt, authSource);
+    addServerTiming(c, "perm", permStartedAt, `${c.get("authSource")}-local`);
 
     try {
       await next();

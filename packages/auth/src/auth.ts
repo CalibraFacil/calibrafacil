@@ -30,12 +30,10 @@ import type {} from "@simplewebauthn/server";
 import type { EmailBrand } from "@calibra-facil/email";
 import {
   createLabEmailBrand,
-  deliverEmailConfirmationEmail,
   deliverLabAccountSetupEmail,
   deliverLabMagicLinkEmail,
   deliverLabOtpEmail,
   deliverOrganizationInvitationEmail,
-  deliverPasswordResetEmail,
   deliverPortalInvitationEmail,
   deliverPortalMagicLinkEmail,
   emailNotConfiguredError,
@@ -96,30 +94,6 @@ function originOf(value: string | undefined): string | null {
 
 function resolveApiBaseUrl(fallback: string): string {
   return readEnv("API_URL") ?? fallback;
-}
-
-function resolveEmailVerificationUrl(url: string, webBaseUrl: string): string {
-  try {
-    const verificationUrl = new URL(url);
-    const callbackURL = verificationUrl.searchParams.get("callbackURL");
-
-    if (
-      !callbackURL ||
-      !callbackURL.startsWith("/") ||
-      callbackURL.startsWith("//")
-    ) {
-      return url;
-    }
-
-    verificationUrl.searchParams.set(
-      "callbackURL",
-      new URL(callbackURL, webBaseUrl).toString(),
-    );
-
-    return verificationUrl.toString();
-  } catch {
-    return url;
-  }
 }
 
 function isLocalDevelopmentUrl(value: string | undefined): boolean {
@@ -1146,64 +1120,7 @@ function createSharedConfig(
       schema,
     }),
     emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: true,
-      sendResetPassword: async ({
-        user,
-        url,
-      }: {
-        user: { email: string };
-        url: string;
-      }) => {
-        if (!isPlatformEmailConfigured()) {
-          if (isProduction) {
-            throw emailNotConfiguredError("reset emails");
-          }
-
-          console.info(
-            `[Better Auth] Reset password link suppressed in development email delivery for ${user.email}`,
-          );
-          return;
-        }
-
-        await deliverPasswordResetEmail({ to: user.email, resetUrl: url });
-      },
-      resetPasswordTokenExpiresIn: 60 * 60,
-    },
-    emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: true,
-      autoSignInAfterVerification: true,
-      expiresIn: 60 * 60 * 24,
-      sendVerificationEmail: async ({
-        user,
-        url,
-      }: {
-        user: { email: string; name?: string | null };
-        url: string;
-        token: string;
-      }) => {
-        const verificationUrl = resolveEmailVerificationUrl(
-          url,
-          resolveWebBaseUrl(isProduction),
-        );
-        if (!isPlatformEmailConfigured()) {
-          if (isProduction) {
-            throw emailNotConfiguredError("verification emails");
-          }
-
-          console.info(
-            `[Better Auth] Email verification link for ${user.email}: ${verificationUrl}`,
-          );
-          return;
-        }
-
-        await deliverEmailConfirmationEmail({
-          to: user.email,
-          recipientName: user.name ?? user.email,
-          confirmationUrl: verificationUrl,
-        });
-      },
+      enabled: false,
     },
     user: {
       deleteUser: {
@@ -1582,9 +1499,6 @@ export function createLabAuth(options: LabAuthOptions = {}) {
     onAPIError: {
       errorURL: `${resolveWebBaseUrl(isProduction)}/sign-in?source=sso`,
     },
-    emailAndPassword: {
-      enabled: false,
-    },
     databaseHooks: {
       session: {
         create: {
@@ -1680,9 +1594,6 @@ export function createPortalAuth() {
     ...sharedConfig,
     basePath: "/api/auth/portal",
     baseURL,
-    emailAndPassword: {
-      enabled: false,
-    },
     databaseHooks: {
       session: {
         create: {
