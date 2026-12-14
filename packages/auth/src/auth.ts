@@ -46,6 +46,15 @@ import {
 } from "./auth-env";
 import { PORTAL_ACCESS_ROLES, ac, roles } from "./access";
 import { membershipHooks } from "./membership-hooks";
+import {
+  derivePortalSecret,
+  ensurePortalActorRow,
+  findDefaultPortalAccessId,
+  findPendingPortalInvitation,
+  findPortalAccessLabsForEmail,
+  isPortalActor,
+  isUndeliverableAddress,
+} from "./portal-identity";
 
 export { MEMBERSHIP_ERRORS } from "./membership-hooks";
 import {
@@ -460,50 +469,10 @@ function readInvitationIdFromCallbackUrl(
   }
 }
 
-async function findPendingPortalInvitation(
-  email: string,
-  invitationId?: string | null,
-) {
-  const conditions = [
-    eq(schema.invitation.email, email),
-    eq(schema.invitation.status, "pending"),
-    gt(schema.invitation.expiresAt, new Date()),
-    eq(schema.organization.type, "CLIENT"),
-  ];
-
-  if (invitationId) {
-    conditions.push(eq(schema.invitation.id, invitationId));
-  }
-
-  const [pendingInvitation] = await getSystemDb()
-    .select({
-      id: schema.invitation.id,
-      email: schema.invitation.email,
-      role: schema.invitation.role,
-      organizationId: schema.organization.id,
-      organizationName: schema.organization.name,
-    })
-    .from(schema.invitation)
-    .innerJoin(
-      schema.organization,
-      eq(schema.invitation.organizationId, schema.organization.id),
-    )
-    .where(and(...conditions))
-    .limit(1);
-
-  return pendingInvitation ?? null;
-}
-
-async function findLabBrandForClientOrganization(
-  clientOrganizationId: string,
+async function findLabBrand(
+  labOrganizationId: string,
 ): Promise<EmailBrand | undefined> {
-  const [customerData] = await getSystemDb()
-    .select({ labOrganizationId: schema.customer.labOrganizationId })
-    .from(schema.customer)
-    .where(eq(schema.customer.authOrganizationId, clientOrganizationId))
-    .limit(1);
-
-  if (!customerData?.labOrganizationId) return undefined;
+  const customerData = { labOrganizationId };
 
   const [labOrganization] = await getDb()
     .select({
@@ -544,77 +513,6 @@ async function findLabBrandForClientOrganization(
   return brand;
 }
 
-async function hasExistingPortalAccess(email: string): Promise<boolean> {
-  const [existingPortalMember] = await getSystemDb()
-    .select({ id: schema.member.id })
-    .from(schema.member)
-    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
-    .innerJoin(
-      schema.organization,
-      eq(schema.member.organizationId, schema.organization.id),
-    )
-    .where(
-      and(
-        eq(schema.user.email, email),
-        eq(schema.organization.type, "CLIENT"),
-        inArray(schema.member.role, PORTAL_ACCESS_ROLES),
-      ),
-    )
-    .limit(1);
-
-  return Boolean(existingPortalMember);
-}
-
-async function findLabOrganizationIdsForClientOrganizations(
-  clientOrganizationIds: readonly string[],
-): Promise<string[]> {
-  if (clientOrganizationIds.length === 0) return [];
-
-  const db = getSystemDb();
-  const [customers, groups] = await Promise.all([
-    db
-      .select({ labOrganizationId: schema.customer.labOrganizationId })
-      .from(schema.customer)
-      .where(
-        inArray(schema.customer.authOrganizationId, [...clientOrganizationIds]),
-      ),
-    db
-      .select({ labOrganizationId: schema.customerGroup.labOrganizationId })
-      .from(schema.customerGroup)
-      .where(
-        inArray(schema.customerGroup.authOrganizationId, [
-          ...clientOrganizationIds,
-        ]),
-      ),
-  ]);
-
-  return [
-    ...new Set([...customers, ...groups].map((row) => row.labOrganizationId)),
-  ];
-}
-
-async function findPortalClientOrganizationIdsForEmail(
-  email: string,
-): Promise<string[]> {
-  const rows = await getSystemDb()
-    .select({ organizationId: schema.member.organizationId })
-    .from(schema.member)
-    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
-    .innerJoin(
-      schema.organization,
-      eq(schema.member.organizationId, schema.organization.id),
-    )
-    .where(
-      and(
-        eq(schema.user.email, email),
-        eq(schema.organization.type, "CLIENT"),
-        inArray(schema.member.role, PORTAL_ACCESS_ROLES),
-      ),
-    );
-
-  return rows.map((row) => row.organizationId);
-}
-
 export async function findPortalBaseUrlsForLabs(
   labOrganizationIds: readonly string[],
 ): Promise<string[]> {
@@ -652,18 +550,12 @@ export async function findPortalBaseUrlsForLabs(
 }
 
 async function resolvePortalRecipientOrigin(params: {
-  email: string;
-  invitationOrganizationId: string | null;
+  labOrganizationIds: readonly string[];
   requestedOrigin: string | null;
 }): Promise<string> {
-  const clientOrganizationIds = params.invitationOrganizationId
-    ? [params.invitationOrganizationId]
-    : await findPortalClientOrganizationIdsForEmail(params.email);
-  const labOrganizationIds = await findLabOrganizationIdsForClientOrganizations(
-    clientOrganizationIds,
+  const recipientPortalBaseUrls = await findPortalBaseUrlsForLabs(
+    params.labOrganizationIds,
   );
-  const recipientPortalBaseUrls =
-    await findPortalBaseUrlsForLabs(labOrganizationIds);
 
   return choosePortalOrigin({
     recipientPortalBaseUrls,
@@ -683,11 +575,11 @@ async function sendPortalMagicLink(
     normalizedEmail,
     invitationId,
   );
-  const hasPortalAccess =
-    Boolean(pendingInvitation) ||
-    (await hasExistingPortalAccess(normalizedEmail));
+  const accessLabs = pendingInvitation
+    ? [pendingInvitation.labOrganizationId]
+    : await findPortalAccessLabsForEmail(normalizedEmail);
 
-  if (!hasPortalAccess) {
+  if (accessLabs.length === 0 || isUndeliverableAddress(normalizedEmail)) {
     log.warn(
       `[Portal Auth] Suppressed magic link for non-portal email: ${normalizedEmail}`,
     );
@@ -702,8 +594,7 @@ async function sendPortalMagicLink(
 
   const requestedOrigin = originOf(callbackURL ?? undefined);
   const portalOrigin = await resolvePortalRecipientOrigin({
-    email: normalizedEmail,
-    invitationOrganizationId: pendingInvitation?.organizationId ?? null,
+    labOrganizationIds: accessLabs,
     requestedOrigin,
   });
 
@@ -723,11 +614,11 @@ async function sendPortalMagicLink(
   });
 
   const subject = pendingInvitation
-    ? sanitizeMailHeader(`Convite para ${pendingInvitation.organizationName}`)
+    ? sanitizeMailHeader(`Convite para ${pendingInvitation.targetName}`)
     : "Acesse o Portal CalibraFácil";
 
   const labBrand = pendingInvitation
-    ? await findLabBrandForClientOrganization(pendingInvitation.organizationId)
+    ? await findLabBrand(pendingInvitation.labOrganizationId)
     : undefined;
   if (!isPlatformEmailConfigured()) {
     if (isProductionRuntime()) {
@@ -744,7 +635,10 @@ async function sendPortalMagicLink(
     await deliverPortalInvitationEmail({
       to: normalizedEmail,
       subject,
-      invitation: pendingInvitation,
+      invitation: {
+        organizationName: pendingInvitation.targetName,
+        role: "client_user",
+      },
       labBrand,
       magicLinkUrl,
     });
@@ -1568,6 +1462,13 @@ function buildLabAuth(options: LabAuthOptions = {}) {
             },
             context: unknown,
           ) {
+            if (await isPortalActor(session.userId)) {
+              log.warn(
+                "[Lab Auth] Refused a laboratory session for a portal user",
+              );
+              return false;
+            }
+
             const ssoOrganizationId =
               await ssoOrganizationForSessionContext(context);
             if (ssoOrganizationId) {
@@ -1661,33 +1562,52 @@ function buildPortalAuth() {
 
   return betterAuth({
     ...sharedConfig,
+    secret: derivePortalSecret(
+      sharedConfig.secret,
+      readEnv("PORTAL_AUTH_SECRET"),
+    ),
+    user: {
+      modelName: "portalUser",
+    },
+    session: {
+      ...sharedConfig.session,
+      additionalFields: {
+        activeAccessId: {
+          type: "number",
+          required: false,
+          input: false,
+        },
+      },
+    },
     basePath: "/api/auth/portal",
     baseURL,
     databaseHooks: {
+      user: {
+        create: {
+          async before(created: { email: string }) {
+            const invitation = await findPendingPortalInvitation(created.email);
+            if (!invitation) {
+              log.warn(
+                `[Portal Auth] Refused sign-up without a pending invitation: ${created.email}`,
+              );
+              return false;
+            }
+            return;
+          },
+          async after(created: { id: string; name: string }) {
+            await ensurePortalActorRow({ id: created.id, name: created.name });
+          },
+        },
+      },
       session: {
         create: {
-          async before(session: {
-            activeOrganizationId?: string | null;
-            userId: string;
-          }) {
-            if (session.activeOrganizationId) {
-              return;
-            }
-
-            const activeOrganizationId = await findDefaultActiveOrganizationId(
+          async before(session: { userId: string }) {
+            const activeAccessId = await findDefaultPortalAccessId(
               session.userId,
-              "CLIENT",
             );
-
-            if (!activeOrganizationId) {
-              return;
-            }
-
-            return {
-              data: {
-                activeOrganizationId,
-              },
-            };
+            return activeAccessId === null
+              ? undefined
+              : { data: { activeAccessId } };
           },
           async after(session: CreatedAuthSessionRecord) {
             await logAuthSessionCreated("portal", session);
@@ -1709,7 +1629,6 @@ function buildPortalAuth() {
           max: 5,
         },
       }),
-      createOrganizationPlugin(),
     ],
   });
 }
