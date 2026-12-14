@@ -14,55 +14,71 @@ import {
 import { minimumLoadInE } from "./plate";
 
 const LONG = 50_000;
-const BUDGET_MS = 250;
+const SMALL = 20_000;
+const LARGE = 4 * SMALL;
+const MAX_GROWTH = 8;
+const NOISE_FLOOR_MS = 20;
+const CEILING_MS = 3_000;
 
-function timed<T>(run: () => T): { value: T; ms: number } {
-  const started = performance.now();
-  const value = run();
-  return { value, ms: performance.now() - started };
+function bestOfThree(run: () => unknown): number {
+  let best = Number.POSITIVE_INFINITY;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const started = performance.now();
+    run();
+    best = Math.min(best, performance.now() - started);
+  }
+  return best;
 }
 
-function expectFast<T>(run: () => T): T {
-  const { value, ms } = timed(run);
-  expect(ms).toBeLessThan(BUDGET_MS);
-  return value;
+function expectLinear(runWith: (size: number) => unknown): void {
+  const small = bestOfThree(() => runWith(SMALL));
+  const large = bestOfThree(() => runWith(LARGE));
+  expect(large).toBeLessThan(CEILING_MS);
+  if (large < NOISE_FLOOR_MS) return;
+  expect(large / Math.max(small, 1)).toBeLessThan(MAX_GROWTH);
 }
 
 describe("the reader stays linear on pathological input", () => {
   it("strips tags from a run of unclosed '<'", () => {
-    expect(expectFast(() => htmlText("<".repeat(LONG)))).toBe("<".repeat(LONG));
+    expectLinear((size) => htmlText("<".repeat(size)));
+    expect(htmlText("<".repeat(LONG))).toBe("<".repeat(LONG));
     expect(htmlText("a<b>c<d")).toBe("a c<d");
     expect(htmlText("<<x>y")).toBe("y");
   });
 
   it("reads a result page whose header never ends", () => {
-    const html = `seq_ato=0"><strong>Portaria numero0${" ".repeat(LONG)}`;
-    expect(expectFast(() => parseResultPage(html))).toEqual([]);
-    const many = 'seq_ato=1"><strong>Portaria número 2 '.repeat(LONG / 40);
-    expect(expectFast(() => parseResultPage(many))).toEqual([]);
+    const unended = (size: number) =>
+      `seq_ato=0"><strong>Portaria numero0${" ".repeat(size)}`;
+    const repeated = (size: number) =>
+      'seq_ato=1"><strong>Portaria número 2 '.repeat(size / 40);
+    expectLinear((size) => parseResultPage(unended(size)));
+    expectLinear((size) => parseResultPage(repeated(size)));
+    expect(parseResultPage(unended(LONG))).toEqual([]);
+    expect(parseResultPage(repeated(LONG))).toEqual([]);
   });
 
   it("reads the category of a summary after a long run of spaces", () => {
-    expect(expectFast(() => actCategoryOf(`!${" ".repeat(LONG)}x`))).toBe(
-      "outro",
+    expectLinear((size) => actCategoryOf(`!${" ".repeat(size)}x`));
+    expectLinear((size) =>
+      actCategoryOf(`Aprovar${" ".repeat(size)}, a inclusão`),
     );
-    expect(
-      expectFast(() => actCategoryOf(`Aprovar${" ".repeat(LONG)}, a inclusão`)),
-    ).toBe("inclusao");
+    expect(actCategoryOf(`!${" ".repeat(LONG)}x`)).toBe("outro");
+    expect(actCategoryOf(`Aprovar${" ".repeat(LONG)}, a inclusão`)).toBe(
+      "inclusao",
+    );
   });
 
   it("reads brands among long runs of spaces and quotes", () => {
-    expect(expectFast(() => brandsIn(`marca a${" ".repeat(LONG)}x`))).toEqual([
-      `a x`,
-    ]);
-    expect(expectFast(() => brandsIn(`marca X${'"'.repeat(LONG)}y`))).toEqual(
-      [],
-    );
-    expect(
-      expectFast(() =>
-        brandsIn(`marca XY${" ".repeat(LONG)}-${" ".repeat(LONG)}portaria`),
-      ),
-    ).toEqual(["XY"]);
+    const spaced = (size: number) => `marca a${" ".repeat(size)}x`;
+    const quoted = (size: number) => `marca X${'"'.repeat(size)}y`;
+    const dashed = (size: number) =>
+      `marca XY${" ".repeat(size)}-${" ".repeat(size)}portaria`;
+    expectLinear((size) => brandsIn(spaced(size)));
+    expectLinear((size) => brandsIn(quoted(size)));
+    expectLinear((size) => brandsIn(dashed(size)));
+    expect(brandsIn(spaced(LONG))).toEqual(["a x"]);
+    expect(brandsIn(quoted(LONG))).toEqual([]);
+    expect(brandsIn(dashed(LONG))).toEqual(["XY"]);
     expect(
       brandsIn("Aprovar o modelo X1, marca Datalogic - Portaria retificada"),
     ).toEqual(["Datalogic"]);
@@ -72,39 +88,40 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("splits model lists padded with tabs and spaces", () => {
-    expect(
-      expectFast(() => splitModels(`${"\t".repeat(LONG)}AB1, AB2`, false)),
-    ).toEqual([
+    const tabbed = (size: number) => `${"\t".repeat(size)}AB1, AB2`;
+    const commas = (size: number) => `AB1${", ".repeat(size)}x`;
+    expectLinear((size) => splitModels(tabbed(size), false));
+    expectLinear((size) => splitModels(commas(size), false));
+    expect(splitModels(tabbed(LONG), false)).toEqual([
       { name: "AB1", family: false },
       { name: "AB2", family: false },
     ]);
-    expect(
-      expectFast(() => splitModels(`AB1${", ".repeat(LONG)}x`, false)),
-    ).toEqual([
+    expect(splitModels(commas(LONG), false)).toEqual([
       { name: "AB1", family: false },
       { name: "x", family: false },
     ]);
   });
 
   it("finds where a model list ends and what an inclusion names", () => {
-    expect(
-      expectFast(() => modelsIn(`os modelos A1${" ".repeat(LONG)}x`)),
-    ).toEqual([{ name: "A1 x", family: false }]);
-    expect(
-      expectFast(() =>
-        modelsIn(`Incluir${" ".repeat(LONG)}que aprova os modelos B2`),
-      ),
-    ).toEqual([{ name: "B2", family: false }]);
+    const list = (size: number) => `os modelos A1${" ".repeat(size)}x`;
+    const inclusion = (size: number) =>
+      `Incluir${" ".repeat(size)}que aprova os modelos B2`;
+    expectLinear((size) => modelsIn(list(size)));
+    expectLinear((size) => modelsIn(inclusion(size)));
+    expect(modelsIn(list(LONG))).toEqual([{ name: "A1 x", family: false }]);
+    expect(modelsIn(inclusion(LONG))).toEqual([{ name: "B2", family: false }]);
   });
 
   it("reads the annex captions of a family without a table", () => {
-    const repeated = "anexo 0-".repeat(LONG / 8);
+    const annexes = (size: number) => "anexo 0-".repeat(size / 8);
+    expectLinear((size) =>
+      familyMembersIn(annexes(size), [{ name: "AD", family: true }]),
+    );
+    expectLinear((size) => annexModelLists(" ".repeat(size)));
     expect(
-      expectFast(() =>
-        familyMembersIn(repeated, [{ name: "AD", family: true }]),
-      ),
+      familyMembersIn(annexes(LONG), [{ name: "AD", family: true }]),
     ).toEqual([]);
-    expect(expectFast(() => annexModelLists(" ".repeat(LONG)))).toEqual([]);
+    expect(annexModelLists(" ".repeat(LONG))).toEqual([]);
     expect(
       familyMembersIn(
         "Anexo 1 – Vista frontal dos modelos M5-RB16001, M5-RB6501 e M5-RB3201. Anexo 2 – Placa.",
@@ -130,16 +147,15 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("reads a minimum load in e after a long run of spaces", () => {
-    expect(
-      expectFast(() => minimumLoadInE(`0${" ".repeat(LONG)}x`)),
-    ).toBeNull();
+    expectLinear((size) => minimumLoadInE(`0${" ".repeat(size)}x`));
+    expect(minimumLoadInE(`0${" ".repeat(LONG)}x`)).toBeNull();
     expect(minimumLoadInE("20 .  e 1")).toBe(20);
   });
 
   it("takes a family's trailing wildcard off after a long run of tabs", () => {
-    expect(expectFast(() => familyStem(`xx${"\t".repeat(LONG)}y`))).toBe(
-      `xx${"\t".repeat(LONG)}y`.replace(/x{2,}/gi, "…").replace(/\s+/g, " "),
-    );
+    const tabbed = (size: number) => `xx${"\t".repeat(size)}y`;
+    expectLinear((size) => familyStem(tabbed(size)));
+    expect(familyStem(tabbed(LONG))).toBe(`… y`);
     const cases: Record<string, string> = {
       "VTX-xxx": "VTX",
       "LAxxx/A": "LA…/A",
