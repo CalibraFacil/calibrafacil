@@ -17,6 +17,8 @@ export const sessionKeys = {
     ['finance', 'access', organizationId ?? 'no-org'] as const,
   labCurrency: (organizationId: string | undefined) =>
     ['finance', 'currency', organizationId ?? 'no-org'] as const,
+  organizationProfile: (organizationId: string | undefined) =>
+    ['organization-profile', organizationId ?? 'no-org'] as const,
 }
 
 export const lookupKeys = {
