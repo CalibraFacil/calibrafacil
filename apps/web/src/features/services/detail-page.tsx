@@ -14,10 +14,8 @@ import {
 } from '@/features/services/queries'
 import type { ServiceDetail } from '@/features/services/types'
 import { ServiceStatusBadge } from '@/features/services/components/columns'
-import {
-  AuditTimeline,
-  buildAuditTimelineEvents,
-} from '@/components/audit-timeline'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
+import { auditLogTimelineEvents } from '@/components/record/audit-log-timeline'
 import {
   Alert,
   AlertAction,
@@ -93,7 +91,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
   }
 
   const auditEvents = auditLogData?.data?.length
-    ? buildAuditTimelineEvents(auditLogData.data)
+    ? auditLogTimelineEvents(auditLogData.data)
     : []
 
   const methodVersion = service.methodVersion
@@ -193,11 +191,11 @@ export function ServiceDetailPage({ id }: { id: string }) {
           )}
 
           {auditEvents.length > 0 ? (
-            <DetailsSection title={t`Histórico de alterações`}>
-              <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-                <AuditTimeline events={auditEvents} showCard={false} />
-              </div>
-            </DetailsSection>
+            <RecordTimeline
+              label={t`Histórico de alterações`}
+              entries={auditEvents}
+              className="border-t pt-6"
+            />
           ) : null}
         </div>
 

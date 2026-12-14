@@ -13,7 +13,7 @@ import { Button } from '@calibra-facil/ui/button'
 import { DataPlate, DataPlateField } from '@calibra-facil/ui/data-plate'
 import { Field } from '@calibra-facil/ui/field'
 import { CalibrationRequestIcon } from '@calibra-facil/ui/metrology-icons'
-import { Timeline } from '@calibra-facil/ui/record-timeline'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -517,9 +517,10 @@ function RequestDetailBody({
       </DetailSection>
 
       <DetailSection title={t`Histórico`}>
-        <Timeline
+        <RecordTimeline
           label={t`Histórico da solicitação`}
-          events={requestPeekEvents(request)}
+          title={null}
+          entries={requestPeekEvents(request)}
         />
       </DetailSection>
 

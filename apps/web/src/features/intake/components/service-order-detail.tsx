@@ -13,7 +13,7 @@ import {
   CalibrationIcon,
   ServiceOrderIcon,
 } from '@calibra-facil/ui/metrology-icons'
-import { Timeline } from '@calibra-facil/ui/record-timeline'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import type { Stage } from '@calibra-facil/ui/stage-tracker'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
@@ -258,9 +258,10 @@ export function IntakeServiceOrderDetail({
       ) : null}
 
       <DetailSection title={t`Histórico`}>
-        <Timeline
+        <RecordTimeline
           label={t`Histórico da OS`}
-          events={buildServiceOrderTimelineEvents(order.events)}
+          title={null}
+          entries={buildServiceOrderTimelineEvents(order.events)}
         />
       </DetailSection>
     </div>

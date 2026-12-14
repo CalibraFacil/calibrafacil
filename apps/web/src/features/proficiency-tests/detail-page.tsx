@@ -42,8 +42,9 @@ import {
 } from '@calibra-facil/ui/table'
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import {
-  EventTimeline,
+  eventTimelineEntries,
   type EventTimelineItem,
 } from '@/components/event-timeline'
 import {
@@ -407,15 +408,11 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
             </DetailsList>
           </DetailsSection>
 
-          <DetailsSection title={t`Histórico`}>
-            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-              <EventTimeline
-                items={timeline}
-                compact
-                emptyMessage={t`Nenhum evento registrado`}
-              />
-            </div>
-          </DetailsSection>
+          <RecordTimeline
+            label={t`Histórico`}
+            entries={eventTimelineEntries(timeline)}
+            className="border-t pt-6"
+          />
         </aside>
       </div>
     </PageContainer>

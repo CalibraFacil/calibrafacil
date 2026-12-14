@@ -7,7 +7,10 @@ import { Button } from '@calibra-facil/ui/button'
 import { Peek, PeekSection } from '@calibra-facil/ui/peek'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StageTracker, type Stage } from '@calibra-facil/ui/stage-tracker'
-import { Timeline, type TimelineEvent } from '@calibra-facil/ui/record-timeline'
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -179,9 +182,10 @@ export function RecordPeek({
           ) : null}
           {events.length > 0 ? (
             <PeekSection title={t`Últimos eventos`}>
-              <Timeline
+              <RecordTimeline
                 label={t`Últimos eventos`}
-                events={events.slice(0, PEEK_EVENTS)}
+                title={null}
+                entries={events.slice(0, PEEK_EVENTS)}
               />
             </PeekSection>
           ) : null}
