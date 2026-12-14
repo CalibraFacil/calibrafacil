@@ -47,6 +47,9 @@ export const organizationIntegration = pgTable(
     organizationId: text("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
+    unitId: integer("unit_id").references(() => organizationUnit.id, {
+      onDelete: "cascade",
+    }),
     type: text("type").$type<IntegrationType>().notNull(),
     provider: text("provider").$type<IntegrationProvider>().notNull(),
     name: text("name").notNull(),
@@ -76,6 +79,15 @@ export const organizationIntegration = pgTable(
       table.id,
       table.organizationId,
     ),
+    index("organization_integration_unit_idx").on(table.unitId),
+    uniqueIndex("organization_integration_unit_active_uidx")
+      .on(table.organizationId, table.type, table.unitId)
+      .where(sql`${table.status} = 'ACTIVE' and ${table.unitId} is not null`),
+    foreignKey({
+      columns: [table.unitId, table.organizationId],
+      foreignColumns: [organizationUnit.id, organizationUnit.organizationId],
+      name: "organization_integration_unit_id_tenant_fk",
+    }).onDelete("cascade"),
   ],
 );
 

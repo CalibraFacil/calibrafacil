@@ -35,6 +35,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS automatic_send_rule_org_default_uidx
   WHERE ((customer_id IS NULL) AND (commercial_agreement_id IS NULL)
     AND (service_category IS NULL) AND (archived_at IS NULL));
 
+CREATE UNIQUE INDEX IF NOT EXISTS organization_integration_unit_active_uidx
+  ON public.organization_integration USING btree (organization_id, type, unit_id)
+  WHERE ((status = 'ACTIVE') AND (unit_id IS NOT NULL));
+
 CREATE INDEX IF NOT EXISTS accredited_scope_line_valid_until_idx
   ON public.accredited_scope_line USING btree (valid_until)
   WHERE (valid_until IS NOT NULL);
