@@ -281,7 +281,7 @@ async function approve(jobId: number, userId = CHECKER) {
   return jobsRouter.request(`/${jobId}/approve`, {
     method: "POST",
     headers: { ...JSON_HEADERS, "x-test-user-id": userId },
-    body: JSON.stringify({}),
+    body: JSON.stringify({ outsideScopeConfirmed: true }),
   });
 }
 
@@ -410,7 +410,12 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       accredited: false,
       evaluatedAt: approved?.approvedAt?.toISOString(),
       withheldReason: "scope_no_scope_lines",
-      scopeEvaluation: { status: "NO_SCOPE_LINES", findings: [] },
+      scopeEvaluation: expect.objectContaining({
+        status: "NO_SCOPE_LINES",
+        findings: [],
+      }),
+      verdict: "outside",
+      outsidePointsMarked: false,
     });
     expect(field(job, "approvedAt")).toBe(approved?.approvedAt?.toISOString());
 
