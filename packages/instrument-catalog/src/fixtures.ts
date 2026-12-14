@@ -25,7 +25,7 @@ export function readCachedPages(folder: string): CachedPage[] {
         },
       ];
     })
-    .toSorted((a, b) => a.list.localeCompare(b.list) || a.page - b.page);
+    .sort((a, b) => a.list.localeCompare(b.list) || a.page - b.page);
 }
 
 export function readCachedActTexts(folder: string): Map<number, string> {

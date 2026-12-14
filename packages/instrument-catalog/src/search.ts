@@ -457,8 +457,8 @@ export function searchCatalogIndex(
   }
   const brandName = (hit: SearchHit) =>
     catalogKey(index.brandById.get(hit.brandId)?.brand.name ?? "");
-  return hits
-    .toSorted(
+  return [...hits]
+    .sort(
       (a, b) =>
         b.score - a.score ||
         brandName(a).localeCompare(brandName(b)) ||

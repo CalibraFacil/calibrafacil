@@ -145,3 +145,27 @@ export function evidenceGrantsBlock(): string {
     EVIDENCE_GRANTS_END,
   ].join("\n");
 }
+
+export const READ_ONLY_GLOBAL_TABLES: readonly string[] = [
+  "inmetro_catalog_sync_run",
+  "inmetro_type_approval",
+  "instrument_brand",
+  "instrument_manufacturer",
+  "instrument_model",
+  "instrument_model_approval",
+];
+
+export const READ_ONLY_GRANTS_BEGIN =
+  "-- BEGIN generated: calibra_read_only_global_grants";
+export const READ_ONLY_GRANTS_END =
+  "-- END generated: calibra_read_only_global_grants";
+
+export function readOnlyGlobalGrantsBlock(): string {
+  const statements = byName(READ_ONLY_GLOBAL_TABLES).map(
+    (table) =>
+      `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.${ident(table)} FROM ${APP_ROLE};`,
+  );
+  return [READ_ONLY_GRANTS_BEGIN, ...statements, READ_ONLY_GRANTS_END].join(
+    "\n",
+  );
+}

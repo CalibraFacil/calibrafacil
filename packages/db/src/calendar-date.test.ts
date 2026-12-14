@@ -114,6 +114,7 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
   }
 
   const CREATED_AS_DATE_AFTER_0116 = [
+    "inmetro_type_approval.issued_on",
     "nfse_document.competence_date",
     "reference_standard_calibration.calibration_date",
     "reference_standard_calibration.next_calibration_date",
