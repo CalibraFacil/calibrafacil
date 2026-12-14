@@ -67,6 +67,10 @@ msgstr "La page publique de vérification qu’ouvre le code QR du certificat :
 msgid "A página pública que o QR code do certificado abre."
 msgstr "La page publique qu’ouvre le code QR du certificat."
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "A paleta de comandos busca em todos os módulos, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
+msgstr "La palette de commandes cherche dans tous les modules, mène à n’importe quelle page et commence un nouvel enregistrement. Tous les raccourcis clavier sont réunis sur une seule fiche."
+
 #: apps/site/src/components/landing/field-section.tsx
 msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
 msgstr "La politique tenant_isolation, générée pour chaque table du laboratoire; celle de la table calibration_job : {policy}"
@@ -110,6 +114,10 @@ msgstr "Chaque instrument affiche son certificat en vigueur, avec le PDF et le l
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Cada laboratório vê só os seus dados"
 msgstr "Chaque laboratoire ne voit que ses propres données"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Cada pessoa encontra o que é dela e chega a qualquer registro pelo teclado."
+msgstr "Chaque personne trouve ce qui la concerne et atteint n’importe quel enregistrement au clavier."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Calibrações"
@@ -268,6 +276,10 @@ msgstr "Facteur d’élargissement k pour p = {probability} : table G.2 du GUM 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Fechar menu"
 msgstr "Fermer le menu"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Feito para o trabalho de todo dia"
+msgstr "Conçu pour le travail de tous les jours"
 
 #: apps/site/src/head.ts
 msgid "Fluxo de calibração, incerteza conforme o GUM, certificados com verificação pública e portal do cliente, em quatro idiomas. Licença MIT."
@@ -449,6 +461,10 @@ msgstr "Bilan du point de {nominal} g"
 msgid "Ordens de serviço"
 msgstr "Bons de travail"
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Os avisos de cada pessoa numa página só, com os não lidos, os urgentes e o registro a um clique."
+msgstr "Les notifications de chaque personne sur une seule page, avec les non lues, les urgentes et l’enregistrement à un clic."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. A cada versão, o motor também roda os exemplos resolvidos do <5>EA-4/02</5>."
 msgstr "Les mêmes <0>k</0>, jusqu’à la troisième décimale, de <1><2>ν</2> = 3</1> à <3><4>ν</4> = ∞</3>. À chaque version, le moteur exécute aussi les exemples résolus de l’<5>EA-4/02</5>."
@@ -520,6 +536,10 @@ msgstr "Projet indépendant, sans lien avec l’ITI, l’Inmetro ni aucun organi
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Qualquer organismo de acreditação"
 msgstr "Tout organisme d’accréditation"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Qualquer registro a um Ctrl+K"
+msgstr "N’importe quel enregistrement à un Ctrl+K"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
@@ -596,6 +616,10 @@ msgstr "Titre du certificat : Certificado de Calibração, CAL-2026-0093."
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."
 msgstr "Tous sont des brouillons : le métrologue les révise et les publie."
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Uma caixa de entrada para os avisos"
+msgstr "Une boîte de réception pour les notifications"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Umidade"

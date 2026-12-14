@@ -12,7 +12,8 @@ and 1px rules, no background ornaments). In order: the hero with the record of o
 engine pin and GUM Table G.2; the certificate beside the public page its QR code opens; the client
 portal with the offline desktop and the database isolation; what a lab in Brazil or abroad sets
 (the four languages, numbers per locale, any accrediting body, currency and time zone, SSO, and the
-Brazil-only ERP integrations, each marked as Brazil's); and how to install and run it, with the
+Brazil-only ERP integrations, each marked as Brazil's); what everyday work in the lab app
+looks like (`daily-section.tsx`); and how to install and run it, with the
 catalog of method templates.
 
 The product appears as real screenshots of the demo laboratory (see "Screenshots"). The budget, the
@@ -95,6 +96,8 @@ node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5
   screenshots, the head (`lang`, canonical URL, `hreflang` alternates, `og:locale`), the
   language links both ways and the 404's lines in the other languages.
 - `app-fr-es.test.tsx` does the same for the French and Spanish pages.
+- `app-daily.test.tsx` checks the everyday-work section's place and translation in all four
+  languages.
 - `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the
   button, a followed link closes it); `run-section.test.tsx` covers the copy buttons (a wrapped
   command is copied as one line).
