@@ -72,9 +72,12 @@ function labelOf(
   return options.find((option) => option.value === value)?.label ?? null
 }
 
+const NO_ACCESSORIES = /^(sem|nenhum|no|none|sin|aucun)\b/i
+
 function accessoriesSentence(accessories: string | null): string {
-  const text = (accessories ?? '').trim()
-  return text === '' ? t`Sem acessórios.` : t`Acessórios: ${text}.`
+  const text = (accessories ?? '').trim().replace(/[.!?…]+$/, '')
+  if (text === '' || NO_ACCESSORIES.test(text)) return t`Sem acessórios.`
+  return t`Acessórios: ${text}.`
 }
 
 function withPeriod(text: string): string {

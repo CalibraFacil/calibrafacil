@@ -29,8 +29,8 @@ export function RecordSection({
       data-slot="record-section"
     >
       {hasHead ? (
-        <div className="flex min-w-0 items-end justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-[min(100%,18rem)] flex-1 flex-col gap-0.5">
             {title ? (
               <h2
                 id={titleId}

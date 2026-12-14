@@ -26999,6 +26999,7 @@ msgstr "Fecha límite {dueDate}"
 msgid "Prazo {dueDate} · atrasada"
 msgstr "Fecha límite {dueDate} · atrasada"
 
+#: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Prazo {dueOn}"
 msgstr "Fecha límite {dueOn}"
