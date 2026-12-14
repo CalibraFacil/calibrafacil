@@ -205,6 +205,19 @@ describe('issuing an NFS-e', () => {
     ).toBe('/dashboard/finance/erp')
   })
 
+  it('says so when the check itself fails, and still offers to link', async () => {
+    mocks.listDocuments.mockResolvedValue({ data: [] })
+    mocks.checkIssue.mockRejectedValue(
+      new Error('Erro ao verificar a emissão da NFS-e'),
+    )
+    renderSection()
+    expect(
+      await screen.findByText('Erro ao verificar a emissão da NFS-e'),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Emitir NFS-e' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Vincular NFS-e' })).toBeTruthy()
+  })
+
   it('offers to issue again on the refused note only while the lines are free', async () => {
     const refused = note({
       status: 'REJECTED',
