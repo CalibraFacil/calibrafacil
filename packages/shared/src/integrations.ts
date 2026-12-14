@@ -1133,6 +1133,34 @@ export type IntegrationCustomerAddress = {
   country?: string;
 } | null;
 
+const LEGACY_INTEGRATION_ADDRESS_KEYS = [
+  "cep",
+  "number",
+  "street",
+  "complement",
+  "neighbourhood",
+  "city",
+  "state",
+] as const;
+
+export function integrationCustomerAddressParts(
+  address:
+    | (NonNullable<IntegrationCustomerAddress> & Record<string, unknown>)
+    | null
+    | undefined,
+): IntegrationCustomerAddress {
+  if (!address || typeof address !== "object") return null;
+  const parts: NonNullable<IntegrationCustomerAddress> = {};
+  for (const key of LEGACY_INTEGRATION_ADDRESS_KEYS) {
+    const value = address[key];
+    if (typeof value === "string") parts[key] = value;
+  }
+  if (typeof address.country === "string" && address.country !== "BR") {
+    parts.country = address.country;
+  }
+  return parts;
+}
+
 export function formatIntegrationCustomerAddress(
   address: IntegrationCustomerAddress,
 ): string | null {

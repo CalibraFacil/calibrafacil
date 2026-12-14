@@ -2,7 +2,7 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import { customer, serviceOrder } from "@calibra-facil/db/schema";
 import {
   formatIntegrationCustomerAddress,
-  type IntegrationCustomerAddress,
+  integrationCustomerAddressParts,
   type IntegrationCustomerPayload,
   type IntegrationSupplierPayload,
   type IntegrationTransporterPayload,
@@ -34,31 +34,6 @@ export async function loadCustomerPayloads(
   return withTaxIds.map((row) => mapCustomerRowToPayload(row, organizationId));
 }
 
-const LEGACY_ADDRESS_KEYS = [
-  "cep",
-  "number",
-  "street",
-  "complement",
-  "neighbourhood",
-  "city",
-  "state",
-] as const;
-
-function integrationAddressParts(
-  address: (typeof customer.$inferSelect)["address"],
-): IntegrationCustomerAddress {
-  if (!address) return address;
-  const parts: NonNullable<IntegrationCustomerAddress> = {};
-  for (const key of LEGACY_ADDRESS_KEYS) {
-    const value = address[key];
-    if (value !== undefined) parts[key] = value;
-  }
-  if (address.country && address.country !== "BR") {
-    parts.country = address.country;
-  }
-  return parts;
-}
-
 function mapCustomerRowToPayload(
   row: {
     id: number;
@@ -80,7 +55,7 @@ function mapCustomerRowToPayload(
     email: row.email,
     phone: row.phone,
     address: formatIntegrationCustomerAddress(row.address),
-    addressParts: integrationAddressParts(row.address),
+    addressParts: integrationCustomerAddressParts(row.address),
     createdAt: row.createdAt?.toISOString?.() ?? null,
     updatedAt: row.updatedAt?.toISOString?.() ?? null,
   };

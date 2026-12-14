@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { normalizeIntegrationBaseUrl } from "./integrations";
+import {
+  integrationCustomerAddressParts,
+  normalizeIntegrationBaseUrl,
+} from "./integrations";
 
 describe("normalizeIntegrationBaseUrl (early validation at save time)", () => {
   it("keeps a public https base URL, dropping the trailing slash", () => {
@@ -34,5 +37,29 @@ describe("normalizeIntegrationBaseUrl (early validation at save time)", () => {
       normalizeIntegrationBaseUrl("https://a.example/?x=1"),
     ).toThrow();
     expect(() => normalizeIntegrationBaseUrl("ftp://a.example/")).toThrow();
+  });
+});
+
+describe("integrationCustomerAddressParts", () => {
+  it("sends only the keys the ERPs know, plus a non-Brazilian country", () => {
+    expect(
+      integrationCustomerAddressParts({
+        cep: "01310-100",
+        street: "Av. Paulista",
+        state: "SP",
+        postalCode: "01310-100",
+        subdivision: "BR-SP",
+        country: "BR",
+      }),
+    ).toEqual({ cep: "01310-100", street: "Av. Paulista", state: "SP" });
+    expect(
+      integrationCustomerAddressParts({
+        city: "Braunschweig",
+        cep: "38116",
+        postalCode: "38116",
+        country: "DE",
+      }),
+    ).toEqual({ city: "Braunschweig", cep: "38116", country: "DE" });
+    expect(integrationCustomerAddressParts(null)).toBeNull();
   });
 });
