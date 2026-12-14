@@ -4,7 +4,7 @@ import {
   normalizeOmieConnectionConfig,
 } from "@calibra-facil/shared";
 import { describe, expect, it } from "vitest";
-import { erpIssuesServiceInvoices } from "./guards";
+import { erpIssuesServiceInvoices } from "./erp-issuing";
 
 describe("which ERP connections issue the service invoice themselves", () => {
   it("REQ-NFSE-ERP: Omie issues it when billing goes as a service order, not as a receivable", () => {

@@ -16,6 +16,7 @@ import {
   type NfseProfileBlocker,
 } from "@calibra-facil/schemas";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { loadErpIssuingNotes, type ErpIssuingNotes } from "./erp-issuing";
 import { invalid } from "../../../lib/domain-errors";
 import type { MemberData } from "../../../middleware/permission";
 
@@ -196,6 +197,7 @@ export type NfseSettingsView = {
   certificates: NfseCertificateOptionRow[];
   chosenCertificate: NfseCertificateCheck | null;
   blockers: NfseProfileBlocker[];
+  erpIssuingNotes: ErpIssuingNotes | null;
 };
 
 export async function loadNfseSettings(
@@ -223,6 +225,7 @@ export async function loadNfseSettings(
     profile,
     certificates,
     chosenCertificate,
+    erpIssuingNotes: await loadErpIssuingNotes(o, organizationId, unitId),
     blockers: evaluateNfseProfile({
       hasProfile: profile !== null,
       emitterCnpj: emitter?.cnpj ?? null,
@@ -273,6 +276,7 @@ export function toNfseSettingsResponse(
       refusalMessage: certificate.check.ok ? null : certificate.check.message,
     })),
     blockers: view.blockers,
+    erpIssuingNotes: view.erpIssuingNotes,
   };
 }
 

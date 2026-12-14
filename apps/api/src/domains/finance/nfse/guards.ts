@@ -2,14 +2,11 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   billingDocument,
   financialAuditLog,
-  integrationConnection,
   nfseDocument,
   nfseFiscalProfile,
-  organizationIntegration,
   organizationUnit,
 } from "@calibra-facil/db/schema";
 import { dpsIdOf } from "@calibra-facil/nfse";
-import type { FinancialErpConnectionConfig } from "@calibra-facil/shared";
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { and, eq, inArray, like, max, ne } from "drizzle-orm";
 import { conflict } from "../../../lib/domain-errors";
@@ -26,6 +23,7 @@ export async function lockBillingDocument(
       id: billingDocument.id,
       status: billingDocument.status,
       currency: billingDocument.currency,
+      unitId: billingDocument.unitId,
     })
     .from(billingDocument)
     .where(
@@ -37,51 +35,6 @@ export async function lockBillingDocument(
     .limit(1)
     .for("update");
   return row ?? null;
-}
-
-const ERP_NAMES = { conta_azul: "Conta Azul", omie: "Omie" } as const;
-
-export function erpIssuesServiceInvoices(
-  config: FinancialErpConnectionConfig,
-): keyof typeof ERP_NAMES | null {
-  if ("billingMode" in config) {
-    return config.billingMode === "service_order" ? "omie" : null;
-  }
-  if ("exportMode" in config) {
-    return config.exportMode === "receivable_event" ? null : "conta_azul";
-  }
-  return null;
-}
-
-export async function loadErpIssuingNotes(
-  o: Pick<OrgDb, "select">,
-  organizationId: string,
-): Promise<string | null> {
-  const rows = await o
-    .select({ config: integrationConnection.config })
-    .from(organizationIntegration)
-    .innerJoin(
-      integrationConnection,
-      and(
-        eq(integrationConnection.integrationId, organizationIntegration.id),
-        eq(integrationConnection.organizationId, organizationId),
-      ),
-    )
-    .where(
-      and(
-        eq(organizationIntegration.organizationId, organizationId),
-        eq(organizationIntegration.status, "ACTIVE"),
-      ),
-    );
-  for (const row of rows) {
-    const erp = erpIssuesServiceInvoices(row.config);
-    if (erp) return ERP_NAMES[erp];
-  }
-  return null;
-}
-
-export function erpIssuesNotesMessage(erp: string): string {
-  return `As cobranças deste laboratório vão para o ${erp} como venda ou ordem de serviço, e é lá que a NFS-e é emitida. Emitir também por aqui geraria duas notas para o mesmo serviço. Para emitir por aqui, mude a integração para enviar só contas a receber, ou desative-a; se a nota é emitida no ${erp}, vincule-a a este documento.`;
 }
 
 export async function nfseOfBillingDocument(
