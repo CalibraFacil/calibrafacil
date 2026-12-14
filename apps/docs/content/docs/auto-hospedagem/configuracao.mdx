@@ -192,6 +192,38 @@ para as pessoas de todos os outros.
 | `CRON_SCHEDULER` | `internal` ou `external` | `external` | API, worker | não | `internal` executa as tarefas agendadas dentro da API; outro valor deixa para um agendador externo. |
 | `CRON_SECRET` | texto | — | API, worker | API | Segredo dos endpoints `/api/cron/*` (`Authorization: Bearer`). Sem ele, respondem 503. |
 
+### Catálogo de fabricantes e modelos (Inmetro)
+
+O catálogo de marcas e modelos do cadastro de instrumentos vem com uma primeira carga, lida das
+portarias de aprovação de modelo do Inmetro guardadas no código (e carregada por `init` e
+`seed-demo`). A **leitura semanal** da consulta pública de legislação do Inmetro (classe PAM) fica
+**desligada**: nenhuma instalação consulta o `inmetro.gov.br` sem que você ligue. Ligada, ela roda
+às segundas às 02:00 UTC (a tarefa agendada `/api/cron/instrument-catalog-sync`, que põe o trabalho
+na fila do worker). Cada lista de instrumentos é lida do ato mais novo para o mais antigo, até o
+primeiro ato já conhecido, e depois algumas páginas mais antigas a partir de onde a leitura
+anterior parou; uma pausa separa cada consulta, e a leitura para na página de bloqueio do site. Os
+modelos novos esperam conferência em **Configurações → Fabricantes e modelos**; nenhuma leitura
+desfaz uma decisão já tomada.
+
+| Variável                                    | Tipo              | Padrão                                         | Processos   | Produção | Descrição                                                                                                                                                                                      |
+| :------------------------------------------ | :---------------- | :--------------------------------------------- | :---------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `INSTRUMENT_CATALOG_SYNC`                   | `true` ou `false` | `false`                                        | API, worker | não      | `true` liga a leitura semanal das portarias de aprovação de modelo.                                                                                                                            |
+| `INSTRUMENT_CATALOG_USER_AGENT`             | texto             | `Mozilla/5.0 (compatible; pam-catalog-reader)` | API, worker | não      | O User-Agent enviado ao `inmetro.gov.br`. Ponha o nome da sua instalação e um contato se quiser que o site saiba quem lê.                                                                      |
+| `INSTRUMENT_CATALOG_SYNC_PAGES`             | inteiro (1 a 50)  | `5`                                            | API, worker | não      | Páginas de resultado (dez atos cada) lidas por lista a cada semana, para os atos novos e de novo para os mais antigos.                                                                         |
+| `INSTRUMENT_CATALOG_SYNC_PDFS`              | inteiro (0 a 200) | `20`                                           | API, worker | não      | PDFs de atos baixados por leitura (marca, modelos e tabela da placa).                                                                                                                          |
+| `INSTRUMENT_CATALOG_REVIEW_ORGANIZATION_ID` | texto             | —                                              | API, worker | não      | O id da organização cujos administradores aceitam ou recusam os modelos novos. Sem ele, só uma instalação com um único laboratório confere; numa instalação com vários laboratórios, defina-o. |
+
+Para uma carga maior de uma vez, com páginas e textos de atos guardados numa pasta (o formato está
+em `packages/instrument-catalog/fixtures/inmetro/README.md`):
+
+```bash
+pnpm --filter @calibra-facil/db db:seed:instrument-catalog <pasta>
+```
+
+A carga é idempotente e não muda a conferência de nenhum modelo. Com `--reconcile`, ela também
+remove os modelos de cargas anteriores que a pasta não traz mais (os que algum instrumento usa
+saem só da busca).
+
 ### Sincronização com o desktop
 
 | Variável | Tipo | Padrão | Processos | Produção | Descrição |
@@ -276,7 +308,7 @@ Não aparecem nos `.env.example`, mas são lidas:
 Estas existem só no Docker Compose. O `compose.yaml` as converte nas variáveis acima (por exemplo,
 `PORTAL_URL` vira `PORTAL_APP_URL`, `FILES_URL` vira `R2_PUBLIC_ENDPOINT`) ou as usa nos próprios
 serviços. As variáveis de e-mail, carimbo do tempo, rotação de chave, requisições de saída,
-`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS`, `SSO_DEFAULT_ORGANIZATION` e os segredos do `.env` seguem as
+`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS`, `SSO_DEFAULT_ORGANIZATION`, as `INSTRUMENT_CATALOG_*` e os segredos do `.env` seguem as
 tabelas acima.
 
 | Variável                                | Padrão          | Descrição                                                                          |

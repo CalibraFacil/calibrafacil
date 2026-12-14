@@ -1,0 +1,50 @@
+---
+title: "Fabricantes e modelos"
+description: "O catálogo de marcas e modelos que o cadastro de instrumentos oferece: de onde vem, a leitura semanal do Inmetro e a conferência dos modelos novos."
+---
+
+O cadastro de instrumentos sugere fabricante, modelo, portaria e valores da placa a partir de um
+**catálogo de marcas e modelos** (veja [Instrumentos](../cadastros/instrumentos.mdx)). A página
+**Configurações → Fabricantes e modelos** mostra de onde o catálogo vem e é onde os modelos novos
+são conferidos antes de aparecer no cadastro.
+
+**Quem usa.** O proprietário e o administrador. O catálogo é o mesmo para todos os laboratórios de
+uma instalação: quem aceita ou recusa modelos é o laboratório que administra a instalação. Os
+outros veem a página só para leitura.
+
+## De onde vem o catálogo
+
+- **Portarias de aprovação de modelo do Inmetro.** A consulta pública de legislação do Inmetro
+  (classe PAM) lista os atos que aprovam modelos de balanças, indicadores, hidrômetros e pesos. Cada
+  ato dá a marca, os modelos (ou a família de modelos), o requerente, o fabricante e a tabela de
+  características (classe, Max, e, d, Min, n). Os atos são documentos oficiais e públicos.
+- **Lista feita à mão.** Para os tipos sem aprovação de modelo (determinadores de umidade,
+  prensas, termômetros, termo-higrômetros, células de carga), uma lista de marcas e modelos com a
+  fonte de cada um. Os valores de placa só acompanham as linhas conferidas numa fonte.
+
+O sistema já vem com uma primeira carga. Ela cresce com a leitura semanal, se a instalação a
+ligar.
+
+## A leitura semanal do Inmetro
+
+A seção **Leitura semanal do Inmetro** diz se a leitura está **Ligada** ou **Desligada** e o
+resultado da última: quantos atos novos ela trouxe e quantos modelos esperam conferência. Ligada,
+ela roda às segundas, com calma: poucas páginas por semana, uma pausa entre as consultas, e para
+se o site do Inmetro recusar a consulta. Quem liga é quem instala o sistema (veja
+[Configuração](../auto-hospedagem/configuracao.mdx#catálogo-de-fabricantes-e-modelos-inmetro)).
+
+## Conferir os modelos novos
+
+Os modelos que a leitura traz não aparecem no cadastro de instrumentos até alguém conferir.
+**Modelos para conferir** lista cada um com a marca, o modelo, a portaria, a situação dela, o
+**PDF** do ato e o resumo do ato (a ementa).
+
+- **Aceitar** põe o modelo no cadastro, para todos os laboratórios da instalação.
+- **Recusar** tira o modelo da fila, e ele não volta a ser proposto.
+- **Aceitar todos** aceita a fila inteira de uma vez.
+
+Confira a marca e o modelo contra o PDF antes de aceitar: o catálogo é lido de documentos
+públicos por um programa, e um ato mal lido vira um modelo errado sugerido a todos. Uma decisão
+fica registrada com quem a tomou e quando, e nenhuma leitura posterior a desfaz.
+
+![A página Fabricantes e modelos com a leitura semanal ligada e dois modelos para conferir, cada um com a portaria, o PDF e os botões Recusar e Aceitar](./catalogo-conferencia.webp)

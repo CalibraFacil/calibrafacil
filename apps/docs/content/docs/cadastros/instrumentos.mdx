@@ -36,7 +36,8 @@ formulário). O formulário se organiza em seções:
 2. **Identificação.** **Nome do instrumento**, **Tag / ID interno** e **Número de série** são
    obrigatórios; **Fabricante** e **Modelo** são opcionais. É assim que o instrumento aparece na
    ordem de serviço, na etiqueta e no certificado. A **tag** é única em cada laboratório: use uma
-   convenção que o seu time reconheça.
+   convenção que o seu time reconheça. Em **Fabricante e modelo**, busque a marca e o modelo da
+   placa no [catálogo](#fabricante-e-modelo-pelo-catálogo): ele preenche os dois campos.
 
 3. **Especificações técnicas.** Os campos mudam conforme o tipo escolhido. Elas acompanham o instrumento nas calibrações e nos certificados, e o
    método de calibração pode exigir algumas delas para executar. A **Unidade base do instrumento**
@@ -59,6 +60,52 @@ formulário). O formulário se organiza em seções:
 
 **Editar instrumento** (na página do instrumento) abre o mesmo formulário. O aplicativo não tem
 uma tela para criar ou alterar tipos de instrumento: você escolhe entre os que o sistema oferece.
+
+## Fabricante e modelo pelo catálogo
+
+O cadastro busca a marca e o modelo num catálogo montado das **portarias de aprovação de modelo
+do Inmetro** (balanças, indicadores, hidrômetros, pesos) e de uma lista feita à mão para os tipos
+que não têm aprovação de modelo (determinadores de umidade, prensas, termômetros,
+termo-higrômetros, células de carga). A busca mostra só os modelos do tipo de instrumento
+escolhido.
+
+Digite o que a placa traz em **Fabricante e modelo**:
+
+- a marca, mesmo com um erro de digitação (“Filisola” acha Filizola; “Toledo” acha a Prix da
+  Toledo do Brasil, não a Mettler Toledo);
+- o modelo, com ou sem hífens e espaços (“AE9220P” acha AE-9220P);
+- um modelo de uma família aprovada (“VTX-120” acha a família VTX… e o modelo digitado fica como
+  modelo do instrumento);
+- o número da portaria (“236/94” ou “530/2026”).
+
+Cada linha mostra **marca · modelo**, a portaria, a situação dela e o **PDF** do ato. **Outro:
+preencher fabricante e modelo à mão** fica sempre no fim: um modelo que falta no catálogo nunca
+impede o cadastro. Escolher uma linha preenche **Fabricante** e **Modelo** (o texto continua
+editável) e liga o instrumento ao modelo do catálogo; **Desvincular** desfaz a ligação e mantém o
+texto.
+
+![A busca Fabricante e modelo do cadastro de instrumento, com a linha da marca e do modelo, a portaria e o link do PDF, e Outro no fim](./catalogo-busca.webp)
+
+### Sugestões da aprovação do modelo
+
+Com um modelo escolhido, a seção **Especificações técnicas** mostra **Sugestões da aprovação do
+modelo**: a portaria (**Aprovação do modelo**, “Portaria Inmetro N/AAAA”) e os valores da placa que
+o ato aprova (classe de exatidão, Max, e, d, Min, n). Nada é preenchido sozinho: cada valor entra
+no cadastro só quando você clica em **Usar** ao lado dele, e o valor usado passa a mostrar **Em
+uso**. Um ato que aprova uma família dá faixas (“50.000 kg a 250.000 kg”): a faixa aparece para
+você conferir na placa, mas nunca vira um número no cadastro (**Confira na placa**).
+
+![As Sugestões da aprovação do modelo com a portaria e a classe, cada uma com o botão Usar, e uma faixa marcada Confira na placa](./catalogo-sugestoes.webp)
+
+### Aprovação do modelo sem portaria
+
+A linha **Aprovação do modelo** mostra a portaria que o instrumento tem, ou **Não consta**. Placa
+apagada ou sem o número: **Informar a portaria** leva ao campo **Portaria**; com um valor,
+**Corrigir** faz o mesmo. Em metrologia legal o aviso lembra que a Portaria Inmetro 457/2021 pede a
+portaria do modelo na ordem de serviço.
+
+No aplicativo desktop sem internet a busca no catálogo não aparece: **Fabricante** e **Modelo**
+continuam em texto livre.
 
 ## Situação do instrumento
 

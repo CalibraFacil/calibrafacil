@@ -1,0 +1,50 @@
+---
+title: "Manufacturers and models"
+description: "The catalog of brands and models the instrument form offers: where it comes from, the weekly Inmetro reading and the review of new models."
+---
+
+The instrument form suggests manufacturer, model, approval act and plate values from a **catalog
+of brands and models** (see [Instruments](../cadastros/instrumentos.mdx)). The **Settings →
+Manufacturers and models** page shows where the catalog comes from, and it is where new models are
+reviewed before they appear in the form.
+
+**Who uses it.** The owner and the administrator. The catalog is shared by every laboratory of an
+installation: the laboratory that runs the installation accepts or refuses models. The others see
+the page read only.
+
+## Where the catalog comes from
+
+- **Inmetro's model approval acts.** Inmetro's public legislation search (class PAM) lists the
+  acts approving models of scales, indicators, water meters and weights. Each act gives the brand,
+  the models (or the model family), the applicant, the manufacturer and the table of
+  characteristics (class, Max, e, d, Min, n). The acts are official, public documents.
+- **A hand-made list.** For the types without model approval (moisture analyzers, presses,
+  thermometers, thermo-hygrometers, load cells), a list of brands and models with each one's
+  source. Plate values only come with the rows checked against a source.
+
+The system ships with a first load. It grows with the weekly reading, if the installation turns
+it on.
+
+## The weekly Inmetro reading
+
+The **Weekly Inmetro reading** section says whether the reading is **On** or **Off** and the
+result of the last one: how many new acts it brought and how many models wait for review. When on,
+it runs on Mondays, slowly: a few pages a week, a pause between requests, and it stops if Inmetro's
+site refuses the request. Whoever installs the system turns it on (see
+[Configuration](../auto-hospedagem/configuracao.mdx#instrument-catalog-inmetro)).
+
+## Reviewing new models
+
+The models the reading brings do not appear in the instrument form until someone reviews them.
+**Models to review** lists each one with the brand, the model, the approval act, its status, the
+act's **PDF** and its summary (the ementa).
+
+- **Accept** puts the model in the form, for every laboratory of the installation.
+- **Decline** takes the model off the queue, and it is not proposed again.
+- **Accept all** accepts the whole queue at once.
+
+Check the brand and the model against the PDF before accepting: a program reads the catalog from
+public documents, and a misread act becomes a wrong model suggested to everyone. A decision is
+recorded with who took it and when, and no later reading undoes it.
+
+![The Manufacturers and models page with the weekly reading on and two models to review, each with its approval act, the PDF and the Decline and Accept buttons](./catalogo-conferencia.en.webp)

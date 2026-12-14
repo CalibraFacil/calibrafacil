@@ -37,7 +37,8 @@ to the form). The form is organized in sections:
 2. **Identification.** **Instrument name**, **Tag / internal ID** and **Serial number** are
    required; **Manufacturer** and **Model** are optional. This is how the instrument appears on
    the service order, the label and the certificate. The **tag** is unique within each lab: use a
-   convention your team recognizes.
+   convention your team recognizes. In **Manufacturer and model**, search the plate's brand and
+   model in the [catalog](#manufacturer-and-model-from-the-catalog): it fills both fields.
 
 3. **Technical specifications.** The fields change with the type you chose. They go with the
    instrument into calibrations and certificates, and the calibration method may require some of
@@ -61,6 +62,50 @@ to the form). The form is organized in sections:
 
 **Edit instrument** (on the instrument page) opens the same form. The app has no screen for
 creating or changing instrument types: you choose among those the system offers.
+
+## Manufacturer and model from the catalog
+
+The form searches brands and models in a catalog built from **Inmetro's model approval acts**
+(scales, indicators, water meters, weights) and from a hand-made list for the types without model
+approval (moisture analyzers, presses, thermometers, thermo-hygrometers, load cells). The search
+only shows models of the instrument type you chose.
+
+Type what the plate says in **Manufacturer and model**:
+
+- the brand, even misspelled (“Filisola” finds Filizola; “Toledo” finds Prix of Toledo do Brasil,
+  not Mettler Toledo);
+- the model, with or without hyphens and spaces (“AE9220P” finds AE-9220P);
+- a model of an approved family (“VTX-120” finds the VTX… family and the model you typed is kept
+  as the instrument's model);
+- the approval act number (“236/94” or “530/2026”).
+
+Each row shows **brand · model**, the approval act, its status and the act's **PDF**. **Other:
+fill in manufacturer and model by hand** is always last: a model missing from the catalog never
+blocks registration. Picking a row fills **Manufacturer** and **Model** (the text stays editable)
+and links the instrument to the catalog model; **Unlink** removes the link and keeps the text.
+
+![The Manufacturer and model search of the instrument form, with the brand and model row, the approval act and its PDF link, and Other last](./catalogo-busca.en.webp)
+
+### Suggestions from the model approval
+
+Once a model is picked, the **Technical specifications** section shows **Suggestions from the
+model approval**: the approval act (**Model approval**, “Portaria Inmetro N/YYYY”) and the plate
+values the act approves (accuracy class, Max, e, d, Min, n). Nothing fills by itself: each value
+goes into the record only when you click **Use** next to it, and a value in use then reads **In
+use**. An act approving a family gives ranges (“50,000 kg to 250,000 kg”): the range is shown for
+you to check against the plate, but it never becomes a number in the record (**Check the plate**).
+
+![Suggestions from the model approval with the approval act and the class, each with a Use button, and a range marked Check the plate](./catalogo-sugestoes.en.webp)
+
+### Model approval without an approval act
+
+The **Model approval** row shows the instrument's approval act, or **Not recorded**. Plate
+unreadable or missing the number: **Enter the approval act** takes you to the **Portaria** field;
+with a value, **Fix** does the same. Under legal metrology the note recalls that Portaria Inmetro
+457/2021 requires the model's approval act on the service order.
+
+In the desktop app without internet the catalog search is not shown: **Manufacturer** and
+**Model** stay free text.
 
 ## Instrument status
 

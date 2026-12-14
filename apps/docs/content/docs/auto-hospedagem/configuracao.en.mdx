@@ -194,6 +194,37 @@ to configure SSO would show up for the people of every other one.
 | `CRON_SCHEDULER` | `internal` or `external` | `external` | API, worker | no | `internal` runs the scheduled jobs inside the API; any other value leaves them to an external scheduler. |
 | `CRON_SECRET` | string | — | API, worker | API | Secret of the `/api/cron/*` endpoints (`Authorization: Bearer`). Without it they answer 503. |
 
+### Instrument catalog (Inmetro)
+
+The catalog of brands and models of the instrument form ships with a first load, read from
+Inmetro's model approval acts stored in the code (and loaded by `init` and `seed-demo`). The
+**weekly reading** of Inmetro's public legislation search (class PAM) is **off**: no installation
+queries `inmetro.gov.br` until you turn it on. When on, it runs on Mondays at 02:00 UTC (the
+scheduled task `/api/cron/instrument-catalog-sync`, which queues the work for the worker). Each
+instrument list is read from the newest act to the oldest, up to the first act already known, then
+a few older pages from where the previous reading stopped; a pause separates each request, and the
+reading stops at the site's block page. New models wait for review in **Settings → Manufacturers
+and models**; no reading undoes a decision already taken.
+
+| Variable                                    | Type               | Default                                        | Processes   | Production | Description                                                                                                                                                                                            |
+| :------------------------------------------ | :----------------- | :--------------------------------------------- | :---------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `INSTRUMENT_CATALOG_SYNC`                   | `true` or `false`  | `false`                                        | API, worker | no         | `true` turns on the weekly reading of model approval acts.                                                                                                                                             |
+| `INSTRUMENT_CATALOG_USER_AGENT`             | string             | `Mozilla/5.0 (compatible; pam-catalog-reader)` | API, worker | no         | The User-Agent sent to `inmetro.gov.br`. Put your installation's name and a contact if you want the site to know who reads.                                                                            |
+| `INSTRUMENT_CATALOG_SYNC_PAGES`             | integer (1 to 50)  | `5`                                            | API, worker | no         | Result pages (ten acts each) read per list each week, for new acts and again for older ones.                                                                                                           |
+| `INSTRUMENT_CATALOG_SYNC_PDFS`              | integer (0 to 200) | `20`                                           | API, worker | no         | Act PDFs downloaded per reading (brand, models and the plate table).                                                                                                                                   |
+| `INSTRUMENT_CATALOG_REVIEW_ORGANIZATION_ID` | string             | —                                              | API, worker | no         | The id of the organization whose administrators accept or decline new models. Without it, only an installation with a single laboratory reviews; on an installation with several laboratories, set it. |
+
+For a bigger load at once, from result pages and act texts kept in a folder (the layout is in
+`packages/instrument-catalog/fixtures/inmetro/README.md`):
+
+```bash
+pnpm --filter @calibra-facil/db db:seed:instrument-catalog <folder>
+```
+
+The load is idempotent and changes no model's review. With `--reconcile` it also removes the
+models of earlier loads the folder no longer yields (the ones an instrument uses only leave the
+search).
+
 ### Desktop sync
 
 | Variable | Type | Default | Processes | Production | Description |
@@ -278,7 +309,7 @@ They are not in the `.env.example` files, but they are read:
 These exist only in the Docker Compose setup. `compose.yaml` turns them into the variables above
 (for example `PORTAL_URL` becomes `PORTAL_APP_URL` and `FILES_URL` becomes `R2_PUBLIC_ENDPOINT`) or
 uses them in its own services. The email, time-stamping, key-rotation, outbound-request,
-`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS` and `SSO_DEFAULT_ORGANIZATION` variables and the secrets in
+`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS`, `SSO_DEFAULT_ORGANIZATION` and `INSTRUMENT_CATALOG_*` variables and the secrets in
 `.env` follow the tables above.
 
 | Variable                                | Default          | Description                                                                     |
