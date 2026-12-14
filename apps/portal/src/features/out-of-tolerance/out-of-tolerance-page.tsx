@@ -122,7 +122,7 @@ export function OutOfTolerancePage() {
               notification={notification}
             />
           ))}
-          <p className="px-1 text-xs text-muted-foreground text-pretty">{t`Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento.`}</p>
+          <p className="px-1 text-xs text-muted-foreground text-pretty">{t`Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto é feita na página do instrumento.`}</p>
         </div>
       )}
     </PortalPage>
