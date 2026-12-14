@@ -526,6 +526,10 @@ export const SETTINGS_PAGES: Record<
   '/dashboard/settings/certificates': {
     icon: FileBadgeIcon,
     description: msg`Certificados ICP-Brasil e política de assinatura`,
+    withoutModule: {
+      module: 'icpBrasil',
+      description: msg`Certificados de assinatura e política de assinatura`,
+    },
     keywords: [
       msg`certificado icp`,
       'icp-brasil',

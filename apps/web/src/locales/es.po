@@ -36300,3 +36300,13 @@ msgstr "Verificado · {verifiedAt}"
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "O laboratório já emitiu certificados ou documentos de cobrança: o país só muda pelo suporte, e os documentos emitidos mantêm os dados da emissão."
 msgstr "El laboratorio ya emitió certificados o documentos de cobro: el país solo se cambia a través del soporte, y los documentos emitidos conservan los datos de su emisión."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Certificados de assinatura e política de assinatura"
+msgstr"Certificados de firma y política de firma"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgctxt "paper size"
+msgid "Papel"
+msgstr"Papel"

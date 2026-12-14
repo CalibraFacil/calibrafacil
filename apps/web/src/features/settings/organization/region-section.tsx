@@ -109,7 +109,7 @@ export function RegionSection({
               </DefaultHint>
             )}
           </RegionRow>
-          <RegionRow label={t`Papel`}>
+          <RegionRow label={t({ message: 'Papel', context: 'paper size' })}>
             {defaults.paper}
             <DefaultHint>{defaultHint}</DefaultHint>
           </RegionRow>

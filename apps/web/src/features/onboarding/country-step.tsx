@@ -252,7 +252,9 @@ export function CountryStep({
                 </span>
               )}
             </dd>
-            <dt className="text-muted-foreground">{t`Papel`}</dt>
+            <dt className="text-muted-foreground">
+              {t({ message: 'Papel', context: 'paper size' })}
+            </dt>
             <dd>{summary.paper}</dd>
             <dt className="text-muted-foreground">{t`Certificados em`}</dt>
             <dd>{certificateLanguageName(summary.certificateLanguage)}</dd>
