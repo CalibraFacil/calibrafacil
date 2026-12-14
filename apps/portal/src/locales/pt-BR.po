@@ -901,6 +901,10 @@ msgstr "Capacidade do Totalizador"
 msgid "Capacidade Máxima"
 msgstr "Capacidade Máxima"
 
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Carga mínima (Min)"
+msgstr "Carga mínima (Min)"
+
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Carimbo do tempo"
 msgstr "Carimbo do tempo"
@@ -1098,6 +1102,10 @@ msgstr "Claro"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe"
 msgstr "Classe"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe de exatidão"
+msgstr "Classe de exatidão"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe de Exatidão"
@@ -1487,6 +1495,10 @@ msgstr "Divisão de escala"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Divisão de Escala"
 msgstr "Divisão de Escala"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Divisão de verificação (e)"
+msgstr "Divisão de verificação (e)"
 
 #: apps/portal/src/features/shell/portal-sidebar.tsx
 msgid "Documentação"
@@ -3105,6 +3117,10 @@ msgstr "Número da nota"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Canais"
 msgstr "Número de Canais"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Número de divisões (n)"
+msgstr "Número de divisões (n)"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Memórias"
