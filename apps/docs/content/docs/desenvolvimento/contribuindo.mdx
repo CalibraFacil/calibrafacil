@@ -19,7 +19,13 @@ que valem para pessoas e para agentes de código.
   issues. Issues são para defeitos reproduzíveis e propostas concretas.
 - **Problemas de segurança** são relatados em privado, como diz o
   [`SECURITY.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/SECURITY.md).
-- **Língua.** Código, comentários, mensagens de commit e a documentação técnica do repositório
+- **Sem comentários.** Nenhum arquivo tem comentários: explique com nomes, mensagens de commit,
+  descrições de pull request e a documentação. Só ficam as diretivas que as ferramentas leem
+  (`oxlint-disable-next-line`, `@ts-expect-error`, ...), sem motivo depois delas; o motivo vai na
+  mensagem de commit. `pnpm lint` e `pnpm check:comments` cobram isso, e `pnpm strip-comments`
+  os remove. As exceções são o `packages/math-engine` e o `validation/`, que são fixados e
+  mantêm os seus, e os arquivos `.env.example` gerados, que documentam cada variável.
+- **Língua.** Código, mensagens de commit e a documentação técnica do repositório
   são em inglês. Textos novos da interface são escritos em português do Brasil, a língua de
   origem, e traduzidos a partir dele ([Tradução](./traduzindo.mdx)). Issues e discussões podem
   ser em português ou em inglês.
@@ -203,8 +209,8 @@ A documentação é o app `apps/docs` (Fumadocs sobre Next.js). As páginas fica
 
 ## Referências históricas
 
-Comentários no código às vezes citam números de issue ou pull request (por exemplo `#423`) ou
-notas internas de projeto. Eles se referem ao rastreador de antes da abertura do código e não
+Mensagens de commit antigas e documentos às vezes citam números de issue ou pull request (por
+exemplo `#423`) ou notas internas de projeto. Eles se referem ao rastreador de antes da abertura do código e não
 correspondem às issues deste repositório.
 
 ## Licença

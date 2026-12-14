@@ -187,6 +187,13 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
 
 ## Other guards to be aware of
 
+- **No comments.** No file carries comments (code, tests, SQL, config, scripts, styles, MDX): explain
+  in names, commit messages, PR descriptions and the docs. Only the toolchain directives in
+  `packages/oxlint-plugin-calibra/src/lib/comment-directives.ts` stay, with no reason after them.
+  `calibra/no-comments` (oxlint, in `pnpm lint`) and `pnpm check:comments` (CI) enforce it;
+  `pnpm strip-comments` removes them. Permanent exceptions: `packages/math-engine` and
+  `validation/`, which are pinned and keep theirs, and the generated `.env.example` files, which
+  document each variable.
 - **`useEffect` is banned.** The oxlint `no-restricted-imports` rule (in `.oxlintrc.json`, part of
   `pnpm lint`) fails on any `useEffect` import from `react`, and `no-restricted-properties` fails on
   `React.useEffect` through the default import. A default import under another name

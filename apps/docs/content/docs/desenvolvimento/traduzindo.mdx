@@ -174,8 +174,9 @@ strings at once").
   `apps/web/src`, `apps/portal/src` e `packages/ui/src`: texto em JSX, atributos de texto
   (`aria-label`, `placeholder`, `title`, `alt`, props terminadas em `Label` ou `Description`),
   literais renderizados, literais passados a um `toast` e `t` no nível do módulo. Siglas,
-  unidades e o nome do produto passam. O que precisa ficar como está leva um comentário
-  `oxlint-disable-next-line calibra/no-unlocalized-strings` com o motivo.
+  unidades e o nome do produto passam. O que precisa ficar como está leva a diretiva
+  `oxlint-disable-next-line calibra/no-unlocalized-strings`, sem motivo depois dela (o motivo vai
+  na mensagem de commit).
 - O `packages/i18n/scripts/catalogs.test.ts` falha quando um catálogo traduzido está velho ou
   falta mensagem, quando uma tradução está vazia, não é ICU válido ou muda os marcadores, e
   quando um plural em português não tem a forma exata de 0 e quando um plural em francês ou

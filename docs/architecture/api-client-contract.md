@@ -129,7 +129,7 @@ To convert a domain:
    with `mount(...)`, return plain values (no `c.json`). A lab permission goes in the
    definition (`permission: { client: ["read"] }`, see "The route's permission"
    below), not in `mount`'s `middleware`. A route nothing calls stays a plain Hono route
-   (comment why). A status the definition does not describe (a 502 from an
+   (say why in the commit message). A status the definition does not describe (a 502 from an
    upstream) returns a `Response` from the handler.
 3. client-runtime: nothing to wire. The group is a `CalibraApi` namespace, its
    client, its policies and its desktop stubs. Add `modules/<domain>.ts` only

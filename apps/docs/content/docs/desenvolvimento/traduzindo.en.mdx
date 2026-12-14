@@ -173,8 +173,9 @@ translated batches back (see `docs/architecture/i18n.md`, "Topping up many strin
   `apps/web/src`, `apps/portal/src` and `packages/ui/src`: JSX text, text attributes
   (`aria-label`, `placeholder`, `title`, `alt`, props ending in `Label` or `Description`),
   rendered literals, literals handed to a `toast`, and `t` at module level. Acronyms, units and
-  the product name pass. Anything that must stay as written takes an
-  `oxlint-disable-next-line calibra/no-unlocalized-strings` comment with the reason.
+  the product name pass. Anything that must stay as written takes the
+  `oxlint-disable-next-line calibra/no-unlocalized-strings` directive, with no reason after it
+  (the reason goes in the commit message).
 - `packages/i18n/scripts/catalogs.test.ts` fails when a translated catalog is stale or misses
   a message, when a translation is empty, is not valid ICU or changes the placeholders, when
   a Portuguese plural lacks its exact 0 form, and when a French or Spanish plural drops it.

@@ -19,7 +19,13 @@ people and coding agents alike.
   Issues are for reproducible bugs and concrete proposals.
 - **Security problems** are reported privately, as
   [`SECURITY.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/SECURITY.md) explains.
-- **Language.** Code, comments, commit messages and the repository's technical docs are in
+- **No comments.** No file carries comments: explain in names, commit messages, pull request
+  descriptions and the docs. Only the directives tools read stay (`oxlint-disable-next-line`,
+  `@ts-expect-error`, ...), with no reason after them; the reason goes in the commit message.
+  `pnpm lint` and `pnpm check:comments` enforce it, and `pnpm strip-comments` removes them.
+  The exceptions are `packages/math-engine` and `validation/`, which are pinned and keep theirs,
+  and the generated `.env.example` files, which document each variable.
+- **Language.** Code, commit messages and the repository's technical docs are in
   English. New UI text is written in Brazilian Portuguese, the source language, and translated
   from it ([Translating](./traduzindo.mdx)). Issues and discussions may be in Portuguese or
   English.
@@ -195,8 +201,8 @@ The documentation is the `apps/docs` app (Fumadocs on Next.js). Pages live in
 
 ## Historical references
 
-Code comments sometimes cite issue or pull-request numbers (for example `#423`) or internal
-design notes. They refer to the project's tracker before it was open-sourced and do not match
+Older commit messages and docs sometimes cite issue or pull-request numbers (for example
+`#423`) or internal design notes. They refer to the project's tracker before it was open-sourced and do not match
 issues in this repository.
 
 ## License

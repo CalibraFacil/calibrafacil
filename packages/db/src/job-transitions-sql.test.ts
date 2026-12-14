@@ -93,14 +93,17 @@ describe("calibration_job status guard SQL, generated from JOB_TRANSITIONS", () 
     expect(migration).toContain(JOB_STATUS_TRIGGER_SQL);
   });
 
-  it("REQ-TRX-5: the migration states that existing rows are not re-validated, and is journaled after 0118 with a larger timestamp", () => {
+  it("REQ-TRX-5: the migration does not re-validate existing rows (a row trigger, no statement over the table), and is journaled after 0118 with a larger timestamp", () => {
     const migration = read("../drizzle/0119_job_status_transition_guard.sql");
-    const header = migration.slice(
-      0,
-      migration.indexOf(JOB_TRANSITIONS_SQL_BEGIN),
+    const block = blockOf(migration) ?? "";
+    const outside = migration.replace(block, "");
+    expect(outside).not.toMatch(
+      /^\s*(?:UPDATE|DELETE\s+FROM|INSERT\s+INTO)\b/im,
     );
-    expect(header).toMatch(/not re-?validated/i);
-    expect(header).toMatch(/UPDATE/);
+    expect(outside).not.toMatch(/VALIDATE\s+CONSTRAINT/i);
+    expect(outside).toMatch(
+      /BEFORE INSERT OR UPDATE OF status ON public\.calibration_job\s+FOR EACH ROW/,
+    );
 
     const journal: unknown = JSON.parse(read("../drizzle/meta/_journal.json"));
     const entries =

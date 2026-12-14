@@ -94,9 +94,9 @@ O que atravessa laboratórios por definição roda no **caminho do sistema**: `s
 laboratório de uma sessão ou de um host do portal, as buscas por token público, o envio de
 notificações e as varreduras de cron e fila.
 
-- Fica em módulos de `lib/`, cada um com um comentário dizendo por que a consulta ainda não
-  pode nomear uma organização, e uma entrada em
-  `apps/api/test/integration/tenant-sql-allowlist.ts`.
+- Fica em módulos de `lib/`, cada consulta com uma entrada em
+  `apps/api/test/integration/tenant-sql-allowlist.ts` cujo `reason` diz por que ela ainda não
+  pode nomear uma organização.
 - Mantenha-o pequeno: a consulta que descobre o laboratório roda nele, e todo o resto roda em
   `orgDb(esseLaboratorio).transaction(...)`. O portal faz exatamente isso.
 - O lint `calibra/no-raw-db-in-routes` proíbe `db`, `getDb`, `systemDb` e `getSystemDb` em
