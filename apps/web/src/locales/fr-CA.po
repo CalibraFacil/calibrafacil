@@ -27113,8 +27113,8 @@ msgid "Rascunho"
 msgstr "Brouillon"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
-msgstr "Brouillon · Non accrédité — exige la vérification de votre laboratoire avant l’utilisation."
+msgid "Rascunho — exige a verificação do seu laboratório antes do uso."
+msgstr "Brouillon — votre laboratoire doit la vérifier avant utilisation."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -32233,8 +32233,8 @@ msgid "Todos os métodos"
 msgstr "Toutes les méthodes"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
-msgstr "Tous les modèles arrivent en <0>Brouillon · Non accrédité</0> et exigent la vérification de votre laboratoire avant l’utilisation."
+msgid "Todos os modelos entram como <0>Rascunho</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Tous les modèles sont importés comme <0>Brouillon</0> et doivent être vérifiés par votre laboratoire avant utilisation."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."

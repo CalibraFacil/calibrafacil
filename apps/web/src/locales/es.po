@@ -27113,8 +27113,8 @@ msgid "Rascunho"
 msgstr "Borrador"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
-msgstr "Borrador · No acreditado — requiere la verificación de su laboratorio antes del uso."
+msgid "Rascunho — exige a verificação do seu laboratório antes do uso."
+msgstr "Borrador — su laboratorio debe verificarlo antes de usarlo."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -32233,8 +32233,8 @@ msgid "Todos os métodos"
 msgstr "Todos los métodos"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
-msgstr "Todas las plantillas entran como <0>Borrador · No acreditado</0> y requieren la verificación de su laboratorio antes del uso."
+msgid "Todos os modelos entram como <0>Rascunho</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Todas las plantillas entran como <0>Borrador</0> y requieren la verificación de su laboratorio antes de usarlas."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."

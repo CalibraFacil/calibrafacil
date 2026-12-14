@@ -31,7 +31,7 @@ cada uma:
 
 | Seção              | O que define                                                                                                                              |
 | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Identificação**  | Nome, **Tipo de instrumento**, **Descrição** e a chave **Escopo acreditado (RBC)**                                                         |
+| **Identificação**  | Nome, **Tipo de instrumento** e **Descrição**                                                                                                |
 | **Campos**         | As entradas que o técnico preenche ou que o sistema lê do instrumento (veja [Campos de entrada](./campos-de-entrada.mdx))                 |
 | **Variáveis**      | Vínculos opcionais que dão um nome de variável a um campo, uma coluna, uma estatística, uma condição ambiental ou um valor de padrão       |
 | **Fórmulas**       | Os cálculos do resultado, do orçamento de incerteza e do que aparece no certificado (veja [Fórmulas](./formulas.mdx))                      |
@@ -40,9 +40,8 @@ cada uma:
 | **Incerteza**      | Componentes Tipo B no formato antigo, mantidos para métodos existentes; para publicar, as fontes precisam estar num modelo GUM            |
 | **Certificado**    | Código do procedimento, padrões de referência citados, o que exibir, seções fixas de texto e a **Regra de decisão**                       |
 
-A chave **Escopo acreditado (RBC)** diz se os certificados emitidos por este método recebem o
-selo de acreditação quando a acreditação do laboratório está ativa. Métodos apenas
-rastreáveis devem mantê-la desligada (veja [Escopo acreditado](../laboratorio/escopo-acreditado.mdx)).
+O método não decide o símbolo de acreditação: o [escopo da acreditação](../laboratorio/escopo-acreditado.mdx)
+cadastrado decide, ponto a ponto, se cada calibração está dentro ou fora do escopo.
 
 ### Compilar e conferir
 
@@ -61,7 +60,7 @@ para revisão e na aprovação da qualidade (veja [Unidades](./campos-de-entrada
 
 ## A página do método
 
-Abrir um método mostra o seu registro: o status e o escopo acreditado no cabeçalho, um cartão
+Abrir um método mostra o seu registro: o status e o tipo de instrumento no cabeçalho, um cartão
 com o próximo passo (por exemplo **Método vigente** numa revisão publicada), as propriedades
 (**Criado por**, **Revisão técnica**, **Aprovação**, **Arquivado em** e o **Motor** com que a
 revisão foi compilada) e as seções **Escopo** (a descrição), **Especificação** (campos,

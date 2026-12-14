@@ -1,42 +1,78 @@
 ---
-title: "Escopo acreditado (CMC)"
-description: "Cadastrar as linhas do escopo acreditado e as CMC, como o sistema confere cada calibração contra elas e quando o certificado sai sem o selo de acreditação."
+title: "Escopo da acreditação (CMC)"
+description: "Cadastrar as linhas do escopo da acreditação, como o sistema decide se cada calibração está dentro, fora ou parcialmente fora do escopo, e o que quem aprova vê antes de aprovar."
 ---
 
-Um laboratório acreditado só pode usar o símbolo de acreditação em resultados que estão dentro do
-seu escopo, e a incerteza que declara não pode ser menor que a sua **CMC** (a menor incerteza de
-medição que o laboratório pode declarar, ILAC P14). O sistema confere isso a cada calibração, com
-base nas **linhas de escopo** que você cadastra aqui.
+Todo certificado segue a ISO/IEC 17025. O que muda de um para outro é só se a calibração está
+**dentro** ou **fora do escopo da acreditação** do laboratório. Quem decide isso é o escopo que você
+cadastra aqui, ponto a ponto: não existe chave por método nem categoria à parte.
 
-Abra **Configurações → Escopo acreditado (CMC)**. A mesma página abre pelo módulo
-**Laboratório**, em **Escopo acreditado**, para o Administrador e o Proprietário.
+- **Dentro do escopo da acreditação:** o certificado sai com o símbolo de acreditação (com a Cgcre, o
+  selo RBC) e as frases do organismo.
+- **Fora do escopo da acreditação:** o certificado sai normalmente, sem o símbolo e sem menção à
+  acreditação. Laboratórios acreditados fazem isso para faixas, instrumentos ou incertezas que o
+  escopo não cobre.
+- **Sem acreditação:** um laboratório que ainda não tem acreditação ativa (por exemplo, preparando-se
+  para ela) emite todos os certificados assim, sem nenhuma menção à acreditação.
 
-## Quando a conferência vale
+Abra **Configurações → Escopo da acreditação (CMC)**. A mesma página abre pelo módulo **Laboratório**,
+para o Administrador e o Proprietário.
 
-O sistema só confere o escopo de uma calibração que poderia sair com o selo, ou seja, quando
-duas condições são verdadeiras:
+![Página Escopo da acreditação (CMC): a seção O que decide o símbolo e duas linhas de escopo, uma de massa limitada a balanças e a um método, outra de temperatura para qualquer instrumento](./scope-settings.webp)
 
-1. A acreditação do laboratório está ativa em **Configurações → Geral**: **Acreditação ativa**,
-   o **Organismo de acreditação** escolhido, o **Número de acreditação** preenchido e a data do
-   certificado dentro da vigência (**Início da vigência** e **Fim da vigência**).
-2. O método da calibração está dentro do escopo acreditado ([Métodos de calibração](../metodos/visao-geral.mdx)).
+## O que decide o símbolo
 
-Nesse caso o sistema compara os pontos com as linhas da unidade. Se a unidade não tem linhas, o
-escopo não pode ser verificado e o certificado sai sem selo. Fora das duas condições não há
-conferência, e o certificado também sai sem selo.
+Cada calibração é comparada com as linhas da unidade em dois momentos: no envio para revisão, como
+aviso para o técnico, e na aprovação, que é a que vale e fica congelada no registro. Um ponto está
+dentro do escopo quando uma linha vigente cobre, ao mesmo tempo:
 
-A comparação acontece em dois momentos: no envio para revisão, como aviso para o técnico, e na
-aprovação, que é a que vale e fica congelada no registro.
+1. a **grandeza** e a **faixa** do ponto;
+2. o **tipo de instrumento** da calibração (ou a linha vale para qualquer tipo);
+3. o **método** da calibração, em qualquer versão (ou a linha vale para qualquer método);
+4. a **incerteza** reportada: ela não pode ser menor que a **CMC** da linha (a menor incerteza que o
+   laboratório pode declarar).
 
-As regras são as mesmas para qualquer organismo de acreditação. Só o que o certificado imprime
-muda: com a Cgcre, o selo RBC; com outro organismo (A2LA, UKAS, DAkkS...), o nome do organismo e o
-número, como texto, sem símbolo. Nesta página, "selo" quer dizer um ou outro. Veja
-[Layout e numeração](../certificados/layout-e-numeracao.mdx).
+Uma incerteza **menor que a CMC** coloca o ponto **fora do escopo**: a Cgcre trata a declaração de
+incerteza menor que a CMC como um serviço fora do escopo da acreditação, e os demais organismos
+proíbem essa incerteza num certificado acreditado. O sistema nunca põe o símbolo nesse ponto e mostra
+o motivo para quem aprova (em geral, um erro no orçamento de incerteza).
 
-O organismo se escolhe em **Configurações → Geral**, na seção **Acreditação**, entre a Cgcre e os
-organismos signatários do acordo da ILAC, ou **Outro organismo**:
+O resultado da calibração é um destes:
 
-![Seção Acreditação em Configurações → Geral com a lista Organismo de acreditação aberta: Cgcre, A2LA, ANAB, IAS, NVLAP, SCC, EMA, OAA, UKAS, DAkkS, COFRAC, ENAC, ACCREDIA e Outro organismo](./accreditation-settings-bodies.webp)
+| Resultado | Quando | O certificado |
+| :--- | :--- | :--- |
+| **Dentro do escopo da acreditação** | Todos os pontos estão dentro do escopo. | Sai com o símbolo de acreditação. |
+| **Parte dos pontos fora do escopo** | Alguns pontos estão dentro e outros fora. | Segue a regra do organismo (abaixo). |
+| **Fora do escopo da acreditação** | Nenhum ponto está dentro, ou a unidade não tem linhas. | Sai sem o símbolo e sem menção à acreditação. |
+| **Escopo não verificado** | Algum ponto não pôde ser comparado (sem incerteza, ou unidade incompatível com a CMC). | Sai sem o símbolo. |
+| **Sem acreditação** | A acreditação não está ativa em **Configurações → Geral**, falta o organismo ou o número, ou a data está fora da vigência. | Sai sem o símbolo e sem menção à acreditação. |
+
+### Parte dos pontos fora do escopo
+
+Aqui os organismos divergem, e o sistema segue o organismo escolhido em **Configurações → Geral**:
+
+- **Cgcre**, ACCREDIA e ema: um certificado com o símbolo só pode ter resultados dentro do escopo.
+  O certificado sai **sem o símbolo**, com a frase "Este certificado é emitido fora do escopo da
+  acreditação do laboratório." Para emitir com o símbolo os pontos que estão dentro do escopo,
+  registre-os numa calibração separada.
+- UKAS, Cofrac, ENAC, NVLAP, A2LA, ANAB, IAS, DAkkS, INAB, RvA e Akkreditierung Austria: o
+  certificado **mantém a acreditação**, e os pontos fora do escopo saem marcados com **\*** na tabela de
+  resultados, com a legenda do organismo quando ele a prescreve (por exemplo, "Not UKAS Accredited"
+  e a frase de completude da UKAS) ou "Os pontos marcados com \* estão fora do escopo da acreditação
+  do laboratório.". A UKAS só aceita isso como exceção (uma parte muito pequena da calibração).
+- Organismos cujas regras não foram conferidas (SCC, OAA, BELAC, PCA, **Outro organismo**): sem o
+  símbolo, como a Cgcre, que é a regra mais restritiva do acordo internacional.
+
+### O organismo
+
+O organismo se escolhe em **Configurações → Geral**, na seção **Acreditação**, entre a Cgcre, os
+organismos signatários do acordo internacional de reconhecimento (A2LA, ANAB, IAS, NVLAP, SCC, EMA,
+OAA, UKAS, DAkkS, COFRAC, ENAC, ACCREDIA, BELAC, INAB, IPAC, RvA, PCA, Akkreditierung Austria) ou
+**Outro organismo**. Com a Cgcre o certificado imprime o selo RBC; com outro organismo, o nome e o
+número como texto, sem símbolo, e as frases que o organismo prescreve (a UKAS, a Cofrac e a ENAC têm
+frases próprias). Veja [Layout e numeração](../certificados/layout-e-numeracao.mdx).
+
+![Seção Acreditação em Configurações → Geral com a lista Organismo de acreditação aberta](./accreditation-settings-bodies.webp)
 
 Com a A2LA escolhida, o número é digitado como o organismo o emitiu, e a prévia mostra o bloco de
 texto que o certificado imprime no lugar do selo:
@@ -49,25 +85,32 @@ O escopo é de cada **unidade**: escolha uma unidade no seletor de unidades. O A
 Proprietário e o Administrador da unidade cadastram as linhas.
 
 Copie cada linha do escopo publicado pelo seu organismo de acreditação (a Cgcre, no Brasil): uma
-linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.
+linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC
+em degraus entram como linhas separadas.
+
+![Janela Nova linha de escopo: grandeza Massa, tipo de instrumento Balança, Só os métodos escolhidos com um método marcado, faixa de 0 a 200 kg e CMC](./scope-line-dialog.webp)
 
 <Steps>
 
-1. Clique em **Adicionar linha**.
+1. Clique em **Adicionar linha** (ou **Nova linha**).
 2. Escolha a **Grandeza**: **Massa**, **Comprimento**, **Temperatura**, **Pressão**, **Volume**,
    **Tempo**, **Torque**, **Umidade**, **Força**, **Tensão elétrica**, **Corrente elétrica**,
    **Resistência elétrica** ou **Frequência**.
-3. Informe a **Faixa**: **De**, **Até** e a **Unidade**.
-4. Informe a **Menor incerteza declarada (CMC)**: o tipo (**Valor fixo** ou **Fórmula
+3. Escolha o **Tipo de instrumento** da linha, ou deixe **Qualquer tipo de instrumento**.
+4. Em **Métodos**, deixe **Qualquer método** ou escolha **Só os métodos escolhidos** e marque os
+   métodos que o escopo cita. A linha vale para todas as versões de cada método marcado.
+5. Informe a **Faixa**: **De**, **Até** e a **Unidade**.
+6. Informe a **Menor incerteza declarada (CMC)**: o tipo (**Valor fixo** ou **Fórmula
    (a + b·x)**), o **Termo fixo (a)**, o **Coeficiente por unidade de leitura (b)** (só na
    fórmula) e a unidade da CMC.
-5. Se quiser, escreva uma **Descrição** e as datas **Vigente de** e **Vigente até**.
-6. Clique em **Salvar linha**.
+7. Se quiser, escreva uma **Descrição** e as datas **Vigente de** e **Vigente até**.
+8. Clique em **Salvar linha**.
 
 </Steps>
 
 A unidade da faixa e a da CMC precisam ser da grandeza escolhida: uma linha de massa não aceita
-unidade de temperatura.
+unidade de temperatura. Uma linha com **Só os métodos escolhidos** e nenhum método marcado não cobre
+nenhuma calibração; a lista mostra **Não cobre nenhum método** nela.
 
 ### Valor fixo e fórmula
 
@@ -88,49 +131,42 @@ antes de preencher $b$.
 As datas de **Vigente de** e **Vigente até** limitam a linha no tempo. Uma linha fora da sua
 vigência, na data do certificado, não conta. Sem datas, a linha não tem limite.
 
-## Como cada calibração é conferida
+## O que quem aprova vê
 
-A conferência olha cada ponto calibrado do resultado: o valor do ponto e a incerteza expandida
-reportada. O resultado de cada calibração é um destes:
+Antes de aprovar, a janela de aprovação mostra o resultado (dentro, fora, parte fora, não verificado
+ou sem acreditação) e, ponto a ponto, **por quê**: "nenhuma linha do escopo cobre este ponto, este
+tipo de instrumento e este método", "incerteza menor que a CMC" ou "não pôde ser comparado".
 
-| Resultado | O que aconteceu | Selo |
-| :--- | :--- | :--- |
-| Dentro do escopo | Todos os pontos foram comparados e nenhum é adverso. | Sai com selo |
-| Fora do escopo | Há ponto fora da faixa ou de uma grandeza sem linha. | Sem selo |
-| Incerteza abaixo da CMC | A incerteza expandida reportada é menor que a CMC da linha. | Sem selo |
-| Avaliado em parte | Algum ponto não pôde ser comparado (unidade incompatível com a CMC ou ponto sem incerteza). | Sem selo |
-| Não avaliado | Nenhum ponto pôde ser comparado. | Sem selo |
-| Sem linhas | A unidade não tem linhas de escopo. | Sem selo |
+![Janela de aprovação com Parte dos pontos fora do escopo da acreditação: o ponto de 1000 g com incerteza menor que a CMC, a regra da Cgcre e a confirmação da emissão fora do escopo](./scope-approval-partly.webp)
 
-O selo só é aplicado quando todos os pontos foram comparados e nenhum é adverso. Quando o
-certificado sai sem selo, o sistema registra o motivo, por exemplo "A incerteza expandida
-reportada é menor que a CMC do escopo acreditado." O motivo do selo ausente também pode ser a
-acreditação inativa, sem número, fora da vigência, ou o método fora do escopo acreditado.
+Num laboratório acreditado, quando o resultado não está inteiramente dentro do escopo, quem aprova
+marca **Conferi os pontos e confirmo a emissão fora do escopo da acreditação** e clica em **Aprovar
+fora do escopo**. Não é um desvio a justificar: é a emissão normal de um serviço fora do escopo, e o
+registro guarda o resultado e a confirmação. Ninguém consegue pôr o símbolo num resultado fora do
+escopo: a decisão sai das linhas, não de quem aprova.
 
-## A guarda de emissão
+Pela API pública, a mesma confirmação é o campo `outsideScopeConfirmed: true` na aprovação; sem ele, a
+resposta é `scope_violation`.
 
-A **Guarda de emissão** diz como o sistema reage quando um certificado acreditado viola o escopo
-(ponto fora da faixa ou incerteza menor que a CMC). Ela vale para toda a organização e só o
-Administrador e o Proprietário a alteram.
+## Certificados já emitidos
 
-| Modo | O que faz |
-| :--- | :--- |
-| **Bloquear emissão acreditada** | A aprovação é recusada. Ela só passa com uma justificativa documentada, e o certificado sai sem o selo de acreditação. |
-| **Apenas avisar** | O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição. |
+O resultado é decidido **uma vez, na aprovação**, e congelado no certificado. Certificados emitidos
+antes desta regra continuam exatamente como foram emitidos: o PDF, a verificação pública e o portal
+mostram o que valia na época. A frase nova de "fora do escopo" e a marcação de pontos fazem parte do
+layout 1.3.0 do certificado; um certificado congelado em layout anterior gera sempre os mesmos bytes.
 
-Quem nunca escolheu um modo fica em **Bloquear** enquanto a acreditação está ativa, e em **Apenas
-avisar** quando não está. Para mudar, escolha o modo e clique em **Aplicar** (ou **Descartar**).
-Passar para **Apenas avisar** pede confirmação.
+### Ao atualizar o sistema
 
-### Aprovar um resultado fora do escopo
+Antes, cada método tinha uma chave **Escopo acreditado (RBC)**. Na atualização, as linhas de escopo
+de cada laboratório passam a valer só para os métodos que tinham a chave ligada, quando havia algum
+método com a chave desligada. Assim nenhuma calibração muda de resultado. Revise a lista:
 
-Com a guarda em **Bloquear**, quem aprova vê **Fora do escopo acreditado (CMC)** e a mensagem de que o
-resultado viola o escopo. Para aprovar mesmo assim, escreva a justificativa (obrigatória) e clique em
-**Aprovar sem selo**: o certificado é emitido sem o selo de acreditação
-([Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx)). O selo e o layout do certificado
-estão em [Layout e numeração](../certificados/layout-e-numeracao.mdx).
+- uma linha com **Não cobre nenhum método** veio de um laboratório em que nenhum método tinha a chave
+  ligada: escolha os métodos que o escopo cobre, ou remova a linha;
+- um método que tinha a chave ligada mas não cai em nenhuma linha (grandeza, faixa) já saía sem o
+  símbolo; cadastre a linha que falta.
 
 ## Remover uma linha
 
-**Remover linha** tira a linha do escopo. Os certificados acreditados naquela faixa deixam de ser
-conferidos contra ela e podem passar a ser bloqueados.
+**Remover linha** tira a linha do escopo. As calibrações naquela faixa deixam de estar dentro do
+escopo e passam a sair sem o símbolo de acreditação.

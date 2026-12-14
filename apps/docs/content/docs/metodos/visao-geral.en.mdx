@@ -30,7 +30,7 @@ The method editor (the builder) is split into sections, and its sidebar jumps to
 
 | Section            | What it defines                                                                                                                         |
 | :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| **Identification** | Name, **Instrument type**, **Description** and the **Accredited scope (RBC)** switch                                                     |
+| **Identification** | Name, **Instrument type** and **Description**                                                                                              |
 | **Fields**         | The inputs the technician fills in or the system reads from the instrument (see [Input fields](./campos-de-entrada.mdx))                 |
 | **Variables**      | Optional bindings that give a variable name to a field, a column, a statistic, an environmental condition or a standard's value           |
 | **Formulas**       | The calculations of the result, of the uncertainty budget and of what appears on the certificate (see [Formulas](./formulas.mdx))        |
@@ -39,9 +39,8 @@ The method editor (the builder) is split into sections, and its sidebar jumps to
 | **Uncertainty**    | Type B components in the old format, kept for existing methods; to publish, the sources must be in a GUM model                           |
 | **Certificate**    | Procedure code, the reference standards cited, what to show, fixed text sections and the **Decision rule**                               |
 
-The **Accredited scope (RBC)** switch says whether certificates issued with this method carry
-the accreditation mark while the lab's accreditation is active. Methods that are only traceable
-must keep it off (see [Accredited scope](../laboratorio/escopo-acreditado.mdx)).
+The method does not decide the accreditation symbol: the registered [scope of accreditation](../laboratorio/escopo-acreditado.mdx)
+decides, point by point, whether each calibration is inside or outside the scope.
 
 ### Compile and check
 
@@ -60,7 +59,7 @@ is sent for review and at quality approval (see [Units](./campos-de-entrada.mdx#
 
 ## The method record
 
-Opening a method shows its record: the status and the accredited scope in the header, a card
+Opening a method shows its record: the status and the instrument type in the header, a card
 with the next step (for example **Current method** on a published revision), the properties
 (**Created by**, **Technical review**, **Approval**, **Archived on** and the **Engine** the
 revision was compiled with) and the **Scope** (the description), **Specification** (fields,

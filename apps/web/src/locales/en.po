@@ -27113,8 +27113,8 @@ msgid "Rascunho"
 msgstr "Draft"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
-msgstr "Draft · Not accredited — requires your laboratory's verification before use."
+msgid "Rascunho — exige a verificação do seu laboratório antes do uso."
+msgstr "Draft — your laboratory must verify it before use."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -32233,8 +32233,8 @@ msgid "Todos os métodos"
 msgstr "All methods"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
-msgstr "Every template comes in as <0>Draft · Not accredited</0> and requires your laboratory's verification before use."
+msgid "Todos os modelos entram como <0>Rascunho</0> e exigem a verificação do seu laboratório antes do uso."
+msgstr "Every template comes in as <0>Draft</0> and needs your laboratory's verification before use."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."

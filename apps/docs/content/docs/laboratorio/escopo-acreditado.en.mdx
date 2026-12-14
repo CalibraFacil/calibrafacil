@@ -1,42 +1,78 @@
 ---
-title: "Accredited scope (CMC)"
-description: "Enter the lines of the accredited scope and the CMCs, how each calibration is checked against them, and when a certificate is issued without the accreditation mark."
+title: "Scope of accreditation (CMC)"
+description: "Enter the lines of the scope of accreditation, how the system decides whether each calibration is inside, outside or partly outside the scope, and what the approver sees before approving."
 ---
 
-An accredited laboratory may use the accreditation symbol only on results inside its scope, and the
-uncertainty it reports cannot be smaller than its **CMC** (the lowest measurement uncertainty the
-lab may declare, ILAC P14). The system checks this on every calibration, using the **scope lines**
-you enter here.
+Every certificate follows ISO/IEC 17025. The only difference between one and another is whether the
+calibration is **inside** or **outside the laboratory's scope of accreditation**. The scope you enter
+here decides that, point by point: there is no switch per method and no separate category.
 
-Open **Settings → Accredited scope (CMC)**. The same page opens from the **Laboratory** module, under
-**Accredited scope**, for Administrators and Owners.
+- **Inside the scope of accreditation:** the certificate carries the accreditation symbol (with Cgcre,
+  the RBC seal) and the body's statements.
+- **Outside the scope of accreditation:** the certificate is issued as usual, without the symbol and
+  without any reference to accreditation. Accredited labs do this for ranges, instruments or
+  uncertainties their scope does not cover.
+- **No accreditation:** a laboratory without an active accreditation (for example, one preparing for
+  it) issues every certificate this way, with no reference to accreditation.
 
-## When the check applies
+Open **Settings → Scope of accreditation (CMC)**. The same page opens from the **Laboratory** module,
+for Administrators and Owners.
 
-The system checks a calibration's scope only when the calibration could carry the mark, that is,
-when two conditions hold:
+![The Scope of accreditation (CMC) page: the What decides the symbol section and two scope lines, one for mass limited to scales and one method, one for temperature for any instrument](./scope-settings.en.webp)
 
-1. The lab's accreditation is active under **Settings → General**: **Accreditation active**, the
-   **Accreditation body** chosen, the **Accreditation number** filled in, and the certificate's date
-   inside the validity (**Start of validity** and **End of validity**).
-2. The calibration's method is inside the accredited scope ([Calibration methods](../metodos/visao-geral.mdx)).
+## What decides the symbol
 
-In that case the system compares the points with the unit's scope lines. If the unit has no lines,
-the scope cannot be verified and the certificate is issued without the mark. Outside those two
-conditions there is no check, and the certificate is also issued without the mark.
+Each calibration is compared with the unit's lines twice: when it is submitted for review, as a
+warning to the technician, and at approval, which is the one that counts and is frozen in the record.
+A point is inside the scope when one line in force covers, at the same time:
 
-The comparison happens twice: when the calibration is submitted for review, as a warning to the
-technician, and at approval, which is the one that counts and is frozen in the record.
+1. the point's **quantity** and **range**;
+2. the calibration's **instrument type** (or the line applies to any type);
+3. the calibration's **method**, in any version (or the line applies to any method);
+4. the reported **uncertainty**: it cannot be smaller than the line's **CMC** (the smallest uncertainty
+   the laboratory may state).
 
-The rules are the same for every accreditation body. Only what the certificate prints changes: with
-Cgcre, the RBC seal; with another body (A2LA, UKAS, DAkkS...), the body's name and the number as
-text, with no symbol. On this page, "mark" means either. See
+An uncertainty **smaller than the CMC** puts the point **outside the scope**: Cgcre treats stating an
+uncertainty below the CMC as a service outside the scope of accreditation, and the other bodies forbid
+that uncertainty on an accredited certificate. The system never puts the symbol on such a point and
+shows the reason to the approver (usually an error in the uncertainty budget).
+
+The outcome of a calibration is one of these:
+
+| Outcome | When | The certificate |
+| :--- | :--- | :--- |
+| **Inside the scope of accreditation** | Every point is inside the scope. | Carries the accreditation symbol. |
+| **Some points outside the scope** | Some points are inside and others outside. | Follows the body's rule (below). |
+| **Outside the scope of accreditation** | No point is inside, or the unit has no lines. | No symbol and no reference to accreditation. |
+| **Scope not verified** | A point could not be compared (no uncertainty, or a unit incompatible with the CMC). | No symbol. |
+| **No accreditation** | Accreditation is not active in **Settings → General**, the body or number is missing, or the date is outside the validity. | No symbol and no reference to accreditation. |
+
+### Some points outside the scope
+
+Bodies differ here, and the system follows the body chosen in **Settings → General**:
+
+- **Cgcre**, ACCREDIA and ema: a certificate with the symbol may only carry results inside the scope.
+  The certificate is issued **without the symbol**, with the sentence "This certificate is issued
+  outside the laboratory's scope of accreditation." To issue the points inside the scope with the
+  symbol, record them in a separate calibration.
+- UKAS, Cofrac, ENAC, NVLAP, A2LA, ANAB, IAS, DAkkS, INAB, RvA and Akkreditierung Austria: the
+  certificate **keeps the accreditation**, and the points outside the scope are marked with **\*** in
+  the results table, with the body's legend where it prescribes one (for example "Not UKAS Accredited"
+  and the UKAS completeness sentence) or "The points marked with \* are outside the laboratory's scope
+  of accreditation.". UKAS accepts this only as an exception (a very small part of the calibration).
+- Bodies whose rules have not been checked (SCC, OAA, BELAC, PCA, **Other body**): no symbol, as with
+  Cgcre, which is the strictest rule under the international arrangement.
+
+### The body
+
+The body is chosen under **Settings → General**, in the **Accreditation** section, among Cgcre, the
+signatories of the international recognition arrangement (A2LA, ANAB, IAS, NVLAP, SCC, EMA, OAA, UKAS,
+DAkkS, COFRAC, ENAC, ACCREDIA, BELAC, INAB, IPAC, RvA, PCA, Akkreditierung Austria) or **Other
+body**. With Cgcre the certificate prints the RBC seal; with another body, the name and number as text
+with no symbol, and the statements the body prescribes (UKAS, Cofrac and ENAC have their own). See
 [Layout and numbering](../certificados/layout-e-numeracao.mdx).
 
-The body is chosen under **Settings → General**, in the **Accreditation** section, among Cgcre and the
-ILAC MRA signatories, or **Other body**:
-
-![The Accreditation section in Settings → General with the Accreditation body list open: Cgcre, A2LA, ANAB, IAS, NVLAP, SCC, EMA, OAA, UKAS, DAkkS, COFRAC, ENAC, ACCREDIA and Other body](./accreditation-settings-bodies.en.webp)
+![The Accreditation section in Settings → General with the Accreditation body list open](./accreditation-settings-bodies.en.webp)
 
 With A2LA chosen, the number is typed as the body issued it, and the preview shows the text block the
 certificate prints where the seal would be:
@@ -45,93 +81,90 @@ certificate prints where the seal would be:
 
 ## Enter the lines
 
-The scope belongs to a **unit**: pick a unit in the unit switcher. Administrators, Owners and Unit
+The scope belongs to each **unit**: pick a unit in the unit selector. Administrators, Owners and Unit
 administrators enter the lines.
 
-Copy each line of the scope published by your accreditation body (Cgcre, in Brazil): one line per
-quantity and range, with the CMC declared at k=2. Ranges with a stepped CMC are entered as separate lines.
+Copy each line from the scope your accreditation body published (Cgcre, in Brazil): one line per
+quantity, range, instrument type and method, with the CMC stated at k=2. Ranges with a stepped CMC go
+in as separate lines.
+
+![The New scope line dialog: quantity Mass, instrument type Scale, Only the chosen methods with one method ticked, range 0 to 200 kg and the CMC](./scope-line-dialog.en.webp)
 
 <Steps>
 
-1. Click **Add row**.
+1. Click **Add line** (or **New line**).
 2. Choose the **Quantity**: **Mass**, **Length**, **Temperature**, **Pressure**, **Volume**, **Time**,
-   **Torque**, **Humidity**, **Force**, **Voltage**, **Electric current**, **Electrical resistance**
-   or **Frequency**.
-3. Enter the **Range**: **From**, **Until** and the unit.
-4. Enter the **Lowest declared uncertainty (CMC)**: the type (**Fixed value** or **Formula
+   **Torque**, **Humidity**, **Force**, **Voltage**, **Current**, **Resistance** or **Frequency**.
+3. Choose the line's **Instrument type**, or leave **Any instrument type**.
+4. Under **Methods**, leave **Any method** or choose **Only the chosen methods** and tick the methods
+   the scope names. The line applies to every version of each ticked method.
+5. Enter the **Range**: **From**, **To** and the **Unit**.
+6. Enter the **Smallest stated uncertainty (CMC)**: the type (**Fixed value** or **Formula
    (a + b·x)**), the **Fixed term (a)**, the **Coefficient per reading unit (b)** (formula only) and
-   the CMC's unit.
-5. If you like, add a **Description** and the **Valid from** and **Valid until** dates.
-6. Click **Save line**.
+   the CMC unit.
+7. Optionally write a **Description** and the **Valid from** and **Valid until** dates.
+8. Click **Save line**.
 
 </Steps>
 
 The range unit and the CMC unit must belong to the chosen quantity: a mass line does not accept a
-temperature unit.
+temperature unit. A line with **Only the chosen methods** and no method ticked covers no calibration;
+the list shows **Covers no method** on it.
 
 ### Fixed value and formula
 
-With a **Fixed value**, the CMC is the term *a* at every point of the range. With the **Formula**, the
-CMC grows with the measured point:
+With a **Fixed value**, the CMC is the term *a* anywhere in the range. With a **Formula**, the CMC grows
+with the measured point:
 
 $$
 \text{CMC}(x) = a + b \cdot |x|
 $$
 
-with $x$ in the range unit and the result in the CMC unit, so $b$ is in CMC unit per range unit. For a
-CMC given as a percentage of reading, use $a = 0$ and $b$ equal to the fraction: 0.02 % becomes
+with $x$ in the range unit and the result in the CMC unit, so $b$ is in CMC units per range unit. For
+a CMC given as a percentage of reading, use $a = 0$ and $b$ equal to the fraction: 0.02 % becomes
 0.0002. If the CMC unit and the range unit differ, convert the fraction before filling in $b$.
 
 ### Validity
 
-The **Valid from** and **Valid until** dates limit a line in time. A line outside its validity on the
-certificate's date does not count. With no dates, the line has no limit.
+**Valid from** and **Valid until** limit the line in time. A line outside its validity on the
+certificate's date does not count. Without dates, the line has no limit.
 
-## How each calibration is checked
+## What the approver sees
 
-The check looks at every calibrated point of the result: the point's value and the reported expanded
-uncertainty. A calibration's outcome is one of these:
+Before approving, the approval dialog shows the outcome (inside, outside, some points outside, not
+verified or no accreditation) and, point by point, **why**: "no scope line covers this point, this
+instrument type and this method", "uncertainty smaller than the CMC" or "could not be compared".
 
-| Outcome | What happened | Mark |
-| :--- | :--- | :--- |
-| Within scope | Every point was compared and none is adverse. | Issued with the mark |
-| Outside scope | A point is outside the range, or its quantity has no line. | No mark |
-| Uncertainty below CMC | The reported expanded uncertainty is smaller than the line's CMC. | No mark |
-| Partly evaluated | A point could not be compared (unit incompatible with the CMC, or no uncertainty). | No mark |
-| Not evaluated | No point could be compared. | No mark |
-| No lines | The unit has no scope lines. | No mark |
+![The approval dialog with Some points outside the scope of accreditation: the 1000 g point with an uncertainty smaller than the CMC, the Cgcre rule and the confirmation of issuing outside the scope](./scope-approval-partly.en.webp)
 
-The mark is applied only when every point was compared and none is adverse. When a certificate is
-issued without the mark, the system records the reason, for example "A incerteza expandida reportada é
-menor que a CMC do escopo acreditado." ("The reported expanded uncertainty is smaller than the CMC of
-the accredited scope"; these messages are in Portuguese). The reason can also be that the
-accreditation is inactive, has no number or is outside its validity, or that the method is outside
-the accredited scope.
+In an accredited laboratory, when the result is not entirely inside the scope, the approver ticks
+**I checked the points and confirm issuing outside the scope of accreditation** and clicks **Approve
+outside the scope**. This is not a deviation to justify: it is the normal issuance of a service
+outside the scope, and the record keeps the outcome and the confirmation. Nobody can put the symbol
+on a result outside the scope: the decision comes from the lines, not from the approver.
 
-## The issuance guard
+Through the public API, the same confirmation is the `outsideScopeConfirmed: true` field on approval;
+without it, the response is `scope_violation`.
 
-The **Issuance guard** sets how the system reacts when an accredited certificate violates the scope (a
-point outside the range or an uncertainty lower than the CMC). It applies to the whole organization
-and only Administrators and Owners change it.
+## Certificates already issued
 
-| Mode | What it does |
-| :--- | :--- |
-| **Block accredited issuance** | Approval is refused. It only goes through with a documented justification, and the certificate is issued without the accreditation mark. |
-| **Warn only** | The system shows the warning and does not prevent approval, but a certificate that violates the scope is issued without the mark. Use only during a transition. |
+The outcome is decided **once, at approval**, and frozen in the certificate. Certificates issued
+before this rule stay exactly as they were issued: the PDF, public verification and the portal show
+what applied at the time. The new "outside the scope" sentence and the point marking belong to
+certificate layout 1.3.0; a certificate frozen under an earlier layout always renders the same bytes.
 
-A lab that never chose a mode is on **Block** while its accreditation is active, and on **Warn only**
-when it is not. To change it, pick the mode and click **Apply** (or **Discard**). Switching to **Warn
-only** asks for confirmation.
+### When the system is updated
 
-### Approving a result outside the scope
+Previously each method had an **Accredited scope (RBC)** switch. On update, each laboratory's scope
+lines are limited to the methods that had the switch on, when some method had it off. That way no
+calibration changes outcome. Review the list:
 
-With the guard on **Block**, the approver sees **Outside the accredited scope (CMC)** and the message
-that the result violates the scope. To approve anyway, write the justification (required) and click
-**Approve without mark**: the certificate is issued without the accreditation mark
-([Review and approval](../calibracoes/revisao-e-aprovacao.mdx)). The mark and the certificate layout
-are in [Layout and numbering](../certificados/layout-e-numeracao.mdx).
+- a line showing **Covers no method** comes from a laboratory where no method had the switch on:
+  choose the methods the scope covers, or remove the line;
+- a method that had the switch on but falls on no line (quantity, range) was already issued without
+  the symbol; enter the missing line.
 
 ## Remove a line
 
-**Remove row** takes the line out of the scope. Accredited certificates in that range stop being
-checked against it and may start to be blocked.
+**Remove line** takes the line out of the scope. Calibrations in that range stop being inside the
+scope and are issued without the accreditation symbol.
