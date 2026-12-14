@@ -482,3 +482,10 @@ export function useOrganizationInvitationsData({
     enabled,
   })
 }
+
+export function useInstrumentCatalogReviewData() {
+  return useQuery({
+    queryKey: settingsKeys.instrumentCatalogReview,
+    queryFn: () => calibraApi.instrumentCatalog.review(),
+  })
+}

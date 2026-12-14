@@ -70,6 +70,7 @@ import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dash
 import { Route as DashboardSettingsNotificationsRouteImport } from './routes/dashboard/settings/notifications'
 import { Route as DashboardSettingsNfseRouteImport } from './routes/dashboard/settings/nfse'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
+import { Route as DashboardSettingsInstrumentCatalogRouteImport } from './routes/dashboard/settings/instrument-catalog'
 import { Route as DashboardSettingsEnvironmentRouteImport } from './routes/dashboard/settings/environment'
 import { Route as DashboardSettingsEmailDomainRouteImport } from './routes/dashboard/settings/email-domain'
 import { Route as DashboardSettingsDangerRouteImport } from './routes/dashboard/settings/danger'
@@ -474,6 +475,12 @@ const DashboardSettingsMembersRoute =
   DashboardSettingsMembersRouteImport.update({
     id: '/members',
     path: '/members',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
+const DashboardSettingsInstrumentCatalogRoute =
+  DashboardSettingsInstrumentCatalogRouteImport.update({
+    id: '/instrument-catalog',
+    path: '/instrument-catalog',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsEnvironmentRoute =
@@ -1038,6 +1045,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
+  '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
@@ -1164,6 +1172,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
+  '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
@@ -1313,6 +1322,7 @@ export interface FileRoutesById {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
+  '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
@@ -1464,6 +1474,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
+    | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
@@ -1590,6 +1601,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
+    | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
@@ -1738,6 +1750,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
+    | '/dashboard/settings/instrument-catalog'
     | '/dashboard/settings/members'
     | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
@@ -2252,6 +2265,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/dashboard/settings/members'
       preLoaderRoute: typeof DashboardSettingsMembersRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/instrument-catalog': {
+      id: '/dashboard/settings/instrument-catalog'
+      path: '/instrument-catalog'
+      fullPath: '/dashboard/settings/instrument-catalog'
+      preLoaderRoute: typeof DashboardSettingsInstrumentCatalogRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/environment': {
@@ -3270,6 +3290,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsDangerRoute: typeof DashboardSettingsDangerRoute
   DashboardSettingsEmailDomainRoute: typeof DashboardSettingsEmailDomainRoute
   DashboardSettingsEnvironmentRoute: typeof DashboardSettingsEnvironmentRoute
+  DashboardSettingsInstrumentCatalogRoute: typeof DashboardSettingsInstrumentCatalogRoute
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
   DashboardSettingsNfseRoute: typeof DashboardSettingsNfseRoute
   DashboardSettingsNotificationsRoute: typeof DashboardSettingsNotificationsRoute
@@ -3303,6 +3324,8 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsDangerRoute: DashboardSettingsDangerRoute,
     DashboardSettingsEmailDomainRoute: DashboardSettingsEmailDomainRoute,
     DashboardSettingsEnvironmentRoute: DashboardSettingsEnvironmentRoute,
+    DashboardSettingsInstrumentCatalogRoute:
+      DashboardSettingsInstrumentCatalogRoute,
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
     DashboardSettingsNfseRoute: DashboardSettingsNfseRoute,
     DashboardSettingsNotificationsRoute: DashboardSettingsNotificationsRoute,
