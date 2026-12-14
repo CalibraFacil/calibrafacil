@@ -75,4 +75,28 @@ describe("read-only global catalog tables", () => {
       expect(migration).toContain(statement);
     }
   });
+
+  it("a later migration that grants every table again revokes the catalog writes after it", () => {
+    const files = readdirSync(new URL("../drizzle/", import.meta.url))
+      .filter((file) => file.endsWith(".sql"))
+      .sort();
+    const first = files.findIndex((file) =>
+      read(`../drizzle/${file}`).includes(READ_ONLY_GRANTS_BEGIN),
+    );
+    expect(first).toBeGreaterThanOrEqual(0);
+    const blanket =
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO calibra_app;";
+    for (const file of files.slice(first + 1)) {
+      const migration = read(`../drizzle/${file}`);
+      const granted = migration.lastIndexOf(blanket);
+      if (granted === -1) continue;
+      for (const table of READ_ONLY_GLOBAL_TABLES) {
+        const revoke = `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."${table}" FROM calibra_app;`;
+        expect(
+          migration.indexOf(revoke, granted),
+          `${file}: ${table}`,
+        ).toBeGreaterThan(granted);
+      }
+    }
+  });
 });
