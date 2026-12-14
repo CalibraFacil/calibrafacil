@@ -12,7 +12,9 @@ identity are for administrators and owners. Roles are in
 
 ## Giving a customer access
 
-Each portal user belongs to **one customer**. Access is given from the customer's record.
+The laboratory grants each portal person access to **one customer** (or, for a manager, to a
+customer group). The same person can have access to several customers and switches between them in
+the portal's customer menu. Access is given from the customer's record.
 
 <Steps>
 
@@ -24,14 +26,15 @@ access**.
 ### Invite the person
 
 Select **Invite user**, enter the **Email** and select **Send invitation**. The person gets an
-email, in Portuguese, with the invitation link.
+email, in Portuguese, with a sign-in link that leads to the invitation.
 
 ### Follow up
 
 The page counts **Active users**, **Invitations sent** and **Pending invitations**. Under
 **Invitations**, each row shows the state and when it expires, with **Resend invitation** and
-**Cancel invitation** actions. Under **Users**, **Remove** takes the person's portal access away.
-Removing does not delete anything on the customer.
+**Cancel invitation** actions. Under **Users**, **Remove** revokes the person's access to this
+customer at once: their next request is refused. Their access to other customers remains, and
+removing does not delete anything on the customer.
 
 </Steps>
 
@@ -40,17 +43,22 @@ email. See [Customers and groups](../cadastros/clientes.mdx).
 
 What happens on the customer's side:
 
-1. The person opens the invitation link and the portal checks the invitation. If it is for another
-   email, has expired or was already used, the screen says so and tells them to ask for another.
-2. The screen *You have been invited to the portal* asks them to get an access link by email
-   (**Get an access link**). When they open that link, the invitation is accepted and they are in.
-   On later visits they sign in with their email and the access link, as in
-   [The portal as customers see it](./visao-geral.mdx#signing-in).
-3. Someone who already had access to that customer sees the message *You already have access*.
+1. The person opens the link in the email, which signs them in to the portal and opens the screen
+   *You have been invited to the portal*, with the laboratory's and the customer's names. **Accept
+   invitation** grants the access and goes to **Home**. On later visits they sign in with their
+   email and the access link, as in [The portal as customers see it](./visao-geral.mdx#signing-in).
+2. The sign-in link is valid for 10 minutes; the invitation, for 7 days (default). If the link has
+   expired, the person enters their email on the sign-in page and gets a new one, which leads to the
+   invitation.
+3. If the invitation went to another email, the screen says so and offers to sign out and sign in
+   with the invited email. If it has expired, was cancelled or was already used, the screen *This
+   invitation is no longer available* tells them to ask the laboratory for a new one.
 
-There is no password to reset and no account to create. A portal user's email is set only by the
-laboratory: the customer's profile screen says it is set by the laboratory that manages the
-invitation.
+There is no password and no sign-up: the portal account comes from the invitation and is separate
+from laboratory accounts. Someone who is also on the laboratory's staff can have two independent
+accounts with the same email, one for the app and one for the portal, and neither stands in for the
+other. A portal user's email is set only by the laboratory: the customer's profile screen says it
+is set by the laboratory that manages the invitation.
 
 ## Customer group managers
 
@@ -60,8 +68,8 @@ the group's branches in a single portal.
 Under **Records**, open the group and use the **Manager** tab (**Group consolidated access**). The
 steps are the same: **Invite manager**, **Email**, **Send invitation**. The page counts **Active
 managers**, **Invitations sent** and **Pending invitations**, and lets you resend and cancel
-invitations and remove managers. The manager signs in to the portal like any user and sees the
-group's companies. See [Customers and groups](../cadastros/clientes.mdx).
+invitations and remove managers. The manager's access is to the group: they sign in to the portal
+like any user and see the group's companies. See [Customers and groups](../cadastros/clientes.mdx).
 
 ## What each user sees
 
@@ -73,8 +81,8 @@ company the invitation refers to.
   **Settings → Release to customer**; see
   [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
 - The quotes on the company's orders, which the user can approve or decline.
-- Never another customer's data. The portal always answers for the company of the session, and the
-  server checks this on every request.
+- Never another customer's data. The portal always answers for the customer picked in the customer
+  menu, and the server checks on every request that this access is still active.
 
 The portal has no roles inside a customer: there is no "read-only" user. Invite only people who
 can approve quotes and request calibrations on the company's behalf.

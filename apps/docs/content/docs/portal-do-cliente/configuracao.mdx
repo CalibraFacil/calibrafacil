@@ -11,7 +11,9 @@ administrador e proprietário. Os papéis estão em [Papéis e permissões](../p
 
 ## Dar acesso a um cliente
 
-Cada usuário do portal pertence a **um cliente**. O acesso é dado pelo cadastro do cliente.
+O laboratório dá a cada pessoa do portal acesso a **um cliente** (ou, a um gestor, a um grupo de
+clientes). Uma mesma pessoa pode ter acesso a vários clientes e troca entre eles no menu de
+clientes do portal. O acesso é dado pelo cadastro do cliente.
 
 <Steps>
 
@@ -23,14 +25,15 @@ cliente**.
 ### Convide a pessoa
 
 Selecione **Convidar usuário**, informe o **Email** e selecione **Enviar convite**. A pessoa recebe
-um e-mail, em português, com o link do convite.
+um e-mail, em português, com um link de entrada que leva ao convite.
 
 ### Acompanhe
 
 A página conta **Usuários ativos**, **Convites enviados** e **Convites pendentes**. Em
 **Convites**, cada linha mostra o estado e quando expira, e tem as ações **Reenviar convite** e
-**Cancelar convite**. Em **Usuários**, **Remover** tira o acesso da pessoa ao portal. Remover não
-apaga nada do cliente.
+**Cancelar convite**. Em **Usuários**, **Remover** revoga na hora o acesso da pessoa a esse
+cliente: o próximo pedido dela é recusado. Os acessos dela a outros clientes continuam, e remover
+não apaga nada do cliente.
 
 </Steps>
 
@@ -39,17 +42,21 @@ Ao cadastrar um cliente **com e-mail**, o convite do portal já sai para esse e-
 
 O que acontece do lado do cliente:
 
-1. A pessoa abre o link do convite e o portal confere o convite. Se ele é de outro e-mail, expirou
-   ou já foi usado, a tela diz isso e orienta a pedir outro.
-2. A tela *Você foi convidado para o portal* pede que ela receba o link de acesso por e-mail
-   (**Receber link de acesso**). Ao abrir esse link, o convite é aceito e ela entra. Nas vezes
-   seguintes, entra com o e-mail e o link de acesso, como em
+1. A pessoa abre o link do e-mail, que a faz entrar no portal e abre a tela *Você foi convidado
+   para o portal*, com o nome do laboratório e do cliente. **Aceitar convite** dá o acesso e leva
+   ao **Início**. Nas vezes seguintes, ela entra com o e-mail e o link de acesso, como em
    [O portal visto pelo cliente](./visao-geral.mdx#entrar).
-3. Quem já tinha acesso a esse cliente vê a mensagem *Você já tem acesso*.
+2. O link de entrada vale por 10 minutos; o convite, por 7 dias (padrão). Se o link venceu, a
+   pessoa informa o e-mail na tela de entrada e recebe outro, que leva ao convite.
+3. Se o convite foi para outro e-mail, a tela diz isso e oferece sair e entrar com o e-mail
+   convidado. Se ele expirou, foi cancelado ou já foi usado, a tela *Este convite não está mais
+   disponível* orienta a pedir outro ao laboratório.
 
-Não há senha para trocar nem conta para criar. O e-mail de um usuário do portal só o laboratório
-define: a tela de perfil do cliente avisa que ele é definido pelo laboratório que gerencia o
-convite.
+Não há senha nem cadastro: a conta do portal nasce do convite e é separada das contas do
+laboratório. Quem também é da equipe do laboratório pode ter duas contas independentes com o mesmo
+e-mail, uma para o app e outra para o portal, e nenhuma entra no lugar da outra. O e-mail de um
+usuário do portal só o laboratório define: a tela de perfil do cliente avisa que ele é definido
+pelo laboratório que gerencia o convite.
 
 ## Gestores de grupos de clientes
 
@@ -59,7 +66,8 @@ as unidades do grupo num só portal.
 Em **Cadastros**, abra o grupo e use a aba **Gestor** (**Acesso consolidado do grupo**). Os passos
 são os mesmos: **Convidar gestor**, **Email**, **Enviar convite**. A página conta **Gestores
 ativos**, **Convites enviados** e **Convites pendentes**, e permite reenviar e cancelar convites e
-remover gestores. O gestor entra no portal como qualquer usuário e vê as empresas do grupo. Veja [Clientes e grupos](../cadastros/clientes.mdx).
+remover gestores. O acesso do gestor é ao grupo: ele entra no portal como qualquer usuário e vê as
+empresas do grupo. Veja [Clientes e grupos](../cadastros/clientes.mdx).
 
 ## O que cada usuário enxerga
 
@@ -71,8 +79,8 @@ a que o convite se refere.
   **Configurações → Liberação ao cliente**; veja
   [Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
 - Os orçamentos das ordens da empresa, que o usuário pode aprovar ou recusar.
-- Nunca dados de outro cliente. O portal responde sempre pela empresa da sessão, e o servidor
-  confere isso em cada pedido.
+- Nunca dados de outro cliente. O portal responde sempre pelo cliente escolhido no menu de
+  clientes, e o servidor confere em cada pedido que esse acesso continua ativo.
 
 O portal não tem papéis dentro do cliente: não existe usuário "só leitura". Convide só quem pode
 aprovar orçamentos e pedir calibrações em nome da empresa.

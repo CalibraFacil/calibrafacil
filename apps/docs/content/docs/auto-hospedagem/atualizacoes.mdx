@@ -168,6 +168,56 @@ uma tabela por mais que um instante. Faça o backup antes, como sempre.
   os inclui na busca sem conexão. Não é preciso subir a versão mínima: um desktop antigo ignora os
   campos novos e continua sincronizando.
 
+#### Contas separadas do portal (0166)
+
+O portal do cliente passa a ter contas próprias, separadas das contas do laboratório. Antes, cada
+cliente tinha uma organização oculta, dona de uma conta de serviço do portal, e os usuários do
+portal eram membros dela. Agora cada pessoa do portal tem uma conta do portal, e o laboratório dá
+a ela acesso a um cliente ou a um grupo de clientes ([Contas do portal](./seguranca.mdx#contas-do-portal)).
+
+A migração 0166 leva para as tabelas novas todo usuário do portal, todo vínculo com um cliente ou
+grupo e todo convite pendente do portal, e passa para o laboratório as notificações dos usuários
+do portal. Ela compara as contagens antes e depois dentro da própria migração e, se alguma
+diferir, aborta e deixa o banco como estava.
+
+Para ver antes o que vai mudar, rode a simulação com o código da versão nova, antes do `init`. Ela
+conecta pela `DATABASE_OWNER_URL`, roda numa única transação as migrações pendentes até esta
+(inclusive as anteriores da mesma atualização), mostra os números e desfaz tudo: nada é gravado.
+
+```bash
+# sem o Docker Compose: no checkout da versão nova, depois do pnpm install
+pnpm --dir apps/api portal-identity:report
+
+# com o Docker Compose: depois de trocar CALIBRA_VERSION e do docker compose pull, antes do up
+docker compose run --rm --no-deps api bun src/cli/portal-identity-report.ts
+```
+
+Acrescente `--json` para a saída em JSON. O relatório mostra as pessoas que viram usuários do
+portal (e quantas delas também são da equipe de um laboratório: essas ganham uma conta do portal
+separada), os vínculos que viram acessos, os convites pendentes e as notificações movidas. Se ele
+terminar em `FAILED`, não atualize e relate a saída.
+
+Depois da atualização:
+
+- **Todo usuário do portal entra de novo uma vez**, com o e-mail de sempre. Os clientes, os
+  documentos e o histórico continuam os mesmos. A tela de entrada do portal mostra um aviso curto
+  (**Atualizamos o acesso ao portal**) a quem já usava o portal.
+- **Os convites já enviados continuam valendo:** os mesmos links, os mesmos convites.
+- **Links de entrada do portal** enviados antes da atualização e ainda não usados deixam de
+  funcionar. Abrir um leva à tela de entrada, com o aviso de que o link expirou ou já foi usado, e
+  a pessoa pede outro.
+- **Nada muda para o laboratório:** ninguém da equipe é desconectado, e o app desktop não é
+  afetado.
+- **Clientes e grupos novos** não criam mais nenhuma organização oculta.
+- **Segredo do portal (opcional).** As sessões e os links de entrada do portal são assinados com
+  um segredo próprio, derivado da `BETTER_AUTH_SECRET`, ou a `PORTAL_AUTH_SECRET` quando definida
+  ([Referência de configuração](./configuracao.mdx#autenticação)).
+- **O que fica para depois.** As organizações antigas dos clientes, os vínculos delas e a conta
+  de serviço do portal (`PORTAL_SERVICE_USER_ID`) ficam no banco, sem uso, até uma versão futura
+  removê-los. Mantenha a `PORTAL_SERVICE_USER_ID` definida até lá.
+
+### De 0.3.x para 0.4.0
+
 O `init` aplica sozinho as migrações 0125 a 0139. São curtas, exceto a 0138, que converte as
 colunas de valor de `reference_standard` de `real` para `double precision` (um bloqueio breve numa
 tabela pequena). Antes de implantar, confira:

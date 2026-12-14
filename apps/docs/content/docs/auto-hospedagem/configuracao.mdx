@@ -25,8 +25,8 @@ Invalid api configuration (2 problems):
 ```
 
 - Com `NODE_ENV=production`, as variáveis marcadas como obrigatórias passam a ser exigidas, os
-  segredos têm tamanho mínimo (`BETTER_AUTH_SECRET`, 32 caracteres) e as chaves mestras precisam
-  ser 32 bytes em base64 (`openssl rand -base64 32`).
+  segredos têm tamanho mínimo (`BETTER_AUTH_SECRET` e, quando definida, `PORTAL_AUTH_SECRET`: 32
+  caracteres) e as chaves mestras precisam ser 32 bytes em base64 (`openssl rand -base64 32`).
 - Em qualquer ambiente, uma variável definida precisa ter o tipo certo: um número precisa ser
   inteiro, um endereço precisa ser uma URL `http://` ou `https://`, e uma escolha precisa ser um
   dos valores listados. Um valor vazio (`NOME=`) conta como não definido.
@@ -128,13 +128,19 @@ também fora de produção.
 | Variável | Tipo | Padrão | Processos | Produção | Descrição |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `BETTER_AUTH_SECRET` | texto | — | API | API | Segredo que assina as sessões, com 32 caracteres ou mais. |
+| `PORTAL_AUTH_SECRET` | texto | derivado de BETTER_AUTH_SECRET | API | não | Segredo próprio das sessões e dos links de entrada do portal do cliente, com 32 caracteres ou mais. Trocar desconecta todos os usuários do portal; as sessões do laboratório não mudam. |
 | `AUTH_DEV_ALLOWED_HOSTS` | lista | — | API | não | Só em desenvolvimento: hosts extras (túneis, rede local) aceitos pela autenticação. |
 | `PASSKEY_RP_ID` | texto | — | API | não | Passkeys: id da parte confiável (derivado de APP_URL quando vazio). |
 | `PASSKEY_EXTRA_ORIGINS` | lista | — | API | não | Passkeys: origens extras, separadas por vírgula. |
 | `SSO_DEFAULT_ORGANIZATION` | texto | — | API | não | Slug do único laboratório que a instalação atende: o provedor SSO dele (com domínio verificado) vira um botão na tela de entrada, **Entrar com** e o nome do provedor, sem slug nem e-mail. Deixe vazio numa instalação com vários laboratórios. |
-| `PORTAL_SERVICE_USER_ID` | texto | — | API | API | Conta de serviço dona das organizações do portal (o `init` cria). |
+| `PORTAL_SERVICE_USER_ID` | texto | — | API | API | Legada: a conta de serviço dona das antigas organizações do portal (o `init` a cria). Fica sem uso até uma versão futura removê-la; mantenha-a definida até lá. |
 | `PORTAL_INVITATION_EXPIRES_IN` | inteiro | `604800` (7 dias) | API | não | Segundos de validade de um convite do portal. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | texto | — | API | API | Pepper dos códigos de aprovação de orçamento. Trocar invalida os códigos em aberto. |
+
+A `PORTAL_AUTH_SECRET` é opcional. Sem ela, o segredo do portal é derivado da `BETTER_AUTH_SECRET`, e
+trocar a `BETTER_AUTH_SECRET` também desconecta o portal. Com o Docker Compose, defina-a no `.env`
+ao lado do `compose.yaml`. Veja
+[Contas do portal](./seguranca.mdx#contas-do-portal).
 
 Com `SSO_DEFAULT_ORGANIZATION`, a tela de entrada pergunta à API qual provedor oferecer, antes de
 alguém entrar. A resposta traz só o nome do provedor (`Microsoft`, `Google`, `Okta`... ou o host do

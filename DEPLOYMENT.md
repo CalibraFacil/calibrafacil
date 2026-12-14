@@ -304,6 +304,29 @@ Take a backup first. The API's start-up applies migrations 0143 to 0166 and the
   new one applies local migration 0029 (`country` and `identifiers_json` on the customers mirror,
   searched offline). The minimum desktop version does not need raising: the cloud only adds fields
   to the customer sync, and an older desktop ignores them.
+- **Separate portal accounts (0166).** The client portal gets accounts of its own (`portal_user`),
+  separate from laboratory accounts, and the laboratory grants each one access to a customer or a
+  customer group (`customer_portal_access`). The migration moves every portal user, every customer
+  membership and every pending portal invitation to the new tables, and the portal users'
+  notifications under the laboratory; it compares the counts before and after and aborts, leaving
+  the database unchanged, if any differs. See what it will move first with a dry run that writes
+  nothing (it connects with `DATABASE_OWNER_URL`, runs the migration in a transaction and rolls it
+  back; `--json` for machine-readable output), with the new release's code and before `init`:
+
+  ```bash
+  pnpm --dir apps/api portal-identity:report
+  docker compose run --rm --no-deps api bun src/cli/portal-identity-report.ts   # Docker, after pull, before up
+  ```
+
+  If it prints `FAILED`, do not upgrade; report the output. After the upgrade every portal user
+  signs in again once, with their e-mail as before (the sign-in page tells them); customers,
+  documents and history are unchanged. Invitation links already sent keep working; portal sign-in
+  links e-mailed before the upgrade and not yet used stop working (the sign-in page says the link
+  expired or was used). Laboratory users stay signed in, and the desktop app is unaffected. Portal
+  sessions are signed with their own secret, derived from `BETTER_AUTH_SECRET`, or
+  `PORTAL_AUTH_SECRET` (≥ 32 characters) when set; changing it signs every portal user out. The
+  old customer organizations, their memberships and the portal service account stay in the
+  database, unused, until a later release removes them: keep `PORTAL_SERVICE_USER_ID` set.
 
 ### From 0.3.x to 0.4.0
 
@@ -568,6 +591,7 @@ below are a summary.
 | `API_URL`, `APP_URL`, `PORTAL_APP_URL`                                                              | Public URLs (`API_URL` = `APP_URL` when the API is served under `/api`)                                        |
 | `VERIFY_URL`                                                                                        | Optional; host of the verification page (defaults to `PORTAL_APP_URL`)                                         |
 | `BETTER_AUTH_SECRET`                                                                                | ≥ 32 random characters                                                                                         |
+| `PORTAL_AUTH_SECRET`                                                                                | Optional; the client portal's own session secret, ≥ 32 characters (else derived from `BETTER_AUTH_SECRET`)     |
 | `AUTH_COOKIE_DOMAIN`                                                                                | e.g. `.example.com` when the API and the apps are on different subdomains                                      |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`                               | Outgoing e-mail; or `RESEND_API_KEY` for Resend (`EMAIL_TRANSPORT` picks when both)                            |
 | `EMAIL_FROM`                                                                                        | Sender, e.g. `"Laboratório <calibra@example.com>"`                                                             |
@@ -580,7 +604,7 @@ below are a summary.
 | `SIGNING_TSA_URL` (+ `SIGNING_TSA_AUTH`, `SIGNING_TSA_ICP_CONFORMANT`, `SIGNING_TSA_TIMEOUT_MS`)    | Optional RFC 3161 time-stamping of certificates: see _Certificate time-stamping_                               |
 | `SIGNING_MASTER_KEY_ID`, `SIGNING_MASTER_KEY_PREVIOUS`, `SIGNING_TRUST_STORE_FILE`                  | Optional: key rotation and the upload trust store: see _Signing certificate custody_                           |
 | `QUOTE_APPROVAL_CODE_PEPPER`, `CRON_SECRET`                                                         | Random strings                                                                                                 |
-| `PORTAL_SERVICE_USER_ID`                                                                            | Id of the account that owns client-portal organizations (`init` creates it)                                    |
+| `PORTAL_SERVICE_USER_ID`                                                                            | Legacy: the account that owned the old client-portal organizations (`init` creates it); keep it set            |
 | `BACKGROUND_JOBS_MODE`                                                                              | `local` (inside the API process, development) or `queue` (a separate worker)                                   |
 | `STUCK_RENDER_AFTER_MS`                                                                             | Optional, default `3600000` (60 min): see _Certificates stuck in generation_ below                             |
 | `QUEUE_RECEIPTS_MODE`                                                                               | Optional, default `enforce`; `shadow`/`off` opt out: see _Queue idempotency_ below                             |

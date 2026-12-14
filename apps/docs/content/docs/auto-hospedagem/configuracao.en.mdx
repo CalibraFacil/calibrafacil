@@ -25,8 +25,8 @@ Invalid api configuration (2 problems):
 ```
 
 - With `NODE_ENV=production`, the variables marked required become mandatory, secrets have a
-  minimum length (`BETTER_AUTH_SECRET`, 32 characters) and the master keys must be 32 bytes in
-  base64 (`openssl rand -base64 32`).
+  minimum length (`BETTER_AUTH_SECRET` and, when set, `PORTAL_AUTH_SECRET`: 32 characters) and the
+  master keys must be 32 bytes in base64 (`openssl rand -base64 32`).
 - In every environment, a variable that is set must have the right type: a number must be a whole
   number, an address must be an `http://` or `https://` URL, and a choice must be one of its listed
   values. An empty value (`NAME=`) counts as unset.
@@ -130,13 +130,19 @@ outside production too.
 | Variable | Type | Default | Processes | Production | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `BETTER_AUTH_SECRET` | string | — | API | API | Session signing secret, at least 32 characters. |
+| `PORTAL_AUTH_SECRET` | string | derived from BETTER_AUTH_SECRET | API | no | The customer portal's own secret for sessions and sign-in links, at least 32 characters. Changing it signs every portal user out; laboratory sessions are unaffected. |
 | `AUTH_DEV_ALLOWED_HOSTS` | list | — | API | no | Development only: extra hostnames (tunnels, LAN) accepted by auth. |
 | `PASSKEY_RP_ID` | string | — | API | no | Passkeys: relying-party id (derived from APP_URL when unset). |
 | `PASSKEY_EXTRA_ORIGINS` | list | — | API | no | Passkeys: extra origins, comma-separated. |
 | `SSO_DEFAULT_ORGANIZATION` | string | — | API | no | Slug of the one laboratory the installation serves: its SSO provider (domain verified) becomes one button on the sign-in screen, **Sign in with** and the provider's name, with no slug or email. Leave unset on an installation with several laboratories. |
-| `PORTAL_SERVICE_USER_ID` | string | — | API | API | Service account that owns the customer-portal organizations (`init` creates it). |
+| `PORTAL_SERVICE_USER_ID` | string | — | API | API | Legacy: the service account that owned the old customer-portal organizations (`init` creates it). Unused until a later release removes it; keep it set until then. |
 | `PORTAL_INVITATION_EXPIRES_IN` | integer | `604800` (7 d) | API | no | Seconds a customer-portal invitation stays valid. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | string | — | API | API | Pepper for the quote approval codes. Changing it voids the outstanding codes. |
+
+`PORTAL_AUTH_SECRET` is optional. Without it, the portal's secret is derived from
+`BETTER_AUTH_SECRET`, and changing `BETTER_AUTH_SECRET` also signs the portal out. With Docker
+Compose, set it in the `.env` next to `compose.yaml`. See
+[Portal accounts](./seguranca.mdx#portal-accounts).
 
 With `SSO_DEFAULT_ORGANIZATION`, the sign-in screen asks the API which provider to offer, before
 anyone signs in. The answer carries only the provider's name (`Microsoft`, `Google`, `Okta`... or

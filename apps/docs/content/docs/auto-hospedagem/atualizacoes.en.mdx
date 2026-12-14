@@ -172,6 +172,57 @@ Take a backup first, as always.
   them in the offline search. The minimum version does not need raising: an older desktop ignores the
   new fields and keeps syncing.
 
+#### Separate portal accounts (0166)
+
+The customer portal gets accounts of its own, separate from laboratory accounts. Before, each
+customer had a hidden organization, owned by a portal service account, and portal users were
+members of it. Now each portal person has a portal account, and the laboratory grants it access to
+a customer or to a customer group ([Portal accounts](./seguranca.mdx#portal-accounts)).
+
+Migration 0166 moves every portal user, every customer or group membership and every pending portal
+invitation to the new tables, and moves the portal users' notifications under the laboratory. It
+compares the counts before and after inside the migration and, if any differs, aborts and leaves
+the database as it was.
+
+To see beforehand what will change, run the dry run with the new release's code, before `init`. It
+connects with `DATABASE_OWNER_URL`, runs the pending migrations up to and including this one (the
+earlier ones of the same update too) in a single transaction, prints the numbers and rolls
+everything back: nothing is written.
+
+```bash
+# without Docker Compose: in the new release's checkout, after pnpm install
+pnpm --dir apps/api portal-identity:report
+
+# with Docker Compose: after changing CALIBRA_VERSION and docker compose pull, before up
+docker compose run --rm --no-deps api bun src/cli/portal-identity-report.ts
+```
+
+Add `--json` for JSON output. The report shows the people who become portal users (and how many of
+them are also laboratory staff: those get a separate portal account), the memberships that become
+accesses, the pending invitations and the notifications moved. If it ends in `FAILED`, do not
+upgrade; report the output.
+
+After the upgrade:
+
+- **Every portal user signs in again once**, with their email as before. Their customers,
+  documents and history stay the same. The portal's sign-in page shows a short note (**We updated
+  how you sign in to the portal**) to people who used the portal before.
+- **Invitations already sent keep working:** the same links, the same invitations.
+- **Portal sign-in links** emailed before the upgrade and not yet used stop working. Opening one
+  leads to the sign-in page, with a notice that the link expired or was already used, and the
+  person asks for a new one.
+- **Nothing changes for the laboratory:** no staff member is signed out, and the desktop app is
+  unaffected.
+- **New customers and groups** no longer create any hidden organization.
+- **Portal secret (optional).** Portal sessions and sign-in links are signed with a secret of their
+  own, derived from `BETTER_AUTH_SECRET`, or `PORTAL_AUTH_SECRET` when set
+  ([Configuration reference](./configuracao.mdx#authentication)).
+- **What stays for later.** The old customer organizations, their memberships and the portal
+  service account (`PORTAL_SERVICE_USER_ID`) stay in the database, unused, until a later release
+  removes them. Keep `PORTAL_SERVICE_USER_ID` set until then.
+
+### From 0.3.x to 0.4.0
+
 `init` applies migrations 0125 to 0139 by itself. They are short, except 0138, which converts the
 `reference_standard` value columns from `real` to `double precision` (a brief lock on a small
 table). Before you deploy, check:
