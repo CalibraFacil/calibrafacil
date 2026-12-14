@@ -423,3 +423,59 @@ describe("the bilingual and the Mexican certificates are frozen like the others"
     });
   }
 });
+
+describe("the country and identifiers in the frozen input", () => {
+  const identity = {
+    country: "FR",
+    address: {
+      country: "FR",
+      street: "rue de la Paix",
+      number: "12",
+      city: "Paris",
+      postalCode: "75002",
+    },
+    identifiers: [
+      { scheme: "FR_SIREN", label: "SIREN", display: "732 829 320" },
+    ],
+  };
+
+  it("freezes the lab's and the customer's country and identifiers when given", () => {
+    const base = source();
+    const input = frozen({
+      lab: { ...base.lab, ...identity },
+      customer: {
+        ...base.customer,
+        country: "DE",
+        identifiers: [
+          { scheme: "EU_VAT", label: "USt-IdNr.", display: "DE136695976" },
+        ],
+      },
+    });
+    expect(input.job.lab).toMatchObject(identity);
+    expect(input.job.customer).toMatchObject({
+      country: "DE",
+      identifiers: [
+        { scheme: "EU_VAT", label: "USt-IdNr.", display: "DE136695976" },
+      ],
+    });
+  });
+
+  it("adds no key to an input built from the legacy fields, so its hash is the old one", () => {
+    const input = frozen();
+    for (const key of ["country", "address", "identifiers"]) {
+      expect(input.job.lab).not.toHaveProperty(key);
+    }
+    for (const key of ["country", "identifiers"]) {
+      expect(input.job.customer).not.toHaveProperty(key);
+    }
+    expect(canonicalJson(input)).not.toContain('"identifiers"');
+  });
+
+  it("reads back an old frozen record without the new fields as it is", () => {
+    const stored = JSON.parse(JSON.stringify(frozen()));
+    expect(isCertificateInput(stored)).toBe(true);
+    expect(certificateInputSha256(stored)).toBe(
+      certificateInputSha256(frozen()),
+    );
+  });
+});
