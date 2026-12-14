@@ -15,6 +15,7 @@ import {
   serviceOrderQuoteItem,
 } from "@calibra-facil/db/schema";
 import {
+  COMPOSITE_KEYS_ADDED_AFTER_0118,
   CREATED_AFTER_0118,
   ORGANIZATION_BACKFILL,
   listTenancy,
@@ -441,7 +442,9 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
 
   it("REQ-ORG-3: the registry lists the 29 composite keys of migration 0118", () => {
     const migration0118 = COMPOSITE_KEYS.filter(
-      (key) => !CREATED_AFTER_0118.includes(key.table),
+      (key) =>
+        !CREATED_AFTER_0118.includes(key.table) &&
+        !(key.name in COMPOSITE_KEYS_ADDED_AFTER_0118),
     );
     expect(migration0118).toHaveLength(29);
     expect(new Set(migration0118.map((key) => key.name)).size).toBe(29);
