@@ -53,16 +53,8 @@
       "entry": ["scripts/*.ts", "src/ui-text.generated.ts"]
     },
     "apps/api": {
-      "entry": [
-        "scripts/*.mjs",
-        "src/cli/*.ts",
-        "test/**/*.ts"
-      ],
-      "project": [
-        "src/**/*.{ts,tsx}",
-        "scripts/*.mjs",
-        "test/**/*.ts"
-      ]
+      "entry": ["scripts/*.mjs", "src/cli/*.ts", "test/**/*.ts"],
+      "project": ["src/**/*.{ts,tsx}", "scripts/*.mjs", "test/**/*.ts"]
     },
     "apps/desktop": {
       "entry": ["vite.*.config.ts"],
@@ -134,9 +126,7 @@
       // Unimported, and outside the byte pin of validation/math-engine: the pin's
       // algorithm names src/testing/ as excluded, so removing the directory is a
       // change to the gate's contract.
-      "ignore": [
-        "src/testing/index.ts"
-      ]
+      "ignore": ["src/testing/index.ts"]
     },
     "packages/oxlint-plugin-calibra": {
       // The palette-baseline generator is run by `pnpm baseline:palette`.
