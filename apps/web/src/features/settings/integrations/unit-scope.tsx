@@ -33,7 +33,7 @@ const PROVIDER_NAMES = {
   generic_http: 'HTTP',
 } as const
 
-export function UnitScopeSelect({
+function UnitScopeSelect({
   disabled = false,
   labelId,
   onChange,
