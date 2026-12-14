@@ -56,6 +56,7 @@ type Usage = {
   data: {
     inUse: Array<{
       id: number;
+      publicId: string;
       jobId: string;
       status: string;
       assetName: string | null;
@@ -191,6 +192,7 @@ describe("calibrations using a standard", () => {
     expect(body.data.inUseTotal).toBe(2);
     expect(body.data.issuedCount).toBe(2);
     expect(body.data.inUse[0]).toMatchObject({
+      publicId: expect.any(String),
       jobId: expect.stringMatching(/^CAL-USAGE-/),
       assetName: expect.any(String),
     });
@@ -219,10 +221,16 @@ describe("calibrations using a standard", () => {
 
     expect(res.status).toBe(200);
     const nc: {
-      standard: { id: number; name: string; serialNumber: string } | null;
+      standard: {
+        id: number;
+        publicId: string;
+        name: string;
+        serialNumber: string;
+      } | null;
     } = await res.json();
     expect(nc.standard).toMatchObject({
       id: world.standardA,
+      publicId: expect.any(String),
       name: "Massa padrão A",
     });
   });
