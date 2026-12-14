@@ -49,6 +49,15 @@ covers the big-picture architecture; `CONTRIBUTING.md` covers the contribution f
 - Use `camelCase` for variables/functions, `PascalCase` for components/types.
 - Formatting: Prettier; linting: oxlint. Run `pnpm format` and `pnpm lint` before PRs.
 - `as` type assertions and `useEffect` imports are lint errors — see `CLAUDE.md`.
+- No comments, in any file: code, tests, SQL, config, scripts, styles, Markdown and MDX. No doc
+  comments, no "why" comments, no TODOs, no commented-out code. Explain in names, commit
+  messages, PR descriptions and the docs. Only the toolchain directives listed in
+  `packages/oxlint-plugin-calibra/src/lib/comment-directives.ts` stay (`oxlint-disable-next-line`,
+  `@ts-expect-error`, `@vitest-environment`, `/* @__PURE__ */`, Drizzle's `--> statement-breakpoint`,
+  ...), with no reason after them. `calibra/no-comments` (oxlint) and `pnpm check:comments` (CI)
+  enforce it; `pnpm strip-comments` removes them. The exceptions are permanent: `packages/math-engine`
+  and `validation/`, which are pinned and keep theirs, and the generated `.env.example` files,
+  which document each variable (the descriptions come from the `packages/config` schema).
 
 ## API / Client Architecture Rules
 

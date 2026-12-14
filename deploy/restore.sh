@@ -5,7 +5,49 @@ umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 
-usage() { sed -n '2,/^set -eu/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
+usage() {
+  cat <<'EOF'
+Restore a database dump made by the `backup` profile (or by pg_dump -Fc) into a
+FRESH database, then check the result. See docs/operations/backup-restore.md.
+
+  ./restore.sh [options] DUMP
+
+  DUMP                    a dump file: calibra-<time>.dump, or the .dump.age that
+                          BACKUP_AGE_RECIPIENT produces, or `backups/dumps/latest`.
+
+  --force                 overwrite a database that already has tables (its public
+                          and drizzle schemas are dropped first). Without it the
+                          script refuses and touches nothing.
+  --identity FILE         the age identity (private key) for a .age dump
+                          (default: $BACKUP_AGE_IDENTITY_FILE).
+  --target-url URL        restore into the database at URL, with the psql and
+                          pg_restore on PATH (the owner's connection URL; the
+                          client major must be at least the server's). Default
+                          ($RESTORE_DATABASE_URL, else the compose mode below).
+  --migrate-cmd CMD       run after the restore to prove the schema is current
+                          (default: `pnpm db:migrate` of this checkout).
+  --no-migrate            skip it.
+  --audit-cmd CMD         run to verify the audit-trail hash chains (default:
+                          `pnpm --dir apps/api verify-audit-chain`).
+  --no-audit              skip it.
+  --expect-counts FILE    compare the restored row counts with FILE (lines of
+                          `schema.table|count`, as backup/row-counts.sql prints them).
+  --counts-out FILE       also write the restored row counts to FILE.
+
+Two ways to reach the database:
+
+  Compose mode (no --target-url, run from deploy/ next to compose.yaml): the work
+  is done in the `postgres` service, the API and worker must be stopped, and the
+  follow-up checks run as `docker compose run --rm init` (applies pending
+  migrations, like `pnpm db:migrate`) and the API image's verify-audit-chain.
+
+  Direct mode (--target-url): for a managed PostgreSQL, another host, or the CI
+  drill. CMD runs with DATABASE_URL and DATABASE_OWNER_URL set to the target.
+
+Exit status: 0 restored and every check passed; 1 a step or check failed;
+2 usage error, or a refusal (non-empty database without --force).
+EOF
+}
 say() { printf '==> %s\n' "$*"; }
 fail() {
   printf 'restore: %s\n' "$*" >&2

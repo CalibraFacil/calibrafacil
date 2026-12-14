@@ -21,7 +21,7 @@
 }
 
 (csp_portal) {
-	header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-118SS2s8NjE8iiR1MpULSL9wCFCjV0guMca+5ADrqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: {$FILES_URL}; font-src 'self' data:; connect-src 'self' {$FILES_URL}; frame-src 'none'"
+	header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-Z0DUB6zp9Gp5F0K1Jehji62rrQaFQfY9cYXcpytJJdA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: {$FILES_URL}; font-src 'self' data:; connect-src 'self' {$FILES_URL}; frame-src 'none'"
 }
 
 {$APP_URL} {

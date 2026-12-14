@@ -64,8 +64,8 @@ fan-out, cron and queue sweeps. They run on the named **system path**: `systemDb
 - It connects with `DATABASE_OWNER_URL`, which `DATABASE_RLS_MODE=enforced` (the default) requires: start-up
   refuses to run without it, or with one whose role RLS binds. Only in `shadow` mode (diagnosis) may it be
   unset, and then it IS the application connection, which is the owner ([runbook](../operations/row-level-security.md)).
-- It lives in lib modules, each with a comment saying why the statement cannot name an organization yet
-  and an entry in `apps/api/test/integration/tenant-sql-allowlist.ts`; `calibra/no-raw-db-in-routes`
+- It lives in lib modules, each statement with an entry in
+  `apps/api/test/integration/tenant-sql-allowlist.ts` whose `reason` says why it cannot name an organization yet; `calibra/no-raw-db-in-routes`
   forbids `systemDb` / `getSystemDb` in `apps/api/src/domains/*/routes/**` exactly like `db`, so a route reaches it
   only through a named lib function.
 - Keep it small: a statement that learns the laboratory runs on it, and everything after that runs on
@@ -388,8 +388,8 @@ added or removed without a migration.
   applied per statement: a GLOBAL table (`user`, `session`, `account`, `verification`, `organization`,
   `platform_event_log`, `legal_metrology_regulation`: no policy, `packages/db/src/tenancy.ts`) stays on the plain
   handle (in a lib, never in a route); a TENANT table whose laboratory is known runs in a transaction that names
-  it; a tenant table read BEFORE the laboratory is known is one narrow system-path statement with a why-comment
-  and an allowlist entry. The raw-`db` baseline of the routes is now EMPTY (11 files, 31 references -> 0).
+  it; a tenant table read BEFORE the laboratory is known is one narrow system-path statement with an allowlist
+  entry that gives the reason. The raw-`db` baseline of the routes is now EMPTY (11 files, 31 references -> 0).
   - **Better Auth runs on the system path.** `packages/auth` builds the adapter on `getSystemDb()` (the owner
     connection): Better Auth is the identity layer (sign-in, sessions, accounts, and the organization plugin's
     create / list / set-active / invitations / SSO providers), its statements cannot name one organization per
@@ -398,7 +398,7 @@ added or removed without a migration.
     `forOrg(laboratory)`, `validateLabAccountSetupToken` looks the token up by its own id on the system path (the
     row names the laboratory) and then reads the membership and the pending invitation in that laboratory (so a
     token of laboratory A that points at laboratory B's invitation finds none: `invitation_invalid`).
-    System-path statements of the package, each one row and commented: the sign-in gate by e-mail
+    System-path statements of the package, each one row and on the allowlist: the sign-in gate by e-mail
     (`hasActiveLabMembership`, `hasPendingLabInvitation`), the session's default laboratory
     (`findDefaultActiveOrganizationId`), the portal magic-link sender (pending invitation, existing client
     membership, the laboratory behind a client organization), the CORS check of a portal custom domain, and

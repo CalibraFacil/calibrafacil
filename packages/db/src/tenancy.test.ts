@@ -226,8 +226,8 @@ describe("REQ-ORG-2: organization_id is NOT NULL, RESTRICT, indexed", () => {
     );
     expect(MIGRATION).toContain("changes -> %L -> ''old'' ->> %L");
     const raiseSection = MIGRATION.slice(
-      MIGRATION.indexOf("-- 2. Pre-check"),
-      MIGRATION.indexOf("-- 3. Pre-check"),
+      MIGRATION.lastIndexOf("FOR child IN", raise),
+      raise,
     );
     expect(raiseSection).not.toContain("'job_audit_log', 'job_id'");
     expect(raiseSection).toContain("'job_standard', 'job_id'");

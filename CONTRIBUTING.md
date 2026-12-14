@@ -14,9 +14,14 @@ documentation, and translations of the UI and the docs.
 - **Language.** The product UI is moving to multiple languages, in phases
   ([discussion #416](https://github.com/CalibraFacil/calibrafacil/discussions/416)).
   Brazilian Portuguese stays the default, the source language and the fallback: write new UI
-  strings in pt-BR, and translations follow from them. Code, comments, commit messages and
-  technical docs are in English. Issues and discussions may be written in Portuguese or
-  English.
+  strings in pt-BR, and translations follow from them. Code, commit messages and technical
+  docs are in English. Issues and discussions may be written in Portuguese or English.
+- **No comments.** No file carries comments: explain in names, commit messages, PR
+  descriptions and the docs. Only toolchain directives stay (`oxlint-disable-next-line`,
+  `@ts-expect-error`, ...), with no reason after them; the reason goes in the commit message.
+  `pnpm lint` and `pnpm check:comments` enforce it, and `pnpm strip-comments` removes them.
+  The exceptions are `packages/math-engine` and `validation/`, which are pinned and keep theirs,
+  and the generated `.env.example` files, which document each variable.
 
 ## Getting started
 
@@ -107,9 +112,9 @@ Calibra Fácil produces regulated records. Changes in these areas get a stricter
 
 ## Historical references
 
-Code comments sometimes cite issue or pull-request numbers (for example `#423`) or internal
-design notes. Those refer to the project's tracker before it was open-sourced and are kept
-as historical context; they do not match issues in this repository.
+Older commit messages and docs sometimes cite issue or pull-request numbers (for example
+`#423`) or internal design notes. Those refer to the project's tracker before it was
+open-sourced and are kept as historical context; they do not match issues in this repository.
 
 ## AI-assisted contributions
 

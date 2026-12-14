@@ -94,8 +94,9 @@ What crosses laboratories by design runs on the **system path**: `systemDb` /
 learn the laboratory of a session or a portal host, public-token lookups, notification fan-out
 and the cron and queue sweeps.
 
-- It lives in `lib/` modules, each with a comment saying why the statement cannot name an
-  organization yet, and an entry in `apps/api/test/integration/tenant-sql-allowlist.ts`.
+- It lives in `lib/` modules, each statement with an entry in
+  `apps/api/test/integration/tenant-sql-allowlist.ts` whose `reason` says why it cannot name an
+  organization yet.
 - Keep it small: the statement that learns the laboratory runs on it, and everything after
   that runs on `orgDb(thatLaboratory).transaction(...)`. The portal does exactly this.
 - The `calibra/no-raw-db-in-routes` lint rule forbids `db`, `getDb`, `systemDb` and

@@ -133,12 +133,15 @@ describe("row-level security SQL, generated from the tenancy classification", ()
     expect(committed).not.toBe(withExtra);
   });
 
-  it("REQ-RLS-1: the migration says production does not change until the role split, and is journaled after 0120 with a larger timestamp", () => {
+  it("REQ-RLS-1: the migration leaves production unchanged until the role split (RLS enabled, never forced, every policy addressed to calibra_app), and is journaled after 0120 with a larger timestamp", () => {
     const migration = read(`../drizzle/${MIGRATION}`);
-    const header = migration.slice(0, migration.indexOf(RLS_SQL_BEGIN));
-    expect(header).toMatch(/not FORCE/i);
-    expect(header).toMatch(/owner/i);
-    expect(header).toMatch(/no change|does not change|unchanged/i);
+    expect(migration).toMatch(/ENABLE ROW LEVEL SECURITY/);
+    expect(migration).not.toMatch(/FORCE ROW LEVEL SECURITY/i);
+    const policies = [...migration.matchAll(/CREATE POLICY[\s\S]*?;/g)];
+    expect(policies.length).toBeGreaterThan(0);
+    for (const [policy] of policies) {
+      expect(policy).toMatch(/\bTO calibra_app\b/);
+    }
 
     const journal: unknown = JSON.parse(read("../drizzle/meta/_journal.json"));
     const entries =
@@ -188,15 +191,14 @@ describe("row-level security SQL, generated from the tenancy classification", ()
     );
   });
 
-  it("REQ-RLS-2: the header carries the manual pre-check queries; the role creation names the CREATEROLE fix and never skips silently", () => {
+  it("REQ-RLS-2: the migration's guard runs the owner pre-check itself; the role creation names the CREATEROLE fix and never skips silently", () => {
     const migration = read(`../drizzle/${MIGRATION}`);
-    const header = migration.slice(0, migration.indexOf(RLS_LOCK_TIMEOUT_SQL));
-    expect(header).toContain("select current_user");
-    expect(header).toContain("rolsuper");
-    expect(header).toContain("rolbypassrls");
-    expect(header).toContain("tableowner");
-    expect(header).toContain("DATABASE_RLS_MODE");
-    expect(header).toMatch(/lock timeout/i);
+    expect(migration).toContain(RLS_MIGRATION_GUARD_SQL);
+    expect(RLS_MIGRATION_GUARD_SQL).toContain("current_user");
+    expect(RLS_MIGRATION_GUARD_SQL).toContain("rolsuper");
+    expect(RLS_MIGRATION_GUARD_SQL).toContain("rolbypassrls");
+    expect(RLS_MIGRATION_GUARD_SQL).toContain("c.relowner");
+    expect(RLS_MIGRATION_GUARD_SQL).toContain("Row-level security");
     expect(RLS_ROLE_SQL).toContain("WHEN insufficient_privilege THEN");
     expect(RLS_ROLE_SQL).toContain("CREATE ROLE calibra_app NOLOGIN; once");
     expect(RLS_ROLE_SQL).toContain("IF NOT EXISTS (SELECT 1 FROM pg_roles");
