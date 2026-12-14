@@ -1,5 +1,10 @@
 import { systemDb as ownerDb } from "@calibra-facil/db";
-import { customer, member, user } from "@calibra-facil/db/schema";
+import {
+  customer,
+  customerPortalAccess,
+  portalUser,
+  user,
+} from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 
 import { LAB_ID, numberField } from "./api";
@@ -140,39 +145,66 @@ export function portalUserId(entry: DemoCustomer): string {
   return `portal-${entry.code.toLowerCase()}`;
 }
 
+export async function demoPortalAccessId(
+  entry: DemoCustomer,
+  customerId: number,
+): Promise<number> {
+  const [row] = await ownerDb
+    .select({ id: customerPortalAccess.id })
+    .from(customerPortalAccess)
+    .where(
+      and(
+        eq(customerPortalAccess.portalUserId, portalUserId(entry)),
+        eq(customerPortalAccess.customerId, customerId),
+        eq(customerPortalAccess.status, "active"),
+      ),
+    )
+    .limit(1);
+  if (!row) throw new Error(`Customer ${customerId} has no portal access`);
+  return row.id;
+}
+
 async function ensurePortalUser(
   ctx: SeedContext,
   entry: DemoCustomer,
   customerId: number,
 ): Promise<void> {
-  const [row] = await ownerDb
-    .select({ authOrganizationId: customer.authOrganizationId })
-    .from(customer)
-    .where(eq(customer.id, customerId))
-    .limit(1);
-  if (!row?.authOrganizationId) {
-    throw new Error(`Customer ${customerId} has no portal organization`);
-  }
   const userId = portalUserId(entry);
+  const name = `Responsável da qualidade (${entry.tradeName})`;
+  await ownerDb
+    .insert(portalUser)
+    .values({ id: userId, name, email: entry.email, emailVerified: true })
+    .onConflictDoNothing();
   await ownerDb
     .insert(user)
     .values({
       id: userId,
-      name: `Responsável da qualidade (${entry.tradeName})`,
-      email: entry.email,
+      name,
+      email: `${userId}@portal-actor.invalid`,
       emailVerified: true,
     })
     .onConflictDoNothing();
-  await ownerDb
-    .insert(member)
-    .values({
-      id: `member-${row.authOrganizationId}-${userId}`,
-      organizationId: row.authOrganizationId,
-      userId,
-      role: "client_user",
-      createdAt: ctx.now,
-    })
-    .onConflictDoNothing();
+  const [existing] = await ownerDb
+    .select({ id: customerPortalAccess.id })
+    .from(customerPortalAccess)
+    .where(
+      and(
+        eq(customerPortalAccess.portalUserId, userId),
+        eq(customerPortalAccess.customerId, customerId),
+        eq(customerPortalAccess.status, "active"),
+      ),
+    )
+    .limit(1);
+  if (existing) return;
+  await ownerDb.insert(customerPortalAccess).values({
+    labOrganizationId: LAB_ID,
+    customerId,
+    portalUserId: userId,
+    status: "active",
+    invitedAt: ctx.now,
+    acceptedAt: ctx.now,
+    createdAt: ctx.now,
+  });
 }
 
 export type CustomerIds = Map<string, number>;

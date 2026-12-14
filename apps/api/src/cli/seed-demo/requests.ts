@@ -3,7 +3,6 @@ import { systemDb as ownerDb } from "@calibra-facil/db";
 import {
   calibrationJob,
   calibrationRequest,
-  customer,
   serviceOrder,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -11,7 +10,12 @@ import { and, eq } from "drizzle-orm";
 import { LAB_ID, numberField, recordOf } from "./api";
 import type { SeededAsset } from "./assets";
 import type { SeedContext } from "./context";
-import { DEMO_CUSTOMERS, portalUserId, type CustomerIds } from "./customers";
+import {
+  DEMO_CUSTOMERS,
+  demoPortalAccessId,
+  portalUserId,
+  type CustomerIds,
+} from "./customers";
 import { isCalibratable } from "./job-plan";
 import { DEMO_SERVICES, type ServiceIds } from "./services";
 import { labTimeOnDay } from "./dates";
@@ -137,16 +141,11 @@ export async function seedRequests(
     const customerId = customerIds.get(code);
     if (!entry || !customerId) throw new Error(`Unknown customer ${code}`);
 
-    const [customerRow] = await ownerDb
-      .select({ authOrganizationId: customer.authOrganizationId })
-      .from(customer)
-      .where(eq(customer.id, customerId))
-      .limit(1);
-    if (!customerRow) throw new Error(`Customer ${customerId} vanished`);
-    const portalUser = portalUserId(entry);
-
     const filed = await ctx.api.portalCall(
-      { userId: portalUser, organizationId: customerRow.authOrganizationId },
+      {
+        userId: portalUserId(entry),
+        accessId: await demoPortalAccessId(entry, customerId),
+      },
       "POST",
       "/api/portal/requests",
       {

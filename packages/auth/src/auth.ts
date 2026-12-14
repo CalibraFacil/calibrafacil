@@ -5,17 +5,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import { getDb, getSystemDb } from "@calibra-facil/db";
 import * as schema from "@calibra-facil/db/schema";
-import {
-  and,
-  asc,
-  eq,
-  gt,
-  inArray,
-  isNotNull,
-  isNull,
-  ne,
-  sql,
-} from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -44,7 +34,7 @@ import {
   readEnv,
   readEnvList,
 } from "./auth-env";
-import { PORTAL_ACCESS_ROLES, ac, roles } from "./access";
+import { ac, roles } from "./access";
 import { membershipHooks } from "./membership-hooks";
 import {
   derivePortalSecret,
@@ -1555,6 +1545,13 @@ function buildLabAuth(options: LabAuthOptions = {}) {
   });
 }
 
+export function resolvePortalAuthSecret(): string {
+  return derivePortalSecret(
+    resolveAuthSecret(isProductionRuntime()),
+    readEnv("PORTAL_AUTH_SECRET"),
+  );
+}
+
 function buildPortalAuth() {
   const sharedConfig = createSharedConfig("portal");
   const isProduction = isProductionRuntime();
@@ -1562,10 +1559,7 @@ function buildPortalAuth() {
 
   return betterAuth({
     ...sharedConfig,
-    secret: derivePortalSecret(
-      sharedConfig.secret,
-      readEnv("PORTAL_AUTH_SECRET"),
-    ),
+    secret: resolvePortalAuthSecret(),
     user: {
       modelName: "portalUser",
     },

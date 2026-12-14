@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { systemDb as ownerDb } from "@calibra-facil/db";
+import { resolvePortalAuthSecret } from "@calibra-facil/auth";
 import { portalSession, session } from "@calibra-facil/db/schema";
 import { inArray } from "drizzle-orm";
 
@@ -35,9 +36,13 @@ class SeedApiError extends Error {
   }
 }
 
-function signedCookie(prefix: string, token: string): string {
+function labSecret(): string {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("BETTER_AUTH_SECRET is not set");
+  return secret;
+}
+
+function signedCookie(prefix: string, token: string, secret: string): string {
   const signature = createHmac("sha256", secret).update(token).digest("base64");
   return `${prefix}.session_token=${encodeURIComponent(`${token}.${signature}`)}`;
 }
@@ -64,7 +69,7 @@ export type SeedApi = {
     body?: unknown,
   ): Promise<unknown>;
   portalCall(
-    portal: { userId: string; organizationId: string },
+    portal: { userId: string; accessId: number },
     method: string,
     path: string,
     body?: unknown,
@@ -108,14 +113,14 @@ export async function createSeedApi(): Promise<SeedApi> {
     });
     tokens.push(token);
     if (actor === "owner" || actor === "reviewer" || actor === "technician") {
-      cookies.set(actor, signedCookie(cookiePrefix, token));
+      cookies.set(actor, signedCookie(cookiePrefix, token, labSecret()));
     }
   }
 
   const portalCookies = new Map<string, string>();
   const portalTokens: string[] = [];
-  const portalCookie = async (userId: string, organizationId: string) => {
-    const key = `${userId}@${organizationId}`;
+  const portalCookie = async (userId: string, accessId: number) => {
+    const key = `${userId}@${accessId}`;
     const known = portalCookies.get(key);
     if (known) return known;
     const token = randomBytes(24).toString("base64url");
@@ -124,13 +129,13 @@ export async function createSeedApi(): Promise<SeedApi> {
       id: randomBytes(12).toString("hex"),
       token,
       userId,
-      activeOrganizationId: organizationId,
+      activeAccessId: accessId,
       expiresAt: new Date(now.getTime() + 6 * 3600_000),
       createdAt: now,
       updatedAt: now,
     });
     portalTokens.push(token);
-    const cookie = signedCookie("portal", token);
+    const cookie = signedCookie("portal", token, resolvePortalAuthSecret());
     portalCookies.set(key, cookie);
     return cookie;
   };
@@ -175,7 +180,7 @@ export async function createSeedApi(): Promise<SeedApi> {
       return result.body;
     },
     async portalCall(portal, method, path, body) {
-      const cookie = await portalCookie(portal.userId, portal.organizationId);
+      const cookie = await portalCookie(portal.userId, portal.accessId);
       const result = await send(
         { cookie },
         method,
