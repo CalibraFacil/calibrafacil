@@ -8,10 +8,20 @@ export interface RuleContext {
   /** Absolute path of the file being linted. */
   readonly filename: string;
   /** The linted file's source text (ESLint-compatible `context.sourceCode`). */
-  readonly sourceCode: { readonly text: string };
+  readonly sourceCode: {
+    readonly text: string;
+    getAllComments?(): readonly SourceComment[];
+  };
   /** The options of the rule in the oxlint config (ESLint-compatible). */
   readonly options?: readonly unknown[];
   report(descriptor: { node: unknown; message: string }): void;
+}
+
+interface SourceComment {
+  readonly type: "Line" | "Block" | "Shebang";
+  readonly value: string;
+  readonly start: number;
+  readonly end: number;
 }
 
 type RuleVisitor = (node: unknown) => void;

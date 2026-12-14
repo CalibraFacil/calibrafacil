@@ -14,8 +14,8 @@ function read(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8");
 }
 
-const BEGIN = "-- BEGIN audit hash chain functions (migration 0131)";
-const END = "-- END audit hash chain functions (migration 0131)";
+const BEGIN = "-- BEGIN verbatim: audit_hash_chain_functions";
+const END = "-- END verbatim: audit_hash_chain_functions";
 
 /** The block between the markers, minus the drizzle breakpoints, whitespace-normalized. */
 function chainBlock(text: string): string {

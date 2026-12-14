@@ -28,6 +28,7 @@ import noLiteralQueryKeys from "./rules/no-literal-query-keys.ts";
 import noApiDomainBoundaryViolations from "./rules/no-api-domain-boundary-violations.ts";
 import noConsoleErrorOnServer from "./rules/no-console-error-on-server.ts";
 import noUnlocalizedStrings from "./rules/no-unlocalized-strings.ts";
+import noComments from "./rules/no-comments.ts";
 
 export default {
   meta: {
@@ -52,5 +53,6 @@ export default {
     "no-api-domain-boundary-violations": noApiDomainBoundaryViolations,
     "no-console-error-on-server": noConsoleErrorOnServer,
     "no-unlocalized-strings": noUnlocalizedStrings,
+    "no-comments": noComments,
   },
 };
