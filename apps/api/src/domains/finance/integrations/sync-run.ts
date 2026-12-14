@@ -252,7 +252,13 @@ export async function runIntegrationSync(params: {
     }
 
     const loadedPayloads = await orgDb(params.organizationId).transaction((o) =>
-      loadTargetPayloads(params.organizationId, params.target, params.limit, o),
+      loadTargetPayloads(
+        params.organizationId,
+        params.target,
+        params.limit,
+        o,
+        record.integration.unitId,
+      ),
     );
     const payloads =
       params.target === "catalog_item" && isOmie

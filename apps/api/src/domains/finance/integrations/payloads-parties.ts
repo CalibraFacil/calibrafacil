@@ -7,11 +7,17 @@ import {
   type IntegrationTransporterPayload,
 } from "@calibra-facil/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
+import {
+  customerInUnitCondition,
+  unitScopeCondition,
+  type IntegrationUnitScope,
+} from "./unit-scope";
 
 export async function loadCustomerPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationCustomerPayload[]> {
   const rows = await executor
     .select({
@@ -25,7 +31,12 @@ export async function loadCustomerPayloads(
       updatedAt: customer.updatedAt,
     })
     .from(customer)
-    .where(eq(customer.labOrganizationId, organizationId))
+    .where(
+      and(
+        eq(customer.labOrganizationId, organizationId),
+        customerInUnitCondition(organizationId, customer.id, unitId),
+      ),
+    )
     .limit(limit)
     .orderBy(desc(customer.updatedAt));
   return rows.map((row) => mapCustomerRowToPayload(row, organizationId));
@@ -125,6 +136,7 @@ export async function loadSupplierPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationSupplierPayload[]> {
   const rows = await executor
     .select({
@@ -140,6 +152,7 @@ export async function loadSupplierPayloads(
       and(
         eq(serviceOrder.organizationId, organizationId),
         isNotNull(serviceOrder.thirdPartyName),
+        unitScopeCondition(serviceOrder.unitId, unitId),
       ),
     )
     .orderBy(desc(serviceOrder.updatedAt));
@@ -170,6 +183,7 @@ export async function loadTransporterPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationTransporterPayload[]> {
   const rows = await executor
     .select({
@@ -184,6 +198,7 @@ export async function loadTransporterPayloads(
       and(
         eq(serviceOrder.organizationId, organizationId),
         isNotNull(serviceOrder.carrierName),
+        unitScopeCondition(serviceOrder.unitId, unitId),
       ),
     )
     .orderBy(desc(serviceOrder.updatedAt));

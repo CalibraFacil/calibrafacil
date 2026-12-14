@@ -98,6 +98,7 @@ export async function buildIntegrationOverview(
           record.integration.organizationId,
           target,
           executor,
+          record.integration.unitId,
         ),
         countLinkedTargetRecords(
           record.integration.organizationId,
@@ -265,6 +266,7 @@ export async function previewIntegrationSync(
     params.target,
     Math.min(params.limit, 25),
     executor,
+    params.record.integration.unitId,
   );
   const payloads =
     params.target === "catalog_item" &&

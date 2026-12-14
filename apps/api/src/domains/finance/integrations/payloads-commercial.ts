@@ -24,6 +24,11 @@ import { and, desc, eq, gt, inArray, isNotNull } from "drizzle-orm";
 import { loadBillingDocumentPayloadsForIntegration } from "../finance";
 import { buildPessoaExternalId } from "./payloads-parties";
 import {
+  agreementInUnitCondition,
+  unitScopeCondition,
+  type IntegrationUnitScope,
+} from "./unit-scope";
+import {
   OPEN_JOB_STATUSES,
   CERTIFICATE_ISSUED_JOB_STATUSES,
 } from "@calibra-facil/schemas";
@@ -32,6 +37,7 @@ export async function loadServiceOrderPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationServiceOrderPayload[]> {
   const rows = await executor
     .select({
@@ -60,6 +66,7 @@ export async function loadServiceOrderPayloads(
     .where(
       and(
         eq(calibrationJob.organizationId, organizationId),
+        unitScopeCondition(calibrationJob.unitId, unitId),
         inArray(calibrationJob.status, [
           ...OPEN_JOB_STATUSES,
           ...CERTIFICATE_ISSUED_JOB_STATUSES,
@@ -93,11 +100,13 @@ export async function loadBillingDocumentPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationBillingDocumentPayload[]> {
   return loadBillingDocumentPayloadsForIntegration(
     organizationId,
     limit,
     executor,
+    unitId,
   );
 }
 
@@ -105,6 +114,7 @@ export async function loadPayablePayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationPayablePayload[]> {
   const rows = await executor
     .select({
@@ -131,6 +141,7 @@ export async function loadPayablePayloads(
     .where(
       and(
         eq(serviceOrder.organizationId, organizationId),
+        unitScopeCondition(serviceOrder.unitId, unitId),
         isNotNull(serviceOrder.thirdPartyName),
         isNotNull(serviceOrderExecution.finishedAt),
         gt(serviceOrderExecutionItem.unitCostCents, 0),
@@ -171,6 +182,7 @@ export async function loadCatalogItemPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationCatalogItemPayload[]> {
   const serviceRows = await executor
     .select({
@@ -183,7 +195,12 @@ export async function loadCatalogItemPayloads(
       updatedAt: service.updatedAt,
     })
     .from(service)
-    .where(eq(service.organizationId, organizationId))
+    .where(
+      and(
+        eq(service.organizationId, organizationId),
+        unitScopeCondition(service.unitId, unitId),
+      ),
+    )
     .orderBy(desc(service.updatedAt))
     .limit(limit);
   const materialRows = await executor
@@ -198,7 +215,12 @@ export async function loadCatalogItemPayloads(
       updatedAt: material.updatedAt,
     })
     .from(material)
-    .where(eq(material.organizationId, organizationId))
+    .where(
+      and(
+        eq(material.organizationId, organizationId),
+        unitScopeCondition(material.unitId, unitId),
+      ),
+    )
     .orderBy(desc(material.updatedAt))
     .limit(limit);
   const entries: Array<{
@@ -265,6 +287,7 @@ export async function loadContractPayloads(
   organizationId: string,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ): Promise<IntegrationContractPayload[]> {
   const agreements = await executor
     .select({
@@ -283,6 +306,11 @@ export async function loadContractPayloads(
       and(
         eq(commercialAgreement.organizationId, organizationId),
         eq(commercialAgreement.status, "ACTIVE"),
+        agreementInUnitCondition(
+          organizationId,
+          commercialAgreement.id,
+          unitId,
+        ),
       ),
     )
     .orderBy(desc(commercialAgreement.updatedAt))

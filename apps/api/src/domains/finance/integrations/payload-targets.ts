@@ -28,6 +28,12 @@ import {
   loadSupplierPayloads,
   loadTransporterPayloads,
 } from "./payloads-parties";
+import {
+  agreementInUnitCondition,
+  customerInUnitCondition,
+  unitScopeCondition,
+  type IntegrationUnitScope,
+} from "./unit-scope";
 import { type GenericConnectionRecord } from "./types";
 import {
   OPEN_JOB_STATUSES,
@@ -39,24 +45,30 @@ export async function loadTargetPayloads(
   target: IntegrationSyncTarget,
   limit: number,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ) {
   switch (target) {
     case "catalog_item":
-      return loadCatalogItemPayloads(organizationId, limit, executor);
+      return loadCatalogItemPayloads(organizationId, limit, executor, unitId);
     case "contract":
-      return loadContractPayloads(organizationId, limit, executor);
+      return loadContractPayloads(organizationId, limit, executor, unitId);
     case "customer":
-      return loadCustomerPayloads(organizationId, limit, executor);
+      return loadCustomerPayloads(organizationId, limit, executor, unitId);
     case "supplier":
-      return loadSupplierPayloads(organizationId, limit, executor);
+      return loadSupplierPayloads(organizationId, limit, executor, unitId);
     case "transporter":
-      return loadTransporterPayloads(organizationId, limit, executor);
+      return loadTransporterPayloads(organizationId, limit, executor, unitId);
     case "service_order":
-      return loadServiceOrderPayloads(organizationId, limit, executor);
+      return loadServiceOrderPayloads(organizationId, limit, executor, unitId);
     case "billing_document":
-      return loadBillingDocumentPayloads(organizationId, limit, executor);
+      return loadBillingDocumentPayloads(
+        organizationId,
+        limit,
+        executor,
+        unitId,
+      );
     case "payable":
-      return loadPayablePayloads(organizationId, limit, executor);
+      return loadPayablePayloads(organizationId, limit, executor, unitId);
   }
 }
 
@@ -64,13 +76,19 @@ export async function countLocalTargetRecords(
   organizationId: string,
   target: IntegrationSyncTarget,
   executor: OrgDb,
+  unitId: IntegrationUnitScope,
 ) {
   switch (target) {
     case "catalog_item": {
       const [row] = await executor
         .select({ total: count() })
         .from(service)
-        .where(eq(service.organizationId, organizationId));
+        .where(
+          and(
+            eq(service.organizationId, organizationId),
+            unitScopeCondition(service.unitId, unitId),
+          ),
+        );
       return Number(row?.total ?? 0);
     }
     case "contract": {
@@ -81,6 +99,11 @@ export async function countLocalTargetRecords(
           and(
             eq(commercialAgreement.organizationId, organizationId),
             eq(commercialAgreement.status, "ACTIVE"),
+            agreementInUnitCondition(
+              organizationId,
+              commercialAgreement.id,
+              unitId,
+            ),
           ),
         );
       return Number(row?.total ?? 0);
@@ -89,7 +112,12 @@ export async function countLocalTargetRecords(
       const [row] = await executor
         .select({ total: count() })
         .from(customer)
-        .where(eq(customer.labOrganizationId, organizationId));
+        .where(
+          and(
+            eq(customer.labOrganizationId, organizationId),
+            customerInUnitCondition(organizationId, customer.id, unitId),
+          ),
+        );
       return Number(row?.total ?? 0);
     }
     case "supplier": {
@@ -104,6 +132,7 @@ export async function countLocalTargetRecords(
           and(
             eq(serviceOrder.organizationId, organizationId),
             isNotNull(serviceOrder.thirdPartyName),
+            unitScopeCondition(serviceOrder.unitId, unitId),
           ),
         );
       return new Set(
@@ -130,6 +159,7 @@ export async function countLocalTargetRecords(
           and(
             eq(serviceOrder.organizationId, organizationId),
             isNotNull(serviceOrder.carrierName),
+            unitScopeCondition(serviceOrder.unitId, unitId),
           ),
         );
       return new Set(
@@ -151,6 +181,7 @@ export async function countLocalTargetRecords(
         .where(
           and(
             eq(calibrationJob.organizationId, organizationId),
+            unitScopeCondition(calibrationJob.unitId, unitId),
             inArray(calibrationJob.status, [
               ...OPEN_JOB_STATUSES,
               ...CERTIFICATE_ISSUED_JOB_STATUSES,
@@ -164,6 +195,7 @@ export async function countLocalTargetRecords(
         organizationId,
         500,
         executor,
+        unitId,
       );
       return payloads.length;
     }
@@ -182,6 +214,7 @@ export async function countLocalTargetRecords(
         .where(
           and(
             eq(serviceOrder.organizationId, organizationId),
+            unitScopeCondition(serviceOrder.unitId, unitId),
             isNotNull(serviceOrder.thirdPartyName),
             isNotNull(serviceOrderExecution.finishedAt),
             gt(serviceOrderExecutionItem.unitCostCents, 0),

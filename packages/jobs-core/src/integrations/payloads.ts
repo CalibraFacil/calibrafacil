@@ -8,6 +8,7 @@ export async function loadPayloads(
   organizationId: string,
   target: IntegrationSyncTarget,
   limit: number,
+  unitId: number | null,
 ): Promise<SyncPayload[]> {
   if (target === "customer") {
     const result = await client.query(
@@ -15,10 +16,16 @@ export async function loadPayloads(
             SELECT id, name, tax_id, email, phone, address, created_at, updated_at
             FROM customer
             WHERE lab_organization_id = $1
+              AND (
+                $3::int IS NULL
+                OR EXISTS (SELECT 1 FROM billing_document bd WHERE bd.organization_id = $1 AND bd.customer_id = customer.id AND bd.unit_id = $3)
+                OR EXISTS (SELECT 1 FROM service_order so WHERE so.organization_id = $1 AND so.customer_id = customer.id AND so.unit_id = $3)
+                OR EXISTS (SELECT 1 FROM calibration_job j WHERE j.organization_id = $1 AND j.customer_id = customer.id AND j.unit_id = $3)
+              )
             ORDER BY updated_at DESC
             LIMIT $2
             `,
-      [organizationId, limit],
+      [organizationId, limit, unitId],
     );
 
     return result.rows.map((row) => ({
@@ -61,11 +68,12 @@ export async function loadPayloads(
             LEFT JOIN service s ON cj.service_id = s.id
             LEFT JOIN organization_unit ou ON cj.unit_id = ou.id
             WHERE cj.organization_id = $1
+              AND ($3::int IS NULL OR cj.unit_id = $3)
               AND cj.status IN ('DRAFT', 'IN_PROGRESS', 'REVIEW', 'APPROVED', 'SUPERSEDED')
             ORDER BY cj.updated_at DESC
             LIMIT $2
             `,
-      [organizationId, limit],
+      [organizationId, limit, unitId],
     );
 
     return result.rows.map((row) => ({
@@ -110,13 +118,14 @@ export async function loadPayloads(
         LEFT JOIN service s ON cj.service_id = s.id
         LEFT JOIN organization_unit ou ON cj.unit_id = ou.id
         WHERE cj.organization_id = $1
+          AND ($3::int IS NULL OR cj.unit_id = $3)
           AND cj.status IN ('APPROVED', 'SUPERSEDED')
           AND s.price IS NOT NULL
           AND s.price > 0
         ORDER BY cj.approved_at DESC
         LIMIT $2
         `,
-    [organizationId, limit],
+    [organizationId, limit, unitId],
   );
 
   return result.rows.map((row) => ({
@@ -149,11 +158,22 @@ export async function countLocalTargetRecords(
   client: Client,
   organizationId: string,
   target: IntegrationSyncTarget,
+  unitId: number | null,
 ): Promise<number> {
   if (target === "customer") {
     const result = await client.query(
-      `SELECT COUNT(*)::int AS total FROM customer WHERE lab_organization_id = $1`,
-      [organizationId],
+      `
+            SELECT COUNT(*)::int AS total
+            FROM customer
+            WHERE lab_organization_id = $1
+              AND (
+                $2::int IS NULL
+                OR EXISTS (SELECT 1 FROM billing_document bd WHERE bd.organization_id = $1 AND bd.customer_id = customer.id AND bd.unit_id = $2)
+                OR EXISTS (SELECT 1 FROM service_order so WHERE so.organization_id = $1 AND so.customer_id = customer.id AND so.unit_id = $2)
+                OR EXISTS (SELECT 1 FROM calibration_job j WHERE j.organization_id = $1 AND j.customer_id = customer.id AND j.unit_id = $2)
+              )
+            `,
+      [organizationId, unitId],
     );
     return Number(result.rows[0]?.total ?? 0);
   }
@@ -164,9 +184,10 @@ export async function countLocalTargetRecords(
             SELECT COUNT(*)::int AS total
             FROM calibration_job
             WHERE organization_id = $1
+              AND ($2::int IS NULL OR unit_id = $2)
               AND status IN ('DRAFT', 'IN_PROGRESS', 'REVIEW', 'APPROVED', 'SUPERSEDED')
             `,
-      [organizationId],
+      [organizationId, unitId],
     );
     return Number(result.rows[0]?.total ?? 0);
   }
@@ -177,11 +198,12 @@ export async function countLocalTargetRecords(
         FROM calibration_job cj
         LEFT JOIN service s ON cj.service_id = s.id
         WHERE cj.organization_id = $1
+          AND ($2::int IS NULL OR cj.unit_id = $2)
           AND cj.status IN ('APPROVED', 'SUPERSEDED')
           AND s.price IS NOT NULL
           AND s.price > 0
         `,
-    [organizationId],
+    [organizationId, unitId],
   );
 
   return Number(result.rows[0]?.total ?? 0);
