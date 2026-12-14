@@ -27,7 +27,6 @@ import {
   TabsContent,
 } from '@calibra-facil/ui/tabs'
 import { EmptyState } from '@calibra-facil/ui/empty'
-import { ShortcutHint } from '@calibra-facil/ui/shortcuts'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Separator } from '@calibra-facil/ui/separator'
@@ -35,7 +34,7 @@ import { Spinner } from '@calibra-facil/ui/spinner'
 import { calibraApi } from '@/utils/api'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { notificationKeys } from '@/features/notifications/keys'
-import { INBOX_PATH, INBOX_SHORTCUT_ID } from './inbox-path'
+import { INBOX_PATH } from './inbox-path'
 
 export function NotificationCenter({
   indicator = 'count',
@@ -81,11 +80,6 @@ function ScopedNotificationCenter({
   const unreadCount = enabled ? (count.data?.count ?? 0) : 0
   const notifications = inbox.data?.data ?? []
   const pagination = inbox.data?.pagination
-  const rangeStart = pagination ? (page - 1) * pagination.limit + 1 : 0
-  const rangeEnd = pagination
-    ? Math.min(page * pagination.limit, pagination.total)
-    : 0
-  const rangeTotal = pagination?.total ?? 0
   const refresh = () =>
     queryClient.invalidateQueries({
       queryKey: notificationKeys.organization(organizationKey),
@@ -173,7 +167,7 @@ function ScopedNotificationCenter({
       <PopoverContent
         align="end"
         sideOffset={12}
-        className="flex max-h-[min(44rem,var(--available-height))] w-[min(28rem,calc(100vw-1rem))] gap-0 overflow-hidden rounded-xl p-0 shadow-xl motion-reduce:animate-none"
+        className="flex max-h-[min(44rem,var(--available-height))] w-[min(28rem,calc(100vw-1rem))] gap-0 overflow-hidden rounded-xl p-0 shadow-xl motion-reduce:animate-none [&_[data-current]]:flex [&_[data-current]]:min-h-0 [&_[data-current]]:flex-col"
       >
         <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
           <div className="flex flex-col gap-1">
@@ -326,25 +320,14 @@ function ScopedNotificationCenter({
         </Tabs>
         <Separator />
         <div className="flex shrink-0 items-center justify-between gap-3 bg-muted/30 px-5 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-ms-2"
-              render={<Link to={INBOX_PATH} onClick={() => setIsOpen(false)} />}
-            >
-              {t`Abrir caixa de entrada`}
-              <ShortcutHint id={INBOX_SHORTCUT_ID} />
-            </Button>
-            {pagination && pagination.total > 0 ? (
-              <p
-                role="status"
-                className="text-xs text-muted-foreground tabular-nums max-sm:hidden"
-              >
-                {t`${rangeStart}–${rangeEnd} de ${rangeTotal}`}
-              </p>
-            ) : null}
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ms-2 whitespace-nowrap"
+            render={<Link to={INBOX_PATH} onClick={() => setIsOpen(false)} />}
+          >
+            {t`Abrir caixa de entrada`}
+          </Button>
           <div className="flex gap-1">
             <Button
               variant="ghost"
