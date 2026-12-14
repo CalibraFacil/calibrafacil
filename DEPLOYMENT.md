@@ -243,11 +243,11 @@ lock on a small table). None needs a manual step; what they change is below.
   Remove that setting or set it to `UTC`. (A laboratory's own time zone is not a process or
   database setting: since migration 0149 it is `organization.time_zone`, chosen in Settings →
   Organization, default `America/Sao_Paulo`. The scheduled jobs in `apps/api/src/cron/schedule.ts`
-  run at fixed UTC times and read "today" in each laboratory's zone; since migration 0150 the
-  scheduled e-mails go out at each laboratory's local hour, see _Scheduled jobs_.
-  The same migration turns 21 date-only `timestamp` columns (CAPA, scope, competence, training, PT,
-  request, agreement, installation, warranty and OOT dates) into `date`, keeping the day each row
-  named; the rewrite takes a brief lock on each of those tables.)
+  run at fixed UTC times and read "today" in each laboratory's zone. Migration 0149 also turns 21
+  date-only `timestamp` columns (CAPA, scope, competence, training, PT, request, agreement,
+  installation, warranty and OOT dates) into `date`, keeping the day each row named; the rewrite
+  takes a brief lock on each of those tables. Since migration 0155 the scheduled e-mails go out at
+  each laboratory's local hour, see _Scheduled jobs_.)
 - **Customer-configured URLs** (public-API webhooks, the generic HTTP ERP integration) must be
   `https://` in production and must not resolve to private, loopback or link-local addresses.
   `OUTBOUND_ALLOW_INSECURE_HTTP=true` allows plain http, and `OUTBOUND_ALLOW_PRIVATE_HOSTS` lists the
@@ -753,7 +753,7 @@ hour the laboratory's clock has reached that day: the due and compliance reminde
 client-portal digest at 06:00 (the hours they had in São Paulo, so a Brazilian laboratory sees no
 change; the tick runs at the top of the UTC hour, so a half-hour zone such as India's gets them at
 05:30 and 06:30; the weekly digest goes out on the laboratory's Monday). Each run claims a
-`scheduled_email_run` row keyed by laboratory, recipe and local day (migration 0150) before it sends
+`scheduled_email_run` row keyed by laboratory, recipe and local day (migration 0155) before it sends
 and marks it completed after: a retried or doubled tick never sends twice, a missed tick is caught
 up by the next one the same local day, a skipped daylight-saving hour sends at the next tick and a
 repeated one sends once. A run that fails is released and retried by the next tick of the day; one
