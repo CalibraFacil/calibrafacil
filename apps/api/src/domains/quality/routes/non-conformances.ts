@@ -11,6 +11,8 @@ import {
   calibrationJob,
   ootImpactAssessment,
   ootNotification,
+  referenceStandard,
+  standardRecall,
   user,
 } from "@calibra-facil/db/schema";
 import { notify } from "@calibra-facil/notifications";
@@ -308,6 +310,26 @@ mount(
         resolverName = resolver?.name ?? null;
       }
 
+      const [standard] = await o
+        .select({
+          id: referenceStandard.id,
+          name: referenceStandard.name,
+          serialNumber: referenceStandard.serialNumber,
+          certificateNumber: referenceStandard.certificateNumber,
+        })
+        .from(standardRecall)
+        .innerJoin(
+          referenceStandard,
+          eq(standardRecall.standardId, referenceStandard.id),
+        )
+        .where(
+          and(
+            eq(standardRecall.ncId, nc.id),
+            eq(standardRecall.organizationId, member.organizationId),
+          ),
+        )
+        .limit(1);
+
       const now = new Date();
 
       return {
@@ -317,6 +339,7 @@ mount(
         resolverName,
         capa,
         job,
+        standard: standard ?? null,
         ageDays: Math.ceil(
           (now.getTime() - nc.detectedAt.getTime()) / (1000 * 60 * 60 * 24),
         ),
