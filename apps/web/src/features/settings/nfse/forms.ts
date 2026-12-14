@@ -273,3 +273,34 @@ export function formatNbsCode(code: string): string {
 export function formatRateBps(bps: number): string {
   return `${formatNumberInput(bps / 100)}%`
 }
+
+export type IbsCbsReadiness = {
+  regimeMissing: boolean
+  completeServices: number
+  totalServices: number
+}
+
+export function ibsCbsReadiness(
+  profile: NfseFiscalProfile | null,
+  services: ServiceFiscalCodeRow[],
+): IbsCbsReadiness {
+  const mePp = profile?.simplesOption === 'me_epp'
+  const active = services.filter((row) => row.isActive)
+  const complete = active.filter((row) => {
+    const code = row.code
+    if (!code) return false
+    return Boolean(
+      code.nbsCode &&
+      code.ibsCbsOperationAtLab &&
+      code.ibsCbsOperationOnSite &&
+      code.ibsCbsCst &&
+      code.ibsCbsClassCode &&
+      (!mePp || code.simplesActivityCode),
+    )
+  })
+  return {
+    regimeMissing: mePp && !profile?.ibsCbsSimplesRegime,
+    completeServices: complete.length,
+    totalServices: active.length,
+  }
+}

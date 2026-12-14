@@ -468,8 +468,16 @@ describe('what a note is doing and what unblocks it', () => {
     expect(blockerFix('customer_tax_id_invalid')).toEqual({ kind: 'customer' })
     expect(blockerFix('erp_issues_notes')).toEqual({ kind: 'erp' })
     expect(blockerFix('competence_requires_ibscbs')).toEqual({
-      kind: 'national_issuer',
-      href: 'https://www.nfse.gov.br/EmissorNacional/',
+      kind: 'settings',
+      hash: 'codigos-fiscais',
+    })
+    expect(blockerFix('ibscbs_settings_incomplete')).toEqual({
+      kind: 'settings',
+      hash: 'codigos-fiscais',
+    })
+    expect(blockerFix('ibscbs_simples_regime_missing')).toEqual({
+      kind: 'settings',
+      hash: 'regime-tributario',
     })
     expect(blockerFix('material_lines')).toBeNull()
     expect(blockerFix('a_code_from_a_newer_api')).toBeNull()

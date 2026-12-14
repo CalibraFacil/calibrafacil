@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { ServiceFiscalCodeRow } from '@calibra-facil/contracts'
 
 import {
   formatNationalTaxCode,
@@ -9,6 +10,7 @@ import {
   profileFormFrom,
   serviceCodeFormFrom,
   type NfseProfileForm,
+  ibsCbsReadiness,
 } from './forms'
 
 const SAVED = {
@@ -212,5 +214,54 @@ describe('service fiscal code form', () => {
   it('formats the stored digits back the way the lists write them', () => {
     expect(formatNationalTaxCode('170901')).toBe('17.09.01')
     expect(formatNbsCode('114044200')).toBe('1.1404.42.00')
+  })
+})
+
+type ServiceCode = NonNullable<ServiceFiscalCodeRow['code']>
+
+describe('IBS/CBS readiness for 2027', () => {
+  const code: ServiceCode = {
+    nationalTaxCode: '170901',
+    lc116Item: '17.09',
+    municipalTaxCode: null,
+    nbsCode: '114044200',
+    issRateBps: null,
+    issRetention: 'not_retained',
+    simplesActivityCode: '09',
+    ibsCbsOperationAtLab: '050101',
+    ibsCbsOperationOnSite: '050102',
+    ibsCbsCst: '000',
+    ibsCbsClassCode: '000001',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  }
+  const row = (serviceId: number, overrides: Partial<ServiceCode> | null) => ({
+    serviceId,
+    serviceName: `Serviço ${serviceId}`,
+    isActive: true,
+    code: overrides === null ? null : { ...code, ...overrides },
+  })
+
+  it('counts the active services whose IBS/CBS codes are complete, and asks an ME/EPP for its regime', () => {
+    const services = [
+      row(1, {}),
+      row(2, { ibsCbsOperationOnSite: null }),
+      row(3, null),
+      { ...row(4, {}), isActive: false },
+    ]
+    expect(ibsCbsReadiness(SAVED, services)).toEqual({
+      regimeMissing: false,
+      completeServices: 1,
+      totalServices: 3,
+    })
+    expect(
+      ibsCbsReadiness({ ...SAVED, ibsCbsSimplesRegime: null }, services)
+        .regimeMissing,
+    ).toBe(true)
+    expect(
+      ibsCbsReadiness(
+        { ...SAVED, simplesOption: 'mei', ibsCbsSimplesRegime: null },
+        [row(1, { simplesActivityCode: null })],
+      ),
+    ).toEqual({ regimeMissing: false, completeServices: 1, totalServices: 1 })
   })
 })

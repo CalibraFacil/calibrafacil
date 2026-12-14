@@ -11,6 +11,8 @@ import { StatusLabel } from '@calibra-facil/ui/status-badge'
 
 import { PropertiesList, Property } from '@/components/record/properties-list'
 
+import { ibsCbsReadiness } from './forms'
+
 const BLOCKER_SECTION: Record<string, string> = {
   profile_missing: 'identificacao-fiscal',
   certificate_missing: 'certificado-digital',
@@ -46,6 +48,10 @@ export function NfseReadiness({
   const validUntil = certificate
     ? formatInstant(certificate.validUntil, 'date')
     : ''
+  const ibsCbs = ibsCbsReadiness(profile, services ?? [])
+  const ibsCbsComplete = ibsCbs.completeServices
+  const ibsCbsReady =
+    !ibsCbs.regimeMissing && ibsCbs.completeServices === ibsCbs.totalServices
   const expiring = certificate
     ? certificateExpiresSoon(certificate.validUntil, now)
     : false
@@ -121,6 +127,30 @@ export function NfseReadiness({
               0: 'Nenhum serviço ativo',
               one: `${coded} de # serviço ativo`,
               other: `${coded} de # serviços ativos`,
+            })}
+          </a>
+        </Property>
+        <Property
+          label={t`IBS e CBS (notas de 2027)`}
+          detail={
+            ibsCbsReady
+              ? undefined
+              : ibsCbs.regimeMissing
+                ? t`Falta escolher como o IBS e a CBS são pagos, no regime tributário.`
+                : t`Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui.`
+          }
+          detailTone={ibsCbsReady ? undefined : 'warning'}
+        >
+          <a
+            href={
+              ibsCbs.regimeMissing ? '#regime-tributario' : '#codigos-fiscais'
+            }
+            className="rounded-sm text-link tabular-nums outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {plural(ibsCbs.totalServices, {
+              0: 'Nenhum serviço ativo',
+              one: `${ibsCbsComplete} de # serviço com IBS e CBS completos`,
+              other: `${ibsCbsComplete} de # serviços com IBS e CBS completos`,
             })}
           </a>
         </Property>
