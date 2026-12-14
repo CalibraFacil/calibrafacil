@@ -10,7 +10,7 @@ import { mount } from "../../../lib/endpoint-mount";
 import { HTTPException } from "hono/http-exception";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne } from "drizzle-orm";
 import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
 import { enqueueBackgroundJob } from "../../../lib/background-jobs";
 import {
@@ -21,7 +21,6 @@ import {
   unprocessable,
 } from "../../../lib/domain-errors";
 import {
-  findOtherActiveFinancialErp,
   requireLabContaAzulIntegration,
   requireLabIntegration,
 } from "../integrations/integration-access";
@@ -29,6 +28,17 @@ import { dispatchOmieSync } from "../integrations/omie-scheduled";
 import { createOmieAdapterForRecord } from "../integrations/omie-push";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
+import type { OrgDb } from "@calibra-facil/db/for-org";
+import {
+  buildCompanyCheck,
+  buildUnitCoverage,
+  listIntegrationLabUnits,
+} from "../integrations/unit-coverage";
+import {
+  lockFinancialErpScopes,
+  refuseOverlappingFinancialErp,
+  requireIntegrationUnit,
+} from "../integrations/unit-scope";
 import {
   integrationEventLog,
   integrationObjectLink,
@@ -36,6 +46,7 @@ import {
   integrationSyncItem,
   integrationSyncRun,
   organizationIntegration,
+  organizationUnit,
   integrationConnection,
   member as memberTable,
   organization as organizationTable,
@@ -256,6 +267,22 @@ async function resolveContaAzulOAuthCallbackContext(state: {
 async function buildListPayload(organizationId: string) {
   return orgDb(organizationId).transaction(async (o) => {
     const integrations = await listOrganizationIntegrations(organizationId, o);
+    const units = await listIntegrationLabUnits(o, organizationId);
+    const unitNames = new Map(units.map((unit) => [unit.id, unit.name]));
+    const scoped = integrations.map((integration) => ({
+      id: integration.id,
+      name: integration.name,
+      provider: integration.provider,
+      status: integration.status,
+      unitId: integration.unitId,
+      updatedAt: integration.updatedAt,
+      config: integration.connection?.config
+        ? normalizeFinancialErpConnectionConfig(
+            integration.provider,
+            integration.connection.config,
+          )
+        : null,
+    }));
 
     const data = await Promise.all(
       integrations.map(async (integration) => {
@@ -311,12 +338,26 @@ async function buildListPayload(organizationId: string) {
               },
             };
 
+        const scope = scoped.find((entry) => entry.id === integration.id);
         return {
           id: integration.id,
           type: integration.type,
           provider: integration.provider,
           name: integration.name,
           status: integration.status,
+          unitId: integration.unitId,
+          unitName:
+            integration.unitId === null
+              ? null
+              : (unitNames.get(integration.unitId) ??
+                (await loadUnitName(o, organizationId, integration.unitId))),
+          companyCheck: scope
+            ? buildCompanyCheck(scope, units)
+            : {
+                status: "unavailable" as const,
+                accountCnpj: null,
+                units: [],
+              },
           lastValidatedAt: integration.lastValidatedAt,
           lastValidationError: integration.lastValidationError,
           createdAt: integration.createdAt,
@@ -338,8 +379,26 @@ async function buildListPayload(organizationId: string) {
       }),
     );
 
-    return { data };
+    return { data, units: buildUnitCoverage(units, scoped) };
   });
+}
+
+async function loadUnitName(
+  o: Pick<OrgDb, "select">,
+  organizationId: string,
+  unitId: number,
+) {
+  const [unit] = await o
+    .select({ name: organizationUnit.name })
+    .from(organizationUnit)
+    .where(
+      and(
+        eq(organizationUnit.id, unitId),
+        eq(organizationUnit.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+  return unit?.name ?? null;
 }
 
 export async function dispatchSyncRun(params: {
@@ -452,6 +511,7 @@ export async function dispatchSyncRun(params: {
 
 async function upsertContaAzulConnection(params: {
   organizationId: string;
+  unitId: number | null;
   actorUserId: string;
   tokenBundle: ReturnType<typeof parseContaAzulTokenBundle>;
   env: IntegrationsBindings;
@@ -465,9 +525,7 @@ async function upsertContaAzulConnection(params: {
     params.organizationId,
     { userId: params.actorUserId, ipAddress: null },
     async ({ o, tx }) => {
-      await tx.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended(${`integration:conta_azul:${params.organizationId}`}, 0))`,
-      );
+      await lockFinancialErpScopes(tx, params.organizationId);
 
       const [existingRow] = await o
         .select({
@@ -484,9 +542,20 @@ async function upsertContaAzulConnection(params: {
             eq(organizationIntegration.organizationId, params.organizationId),
             eq(organizationIntegration.type, "financial_erp"),
             eq(organizationIntegration.provider, "conta_azul"),
+            params.unitId === null
+              ? isNull(organizationIntegration.unitId)
+              : eq(organizationIntegration.unitId, params.unitId),
           ),
         )
         .limit(1);
+      await refuseOverlappingFinancialErp(
+        {
+          organizationId: params.organizationId,
+          unitId: params.unitId,
+          exceptIntegrationId: existingRow?.integration.id ?? null,
+        },
+        o,
+      );
       const existing = existingRow
         ? { ...existingRow.integration, connection: existingRow.connection }
         : undefined;
@@ -527,6 +596,7 @@ async function upsertContaAzulConnection(params: {
         await o.insert(organizationIntegration).values({
           id: integrationId,
           organizationId: params.organizationId,
+          unitId: params.unitId,
           type: "financial_erp",
           provider: "conta_azul",
           name: "Conta Azul",
@@ -584,19 +654,41 @@ function decryptContaAzulTokenBundle(params: {
   );
 }
 
-async function refuseWhileOmieActive(organizationId: string) {
-  const omie = await orgDb(organizationId).transaction((o) =>
-    findOtherActiveFinancialErp(
-      { organizationId, exceptIntegrationId: null, provider: "omie" },
+async function refuseScopeTaken(params: {
+  organizationId: string;
+  unitId: number | null;
+  provider: "conta_azul" | "generic_http";
+}) {
+  await orgDb(params.organizationId).transaction(async (o) => {
+    const [sameScope] =
+      params.provider === "conta_azul"
+        ? await o
+            .select({ id: organizationIntegration.id })
+            .from(organizationIntegration)
+            .where(
+              and(
+                eq(
+                  organizationIntegration.organizationId,
+                  params.organizationId,
+                ),
+                eq(organizationIntegration.type, "financial_erp"),
+                eq(organizationIntegration.provider, "conta_azul"),
+                params.unitId === null
+                  ? isNull(organizationIntegration.unitId)
+                  : eq(organizationIntegration.unitId, params.unitId),
+              ),
+            )
+            .limit(1)
+        : [];
+    await refuseOverlappingFinancialErp(
+      {
+        organizationId: params.organizationId,
+        unitId: params.unitId,
+        exceptIntegrationId: sameScope?.id ?? null,
+      },
       o,
-    ),
-  );
-  if (omie) {
-    throw conflict(
-      "integration_erp_already_active",
-      "Desative o Omie antes de conectar outro ERP financeiro: o Omie não fica ativo junto com outro.",
     );
-  }
+  });
 }
 
 const adminOnly = [
@@ -794,7 +886,11 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const input = body;
-    await refuseWhileOmieActive(member.organizationId);
+    await refuseScopeTaken({
+      organizationId: member.organizationId,
+      unitId: input.unitId,
+      provider: "conta_azul",
+    });
     let config: Awaited<ReturnType<typeof requireContaAzulOAuthConfig>>;
     let authorization: Awaited<
       ReturnType<typeof buildContaAzulAuthorizationUrl>
@@ -811,6 +907,7 @@ mount(
         userId: session.user.id,
         sessionId: session.session.id,
         returnTo: input.returnTo,
+        unitId: input.unitId,
       });
     } catch (error) {
       if (error instanceof ContaAzulAppMissingError) {
@@ -858,7 +955,11 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const input = body;
-    await refuseWhileOmieActive(member.organizationId);
+    await refuseScopeTaken({
+      organizationId: member.organizationId,
+      unitId: input.unitId,
+      provider: "generic_http",
+    });
     const config = buildGenericConnectionConfig(input);
     const mappingIssues = validateIntegrationMappings(config.mappings);
 
@@ -872,10 +973,20 @@ mount(
     const integrationId = crypto.randomUUID();
     const connectionId = crypto.randomUUID();
 
-    await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
+    await withOrg(member.organizationId, requestActor(c), async ({ o, tx }) => {
+      await lockFinancialErpScopes(tx, member.organizationId);
+      await refuseOverlappingFinancialErp(
+        {
+          organizationId: member.organizationId,
+          unitId: input.unitId,
+          exceptIntegrationId: null,
+        },
+        o,
+      );
       await o.insert(organizationIntegration).values({
         id: integrationId,
         organizationId: member.organizationId,
+        unitId: input.unitId,
         type: "financial_erp",
         provider: "generic_http",
         name: input.name,
@@ -2030,27 +2141,18 @@ mount(
       );
     }
 
-    if (input.enabled && record.integration.status !== "ACTIVE") {
-      const other = await orgDb(member.organizationId).transaction((o) =>
-        findOtherActiveFinancialErp(
+    await withOrg(member.organizationId, requestActor(c), async ({ o, tx }) => {
+      if (input.enabled && record.integration.status !== "ACTIVE") {
+        await lockFinancialErpScopes(tx, member.organizationId);
+        await refuseOverlappingFinancialErp(
           {
             organizationId: member.organizationId,
+            unitId: record.integration.unitId,
             exceptIntegrationId: id,
-            provider:
-              record.integration.provider === "omie" ? undefined : "omie",
           },
           o,
-        ),
-      );
-      if (other) {
-        throw conflict(
-          "integration_erp_already_active",
-          `Desative a integração ${other.name} antes de ativar esta: o Omie não fica ativo junto com outro ERP financeiro.`,
         );
       }
-    }
-
-    await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
       await o
         .update(organizationIntegration)
         .set({
@@ -2079,6 +2181,123 @@ mount(
         o,
       );
     });
+
+    return await buildListPayload(member.organizationId);
+  },
+);
+
+mount(
+  integrationsRouter,
+  "/api/integrations",
+  integrationEndpoints.setUnit,
+  adminOnly,
+  async (c, { params, body }) => {
+    const member = c.get("member");
+    const session = c.get("session");
+    const id = params.id;
+    const record = await requireLabIntegration(member.organizationId, id);
+    const unitId = body.unitId;
+
+    if (record.integration.unitId !== unitId) {
+      await withOrg(
+        member.organizationId,
+        requestActor(c),
+        async ({ o, tx }) => {
+          await lockFinancialErpScopes(tx, member.organizationId);
+          const unit = await requireIntegrationUnit(
+            o,
+            member.organizationId,
+            unitId,
+          );
+          if (record.integration.provider !== "generic_http") {
+            const [sibling] = await o
+              .select({ id: organizationIntegration.id })
+              .from(organizationIntegration)
+              .where(
+                and(
+                  eq(
+                    organizationIntegration.organizationId,
+                    member.organizationId,
+                  ),
+                  eq(
+                    organizationIntegration.provider,
+                    record.integration.provider,
+                  ),
+                  ne(organizationIntegration.id, id),
+                  unitId === null
+                    ? isNull(organizationIntegration.unitId)
+                    : eq(organizationIntegration.unitId, unitId),
+                ),
+              )
+              .limit(1);
+            if (sibling) {
+              throw conflict(
+                "integration_erp_already_active",
+                `Já existe outra integração ${record.integration.name} para ${unit ? `a unidade ${unit.name}` : "todas as unidades"}. Reconecte aquela em vez de mover esta.`,
+              );
+            }
+          }
+          if (record.integration.status === "ACTIVE") {
+            await refuseOverlappingFinancialErp(
+              {
+                organizationId: member.organizationId,
+                unitId,
+                exceptIntegrationId: id,
+              },
+              o,
+            );
+          }
+          await o
+            .update(organizationIntegration)
+            .set({
+              unitId,
+              updatedBy: session.user.id,
+              updatedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(organizationIntegration.id, id),
+                eq(
+                  organizationIntegration.organizationId,
+                  member.organizationId,
+                ),
+              ),
+            );
+          const message = unit
+            ? `Integração limitada à unidade ${unit.name}`
+            : "Integração vale para todas as unidades";
+          await writeIntegrationEvent(
+            {
+              integrationId: id,
+              organizationId: member.organizationId,
+              level: "info",
+              event: "integration.unit_changed",
+              message,
+              details: {
+                previousUnitId: record.integration.unitId,
+                unitId,
+              },
+            },
+            o,
+          );
+          await writeOrganizationIntegrationEvent(
+            {
+              organizationId: member.organizationId,
+              actorUserId: session.user.id,
+              actorMemberId: member.id,
+              action: "integration.unit_changed",
+              entityId: id,
+              details: {
+                provider: record.integration.provider,
+                previousUnitId: record.integration.unitId,
+                unitId,
+              },
+            },
+            o,
+          );
+        },
+      );
+    }
 
     return await buildListPayload(member.organizationId);
   },
@@ -2399,12 +2618,27 @@ integrationsRouter.get(
       }
       throw error;
     }
-    const connection = await upsertContaAzulConnection({
-      organizationId: callbackContext.organizationId,
-      actorUserId: callbackContext.userId,
-      tokenBundle,
-      env: c.env,
-    });
+    let connection: Awaited<ReturnType<typeof upsertContaAzulConnection>>;
+    try {
+      connection = await upsertContaAzulConnection({
+        organizationId: callbackContext.organizationId,
+        unitId: state.unitId,
+        actorUserId: callbackContext.userId,
+        tokenBundle,
+        env: c.env,
+      });
+    } catch (error) {
+      if (
+        error instanceof DomainError &&
+        (error.code === "integration_erp_already_active" ||
+          error.code === "integration_unit_invalid")
+      ) {
+        return c.redirect(
+          buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "scope_taken"),
+        );
+      }
+      throw error;
+    }
 
     await orgDb(callbackContext.organizationId).transaction((o) =>
       writeIntegrationEvent(

@@ -36,6 +36,7 @@ export interface ContaAzulOAuthStatePayload {
   issuedAt: number;
   nonce: string;
   returnTo: string | null;
+  unitId: number | null;
 }
 
 export interface ContaAzulTokenBundle {
@@ -331,7 +332,10 @@ function isStatePayload(value: unknown): value is ContaAzulOAuthStatePayload {
     typeof record.sessionId === "string" &&
     typeof record.issuedAt === "number" &&
     typeof record.nonce === "string" &&
-    (record.returnTo === null || typeof record.returnTo === "string")
+    (record.returnTo === null || typeof record.returnTo === "string") &&
+    (record.unitId === undefined ||
+      record.unitId === null ||
+      (typeof record.unitId === "number" && Number.isInteger(record.unitId)))
   );
 }
 
@@ -347,6 +351,7 @@ async function createContaAzulOAuthState(params: {
   sessionId: string;
   stateSecret: string;
   returnTo?: string | null;
+  unitId?: number | null;
   now?: Date;
 }): Promise<string> {
   const payload: ContaAzulOAuthStatePayload = {
@@ -356,6 +361,7 @@ async function createContaAzulOAuthState(params: {
     issuedAt: (params.now ?? new Date()).getTime(),
     nonce: randomStateNonce(),
     returnTo: params.returnTo ?? null,
+    unitId: params.unitId ?? null,
   };
   const encodedPayload = encodeJson({
     version: STATE_VERSION,
@@ -398,7 +404,10 @@ export async function verifyContaAzulOAuthState(params: {
     throw new Error("Estado OAuth inválido");
   }
 
-  const payload = envelope.payload;
+  const payload = {
+    ...envelope.payload,
+    unitId: envelope.payload.unitId ?? null,
+  };
   if (
     (params.expectedOrganizationId !== undefined &&
       payload.organizationId !== params.expectedOrganizationId) ||
@@ -425,6 +434,7 @@ export async function buildContaAzulAuthorizationUrl(params: {
   userId: string;
   sessionId: string;
   returnTo?: string | null;
+  unitId?: number | null;
   now?: Date;
 }) {
   const state = await createContaAzulOAuthState({
@@ -433,6 +443,7 @@ export async function buildContaAzulAuthorizationUrl(params: {
     sessionId: params.sessionId,
     stateSecret: params.config.stateSecret,
     returnTo: params.returnTo,
+    unitId: params.unitId,
     now: params.now,
   });
   const url = new URL(CONTA_AZUL_AUTHORIZATION_URL);

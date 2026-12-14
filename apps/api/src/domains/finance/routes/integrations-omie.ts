@@ -8,7 +8,7 @@ import {
 import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
 import { normalizeOmieConnectionConfig } from "@calibra-facil/shared";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { isDatabaseError } from "../../../lib/db-errors";
 import {
   conflict,
@@ -28,7 +28,6 @@ import {
 import { requestActor } from "../../../middleware/request-actor";
 import { createRouter } from "../../../server/router";
 import { encryptIntegrationSecret } from "../integrations/credentials";
-import { findOtherActiveFinancialErp } from "../integrations/integration-access";
 import { pollOmieReceivables } from "../integrations/omie-billing-poll";
 import { isOmieApiError } from "../integrations/omie-client";
 import {
@@ -44,6 +43,15 @@ import {
   writeOrganizationIntegrationEvent,
 } from "../integrations/records";
 import type { IntegrationsBindings } from "../integrations/conta-azul-route";
+import {
+  buildCompanyCheck,
+  companyMismatchMessage,
+  listIntegrationLabUnits,
+} from "../integrations/unit-coverage";
+import {
+  lockFinancialErpScopes,
+  refuseOverlappingFinancialErp,
+} from "../integrations/unit-scope";
 
 export const omieIntegrationsRouter = createRouter<{
   Variables: AuthVariables;
@@ -98,8 +106,13 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const organizationId = member.organizationId;
+    const unitId = body.unitId;
+    const sameScope =
+      unitId === null
+        ? isNull(organizationIntegration.unitId)
+        : eq(organizationIntegration.unitId, unitId);
 
-    const existingId = await orgDb(organizationId).transaction(async (o) => {
+    await orgDb(organizationId).transaction(async (o) => {
       const [row] = await o
         .select({ id: organizationIntegration.id })
         .from(organizationIntegration)
@@ -108,23 +121,15 @@ mount(
             eq(organizationIntegration.organizationId, organizationId),
             eq(organizationIntegration.type, "financial_erp"),
             eq(organizationIntegration.provider, "omie"),
+            sameScope,
           ),
         )
         .limit(1);
-      return row?.id ?? null;
-    });
-    const other = await orgDb(organizationId).transaction((o) =>
-      findOtherActiveFinancialErp(
-        { organizationId, exceptIntegrationId: existingId },
+      await refuseOverlappingFinancialErp(
+        { organizationId, unitId, exceptIntegrationId: row?.id ?? null },
         o,
-      ),
-    );
-    if (other) {
-      throw conflict(
-        "integration_erp_already_active",
-        `Desative a integração ${other.name} antes de conectar o Omie: o Omie não fica ativo junto com outro ERP financeiro.`,
       );
-    }
+    });
 
     let company: Awaited<ReturnType<typeof checkOmieCredentials>>;
     try {
@@ -142,9 +147,7 @@ mount(
       organizationId,
       requestActor(c),
       async ({ o, tx }) => {
-        await tx.execute(
-          sql`SELECT pg_advisory_xact_lock(hashtextextended(${`integration:omie:${organizationId}`}, 0))`,
-        );
+        await lockFinancialErpScopes(tx, organizationId);
         const [existing] = await o
           .select({
             integration: organizationIntegration,
@@ -160,9 +163,18 @@ mount(
               eq(organizationIntegration.organizationId, organizationId),
               eq(organizationIntegration.type, "financial_erp"),
               eq(organizationIntegration.provider, "omie"),
+              sameScope,
             ),
           )
           .limit(1);
+        await refuseOverlappingFinancialErp(
+          {
+            organizationId,
+            unitId,
+            exceptIntegrationId: existing?.integration.id ?? null,
+          },
+          o,
+        );
 
         const previous = existing?.connection
           ? normalizeOmieConnectionConfig(existing.connection.config)
@@ -205,6 +217,7 @@ mount(
           await o.insert(organizationIntegration).values({
             id,
             organizationId,
+            unitId,
             type: "financial_erp",
             provider: "omie",
             name: "Omie",
@@ -268,6 +281,33 @@ mount(
           },
           o,
         );
+        const companyCheck = buildCompanyCheck(
+          {
+            provider: "omie",
+            unitId,
+            config,
+          },
+          await listIntegrationLabUnits(o, organizationId),
+        );
+        if (companyCheck.status === "mismatch") {
+          await writeIntegrationEvent(
+            {
+              integrationId: id,
+              organizationId,
+              level: "warning",
+              event: "integration.company_mismatch",
+              message: companyMismatchMessage(companyCheck),
+              details: {
+                provider: "omie",
+                accountCnpj: companyCheck.accountCnpj,
+                unitIds: companyCheck.units
+                  .filter((unit) => unit.matches === false)
+                  .map((unit) => unit.unitId),
+              },
+            },
+            o,
+          );
+        }
         return id;
       },
     );

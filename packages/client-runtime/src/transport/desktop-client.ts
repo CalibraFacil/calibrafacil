@@ -359,7 +359,7 @@ export function createDesktopApiClient(
     integrations: {
       ...stubs.integrations,
       async list() {
-        return { data: [] };
+        return { data: [], units: [] };
       },
     },
     materials: {
