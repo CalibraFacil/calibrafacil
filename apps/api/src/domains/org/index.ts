@@ -1,9 +1,6 @@
 export { cleanupExpiredAuthRecords } from "./auth-maintenance";
 export { provisionLabAccount } from "./lab-provisioning";
-export {
-  getPortalBaseUrlForClientOrganization,
-  resolveLabOrganizationIdByPortalHostname,
-} from "./portal-domains";
+export { resolveLabOrganizationIdByPortalHostname } from "./portal-domains";
 export { reverifyPortalDomains } from "./portal-domain-reverify";
 export { runRecordsPurge } from "./records-purge";
 export { softDeleteLabOrganization } from "./records-retention";

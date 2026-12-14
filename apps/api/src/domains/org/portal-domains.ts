@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { systemDb } from "@calibra-facil/db";
-import { customer, organizationCustomDomain } from "@calibra-facil/db/schema";
+import { organizationCustomDomain } from "@calibra-facil/db/schema";
 import { isLocalHostname, normalizeHostname } from "@calibra-facil/shared";
 import { and, eq, ne } from "drizzle-orm";
 import {
@@ -78,20 +78,6 @@ export async function getPortalBaseUrlForLabOrganization(
   }
 
   return defaultPortalBaseUrl();
-}
-
-export async function getPortalBaseUrlForClientOrganization(
-  authOrganizationId: string,
-): Promise<string> {
-  const linkedCustomer = await systemDb.query.customer.findFirst({
-    where: eq(customer.authOrganizationId, authOrganizationId),
-  });
-
-  if (!linkedCustomer) {
-    return getPortalBaseUrlForLabOrganization(authOrganizationId);
-  }
-
-  return getPortalBaseUrlForLabOrganization(linkedCustomer.labOrganizationId);
 }
 
 export async function resolveLabOrganizationIdByPortalHostname(

@@ -1,45 +1,24 @@
 import { createRouter } from "../../../server/router";
-import { uniqueSlug } from "../unique-slug";
 import { customerGroupEndpoints } from "@calibra-facil/contracts";
-import {
-  customer,
-  customerGroup,
-  invitation,
-  member,
-  user,
-} from "@calibra-facil/db/schema";
-import {
-  PORTAL_MANAGEABLE_MEMBER_ROLES,
-  PORTAL_VISIBLE_MEMBER_ROLES,
-  isPortalManageableMemberRole,
-} from "@calibra-facil/auth/access";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { customer, customerGroup } from "@calibra-facil/db/schema";
+import {} from "@calibra-facil/auth/access";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { type AuthVariables } from "../../../middleware/permission";
-import {
-  cancelPortalInvitationAsService,
-  createClientOrganizationAsServiceOwner,
-  createPortalInvitationAsService,
-  removePortalMemberAsService,
-} from "../portal-service-account";
 import { requireGroupRouteId, requireLabGroup } from "../customer-group-access";
 import {
-  DomainError,
-  forbidden,
-  invalid,
-  notFound,
-} from "../../../lib/domain-errors";
+  cancelPortalInvitation,
+  invitePortalUser,
+  listPortalInvitations,
+  listPortalMembers,
+  revokePortalAccess,
+} from "../portal-access-admin";
+import { DomainError, notFound } from "../../../lib/domain-errors";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { reportServerError } from "../../../lib/observability";
 import { fleetDueCountsByCustomer } from "../../assets";
-import { toRecord } from "@calibra-facil/shared/record";
-
-function getStringProperty(value: unknown, key: string) {
-  const property = toRecord(value)[key];
-  return typeof property === "string" ? property : undefined;
-}
 
 const PREFIX = "/api/customer-groups";
 
@@ -54,19 +33,6 @@ mount(
   async (c, { body: input }) => {
     const memberData = c.get("member");
 
-    const orgResult = await createClientOrganizationAsServiceOwner({
-      name: input.name,
-      slug: `grupo-${uniqueSlug(input.name, 40)}`,
-    });
-
-    if (!orgResult?.id) {
-      throw new DomainError({
-        code: "customer_group_create_failed",
-        status: 500,
-        message: "Falha ao criar organizacao do grupo",
-      });
-    }
-
     const [newGroup] = await withOrg(
       memberData.organizationId,
       requestActor(c),
@@ -75,7 +41,6 @@ mount(
           .insert(customerGroup)
           .values({
             name: input.name,
-            authOrganizationId: orgResult.id,
             labOrganizationId: memberData.organizationId,
           })
           .returning(),
@@ -92,12 +57,13 @@ mount(
     let invitationId: string | null = null;
     if (input.email && input.email.trim() !== "") {
       try {
-        const inviteResult = await createPortalInvitationAsService({
+        const inviteResult = await invitePortalUser({
+          labOrganizationId: memberData.organizationId,
+          target: { customerGroupId: newGroup.id },
           email: input.email,
-          role: PORTAL_MANAGEABLE_MEMBER_ROLES[0],
-          organizationId: orgResult.id,
+          invitedByUserId: memberData.userId,
         });
-        invitationId = inviteResult?.id ?? null;
+        invitationId = inviteResult.id;
       } catch (inviteError) {
         reportServerError(inviteError, {
           surface: "customer-groups",
@@ -304,29 +270,9 @@ mount(
   async (c, { params }) => {
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const members = await orgDb(group.authOrganizationId).transaction((o) =>
-      o
-        .select({
-          id: member.id,
-          userId: member.userId,
-          role: member.role,
-          createdAt: member.createdAt,
-          userName: user.name,
-          userEmail: user.email,
-          userImage: user.image,
-        })
-        .from(member)
-        .innerJoin(user, eq(member.userId, user.id))
-        .where(
-          and(
-            eq(member.organizationId, group.authOrganizationId),
-            inArray(member.role, PORTAL_VISIBLE_MEMBER_ROLES),
-          ),
-        ),
-    );
-
-    return members;
+    return listPortalMembers(memberData.organizationId, {
+      customerGroupId: group.id,
+    });
   },
 );
 
@@ -337,26 +283,9 @@ mount(
   async (c, { params }) => {
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const invitations = await orgDb(group.authOrganizationId).transaction((o) =>
-      o
-        .select({
-          id: invitation.id,
-          email: invitation.email,
-          role: invitation.role,
-          status: invitation.status,
-          expiresAt: invitation.expiresAt,
-          createdAt: invitation.createdAt,
-          inviterName: user.name,
-          inviterEmail: user.email,
-        })
-        .from(invitation)
-        .innerJoin(user, eq(invitation.inviterId, user.id))
-        .where(eq(invitation.organizationId, group.authOrganizationId))
-        .orderBy(desc(invitation.createdAt)),
-    );
-
-    return invitations;
+    return listPortalInvitations(memberData.organizationId, {
+      customerGroupId: group.id,
+    });
   },
 );
 
@@ -364,26 +293,20 @@ mount(
   customerGroupsRouter,
   PREFIX,
   customerGroupEndpoints.createInvitation,
-  async (c, { params, body: { email, role } }) => {
+  async (c, { params, body: { email } }) => {
     const memberData = c.get("member");
-    const portalRole = role || PORTAL_MANAGEABLE_MEMBER_ROLES[0];
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const inviteResult = await createPortalInvitationAsService({
+    const inviteResult = await invitePortalUser({
+      labOrganizationId: memberData.organizationId,
+      target: { customerGroupId: group.id },
       email,
-      role: portalRole,
-      organizationId: group.authOrganizationId,
+      invitedByUserId: memberData.userId,
     });
-
-    if (!inviteResult?.id) {
-      throw new DomainError({
-        code: "portal_invitation_failed",
-        status: 500,
-        message: "Falha ao criar convite",
-      });
-    }
-
-    return { id: inviteResult.id, email, role: portalRole };
+    return {
+      id: inviteResult.id,
+      email: inviteResult.email,
+      role: inviteResult.role,
+    };
   },
 );
 
@@ -394,45 +317,19 @@ mount(
   async (c, { params }) => {
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const [foundInvitation] = await orgDb(group.authOrganizationId).transaction(
-      (o) =>
-        o
-          .select()
-          .from(invitation)
-          .where(
-            and(
-              eq(invitation.id, params.invId),
-              eq(invitation.organizationId, group.authOrganizationId),
-            ),
-          )
-          .limit(1),
+    const target = { customerGroupId: group.id };
+    const cancelled = await cancelPortalInvitation(
+      memberData.organizationId,
+      target,
+      params.invId,
     );
-
-    if (!foundInvitation) {
-      throw notFound("portal_invitation_not_found", "Convite nao encontrado");
-    }
-    if (foundInvitation.status !== "pending") {
-      throw invalid(
-        "portal_invitation_not_pending",
-        "Apenas convites pendentes podem ser reenviados",
-      );
-    }
-
-    await cancelPortalInvitationAsService({
-      invitationId: params.invId,
-      organizationId: group.authOrganizationId,
+    const newInvite = await invitePortalUser({
+      labOrganizationId: memberData.organizationId,
+      target,
+      email: cancelled.email,
+      invitedByUserId: memberData.userId,
     });
-    const newInvite = await createPortalInvitationAsService({
-      email: foundInvitation.email,
-      role: foundInvitation.role || PORTAL_MANAGEABLE_MEMBER_ROLES[0],
-      organizationId: group.authOrganizationId,
-    });
-
-    return {
-      id: getStringProperty(newInvite, "id"),
-      email: foundInvitation.email,
-    };
+    return { id: newInvite.id, email: newInvite.email };
   },
 );
 
@@ -443,36 +340,11 @@ mount(
   async (c, { params }) => {
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const [foundInvitation] = await orgDb(group.authOrganizationId).transaction(
-      (o) =>
-        o
-          .select()
-          .from(invitation)
-          .where(
-            and(
-              eq(invitation.id, params.invId),
-              eq(invitation.organizationId, group.authOrganizationId),
-            ),
-          )
-          .limit(1),
+    await cancelPortalInvitation(
+      memberData.organizationId,
+      { customerGroupId: group.id },
+      params.invId,
     );
-
-    if (!foundInvitation) {
-      throw notFound("portal_invitation_not_found", "Convite nao encontrado");
-    }
-    if (foundInvitation.status !== "pending") {
-      throw invalid(
-        "portal_invitation_not_pending",
-        "Apenas convites pendentes podem ser cancelados",
-      );
-    }
-
-    await cancelPortalInvitationAsService({
-      invitationId: params.invId,
-      organizationId: group.authOrganizationId,
-    });
-
     return { success: true as const };
   },
 );
@@ -484,36 +356,12 @@ mount(
   async (c, { params }) => {
     const memberData = c.get("member");
     const group = await requireLabGroup(params.id, memberData.organizationId);
-
-    const [foundMember] = await orgDb(group.authOrganizationId).transaction(
-      (o) =>
-        o
-          .select({ id: member.id, role: member.role })
-          .from(member)
-          .where(
-            and(
-              eq(member.id, params.memberId),
-              eq(member.organizationId, group.authOrganizationId),
-            ),
-          )
-          .limit(1),
-    );
-
-    if (!foundMember) {
-      throw notFound("portal_member_not_found", "Membro nao encontrado");
-    }
-    if (!isPortalManageableMemberRole(foundMember.role)) {
-      throw forbidden(
-        "portal_member_not_removable",
-        "Apenas usuarios externos do portal podem ser removidos por esta tela",
-      );
-    }
-
-    await removePortalMemberAsService({
-      memberId: params.memberId,
-      organizationId: group.authOrganizationId,
+    await revokePortalAccess({
+      labOrganizationId: memberData.organizationId,
+      target: { customerGroupId: group.id },
+      accessId: params.memberId,
+      revokedByUserId: memberData.userId,
     });
-
     return { success: true as const };
   },
 );

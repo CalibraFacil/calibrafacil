@@ -7,49 +7,35 @@ import {
   customer,
   customerAuditLog,
   customerGroup,
-  member,
+  customerPortalAccess,
   organization,
-  user,
+  portalInvitation,
 } from "@calibra-facil/db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
-import { seedOrg, seedPortalAsset } from "../../../../test/integration/seed";
+import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import {
+  seedPortalAccess,
+  seedPortalUser,
+} from "../../../../test/integration/identity-fixtures";
 
-const portalService = vi.hoisted(() => ({
-  createClientOrganizationAsServiceOwner: vi.fn(async () => ({
-    id: "group-org-new",
-  })),
-  createPortalInvitationAsService: vi.fn(async () => ({ id: "inv-1" })),
-  cancelPortalInvitationAsService: vi.fn(async () => ({ success: true })),
-  removePortalMemberAsService: vi.fn(async () => ({ success: true })),
+const invitationMail = vi.hoisted(() => ({
+  sendPortalInvitation: vi.fn(async () => undefined),
 }));
-vi.mock("../portal-service-account", () => portalService);
+vi.mock("../portal-invitation-mail", () => invitationMail);
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
 async function seedGroup(params: {
   labOrgId: string;
-  clientOrgId: string;
   name: string;
 }): Promise<number> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Group Client Org ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-
   const [row] = await db
     .insert(customerGroup)
     .values({
       name: params.name,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customerGroup.id });
@@ -60,25 +46,12 @@ async function seedGroup(params: {
 
 async function seedCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   name: string;
 }): Promise<number> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Customer Client Org ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customer.id });
@@ -130,12 +103,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
 
     await seedGroup({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     await seedGroup({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-grp",
       name: "Rede B",
     });
 
@@ -156,12 +127,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const groupId = await seedGroup({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     const customerId = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-branch",
       name: "Filial A",
     });
 
@@ -185,12 +154,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const groupId = await seedGroup({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     const customerId = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-branch",
       name: "Filial A",
     });
 
@@ -226,12 +193,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
 
     const bGroupId = await seedGroup({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-grp",
       name: "Rede B",
     });
     const aCustomerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-branch",
       name: "Filial A",
     });
 
@@ -268,12 +233,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const groupId = await seedGroup({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     const customerId = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-branch",
       name: "Filial Matriz",
     });
 
@@ -305,31 +268,18 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     expect(persisted?.groupId).toBe(groupId);
   });
 
-  it("REQ-CG-006: POST / stores the group under the lab with the organization the identity service created, and invites the manager when an e-mail is given", async () => {
+  it("REQ-CG-006: POST / stores the group under the lab without a portal organization, and invites the manager onto the group when an e-mail is given", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: "group-org-new",
-        name: "Rede X",
-        slug: "group-org-new",
-        type: "CLIENT",
-        status: "ACTIVE",
-        createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      }),
-    );
     loginAs({ userId: org.userId, organizationId: org.orgId });
-    const post = (body: unknown) =>
-      customerGroupsRouter.request("/", {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(body),
-      });
 
-    const res = await post({ name: "Rede X", email: "qa@rede.com" });
+    const res = await customerGroupsRouter.request("/", {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ name: "Rede X", email: "QA@rede.com" }),
+    });
 
     expect(res.status).toBe(201);
     const body = await res.json();
-    expect(body).toMatchObject({ name: "Rede X", invitationId: "inv-1" });
     const [row] = await db
       .select()
       .from(customerGroup)
@@ -337,14 +287,32 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     expect(row).toMatchObject({
       name: "Rede X",
       labOrganizationId: org.orgId,
-      authOrganizationId: "group-org-new",
+      authOrganizationId: null,
     });
-    expect(portalService.createPortalInvitationAsService).toHaveBeenCalledWith(
+    const clientOrgs = await db
+      .select({ id: organization.id })
+      .from(organization)
+      .where(eq(organization.type, "CLIENT"));
+    expect(clientOrgs).toEqual([]);
+    const invitations = await db
+      .select()
+      .from(portalInvitation)
+      .where(eq(portalInvitation.customerGroupId, body.id));
+    expect(invitations).toEqual([
       expect.objectContaining({
+        id: body.invitationId,
+        labOrganizationId: org.orgId,
+        customerId: null,
         email: "qa@rede.com",
-        organizationId: "group-org-new",
+        status: "pending",
+        invitedByUserId: org.userId,
       }),
-    );
+    ]);
+    expect(invitationMail.sendPortalInvitation).toHaveBeenCalledWith({
+      labOrganizationId: org.orgId,
+      invitationId: body.invitationId,
+      email: "qa@rede.com",
+    });
   });
 
   it("REQ-CG-007: POST /:id/branches with another laboratory's customer -> 404, nothing assigned", async () => {
@@ -352,12 +320,10 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
     const groupId = await seedGroup({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     const foreign = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-branch",
       name: "Filial B",
     });
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
@@ -381,22 +347,18 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
     const groupId = await seedGroup({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
       name: "Rede A",
     });
     const foreignGroup = await seedGroup({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-grp",
       name: "Rede B",
     });
     const withAssets = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-1",
       name: "Unidade A",
     });
     const empty = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-2",
       name: "Unidade B",
     });
     await db
@@ -443,40 +405,29 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     expect(foreignRes.status).toBe(404);
   });
 
-  async function seedGroupMember(
-    clientOrgId: string,
-    userId: string,
-    role: string,
-  ) {
-    await db.insert(user).values({
-      id: userId,
-      name: `User ${userId}`,
-      email: `${userId}@rede.test`,
-    });
-    await db.insert(member).values({
-      id: `member-${userId}`,
-      organizationId: clientOrgId,
-      userId,
-      role,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  async function seedGroupAccess(
+    labOrganizationId: string,
+    customerGroupId: number,
+    portalUserId: string,
+  ): Promise<number> {
+    await seedPortalUser(portalUserId, `${portalUserId}@rede.test`);
+    return seedPortalAccess({
+      labOrganizationId,
+      portalUserId,
+      customerGroupId,
     });
   }
 
-  it("REQ-CG-009: GET /:id/members lists only portal members of the lab's own group; another lab's group is 404", async () => {
+  it("REQ-CG-009: GET /:id/members lists only the people with access to the lab's own group; another lab's group is 404", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
-    const groupId = await seedGroup({
-      labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
-      name: "Rede A",
-    });
+    const groupId = await seedGroup({ labOrgId: orgA.orgId, name: "Rede A" });
     const foreignGroup = await seedGroup({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-grp",
       name: "Rede B",
     });
-    await seedGroupMember("client-a-grp", "qa-portal", "client_user");
-    await seedGroupMember("client-a-grp", "lab-staff", "owner");
+    await seedGroupAccess(orgA.orgId, groupId, "qa-portal");
+    await seedGroupAccess(orgB.orgId, foreignGroup, "other-portal");
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
 
     const res = await customerGroupsRouter.request(`/${groupId}/members`, {
@@ -497,17 +448,12 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     ).toBe(404);
   });
 
-  it("REQ-CG-009: POST /:id/invitations invites on the group's portal organization; another lab's group is 404 and nobody is invited", async () => {
+  it("REQ-CG-009: POST /:id/invitations invites onto the group; another lab's group is 404 and nobody is invited", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
-    const groupId = await seedGroup({
-      labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
-      name: "Rede A",
-    });
+    const groupId = await seedGroup({ labOrgId: orgA.orgId, name: "Rede A" });
     const foreignGroup = await seedGroup({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-grp",
       name: "Rede B",
     });
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
@@ -519,41 +465,53 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
       });
 
     expect((await invite(foreignGroup)).status).toBe(404);
-    expect(
-      portalService.createPortalInvitationAsService,
-    ).not.toHaveBeenCalled();
+    expect(invitationMail.sendPortalInvitation).not.toHaveBeenCalled();
+    expect(await db.select().from(portalInvitation)).toEqual([]);
 
     expect((await invite(groupId)).status).toBe(201);
-    expect(portalService.createPortalInvitationAsService).toHaveBeenCalledWith(
+    const invitations = await db.select().from(portalInvitation);
+    expect(invitations).toEqual([
       expect.objectContaining({
+        labOrganizationId: orgA.orgId,
+        customerGroupId: groupId,
         email: "qa@rede.com",
-        organizationId: "client-a-grp",
+        status: "pending",
       }),
-    );
+    ]);
+    expect(invitationMail.sendPortalInvitation).toHaveBeenCalledTimes(1);
   });
 
-  it("REQ-CG-009: DELETE /:id/members/:memberId removes a portal member and refuses a laboratory member (403)", async () => {
+  it("REQ-CG-009: DELETE /:id/members/:memberId revokes the group's access and refuses another lab's access (404)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
-    const groupId = await seedGroup({
-      labOrgId: orgA.orgId,
-      clientOrgId: "client-a-grp",
-      name: "Rede A",
+    const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
+    const groupId = await seedGroup({ labOrgId: orgA.orgId, name: "Rede A" });
+    const foreignGroup = await seedGroup({
+      labOrgId: orgB.orgId,
+      name: "Rede B",
     });
-    await seedGroupMember("client-a-grp", "qa-portal", "client_user");
-    await seedGroupMember("client-a-grp", "lab-staff", "owner");
+    const own = await seedGroupAccess(orgA.orgId, groupId, "qa-portal");
+    const foreign = await seedGroupAccess(
+      orgB.orgId,
+      foreignGroup,
+      "other-portal",
+    );
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
-    const remove = (memberId: string) =>
-      customerGroupsRouter.request(`/${groupId}/members/${memberId}`, {
+    const remove = (accessId: number) =>
+      customerGroupsRouter.request(`/${groupId}/members/${accessId}`, {
         method: "DELETE",
       });
+    const statusOf = async (accessId: number) =>
+      (
+        await db
+          .select({ status: customerPortalAccess.status })
+          .from(customerPortalAccess)
+          .where(eq(customerPortalAccess.id, accessId))
+      )[0]?.status;
 
-    expect((await remove("member-lab-staff")).status).toBe(403);
-    expect(portalService.removePortalMemberAsService).not.toHaveBeenCalled();
+    expect((await remove(foreign)).status).toBe(404);
+    expect(await statusOf(foreign)).toBe("active");
 
-    expect((await remove("member-qa-portal")).status).toBe(200);
-    expect(portalService.removePortalMemberAsService).toHaveBeenCalledWith({
-      memberId: "member-qa-portal",
-      organizationId: "client-a-grp",
-    });
+    expect((await remove(own)).status).toBe(200);
+    expect(await statusOf(own)).toBe("revoked");
   });
 });
