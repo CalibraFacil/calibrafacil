@@ -17,6 +17,7 @@ const jsonRecordSchema = z.record(z.string(), z.unknown());
 
 export const assetRecordSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   customerId: z.number(),
   assetTypeId: z.number(),
   name: z.string(),
@@ -37,6 +38,7 @@ export const assetRecordSchema = z.object({
 export type AssetRecord = z.infer<typeof assetRecordSchema>;
 
 const assetSchema = assetRecordSchema.extend({
+  customerPublicId: z.string(),
   customerName: z.string(),
   customerTaxId: nullableString,
   assetTypeName: z.string(),

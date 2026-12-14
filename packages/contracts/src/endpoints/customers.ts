@@ -32,6 +32,7 @@ const customerComplianceSchema = z.object({
 
 const customerSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   tradeName: nullableString.optional(),
   taxId: nullableString,
@@ -125,6 +126,7 @@ const customerOotEventSchema = z.object({
   assetTag: z.string(),
   assetName: z.string(),
   jobId: z.number(),
+  jobPublicId: z.string(),
   jobIdentifier: z.string(),
   assessmentDecision: AssetOotImpactDecisionSchema.nullable(),
   assessmentCreatedAt: nullableString,

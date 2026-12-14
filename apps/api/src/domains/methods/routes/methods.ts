@@ -495,6 +495,7 @@ mount(
       const methods = await tx
         .select({
           id: calibrationMethod.id,
+          publicId: calibrationMethod.publicId,
           name: calibrationMethod.name,
           description: calibrationMethod.description,
           version: calibrationMethod.version,
@@ -695,6 +696,7 @@ methodsRouter.get(
       const [method] = await tx
         .select({
           id: calibrationMethod.id,
+          publicId: calibrationMethod.publicId,
           label: calibrationMethod.name,
         })
         .from(calibrationMethod)
@@ -723,6 +725,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
     const [method] = await tx
       .select({
         id: calibrationMethod.id,
+        publicId: calibrationMethod.publicId,
         organizationId: calibrationMethod.organizationId,
         name: calibrationMethod.name,
         description: calibrationMethod.description,
@@ -1917,6 +1920,7 @@ methodsRouter.get(
       const versions = await tx
         .select({
           id: calibrationMethod.id,
+          publicId: calibrationMethod.publicId,
           version: calibrationMethod.version,
           status: calibrationMethod.status,
           createdAt: calibrationMethod.createdAt,

@@ -1,10 +1,12 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type { AssetDetail, AssetRecord, AssetsListResponse } from "./assets";
 
 export function buildAssetRecord(
   overrides: Partial<AssetRecord> = {},
 ): AssetRecord {
   return {
-    id: 1,
+    id: overrides.id ?? 1,
+    publicId: fixturePublicId(overrides.id ?? 1),
     customerId: 1,
     assetTypeId: 2,
     name: "Balança de bancada",
@@ -31,6 +33,7 @@ export function buildAssetsListResponse(
   return {
     data: data.map((record) => ({
       ...record,
+      customerPublicId: fixturePublicId(record.customerId),
       customerName: "Metalúrgica Alfa Ltda",
       customerTaxId: "12.345.678/0001-90",
       assetTypeName: "Balança",

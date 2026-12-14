@@ -499,6 +499,7 @@ const jsonRecordSchema = z.record(z.string(), z.unknown());
 
 const jobListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   jobId: z.string(),
   certificateName: nullableString,
   status: jobStatusSchema,
@@ -508,8 +509,10 @@ const jobListItemSchema = z.object({
   updatedAt: isoTimestamp,
   approvedAt: nullableTimestamp,
   customerId: z.number(),
+  customerPublicId: z.string(),
   customerName: nullableString,
   assetId: z.number(),
+  assetPublicId: z.string(),
   assetName: nullableString,
   assetTag: nullableString,
   serviceId: z.number(),
@@ -591,6 +594,9 @@ const jobAmendmentInProgressSchema = z.object({
 
 export const jobDetailSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
+  methodPublicId: nullableString.optional(),
+  standardPublicIds: z.record(z.string(), z.string()).optional(),
   jobId: z.string(),
   certificateName: nullableString,
   certificateNumberingSnapshot: jsonRecordSchema.nullable(),
@@ -627,11 +633,14 @@ export const jobDetailSchema = z.object({
   rejectedAt: nullableTimestamp,
   rejectionReason: nullableString,
   supersedesId: nullableNumber,
+  supersedesPublicId: nullableString,
   supersededById: nullableNumber,
+  supersededByPublicId: nullableString,
   amendmentNumber: nullableNumber,
   amendmentReason: nullableString,
   supersededAt: nullableTimestamp,
   customerId: z.number(),
+  customerPublicId: z.string(),
   customerName: nullableString,
   customerTaxId: nullableString,
   customerAddress: AddressSchema.nullable(),
@@ -644,6 +653,7 @@ export const jobDetailSchema = z.object({
   labState: nullableString,
   labCep: nullableString,
   assetId: z.number(),
+  assetPublicId: z.string(),
   assetName: nullableString,
   assetTag: nullableString,
   assetTypeId: nullableNumber,
@@ -674,6 +684,7 @@ export type JobDetail = z.infer<typeof jobDetailSchema>;
 
 export const jobRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   jobId: z.string(),
   certificateName: nullableString,
   certificateNumberingSnapshot: jsonRecordSchema.nullable(),
@@ -775,6 +786,7 @@ export const jobAmendResponseSchema = z.object({
   }),
   amendedJob: z.object({
     id: z.number(),
+    publicId: z.string(),
     jobId: z.string(),
     status: z.literal("DRAFT"),
     amendmentNumber: z.number(),

@@ -59,6 +59,7 @@ const standardMetrologyDataSchema = metrologyDataSchema.extend({
 
 export const standardRecordSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   kind: ReferenceStandardKindSchema,
   type: nullableString,

@@ -156,6 +156,7 @@ mount(
         const jobs = await o
           .select({
             id: calibrationJob.id,
+            publicId: calibrationJob.publicId,
             jobId: calibrationJob.jobId,
             customerId: calibrationJob.customerId,
             customerName: customer.name,

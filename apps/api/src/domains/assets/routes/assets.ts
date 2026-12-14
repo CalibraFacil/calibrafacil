@@ -125,6 +125,7 @@ async function resolveAssetRouteId(
     const scopedAssets = await o
       .select({
         id: asset.id,
+        publicId: asset.publicId,
         tag: asset.tag,
         serialNumber: asset.serialNumber,
       })
@@ -236,9 +237,11 @@ assetsRouter.get(
       o
         .select({
           id: asset.id,
+          publicId: asset.publicId,
           tag: asset.tag,
           serialNumber: asset.serialNumber,
           assetTypeName: assetType.name,
+          customerPublicId: customer.publicId,
           customerName: customer.name,
           customerTaxId: customer.taxId,
         })
@@ -330,7 +333,9 @@ mount(
       const assets = await o
         .select({
           id: asset.id,
+          publicId: asset.publicId,
           customerId: asset.customerId,
+          customerPublicId: customer.publicId,
           customerName: customer.name,
           customerTaxId: customer.taxId,
           assetTypeId: asset.assetTypeId,
@@ -393,6 +398,7 @@ assetsRouter.get(
       const [foundAsset] = await o
         .select({
           id: asset.id,
+          publicId: asset.publicId,
           label: asset.name,
           customerId: asset.customerId,
         })
@@ -438,6 +444,7 @@ mount(
       const matches = await o
         .select({
           id: asset.id,
+          publicId: asset.publicId,
           name: asset.name,
           tag: asset.tag,
           serialNumber: asset.serialNumber,
@@ -449,6 +456,7 @@ mount(
           lastCalibrationDate: asset.lastCalibrationDate,
           nextCalibrationDate: asset.nextCalibrationDate,
           customerId: customer.id,
+          customerPublicId: customer.publicId,
           customerName: customer.name,
           customerTaxId: customer.taxId,
           customerSuspended: sql<boolean>`coalesce(${customer.compliance}->>'qualificationStatus' = 'suspended', false)`,
@@ -537,7 +545,9 @@ mount(assetsRouter, PREFIX, assetEndpoints.get, async (c, { params }) => {
     const [foundAsset] = await o
       .select({
         id: asset.id,
+        publicId: asset.publicId,
         customerId: asset.customerId,
+        customerPublicId: customer.publicId,
         customerName: customer.name,
         customerTaxId: customer.taxId,
         assetTypeId: asset.assetTypeId,
@@ -601,6 +611,7 @@ mount(
           const [existingAsset] = await ctx.o
             .select({
               id: asset.id,
+              publicId: asset.publicId,
               unitId: asset.unitId,
               customerId: asset.customerId,
               assetTypeId: asset.assetTypeId,

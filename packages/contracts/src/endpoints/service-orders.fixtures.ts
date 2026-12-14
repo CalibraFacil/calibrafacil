@@ -1,3 +1,4 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type {
   ServiceOrderCreateResponse,
   ServiceOrderDetail,
@@ -47,8 +48,10 @@ export function buildServiceOrderDetail(
     statusLabel: "Aberta",
     priority: "normal",
     customerId: 1,
+    customerPublicId: fixturePublicId(1),
     customerName: "Metalúrgica Alfa Ltda",
     assetId: 1,
+    assetPublicId: fixturePublicId(1),
     assetName: "Balança 300 kg",
     assetSerialNumber: "SN-1",
     unitName: "Matriz",

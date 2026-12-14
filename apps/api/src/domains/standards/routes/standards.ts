@@ -286,6 +286,7 @@ standardsRouter.get(
       const results = await tx
         .select({
           id: referenceStandard.id,
+          publicId: referenceStandard.publicId,
           name: referenceStandard.name,
           serialNumber: referenceStandard.serialNumber,
           manufacturer: referenceStandard.manufacturer,
@@ -364,6 +365,7 @@ mount(
       const standards = await tx
         .select({
           id: referenceStandard.id,
+          publicId: referenceStandard.publicId,
           name: referenceStandard.name,
           kind: referenceStandard.kind,
           type: referenceStandard.type,
@@ -1289,6 +1291,7 @@ mount(
       const [standard] = await tx
         .select({
           id: referenceStandard.id,
+          publicId: referenceStandard.publicId,
           calibrationDate: referenceStandard.calibrationDate,
         })
         .from(referenceStandard)

@@ -12,6 +12,7 @@ import { portalInvitationSchema, portalMemberSchema } from "./customers";
 
 const customerGroupSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   authOrganizationId: z.string(),
   createdAt: z.string(),
@@ -31,6 +32,7 @@ export type CustomerGroupsListData = z.infer<
 
 const customerGroupBranchSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   taxId: nullableString,
   total: z.number(),

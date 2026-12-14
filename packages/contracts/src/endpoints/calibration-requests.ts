@@ -53,6 +53,7 @@ export type CalibrationRequestsListData = z.infer<
 const calibrationRequestItemSchema = z.object({
   id: z.number(),
   assetId: z.number(),
+  assetPublicId: z.string(),
   assetName: z.string(),
   assetTag: z.string(),
   assetSerialNumber: z.string(),

@@ -164,6 +164,7 @@ const customerSource = define({
   table: customer,
   fields: {
     id: customer.id,
+    publicId: customer.publicId,
     name: customer.name,
     taxId: customer.taxId,
     email: customer.email,
@@ -182,6 +183,7 @@ const assetSource = define({
   table: asset,
   fields: {
     id: asset.id,
+    publicId: asset.publicId,
     organizationId: asset.labOrganizationId,
     unitId: asset.unitId,
     customerId: asset.customerId,
@@ -215,6 +217,7 @@ const serviceSource = define({
   table: service,
   fields: {
     id: service.id,
+    publicId: service.publicId,
     organizationId: service.organizationId,
     unitId: service.unitId,
     assetTypeId: service.assetTypeId,
@@ -235,6 +238,7 @@ const referenceStandardSource = define({
   table: referenceStandard,
   fields: {
     id: referenceStandard.id,
+    publicId: referenceStandard.publicId,
     organizationId: referenceStandard.organizationId,
     unitId: referenceStandard.unitId,
     name: referenceStandard.name,
@@ -281,6 +285,7 @@ const calibrationJobSource = define({
   table: calibrationJob,
   fields: {
     id: calibrationJob.id,
+    publicId: calibrationJob.publicId,
     jobId: calibrationJob.jobId,
     organizationId: calibrationJob.organizationId,
     unitId: calibrationJob.unitId,
@@ -361,6 +366,7 @@ const publishedMethodSource = define({
   table: calibrationMethod,
   fields: {
     id: calibrationMethod.id,
+    publicId: calibrationMethod.publicId,
     organizationId: calibrationMethod.organizationId,
     assetTypeId: calibrationMethod.assetTypeId,
     name: calibrationMethod.name,
