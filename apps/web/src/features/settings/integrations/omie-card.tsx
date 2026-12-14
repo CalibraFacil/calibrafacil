@@ -76,22 +76,8 @@ import {
   parseOmieCredentialsDraft,
 } from './omie-model'
 import { useOmieConnectMutation, useOmieMutations } from './omie-mutations'
-import { LiveDot, SectionTitle } from './shared'
+import { LiveDot, OmieLogo, SectionTitle } from './shared'
 import { IntegrationTargetList } from './target-list'
-
-function OmieMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-muted px-4 font-semibold text-base text-foreground tracking-tight ring-1 ring-inset ring-border/70',
-        className,
-      )}
-    >
-      {t`Omie`}
-    </span>
-  )
-}
 
 export function OmieCard({
   integration,
@@ -210,7 +196,7 @@ function OmieConnect({
     <section className="overflow-hidden rounded-xl border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-5">
         <div className="flex flex-col items-start gap-3 @lg:flex-row @lg:items-center @lg:gap-3.5">
-          <OmieMark />
+          <OmieLogo />
           <div className="space-y-1">
             <h2 className="font-semibold text-base tracking-tight">
               {t`Omie`}
@@ -304,7 +290,7 @@ function OmiePanel({
               />
             }
           >
-            <OmieMark />
+            <OmieLogo />
             <div className="space-y-1">
               <span className="block text-balance font-semibold text-base tracking-tight">
                 {companyName}

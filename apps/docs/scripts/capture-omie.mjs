@@ -636,7 +636,8 @@ async function labSession(browser) {
   await otp.waitFor();
   await otp.click();
   await page.keyboard.type(code);
-  await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
+  // A loaded machine can take a minute to verify the code and open the session.
+  await page.waitForURL(/\/dashboard/, { timeout: 120_000 });
   const state = await context.storageState();
   await context.close();
   return state;
