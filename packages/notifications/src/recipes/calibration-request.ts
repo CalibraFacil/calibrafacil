@@ -16,7 +16,6 @@ import type { NotificationRecipes } from "./types";
 async function getCalibrationRequestDetails(requestId: number): Promise<{
   id: number;
   organizationId: string;
-  authOrganizationId: string;
   submittedBy: string;
   loggedByLab: boolean;
   customerName: string;
@@ -33,7 +32,6 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
       .select({
         id: calibrationRequest.id,
         organizationId: calibrationRequest.organizationId,
-        authOrganizationId: calibrationRequest.authOrganizationId,
         submittedBy: calibrationRequest.submittedBy,
         channel: calibrationRequest.channel,
         requestedDueDate: calibrationRequest.requestedDueDate,
@@ -141,7 +139,7 @@ export const calibrationRequestRecipes = {
 
     yield {
       recipientUserId: details.submittedBy,
-      organizationId: details.authOrganizationId,
+      organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_UNDER_REVIEW",
       priority: "MEDIUM",
       title: "Solicitação em análise",
@@ -169,7 +167,7 @@ export const calibrationRequestRecipes = {
 
     yield {
       recipientUserId: details.submittedBy,
-      organizationId: details.authOrganizationId,
+      organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_APPROVED",
       priority: "HIGH",
       title: "Solicitação de calibração aprovada",
@@ -197,7 +195,7 @@ export const calibrationRequestRecipes = {
 
     yield {
       recipientUserId: details.submittedBy,
-      organizationId: details.authOrganizationId,
+      organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_REJECTED",
       priority: "HIGH",
       title: "Solicitação de calibração recusada",
@@ -228,7 +226,7 @@ export const calibrationRequestRecipes = {
 
     yield {
       recipientUserId: details.submittedBy,
-      organizationId: details.authOrganizationId,
+      organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_CONVERTED",
       priority: "HIGH",
       title: "Solicitação convertida em calibrações",

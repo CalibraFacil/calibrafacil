@@ -37,7 +37,7 @@ vi.mock("@calibra-facil/db/schema", () => ({
   nonConformance: {},
   calibrationRequest: {
     submittedBy: "submittedBy",
-    authOrganizationId: "authOrganizationId",
+    channel: "channel",
     id: "id",
   },
   calibrationRequestItem: {},
@@ -156,7 +156,7 @@ const VISIT_ROW = {
   labName: "Lab Acme",
   technicianName: "João Técnico",
   requestSubmittedBy: "customer-user-1",
-  requestAuthOrganizationId: "org-customer",
+  requestChannel: "portal",
 };
 const ORG_ROW = {
   name: "Lab Acme",
