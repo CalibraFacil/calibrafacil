@@ -65,7 +65,7 @@ export function buildNavCounts(
   return counts
 }
 
-export function knownEmptyNavViews(
+function knownEmptyNavViews(
   views: readonly NavView[],
   inputs: NavCountInputs,
 ): Set<string> {
