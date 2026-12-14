@@ -1,5 +1,7 @@
 import { i18n } from '@lingui/core'
 
+import type { CountryModule } from '@calibra-facil/shared/country'
+
 import { settingsNavGroupsFor } from '@/app/router/route-meta'
 import type { SettingsNavRouteId } from '@/app/router/route-registry'
 
@@ -41,9 +43,12 @@ export function normalizeSearchText(value: string): string {
     .trim()
 }
 
-function buildIndex(isLabManager: boolean): IndexEntry[] {
+function buildIndex(
+  isLabManager: boolean,
+  hiddenModules: readonly CountryModule[],
+): IndexEntry[] {
   const entries: IndexEntry[] = []
-  for (const group of settingsNavGroupsFor(isLabManager)) {
+  for (const group of settingsNavGroupsFor(isLabManager, hiddenModules)) {
     for (const page of group.items) {
       const definition = SETTINGS_PAGES[page.to]
       entries.push({
@@ -92,11 +97,14 @@ function buildIndex(isLabManager: boolean): IndexEntry[] {
 
 const indexCache = new Map<string, IndexEntry[]>()
 
-function indexFor(isLabManager: boolean): IndexEntry[] {
-  const key = `${i18n.locale}:${String(isLabManager)}`
+function indexFor(
+  isLabManager: boolean,
+  hiddenModules: readonly CountryModule[],
+): IndexEntry[] {
+  const key = `${i18n.locale}:${String(isLabManager)}:${hiddenModules.join(',')}`
   const cached = indexCache.get(key)
   if (cached) return cached
-  const built = buildIndex(isLabManager)
+  const built = buildIndex(isLabManager, hiddenModules)
   indexCache.set(key, built)
   return built
 }
@@ -105,13 +113,14 @@ export function searchSettings(
   query: string,
   isLabManager: boolean,
   limit = 12,
+  hiddenModules: readonly CountryModule[] = [],
 ): SettingsSearchResult[] {
   const normalized = normalizeSearchText(query)
   if (!normalized) return []
   const terms = normalized.split(' ')
 
   const scored: Array<{ entry: IndexEntry; score: number }> = []
-  for (const entry of indexFor(isLabManager)) {
+  for (const entry of indexFor(isLabManager, hiddenModules)) {
     if (!terms.every((term) => entry.haystack.includes(term))) continue
     const score = entry.labelKey.startsWith(normalized)
       ? 0

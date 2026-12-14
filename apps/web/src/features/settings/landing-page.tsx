@@ -9,15 +9,24 @@ import {
 } from '@calibra-facil/ui/setting-rows'
 
 import { getSettingsNavGroups } from '@/app/router/route-registry'
+import { settingsNavGroupsFor } from '@/app/router/route-meta'
 import { useIsLabManager } from '@/hooks/use-current-role'
+import { useLabCountry } from '@/hooks/use-lab-country'
 
-import { SETTINGS_PAGES } from './registry'
+import { SETTINGS_PAGES, settingsPageDescription } from './registry'
 import { SettingsPage } from './settings-page'
 import { SETTINGS_SUMMARIES } from './summaries'
 
 export function SettingsLandingPage() {
   const isLabManager = useIsLabManager()
-  const groups = getSettingsNavGroups()
+  const { hiddenModules } = useLabCountry()
+  const visible = new Map(
+    settingsNavGroupsFor(true, hiddenModules).map((group) => [group.id, group]),
+  )
+  const groups = getSettingsNavGroups().flatMap((group) => {
+    const shown = visible.get(group.id)
+    return shown ? [shown] : []
+  })
 
   return (
     <SettingsPage
@@ -52,7 +61,9 @@ export function SettingsLandingPage() {
                         locked
                         icon={definition.icon}
                         title={item.label}
-                        description={i18n._(definition.description)}
+                        description={i18n._(
+                          settingsPageDescription(definition, hiddenModules),
+                        )}
                         value={t`Administradores`}
                       />
                     )
@@ -62,7 +73,9 @@ export function SettingsLandingPage() {
                       key={item.to}
                       icon={definition.icon}
                       title={item.label}
-                      description={i18n._(definition.description)}
+                      description={i18n._(
+                        settingsPageDescription(definition, hiddenModules),
+                      )}
                       value={Summary ? <Summary /> : undefined}
                       render={<Link to={item.to} />}
                     />

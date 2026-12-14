@@ -1,10 +1,13 @@
 import { i18n } from '@lingui/core'
 
+import type { CountryModule } from '@calibra-facil/shared/country'
+
 import {
   dashboardModulePrefixes,
   dashboardNavModules,
   dashboardNavViews,
   getDashboardNavTitle,
+  getDashboardRouteCountryModule,
   getSettingsNavGroups,
   listTitledDashboardRoutes,
   toRouteTo,
@@ -201,8 +204,33 @@ export function navAudienceFor(
   return 'member'
 }
 
-export function settingsNavGroupsFor(isLabManager: boolean) {
-  return getSettingsNavGroups().filter(
-    (group) => isLabManager || group.id === 'account',
-  )
+export function settingsNavGroupsFor(
+  isLabManager: boolean,
+  hiddenModules: readonly CountryModule[] = [],
+) {
+  return getSettingsNavGroups()
+    .filter((group) => isLabManager || group.id === 'account')
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .filter(
+          (item) =>
+            !item.countryModule || !hiddenModules.includes(item.countryModule),
+        )
+        .map((item) =>
+          item.withoutModule &&
+          hiddenModules.includes(item.withoutModule.module)
+            ? { ...item, label: item.withoutModule.label }
+            : item,
+        ),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
+export function isRouteHiddenByCountry(
+  routeIdOrPath: string,
+  hiddenModules: readonly CountryModule[],
+): boolean {
+  const module = getDashboardRouteCountryModule(routeIdOrPath)
+  return module !== null && hiddenModules.includes(module)
 }

@@ -13,6 +13,7 @@ import { dateOnlyToInputValue } from '@calibra-facil/shared/calendar-date'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { useFinanceAccess } from '@/hooks/use-finance-access'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 import {
   BillingDocumentStatusBadge,
   ExportStatusBadge,
@@ -94,6 +95,7 @@ function DocumentDetailSkeleton() {
 
 export function FinanceDocumentDetailsPage({ id }: { id: string }) {
   const financeAccess = useFinanceAccess()
+  const nfseEnabled = useCountryModuleEnabled('nfse')
   const [dialog, setDialog] = useState<DialogKind | null>(null)
   const [voidReason, setVoidReason] = useState('')
   const [voidTouched, setVoidTouched] = useState(false)
@@ -522,7 +524,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             </section>
           )}
 
-          {isDraft || isVoid ? null : (
+          {isDraft || isVoid || !nfseEnabled ? null : (
             <NfseSection
               billingDocumentId={document.id}
               currency={document.currency}

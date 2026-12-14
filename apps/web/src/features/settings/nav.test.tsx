@@ -113,7 +113,7 @@ describe('SettingsNav search', () => {
     state.isLabManager = true
     render(<SettingsNav />)
     search('cnpj')
-    const link = screen.getByRole('link', { name: /Dados fiscais/ })
+    const link = screen.getByRole('link', { name: /Identidade legal/ })
     expect(link.getAttribute('href')).toBe(
       '/dashboard/settings/organization#dados-fiscais',
     )
@@ -138,7 +138,7 @@ describe('SettingsNav search', () => {
     state.isLabManager = false
     render(<SettingsNav />)
     search('cnpj')
-    expect(screen.queryByRole('link', { name: /Dados fiscais/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Identidade legal/ })).toBeNull()
     expect(screen.getByRole('status').textContent).toContain('Nada encontrado')
   })
 
