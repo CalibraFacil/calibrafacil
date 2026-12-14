@@ -346,7 +346,7 @@ function RequestDetailBody({
         open={
           <Link
             to="/dashboard/requests/$id"
-            params={{ id: String(request.id) }}
+            params={{ id: request.publicId }}
           />
         }
       />

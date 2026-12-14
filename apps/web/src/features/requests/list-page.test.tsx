@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react'
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 const dashboard = vi.hoisted(
   (): {
@@ -74,6 +75,7 @@ function renderPage(
 function request(id: number) {
   return {
     id,
+    publicId: fixturePublicId(id),
     status: 'PENDING',
     observations: null,
     requestedDueDate: null,

@@ -404,7 +404,7 @@ export function RequestRow({
   request: HomeRequest
   readOnly?: boolean
 }) {
-  const params = { id: String(request.id) }
+  const params = { id: request.publicId }
   const age = formatAge(daysSince(request.submittedAt))
   const itemCount = request.itemCount
   return (

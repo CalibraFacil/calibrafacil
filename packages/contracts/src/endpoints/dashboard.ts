@@ -85,6 +85,7 @@ export type DashboardWorkload = z.infer<typeof dashboardWorkloadSchema>;
 
 const requestProgressItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   customerName: z.string(),
   requestedDueDate: z.string().nullable(),
   convertedAt: z.string().nullable(),

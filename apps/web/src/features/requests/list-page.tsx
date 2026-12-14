@@ -122,7 +122,7 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/requests/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >
@@ -295,7 +295,7 @@ export function RequestsPage() {
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
   const selection = useListSelection({
     rows: visibleRows,
-    getId: (request) => String(request.id),
+    getId: (request) => request.publicId,
   })
   useListShortcuts({
     onSearch: () => searchInput.current?.focus(),
@@ -304,7 +304,7 @@ export function RequestsPage() {
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
     onToggleSelect: (id) => selection.toggle(id),
-    getId: (request) => String(request.id),
+    getId: (request) => request.publicId,
     label: t`Solicitações`,
     onOpenRecord: openRequest,
     prefetch: (id) => {
@@ -505,7 +505,7 @@ export function RequestsPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/requests/$id"
-                          params={{ id: String(request.id) }}
+                          params={{ id: request.publicId }}
                           {...props}
                         />
                       )}
@@ -573,7 +573,7 @@ export function RequestsPage() {
         peek={peekProps}
         organizationId={activeOrganizationId}
         id={shownId}
-        row={rows.find((request) => String(request.id) === shownId)}
+        row={rows.find((request) => request.publicId === shownId)}
       />
     </PageContainer>
   )

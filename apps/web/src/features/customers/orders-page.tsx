@@ -43,7 +43,7 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/requests/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium font-mono tabular-nums hover:underline"
       >
@@ -128,7 +128,7 @@ export function ClientOrdersTab({ id }: { id: string }) {
           onRowClick={(request) =>
             void navigate({
               to: '/dashboard/requests/$id',
-              params: { id: String(request.id) },
+              params: { id: request.publicId },
             })
           }
           pagination={pagination(

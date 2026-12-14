@@ -112,6 +112,7 @@ describe('customer work and timeline', () => {
   const requests = [
     {
       id: 9,
+      publicId: 'req-9',
       status: 'PENDING' as const,
       channel: 'portal' as const,
       observations: null,
@@ -128,6 +129,7 @@ describe('customer work and timeline', () => {
     },
     {
       id: 8,
+      publicId: 'req-8',
       status: 'CONVERTED' as const,
       channel: 'portal' as const,
       observations: null,

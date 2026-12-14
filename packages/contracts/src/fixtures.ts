@@ -1,3 +1,4 @@
+export * from "./public-id.fixtures";
 export * from "./jobs.fixtures";
 export * from "./standards.fixtures";
 export * from "./portal.fixtures";

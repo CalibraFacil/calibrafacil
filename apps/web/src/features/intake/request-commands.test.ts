@@ -32,6 +32,7 @@ function item(overrides: Partial<CalibrationRequestItem> = {}) {
     assetTypeId: 7,
     assetTypeName: 'Paquímetro',
     convertedJobId: null,
+    convertedJobPublicId: null,
     convertedJobCode: null,
     convertedJobStatus: null,
     convertedServiceName: null,
