@@ -325,17 +325,17 @@ export function StandardsListPage({
         : groupRows(rows, standardValidityBucket, [
             {
               id: 'expired',
-              label: t`Vencidos`,
+              label: t`Certificado vencido`,
               leading: <StatusGlyph glyph="failed" tone="critical" />,
             },
             {
               id: 'expiring',
-              label: t`Vencem em ${STANDARD_EXPIRING_DAYS} dias`,
+              label: t`Certificado vence em ${STANDARD_EXPIRING_DAYS} dias`,
               leading: <StatusGlyph glyph="waiting" tone="warning" />,
             },
             {
               id: 'valid',
-              label: t`Válidos`,
+              label: t`Certificado válido`,
               leading: <StatusGlyph glyph="done" tone="ok" />,
             },
           ])
