@@ -18,9 +18,10 @@ Three rules hold on this whole page:
   restrita**, the national system's test environment, where notes have no fiscal value.
 
 <Aside type="caution">
-  This version issues for providers in the **Simples Nacional** (MEI or ME/EPP), for a taxable
-  service and a customer in Brazil. A provider outside it must state IBS and CBS on the note, which
-  is not done here yet: issue on the national emitter and link the note.
+  This version issues for providers in the **Simples Nacional** (MEI or ME/EPP),
+  for a taxable service and a customer in Brazil. A provider outside it must
+  state IBS and CBS on the note, which is not done here yet: issue on the
+  national emitter and link the note.
 </Aside>
 
 ## What to decide with the accountant
@@ -29,20 +30,20 @@ Take this list to the accountant before setting up. None of it has a default val
 The [fiscal guide for calibration laboratories](./nfse-guia-fiscal.mdx) says what the law and the
 national system state on each point, with the sources.
 
-| Decision | Where it goes |
-| :-- | :-- |
-| Whether the laboratory is a MEI, an ME/EPP or outside the Simples Nacional; for an ME/EPP, the assessment regime | **Settings → NFS-e** |
-| The special ISS taxation regime, if any | **Settings → NFS-e** |
-| Municipal registration and the IBGE code of the municipality | **Settings → NFS-e** |
-| The series of the DPS issued by the system (a series no other issuer of the laboratory uses) and the number it starts at | **Settings → NFS-e** |
-| The approximate tax percentage (Lei 12.741/2012), if stated on the note | **Settings → NFS-e** |
-| For each service: the national tax code (6 digits), and the municipal code and NBS when the municipality asks | **Tax codes of the services** |
-| For each service: is the ISS withheld by the customer? At which rate? | **Tax codes of the services** |
-| Do part or material lines go on the service note or on a goods invoice (NF-e)? | Outside the system: it issues no note with material lines |
-| How a rebate or credit (a line with a negative amount) goes on the note | Outside the system: it issues no note for a document with a negative line |
-| Who issues the notes: this system or the ERP (Conta Azul, Omie) | One of the two, never both |
-| The municipality's cancellation window and conditions | They apply when cancelling |
-| Does the laboratory's municipality already receive notes through the national system? | Before switching to production |
+| Decision                                                                                                                 | Where it goes                                                             |
+| :----------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| Whether the laboratory is a MEI, an ME/EPP or outside the Simples Nacional; for an ME/EPP, the assessment regime         | **Settings → NFS-e**                                                      |
+| The special ISS taxation regime, if any                                                                                  | **Settings → NFS-e**                                                      |
+| Municipal registration and the IBGE code of the municipality                                                             | **Settings → NFS-e**                                                      |
+| The series of the DPS issued by the system (a series no other issuer of the laboratory uses) and the number it starts at | **Settings → NFS-e**                                                      |
+| The approximate tax percentage (Lei 12.741/2012), if stated on the note                                                  | **Settings → NFS-e**                                                      |
+| For each service: the national tax code (6 digits), and the municipal code and NBS when the municipality asks            | **Tax codes of the services**                                             |
+| For each service: is the ISS withheld by the customer? At which rate?                                                    | **Tax codes of the services**                                             |
+| Do part or material lines go on the service note or on a goods invoice (NF-e)?                                           | Outside the system: it issues no note with material lines                 |
+| How a rebate or credit (a line with a negative amount) goes on the note                                                  | Outside the system: it issues no note for a document with a negative line |
+| Who issues the notes: this system or the ERP (Conta Azul, Omie)                                                          | One of the two, never both                                                |
+| The municipality's cancellation window and conditions                                                                    | They apply when cancelling                                                |
+| Does the laboratory's municipality already receive notes through the national system?                                    | Before switching to production                                            |
 
 ## Set up
 
@@ -165,14 +166,14 @@ the next note** opens the next draft.
 
 ### After sending
 
-| Status | What it means |
-| :-- | :-- |
-| **Draft** | Prepared, nothing sent. **Review and send** or **Discard**. |
-| **Sent** | Waiting for the national system. The screen refreshes by itself. |
-| **Authorized** | The note exists. The XML (the fiscal document) and the DANFSe are kept. |
-| **Rejected** | The national system refused the declaration; its code and message are shown as they came. Fix the cause and issue again: it is a new declaration, with another number. |
-| **Canceled** | The note no longer stands, and its lines can go into another note. |
-| **Replaced** | The note was exchanged for another one, which covers the same service. The lines stay held: link the replacing note to the document. |
+| Status         | What it means                                                                                                                                                          |
+| :------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Draft**      | Prepared, nothing sent. **Review and send** or **Discard**.                                                                                                            |
+| **Sent**       | Waiting for the national system. The screen refreshes by itself.                                                                                                       |
+| **Authorized** | The note exists. The XML (the fiscal document) and the DANFSe are kept.                                                                                                |
+| **Rejected**   | The national system refused the declaration; its code and message are shown as they came. Fix the cause and issue again: it is a new declaration, with another number. |
+| **Canceled**   | The note no longer stands, and its lines can go into another note.                                                                                                     |
+| **Replaced**   | The note was exchanged for another one, which covers the same service. The lines stay held: link the replacing note to the document.                                   |
 
 A **Rejected** note shows each answer of the national system, with its code, and the **Issue
 again** button while the lines of the document are free.
