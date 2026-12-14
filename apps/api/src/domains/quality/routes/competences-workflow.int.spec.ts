@@ -129,7 +129,11 @@ describe("competences router: workflow handlers (P2-18d)", () => {
 
     const ok = await competencesRouter.request(`/${own}/label`);
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ id: own, label: `User ${a.userId}` });
+    expect(await ok.json()).toEqual({
+      id: own,
+      publicId: expect.any(String),
+      label: `User ${a.userId}`,
+    });
 
     const denied = await competencesRouter.request(`/${foreign}/label`);
     expect(denied.status).toBe(404);
