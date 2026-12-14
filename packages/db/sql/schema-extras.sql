@@ -980,6 +980,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."customer_group";
 CREATE POLICY tenant_isolation ON public."customer_group" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."customer_portal_access" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."customer_portal_access";
+CREATE POLICY tenant_isolation ON public."customer_portal_access" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."environmental_limits" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."environmental_limits";
 CREATE POLICY tenant_isolation ON public."environmental_limits" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1213,6 +1218,11 @@ CREATE POLICY tenant_isolation ON public."personnel_competence_audit_log" AS PER
 ALTER TABLE public."portal_export_job" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."portal_export_job";
 CREATE POLICY tenant_isolation ON public."portal_export_job" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."portal_invitation" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."portal_invitation";
+CREATE POLICY tenant_isolation ON public."portal_invitation" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."proficiency_test" ENABLE ROW LEVEL SECURITY;
@@ -3907,3 +3917,54 @@ DROP TRIGGER IF EXISTS service_order_quote_optionals_guard ON public.service_ord
 CREATE TRIGGER service_order_quote_optionals_guard
   BEFORE INSERT OR UPDATE OF approved_optional_item_ids ON public.service_order_quote
   FOR EACH ROW EXECUTE FUNCTION calibra_service_order_quote_optionals_guard();
+
+ALTER TABLE "customer_portal_access" DROP CONSTRAINT IF EXISTS "customer_portal_access_one_target";
+ALTER TABLE "customer_portal_access" ADD CONSTRAINT "customer_portal_access_one_target"
+  CHECK (num_nonnulls("customer_id", "customer_group_id") = 1);
+ALTER TABLE "customer_portal_access" DROP CONSTRAINT IF EXISTS "customer_portal_access_status_check";
+ALTER TABLE "customer_portal_access" ADD CONSTRAINT "customer_portal_access_status_check"
+  CHECK ("status" IN ('active', 'revoked'));
+CREATE UNIQUE INDEX IF NOT EXISTS "customer_portal_access_active_customer_uidx"
+  ON "customer_portal_access" ("portal_user_id", "customer_id")
+  WHERE "status" = 'active' AND "customer_id" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS "customer_portal_access_active_group_uidx"
+  ON "customer_portal_access" ("portal_user_id", "customer_group_id")
+  WHERE "status" = 'active' AND "customer_group_id" IS NOT NULL;
+ALTER TABLE "portal_invitation" DROP CONSTRAINT IF EXISTS "portal_invitation_one_target";
+ALTER TABLE "portal_invitation" ADD CONSTRAINT "portal_invitation_one_target"
+  CHECK (num_nonnulls("customer_id", "customer_group_id") = 1);
+ALTER TABLE "portal_invitation" DROP CONSTRAINT IF EXISTS "portal_invitation_status_check";
+ALTER TABLE "portal_invitation" ADD CONSTRAINT "portal_invitation_status_check"
+  CHECK ("status" IN ('pending', 'accepted', 'cancelled', 'expired'));
+CREATE OR REPLACE FUNCTION calibra_refuse_portal_actor() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public."portal_user" WHERE "id" = NEW."user_id") THEN
+    RAISE EXCEPTION 'calibra: a portal user has no % row', TG_TABLE_NAME USING ERRCODE = 'CF002';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION calibra_portal_actor_email() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public."portal_user" WHERE "id" = NEW."id")
+     AND NEW."email" <> NEW."id" || '@portal-actor.invalid' THEN
+    RAISE EXCEPTION 'calibra: the actor row of a portal user keeps its synthetic e-mail' USING ERRCODE = 'CF002';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS "account_refuse_portal_actor" ON "account";
+CREATE TRIGGER "account_refuse_portal_actor" BEFORE INSERT OR UPDATE OF "user_id" ON "account"
+  FOR EACH ROW EXECUTE FUNCTION calibra_refuse_portal_actor();
+DROP TRIGGER IF EXISTS "passkey_refuse_portal_actor" ON "passkey";
+CREATE TRIGGER "passkey_refuse_portal_actor" BEFORE INSERT OR UPDATE OF "user_id" ON "passkey"
+  FOR EACH ROW EXECUTE FUNCTION calibra_refuse_portal_actor();
+DROP TRIGGER IF EXISTS "session_refuse_portal_actor" ON "session";
+CREATE TRIGGER "session_refuse_portal_actor" BEFORE INSERT OR UPDATE OF "user_id" ON "session"
+  FOR EACH ROW EXECUTE FUNCTION calibra_refuse_portal_actor();
+DROP TRIGGER IF EXISTS "member_refuse_portal_actor" ON "member";
+CREATE TRIGGER "member_refuse_portal_actor" BEFORE INSERT OR UPDATE OF "user_id" ON "member"
+  FOR EACH ROW EXECUTE FUNCTION calibra_refuse_portal_actor();
+DROP TRIGGER IF EXISTS "user_portal_actor_email" ON "user";
+CREATE TRIGGER "user_portal_actor_email" BEFORE UPDATE OF "email" ON "user"
+  FOR EACH ROW EXECUTE FUNCTION calibra_portal_actor_email();

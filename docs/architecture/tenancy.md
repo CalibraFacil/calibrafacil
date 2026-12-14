@@ -94,36 +94,37 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-158 tables: 134 tenant (an organization column), 24 global (no organization column, with the reason below). Of the tenant tables, 118 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+161 tables: 136 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 120 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
-| Table                         | Why it has no organization column                                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                   |
-| `app_queue_job`               | Platform job queue: an opaque payload and a lease, not tenant data. The jobs it carries re-check their organization.                              |
-| `asset_type`                  | Global catalog of instrument types shared by every laboratory (slug unique platform-wide).                                                        |
-| `cron_run`                    | Platform scheduler ledger (one row per cron run).                                                                                                 |
-| `email_suppression`           | Deliverability list keyed by recipient address: a bounced or complained address is suppressed for every sender.                                   |
-| `email_webhook_event`         | Idempotency ledger of provider webhooks (svix id), before any organization is known.                                                              |
-| `inmetro_catalog_sync_run`    | Platform ledger of the weekly reading of Inmetro's model approvals (one row per run).                                                             |
-| `inmetro_type_approval`       | Public Inmetro model-approval acts (Portarias de Aprovação de Modelo), written only on the owner path.                                            |
-| `instrument_brand`            | Global catalog of instrument brands, the same for every laboratory, written only on the owner path.                                               |
-| `instrument_manufacturer`     | Global catalog of instrument manufacturers (Inmetro model approvals and hand-made rows), written only on the owner path.                          |
-| `instrument_model`            | Global catalog of instrument models: laboratories read it and link an asset to a row; the owner path writes it and records a reviewer's decision. |
-| `instrument_model_approval`   | Links between global catalog models and public Inmetro acts, written only on the owner path.                                                      |
-| `legal_metrology_regulation`  | Global regulatory catalog (Inmetro regimes by category), read-only for laboratories.                                                              |
-| `notification_preference`     | Per-user preference (`user_id`, unique): follows the person across organizations.                                                                 |
-| `organization`                | The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).                                          |
-| `passkey`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                   |
-| `platform_event_log`          | Platform-level evidence (sign-ups, impersonation, sign-in events): never purged with an organization.                                             |
-| `portal_session`              | Identity (Better Auth, portal surface). Only a pointer (`active_organization_id`) to the customer organization chosen at sign-in.                 |
-| `portal_verification`         | Identity (Better Auth, portal surface): one-time portal sign-in tokens keyed by identifier.                                                       |
-| `public_code_redeem_throttle` | Abuse throttle keyed by client address and time window, before any organization is known.                                                         |
-| `queue_job_receipt`           | Platform delivery ledger of queue messages (at-least-once dedupe).                                                                                |
-| `session`                     | Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.                                          |
-| `user`                        | Identity (Better Auth). A person can belong to several organizations; the membership is `member`.                                                 |
-| `verification`                | Identity (Better Auth): one-time tokens (magic links, e-mail verification) keyed by identifier.                                                   |
+| Table                         | Why it has no organization column                                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                                      |
+| `app_queue_job`               | Platform job queue: an opaque payload and a lease, not tenant data. The jobs it carries re-check their organization.                                                 |
+| `asset_type`                  | Global catalog of instrument types shared by every laboratory (slug unique platform-wide).                                                                           |
+| `cron_run`                    | Platform scheduler ledger (one row per cron run).                                                                                                                    |
+| `email_suppression`           | Deliverability list keyed by recipient address: a bounced or complained address is suppressed for every sender.                                                      |
+| `email_webhook_event`         | Idempotency ledger of provider webhooks (svix id), before any organization is known.                                                                                 |
+| `inmetro_catalog_sync_run`    | Platform ledger of the weekly reading of Inmetro's model approvals (one row per run).                                                                                |
+| `inmetro_type_approval`       | Public Inmetro model-approval acts (Portarias de Aprovação de Modelo), written only on the owner path.                                                               |
+| `instrument_brand`            | Global catalog of instrument brands, the same for every laboratory, written only on the owner path.                                                                  |
+| `instrument_manufacturer`     | Global catalog of instrument manufacturers (Inmetro model approvals and hand-made rows), written only on the owner path.                                             |
+| `instrument_model`            | Global catalog of instrument models: laboratories read it and link an asset to a row; the owner path writes it and records a reviewer's decision.                    |
+| `instrument_model_approval`   | Links between global catalog models and public Inmetro acts, written only on the owner path.                                                                         |
+| `legal_metrology_regulation`  | Global regulatory catalog (Inmetro regimes by category), read-only for laboratories.                                                                                 |
+| `notification_preference`     | Per-user preference (`user_id`, unique): follows the person across organizations.                                                                                    |
+| `organization`                | The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).                                                             |
+| `passkey`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                                      |
+| `platform_event_log`          | Platform-level evidence (sign-ups, impersonation, sign-in events): never purged with an organization.                                                                |
+| `portal_session`              | Identity (Better Auth, portal surface). Only a pointer (`active_access_id`) to the access row chosen, which carries the laboratory.                                  |
+| `portal_user`                 | Identity (Better Auth, portal surface): a customer contact, shared by every laboratory that gives them portal access; the access itself is `customer_portal_access`. |
+| `portal_verification`         | Identity (Better Auth, portal surface): one-time portal sign-in tokens keyed by identifier.                                                                          |
+| `public_code_redeem_throttle` | Abuse throttle keyed by client address and time window, before any organization is known.                                                                            |
+| `queue_job_receipt`           | Platform delivery ledger of queue messages (at-least-once dedupe).                                                                                                   |
+| `session`                     | Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.                                                             |
+| `user`                        | Identity (Better Auth). A person can belong to several organizations; the membership is `member`.                                                                    |
+| `verification`                | Identity (Better Auth): one-time tokens (magic links, e-mail verification) keyed by identifier.                                                                      |
 
 ## Tenant tables that gained `organization_id` in migration 0118
 
@@ -200,6 +201,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `corrective_action`                       | `organization_id`     | RESTRICT           |
 | `customer`                                | `lab_organization_id` | CASCADE            |
 | `customer_group`                          | `lab_organization_id` | CASCADE            |
+| `customer_portal_access`                  | `lab_organization_id` | CASCADE            |
 | `environmental_limits`                    | `organization_id`     | CASCADE            |
 | `financial_audit_log`                     | `organization_id`     | none               |
 | `integration_connection`                  | `organization_id`     | CASCADE            |
@@ -241,6 +243,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `party_identifier`                        | `organization_id`     | CASCADE            |
 | `personnel_competence`                    | `organization_id`     | RESTRICT           |
 | `portal_export_job`                       | `lab_organization_id` | CASCADE            |
+| `portal_invitation`                       | `lab_organization_id` | CASCADE            |
 | `proficiency_test`                        | `organization_id`     | RESTRICT           |
 | `pt_plan_item`                            | `organization_id`     | RESTRICT           |
 | `public_api_idempotency_key`              | `organization_id`     | CASCADE            |

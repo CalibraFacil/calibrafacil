@@ -12,8 +12,10 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
   user: "Identity (Better Auth). A person can belong to several organizations; the membership is `member`.",
   session:
     "Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.",
+  portal_user:
+    "Identity (Better Auth, portal surface): a customer contact, shared by every laboratory that gives them portal access; the access itself is `customer_portal_access`.",
   portal_session:
-    "Identity (Better Auth, portal surface). Only a pointer (`active_organization_id`) to the customer organization chosen at sign-in.",
+    "Identity (Better Auth, portal surface). Only a pointer (`active_access_id`) to the access row chosen, which carries the laboratory.",
   account:
     "Identity (Better Auth): credentials of a user, shared by all their memberships.",
   passkey:
