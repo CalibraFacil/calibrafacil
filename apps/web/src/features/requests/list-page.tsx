@@ -10,6 +10,7 @@ import {
 } from 'nuqs'
 import type { ColumnDef } from '@tanstack/react-table'
 import { PlusIcon } from 'lucide-react'
+import { useRef } from 'react'
 
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
 import { Button } from '@calibra-facil/ui/button'
@@ -21,6 +22,7 @@ import {
   ListPagination,
   ListSearch,
   ListToolbar,
+  ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
 import { CalibrationRequestIcon } from '@calibra-facil/ui/metrology-icons'
 import { RecordIconTile } from '@/shared/related-records'
@@ -32,6 +34,16 @@ import {
   type SavedView,
 } from '@/components/list/saved-view-tabs'
 import { useListPeek } from '@/components/list/use-list-peek'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import { useListShortcuts } from '@/components/list/list-shortcuts'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
+import { useSavedViews } from '@/components/list/use-saved-views'
 import { RequestPeek } from '@/features/requests/components/request-peek'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
@@ -41,7 +53,10 @@ import {
 } from '@calibra-facil/ui/table-cells'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
@@ -86,6 +101,13 @@ function requestStackedFacts(request: CalibrationRequestListItem) {
     t`Enviada em ${submittedOn}`,
   ]
 }
+
+const REQUEST_PROPERTIES = [
+  'customerName',
+  'itemCount',
+  'requestedDueDate',
+  'submittedAt',
+] as const
 
 const columns: ColumnDef<CalibrationRequestListItem>[] = [
   {
@@ -149,6 +171,8 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
     header: () => t`Status`,
     cell: ({ row }) => (
       <StatusBadge
+        appearance="plain"
+        glyph={CALIBRATION_REQUEST_STATUS.glyph(row.original.status)}
         tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}
         description={STATUS_HELP.calibrationRequest[row.original.status]}
       >
@@ -187,6 +211,18 @@ export function RequestsPage() {
     },
   })
   const committedSearch = search.trim()
+  const display = useListDisplay<'status'>({
+    groupings: ['status'],
+    properties: REQUEST_PROPERTIES,
+  })
+  const pageSize =
+    display.group === 'none' ? CALIBRATION_REQUESTS_LIST_LIMIT : 100
+  const savedViews = useSavedViews({
+    listKey: 'requests',
+    keys: ['status', 'query', ...LIST_DISPLAY_KEYS],
+    tabKey: 'status',
+  })
+  const searchInput = useRef<HTMLInputElement>(null)
   const enabled =
     Boolean(activeOrganizationId) &&
     !isContextSwitching &&
@@ -197,7 +233,7 @@ export function RequestsPage() {
       activeOrganizationId,
       enabled,
       page: urlPage,
-      limit: CALIBRATION_REQUESTS_LIST_LIMIT,
+      limit: pageSize,
       search: committedSearch,
       statusFilter,
     })
@@ -215,7 +251,7 @@ export function RequestsPage() {
   const rows = data?.data ?? []
   const clamped = useClampedPage({
     page: urlPage,
-    pageSize: CALIBRATION_REQUESTS_LIST_LIMIT,
+    pageSize,
     total: data?.pagination.total ?? 0,
     query: { data, isPlaceholderData },
     rowCount: rows.length,
@@ -225,8 +261,35 @@ export function RequestsPage() {
   const isLoading = !enabled || clamped.isLoading
   const openRequest = (id: string) =>
     navigate({ to: '/dashboard/requests/$id', params: { id } })
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : groupRows(
+          rows,
+          (request) => request.status,
+          CALIBRATION_REQUEST_STATUS.states.map((status) => ({
+            id: status,
+            label: CALIBRATION_REQUEST_STATUS.label(status),
+            leading: (
+              <StatusGlyph
+                glyph={CALIBRATION_REQUEST_STATUS.glyph(status)}
+                tone={CALIBRATION_REQUEST_STATUS.tone(status)}
+              />
+            ),
+          })),
+        )
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: (request) => String(request.id),
+  })
+  useListShortcuts({
+    onSearch: () => searchInput.current?.focus(),
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
-    rows,
+    rows: visibleRows,
+    onToggleSelect: (id) => selection.toggle(id),
     getId: (request) => String(request.id),
     label: t`Solicitações`,
     onOpenRecord: openRequest,
@@ -325,6 +388,7 @@ export function RequestsPage() {
       <ListFrame>
         <ListToolbar>
           <ListSearch
+            inputRef={searchInput}
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder={t`Buscar por cliente ou observação…`}
@@ -334,7 +398,27 @@ export function RequestsPage() {
             onValueChange={changeStatus}
             views={views}
             label={t`Filtrar por status`}
+            personal={savedViews}
           />
+          <ListToolbarEnd>
+            <ListDisplayOptions
+              groupings={[{ value: 'status', label: t`Status` }]}
+              group={display.group}
+              onGroupChange={display.setGroup}
+              properties={[
+                { id: 'id', label: t`Solicitação`, locked: true },
+                { id: 'customerName', label: t`Cliente` },
+                { id: 'itemCount', label: t`Instrumentos` },
+                { id: 'requestedDueDate', label: t`Prazo pedido` },
+                { id: 'submittedAt', label: t`Enviada em` },
+                { id: 'status', label: t`Status`, locked: true },
+              ]}
+              hidden={display.hidden}
+              onHiddenChange={display.setHidden}
+              modified={display.modified}
+              onReset={display.reset}
+            />
+          </ListToolbarEnd>
         </ListToolbar>
 
         {error ? (
@@ -349,7 +433,7 @@ export function RequestsPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationRequestIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhuma solicitação com estes filtros`}
                 description={t`Nenhuma solicitação combina com a busca e o filtro aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -380,6 +464,13 @@ export function RequestsPage() {
               <DataTable
                 columns={columns}
                 data={rows}
+                groups={groups}
+                collapsedGroups={display.collapsed}
+                onToggleGroup={display.toggleGroup}
+                columnVisibility={display.columnVisibility}
+                selection={selection.tableSelection(
+                  (request) => t`Selecionar a solicitação ${request.id}`,
+                )}
                 isLoading={isLoading}
                 density="rich"
                 getRowProps={getRowProps}
@@ -391,7 +482,7 @@ export function RequestsPage() {
                 <StackedRowsSkeleton />
               ) : (
                 <StackedRows label={t`Solicitações`}>
-                  {rows.map((request) => (
+                  {visibleRows.map((request) => (
                     <StackedRow
                       key={request.id}
                       link={(props) => (
@@ -406,6 +497,9 @@ export function RequestsPage() {
                       subtitle={request.customerName}
                       badge={
                         <StatusBadge
+                          glyph={CALIBRATION_REQUEST_STATUS.glyph(
+                            request.status,
+                          )}
                           tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
                           description={
                             STATUS_HELP.calibrationRequest[request.status]
@@ -424,7 +518,7 @@ export function RequestsPage() {
               <ListFooter>
                 <ListPagination
                   page={page}
-                  pageSize={CALIBRATION_REQUESTS_LIST_LIMIT}
+                  pageSize={pageSize}
                   total={data.pagination.total}
                   onPageChange={setPage}
                   itemLabel={t`solicitações`}
@@ -437,6 +531,27 @@ export function RequestsPage() {
         )}
       </ListFrame>
       {urlSync}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhuma selecionada',
+          one: '# selecionada',
+          other: '# selecionadas',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map((request) => `#${request.id}`)}
+          label={t`Copiar números`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhum número copiado',
+              one: '# número copiado',
+              other: '# números copiados',
+            })
+          }
+        />
+      </BulkActionBar>
       <RequestPeek
         peek={peekProps}
         organizationId={activeOrganizationId}
