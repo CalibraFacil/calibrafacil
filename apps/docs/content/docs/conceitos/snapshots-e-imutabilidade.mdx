@@ -56,6 +56,11 @@ Depois da aprovação, o banco de dados, e não só a tela, recusa a alteração
 - **A trilha de auditoria das calibrações é encadeada**: cada linha leva o resumo da anterior, e o sistema
   recalcula a cadeia de cada laboratório todos os dias. Se uma linha for alterada, removida ou inserida
   fora de ordem, a verificação acusa a quebra e avisa os administradores.
+- **Datas sem hora na trilha** (o prazo de uma calibração, antes e depois de uma edição) são gravadas
+  como o dia em si, à meia-noite UTC (`2031-03-04T00:00:00.000Z` é 4 de março), o mesmo formato do
+  valor anterior de cada edição. Linhas gravadas antes da migração 0149 podem trazer como valor novo o
+  instante que o navegador enviou (meio-dia ou meia-noite local); o dia que elas registram é o desse
+  instante no horário de Brasília, o fuso de todo laboratório até então.
 
 Corrigir um registro aprovado é possível, mas por um caminho que deixa rastro: a
 [retificação](../certificados/retificacao.mdx), que cria uma nova calibração ligada à anterior, ou a retirada

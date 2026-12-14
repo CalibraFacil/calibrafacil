@@ -576,7 +576,7 @@ describe("job lifecycle commands (real Postgres)", () => {
           action: "update",
           performedBy: USER,
           changes: {
-            dueDate: { old: null, new: "2031-03-04T12:00:00.000Z" },
+            dueDate: { old: null, new: "2031-03-04T00:00:00.000Z" },
           },
         });
       },

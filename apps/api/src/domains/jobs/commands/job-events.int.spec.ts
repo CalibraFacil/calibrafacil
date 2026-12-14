@@ -229,7 +229,7 @@ describe("job lifecycle audit rows through appendJobEvent (real Postgres)", () =
           action: "update",
           changes: {
             ...actorFields,
-            dueDate: { old: null, new: "2031-03-04T12:00:00.000Z" },
+            dueDate: { old: null, new: "2031-03-04T00:00:00.000Z" },
           },
           performedBy: USER,
           ipAddress: IP,
@@ -238,6 +238,30 @@ describe("job lifecycle audit rows through appendJobEvent (real Postgres)", () =
       ]);
     },
   );
+
+  it("REQ-AUD-2: the due date is recorded as the stored calendar day, so one edit's new value is the next one's old value", async () => {
+    const { jobId } = await seedWorld("DRAFT");
+
+    await editJob({ ...base, actor: user, jobId, dueDate: "2031-03-04" });
+    await editJob({
+      ...base,
+      actor: user,
+      jobId,
+      dueDate: "2031-03-09T03:00:00.000Z",
+    });
+
+    const changes = (await storedRows(jobId)).map((row) =>
+      Reflect.get(Reflect.get(row.changes ?? {}, "dueDate") ?? {}, "new"),
+    );
+    const olds = (await storedRows(jobId)).map((row) =>
+      Reflect.get(Reflect.get(row.changes ?? {}, "dueDate") ?? {}, "old"),
+    );
+    expect(changes).toEqual([
+      "2031-03-04T00:00:00.000Z",
+      "2031-03-09T00:00:00.000Z",
+    ]);
+    expect(olds).toEqual([null, "2031-03-04T00:00:00.000Z"]);
+  });
 
   it("REQ-AUD-2: amend stores amendment_started on the original (still APPROVED) and create_amendment on the new job", async () => {
     const { jobId } = await seedWorld("APPROVED");
