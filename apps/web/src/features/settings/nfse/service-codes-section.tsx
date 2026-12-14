@@ -121,6 +121,7 @@ export function ServiceFiscalCodesSection({
 
   return (
     <SettingsSection
+      id="codigos-fiscais"
       title={t`Códigos fiscais dos serviços`}
       description={t`O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu.`}
     >

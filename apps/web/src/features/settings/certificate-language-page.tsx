@@ -133,6 +133,7 @@ function CertificateLanguageForm({ saved }: { saved: CertificateLanguage }) {
         }}
       >
         <SettingsSection
+          id="idioma-padrao"
           title={t`Idioma padrão`}
           description={t`Vale para os clientes sem idioma próprio (no cadastro do cliente) e é decidido na aprovação: mudar aqui não altera certificados já aprovados.`}
           disabled={!canSave}
