@@ -372,7 +372,6 @@ const publishedMethodSource = define({
     validations: calibrationMethod.validations,
     uncertaintyParams: calibrationMethod.uncertaintyParams,
     certificateContent: calibrationMethod.certificateContent,
-    accreditedScope: calibrationMethod.accreditedScope,
     methodFingerprint: calibrationMethod.methodFingerprint,
     methodEngine: calibrationMethod.methodEngine,
     compiledMethod: calibrationMethod.compiledMethod,

@@ -73,10 +73,11 @@ export function approvalRefusalError(
     case "scope_violation":
       return unprocessable(
         "scope_violation",
-        "Violação do escopo acreditado (CMC): a emissão acreditada está bloqueada. Corrija o resultado ou aprove com justificativa documentada. Nesse caso o certificado sai sem o selo de acreditação.",
+        "O resultado não está inteiramente dentro do escopo da acreditação. Confira os pontos e confirme a emissão fora do escopo: o certificado sai sem o símbolo de acreditação.",
         {
           legacyBody: {
             scopeCompliance: toApiErrorJson(result.scopeCompliance),
+            scopeVerdict: result.scopeVerdict,
           },
         },
       );

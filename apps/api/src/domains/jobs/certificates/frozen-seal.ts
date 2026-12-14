@@ -4,8 +4,10 @@ import {
   accreditationBodyName,
   normalizeAccreditationNumber,
   resolveAccreditationScheme,
+  issuedScopeVerdict,
   resolveIssuedAccreditationSeal,
   type AccreditationSealEligibilityParams,
+  type ScopeVerdict,
 } from "@calibra-facil/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { isRecord } from "@calibra-facil/shared/record";
@@ -70,6 +72,7 @@ export async function loadFrozenSeal(
 export type IssuedSeal = {
   accredited: boolean;
   withheldReason: string | null;
+  verdict: ScopeVerdict;
   source: "frozen" | "legacy";
   accreditationNumber: string | null;
   accreditationBodyCode: string;
@@ -81,6 +84,7 @@ export function publicAccreditationOf(seal: IssuedSeal): {
   number: string | null;
   bodyCode: string;
   bodyName: string | null;
+  verdict: ScopeVerdict;
 } {
   const number = !seal.accredited
     ? null
@@ -92,6 +96,7 @@ export function publicAccreditationOf(seal: IssuedSeal): {
     number: number || null,
     bodyCode: seal.accreditationBodyCode,
     bodyName: seal.accreditationBodyName,
+    verdict: seal.verdict,
   };
 }
 
@@ -103,19 +108,28 @@ export function frozenSealOf(
   withheldReason: string | null;
   evaluatedAt: string;
   bodyCode: string;
+  verdict: ScopeVerdict;
+  outsidePointsMarked: boolean;
 } | null {
   if (!isRecord(frozenSeal) || typeof frozenSeal.accredited !== "boolean") {
     return null;
   }
+  const withheldReason =
+    !frozenSeal.accredited && typeof frozenSeal.withheldReason === "string"
+      ? frozenSeal.withheldReason
+      : null;
   return {
     accredited: frozenSeal.accredited,
-    withheldReason:
-      !frozenSeal.accredited && typeof frozenSeal.withheldReason === "string"
-        ? frozenSeal.withheldReason
-        : null,
+    withheldReason,
     evaluatedAt:
       typeof frozenSeal.evaluatedAt === "string" ? frozenSeal.evaluatedAt : "",
     bodyCode: frozenBodyCode ?? "cgcre",
+    verdict: issuedScopeVerdict({
+      accredited: frozenSeal.accredited,
+      verdict: frozenSeal.verdict,
+      withheldReason,
+    }),
+    outsidePointsMarked: frozenSeal.outsidePointsMarked === true,
   };
 }
 
@@ -125,12 +139,11 @@ export function issuedSealOf(params: {
   frozenAccreditationBody?: FrozenAccreditationBody;
   legacy: AccreditationSealEligibilityParams;
 }): IssuedSeal {
-  const { accredited, withheldReason, source } = resolveIssuedAccreditationSeal(
-    {
+  const { accredited, withheldReason, verdict, source } =
+    resolveIssuedAccreditationSeal({
       frozenSeal: isRecord(params.frozenSeal) ? params.frozenSeal : null,
       legacy: params.legacy,
-    },
-  );
+    });
   const frozenNumber = params.frozenAccreditationNumber;
   const accreditationNumber =
     source === "frozen" && typeof frozenNumber === "string"
@@ -149,6 +162,7 @@ export function issuedSealOf(params: {
   return {
     accredited,
     withheldReason,
+    verdict,
     source,
     accreditationNumber,
     accreditationBodyCode: scheme.bodyCode ?? "cgcre",

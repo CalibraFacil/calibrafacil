@@ -146,6 +146,7 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
       number: null,
       bodyCode: "cgcre",
       bodyName: "Cgcre",
+      verdict: "outside",
     });
   });
 
@@ -178,6 +179,7 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
       number: "0123",
       bodyCode: "cgcre",
       bodyName: "Cgcre",
+      verdict: "inside",
     });
   });
 
@@ -194,6 +196,7 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
       number: "9999",
       bodyCode: "cgcre",
       bodyName: "Cgcre",
+      verdict: "inside",
     });
   });
 
@@ -212,6 +215,7 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
       number: "7486.01",
       bodyCode: "a2la",
       bodyName: "A2LA",
+      verdict: "inside",
     });
   });
 });

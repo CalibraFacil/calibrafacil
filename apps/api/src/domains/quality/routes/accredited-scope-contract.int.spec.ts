@@ -46,7 +46,7 @@ describe("accredited-scope endpoints: real responses honor the definitions' resp
     await truncateAll();
   });
 
-  it("list, save (create and update), setEnforcementMode and delete", async () => {
+  it("list, save (create and update) and delete", async () => {
     const org = await seedOrg({ orgId: "org-scope-contract", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
@@ -55,7 +55,7 @@ describe("accredited-scope endpoints: real responses honor the definitions' resp
       accreditedScopeEndpoints.list.response,
     );
     expect(empty.lines).toEqual([]);
-    expect(empty.enforcementModeIsDefault).toBe(true);
+    expect(empty.methods).toEqual([]);
 
     const created = await parsedBody(
       await send("PUT", "/", line),
@@ -70,19 +70,13 @@ describe("accredited-scope endpoints: real responses honor the definitions' resp
     );
     expect(updated.data.cmcA).toBe(0.02);
 
-    const mode = await parsedBody(
-      await send("PUT", "/enforcement", { mode: "enforce" }),
-      accreditedScopeEndpoints.setEnforcementMode.response,
-    );
-    expect(mode.enforcementMode).toBe("enforce");
-
     const listed = await parsedBody(
       await accreditedScopeRouter.request("/"),
       accreditedScopeEndpoints.list.response,
     );
     expect(listed.lines).toHaveLength(1);
-    expect(listed.enforcementMode).toBe("enforce");
-    expect(listed.enforcementModeIsDefault).toBe(false);
+    expect(listed.lines[0]?.methodRootIds).toBeNull();
+    expect(listed.lines[0]?.assetTypeId).toBeNull();
 
     await parsedBody(
       await send("DELETE", `/${created.data.id}`),

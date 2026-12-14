@@ -809,8 +809,8 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
     const jobId = await seedReviewJob(fixture);
     expect((await approve(jobId)).status).toBe(200);
     const [row] = await frozenRows(jobId);
-    expect(row?.layoutVersion).toBe("1.2.0");
-    expect(field(field(row?.input, "layout"), "version")).toBe("1.2.0");
+    expect(row?.layoutVersion).toBe("1.3.0");
+    expect(field(field(row?.input, "layout"), "version")).toBe("1.3.0");
   });
 });
 

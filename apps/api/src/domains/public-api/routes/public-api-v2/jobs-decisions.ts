@@ -201,8 +201,11 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
               body: buildPublicApiError({
                 code: "scope_violation",
                 message:
-                  "Violação do escopo acreditado (CMC): a emissão acreditada está bloqueada. Aprove com scopeOverrideJustification para emitir sem o selo de acreditação",
-                details: { scopeCompliance: result.scopeCompliance },
+                  "O resultado não está inteiramente dentro do escopo da acreditação. Aprove com outsideScopeConfirmed: true (ou scopeOverrideJustification) para emitir fora do escopo, sem o símbolo de acreditação",
+                details: {
+                  scopeCompliance: result.scopeCompliance,
+                  scopeVerdict: result.scopeVerdict,
+                },
               }),
             };
           case "approved": {
