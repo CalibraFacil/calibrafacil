@@ -19,7 +19,7 @@ import type {
 const METHOD_NAME = "Calibração Gravimétrica de Volume (vidraria)";
 const VOLUME_ASSET_TYPE_SLUG = "pipeta";
 const methodDescription =
-  "Calibração gravimétrica de vidraria volumétrica (balões, pipetas, buretas) a 20 °C: pesa-se o recipiente vazio e cheio de água; a massa de água é convertida em volume pela equação ISO 4787 / EURAMET cg-19 Eq. (1), com densidade da água pela fórmula de Tanaka (Eq. 2). A incerteza é propagada pelo motor GUM a partir das incertezas de entrada (EA-4/02 / cg-19 §6). Rascunho pendente de revisão metrológica.";
+  "Calibração gravimétrica de vidraria volumétrica (balões, pipetas, buretas) a 20 °C: pesa-se o recipiente vazio e cheio de água; a massa de água é convertida em volume pela equação ISO 4787 / EURAMET cg-19 Eq. (1), com densidade da água pela fórmula de Tanaka (Eq. 2). A incerteza é propagada pelo motor GUM a partir das incertezas de entrada (EA-4/02 / cg-19). Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "determinacoes" } as const;
 
@@ -335,7 +335,7 @@ const governance: MetrologyGovernance = {
   summary:
     "Calibração gravimétrica de vidraria volumétrica (balão volumétrico / pipeta) à temperatura de referência t0 = 20 °C. A equação de medição foi lida do guia citado e confere; a incerteza é propagada pelo motor GUM (sem coeficientes de sensibilidade derivados à mão). RASCUNHO pendente de revisão metrológica.",
   measurand:
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 §6.1 Eq. 5, §6.4 Eq. 16)",
+    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Eq. 5 e Eq. 16)",
   model: "gum_measurement_model",
   sources: [
     {
@@ -346,7 +346,7 @@ const governance: MetrologyGovernance = {
     {
       title: "ISO 4787",
       edition: "2010",
-      section: "fonte da equação de volume, referenciada por cg-19 §3",
+      section: "fonte da equação de volume, referenciada pela cg-19",
     },
     {
       title: "EA-4/02",
@@ -357,30 +357,30 @@ const governance: MetrologyGovernance = {
   ],
   conformanceNotes: [
     {
-      ref: "cg-19 §6.1 Eq. (5) / §6.4 Eq. (16)",
+      ref: "cg-19 Eq. (5) e Eq. (16)",
       note: "V0 = Δm·A·B·C + ΔV_men + ΔV_rep, sendo Δm = I_L − I_E, A = 1/(ρ_W − ρ_A), B = 1 − ρ_A/ρ_B, C = 1 − γ(t − t0). As parcelas ΔV têm valor esperado nulo: carregam apenas incerteza-padrão e graus de liberdade próprios.",
     },
     {
-      ref: "cg-19 §3 / Eq. (2)",
+      ref: "cg-19 Eq. (2)",
       note: "Densidade da água ρ_W pela fórmula de Tanaka com coeficientes a1=−3.983035, a2=301.797, a3=522528.9, a4=69.34881, a5=0.999974950 g/mL (transcrição literal da p.6). Embutida na expressão de V0 para que a incerteza da temperatura se propague por ρ_W e pelo termo γ (correlacionados corretamente).",
     },
     {
-      ref: "cg-19 §6.3.5",
+      ref: "cg-19 (densidade dos pesos)",
       note: "ρ_B (densidade dos pesos de referência) promovida a grandeza de entrada, vinda do certificado do jogo de pesos ou da classe OIML R 111-1 (padrão cg-19 = 8,0 g/mL); t0 = 20 °C.",
     },
     {
-      ref: "cg-19 §6.3.9 / §6.3.7.1",
-      note: "ΔV_rep (repetibilidade, Tipo A, u = s(V0)/√n, ν = n − 1) e ΔV_men (leitura do menisco, Tipo B, ν = ∞). cg-19 §7.1.5 / ISO 4787 usam n = 10 enchimentos → ν = 9.",
+      ref: "cg-19 (repetibilidade e menisco)",
+      note: "ΔV_rep (repetibilidade, Tipo A, u = s(V0)/√n, ν = n − 1) e ΔV_men (leitura do menisco, Tipo B, ν = ∞). O exemplo da cg-19 e a ISO 4787 usam n = 10 enchimentos → ν = 9.",
     },
     {
-      ref: "cg-19 §6.7 Eq. (28) / §6.8 / EA-4/02 Apêndice E",
-      note: "Fator de abrangência k NÃO fixado em 2: ν_eff estimado por Welch–Satterthwaite e k de Student-t para 95 % derivado pelo motor. A parcela ΔV_rep, de ν finito, torna ν_eff finito → k > 1,96 (cf. cg-19 §7.1.5: ν_eff = 19 → k ≈ 2,15).",
+      ref: "cg-19 Eq. (28) / EA-4/02 Apêndice E",
+      note: "Fator de abrangência k NÃO fixado em 2: ν_eff estimado por Welch–Satterthwaite e k de Student-t para 95 % derivado pelo motor. A parcela ΔV_rep, de ν finito, torna ν_eff finito → k > 1,96 (cf. o exemplo da cg-19: ν_eff = 19 → k ≈ 2,15).",
     },
   ],
   verificarItems: [
     {
-      ref: "cg-19 §6.3.4 / CIPM",
-      item: "As INCERTEZAS-PADRÃO de entrada são valores REPRESENTATIVOS, retirados do exemplo trabalhado da cg-19 v4.1 §7.1 (Tabela 2). O metrologista deve substituí-las pelas dos seus próprios certificados (balança, termômetro, jogo de pesos, densidade do ar) e pela série de repetibilidade do laboratório.",
+      ref: "cg-19 / CIPM (incertezas de entrada)",
+      item: "As INCERTEZAS-PADRÃO de entrada são valores REPRESENTATIVOS, retirados do exemplo trabalhado da cg-19 v4.1 (Tabela 2). O metrologista deve substituí-las pelas dos seus próprios certificados (balança, termômetro, jogo de pesos, densidade do ar) e pela série de repetibilidade do laboratório.",
       severity: "action",
       fieldKeys: [
         "I_L",
@@ -394,25 +394,25 @@ const governance: MetrologyGovernance = {
       ],
     },
     {
-      ref: "cg-19 §6.3.4",
-      item: "ρ_A é tomada como entrada; cg-19 §6.3.4 a deriva de T/P/UR ambientes (CIPM). Inserida diretamente nesta versão.",
+      ref: "cg-19 (densidade do ar)",
+      item: "ρ_A é tomada como entrada; a cg-19 a deriva de T/P/UR ambientes (CIPM). Inserida diretamente nesta versão.",
       severity: "action",
       fieldKeys: ["rho_a"],
     },
     {
-      ref: "cg-19 §6.3.5",
+      ref: "cg-19 (densidade dos pesos)",
       item: "ρ_B (densidade dos pesos de referência) vem do certificado do jogo de pesos ou da classe OIML R 111-1; o padrão 8,0 g/mL é apenas representativo.",
       severity: "action",
       fieldKeys: ["rho_b"],
     },
     {
-      ref: "cg-19 §6.3.9 / ISO 4787",
+      ref: "cg-19 / ISO 4787 (repetibilidade)",
       item: "ΔV_rep (repetibilidade): magnitude provisória; o laboratório define u = s(V0)/√n da sua própria série. Os graus de liberdade ν = n − 1 (n = 10 enchimentos → ν = 9) é o que torna ν_eff finito e faz o motor derivar k > 1,96.",
       severity: "action",
       fieldKeys: ["dv_rep"],
     },
     {
-      ref: "cg-19 §6.3.7.1",
+      ref: "cg-19 (menisco)",
       item: "ΔV_men (leitura do menisco): magnitude provisória, distribuição retangular (divisor √3) ou triangular (divisor √6) conforme o arranjo óptico; o laboratório informa a incerteza-padrão já reduzida.",
       severity: "action",
       fieldKeys: ["dv_men"],
@@ -422,26 +422,26 @@ const governance: MetrologyGovernance = {
       severity: "info",
     },
     {
-      ref: "cg-19 §3 (nota)",
-      item: "Coeficiente de expansão cúbica = 3 × linear (cg-19 §3, nota).",
+      ref: "cg-19 (expansão cúbica)",
+      item: "Coeficiente de expansão cúbica = 3 × linear (cg-19, nota).",
       severity: "action",
       fieldKeys: ["gamma"],
     },
     {
-      ref: "cg-19 §6.6",
+      ref: "cg-19 (correlações)",
       item: "Sem correlações modeladas entre as grandezas de entrada (p.ex. densidade-da-água/temperatura tratadas pela ρ_W(t_w) embutida).",
       severity: "info",
     },
   ],
   omittedComponents: [
     {
-      ref: "cg-19 §6.3.7.2",
+      ref: "cg-19 (manuseio)",
       component: "manuseio do instrumento (pipetas de pistão)",
       appliesWhen:
         "instrumentos de pistão ou variabilidade de manuseio relevante",
     },
     {
-      ref: "cg-19 §6.3.8",
+      ref: "cg-19 (evaporação)",
       component: "evaporação",
       appliesWhen: "exposição prolongada ou balança sem proteção",
     },

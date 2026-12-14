@@ -19,7 +19,7 @@ import type {
 const METHOD_NAME = "Calibração de Tacômetro por Erro de Indicação";
 const TACHOMETER_ASSET_TYPE_SLUG = "tacometro";
 const methodDescription =
-  "Calibração de tacômetros por comparação direta da rotação indicada contra uma referência (rpm). Erro de indicação E = leitura média − valor de referência; incerteza expandida combinando repetibilidade (Tipo A), resolução do instrumento, a contribuição do padrão (U do certificado ÷ o k do próprio certificado), deriva/envelhecimento do padrão e resolução de leitura do padrão, por soma quadrática (EA-4/02 §4.1). Fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (EA-4/02 Apêndice E). Não há guia de disciplina dedicado para frequência/rotação — apenas a EA-4/02 genérica (§1.1). Rascunho pendente de revisão metrológica.";
+  "Calibração de tacômetros por comparação direta da rotação indicada contra uma referência (rpm). Erro de indicação E = leitura média − valor de referência; incerteza expandida combinando repetibilidade (Tipo A), resolução do instrumento, a contribuição do padrão (U do certificado ÷ o k do próprio certificado), deriva/envelhecimento do padrão e resolução de leitura do padrão, por soma quadrática (EA-4/02). Fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (EA-4/02 Apêndice E). Não há guia de disciplina dedicado para frequência/rotação — apenas a EA-4/02 genérica. Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_rotacao" } as const;
 
@@ -358,73 +358,72 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
 
 const governance = {
   summary:
-    "Calibração de tacômetro por erro de indicação (rpm) por comparação direta contra uma rotação de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão; contribuições de disciplina (reprodutibilidade, base de tempo, quantização de estroboscópio) são situacionais (ver Componentes omitidos). Não há guia de disciplina dedicado — apenas a EA-4/02 genérica (§1.1).",
+    "Calibração de tacômetro por erro de indicação (rpm) por comparação direta contra uma rotação de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão; contribuições de disciplina (reprodutibilidade, base de tempo, quantização de estroboscópio) são situacionais (ver Componentes omitidos). Não há guia de disciplina dedicado — apenas a EA-4/02 genérica.",
   measurand: "E = leitura média − valor de referência (rpm)",
   model: "formulas",
   sources: [
     {
       title: "EA-4/02",
       edition: "M:2022",
-      section:
-        "§3.2.2 + §3.3.2 eq. (3.8) + §4.1 + §5.1/§5.3/§5.5 + Apêndice E (eq. E.1 + Tabela E.1) + §1.1",
+      section: "Apêndice E (eq. E.1 + Tabela E.1)",
       url: "https://www.enac.es/documents/7020/635abf3f-262a-4b3b-952f-10336cdfae9e",
     },
   ],
   conformanceNotes: [
     {
-      ref: "EA-4/02 M:2022 §4.1 eq. (4.1)",
-      note: "As contribuições são somadas por quadratura (RSS) e a incerteza expandida é U = k·u_c (§5.1). Este template soma repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão nessa forma; o k é calculado, não fixado em 2.",
+      ref: "EA-4/02 M:2022 (soma quadrática)",
+      note: "As contribuições são somadas por quadratura (RSS) e a incerteza expandida é U = k·u_c. Este template soma repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão nessa forma; o k é calculado, não fixado em 2.",
     },
     {
-      ref: "EA-4/02 M:2022 §3.3.2(a)",
+      ref: "EA-4/02 M:2022 (incerteza do padrão)",
       note: "A contribuição do padrão de referência adota a incerteza-padrão COMO DADA pelo certificado: a incerteza expandida do certificado dividida pelo fator k DESSE certificado. Por isso u_referencia = incerteza_referencia / k_referencia (o k é informado, não presumido).",
     },
     {
-      ref: "EA-4/02 M:2022 §3.3.2(c) eq. (3.8)",
+      ref: "EA-4/02 M:2022 (resolução)",
       note: "A resolução do instrumento é tratada como distribuição retangular de semi-largura resolução/2, dividida por √3. Por isso u_resolucao = (resolucao/2)/√3.",
     },
     {
-      ref: "EA-4/02 M:2022 §5.3 + Apêndice E",
+      ref: "EA-4/02 M:2022 Apêndice E",
       note: "Um k = 2 fixo exige que nenhum termo Tipo A venha de menos de dez observações. Como o ensaio usa 3 leituras (ν = n−1 = 2), o k é obtido por ν_eff de Welch–Satterthwaite (eq. E.1) e t-Student a 95,45% (Tabela E.1); termos Tipo B têm ν=∞.",
     },
     {
-      ref: "EA-4/02 M:2022 §1.1 (rastreabilidade)",
-      note: "A rotação de referência é rastreável ao SI (segundo / hertz) pela cadeia de calibração do padrão, declarada no certificado do padrão; este método não adiciona padrão de tempo/frequência próprio. Não há guia de disciplina dedicado para rotação/frequência: aplica-se a EA-4/02 genérica, que pode precisar de complemento específico do campo (§1.1).",
+      ref: "EA-4/02 M:2022 (rastreabilidade)",
+      note: "A rotação de referência é rastreável ao SI (segundo / hertz) pela cadeia de calibração do padrão, declarada no certificado do padrão; este método não adiciona padrão de tempo/frequência próprio. Não há guia de disciplina dedicado para rotação/frequência: aplica-se a EA-4/02 genérica, que pode precisar de complemento específico do campo.",
     },
   ],
   verificarItems: [
     {
-      ref: "EA-4/02 M:2022 §3.3.2(a)",
+      ref: "EA-4/02 M:2022 (padrão de referência)",
       item: "O valor convencional, a incerteza expandida U e o fator k do padrão de referência são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir.",
       severity: "action",
       fieldKeys: ["k_referencia", "incerteza_referencia"],
     },
     {
-      ref: "EA-4/02 M:2022 §3.3.2(c)",
+      ref: "EA-4/02 M:2022 (deriva do padrão)",
       item: "A incerteza-padrão da deriva/envelhecimento do padrão de referência (u_deriva_padrao), retangular ± a variação máxima dividida por √3, é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); 0 na falta de histórico — confira contra o certificado.",
       severity: "action",
       fieldKeys: ["u_deriva_padrao"],
     },
     {
-      ref: "EA-4/02 M:2022 §3.3.2(c)/§3.3.2(a)",
+      ref: "EA-4/02 M:2022 (resolução de leitura do padrão)",
       item: "VALOR a informar: incerteza-padrão da resolução de LEITURA do padrão (u_resolucao_referencia), quando a referência é LIDA (estroboscópio/contador) em vez de um valor convencional certificado. Use 0 quando a referência for um set-point certificado; do contrário informe a casa decimal do seu padrão.",
       severity: "action",
       fieldKeys: ["u_resolucao_referencia"],
     },
     {
-      ref: "EA-4/02 M:2022 §3.2.2",
+      ref: "EA-4/02 M:2022 (repetibilidade)",
       item: "Repetibilidade (Tipo A) usa a incerteza-padrão da MÉDIA = s/√n (n=3). Se o resultado se aplicar a uma leitura única em vez da média, usa-se s diretamente — ponto de decisão para revisão.",
       severity: "info",
       fieldKeys: ["u_repetibilidade", "desvio_padrao"],
     },
     {
-      ref: "EA-4/02 M:2022 §1.1 (sem guia de disciplina)",
+      ref: "EA-4/02 M:2022 (sem guia de disciplina)",
       item: "Não há EURAMET cg específico para rotação/frequência — apenas a EA-4/02 genérica. O procedimento de calibração, o método de captação (óptico vs. contato) e a rastreabilidade ao SI (segundo/hertz) devem ser confirmados pelo metrologista; informe o código de procedimento real do laboratório.",
       severity: "action",
       fieldKeys: ["u_combinada"],
     },
     {
-      ref: "EA-4/02 M:2022 §1.1 (contribuições de disciplina)",
+      ref: "EA-4/02 M:2022 (contribuições de disciplina)",
       item: "As contribuições de disciplina (reprodutibilidade entre montagem/ângulo, base de tempo/gate-time, quantização de estroboscópio) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
       severity: "action",
       fieldKeys: ["u_combinada"],
@@ -432,21 +431,21 @@ const governance = {
   ],
   omittedComponents: [
     {
-      ref: "EA-4/02 M:2022 §1.1",
+      ref: "EA-4/02 M:2022 (reprodutibilidade de montagem)",
       component:
         "Reprodutibilidade entre montagem/ângulo de captação — variação ao reposicionar o sensor no eixo entre corridas",
       appliesWhen:
         "uso sujeito a montagem/ângulo de leitura diferentes dos da calibração; some o componente repetindo corridas em posições distintas",
     },
     {
-      ref: "EA-4/02 M:2022 §1.1",
+      ref: "EA-4/02 M:2022 (base de tempo)",
       component:
         "Base de tempo / gate-time — janela de contagem do contador de frequência do padrão ou do instrumento",
       appliesWhen:
         "leitura por contagem de pulsos com janela de tempo curta, em que a quantização da base de tempo é relevante face à resolução",
     },
     {
-      ref: "EA-4/02 M:2022 §1.1",
+      ref: "EA-4/02 M:2022 (estroboscópio)",
       component:
         "Quantização de estroboscópio — passo de varredura de frequência na captação óptica por estroboscópio",
       appliesWhen:

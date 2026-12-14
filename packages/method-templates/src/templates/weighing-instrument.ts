@@ -19,7 +19,7 @@ const METHOD_NAME =
   "Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
 const methodDescription =
-  "Calibração de instrumentos de pesagem não-automáticos (balanças eletrônicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), conforme EURAMET cg-18 §7.1. Incerteza combinando repetibilidade (Tipo A), arredondamento no zero e na carga, excentricidade, incerteza dos padrões, empuxo do ar e deriva, por soma quadrática (§7.1.3); fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (Apêndice B3). Convecção adiada ([VERIFICAR]). Rascunho pendente de revisão metrológica.";
+  "Calibração de instrumentos de pesagem não-automáticos (balanças eletrônicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), conforme EURAMET cg-18. Incerteza combinando repetibilidade (Tipo A), arredondamento no zero e na carga, excentricidade, incerteza dos padrões, empuxo do ar e deriva, por soma quadrática; fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (Apêndice B3). Convecção adiada ([VERIFICAR]). Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_pesagem" } as const;
 
@@ -388,63 +388,61 @@ export const weighingInstrumentTemplate: TemplateModule = {
   governance: {
     summary:
       "Template de massa genérico, fundamentado em guia (EURAMET cg-18): calibração de balança/NAWI por erro de indicação, com o orçamento de incerteza validado contra o exemplo H1 do guia. Rascunho pendente de revisão metrológica.",
-    measurand: "E = indicação − m_ref (cg-18 §7.1-1)",
+    measurand: "E = indicação − m_ref (cg-18)",
     model: "formulas",
     sources: [
       {
         title: "EURAMET cg-18",
         edition: "v4.0",
-        section: "§7.1",
         url: "https://www.euramet.org/Media/docs/Publications/calguides/I-CAL-GUI-018_Calibration_Guide_No._18_web.pdf",
       },
       {
         title: "EA-4/02",
         edition: "M:2022",
-        section: "§5.3",
         url: "https://www.enac.es/documents/7020/635abf3f-262a-4b3b-952f-10336cdfae9e",
       },
       {
         title: "UKAS LAB 14",
         edition: "ed.8 (dez/2025)",
-        section: "§5.2 + Table 2 / §4.2.2",
+        section: "Table 2",
         url: "https://www.ukas.com/wp-content/uploads/schedule_uploads/759162/LAB-14-Guidance-on-the-calibration-of-weighing-machines.pdf",
       },
     ],
     conformanceNotes: [
       {
-        ref: "§4.2.4 / §7.1-1",
-        note: "E = I − m_ref, onde I é a indicação do ENSAIO DE ERRO (leitura líquida carga−sem carga, §4.4.1) e m_ref é a massa convencional dos padrões. O desvio-padrão de repetibilidade s vem de um ensaio SEPARADO com ≥5 carregamentos (§5.1) — mantidos distintos aqui.",
+        ref: "cg-18 (erro de indicação)",
+        note: "E = I − m_ref, onde I é a indicação do ENSAIO DE ERRO (leitura líquida carga−sem carga) e m_ref é a massa convencional dos padrões. O desvio-padrão de repetibilidade s vem de um ensaio SEPARADO com ≥5 carregamentos — mantidos distintos aqui.",
       },
       {
-        ref: "§7.1.1",
-        note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3), §7.1.1-2a/3a), repetibilidade (Tipo A, s, §7.1.1-5) e excentricidade (§7.1.1-10).",
+        ref: "cg-18 (incerteza da indicação)",
+        note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade.",
       },
       {
-        ref: "§7.1.2",
-        note: "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k (§7.1.2-2), empuxo do ar (§7.1.2.2) e deriva (§7.1.2.3).",
+        ref: "cg-18 (incerteza da massa de referência)",
+        note: "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, empuxo do ar e deriva.",
       },
       {
-        ref: "§7.1.3-1a",
+        ref: "cg-18 (incerteza combinada)",
         note: "Combinação por soma quadrática (RSS), entradas não correlacionadas.",
       },
     ],
     verificarItems: [
       {
-        item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o por §7.1.2.2 (eq. 7.1.2-5a..5e, pela densidade do ar ou pelo emp da classe do peso). Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. A deriva u(δm_D) (u_deriva, §7.1.2.3: D = k_D·U, k_D∈[1,3]) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); confira contra o certificado.",
+        item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o pelas equações de empuxo da cg-18, pela densidade do ar ou pelo emp da classe do peso. Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. A deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], conforme a cg-18) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); confira contra o certificado.",
         severity: "action",
         fieldKeys: ["u_empuxo", "u_deriva"],
       },
       {
-        item: "Convecção (§7.1.2.4) é situacional — relevante para classe F1 ou melhor e dependente de aclimatização; some u(δm_conv)=Δm_conv/√3 quando se aplicar.",
+        item: "Convecção é situacional — relevante para classe F1 ou melhor e dependente de aclimatização; some u(δm_conv)=Δm_conv/√3 quando se aplicar.",
         severity: "info",
       },
       {
-        item: "O divisor de repetibilidade é s (indicação única do ensaio de erro, §7.1.1-5); use s/√N só se a indicação reportada for a média de N leituras (§7.1.1-6). Aqui indicacao é uma leitura única, então usa-se s.",
+        item: "O divisor de repetibilidade é s (indicação única do ensaio de erro); use s/√N só se a indicação reportada for a média de N leituras. Aqui indicacao é uma leitura única, então usa-se s.",
         severity: "info",
         fieldKeys: ["indicacao", "rep_1", "rep_2", "rep_3", "rep_4", "rep_5"],
       },
       {
-        item: "A massa convencional m_ref, a incerteza expandida U e o fator k do peso-padrão são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir (cg-18 §7.1.2-2: u(δm_c) = U/k; na maioria dos certificados k=2). Para uma carga de vários pesos, some os δm_c por peso ARITMETICAMENTE (correlacionados), não em quadratura (cg-18 §7.1.2.1; UKAS LAB 14 §4.2.2) — a soma aritmética ≥ soma quadrática, logo é o tratamento CONSERVADOR.",
+        item: "A massa convencional m_ref, a incerteza expandida U e o fator k do peso-padrão são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir (cg-18: u(δm_c) = U/k; na maioria dos certificados k=2). Para uma carga de vários pesos, some os δm_c por peso ARITMETICAMENTE (correlacionados), não em quadratura (cg-18; UKAS LAB 14) — a soma aritmética ≥ soma quadrática, logo é o tratamento CONSERVADOR.",
         severity: "action",
         fieldKeys: ["incerteza_padrao", "k_referencia", "m_ref"],
       },
@@ -456,14 +454,14 @@ export const weighingInstrumentTemplate: TemplateModule = {
     ],
     omittedComponents: [
       {
-        ref: "§7.1.2.4",
+        ref: "cg-18 (convecção)",
         component: "Convecção u(δm_conv) = Δm_conv/√3",
         appliesWhen: "classe F1 ou melhor; dependente de aclimatização",
       },
       {
-        ref: "§7.1.1-3a (Nota)",
+        ref: "cg-18 (intervalo de escala)",
         component:
-          "Intervalo de escala único: o template usa um só d (coluna resolucao) tanto no zero (d₀) quanto na carga (d_L), ou seja, presume d₀ = d_L. Para instrumento multi-intervalo o d_I varia com a carga (Nota da §7.1.1-3a) — informe o d do intervalo de cada ponto.",
+          "Intervalo de escala único: o template usa um só d (coluna resolucao) tanto no zero (d₀) quanto na carga (d_L), ou seja, presume d₀ = d_L. Para instrumento multi-intervalo o d_I varia com a carga (nota da cg-18 sobre instrumentos multi-intervalo) — informe o d do intervalo de cada ponto.",
         appliesWhen:
           "instrumento multi-intervalo / multi-faixa (d varia com a carga)",
       },

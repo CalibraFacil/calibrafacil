@@ -19,7 +19,7 @@ import type {
 const METHOD_NAME = "Calibração de Força por Erro de Indicação";
 const FORCE_ASSET_TYPE_SLUG = "dinamometro";
 const methodDescription =
-  "Calibração de instrumentos de medição de força (dinamômetros/células de carga) por comparação direta contra uma força de referência. Erro de indicação E = leitura média − valor de referência; incerteza expandida combinando repetibilidade (Tipo A), resolução (contada duas vezes → triangular r/√6), a contribuição do padrão (W_cal/2 com o k do certificado), deriva de sensibilidade e temperatura, por soma quadrática (EURAMET cg-04 §7.1 eq. 26). Fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (EA-4/02 Apêndice E). Rascunho pendente de revisão metrológica.";
+  "Calibração de instrumentos de medição de força (dinamômetros/células de carga) por comparação direta contra uma força de referência. Erro de indicação E = leitura média − valor de referência; incerteza expandida combinando repetibilidade (Tipo A), resolução (contada duas vezes → triangular r/√6), a contribuição do padrão (W_cal/2 com o k do certificado), deriva de sensibilidade e temperatura, por soma quadrática (EURAMET cg-04 eq. 26). Fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (EA-4/02 Apêndice E). Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_forca" } as const;
 
@@ -356,128 +356,128 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
 
 const governance: MetrologyGovernance = {
   summary:
-    "Calibração de força por erro de indicação (dinamômetro / célula de carga) por comparação direta contra uma força de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução (no zero e na carga), padrão de referência, deriva e temperatura; demais contribuições da cg-04 §7.1 são situacionais (ver Componentes omitidos).",
+    "Calibração de força por erro de indicação (dinamômetro / célula de carga) por comparação direta contra uma força de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução (no zero e na carga), padrão de referência, deriva e temperatura; demais contribuições da cg-04 são situacionais (ver Componentes omitidos).",
   measurand: "E = leitura média − força de referência",
   model: "formulas",
   sources: [
     {
       title: "EURAMET cg-04",
       edition: "v3.0 (02/2022)",
-      section: "§7.1 eq. (26) + Anexo A eq. (19) + Anexo B",
+      section: "eq. (26) + Anexo A eq. (19) + Anexo B",
       url: "https://www.euramet.org/Media/docs/Publications/calguides/I-CAL-GUI-004_Calibration_Guideline_No._4_web.pdf",
     },
     {
       title: "EA-4/02",
       edition: "M:2022",
-      section: "§5.3/§5.5 + Apêndice E (eq. E.1 + Tabela E.1)",
+      section: "Apêndice E (eq. E.1 + Tabela E.1)",
       url: "https://www.enac.es/documents/7020/635abf3f-262a-4b3b-952f-10336cdfae9e",
     },
   ],
   conformanceNotes: [
     {
-      ref: "cg-04 v3.0 §7.1 eq. (26)",
+      ref: "cg-04 v3.0 eq. (26)",
       note: "As contribuições são somadas por quadratura (RSS) e a incerteza expandida é W = k·w_c. Este template soma repetibilidade, resolução, padrão de referência, deriva de sensibilidade e temperatura nessa forma; o k é calculado, não fixado em 2.",
     },
     {
-      ref: 'cg-04 v3.0 §7.1 ("Calibration uncertainty")',
+      ref: 'cg-04 v3.0 ("Calibration uncertainty")',
       note: "A contribuição do padrão de referência é W_cal/2 — metade da incerteza expandida da Seção 6, ou seja, a incerteza expandida do certificado dividida pelo fator k DESSE certificado. Por isso u_referencia = incerteza_referencia / k_referencia (o k é informado, não presumido).",
     },
     {
-      ref: "cg-04 v3.0 §7.1 + Anexo A eq. (19) + Anexo B (w_res)",
+      ref: "cg-04 v3.0 Anexo A eq. (19) + Anexo B (w_res)",
       note: "A resolução do indicador é contada DUAS vezes (leitura no zero E na carga), cada parcela retangular r/(2√3), por quadratura — o que equivale a uma distribuição triangular r/√6. Por isso u_resolucao = resolucao/√6 (não resolucao/√12).",
     },
     {
-      ref: "EA-4/02 M:2022 §5.3 + Apêndice E",
+      ref: "EA-4/02 M:2022 Apêndice E",
       note: "Um k = 2 fixo exige que nenhum termo Tipo A venha de menos de dez observações. Como o ensaio usa 3 leituras (ν = n−1 = 2), o k é obtido por ν_eff de Welch–Satterthwaite (eq. E.1) e t-Student a 95,45% (Tabela E.1); termos Tipo B têm ν=∞.",
     },
     {
-      ref: "cg-04 v3.0 §6 / ISO 376",
+      ref: "cg-04 v3.0 / ISO 376",
       note: "O modelo de erro de indicação E = indicação média − valor de referência segue a calibração de instrumentos de medição de força (ISO 376) descrita na Seção 6.",
     },
   ],
   verificarItems: [
     {
-      ref: "cg-04 v3.0 §7.1 (w_drift)",
+      ref: "cg-04 v3.0 (w_drift)",
       item: "VALOR a informar: incerteza-padrão da deriva de sensibilidade (u_deriva). Retangular, ± a maior variação entre calibrações adjacentes dividida por √3. Use 0 só se não houver histórico de deriva; do contrário informe o valor do seu instrumento.",
       severity: "action",
       fieldKeys: ["u_deriva"],
     },
     {
-      ref: "cg-04 v3.0 §7.1 eq. (29) (w_TCS)",
+      ref: "cg-04 v3.0 eq. (29) (w_TCS)",
       item: "VALOR a informar: incerteza-padrão por efeito de temperatura na sensibilidade (u_temperatura), eq. 29, retangular. Use 0 quando o uso for na temperatura de calibração; fora dela, informe o valor pelo coeficiente TCS do seu sensor.",
       severity: "action",
       fieldKeys: ["u_temperatura"],
     },
     {
-      ref: 'cg-04 v3.0 §7.1 ("Calibration uncertainty" = W_cal/2)',
+      ref: 'cg-04 v3.0 ("Calibration uncertainty" = W_cal/2)',
       item: "O valor convencional, a incerteza expandida U e o fator k do padrão de referência são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir.",
       severity: "action",
       fieldKeys: ["k_referencia", "incerteza_referencia"],
     },
     {
-      ref: "cg-04 v3.0 §6.1 / ISO 376",
+      ref: "cg-04 v3.0 / ISO 376",
       item: "Repetibilidade (Tipo A) usa a incerteza-padrão da MÉDIA = s/√n (n=3). Se o resultado se aplicar a uma leitura única em vez da média, usa-se s diretamente — ponto de decisão para revisão.",
       severity: "info",
       fieldKeys: ["u_repetibilidade", "desvio_padrao"],
     },
     {
-      ref: "cg-04 v3.0 §7.1 (contribuições situacionais)",
-      item: "As contribuições situacionais da cg-04 §7.1 (reversibilidade, carregamento de extremidade, parasitas/reprodutibilidade, perfil tempo-carga, aproximações à interpolação, indicador substituto, força dinâmica, eletromagnéticas) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
+      ref: "cg-04 v3.0 (contribuições situacionais)",
+      item: "As contribuições situacionais da cg-04 (reversibilidade, carregamento de extremidade, parasitas/reprodutibilidade, perfil tempo-carga, aproximações à interpolação, indicador substituto, força dinâmica, eletromagnéticas) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
       severity: "action",
       fieldKeys: ["u_combinada"],
     },
   ],
   omittedComponents: [
     {
-      ref: "cg-04 v3.0 §7.1 eq. (27)",
+      ref: "cg-04 v3.0 eq. (27)",
       component:
         "Reversibilidade / histerese — w_rev = v/(100%·√3) (retangular), v = erro de reversibilidade relativo (ISO 376)",
       appliesWhen:
         "uso em medições de força decrescente, sem correção pelos dados de calibração",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (carregamento de extremidade)",
+      ref: "cg-04 v3.0 (carregamento de extremidade)",
       component:
         "Condições de carregamento de extremidade (end-loading) — ensaio do bearing pad da ISO 376",
       appliesWhen:
         "uso em compressão fora das condições do ensaio de carregamento da ISO 376, ou uso em tração",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (parasitas / reprodutibilidade)",
+      ref: "cg-04 v3.0 (parasitas / reprodutibilidade)",
       component:
         "Componentes parasitas / reprodutibilidade (rotação/reposicionamento) — a reprodutibilidade só vale para a média de 3 corridas na máquina de calibração",
       appliesWhen:
         "uso sujeito a forças parasitas maiores que as da calibração; some o componente girando o instrumento no eixo entre corridas",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (perfil tempo-carga)",
+      ref: "cg-04 v3.0 (perfil tempo-carga)",
       component:
         "Perfil tempo-carga — diferença entre a espera de 30 s da ISO 376 e o uso subsequente (p.ex. ISO 7500-1)",
       appliesWhen:
         "instrumento sensível ao tempo de carga; some quando creep/deriva não cobrirem o efeito",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (aproximações à equação)",
+      ref: "cg-04 v3.0 (aproximações à equação)",
       component:
         "Aproximações lineares à equação de interpolação / equação de calibração",
       appliesWhen:
         "uso de interpolação linear entre pontos no indicador em vez da equação de calibração do certificado",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (indicador substituto)",
+      ref: "cg-04 v3.0 (indicador substituto)",
       component:
         "Efeito de indicador substituto — desvio entre o indicador da calibração e o de uso",
       appliesWhen:
         "transdutor usado com indicador diferente daquele da calibração",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (força dinâmica)",
+      ref: "cg-04 v3.0 (força dinâmica)",
       component:
         "Natureza dinâmica da força medida — exige análise de medição dinâmica (não detalhada na cg-04)",
       appliesWhen: "uso sob condições dinâmicas (resposta em frequência)",
     },
     {
-      ref: "cg-04 v3.0 §7.1 (efeitos eletromagnéticos)",
+      ref: "cg-04 v3.0 (efeitos eletromagnéticos)",
       component:
         "Efeitos eletromagnéticos (EMC) — podem afetar significativamente a medição",
       appliesWhen:
