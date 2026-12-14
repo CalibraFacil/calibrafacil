@@ -34,7 +34,11 @@
         "DEV_API_ORIGIN",
         "API_URL",
         "APP_URL",
-        "PORTAL_APP_URL"
+        "PORTAL_APP_URL",
+        "DATABASE_URL",
+        "DATABASE_OWNER_URL",
+        "AUTH_TRUSTED_ORIGINS",
+        "VITE_DEV_ALLOWED_HOSTS"
       ]
     }
   }
