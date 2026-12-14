@@ -1,3 +1,4 @@
+import { apiRouteParam } from '@/lib/route-identifiers'
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 
 import { calibraApi } from '@/utils/api'
@@ -331,4 +332,8 @@ export function useJobCertificateDownloadUrlData({
     ...jobCertificateDownloadUrlQueryOptions({ certificateUrl, jobId }),
     enabled,
   })
+}
+
+export function loadJobRef(id: string) {
+  return calibraApi.jobs.get({ params: { id: apiRouteParam(id) } })
 }

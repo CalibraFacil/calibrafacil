@@ -364,3 +364,7 @@ export function useDeleteCompositionProfile() {
       }),
   })
 }
+
+export function loadStandardRef(id: string) {
+  return calibraApi.standards.get({ params: { id } })
+}
