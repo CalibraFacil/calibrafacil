@@ -23,7 +23,7 @@ function readServerOnline() {
   return true
 }
 
-export function useCloudConnectionLost(): boolean {
+function useCloudConnectionLost(): boolean {
   const sync = useSyncStatus()
   const online = useSyncExternalStore(subscribe, readOnline, readServerOnline)
   return !sync.isDesktop && !online

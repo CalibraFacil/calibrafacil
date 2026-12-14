@@ -3,7 +3,7 @@ export type ShortcutBinding = {
   mod?: boolean;
 };
 
-export type ShortcutRunResult = boolean | void;
+type ShortcutRunResult = boolean | void;
 
 export type ShortcutDefinition = {
   id: string;
@@ -22,7 +22,7 @@ export type RegisteredShortcut = Omit<ShortcutDefinition, "run"> & {
 
 type Entry = ShortcutDefinition & { token: number };
 
-export const SHORTCUT_CHORD_TIMEOUT_MS = 1500;
+const SHORTCUT_CHORD_TIMEOUT_MS = 1500;
 
 const TEXT_ENTRY_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
@@ -57,7 +57,7 @@ export function isShortcutTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function isSingleKeyBinding(binding: ShortcutBinding): boolean {
+function isSingleKeyBinding(binding: ShortcutBinding): boolean {
   return !binding.mod;
 }
 

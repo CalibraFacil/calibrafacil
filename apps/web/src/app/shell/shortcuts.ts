@@ -18,9 +18,9 @@ export function moduleShortcutId(module: DashboardModuleId): string {
   return `shell.go.${module}`
 }
 
-export const INBOX_CHORD = 'i'
+const INBOX_CHORD = 'i'
 
-export function shellGroupLabels() {
+function shellGroupLabels() {
   return { general: t`Geral`, goTo: t`Ir para` }
 }
 

@@ -114,10 +114,16 @@ export function InboxPage({
     mutationFn: (ids: number[]) =>
       calibraApi.notifications.markRead({ body: { notificationIds: ids } }),
     onSuccess: () => refresh(),
-    onError: () =>
+    onError: (_error, ids) => {
+      setReadHere((previous) => {
+        const next = new Set(previous)
+        for (const id of ids) next.delete(id)
+        return next
+      })
       toast.error(
         t`Não foi possível marcar a notificação como lida. Tente novamente.`,
-      ),
+      )
+    },
   })
   const markAll = useMutation({
     mutationFn: () => calibraApi.notifications.markAllRead(),
