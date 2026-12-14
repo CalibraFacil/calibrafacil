@@ -1,8 +1,8 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { useRef, useState } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
 import { OnboardingStepHint } from '@/features/onboarding/step-hint'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -342,7 +342,7 @@ export function StandardsListPage({
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
   const selection = useListSelection({
     rows: visibleRows,
-    getId: standardRouteId,
+    getId: recordRouteId,
   })
   useListShortcuts({
     onSearch: () => searchInput.current?.focus(),
@@ -351,7 +351,7 @@ export function StandardsListPage({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
     onToggleSelect: (id) => selection.toggle(id),
-    getId: standardRouteId,
+    getId: recordRouteId,
     label: t`Padrões de referência`,
     onOpenRecord: openStandard,
     prefetch: (id) =>
@@ -539,7 +539,7 @@ export function StandardsListPage({
       <StandardPeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((standard) => standardRouteId(standard) === shownId)}
+        row={rows.find((standard) => recordRouteId(standard) === shownId)}
       />
       <ConfirmActionDialog
         open={pending?.open === true && pending.action.kind === 'delete'}
@@ -614,7 +614,7 @@ function StandardsMobileList({
           >
             <Link
               to="/dashboard/standards/$id"
-              params={{ id: standardRouteId(standard) }}
+              params={{ id: recordRouteId(standard) }}
               className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-3.5 pr-1 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <span className="flex min-w-0 items-start justify-between gap-2">

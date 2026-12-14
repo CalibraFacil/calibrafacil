@@ -7,7 +7,6 @@ import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
 import { EmptyState } from '@calibra-facil/ui/empty'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import {
@@ -149,10 +148,7 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
                         <Link
                           to="/dashboard/clients/$id/overview"
                           params={{
-                            id: clientRouteId({
-                              name: branch.name,
-                              taxId: branch.taxId,
-                            }),
+                            id: branch.publicId,
                           }}
                           className="block truncate font-medium text-sm hover:underline"
                         >

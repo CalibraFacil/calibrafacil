@@ -71,6 +71,7 @@ export type ReviewAssetSnapshot = {
 
 export type ApprovedJobRecordData = {
   id: number
+  publicId: string
   jobId: string
   status: string
   customerName: string | null

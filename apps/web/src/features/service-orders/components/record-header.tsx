@@ -6,10 +6,6 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BuildingIcon } from 'lucide-react'
 
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 
 import { Property, PropertiesList } from '@/components/record/properties-list'
@@ -42,10 +38,7 @@ export function ServiceOrderRecordHeader({
         <Link
           to="/dashboard/clients/$id/overview"
           params={{
-            id: clientRouteId({
-              name: order.customerName,
-              taxId: order.customerTaxId,
-            }),
+            id: order.customerPublicId,
           }}
           className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
         >
@@ -62,7 +55,7 @@ export function ServiceOrderRecordHeader({
       node: (
         <Link
           to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: assetTag }) }}
+          params={{ id: order.assetPublicId }}
           className="font-mono text-[0.8125rem] tabular-nums hover:text-foreground hover:underline"
           aria-label={t`Instrumento ${assetTag}`}
         >

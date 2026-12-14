@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
-import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
 import { Link } from '@tanstack/react-router'
@@ -60,7 +60,7 @@ export function MethodRowActions({
   method: Method
   meta?: MethodsTableMeta
 }) {
-  const id = methodRouteId(method)
+  const id = recordRouteId(method)
   return (
     <Menu>
       <MenuTrigger
@@ -135,7 +135,7 @@ export const methodsColumns: ColumnDef<Method>[] = [
       <TruncatedText className={FLEX_FILL} text={row.original.name}>
         <Link
           to="/dashboard/methods/$id"
-          params={{ id: methodRouteId(row.original) }}
+          params={{ id: recordRouteId(row.original) }}
           tabIndex={-1}
           className="font-medium hover:underline"
         >

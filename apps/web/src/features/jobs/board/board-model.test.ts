@@ -31,6 +31,7 @@ import { validateJobsViewSearch } from './board-search'
 function job(overrides: Partial<Job> = {}): Job {
   const base: Job = {
     id: 1,
+    publicId: 'job-1',
     jobId: 'CAL-2026-0001',
     certificateName: null,
     status: 'DRAFT',
@@ -41,8 +42,10 @@ function job(overrides: Partial<Job> = {}): Job {
     approvedAt: null,
     customerId: 1,
     customerName: 'Cliente',
+    customerPublicId: 'customer-1',
     assetId: 1,
     assetName: 'Balança',
+    assetPublicId: 'asset-1',
     assetTag: 'BAL-1',
     serviceId: 1,
     serviceName: 'Calibração',

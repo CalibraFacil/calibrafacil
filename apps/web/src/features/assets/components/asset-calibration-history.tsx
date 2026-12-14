@@ -25,7 +25,7 @@ import {
   jobDetailQueryOptions,
 } from '@/features/jobs/queries'
 import { VERDICT_PRESENTATION } from '@/features/jobs/verdict-presentation'
-import { apiRouteParam, jobRouteId } from '@/lib/route-identifiers'
+import { apiRouteParam, recordRouteId } from '@/lib/route-identifiers'
 
 type HistoryJob = JobListItem
 
@@ -35,7 +35,7 @@ function jobDate(job: HistoryJob): string {
 
 function useApprovedEvidence(job: HistoryJob) {
   const approved = job.status === 'APPROVED'
-  const pageId = jobRouteId(job)
+  const pageId = recordRouteId(job)
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
     ...jobDetailQueryOptions({ id: pageId, apiJobId: apiRouteParam(pageId) }),
     enabled: approved,
@@ -143,7 +143,7 @@ const columns: ColumnDef<HistoryJob>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
-        params={{ id: jobRouteId(row.original) }}
+        params={{ id: recordRouteId(row.original) }}
         tabIndex={-1}
         className="font-medium font-mono tabular-nums hover:underline"
       >
@@ -214,7 +214,7 @@ export function AssetCalibrationHistory({
       onRowClick={(job) =>
         void navigate({
           to: '/dashboard/jobs/$id',
-          params: { id: jobRouteId(job) },
+          params: { id: recordRouteId(job) },
         })
       }
       pagination={

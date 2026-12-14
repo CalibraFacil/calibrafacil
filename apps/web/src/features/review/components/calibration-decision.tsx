@@ -63,6 +63,7 @@ type ReviewDecisionOutcome = 'approved' | 'returned' | 'retried'
 
 export type ReviewDecision = {
   code: string
+  publicId: string
   outcome: ReviewDecisionOutcome
   status: JobStatus
   next: string | null
@@ -83,7 +84,7 @@ export function CalibrationDecision({
 }) {
   const queryClient = useQueryClient()
   const code = job.jobId
-  const pageId = jobPageId(job.jobId)
+  const pageId = jobPageId(job)
   const apiJobId = apiRouteParam(pageId)
   const dialogs = useJobDialogs()
   const [reasonCode, setReasonCode] = useState<ReturnReasonCode | ''>('')
@@ -150,6 +151,7 @@ export function CalibrationDecision({
       dialogs.setApproveDialogOpen(false)
       await settle(t`Calibração aprovada`, 'approved', {
         code: job.jobId,
+        publicId: job.publicId,
         outcome: 'approved',
         status: response.data.status,
         next,
@@ -176,6 +178,7 @@ export function CalibrationDecision({
       dialogs.setRejectDialogOpen(false)
       await settle(t`Calibração devolvida ao técnico`, 'rejected', {
         code: job.jobId,
+        publicId: job.publicId,
         outcome: 'returned',
         status: response.data.status,
         next,
@@ -190,6 +193,7 @@ export function CalibrationDecision({
     onSuccess: async (response, next) => {
       await settle(t`Emissão do certificado reenviada`, 'approved', {
         code: job.jobId,
+        publicId: job.publicId,
         outcome: 'retried',
         status: response.data.status,
         next,

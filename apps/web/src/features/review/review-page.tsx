@@ -75,7 +75,7 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   const selected = queue?.items.find((entry) => entry.id === selectedId) ?? null
   const selectedJob = selected?.ref.kind === 'job' ? selected.ref.job : null
 
-  const jobPage = selectedJob ? jobPageId(selectedJob.jobId) : ''
+  const jobPage = selectedJob ? jobPageId(selectedJob) : ''
   const jobDetail = useQuery({
     ...jobDetailQueryOptions({ id: jobPage, apiJobId: apiRouteParam(jobPage) }),
     enabled: selectedJob !== null,

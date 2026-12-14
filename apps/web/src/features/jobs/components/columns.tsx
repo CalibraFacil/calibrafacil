@@ -19,14 +19,14 @@ import { cn } from '@calibra-facil/ui/utils'
 import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { FINANCIAL_STATUS } from '@calibra-facil/shared'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { usePathPrewarmIntent } from '@/lib/use-route-prewarm-intent'
 import type { Job } from '@/features/jobs/types'
 import { jobDueSignal } from '@/features/jobs/due-signal'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 
 function jobDetailPath(job: Job) {
-  return `/dashboard/jobs/${encodeURIComponent(jobRouteId(job))}`
+  return `/dashboard/jobs/${encodeURIComponent(recordRouteId(job))}`
 }
 
 function jobExecutePath(job: Job) {
@@ -42,7 +42,7 @@ export function jobExecutionEntry(status: Job['status']) {
 }
 
 function JobDetailLink({ job }: { job: Job }) {
-  const routeId = jobRouteId(job)
+  const routeId = recordRouteId(job)
   const prewarmIntentHandlers = usePathPrewarmIntent(jobDetailPath(job))
 
   return (
@@ -72,7 +72,7 @@ function JobDropdownLink({
   className?: string
   children: ReactNode
 }) {
-  const routeId = jobRouteId(job)
+  const routeId = recordRouteId(job)
   const prewarmIntentHandlers = usePathPrewarmIntent(
     to.endsWith('/execute') ? jobExecutePath(job) : jobDetailPath(job),
   )

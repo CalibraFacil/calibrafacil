@@ -1,7 +1,4 @@
-import {
-  methodRouteId,
-  serviceRouteId,
-} from '@calibra-facil/shared/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import {
@@ -60,7 +57,7 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
         <TruncatedText className={FLEX_FILL} text={row.original.name}>
           <Link
             to="/dashboard/services/$id"
-            params={{ id: serviceRouteId(row.original) }}
+            params={{ id: recordRouteId(row.original) }}
             tabIndex={-1}
             className="font-medium hover:underline"
           >
@@ -79,12 +76,8 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
             <Link
               to="/dashboard/methods/$id"
               params={{
-                id: row.original.methodVersion
-                  ? methodRouteId({
-                      name: row.original.methodName,
-                      version: row.original.methodVersion,
-                    })
-                  : String(row.original.methodId),
+                id:
+                  row.original.methodPublicId ?? String(row.original.methodId),
               }}
               tabIndex={-1}
               className="hover:underline"
@@ -151,7 +144,7 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
                 render={
                   <Link
                     to="/dashboard/services/$id"
-                    params={{ id: serviceRouteId(row.original) }}
+                    params={{ id: recordRouteId(row.original) }}
                   />
                 }
               >
@@ -162,7 +155,7 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
                 render={
                   <Link
                     to="/dashboard/services/$id/edit"
-                    params={{ id: serviceRouteId(row.original) }}
+                    params={{ id: recordRouteId(row.original) }}
                   />
                 }
               >

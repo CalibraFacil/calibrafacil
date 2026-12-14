@@ -5,7 +5,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import type { JobListItem } from '@calibra-facil/contracts'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import {
@@ -28,7 +27,7 @@ import {
   useCustomerCertificatesData,
   useCustomerDetailData,
 } from '@/features/customers/queries'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 
 const columns: ColumnDef<JobListItem>[] = [
   {
@@ -38,7 +37,7 @@ const columns: ColumnDef<JobListItem>[] = [
       row.original.certificateName ? (
         <Link
           to="/dashboard/certificates/$id"
-          params={{ id: jobRouteId(row.original) }}
+          params={{ id: recordRouteId(row.original) }}
           tabIndex={-1}
           className="font-medium hover:underline"
           onClick={(event) => event.stopPropagation()}
@@ -59,7 +58,7 @@ const columns: ColumnDef<JobListItem>[] = [
           row.original.assetTag ? (
             <Link
               to="/dashboard/assets/$id"
-              params={{ id: assetRouteId({ tag: row.original.assetTag }) }}
+              params={{ id: row.original.assetPublicId }}
               tabIndex={-1}
               className="hover:underline"
               onClick={(event) => event.stopPropagation()}
@@ -84,7 +83,7 @@ const columns: ColumnDef<JobListItem>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
-        params={{ id: jobRouteId(row.original) }}
+        params={{ id: recordRouteId(row.original) }}
         tabIndex={-1}
         className="font-mono tabular-nums hover:underline"
         onClick={(event) => event.stopPropagation()}
@@ -163,7 +162,7 @@ export function ClientCertificatesTab({ id }: { id: string }) {
           onRowClick={(job) =>
             void navigate({
               to: '/dashboard/certificates/$id',
-              params: { id: jobRouteId(job) },
+              params: { id: recordRouteId(job) },
             })
           }
           pagination={

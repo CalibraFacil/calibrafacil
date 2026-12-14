@@ -215,7 +215,7 @@ export function useLastApprovedCalibration({
   const previous = list.data
     ? pickLastApproved(list.data.data, currentJobId)
     : null
-  const previousId = previous ? jobPageId(previous.jobId) : ''
+  const previousId = previous ? jobPageId(previous) : ''
   const detail = useQuery({
     ...jobDetailQueryOptions({
       id: previousId,

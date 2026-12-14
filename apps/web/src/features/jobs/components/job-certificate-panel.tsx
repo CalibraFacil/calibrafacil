@@ -10,7 +10,7 @@ import { Spinner } from '@calibra-facil/ui/spinner'
 
 import { LabelMenuButton } from '@/features/printing/label-menu-button'
 import type { IssuedRecordActions } from '@/features/jobs/components/issued-record-overlays'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
 
 export function JobCertificatePanel({
@@ -47,7 +47,7 @@ export function JobCertificatePanel({
           <h2 className="font-semibold text-[0.9375rem] leading-6">
             <Link
               to="/dashboard/certificates/$id"
-              params={{ id: jobRouteId(job) }}
+              params={{ id: recordRouteId(job) }}
               className="rounded-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
               {job.certificateName ?? t`Certificado ${code}`}

@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
 import {
   BuildingIcon,
@@ -116,10 +115,7 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
                           <Link
                             to="/dashboard/clients/$id/overview"
                             params={{
-                              id: clientRouteId({
-                                name: branch.name,
-                                taxId: branch.taxId,
-                              }),
+                              id: branch.publicId,
                             }}
                             className="font-medium hover:underline"
                           >

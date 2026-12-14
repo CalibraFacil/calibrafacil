@@ -29,7 +29,7 @@ import { runBulk, toastBulkOutcome } from '@/features/finance/bulk-outcome'
 import { jobKeys } from '@/features/jobs/keys'
 import { useJobTechniciansData } from '@/features/jobs/queries'
 import type { Job } from '@/features/jobs/types'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { calibraApi } from '@/utils/api'
 
 export function assignableJobs(jobs: ReadonlyArray<Job>): Job[] {
@@ -53,7 +53,7 @@ export function JobsBulkActions({
   const assign = useMutation({
     mutationFn: () =>
       runBulk(
-        eligible.map((job) => jobRouteId(job)),
+        eligible.map((job) => recordRouteId(job)),
         (id) =>
           calibraApi.jobs.assign({
             params: { id },

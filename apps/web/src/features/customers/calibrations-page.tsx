@@ -59,7 +59,7 @@ import {
   StackedRows,
   StackedRowsSkeleton,
 } from '@/shared/stacked-rows'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { ClientPanel } from '@/features/customers/components/client-detail-ui'
 import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
 
@@ -98,7 +98,10 @@ function CalibrationRowActions({ job }: { job: CustomerJob }) {
       <MenuPopup align="end">
         <MenuItem
           render={
-            <Link to="/dashboard/jobs/$id" params={{ id: jobRouteId(job) }} />
+            <Link
+              to="/dashboard/jobs/$id"
+              params={{ id: recordRouteId(job) }}
+            />
           }
         >
           <EyeIcon />
@@ -109,7 +112,7 @@ function CalibrationRowActions({ job }: { job: CustomerJob }) {
             render={
               <Link
                 to="/dashboard/jobs/$id/execute"
-                params={{ id: jobRouteId(job) }}
+                params={{ id: recordRouteId(job) }}
               />
             }
           >
@@ -129,7 +132,7 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
-        params={{ id: jobRouteId(row.original) }}
+        params={{ id: recordRouteId(row.original) }}
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >
@@ -204,7 +207,7 @@ function CalibrationStackedRow({ job }: { job: CustomerJob }) {
       link={(props) => (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: jobRouteId(job) }}
+          params={{ id: recordRouteId(job) }}
           {...props}
         />
       )}
@@ -455,7 +458,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   onRowClick={(job) =>
                     navigate({
                       to: '/dashboard/jobs/$id',
-                      params: { id: jobRouteId(job) },
+                      params: { id: recordRouteId(job) },
                     })
                   }
                 />

@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { t } from '@lingui/core/macro'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { PlusIcon, TriangleAlertIcon } from 'lucide-react'
@@ -174,7 +174,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                   onRowClick={(asset) =>
                     void navigate({
                       to: '/dashboard/assets/$id',
-                      params: { id: assetRouteId(asset) },
+                      params: { id: recordRouteId(asset) },
                     })
                   }
                 />
@@ -198,7 +198,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                           link={(props) => (
                             <Link
                               to="/dashboard/assets/$id"
-                              params={{ id: assetRouteId(asset) }}
+                              params={{ id: recordRouteId(asset) }}
                               {...props}
                             />
                           )}
@@ -281,7 +281,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
               <TruncatedText text={asset.name} className="max-w-none">
                 <Link
                   to="/dashboard/assets/$id"
-                  params={{ id: assetRouteId(asset) }}
+                  params={{ id: recordRouteId(asset) }}
                   tabIndex={-1}
                   className="font-medium hover:underline"
                 >

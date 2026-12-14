@@ -84,7 +84,9 @@ import { AssetDetailPage } from './detail-page'
 function asset(overrides: Partial<AssetDetail> = {}): AssetDetail {
   return {
     id: 7,
+    publicId: 'asset-7',
     customerId: 2,
+    customerPublicId: 'customer-2',
     assetTypeId: 1,
     name: 'Balança de Precisão Marte AD3300',
     manufacturer: 'Marte',

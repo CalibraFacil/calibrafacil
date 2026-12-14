@@ -34,6 +34,7 @@ const EVENT: CustomerOotEvent = {
   assetTag: 'MHA-BAL-001',
   assetName: 'Balança',
   jobId: 12,
+  jobPublicId: 'job-12',
   jobIdentifier: 'CAL-2026-0012',
   assessmentDecision: null,
   assessmentCreatedAt: null,

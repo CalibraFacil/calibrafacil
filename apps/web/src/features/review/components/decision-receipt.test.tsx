@@ -29,6 +29,7 @@ const { DecisionReceipt } = await import('./decision-receipt')
 
 const decision = {
   code: 'CAL-0001',
+  publicId: 'job-public',
   outcome: 'approved' as const,
   status: 'GENERATING_PDF' as const,
   next: 'CAL-0002',

@@ -21,6 +21,7 @@ vi.mock('@/utils/api', () => ({ calibraApi: { standards: {} } }))
 
 const standard: StandardDetail = {
   id: 3,
+  publicId: 'standard-3',
   name: 'Massa padrão 1 kg',
   kind: 'mass_single',
   type: null,

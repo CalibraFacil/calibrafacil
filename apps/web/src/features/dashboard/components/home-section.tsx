@@ -7,7 +7,6 @@ import {
   REFERENCE_STANDARD_STATUS,
   VISIT_STATUS,
 } from '@calibra-facil/schemas/machines'
-import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
 import { Card } from '@calibra-facil/ui/card'
@@ -39,7 +38,7 @@ import {
   waitingOnCustomerAtRisk,
 } from '@/features/dashboard/home-insights'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import type { calibraApi } from '@/utils/api'
 import { STATUS_HELP } from '@/lib/status-help'
 
@@ -246,7 +245,7 @@ export function JobRow({
   primary?: boolean
   hideDue?: boolean
 }) {
-  const id = jobRouteId(job)
+  const id = recordRouteId(job)
   const due = formatDueDate(job.dueDate, job.isOverdue)
   const dueTone = job.isOverdue
     ? 'critical'
@@ -448,7 +447,7 @@ export function StandardRow({ standard }: { standard: HomeStandard }) {
     <li className={ROW_CLASS}>
       <Link
         to="/dashboard/standards/$id"
-        params={{ id: standardRouteId(standard) }}
+        params={{ id: recordRouteId(standard) }}
         preload="intent"
         className={ROW_LINK_CLASS}
       >

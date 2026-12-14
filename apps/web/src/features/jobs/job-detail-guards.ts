@@ -15,6 +15,7 @@ export function isApprovedJobRecordData(
 
   return (
     typeof job.id === 'number' &&
+    typeof job.publicId === 'string' &&
     typeof job.jobId === 'string' &&
     typeof job.status === 'string' &&
     isNullableRecord(job.data) &&

@@ -11,6 +11,7 @@ import { isNullableRecord } from './record-guards'
 function approvedRecord(overrides: Record<string, unknown> = {}) {
   return {
     id: 7,
+    publicId: 'job-7',
     jobId: 'JOB-7',
     status: 'APPROVED',
     data: null,

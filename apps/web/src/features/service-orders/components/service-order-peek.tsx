@@ -7,10 +7,6 @@ import type { Stage } from '@calibra-facil/ui/stage-tracker'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { RecordPeek, type PeekRelation } from '@/components/list/record-peek'
 import type { ListPeek } from '@/components/list/use-list-peek'
 import { usePeekCan } from '@/components/list/peek-access'
@@ -102,10 +98,7 @@ export function ServiceOrderPeek({
         <Link
           to="/dashboard/clients/$id"
           params={{
-            id: clientRouteId({
-              name: order.customerName,
-              taxId: order.customerTaxId,
-            }),
+            id: order.customerPublicId,
           }}
         />
       ),
@@ -118,7 +111,7 @@ export function ServiceOrderPeek({
         render: (
           <Link
             to="/dashboard/assets/$id"
-            params={{ id: assetRouteId({ tag: order.assetTag }) }}
+            params={{ id: order.assetPublicId }}
           />
         ),
       })

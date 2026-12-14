@@ -64,7 +64,7 @@ import {
 import { useListPeek } from '@/components/list/use-list-peek'
 import { useListSelection } from '@/components/list/use-list-selection'
 import { useSavedViews } from '@/components/list/use-saved-views'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import {
   technicianIdForScope,
   type TechnicianScope,
@@ -429,10 +429,13 @@ function JobsList({
   const groups =
     display.group === 'none' ? undefined : jobGroups(rows, display.group)
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
-  const selection = useListSelection({ rows: visibleRows, getId: jobRouteId })
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: recordRouteId,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
-    getId: jobRouteId,
+    getId: recordRouteId,
     label: t`Calibrações`,
     onOpenRecord: openJob,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
@@ -776,7 +779,7 @@ function JobsList({
       <JobPeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((job) => jobRouteId(job) === shownId)}
+        row={rows.find((job) => recordRouteId(job) === shownId)}
       />
     </PageContainer>
   )
@@ -794,7 +797,7 @@ function JobStackedRow({ job }: { job: Job }) {
       link={(props) => (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: jobRouteId(job) }}
+          params={{ id: recordRouteId(job) }}
           {...props}
         />
       )}

@@ -1,9 +1,5 @@
 import { t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
@@ -984,10 +980,7 @@ export function NewServiceOrderPage({
       >
         {selectedCustomer ? (
           <CustomerEditSheetBody
-            customerSlug={clientRouteId({
-              name: selectedCustomer.name,
-              taxId: selectedCustomer.taxId,
-            })}
+            customerSlug={String(selectedCustomer.id)}
             onSaved={handleCustomerUpdated}
             onCancel={closeSheet}
           />
@@ -1024,7 +1017,7 @@ export function NewServiceOrderPage({
       >
         {selectedAsset ? (
           <AssetEditSheetBody
-            assetSlug={assetRouteId({ tag: selectedAsset.tag })}
+            assetSlug={String(selectedAsset.id)}
             onSaved={handleAssetUpdated}
             onCancel={closeSheet}
           />

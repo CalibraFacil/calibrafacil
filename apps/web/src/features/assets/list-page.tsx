@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { BuildingIcon, PlusIcon, TagIcon } from 'lucide-react'
@@ -353,7 +353,7 @@ export function AssetsPage() {
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
   const selection = useListSelection({
     rows: visibleRows,
-    getId: assetRouteId,
+    getId: recordRouteId,
   })
   useListShortcuts({
     onClearSelection: selection.count > 0 ? selection.clear : undefined,
@@ -361,7 +361,7 @@ export function AssetsPage() {
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
     onToggleSelect: (id) => selection.toggle(id),
-    getId: assetRouteId,
+    getId: recordRouteId,
     label: t`Instrumentos`,
     onOpenRecord: openAsset,
     prefetch: (id) =>
@@ -529,7 +529,7 @@ export function AssetsPage() {
                           link={(props) => (
                             <Link
                               to="/dashboard/assets/$id"
-                              params={{ id: assetRouteId(asset) }}
+                              params={{ id: recordRouteId(asset) }}
                               {...props}
                             />
                           )}
@@ -621,7 +621,7 @@ export function AssetsPage() {
       <AssetPeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((asset) => assetRouteId(asset) === shownId)}
+        row={rows.find((asset) => recordRouteId(asset) === shownId)}
       />
     </PageContainer>
   )

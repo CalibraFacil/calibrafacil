@@ -120,7 +120,9 @@ export type ServiceOrderDetail = {
   serviceOrderNumber: string
   currency?: string
   customerId: number
+  customerPublicId: string
   assetId: number
+  assetPublicId: string
   status: ServiceOrderStatus
   organizationName?: string | null
   organizationCnpj?: string | null

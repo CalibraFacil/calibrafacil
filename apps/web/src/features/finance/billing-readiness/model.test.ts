@@ -18,6 +18,7 @@ function job(
 ): FinanceEligibleJob {
   return {
     id,
+    publicId: `job-${id}`,
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     customerId: 1,
     customerName: 'Marte Indústria',

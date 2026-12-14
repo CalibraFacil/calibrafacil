@@ -15,7 +15,7 @@ import type { FinanceEligibleJob } from '@calibra-facil/contracts'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { formatFinanceDate } from '@/lib/finance-formatters'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { calibraApi } from '@/utils/api'
 import { Money } from '@/features/finance/finance-display'
 import { BillingDocumentStatusBadge } from '@/features/finance/components/finance-status-badges'
@@ -94,7 +94,7 @@ function JobIdentity({ job }: { job: FinanceEligibleJob }) {
         <>
           <Link
             to="/dashboard/jobs/$id"
-            params={{ id: jobRouteId(job) }}
+            params={{ id: recordRouteId(job) }}
             className="font-mono text-link underline-offset-2 hover:underline"
           >
             {job.jobId}

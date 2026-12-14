@@ -50,7 +50,7 @@ import {
 import { roleCan } from '@/components/list/peek-access'
 import { useListPeek } from '@/components/list/use-list-peek'
 import { useCurrentRole } from '@/hooks/use-current-role'
-import { apiRouteParam, jobRouteId } from '@/lib/route-identifiers'
+import { apiRouteParam, recordRouteId } from '@/lib/route-identifiers'
 import {
   technicianIdForScope,
   type TechnicianScope,
@@ -193,7 +193,7 @@ export function JobsBoardPage({
     navigate({ to: '/dashboard/jobs/$id', params: { id } })
   const peek = useListPeek({
     rows: allJobs,
-    getId: jobRouteId,
+    getId: recordRouteId,
     label: t`Pipeline de calibrações`,
     onOpenRecord: openJob,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
@@ -236,7 +236,7 @@ export function JobsBoardPage({
       return
     }
     setAnnouncement(t`Verificando o envio de ${code} para revisão.`)
-    setSubmitCheck({ id: jobRouteId(job), code: job.jobId })
+    setSubmitCheck({ id: recordRouteId(job), code: job.jobId })
     setSubmitCheckOpen(true)
   }
 
@@ -267,7 +267,7 @@ export function JobsBoardPage({
     group === 'technician' ? (job.technicianId ?? '') : null
 
   const renderCard = (job: Job) => {
-    const id = jobRouteId(job)
+    const id = recordRouteId(job)
     return (
       <li key={id}>
         <JobBoardCard
@@ -815,7 +815,7 @@ export function JobsBoardPage({
       <JobPeek
         peek={peek.peekProps}
         id={peek.shownId}
-        row={allJobs.find((job) => jobRouteId(job) === peek.shownId)}
+        row={allJobs.find((job) => recordRouteId(job) === peek.shownId)}
       />
 
       {submitCheck ? (

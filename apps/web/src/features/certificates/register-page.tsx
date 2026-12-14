@@ -34,7 +34,7 @@ import {
 import { useListPeek } from '@/components/list/use-list-peek'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { jobPeekQueryOptions } from '@/features/jobs/components/job-peek'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { IconTile } from '@/shared/icon-tile'
 import {
   StackedRow,
@@ -133,7 +133,7 @@ export function CertificatesRegisterPage() {
     navigate({ to: '/dashboard/certificates/$id', params: { id } })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
-    getId: jobRouteId,
+    getId: recordRouteId,
     label: t`Certificados`,
     onOpenRecord: openRecord,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
@@ -315,7 +315,7 @@ export function CertificatesRegisterPage() {
       <CertificatePeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((row) => jobRouteId(row) === shownId)}
+        row={rows.find((row) => recordRouteId(row) === shownId)}
       />
     </PageContainer>
   )
@@ -330,7 +330,7 @@ function CertificateStackedRow({ row }: { row: CertificateRow }) {
       link={(props) => (
         <Link
           to="/dashboard/certificates/$id"
-          params={{ id: jobRouteId(row) }}
+          params={{ id: recordRouteId(row) }}
           {...props}
         />
       )}

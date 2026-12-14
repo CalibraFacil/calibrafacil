@@ -1,8 +1,8 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
-import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArchiveIcon,
@@ -200,7 +200,7 @@ export function MethodDetailPage({ id }: { id: string }) {
       toast.success(t`Nova revisão criada`)
       void navigate({
         to: '/dashboard/methods/$id/edit',
-        params: { id: methodRouteId(created) },
+        params: { id: recordRouteId(created) },
       })
     },
     onError: (mutationError) => toast.error(mutationError.message),
@@ -470,7 +470,7 @@ export function MethodDetailPage({ id }: { id: string }) {
                       ) : (
                         <Link
                           to="/dashboard/methods/$id"
-                          params={{ id: methodRouteId(revision) }}
+                          params={{ id: recordRouteId(revision) }}
                           className="font-mono text-link tabular-nums hover:underline"
                         >
                           {revisionCode(revision.version)}

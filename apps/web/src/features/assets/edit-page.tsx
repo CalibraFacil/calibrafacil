@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
 
@@ -81,7 +80,7 @@ export function EditAssetPage({
           }
           navigate({
             to: '/dashboard/assets/$id',
-            params: { id: assetRouteId({ tag: updated.tag }) },
+            params: { id: updated.publicId },
           })
         }}
         onCancel={() =>

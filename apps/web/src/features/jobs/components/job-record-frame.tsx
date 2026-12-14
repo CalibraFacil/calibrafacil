@@ -11,11 +11,6 @@ import {
   labCalendarDayKey,
 } from '@calibra-facil/shared/calendar-date'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
-import {
-  assetRouteId,
-  clientRouteId,
-  methodRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { Badge } from '@calibra-facil/ui/badge'
 
 import { Property, PropertiesList } from '@/components/record/properties-list'
@@ -56,10 +51,7 @@ export function JobRecordHeader({
         <Link
           to="/dashboard/clients/$id/overview"
           params={{
-            id: clientRouteId({
-              name: job.customerName,
-              taxId: job.customerTaxId,
-            }),
+            id: job.customerPublicId,
           }}
           className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
         >
@@ -76,9 +68,7 @@ export function JobRecordHeader({
         <Link
           to="/dashboard/assets/$id"
           params={{
-            id: job.assetTag
-              ? assetRouteId({ tag: job.assetTag })
-              : String(job.assetId),
+            id: job.assetPublicId,
           }}
           className="font-mono text-[0.8125rem] tabular-nums hover:text-foreground hover:underline"
           aria-label={
@@ -183,10 +173,7 @@ export function JobProperties({ job }: { job: JobDetailData }) {
           <Link
             to="/dashboard/methods/$id"
             params={{
-              id: methodRouteId({
-                name: method.methodName,
-                version: method.methodVersion,
-              }),
+              id: job.methodPublicId ?? String(method.methodId),
             }}
             className={`${LINK_CLASS} line-clamp-2`}
             title={methodRevision}

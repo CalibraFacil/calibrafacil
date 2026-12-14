@@ -14,8 +14,8 @@ function decodeRouteIdentifier(value: string): string {
   return decodedValue
 }
 
-export function jobRouteId(job: { jobId: string }): string {
-  return encodeURIComponent(decodeRouteIdentifier(job.jobId))
+export function recordRouteId(record: { publicId: string }): string {
+  return record.publicId
 }
 
 export function apiRouteParam(value: string | number): string {

@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { usePeekCan } from '@/components/list/peek-access'
 import { RecordPeek, type PeekRelation } from '@/components/list/record-peek'
 import type { ListPeek } from '@/components/list/use-list-peek'
@@ -43,10 +42,7 @@ export function AssetPeek({
             <Link
               to="/dashboard/clients/$id"
               params={{
-                id: clientRouteId({
-                  name: asset.customerName,
-                  taxId: asset.customerTaxId,
-                }),
+                id: asset.customerPublicId,
               }}
             />
           ),

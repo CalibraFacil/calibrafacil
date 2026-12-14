@@ -4,10 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 
 import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { usePeekCan } from '@/components/list/peek-access'
 import { RecordPeek, type PeekRelation } from '@/components/list/record-peek'
 import type { ListPeek } from '@/components/list/use-list-peek'
@@ -54,10 +50,7 @@ export function JobPeek({
         <Link
           to="/dashboard/clients/$id"
           params={{
-            id: clientRouteId({
-              name: job.customerName,
-              taxId: job.customerTaxId,
-            }),
+            id: job.customerPublicId,
           }}
         />
       ),
@@ -69,10 +62,7 @@ export function JobPeek({
       label: t`Instrumento`,
       value: job.assetName ?? job.assetTag,
       render: (
-        <Link
-          to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: job.assetTag }) }}
-        />
+        <Link to="/dashboard/assets/$id" params={{ id: job.assetPublicId }} />
       ),
     })
   }

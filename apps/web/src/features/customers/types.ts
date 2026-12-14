@@ -29,6 +29,7 @@ type CustomerAssetStatus = AssetStatus
 
 type CustomerAsset = {
   id: number
+  publicId: string
   name: string
   tag: string
   serialNumber: string | null
@@ -50,6 +51,7 @@ export type CustomerAssetsData = {
 
 export type CustomerJob = {
   id: number
+  publicId: string
   jobId: string
   status: JobStatus
   performedAt?: string | null
