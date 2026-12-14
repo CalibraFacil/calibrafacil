@@ -173,6 +173,34 @@ export const DEPLOY_SECTIONS: readonly DeploySection[] = [
     ],
   },
   {
+    title: "Inmetro instrument catalog (optional)",
+    intro: [
+      "The weekly reading of Inmetro's model approvals is off: turn it on to keep the",
+      "catalog of manufacturers and models growing; new models wait for a reviewer.",
+    ],
+    variables: [
+      { name: "INSTRUMENT_CATALOG_SYNC", example: example.commented("true") },
+      {
+        name: "INSTRUMENT_CATALOG_USER_AGENT",
+        example: example.commented(
+          "Mozilla/5.0 (compatible; my-lab-catalog; contato@example.com)",
+        ),
+      },
+      {
+        name: "INSTRUMENT_CATALOG_SYNC_PAGES",
+        example: example.commented("5"),
+      },
+      {
+        name: "INSTRUMENT_CATALOG_SYNC_PDFS",
+        example: example.commented("20"),
+      },
+      {
+        name: "INSTRUMENT_CATALOG_REVIEW_ORGANIZATION_ID",
+        example: example.commented(""),
+      },
+    ],
+  },
+  {
     title: "Logs and memory limits (optional)",
     intro: [
       "Every service rotates its container logs and is capped in memory, so one",
