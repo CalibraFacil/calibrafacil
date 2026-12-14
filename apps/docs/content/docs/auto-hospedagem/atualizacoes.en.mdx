@@ -86,7 +86,41 @@ Notes that need operator action live in
 one section per version jump; everything else is in the changelog. `DEPLOYMENT.md` has no notes for
 releases 0.4.1 to 0.5.1.
 
-### From 0.3.x to 0.4.0
+### From 0.5.x to 0.6.0
+
+`init` applies migrations 0143 to 0149 by itself. None needs a manual step in the database; 0149
+rewrites columns in 21 tables and is the only one that holds a table for more than an instant.
+Take a backup first, as always.
+
+- **Automatic send (0143 to 0146).** The send on **Certificate approved** now fires when the
+  certificate is issued. A service order that cannot be sent yet waits in a new table,
+  `automatic_send_open_order`, filled from the history, and the scheduled job `automatic-send`
+  (every five minutes) evaluates it again. A service order bills its calibrations, once
+  ([Ready to bill](../financeiro/pronto-para-faturar.mdx)).
+- **Accreditation body (0147).** Every laboratory that already declared an accreditation is
+  marked as accredited by Cgcre, and its certificates print as before, with the RBC seal. A
+  laboratory accredited by another body picks its own in **Settings → Organization** before
+  issuing again; until then, new certificates carry the Cgcre seal. Issued certificates do not
+  change.
+- **Currency (0148).** The organization, service orders and materials gain a currency, the
+  Brazilian real for everything that already exists. A laboratory that bills in another currency
+  picks it before creating prices in it ([Currency](../plataforma/organizacao-e-membros.mdx#currency)).
+- **Time zone (0149).** The organization gains `time_zone`, `America/Sao_Paulo` for all. The same
+  migration turns 21 picked-date columns (CAPA, scope, competence, training, proficiency tests,
+  requests, agreements, installation, warranty and out-of-tolerance impact periods) from
+  `timestamp` into `date`, keeping the day each row named, with a brief lock on each table. A
+  laboratory outside Brasília time picks its zone right after the upgrade
+  ([Time zone](../plataforma/organizacao-e-membros.mdx#time-zone)). Connections stay in UTC: the
+  laboratory's zone belongs to neither the database nor the process
+  ([Database and roles](./banco-de-dados.mdx)).
+- **SSO in one button (optional).** `SSO_DEFAULT_ORGANIZATION` set to the laboratory's slug turns
+  its SSO into one button on the sign-in page. Leave it unset on an installation with several
+  laboratories ([Configuration reference](./configuracao.mdx#authentication)).
+- **Certificate preview.** The app and the portal show the PDF with pdf.js, which fetches it from
+  storage. Outside Cloudflare R2, add your storage's origin to `connect-src` and `frame-src` and a
+  CORS rule on the bucket; without them, the preview falls back to the browser's PDF viewer
+  ([Frontends](./implantacao.mdx#frontends)).
+- **Desktop.** Update the desktop app: the previous one counts days offline in Brasília time.
 
 `init` applies migrations 0125 to 0139 by itself. They are short, except 0138, which converts the
 `reference_standard` value columns from `real` to `double precision` (a brief lock on a small
@@ -139,6 +173,7 @@ The full list, including what labs will notice, is in `DEPLOYMENT.md`.
   Elsewhere, with the old application still running, run `init` as the owner with
   `DATABASE_OWNER_URL=<today's DATABASE_URL>` and `DATABASE_URL=postgres://calibra_app:<new password>@host/db`;
   then point the API and the worker at those two URLs and restart.
+
 - **Vercel is no longer a deployment target.** The API runs on Bun and jobs wait in the database
   queue. `BACKGROUND_JOBS_MODE=vercel` and `inline` are refused (use `queue` with the worker, or
   `local` in development), as is any `DOCUMENT_WORKER_*` variable. `VERCEL` no longer implies

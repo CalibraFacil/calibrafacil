@@ -229,6 +229,36 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 ## Upgrading to this release
 
+### From 0.5.x to 0.6.0
+
+Take a backup first. The API's start-up applies migrations 0143 to 0149 by itself. None needs a
+manual step; 0149 rewrites columns in 21 tables and is the only one that holds a table for more than
+an instant.
+
+- **Automatic send (0143 to 0146).** The send on "Certificado aprovado" fires when the certificate is
+  issued. An order that cannot be sent yet waits in `automatic_send_open_order` (backfilled from the
+  audit log), which the `automatic-send` job (every five minutes) evaluates again. A service order
+  bills its calibrations, never twice.
+- **Accreditation body (0147).** Every laboratory that already declared an accreditation is marked
+  `cgcre` and prints what it printed, the RBC seal. A laboratory accredited by another body picks it
+  in Settings → Organization before issuing again; until then its new certificates carry the Cgcre
+  seal. Issued certificates are untouched.
+- **Currency (0148).** `organization`, `service_order` and `material` gain `currency`, `BRL` for
+  existing rows. Nothing is converted.
+- **Time zone (0149).** A laboratory's own time zone is not a process or database setting: it is
+  `organization.time_zone`, chosen in Settings → Organization, default `America/Sao_Paulo`. The
+  scheduled jobs in `apps/api/src/cron/schedule.ts` run at fixed UTC times for every laboratory; each
+  run reads "today" in each laboratory's zone. The same migration turns 21 date-only `timestamp`
+  columns (CAPA, scope, competence, training, PT, request, agreement, installation, warranty and OOT
+  dates) into `date`, keeping the day each row named; the rewrite takes a brief lock on each of those
+  tables. Connections still run in UTC. A laboratory outside Brasília time sets its zone right after
+  the upgrade.
+- **One-button SSO (optional).** `SSO_DEFAULT_ORGANIZATION`, below.
+- **Certificate preview.** The app and the portal fetch the PDF from storage for the pdf.js preview:
+  outside Cloudflare R2, add the storage origin to `connect-src` and `frame-src` and a bucket CORS rule
+  allowing `GET` from the app's origin (see _Frontends_).
+- **Desktop.** Update the desktop app: the previous one counts offline days in São Paulo time.
+
 ### From 0.3.x to 0.4.0
 
 Take a backup first (`docs/operations/backup-restore.md`). The API's start-up (`init` with Docker
@@ -240,14 +270,8 @@ lock on a small table). None needs a manual step; what they change is below.
 
 - **Session time zone.** Every connection now runs in UTC, and the API and worker refuse to start
   when the database or the role sets another `TimeZone` (`ALTER DATABASE/ROLE ... SET TimeZone`).
-  Remove that setting or set it to `UTC`. (A laboratory's own time zone is not a process or
-  database setting: since migration 0149 it is `organization.time_zone`, chosen in Settings →
-  Organization, default `America/Sao_Paulo`. The scheduled jobs in `apps/api/src/cron/schedule.ts`
-  run at fixed UTC times and read "today" in each laboratory's zone. Migration 0149 also turns 21
-  date-only `timestamp` columns (CAPA, scope, competence, training, PT, request, agreement,
-  installation, warranty and OOT dates) into `date`, keeping the day each row named; the rewrite
-  takes a brief lock on each of those tables. Since migration 0155 the scheduled e-mails go out at
-  each laboratory's local hour, see _Scheduled jobs_.)
+  Remove that setting or set it to `UTC`. A laboratory's own time zone is a separate setting
+  (_From 0.5.x to 0.6.0_).
 - **Customer-configured URLs** (public-API webhooks, the generic HTTP ERP integration) must be
   `https://` in production and must not resolve to private, loopback or link-local addresses.
   `OUTBOUND_ALLOW_INSECURE_HTTP=true` allows plain http, and `OUTBOUND_ALLOW_PRIVATE_HOSTS` lists the
