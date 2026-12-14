@@ -317,6 +317,29 @@ it('a command found by typing runs with Enter, before any search result', async 
   expect(screen.getByRole('combobox')).toBeTruthy()
 })
 
+it('finds a setting from the settings registry and opens it at its section', async () => {
+  mocks.role = 'admin'
+  openPalette()
+  const input = await typeQuery('fuso')
+  expect(
+    await screen.findByText(hitText('Fuso horário do laboratório')),
+  ).toBeTruthy()
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await waitFor(() =>
+    expect(mocks.navigate).toHaveBeenCalledWith({
+      href: '/dashboard/settings/organization#fuso-horario',
+    }),
+  )
+})
+
+it('offers only the account settings to a member', async () => {
+  mocks.role = 'member'
+  openPalette()
+  await typeQuery('fuso')
+  await screen.findByRole('listbox')
+  expect(screen.queryByText(hitText('Fuso horário do laboratório'))).toBeNull()
+})
+
 it('returns with Back and closes with Escape from the laboratory picker', async () => {
   openPalette()
   fireEvent.click(await screen.findByText('Trocar de laboratório'))

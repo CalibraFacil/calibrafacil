@@ -8674,7 +8674,6 @@ msgid "condições ambientais"
 msgstr "condições ambientais"
 
 #: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
@@ -8870,13 +8869,13 @@ msgstr "Configurar acesso | CalibraFácil"
 msgid "Configurar acesso ao dashboard CalibraFácil"
 msgstr "Configurar acesso ao dashboard CalibraFácil"
 
-#: apps/web/src/features/command-palette/use-palette-commands.tsx
-msgid "configurar ambiente temperatura umidade"
-msgstr "configurar ambiente temperatura umidade"
-
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Configurar carta"
 msgstr "Configurar carta"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "configurar configurações"
+msgstr "configurar configurações"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Configurar identidade"
