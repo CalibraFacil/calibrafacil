@@ -88,6 +88,7 @@ function page(rows: unknown[], total = rows.length) {
 function jobRow(id: number) {
   return {
     id,
+    publicId: `job-${id}`,
     jobId: `CAL-2026-020${id}`,
     certificateName: null,
     status: 'REVIEW',
@@ -295,7 +296,7 @@ it('each row carries the same actions as ⌘K, as links a new tab can open', asy
   mocks.jobsList.mockResolvedValue(page([jobRow(1)]))
   renderPage({ q: 'CAL' })
   const link = await screen.findByRole('link', { name: /CAL-2026-0201/ })
-  expect(link.getAttribute('href')).toBe('/dashboard/jobs/CAL-2026-0201')
+  expect(link.getAttribute('href')).toBe('/dashboard/jobs/job-1')
   fireEvent.click(
     screen.getByRole('button', { name: /Ações de CAL-2026-0201/ }),
   )
