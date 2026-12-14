@@ -310,6 +310,7 @@ const SHOTS = [
       await page.waitForTimeout(400);
       return union(section, list);
     },
+    padBottom: 1,
   },
   {
     name: "settings-a2la",
@@ -390,13 +391,14 @@ async function capture(browser, storageState, locale, shot) {
   const rect = await region.boundingBox();
   if (!rect) throw new Error(`${shot.name}: no region`);
   const pad = shot.pad ?? 16;
-  const fits = rect.y - pad >= 0 && rect.y + rect.height + pad <= HEIGHT;
+  const padBottom = shot.padBottom ?? pad;
+  const fits = rect.y - pad >= 0 && rect.y + rect.height + padBottom <= HEIGHT;
   const scrollY = fits ? 0 : await page.evaluate(() => window.scrollY);
   const clip = {
     x: Math.max(0, rect.x - pad),
     y: Math.max(0, rect.y + scrollY - pad),
     width: Math.min(WIDTH, rect.width + pad * 2),
-    height: rect.height + pad * 2,
+    height: rect.height + pad + padBottom,
   };
   const png = await page.screenshot({ clip, fullPage: !fits });
   const suffix = locale === "en" ? ".en" : "";
