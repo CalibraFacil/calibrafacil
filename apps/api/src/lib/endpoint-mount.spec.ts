@@ -4,7 +4,25 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { endpoint, noContent, routeId } from "@calibra-facil/contracts";
 
+import { DomainError } from "./domain-errors";
 import { mount } from "./endpoint-mount";
+
+const recordLookups = vi.hoisted(() => ({
+  calls: [] as unknown[][],
+  known: new Map<string, number>(),
+}));
+vi.mock("./record-refs", () => ({
+  resolveRecordPublicId: async (
+    kind: string,
+    publicId: string,
+    organizationId: string,
+  ) => {
+    recordLookups.calls.push([kind, publicId, organizationId]);
+    return (
+      recordLookups.known.get(`${organizationId}:${kind}:${publicId}`) ?? null
+    );
+  },
+}));
 
 const permissionCalls = vi.hoisted(() => {
   const log: unknown[] = [];
@@ -319,5 +337,134 @@ describe("mount", () => {
         ).toThrow(/not an access-control statement/);
       }
     });
+  });
+});
+
+describe("record public ids in the path", () => {
+  const REQUEST_PUBLIC_ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const JOB_PUBLIC_ID = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+
+  const recordEndpoints = {
+    request: endpoint({
+      method: "get",
+      path: "/api/calibration-requests/:id",
+      params: z.object({ id: routeId }),
+      response: itemSchema,
+      failure: "Falha",
+      policy: "cloud-only",
+      desktopLabel: "Solicitações",
+    }),
+    jobAction: endpoint({
+      method: "post",
+      path: "/api/jobs/:id/approve",
+      response: itemSchema,
+      failure: "Falha",
+      policy: "cloud-only",
+      desktopLabel: "Calibrações",
+    }),
+  };
+
+  function buildRecordRouter(organizationId: string | null) {
+    recordLookups.calls.length = 0;
+    const member = createMiddleware(async (c, next) => {
+      if (organizationId) c.set("member", { organizationId });
+      await next();
+    });
+    const requests = new Hono();
+    mount(
+      requests,
+      "/api/calibration-requests",
+      recordEndpoints.request,
+      [member],
+      async (_c, input) => ({ id: input.params.id, name: "request" }),
+    );
+    const jobs = new Hono();
+    mount(
+      jobs,
+      "/api/jobs",
+      recordEndpoints.jobAction,
+      [member],
+      async (_c, input) => ({ id: Number(input.params.id), name: "job" }),
+    );
+    const app = new Hono()
+      .route("/api/calibration-requests", requests)
+      .route("/api/jobs", jobs);
+    app.onError((error, c) =>
+      error instanceof DomainError
+        ? c.json({ code: error.code }, error.status)
+        : c.json({ error: String(error) }, 500),
+    );
+    return app;
+  }
+
+  it("resolves a public id to the record's id, inside the member's lab", async () => {
+    recordLookups.known.set(
+      `lab-a:calibration_request:${REQUEST_PUBLIC_ID}`,
+      2,
+    );
+    const app = buildRecordRouter("lab-a");
+
+    const response = await app.request(
+      `/api/calibration-requests/${REQUEST_PUBLIC_ID}`,
+    );
+
+    expect(await response.json()).toEqual({ id: 2, name: "request" });
+    expect(recordLookups.calls).toEqual([
+      ["calibration_request", REQUEST_PUBLIC_ID, "lab-a"],
+    ]);
+  });
+
+  it("resolves the record param of a sub-resource path without a params schema", async () => {
+    recordLookups.known.set(`lab-a:calibration_job:${JOB_PUBLIC_ID}`, 31);
+    const app = buildRecordRouter("lab-a");
+
+    const response = await app.request(`/api/jobs/${JOB_PUBLIC_ID}/approve`, {
+      method: "POST",
+    });
+
+    expect(await response.json()).toEqual({ id: 31, name: "job" });
+  });
+
+  it("keeps accepting a numeric id without a lookup", async () => {
+    const app = buildRecordRouter("lab-a");
+
+    const response = await app.request("/api/calibration-requests/2");
+
+    expect(await response.json()).toEqual({ id: 2, name: "request" });
+    expect(recordLookups.calls).toEqual([]);
+  });
+
+  it("answers 404 for a public id of another lab or of no record", async () => {
+    recordLookups.known.set(
+      `lab-a:calibration_request:${REQUEST_PUBLIC_ID}`,
+      2,
+    );
+
+    const otherLab = await buildRecordRouter("lab-b").request(
+      `/api/calibration-requests/${REQUEST_PUBLIC_ID}`,
+    );
+    const unknown = await buildRecordRouter("lab-a").request(
+      `/api/calibration-requests/${JOB_PUBLIC_ID}`,
+    );
+
+    expect(otherLab.status).toBe(404);
+    expect(unknown.status).toBe(404);
+  });
+
+  it("answers 404 for a public id when no member is signed in", async () => {
+    const response = await buildRecordRouter(null).request(
+      `/api/calibration-requests/${REQUEST_PUBLIC_ID}`,
+    );
+
+    expect(response.status).toBe(404);
+    expect(recordLookups.calls).toEqual([]);
+  });
+
+  it("still rejects an id that is neither numeric nor a public id", async () => {
+    const response = await buildRecordRouter("lab-a").request(
+      "/api/calibration-requests/abc",
+    );
+
+    expect(response.status).toBe(400);
   });
 });

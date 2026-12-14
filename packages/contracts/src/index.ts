@@ -32,3 +32,4 @@ export * from "./portal-certificates";
 export * from "./portal-engagement";
 export * from "./portal-reliability";
 export * from "./public-access";
+export * from "./record-routes";

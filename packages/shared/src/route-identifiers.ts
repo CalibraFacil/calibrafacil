@@ -38,3 +38,10 @@ export function parseNumericRouteIdentifier(identifier: string): number | null {
   const value = Number(identifier);
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
+
+const RECORD_PUBLIC_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isRecordPublicId(identifier: string): boolean {
+  return RECORD_PUBLIC_ID_PATTERN.test(identifier);
+}
