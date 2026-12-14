@@ -21,6 +21,11 @@ import {
 } from '@calibra-facil/shared/format'
 import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 import {
+  canBeOptionalQuoteItem,
+  quoteLinesProblem,
+  quoteTotals,
+} from '@calibra-facil/shared/quote-optionals'
+import {
   formatNumberInput,
   parseNumberInput,
 } from '@calibra-facil/shared/number-input'
@@ -64,6 +69,7 @@ export type QuoteDraftItem = {
   unit: string
   unitPrice: string
   materialId?: number | null
+  optional?: boolean
 }
 
 export const ITEM_TYPE_LABELS: Record<ServiceOrderItemType, string> = {
@@ -775,6 +781,7 @@ export function createEmptyQuoteItem(
     unit: 'un',
     unitPrice: '',
     materialId: null,
+    optional: false,
   }
 }
 
@@ -805,7 +812,30 @@ export function materialToQuoteItemPatch(
 export function quoteItemTypeChangePatch(
   type: ServiceOrderItemType,
 ): Partial<QuoteDraftItem> {
-  return type === 'part' ? { type } : { type, materialId: null }
+  return {
+    type,
+    ...(type === 'part' ? {} : { materialId: null }),
+    ...(canBeOptionalQuoteItem(type) ? {} : { optional: false }),
+  }
+}
+
+export type ServiceCatalogOption = {
+  id: number
+  name: string
+  price: number | null
+  currency: string
+}
+
+export function serviceToQuoteItemPatch(
+  service: ServiceCatalogOption,
+  orderCurrency?: string,
+): Pick<QuoteDraftItem, 'description' | 'unitPrice'> {
+  const sameCurrency =
+    orderCurrency === undefined || service.currency === orderCurrency
+  return {
+    description: service.name,
+    unitPrice: sameCurrency ? formatCentsForMoneyInput(service.price) : '',
+  }
 }
 
 export function quoteDraftItemFromApiItem(
@@ -819,6 +849,7 @@ export function quoteDraftItemFromApiItem(
     unit: item.unit,
     unitPrice: formatCentsForMoneyInput(item.unitPriceCents),
     materialId: item.materialId ?? null,
+    optional: item.optional === true,
   }
 }
 
@@ -863,14 +894,44 @@ export function quoteItemLineTotal(item: QuoteDraftItem): number | null {
   return Math.round(quantity * price.cents)
 }
 
+export function quoteDraftTotals(items: readonly QuoteDraftItem[]) {
+  const totals = quoteTotals(
+    items.flatMap((item) => {
+      const lineTotal = quoteItemLineTotal(item)
+      return lineTotal === null
+        ? []
+        : [
+            {
+              type: item.type,
+              totalPriceCents: lineTotal,
+              optional: item.optional,
+            },
+          ]
+    }),
+  )
+  return {
+    totalCents: totals.totalCents,
+    optionalCents: totals.optionalCents,
+    optionalCount: items.filter((item) => item.optional === true).length,
+  }
+}
+
 export function quoteItemsTotal(items: QuoteDraftItem[]) {
-  return items.reduce((total, item) => {
-    const lineTotal = quoteItemLineTotal(item)
-    return lineTotal === null ? total : total + lineTotal
-  }, 0)
+  return quoteDraftTotals(items).totalCents
 }
 
 export function toApiItems(items: QuoteDraftItem[]) {
+  const problem = quoteLinesProblem(items)
+  if (problem === 'no_required_line') {
+    throw new Error(
+      t`Deixe ao menos um item obrigatório: o orçamento não pode ter só opcionais.`,
+    )
+  }
+  if (problem === 'optional_not_allowed') {
+    throw new Error(
+      t`Só peças, serviços e serviços externos podem ser opcionais.`,
+    )
+  }
   return items.map((item) => {
     const quantity = parseNumberInput(item.quantity)
     const unitPrice = parseMoneyToCents(item.unitPrice)
@@ -896,6 +957,7 @@ export function toApiItems(items: QuoteDraftItem[]) {
       taxable: true,
       warrantyCovered: false,
       materialId: item.materialId ?? null,
+      optional: item.optional === true,
     }
   })
 }

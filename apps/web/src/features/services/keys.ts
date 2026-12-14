@@ -21,6 +21,8 @@ export const serviceKeys = {
   detail: (id: string | number) => ['services', String(id)] as const,
   auditLog: (id: string | number) => ['services', id, 'audit-log'] as const,
   label: (id: string | number) => ['services', id, 'label'] as const,
+  serviceOrderPicker: (search: string) =>
+    ['services', 'service-order-picker', search] as const,
   forJob: (assetTypeId: number | null | undefined) =>
     ['services', 'for-job', assetTypeId] as const,
   requestConversion: (organizationId: string) =>

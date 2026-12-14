@@ -59,9 +59,11 @@ export type ServiceOrderQuoteItem = {
   warrantyCovered?: boolean
   notes?: string | null
   materialId?: number | null
+  code?: string | null
+  optional?: boolean
 }
 
-type ServiceOrderQuote = {
+export type ServiceOrderQuote = {
   id: number
   status: ServiceOrderQuoteStatus
   totalCents: number
@@ -75,6 +77,7 @@ type ServiceOrderQuote = {
   subtotalPartsCents?: number
   freightCents?: number
   discountCents?: number
+  approvedOptionalItemIds?: number[]
   items: ServiceOrderQuoteItem[]
 }
 
