@@ -16,6 +16,8 @@ import {
   tooManyRequests,
 } from "../../lib/domain-errors";
 import { orgDb } from "../../lib/org-db";
+import { enqueueBackgroundJob } from "../../lib/background-jobs";
+import { reportServerError } from "../../lib/observability";
 import {
   APPROVAL_CODE_ALPHABET,
   APPROVAL_CODE_LENGTH,
@@ -44,6 +46,7 @@ import {
   toClientVisibleServiceOrderDetail,
 } from "./service-order.read-model";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
+import { resolveQuoteApproval } from "./service-order.quote-optionals";
 
 type RequestMetadata = {
   ipAddress?: string | null;
@@ -227,6 +230,7 @@ export async function viewPublicServiceOrderAccess(
 
 export async function approveQuoteWithPublicServiceOrderAccess(
   token: string,
+  input: { optionalItemIds?: readonly number[] },
   metadata: RequestMetadata,
 ) {
   const lookup = await getPublicServiceOrderAccessByToken(token);
@@ -235,7 +239,7 @@ export async function approveQuoteWithPublicServiceOrderAccess(
   const quoteId = access.quoteId;
   if (!quoteId) throw publicLinkInvalid();
 
-  return orgDb(access.organizationId).transaction(async (o) => {
+  const rerender = await orgDb(access.organizationId).transaction(async (o) => {
     const quote = await getQuoteForAction(
       access.serviceOrderId,
       quoteId,
@@ -257,9 +261,15 @@ export async function approveQuoteWithPublicServiceOrderAccess(
       );
     }
 
+    const terms = await resolveQuoteApproval(o, quote, input.optionalItemIds);
+
     await o
       .update(serviceOrderQuote)
-      .set({ status: "approved", approvedAt: new Date() })
+      .set({
+        status: "approved",
+        approvedAt: new Date(),
+        approvedOptionalItemIds: terms.approvedOptionalItemIds,
+      })
       .where(
         and(
           eq(serviceOrderQuote.id, quote.id),
@@ -283,7 +293,7 @@ export async function approveQuoteWithPublicServiceOrderAccess(
             }
           : {}),
         approvedAt: new Date(),
-        totalApprovedCents: quote.totalCents,
+        totalApprovedCents: terms.totalApprovedCents,
       })
       .where(eq(serviceOrder.id, order.id));
     await recordServiceOrderEvent(
@@ -294,15 +304,32 @@ export async function approveQuoteWithPublicServiceOrderAccess(
         actorType: "public_token",
         actorId: String(access.id),
         eventType: "service_order.quote_approved_by_client",
-        metadata: { quoteId: quote.id },
+        metadata: {
+          quoteId: quote.id,
+          optionalItemIds: terms.approvedOptionalItemIds,
+        },
         ipAddress: metadata.ipAddress ?? null,
         userAgent: metadata.userAgent ?? null,
       },
       o,
     );
 
-    return { ok: true as const };
+    return {
+      serviceOrderId: order.id,
+      quoteId: quote.id,
+      userId: quote.sentByUserId ?? quote.createdByUserId,
+    };
   });
+
+  try {
+    await enqueueBackgroundJob({ type: "SERVICE_ORDER_QUOTE", ...rerender });
+  } catch (error) {
+    reportServerError(error, {
+      surface: "service-order-quote",
+      tags: { step: "approved-quote-pdf" },
+    });
+  }
+  return { ok: true as const };
 }
 
 export async function rejectQuoteWithPublicServiceOrderAccess(

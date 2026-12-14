@@ -8,6 +8,10 @@ import type {
   BillingReviewWarning,
   ServiceOrderItemType,
 } from "@calibra-facil/shared";
+import {
+  acceptedQuoteItems,
+  approvedQuoteCents,
+} from "@calibra-facil/shared/quote-optionals";
 import { and, eq, inArray } from "drizzle-orm";
 import {
   SERVICE_ORDER_OWN_CURRENCY,
@@ -219,6 +223,7 @@ export async function loadApprovedQuotes(
       id: serviceOrderQuote.id,
       serviceOrderId: serviceOrderQuote.serviceOrderId,
       totalCents: serviceOrderQuote.totalCents,
+      approvedOptionalItemIds: serviceOrderQuote.approvedOptionalItemIds,
     })
     .from(serviceOrderQuote)
     .where(
@@ -232,7 +237,9 @@ export async function loadApprovedQuotes(
   if (quotes.length === 0) return byOrder;
   const items = await reader
     .select({
+      id: serviceOrderQuoteItem.id,
       quoteId: serviceOrderQuoteItem.quoteId,
+      optional: serviceOrderQuoteItem.optional,
       type: serviceOrderQuoteItem.type,
       description: serviceOrderQuoteItem.description,
       materialId: serviceOrderQuoteItem.materialId,
@@ -251,18 +258,32 @@ export async function loadApprovedQuotes(
       ),
     )
     .orderBy(serviceOrderQuoteItem.sortOrder, serviceOrderQuoteItem.id);
-  const quoteById = new Map<
-    number,
-    { totalCents: number; items: QuoteItemForBilling[] }
-  >();
+  const linesByQuote = new Map<number, typeof items>();
+  for (const item of items) {
+    const lines = linesByQuote.get(item.quoteId) ?? [];
+    lines.push(item);
+    linesByQuote.set(item.quoteId, lines);
+  }
   for (const quote of quotes) {
     if (byOrder.has(quote.serviceOrderId)) continue;
-    const entry = { totalCents: quote.totalCents, items: [] };
-    byOrder.set(quote.serviceOrderId, entry);
-    quoteById.set(quote.id, entry);
-  }
-  for (const { quoteId, ...item } of items) {
-    quoteById.get(quoteId)?.items.push(item);
+    const lines = linesByQuote.get(quote.id) ?? [];
+    byOrder.set(quote.serviceOrderId, {
+      totalCents: approvedQuoteCents(
+        quote,
+        lines,
+        quote.approvedOptionalItemIds,
+      ),
+      items: acceptedQuoteItems(lines, quote.approvedOptionalItemIds).map(
+        (line) => ({
+          type: line.type,
+          description: line.description,
+          materialId: line.materialId,
+          quantity: line.quantity,
+          unitPriceCents: line.unitPriceCents,
+          totalPriceCents: line.totalPriceCents,
+        }),
+      ),
+    });
   }
   return byOrder;
 }

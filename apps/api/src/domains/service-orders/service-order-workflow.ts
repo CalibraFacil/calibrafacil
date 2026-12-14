@@ -29,6 +29,10 @@ import {
   formatSpecificationsForDisplay,
   calculateFinancialDueDate,
 } from "@calibra-facil/shared";
+import {
+  canBeOptionalQuoteItem,
+  quoteTotals,
+} from "@calibra-facil/shared/quote-optionals";
 import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import {
   DEFAULT_SERVICE_ORDER_NUMBERING_SETTINGS,
@@ -198,43 +202,22 @@ export function calculatePricedItems<
     quantity: number;
     unitPriceCents: number;
     type: ServiceOrderItemType;
+    optional?: boolean;
   },
 >(items: T[]) {
   const normalized = items.map((item, index) => {
     const totalPriceCents = Math.round(item.quantity * item.unitPriceCents);
     return { ...item, totalPriceCents, sortOrder: index };
   });
-
-  const subtotalServicesCents = normalized
-    .filter((item) =>
-      ["service", "external_service", "other", "evaluation_fee"].includes(
-        item.type,
-      ),
-    )
-    .reduce((sum, item) => sum + Math.max(item.totalPriceCents, 0), 0);
-  const subtotalPartsCents = normalized
-    .filter((item) => item.type === "part")
-    .reduce((sum, item) => sum + Math.max(item.totalPriceCents, 0), 0);
-  const freightCents = normalized
-    .filter((item) => item.type === "freight")
-    .reduce((sum, item) => sum + Math.max(item.totalPriceCents, 0), 0);
-  const discountCents = Math.abs(
-    normalized
-      .filter((item) => item.type === "discount")
-      .reduce((sum, item) => sum + item.totalPriceCents, 0),
-  );
-  const totalCents = Math.max(
-    normalized.reduce((sum, item) => sum + item.totalPriceCents, 0),
-    0,
-  );
+  const totals = quoteTotals(normalized);
 
   return {
-    discountCents,
-    freightCents,
+    discountCents: totals.discountCents,
+    freightCents: totals.freightCents,
     items: normalized,
-    subtotalPartsCents,
-    subtotalServicesCents,
-    totalCents,
+    subtotalPartsCents: totals.subtotalPartsCents,
+    subtotalServicesCents: totals.subtotalServicesCents,
+    totalCents: totals.totalCents,
   };
 }
 
@@ -533,11 +516,11 @@ export async function createPublicServiceOrderAccessToken(params: {
   return { token, tokenHash, code };
 }
 
-async function resolveValidMaterialIds(
+async function resolveValidMaterials(
   organizationId: string,
   items: ReadonlyArray<{ materialId?: number | null }>,
   executor: ServiceOrderDbExecutor,
-): Promise<Set<number>> {
+): Promise<Map<number, { sku: string | null }>> {
   const ids = [
     ...new Set(
       items
@@ -545,9 +528,9 @@ async function resolveValidMaterialIds(
         .filter((value): value is number => typeof value === "number"),
     ),
   ];
-  if (ids.length === 0) return new Set();
+  if (ids.length === 0) return new Map();
   const rows = await executor
-    .select({ id: material.id })
+    .select({ id: material.id, sku: material.sku })
     .from(material)
     .where(
       and(
@@ -555,7 +538,18 @@ async function resolveValidMaterialIds(
         inArray(material.id, ids),
       ),
     );
-  return new Set(rows.map((row) => row.id));
+  return new Map(rows.map((row) => [row.id, { sku: row.sku }]));
+}
+
+function catalogSnapshot(
+  materialId: number | null | undefined,
+  validMaterials: ReadonlyMap<number, { sku: string | null }>,
+) {
+  const found =
+    typeof materialId === "number" ? validMaterials.get(materialId) : undefined;
+  return found && typeof materialId === "number"
+    ? { materialId, code: found.sku }
+    : { materialId: null, code: null };
 }
 
 export async function replaceQuoteItems(
@@ -566,6 +560,7 @@ export async function replaceQuoteItems(
       description: string;
       materialId?: number | null;
       notes?: string | null;
+      optional?: boolean;
       quantity: number;
       taxable?: boolean;
       type: ServiceOrderItemType;
@@ -578,8 +573,13 @@ export async function replaceQuoteItems(
   },
   executor: ServiceOrderDbExecutor,
 ) {
-  const calculated = calculatePricedItems(params.items);
-  const validMaterialIds = await resolveValidMaterialIds(
+  const calculated = calculatePricedItems(
+    params.items.map((item) => ({
+      ...item,
+      optional: item.optional === true && canBeOptionalQuoteItem(item.type),
+    })),
+  );
+  const validMaterials = await resolveValidMaterials(
     params.organizationId,
     params.items,
     executor,
@@ -599,11 +599,8 @@ export async function replaceQuoteItems(
         quoteId: params.quoteId,
         type: item.type,
         description: item.description,
-        materialId:
-          typeof item.materialId === "number" &&
-          validMaterialIds.has(item.materialId)
-            ? item.materialId
-            : null,
+        ...catalogSnapshot(item.materialId, validMaterials),
+        optional: item.optional,
         quantity: item.quantity,
         unit: item.unit,
         unitPriceCents: item.unitPriceCents,
@@ -639,7 +636,7 @@ export async function replaceExecutionItems(
   executor: ServiceOrderDbExecutor,
 ) {
   const calculated = calculatePricedItems(params.items);
-  const validMaterialIds = await resolveValidMaterialIds(
+  const validMaterials = await resolveValidMaterials(
     params.organizationId,
     params.items,
     executor,
@@ -660,11 +657,7 @@ export async function replaceExecutionItems(
         quoteItemId: item.quoteItemId ?? null,
         type: item.type,
         description: item.description,
-        materialId:
-          typeof item.materialId === "number" &&
-          validMaterialIds.has(item.materialId)
-            ? item.materialId
-            : null,
+        materialId: catalogSnapshot(item.materialId, validMaterials).materialId,
         quantity: item.quantity,
         unit: item.unit,
         unitCostCents: item.unitCostCents ?? 0,

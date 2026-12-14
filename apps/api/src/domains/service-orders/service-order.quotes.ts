@@ -56,6 +56,7 @@ import type {
   QuoteRejectedOutboxPayload,
 } from "./email/email-outbox-payloads";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
+import { resolveQuoteApproval } from "./service-order.quote-optionals";
 
 type ServiceOrderRowStatus = (typeof serviceOrder.$inferSelect)["status"];
 
@@ -88,6 +89,7 @@ type RejectQuoteManuallyInput = z.infer<
 type RejectQuotePortalInput = z.infer<
   typeof RejectServiceOrderQuotePortalSchema
 >;
+type ApproveQuotePortalInput = { optionalItemIds?: readonly number[] };
 
 function parseDate(value: string | null | undefined) {
   return value ? new Date(value) : null;
@@ -467,6 +469,7 @@ export async function sendServiceOrderQuote(
         unit: item.unit,
         unitPriceCents: item.unitPriceCents,
         totalPriceCents: item.totalPriceCents,
+        optional: item.optional,
       })),
       subtotalServicesCents: quote.subtotalServicesCents,
       subtotalPartsCents: quote.subtotalPartsCents,
@@ -547,11 +550,17 @@ export async function approveServiceOrderQuoteManually(
       ),
     )
     .limit(1);
+  const terms = await resolveQuoteApproval(
+    ctx.o,
+    quote,
+    values.optionalItemIds,
+  );
 
   await ctx.o
     .update(serviceOrderQuote)
     .set({
       status: "approved",
+      approvedOptionalItemIds: terms.approvedOptionalItemIds,
       approvedAt: parseDate(values.approvedAt) ?? new Date(),
       approvedManuallyByUserId: ctx.actor.userId,
       manualApprovalByName: values.approvedByName,
@@ -574,7 +583,7 @@ export async function approveServiceOrderQuoteManually(
     .set({
       ...orderStatusOnDecision(order.status, "approve_quote"),
       approvedAt: new Date(),
-      totalApprovedCents: quote.totalCents,
+      totalApprovedCents: terms.totalApprovedCents,
     })
     .where(eq(serviceOrder.id, serviceOrderId));
   await recordServiceOrderEvent(
@@ -589,6 +598,7 @@ export async function approveServiceOrderQuoteManually(
         quoteId,
         approvedByName: values.approvedByName,
         evidenceType: values.manualApprovalEvidenceType,
+        optionalItemIds: terms.approvedOptionalItemIds,
       },
     },
     ctx.o,
@@ -603,7 +613,9 @@ export async function approveServiceOrderQuoteManually(
     clientContactSnapshot: order.clientContactSnapshot,
     customerName: customerRow?.name ?? "",
     customerEmail: customerRow?.email ?? null,
-    totalApprovedCents: quote.totalCents,
+    totalApprovedCents: terms.totalApprovedCents,
+    acceptedOptionals: terms.acceptedOptionals,
+    optionalsOffered: terms.optionalsOffered,
     currency: order.currency,
   } satisfies QuoteApprovedOutboxPayload;
   await enqueueServiceOrderEmail(
@@ -617,6 +629,12 @@ export async function approveServiceOrderQuoteManually(
     },
     ctx.o,
   );
+  await ctx.emit({
+    type: "SERVICE_ORDER_QUOTE",
+    serviceOrderId,
+    quoteId,
+    userId: ctx.actor.userId,
+  });
 }
 
 export async function rejectServiceOrderQuoteManually(
@@ -767,6 +785,7 @@ export async function approveServiceOrderQuoteByPortalUser(
   linkedCustomer: PortalQuoteCustomer,
   serviceOrderId: number,
   quoteId: number,
+  values: ApproveQuotePortalInput = {},
 ) {
   const { quote, order } = await lockPortalDecision(
     ctx,
@@ -777,11 +796,17 @@ export async function approveServiceOrderQuoteByPortalUser(
   if (!canApproveServiceOrderQuote(quote.status)) {
     throw quoteNotDecidable("Orcamento nao pode ser aprovado");
   }
+  const terms = await resolveQuoteApproval(
+    ctx.o,
+    quote,
+    values.optionalItemIds,
+  );
 
   await ctx.o
     .update(serviceOrderQuote)
     .set({
       status: "approved",
+      approvedOptionalItemIds: terms.approvedOptionalItemIds,
       approvedAt: new Date(),
       approvedByPortalUserId: ctx.actor.userId,
     })
@@ -801,7 +826,7 @@ export async function approveServiceOrderQuoteByPortalUser(
     .set({
       ...orderStatusOnDecision(order.status, "approve_quote"),
       approvedAt: new Date(),
-      totalApprovedCents: quote.totalCents,
+      totalApprovedCents: terms.totalApprovedCents,
     })
     .where(
       and(
@@ -817,7 +842,7 @@ export async function approveServiceOrderQuoteByPortalUser(
       actorType: "portal_user",
       actorId: ctx.actor.userId,
       eventType: "service_order.quote_approved_by_client",
-      metadata: { quoteId },
+      metadata: { quoteId, optionalItemIds: terms.approvedOptionalItemIds },
       ipAddress: ctx.actor.ipAddress,
       userAgent: ctx.actor.userAgent ?? null,
     },
@@ -833,7 +858,9 @@ export async function approveServiceOrderQuoteByPortalUser(
     clientContactSnapshot: order.clientContactSnapshot,
     customerName: linkedCustomer.name,
     customerEmail: linkedCustomer.email,
-    totalApprovedCents: quote.totalCents,
+    totalApprovedCents: terms.totalApprovedCents,
+    acceptedOptionals: terms.acceptedOptionals,
+    optionalsOffered: terms.optionalsOffered,
     currency: order.currency,
   } satisfies QuoteApprovedOutboxPayload;
   await enqueueServiceOrderEmail(
@@ -847,6 +874,12 @@ export async function approveServiceOrderQuoteByPortalUser(
     },
     ctx.o,
   );
+  await ctx.emit({
+    type: "SERVICE_ORDER_QUOTE",
+    serviceOrderId,
+    quoteId,
+    userId: ctx.actor.userId,
+  });
 }
 
 export async function rejectServiceOrderQuoteByPortalUser(

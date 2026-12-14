@@ -9,7 +9,6 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { serviceOrder } from "@calibra-facil/db/schema";
 import {
-  ApproveServiceOrderQuoteManuallySchema,
   ApproveServiceOrderQuotePortalSchema,
   AssignServiceOrderTechnicianSchema,
   CancelServiceOrderSchema,
@@ -21,7 +20,6 @@ import {
   FinishServiceOrderExecutionSchema,
   IssueServiceOrderDeliveryDocumentSchema,
   RedeemServiceOrderAccessCodeSchema,
-  RejectServiceOrderQuoteManuallySchema,
   RejectServiceOrderQuotePortalSchema,
   ReopenServiceOrderSchema,
   SendServiceOrderQuoteSchema,
@@ -552,35 +550,41 @@ mount(
   },
 );
 
-serviceOrdersRouter.post(
-  "/:id/quotes/:quoteId/approve-manually",
-  ...withLabPermission({ service_order: ["quote_approve_manually"] }),
-  zValidator("param", QuoteParamSchema),
-  zValidator("json", ApproveServiceOrderQuoteManuallySchema),
-  async (c) => {
+mount(
+  serviceOrdersRouter,
+  PREFIX,
+  serviceOrderEndpoints.approveQuoteManually,
+  async (c, { params, body }) => {
     const member = c.get("member");
-    const { id, quoteId } = c.req.valid("param");
-    const input = c.req.valid("json");
     await withOrg(member.organizationId, requestActor(c), (ctx) =>
-      approveServiceOrderQuoteManually(ctx, member, id, quoteId, input),
+      approveServiceOrderQuoteManually(
+        ctx,
+        member,
+        params.id,
+        params.quoteId,
+        body,
+      ),
     );
-    return c.json({ ok: true });
+    return { ok: true as const };
   },
 );
 
-serviceOrdersRouter.post(
-  "/:id/quotes/:quoteId/reject-manually",
-  ...withLabPermission({ service_order: ["quote_reject_manually"] }),
-  zValidator("param", QuoteParamSchema),
-  zValidator("json", RejectServiceOrderQuoteManuallySchema),
-  async (c) => {
+mount(
+  serviceOrdersRouter,
+  PREFIX,
+  serviceOrderEndpoints.rejectQuoteManually,
+  async (c, { params, body }) => {
     const member = c.get("member");
-    const { id, quoteId } = c.req.valid("param");
-    const input = c.req.valid("json");
     await withOrg(member.organizationId, requestActor(c), (ctx) =>
-      rejectServiceOrderQuoteManually(ctx, member, id, quoteId, input),
+      rejectServiceOrderQuoteManually(
+        ctx,
+        member,
+        params.id,
+        params.quoteId,
+        body,
+      ),
     );
-    return c.json({ ok: true });
+    return { ok: true as const };
   },
 );
 
@@ -897,7 +901,7 @@ mount(
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.approveQuote,
   [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
-  async (c, { params }) => {
+  async (c, { params, body }) => {
     const member = c.get("member");
     const { id: publicId, quoteId } = params;
     const linkedCustomer = await getPortalCustomerForAuthOrganization(
@@ -911,7 +915,9 @@ mount(
     );
     if (id === null) throw serviceOrderQuoteNotFound();
     await withOrg(linkedCustomer.labOrganizationId, requestActor(c), (ctx) =>
-      approveServiceOrderQuoteByPortalUser(ctx, linkedCustomer, id, quoteId),
+      approveServiceOrderQuoteByPortalUser(ctx, linkedCustomer, id, quoteId, {
+        optionalItemIds: body.optionalItemIds,
+      }),
     );
     return {
       ok: true,
@@ -991,6 +997,7 @@ export const publicServiceOrderAccessRouter = createRouter<{
       return c.json(
         await approveQuoteWithPublicServiceOrderAccess(
           c.req.valid("param").token,
+          { optionalItemIds: c.req.valid("json").optionalItemIds },
           {
             ipAddress: requestIp(c),
             userAgent: requestUserAgent(c),

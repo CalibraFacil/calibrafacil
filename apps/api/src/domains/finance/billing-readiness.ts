@@ -19,7 +19,7 @@ import {
   isServiceOrderBillable,
   normalizeContaAzulConnectionConfig,
 } from "@calibra-facil/shared";
-import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   evaluateOrderBlockers,
   resolveServiceOrderBillingDocumentLinks,
@@ -200,6 +200,7 @@ async function readBillingReadinessQueue(
               eq(serviceOrderQuote.status, "approved"),
               eq(serviceOrderQuoteItem.type, "part"),
               isNull(serviceOrderQuoteItem.materialId),
+              sql`(not ${serviceOrderQuoteItem.optional} or ${serviceOrderQuoteItem.id} = any(${serviceOrderQuote.approvedOptionalItemIds}))`,
             ),
           )
           .groupBy(serviceOrderQuote.serviceOrderId)
