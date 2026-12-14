@@ -83,6 +83,17 @@ export type ShortcutKeyEvent = Pick<
   | "timeStamp"
 >;
 
+function lastMatch<T>(
+  list: readonly T[],
+  predicate: (item: T) => boolean,
+): T | undefined {
+  for (let index = list.length - 1; index >= 0; index -= 1) {
+    const item = list[index];
+    if (item !== undefined && predicate(item)) return item;
+  }
+  return undefined;
+}
+
 export type ShortcutMatcher = {
   match: (event: ShortcutKeyEvent) => Entry | null;
   reset: () => void;
@@ -120,15 +131,14 @@ export function createShortcutMatcher(options: {
       if (modifier) {
         pending = null;
         if (event.altKey) return null;
-        const found = [...entries]
-          .reverse()
-          .find(
-            (entry) =>
-              entry.binding.mod &&
-              entry.binding.keys.length === 1 &&
-              (entry.anywhere || !typing) &&
-              keyMatches(entry.binding.keys[0] ?? "", event),
-          );
+        const found = lastMatch(
+          entries,
+          (entry) =>
+            entry.binding.mod === true &&
+            entry.binding.keys.length === 1 &&
+            (entry.anywhere === true || !typing) &&
+            keyMatches(entry.binding.keys[0] ?? "", event),
+        );
         return found ?? null;
       }
 
@@ -146,14 +156,13 @@ export function createShortcutMatcher(options: {
       pending = null;
 
       if (armed) {
-        const chord = [...singles]
-          .reverse()
-          .find(
-            (entry) =>
-              entry.binding.keys.length === 2 &&
-              normalizeKey(entry.binding.keys[0] ?? "") === armed.key &&
-              keyMatches(entry.binding.keys[1] ?? "", event),
-          );
+        const chord = lastMatch(
+          singles,
+          (entry) =>
+            entry.binding.keys.length === 2 &&
+            normalizeKey(entry.binding.keys[0] ?? "") === armed.key &&
+            keyMatches(entry.binding.keys[1] ?? "", event),
+        );
         if (chord) return chord;
       }
 
@@ -169,13 +178,12 @@ export function createShortcutMatcher(options: {
         return null;
       }
 
-      const single = [...singles]
-        .reverse()
-        .find(
-          (entry) =>
-            entry.binding.keys.length === 1 &&
-            keyMatches(entry.binding.keys[0] ?? "", event),
-        );
+      const single = lastMatch(
+        singles,
+        (entry) =>
+          entry.binding.keys.length === 1 &&
+          keyMatches(entry.binding.keys[0] ?? "", event),
+      );
       return single ?? null;
     },
   };
@@ -276,15 +284,20 @@ export function groupShortcuts(
   }
   return [...groups.entries()].map(([group, list]) => ({
     group,
-    shortcuts: list
-      .map((shortcut, index) => ({ shortcut, index }))
-      .sort(
-        (a, b) =>
-          (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0) ||
-          a.index - b.index,
-      )
-      .map(({ shortcut }) => shortcut),
+    shortcuts: byOrder(list),
   }));
+}
+
+function byOrder(list: readonly RegisteredShortcut[]): RegisteredShortcut[] {
+  const ordered: RegisteredShortcut[] = [];
+  for (const shortcut of list) {
+    const at = ordered.findIndex(
+      (placed) => (placed.order ?? 0) > (shortcut.order ?? 0),
+    );
+    if (at === -1) ordered.push(shortcut);
+    else ordered.splice(at, 0, shortcut);
+  }
+  return ordered;
 }
 
 const KEY_GLYPH: Record<string, string> = {

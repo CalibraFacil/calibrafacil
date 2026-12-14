@@ -11,7 +11,9 @@ import {
   useState,
 } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
+import { KeyboardShortcuts } from '@calibra-facil/ui/shortcuts'
+
+import { searchShortcut } from '@/app/shell/shortcuts'
 type CommandAction = {
   id: string
   label: string
@@ -35,6 +37,8 @@ type CommandPaletteContextType = {
   pages: Array<string>
   setPages: Dispatch<SetStateAction<Array<string>>>
   activePage: string
+  shortcutsOpen: boolean
+  setShortcutsOpen: (open: boolean) => void
 }
 
 const CommandPaletteContext = createContext<CommandPaletteContextType | null>(
@@ -55,6 +59,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const [open, setOpenState] = useState(false)
   const [searchValue, setSearchValue] = useState('')
   const [pages, setPages] = useState<Array<string>>(['root'])
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [contextActionsRegistry, setContextActionsRegistry] = useState<
     Array<ContextActionsConfig>
   >([])
@@ -89,25 +94,12 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  useMountEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        !event.defaultPrevented &&
-        !event.repeat &&
-        !event.isComposing &&
-        !event.altKey &&
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === 'k'
-      ) {
-        if (isOtherModalOpen()) return
-        event.preventDefault()
-        setOpen((previous) => !previous)
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  })
+  const searchShortcuts = [
+    searchShortcut(() => {
+      if (isOtherModalOpen()) return false
+      setOpen((previous) => !previous)
+    }),
+  ]
 
   const contextValue = useMemo(
     () => ({
@@ -120,8 +112,11 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
       pages,
       setPages,
       activePage,
+      shortcutsOpen,
+      setShortcutsOpen,
     }),
     [
+      shortcutsOpen,
       open,
       setOpen,
       searchValue,
@@ -136,6 +131,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 
   return (
     <CommandPaletteContext.Provider value={contextValue}>
+      <KeyboardShortcuts shortcuts={searchShortcuts} />
       {children}
     </CommandPaletteContext.Provider>
   )

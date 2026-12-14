@@ -6,7 +6,7 @@ import { useRouter } from '@tanstack/react-router'
 import type { RoleName } from '@calibra-facil/auth/access'
 import { checkRolePermission } from '@calibra-facil/auth/client'
 import { Button } from '@calibra-facil/ui/button'
-import { Kbd } from '@calibra-facil/ui/kbd'
+import { ShortcutHint } from '@calibra-facil/ui/shortcuts'
 import {
   Menu,
   MenuGroup,
@@ -19,6 +19,8 @@ import {
 import type { DashboardRouteId } from '@/app/router/route-registry'
 import { isDesktopOfflineRoute } from '@/runtime/desktop-offline-routes'
 import { navIcons } from './icons'
+import { ShellTooltip } from './shell-tooltip'
+import { SHELL_SHORTCUT } from './shortcuts'
 
 type Permission = Parameters<typeof checkRolePermission>[1]
 
@@ -107,21 +109,27 @@ export function CreateMenu({
 
   return (
     <Menu open={open} onOpenChange={onOpenChange}>
-      <MenuTrigger
+      <ShellTooltip
+        label={t`Novo`}
+        shortcutId={singleKeyShortcuts ? SHELL_SHORTCUT.create : undefined}
+        side={compact ? 'right' : 'bottom'}
         render={
-          <Button
-            type="button"
-            variant={compact ? 'ghost' : 'outline'}
-            size="icon"
-            aria-label={t`Novo`}
-            aria-keyshortcuts={singleKeyShortcuts ? 'C' : undefined}
-            title={singleKeyShortcuts ? t`Novo (C)` : t`Novo`}
-            className={compact ? 'text-sidebar-foreground' : undefined}
-          />
+          <MenuTrigger
+            render={
+              <Button
+                type="button"
+                variant={compact ? 'ghost' : 'outline'}
+                size="icon"
+                aria-label={t`Novo`}
+                aria-keyshortcuts={singleKeyShortcuts ? 'C' : undefined}
+                className={compact ? 'text-sidebar-foreground' : undefined}
+              />
+            }
+          >
+            <PlusIcon aria-hidden />
+          </MenuTrigger>
         }
-      >
-        <PlusIcon aria-hidden />
-      </MenuTrigger>
+      />
       <MenuPopup
         className="min-w-56"
         align="start"
@@ -131,7 +139,9 @@ export function CreateMenu({
         <MenuGroup>
           <MenuGroupLabel className="flex items-center justify-between">
             {t`Novo`}
-            {singleKeyShortcuts ? <Kbd>C</Kbd> : null}
+            {singleKeyShortcuts ? (
+              <ShortcutHint id={SHELL_SHORTCUT.create} />
+            ) : null}
           </MenuGroupLabel>
           {items.map((item) => {
             const unavailable = offline && !isDesktopOfflineRoute(item.to)

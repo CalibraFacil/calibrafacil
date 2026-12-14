@@ -21,6 +21,7 @@ import { Route as DashboardReviewRouteImport } from './routes/dashboard/review'
 import { Route as DashboardReportsRouteImport } from './routes/dashboard/reports'
 import { Route as DashboardQualityRouteImport } from './routes/dashboard/quality'
 import { Route as DashboardIntakeRouteImport } from './routes/dashboard/intake'
+import { Route as DashboardInboxRouteImport } from './routes/dashboard/inbox'
 import { Route as AcceptInvitationIdRouteImport } from './routes/accept-invitation/$id'
 import { Route as DashboardStandardsRouteRouteImport } from './routes/dashboard/standards/route'
 import { Route as DashboardSpcRouteRouteImport } from './routes/dashboard/spc/route'
@@ -212,6 +213,11 @@ const DashboardQualityRoute = DashboardQualityRouteImport.update({
 const DashboardIntakeRoute = DashboardIntakeRouteImport.update({
   id: '/intake',
   path: '/intake',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardInboxRoute = DashboardInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const AcceptInvitationIdRoute = AcceptInvitationIdRouteImport.update({
@@ -969,6 +975,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/inbox': typeof DashboardInboxRoute
   '/dashboard/intake': typeof DashboardIntakeRoute
   '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
@@ -1099,6 +1106,7 @@ export interface FileRoutesByTo {
   '/magic-link': typeof MagicLinkRoute
   '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/inbox': typeof DashboardInboxRoute
   '/dashboard/intake': typeof DashboardIntakeRoute
   '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
@@ -1239,6 +1247,7 @@ export interface FileRoutesById {
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/inbox': typeof DashboardInboxRoute
   '/dashboard/intake': typeof DashboardIntakeRoute
   '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
@@ -1387,6 +1396,7 @@ export interface FileRouteTypes {
     | '/dashboard/spc'
     | '/dashboard/standards'
     | '/accept-invitation/$id'
+    | '/dashboard/inbox'
     | '/dashboard/intake'
     | '/dashboard/quality'
     | '/dashboard/reports'
@@ -1517,6 +1527,7 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/dashboard/settings'
     | '/accept-invitation/$id'
+    | '/dashboard/inbox'
     | '/dashboard/intake'
     | '/dashboard/quality'
     | '/dashboard/reports'
@@ -1656,6 +1667,7 @@ export interface FileRouteTypes {
     | '/dashboard/spc'
     | '/dashboard/standards'
     | '/accept-invitation/$id'
+    | '/dashboard/inbox'
     | '/dashboard/intake'
     | '/dashboard/quality'
     | '/dashboard/reports'
@@ -1875,6 +1887,13 @@ declare module '@tanstack/react-router' {
       path: '/intake'
       fullPath: '/dashboard/intake'
       preLoaderRoute: typeof DashboardIntakeRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/inbox': {
+      id: '/dashboard/inbox'
+      path: '/inbox'
+      fullPath: '/dashboard/inbox'
+      preLoaderRoute: typeof DashboardInboxRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/accept-invitation/$id': {
@@ -3315,6 +3334,7 @@ interface DashboardRouteRouteChildren {
   DashboardSettingsRouteRoute: typeof DashboardSettingsRouteRouteWithChildren
   DashboardSpcRouteRoute: typeof DashboardSpcRouteRouteWithChildren
   DashboardStandardsRouteRoute: typeof DashboardStandardsRouteRouteWithChildren
+  DashboardInboxRoute: typeof DashboardInboxRoute
   DashboardIntakeRoute: typeof DashboardIntakeRoute
   DashboardQualityRoute: typeof DashboardQualityRoute
   DashboardReportsRoute: typeof DashboardReportsRoute
@@ -3347,6 +3367,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardSettingsRouteRoute: DashboardSettingsRouteRouteWithChildren,
   DashboardSpcRouteRoute: DashboardSpcRouteRouteWithChildren,
   DashboardStandardsRouteRoute: DashboardStandardsRouteRouteWithChildren,
+  DashboardInboxRoute: DashboardInboxRoute,
   DashboardIntakeRoute: DashboardIntakeRoute,
   DashboardQualityRoute: DashboardQualityRoute,
   DashboardReportsRoute: DashboardReportsRoute,

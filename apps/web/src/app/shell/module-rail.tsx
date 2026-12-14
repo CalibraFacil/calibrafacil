@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 
+import { TooltipLabel } from '@calibra-facil/ui/shortcuts'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import {
   Tooltip,
@@ -13,6 +14,7 @@ import type { DashboardModuleId, NavModule } from '@/app/router/route-meta'
 import { BrandMark } from '@/components/brand'
 import { navIcons } from './icons'
 import { NavAnchor } from './nav-anchor'
+import { moduleShortcutId } from './shortcuts'
 
 const TOUR_TARGETS: Partial<Record<DashboardModuleId, string>> = {
   operation: 'nav-jobs',
@@ -45,10 +47,7 @@ function RailButton({
   onSelect: (module: RailModule) => void
 }) {
   const label = module.label
-  const chord = module.chord.toUpperCase()
-  const hint = module.unavailable
-    ? t`${label}: disponível online`
-    : t`${label} · G ${chord}`
+  const hint = module.unavailable ? t`${label}: disponível online` : label
   const Icon = navIcons[module.icon]
 
   return (
@@ -88,7 +87,12 @@ function RailButton({
         ) : null}
       </TooltipTrigger>
       <TooltipPopup side="right" sideOffset={8}>
-        {hint}
+        <TooltipLabel
+          label={hint}
+          shortcutId={
+            module.unavailable ? undefined : moduleShortcutId(module.id)
+          }
+        />
       </TooltipPopup>
     </Tooltip>
   )

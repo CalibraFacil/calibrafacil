@@ -828,6 +828,10 @@ export const dashboardRoutes = {
     title: msg`Decisões`,
     documentTitle: msg`Decisões pendentes`,
   },
+  '/dashboard/inbox': {
+    title: msg`Caixa de entrada`,
+    documentTitle: msg`Caixa de entrada`,
+  },
 
   '/dashboard/intake': {
     title: msg`Entrada`,

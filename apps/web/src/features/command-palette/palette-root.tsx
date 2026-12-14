@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { checkRolePermission } from '@calibra-facil/auth/client'
 import type { PermissionCheck } from '@calibra-facil/auth/access'
+import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Command,
@@ -19,10 +20,12 @@ import {
   CommandItem,
   CommandList,
 } from '@calibra-facil/ui/command'
+import { ShortcutHint, ShortcutKeys } from '@calibra-facil/ui/shortcuts'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { cn } from '@calibra-facil/ui/utils'
 
+import { useSingleKeyShortcuts } from '@/app/shell/shell-preferences'
 import { useIsMacPlatform } from '@/app/shell/use-mac-platform'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
@@ -59,6 +62,7 @@ import {
 } from './commands'
 import { usePaletteCommands } from './use-palette-commands'
 import { usePaletteRecents, type PaletteRecent } from './use-palette-recents'
+import { useRecordScope } from './use-record-scope'
 
 const GROUP_CAP = 5
 const FETCH_LIMIT = 10
@@ -87,6 +91,8 @@ export function PaletteRoot({
   const offline = useDesktopCloudOnlyUnavailable()
   const mac = useIsMacPlatform()
   const allCommands = usePaletteCommands()
+  const recordScope = useRecordScope()
+  const singleKeys = useSingleKeyShortcuts()
   const recentRecords = usePaletteRecents()
   const pinnedRecords = recentRecords.filter((record) => record.pinned)
   const recents = recentRecords.filter((record) => !record.pinned)
@@ -334,6 +340,9 @@ export function PaletteRoot({
                 {command.hint}
               </span>
             ) : null}
+            {command.shortcutId && singleKeys ? (
+              <ShortcutHint id={command.shortcutId} className="max-sm:hidden" />
+            ) : null}
           </CommandItem>
         ))}
       </CommandGroup>
@@ -428,6 +437,21 @@ export function PaletteRoot({
       shouldFilter={false}
       value={selected}
     >
+      {recordScope ? (
+        <div className="flex px-3 pt-3">
+          <Badge
+            variant="outline"
+            className="max-w-full gap-1.5 font-normal text-muted-foreground"
+          >
+            <span>{recordScope.noun}</span>
+            {recordScope.label ? (
+              <span className="truncate font-medium text-foreground">
+                {recordScope.label}
+              </span>
+            ) : null}
+          </Badge>
+        </div>
+      ) : null}
       <CommandInput
         aria-label={placeholder}
         autoFocus
@@ -591,6 +615,24 @@ export function PaletteRoot({
         {announcement}
       </div>
       <CommandFooter className="gap-3">
+        <div
+          aria-hidden
+          className="flex items-center gap-3 text-muted-foreground text-xs max-sm:hidden"
+        >
+          <span className="flex items-center gap-1.5">
+            <ShortcutKeys binding={{ keys: ['ArrowUp'] }} />
+            <ShortcutKeys binding={{ keys: ['ArrowDown'] }} />
+            {t`navegar`}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <ShortcutKeys binding={{ keys: ['Enter'] }} />
+            {t`abrir`}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <ShortcutKeys binding={{ keys: ['Escape'] }} />
+            {t`fechar`}
+          </span>
+        </div>
         <div className="ms-auto flex items-center gap-1.5">
           {selectedHit ? (
             <Button
@@ -601,6 +643,10 @@ export function PaletteRoot({
               variant="ghost"
             >
               {t`Ações`}
+              <ShortcutKeys
+                aria-hidden
+                binding={{ keys: ['Enter'], mod: true }}
+              />
             </Button>
           ) : null}
           <Button

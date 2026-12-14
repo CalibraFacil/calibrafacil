@@ -1,9 +1,11 @@
 import { t } from '@lingui/core/macro'
-import { KeyboardEvent, useCallback, useState } from 'react'
+import { KeyboardEvent, useCallback, useState, type ReactNode } from 'react'
 import type { SearchHit } from '@/features/search/types'
 import { useCommandPalette } from './command-context'
 import { OrganizationGroup } from './groups/organization-group'
+import { LanguageGroup, ThemeGroup } from './groups/preference-groups'
 import { PaletteRoot } from './palette-root'
+import { PALETTE_PAGE } from './palette-pages'
 import {
   Command,
   CommandDialog,
@@ -32,8 +34,22 @@ export function CommandPalette() {
       open={open}
       title={t`Paleta de comandos`}
     >
-      {activePage === 'organizations' ? (
-        <OrganizationsPage key="organizations" />
+      {activePage === PALETTE_PAGE.organizations ? (
+        <SubPage key="organizations" placeholder={t`Buscar laboratório…`}>
+          <OrganizationGroup />
+        </SubPage>
+      ) : activePage === PALETTE_PAGE.theme ? (
+        <SubPage key="theme" filter={false} placeholder={t`Escolher o tema…`}>
+          <ThemeGroup />
+        </SubPage>
+      ) : activePage === PALETTE_PAGE.language ? (
+        <SubPage
+          key="language"
+          filter={false}
+          placeholder={t`Escolher o idioma…`}
+        >
+          <LanguageGroup />
+        </SubPage>
       ) : (
         <PaletteRoot
           actionsHit={actionsHit}
@@ -45,7 +61,15 @@ export function CommandPalette() {
   )
 }
 
-function OrganizationsPage() {
+function SubPage({
+  placeholder,
+  filter = true,
+  children,
+}: {
+  placeholder: string
+  filter?: boolean
+  children: ReactNode
+}) {
   const { setOpen, setPages, searchValue, setSearchValue } = useCommandPalette()
 
   const back = () => {
@@ -65,17 +89,15 @@ function OrganizationsPage() {
   )
 
   return (
-    <Command onKeyDown={handleKeyDown}>
+    <Command onKeyDown={handleKeyDown} shouldFilter={filter} loop>
       <CommandInput
-        aria-label={t`Buscar laboratório…`}
+        aria-label={placeholder}
         autoFocus
         onValueChange={setSearchValue}
-        placeholder={t`Buscar laboratório…`}
+        placeholder={placeholder}
         value={searchValue}
       />
-      <CommandList>
-        <OrganizationGroup />
-      </CommandList>
+      <CommandList>{children}</CommandList>
       <CommandFooter>
         <Button onClick={back} size="sm" type="button" variant="ghost">
           {t`Voltar`}

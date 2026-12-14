@@ -4,7 +4,13 @@ import type { ReactNode } from 'react'
 
 import { normalizeText } from '@/features/search/ranking'
 
-export type PaletteSection = 'context' | 'create' | 'go' | 'account'
+export type PaletteSection =
+  | 'record'
+  | 'context'
+  | 'create'
+  | 'go'
+  | 'preferences'
+  | 'account'
 
 export type PaletteCommand = {
   id: string
@@ -15,13 +21,16 @@ export type PaletteCommand = {
   keywords: readonly string[]
   featured: boolean
   keepOpen?: boolean
+  shortcutId?: string
   run: () => void
 }
 
 const PALETTE_SECTION_HEADINGS: Record<PaletteSection, MessageDescriptor> = {
+  record: msg`Este registro`,
   context: msg`Ações desta página`,
   create: msg`Criar`,
   go: msg`Ir para`,
+  preferences: msg`Preferências`,
   account: msg`Conta`,
 }
 
@@ -30,9 +39,11 @@ export function paletteSectionHeading(section: PaletteSection): string {
 }
 
 const SECTION_ORDER: readonly PaletteSection[] = [
+  'record',
   'context',
   'create',
   'go',
+  'preferences',
   'account',
 ]
 

@@ -150,6 +150,7 @@ describe('route → module', () => {
     expect(moduleForRoute('/dashboard/spc/$id')).toBe('quality')
     expect(moduleForRoute('/dashboard/finance/contracts/$id')).toBe('finance')
     expect(moduleForRoute('/dashboard/settings/profile')).toBe('settings')
+    // A prefix only matches whole segments.
     expect(moduleForRoute('/dashboard/services')).toBe('registers')
     expect(moduleForRoute('/dashboard/service-orders/$publicId')).toBe(
       'operation',
@@ -164,7 +165,10 @@ describe('route → module', () => {
           moduleForRoute(to) === 'work' &&
           to !== '/dashboard' &&
           !to.startsWith('/dashboard/sync') &&
+          // Decisões is Meu trabalho's approver queue, placed there by name.
           to !== '/dashboard/review' &&
+          to !== '/dashboard/inbox' &&
+          // The results page of ⌘K belongs to no module: it opens from any.
           to !== '/dashboard/search',
       )
     expect(unplaced).toEqual([])

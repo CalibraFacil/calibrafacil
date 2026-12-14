@@ -29,6 +29,7 @@ import { useIsMacPlatform } from "./keyboard";
 export {
   configureShortcuts,
   groupShortcuts,
+  registerShortcuts,
   shortcutAriaKeys,
   shortcutKeyTokens,
   shortcutSearchText,
@@ -94,7 +95,11 @@ export function ShortcutKeys({
   binding: ShortcutBinding;
 }): ReactElement {
   const mac = useIsMacPlatform();
-  const steps = shortcutKeyTokens(binding, mac);
+  const steps = shortcutKeyTokens(binding, mac).map((tokens, index) => ({
+    id: binding.keys.slice(0, index + 1).join(" "),
+    tokens,
+    first: index === 0,
+  }));
   const then = t`então`;
   return (
     <KbdGroup
@@ -102,13 +107,13 @@ export function ShortcutKeys({
       data-slot="shortcut-keys"
       {...props}
     >
-      {steps.map((tokens, step) => (
-        <Fragment key={`${step}-${tokens.join("+")}`}>
-          {step > 0 ? (
-            <span className="px-0.5 font-normal text-muted-foreground text-xs">
+      {steps.map(({ id, tokens, first }) => (
+        <Fragment key={id}>
+          {first ? null : (
+            <span className="px-0.5 font-normal font-sans text-muted-foreground text-xs">
               {then}
             </span>
-          ) : null}
+          )}
           {tokens.map((token) => (
             <Kbd key={token}>{token}</Kbd>
           ))}
@@ -127,7 +132,7 @@ export function ShortcutHint({
 }): ReactElement | null {
   const binding = useShortcutBinding(id);
   if (!binding) return null;
-  return <ShortcutKeys binding={binding} className={className} />;
+  return <ShortcutKeys aria-hidden binding={binding} className={className} />;
 }
 
 export function TooltipLabel({

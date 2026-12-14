@@ -83,9 +83,15 @@ vi.mock('@/contexts/dashboard-context', () => ({
   }),
 }))
 
-vi.mock('@/features/command-palette/command-context', () => ({
-  useCommandPalette: () => ({ setOpen: () => {} }),
-}))
+vi.mock('@/features/command-palette/command-context', async () => {
+  const { useState } = await import('react')
+  return {
+    useCommandPalette: () => {
+      const [shortcutsOpen, setShortcutsOpen] = useState(false)
+      return { setOpen: () => {}, shortcutsOpen, setShortcutsOpen }
+    },
+  }
+})
 
 vi.mock('@/features/notifications/notification-center', () => ({
   NotificationCenter: () => null,
@@ -110,7 +116,7 @@ vi.mock('./unit-switcher', () => ({ UnitSwitcher: () => null }))
 
 vi.mock('./nav-counts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./nav-counts')>()),
-  useNavCounts: () => new Map(),
+  useNavCountState: () => ({ counts: new Map(), empty: new Set() }),
 }))
 
 vi.mock('./record-labels', () => ({
