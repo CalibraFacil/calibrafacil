@@ -103,6 +103,7 @@ describe("the section for labs in Brazil and abroad", () => {
     for (const locale of LOCALES) {
       const html = page(locale);
       expect(text(item(html, "erp"))).toContain(BRAZIL[locale]);
+      expect(text(item(html, "nfse"))).toContain(BRAZIL[locale]);
       expect(text(section(html, "certificado"))).toContain(
         `${BRAZIL[locale]},`,
       );
