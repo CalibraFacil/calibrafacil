@@ -115,12 +115,22 @@ async function catalogVersion(): Promise<string> {
   const [links] = await db
     .select({ total: count() })
     .from(instrumentModelApproval);
+  const [offered] = await db
+    .select({ total: count() })
+    .from(instrumentModel)
+    .where(
+      and(
+        eq(instrumentModel.active, true),
+        eq(instrumentModel.review, "accepted"),
+      ),
+    );
   const version = [
     models?.total,
     models?.latest?.toISOString(),
     brands?.total,
     brands?.latest?.toISOString(),
     links?.total,
+    offered?.total,
   ].join("|");
   checked = { version, at: Date.now() };
   return version;
