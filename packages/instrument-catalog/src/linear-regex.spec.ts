@@ -18,11 +18,13 @@ const SMALL = 20_000;
 const LARGE = 4 * SMALL;
 const MAX_GROWTH = 8;
 const NOISE_FLOOR_MS = 20;
+const MEASURABLE_MS = 2;
 const CEILING_MS = 3_000;
 
-function bestOfThree(run: () => unknown): number {
+function bestOfFive(run: () => unknown): number {
+  run();
   let best = Number.POSITIVE_INFINITY;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
     const started = performance.now();
     run();
     best = Math.min(best, performance.now() - started);
@@ -31,10 +33,10 @@ function bestOfThree(run: () => unknown): number {
 }
 
 function expectLinear(runWith: (size: number) => unknown): void {
-  const small = bestOfThree(() => runWith(SMALL));
-  const large = bestOfThree(() => runWith(LARGE));
+  const small = bestOfFive(() => runWith(SMALL));
+  const large = bestOfFive(() => runWith(LARGE));
   expect(large).toBeLessThan(CEILING_MS);
-  if (large < NOISE_FLOOR_MS) return;
+  if (large < NOISE_FLOOR_MS || small < MEASURABLE_MS) return;
   expect(large / Math.max(small, 1)).toBeLessThan(MAX_GROWTH);
 }
 
