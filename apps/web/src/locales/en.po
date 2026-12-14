@@ -31017,6 +31017,10 @@ msgstr "Only the organization administrator changes the numbering. You can view 
 msgid "Só o administrador da organização altera o idioma padrão. Você pode consultar o atual."
 msgstr "Only the organization's administrator changes the default language. You can see the current one."
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Só o fabricante"
+msgstr "Manufacturer only"
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Só o hostname, como portal.suaempresa.com.br."
 msgstr "Only the hostname, like portal.yourcompany.com."

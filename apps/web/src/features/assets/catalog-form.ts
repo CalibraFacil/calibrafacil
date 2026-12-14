@@ -83,7 +83,7 @@ function measure(value: number, unit: string): string {
   return unit ? `${number} ${unit}` : number
 }
 
-export function boundText(bound: PlateBound): string {
+function boundText(bound: PlateBound): string {
   const { from, to, unit } = bound
   if (from !== undefined && to !== undefined) {
     if (from === to) return measure(from, unit)
@@ -299,7 +299,9 @@ export function optionTitle(option: CatalogOption): string {
 
 export function optionReason(option: CatalogOption): string | null {
   if (option.kind === 'brand') {
-    return option.brandApprox ? t`Marca parecida com a digitada` : null
+    return option.brandApprox
+      ? t`Marca parecida com a digitada`
+      : t`Só o fabricante`
   }
   if (option.typedModel && option.family) {
     const typed = option.typedModel
