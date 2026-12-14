@@ -16,6 +16,7 @@ import {
   NFSE_XML_UPLOAD_MAX_BYTES,
   isNfseAccessKey,
   lc116ItemOf,
+  nfseCompetenceRequiresIbsCbs,
   normalizeNfseAccessKey,
   type CancelNfseInput,
   type CloseHeldNfseInput,
@@ -144,8 +145,23 @@ export function validateIssueForm(
     errors.competenceDate = t`Informe a data em que o serviço foi concluído`
   } else if (form.competenceDate > today) {
     errors.competenceDate = t`A data do serviço não pode ser futura`
+  } else if (nfseCompetenceRequiresIbsCbs(form.competenceDate)) {
+    errors.competenceDate = ibsCbsRequiredText()
   }
   return errors
+}
+
+export function ibsCbsRequiredText(): string {
+  return t`Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`
+}
+
+export function competenceDateError(
+  competenceDate: string,
+): string | undefined {
+  return /^\d{4}-\d{2}-\d{2}$/.test(competenceDate) &&
+    nfseCompetenceRequiresIbsCbs(competenceDate)
+    ? ibsCbsRequiredText()
+    : undefined
 }
 
 export function buildPreparePayload(
@@ -363,6 +379,11 @@ export type BlockerFix =
   | { kind: 'settings'; hash: string }
   | { kind: 'customer' }
   | { kind: 'erp' }
+  | { kind: 'national_issuer'; href: string }
+
+export const IBSCBS_GUARD_BLOCKER = 'competence_requires_ibscbs'
+
+export const NATIONAL_ISSUER_URL = 'https://www.nfse.gov.br/EmissorNacional/'
 
 const SETTINGS_FIX: Record<string, string> = {
   profile_missing: 'identificacao-fiscal',
@@ -392,6 +413,9 @@ const CUSTOMER_FIX = new Set([
 
 export function blockerFix(code: string): BlockerFix | null {
   if (code === 'erp_issues_notes') return { kind: 'erp' }
+  if (code === IBSCBS_GUARD_BLOCKER) {
+    return { kind: 'national_issuer', href: NATIONAL_ISSUER_URL }
+  }
   if (CUSTOMER_FIX.has(code)) return { kind: 'customer' }
   const hash = SETTINGS_FIX[code]
   return hash ? { kind: 'settings', hash } : null
@@ -405,6 +429,8 @@ export function blockerFixLabel(fix: BlockerFix): string {
       return t`Abrir o cadastro do cliente`
     case 'erp':
       return t`Abrir a integração financeira`
+    case 'national_issuer':
+      return t`Abrir o Emissor Nacional`
   }
 }
 

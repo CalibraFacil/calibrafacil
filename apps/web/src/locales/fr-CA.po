@@ -25100,6 +25100,10 @@ msgstr "Pour que la facturation suive son cours"
 msgid "Para o laboratório"
 msgstr "Pour le laboratoire"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+msgstr "Pour les services conclus à partir du 01/01/2027, la NFS-e doit déclarer l’IBS et la CBS, ce que ce système ne fait pas encore. Émettez la note dans l’Emissor Nacional (l’émetteur national), puis utilisez « Lier une NFS-e » dans ce document."
+
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
 msgstr "Pour changer de technicien, utilisez Attribuer sur la page de l’étalonnage."
