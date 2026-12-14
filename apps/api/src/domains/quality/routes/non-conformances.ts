@@ -102,8 +102,10 @@ mount(
       const ncs = await o
         .select({
           id: nonConformance.id,
+          publicId: nonConformance.publicId,
           ncNumber: nonConformance.ncNumber,
           jobId: nonConformance.jobId,
+          jobPublicId: calibrationJob.publicId,
           type: nonConformance.type,
           description: nonConformance.description,
           detectedBy: nonConformance.detectedBy,
@@ -117,12 +119,18 @@ mount(
           resolvedBy: nonConformance.resolvedBy,
           status: nonConformance.status,
           capaId: nonConformance.capaId,
+          capaPublicId: correctiveAction.publicId,
           createdAt: nonConformance.createdAt,
           updatedAt: nonConformance.updatedAt,
           detectedByName: user.name,
         })
         .from(nonConformance)
         .leftJoin(user, eq(nonConformance.detectedBy, user.id))
+        .leftJoin(calibrationJob, eq(nonConformance.jobId, calibrationJob.id))
+        .leftJoin(
+          correctiveAction,
+          eq(nonConformance.capaId, correctiveAction.id),
+        )
         .where(whereCondition)
         .orderBy(desc(nonConformance.detectedAt))
         .limit(limit)
@@ -259,6 +267,7 @@ mount(
         const [jobResult] = await o
           .select({
             id: calibrationJob.id,
+            publicId: calibrationJob.publicId,
             jobId: calibrationJob.jobId,
             status: calibrationJob.status,
           })

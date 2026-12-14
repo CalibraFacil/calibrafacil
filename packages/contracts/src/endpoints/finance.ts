@@ -320,6 +320,7 @@ const documentRowSchema = z.object({
 
 const contractListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   customerId: z.number(),
   customerName: z.string(),
   status: agreementStatusSchema,
@@ -335,6 +336,7 @@ export type ContractListItem = z.infer<typeof contractListItemSchema>;
 
 const agreementRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   organizationId: z.string(),
   customerId: z.number(),
   status: agreementStatusSchema,

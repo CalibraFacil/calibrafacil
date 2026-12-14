@@ -1362,6 +1362,7 @@ mount(
           id: standardRecall.id,
           standardId: standardRecall.standardId,
           ncId: standardRecall.ncId,
+          ncPublicId: nonConformance.publicId,
           ncNumber: nonConformance.ncNumber,
           status: standardRecall.status,
           fromDate: standardRecall.fromDate,

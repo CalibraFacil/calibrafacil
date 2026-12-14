@@ -478,6 +478,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           ? await o
               .select({
                 id: calibrationJob.id,
+                publicId: calibrationJob.publicId,
                 jobId: calibrationJob.jobId,
                 status: calibrationJob.status,
               })

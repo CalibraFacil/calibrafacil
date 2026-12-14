@@ -58,7 +58,9 @@ const spcEvaluationSchema = z.object({
 
 const spcChartSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   standardId: z.number(),
+  standardPublicId: z.string(),
   standardName: nullableString,
   parameter: z.string(),
   chartType: spcChartTypeSchema,
@@ -67,17 +69,26 @@ const spcChartSchema = z.object({
   lastEvaluation: spcEvaluationSchema.nullable(),
   lastEvaluatedAt: nullableString,
   ncId: nullableNumber,
+  ncPublicId: nullableString,
   capaId: nullableNumber,
+  capaPublicId: nullableString,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 export type SpcChart = z.infer<typeof spcChartSchema>;
 
-const spcChartRowSchema = spcChartSchema.omit({ standardName: true }).extend({
-  organizationId: z.string(),
-  unitId: nullableNumber,
-  createdBy: z.string(),
-});
+const spcChartRowSchema = spcChartSchema
+  .omit({
+    standardName: true,
+    standardPublicId: true,
+    ncPublicId: true,
+    capaPublicId: true,
+  })
+  .extend({
+    organizationId: z.string(),
+    unitId: nullableNumber,
+    createdBy: z.string(),
+  });
 
 export const spcChartsListResponseSchema = z.object({
   data: z.array(spcChartSchema),
@@ -87,6 +98,9 @@ export type SpcChartsListResponse = z.infer<typeof spcChartsListResponseSchema>;
 
 export const spcChartDetailSchema = spcChartRowSchema.extend({
   standardName: nullableString,
+  standardPublicId: z.string(),
+  ncPublicId: nullableString,
+  capaPublicId: nullableString,
   readings: z.array(
     z.object({
       id: z.number(),
@@ -94,6 +108,7 @@ export const spcChartDetailSchema = spcChartRowSchema.extend({
       uncertainty: nullableNumber,
       measuredAt: z.string(),
       sourceJobId: nullableNumber,
+      sourceJobPublicId: nullableString,
       createdBy: z.string(),
     }),
   ),
@@ -108,6 +123,7 @@ const spcReadingListItemSchema = z.object({
   uncertainty: nullableNumber,
   measuredAt: z.string(),
   sourceJobId: nullableNumber,
+  sourceJobPublicId: nullableString,
   createdBy: z.string(),
   createdByName: nullableString,
   createdAt: z.string(),

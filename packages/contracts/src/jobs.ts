@@ -602,6 +602,7 @@ const jobCertificateLifecycleSchema = z.object({
 
 const jobAmendmentInProgressSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   jobId: z.string(),
   status: jobStatusSchema,
 });

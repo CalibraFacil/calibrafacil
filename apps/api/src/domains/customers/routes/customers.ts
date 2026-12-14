@@ -338,6 +338,7 @@ mount(
           status: assetOotEvent.status,
           detectedAt: assetOotEvent.detectedAt,
           assetId: assetOotEvent.assetId,
+          assetPublicId: asset.publicId,
           assetTag: asset.tag,
           assetName: asset.name,
           jobId: assetOotEvent.jobId,

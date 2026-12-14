@@ -8,6 +8,7 @@ import {
   proficiencyTestAuditLog,
   ptPlanItem,
   referenceStandard,
+  correctiveAction,
   user,
   type PtOverallStatus,
   type PtResultPoint,
@@ -204,6 +205,7 @@ mount(
       const rounds = await tx
         .select({
           id: proficiencyTest.id,
+          publicId: proficiencyTest.publicId,
           activityType: proficiencyTest.activityType,
           provider: proficiencyTest.provider,
           providerAccreditation: proficiencyTest.providerAccreditation,
@@ -211,12 +213,14 @@ mount(
           scopePart: proficiencyTest.scopePart,
           metrologyKind: proficiencyTest.metrologyKind,
           standardId: proficiencyTest.standardId,
+          standardPublicId: referenceStandard.publicId,
           standardName: referenceStandard.name,
           registrationDate: proficiencyTest.registrationDate,
           participationDate: proficiencyTest.participationDate,
           resultReportedAt: proficiencyTest.resultReportedAt,
           overallStatus: proficiencyTest.overallStatus,
           capaId: proficiencyTest.capaId,
+          capaPublicId: correctiveAction.publicId,
           createdAt: proficiencyTest.createdAt,
           updatedAt: proficiencyTest.updatedAt,
         })
@@ -224,6 +228,10 @@ mount(
         .leftJoin(
           referenceStandard,
           eq(proficiencyTest.standardId, referenceStandard.id),
+        )
+        .leftJoin(
+          correctiveAction,
+          eq(proficiencyTest.capaId, correctiveAction.id),
         )
         .where(whereCondition)
         .orderBy(desc(proficiencyTest.createdAt))
@@ -489,6 +497,7 @@ mount(
       const [round] = await tx
         .select({
           id: proficiencyTest.id,
+          publicId: proficiencyTest.publicId,
           activityType: proficiencyTest.activityType,
           provider: proficiencyTest.provider,
           providerAccreditation: proficiencyTest.providerAccreditation,
@@ -496,6 +505,7 @@ mount(
           scopePart: proficiencyTest.scopePart,
           metrologyKind: proficiencyTest.metrologyKind,
           standardId: proficiencyTest.standardId,
+          standardPublicId: referenceStandard.publicId,
           standardName: referenceStandard.name,
           registrationDate: proficiencyTest.registrationDate,
           participationDate: proficiencyTest.participationDate,
@@ -503,6 +513,7 @@ mount(
           results: proficiencyTest.results,
           overallStatus: proficiencyTest.overallStatus,
           capaId: proficiencyTest.capaId,
+          capaPublicId: correctiveAction.publicId,
           notes: proficiencyTest.notes,
           createdBy: proficiencyTest.createdBy,
           createdByName: user.name,
@@ -513,6 +524,10 @@ mount(
         .leftJoin(
           referenceStandard,
           eq(proficiencyTest.standardId, referenceStandard.id),
+        )
+        .leftJoin(
+          correctiveAction,
+          eq(proficiencyTest.capaId, correctiveAction.id),
         )
         .leftJoin(user, eq(proficiencyTest.createdBy, user.id))
         .where(

@@ -12,6 +12,7 @@ import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import {
   asset,
   calibrationJob,
+  calibrationRequest,
   calibrationVisit,
   customer,
   user,
@@ -125,14 +126,17 @@ mount(visitsRouter, PREFIX, visitEndpoints.list, async (c, { query }) => {
     const visits = await o
       .select({
         id: calibrationVisit.id,
+        publicId: calibrationVisit.publicId,
         status: calibrationVisit.status,
         scheduledAt: calibrationVisit.scheduledAt,
         address: calibrationVisit.address,
         customerId: calibrationVisit.customerId,
+        customerPublicId: customer.publicId,
         customerName: customer.name,
         technicianId: calibrationVisit.technicianId,
         technicianName: technicianUser.name,
         sourceRequestId: calibrationVisit.sourceRequestId,
+        sourceRequestPublicId: calibrationRequest.publicId,
         createdAt: calibrationVisit.createdAt,
         customerConfirmedAt: calibrationVisit.customerConfirmedAt,
       })
@@ -141,6 +145,10 @@ mount(visitsRouter, PREFIX, visitEndpoints.list, async (c, { query }) => {
       .leftJoin(
         technicianUser,
         eq(calibrationVisit.technicianId, technicianUser.id),
+      )
+      .leftJoin(
+        calibrationRequest,
+        eq(calibrationVisit.sourceRequestId, calibrationRequest.id),
       )
       .where(where)
       .orderBy(desc(calibrationVisit.scheduledAt), desc(calibrationVisit.id))
@@ -203,16 +211,19 @@ mount(visitsRouter, PREFIX, visitEndpoints.get, async (c, { params }) => {
     const [visit] = await o
       .select({
         id: calibrationVisit.id,
+        publicId: calibrationVisit.publicId,
         status: calibrationVisit.status,
         scheduledAt: calibrationVisit.scheduledAt,
         scheduledEndAt: calibrationVisit.scheduledEndAt,
         address: calibrationVisit.address,
         notes: calibrationVisit.notes,
         customerId: calibrationVisit.customerId,
+        customerPublicId: customer.publicId,
         customerName: customer.name,
         technicianId: calibrationVisit.technicianId,
         technicianName: technicianUser.name,
         sourceRequestId: calibrationVisit.sourceRequestId,
+        sourceRequestPublicId: calibrationRequest.publicId,
         createdAt: calibrationVisit.createdAt,
         confirmedAt: calibrationVisit.confirmedAt,
         cancelledAt: calibrationVisit.cancelledAt,
@@ -224,6 +235,10 @@ mount(visitsRouter, PREFIX, visitEndpoints.get, async (c, { params }) => {
       .leftJoin(
         technicianUser,
         eq(calibrationVisit.technicianId, technicianUser.id),
+      )
+      .leftJoin(
+        calibrationRequest,
+        eq(calibrationVisit.sourceRequestId, calibrationRequest.id),
       )
       .where(
         and(
@@ -239,6 +254,7 @@ mount(visitsRouter, PREFIX, visitEndpoints.get, async (c, { params }) => {
     const jobs = await o
       .select({
         jobId: calibrationJob.id,
+        jobPublicId: calibrationJob.publicId,
         jobCode: calibrationJob.jobId,
         status: calibrationJob.status,
         assetName: asset.name,

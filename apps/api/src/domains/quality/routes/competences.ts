@@ -89,6 +89,7 @@ mount(
         tx
           .select({
             id: personnelCompetence.id,
+            publicId: personnelCompetence.publicId,
             userId: personnelCompetence.userId,
             userName: user.name,
             assetTypeId: personnelCompetence.assetTypeId,
@@ -155,6 +156,7 @@ mount(competencesRouter, PREFIX, competenceEndpoints.matrix, async (c) => {
     const competences = await tx
       .select({
         id: personnelCompetence.id,
+        publicId: personnelCompetence.publicId,
         userId: personnelCompetence.userId,
         assetTypeId: personnelCompetence.assetTypeId,
         status: personnelCompetence.status,
@@ -184,6 +186,7 @@ mount(
       const [comp] = await tx
         .select({
           id: personnelCompetence.id,
+          publicId: personnelCompetence.publicId,
           label: user.name,
         })
         .from(personnelCompetence)
@@ -218,6 +221,7 @@ mount(
       const [comp] = await tx
         .select({
           id: personnelCompetence.id,
+          publicId: personnelCompetence.publicId,
           organizationId: personnelCompetence.organizationId,
           userId: personnelCompetence.userId,
           assetTypeId: personnelCompetence.assetTypeId,

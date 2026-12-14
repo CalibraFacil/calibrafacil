@@ -26,14 +26,17 @@ export type VisitStatus = z.infer<typeof visitStatusSchema>;
 
 const visitListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: visitStatusSchema,
   scheduledAt: nullableString,
   address: AddressSchema.nullable(),
   customerId: z.number(),
+  customerPublicId: z.string(),
   customerName: z.string(),
   technicianId: nullableString,
   technicianName: nullableString,
   sourceRequestId: z.number().nullable(),
+  sourceRequestPublicId: nullableString,
   createdAt: z.string(),
   assetCount: z.number(),
   customerConfirmedAt: nullableString,
@@ -48,6 +51,7 @@ export type VisitsListData = z.infer<typeof visitsListResponseSchema>;
 
 const visitDetailJobSchema = z.object({
   jobId: z.number(),
+  jobPublicId: z.string(),
   jobCode: z.string(),
   status: z.string(),
   assetName: z.string(),
@@ -77,16 +81,19 @@ export type VisitPendingRescheduleRequest = z.infer<
 
 export const visitDetailSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   status: visitStatusSchema,
   scheduledAt: nullableString,
   scheduledEndAt: nullableString,
   address: AddressSchema.nullable(),
   notes: nullableString,
   customerId: z.number(),
+  customerPublicId: z.string(),
   customerName: z.string(),
   technicianId: nullableString,
   technicianName: nullableString,
   sourceRequestId: z.number().nullable(),
+  sourceRequestPublicId: nullableString,
   createdAt: z.string(),
   confirmedAt: nullableString,
   cancelledAt: nullableString,
@@ -99,6 +106,7 @@ export type VisitDetail = z.infer<typeof visitDetailSchema>;
 
 const visitRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   organizationId: z.string(),
   unitId: z.number(),
   customerId: z.number(),

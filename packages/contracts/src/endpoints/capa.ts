@@ -17,6 +17,7 @@ const capaStatusSchema = z.enum(CORRECTIVE_ACTION_STATUSES);
 
 export const correctiveActionRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   capaNumber: z.string(),
   organizationId: z.string(),
   source: z.string(),
@@ -55,6 +56,7 @@ export type CorrectiveActionRow = z.infer<typeof correctiveActionRowSchema>;
 
 const capaListItemSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   capaNumber: z.string(),
   source: z.string(),
   sourceReference: nullableString,
@@ -103,6 +105,7 @@ export const capaDetailSchema = correctiveActionRowSchema.extend({
   linkedNCs: z.array(
     z.object({
       id: z.number(),
+      publicId: z.string(),
       ncNumber: z.string(),
       type: z.string(),
       description: z.string(),
