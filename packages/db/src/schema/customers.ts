@@ -10,7 +10,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
-import { organization, user } from "./identity";
+import { organization, portalUser, user } from "./identity";
 
 export type CustomerAddress = {
   cep?: string;
@@ -136,5 +136,117 @@ export const customerAuditLog = pgTable(
       table.organizationId,
       table.performedAt,
     ),
+  ],
+);
+
+export type CustomerPortalAccessStatus = "active" | "revoked";
+
+export const customerPortalAccess = pgTable(
+  "customer_portal_access",
+  {
+    id: serial("id").primaryKey(),
+    labOrganizationId: text("lab_organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    customerId: integer("customer_id").references(() => customer.id, {
+      onDelete: "cascade",
+    }),
+    customerGroupId: integer("customer_group_id").references(
+      () => customerGroup.id,
+      { onDelete: "cascade" },
+    ),
+    portalUserId: text("portal_user_id")
+      .notNull()
+      .references(() => portalUser.id, { onDelete: "cascade" }),
+    status: text("status")
+      .$type<CustomerPortalAccessStatus>()
+      .default("active")
+      .notNull(),
+    invitedByUserId: text("invited_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    invitedAt: timestamp("invited_at").defaultNow().notNull(),
+    acceptedAt: timestamp("accepted_at"),
+    revokedAt: timestamp("revoked_at"),
+    revokedByUserId: text("revoked_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("customer_portal_access_lab_org_idx").on(table.labOrganizationId),
+    index("customer_portal_access_portal_user_idx").on(table.portalUserId),
+    index("customer_portal_access_customer_idx").on(table.customerId),
+    index("customer_portal_access_group_idx").on(table.customerGroupId),
+  ],
+);
+
+export type PortalInvitationStatus =
+  | "pending"
+  | "accepted"
+  | "cancelled"
+  | "expired";
+
+export const portalInvitation = pgTable(
+  "portal_invitation",
+  {
+    id: text("id").primaryKey(),
+    labOrganizationId: text("lab_organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    customerId: integer("customer_id").references(() => customer.id, {
+      onDelete: "cascade",
+    }),
+    customerGroupId: integer("customer_group_id").references(
+      () => customerGroup.id,
+      { onDelete: "cascade" },
+    ),
+    email: text("email").notNull(),
+    status: text("status")
+      .$type<PortalInvitationStatus>()
+      .default("pending")
+      .notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    invitedByUserId: text("invited_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    acceptedPortalUserId: text("accepted_portal_user_id").references(
+      () => portalUser.id,
+      { onDelete: "set null" },
+    ),
+    acceptedAt: timestamp("accepted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("portal_invitation_lab_org_idx").on(table.labOrganizationId),
+    index("portal_invitation_email_idx").on(table.email),
+    index("portal_invitation_customer_idx").on(table.customerId),
+    index("portal_invitation_group_idx").on(table.customerGroupId),
+  ],
+);
+
+export const portalSession = pgTable(
+  "portal_session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => portalUser.id, { onDelete: "cascade" }),
+    activeAccessId: integer("active_access_id").references(
+      () => customerPortalAccess.id,
+      { onDelete: "set null" },
+    ),
+  },
+  (table) => [
+    index("portal_session_user_id_idx").on(table.userId),
+    index("portal_session_expires_at_idx").on(table.expiresAt),
   ],
 );
