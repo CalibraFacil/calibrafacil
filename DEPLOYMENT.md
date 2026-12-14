@@ -231,7 +231,7 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 ### From 0.5.x to 0.6.0
 
-Take a backup first. The API's start-up applies migrations 0143 to 0149 by itself. None needs a
+Take a backup first. The API's start-up applies migrations 0143 to 0155 by itself. None needs a
 manual step; 0149 rewrites columns in 21 tables and is the only one that holds a table for more than
 an instant.
 
@@ -253,6 +253,19 @@ an instant.
   dates) into `date`, keeping the day each row named; the rewrite takes a brief lock on each of those
   tables. Connections still run in UTC. A laboratory outside Brasília time sets its zone right after
   the upgrade.
+- **Function bodies (0150).** The database functions are created again without comments.
+- **Certificate language (0151).** `organization.certificate_language` (`pt-BR` for existing rows),
+  an optional one per customer, and the language frozen on each job and certificate input.
+- **NFS-e (0152, 0153).** The fiscal profile, the services' tax codes and the notes. Issuing needs
+  the worker, outbound HTTPS to the national system, `SIGNING_MASTER_KEY` and Gotenberg (_NFS-e_,
+  below).
+- **Saved views (0154).** `list_view` keeps the lists' saved views in the laboratory; views a user
+  saved in a browser move into their account the first time the list opens online.
+- **Time-zone follow-ups (0155).** `authorized_signatory.expires_at` and the remittance invoice's
+  issue date become `date`, keeping their day; `scheduled_email_run` makes each scheduled e-mail go
+  out once per laboratory and local day. Point the scheduler at the hourly
+  `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
+  but are deprecated (_Scheduled jobs_).
 - **One-button SSO (optional).** `SSO_DEFAULT_ORGANIZATION`, below.
 - **Certificate preview.** The app and the portal fetch the PDF from storage for the pdf.js preview:
   outside Cloudflare R2, add the storage origin to `connect-src` and `frame-src` and a bucket CORS rule

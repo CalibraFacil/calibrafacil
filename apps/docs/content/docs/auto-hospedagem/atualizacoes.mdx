@@ -86,7 +86,7 @@ as versões 0.4.1 a 0.5.1.
 
 ### De 0.5.x para 0.6.0
 
-O `init` aplica sozinho as migrações 0143 a 0149. Nenhuma pede um passo manual no banco; a 0149
+O `init` aplica sozinho as migrações 0143 a 0155. Nenhuma pede um passo manual no banco; a 0149
 reescreve colunas de 21 tabelas e é a única que segura uma tabela por mais que um instante. Faça
 o backup antes, como sempre.
 
@@ -111,6 +111,23 @@ o backup antes, como sempre.
   depois da atualização ([Fuso horário](../plataforma/organizacao-e-membros.mdx#fuso-horário)).
   As conexões continuam em UTC: o fuso do laboratório não é do banco nem do processo
   ([Banco de dados e papéis](./banco-de-dados.mdx)).
+- **Corpo das funções (0150).** As funções do banco são recriadas sem comentários; nada mais muda.
+- **Idioma do certificado (0151).** A organização e os clientes ganham um idioma do certificado,
+  português para tudo o que já existe, então os certificados saem como antes até alguém escolher
+  outro ([Idioma do certificado](../certificados/idioma.mdx)).
+- **NFS-e (0152, 0153).** Tabelas novas para o perfil fiscal do laboratório, os códigos fiscais dos
+  serviços e as notas. Emitir pede o worker rodando, HTTPS de saída da API e do worker para o
+  sistema nacional, `SIGNING_MASTER_KEY` e o Gotenberg ([Referência de configuração](./configuracao.mdx),
+  [NFS-e](../financeiro/nfse.mdx)).
+- **Visões salvas (0154).** Uma tabela nova, `list_view`, guarda no laboratório as visões salvas
+  das listas. As visões que alguém salvou antes num navegador passam para a conta dele na primeira
+  vez que a lista abre conectada ([Listas](../primeiros-passos/listas.mdx#visões-salvas)).
+- **Complementos do fuso (0155).** A validade de um signatário e a data de emissão da NF de remessa
+  passam a colunas `date`, mantendo o dia, e uma tabela nova, `scheduled_email_run`, faz cada
+  e-mail programado sair uma vez por laboratório e dia. Aponte o seu agendador para
+  `/api/cron/scheduled-emails`, de hora em hora; `/api/cron/notifications` e
+  `/api/cron/portal-digest` continuam funcionando, mas estão obsoletos
+  ([Tarefas agendadas](./implantacao.mdx#tarefas-agendadas)).
 - **SSO num botão (opcional).** `SSO_DEFAULT_ORGANIZATION` com o slug do laboratório transforma o
   SSO dele num botão na tela de entrada. Deixe vazia numa instalação com vários laboratórios
   ([Referência de configuração](./configuracao.mdx#autenticação)).
