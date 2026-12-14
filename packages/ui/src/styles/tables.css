@@ -265,6 +265,23 @@
   [data-table-pin-first] [data-overflow-start] {
     --fade-start: #000;
   }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="data-table"][data-selectable]:not([data-selecting])
+      tbody
+      > tr:not(:hover, :focus-visible, :focus-within)
+      [data-slot="row-select"] {
+      opacity: 0;
+    }
+  }
+  [data-slot="data-table"] [data-slot="row-select"] {
+    transition: opacity 120ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="data-table"] [data-slot="row-select"] {
+      transition: none;
+    }
+  }
 }
 
 [data-slot="list-frame"] [data-slot="data-table"] {
