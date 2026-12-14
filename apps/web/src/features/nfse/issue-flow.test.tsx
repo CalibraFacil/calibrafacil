@@ -283,12 +283,19 @@ describe('issuing an NFS-e', () => {
     expect(mocks.prepareIssue).not.toHaveBeenCalled()
   })
 
-  it('from 2027 the dialog lists the IBS/CBS reason with the way out, and the date field repeats it', async () => {
+  it('from 2027 the dialog lists what the IBS/CBS settings lack, with the link to fix it, and the date field names the gap for the place', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2027-01-04T13:00:00.000Z'))
     try {
       mocks.listDocuments.mockResolvedValue({ data: [] })
-      mocks.checkIssue.mockResolvedValue(READY)
+      mocks.checkIssue.mockResolvedValue({
+        ...READY,
+        ibsCbs: {
+          ...IBSCBS_READY,
+          gapsAtLab: ['nbs'],
+          gapsOnSite: ['nbs', 'operation'],
+        },
+      })
       renderSection()
       fireEvent.click(
         await screen.findByRole('button', { name: 'Emitir NFS-e' }),
@@ -297,19 +304,24 @@ describe('issuing an NFS-e', () => {
       const blockers = await within(dialog).findByRole('list', {
         name: 'O que falta para emitir',
       })
-      expect(within(blockers).getByText(/Vincular NFS-e/)).toBeTruthy()
+      expect(within(blockers).getByText(/código NBS/)).toBeTruthy()
       expect(
         within(blockers)
-          .getByRole('link', { name: /Abrir o Emissor Nacional/ })
+          .getByRole('link', { name: /Abrir as configurações da NFS-e/ })
           .getAttribute('href'),
-      ).toBe('https://www.nfse.gov.br/EmissorNacional/')
+      ).toContain('codigos-fiscais')
+      fireEvent.click(
+        within(dialog).getByRole('radio', {
+          name: /Nas instalações do cliente/,
+        }),
+      )
       fireEvent.change(
         within(dialog).getByLabelText('Data em que o serviço foi concluído'),
         { target: { value: '2027-01-02' } },
       )
       expect(
-        within(dialog).getAllByText(/a partir de 01\/01\/2027/).length,
-      ).toBe(2)
+        within(dialog).getByText(/indicador da operação para o local/),
+      ).toBeTruthy()
     } finally {
       vi.useRealTimers()
     }
@@ -470,7 +482,6 @@ describe('issuing an NFS-e', () => {
   })
 
   it('a note whose IBS and CBS add to the total is sent only after the person accepts it', async () => {
-    mocks.listDocuments.mockResolvedValue({ data: [] })
     mocks.checkIssue.mockResolvedValue(READY)
     const onTop = draftFixture({
       competenceDate: '2027-01-02',
@@ -480,6 +491,9 @@ describe('issuing an NFS-e', () => {
       },
       ibsCbs: { operationCode: '050101', cst: '000', classCode: '000001' },
     })
+    mocks.listDocuments
+      .mockResolvedValueOnce({ data: [] })
+      .mockResolvedValue({ data: [note({ draft: onTop })] })
     mocks.prepareIssue.mockResolvedValue({ data: [note({ draft: onTop })] })
     mocks.confirmIssue.mockResolvedValue({
       data: note({ status: 'SENT', draft: null, dpsNumber: 5 }),
@@ -496,7 +510,7 @@ describe('issuing an NFS-e', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preparar nota' }))
 
     const confirm = await screen.findByRole('button', {
-      name: 'Confirmar e enviar a nota de teste',
+      name: /^Enviar nota de teste de/,
     })
     expect(
       screen.getByText('O total da nota será maior que o valor cobrado'),
