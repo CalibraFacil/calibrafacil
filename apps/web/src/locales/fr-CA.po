@@ -27004,6 +27004,7 @@ msgstr "Échéance {dueDate}"
 msgid "Prazo {dueDate} · atrasada"
 msgstr "Échéance {dueDate} · en retard"
 
+#: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Prazo {dueOn}"
 msgstr "Échéance {dueOn}"

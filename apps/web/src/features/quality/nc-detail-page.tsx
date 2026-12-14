@@ -316,7 +316,7 @@ export function NCDetailPage({ id }: { id: string }) {
   const stageInput = {
     status: nc.status,
     disposition: nc.disposition,
-    ageDays: nc.ageDays,
+    ageDays: wholeDaysSince(nc.detectedAt),
   }
   const capaRow = panelActions.find((action) => action.id === 'capa')
   const chainExtra: ChainExtraRow[] = [
@@ -547,96 +547,100 @@ export function NCDetailPage({ id }: { id: string }) {
             tabIndex={-1}
             className="flex min-w-0 scroll-mt-6 flex-col gap-8 outline-none"
           >
-            <RecordSection
-              title={t`Notificação ao cliente`}
-              description={t`Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto.`}
-            >
-              {ootNotification ? (
-                <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                  <NotificationFact label={t`Notificação`}>
-                    <StatusBadge
-                      tone={OOT_NOTIFICATION_STATUS.tone(
-                        ootNotification.status,
-                      )}
-                    >
-                      {OOT_NOTIFICATION_STATUS.label(ootNotification.status)}
-                    </StatusBadge>
-                  </NotificationFact>
-                  <NotificationFact label={t`Destinatário`}>
-                    <span className="font-medium">
-                      {ootNotification.recipientName || '—'}
-                    </span>
-                    {ootNotification.recipientEmail ? (
-                      <span className="block text-muted-foreground text-xs">
-                        {ootNotification.recipientEmail}
-                      </span>
-                    ) : (
-                      <span className="block text-destructive-foreground text-xs">
-                        {t`Sem e-mail cadastrado`}
-                      </span>
-                    )}
-                  </NotificationFact>
-                  {ootNotification.certificateNumber ? (
-                    <NotificationFact label={t`Certificado`}>
-                      <span className="font-mono">
-                        {ootNotification.certificateNumber}
-                      </span>
-                    </NotificationFact>
-                  ) : null}
-                  {ootNotification.sentAt ? (
-                    <NotificationFact label={t`Enviada em`}>
-                      <span className="tabular-nums">
-                        {formatInstant(ootNotification.sentAt, 'date-time')}
-                      </span>
-                    </NotificationFact>
-                  ) : null}
-                  {ootNotification.acknowledgedAt ? (
-                    <NotificationFact label={t`Confirmada em`}>
-                      <span className="tabular-nums">
-                        {formatInstant(
-                          ootNotification.acknowledgedAt,
-                          'date-time',
+            {ootNotification ||
+            nc.triggerSource !== 'standard_recall' ||
+            nc.job ? (
+              <RecordSection
+                title={t`Notificação ao cliente`}
+                description={t`Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto.`}
+              >
+                {ootNotification ? (
+                  <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                    <NotificationFact label={t`Notificação`}>
+                      <StatusBadge
+                        tone={OOT_NOTIFICATION_STATUS.tone(
+                          ootNotification.status,
                         )}
-                      </span>
-                      {acknowledgedVia ? (
-                        <span className="block text-muted-foreground text-xs">
-                          {t`via ${acknowledgedVia}`}
-                        </span>
-                      ) : null}
+                      >
+                        {OOT_NOTIFICATION_STATUS.label(ootNotification.status)}
+                      </StatusBadge>
                     </NotificationFact>
-                  ) : null}
-                  {ootNotification.affectedScope ? (
-                    <div className="sm:col-span-2">
-                      <RecordText label={t`Escopo potencialmente afetado`}>
-                        {ootNotification.affectedScope}
-                      </RecordText>
-                    </div>
-                  ) : null}
-                  {ootNotification.acknowledgedNote ? (
-                    <div className="sm:col-span-2">
-                      <RecordText label={t`Nota da confirmação`}>
-                        {ootNotification.acknowledgedNote}
-                      </RecordText>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : (
-                <p className="text-muted-foreground text-sm">
-                  {nc.triggerSource === 'standard_recall'
-                    ? t`Os clientes afetados são notificados pelo recall do padrão, na página do padrão.`
-                    : t`Nenhuma notificação ao cliente foi gerada para esta NC.`}
-                </p>
-              )}
-              {nc.job && nc.job.status === 'SUPERSEDED' ? (
-                <p className="text-muted-foreground text-sm">
-                  {t`Certificado já retificado.`}
-                </p>
-              ) : nc.job && nc.job.status === 'APPROVED' ? (
-                <p className="text-pretty text-muted-foreground text-xs">
-                  {t`O certificado da calibração ${jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado).`}
-                </p>
-              ) : null}
-            </RecordSection>
+                    <NotificationFact label={t`Destinatário`}>
+                      <span className="font-medium">
+                        {ootNotification.recipientName || '—'}
+                      </span>
+                      {ootNotification.recipientEmail ? (
+                        <span className="block text-muted-foreground text-xs">
+                          {ootNotification.recipientEmail}
+                        </span>
+                      ) : (
+                        <span className="block text-destructive-foreground text-xs">
+                          {t`Sem e-mail cadastrado`}
+                        </span>
+                      )}
+                    </NotificationFact>
+                    {ootNotification.certificateNumber ? (
+                      <NotificationFact label={t`Certificado`}>
+                        <span className="font-mono">
+                          {ootNotification.certificateNumber}
+                        </span>
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.sentAt ? (
+                      <NotificationFact label={t`Enviada em`}>
+                        <span className="tabular-nums">
+                          {formatInstant(ootNotification.sentAt, 'date-time')}
+                        </span>
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.acknowledgedAt ? (
+                      <NotificationFact label={t`Confirmada em`}>
+                        <span className="tabular-nums">
+                          {formatInstant(
+                            ootNotification.acknowledgedAt,
+                            'date-time',
+                          )}
+                        </span>
+                        {acknowledgedVia ? (
+                          <span className="block text-muted-foreground text-xs">
+                            {t`via ${acknowledgedVia}`}
+                          </span>
+                        ) : null}
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.affectedScope ? (
+                      <div className="sm:col-span-2">
+                        <RecordText label={t`Escopo potencialmente afetado`}>
+                          {ootNotification.affectedScope}
+                        </RecordText>
+                      </div>
+                    ) : null}
+                    {ootNotification.acknowledgedNote ? (
+                      <div className="sm:col-span-2">
+                        <RecordText label={t`Nota da confirmação`}>
+                          {ootNotification.acknowledgedNote}
+                        </RecordText>
+                      </div>
+                    ) : null}
+                  </dl>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    {nc.triggerSource === 'standard_recall'
+                      ? t`Os clientes afetados são notificados pelo recall do padrão, na página do padrão.`
+                      : t`Nenhuma notificação ao cliente foi gerada para esta NC.`}
+                  </p>
+                )}
+                {nc.job && nc.job.status === 'SUPERSEDED' ? (
+                  <p className="text-muted-foreground text-sm">
+                    {t`Certificado já retificado.`}
+                  </p>
+                ) : nc.job && nc.job.status === 'APPROVED' ? (
+                  <p className="text-pretty text-muted-foreground text-xs">
+                    {t`O certificado da calibração ${jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado).`}
+                  </p>
+                ) : null}
+              </RecordSection>
+            ) : null}
 
             {impactOpen || impactAssessment ? (
               <ImpactAssessmentCard
@@ -703,6 +707,14 @@ export function NCDetailPage({ id }: { id: string }) {
       ) : null}
     </>
   )
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function wholeDaysSince(at: string): number | undefined {
+  const time = new Date(at).getTime()
+  if (!Number.isFinite(time)) return undefined
+  return Math.max(0, Math.floor((Date.now() - time) / DAY_MS))
 }
 
 function NotificationFact({

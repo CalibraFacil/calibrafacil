@@ -26999,6 +26999,7 @@ msgstr "Due {dueDate}"
 msgid "Prazo {dueDate} · atrasada"
 msgstr "Due {dueDate} · overdue"
 
+#: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Prazo {dueOn}"
 msgstr "Due {dueOn}"

@@ -248,6 +248,7 @@ export function CAPADetailPage({ id }: { id: string }) {
   const verifiedBy = capa.verifiedByName ?? '—'
   const closedAt = formatInstant(capa.closedAt, 'date-time')
   const closedByName = capa.closedByName
+  const dueOn = capa.dueDate ? formatCalendarDate(capa.dueDate, 'date') : null
 
   return (
     <>
@@ -306,10 +307,8 @@ export function CAPADetailPage({ id }: { id: string }) {
                 subTone={capa.isOverdue ? 'critical' : undefined}
                 unsetLabel={t`Sem prazo`}
               >
-                {capa.dueDate ? (
-                  <span className="tabular-nums">
-                    {formatCalendarDate(capa.dueDate, 'date')}
-                  </span>
+                {dueOn ? (
+                  <span className="tabular-nums">{t`Prazo ${dueOn}`}</span>
                 ) : null}
               </PropertyRow>
               <PropertyRow icon={<TagIcon />} label={t`Tipo`}>
