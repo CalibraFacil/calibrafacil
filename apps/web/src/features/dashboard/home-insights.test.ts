@@ -6,6 +6,7 @@ import {
   groupByDay,
   requestHealth,
   sinceText,
+  waitingOnCustomerAtRisk,
   withoutNearDeadline,
   workloadBars,
 } from './home-insights'
@@ -154,5 +155,14 @@ describe('sinceText', () => {
     expect(sinceText('2026-02-10T09:00:00.000Z', now)).toBe('há 3 h')
     expect(sinceText('2026-02-08T09:00:00.000Z', now)).toBe('há 2 dias')
     expect(sinceText(null, now)).toBeNull()
+  })
+})
+
+describe('waitingOnCustomerAtRisk', () => {
+  it('turns at risk after 5 days without a customer reply, not before', () => {
+    expect(waitingOnCustomerAtRisk(4)).toBe(false)
+    expect(waitingOnCustomerAtRisk(5)).toBe(true)
+    expect(waitingOnCustomerAtRisk(12)).toBe(true)
+    expect(waitingOnCustomerAtRisk(null)).toBe(false)
   })
 })

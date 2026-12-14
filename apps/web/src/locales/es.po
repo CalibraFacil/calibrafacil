@@ -33199,7 +33199,6 @@ msgstr "σ_pt"
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desviación estándar)"
 
-
 #. placeholder {0}: request.overdue
 #: apps/web/src/features/dashboard/home-insights.ts
 msgid "{0, plural, =0 {0 calibrações atrasadas} one {# calibração atrasada} other {# calibrações atrasadas}}"
@@ -33501,3 +33500,8 @@ msgstr "Sucursal actualizada correctamente"
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade criada com sucesso"
 msgstr "Sucursal creada correctamente"
+
+
+#: apps/web/src/features/dashboard/home-insights.ts
+msgid "Em risco: o cliente não responde ao orçamento há {days} dias ou mais."
+msgstr "En riesgo: el cliente no responde al presupuesto desde hace {days} días o más."

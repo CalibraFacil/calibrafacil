@@ -8,6 +8,17 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 const REQUEST_AT_RISK_DAYS = 2
 
+export const CUSTOMER_REPLY_AT_RISK_DAYS = 5
+
+export function waitingOnCustomerAtRisk(daysWaiting: number | null): boolean {
+  return daysWaiting !== null && daysWaiting >= CUSTOMER_REPLY_AT_RISK_DAYS
+}
+
+export function customerReplyRiskHelp(): string {
+  const days = CUSTOMER_REPLY_AT_RISK_DAYS
+  return t`Em risco: o cliente não responde ao orçamento há ${days} dias ou mais.`
+}
+
 const DAY_MS = 86_400_000
 
 export function daysBetweenKeys(from: string, to: string): number {

@@ -33,6 +33,10 @@ import {
   isStandardExpired,
   jobTitle,
 } from '@/features/dashboard/dashboard-model'
+import {
+  customerReplyRiskHelp,
+  waitingOnCustomerAtRisk,
+} from '@/features/dashboard/home-insights'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { jobRouteId } from '@/lib/route-identifiers'
 import type { calibraApi } from '@/utils/api'
@@ -340,11 +344,13 @@ export function ServiceOrderRow({
   action: HomeRowAction
   readOnly?: boolean
 }) {
-  const since =
-    action === 'quote'
-      ? formatAge(daysSince(order.quotedAt ?? order.openedAt))
-      : formatAge(daysSince(order.openedAt))
-  const waiting = action === 'quote' ? t`orçamento enviado` : t`aberta`
+  const awaitingCustomer = order.status === 'awaiting_quote_approval'
+  const waitingDays = awaitingCustomer
+    ? daysSince(order.quotedAt ?? order.openedAt)
+    : daysSince(order.openedAt)
+  const since = formatAge(waitingDays)
+  const waiting = awaitingCustomer ? t`orçamento enviado` : t`aberta`
+  const atRisk = awaitingCustomer && waitingOnCustomerAtRisk(waitingDays)
   const params = { publicId: order.publicId }
 
   return (
@@ -363,7 +369,20 @@ export function ServiceOrderRow({
             .join(' · ')}
         />
       </Link>
-      {since ? <Trailing>{t`${waiting} ${since}`}</Trailing> : null}
+      {since ? (
+        <Trailing tone={atRisk ? 'warning' : undefined}>
+          {t`${waiting} ${since}`}
+        </Trailing>
+      ) : null}
+      {atRisk ? (
+        <StatusBadge
+          tone="warning"
+          description={customerReplyRiskHelp()}
+          className="shrink-0"
+        >
+          {t`Em risco`}
+        </StatusBadge>
+      ) : null}
       {readOnly ? null : (
         <RowAction
           label={rowActionLabel(action)}

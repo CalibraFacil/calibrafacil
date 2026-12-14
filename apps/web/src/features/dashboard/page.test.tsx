@@ -374,6 +374,48 @@ describe('Meu trabalho, operador', () => {
     expect(section('Prontas para retirada')).toBeTruthy()
   })
 
+  it('marks a quote waiting on the customer for 5 days or more as at risk', async () => {
+    world.role = 'operator'
+    const base = buildServiceOrdersListResponse()
+    const [order] = base.data
+    const daysAgo = (days: number) =>
+      new Date(Date.now() - days * 86_400_000).toISOString()
+    api.serviceOrdersList.mockImplementation(
+      async ({ query }: { query: { status?: string } }) =>
+        query.status === 'awaiting_quote_approval' && order
+          ? {
+              ...base,
+              data: [
+                {
+                  ...order,
+                  id: 31,
+                  serviceOrderNumber: 'OS-2026-0031',
+                  status: 'awaiting_quote_approval',
+                  quotedAt: daysAgo(6),
+                },
+                {
+                  ...order,
+                  id: 32,
+                  serviceOrderNumber: 'OS-2026-0032',
+                  status: 'awaiting_quote_approval',
+                  quotedAt: daysAgo(4),
+                },
+              ],
+              pagination: { ...base.pagination, total: 2 },
+            }
+          : base,
+    )
+    renderHome()
+
+    const awaiting = section('Aguardando cliente')
+    const late = (await within(awaiting).findByText('OS-2026-0031')).closest(
+      'li',
+    )
+    const recent = within(awaiting).getByText('OS-2026-0032').closest('li')
+    expect(late?.textContent).toContain('Em risco')
+    expect(recent?.textContent).not.toContain('Em risco')
+  })
+
   it('follows each converted request with its progress and a computed health', async () => {
     world.role = 'operator'
     renderHome()
