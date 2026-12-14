@@ -8,8 +8,7 @@ type ComplianceAuditAction =
   | "signing_credential.rewrapped"
   | "signing_policy.unsigned_issuance_changed"
   | "signing_policy.require_signature_changed"
-  | "accreditation.profile_changed"
-  | "accreditation.scope_enforcement_changed";
+  | "accreditation.profile_changed";
 
 export type ComplianceAuditEntry = {
   organizationId: string;
