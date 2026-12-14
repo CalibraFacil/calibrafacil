@@ -11,6 +11,10 @@ import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
 import { qualificationPresentation } from '@/features/customers/due-model'
 import type { CustomerListItem } from '@/features/customers/types'
+import {
+  CountryNeededBadge,
+  customerNeedsCountry,
+} from '@/features/customers/components/customer-country'
 
 export type Client = CustomerListItem
 
@@ -43,6 +47,7 @@ export const clientsColumns: ColumnDef<Client>[] = [
               {row.original.name}
             </TruncatedText>
             <SyncStateBadge syncState={row.original.syncState} />
+            {customerNeedsCountry(row.original) ? <CountryNeededBadge /> : null}
           </span>
         }
         secondary={

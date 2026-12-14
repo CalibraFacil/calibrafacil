@@ -54,6 +54,12 @@ import { Property, PropertiesList } from '@/components/record/properties-list'
 import { RecordHeader } from '@/components/record/record-header'
 import { RecordLayout } from '@/components/record/record-layout'
 import { EmailText } from '@/shared/email-text'
+import {
+  CountryNeededBadge,
+  customerCountryName,
+  customerNeedsCountry,
+  primaryIdentifierOf,
+} from '@/features/customers/components/customer-country'
 
 const COMMAND_ICON: Record<CustomerCommandId, LucideIcon> = {
   'new-service-order': ServiceOrderIcon,
@@ -220,8 +226,14 @@ function CustomerRecord({
         return
       case 'copy-tax-id':
         void navigator.clipboard
-          ?.writeText(customer.taxId ?? '')
-          .then(() => toast.success(t`CNPJ copiado`))
+          ?.writeText(primaryIdentifierOf(customer)?.value ?? '')
+          .then(() =>
+            toast.success(
+              customer.country && customer.country !== 'BR'
+                ? t`Identificador copiado`
+                : t`CNPJ copiado`,
+            ),
+          )
           .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
@@ -259,6 +271,12 @@ function CustomerRecord({
   const address = customer.address
   const city = [address?.city, address?.state].filter(Boolean).join(' · ')
   if (city) identity.push({ key: 'city', node: city })
+  const countryName = customerCountryName(customer)
+  if (countryName) identity.push({ key: 'country', node: countryName })
+  if (customerNeedsCountry(customer)) {
+    identity.push({ key: 'country-needed', node: <CountryNeededBadge /> })
+  }
+  const identifier = primaryIdentifierOf(customer)
 
   return (
     <RecordLayout
@@ -270,7 +288,7 @@ function CustomerRecord({
             render: <Link to="/dashboard/clients" />,
           }}
           title={customer.name}
-          code={customer.taxId}
+          code={identifier?.value ?? customer.taxId}
           status={
             qualification ? (
               <StatusBadge

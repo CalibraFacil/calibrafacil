@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro'
 
-import type { AddressForm } from '@calibra-facil/shared/address'
 import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
 import {
   CreateCustomerSchema,
@@ -9,6 +8,10 @@ import {
 
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
+  buildCustomerPartyPayload,
+  type CustomerPartyDraft,
+} from '@/features/customers/party-model'
+import {
   zodFormError,
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
@@ -16,22 +19,36 @@ import {
 export type CustomerFormData = {
   name: string
   tradeName: string
-  taxId: string
   email: string
   phone: string
-  address: AddressForm
   certificateLanguage: CertificateLanguage | null
+  party: CustomerPartyDraft
 }
 
-export type CustomerFormField = keyof CustomerFormData
+export type CustomerFormField =
+  | Exclude<keyof CustomerFormData, 'party'>
+  | 'taxId'
+  | 'identifiers'
+  | 'address'
+  | 'country'
 
 export function parseCustomerForm(
   data: CustomerFormData,
+  options: { hadIdentifiers?: boolean } = {},
 ): FeatureFormValidationResult<CreateCustomerInput, CustomerFormField> {
   const fieldErrors: Array<{ field: CustomerFormField; message: string }> = []
   const name = data.name.trim()
   const email = optionalText(data.email)
-  const address = parseAddress(data.address)
+  const party = buildCustomerPartyPayload(data.party, options)
+  if (!party.ok) {
+    appendFieldError(fieldErrors, {
+      field: 'identifiers',
+      message: t`Corrija os identificadores marcados antes de salvar.`,
+    })
+  }
+  const partyPayload = party.ok
+    ? party.payload
+    : { country: data.party.country }
 
   if (!name) {
     appendFieldError(fieldErrors, {
@@ -45,10 +62,14 @@ export function parseCustomerForm(
     ...(optionalText(data.tradeName)
       ? { tradeName: optionalText(data.tradeName) }
       : {}),
-    ...(optionalText(data.taxId) ? { taxId: optionalText(data.taxId) } : {}),
+    country: partyPayload.country,
+    ...(partyPayload.taxId ? { taxId: partyPayload.taxId } : {}),
+    ...(partyPayload.identifiers
+      ? { identifiers: partyPayload.identifiers }
+      : {}),
     ...(email ? { email } : {}),
     ...(optionalText(data.phone) ? { phone: optionalText(data.phone) } : {}),
-    ...(address ? { address } : {}),
+    ...(partyPayload.address ? { address: partyPayload.address } : {}),
     ...(data.certificateLanguage
       ? { certificateLanguage: data.certificateLanguage }
       : {}),
@@ -62,6 +83,8 @@ export function parseCustomerForm(
       'email',
       'phone',
       'address',
+      'identifiers',
+      'country',
     ])
     if (!schemaErrors.success) {
       for (const error of schemaErrors.fieldErrors) {
@@ -89,24 +112,6 @@ export function parseCustomerForm(
   }
 
   return { success: true, data: parsed.data }
-}
-
-function parseAddress(address: AddressForm) {
-  const parsed = {
-    cep: optionalText(address.cep),
-    street: optionalText(address.street),
-    number: optionalText(address.number),
-    complement: optionalText(address.complement),
-    neighbourhood: optionalText(address.neighbourhood),
-    city: optionalText(address.city),
-    state: optionalText(address.state),
-  }
-
-  if (!Object.values(parsed).some(Boolean)) {
-    return undefined
-  }
-
-  return parsed
 }
 
 function optionalText(value: string) {
