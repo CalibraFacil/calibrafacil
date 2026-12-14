@@ -1,7 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
+import { NewServiceOrderButton } from '@/features/create-flows/create-buttons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { PlusIcon, RefreshCwIcon } from 'lucide-react'
+import { RefreshCwIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { useSession } from '@calibra-facil/auth/client'
 import { getLabCalendarDay } from '@calibra-facil/shared/calendar-date'
@@ -358,12 +359,7 @@ function PrimaryAction({
     )
   }
   if (audience === 'operator') {
-    return (
-      <Link to="/dashboard/service-orders/new" className={buttonVariants()}>
-        <PlusIcon />
-        {t`Nova OS`}
-      </Link>
-    )
+    return <NewServiceOrderButton />
   }
   return null
 }

@@ -1,5 +1,7 @@
 import { i18n } from '@lingui/core'
 import type { MessageDescriptor } from '@lingui/core'
+import { NewServiceOrderButton } from '@/features/create-flows/create-buttons'
+import { useOptionalCreateDialogs } from '@/features/create-flows/create-dialogs'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -14,7 +16,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { PlusIcon, UserRoundIcon } from 'lucide-react'
 
 import { Badge } from '@calibra-facil/ui/badge'
-import { Button } from '@calibra-facil/ui/button'
 import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import {
@@ -279,6 +280,7 @@ export function ServiceOrdersPage({
 } = {}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const createDialogs = useOptionalCreateDialogs()
   const { data: session } = useSession()
   const scope = technicianIdForScope(technician, session?.user.id)
   const technicianId = scope.technicianId
@@ -491,12 +493,7 @@ export function ServiceOrdersPage({
       description={t`Recebimento, avaliação, orçamento, execução e entrega de instrumentos.`}
       facts={facts}
       updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
-      primaryAction={
-        <Button render={<Link to="/dashboard/service-orders/new" />}>
-          <PlusIcon />
-          {t`Nova OS`}
-        </Button>
-      }
+      primaryAction={<NewServiceOrderButton />}
     />
   )
 
@@ -589,7 +586,12 @@ export function ServiceOrdersPage({
                       {t`Nova OS`}
                     </>
                   ),
-                  render: <Link to="/dashboard/service-orders/new" />,
+                  ...(createDialogs
+                    ? {
+                        onClick: () =>
+                          createDialogs.openCreate('service-order'),
+                      }
+                    : { render: <Link to="/dashboard/service-orders/new" /> }),
                 }}
               />
             )}
