@@ -454,6 +454,10 @@ msgstr "{blockedLabel} Revoyez-les dans Conflits de synchronisation."
 msgid "{branchTotal} unidades"
 msgstr "{branchTotal} succursales"
 
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "{brand} {model}"
+msgstr "{brand} {model}"
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "{brands} marcas"
 msgstr "{brands} marques"
@@ -794,6 +798,10 @@ msgstr "{count, plural, =0 {Émettre 0 document?} one {Émettre # document?} oth
 msgid "{count, plural, =0 {Enviar 0 documentos ao ERP?} one {Enviar # documento ao ERP?} other {Enviar # documentos ao ERP?}}"
 msgstr "{count, plural, =0 {Envoyer 0 document à l’ERP?} one {Envoyer # document à l’ERP?} other {Envoyer # documents à l’ERP?}}"
 
+#: apps/web/src/components/record/record-history.tsx
+msgid "{count, plural, =0 {Histórico completo · nenhum evento} one {Histórico completo · # evento} other {Histórico completo · # eventos}}"
+msgstr "{count, plural, =0 {Historique complet · aucun événement} one {Historique complet · # événement} other {Historique complet · # événements}}"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "{count, plural, =0 {Não foi possível emitir 0 documentos.} one {Não foi possível emitir # documento.} other {Não foi possível emitir # documentos.}}"
 msgstr "{count, plural, =0 {Impossible d’émettre 0 document.} one {Impossible d’émettre # document.} other {Impossible d’émettre # documents.}}"
@@ -902,6 +910,8 @@ msgid "{current} de {total}"
 msgstr "{current} sur {total}"
 
 #: apps/web/src/features/quality/labels.ts
+#: apps/web/src/features/quality/nc-record-model.ts
+#: apps/web/src/features/service-orders/record-model.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "{days, plural, =0 {# dias} one {# dia} other {# dias}}"
 msgstr "{days, plural, =0 {# jour} one {# jour} other {# jours}}"
@@ -1005,6 +1015,7 @@ msgid "{done, plural, =0 {0 documentos enviados ao ERP} one {# documento enviado
 msgstr "{done, plural, =0 {0 document envoyé à l’ERP} one {# document envoyé à l’ERP} other {# documents envoyés à l’ERP}}"
 
 #: apps/web/src/features/dashboard/home-insights.ts
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "{done} de {total}"
 msgstr "{done} sur {total}"
 
@@ -1239,6 +1250,10 @@ msgstr "{group} : {shownCount} affichés sur {total}. <0>Voir dans la liste</0>
 msgid "{groupTotal, plural, =0 {# classes} one {# classe} other {# classes}}: {classList}"
 msgstr "{groupTotal, plural, =0 {# classe} one {# classe} other {# classes}} : {classList}"
 
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "{hidden, plural, =0 {} one {e mais # calibração} other {e mais # calibrações}}"
+msgstr "{hidden, plural, =0 {} one {et # autre étalonnage} other {et # autres étalonnages}}"
+
 #: apps/web/src/features/dashboard/components/request-progress.tsx
 msgid "{hidden, plural, =0 {Mais 0 solicitações em andamento.} one {Mais # solicitação em andamento.} other {Mais # solicitações em andamento.}}"
 msgstr "{hidden, plural, =0 {0 autre demande en cours.} one {# autre demande en cours.} other {# autres demandes en cours.}}"
@@ -1308,6 +1323,10 @@ msgstr "{inReview} en attente de revue"
 msgid "{installmentCount, plural, =0 {0 parcelas} one {# parcela} other {# parcelas}}"
 msgstr "{installmentCount, plural, =0 {0 versement} one {# versement} other {# versements}}"
 
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "{inUse, plural, =0 {nenhuma calibração aberta o usa} one {# calibração aberta o usa} other {# calibrações abertas o usam}}"
+msgstr "{inUse, plural, =0 {aucun étalonnage ouvert ne l’utilise} one {# étalonnage ouvert l’utilise} other {# étalonnages ouverts l’utilisent}}"
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "{invitationCounts}. Convites pendentes expiram sozinhos."
 msgstr "{invitationCounts}. Les invitations en attente expirent d’elles-mêmes."
@@ -1315,6 +1334,10 @@ msgstr "{invitationCounts}. Les invitations en attente expirent d’elles-mêmes
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "{issueCount, plural, =0 {O rascunho tem 0 campos inválidos ou ausentes.} one {O rascunho tem # campo inválido ou ausente.} other {O rascunho tem # campos inválidos ou ausentes.}}"
 msgstr "{issueCount, plural, =0 {Le brouillon contient 0 champ invalide ou manquant.} one {Le brouillon contient # champ invalide ou manquant.} other {Le brouillon contient # champs invalides ou manquants.}}"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "{issued, plural, =0 {nenhum certificado emitido com este padrão} one {# certificado emitido com este padrão} other {# certificados emitidos com este padrão}}"
+msgstr "{issued, plural, =0 {aucun certificat émis avec cet étalon} one {# certificat émis avec cet étalon} other {# certificats émis avec cet étalon}}"
 
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "{issuedCount, plural, =0 {0 emitidos (inclui retirados)} one {# emitido (inclui retirados)} other {# emitidos (inclui retirados)}}"
@@ -2060,6 +2083,10 @@ msgstr "{stale, plural, =0 {0 étalon non valide} one {# étalon non valide} oth
 msgid "{standardCount, plural, =0 {0 padrões · data e local registrados} one {# padrão · data e local registrados} other {# padrões · data e local registrados}}"
 msgstr "{standardCount, plural, =0 {0 étalon · date et lieu enregistrés} one {# étalon · date et lieu enregistrés} other {# étalons · date et lieu enregistrés}}"
 
+#: apps/web/src/features/quality/nc-record-model.ts
+msgid "{standardName} encontrado fora de tolerância"
+msgstr "{standardName} trouvé hors tolérance"
+
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "{standardsCount, plural, =0 {0 padrões} one {# padrão} other {# padrões}}"
 msgstr "{standardsCount, plural, =0 {0 étalon} one {# étalon} other {# étalons}}"
@@ -2491,6 +2518,10 @@ msgstr "9 chiffres (ex. : 1.1404.42.00). Obligatoire : la note qui déclare l’
 #: apps/web/src/features/reports/model.ts
 msgid "90 dias"
 msgstr "90 jours"
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "a abrir"
+msgstr "à ouvrir"
 
 #: apps/web/src/runtime/reconcile-cloud-command.ts
 msgid "A ação foi registrada na nuvem. Os dados locais deste computador serão atualizados na próxima sincronização."
@@ -3323,10 +3354,18 @@ msgstr "Ouverte à partir de l’instrument {assetCode}."
 msgid "Aberta a partir do padrão {standardName}."
 msgstr "Ouverte à partir de l’étalon {standardName}."
 
+#: apps/web/src/features/quality/nc-detail-page.tsx
+msgid "Aberta ao marcar o padrão fora de tolerância."
+msgstr "Ouverte lorsque l’étalon a été marqué hors tolérance."
+
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
 msgid "Aberta em"
 msgstr "Ouvert le"
+
+#: apps/web/src/features/quality/nc-detail-page.tsx
+msgid "Aberta pelo resultado como encontrado da calibração."
+msgstr "Ouverte par le résultat tel que trouvé de l’étalonnage."
 
 #: apps/web/src/lib/status-help.ts
 msgid "Aberta. O responsável investiga a causa raiz e define a ação a implementar."
@@ -3379,6 +3418,10 @@ msgstr "Ouvre le BT à cette étape, avec son formulaire."
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Abre o ciclo de qualificação de um técnico para um escopo de calibração: solicitação, treinamento, avaliação e, aprovado, competência ativa."
 msgstr "Ouvre le cycle de qualification d’un technicien pour une portée d’étalonnage : demande, formation, évaluation et, une fois approuvée, compétence active."
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "abre quando o serviço terminar"
+msgstr "s’ouvre à la fin du service"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Abre um rascunho de retificação para a calibração {jobCode}. O certificado original permanece válido e só passa a constar como substituído quando a retificação for emitida."
@@ -3714,7 +3757,6 @@ msgstr "Accès indisponible"
 msgid "Acesso restrito"
 msgstr "Accès restreint"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 msgid "Acessórios"
 msgstr "Accessoires"
@@ -3724,6 +3766,10 @@ msgstr "Accessoires"
 msgid "Acessórios recebidos"
 msgstr "Accessoires reçus"
 
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Acessórios: {text}."
+msgstr "Accessoires : {text}."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "acessos"
 msgstr "accès"
@@ -3731,10 +3777,6 @@ msgstr "accès"
 #: apps/web/src/lib/weighing-range-utils.ts
 msgid "acima"
 msgstr "au-dessus"
-
-#: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "acima do prazo de tratamento"
-msgstr "délai de traitement dépassé"
 
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
@@ -3790,7 +3832,7 @@ msgstr "Actions Conta Azul"
 msgid "Ações da NC"
 msgstr "Actions de la NC"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Ações da OS"
 msgstr "Actions du BT"
 
@@ -3879,9 +3921,12 @@ msgstr "accréditation"
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
-#: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Acreditação"
 msgstr "Accréditation"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Acreditação {accreditation}"
+msgstr "Accréditation {accreditation}"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -4211,6 +4256,10 @@ msgstr "En attente d’évaluation technique"
 msgid "Aguardando cliente"
 msgstr "En attente du client"
 
+#: apps/web/src/features/service-orders/record-model.ts
+msgid "Aguardando cliente · {waitAge}"
+msgstr "En attente du client · {waitAge}"
+
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
 msgid "Aguardando compilação"
 msgstr "En attente de compilation"
@@ -4220,9 +4269,17 @@ msgid "Aguardando correção"
 msgstr "En attente de correction"
 
 #: apps/web/src/features/quality/nc-record-model.ts
+msgid "Aguardando correção · {age}"
+msgstr "En attente de correction · {age}"
+
+#: apps/web/src/features/quality/nc-record-model.ts
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Aguardando decisão"
 msgstr "En attente de décision"
+
+#: apps/web/src/features/quality/nc-record-model.ts
+msgid "Aguardando decisão · {age}"
+msgstr "En attente de décision · {age}"
 
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Aguardando diagnóstico"
@@ -4651,6 +4708,10 @@ msgstr "Suivi des protocoles consultables."
 msgid "Andamento do envio"
 msgstr "Progression de l’envoi"
 
+#: apps/web/src/features/standards/components/standard-certificate-document-panel.tsx
+msgid "Anexar o PDF do certificado"
+msgstr "Joindre le PDF du certificat"
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Anexo"
@@ -4785,6 +4846,10 @@ msgstr "Seules les méthodes publiées sont affichées."
 #: apps/web/src/features/jobs/new-page.tsx
 msgid "Apenas serviços ativos e compatíveis são exibidos."
 msgstr "Seuls les services actifs et compatibles sont affichés."
+
+#: apps/web/src/features/requests/channel-labels.ts
+msgid "API"
+msgstr "API"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "API key criada"
@@ -4957,12 +5022,17 @@ msgstr "Approbation du client enregistrée"
 
 #: apps/web/src/features/assets/catalog-form.ts
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/model-approval-property.tsx
 msgid "Aprovação do modelo"
 msgstr "Approbation de modèle"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Aprovação no mês"
 msgstr "Approbation du mois"
+
+#: apps/web/src/features/service-orders/detail-page.tsx
+msgid "Aprovação pelo portal avança a OS sozinha."
+msgstr "Une approbation dans le portail fait avancer le bon de travail tout seul."
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
@@ -5001,6 +5071,10 @@ msgstr "approuvé {approvedOn} · délai de paiement {term}"
 #: apps/web/src/lib/status-help.ts
 msgid "Aprovada e assinada; o certificado foi emitido. Só muda por retificação."
 msgstr "Approuvé et signé; le certificat a été émis. Ne change que par modification."
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "aprovada em {approvedDay}"
+msgstr "approuvé le {approvedDay}"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "aprovada em {approvedOn}"
@@ -5597,10 +5671,6 @@ msgstr "jusqu’au {defaultValidUntil}"
 msgid "até {high}"
 msgstr "jusqu’à {high}"
 
-#: apps/web/src/features/assets/components/asset-record-header.tsx
-msgid "até {legalVerificationDate}"
-msgstr "jusqu’au {legalVerificationDate}"
-
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "até {maxText} {unit}"
 msgstr "jusqu’à {maxText} {unit}"
@@ -5705,7 +5775,6 @@ msgstr "Activez l’envoi"
 msgid "Ative primeiro um contrato comercial no Financeiro para poder registrar o reconhecimento formal do cliente."
 msgstr "Activez d’abord un contrat commercial dans Finances pour pouvoir enregistrer la reconnaissance formelle du client."
 
-#: apps/web/src/features/assets/detail-page.tsx
 #: apps/web/src/features/customers/overview-page.tsx
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
@@ -5775,7 +5844,6 @@ msgstr "Actif"
 msgid "Ativos"
 msgstr "Actifs"
 
-#: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 msgid "atrasada"
 msgstr "en retard"
@@ -5784,6 +5852,7 @@ msgstr "en retard"
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/due-signal.ts
+#: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Atrasada"
 msgstr "En retard"
 
@@ -6013,6 +6082,7 @@ msgstr "Autorisée"
 msgid "Auxiliar"
 msgstr "Auxiliaire"
 
+#: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Avaliação"
 msgstr "Évaluation"
@@ -6714,10 +6784,6 @@ msgstr "Chaque succursale envoie sa facturation à un seul ERP. Une succursale s
 msgid "Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
 msgstr "Chaque succursale tient son propre portefeuille de certificats A1 (.p12/.pfx) et choisit celui par défaut, qui signe les certificats d’étalonnage."
 
-#: apps/web/src/features/assets/components/asset-record-header.tsx
-msgid "Cadastrado em"
-msgstr "Enregistré le"
-
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Cadastrar instrumento “{query}”"
 msgstr "Enregistrer l’instrument « {query} »"
@@ -6905,6 +6971,7 @@ msgstr "étalonnage"
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/search/types.ts
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -7112,6 +7179,10 @@ msgstr "Étalonnages ponctuels"
 msgid "Calibrações avulsas aprovadas também podem ser faturadas pela página Pronto para faturar."
 msgstr "Les étalonnages ponctuels approuvés peuvent aussi être facturés depuis la page Prêt à facturer."
 
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Calibrações desta OS"
+msgstr "Étalonnages de ce bon de travail"
+
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Calibrações do cliente"
 msgstr "Étalonnages du client"
@@ -7172,6 +7243,14 @@ msgstr "Étalonné le {performedDay}"
 #: apps/web/src/features/standards/record-model.ts
 msgid "Calibrado em"
 msgstr "Étalonné le"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Calibrado em {calibrated}"
+msgstr "Étalonné le {calibrated}"
+
+#: apps/web/src/features/assets/components/asset-record-header.tsx
+msgid "Calibrado em {lastCalibration}"
+msgstr "Étalonné le {lastCalibration}"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/components/standard-peek.tsx
@@ -7253,6 +7332,7 @@ msgid "canal"
 msgstr "canal"
 
 #: apps/web/src/features/methods/builder/variable-editor.tsx
+#: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Canal"
@@ -7462,6 +7542,7 @@ msgstr "a annulé la rectification"
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/components/capa-columns.tsx
+#: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/overview-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 #: apps/web/src/features/review/review-model.ts
@@ -7681,12 +7762,11 @@ msgstr "Chargement des formations"
 msgid "Carregando unidades"
 msgstr "Chargement des succursales"
 
-#: apps/web/src/features/quality/nc-detail-page.tsx
+#: apps/web/src/features/spc/components/standard-spc-panel.tsx
 msgid "carregando…"
 msgstr "chargement…"
 
 #: apps/web/src/features/jobs/new-page.tsx
-#: apps/web/src/features/spc/components/standard-spc-panel.tsx
 msgid "Carregando..."
 msgstr "Chargement..."
 
@@ -7760,6 +7840,7 @@ msgstr "Cartes de contrôle"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/spc/chart-page.tsx
+#: apps/web/src/features/spc/components/standard-spc-panel.tsx
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Cartas de controle (CEP)"
 msgstr "Cartes de contrôle (MSP)"
@@ -7896,10 +7977,6 @@ msgstr "Centre de coûts appliqué par défaut."
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Centros de custo"
 msgstr "Centres de coûts"
-
-#: apps/web/src/features/spc/components/standard-spc-panel.tsx
-msgid "CEP — Cartas de controle"
-msgstr "MSP — Cartes de contrôle"
 
 #: apps/web/src/lib/viacep.ts
 msgid "CEP não encontrado."
@@ -8517,7 +8594,6 @@ msgid "Cliente não informado"
 msgstr "Client non indiqué"
 
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
-#: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Cliente no portal"
 msgstr "Client dans le portail"
@@ -8949,6 +9025,7 @@ msgstr "Commencez par un modèle du catalogue : grandeurs, formules et bilan d�
 msgid "Comentário publicado"
 msgstr "Commentaire publié"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "comentou"
 msgstr "a commenté"
@@ -9338,7 +9415,6 @@ msgid "Condenado"
 msgstr "Condamné"
 
 #: apps/web/src/features/jobs/components/repeatability-table.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 msgid "Condição"
 msgstr "Condition"
 
@@ -9350,6 +9426,10 @@ msgstr "état apparent"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Condição aparente *"
 msgstr "État apparent *"
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Condição na entrada"
+msgstr "État à la réception"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Condições"
@@ -10045,7 +10125,6 @@ msgid "contrato"
 msgstr "contrat"
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -10454,6 +10533,7 @@ msgid "corrigir"
 msgstr "corriger"
 
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/model-approval-property.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Corrigir"
@@ -10897,7 +10977,7 @@ msgstr "Données de l’étalonnage"
 msgid "Dados da não conformidade"
 msgstr "Données de la non-conformité"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Dados da ordem de serviço"
 msgstr "Données du bon de travail"
 
@@ -11127,6 +11207,7 @@ msgstr "La date du rapport du fournisseur est obligatoire"
 msgid "Data do serviço"
 msgstr "Date du service"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Data e hora (UTC)"
 msgstr "Date et heure (UTC)"
@@ -11266,8 +11347,8 @@ msgid "Defeito reclamado, condição aparente e o que veio junto."
 msgstr "Défaut signalé, état apparent et ce qui l’accompagnait."
 
 #: apps/web/src/features/intake/components/service-order-detail.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Defeito relatado"
 msgstr "Défaut signalé"
 
@@ -11359,6 +11440,10 @@ msgstr "Définir par défaut"
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Definir data da calibração"
 msgstr "Définir la date de l’étalonnage"
+
+#: apps/web/src/features/assets/components/asset-record-header.tsx
+msgid "Definir data de instalação"
+msgstr "Indiquer la date d’installation"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
@@ -11500,6 +11585,10 @@ msgstr "Dérive"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Deriva (g)"
 msgstr "Dérive (g)"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Deriva {drift}"
+msgstr "Dérive {drift}"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Deriva geral"
@@ -11869,6 +11958,7 @@ msgstr "Détails du BT"
 msgid "Detalhe técnico"
 msgstr "Détail technique"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
@@ -11948,10 +12038,6 @@ msgstr "Détectée le"
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Detectada em {detectedOn}"
 msgstr "Détectée le {detectedOn}"
-
-#: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "Detectada em <0>{detectedAt}</0> por <1>{detectedBy}</1>."
-msgstr "Détectée le <0>{detectedAt}</0> par <1>{detectedBy}</1>."
 
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Detectada há {age}"
@@ -12315,6 +12401,10 @@ msgstr "appareils"
 msgid "Distribuição"
 msgstr "Loi"
 
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Distribuição {distribution}"
+msgstr "Distribution {distribution}"
+
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Distrito"
 msgstr "District"
@@ -12444,7 +12534,6 @@ msgid "Documento de entrega"
 msgstr "Document de livraison"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
-#: apps/web/src/features/standards/detail-page.tsx
 msgid "Documento do certificado"
 msgstr "Document du certificat"
 
@@ -12642,6 +12731,7 @@ msgstr "C’est lui qui signe le certificat. Les données du titulaire et la val
 #: apps/web/src/features/customers/components/customer-peek.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/requests/channel-labels.ts
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "E-mail"
@@ -12696,6 +12786,10 @@ msgstr "Modifier le client"
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Editar dados"
 msgstr "Modifier les données"
+
+#: apps/web/src/features/assets/detail-page.tsx
+msgid "Editar especificações"
+msgstr "Modifier les spécifications"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/edit-page.tsx
@@ -13048,6 +13142,10 @@ msgstr "À risque"
 #: apps/web/src/features/dashboard/home-insights.ts
 msgid "Em risco: o cliente não responde ao orçamento há {days} dias ou mais."
 msgstr "À risque : le client n’a pas répondu au devis depuis {days} jours ou plus."
+
+#: apps/web/src/features/service-orders/record-model.ts
+msgid "Em risco: sem resposta há {age}"
+msgstr "À risque : aucune réponse depuis {age}"
 
 #: apps/web/src/features/personnel/detail-model.ts
 msgid "Em serviço"
@@ -13569,8 +13667,8 @@ msgstr "Entre au tri comme en attente, reçue par téléphone."
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/intake/intake-page.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Entrada"
 msgstr "Réception"
 
@@ -13581,6 +13679,10 @@ msgstr "Réception · {lane}"
 #: apps/web/src/app/router/route-registry.ts
 msgid "Entrada · triagem"
 msgstr "Réception · tri"
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Entrada {openedDay}"
+msgstr "Reçu le {openedDay}"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "Entrada do certificado"
@@ -14600,6 +14702,7 @@ msgstr "Sombre"
 msgid "Especificação"
 msgstr "Spécification"
 
+#: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/record-model.ts
 msgid "Especificações"
 msgstr "Spécifications"
@@ -14611,7 +14714,6 @@ msgstr "Spécifications de l’instrument"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
-#: apps/web/src/features/assets/detail-page.tsx
 msgid "Especificações técnicas"
 msgstr "Spécifications techniques"
 
@@ -15776,6 +15878,7 @@ msgstr "Exportations ERP en attente"
 msgid "Exportado para o ERP"
 msgstr "Exporté vers l’ERP"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/jobs/components/job-activity.tsx
 msgid "Exportar"
 msgstr "Exporter"
@@ -17069,7 +17172,6 @@ msgstr "Fuseau horaire du laboratoire"
 msgid "g…"
 msgstr "g…"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -17188,6 +17290,10 @@ msgstr "Gérer l’organisation et les succursales"
 #: apps/web/src/features/customers/users-page.tsx
 msgid "Gerencie quem entra no portal, acompanhe convites enviados e mantenha o acesso do cliente enxuto."
 msgstr "Gérez qui entre dans le portail, suivez les invitations envoyées et gardez l’accès du client restreint à l’essentiel."
+
+#: apps/web/src/features/quality/nc-detail-page.tsx
+msgid "gerente técnico"
+msgstr "directeur technique"
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Gestão"
@@ -17537,11 +17643,9 @@ msgstr "IBS et CBS (notes de 2027)"
 msgid "IBS e CBS no Simples Nacional"
 msgstr "IBS et CBS dans le Simples Nacional"
 
-#: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/quality/components/nc-columns.tsx
-#: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "Idade"
@@ -17976,6 +18080,7 @@ msgstr "Indicateur d’opération, service chez le client"
 msgid "Indicador da operação, serviço no laboratório"
 msgstr "Indicateur d’opération, service au laboratoire"
 
+#: apps/web/src/features/assets/detail-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Indicador de excentricidade"
 msgstr "Indicateur d’excentricité"
@@ -18053,6 +18158,7 @@ msgid "Informações do cliente"
 msgstr "Informations du client"
 
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/model-approval-property.tsx
 msgid "Informar a portaria"
 msgstr "Indiquer l’acte d’approbation"
 
@@ -18286,6 +18392,7 @@ msgstr "Saisissez une quantité valide pour tous les articles."
 
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
+#: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Iniciar"
 msgstr "Commencer"
 
@@ -18296,10 +18403,6 @@ msgstr "Commencer l’exécution"
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 msgid "Iniciar a execução precisa da conexão com a nuvem."
 msgstr "Commencer l’exécution nécessite une connexion au nuage."
-
-#: apps/web/src/features/quality/nc-detail-page.tsx
-msgid "Iniciar avaliação"
-msgstr "Commencer l’évaluation"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Iniciar em"
@@ -18388,6 +18491,10 @@ msgstr "Insérer la valeur certifiée"
 msgid "Instalado em"
 msgstr "Installé le"
 
+#: apps/web/src/features/assets/components/asset-record-header.tsx
+msgid "Instalado em {installed}"
+msgstr "Installé le {installed}"
+
 #: apps/web/src/features/settings/nfse/code-suggestions.ts
 msgid "Instrução, treinamento e avaliação de conhecimentos. NBS 1.2205.19.00 (outros serviços de educação, inclusive treinamento)."
 msgstr "Instruction, formation et évaluation des connaissances. NBS 1.2205.19.00 (autres services d’éducation, y compris la formation)."
@@ -18438,7 +18545,7 @@ msgstr "Instrument"
 msgid "Instrumento \"{assetName}\" criado e selecionado"
 msgstr "Instrument « {assetName} » créé et sélectionné"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Instrumento {assetTag}"
 msgstr "Instrument {assetTag}"
 
@@ -19288,7 +19395,6 @@ msgstr "lien du courriel"
 msgid "Link inválido"
 msgstr "Lien invalide"
 
-#: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Link público"
 msgstr "Lien public"
@@ -19346,7 +19452,6 @@ msgid "local"
 msgstr "lieu"
 
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 msgid "Local"
 msgstr "Lieu"
 
@@ -20086,6 +20191,18 @@ msgstr "Modèle"
 msgid "Modelo de medição (GUM)"
 msgstr "Modèle de mesure (GUM)"
 
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "Modelo do catálogo"
+msgstr "Modèle du catalogue"
+
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "Modelo do catálogo Inmetro"
+msgstr "Modèle du catalogue de l’Inmetro"
+
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "Modelo do catálogo, ainda não conferido"
+msgstr "Modèle du catalogue, pas encore vérifié"
+
 #: apps/web/src/features/methods/builder/draft-operations.ts
 msgid "Modelo GUM"
 msgstr "Modèle GUM"
@@ -20215,10 +20332,6 @@ msgstr "Devise : {currency} · {seal}"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Momento do envio de {target}"
 msgstr "Déclencheur de l’envoi pour {target}"
-
-#: apps/web/src/features/spc/components/standard-spc-panel.tsx
-msgid "Monitoramento estatístico das leituras de verificação intermediária deste padrão."
-msgstr "Surveillance statistique des lectures de vérification intermédiaire de cet étalon."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Montar o orçamento"
@@ -20525,6 +20638,10 @@ msgstr "Changer la règle de {changeTarget} pour « {milestoneLabel} »?"
 msgid "Mudar a regra padrão para “{milestoneLabel}”?"
 msgstr "Changer la règle par défaut pour « {milestoneLabel} »?"
 
+#: apps/web/src/features/assets/components/asset-record-header.tsx
+msgid "Mudar a situação"
+msgstr "Changer la situation"
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Mudar função"
 msgstr "Changer le rôle"
@@ -20807,8 +20924,13 @@ msgid "Não conformidades, ações corretivas, ensaios de proficiência e cartas
 msgstr "Non-conformités, actions correctives, essais d’aptitude et cartes de contrôle."
 
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/model-approval-property.tsx
 msgid "Não consta"
 msgstr "Non indiquée"
+
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "Não consta: informe para a OS"
+msgstr "Absente : indiquez-la pour le bon de travail"
 
 #: apps/web/src/features/materials/components/columns.tsx
 msgid "Não controla"
@@ -21312,6 +21434,10 @@ msgstr "Impossible de marquer la notification comme lue. Réessayez."
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Não foi possível marcar as notificações como lidas. Tente novamente."
 msgstr "Impossible de marquer les notifications comme lues. Réessayez."
+
+#: apps/web/src/features/assets/detail-page.tsx
+msgid "Não foi possível mudar a situação."
+msgstr "Impossible de changer la situation."
 
 #: apps/web/src/runtime/use-local-partition.ts
 msgid "Não foi possível preparar os dados locais desta conta neste computador."
@@ -22149,6 +22275,10 @@ msgstr "Aucune action trouvée."
 msgid "Nenhuma aguarda triagem"
 msgstr "Aucune n’attend le tri"
 
+#: apps/web/src/features/spc/components/standard-spc-panel.tsx
+msgid "nenhuma ainda"
+msgstr "aucune pour l’instant"
+
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Nenhuma análise de causa registrada."
 msgstr "Aucune analyse des causes consignée."
@@ -22172,6 +22302,10 @@ msgstr "Aucune chaîne ouverte"
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Nenhuma calibração"
 msgstr "Aucun étalonnage"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Nenhuma calibração aberta usa este padrão"
+msgstr "Aucun étalonnage ouvert n’utilise cet étalon"
 
 #: apps/web/src/features/review/review-model.ts
 msgid "Nenhuma calibração aguarda revisão."
@@ -22238,10 +22372,6 @@ msgstr "Aucune carte ne correspond aux filtres appliqués."
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Nenhuma carta de controle ainda"
 msgstr "Aucune carte de contrôle pour l’instant"
-
-#: apps/web/src/features/spc/components/standard-spc-panel.tsx
-msgid "Nenhuma carta de controle para este padrão ainda."
-msgstr "Aucune carte de contrôle pour cet étalon pour l’instant."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
@@ -22706,7 +22836,6 @@ msgstr "Au catalogue"
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "No cliente"
@@ -22940,7 +23069,6 @@ msgstr "Nominal (description)"
 msgid "Nominal em gramas"
 msgstr "Nominal en grammes"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -23620,6 +23748,10 @@ msgstr "Le catalogue des portarias, l’autorisation de permissionária et le ca
 msgid "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
 msgstr "Le catalogue est commun à tous les laboratoires de cette installation; la vérification revient au laboratoire qui l’administre."
 
+#: apps/web/src/features/assets/components/model-approval-property.tsx
+msgid "O catálogo indica {catalogName}"
+msgstr "Le catalogue indique {catalogName}"
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "Le catalogue proposé à l’enregistrement des instruments, bâti à partir des approbations de modèle de l’Inmetro. Les nouveaux modèles n’y apparaissent qu’une fois acceptés ici."
@@ -24273,6 +24405,7 @@ msgstr "Le fournisseur d’identité n’est pas configuré correctement"
 msgid "O provedor de identidade recusou o acesso"
 msgstr "Le fournisseur d’identité a refusé l’accès"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "O quê"
 msgstr "Quoi"
@@ -25090,7 +25223,7 @@ msgstr "bons de travail"
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 #: apps/web/src/features/onboarding/interface-tour.ts
 #: apps/web/src/features/search/types.ts
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
@@ -25307,6 +25440,10 @@ msgstr "les codes fiscaux des services"
 #: apps/web/src/features/intake/lanes.ts
 msgid "OS com orçamento aguardando o cliente ou recusado."
 msgstr "BT dont la soumission attend le client ou a été refusée."
+
+#: apps/web/src/components/record/record-history.tsx
+msgid "Os comentários ficam disponíveis online."
+msgstr "Les commentaires sont disponibles en ligne."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "OS concluída"
@@ -26242,6 +26379,10 @@ msgstr "PDF signé numériquement"
 msgid "PDF de venda e documentos remotos disponíveis."
 msgstr "PDF de vente et documents distants disponibles."
 
+#: apps/web/src/features/standards/components/standard-certificate-document-panel.tsx
+msgid "PDF do certificado"
+msgstr "PDF du certificat"
+
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "PDF do DANFSe"
 msgstr "PDF du DANFSe"
@@ -26913,6 +27054,7 @@ msgstr "Portail"
 msgid "portal do cliente"
 msgstr "portail client"
 
+#: apps/web/src/features/requests/channel-labels.ts
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Portal do cliente"
 msgstr "Portail client"
@@ -27318,7 +27460,7 @@ msgstr "Premiers pas"
 msgid "Principal"
 msgstr "Principal"
 
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Prioridade"
@@ -28088,6 +28230,7 @@ msgstr "Combien devrait rentrer au cours des 90 prochains jours, par période d�
 msgid "Quarta seção da plataforma rodoviária"
 msgstr "Quatrième section du pont-bascule"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Quem"
 msgstr "Qui"
@@ -28702,6 +28845,14 @@ msgid "Registrada em {implementedOn}"
 msgstr "Consignée le {implementedOn}"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
+msgid "Registrada em <0>{detectedAt}</0> por {detectedBy}"
+msgstr "Consignée le <0>{detectedAt}</0> par {detectedBy}"
+
+#: apps/web/src/features/quality/nc-detail-page.tsx
+msgid "Registrada manualmente."
+msgstr "Consignée manuellement."
+
+#: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Registrada por"
 msgstr "Consignée par"
 
@@ -28940,6 +29091,7 @@ msgstr "enregistrement"
 
 #: apps/web/src/app/shell/record-memory.ts
 #: apps/web/src/components/record/property-rows.tsx
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/components/record/record-top-bar.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
 #: apps/web/src/features/settings/automatic-send-page.tsx
@@ -30951,6 +31103,10 @@ msgstr "Sans accès"
 msgid "sem acesso ao portal"
 msgstr "sans accès au portail"
 
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Sem acessórios."
+msgstr "Aucun accessoire."
+
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "sem acreditação"
@@ -31413,6 +31569,10 @@ msgstr "Sans statut"
 msgid "Sem técnico"
 msgstr "Sans technicien"
 
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Sem técnico responsável"
+msgstr "Aucun technicien responsable"
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Sem término"
 msgstr "Sans fin"
@@ -31550,7 +31710,7 @@ msgstr "Série {series}, prochain numéro {nextNumber}"
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "série <0>{serialNumber}</0>"
 msgstr "série <0>{serialNumber}</0>"
 
@@ -31651,6 +31811,10 @@ msgstr "Service commencé"
 #: apps/web/src/features/services/edit-page.tsx
 msgid "Serviço não encontrado."
 msgstr "Service introuvable."
+
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Serviço no cliente"
+msgstr "Service chez le client"
 
 #: apps/web/src/features/services/list-page.tsx
 msgid "Serviço reativado com sucesso"
@@ -32034,7 +32198,6 @@ msgid "sistema"
 msgstr "système"
 
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
-#: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/record-model.ts
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Sistema"
@@ -32044,6 +32207,7 @@ msgstr "Système"
 msgid "site"
 msgstr "site Web"
 
+#: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/assets/record-model.ts
@@ -32057,8 +32221,13 @@ msgstr "site Web"
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
+#: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Situação"
 msgstr "Situation"
+
+#: apps/web/src/features/assets/record-model.ts
+msgid "Situação alterada"
+msgstr "Situation modifiée"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Situação atual"
@@ -32067,6 +32236,10 @@ msgstr "État actuel"
 #: apps/web/src/features/assets/record-model.ts
 msgid "situação atual: {statusLabel}"
 msgstr "situation actuelle : {statusLabel}"
+
+#: apps/web/src/features/assets/detail-page.tsx
+msgid "Situação atualizada"
+msgstr "Situation mise à jour"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Situação da assinatura nesta unidade"
@@ -32692,6 +32865,10 @@ msgstr "Remplacé"
 msgid "Substituir PDF"
 msgstr "Remplacer le PDF"
 
+#: apps/web/src/features/standards/components/standard-certificate-document-panel.tsx
+msgid "Substituir PDF · {fileSize}"
+msgstr "Remplacer le PDF · {fileSize}"
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Subtotal"
 msgstr "Sous-total"
@@ -32889,6 +33066,10 @@ msgstr "Technicien de la visite"
 msgid "técnico não informado"
 msgstr "technicien non indiqué"
 
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+msgid "Técnico responsável"
+msgstr "Technicien responsable"
+
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Técnico sem nome"
 msgstr "Technicien sans nom"
@@ -32923,6 +33104,7 @@ msgstr "téléphone"
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/onboarding/organization-page.tsx
+#: apps/web/src/features/requests/channel-labels.ts
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -33211,7 +33393,6 @@ msgstr "Textes et blocs qui accompagnent les certificats générés."
 #: apps/web/src/features/quality/nc-new-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/record-model.ts
@@ -34091,8 +34272,8 @@ msgstr "Succursale"
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/reports/page.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgctxt "organization unit"
 msgid "Unidade"
 msgstr "Succursale"
@@ -34119,10 +34300,13 @@ msgid "Unidade arquivada"
 msgstr "Succursale archivée"
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
-#: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
 msgstr "Unité de base"
+
+#: apps/web/src/features/assets/components/asset-record-header.tsx
+msgid "Unidade base {baseUnit}"
+msgstr "Unité de base {baseUnit}"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Unidade base do instrumento"
@@ -34243,7 +34427,6 @@ msgstr "Prix unitaire"
 #: apps/web/src/features/dashboard/components/home-notices.tsx
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-item.tsx
-#: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -34395,6 +34578,7 @@ msgstr "Utilisateur invité au portail"
 msgid "Usuário não encontrado"
 msgstr "Utilisateur introuvable"
 
+#: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Usuário removido"
@@ -34576,12 +34760,12 @@ msgid "Válido até {validUntilLabel}"
 msgstr "Valide jusqu’au {validUntilLabel}"
 
 #: apps/web/src/features/standards/components/standard-record-header.tsx
-msgid "Válido até <0>{nextDate}</0> <1>({validityLabel})</1>."
-msgstr "Valide jusqu’au <0>{nextDate}</0> <1>({validityLabel})</1>."
-
-#: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Válido até <0>{nextDate}</0>."
 msgstr "Valide jusqu’au <0>{nextDate}</0>."
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Válido até <0>{nextDate}</0>. Depois disso, não pode entrar em novas calibrações até a renovação."
+msgstr "Valide jusqu’au <0>{nextDate}</0>. Ensuite, il ne peut plus servir à de nouveaux étalonnages avant le renouvellement."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido desde"
@@ -35228,13 +35412,17 @@ msgstr "Vérification de la soumission"
 msgid "Verificação do domínio"
 msgstr "Vérification du domaine"
 
+#: apps/web/src/features/spc/components/standard-spc-panel.tsx
+msgid "Verificação intermediária"
+msgstr "Vérification intermédiaire"
+
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 msgid "Verificação interna do motor"
 msgstr "Vérification interne du moteur"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
-msgid "Verificação legal"
-msgstr "Vérification légale"
+msgid "Verificação legal até {legalVerificationDate}"
+msgstr "Vérification légale jusqu’au {legalVerificationDate}"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Verificação registrada: a CAPA voltou para implementação"
