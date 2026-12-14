@@ -35,6 +35,7 @@ export type { NotificationType } from "@calibra-facil/schemas";
 
 export * from "./schema/identity";
 export * from "./schema/platform";
+export * from "./schema/list-views";
 export * from "./schema/sync";
 export * from "./schema/public-api";
 export * from "./schema/customers";

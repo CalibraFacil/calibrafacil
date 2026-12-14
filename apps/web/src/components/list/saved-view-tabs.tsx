@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro'
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { BookmarkPlusIcon, ChevronDownIcon, EllipsisIcon } from 'lucide-react'
+import { Radio, RadioGroup } from '@calibra-facil/ui/radio-group'
+import { Label } from '@calibra-facil/ui/label'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -23,9 +25,11 @@ import {
 } from '@calibra-facil/ui/popover'
 
 import {
-  PERSONAL_VIEW_NAME_MAX,
-  type PersonalViewsControl,
-} from './use-personal-views'
+  SAVED_VIEW_NAME_MAX,
+  type SavedViewItem,
+  type SavedViewScope,
+  type SavedViewsControl,
+} from './use-saved-views'
 
 export type SavedView<TValue extends string> = {
   value: TValue
@@ -50,7 +54,7 @@ export function SavedViewTabs<TValue extends string>({
   moreLabel?: string
   onMoreOpen?: () => void
   label?: string
-  personal?: PersonalViewsControl
+  personal?: SavedViewsControl
 }) {
   const moreLabel = moreLabelProp ?? t`Mais`
   const label = labelProp ?? t`Visões da lista`
@@ -187,12 +191,15 @@ export function SavedViewTabs<TValue extends string>({
         activePersonal ? (
           <ManageViewPopover
             key={activePersonal.id}
-            name={activePersonal.name}
+            view={activePersonal}
             onRename={(name) => personal.rename(activePersonal.id, name)}
             onDelete={() => personal.remove(activePersonal.id)}
           />
         ) : personal.dirty ? (
-          <SaveViewPopover onSave={personal.save} />
+          <SaveViewPopover
+            scopes={personal.saveScopes}
+            onSave={personal.save}
+          />
         ) : null
       ) : null}
     </div>
@@ -231,7 +238,7 @@ function ViewNameForm({
         aria-label={t`Nome da visão`}
         placeholder={t`Ex.: Revisões atrasadas`}
         value={name}
-        maxLength={PERSONAL_VIEW_NAME_MAX}
+        maxLength={SAVED_VIEW_NAME_MAX}
         onChange={(event) => setName(event.target.value)}
         size="sm"
       />
@@ -247,8 +254,22 @@ function ViewNameForm({
   )
 }
 
-function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
+function scopeDescription(scope: SavedViewScope) {
+  if (scope === 'lab') return t`Visão do laboratório: todos da equipe a veem.`
+  if (scope === 'device') return t`Salva só neste computador.`
+  return t`Só você vê, em qualquer computador.`
+}
+
+function SaveViewPopover({
+  scopes,
+  onSave,
+}: {
+  scopes: ReadonlyArray<SavedViewScope>
+  onSave: (name: string, scope: SavedViewScope) => void
+}) {
   const [open, setOpen] = useState(false)
+  const [scope, setScope] = useState<SavedViewScope>(scopes[0] ?? 'personal')
+  const scopeLabelId = useId()
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -265,17 +286,54 @@ function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
       >
         <BookmarkPlusIcon aria-hidden />
       </PopoverTrigger>
-      <PopoverPopup align="start" className="w-70">
+      <PopoverPopup align="start" className="w-72">
         <div className="flex flex-col gap-1.5">
           <PopoverTitle className="text-sm">{t`Salvar visão`}</PopoverTitle>
           <PopoverDescription className="text-[0.8125rem]">
-            {t`Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador.`}
+            {t`Guarda a busca, os filtros e a exibição atuais como uma aba desta lista.`}
           </PopoverDescription>
         </div>
+        {scopes.length > 1 ? (
+          <div className="flex flex-col gap-2">
+            <span id={scopeLabelId} className="sr-only">
+              {t`Quem vê a visão`}
+            </span>
+            <RadioGroup
+              aria-labelledby={scopeLabelId}
+              value={scope}
+              onValueChange={(next) => {
+                const match = scopes.find((item) => item === next)
+                if (match) setScope(match)
+              }}
+              className="gap-2"
+            >
+              {scopes.map((item) => (
+                <Label
+                  key={item}
+                  className="flex items-start gap-2 font-normal"
+                >
+                  <Radio value={item} className="mt-0.5" />
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-medium">
+                      {item === 'lab' ? t`Para o laboratório` : t`Só para mim`}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {scopeDescription(item)}
+                    </span>
+                  </span>
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-xs">
+            {scopeDescription(scope)}
+          </p>
+        )}
         <ViewNameForm
           submitLabel={t`Salvar`}
           onSubmit={(name) => {
-            onSave(name)
+            onSave(name, scope)
             setOpen(false)
           }}
         />
@@ -285,15 +343,16 @@ function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
 }
 
 function ManageViewPopover({
-  name,
+  view,
   onRename,
   onDelete,
 }: {
-  name: string
+  view: SavedViewItem
   onRename: (name: string) => void
   onDelete: () => void
 }) {
   const [open, setOpen] = useState(false)
+  const name = view.name
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -309,31 +368,38 @@ function ManageViewPopover({
       >
         <EllipsisIcon aria-hidden />
       </PopoverTrigger>
-      <PopoverPopup align="start" className="w-70">
+      <PopoverPopup align="start" className="w-72">
         <div className="flex flex-col gap-1.5">
           <PopoverTitle className="text-sm">{t`Visão “${name}”`}</PopoverTitle>
           <PopoverDescription className="text-[0.8125rem]">
-            {t`Salva só para você, neste navegador.`}
+            {scopeDescription(view.scope)}
+            {view.canManage
+              ? null
+              : ` ${t`Só quem administra o laboratório a altera.`}`}
           </PopoverDescription>
         </div>
-        <ViewNameForm
-          initialName={name}
-          submitLabel={t`Renomear`}
-          onSubmit={(next) => {
-            onRename(next)
-            setOpen(false)
-          }}
-        />
-        <Button
-          variant="destructive-outline"
-          size="sm"
-          onClick={() => {
-            onDelete()
-            setOpen(false)
-          }}
-        >
-          {t`Excluir visão`}
-        </Button>
+        {view.canManage ? (
+          <>
+            <ViewNameForm
+              initialName={name}
+              submitLabel={t`Renomear`}
+              onSubmit={(next) => {
+                onRename(next)
+                setOpen(false)
+              }}
+            />
+            <Button
+              variant="destructive-outline"
+              size="sm"
+              onClick={() => {
+                onDelete()
+                setOpen(false)
+              }}
+            >
+              {t`Excluir visão`}
+            </Button>
+          </>
+        ) : null}
       </PopoverPopup>
     </Popover>
   )

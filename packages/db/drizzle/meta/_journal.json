@@ -1072,6 +1072,13 @@
       "when": 1795500000000,
       "tag": "0153_nfse_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1795600000000,
+      "tag": "0154_list_views",
+      "breakpoints": true
     }
   ]
 }
