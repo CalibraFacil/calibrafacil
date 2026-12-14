@@ -44,7 +44,7 @@ function escapeAttribute(value: string): string {
     .replace(/\r/g, "&#xD;");
 }
 
-// oxlint-disable-next-line no-control-regex -- the control characters are the point: they are removed.
+// oxlint-disable-next-line no-control-regex
 const FORBIDDEN_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
 
 export function cleanText(value: string): string {
@@ -57,7 +57,7 @@ export function serializeXml(element: XmlElement, namespace?: string): string {
   if (!NAME.test(element.name)) {
     throw new Error(`Not an XML name: ${element.name}`);
   }
-  // oxlint-disable-next-line unicorn/no-array-sort -- a fresh array; this package targets a lib without toSorted.
+  // oxlint-disable-next-line unicorn/no-array-sort
   const attributes = Object.keys(element.attributes)
     .sort()
     .map((name) => {

@@ -96,7 +96,6 @@ const PRODUCER_FIXTURES = {
     organizationId: "org_1",
     userId: "user_1",
   },
-  // apps/api/src/cron/dispatch.ts timers
   "spc recompute timer": { type: "SPC_RECOMPUTE" },
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
   "scheduled notifications timer": { type: "SCHEDULED_NOTIFICATIONS" },

@@ -114,11 +114,6 @@ const NfseDanfseJobMessageSchema = z.object({
   userId,
 });
 
-/**
- * Portal audit pack: bulk export of released certificates +
- * fleet-status report requested by a portal user. All request parameters live
- * on the `portal_export_job` row; the message only points at it.
- */
 const AuditPackJobMessageSchema = z.object({
   type: z.literal("AUDIT_PACK"),
   exportId: id,

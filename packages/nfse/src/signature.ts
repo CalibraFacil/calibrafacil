@@ -86,7 +86,7 @@ export function signEnveloped(params: {
   ]);
   const body =
     serializeXml(params.signed) + serializeXml(signature, XMLDSIG_NAMESPACE);
-  // oxlint-disable-next-line unicorn/no-array-sort -- a fresh array; this package targets a lib without toSorted.
+  // oxlint-disable-next-line unicorn/no-array-sort
   const attributes = Object.keys(params.root.attributes)
     .sort()
     .map((name) => ` ${name}="${params.root.attributes[name]}"`)
