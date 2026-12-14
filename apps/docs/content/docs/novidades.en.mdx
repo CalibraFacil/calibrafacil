@@ -1,0 +1,111 @@
+---
+title: "What's new"
+description: "What changed in CalibraFácil for the people who use the lab app and the portal, newest first, with a link to each change's page."
+---
+
+This page gathers the changes the lab staff and the customers notice, newest first. Each entry
+links to the page that describes the screen as it is today.
+
+Each laboratory runs its own installation, so what applies to you is the version installed
+there. Version 0.5.1 is the latest published one; everything below ships in 0.6.0. Whoever runs
+the installation finds what to do when upgrading in [Upgrades and migrations](./auto-hospedagem/atualizacoes.mdx),
+and whoever integrates through the API finds the behaviour changes in the [API changelog](./integracoes/api/mudancas.mdx).
+The full list, commit by commit, is in
+[`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
+
+## 2026-12-13: the laboratory's time zone
+
+The laboratory picks its zone in **Settings → Organization** (**Laboratory time zone**). It
+decides each record's day and time on every screen, in the portal, the e-mails, the labels and
+the certificates, and what **today** is for due dates, validity, reports and numbering. Every
+laboratory starts in `America/Sao_Paulo`.
+
+- A date picked in a date field (due date, validity, calibration date) is stored as that day and
+  shows as the same day in any zone.
+- Changing the zone rewrites nothing, and an approved certificate keeps the zone it was approved
+  in.
+- The desktop app without a connection also counts days in the laboratory's zone.
+
+See [Time zone](./plataforma/organizacao-e-membros.mdx#time-zone).
+
+## 2026-12-13: the laboratory's currency
+
+The **Laboratory currency**, in **Settings → Organization**, is the currency of the prices,
+quotes and billing created from the change on; the default is the Brazilian real. No amount is
+converted: what exists stays in the currency it was created in, and each amount shows its own
+currency's symbol. A service order bills in one currency. Conta Azul and Omie take reais only
+and refuse a document in another currency, with the reason. See
+[Currency](./plataforma/organizacao-e-membros.mdx#currency).
+
+## 2026-12-13: accreditation by any body
+
+In the **Accreditation** section of **Settings → Organization**, the laboratory picks its
+**Accreditation body**. With Cgcre, the certificate carries the RBC seal, as before. With any other
+body, it carries the body's name and the number exactly as issued (for example `7486.01`), with
+no seal. The screen previews what the certificate prints. See
+[Organization and members](./plataforma/organizacao-e-membros.mdx) and
+[Layout and numbering](./certificados/layout-e-numeracao.mdx).
+
+## 2026-12-13: Omie
+
+The laboratory can connect the Omie ERP in **Settings → Integrations**: customers, services and
+billing go to Omie, as receivables or as a service order, and payments come back as paid
+installments. The card shows Omie's logo, like Conta Azul's. See [Omie](./integracoes/omie.mdx).
+
+## 2026-12-13: SSO in one button
+
+On an installation that serves a single laboratory, the sign-in page can show **Sign in with**
+and the provider's name (for example, **Sign in with Microsoft**), with no slug or email. SSO
+sign-in works end to end again, and a refused or expired sign-in returns to the sign-in page
+with the reason, without revealing which laboratories use the system. See
+[Corporate SSO](./primeiros-passos/acesso.mdx#corporate-sso).
+
+## 2026-12-13: Canadian French and Spanish
+
+The lab app and the portal now come in **Français (Canada)** and **Español** as well as
+Portuguese and English. Dates and numbers follow the language; in Spanish, they follow the
+browser's country. The project's home page also exists in French and Spanish. See
+[Language and preferences](./primeiros-passos/idioma-e-preferencias.mdx).
+
+## 2026-12-13: numbers typed in the language's format
+
+A number typed in a form is read in the screen language's format: `1.234,5` in Portuguese,
+`1,234.5` in English, `1 234,5` in French. A number that could be read two ways is refused, with
+the readings to choose from. See
+[What changes with the language](./primeiros-passos/idioma-e-preferencias.mdx#what-changes-with-the-language).
+
+## 2026-12-13: the interface in English, and these docs
+
+The lab app and the portal now exist in English, chosen in the account menu, in the
+**Language** group. These docs were rewritten for today's app, in Portuguese and English, with a
+section for whoever hosts their own installation and another for developers. The system's
+messages no longer send you to a support desk: they point to whoever runs the installation.
+
+## 2026-12-12: the app reorganized
+
+The lab app and the customer portal were reorganized:
+
+- the module rail and the views panel: **My work**, **Operations**, **Records**, **Laboratory**,
+  **Quality**, **Finance** and **Reports** ([Navigation](./primeiros-passos/navegacao.mdx));
+- **My work** as the first screen, with what waits on you by role
+  ([My work](./primeiros-passos/meu-trabalho.mdx));
+- the command palette, with **Ctrl+K** ([Command palette and shortcuts](./primeiros-passos/paleta-de-comandos.mdx));
+- record pages in one layout, with the progress inside the stage tabs;
+- in the portal, **Home**, **Requests** (calibration requests and service orders in one list),
+  the quote approval and **Documents** ([The portal as customers see it](./portal-do-cliente/visao-geral.mdx));
+- the PDF certificate preview inside the lab app and the portal.
+
+## 2026-12-12: a service order bills its calibrations, once
+
+A calibration opened from a service order, or linked to it, is billed only through the order:
+the order's document charges the quote items plus one line per calibration. No calibration is
+billed twice, and **Ready to bill** shows every line that will be charged before sending. The
+automatic send on **Certificate approved** now fires when the certificate is issued. See
+[Ready to bill](./financeiro/pronto-para-faturar.mdx).
+
+## 2026-12-12: one rule for printed numbers
+
+The expanded uncertainty prints with two significant digits, errors and reference values on the
+uncertainty's decimal place, and readings at the instrument's resolution, the same way in the
+results screen, the portal and the certificate. See
+[Uncertainty calculations](./incerteza/motor-matematico.mdx).
