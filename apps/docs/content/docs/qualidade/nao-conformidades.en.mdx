@@ -78,18 +78,33 @@ on those records. There are also two automatic paths for the **Out of tolerance*
 
 ## The NC record
 
-The NC page shows the **Nonconformity stages** (**Record**, **Disposition** and **Resolution**), the
-**Next step** card, the **Nonconformity details**, the **Quality chain**, the **NC activity** and the
-properties (type, age). The **NC actions** menu holds the commands, and a command your role does not
-allow stays on screen with the reason.
+The top bar shows the path (**Nonconformities** › the NC number), with a status sign. The title is
+short: in an NC opened by a standard's recall, it is the standard and the event ("Jogo de Pesos
+Padrão E2 found out of tolerance"); in the others, the first sentence of the description. Below it
+come when and by whom the NC was recorded and the full description.
 
-An NC's status is one of these:
+![An out-of-tolerance NC: the short title with the standard, the description, the Disposition tab awaiting a decision, the quality chain with origin, impact, assessment and Escalate to CAPA, and on the right the next step](./nc-registro.en.webp)
+
+The page shows the **Nonconformity stages** (**Record**, **Disposition** and **Resolution**), with
+how many days the current stage has waited (**Awaiting decision · 5 days**), the **Next step** card,
+the **Quality chain**, the **NC activity** and the NC's type. The **NC actions** menu holds the
+commands, and a command your role cannot run stays on screen with the reason.
+
+The **Quality chain** shows each link on a line of the same shape: the **Source** (the calibration
+or the standard), the **Impact** (the recall or the notice to the customer), the impact
+**Evaluation** (with **Start**, while it has not begun) and the **CAPA** (with **Escalate to CAPA**,
+while there is none).
+
+The **NC activity** is the full history, with **Export** to CSV and the team's **comments**, which go
+into the history and do not change the NC.
+
+The NC's status is one of these:
 
 | Status | Meaning |
 | :--- | :--- |
 | **No disposition** | Recorded, waiting for the decision. |
-| **Under review** | There is a disposition; it still has to be resolved. |
-| **Resolved** | Handled and closed. It accepts no more changes. |
+| **Under analysis** | Has a disposition, still to be resolved. |
+| **Resolved** | Handled and closed. No longer accepts changes. |
 
 ### Disposition
 

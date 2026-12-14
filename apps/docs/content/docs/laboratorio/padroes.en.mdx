@@ -126,32 +126,49 @@ status field is not enough.
 
 ## A standard's page
 
-The page shows, in order: **Recall and impact** (only when there is something to decide), the
-**Certified values**, the standard's control charts panel
-([Control charts (SPC)](../qualidade/cartas-de-controle.mdx)), the **Certificate document** and
-the **Standard activity**, a timeline of who changed what.
+The top bar shows the path (**Reference standards** › the serial number), with a status sign and buttons to
+copy the link and the number. The title is the standard's name, with a line for the type and the
+manufacturer and model.
 
-On the right, the next-step card says what to do now (for example **Certificate validity** or
-**In external calibration**), and the properties list gives the certificate, the dates,
-**Calibrated by**, the accreditation, the distribution and the drift.
+![A standard's page: the certified values, In use with the open calibrations that use the standard, the intermediate checks and, on the right, the certificate's validity and the properties](./padrao-registro.en.webp)
+
+The page shows, in order: **Recall and impact** (only when there is something to decide), the
+**Certified values**, **In use**, the **Intermediate checks** and the **Standard activity**.
+
+- **In use** lists the open calibrations that use the standard (in progress, in review, returned),
+  each with its technician, and says how many certificates have been issued with it. Those are the
+  two numbers that matter before a renewal or a recall.
+- **Intermediate checks** holds the standard's control charts
+  ([Control charts (SPC)](../qualidade/cartas-de-controle.mdx)) and **New chart**; with none, it is
+  a single line.
+- **Standard activity** is the full history, with who changed what, **Export** to CSV and the team's
+  **comments**.
+
+On the right, the next-step card says what to do now (for example, **Certificate validity**, or
+**In external calibration**). Close to expiry, it warns how long is left and how many open
+calibrations use the standard (**Expires in 7 days · 5 open calibrations use it**). For an
+**Active** standard, the card also offers **Send for calibration**. The properties, without labels,
+show the status, the certificate number, the certificate PDF, the calibration date, who
+calibrated it (with the accreditation and MRA recognition), the distribution and the drift.
 
 The **⋯** menu (**Standard actions**) holds the commands:
 
 - **Renew certificate**;
 - **Edit details**;
 - **Send for calibration**, for an **Active** standard;
-- **Mark as out of tolerance**, for an **Active** standard, with a confirmation;
+- **Mark as out of tolerance**, for an **Active** standard; the system asks for confirmation;
 - **Record NC**, to open a nonconformity from the standard;
 - **Remove standard**.
 
-**Remove standard** takes the standard out of the list and out of new calibrations. Certificates
+**Remove standard** takes the standard off the list and out of new calibrations. Certificates
 already issued with it do not change.
 
 ### Attach the certificate PDF
 
-Under **Certificate document**, **Upload PDF** stores the standard's certificate PDF with the record.
-**Replace PDF** swaps the file and **Download** opens it. Uploading and replacing need a connection.
-On the edit screen the **Certificate file** field does the same.
+In the properties, the **Attach the certificate PDF** line stores the standard's certificate PDF
+with the record. Once the PDF is sent, the line shows the file name (which opens it) and **Replace
+PDF**. Sending and replacing need a connection. On the edit screen, the **Certificate file** field
+does the same.
 
 ### Renew the certificate
 

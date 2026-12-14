@@ -76,25 +76,46 @@ computador, e a OS e o cadastro mínimo vão para a fila de sincronização.
 
 ## A página da OS
 
-O título é o instrumento, com o número da OS ao lado, o status e uma linha com o cliente, a tag e o
-número de série.
+Uma barra no topo mostra o caminho (**Ordens de serviço** › o número da OS), com um sinal do status
+ao lado do número, e os botões para copiar o link e o número. Abaixo, o título é o instrumento, com
+uma linha com o cliente, a tag e o número de série. Logo embaixo vêm o **Defeito relatado** e a
+**Condição na entrada**, como frases; os acessórios entram na condição ("Sem acessórios.").
+
+![Página de uma OS aguardando o cliente: Defeito relatado e Condição na entrada sob o título, a aba Orçamento com Aguardando cliente, as versões do orçamento, as calibrações da OS e, à direita, o próximo passo e as propriedades](./os-registro.webp)
 
 - **Etapas.** Quatro abas de etapa: **Avaliação técnica**, **Orçamento**, **Execução** e
   **Entrega**. Cada aba diz em que pé a etapa está: **Concluída**, **Aguardando diagnóstico**,
-  **Rascunho salvo**, **Aguardando cliente**, **Em andamento**, **Próxima** ou **Não necessário**
-  (a OS nunca precisou dela). Uma etapa que ainda não pode ser aberta fica bloqueada, com o que a
-  libera, por exemplo **Após a avaliação** ou **Quando pronta**.
+  **Rascunho salvo**, **Aguardando cliente** (com há quantos dias, por exemplo **Aguardando
+  cliente · 5 dias**), **Em andamento**, **Próxima** ou **Não necessário** (a OS nunca precisou
+  dela). Uma etapa que ainda não pode ser aberta fica bloqueada, com o que a libera, por exemplo
+  **Após a avaliação** ou **Quando pronta**. O status da OS é dito ali e no sinal da barra do topo,
+  sem um selo repetido no título.
 - **Próximo passo.** Um cartão diz o que fazer agora e traz o único botão principal que o seu papel
-  pode executar. Quando a OS espera outra pessoa (o cliente, a calibração, a revisão final), o
-  cartão diz quem tem a bola, sem botão.
-- **Propriedades.** Entrada, **Defeito relatado**, **Condição**, **Acessórios**, **Prioridade**,
-  **Local**, **Unidade**, **Tipo**, **Faturamento** e **E-mails** (o destinatário e quantos
-  e-mails foram enviados).
+  pode executar. Enquanto o orçamento espera o cliente, o botão é **Registrar aprovação do
+  cliente** (para quando ele aprova fora do portal); a aprovação pelo portal avança a OS sozinha.
+  Depois de **5 dias** sem resposta, o cartão avisa **Em risco: sem resposta há N dias**.
+- **Calibrações desta OS.** As calibrações que a OS abriu, cada uma com o status, o serviço e quem
+  executa ou quando foi aprovada, e quantas já terminaram (**1 de 1**). Veja
+  [Calibrações da OS](#calibrações-da-os).
+- **Propriedades.** Sem rótulos, cada uma com um ícone: a entrada (data, tipo de entrada e forma de
+  devolução), a **Prioridade** quando não é normal, o **Técnico responsável**, a **Unidade**, a
+  **Aprovação do modelo** (para instrumentos sob controle legal, veja abaixo), o **Faturamento** e
+  os **E-mails** (o destinatário e quantos e-mails foram enviados).
 - **Ações da OS** (menu ⋯). **Pré-visualizar comprovante de recebimento**, **Gerar** e **Abrir
   comprovante de recebimento**, **Gerar** e **Abrir etiqueta do instrumento**, e **Registrar NC**,
   para abrir uma [não conformidade](../qualidade/nao-conformidades.mdx) ligada à OS.
-- **Atividade.** A linha do tempo da OS: cada mudança, quem fez e quando, e cada e-mail enviado ao
-  cliente, com o estado de envio.
+- **Atividade.** A linha do tempo da OS (**Histórico completo**): cada mudança, quem fez e quando,
+  e cada e-mail enviado ao cliente, com o estado de envio. **Exportar** baixa o histórico em CSV.
+  Embaixo, a equipe pode deixar **comentários**: eles entram no histórico, não alteram a OS e não
+  podem ser editados nem apagados.
+
+### Aprovação do modelo na OS
+
+A OS de um instrumento sob controle legal precisa trazer a portaria de aprovação do modelo (Portaria
+Inmetro 457/2021). A linha **Aprovação do modelo** mostra a portaria registrada no instrumento ou,
+quando falta, **Não consta: informe para a OS**, com o atalho **Informar a portaria** para a tela de
+edição do instrumento. Com a portaria preenchida, o atalho vira **Corrigir**. Veja
+[Aprovação do modelo sem portaria](../cadastros/instrumentos.mdx#aprovação-do-modelo-sem-portaria).
 
 Uma OS **Encerrada** ou **Cancelada** vira só consulta: todas as etapas ficam como registro.
 
@@ -268,7 +289,10 @@ já preenchida com o cliente, o instrumento e a OS. A calibração aberta assim 
 que a cobra. Uma calibração também pode ser vinculada a uma OS pela API. Ela segue o fluxo normal de
 [calibrações](../calibracoes/visao-geral.mdx), com execução, revisão e certificado.
 
-A página da OS não lista as calibrações dela. As calibrações aparecem na linha da OS em
+A seção **Calibrações desta OS** lista essas calibrações, cada uma com o link para a página dela.
+Enquanto a avaliação ou a execução pedem uma calibração que ainda não foi aberta, a seção mostra a
+linha **Calibração**, **abre quando o serviço terminar** (ou **a abrir**, com a OS já em
+**Aguardando calibração**). As calibrações também aparecem na linha da OS em
 [Pronto para faturar](../financeiro/pronto-para-faturar.mdx) e, para o cliente, no portal.
 
 ## Entrega

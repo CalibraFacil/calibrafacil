@@ -79,10 +79,24 @@ tolerância**:
 
 ## O registro da NC
 
-A página da NC mostra as **Etapas da não conformidade** (**Registro**, **Disposição** e
-**Resolução**), o cartão de **Próximo passo**, os **Dados da não conformidade**, a **Cadeia da
-qualidade**, a **Atividade da NC** e as propriedades (tipo, idade). O menu **Ações da NC** reúne os
-comandos, e um comando que o seu papel não permite continua na tela com o motivo.
+A barra do topo mostra o caminho (**Não conformidades** › o número da NC), com um sinal do status.
+O título é curto: numa NC aberta pelo recall de um padrão, é o padrão e o evento ("Jogo de Pesos
+Padrão E2 encontrado fora de tolerância"); nas outras, a primeira frase da descrição. Abaixo vêm
+quando e por quem a NC foi registrada e o texto completo da descrição.
+
+![Página de uma NC de fora de tolerância: o título curto com o padrão, a descrição, a aba Disposição aguardando decisão, a cadeia da qualidade com origem, impacto, avaliação e Escalar para CAPA, e à direita o próximo passo](./nc-registro.webp)
+
+A página mostra as **Etapas da não conformidade** (**Registro**, **Disposição** e **Resolução**),
+com há quantos dias a etapa atual espera (**Aguardando decisão · 5 dias**), o cartão de **Próximo
+passo**, a **Cadeia da qualidade**, a **Atividade da NC** e o tipo da NC. O menu **Ações da NC**
+reúne os comandos, e um comando que o seu papel não permite continua na tela com o motivo.
+
+A **Cadeia da qualidade** mostra cada elo numa linha do mesmo formato: a **Origem** (a calibração
+ou o padrão), o **Impacto** (o recall ou o aviso ao cliente), a **Avaliação** de impacto (com
+**Iniciar**, enquanto não começou) e a **CAPA** (com **Escalar para CAPA**, enquanto não há uma).
+
+A **Atividade da NC** é o histórico completo, com **Exportar** em CSV e os **comentários** da
+equipe, que entram no histórico e não alteram a NC.
 
 O status da NC é um destes:
 

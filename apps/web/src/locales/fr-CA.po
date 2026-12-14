@@ -13061,6 +13061,11 @@ msgstr "en tendance"
 msgid "Em uso"
 msgstr "Utilisée"
 
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgctxt "open calibrations that use a reference standard"
+msgid "Em uso"
+msgstr "En usage"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Em uso pelo cliente."
 msgstr "En service chez le client."
