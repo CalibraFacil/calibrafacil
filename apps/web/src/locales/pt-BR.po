@@ -32520,3 +32520,309 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desvio-padrão)"
+
+
+#. placeholder {0}: selected.length
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+msgstr "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+
+#. placeholder {0}: selection.count
+#: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/customers/list-page.tsx
+#: apps/web/src/features/standards/list-page.tsx
+msgid "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+msgstr "{0, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+
+#. placeholder {0}: selection.count
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+msgstr "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
+msgstr "{count, plural, =0 {Nenhum e-mail copiado} one {# e-mail copiado} other {# e-mails copiados}}"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+msgstr "{count, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
+msgstr "{count, plural, =0 {Nenhum padrão copiado} one {# padrão copiado} other {# padrões copiados}}"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
+msgstr "{count, plural, =0 {Nenhuma calibração atribuída} one {# calibração atribuída} other {# calibrações atribuídas}}"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
+msgstr "{count, plural, =0 {Nenhuma calibração ficou sem atribuição.} one {Não foi possível atribuir # calibração.} other {Não foi possível atribuir # calibrações.}}"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
+msgstr "{count, plural, =0 {Nenhuma tag copiada} one {# tag copiada} other {# tags copiadas}}"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
+msgstr "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
+msgstr "{hiddenCount, plural, =0 {Nenhuma calibração oculta pelos filtros} one {# calibração oculta pelos filtros} other {# calibrações ocultas pelos filtros}}"
+
+#: apps/web/src/app/shell/module-rail.tsx
+msgid "{label} · G {chord}"
+msgstr "{label} · G {chord}"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
+msgstr "{rangeStart}–{rangeEnd} de {rangeTotal}"
+
+#: apps/web/src/features/finance/components/finance-data-table.tsx
+msgid "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+msgstr "{selectedCount, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+msgstr "{selectedCount, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Abrir o registro"
+msgstr "Abrir o registro"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Atribuir técnico ({eligibleCount} de {selectedCount})"
+msgstr "Atribuir técnico ({eligibleCount} de {selectedCount})"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Buscar ({shortcut})"
+msgstr "Buscar ({shortcut})"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Buscar na lista"
+msgstr "Buscar na lista"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Cada troca fica registrada no histórico da calibração."
+msgstr "Cada troca fica registrada no histórico da calibração."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "CGCRE/Inmetro"
+msgstr "CGCRE/Inmetro"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Copiar e-mails"
+msgstr "Copiar e-mails"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "Copiar números"
+msgstr "Copiar números"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Copiar padrões"
+msgstr "Copiar padrões"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Copiar tags"
+msgstr "Copiar tags"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+msgstr "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Grupo de clientes"
+msgstr "Grupo de clientes"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
+msgstr "Guarda a busca, os filtros e a exibição atuais como uma aba desta lista."
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Informe o número de acreditação para concluir a ativação do selo."
+msgstr "Informe o número de acreditação para concluir a ativação do selo."
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Limpar a seleção"
+msgstr "Limpar a seleção"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Linha anterior"
+msgstr "Linha anterior"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Nada combina com a busca e os filtros aplicados."
+msgstr "Nada combina com a busca e os filtros aplicados."
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível alterar a visão"
+msgstr "Não foi possível alterar a visão"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Não foi possível copiar os números"
+msgstr "Não foi possível copiar os números"
+
+#: apps/web/src/components/list/copy-selection-action.tsx
+msgid "Não foi possível copiar para a área de transferência"
+msgstr "Não foi possível copiar para a área de transferência"
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível excluir a visão"
+msgstr "Não foi possível excluir a visão"
+
+#: apps/web/src/components/list/use-saved-views.ts
+msgid "Não foi possível salvar a visão"
+msgstr "Não foi possível salvar a visão"
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Nenhum cliente com esta busca"
+msgstr "Nenhum cliente com esta busca"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Nenhum instrumento com estes filtros"
+msgstr "Nenhum instrumento com estes filtros"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Nenhum padrão com estes filtros"
+msgstr "Nenhum padrão com estes filtros"
+
+#: apps/web/src/features/quality/capa-list-page.tsx
+msgid "Nenhuma ação corretiva com estes filtros"
+msgstr "Nenhuma ação corretiva com estes filtros"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Nenhuma calibração com estes filtros"
+msgstr "Nenhuma calibração com estes filtros"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
+msgstr "Nenhuma das selecionadas aceita atribuição: aprovadas, canceladas e em emissão ficam como estão."
+
+#: apps/web/src/features/quality/nc-list-page.tsx
+msgid "Nenhuma não conformidade com estes filtros"
+msgstr "Nenhuma não conformidade com estes filtros"
+
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "Nenhuma OS com estes filtros"
+msgstr "Nenhuma OS com estes filtros"
+
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Nenhuma solicitação com estes filtros"
+msgstr "Nenhuma solicitação com estes filtros"
+
+#: apps/web/src/app/shell/create-menu.tsx
+msgid "Novo (C)"
+msgstr "Novo (C)"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Órgão acreditador"
+msgstr "Órgão acreditador"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Para o laboratório"
+msgstr "Para o laboratório"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Prazo depois"
+msgstr "Prazo depois"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Prévia do registro"
+msgstr "Prévia do registro"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Próxima linha"
+msgstr "Próxima linha"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Quem vê a visão"
+msgstr "Quem vê a visão"
+
+#: apps/web/src/features/finance/contract-detail-page.tsx
+msgid "Real (BRL)"
+msgstr "Real (BRL)"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Recolher painel ([)"
+msgstr "Recolher painel ([)"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Salva só neste computador."
+msgstr "Salva só neste computador."
+
+#. placeholder {0}: asset.tag
+#. placeholder {0}: capa.capaNumber
+#. placeholder {0}: client.name
+#: apps/web/src/features/assets/list-page.tsx
+#: apps/web/src/features/customers/list-page.tsx
+#: apps/web/src/features/jobs/list-page.tsx
+#: apps/web/src/features/quality/capa-list-page.tsx
+#: apps/web/src/features/quality/nc-list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Selecionar {0}"
+msgstr "Selecionar {0}"
+
+#: apps/web/src/components/list/list-shortcuts.ts
+msgid "Selecionar a linha"
+msgstr "Selecionar a linha"
+
+#. placeholder {0}: request.id
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Selecionar a solicitação {0}"
+msgstr "Selecionar a solicitação {0}"
+
+#: apps/web/src/features/jobs/list-page.tsx
+msgid "Sem prazo pendente"
+msgstr "Sem prazo pendente"
+
+#: apps/web/src/features/assets/list-page.tsx
+msgid "Sem próxima calibração"
+msgstr "Sem próxima calibração"
+
+#: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
+msgid "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
+msgstr "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só para mim"
+msgstr "Só para mim"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só quem administra o laboratório a altera."
+msgstr "Só quem administra o laboratório a altera."
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Só você vê, em qualquer computador."
+msgstr "Só você vê, em qualquer computador."
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Sua caixa de entrada"
+msgstr "Sua caixa de entrada"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Válidos"
+msgstr "Válidos"
+
+#: apps/web/src/features/standards/list-page.tsx
+msgid "Vencem em {STANDARD_EXPIRING_DAYS} dias"
+msgstr "Vencem em {STANDARD_EXPIRING_DAYS} dias"
+
+#: apps/web/src/components/list/saved-view-tabs.tsx
+msgid "Visão do laboratório: todos da equipe a veem."
+msgstr "Visão do laboratório: todos da equipe a veem."
+
+#: apps/web/src/features/customers/list-page.tsx
+msgid "Visões de clientes"
+msgstr "Visões de clientes"
