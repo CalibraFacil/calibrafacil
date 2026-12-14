@@ -24,9 +24,11 @@ the customer takes you to its page.
 
 1. Select **New customer**.
 
-2. **Customer details.** Fill in **Name / Legal name** (required), **Trade name** (optional; the
-   legal name stays the official name on certificates and documents) and **CNPJ / CPF**. A CNPJ
-   with invalid digits raises a warning, but you can still save.
+2. **Customer details.** **Country** comes first, set to the laboratory's country. Fill in **Name /
+   Legal name** (required), **Trade name** (optional; the legal name stays the official name on
+   certificates and documents) and **CNPJ / CPF**. A CNPJ with invalid digits raises a warning, but
+   you can still save. For a customer in another country, see
+   [Customers from other countries](#customers-from-other-countries).
 
 3. **Contact and portal.** **Email** is the main contact channel; when it is filled in, the
    portal access invitation is sent to it automatically when the customer is created. **Phone** is
@@ -37,11 +39,40 @@ the customer takes you to its page.
    ![The Contact section of the customer record, with Email, Phone and the Certificate language field set to Français (Canada)](./certificate-language-customer.en.webp)
 
 4. **Address.** Optional, but useful for commercial documents and deliveries: **CEP**,
-   **Number**, **Street**, **Complement**, **Neighborhood**, **City** and **State**.
+   **Street**, **Number**, **Complement**, **Neighborhood**, **City** and **State**. The CEP fills in
+   the rest.
 
 5. Select **Create customer**.
 
 </Steps>
+
+![New customer in Brazil: Country Brazil, Name / Legal name, Trade name, CNPJ / CPF and the address with CEP, Street, Number, Complement, Neighborhood, City and State](./cliente-br.en.webp)
+
+## Customers from other countries
+
+The customer's **Country** decides the fields in the rest of the form. Choose it before filling the
+rest in: changing the country makes the **Identifiers** list offer that country's numbers and changes
+the **Address** format. Outside Brazil, **Customer type** switches between **Company** and
+**Person** (in Brazil, the **CNPJ / CPF** field takes both).
+
+A customer in Germany gets the **USt-IdNr.** and a German address (**Street**, **Number**, **PLZ** and
+city, no state):
+
+![New customer in Germany: Muster Messtechnik GmbH, USt-IdNr. DE136695976 Valid and the address Industriestraße 5, 38116 Braunschweig](./cliente-de.en.webp)
+
+A customer in the United States gets the **EIN** and a US address, with a required **State** and the
+**ZIP Code**:
+
+![New customer in the United States: Example Instruments LLC, EIN 12-3456789 Not checked and the address 1234 Main St, Springfield, IL — Illinois, 62701-1234](./cliente-us.en.webp)
+
+Each number's states, what blocks saving and what only warns are in
+[Identifiers and addresses](../plataforma/identificadores-e-enderecos.mdx). A blocking number with a
+wrong check digit (a USt-IdNr., for example) shows in red with **Fix it to save.**
+
+**Existing customers.** On the upgrade, a customer was given the country **Brazil** only when its CNPJ
+or CPF was valid or its CEP had the Brazilian format. The others were left **without a country** and
+show the **Country needed** badge: without a country, the identifiers and address are not checked.
+Choose the country in **Edit details**.
 
 ## The customer page
 

@@ -24,9 +24,11 @@ abrir o cliente leva à página dele.
 
 1. Clique em **Novo cliente**.
 
-2. **Dados do cliente.** Preencha **Nome / Razão social** (obrigatório), o **Nome fantasia**
-   (opcional; a razão social continua sendo o nome oficial nos certificados e documentos) e o
-   **CNPJ / CPF**. Um CNPJ com dígitos inválidos gera um aviso, mas você ainda pode salvar.
+2. **Dados do cliente.** O **País** vem primeiro, já com o país do laboratório. Preencha **Nome /
+   Razão social** (obrigatório), o **Nome fantasia** (opcional; a razão social continua sendo o nome
+   oficial nos certificados e documentos) e o **CNPJ / CPF**. Um CNPJ com dígitos inválidos gera um
+   aviso, mas você ainda pode salvar. Para um cliente de outro país, veja
+   [Clientes de outros países](#clientes-de-outros-países).
 
 3. **Contato e portal.** O **Email** é o canal principal de atendimento; informado, o convite de
    acesso ao portal é enviado para ele automaticamente quando o cliente é criado. O **Telefone**
@@ -36,12 +38,41 @@ abrir o cliente leva à página dele.
 
    ![Seção Contato do cadastro do cliente, com Email, Telefone e o campo Idioma dos certificados em Français (Canada)](./certificate-language-customer.webp)
 
-4. **Endereço.** Opcional, mas útil em documentos comerciais e entregas: **CEP**, **Número**,
-   **Rua**, **Complemento**, **Bairro**, **Cidade** e **Estado**.
+4. **Endereço.** Opcional, mas útil em documentos comerciais e entregas: **CEP**, **Rua**,
+   **Número**, **Complemento**, **Bairro**, **Cidade** e **UF**. O CEP preenche o resto.
 
 5. Clique em **Criar cliente**.
 
 </Steps>
+
+![Novo cliente no Brasil: País Brasil, Nome / Razão social, Nome fantasia, CNPJ / CPF e o endereço com CEP, Rua, Número, Complemento, Bairro, Cidade e UF](./cliente-br.webp)
+
+## Clientes de outros países
+
+O **País** do cliente decide os campos do resto do formulário. Escolha-o antes de preencher: ao
+trocar o país, a lista de **Identificadores** passa a oferecer os números daquele país e o
+**Endereço** muda de formato. Fora do Brasil, **Tipo de cliente** alterna entre **Empresa** e
+**Pessoa** (no Brasil, o campo **CNPJ / CPF** aceita os dois).
+
+Um cliente na Alemanha recebe a **USt-IdNr.** e o endereço alemão (**Rua**, **Número**, **PLZ** e
+cidade, sem estado):
+
+![Novo cliente na Alemanha: Muster Messtechnik GmbH, USt-IdNr. DE136695976 Válido e o endereço Industriestraße 5, 38116 Braunschweig](./cliente-de.webp)
+
+Um cliente nos Estados Unidos recebe o **EIN** e o endereço americano, com **Estado** obrigatório e
+**ZIP Code**:
+
+![Novo cliente nos Estados Unidos: Example Instruments LLC, EIN 12-3456789 Sem verificação e o endereço 1234 Main St, Springfield, IL — Illinois, 62701-1234](./cliente-us.webp)
+
+Os estados de cada número, o que bloqueia o salvamento e o que só avisa estão em
+[Identificadores e endereços](../plataforma/identificadores-e-enderecos.mdx). Um número com dígito
+verificador errado que bloqueia (uma USt-IdNr., por exemplo) aparece em vermelho com **Corrija para
+salvar.**
+
+**Clientes antigos.** Na atualização, um cliente recebeu o país **Brasil** só quando o CNPJ ou CPF era
+válido ou o CEP tinha o formato brasileiro. Os outros ficaram **sem país** e mostram a etiqueta **País
+necessário**: sem país, os identificadores e o endereço não são conferidos. Escolha o país em
+**Editar dados**.
 
 ## A página do cliente
 
