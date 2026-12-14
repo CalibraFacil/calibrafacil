@@ -149,6 +149,7 @@ export const API_ERROR_CODES = [
   "service_order_quote_not_found",
   "service_order_quote_not_sendable",
   "service_order_quote_not_decidable",
+  "service_order_quote_optionals_invalid",
   "public_link_invalid",
   "public_link_answered",
   "public_code_invalid",

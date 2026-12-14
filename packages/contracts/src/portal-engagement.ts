@@ -264,6 +264,7 @@ const portalQuoteItemSchema = z.object({
   unitPriceCents: z.number(),
   totalPriceCents: z.number(),
   warrantyCovered: z.boolean(),
+  optional: z.boolean().optional(),
 });
 
 const portalOrderDocumentSchema = z.object({
@@ -375,6 +376,7 @@ export const portalServiceOrderDetailSchema = z.object({
         validUntil: nullableString,
         clientMessage: nullableString,
         warrantyTerms: nullableString,
+        approvedOptionalItemIds: z.array(z.number()).optional(),
         items: z.array(portalQuoteItemSchema).optional(),
       }),
     )

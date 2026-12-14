@@ -1,6 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
+  ApproveServiceOrderQuoteManuallySchema,
   CreateServiceOrderEvaluationSchema,
   CreateServiceOrderQuoteSchema,
   CreateServiceOrderSchema,
@@ -10,6 +11,7 @@ import {
   ListServiceOrdersQuerySchema,
   SendServiceOrderQuoteSchema,
   MetrologyRegimeSchema,
+  RejectServiceOrderQuoteManuallySchema,
   ServiceOrderPrioritySchema,
   ServiceOrderStatusSchema,
   StartServiceOrderExecutionSchema,
@@ -84,6 +86,8 @@ const serviceOrderQuoteItemSchema = z.object({
   taxable: z.boolean().optional(),
   warrantyCovered: z.boolean().optional(),
   materialId: z.number().nullable().optional(),
+  code: nullableString.optional(),
+  optional: z.boolean().optional(),
   notes: nullableString.optional(),
 });
 
@@ -101,6 +105,7 @@ const serviceOrderQuoteSchema = z.object({
   subtotalPartsCents: z.number().optional(),
   freightCents: z.number().optional(),
   discountCents: z.number().optional(),
+  approvedOptionalItemIds: z.array(z.number()).default([]),
   items: z.array(serviceOrderQuoteItemSchema),
 });
 
@@ -381,6 +386,28 @@ export const serviceOrderEndpoints = {
     policy: "cloud-only",
     desktopLabel: "Emissão de orçamento",
     permission: { service_order: ["quote_send"] },
+  }),
+  approveQuoteManually: endpoint({
+    method: "post",
+    path: "/api/service-orders/:id/quotes/:quoteId/approve-manually",
+    params: quoteParams,
+    body: ApproveServiceOrderQuoteManuallySchema,
+    response: z.object({ ok: z.literal(true) }),
+    failure: uiText("Erro ao registrar a aprovação do orçamento"),
+    policy: "cloud-only",
+    desktopLabel: "Aprovação do orçamento",
+    permission: { service_order: ["quote_approve_manually"] },
+  }),
+  rejectQuoteManually: endpoint({
+    method: "post",
+    path: "/api/service-orders/:id/quotes/:quoteId/reject-manually",
+    params: quoteParams,
+    body: RejectServiceOrderQuoteManuallySchema,
+    response: z.object({ ok: z.literal(true) }),
+    failure: uiText("Erro ao registrar a recusa do orçamento"),
+    policy: "cloud-only",
+    desktopLabel: "Recusa do orçamento",
+    permission: { service_order: ["quote_reject_manually"] },
   }),
   startExecution: endpoint({
     method: "post",
