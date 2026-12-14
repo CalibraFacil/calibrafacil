@@ -28,9 +28,9 @@ import type { SettingsNavRouteId } from '@/app/router/route-registry'
 
 export type SettingsKeyword = MessageDescriptor | string
 
-export type SettingSavePolicy = 'autosave' | 'save' | 'confirm' | 'action'
+type SettingSavePolicy = 'autosave' | 'save' | 'confirm' | 'action'
 
-export type SettingDefinition = {
+type SettingDefinition = {
   anchor: string
   label: MessageDescriptor
   keywords?: ReadonlyArray<SettingsKeyword>
@@ -545,10 +545,4 @@ export const SETTINGS_PAGES: Record<
     ],
     settings: [],
   },
-}
-
-export function settingsPageDefinition(
-  to: SettingsNavRouteId,
-): SettingsPageDefinition {
-  return SETTINGS_PAGES[to]
 }
