@@ -4,7 +4,10 @@ import type {
   DashboardWorkload,
 } from '@calibra-facil/client-runtime'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
-import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+import type {
+  SignalTone,
+  StatusGlyph,
+} from '@calibra-facil/shared/status-vocabulary'
 
 const REQUEST_AT_RISK_DAYS = 2
 
@@ -43,6 +46,18 @@ export type RequestHealth = {
   tone: SignalTone
   label: string
   reason: string
+}
+
+const HEALTH_GLYPH: Record<SignalTone, StatusGlyph> = {
+  critical: 'failed',
+  warning: 'waiting',
+  ok: 'steady',
+  info: 'progress',
+  neutral: 'planned',
+}
+
+export function healthGlyph(tone: SignalTone): StatusGlyph {
+  return HEALTH_GLYPH[tone]
 }
 
 export function requestHealth(
