@@ -10,6 +10,7 @@
     "./accreditation": "./src/accreditation.ts",
     "./certificate-language": "./src/certificate-language.ts",
     "./decision-rule": "./src/decision-rule.ts",
+    "./clause-citations": "./src/clause-citations.ts",
     "./calendar-date": "./src/calendar-date.ts",
     "./fleet-due": "./src/fleet-due.ts",
     "./calibration-format": "./src/calibration-format.ts",
