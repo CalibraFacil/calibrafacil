@@ -12,12 +12,16 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
   user: "Identity (Better Auth). A person can belong to several organizations; the membership is `member`.",
   session:
     "Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.",
+  portal_session:
+    "Identity (Better Auth, portal surface). Only a pointer (`active_organization_id`) to the customer organization chosen at sign-in.",
   account:
     "Identity (Better Auth): credentials of a user, shared by all their memberships.",
   passkey:
     "Identity (Better Auth): credentials of a user, shared by all their memberships.",
   verification:
     "Identity (Better Auth): one-time tokens (magic links, e-mail verification) keyed by identifier.",
+  portal_verification:
+    "Identity (Better Auth, portal surface): one-time portal sign-in tokens keyed by identifier.",
   notification_preference:
     "Per-user preference (`user_id`, unique): follows the person across organizations.",
   asset_type:

@@ -62,6 +62,29 @@ export const session = pgTable(
   ],
 );
 
+export const portalSession = pgTable(
+  "portal_session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    activeOrganizationId: text("active_organization_id"),
+  },
+  (table) => [
+    index("portal_session_user_id_idx").on(table.userId),
+    index("portal_session_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
 export const account = pgTable(
   "account",
   {
@@ -108,6 +131,25 @@ export const verification = pgTable(
   (table) => [
     index("verification_identifier_idx").on(table.identifier),
     index("verification_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
+export const portalVerification = pgTable(
+  "portal_verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("portal_verification_identifier_idx").on(table.identifier),
+    index("portal_verification_expires_at_idx").on(table.expiresAt),
   ],
 );
 
@@ -498,6 +540,8 @@ export const labAccountSetupToken = pgTable(
     purpose: text("purpose").$type<LabAccountSetupTokenPurpose>().notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     consumedAt: timestamp("consumed_at"),
+    enrollmentClosedAt: timestamp("enrollment_closed_at"),
+    supersededAt: timestamp("superseded_at"),
     createdByUserId: text("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
