@@ -319,6 +319,11 @@ msgstr "{0, plural, =0 {No active service} one {{ibsCbsComplete} of # service wi
 msgid "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
 msgstr "{0, plural, =0 {None selected} one {# selected} other {# selected}}"
 
+#. placeholder {0}: unit.integrationName ?? PROVIDER_NAMES[unit.provider]
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "{0} (todas as unidades)"
+msgstr "{0} (all units)"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} of {total} customers confirmed"
@@ -1554,6 +1559,14 @@ msgstr "{name} active"
 msgid "{name} deixa de ser {fromLabel}: perde o acesso administrativo ao laboratório e passa a {toLabel}."
 msgstr "{name} stops being {fromLabel}: loses administrative access to the laboratory and becomes {toLabel}."
 
+#: apps/web/src/features/settings/integrations/unit-scope-model.ts
+msgid "{name} já envia as cobranças da unidade {unitName}. Cada unidade manda as cobranças para um único ERP: desative {name} ou escolha outra unidade."
+msgstr "{name} already receives the billing of the {unitName} unit. Each unit sends its billing to a single ERP: disable {name} or choose another unit."
+
+#: apps/web/src/features/settings/integrations/unit-scope-model.ts
+msgid "{name} já envia as cobranças de todas as unidades. Cada unidade manda as cobranças para um único ERP: desative {name} ou limite-a a uma unidade."
+msgstr "{name} already receives the billing of all units. Each unit sends its billing to a single ERP: disable {name} or limit it to one unit."
+
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{name} passa a ser {toLabel} e poderá alterar as configurações, as unidades e as funções de todo o laboratório."
 msgstr "{name} becomes {toLabel} and will be able to change the settings, units and roles of the whole laboratory."
@@ -2691,6 +2704,10 @@ msgstr "Conta Azul only takes amounts in reais. Documents in {selected} are not 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo."
 msgstr "The connected account stops syncing until the laboratory registers an application and connects again."
+
+#: apps/web/src/features/settings/integrations/unit-scope-model.ts
+msgid "A conta conectada é do CNPJ {account}, diferente do CNPJ de {units}. As cobranças dessas unidades seriam lançadas na empresa errada: conecte a conta da empresa certa ou limite esta integração à unidade desse CNPJ."
+msgstr "The connected account belongs to CNPJ {account}, which differs from the CNPJ of {units}. Those units' billing would be booked under the wrong company: connect the right company's account or limit this integration to the unit with that CNPJ."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
@@ -5220,6 +5237,14 @@ msgstr "API keys are revoked"
 msgid "As chaves que você criar aparecem aqui, com o último uso e a validade."
 msgstr "The keys you create appear here, with their last use and expiry."
 
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "As cobranças de todas as unidades vão para esta conta."
+msgstr "The billing of every unit goes to this account."
+
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "As cobranças desta unidade vão para esta conta. Use Todas as unidades só quando todas emitem pelo mesmo CNPJ."
+msgstr "This unit's billing goes to this account. Use All units only when every unit invoices under the same CNPJ."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "As cobranças emitidas podem seguir para o seu ERP sem redigitação."
 msgstr "Issued charges can go to your ERP without retyping."
@@ -5343,6 +5368,10 @@ msgstr "The method's tables, as captured."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "as unidades"
 msgstr "the units"
+
+#: apps/web/src/features/settings/integrations/unit-scope-model.ts
+msgid "As unidades desta integração têm CNPJs diferentes e este ERP não informa o CNPJ da conta conectada. Confira que todas as cobranças devem ir para a mesma empresa, ou limite a integração a uma unidade."
+msgstr "The units of this integration have different CNPJs and this ERP does not report the connected account's CNPJ. Check that all the billing belongs in the same company, or limit the integration to one unit."
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "As visitas nascem da conversão de solicitações no local do cliente."
@@ -6547,6 +6576,10 @@ msgstr "Every request, training, evaluation, suspension and renewal of this comp
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "Cada troca fica registrada no histórico da calibração."
 msgstr "Each change is recorded in the calibration's history."
+
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Cada unidade envia as cobranças para um único ERP. Uma unidade sem integração não envia nada."
+msgstr "Each unit sends its billing to a single ERP. A unit without an integration sends nothing."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
@@ -8431,7 +8464,9 @@ msgid "CNPJ"
 msgstr "CNPJ"
 
 #. placeholder {0}: formatCnpj(config.connectedCompanyCnpj)
+#. placeholder {0}: formatCnpj(unit.cnpj)
 #: apps/web/src/features/settings/integrations/omie-card.tsx
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "CNPJ {0}"
 msgstr "CNPJ {0}"
 
@@ -9671,6 +9706,10 @@ msgstr "Bank account"
 #: apps/web/src/app/shell/account-menu.tsx
 msgid "Conta de {0}"
 msgstr "{0}'s account"
+
+#: apps/web/src/features/settings/integrations-page.tsx
+msgid "Conta de ERP para outra unidade"
+msgstr "ERP account for another unit"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Conta financeira"
@@ -13728,6 +13767,10 @@ msgstr "Finance ERP"
 msgid "ERP Financeiro"
 msgstr "Financial ERP"
 
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "ERP por unidade"
+msgstr "ERP per unit"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
@@ -15738,6 +15781,10 @@ msgstr "Could not mark as resolved"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Falha ao montar prévia"
 msgstr "Could not build preview"
+
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Falha ao mudar a unidade da integração"
+msgstr "Failed to change the integration's unit"
 
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "Falha ao reenviar a alteração recusada."
@@ -18090,6 +18137,11 @@ msgstr "Linked instruments, their identifiers and the next calibration cycle."
 #: apps/web/src/features/settings/registry.ts
 msgid "integração"
 msgstr "integration"
+
+#. placeholder {0}: unitScopeLabel(name)
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Integração vale agora para {0}"
+msgstr "The integration now covers {0}"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/integrations-page.tsx
@@ -22064,6 +22116,10 @@ msgstr "NFS-e unlinked"
 msgid "NFS-e em rascunho"
 msgstr "Draft NFS-e"
 
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "NFS-e emitida no ERP"
+msgstr "NFS-e issued in the ERP"
+
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "NFS-e enviada de novo ao sistema nacional"
 msgstr "NFS-e sent to the national system again"
@@ -22071,6 +22127,10 @@ msgstr "NFS-e sent to the national system again"
 #: apps/web/src/features/nfse/forms.ts
 msgid "NFS-e nº {number}"
 msgstr "NFS-e no. {number}"
+
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "NFS-e pelo CalibraFácil"
+msgstr "NFS-e from CalibraFácil"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "NFS-e sem número"
@@ -23397,10 +23457,6 @@ msgstr "The number of this declaration belongs to another note"
 #: apps/web/src/features/nfse/forms.ts
 msgid "O número pertence a outra nota"
 msgstr "The number belongs to another note"
-
-#: apps/web/src/features/settings/integrations/omie-card.tsx
-msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
-msgstr "Omie is never active next to another financial ERP. Disable {otherActiveErpName} before connecting Omie."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O orçamento desta OS já foi decidido pelo cliente."
@@ -24731,6 +24787,18 @@ msgstr "The training assigned to this competence appears here."
 msgid "ou"
 msgstr "or"
 
+#: apps/web/src/features/settings/integrations/conta-azul-card.tsx
+msgid "Outra conta Conta Azul"
+msgstr "Another Conta Azul account"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Outra conta Omie"
+msgstr "Another Omie account"
+
+#: apps/web/src/features/settings/integrations/conta-azul-app-form.ts
+msgid "Outra integração ativa já envia as cobranças dessa unidade, então esta conta Conta Azul não foi salva. Desative a outra integração ou escolha outra unidade e conecte de novo."
+msgstr "Another active integration already receives that unit's billing, so this Conta Azul account was not saved. Disable the other integration or choose another unit, then connect again."
+
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Outras decisões"
 msgstr "Other decisions"
@@ -25201,6 +25269,10 @@ msgstr "To change the technician, use Assign on the calibration's page."
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "Para uma nota já emitida fora do sistema, no emissor nacional ou pelo contador. Informe a chave de acesso, envie o XML, ou os dois. Nada é enviado ao sistema nacional."
 msgstr "For an invoice already issued outside the system, on the national emitter or by the accountant. Enter the access key, upload the XML, or both. Nothing is sent to the national system."
+
+#: apps/web/src/features/settings/integrations-page.tsx
+msgid "Para uma unidade com outro CNPJ, conecte a conta Omie ou Conta Azul da empresa dela."
+msgstr "For a unit with another CNPJ, connect the Omie or Conta Azul account of its company."
 
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 msgid "Parada há"
@@ -30020,6 +30092,10 @@ msgstr "Without a certificate, issuance goes out unsigned"
 msgid "Sem cliente"
 msgstr "No customer"
 
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Sem CNPJ"
+msgstr "No CNPJ"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Sem códigos fiscais"
 msgstr "No tax codes"
@@ -30109,6 +30185,10 @@ msgstr "no email"
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Sem e-mail cadastrado"
 msgstr "No email on file"
+
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Sem ERP"
+msgstr "No ERP"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem erros"
@@ -31116,6 +31196,11 @@ msgstr "Only global administrators manage integrations"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
 msgstr "Only templates with complete metrological context appear here. Check back soon — the catalog grows as new templates are validated."
+
+#. placeholder {0}: integration.unitName ?? ''
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+msgid "Só as cobranças de {0} vão para esta conta; as outras unidades não enviam nada para ela."
+msgstr "Only the billing of {0} goes to this account; the other units send nothing to it."
 
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "Só as que ainda estão em aberto recebem o técnico; as demais ficam como estão. Cada troca fica registrada no histórico."
@@ -32344,6 +32429,8 @@ msgstr "All your active sessions will be ended, including this one, and you will
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 #: apps/web/src/features/reports/page.tsx
+#: apps/web/src/features/settings/integrations/unit-scope-model.ts
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "All units"
@@ -32992,6 +33079,7 @@ msgstr "branch"
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
