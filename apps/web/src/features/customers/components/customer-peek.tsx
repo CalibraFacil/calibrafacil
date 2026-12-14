@@ -11,6 +11,12 @@ import {
   PortalBadge,
 } from '@/features/customers/components/columns'
 import { customerPeekNextStep } from '@/features/customers/peek-model'
+import {
+  CountryNeededBadge,
+  customerCountryName,
+  customerNeedsCountry,
+  primaryIdentifierOf,
+} from '@/features/customers/components/customer-country'
 import { customerDetailQueryOptions } from '@/features/customers/queries'
 
 export function CustomerPeek({
@@ -32,6 +38,7 @@ export function CustomerPeek({
   const address = customer?.address
     ? [customer.address.city, customer.address.state].filter(Boolean).join('/')
     : null
+  const identifier = customer ? primaryIdentifierOf(customer) : null
 
   const relations: PeekRelation[] = customer
     ? [
@@ -64,7 +71,10 @@ export function CustomerPeek({
       icon={<Building2Icon />}
       status={
         customer ? (
-          <PortalBadge linked={Boolean(customer.authOrganizationId)} />
+          <span className="flex flex-wrap items-center gap-1.5">
+            <PortalBadge linked={Boolean(customer.authOrganizationId)} />
+            {customerNeedsCountry(customer) ? <CountryNeededBadge /> : null}
+          </span>
         ) : undefined
       }
       subtitle={customer?.tradeName ?? undefined}
@@ -87,9 +97,15 @@ export function CustomerPeek({
               { id: 'group', label: t`Grupo`, value: customer.groupName },
               { id: 'city', label: t`Cidade`, value: address },
               {
+                id: 'country',
+                label: t`País`,
+                value: customerCountryName(customer),
+                short: true,
+              },
+              {
                 id: 'tax-id',
-                label: 'CNPJ',
-                value: customer.taxId,
+                label: identifier?.label ?? 'CNPJ',
+                value: identifier?.value ?? customer.taxId,
                 mono: true,
                 short: true,
               },

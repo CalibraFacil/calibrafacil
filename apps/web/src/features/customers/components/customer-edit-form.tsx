@@ -23,32 +23,55 @@ import {
   SelectTrigger,
 } from '@calibra-facil/ui/select'
 import { FormActions } from '@calibra-facil/ui/form-actions'
-import { Spinner } from '@calibra-facil/ui/spinner'
-import { brazilPhoneMask, cepMask, cpfCnpjMask } from '@/lib/input-masks'
-import type { Address } from '@calibra-facil/shared/address'
-import { isValidCnpj, normalizeCnpj } from '@calibra-facil/shared/cnpj'
-import {
-  mergeViaCepAddress,
-  type ViaCepAddress,
-} from '@calibra-facil/shared/viacep'
-import { useViaCepLookup } from '@/lib/viacep'
-import {
-  keepOrFill,
-  useCnpjLookup,
-  type CnpjLookupResult,
-} from '@/lib/cnpj-lookup'
+import { brazilPhoneMask } from '@/lib/input-masks'
+import { keepOrFill, type CnpjLookupResult } from '@/lib/cnpj-lookup'
 import { formValuesEqual } from '@/shared/forms/form-equality'
 import { VariantSection } from '@/shared/variant-section'
-import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
+import { useLabCountry } from '@/hooks/use-lab-country'
+import { addressSectionHint } from '@/shared/country/address-labels'
 import { CertificateLanguageSelect } from '@/features/certificates/certificate-language'
 import { customerKeys } from '@/features/customers/keys'
 import { customerGroupKeys } from '@/features/customer-groups/keys'
+import {
+  parseCustomerForm,
+  type CustomerFormData,
+} from '@/features/customers/forms'
+import {
+  createCustomerPartyDraft,
+  usesBrazilianTaxIdField,
+  type CustomerPartyDraft,
+} from '@/features/customers/party-model'
+import { mergeCnpjIntoParty } from '@/features/customers/cnpj-fill'
+import {
+  CustomerAddressFields,
+  CustomerCountryFields,
+  CustomerIdentifierFields,
+  RemovedFieldsNote,
+} from '@/features/customers/components/customer-party-fields'
 
 const NO_GROUP_VALUE = 'none'
 
 export type CustomerGroupOption = { id: number; name: string }
 
 export type UpdatedCustomer = CustomerRecord
+
+type UpdateCustomerBody = Parameters<
+  typeof calibraApi.customers.update
+>[0]['body']
+
+function formDataFrom(
+  customer: CustomerDetail,
+  labCountry: string | null,
+): CustomerFormData {
+  return {
+    name: customer.name || '',
+    tradeName: customer.tradeName || '',
+    email: customer.email || '',
+    phone: customer.phone || '',
+    certificateLanguage: customer.certificateLanguage ?? null,
+    party: createCustomerPartyDraft(customer, labCountry),
+  }
+}
 
 export function CustomerEditForm({
   customer,
@@ -68,56 +91,28 @@ export function CustomerEditForm({
   variant?: 'page' | 'sheet'
 }) {
   const queryClient = useQueryClient()
-
-  const [name, setName] = useState(customer.name || '')
-  const [tradeName, setTradeName] = useState(customer.tradeName || '')
-  const [taxId, setTaxId] = useState(customer.taxId || '')
-  const [email, setEmail] = useState(customer.email || '')
-  const [phone, setPhone] = useState(customer.phone || '')
-  const [address, setAddress] = useState<Address>(customer.address || {})
-  const [certificateLanguage, setCertificateLanguage] =
-    useState<CertificateLanguage | null>(customer.certificateLanguage ?? null)
-  const [groupId, setGroupId] = useState<number | null>(
-    customer.group?.id ?? customer.groupId ?? null,
-  )
-  const [formError, setFormError] = useState<string | null>(null)
+  const { country: labCountry } = useLabCountry()
   const [initial] = useState(() => ({
-    name: customer.name || '',
-    tradeName: customer.tradeName || '',
-    taxId: customer.taxId || '',
-    email: customer.email || '',
-    phone: customer.phone || '',
-    address: customer.address || {},
-    certificateLanguage: customer.certificateLanguage ?? null,
+    form: formDataFrom(customer, labCountry),
     groupId: customer.group?.id ?? customer.groupId ?? null,
   }))
-  const isDirty = !formValuesEqual(initial, {
-    name,
-    tradeName,
-    taxId,
-    email,
-    phone,
-    address,
-    certificateLanguage,
-    groupId,
-  })
+  const [formData, setFormData] = useState<CustomerFormData>(initial.form)
+  const [groupId, setGroupId] = useState<number | null>(initial.groupId)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [identifiersError, setIdentifiersError] = useState<string | null>(null)
+  const isDirty = !formValuesEqual(
+    { form: initial.form, groupId: initial.groupId },
+    { form: formData, groupId },
+  )
+  const hadIdentifiers =
+    (customer.identifiers?.length ?? 0) > 0 || Boolean(customer.taxId)
 
   const updateMutation = useMutation({
-    mutationFn: async (data: {
-      name?: string
-      tradeName?: string
-      taxId?: string
-      email?: string
-      phone?: string
-      address?: Address
-      certificateLanguage?: CertificateLanguage | null
-      groupId?: number | null
-    }) => {
-      return calibraApi.customers.update({
+    mutationFn: async (data: UpdateCustomerBody) =>
+      calibraApi.customers.update({
         params: { id: customerId },
         body: data,
-      })
-    },
+      }),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({
         queryKey: customerKeys.detail(customerId),
@@ -132,76 +127,61 @@ export function CustomerEditForm({
       toast.error(error.message || t`Erro ao atualizar cliente`)
     },
   })
+  const isSaving = updateMutation.isPending
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
+    setIdentifiersError(null)
 
-    if (!name.trim()) {
+    if (!formData.name.trim()) {
       setFormError(t`Informe o nome ou razão social do cliente.`)
       return
     }
 
-    const hasAddressData = Object.values(address).some(
-      (v) => typeof v === 'string' && v.trim() !== '',
-    )
+    const parsed = parseCustomerForm(formData, { hadIdentifiers })
+    if (!parsed.success) {
+      const identifiers = parsed.fieldErrors.find(
+        (error) => error.field === 'identifiers',
+      )
+      if (identifiers) setIdentifiersError(identifiers.message)
+      else setFormError(parsed.message)
+      toast.error(parsed.message)
+      return
+    }
 
     updateMutation.mutate({
-      name: name.trim(),
-      tradeName: tradeName.trim() || undefined,
-      taxId: taxId.trim() || undefined,
-      email: email.trim() || undefined,
-      phone: phone.trim() || undefined,
-      address: hasAddressData ? address : undefined,
-      certificateLanguage,
+      ...parsed.data,
+      certificateLanguage: formData.certificateLanguage,
       ...(showGroupField ? { groupId } : {}),
     })
   }
 
-  const updateAddress = (field: keyof Address, value: string) => {
-    setAddress((prev) => ({ ...prev, [field]: value }))
-  }
+  const setText = (
+    field: 'name' | 'tradeName' | 'email' | 'phone',
+    value: string,
+  ) => setFormData((prev) => ({ ...prev, [field]: value }))
 
-  const handleViaCepResolved = useCallback((lookupAddress: ViaCepAddress) => {
-    setAddress((prev) => mergeViaCepAddress(prev, lookupAddress))
-  }, [])
-
-  const cepLookup = useViaCepLookup({
-    cep: address.cep || '',
-    disabled: updateMutation.isPending,
-    onResolved: handleViaCepResolved,
-  })
-
-  const isSaving = updateMutation.isPending
+  const updateParty = useCallback(
+    (update: (party: CustomerPartyDraft) => CustomerPartyDraft) => {
+      setFormData((prev) => ({ ...prev, party: update(prev.party) }))
+      setIdentifiersError(null)
+    },
+    [],
+  )
 
   const handleCnpjResolved = useCallback((result: CnpjLookupResult) => {
-    setName((prev) => keepOrFill(prev, result.name))
-    setTradeName((prev) => keepOrFill(prev, result.tradeName))
-    setEmail((prev) => keepOrFill(prev, result.email))
-    setPhone((prev) => keepOrFill(prev, result.phone))
-    setAddress((prev) => ({
+    setFormData((prev) => ({
       ...prev,
-      cep: keepOrFill(prev.cep || '', result.address.cep),
-      street: keepOrFill(prev.street || '', result.address.street),
-      number: keepOrFill(prev.number || '', result.address.number),
-      complement: keepOrFill(prev.complement || '', result.address.complement),
-      neighbourhood: keepOrFill(
-        prev.neighbourhood || '',
-        result.address.neighbourhood,
-      ),
-      city: keepOrFill(prev.city || '', result.address.city),
-      state: keepOrFill(prev.state || '', result.address.state),
+      name: keepOrFill(prev.name, result.name),
+      tradeName: keepOrFill(prev.tradeName, result.tradeName),
+      email: keepOrFill(prev.email, result.email),
+      phone: keepOrFill(prev.phone, result.phone),
+      party: mergeCnpjIntoParty(prev.party, result),
     }))
   }, [])
 
-  const cnpjLookup = useCnpjLookup({
-    cnpj: taxId,
-    disabled: isSaving,
-    onResolved: handleCnpjResolved,
-  })
-
-  const invalidCnpjHint =
-    normalizeCnpj(taxId).length === 14 && !isValidCnpj(taxId)
+  const brazilian = usesBrazilianTaxIdField(formData.party.country)
 
   return (
     <form
@@ -216,15 +196,20 @@ export function CustomerEditForm({
         description={t`Dados que identificam o cliente em propostas, ordens e certificados.`}
       >
         <FieldGroup className="gap-5">
+          <CustomerCountryFields
+            party={formData.party}
+            onChange={updateParty}
+            disabled={isSaving}
+          />
           <Field>
             <FieldLabel htmlFor="name">{t`Nome / Razão Social`}</FieldLabel>
             <Input
               id="name"
               name="name"
               autoComplete="organization"
-              value={name}
+              value={formData.name}
               onChange={(e) => {
-                setName(e.target.value)
+                setText('name', e.target.value)
                 setFormError(null)
               }}
               disabled={isSaving}
@@ -240,8 +225,8 @@ export function CustomerEditForm({
               id="tradeName"
               name="tradeName"
               autoComplete="off"
-              value={tradeName}
-              onChange={(e) => setTradeName(e.target.value)}
+              value={formData.tradeName}
+              onChange={(e) => setText('tradeName', e.target.value)}
               disabled={isSaving}
               placeholder={t`Ex.: ACME…`}
             />
@@ -250,54 +235,18 @@ export function CustomerEditForm({
             </FieldDescription>
           </Field>
 
-          <Field>
-            <FieldLabel htmlFor="taxId">CNPJ / CPF</FieldLabel>
-            <MaskedInput
-              id="taxId"
-              name="tax-id"
-              autoComplete="off"
-              maskOptions={cpfCnpjMask}
-              value={taxId}
-              onInput={(e) => {
-                const nextTaxId = e.currentTarget.value
-                setTaxId(nextTaxId)
-                cnpjLookup.lookupCnpj(nextTaxId)
-              }}
-              disabled={isSaving}
-              placeholder={t`Ex.: 00.000.000/0000-00…`}
-              spellCheck={false}
-              aria-describedby={
-                cnpjLookup.message
-                  ? 'client-info-taxId-lookup-description'
-                  : undefined
-              }
-            />
-            {invalidCnpjHint ? (
-              <FieldDescription className="text-warning-foreground">
-                {t`CNPJ inválido — verifique os dígitos. Você ainda pode salvar.`}
-              </FieldDescription>
-            ) : cnpjLookup.message ? (
-              <FieldDescription
-                id="client-info-taxId-lookup-description"
-                aria-live="polite"
-                className={
-                  cnpjLookup.status === 'not-found' ||
-                  cnpjLookup.status === 'error'
-                    ? 'text-warning-foreground'
-                    : undefined
-                }
-              >
-                {cnpjLookup.isLoading && (
-                  <Spinner className="mr-1.5 inline size-3" />
-                )}
-                {cnpjLookup.message}
-              </FieldDescription>
-            ) : (
-              <FieldDescription>
-                {t`Documento de identificação fiscal.`}
-              </FieldDescription>
-            )}
-          </Field>
+          <RemovedFieldsNote
+            party={formData.party}
+            initialCountry={initial.form.party.country}
+          />
+
+          <CustomerIdentifierFields
+            party={formData.party}
+            onChange={updateParty}
+            disabled={isSaving}
+            error={identifiersError ?? undefined}
+            onCnpjResolved={handleCnpjResolved}
+          />
         </FieldGroup>
       </VariantSection>
 
@@ -315,8 +264,8 @@ export function CustomerEditForm({
               name="email"
               type="email"
               autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={formData.email}
+              onChange={(e) => setText('email', e.target.value)}
               disabled={isSaving}
               placeholder={t`Ex.: contato@empresa.com…`}
               spellCheck={false}
@@ -325,18 +274,31 @@ export function CustomerEditForm({
 
           <Field>
             <FieldLabel htmlFor="phone">{t`Telefone`}</FieldLabel>
-            <MaskedInput
-              id="phone"
-              name="tel"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maskOptions={brazilPhoneMask}
-              value={phone}
-              onInput={(e) => setPhone(e.currentTarget.value)}
-              disabled={isSaving}
-              placeholder={t`Ex.: (11) 99999-9999…`}
-            />
+            {brazilian ? (
+              <MaskedInput
+                id="phone"
+                name="tel"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maskOptions={brazilPhoneMask}
+                value={formData.phone}
+                onInput={(e) => setText('phone', e.currentTarget.value)}
+                disabled={isSaving}
+                placeholder={t`Ex.: (11) 99999-9999…`}
+              />
+            ) : (
+              <Input
+                id="phone"
+                name="tel"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={formData.phone}
+                onChange={(e) => setText('phone', e.target.value)}
+                disabled={isSaving}
+              />
+            )}
           </Field>
           <Field className="sm:col-span-2">
             <FieldLabel htmlFor="certificateLanguage">
@@ -345,8 +307,13 @@ export function CustomerEditForm({
             <CertificateLanguageSelect
               id="certificateLanguage"
               aria-describedby="certificateLanguage-description"
-              value={certificateLanguage}
-              onChange={setCertificateLanguage}
+              value={formData.certificateLanguage}
+              onChange={(language) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  certificateLanguage: language,
+                }))
+              }
               inheritLabel={t`Padrão do laboratório`}
               disabled={isSaving}
             />
@@ -402,135 +369,17 @@ export function CustomerEditForm({
         variant={variant}
         disabled={isSaving}
         title={t`Endereço`}
-        description={t`CEP, logradouro e localização para coleta, entrega e emissão de documentos.`}
+        description={
+          brazilian
+            ? t`CEP, logradouro e localização para coleta, entrega e emissão de documentos.`
+            : addressSectionHint(formData.party.country)
+        }
       >
-        <div className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
-            <Field>
-              <FieldLabel htmlFor="cep">CEP</FieldLabel>
-              <MaskedInput
-                id="cep"
-                name="postal-code"
-                autoComplete="postal-code"
-                inputMode="numeric"
-                maskOptions={cepMask}
-                value={address.cep || ''}
-                onInput={(e) => {
-                  const nextCep = e.currentTarget.value
-                  updateAddress('cep', nextCep)
-                  cepLookup.lookupCep(nextCep)
-                }}
-                disabled={isSaving}
-                placeholder={t`Ex.: 00000-000…`}
-                aria-describedby={
-                  cepLookup.message
-                    ? 'client-info-cep-lookup-description'
-                    : undefined
-                }
-              />
-              {cepLookup.message && (
-                <FieldDescription
-                  id="client-info-cep-lookup-description"
-                  aria-live="polite"
-                  className={
-                    cepLookup.status === 'not-found' ||
-                    cepLookup.status === 'error'
-                      ? 'text-destructive'
-                      : undefined
-                  }
-                >
-                  {cepLookup.isLoading && (
-                    <Spinner className="mr-1.5 inline size-3" />
-                  )}
-                  {cepLookup.message}
-                </FieldDescription>
-              )}
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="number">{t`Número`}</FieldLabel>
-              <Input
-                id="number"
-                name="address-line2"
-                autoComplete="address-line2"
-                value={address.number || ''}
-                onChange={(e) => updateAddress('number', e.target.value)}
-                disabled={isSaving}
-                placeholder={t`Ex.: 123…`}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="complement">{t`Complemento`}</FieldLabel>
-              <Input
-                id="complement"
-                name="address-complement"
-                autoComplete="off"
-                value={address.complement || ''}
-                onChange={(e) => updateAddress('complement', e.target.value)}
-                disabled={isSaving}
-                placeholder={t`Ex.: Sala 4, bloco B…`}
-              />
-            </Field>
-          </div>
-
-          <Field>
-            <FieldLabel htmlFor="street">{t`Rua`}</FieldLabel>
-            <Input
-              id="street"
-              name="street-address"
-              autoComplete="street-address"
-              value={address.street || ''}
-              onChange={(e) => updateAddress('street', e.target.value)}
-              disabled={isSaving}
-              placeholder={t`Ex.: Rua das Calibrações…`}
-            />
-          </Field>
-
-          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
-            <Field>
-              <FieldLabel htmlFor="neighbourhood">{t`Bairro`}</FieldLabel>
-              <Input
-                id="neighbourhood"
-                name="address-level3"
-                autoComplete="address-level3"
-                value={address.neighbourhood || ''}
-                onChange={(e) => updateAddress('neighbourhood', e.target.value)}
-                disabled={isSaving}
-                placeholder={t`Ex.: Centro…`}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="city">{t`Cidade`}</FieldLabel>
-              <Input
-                id="city"
-                name="address-level2"
-                autoComplete="address-level2"
-                value={address.city || ''}
-                onChange={(e) => updateAddress('city', e.target.value)}
-                disabled={isSaving}
-                placeholder={t`Ex.: São Paulo…`}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="state">{t`Estado`}</FieldLabel>
-              <Input
-                id="state"
-                name="address-level1"
-                autoComplete="address-level1"
-                value={address.state || ''}
-                onChange={(e) =>
-                  updateAddress('state', e.target.value.toUpperCase())
-                }
-                disabled={isSaving}
-                placeholder={t`Ex.: SP…`}
-                maxLength={2}
-              />
-            </Field>
-          </div>
-        </div>
+        <CustomerAddressFields
+          party={formData.party}
+          onChange={updateParty}
+          disabled={isSaving}
+        />
       </VariantSection>
 
       <FormActions
