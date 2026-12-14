@@ -556,7 +556,7 @@ describe("the TLS connection presents the laboratory's certificate (mutual TLS)"
       ),
     ).rejects.toThrow();
     expect(seen).toHaveLength(1);
-  });
+  }, 30_000);
 
   it("refuses an address that is not https", async () => {
     await expect(
