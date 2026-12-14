@@ -1,13 +1,7 @@
-/**
- * The IBGE municipality table of the national layout (Anexo A): the codes the
- * DPS carries for the emitter, the place of service and the customer's
- * address.
- */
 import table from "../data/municipalities.json" with { type: "json" };
 
 export type Municipality = { code: string; state: string; name: string };
 
-/** Lower case, no accents, no punctuation: how two spellings of a city compare. */
 function normalizeName(value: string): string {
   return value
     .normalize("NFD")
@@ -38,12 +32,6 @@ export function findMunicipalityByCode(code: string): Municipality | null {
   return byCode.get(code) ?? null;
 }
 
-/**
- * The municipality a typed city and state name: an exact match of the name
- * (ignoring case, accents and punctuation) inside the state. Null when the
- * city is not found, the state is missing, or the name is ambiguous. It never
- * picks the nearest spelling.
- */
 export function findMunicipalityByName(
   city: string | null | undefined,
   state: string | null | undefined,

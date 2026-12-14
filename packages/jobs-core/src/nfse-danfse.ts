@@ -13,17 +13,8 @@ import {
 } from "./pdf-render.js";
 import type { Env } from "./runtime-types.js";
 
-/**
- * The DANFSe of an NFS-e, rendered here: the national API that generated it
- * was suspended on 3 August 2026 and Nota Técnica nº 008 leaves the printing
- * to the issuing software. The page is built from the authorised XML alone
- * (the note forbids printing anything the XML does not carry); the state adds
- * the "CANCELADA" / "SUBSTITUÍDA" watermark.
- */
-
 export type DanfseState = "authorized" | "canceled" | "substituted";
 
-/** The DANFSe state of a record status; null for a record that has no note. */
 export function danfseStateOf(status: string): DanfseState | null {
   if (status === "AUTHORIZED") return "authorized";
   if (status === "CANCELED") return "canceled";
@@ -31,14 +22,12 @@ export function danfseStateOf(status: string): DanfseState | null {
   return null;
 }
 
-/** The HTML of the DANFSe; null when the text is not an NFS-e. */
 export async function buildDanfseHtml(input: {
   nfseXml: string;
   state: DanfseState;
 }): Promise<string | null> {
   const fields = readDanfseFields(input.nfseXml);
   if (!fields) return null;
-  // The QR code of the public consultation (item 2.4.3 of the note).
   const qrCodeDataUrl = await QRCode.toDataURL(fields.consultUrl, {
     errorCorrectionLevel: "M",
     margin: 0,
@@ -54,10 +43,6 @@ export async function buildDanfseHtml(input: {
   );
 }
 
-/**
- * The DANFSe as a PDF (Gotenberg). Throws when the renderer is not configured
- * or fails; returns null when the text is not an NFS-e.
- */
 export async function renderDanfsePdf(
   env: Env,
   input: { nfseXml: string; state: DanfseState },
@@ -74,10 +59,6 @@ type DanfseRecord = {
   org_slug: string | null;
 };
 
-/**
- * Renders the DANFSe of a record from its stored XML and keeps the PDF beside
- * it. `skipped`: the record has no authorised XML to draw from.
- */
 export async function renderAndStoreDanfse(
   env: Env,
   session: OrgSession,
@@ -109,8 +90,6 @@ export async function renderAndStoreDanfse(
   await env.CERTIFICATES_BUCKET.put(pdfObjectKey, pdf, {
     contentType: "application/pdf",
   });
-  // Only while the record still is what was drawn: a note canceled meanwhile
-  // gets its own rendering, with the watermark.
   await session.query(
     `update nfse_document
         set pdf_object_key = $3, updated_at = now()
@@ -120,7 +99,6 @@ export async function renderAndStoreDanfse(
   return "stored";
 }
 
-/** The NFSE_DANFSE job: draws (or redraws) the DANFSe of one record. */
 export async function processNfseDanfse(
   env: Env,
   message: NfseDanfseBackgroundJobMessage,

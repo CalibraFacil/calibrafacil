@@ -23,7 +23,6 @@ describe("NFS-e record state machine", () => {
     expect(machine.targetOf("DRAFT", "send")).toBe("SENT");
     expect(machine.targetOf("SENT", "authorize")).toBe("AUTHORIZED");
     expect(machine.targetOf("SENT", "reject")).toBe("REJECTED");
-    // Never authorised without having been sent, never sent twice.
     expect(machine.canTransition("DRAFT", "authorize")).toBe(false);
     expect(machine.canTransition("SENT", "send")).toBe(false);
     expect(machine.canTransition("AUTHORIZED", "send")).toBe(false);

@@ -39,12 +39,6 @@ function isServicePlace(
   return NFSE_SERVICE_PLACES.some((place) => place === value)
 }
 
-/**
- * The first step of issuing: says whether the document's NFS-e can be
- * prepared (and every reason it cannot), then asks the two facts only a
- * person knows, where and when the service was rendered. It prepares drafts;
- * nothing is sent from here.
- */
 export function IssueNfseDialog({
   billingDocumentId,
   onPrepared,

@@ -25,15 +25,8 @@ import { requireNfseDocument } from "./documents";
 import { providerFailureToDomainError } from "./provider-errors";
 import { nfseXmlObjectKey, type NfseObjectStore } from "./storage";
 
-/**
- * The read-only import: the note of an access key, fetched from the national
- * system with the laboratory's certificate, fills in and verifies the record.
- * Nothing here changes a fiscal document; the only calls are consultations.
- */
-
 type NfseDocumentRow = typeof nfseDocument.$inferSelect;
 
-/** A record the national system can be asked about: one that has its key. */
 export async function requireImportableNfse(
   o: Pick<OrgDb, "select">,
   member: MemberData,
@@ -53,15 +46,9 @@ export type FetchedNfse = {
   environment: NfseEnvironment;
   xml: string;
   parsed: ParsedNfse;
-  /** null: the events could not be read, the state is left as it is. */
   remoteState: NfseRemoteState | null;
 };
 
-/**
- * Asks the national system for the note. A record that names its environment
- * is looked up there; one linked by its key alone is looked up in production
- * first, then in produção restrita.
- */
 export async function fetchNfseForImport(
   provider: NfseProvider,
   request: {
@@ -88,7 +75,6 @@ export async function fetchNfseForImport(
           "O sistema nacional devolveu um documento que não é a NFS-e desta chave de acesso. Nada foi alterado.",
         );
       }
-      // The same check as the link: the note is the laboratory's own.
       const emitterCnpj = normalizeCnpj(request.emitterCnpj);
       const noteEmitter = result.nfse.emitter.id;
       if (
@@ -139,10 +125,6 @@ function sameValue(left: unknown, right: unknown): boolean {
   return left === right;
 }
 
-/**
- * What the note says, as columns of the record. A value the note does not
- * carry never erases what the record has.
- */
 function fieldsFromNote(row: NfseDocumentRow, fetched: FetchedNfse) {
   const { parsed } = fetched;
   const parts = parseNfseAccessKey(parsed.accessKey);
@@ -198,7 +180,6 @@ function isImportedField(
   return IMPORTED_FIELDS.some((known) => known === field);
 }
 
-/** Stores the XML the national system returned; it is the fiscal document. */
 export async function storeImportedNfseXml(
   store: NfseObjectStore,
   org: { id: string; slug: string },
@@ -213,12 +194,6 @@ export async function storeImportedNfseXml(
   };
 }
 
-/**
- * Writes what the import found: the fields, the stored XML, the moment of the
- * verification and, when the national system says the note was canceled or
- * substituted, the status (through the machine) with its billing lines
- * released.
- */
 export async function applyNfseImport(
   ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,
@@ -269,7 +244,6 @@ export async function applyNfseImport(
       xmlObjectKey: file.xmlObjectKey,
       xmlSha256: file.xmlSha256,
       verifiedAt: now,
-      // A DANFSe drawn for another state of the note is drawn again.
       ...(status === row.status ? {} : { pdfObjectKey: null }),
     })
     .where(
@@ -288,7 +262,6 @@ export async function applyNfseImport(
   }
 
   if (status !== row.status) {
-    // A canceled or substituted note no longer holds its billing lines.
     await ctx.o
       .update(nfseDocumentLine)
       .set({ releasedAt: now })
@@ -301,8 +274,6 @@ export async function applyNfseImport(
       );
   }
 
-  // The XML is here now: its DANFSe is drawn when the record has none, or
-  // has one of another state.
   if (status !== row.status || row.pdfObjectKey === null) {
     await ctx.emit({
       type: "NFSE_DANFSE",

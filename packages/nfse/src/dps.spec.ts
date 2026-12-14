@@ -96,7 +96,6 @@ describe("DPS identity and formats", () => {
     expect(formatDpsInstant(new Date("2026-12-10T17:32:00.000Z"))).toBe(
       "2026-12-10T14:32:00-03:00",
     );
-    // Just after midnight UTC is still the previous day in Brasília.
     expect(formatDpsInstant(new Date("2026-12-11T01:00:00.000Z"))).toBe(
       "2026-12-10T22:00:00-03:00",
     );
@@ -133,13 +132,10 @@ describe("the DPS against the official schema (v1.02)", () => {
       "<opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN>",
     );
     expect(xml).toContain("<tpRetISSQN>1</tpRetISSQN>");
-    // The rate is not stated when the ISS is not retained (rule E0625).
     expect(xml).not.toContain("<pAliq>");
     expect(xml).toContain("<indTotTrib>0</indTotTrib>");
     expect(xml).toContain("<vServ>450.00</vServ>");
-    // The provider's name is never sent when it is the emitter (rule E0121).
     expect(xml).not.toMatch(/<prest>.*<xNome>.*<\/prest>/);
-    // The IBS/CBS group is not built by this version.
     expect(xml).not.toContain("<IBSCBS>");
   });
 
@@ -174,7 +170,6 @@ describe("the DPS against the official schema (v1.02)", () => {
     expect(mei).toContain("<opSimpNac>2</opSimpNac><regEspTrib>0</regEspTrib>");
     expect(mei).toContain("<CPF>52998224725</CPF>");
     expect(mei).not.toContain("<regApTribSN>");
-    // Only an ME/EPP declares the Simples rate as the approximate tax.
     expect(mei).toContain("<indTotTrib>0</indTotTrib>");
 
     const full = await expectValid(
@@ -401,7 +396,6 @@ describe("the signature of the DPS", () => {
       check(xml.replace("<vServ>450.00</vServ>", "<vServ>4.50</vServ>")),
     ).toBe(false);
     expect(check(xml.replace("<nDPS>5</nDPS>", "<nDPS>6</nDPS>"))).toBe(false);
-    // A signature value that is not this key's does not verify.
     const value =
       /<SignatureValue>([^<]+)<\/SignatureValue>/.exec(xml)?.[1] ?? "";
     const forged = Buffer.from(value, "base64");
@@ -450,8 +444,6 @@ describe("the signature of the DPS", () => {
     expect(canonical).not.toMatch(/>\s+</);
   });
 
-  // An independent XMLDSig implementation (xmlsec1, libxml2's canonicaliser)
-  // agrees with the hand-written canonical form. Runs where the tool exists.
   const hasXmlsec = spawnSync("xmlsec1", ["--version"]).status === 0;
   it.skipIf(!hasXmlsec)(
     "xmlsec1 verifies the signature (both profiles)",

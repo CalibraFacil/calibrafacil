@@ -1,10 +1,6 @@
 import { NfseProviderError } from "@calibra-facil/nfse";
 import { DomainError } from "../../../lib/domain-errors";
 
-/**
- * What a person reads when a call to the issuing service produced no business
- * answer. The service's own messages, when it sent any, go along as they came.
- */
 function providerFailureMessage(error: NfseProviderError): string {
   const said = error.messages
     .map((entry) => `${entry.code}: ${entry.message}`)
@@ -22,7 +18,6 @@ function providerFailureMessage(error: NfseProviderError): string {
   }
 }
 
-/** The HTTP error of a provider failure met inside a request. */
 export function providerFailureToDomainError(error: unknown): unknown {
   if (!(error instanceof NfseProviderError)) return error;
   if (error.failure === "credential") {

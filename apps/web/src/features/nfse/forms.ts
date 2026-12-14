@@ -23,7 +23,6 @@ import {
 } from '@calibra-facil/schemas'
 import { formatCnpj } from '@calibra-facil/shared/cnpj'
 
-/** What a person fills in to link a note issued elsewhere. */
 export type LinkNfseForm = {
   accessKey: string
   xml: File | null
@@ -38,10 +37,6 @@ export const EMPTY_LINK_FORM: LinkNfseForm = {
   pdf: null,
 }
 
-/**
- * Checks the link form before any file is read: at least the access key or
- * the XML, a key of the right shape, files within their limits.
- */
 export function validateLinkForm(form: LinkNfseForm): LinkNfseErrors {
   const errors: LinkNfseErrors = {}
   const typed = form.accessKey.trim()
@@ -59,7 +54,6 @@ export function validateLinkForm(form: LinkNfseForm): LinkNfseErrors {
   return errors
 }
 
-/** The file's bytes as base64, as the API takes them. */
 export function fileToBase64(file: File): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -72,7 +66,6 @@ export function fileToBase64(file: File): Promise<string> {
   })
 }
 
-/** The link payload; reads the chosen files. */
 export async function buildLinkPayload(
   billingDocumentId: number,
   form: LinkNfseForm,
@@ -86,7 +79,6 @@ export async function buildLinkPayload(
   }
 }
 
-/** What a warning of the link means, in the words shown after it. */
 export function linkWarningText(warning: NfseLinkWarning): string {
   switch (warning) {
     case 'customer_differs':
@@ -98,10 +90,6 @@ export function linkWarningText(warning: NfseLinkWarning): string {
   }
 }
 
-/**
- * What the import found, in one sentence: the state of the note in the
- * national system and whether the record changed.
- */
 export function importResultText(result: NfseImportResponse['result']): string {
   if (result.remoteState === 'canceled') {
     return t`O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado.`
@@ -118,19 +106,12 @@ export function importResultText(result: NfseImportResponse['result']): string {
     : changed
 }
 
-/** The 50 characters of a key in groups of four, as the DANFSe prints them. */
 export function formatAccessKey(accessKey: string): string {
   return accessKey.replace(/(.{4})(?=.)/g, '$1 ')
 }
 
-// ---------------------------------------------------------------------------
-// Issuing
-// ---------------------------------------------------------------------------
-
-/** What a person states before the drafts are prepared. Nothing is preselected. */
 export type IssueNfseForm = {
   servicePlace: NfseServicePlace | ''
-  /** `AAAA-MM-DD`, as a date input gives it. */
   competenceDate: string
 }
 
@@ -141,7 +122,6 @@ export const EMPTY_ISSUE_FORM: IssueNfseForm = {
   competenceDate: '',
 }
 
-/** `today` is the civil day (`AAAA-MM-DD`): the service cannot be in the future. */
 export function validateIssueForm(
   form: IssueNfseForm,
   today: string,
@@ -158,7 +138,6 @@ export function validateIssueForm(
   return errors
 }
 
-/** The prepare payload of a form that passed {@link validateIssueForm}. */
 export function buildPreparePayload(
   billingDocumentId: number,
   form: IssueNfseForm,
@@ -196,13 +175,11 @@ export function buildCancelPayload(
   return { reason: form.reason, text: form.text.trim() }
 }
 
-/** `AAAA-MM-DD` as `DD/MM/AAAA`. */
 function formatDay(day: string): string {
   const [year, month, date] = day.split('-')
   return year && month && date ? `${date}/${month}/${year}` : day
 }
 
-/** Basis points as a percentage with two decimals (`200` → `2,00%`). */
 export function formatBps(bps: number): string {
   return `${(bps / 100).toFixed(2).replace('.', ',')}%`
 }
@@ -220,11 +197,6 @@ export type DraftPreviewSection = {
   rows: Array<{ label: string; value: string }>
 }
 
-/**
- * The declaration of a draft as the person reads it before confirming: every
- * value that will be in the DPS, grouped as the note groups them. A value the
- * declaration leaves out is said to be left out, not hidden.
- */
 export function draftPreview(
   draft: NfseDpsDraft,
   formatMoney: (cents: number) => string,

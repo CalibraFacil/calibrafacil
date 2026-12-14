@@ -24,10 +24,6 @@ import {
   type LinkNfseForm,
 } from './forms'
 
-/**
- * Links a note issued elsewhere (the national web emitter, the accountant) to
- * a billing document: by its access key, its XML, or both.
- */
 export function LinkNfseDialog({
   billingDocumentId,
   onLinked,

@@ -36,11 +36,6 @@ function isCancelReason(
   return NFSE_CANCEL_REASONS.some((reason) => reason === value)
 }
 
-/**
- * Cancels an authorised NFS-e with a reason. Whether the note can still be
- * canceled is the municipality's rule; the national system's answer is shown
- * as it comes.
- */
 export function CancelNfseDialog({
   note,
   onCanceled,

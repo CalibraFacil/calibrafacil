@@ -20,15 +20,11 @@ import { makeFixtureCa } from "@calibra-facil/signing/testing";
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
-/** Fixtures of the NFS-e specs: an emitter CNPJ and wallet certificates. */
-
 export const NFSE_MASTER_KEY = Buffer.alloc(32, 9).toString("base64");
 export const NFSE_ENV = { SIGNING_MASTER_KEY: NFSE_MASTER_KEY };
 
-/** Valid CNPJs (check digits included) of two unrelated companies. */
 export const LAB_CNPJ = "11222333000181";
 export const OTHER_CNPJ = "45997418000153";
-/** A CPF, as an e-CPF carries it after the holder's name. */
 export const PERSON_CPF = "52998224725";
 
 const fixtureCa = makeFixtureCa();
@@ -37,13 +33,6 @@ export async function setOrganizationCnpj(orgId: string, cnpj: string | null) {
   await db.update(organization).set({ cnpj }).where(eq(organization.id, orgId));
 }
 
-/**
- * A wallet certificate of the unit, sealed as the upload route seals it:
- * ICP-Brasil-shaped, an e-CNPJ when `holderId` has 14 characters and an e-CPF
- * when it has 11. The row's `subject_cpf_cnpj` is left as the wallet's own
- * parser reads it (empty for a real certificate, whose holder is in the
- * subjectAltName).
- */
 export async function seedWalletCertificate(params: {
   orgId: string;
   unitId: number;
@@ -113,7 +102,6 @@ export async function seedWalletCertificate(params: {
   };
 }
 
-/** A complete, valid body of `PUT /api/finance/nfse/settings`. */
 export function fiscalProfileBody(overrides: Record<string, unknown> = {}) {
   return {
     municipalRegistration: "123456",
@@ -130,11 +118,6 @@ export function fiscalProfileBody(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/**
- * The unit's fiscal profile, written as the settings route leaves it: an
- * ME/EPP of the Simples Nacional in São Paulo with a valid e-CNPJ of
- * LAB_CNPJ in the wallet, in produção restrita.
- */
 export async function seedNfseFiscalProfile(
   lab: { orgId: string; unitId: number; userId: string },
   overrides: Partial<typeof nfseFiscalProfile.$inferInsert> = {},
@@ -166,11 +149,6 @@ export async function seedNfseFiscalProfile(
   return { profile, certificate };
 }
 
-/**
- * An ISSUED billing document of the lab's customer with one line per entry of
- * `lines` (description and amount; `serviceLine` attaches no job, as a quote
- * item does). Returns the document and its line ids, in order.
- */
 export async function seedIssuedBillingDocument(
   lab: { orgId: string; unitId: number; customerId: number; userId: string },
   lines: Array<{ description: string; totalCents: number }> = [
@@ -219,7 +197,6 @@ export async function seedIssuedBillingDocument(
   return { id: document.id, itemIds: items.map((item) => item.id), total };
 }
 
-/** The NFS-e fixture of @calibra-facil/nfse: emitted by LAB_CNPJ, R$ 450,00. */
 export const NFSE_FIXTURE_ACCESS_KEY =
   "3550308221122233300018100000000000122612000015A7K3";
 
@@ -233,7 +210,6 @@ export function nfseFixtureXml(): string {
   );
 }
 
-/** An in-memory stand-in for the NFS-e object store. */
 export function memoryNfseStore() {
   const objects = new Map<string, Uint8Array>();
   return {

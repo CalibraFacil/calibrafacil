@@ -1,13 +1,3 @@
-/**
- * Reads an authorised NFS-e (the XML the national system returns, or the file
- * a laboratory downloaded from the national portal) into the fields the
- * product keeps. Layout: `NFSe_v1.0x.xsd` / `TCInfNFSe` of the official
- * schema package.
- *
- * It reads, it does not validate: the XML is not checked against the XSD and
- * its signature (the issuing system's) is not verified. A note that matters
- * is confirmed against the national system by its access key (the import).
- */
 import { XMLParser } from "fast-xml-parser";
 import { isRecord } from "@calibra-facil/shared/record";
 import { isNfseAccessKey } from "./access-key";
@@ -15,29 +5,23 @@ import { decimalToCents } from "./money";
 
 export const NFSE_NAMESPACE = "http://www.sped.fazenda.gov.br/nfse";
 
-/** A fiscal XML is a few kilobytes; anything near this is not one. */
 export const NFSE_XML_MAX_BYTES = 512 * 1024;
 
 export type ParsedNfse = {
   layoutVersion: string | null;
   accessKey: string;
   nfseNumber: string;
-  /** `cStat` of the NFS-e as generated. */
   statusCode: string | null;
-  /** When the national system (or the municipality) processed it. */
   processedAt: string | null;
-  /** 1: a municipality's own system; 2: Sefin Nacional. */
   generatingEnvironment: string | null;
   emitter: { id: string | null; name: string | null };
   customer: { id: string | null; name: string | null };
   dps: {
     id: string | null;
-    /** 1: production; 2: homologação (produção restrita). */
     environment: string | null;
     series: string | null;
     number: string | null;
     issuedAt: string | null;
-    /** `AAAA-MM-DD`. */
     competenceDate: string | null;
     nationalTaxCode: string | null;
     description: string | null;
@@ -65,7 +49,6 @@ export type NfseXmlResult =
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
-  // Every value stays text: codes keep their left zeros, amounts their digits.
   parseTagValue: false,
   parseAttributeValue: false,
   removeNSPrefix: true,
@@ -82,21 +65,14 @@ function at(node: unknown, ...path: string[]): unknown {
   return current;
 }
 
-/** The trimmed text of the element at `path` under `node`, or null. */
 export function xmlText(node: unknown, ...path: string[]): string | null {
   return text(node, ...path);
 }
 
-/** The element at `path` under `node` (undefined when it is not there). */
 export function xmlNode(node: unknown, ...path: string[]): unknown {
   return at(node, ...path);
 }
 
-/**
- * The `infNFSe` and `infDPS` elements of an NFS-e XML, for readers that need
- * more of the note than {@link parseNfseXml} keeps (the DANFSe). Null when the
- * text is not an NFS-e; the same refusals as the parser apply.
- */
 export function readNfseElements(
   xml: string,
 ): { info: Record<string, unknown>; dps: unknown } | null {
@@ -118,13 +94,10 @@ function personId(node: unknown): string | null {
   return text(node, "CNPJ") ?? text(node, "CPF") ?? text(node, "NIF");
 }
 
-/** Parses the text of an NFS-e XML. Never throws on bad input. */
 export function parseNfseXml(xml: string): NfseXmlResult {
   if (Buffer.byteLength(xml, "utf8") > NFSE_XML_MAX_BYTES) {
     return { ok: false, reason: "too_large" };
   }
-  // A fiscal XML never carries a document type; refusing one closes the
-  // entity-expansion tricks before the parser sees them.
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) {
     return { ok: false, reason: "has_doctype" };
   }

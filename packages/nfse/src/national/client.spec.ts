@@ -38,7 +38,6 @@ const identity = {
   chainPems: [],
 };
 
-/** A provider whose transport answers from a script and records what it was asked. */
 function scripted(
   answers: Array<NationalResponse | Error>,
   baseUrls?: Record<string, string>,
@@ -97,7 +96,6 @@ describe("the wire format (see wire.ts for what is official)", () => {
     expect(
       readRemoteState(JSON.parse(fixture("eventos-substituicao.json"))),
     ).toBe("substituted");
-    // A customer's confirmation is an event too, and changes nothing.
     expect(
       readRemoteState(JSON.parse(fixture("eventos-manifestacao.json"))),
     ).toBe("authorized");
@@ -186,7 +184,6 @@ describe("consulting a note by access key", () => {
       [{ status: 503, body: "" }, "unavailable", true],
       [{ status: 429, body: "" }, "unavailable", true],
       [{ status: 400, body: "{}" }, "unexpected_response", false],
-      // A 200 that carries no note is not a note.
       [
         { status: 200, body: JSON.stringify({ ok: true }) },
         "unexpected_response",
@@ -206,7 +203,6 @@ describe("consulting a note by access key", () => {
       expect(error.failure).toBe(failure);
       expect(error.retryable).toBe(retryable);
     }
-    // The system's own message reaches the error text.
     const { provider } = scripted([
       {
         status: 403,
@@ -282,14 +278,12 @@ describe("transmitting a DPS", () => {
 
   it("an answer it does not understand is never read as a refusal or as a note", async () => {
     const cases: Array<[NationalResponse | Error, string, boolean]> = [
-      // A 4xx that names no rule.
       [{ status: 400, body: "{}" }, "unexpected_response", false],
       [
         { status: 422, body: "<html>Bad Request</html>" },
         "unexpected_response",
         false,
       ],
-      // A 4xx with a text but no code.
       [
         {
           status: 400,
@@ -298,7 +292,6 @@ describe("transmitting a DPS", () => {
         "unexpected_response",
         false,
       ],
-      // A success without a note.
       [
         { status: 201, body: JSON.stringify({ chaveAcesso: KEY }) },
         "unexpected_response",
@@ -339,7 +332,6 @@ describe("transmitting a DPS", () => {
     expect(
       await provider.findByDpsId({ environment: "production", dpsId: DPS_ID }),
     ).toEqual({ kind: "not_found" });
-    // A success without the key is not an answer.
     await expect(
       provider.findByDpsId({ environment: "production", dpsId: DPS_ID }),
     ).rejects.toMatchObject({ failure: "unexpected_response" });
@@ -459,7 +451,6 @@ describe("the TLS connection presents the laboratory's certificate (mutual TLS)"
     });
     const credential = openNfseCredential(lab.p12, "secret");
 
-    // The server's own certificate, issued by the same fixture CA.
     const keys = forge.pki.rsa.generateKeyPair(2048);
     const serverCert = forge.pki.createCertificate();
     serverCert.publicKey = keys.publicKey;
@@ -501,7 +492,6 @@ describe("the TLS connection presents the laboratory's certificate (mutual TLS)"
     }
     const port = address.port;
 
-    // The fixture root is not a public CA: this transport trusts it alone.
     const transport = createHttpsTransport({ trustedRootsPem: ca.pem });
     const response = await transport(
       {
@@ -514,7 +504,6 @@ describe("the TLS connection presents the laboratory's certificate (mutual TLS)"
     expect(response.status).toBe(200);
     expect(seen).toEqual([lab.subjectCn]);
 
-    // The same request with no identity never reaches the handler.
     await expect(
       transport(
         {

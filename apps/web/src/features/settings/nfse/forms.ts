@@ -20,28 +20,17 @@ import {
 } from '@calibra-facil/shared/number-input'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 
-/**
- * The NFS-e settings forms: what a person types, and the payload the API takes.
- *
- * A fiscal choice has no preselected value here. The Simples Nacional
- * situation and the retention rule start empty and must be chosen: the lab's
- * accountant decides them, the form never does.
- */
-
 export type NfseProfileForm = {
   municipalRegistration: string
   municipalityCode: string
   simplesOption: NfseSimplesOption | ''
   simplesTaxRegime: NfseSimplesTaxRegime | ''
   specialTaxRegime: NfseSpecialTaxRegime
-  /** The certificate id as text; empty for none. */
   signingCertificateId: string
   environment: NfseEnvironment
   dpsSeries: string
   nextDpsNumber: string
-  /** A percentage as typed ("16,5"); empty declares none. */
   approximateTaxPercent: string
-  /** The service id as text; empty for none. */
   fallbackServiceId: string
 }
 
@@ -51,15 +40,10 @@ export type ParsedForm<TForm, TPayload> =
   | { ok: true; payload: TPayload }
   | { ok: false; errors: FormErrors<TForm> }
 
-/** Basis points as an editable percentage in the active locale. */
 function percentText(bps: number | null): string {
   return bps === null ? '' : formatNumberInput(bps / 100)
 }
 
-/**
- * A typed percentage as basis points; `null` for an empty field, `undefined`
- * for text that is not a number.
- */
 function percentToBps(text: string): number | null | undefined {
   if (text.trim() === '') return null
   const value = parseNumberInput(text)
@@ -114,10 +98,6 @@ function profileField(path: PropertyKey | undefined) {
   return PROFILE_FIELDS.find((field) => field === path)
 }
 
-/**
- * The profile payload, or the errors of each field. `confirmProduction` is
- * set by the confirmation dialog, never by the form itself.
- */
 export function parseProfileForm(
   form: NfseProfileForm,
   options: { confirmProduction: boolean },
@@ -168,7 +148,6 @@ export function parseProfileForm(
   return { ok: true, payload: parsed.data }
 }
 
-/** Whether saving `form` moves the unit from another environment to production. */
 export function movesToProduction(
   form: NfseProfileForm,
   saved: NfseFiscalProfile | null,
@@ -178,15 +157,10 @@ export function movesToProduction(
   )
 }
 
-// ---------------------------------------------------------------------------
-// Fiscal codes of a service
-// ---------------------------------------------------------------------------
-
 export type ServiceCodeForm = {
   nationalTaxCode: string
   municipalTaxCode: string
   nbsCode: string
-  /** A percentage as typed ("2,5"); empty when the note shows no ISS rate. */
   issRatePercent: string
   issRetention: NfseIssRetention | ''
 }
@@ -251,21 +225,18 @@ export function parseServiceCodeForm(
   return { ok: true, payload: parsed.data }
 }
 
-/** `170901` as the LC 116 list writes it: `17.09.01`. */
 export function formatNationalTaxCode(code: string): string {
   return /^\d{6}$/.test(code)
     ? `${code.slice(0, 2)}.${code.slice(2, 4)}.${code.slice(4)}`
     : code
 }
 
-/** `114044200` as the NBS writes it: `1.1404.42.00`. */
 export function formatNbsCode(code: string): string {
   return /^\d{9}$/.test(code)
     ? `${code.slice(0, 1)}.${code.slice(1, 5)}.${code.slice(5, 7)}.${code.slice(7)}`
     : code
 }
 
-/** Basis points as a percentage for display ("2,5%"). */
 export function formatRateBps(bps: number): string {
   return `${formatNumberInput(bps / 100)}%`
 }

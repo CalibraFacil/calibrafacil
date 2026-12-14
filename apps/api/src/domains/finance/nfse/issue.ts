@@ -49,22 +49,6 @@ import {
 } from "./documents";
 import { loadNfseSettings, type NfseSettingsView } from "./fiscal-settings";
 
-/**
- * Issuing the laboratory's own NFS-e, with a person confirming each note:
- *
- *   prepare  builds the drafts of a billing document (one per fiscal code).
- *            A draft is the declaration as it will be sent, minus its number
- *            and its issue instant. Nothing leaves the server.
- *   confirm  a person read one draft and confirmed it: the declaration takes
- *            the unit's next DPS number, is signed, stored on the record and
- *            queued. From here the same signed document is all that is ever
- *            transmitted for this record.
- *   resend   queues that same document again for a record still waiting.
- *
- * There is no path from a billing document to the national system that does
- * not go through `confirm`: this version has no automatic issuance.
- */
-
 export type IssueBlocker = { code: string; message: string };
 
 type IssueLine = {
@@ -102,7 +86,6 @@ function textOrNull(value: string | null | undefined): string | null {
   return text === "" ? null : text;
 }
 
-/** Everything the issue of a billing document's NFS-e reads, in one place. */
 async function loadIssueContext(
   o: OrgDb,
   member: MemberData,
@@ -113,8 +96,6 @@ async function loadIssueContext(
   requireIssuedBillingDocument(document);
   const settings = await loadNfseSettings(o, organizationId, document.unitId);
 
-  // A line's service is the one its calibration was sold as (the commercial
-  // snapshot), else the job's; a line typed by hand has none.
   const items = await o
     .select({
       id: billingDocumentItem.id,
@@ -221,8 +202,6 @@ async function loadIssueContext(
       totalCents: item.totalCents,
       isMaterial: item.materialId !== null,
       held: held.has(item.id),
-      // The service's own codes; a line without a catalog service takes the
-      // codes of the service the unit named as its standard, if it named one.
       codes:
         serviceId === null || serviceId === undefined
           ? fallbackCodes
@@ -260,8 +239,6 @@ async function loadIssueContext(
         number: textOrNull(billed?.address?.number),
         complement: textOrNull(billed?.address?.complement),
         neighbourhood: textOrNull(billed?.address?.neighbourhood),
-        // The IBGE code the layout wants: only an exact match of the city
-        // inside its state, never the nearest spelling.
         municipality: findMunicipalityByName(
           billed?.address?.city,
           billed?.address?.state,
@@ -287,8 +264,6 @@ function draftAddress(
     !address.number ||
     !address.neighbourhood
   ) {
-    // An address the layout cannot carry whole is left out (it is optional
-    // unless the ISS is retained, which the DPS check then reports).
     return null;
   }
   return {
@@ -308,12 +283,6 @@ type Evaluation = {
   drafts: Array<{ note: PlannedNfse; draft: NfseDpsDraft }>;
 };
 
-/**
- * Whether the document's notes can be prepared, and the drafts when they can.
- * `input` is what the person states (place and day of the service); without
- * it only what does not depend on it is checked, which is what the screen
- * shows before asking.
- */
 function evaluateIssue(
   context: IssueContext,
   input: Pick<PrepareNfseInput, "servicePlace" | "competenceDate"> | null,
@@ -436,8 +405,6 @@ function evaluateIssue(
           },
           approximateTaxBps: profile.approximateTaxBps,
         };
-        // The same checks the builder runs, with a stand-in number: the real
-        // one is taken when the person confirms.
         const problems = findDpsProblems(
           dpsInputFromDraft(draft, {
             issuedAt: now,
@@ -460,7 +427,6 @@ function evaluateIssue(
   return { environment, blockers, drafts: blockers.length > 0 ? [] : drafts };
 }
 
-/** The builder's input: a draft plus what it gets when confirmed. */
 function dpsInputFromDraft(
   draft: NfseDpsDraft,
   assigned: { issuedAt: Date; series: number; number: number },
@@ -488,7 +454,6 @@ function cannotIssue(blockers: IssueBlocker[]) {
   );
 }
 
-/** What the screen shows before it asks anything. */
 export async function checkNfseIssue(
   o: OrgDb,
   member: MemberData,
@@ -509,11 +474,6 @@ export async function checkNfseIssue(
   };
 }
 
-/**
- * Prepares the drafts: one record per fiscal code, each holding its billing
- * lines. The unique index on a live billing line is what refuses a second
- * draft, a concurrent one included.
- */
 export async function prepareNfseDrafts(
   ctx: Pick<OrgContext, "o" | "org" | "actor">,
   member: MemberData,
@@ -639,14 +599,6 @@ async function lockRecord(
   return row;
 }
 
-/**
- * The person confirmed the draft. In ONE transaction: the unit's DPS counter
- * is locked and advanced, the declaration is built with that number, signed,
- * stored on the record, the record moves DRAFT → SENT (compare-and-set) and
- * its transmission is queued. Either all of it commits or none does, so a
- * number is never spent on a record that was not sent, and a record never
- * waits without its job.
- */
 export async function confirmNfseDraft(
   ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,
@@ -677,7 +629,6 @@ export async function confirmNfseDraft(
   );
   requireIssuedBillingDocument(document);
 
-  // The counter of (unit, series): locked until this transaction ends.
   const [profile] = await ctx.o
     .select()
     .from(nfseFiscalProfile)
@@ -695,7 +646,6 @@ export async function confirmNfseDraft(
       "As configurações da NFS-e desta unidade não existem mais.",
     );
   }
-  // The draft was shown for one environment; it is sent only there.
   if (profile.environment !== draft.environment) {
     throw conflict(
       "nfse_draft_stale",
@@ -723,8 +673,6 @@ export async function confirmNfseDraft(
     );
   }
   const signed = buildSignedDps(dpsInput, credential);
-  // What is stored is what will be transmitted, every time: it is checked
-  // once, here, before it can be.
   if (!verifyDpsSignature(signed.xml)) {
     throw new Error("The signed DPS does not verify against its certificate");
   }
@@ -796,12 +744,6 @@ export async function confirmNfseDraft(
   return toNfseDocumentDto(sent, await linesOfRecord(ctx.o, ctx.org, row.id));
 }
 
-/**
- * Queues the transmission of a record still waiting on the national system
- * (the queue gave up, or the certificate was refused and has been replaced).
- * The job sends the stored document again; whatever the earlier attempts did,
- * the national system holds at most one note for that DPS identity.
- */
 export async function resendNfse(
   ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,

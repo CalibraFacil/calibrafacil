@@ -2,7 +2,6 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { calibraApi } from '@/utils/api'
 
-/** Query keys and options of the NFS-e settings. */
 export const nfseSettingsKeys = {
   all: ['nfse'] as const,
   settings: (unitId: string | number | null | undefined) =>

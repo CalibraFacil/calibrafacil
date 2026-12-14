@@ -39,13 +39,6 @@ import {
   type NfseObjectStore,
 } from "./storage";
 
-/**
- * The laboratory's NFS-e records: reading them, linking a note issued
- * elsewhere and removing a record that never was a fiscal fact of this system
- * (a linked note, a draft).
- */
-
-/** The public consultation page of the national portal, by access key. */
 const CONSULT_URL = "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
 
 type NfseDocumentRow = typeof nfseDocument.$inferSelect;
@@ -79,13 +72,11 @@ export function toNfseDocumentDto(
     rejections: row.rejections ?? [],
     cancelReason: row.cancelReason,
     canceledAt: row.canceledAt,
-    // A test note is not on the public consultation page.
     consultUrl:
       row.accessKey && row.environment === "production"
         ? `${CONSULT_URL}${row.accessKey}`
         : null,
     lines,
-    // Only a draft shows its declaration; once sent, the signed DPS is it.
     draft: row.status === "DRAFT" ? draftOf(row.dpsDraft) : null,
     sendAttempts: row.sendAttempts,
     lastError: row.status === "SENT" ? row.lastError : null,
@@ -132,7 +123,6 @@ async function linesOf(
   return byDocument;
 }
 
-/** The NFS-e records of a billing document, newest first. */
 export async function listNfseOfBillingDocument(
   o: OrgDb,
   member: MemberData,
@@ -157,7 +147,6 @@ export async function listNfseOfBillingDocument(
   return rows.map((row) => toNfseDocumentDto(row, lines.get(row.id) ?? []));
 }
 
-/** One record of the laboratory inside the caller's unit scope, or 404 / 403. */
 export async function requireNfseDocument(
   o: Pick<OrgDb, "select">,
   member: MemberData,
@@ -209,7 +198,6 @@ function billingDocumentMayCarryNfse(status: BillingDocumentStatus): boolean {
   return ISSUED_BILLING_DOCUMENT_STATUSES.some((issued) => issued === status);
 }
 
-/** A billing document a fiscal note may be attached to: issued, not a draft, not void. */
 export function requireIssuedBillingDocument(document: {
   status: BillingDocumentStatus;
 }) {
@@ -231,13 +219,6 @@ export type PreparedNfseLink = {
   warnings: NfseLinkWarning[];
 };
 
-/**
- * Checks a link request against the billing document and reads the note: the
- * access key is well formed, the XML (when sent) is an NFS-e that carries the
- * same key, and the note is the laboratory's own (the CNPJ root in the key is
- * the emitter's). What differs from the billing document without making the
- * link wrong (another customer id, another amount) comes back as warnings.
- */
 export async function prepareNfseLink(
   o: OrgDb,
   member: MemberData,
@@ -281,7 +262,6 @@ export async function prepareNfseLink(
     );
   }
 
-  // The note must be this laboratory's: the key names the emitter.
   const emitter = await loadNfseEmitter(
     o,
     member.organizationId,
@@ -326,8 +306,6 @@ export async function prepareNfseLink(
       warnings.push("amount_differs");
     }
   }
-  // Until it is imported from the national system, a linked note is what the
-  // person says it is.
   warnings.push("not_verified");
 
   return {
@@ -358,12 +336,6 @@ function intOrNull(value: string | null | undefined): number | null {
   return value && Number.isSafeInteger(number) ? number : null;
 }
 
-/**
- * Stores the files and writes the linked record. The files go first (a
- * remote call never runs inside the transaction); a failed write leaves at
- * most an object nobody points at, which the next link of the same key
- * overwrites.
- */
 export async function storeLinkedNfseFiles(
   store: NfseObjectStore | null,
   org: { id: string; slug: string },
@@ -455,7 +427,6 @@ export async function insertLinkedNfse(
     },
     performedBy: ctx.actor.userId,
   });
-  // Linked with its XML and no PDF of its own: the DANFSe is drawn from it.
   if (files.xmlObjectKey && !files.pdfObjectKey) {
     await ctx.emit({
       type: "NFSE_DANFSE",
@@ -467,12 +438,6 @@ export async function insertLinkedNfse(
   return row;
 }
 
-/**
- * Removes a record that is not a fiscal fact of this system: a linked note
- * (the note itself is untouched, wherever it was issued) or a draft that was
- * never sent. Anything sent or authorised here is refused. Returns the object
- * keys to delete after the commit.
- */
 export async function removeNfseRecord(
   ctx: Pick<OrgContext, "o" | "org" | "actor">,
   member: MemberData,
@@ -489,10 +454,6 @@ export async function removeNfseRecord(
   if (!row) throw notFound("nfse_document_not_found", "NFS-e não encontrada");
   requireDocumentInUnitScope(member, row.unitId);
 
-  // A note of produção restrita has no fiscal value: once the national test
-  // system answered (or refused) it, its record can go, which frees the
-  // billing lines for the real note. One still being sent stays until it
-  // settles, so no answer arrives for a record that is gone.
   const isSettledTestNote =
     row.environment === "restricted_production" && row.status !== "SENT";
   const removable =
@@ -536,7 +497,6 @@ export async function removeNfseRecord(
   );
 }
 
-/** Whether a billing document has a live linked note (issued elsewhere). */
 export async function hasLiveLinkedNfse(
   o: Pick<OrgDb, "select">,
   organizationId: string,
@@ -558,10 +518,6 @@ export async function hasLiveLinkedNfse(
   return Boolean(row);
 }
 
-/**
- * Queues the drawing of a record's DANFSe from its stored XML. The PDF it
- * has, if any, is dropped first, so the next one is of the note as it is now.
- */
 export async function requestNfseDanfse(
   ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,

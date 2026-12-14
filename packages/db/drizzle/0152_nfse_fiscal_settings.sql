@@ -1,19 +1,3 @@
--- NFS-e, step 1: the laboratory's fiscal settings.
---
--- nfse_fiscal_profile: what a unit declares on every DPS it issues (municipality, inscrição
--- municipal, Simples Nacional situation and regime, the wallet certificate that signs and
--- transmits, the environment, the DPS series and counter). One row per unit. The environment
--- defaults to produção restrita (the national test environment); production is an explicit,
--- recorded switch (production_enabled_at / production_enabled_by).
---
--- service_fiscal_code: the accountant's codes of one catalog service (código de tributação
--- nacional, complementary municipal code, NBS, ISS rate, retention rule). One row per service;
--- a service without a row cannot be invoiced. Nothing is backfilled: the software never
--- guesses a fiscal code.
---
--- Both are mutable settings, not evidence: their changes are recorded in financial_audit_log.
---
--- Idempotent.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "nfse_fiscal_profile" (
@@ -68,7 +52,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "service_fiscal_code_service_uidx"
 CREATE INDEX IF NOT EXISTS "service_fiscal_code_org_idx"
   ON "service_fiscal_code" USING btree ("organization_id");
 --> statement-breakpoint
--- Row-level security: the generated block now carries nfse_fiscal_profile and service_fiscal_code (mutable settings, so not evidence tables), after the role statement and the evidence grants.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'calibra_app') THEN

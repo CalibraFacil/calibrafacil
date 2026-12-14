@@ -1,35 +1,6 @@
 /** @jsxImportSource react */
 import type { ReactNode } from "react";
 
-/**
- * DANFSe: Documento Auxiliar da NFS-e, the standard model of Nota Técnica
- * nº 008 v1.03 (SE/CGNFS-e, 2 December 2026), Anexo I. Rendered to PDF via
- * Gotenberg, one A4 page, portrait.
- *
- * What the note fixes, and this template follows:
- *   - one page; margins of 0,15 to 0,20 cm; a page border of 1 pt and block
- *     dividers of 0,5 pt; light grey (5%) behind the header, the block titles
- *     and the fields "Emitente da NFS-e" and "Valor Líquido da NFS-e +
- *     IBS/CBS" (items 2.2.1 to 2.2.3);
- *   - Arial for titles and labels, Microsoft Sans Serif for contents, solid
- *     black: block titles 7 pt bold upper case, field labels 6 pt bold,
- *     contents 7 pt (the labels of the identification block 7 pt bold upper
- *     case) (item 2.4);
- *   - the header: the NFS-e logo, "DANFSe v2.1" and "Documento Auxiliar da
- *     NFS-e" (9 pt bold), the emitter's municipality and the two
- *     environments; "NFS-e SEM VALIDADE JURÍDICA" in red for a test note
- *     (item 2.4.3);
- *   - the QR code of the public consultation, at least 1,52 cm, with its
- *     three-line caption (item 2.4.3);
- *   - the suppressions the note allows (item 2.3) and their fixed sentences;
- *   - the "CANCELADA" / "SUBSTITUÍDA" watermark, diagonal, at least 50 pt,
- *     Arial, grey K35 (item 2.5).
- *
- * Every value is given already formatted by the reader of the NFS-e XML
- * (`readDanfseFields`, @calibra-facil/nfse): nothing is printed that the note
- * does not carry. The optional receipt stub (canhoto) is not printed.
- */
-
 export type DanfsePartyData = {
   taxId: string;
   municipalRegistration: string;
@@ -135,11 +106,8 @@ export type DanfseDocumentData = {
 
 export type DanfseProps = {
   data: DanfseDocumentData;
-  /** What happened to the note after it was authorised: its watermark. */
   state?: "authorized" | "canceled" | "substituted";
-  /** The QR code of the public consultation, as an SVG or image data URL. */
   qrCodeDataUrl: string;
-  /** The official NFS-e logo (item 2.4.3), as a data URL. */
   logoDataUrl: string;
 };
 
@@ -210,7 +178,6 @@ function BlockTitle({ children }: { children: ReactNode }) {
   return <div className="cell shade block-title">{children}</div>;
 }
 
-/** The three lines every identified participant has. */
 function PartyRows({
   title,
   party,
@@ -247,7 +214,6 @@ function PartyRows({
   );
 }
 
-/** Whether any field of a line the note lets out when empty has data. */
 function hasData(...values: string[]): boolean {
   return values.some((value) => value !== EMPTY);
 }
@@ -264,8 +230,6 @@ export function DanfseHtml({
   const municipal = data.municipalTax;
   const federal = data.federalTax;
   const simples = data.simplesNacional;
-  // The second line of the Simples Nacional block may be left out when none
-  // of its fields has data (note 6).
   const simplesHasRates = hasData(
     simples.ibsRate,
     simples.ibsAmount,
@@ -410,7 +374,6 @@ export function DanfseHtml({
             </Field>
           </div>
           <div className="row">
-            {/* The note prints this description without a label. */}
             <div className="cell span-4" style={{ minHeight: "3.8mm" }}>
               <div className="value">{service.taxCodeDescription}</div>
             </div>
@@ -436,7 +399,6 @@ export function DanfseHtml({
                   {municipal.specialRegime}
                 </Field>
               </div>
-              {/* Lines the note lets out when none of their fields has data (note 6). */}
               {hasData(
                 municipal.immunity,
                 municipal.suspension,

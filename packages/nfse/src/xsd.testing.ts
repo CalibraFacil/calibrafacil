@@ -1,7 +1,3 @@
-/**
- * Test helper: validates an XML document against the vendored official XSD
- * (`schemas/v1.02`). Used by the specs only.
- */
 import { readFileSync } from "node:fs";
 import { validateXML } from "xmllint-wasm";
 

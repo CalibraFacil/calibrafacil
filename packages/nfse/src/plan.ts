@@ -1,27 +1,5 @@
-/**
- * From the lines of a billing document to the NFS-e that cover them.
- *
- * The national layout carries ONE service code per declaration (`cServ`), so
- * a billing document whose lines have different fiscal codes becomes one note
- * per code: the lines are split, never merged under a code that is not
- * theirs. Refusing mixed documents would force a laboratory to bill a
- * calibration and an adjustment apart only to please the software; splitting
- * is what the layout itself asks, and each note is previewed and confirmed
- * on its own.
- *
- * What is refused, because deciding it is the accountant's and not the
- * software's:
- *   - a line without fiscal codes (its service has none and the unit names
- *     no fallback service): the software never guesses a code;
- *   - a material line (a part sold with the service): whether it enters the
- *     service's tax base or goes on a goods invoice (NF-e, ICMS) is a fiscal
- *     decision;
- *   - a document-level discount over lines of different codes: the layout
- *     has one discount per note and nothing says which note it belongs to.
- */
 import type { NfseIssRetention } from "@calibra-facil/schemas";
 
-/** The fiscal codes of a service, as the laboratory's accountant set them. */
 export type NfseServiceCodes = {
   nationalTaxCode: string;
   municipalTaxCode: string | null;
@@ -35,11 +13,8 @@ export type NfseBillingLine = {
   description: string;
   quantity: number;
   totalCents: number;
-  /** A part or material sold with the service. */
   isMaterial: boolean;
-  /** A live note (draft, sent or authorised) already covers the line. */
   held: boolean;
-  /** The codes of the line's service, or of the unit's fallback service. */
   codes: NfseServiceCodes | null;
 };
 
@@ -55,11 +30,9 @@ export type NfsePlanBlockerCode = (typeof NFSE_PLAN_BLOCKERS)[number];
 export type NfsePlanBlocker = {
   code: NfsePlanBlockerCode;
   message: string;
-  /** The billing lines the blocker is about. */
   itemIds: number[];
 };
 
-/** What each blocker means, in the words shown to the person (pt-BR). */
 export const NFSE_PLAN_BLOCKER_MESSAGES: Record<NfsePlanBlockerCode, string> = {
   nothing_to_invoice:
     "Todas as linhas deste documento já têm NFS-e (em rascunho, enviada ou autorizada).",
@@ -76,11 +49,8 @@ export const NFSE_PLAN_BLOCKER_MESSAGES: Record<NfsePlanBlockerCode, string> = {
 export type PlannedNfse = {
   codes: NfseServiceCodes;
   lines: Array<{ itemId: number; description: string; amountCents: number }>;
-  /** `vServ`: the sum of the lines. */
   serviceCents: number;
-  /** `vDescIncond`: the document's discount, when one note covers it all. */
   unconditionalDiscountCents: number;
-  /** `xDescServ`: the lines, in the order of the document. */
   description: string;
 };
 
@@ -114,15 +84,9 @@ function blocker(
   };
 }
 
-/**
- * The notes a billing document needs, one per fiscal code among the lines
- * that no live note covers yet, or every reason none can be prepared.
- */
 export function planNfse(input: {
   lines: NfseBillingLine[];
-  /** The discount of the billing document as a whole. */
   documentDiscountCents: number;
-  /** A document reference appended to each description ("Ref. FAT-12"). */
   reference?: string | null;
 }): NfsePlan {
   const open = input.lines.filter((line) => !line.held);
@@ -152,8 +116,6 @@ export function planNfse(input: {
   }
 
   const discount = Math.max(0, input.documentDiscountCents);
-  // A discount is the document's: it can only be stated when one note covers
-  // every line of the document (none held by an earlier note, one code).
   const coversWholeDocument =
     groups.size === 1 && open.length === input.lines.length;
   if (discount > 0 && !coversWholeDocument && groups.size > 0) {

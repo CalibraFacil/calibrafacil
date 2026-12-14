@@ -1,19 +1,3 @@
-/**
- * nfse-issue.int.spec.ts — issuing the laboratory's own NFS-e with a person
- * confirming each note, against the real database as `calibra_app`. The
- * issuing service is a fake (no request leaves the process); the certificate
- * is a real PKCS#12 sealed in the wallet, opened by the routes, and the DPS it
- * signs is validated against the official schema.
- *
- *   REQ-NFSE-CHECK    what stops an issue is said before anything is asked
- *   REQ-NFSE-PREP     drafts: one per fiscal code, nothing leaves the server
- *   REQ-NFSE-CONFIRM  a confirmed draft is numbered, signed and queued, once
- *   REQ-NFSE-LINE     a billing line never has two live declarations
- *   REQ-NFSE-PROD     production is refused until the unit was switched to it
- *   REQ-NFSE-E2E      the queued job settles the record (fake service)
- *   REQ-NFSE-CANCEL   cancelling an authorised note, with a reason
- *   REQ-NFSE-LAB      another laboratory's records are out of reach
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -152,12 +136,6 @@ async function call(
 const CALIBRATION = "170901";
 const MAINTENANCE = "140101";
 
-/**
- * A laboratory ready to issue: fiscal settings with a valid e-CNPJ, a customer
- * with a CNPJ and a complete address, and the laboratory's service with
- * fiscal codes, named as the unit's standard service (so lines typed by hand
- * take its codes).
- */
 async function seedIssuingLab(
   orgId = "org-a",
   options: {
@@ -229,7 +207,6 @@ async function queuedIssueJobs() {
 
 beforeEach(async () => {
   await truncateAll();
-  // The queue mode of production: a confirmed note leaves a queue row.
   vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
   fakes.store = memoryNfseStore();
   fakes.provider = {
@@ -264,7 +241,6 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
   });
 
   it("REQ-NFSE-CHECK: a line without fiscal codes is never invoiced, and the message sends the person to the accountant", async () => {
-    // The service has no codes and the unit names no standard service.
     const lab = await seedIssuingLab("org-a", {
       withCodes: false,
       withFallback: false,
@@ -334,7 +310,6 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
       "provider_not_in_simples",
     ]);
 
-    // Without fiscal settings at all.
     const bare = await seedBillingLab("org-bare", "admin");
     await setOrganizationCnpj(bare.orgId, OTHER_CNPJ);
     loginAs({ userId: bare.userId, organizationId: bare.orgId });
@@ -412,7 +387,6 @@ describe("preparing the drafts", () => {
       "Calibração de balança; Calibração de termômetro",
     );
 
-    // Nothing left the server and no number was taken.
     expect(fakes.provider?.calls).toEqual([]);
     expect(await queuedIssueJobs()).toHaveLength(0);
     const [profile] = await db.select().from(nfseFiscalProfile);
@@ -495,7 +469,6 @@ describe("preparing the drafts", () => {
       }),
     ).rejects.toThrow();
 
-    // Discarding the draft frees the lines.
     const discarded = await call(lab, `/documents/${first.body.data[0].id}`, {
       method: "DELETE",
     });
@@ -534,7 +507,6 @@ describe("preparing the drafts", () => {
       retained.body.details.blockers.map((b: { code: string }) => b.code),
     ).toContain("customer_address_required_for_retention");
 
-    // A competence date after today is refused too.
     await db
       .update(serviceFiscalCode)
       .set({ issRetention: "not_retained", issRateBps: null })
@@ -574,7 +546,6 @@ describe("confirming a draft", () => {
     const record = await recordOf(id);
     expect(record.dpsId).toBe(`DPS35503082${LAB_CNPJ}00001000000000000005`);
     expect(record.sentBy).toBe(lab.userId);
-    // The stored document is a schema-valid, signed DPS of the draft.
     const dpsXml = record.dpsXml ?? "";
     const validation = await validateAgainstXsd(dpsXml, "DPS");
     expect(validation.errors).toEqual([]);
@@ -585,7 +556,6 @@ describe("confirming a draft", () => {
     expect(dpsXml).toContain(`<cTribNac>${CALIBRATION}</cTribNac>`);
     expect(dpsXml).toContain("<CNPJ>45997418000153</CNPJ>");
 
-    // The counter moved by one and the transmission is one queue row.
     const [profile] = await db.select().from(nfseFiscalProfile);
     expect(profile?.nextDpsNumber).toBe(6);
     const jobs = await queuedIssueJobs();
@@ -596,7 +566,6 @@ describe("confirming a draft", () => {
       organizationId: lab.orgId,
       userId: lab.userId,
     });
-    // The confirmation itself calls nobody.
     expect(fakes.provider?.calls).toEqual([]);
 
     const audit = await db
@@ -659,7 +628,6 @@ describe("confirming a draft", () => {
     const document = await seedIssuedBillingDocument(lab);
     const id: number = (await prepare(lab, document.id)).body.data[0].id;
 
-    // The unit moves to production after the draft was prepared.
     await db.update(nfseFiscalProfile).set({
       environment: "production",
       productionEnabledAt: new Date(),
@@ -673,8 +641,6 @@ describe("confirming a draft", () => {
     expect((await recordOf(id)).status).toBe("DRAFT");
     await call(lab, `/documents/${id}`, { method: "DELETE" });
 
-    // A profile in production that nobody confirmed (a row written around the
-    // settings screen) issues nothing.
     await db
       .update(nfseFiscalProfile)
       .set({ productionEnabledAt: null, productionEnabledBy: null });
@@ -687,7 +653,6 @@ describe("confirming a draft", () => {
     ]);
     expect((await prepare(lab, document.id)).status).toBe(422);
 
-    // Once enabled, the draft and its declaration say production.
     await db.update(nfseFiscalProfile).set({
       productionEnabledAt: new Date(),
       productionEnabledBy: lab.userId,
@@ -747,7 +712,6 @@ describe("from the queue to the settled record", () => {
 
   it("REQ-NFSE-E2E: the job transmits the stored declaration; the note is authorised and its XML can be downloaded", async () => {
     const { lab, document, id } = await confirmedRecord();
-    // The fake answers the fixture note, whose DPS is this one (series 1, number 5).
     await runQueuedJob();
 
     expect(fakes.provider?.dpsReceived).toEqual([(await recordOf(id)).dpsXml]);
@@ -767,8 +731,6 @@ describe("from the queue to the settled record", () => {
     const file = await call(lab, `/documents/${id}/files/xml`);
     expect(file.status).toBe(200);
 
-    // An authorised note of this system cannot be removed in production; a
-    // test note (produção restrita) can, which frees the line for the real one.
     const removed = await call(lab, `/documents/${id}`, { method: "DELETE" });
     expect(removed.status).toBe(204);
     expect((await prepare(lab, document.id)).status).toBe(201);
@@ -802,7 +764,6 @@ describe("from the queue to the settled record", () => {
         },
       ],
     });
-    // A new attempt is a new record with the next number.
     const next = await prepare(lab, document.id);
     expect(next.status).toBe(201);
     const sent = await call(lab, `/documents/${next.body.data[0].id}/confirm`, {
@@ -837,11 +798,9 @@ describe("from the queue to the settled record", () => {
     });
     expect(resent.status).toBe(200);
     expect(await queuedIssueJobs()).toHaveLength(2);
-    // The same declaration: no new number.
     const [profile] = await db.select().from(nfseFiscalProfile);
     expect(profile?.nextDpsNumber).toBe(6);
 
-    // Only a note that waits can be sent again.
     fakes.provider.issue = { kind: "authorized", nfseXml: nfseFixtureXml() };
     await runQueuedJob();
     const settled = await call(lab, `/documents/${id}/resend`, {
@@ -895,14 +854,12 @@ describe("cancelling an authorised note", () => {
     });
     expect(canceled.body.data.canceledAt).not.toBeNull();
 
-    // The event sent is a schema-valid cancellation of this note.
     const eventXml = fakes.provider?.eventsReceived[0] ?? "";
     const validation = await validateAgainstXsd(eventXml, "pedRegEvento");
     expect(validation.errors).toEqual([]);
     expect(eventXml).toContain(`<chNFSe>${NFSE_FIXTURE_ACCESS_KEY}</chNFSe>`);
     expect(eventXml).toContain("<cMotivo>1</cMotivo>");
     expect(eventXml).toContain(`<CNPJAutor>${LAB_CNPJ}</CNPJAutor>`);
-    // The event is kept beside the note.
     expect(
       [...(fakes.store?.objects.keys() ?? [])].some((key) =>
         key.includes("evento-cancelamento"),
@@ -923,8 +880,6 @@ describe("cancelling an authorised note", () => {
       .where(eq(financialAuditLog.entityType, "nfse_document"));
     expect(audit.map((entry) => entry.action)).toContain("nfse.canceled");
 
-    // The stored DANFSe showed an authorised note: it is dropped and its
-    // redrawing, with the watermark, is queued.
     expect(record.pdfObjectKey).toBeNull();
     const jobs = await db.select().from(appQueueJob);
     expect(
@@ -935,7 +890,6 @@ describe("cancelling an authorised note", () => {
       expect.objectContaining({ type: "NFSE_DANFSE", nfseDocumentId: id }),
     );
 
-    // A canceled note is not canceled twice.
     const again = await call(lab, `/documents/${id}/cancel`, {
       method: "POST",
       body: REASON,
@@ -1044,7 +998,6 @@ describe("cancelling an authorised note", () => {
       organizationId: lab.orgId,
     });
 
-    // Linked by its key alone: there is no XML to draw from.
     const other = await seedIssuedBillingDocument(lab);
     await db.delete(nfseDocumentLine);
     await db.delete(nfseDocument);

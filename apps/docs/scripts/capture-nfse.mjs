@@ -1,40 +1,3 @@
-// Captures the screenshots of the NFS-e guide
-// (content/docs/financeiro/nfse-<shot>.webp for pt-BR, nfse-<shot>.en.webp for
-// English) from the real lab app.
-//
-// What it captures, in each language, light theme, 1440 px wide, 2x:
-//
-//   configuracoes   Settings → NFS-e: fiscal identity, certificate, environment
-//   codigos         the fiscal codes of the services, one without codes
-//   emitir          "Emitir NFS-e" on a billing document: the two questions
-//   conferir        the review of a draft: the whole declaration
-//   documento       the NFS-e section with an authorised note
-//   cancelar        the cancellation dialog
-//
-// No certificate, no fiscal data and no call to the national system are
-// involved. The NFS-e GETs (the settings, the service codes, the notes of the
-// document, the issue check) and the one billing document are answered with
-// fixtures: a fictitious laboratory and customer, shaped by the contracts
-// (packages/contracts), and every fixture is parsed with its endpoint's
-// response schema before the browser starts, so the screens show what the real
-// API would send for that state. Everything else (session, permissions, the
-// app shell) is the real dev stack.
-//
-// Requirements: the dev stack with the demo seed (`pnpm services:up`, then
-// `pnpm dev:isolated`, which prints the web port), Mailpit on :8025 for the
-// sign-in code, Chromium (CHROMIUM, default /usr/bin/chromium). Playwright is
-// loaded from apps/web, sharp from apps/docs' Next.js, tsx (for the contract
-// schemas) from the workspace root.
-//
-//   node apps/docs/scripts/capture-nfse.mjs --web http://localhost:5473
-//
-//   --locale pt-BR|en|all     which page's shots (default all)
-//   --only emitir,conferir    a subset of the shots
-//   --out <dir>               where to write (default content/docs/financeiro)
-//
-// It only reads. The dev database may be shared with other sessions, so every
-// request that is not a GET is aborted, except the sign-in calls
-// (/api/auth/...); nothing is created, changed or deleted.
 /* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
    database are shared, and the captures must not race each other. */
 import { mkdir, writeFile } from "node:fs/promises";
@@ -80,14 +43,9 @@ const LAB_EMAIL = "admin@laboratorio.test";
 const WIDTH = 1440;
 const HEIGHT = 1000;
 const SCALE = 2;
-// Every timestamp of the fixtures is a little before this, in the lab's zone.
 const CLOCK = new Date("2026-12-12T15:00:00-03:00");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ---------------------------------------------------------------------------
-// Fixtures, parsed with the endpoints' response schemas.
-// ---------------------------------------------------------------------------
 
 const contracts = await tsImport(
   "../../../packages/contracts/src/endpoints/nfse.ts",
@@ -104,7 +62,6 @@ const cnpj = await tsImport(
 
 const at = (iso) => new Date(iso).toISOString();
 const ORG_ID = "org-demo";
-// Fictitious CNPJs: made-up bases with their valid check digits.
 const withCheckDigits = (base) => base + cnpj.computeCnpjCheckDigits(base);
 const LAB_CNPJ = withCheckDigits("482917360001");
 const CUSTOMER_CNPJ = withCheckDigits("305518420001");
@@ -350,9 +307,6 @@ function note(overrides) {
   };
 }
 
-// An access key of the right shape for the fictitious laboratory: municipality
-// (7), environment (1), registration type (1), CNPJ (14), note number (13),
-// year and month (4), DPS series (5), random (4), check digit (1).
 const ACCESS_KEY = `431340922${LAB_CNPJ}0000000000041261200001K7Q24`;
 
 const AUTHORIZED = note({
@@ -385,15 +339,9 @@ const responses = {
     blockers: [],
   }),
 };
-// Parse each list state now: a fixture the contract refuses stops here.
 for (const rows of [[], [note({})], [AUTHORIZED]]) responses.notes(rows);
 console.log("fixtures match the contracts");
 
-// ---------------------------------------------------------------------------
-// The browser
-// ---------------------------------------------------------------------------
-
-/** The newest Mailpit message to `to` received after `since`. */
 async function waitForMail(to, since) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await fetch(
@@ -410,10 +358,6 @@ async function waitForMail(to, since) {
   throw new Error(`no e-mail to ${to} arrived`);
 }
 
-/**
- * Only GETs reach the dev stack (and the sign-in calls); the integrations
- * GETs of a shot get its fixtures.
- */
 async function guard(context, fixtures = []) {
   await context.route("**/*", (route) => {
     const request = route.request();
@@ -455,7 +399,6 @@ async function newContext(
   return context;
 }
 
-/** Signs in to the lab app with the e-mailed code; returns the storage state. */
 async function labSession(browser) {
   const context = await newContext(browser, { locale: "pt-BR" });
   const page = await context.newPage();
@@ -476,10 +419,6 @@ async function labSession(browser) {
   return state;
 }
 
-// ---------------------------------------------------------------------------
-// The shots
-// ---------------------------------------------------------------------------
-
 const SETTINGS_URL = "/dashboard/settings/nfse";
 const DOCUMENT_URL = `/dashboard/finance/documents/${DOCUMENT_ID}`;
 const SETTINGS_PATH = /^\/api\/finance\/nfse\/settings$/;
@@ -494,16 +433,12 @@ const settingsFixtures = [
 ];
 const documentFixtures = (rows) => [
   [DOCUMENT_PATH, responses.document],
-  // The more specific path first: the list pattern does not match it, but the
-  // order keeps that true if the paths change.
   [ISSUE_CHECK_PATH, responses.issueCheck],
   [NOTES_PATH, responses.notes(rows)],
 ];
 
-/** The settings page is one long form. */
 const SETTINGS_HEIGHT = 2600;
 
-/** The innermost element of the page's content that holds both locators. */
 function innermost(page, first, second) {
   return page
     .locator("main *")
@@ -512,12 +447,10 @@ function innermost(page, first, second) {
     .last();
 }
 
-/** The NFS-e section of the billing document page. */
 function nfseSection(page) {
   return page.locator("section[aria-labelledby='doc-nfse']").first();
 }
 
-/** The dialog that is open. */
 async function openDialog(page) {
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   await dialog.first().waitFor();
@@ -530,8 +463,6 @@ const SHOTS = [
     name: "configuracoes",
     url: SETTINGS_URL,
     fixtures: settingsFixtures,
-    // Taller than the form, so the sticky save bar sits below it and not
-    // over a field.
     height: SETTINGS_HEIGHT,
     region: async (page) => {
       const first = page.getByText(
@@ -639,7 +570,6 @@ async function capture(browser, storageState, locale, shot) {
   const page = await context.newPage();
   await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
   const region = await shot.region(page).catch(async (error) => {
-    // What the page showed when the region did not appear.
     const path = join(tmpdir(), `capture-nfse-${shot.name}.png`);
     await page.screenshot({ path });
     console.error(`  ${shot.name} failed; the page is in ${path}`);
@@ -651,7 +581,6 @@ async function capture(browser, storageState, locale, shot) {
   const rect = await region.boundingBox();
   if (!rect) throw new Error(`${shot.name}: no region`);
   const pad = shot.pad ?? 16;
-  // The page may be taller than the viewport: capture the full page and clip.
   const scrollY = await page.evaluate(() => window.scrollY);
   const clip = {
     x: Math.max(0, rect.x - pad),

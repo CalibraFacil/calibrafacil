@@ -1,22 +1,3 @@
-/**
- * XML Signature (XMLDSig, enveloped) of the documents this package builds.
- *
- * What the official sources fix (Anexo I v1.02 and the FAQ of 23/11/2026):
- * the signature is enveloped, placed in the element that carries the `Id`
- * attribute's parent (`DPS`, `pedRegEvento`), references that `Id`, and is
- * made with the emitter's ICP-Brasil certificate (rules E0714 to E0718).
- *
- * What they do NOT fix: the algorithms. The official schema package ships the
- * generic `xmldsig-core-schema.xsd`, which constrains none, and no manual read
- * for this integration names one. Open-source implementations disagree
- * (RSA-SHA1 as in the NF-e, or RSA-SHA256). {@link DPS_SIGNATURE_PROFILE} is
- * therefore the ONE place the choice lives. It is SHA-256 because SHA-1 is no
- * longer acceptable for a new signature and most of the implementations found
- * use it; that is a judgement, not a citation. It stays UNCONFIRMED until a
- * DPS is accepted in produção restrita: if the system refuses the signature
- * (E0714), switch this constant to {@link XMLDSIG_SHA1} and nothing else
- * changes.
- */
 import { createHash, createSign, createVerify } from "node:crypto";
 import type { NfseCredential } from "./credential";
 import { XML_DECLARATION, el, serializeXml, type XmlElement } from "./xml";
@@ -27,7 +8,6 @@ const C14N = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
 const ENVELOPED = "http://www.w3.org/2000/09/xmldsig#enveloped-signature";
 
 export type SignatureProfile = {
-  /** Node's name of the digest. */
   hash: "sha256" | "sha1";
   signatureMethod: string;
   digestMethod: string;
@@ -45,7 +25,6 @@ export const XMLDSIG_SHA1: SignatureProfile = {
   digestMethod: "http://www.w3.org/2000/09/xmldsig#sha1",
 };
 
-/** The algorithms every signature of this package uses. See the note above. */
 export const DPS_SIGNATURE_PROFILE: SignatureProfile = XMLDSIG_SHA256;
 
 function signedInfo(
@@ -72,22 +51,11 @@ function signedInfo(
 }
 
 export type SignedDocument = {
-  /** The whole document, declaration included, ready to compress and send. */
   xml: string;
   digest: string;
   signatureValue: string;
 };
 
-/**
- * Builds `<root xmlns=namespace ...>{signed}{Signature}</root>`, where the
- * signature covers `signed` (the element with the `Id` attribute).
- *
- * The digest is taken over the canonical form of `signed` as a document
- * subset: its inherited default namespace is spelled out on it. The signature
- * value is taken over the canonical `SignedInfo`, whose inherited namespace is
- * XMLDSig's. Both are exactly the text this function then embeds, minus those
- * inherited declarations.
- */
 export function signEnveloped(params: {
   root: { name: string; attributes: Readonly<Record<string, string>> };
   namespace: string;
@@ -130,12 +98,6 @@ export function signEnveloped(params: {
   };
 }
 
-/**
- * Checks a document produced by {@link signEnveloped}: the digest of the
- * signed element and the signature over `SignedInfo`, against the given
- * certificate. It reads the text this package wrote (it is not a general
- * XMLDSig verifier), and is used by the tests and before a DPS is stored.
- */
 export function verifyEnveloped(params: {
   xml: string;
   signedName: string;

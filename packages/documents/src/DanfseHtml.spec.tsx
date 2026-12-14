@@ -144,7 +144,6 @@ describe("DANFSe (NT 008 v1.03, standard model)", () => {
     expect(html).toContain("Município: São Paulo / SP");
     expect(html).toContain("Ambiente Gerador: Sistema Nacional da NFS-e");
     expect(html).toContain("Tipo de Ambiente: Produção");
-    // A production note carries no "no legal value" mark and no watermark.
     expect(html).not.toContain("SEM VALIDADE JURÍDICA");
     expect(html).not.toContain('class="watermark"');
   });
@@ -198,10 +197,8 @@ describe("DANFSe (NT 008 v1.03, standard model)", () => {
     expect(html).toContain(
       "Inf. Cont.: Pedido 77 | Alíquota no Simples Nacional: 6,00%",
     );
-    // Lines the note lets out when empty are left out.
     expect(html).not.toContain("Benefício Municipal");
     expect(html).not.toContain("Alíq. Total do IBS no Simples Nacional");
-    // What a person typed is escaped.
     expect(html).toContain("&lt;OS-42&gt; &amp; certificado");
   });
 
@@ -241,7 +238,6 @@ describe("DANFSe (NT 008 v1.03, standard model)", () => {
     expect(html).toContain("Total de Ajustes (Deduções/Reduções)");
     expect(html).toContain("Suspensão da Exigibilidade do ISSQN");
     expect(html).toContain("Alíq. Total do IBS no Simples Nacional");
-    // After 2026 the PIS/COFINS line is not printed.
     expect(html).not.toContain("PIS - Débito Apuração Própria");
   });
 

@@ -121,7 +121,6 @@ describe('NfseSection', () => {
         .closest('a')
         ?.getAttribute('href'),
     ).toBe(`https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=${KEY}`)
-    // Only the file that exists is offered.
     expect(
       within(card).getByRole('button', { name: 'Baixar XML' }),
     ).toBeTruthy()
@@ -160,7 +159,6 @@ describe('NfseSection', () => {
         /O município do tomador não corresponde ao cadastro\./,
       ),
     ).toBeTruthy()
-    // A note issued here is never "unlinked".
     expect(
       within(card).queryByRole('button', { name: 'Desvincular' }),
     ).toBeNull()
@@ -177,7 +175,6 @@ describe('NfseSection', () => {
       await screen.findByRole('button', { name: 'Vincular NFS-e' }),
     )
 
-    // Empty: refused in the dialog, nothing sent.
     fireEvent.click(screen.getByRole('button', { name: 'Vincular nota' }))
     expect(
       await screen.findByText(
@@ -270,7 +267,6 @@ describe('NfseSection', () => {
         'NFS-e conferida: os dados do registro foram atualizados com os da nota.',
       ),
     )
-    // The list is read again, so the card shows the verified record.
     await waitFor(() => expect(mocks.listDocuments).toHaveBeenCalledTimes(2))
   })
 
@@ -288,7 +284,6 @@ describe('NfseSection', () => {
     })
     renderSection()
     const card = await screen.findByTestId('nfse-9')
-    // A note already verified offers the same check again.
     fireEvent.click(
       within(card).getByRole('button', { name: 'Conferir de novo' }),
     )

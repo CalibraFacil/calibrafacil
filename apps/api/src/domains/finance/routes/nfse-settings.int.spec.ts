@@ -1,16 +1,3 @@
-/**
- * nfse-settings.int.spec.ts — the NFS-e fiscal settings of a unit and the
- * fiscal codes of its services, against the real database as `calibra_app`
- * (only the better-auth session is mocked, see test/integration/setup.ts).
- *
- *   REQ-NFSE-SET-1  reading the settings: emitter, blockers, certificate options
- *   REQ-NFSE-SET-2  saving the profile: defaults, audit, who may change it
- *   REQ-NFSE-SET-3  production is an explicit, recorded switch
- *   REQ-NFSE-SET-4  the certificate: an e-CNPJ of the emitter, never an e-CPF
- *   REQ-NFSE-SET-5  the DPS counter never goes back within a series
- *   REQ-NFSE-COD-1  service fiscal codes: nothing is defaulted, save, remove
- *   REQ-NFSE-LAB    another laboratory's rows are not visible or writable
- */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -109,7 +96,6 @@ describe("NFS-e fiscal settings", () => {
       dpsSeries: 1,
       nextDpsNumber: 1,
     });
-    // No certificate yet: the unit still cannot issue.
     expect(created.body.blockers.map((b: { code: string }) => b.code)).toEqual([
       "certificate_missing",
     ]);
@@ -195,7 +181,6 @@ describe("NFS-e fiscal settings", () => {
       "nfse_profile.production_enabled",
     ]);
 
-    // Back to produção restrita, then to production again: asked again.
     await call(a, "/settings", { method: "PUT", body: fiscalProfileBody() });
     const again = await call(a, "/settings", {
       method: "PUT",
@@ -290,7 +275,6 @@ describe("NFS-e fiscal settings", () => {
       holderId: LAB_CNPJ,
       extendedKeyUsage: { emailProtection: true },
     });
-    // Named like an e-CNPJ, so the list cannot tell; the extension is missing.
     const nameOnly = await seedWalletCertificate({
       ...a,
       holderId: LAB_CNPJ,

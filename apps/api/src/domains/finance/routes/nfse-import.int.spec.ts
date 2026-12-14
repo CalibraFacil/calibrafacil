@@ -1,16 +1,3 @@
-/**
- * nfse-import.int.spec.ts — the read-only import of an NFS-e from the national
- * system, against the real database as `calibra_app`. The provider is a fake
- * (no request leaves the process); the certificate is a real PKCS#12 sealed in
- * the wallet and opened by the route; the object store is in memory.
- *
- *   REQ-NFSE-IMPORT-1  the note of the key fills in and verifies the record
- *   REQ-NFSE-IMPORT-2  where it is looked up (environment order)
- *   REQ-NFSE-IMPORT-3  a canceled or substituted note changes the status
- *   REQ-NFSE-IMPORT-4  what the import refuses, changing nothing
- *   REQ-NFSE-IMPORT-5  provider failures are told apart
- *   REQ-NFSE-LAB       another laboratory's records are out of reach
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
@@ -52,7 +39,6 @@ type MemoryStore = {
 };
 
 type FakeProvider = {
-  /** What `fetchByAccessKey` answers, per environment. */
   notes: Partial<Record<NfseEnvironment, NfseFetchOutcome | Error>>;
   events: NfseEventsOutcome | Error;
   calls: Array<{ method: string; environment: NfseEnvironment }>;
@@ -80,7 +66,6 @@ vi.mock("../nfse/provider-factory", () => ({
     const fake = fakes.provider;
     if (!fake) throw new Error("no provider");
     fake.credentials.push(credential);
-    // The import only consults: any call that changes a fiscal document fails.
     const readOnly = async (): Promise<never> => {
       throw new Error("the import must not write to the national system");
     };
@@ -134,7 +119,6 @@ async function seedLab(orgId = "org-a") {
   return seeded;
 }
 
-/** A laboratory with its fiscal settings and one note linked by key alone. */
 async function seedLinkedNote() {
   const lab = await seedLab();
   await seedNfseFiscalProfile(lab);
@@ -167,7 +151,6 @@ async function recordOf(id: number) {
 
 beforeEach(async () => {
   await truncateAll();
-  // Like production: a job a request owes is a queue row, not work run here.
   vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
   fakes.store = memoryNfseStore();
   fakes.provider = {
@@ -211,13 +194,11 @@ describe("importing an NFS-e from the national system", () => {
     expect(imported.body.data.verifiedAt).not.toBeNull();
     expect(imported.body.data.consultUrl).toContain(NFSE_FIXTURE_ACCESS_KEY);
 
-    // The stored file is the XML the national system returned, byte for byte.
     const row = await recordOf(id);
     const stored = fakes.store?.objects.get(row.xmlObjectKey ?? "");
     expect(Buffer.from(stored ?? []).toString("utf8")).toBe(nfseFixtureXml());
     expect(row.xmlSha256).toMatch(/^[0-9a-f]{64}$/);
 
-    // The certificate the provider got is the wallet's, opened for this call.
     expect(fakes.provider.credentials).toHaveLength(1);
     expect(fakes.provider.credentials[0]?.certificatePem).toContain(
       "BEGIN CERTIFICATE",
@@ -240,7 +221,6 @@ describe("importing an NFS-e from the national system", () => {
       statusTo: "AUTHORIZED",
     });
 
-    // A second import of the same note changes no field.
     const again = await call(lab, `/documents/${id}/import`, {
       method: "POST",
     });
@@ -258,7 +238,6 @@ describe("importing an NFS-e from the national system", () => {
     });
     expect(imported.status).toBe(200);
     expect(imported.body.result.environment).toBe("restricted_production");
-    // A test note is not on the public consultation page.
     expect(imported.body.data.consultUrl).toBeNull();
     expect(fakes.provider.calls).toEqual([
       { method: "fetchByAccessKey", environment: "production" },
@@ -306,7 +285,6 @@ describe("importing an NFS-e from the national system", () => {
         .where(eq(nfseDocumentLine.nfseDocumentId, id));
       expect(line?.releasedAt).not.toBeNull();
 
-      // Importing a final record again is a no-op on the status.
       const again = await call(lab, `/documents/${id}/import`, {
         method: "POST",
       });

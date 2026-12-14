@@ -19,13 +19,6 @@ import { requireDocumentInUnitScope } from "../billing-document-access";
 import { requireNfseDocument } from "./documents";
 import { providerFailureToDomainError } from "./provider-errors";
 
-/**
- * Cancelling an authorised NFS-e: the emitter registers the cancellation
- * event (`e101101`) with a reason. Whether the note may still be canceled is
- * the municipality's rule (its window, a ceiling, a block once the tax was
- * paid); the national system applies it and its answer is shown as it came.
- */
-
 export type CancelTarget = {
   id: number;
   unitId: number;
@@ -33,7 +26,6 @@ export type CancelTarget = {
   environment: NfseEnvironment;
 };
 
-/** An authorised note of a known environment, or the reason it cannot be canceled. */
 export async function requireCancelableNfse(
   o: Pick<OrgDb, "select">,
   member: MemberData,
@@ -61,17 +53,10 @@ export async function requireCancelableNfse(
 }
 
 export type CancelOutcome = {
-  /** The XML kept as the record of the event. */
   eventXml: string;
-  /** Whether the event XML is the national system's record or our request. */
   eventSource: "national_system" | "request";
 };
 
-/**
- * Registers the cancellation. A refusal is the national system's decision and
- * is thrown with its message, unless the note turns out to be canceled
- * already (an earlier request whose answer was lost): then it is a success.
- */
 export async function registerNfseCancellation(
   provider: NfseProvider,
   credential: NfseCredential,
@@ -123,7 +108,6 @@ export async function registerNfseCancellation(
   }
 }
 
-/** Writes the cancellation: AUTHORIZED → CANCELED, the reason, the lines released. */
 export async function applyNfseCancellation(
   ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,
@@ -146,8 +130,6 @@ export async function applyNfseCancellation(
   if (!row) throw notFound("nfse_document_not_found", "NFS-e não encontrada");
   requireDocumentInUnitScope(member, row.unitId);
 
-  // The import may have moved it meanwhile; the national system is canceled
-  // either way, so an already-final record is left as it is.
   if (row.status === "AUTHORIZED") {
     const status = NFSE_DOCUMENT_MACHINE.requireTransition(
       row.status,
@@ -162,8 +144,6 @@ export async function applyNfseCancellation(
         cancelReason: input.text,
         canceledAt: now,
         canceledBy: ctx.actor.userId,
-        // The stored DANFSe shows an authorised note: it is drawn again,
-        // with the "CANCELADA" watermark, from the XML.
         ...(row.xmlObjectKey ? { pdfObjectKey: null } : {}),
       })
       .where(

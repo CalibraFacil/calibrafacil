@@ -1,7 +1,7 @@
 // The database schema, one file per area under ./schema/ (identity, customers, jobs, finance, ...).
 // This entry keeps the public path `@calibra-facil/db/schema` (and drizzle-kit's input) unchanged.
 // A file imports only the files before it in this list, so the files form no import cycle:
-// identity < platform < sync < public-api < customers < assets < methods < catalog < standards < finance < visits < service-orders < jobs < job-links < quality < oot < nfse < relations.
+// identity < platform < sync < public-api < customers < assets < methods < catalog < standards < finance < visits < service-orders < jobs < job-links < quality < oot < relations.
 export type {
   PortalExportJobStatus,
   QueueJobReceiptStatus,

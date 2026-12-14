@@ -1,21 +1,3 @@
-/**
- * LIVE: the national API in produção restrita, with a real ICP-Brasil A1.
- * Skipped unless these are set (none is ever committed):
- *
- *   NFSE_LIVE_P12_FILE       path of the laboratory's e-CNPJ (.pfx / .p12)
- *   NFSE_LIVE_P12_PASSWORD   its password
- *   NFSE_LIVE_ACCESS_KEY     the access key of a note that certificate may read
- *                            (issued in produção restrita)
- *
- *   NFSE_LIVE_P12_FILE=... NFSE_LIVE_P12_PASSWORD=... NFSE_LIVE_ACCESS_KEY=... \
- *     pnpm --filter @calibra-facil/nfse exec vitest run src/national/client.live.spec.ts
- *
- * It only reads. What it establishes, the first time it runs: the base URL of
- * produção restrita, the property names of the consulta response and of the
- * events list. Set NFSE_LIVE_RECORD_DIR to a directory to save the raw
- * answers, then replace the hand-written fixtures with them (see
- * fixtures/national/README.md) and correct wire.ts where they differ.
- */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -80,7 +62,6 @@ describe.skipIf(!configured)("LIVE national API (produção restrita)", () => {
       environment: "restricted_production",
       accessKey: accessKey ?? "",
     });
-    // "unknown" here means wire.ts does not understand the events answer yet.
     expect(outcome.kind).toBe("known");
   }, 60_000);
 });

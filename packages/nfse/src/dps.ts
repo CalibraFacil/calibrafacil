@@ -1,20 +1,3 @@
-/**
- * Builds the DPS (Declaração de Prestação de Serviços) of the national NFS-e
- * layout v1.02 from the data the laboratory keeps.
- *
- * Scope of this version, on purpose:
- *   - the laboratory issues as the provider (`tpEmit = 1`), for a customer in
- *     Brazil identified by CNPJ or CPF, a taxable service (`tribISSQN = 1`);
- *   - a provider in the Simples Nacional (MEI or ME/EPP). A provider outside
- *     it must carry the IBS/CBS group since 1 October 2026 (Ato Conjunto
- *     RFB/CGIBS 4/2026), which this version does not build, so it is refused
- *     here rather than issued without it;
- *   - one service code per DPS (the layout has one `cServ` per declaration).
- *
- * Every fiscal value comes from the caller: this module formats and orders,
- * it decides nothing. Element order follows `TCInfDPS` of the official XSD;
- * the tests validate the output against it.
- */
 import type {
   NfseEnvironment,
   NfseIssRetention,
@@ -37,11 +20,9 @@ import { el, field, type XmlElement } from "./xml";
 
 export const DPS_LAYOUT_VERSION = "1.02";
 
-/** `verAplic`: who generated the DPS (up to 20 characters). */
 export const DPS_APPLICATION_VERSION = "CalibraFacil-1";
 
 export type DpsCustomerAddress = {
-  /** IBGE code of the municipality. */
   municipalityCode: string;
   cep: string;
   street: string;
@@ -52,15 +33,12 @@ export type DpsCustomerAddress = {
 
 export type DpsInput = {
   environment: NfseEnvironment;
-  /** When the declaration is issued (`dhEmi`). */
   issuedAt: Date;
   series: number;
   number: number;
-  /** `dCompet`, `AAAA-MM-DD`: the day of the service. */
   competenceDate: string;
   provider: {
     cnpj: string;
-    /** IBGE code of the emitter's municipality (`cLocEmi`). */
     municipalityCode: string;
     municipalRegistration: string | null;
     simplesOption: NfseSimplesOption;
@@ -70,15 +48,12 @@ export type DpsInput = {
     email: string | null;
   };
   customer: {
-    /** CNPJ (14) or CPF (11), with or without punctuation. */
     taxId: string;
     name: string;
-    /** Null leaves the address out; it is mandatory when the ISS is retained. */
     address: DpsCustomerAddress | null;
     email: string | null;
   };
   service: {
-    /** IBGE code of the municipality where the service was rendered. */
     placeMunicipalityCode: string;
     nationalTaxCode: string;
     municipalTaxCode: string | null;
@@ -91,10 +66,8 @@ export type DpsInput = {
   };
   iss: {
     retention: NfseIssRetention;
-    /** The rate printed for the customer who retains (basis points). */
     rateBps: number | null;
   };
-  /** Approximate tax share (Lei 12.741/2012) in basis points; null declares none. */
   approximateTaxBps: number | null;
 };
 
@@ -121,7 +94,6 @@ export const DPS_PROBLEMS = [
 ] as const;
 export type DpsProblem = (typeof DPS_PROBLEMS)[number];
 
-/** What each problem means, in the words shown to the person (pt-BR). */
 export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
   provider_cnpj_invalid: "O CNPJ do laboratório (emitente) é inválido.",
   provider_not_in_simples:
@@ -202,7 +174,6 @@ function isValidCpf(value: string): boolean {
   return check(9) === Number(value[9]) && check(10) === Number(value[10]);
 }
 
-/** The customer's CPF or CNPJ in the form the layout carries, or null. */
 export function customerRegistration(
   taxId: string | null | undefined,
 ): { kind: "CNPJ" | "CPF"; value: string } | null {
@@ -215,13 +186,11 @@ export function customerRegistration(
   return null;
 }
 
-/** `TSTelefone`: 6 to 20 digits; anything else is left out, not sent wrong. */
 function phoneOrNull(value: string | null): string | null {
   const phone = digits(value);
   return phone.length >= 6 && phone.length <= 20 ? phone : null;
 }
 
-/** An e-mail that fits `TSEmail` (up to 80 characters), or nothing. */
 function emailOrNull(value: string | null): string | null {
   const email = (value ?? "").trim();
   return /^[^\s@]+@[^\s@]+$/.test(email) && email.length <= 80 ? email : null;
@@ -239,7 +208,6 @@ function addressIsComplete(address: DpsCustomerAddress): boolean {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Everything that stops this input from becoming a DPS; empty when it can. */
 export function findDpsProblems(input: DpsInput): DpsProblem[] {
   const problems: DpsProblem[] = [];
   const { provider, customer, service, amounts, iss } = input;
@@ -313,23 +281,15 @@ export function findDpsProblems(input: DpsInput): DpsProblem[] {
   return problems;
 }
 
-/** The civil day of an instant in Brasília time (UTC-3, no daylight saving since 2019). */
 function labDay(instant: Date): string {
   return new Date(instant.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
 }
 
-/** `dhEmi`: `AAAA-MM-DDThh:mm:ss-03:00` (`TSDateTimeUTC` wants an offset, not `Z`). */
 export function formatDpsInstant(instant: Date): string {
   const local = new Date(instant.getTime() - 3 * 3_600_000).toISOString();
   return `${local.slice(0, 19)}-03:00`;
 }
 
-/**
- * The identity of a DPS: "DPS" + municipality (7) + type of registration (1,
- * 2 for a CNPJ) + registration (14) + series (5) + number (15). The national
- * system refuses a second DPS with the same identity (rule E0014), which is
- * what makes a retry safe.
- */
 export function dpsIdOf(params: {
   municipalityCode: string;
   providerCnpj: string;
@@ -351,7 +311,6 @@ function truncate(value: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
-/** Whether the DPS states the ISS rate (rules E0600, E0625 to E0631 of Anexo I). */
 function statesIssRate(input: DpsInput): boolean {
   return (
     input.provider.simplesOption === "me_epp" &&
@@ -361,10 +320,6 @@ function statesIssRate(input: DpsInput): boolean {
   );
 }
 
-/**
- * The `infDPS` element (the part that is signed). Call {@link findDpsProblems}
- * first: this throws on an input it reports.
- */
 export function buildInfDps(input: DpsInput): XmlElement {
   const problems = findDpsProblems(input);
   if (problems.length > 0) {
@@ -399,9 +354,6 @@ export function buildInfDps(input: DpsInput): XmlElement {
       ])
     : null;
 
-  // The approximate tax share is declared as the Simples Nacional rate, which
-  // only an ME/EPP may inform (rules E0710 and E0713); otherwise the emitter
-  // opts out of the estimate (`indTotTrib = 0`, Decreto 8.264/2014).
   const totalTaxes =
     input.approximateTaxBps !== null && provider.simplesOption === "me_epp"
       ? el("pTotTribSN", bpsToPercent(input.approximateTaxBps))
@@ -416,16 +368,12 @@ export function buildInfDps(input: DpsInput): XmlElement {
       el("serie", String(input.series)),
       el("nDPS", String(input.number)),
       el("dCompet", input.competenceDate),
-      // 1: the provider issues.
       el("tpEmit", "1"),
-      // 0: a regular NFS-e (not a credit or debit adjustment note).
       el("finNFSe", "0"),
       el("cLocEmi", provider.municipalityCode),
       el("prest", [
         el("CNPJ", cnpj),
         field("IM", provider.municipalRegistration),
-        // The provider's name and address are not informed when it is the
-        // emitter (rule E0121): the system reads them from the CNPJ register.
         field("fone", phoneOrNull(provider.phone)),
         field("email", emailOrNull(provider.email)),
         el("regTrib", [
@@ -445,7 +393,6 @@ export function buildInfDps(input: DpsInput): XmlElement {
         address,
         field("email", emailOrNull(customer.email)),
       ]),
-      // 0: the recipient of the service is the customer itself.
       el("indDest", "0"),
       el("serv", [
         el("locPrest", [el("cLocPrestacao", service.placeMunicipalityCode)]),
@@ -468,8 +415,6 @@ export function buildInfDps(input: DpsInput): XmlElement {
           : null,
         el("trib", [
           el("tribMun", [
-            // 1: a taxable operation. Immunity, export and non-incidence are
-            // not issued here.
             el("tribISSQN", "1"),
             el("tpRetISSQN", ISS_RETENTION_CODE[iss.retention]),
             statesIssRate(input) && iss.rateBps !== null
@@ -485,13 +430,10 @@ export function buildInfDps(input: DpsInput): XmlElement {
 }
 
 export type SignedDps = {
-  /** The DPS identity (`infDPS/@Id`). */
   dpsId: string;
-  /** The signed document, ready to compress and transmit. */
   xml: string;
 };
 
-/** Builds and signs the DPS. The same input and key always give the same document. */
 export function buildSignedDps(
   input: DpsInput,
   credential: Pick<NfseCredential, "privateKey" | "certificateBase64">,
@@ -508,12 +450,6 @@ export function buildSignedDps(
   return { dpsId: infDps.attributes.Id ?? "", xml: signed.xml };
 }
 
-/**
- * Whether a signed DPS verifies against the certificate it carries: the
- * digest of `infDPS` and the signature over `SignedInfo`. It says the
- * document is intact and was signed by that certificate's key; whether the
- * certificate is the emitter's is the national system's check.
- */
 export function verifyDpsSignature(
   xml: string,
   profile: SignatureProfile = DPS_SIGNATURE_PROFILE,

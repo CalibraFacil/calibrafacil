@@ -100,26 +100,13 @@ const WebhookDeliveryJobMessageSchema = z.object({
   organizationId: z.string(),
 });
 
-/**
- * Transmission of one NFS-e declaration (DPS) to the national system. The
- * signed DPS lives on the `nfse_document` row; the message points at it, and
- * every delivery sends that same document, so a retry can never create a
- * second note. The laboratory is named so the handler binds its transaction
- * to it (row-level security).
- */
 const NfseIssueJobMessageSchema = z.object({
   type: z.literal("NFSE_ISSUE"),
   nfseDocumentId: id,
   organizationId: z.string(),
-  /** Who confirmed the note; the audit entries of the outcome name them. */
   userId,
 });
 
-/**
- * Renders the DANFSe (the printable picture of an NFS-e) from the authorised
- * XML kept in object storage, and stores the PDF. Idempotent: it overwrites
- * the same object. The laboratory is named for row-level security.
- */
 const NfseDanfseJobMessageSchema = z.object({
   type: z.literal("NFSE_DANFSE"),
   nfseDocumentId: id,

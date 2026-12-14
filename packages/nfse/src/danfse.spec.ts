@@ -31,7 +31,6 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
     expect(danfse.identification).toEqual({
       number: "12",
       competence: "09/12/2026",
-      // The wall clock of the XML (-03:00), not converted.
       issuedAt: "10/12/2026 14:32:07",
       dpsNumber: "5",
       dpsSeries: "1",
@@ -45,7 +44,6 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
       generatingEnvironment: "Sistema Nacional da NFS-e",
       environmentType: "Homologação",
     });
-    // A note of produção restrita is marked as having no legal value.
     expect(danfse.testEnvironment).toBe(true);
     expect(
       fields(NOTE.replace("<tpAmb>2</tpAmb>", "<tpAmb>1</tpAmb>"))
@@ -63,7 +61,6 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
       ibgeAndCep: "3550308 / 01.001-000",
       address: "Rua das Medidas, 100, Centro",
       email: DANFSE_EMPTY,
-      // 40 characters, the last three being reticences (the note's rule).
       simples: "Optante - Microempresa ou Empresa de ...",
       simplesRegime:
         "Regime de apuração dos tributos federais e municipal pelo SN",
@@ -87,7 +84,6 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
     expect(danfse.recipient).toBe("same");
     expect(danfse.intermediary).toBeNull();
 
-    // A note without a customer says so instead of printing an empty block.
     const anonymous = fields(NOTE.replace(/<toma>.*<\/toma>/s, ""));
     expect(anonymous.customer).toBeNull();
   });
@@ -113,10 +109,8 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
       unconditionalDiscount: DANFSE_EMPTY,
       net: "R$ 450,00",
       ibsCbs: DANFSE_EMPTY,
-      // Without the IBS/CBS group, the last total repeats the net amount.
       netWithIbsCbs: "R$ 450,00",
     });
-    // Nothing the note does not carry is invented: every IBS/CBS field is a dash.
     expect(new Set(Object.values(danfse.ibsCbs))).toEqual(
       new Set([DANFSE_EMPTY]),
     );
@@ -164,8 +158,6 @@ describe("the fields of the DANFSe (NT 008 v1.03), read from the NFS-e XML", () 
       ).federalTax.pisCofins,
     ).toBeNull();
 
-    // PIS/COFINS retained: the retained total is CSLL + PIS + COFINS and the
-    // "own debit" fields are zero.
     const retained = NOTE.replace(
       "<totTrib>",
       "<tribFed><piscofins><CST>01</CST><vPis>2.93</vPis><vCofins>13.50</vCofins><tpRetPisCofins>1</tpRetPisCofins></piscofins><vRetIRRF>6.75</vRetIRRF><vRetCSLL>4.50</vRetCSLL></tribFed><totTrib>",

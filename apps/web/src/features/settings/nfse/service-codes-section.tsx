@@ -58,7 +58,6 @@ import {
 } from './forms'
 import { nfseSettingsKeys } from './queries'
 
-/** One line describing the codes of a service, as the list shows them. */
 function codeSummary(code: NonNullable<ServiceFiscalCodeRow['code']>) {
   const nationalCode = formatNationalTaxCode(code.nationalTaxCode)
   const parts = [t`Tributação nacional ${nationalCode}`]
@@ -78,10 +77,6 @@ function codeSummary(code: NonNullable<ServiceFiscalCodeRow['code']>) {
   return parts.join(' · ')
 }
 
-/**
- * The fiscal codes of the unit's services. A service without codes says so and
- * cannot be invoiced: nothing here suggests a code.
- */
 export function ServiceFiscalCodesSection({
   unitId,
   query,

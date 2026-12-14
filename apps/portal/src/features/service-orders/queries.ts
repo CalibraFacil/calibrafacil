@@ -61,7 +61,6 @@ export function useServiceOrderFinancialSummary(id: string) {
   });
 }
 
-/** The service invoices of the order the customer may download (`id` is the order's `publicId`). */
 export function useServiceOrderNfse(id: string) {
   const keys = usePortalKeys();
   return useQuery({

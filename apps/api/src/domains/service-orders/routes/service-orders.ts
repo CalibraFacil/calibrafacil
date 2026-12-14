@@ -854,8 +854,6 @@ mount(
     );
     if (id === null) throw serviceOrderNotFound();
 
-    // The order was resolved as the customer's own; the notes are those of
-    // its billing document, read in the laboratory's transaction.
     const rows = await orgDb(linkedCustomer.labOrganizationId).transaction(
       (o) =>
         listCustomerNfseOfServiceOrder(o, linkedCustomer.labOrganizationId, id),

@@ -84,14 +84,12 @@ const PRODUCER_FIXTURES = {
     trigger: "manual",
   },
   "portal audit pack": { type: "AUDIT_PACK", exportId: 13, userId: "user_1" },
-  // apps/api/src/domains/finance/nfse/issue.ts
   "nfse issue": {
     type: "NFSE_ISSUE",
     nfseDocumentId: 21,
     organizationId: "org_1",
     userId: "user_1",
   },
-  // apps/api/src/domains/finance/nfse/danfse.ts
   "nfse danfse": {
     type: "NFSE_DANFSE",
     nfseDocumentId: 21,
