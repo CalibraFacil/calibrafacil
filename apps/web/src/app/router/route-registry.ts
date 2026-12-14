@@ -1164,6 +1164,11 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
+  '/dashboard/settings/instrument-catalog': {
+    title: msg`Fabricantes e modelos`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
 
   '/dashboard/settings/certificate-numbering': {
     title: msg`Numeração de certificados`,

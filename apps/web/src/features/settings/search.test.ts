@@ -25,6 +25,7 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   members: ['organization/members-section.tsx'],
   environment: ['environment-page.tsx'],
   'accredited-scope': ['accredited-scope-page.tsx'],
+  'instrument-catalog': ['instrument-catalog-page.tsx'],
   'certificate-numbering': ['certificate-numbering-page.tsx'],
   signature: ['signature-page.tsx'],
   certificates: ['certificates-page.tsx'],
@@ -52,6 +53,7 @@ const REGULATED_ANCHORS = [
   'authentication#api-keys',
   'members#membros',
   'environment#limites-padrao',
+  'instrument-catalog#conferencia',
 ]
 
 describe('settings registry', () => {

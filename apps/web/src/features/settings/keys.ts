@@ -26,6 +26,7 @@ export const settingsKeys = {
   accreditedScope: (unitId: string | number | null | undefined) =>
     ['accredited-scope', unitId ?? 'no-unit'] as const,
   notificationPreferences: ['notification-preferences'] as const,
+  instrumentCatalogReview: ['instrument-catalog', 'review'] as const,
 }
 
 export const organizationKeys = {
