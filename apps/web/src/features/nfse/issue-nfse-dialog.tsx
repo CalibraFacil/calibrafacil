@@ -5,6 +5,7 @@ import type { NfseDocument } from '@calibra-facil/contracts'
 import {
   NFSE_SERVICE_PLACES,
   NFSE_SERVICE_PLACE_LABELS,
+  nfseCompetenceRequiresIbsCbs,
   type NfseServicePlace,
 } from '@calibra-facil/schemas'
 import { todayDateInputValue } from '@calibra-facil/shared/calendar-date'
@@ -26,7 +27,10 @@ import { calibraApi } from '@/utils/api'
 
 import {
   EMPTY_ISSUE_FORM,
+  IBSCBS_GUARD_BLOCKER,
   buildPreparePayload,
+  competenceDateError,
+  ibsCbsRequiredText,
   validateIssueForm,
   type IssueNfseErrors,
   type IssueNfseForm,
@@ -73,7 +77,10 @@ export function IssueNfseDialog({
 
   const setDate = (competenceDate: string) => {
     setForm((previous) => ({ ...previous, competenceDate }))
-    setErrors((previous) => ({ ...previous, competenceDate: undefined }))
+    setErrors((previous) => ({
+      ...previous,
+      competenceDate: competenceDateError(competenceDate),
+    }))
   }
 
   return (
@@ -118,6 +125,23 @@ export function IssueNfseDialog({
             <FlowSteps current="prepare" />
 
             {environment ? <EnvironmentLine environment={environment} /> : null}
+
+            {nfseCompetenceRequiresIbsCbs(today) ? (
+              <Alert variant="warning">
+                <AlertDescription>
+                  <BlockerList
+                    blockers={[
+                      {
+                        code: IBSCBS_GUARD_BLOCKER,
+                        message: ibsCbsRequiredText(),
+                      },
+                    ]}
+                    customerId={customerId}
+                    label={t`O que falta para emitir`}
+                  />
+                </AlertDescription>
+              </Alert>
+            ) : null}
 
             {noteCount > 1 ? (
               <Alert variant="info">

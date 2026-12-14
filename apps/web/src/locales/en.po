@@ -25100,6 +25100,10 @@ msgstr "For billing to flow"
 msgid "Para o laboratório"
 msgstr "For the laboratory"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
+msgstr "For services concluded from 01/01/2027, the NFS-e must declare IBS and CBS, which this system does not do yet. Issue the note through the Emissor Nacional (the national issuer), then use \"Link NFS-e\" on this document."
+
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
 msgstr "To change the technician, use Assign on the calibration's page."

@@ -9,6 +9,7 @@ import {
   buildCancelPayload,
   buildLinkPayload,
   buildPreparePayload,
+  competenceDateError,
   draftPreview,
   formatAccessKey,
   formatBps,
@@ -155,6 +156,26 @@ describe('issue NFS-e form', () => {
       servicePlace: 'customer',
       competenceDate: TODAY,
     })
+  })
+})
+
+describe('a service concluded from 2027-01-01', () => {
+  it('is refused at the date field, before anything is prepared, with the way out', () => {
+    const errors = validateIssueForm(
+      { servicePlace: 'provider', competenceDate: '2027-01-01' },
+      '2027-01-04',
+    )
+    expect(errors.competenceDate).toContain('Emissor Nacional')
+    expect(errors.competenceDate).toContain('Vincular NFS-e')
+    expect(
+      validateIssueForm(
+        { servicePlace: 'provider', competenceDate: '2026-12-31' },
+        '2027-01-04',
+      ),
+    ).toEqual({})
+    expect(competenceDateError('2027-01-02')).toBe(errors.competenceDate)
+    expect(competenceDateError('2026-12-31')).toBeUndefined()
+    expect(competenceDateError('')).toBeUndefined()
   })
 })
 
@@ -337,6 +358,10 @@ describe('what a note is doing and what unblocks it', () => {
     })
     expect(blockerFix('customer_tax_id_invalid')).toEqual({ kind: 'customer' })
     expect(blockerFix('erp_issues_notes')).toEqual({ kind: 'erp' })
+    expect(blockerFix('competence_requires_ibscbs')).toEqual({
+      kind: 'national_issuer',
+      href: 'https://www.nfse.gov.br/EmissorNacional/',
+    })
     expect(blockerFix('material_lines')).toBeNull()
     expect(blockerFix('a_code_from_a_newer_api')).toBeNull()
   })
