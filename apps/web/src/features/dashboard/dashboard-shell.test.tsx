@@ -50,6 +50,10 @@ vi.mock('@calibra-facil/auth/client', () => ({
   useSession: authMocks.useSession,
 }))
 
+vi.mock('./country-confirmation', () => ({
+  CountryConfirmationPrompt: () => null,
+}))
+
 vi.mock('@/app/shell/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>
