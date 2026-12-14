@@ -7,7 +7,7 @@ import {
   portalSession,
 } from "@calibra-facil/db/schema";
 import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
 export type PortalAccessData = {
   id: number;
@@ -25,6 +25,11 @@ const accessColumns = {
   customerGroupId: customerPortalAccess.customerGroupId,
 };
 
+const laboratoryIsOpen = and(
+  ne(organization.status, "SUSPENDED"),
+  isNull(organization.deletedAt),
+);
+
 export async function resolveActivePortalAccess(params: {
   portalUserId: string;
   preferredAccessId: number | null;
@@ -33,10 +38,15 @@ export async function resolveActivePortalAccess(params: {
   const rows = await systemDb
     .select(accessColumns)
     .from(customerPortalAccess)
+    .innerJoin(
+      organization,
+      eq(organization.id, customerPortalAccess.labOrganizationId),
+    )
     .where(
       and(
         eq(customerPortalAccess.portalUserId, params.portalUserId),
         eq(customerPortalAccess.status, "active"),
+        laboratoryIsOpen,
         params.labScope
           ? eq(customerPortalAccess.labOrganizationId, params.labScope)
           : undefined,
@@ -88,6 +98,7 @@ export async function listPortalAccesses(params: {
       and(
         eq(customerPortalAccess.portalUserId, params.portalUserId),
         eq(customerPortalAccess.status, "active"),
+        laboratoryIsOpen,
         params.labScope
           ? eq(customerPortalAccess.labOrganizationId, params.labScope)
           : undefined,
