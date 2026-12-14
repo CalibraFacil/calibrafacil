@@ -70,6 +70,12 @@ function actingUserId(): string | null {
   return typeof userId === "string" ? userId : null;
 }
 
+function isFoundingMembership(): boolean {
+  return (
+    toRecord(tryGetCurrentAuthEndpointContext()).path === "/organization/create"
+  );
+}
+
 function refuse(message: string): never {
   throw new APIError("FORBIDDEN", { message });
 }
@@ -282,6 +288,7 @@ export const membershipHooks = {
     member: MemberRef;
     organization: OrganizationRef;
   }) {
+    if (isFoundingMembership()) return;
     await recordMembershipEvent({
       organization: data.organization,
       action: "member.added",
