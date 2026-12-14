@@ -19,7 +19,6 @@ import {
   cancelPortalInvitationAsService,
   createClientOrganizationAsServiceOwner,
   createPortalInvitationAsService,
-  enforceClientPortalMembershipBoundary,
   removePortalMemberAsService,
 } from "../portal-service-account";
 import { requireGroupRouteId, requireLabGroup } from "../customer-group-access";
@@ -370,8 +369,6 @@ mount(
     const portalRole = role || PORTAL_MANAGEABLE_MEMBER_ROLES[0];
     const group = await requireLabGroup(params.id, memberData.organizationId);
 
-    await enforceClientPortalMembershipBoundary(group.authOrganizationId);
-
     const inviteResult = await createPortalInvitationAsService({
       email,
       role: portalRole,
@@ -422,7 +419,6 @@ mount(
       );
     }
 
-    await enforceClientPortalMembershipBoundary(group.authOrganizationId);
     await cancelPortalInvitationAsService({
       invitationId: params.invId,
       organizationId: group.authOrganizationId,
@@ -472,7 +468,6 @@ mount(
       );
     }
 
-    await enforceClientPortalMembershipBoundary(group.authOrganizationId);
     await cancelPortalInvitationAsService({
       invitationId: params.invId,
       organizationId: group.authOrganizationId,
@@ -514,7 +509,6 @@ mount(
       );
     }
 
-    await enforceClientPortalMembershipBoundary(group.authOrganizationId);
     await removePortalMemberAsService({
       memberId: params.memberId,
       organizationId: group.authOrganizationId,

@@ -24,7 +24,6 @@ const portalService = vi.hoisted(() => ({
   createPortalInvitationAsService: vi.fn(async () => ({ id: "inv-1" })),
   cancelPortalInvitationAsService: vi.fn(async () => ({ success: true })),
   removePortalMemberAsService: vi.fn(async () => ({ success: true })),
-  enforceClientPortalMembershipBoundary: vi.fn(async () => undefined),
 }));
 vi.mock("../portal-service-account", () => portalService);
 
@@ -525,9 +524,6 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     ).not.toHaveBeenCalled();
 
     expect((await invite(groupId)).status).toBe(201);
-    expect(
-      portalService.enforceClientPortalMembershipBoundary,
-    ).toHaveBeenCalledWith("client-a-grp");
     expect(portalService.createPortalInvitationAsService).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "qa@rede.com",

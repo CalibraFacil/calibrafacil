@@ -54,7 +54,6 @@ import {
 import {
   cancelPortalInvitationAsService,
   createPortalInvitationAsService,
-  enforceClientPortalMembershipBoundary,
   removePortalMemberAsService,
 } from "../portal-service-account";
 import { orgDb } from "../../../lib/org-db";
@@ -522,10 +521,6 @@ mount(
       memberData.organizationId,
     );
 
-    await enforceClientPortalMembershipBoundary(
-      foundCustomer.authOrganizationId,
-    );
-
     const inviteResult = await createPortalInvitationAsService({
       email,
       role: portalRole,
@@ -592,10 +587,6 @@ mount(
       );
     }
 
-    await enforceClientPortalMembershipBoundary(
-      foundCustomer.authOrganizationId,
-    );
-
     await cancelPortalInvitationAsService({
       invitationId: invId,
       organizationId: foundCustomer.authOrganizationId,
@@ -650,10 +641,6 @@ mount(
         "Apenas convites pendentes podem ser cancelados",
       );
     }
-
-    await enforceClientPortalMembershipBoundary(
-      foundCustomer.authOrganizationId,
-    );
 
     await cancelPortalInvitationAsService({
       invitationId: invId,
@@ -714,10 +701,6 @@ mount(
         "Apenas usuarios externos do portal podem ser removidos por esta tela",
       );
     }
-
-    await enforceClientPortalMembershipBoundary(
-      foundCustomer.authOrganizationId,
-    );
 
     await removePortalMemberAsService({
       memberId,
