@@ -11,7 +11,7 @@ import { seedOrg, type SeededOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const MIGRATION = new URL(
-  "../../../../../../packages/db/drizzle/0162_scope_decides_accreditation.sql",
+  "../../../../../../packages/db/drizzle/0159_scope_decides_accreditation.sql",
   import.meta.url,
 );
 
@@ -81,7 +81,7 @@ async function methodsOf(lineId: number) {
   return row?.methodRootIds;
 }
 
-describe("migration 0162 — the scope decides the accreditation mark", () => {
+describe("migration 0159 — the scope decides the accreditation mark", () => {
   beforeEach(async () => {
     await truncateAll();
   });
