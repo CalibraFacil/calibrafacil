@@ -13,6 +13,7 @@ import {
   findPublicInvitation,
   findUserByEmail,
   recordPlatformEvent,
+  setupLinkSentSince,
 } from "../identity";
 import { toRecord } from "@calibra-facil/shared/record";
 import { mount } from "../../../lib/endpoint-mount";
@@ -101,6 +102,8 @@ async function ensureInvitationUser(email: string) {
 
 const PREFIX = "/api/invitations";
 
+export const SETUP_LINK_RESEND_COOLDOWN_MS = 60_000;
+
 export const invitationsRouter = createRouter();
 
 mount(
@@ -149,6 +152,16 @@ mount(
     const inv = await findLabInvitationForSetupLink(id);
     if (!inv) {
       throw notFound("invitation_not_found", "Convite não encontrado");
+    }
+
+    if (
+      await setupLinkSentSince({
+        organizationId: inv.organizationId,
+        invitationId: inv.id,
+        since: new Date(Date.now() - SETUP_LINK_RESEND_COOLDOWN_MS),
+      })
+    ) {
+      return { setupLinkRequested: true as const, userCreated: false };
     }
 
     const invitedEmail = normalizeEmail(inv.email);

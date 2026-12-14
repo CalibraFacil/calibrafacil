@@ -13,6 +13,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { orgDb } from "../../lib/org-db";
 
 const inviter = alias(user, "inviter");
 
@@ -146,6 +147,27 @@ export async function findLabInvitationForSetupLink(id: string) {
     )
     .limit(1);
   return row ?? null;
+}
+
+export async function setupLinkSentSince(input: {
+  organizationId: string;
+  invitationId: string;
+  since: Date;
+}) {
+  const [row] = await orgDb(input.organizationId).transaction((tx) =>
+    tx
+      .select({ id: labAccountSetupToken.id })
+      .from(labAccountSetupToken)
+      .where(
+        and(
+          eq(labAccountSetupToken.organizationId, input.organizationId),
+          eq(labAccountSetupToken.invitationId, input.invitationId),
+          gt(labAccountSetupToken.createdAt, input.since),
+        ),
+      )
+      .limit(1),
+  );
+  return Boolean(row);
 }
 
 export async function findUserPrimaryOrganization(

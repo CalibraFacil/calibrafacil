@@ -46,6 +46,12 @@ const AUTH_ERROR_MESSAGES = new Map([
     uiText("A verificação da passkey expirou. Tente novamente."),
   ],
   ["session_required", uiText("Entre novamente para cadastrar uma passkey.")],
+  [
+    "passkey_enrollment_closed",
+    uiText(
+      "Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email.",
+    ),
+  ],
   ["email not verified", uiText("Confirme seu email antes de continuar.")],
   [
     "password too short",

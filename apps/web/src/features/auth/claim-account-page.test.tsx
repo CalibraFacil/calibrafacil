@@ -98,6 +98,45 @@ describe('ClaimAccountPage', () => {
     Reflect.deleteProperty(window, 'PublicKeyCredential')
   })
 
+  it('offers passkey sign-in instead of creation once the link can no longer create one', async () => {
+    installWebAuthnSupport()
+    claimMocks.getSetup.mockResolvedValue({
+      ...readySetup,
+      passkeyEnrollmentOpen: false,
+    })
+    renderClaimPage('setup-token')
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Entrar com passkey' }),
+    )
+
+    await waitFor(() => {
+      expect(claimMocks.completeSetup).toHaveBeenCalledWith({
+        params: { token: 'setup-token' },
+      })
+    })
+    expect(claimMocks.addPasskey).not.toHaveBeenCalled()
+    expect(claimMocks.signInPasskey).toHaveBeenCalledTimes(1)
+    expect(
+      screen.queryByRole('button', { name: 'Criar passkey e acessar' }),
+    ).toBeNull()
+  })
+
+  it('says a newer link was sent when this one was replaced', async () => {
+    claimMocks.getSetup.mockResolvedValue({
+      status: 'superseded',
+      passkeyPreferred: true,
+      fallbackMethods: ['magic_link', 'email_otp'],
+    })
+    renderClaimPage('old-token')
+
+    expect(
+      await screen.findByText(
+        'Um link mais recente foi enviado para este email. Use o link do email mais recente.',
+      ),
+    ).toBeTruthy()
+  })
+
   it('registers a passkey with the setup token and completes the claim', async () => {
     installWebAuthnSupport()
     renderClaimPage('setup-token')

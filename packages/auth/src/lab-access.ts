@@ -6,13 +6,14 @@ import {
   labAccountSetupToken,
   member,
   organization,
+  passkey,
   platformEventLog,
   user,
   type LabAccountSetupTokenPurpose,
 } from "@calibra-facil/db/schema";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 
-const LAB_SETUP_TOKEN_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7;
+export const LAB_SETUP_TOKEN_EXPIRES_IN_SECONDS = 60 * 60 * 48;
 
 export type CreateLabAccountSetupTokenInput = {
   userId: string;
@@ -30,6 +31,7 @@ type LabSetupTokenStatus =
   | "invalid"
   | "expired"
   | "consumed"
+  | "superseded"
   | "user_invalid"
   | "email_mismatch"
   | "organization_invalid"
@@ -47,6 +49,7 @@ type ValidLabSetupToken = {
   organizationName: string;
   organizationSlug: string;
   hasMembership: boolean;
+  passkeyEnrollmentOpen: boolean;
 };
 
 export type LabSetupTokenValidation =
@@ -106,8 +109,19 @@ export async function createLabAccountSetupToken(
   );
   const email = normalizeLabAccessEmail(input.email);
 
-  await forOrg(getDb(), input.organizationId).transaction((tx) =>
-    tx.insert(labAccountSetupToken).values({
+  await forOrg(getDb(), input.organizationId).transaction(async (tx) => {
+    await tx
+      .update(labAccountSetupToken)
+      .set({ supersededAt: new Date() })
+      .where(
+        and(
+          eq(labAccountSetupToken.organizationId, input.organizationId),
+          eq(labAccountSetupToken.userId, input.userId),
+          isNull(labAccountSetupToken.consumedAt),
+          isNull(labAccountSetupToken.supersededAt),
+        ),
+      );
+    await tx.insert(labAccountSetupToken).values({
       id,
       secretHash: hashSetupTokenSecret(secret),
       userId: input.userId,
@@ -118,8 +132,8 @@ export async function createLabAccountSetupToken(
       expiresAt,
       createdByUserId: input.createdByUserId ?? null,
       source: input.source,
-    }),
-  );
+    });
+  });
 
   return {
     id,
@@ -147,6 +161,8 @@ export async function validateLabAccountSetupToken(
       purpose: labAccountSetupToken.purpose,
       expiresAt: labAccountSetupToken.expiresAt,
       consumedAt: labAccountSetupToken.consumedAt,
+      enrollmentClosedAt: labAccountSetupToken.enrollmentClosedAt,
+      supersededAt: labAccountSetupToken.supersededAt,
       userEmail: user.email,
       organizationName: organization.name,
       organizationSlug: organization.slug,
@@ -167,6 +183,10 @@ export async function validateLabAccountSetupToken(
 
   if (record.consumedAt) {
     return { ok: false, status: "consumed" };
+  }
+
+  if (record.supersededAt) {
+    return { ok: false, status: "superseded" };
   }
 
   if (record.expiresAt <= new Date()) {
@@ -240,6 +260,11 @@ export async function validateLabAccountSetupToken(
     }
   }
 
+  const passkeyEnrollmentOpen =
+    !record.enrollmentClosedAt &&
+    !(await userHasPasskey(record.userId)) &&
+    !(await userHasOtherLabMembership(record.userId, record.organizationId));
+
   return {
     ok: true,
     status: "ready",
@@ -254,8 +279,70 @@ export async function validateLabAccountSetupToken(
       organizationName: record.organizationName,
       organizationSlug: record.organizationSlug,
       hasMembership: Boolean(membership),
+      passkeyEnrollmentOpen,
     },
   };
+}
+
+async function userHasPasskey(userId: string) {
+  const [record] = await getSystemDb()
+    .select({ id: passkey.id })
+    .from(passkey)
+    .where(eq(passkey.userId, userId))
+    .limit(1);
+  return Boolean(record);
+}
+
+async function userHasOtherLabMembership(
+  userId: string,
+  organizationId: string,
+) {
+  const [record] = await getSystemDb()
+    .select({ id: member.id })
+    .from(member)
+    .innerJoin(organization, eq(member.organizationId, organization.id))
+    .where(
+      and(
+        eq(member.userId, userId),
+        ne(member.organizationId, organizationId),
+        eq(organization.type, "LAB"),
+        isNull(organization.deletedAt),
+      ),
+    )
+    .limit(1);
+  return Boolean(record);
+}
+
+export async function closeLabAccountSetupEnrollment(
+  tokenId: string,
+): Promise<boolean> {
+  const closed = await getSystemDb()
+    .update(labAccountSetupToken)
+    .set({ enrollmentClosedAt: new Date() })
+    .where(
+      and(
+        eq(labAccountSetupToken.id, tokenId),
+        isNull(labAccountSetupToken.enrollmentClosedAt),
+        isNull(labAccountSetupToken.consumedAt),
+      ),
+    )
+    .returning({ id: labAccountSetupToken.id });
+  return closed.length > 0;
+}
+
+export async function closeLabAccountSetupEnrollmentsForUser(
+  userId: string,
+): Promise<void> {
+  await getSystemDb()
+    .update(labAccountSetupToken)
+    .set({ enrollmentClosedAt: new Date() })
+    .where(
+      and(
+        eq(labAccountSetupToken.userId, userId),
+        isNull(labAccountSetupToken.enrollmentClosedAt),
+        isNull(labAccountSetupToken.consumedAt),
+      ),
+    );
 }
 
 export async function hasActiveLabMembership(email: string) {

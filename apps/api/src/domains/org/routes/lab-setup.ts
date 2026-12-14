@@ -30,7 +30,11 @@ import { resolveTrustedAppUrl } from "../trusted-app-url";
 const CLAIM_FALLBACK_METHODS = ["magic_link", "email_otp"] as const;
 
 function tokenStatusHttpCode(status: string) {
-  if (status === "expired" || status === "consumed") {
+  if (
+    status === "expired" ||
+    status === "consumed" ||
+    status === "superseded"
+  ) {
     return 410;
   }
 
@@ -96,6 +100,7 @@ mount(
       organizationSlug: validation.token.organizationSlug,
       expiresAt: validation.token.expiresAt,
       passkeyPreferred: true as const,
+      passkeyEnrollmentOpen: validation.token.passkeyEnrollmentOpen,
       fallbackMethods: [...CLAIM_FALLBACK_METHODS],
     };
   },
