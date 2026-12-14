@@ -105,6 +105,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "invitation",
       "member",
       "notification",
+      "portal_export_job",
       "portal_invitation",
     ],
     kinds: ["select", "insert", "update"],
@@ -403,10 +404,10 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   {
     category: "cron-queue",
     file: "packages/notifications/src/lab-scope.ts",
-    tables: ["member", "customer", "customer_group"],
+    tables: ["member", "customer", "customer_group", "customer_portal_access"],
     kinds: ["select"],
     reason:
-      "System path (P2-18h): the portal due-digest cron has no laboratory; it enumerates, across every laboratory, the members of the CLIENT organizations that opted in (notification_preference is a per-user global row) and each scope's branch customers. The asset reads, the brand and the portal host that follow run in inOrg(labOrganizationId).",
+      "System path (P2-18h): the portal due-digest cron has no laboratory; it enumerates, across every laboratory (or the one it is scoped to), the portal users with an active customer access who opted in (notification_preference is a per-user global row) and each scope's branch customers. The asset reads, the brand and the portal host that follow run in inOrg(labOrganizationId).",
   },
   {
     category: "pk-after-scoped-read",

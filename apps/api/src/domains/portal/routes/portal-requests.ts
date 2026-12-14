@@ -19,7 +19,7 @@ import { CreateCalibrationRequestSchema } from "@calibra-facil/schemas";
 import { AWAITING_CONVERSION_CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
 import { notify } from "@calibra-facil/notifications";
 import { invalid, notFound } from "../../../lib/domain-errors";
-import { and, count, desc, eq, inArray, isNull, ilike, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   requirePermission,
   requirePortalProtected,
