@@ -2,18 +2,21 @@ import {
   assembleCertificateJobData,
   buildCertificateInput,
   certificateInputSha256,
+  freezeIdentifiers,
   freezeSignatory,
   imageDataUrl,
   pickSignatoryRecord,
+  postalAddressOf,
   resolveCalibratingBody,
   type CertificateInput,
   type CertificateJobSource,
+  type FrozenIdentifier,
 } from "@calibra-facil/certificate-data";
 import { resolveCertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import type { db } from "@calibra-facil/db";
 import {
   asset,
@@ -26,6 +29,7 @@ import {
   memberVisualSignature,
   organization,
   organizationUnit,
+  partyIdentifier,
   serviceOrder,
   serviceOrderCertificateLink,
   user,
@@ -165,6 +169,60 @@ function prefetchedBytes(
     throw new CertificateImagesChangedError(slot);
   }
   return prefetched?.bytes ?? null;
+}
+
+type PartyIdentifiers = {
+  organization: FrozenIdentifier[];
+  unit: FrozenIdentifier[];
+  customer: FrozenIdentifier[];
+};
+
+async function readPartyIdentifiers(
+  tx: Transaction,
+  params: {
+    organizationId: string;
+    unitId: number | null;
+    customerId: number;
+  },
+): Promise<PartyIdentifiers> {
+  const owners = [
+    eq(partyIdentifier.ownerKind, "organization"),
+    and(
+      eq(partyIdentifier.ownerKind, "customer"),
+      eq(partyIdentifier.customerId, params.customerId),
+    ),
+    ...(params.unitId === null
+      ? []
+      : [
+          and(
+            eq(partyIdentifier.ownerKind, "unit"),
+            eq(partyIdentifier.unitId, params.unitId),
+          ),
+        ]),
+  ];
+  const rows = await tx
+    .select({
+      ownerKind: partyIdentifier.ownerKind,
+      scheme: partyIdentifier.scheme,
+      display: partyIdentifier.display,
+      issuingCountry: partyIdentifier.issuingCountry,
+      isPrimary: partyIdentifier.isPrimary,
+    })
+    .from(partyIdentifier)
+    .where(
+      and(
+        eq(partyIdentifier.organizationId, params.organizationId),
+        or(...owners),
+      ),
+    )
+    .orderBy(asc(partyIdentifier.id));
+  const of = (kind: (typeof rows)[number]["ownerKind"]) =>
+    freezeIdentifiers(rows.filter((row) => row.ownerKind === kind));
+  return {
+    organization: of("organization"),
+    unit: of("unit"),
+    customer: of("customer"),
+  };
 }
 
 async function loadCertificateJobSource(
@@ -322,6 +380,13 @@ async function loadCertificateJobSource(
     )
     .limit(1);
 
+  const identifiers = await readPartyIdentifiers(tx, {
+    organizationId,
+    unitId: unitRow?.id ?? null,
+    customerId: customerRow.id,
+  });
+  const labAddress = postalAddressOf(lab.country, lab);
+
   const logoKey = getLogoKeyFromUrl(lab.logo);
   const logoBytes = prefetchedBytes("logo", images.logo, logoKey);
   const signatureBytes = prefetchedBytes(
@@ -385,6 +450,9 @@ async function loadCertificateJobSource(
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
       timeZone: resolveLabTimeZone(lab.timeZone),
+      country: lab.country,
+      address: labAddress,
+      identifiers: identifiers.organization,
     },
     customer: {
       name: customerRow.name,
@@ -392,6 +460,8 @@ async function loadCertificateJobSource(
       phone: customerRow.phone,
       email: customerRow.email,
       address: customerRow.address,
+      country: customerRow.country,
+      identifiers: identifiers.customer,
     },
     asset: {
       name: assetRow.name,
@@ -423,6 +493,9 @@ async function loadCertificateJobSource(
         city: lab.city,
         state: lab.state,
         cep: lab.cep,
+        country: lab.country,
+        address: labAddress,
+        identifiers: identifiers.organization,
       },
       unit: unitRow
         ? {
@@ -437,6 +510,9 @@ async function loadCertificateJobSource(
             city: unitRow.city,
             state: unitRow.state,
             cep: unitRow.cep,
+            country: unitRow.country,
+            address: postalAddressOf(unitRow.country ?? lab.country, unitRow),
+            identifiers: identifiers.unit,
           }
         : null,
     }),

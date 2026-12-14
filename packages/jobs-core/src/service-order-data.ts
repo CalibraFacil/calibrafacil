@@ -26,6 +26,20 @@ import {
   withOrgDbClient,
 } from "./pdf-render.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import {
+  foreignSchemeLabel,
+  invoiceLabIdentifiers,
+  normalizedDocumentCountry,
+  postalAddressFromRecord,
+  primaryIdentifierLabel,
+  printsAsBrazil,
+} from "@calibra-facil/certificate-data";
+import { formatPostalAddressLines } from "@calibra-facil/shared/country";
+import { isRecord } from "@calibra-facil/shared/record";
+import {
+  PARTY_IDENTIFIER_QUERY,
+  identifiersOwnedBy,
+} from "./certificate/party-identifier-rows.js";
 
 function formatAddress(parts: Record<string, unknown> | null | undefined) {
   if (!parts || typeof parts !== "object") return null;
@@ -41,6 +55,52 @@ function formatAddress(parts: Record<string, unknown> | null | undefined) {
     .filter((value) => typeof value === "string" && value.trim())
     .join(", ");
 }
+
+function customerCountryOf(row: QueryResultRow): string | null {
+  const address = isRecord(row.customer_address) ? row.customer_address : {};
+  return (
+    normalizedDocumentCountry(row.customer_country) ??
+    normalizedDocumentCountry(
+      typeof address.country === "string" ? address.country : null,
+    ) ??
+    (printsAsBrazil(row.lab_country)
+      ? null
+      : normalizedDocumentCountry(row.lab_country))
+  );
+}
+
+function stringField(record: Record<string, unknown>, key: string) {
+  const value = record[key];
+  return typeof value === "string" ? value : null;
+}
+
+function formatCustomerAddress(row: QueryResultRow): string | null {
+  const country = customerCountryOf(row);
+  if (printsAsBrazil(country) || !isRecord(row.customer_address)) {
+    return formatAddress(row.customer_address);
+  }
+  const address = row.customer_address;
+  const postal = postalAddressFromRecord(country, {
+    street: stringField(address, "street"),
+    number: stringField(address, "number"),
+    unit: stringField(address, "unit"),
+    complement: stringField(address, "complement"),
+    locality: stringField(address, "locality"),
+    neighbourhood: stringField(address, "neighbourhood"),
+    city: stringField(address, "city"),
+    cityCode: stringField(address, "cityCode"),
+    subdivision: stringField(address, "subdivision"),
+    postalCode: stringField(address, "postalCode"),
+    cep: stringField(address, "cep"),
+    addressLanguage: stringField(address, "addressLanguage"),
+  });
+  return formatPostalAddressLines(postal).join(", ");
+}
+
+type ServiceOrderDocumentRow = {
+  row: QueryResultRow;
+  identifierRows: QueryResultRow[];
+};
 
 function composePermissionariaAuthorization(
   authorizationNumber: string | null | undefined,
@@ -67,12 +127,13 @@ export function findServiceOrderOrganization(
 async function readServiceOrderDocumentRow(
   client: Client,
   serviceOrderId: number,
-): Promise<QueryResultRow | null> {
+): Promise<ServiceOrderDocumentRow | null> {
   const result = await client.query(
     `
     SELECT
       so.id,
       so.organization_id,
+      so.customer_id,
       so.unit_id,
       so.service_order_number,
       so.currency,
@@ -98,6 +159,7 @@ async function readServiceOrderDocumentRow(
       o.name as lab_name,
       o.time_zone as lab_time_zone,
       o.cnpj as lab_cnpj,
+      o.country as lab_country,
       o.phone as lab_phone,
       o.email as lab_email,
       o.logo as lab_logo,
@@ -109,6 +171,7 @@ async function readServiceOrderDocumentRow(
       c.phone as customer_phone,
       c.email as customer_email,
       c.address as customer_address,
+      c.country as customer_country,
       snap.asset_name,
       snap.asset_type,
       snap.manufacturer,
@@ -136,14 +199,26 @@ async function readServiceOrderDocumentRow(
     [serviceOrderId],
   );
 
-  return result.rows[0] ?? null;
+  const row = result.rows[0];
+  if (!row) return null;
+  const identifiers = await client.query(PARTY_IDENTIFIER_QUERY, [
+    row.organization_id,
+    row.customer_id ?? null,
+  ]);
+  return { row, identifierRows: identifiers.rows };
 }
 
 async function buildServiceOrderDocumentData(
   env: Env,
-  row: QueryResultRow,
+  { row, identifierRows }: ServiceOrderDocumentRow,
   serviceOrderId: number,
 ): Promise<ServiceOrderDocumentData> {
+  const brazilianLab = printsAsBrazil(row.lab_country);
+  const labIdentifiers = identifiersOwnedBy(identifierRows, "organization");
+  const customerIdentifiers = identifiersOwnedBy(identifierRows, "customer");
+  const customerTaxIdLabel = brazilianLab
+    ? foreignSchemeLabel(customerIdentifiers)
+    : primaryIdentifierLabel(customerIdentifiers);
   const qrSvg = await QRCode.toString(
     `${portalBaseUrl()}/service-orders/${row.id}`,
     {
@@ -185,6 +260,11 @@ async function buildServiceOrderDocumentData(
     lab: {
       name: row.lab_name ?? "Laboratório",
       cnpj: row.lab_cnpj,
+      ...(brazilianLab
+        ? {}
+        : {
+            identifiers: invoiceLabIdentifiers(row.lab_country, labIdentifiers),
+          }),
       phone: row.lab_phone,
       email: row.lab_email,
       address: null,
@@ -197,10 +277,13 @@ async function buildServiceOrderDocumentData(
     unit: { name: row.unit_name },
     customer: {
       name: row.customer_name ?? "Cliente",
-      taxId: row.customer_tax_id,
+      taxId: brazilianLab
+        ? row.customer_tax_id
+        : (customerIdentifiers[0]?.display ?? row.customer_tax_id),
+      ...(customerTaxIdLabel ? { taxIdLabel: customerTaxIdLabel } : {}),
       phone: row.customer_phone,
       email: row.customer_email,
-      address: formatAddress(row.customer_address),
+      address: formatCustomerAddress(row),
     },
     asset: {
       name: row.asset_name ?? "Instrumento",
@@ -239,13 +322,17 @@ export async function loadServiceOrderDocumentBase(
   serviceOrderId: number,
 ): Promise<{ data: ServiceOrderDocumentData; org: OrgRef } | null> {
   const read = await withOrgDbClient(env, organizationId, async (client) => {
-    const row = await readServiceOrderDocumentRow(client, serviceOrderId);
-    if (!row) return null;
-    return { row, org: await fetchOrgRefById(client, organizationId) };
+    const document = await readServiceOrderDocumentRow(client, serviceOrderId);
+    if (!document) return null;
+    return { document, org: await fetchOrgRefById(client, organizationId) };
   });
   if (!read) return null;
   return {
-    data: await buildServiceOrderDocumentData(env, read.row, serviceOrderId),
+    data: await buildServiceOrderDocumentData(
+      env,
+      read.document,
+      serviceOrderId,
+    ),
     org: read.org,
   };
 }

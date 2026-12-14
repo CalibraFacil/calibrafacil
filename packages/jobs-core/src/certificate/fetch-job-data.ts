@@ -1,10 +1,15 @@
 import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   assembleCertificateJobData,
+  postalAddressOf,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
 import type { Client, QueryResultRow } from "pg";
 import { log } from "../log";
+import {
+  PARTY_IDENTIFIER_QUERY,
+  identifiersOwnedBy,
+} from "./party-identifier-rows";
 
 export type FetchJobDataDeps = {
   resolveLogoDataUrl: (logo: string | null) => Promise<string | null>;
@@ -30,6 +35,7 @@ const JOB_QUERY = `
     cj.results,
     cj.data,
     cj.organization_id,
+    cj.customer_id,
     cj.approved_by,
     cj.verification_token,
     -- §7.8.4.1 amendment chain
@@ -55,6 +61,12 @@ const JOB_QUERY = `
     o.city as lab_city,
     o.state as lab_state,
     o.cep as lab_cep,
+    o.country as lab_country,
+    o.postal_code as lab_postal_code,
+    o.subdivision as lab_subdivision,
+    o.locality as lab_locality,
+    o.city_code as lab_city_code,
+    o.unit_detail as lab_unit_detail,
     o.phone as lab_phone,
     o.email as lab_email,
     o.website as lab_website,
@@ -67,6 +79,7 @@ const JOB_QUERY = `
     c.phone as customer_phone,
     c.email as customer_email,
     c.address as customer_address,
+    c.country as customer_country,
     a.name as asset_name,
     a.serial_number,
     a.tag,
@@ -117,6 +130,7 @@ const SIGNATURE_QUERY = `
 export type CertificateJobRows = {
   row: QueryResultRow;
   signatureRow: QueryResultRow | undefined;
+  identifierRows?: QueryResultRow[];
 };
 
 export async function readCertificateJobRows(
@@ -135,7 +149,15 @@ export async function readCertificateJobRows(
     ]);
     signatureRow = signatureResult.rows[0];
   }
-  return { row, signatureRow };
+  const identifierRows = row.organization_id
+    ? (
+        await client.query(PARTY_IDENTIFIER_QUERY, [
+          row.organization_id,
+          row.customer_id ?? null,
+        ])
+      ).rows
+    : [];
+  return { row, signatureRow, identifierRows };
 }
 
 export async function fetchCertificateJobData(
@@ -149,7 +171,7 @@ export async function fetchCertificateJobData(
 }
 
 export async function resolveCertificateJobData(
-  { row, signatureRow }: CertificateJobRows,
+  { row, signatureRow, identifierRows }: CertificateJobRows,
   jobId: number,
   deps: FetchJobDataDeps,
 ): Promise<CertificateJobData> {
@@ -217,6 +239,21 @@ export async function resolveCertificateJobData(
       technicalManagerName: row.lab_technical_manager_name,
       technicalManagerTitle: row.lab_technical_manager_title,
       timeZone: DEFAULT_LAB_TIME_ZONE,
+      country: row.lab_country ?? null,
+      address: postalAddressOf(row.lab_country, {
+        street: row.lab_street,
+        number: row.lab_number,
+        unitDetail: row.lab_unit_detail,
+        complement: row.lab_complement,
+        locality: row.lab_locality,
+        neighbourhood: row.lab_neighbourhood,
+        city: row.lab_city,
+        cityCode: row.lab_city_code,
+        subdivision: row.lab_subdivision,
+        postalCode: row.lab_postal_code,
+        cep: row.lab_cep,
+      }),
+      identifiers: identifiersOwnedBy(identifierRows, "organization"),
     },
     customer: {
       name: row.customer_name,
@@ -224,6 +261,8 @@ export async function resolveCertificateJobData(
       phone: row.customer_phone,
       email: row.customer_email,
       address: row.customer_address,
+      country: row.customer_country ?? null,
+      identifiers: identifiersOwnedBy(identifierRows, "customer"),
     },
     asset: {
       name: row.asset_name,
