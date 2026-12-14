@@ -1692,6 +1692,10 @@ msgid "Falha ao carregar as visitas"
 msgstr "Impossible de charger les visites"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as visões salvas"
+msgstr "Impossible de charger les vues enregistrées"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar atividade de governança"
 msgstr "Impossible de charger l’activité de gouvernance"
 
@@ -2684,6 +2688,10 @@ msgid "Não faturado"
 msgstr "Non facturé"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível alterar a visão"
+msgstr "Impossible de modifier la vue"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "Impossible de s’authentifier avec la clé d’accès."
 
@@ -2700,6 +2708,10 @@ msgid "Não foi possível confirmar o recebimento."
 msgstr "Impossible de confirmer la réception."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível excluir a visão"
+msgstr "Impossible de supprimer la vue"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível marcar como lida."
 msgstr "Impossible de marquer comme lue."
 
@@ -2714,6 +2726,10 @@ msgstr "Impossible d’enregistrer l’évaluation."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível salvar a periodicidade."
 msgstr "Impossible d’enregistrer la périodicité."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível salvar a visão"
+msgstr "Impossible d’enregistrer la vue"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível solicitar o reagendamento."

@@ -496,3 +496,101 @@ msgstr "voir les détails"
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Zoom"
 msgstr "Zoom"
+
+
+#. placeholder {0}: labels.length
+#: packages/ui/src/components/filter-bar.tsx
+msgid "{0} valores"
+msgstr "{0} valeurs"
+
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Ações na seleção"
+msgstr "Actions sur la sélection"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Adicionar filtro"
+msgstr "Ajouter un filtre"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Agrupar por"
+msgstr "Regrouper par"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Alterar {name}: {valueText}"
+msgstr "Modifier {name} : {valueText}"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "é"
+msgstr "est"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "é um de"
+msgstr "est l’un de"
+
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Esc"
+msgstr "Échap"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Exibição"
+msgstr "Affichage"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Exibição (alterada)"
+msgstr "Affichage (modifié)"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar"
+msgstr "Filtrer"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar ({activeCount} aplicados)"
+msgstr "Filtrer ({activeCount} appliqués)"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtrar por"
+msgstr "Filtrer par"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtro"
+msgstr "Filtre"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtro: {summary}"
+msgstr "Filtre : {summary}"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Filtros aplicados"
+msgstr "Filtres appliqués"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Limpar filtros"
+msgstr "Effacer les filtres"
+
+#: packages/ui/src/components/bulk-action-bar.tsx
+msgid "Limpar seleção"
+msgstr "Effacer la sélection"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Propriedades visíveis"
+msgstr "Propriétés visibles"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Remover filtro"
+msgstr "Retirer le filtre"
+
+#: packages/ui/src/components/filter-bar.tsx
+msgid "Remover filtro {name}"
+msgstr "Retirer le filtre {name}"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Restaurar padrão"
+msgstr "Rétablir par défaut"
+
+#: packages/ui/src/components/data-table.tsx
+msgid "Selecionar todas desta página"
+msgstr "Tout sélectionner sur cette page"
+
+#: packages/ui/src/components/list-display-options.tsx
+msgid "Sem agrupamento"
+msgstr "Aucun regroupement"
