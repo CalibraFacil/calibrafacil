@@ -184,7 +184,7 @@ function BudgetTable() {
             {" "}
             · <i>E</i> = <i>I</i> − <i>m</i>
             <sub>ref</sub> ·{" "}
-            <span className="whitespace-nowrap">EURAMET cg-18</span> §7.1
+            <span className="whitespace-nowrap">EURAMET cg-18</span>
           </span>
         </caption>
         <thead>
