@@ -1,30 +1,13 @@
-import { readOriginsConfig } from "@calibra-facil/config";
 import { randomBytes } from "node:crypto";
 import { systemDb } from "@calibra-facil/db";
 import { customer, organizationCustomDomain } from "@calibra-facil/db/schema";
 import { isLocalHostname, normalizeHostname } from "@calibra-facil/shared";
 import { and, eq, ne } from "drizzle-orm";
-import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
+import {
+  customPortalBaseUrl,
+  defaultPortalBaseUrl,
+} from "@calibra-facil/auth/portal-links";
 import { orgDb } from "../../lib/org-db";
-
-function derivePortalBaseUrlFromAppUrl(appUrl: string): string | null {
-  try {
-    const url = new URL(appUrl);
-    const isLocalHost =
-      url.hostname === "localhost" ||
-      url.hostname === "127.0.0.1" ||
-      /^\d{1,3}(?:\.\d{1,3}){3}$/.test(url.hostname);
-
-    if (!isLocalHost) {
-      return `${url.protocol}//portal.${url.hostname.replace(/^www\./, "")}`;
-    }
-
-    url.port = "5174";
-    return url.toString().replace(/\/+$/, "");
-  } catch {
-    return null;
-  }
-}
 
 export function buildPortalDomainVerificationHost(hostname: string): string {
   return `_calibrafacil-domain.${hostname}`;
@@ -91,20 +74,10 @@ export async function getPortalBaseUrlForLabOrganization(
   const customDomain =
     await getActivePortalDomainForOrganization(organizationId);
   if (customDomain) {
-    return `https://${customDomain.hostname}`;
+    return customPortalBaseUrl(customDomain.hostname);
   }
 
-  const origins = readOriginsConfig();
-  const configured = origins.portalAppUrl;
-  if (configured) return configured.replace(/\/+$/, "");
-
-  const appUrl = origins.appUrl;
-  if (appUrl) {
-    const portalUrl = derivePortalBaseUrlFromAppUrl(appUrl);
-    if (portalUrl) return portalUrl;
-  }
-
-  return portalBaseUrl();
+  return defaultPortalBaseUrl();
 }
 
 export async function getPortalBaseUrlForClientOrganization(
