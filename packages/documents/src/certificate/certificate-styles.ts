@@ -357,6 +357,18 @@ function prescribedSentenceHtml(
   return `<span lang="pt-BR">${original}</span>${translations.join("")}`;
 }
 
+function localizedSentenceHtml(
+  language: CertificateLanguage | null | undefined,
+  sentence: (messages: CertificateMessages) => string,
+): string {
+  const resolved = language ?? DEFAULT_CERTIFICATE_LANGUAGE;
+  const primary = escapeHtml(sentence(certificateMessages(resolved)));
+  const secondary = secondaryCertificateMessages(resolved);
+  const { secondary: secondaryLanguage } = certificateLanguageParts(resolved);
+  if (!secondary || !secondaryLanguage) return primary;
+  return `${primary}<span lang="${secondaryLanguage}" style="display:block;">${escapeHtml(sentence(secondary))}</span>`;
+}
+
 export function certificateHeaderHtml(params: {
   certificateNumber: string;
   accreditationNumberText: string | null;
@@ -371,7 +383,18 @@ export function certificateHeaderHtml(params: {
             number: params.accreditationNumberText ?? "",
           }),
         )
-      : `Laboratório de Calibração acreditado de acordo com a ${ACCREDITATION_STANDARD}${bodyName ? ` pelo organismo de acreditação ${escapeHtml(bodyName)}` : ""}, sob o número ${escapeHtml(params.accreditationNumberText)}`
+      : localizedSentenceHtml(params.language, (messages) =>
+          fillMessage(
+            bodyName
+              ? messages.runningHeaderAccreditedBody
+              : messages.runningHeaderAccreditedUnnamedBody,
+            {
+              standard: ACCREDITATION_STANDARD,
+              body: bodyName ?? "",
+              number: params.accreditationNumberText ?? "",
+            },
+          ),
+        )
     : "";
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;display:flex;justify-content:space-between;gap:8mm;">
   <span style="flex:1;min-width:0;">${accredited}</span>

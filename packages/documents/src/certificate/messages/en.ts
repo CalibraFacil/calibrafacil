@@ -6,6 +6,10 @@ export const en: CertificateMessages = {
   endOfCertificate: "End of certificate",
   runningHeaderAccredited:
     "Calibration laboratory accredited by Cgcre according to ABNT NBR ISO/IEC 17025, under number {number}",
+  runningHeaderAccreditedBody:
+    "Calibration laboratory accredited according to {standard} by the accreditation body {body}, under number {number}",
+  runningHeaderAccreditedUnnamedBody:
+    "Calibration laboratory accredited according to {standard}, under number {number}",
   runningFooterPage: "Page {page} of {pages}",
 
   sectionCustomer: "Customer",
@@ -127,6 +131,11 @@ export const en: CertificateMessages = {
     "Cgcre is a signatory to the ILAC Mutual Recognition Arrangement.",
   declarationNotAccredited:
     "The results in this certificate are not covered by the Cgcre/Inmetro accreditation.",
+  declarationNotCoveredBody:
+    "The results in this certificate are not covered by the laboratory's accreditation ({body}).",
+  declarationNotCovered:
+    "The results in this certificate are not covered by the laboratory's accreditation.",
+  accreditationMarkNumberLabel: "Accreditation No.",
 
   provenanceEngine: "engine {version}",
   provenanceMethod: "method {fingerprint}",

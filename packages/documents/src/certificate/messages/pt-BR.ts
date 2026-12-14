@@ -4,6 +4,10 @@ export const ptBR = {
   endOfCertificate: "Fim do certificado",
   runningHeaderAccredited:
     "Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número {number}",
+  runningHeaderAccreditedBody:
+    "Laboratório de Calibração acreditado de acordo com a {standard} pelo organismo de acreditação {body}, sob o número {number}",
+  runningHeaderAccreditedUnnamedBody:
+    "Laboratório de Calibração acreditado de acordo com a {standard}, sob o número {number}",
   runningFooterPage: "Página {page} de {pages}",
 
   sectionCustomer: "Cliente",
@@ -125,6 +129,11 @@ export const ptBR = {
     "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.",
   declarationNotAccredited:
     "Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro.",
+  declarationNotCoveredBody:
+    "Os resultados deste certificado não estão cobertos pela acreditação do laboratório ({body}).",
+  declarationNotCovered:
+    "Os resultados deste certificado não estão cobertos pela acreditação do laboratório.",
+  accreditationMarkNumberLabel: "Acreditação nº",
 
   provenanceEngine: "motor {version}",
   provenanceMethod: "método {fingerprint}",
