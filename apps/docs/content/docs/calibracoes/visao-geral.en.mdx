@@ -8,9 +8,11 @@ the method, the readings, the result and the certificate. You find it under **Op
 Calibrations** (shortcut **G** then **O**; see [Command palette and shortcuts](../primeiros-passos/paleta-de-comandos.mdx)).
 
 <Aside type="note">
-  A calibration is not a service order. The calibration is the technical record, governed by
-  ISO/IEC 17025. The [service order](../operacao/ordens-de-servico.mdx) is the commercial and
-  logistics record (receipt, quote, delivery). See [Calibrations and service orders](../conceitos/calibracao-vs-ordem-de-servico.mdx).
+  A calibration is not a service order. The calibration is the technical record,
+  governed by ISO/IEC 17025. The [service
+  order](../operacao/ordens-de-servico.mdx) is the commercial and logistics
+  record (receipt, quote, delivery). See [Calibrations and service
+  orders](../conceitos/calibracao-vs-ordem-de-servico.mdx).
 </Aside>
 
 ## The calibration list
@@ -92,17 +94,17 @@ the instrument record later does not alter a calibration that is already open. S
 
 ## Calibration states
 
-| On screen | Meaning | Who acts |
-| :-- | :-- | :-- |
-| **Draft** | Created, no measurement yet. | The assigned technician (or an operator). |
-| **In progress** | Readings are saved; measurement is under way. | The assigned technician (or an operator). |
-| **In review** | The run was submitted and is waiting for an approver. | Administrator or owner. |
-| **Returned** | The reviewer sent it back with a reason. The technician fixes it and resubmits. | The technician. |
-| **Generating PDF** | Approved; the certificate is being generated. | The system. |
-| **Issuance failed** | Generating the certificate failed. The approval still stands. | Administrator or owner. |
-| **Approved** | The certificate was issued. It changes only through an amendment. | No one. |
-| **Amended** | Replaced by an amendment. | No one. |
-| **Canceled** | Canceled before issuance; no certificate. | No one. |
+| On screen           | Meaning                                                                         | Who acts                                  |
+| :------------------ | :------------------------------------------------------------------------------ | :---------------------------------------- |
+| **Draft**           | Created, no measurement yet.                                                    | The assigned technician (or an operator). |
+| **In progress**     | Readings are saved; measurement is under way.                                   | The assigned technician (or an operator). |
+| **In review**       | The run was submitted and is waiting for an approver.                           | Administrator or owner.                   |
+| **Returned**        | The reviewer sent it back with a reason. The technician fixes it and resubmits. | The technician.                           |
+| **Generating PDF**  | Approved; the certificate is being generated.                                   | The system.                               |
+| **Issuance failed** | Generating the certificate failed. The approval still stands.                   | Administrator or owner.                   |
+| **Approved**        | The certificate was issued. It changes only through an amendment.               | No one.                                   |
+| **Amended**         | Replaced by an amendment.                                                       | No one.                                   |
+| **Canceled**        | Canceled before issuance; no certificate.                                       | No one.                                   |
 
 ```text title="Diagram: the path of a calibration"
 Draft → In progress → In review → Generating PDF → Approved → Amended
@@ -119,8 +121,9 @@ saves corrections and goes back to **In review** when they resubmit it. If issua
 started right after an approval, the system puts the calibration back in **In review** and says so.
 
 <Aside type="caution">
-  **Separation of duties.** Whoever performed, created or submitted the calibration for review
-  does not approve it (in accredited labs, with no exception). See [Review and approval](./revisao-e-aprovacao.mdx).
+  **Separation of duties.** Whoever performed, created or submitted the
+  calibration for review does not approve it (in accredited labs, with no
+  exception). See [Review and approval](./revisao-e-aprovacao.mdx).
 </Aside>
 
 ## The calibration page
@@ -128,30 +131,74 @@ started right after an approval, the system puts the calibration back in **In re
 Each calibration has its own page with **one focus per state**: the card on the right names the
 next step and the action your role can take now, and nothing else.
 
-| State | The card says | Main action |
-| :-- | :-- | :-- |
-| **Draft**, **In progress**, **Returned** | **Next step** | **Start execution**, **Continue execution** or **Correct execution** (opens [Run](./execucao.mdx)). |
-| **In review** | **Your decision** (for those who can approve) or **Awaiting approval** | **Approve and sign** and **Return for correction**. |
-| **Generating PDF** | **Issuing the certificate** | None: the PDF appears when it is ready. |
-| **Issuance failed** | **Issuance failed** | **Try issuing again** or **Return for correction**. |
-| **Approved** or **Amended** | The immutable record | See [Certificates](../certificados/visao-geral.mdx). |
+| State                                    | The card says                                                          | Main action                                                                                         |
+| :--------------------------------------- | :--------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| **Draft**, **In progress**, **Returned** | **Next step**                                                          | **Start execution**, **Continue execution** or **Correct execution** (opens [Run](./execucao.mdx)). |
+| **In review**                            | **Your decision** (for those who can approve) or **Awaiting approval** | **Approve and sign** and **Return for correction**.                                                 |
+| **Generating PDF**                       | **Issuing the certificate**                                            | None: the PDF appears when it is ready.                                                             |
+| **Issuance failed**                      | **Issuance failed**                                                    | **Try issuing again** or **Return for correction**.                                                 |
+| **Approved** or **Amended**              | The immutable record                                                   | See [Certificates](../certificados/visao-geral.mdx).                                                |
 
-Below the card are the **Properties**, each fact once: **Due date** (with the due-date warning),
-**Technician**, **Method** (the frozen revision and the GUM engine version), **Service**,
-**Type**, **Location** and **Billing**. The header shows the instrument, the calibration code, the
-status and one line with the customer, the tag and the serial number.
+One line at the top of the page says where you are: **Calibrations**, the symbol of the
+calibration's status and the code. On the right are **Copy link**, **Copy code** and the actions
+menu (**⋯**). When you open the calibration from a list, the line also shows its place in that
+queue, for example **2 / 3 in In review**, with arrows to the previous and the next one: **K** and
+**J** do the same, so a reviewer can work through the queue without going back to the list. Below
+come the instrument and one line with the customer, the tag and the serial number. The status is
+not a badge: the current stage's tab says it, and so does the symbol in the top line.
+
+![The calibration in review: the top line with 2 / 3 in In review, the Review tab on Awaiting your decision, the verdict sentence with the largest uncertainty, the results table with largest U, traceability and, on the right, Your decision and the properties](./calibracao-revisao.en.webp)
+
+Below the card are the **Properties**, without labels: the icon says what each one is, and each
+fact appears once. **Due date** (red, with the icon and **Overdue by N days**, when it is late),
+**Technician** (with **Performed on**), who **approved and signed** and when, **Method** (the
+frozen revision and the GUM engine version), **Service**, **Location** and **Billing**. What you
+can change now has a picker: **Technician** opens a searchable list while the calibration is open
+(shortcut **A**; the numbers **1** to **9** pick while the search is empty). A missing value
+reads as the action, in grey: **Assign technician**.
 
 Progress shows in three tabs, the **Calibration stages**. Each tab says in a word where it stands:
 
-| Tab | Not reached yet | When it is the current one | After |
-| :-- | :-- | :-- | :-- |
-| **Execution** | — | **Not started**, **In progress · 3 points**, **Returned to the technician** | **Completed** |
-| **Review** | **After submission** (locked tab) | **Awaiting approval** | **Approved** |
-| **Certificate** | **After approval** (locked tab) | **Issuing** or **Issuance failed** | **Issued** (or **Withdrawn**, **Superseded**) |
+| Tab             | Not reached yet                   | When it is the current one                                                      | After                                         |
+| :-------------- | :-------------------------------- | :------------------------------------------------------------------------------ | :-------------------------------------------- |
+| **Execution**   | —                                 | **Not started**, **In progress · 3 points**, **Returned to the technician**     | **Completed**                                 |
+| **Review**      | **After submission** (locked tab) | **Awaiting your decision** (for those who can approve) or **Awaiting approval** | **Approved**                                  |
+| **Certificate** | **After approval** (locked tab)   | **Issuing** or **Issuance failed**                                              | **Issued** (or **Withdrawn**, **Superseded**) |
 
 A canceled calibration shows all three stages as not performed. When the status changes, the page
-opens the stage the calibration moved to. Under the tabs, **Calibration activity** lists the
-history: creation, execution, return, approval, amendment.
+opens the stage the calibration moved to.
+
+In review, the verdict sentence also carries the largest expanded uncertainty, its point and the
+coverage factor; in the **Results per point** table, that row is tagged **largest U**. Raw
+readings and the uncertainty budget sit on one line that opens. **Traceability** lists the
+standards and the environment, one per line, with a check mark on the right.
+
+An approved calibration opens on the **certificate**: the PDF thumbnail (click to see it full
+size), the number, its status (**Current**, **Superseded**, **Withdrawn**), when it was issued,
+whether the PDF was signed and with or without the accreditation symbol, and the **sha256** digest
+of the certificate input frozen at approval. The card on the right has **Download certificate**
+and **Label**.
+
+![The approved calibration: the certificate first, with the thumbnail, Current, the issue and the certificate input, and in the activity the approval with its reason and the separation of duties](./calibracao-emitida.en.webp)
+
+### Activity and comments
+
+**Activity** is the calibration's audit trail, in the order things happened: who created it,
+recorded the readings, submitted, approved or returned it, with date and time, the reason in
+quotes and, on the right, each entry's position in the laboratory's audit chain (**#466**). **View
+changes** opens what changed. Computed events, such as **The due date passed**, say they are
+**outside the audit chain**. The heading says whether this calibration's trail is **intact** (each
+entry matches its digest and the one before it) or where it broke. **Export** downloads the trail
+as CSV, for the assessor.
+
+Comments join the same timeline, as cards. Write in the field at the end of the page and post
+(**Ctrl+Enter**). A comment does not change the calibration, cannot be edited or deleted, and takes
+a position in the audit chain like any other entry.
+
+![The calibration activity: the intact trail with chain positions, a comment and the comment field](./calibracao-atividade.en.webp)
+
+In the desktop app without a connection, the activity shows the dates the calibration holds and
+says the trail and comments are available online.
 
 The actions menu (**Calibration actions**) gathers everything allowed right now:
 

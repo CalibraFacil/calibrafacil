@@ -8,9 +8,11 @@ contratado, o método, as leituras, o resultado e o certificado. Ela fica em **O
 Calibrações** (atalho **G** e depois **O**; veja [Paleta de comandos e atalhos](../primeiros-passos/paleta-de-comandos.mdx)).
 
 <Aside type="note">
-  A calibração não é a ordem de serviço. A calibração é o registro técnico, sujeito à ISO/IEC
-  17025. A [ordem de serviço](../operacao/ordens-de-servico.mdx) é o registro comercial e logístico
-  (recebimento, orçamento, entrega). Veja [Calibração e ordem de serviço](../conceitos/calibracao-vs-ordem-de-servico.mdx).
+  A calibração não é a ordem de serviço. A calibração é o registro técnico,
+  sujeito à ISO/IEC 17025. A [ordem de
+  serviço](../operacao/ordens-de-servico.mdx) é o registro comercial e logístico
+  (recebimento, orçamento, entrega). Veja [Calibração e ordem de
+  serviço](../conceitos/calibracao-vs-ordem-de-servico.mdx).
 </Aside>
 
 ## A lista de calibrações
@@ -92,17 +94,17 @@ uma calibração já aberta. Veja [Snapshots e imutabilidade](../conceitos/snaps
 
 ## Estados da calibração
 
-| Na tela (pt-BR) | Significado | Quem age |
-| :-- | :-- | :-- |
-| **Rascunho** | Criada, ainda sem medição. | O técnico atribuído (ou operador). |
-| **Em execução** | Há leituras salvas; a medição está em andamento. | O técnico atribuído (ou operador). |
-| **Em revisão** | A execução foi enviada; espera um aprovador. | Administrador ou proprietário. |
-| **Devolvida** | O revisor devolveu com um motivo. O técnico corrige e reenvia. | O técnico. |
-| **Gerando PDF** | Aprovada; o certificado está sendo gerado. | O sistema. |
-| **Falha na emissão** | A geração do certificado falhou. A aprovação continua registrada. | Administrador ou proprietário. |
-| **Aprovada** | O certificado foi emitido. Só muda por retificação. | Ninguém. |
-| **Retificada** | Substituída por uma retificação. | Ninguém. |
-| **Cancelada** | Cancelada antes da emissão; não gera certificado. | Ninguém. |
+| Na tela (pt-BR)      | Significado                                                       | Quem age                           |
+| :------------------- | :---------------------------------------------------------------- | :--------------------------------- |
+| **Rascunho**         | Criada, ainda sem medição.                                        | O técnico atribuído (ou operador). |
+| **Em execução**      | Há leituras salvas; a medição está em andamento.                  | O técnico atribuído (ou operador). |
+| **Em revisão**       | A execução foi enviada; espera um aprovador.                      | Administrador ou proprietário.     |
+| **Devolvida**        | O revisor devolveu com um motivo. O técnico corrige e reenvia.    | O técnico.                         |
+| **Gerando PDF**      | Aprovada; o certificado está sendo gerado.                        | O sistema.                         |
+| **Falha na emissão** | A geração do certificado falhou. A aprovação continua registrada. | Administrador ou proprietário.     |
+| **Aprovada**         | O certificado foi emitido. Só muda por retificação.               | Ninguém.                           |
+| **Retificada**       | Substituída por uma retificação.                                  | Ninguém.                           |
+| **Cancelada**        | Cancelada antes da emissão; não gera certificado.                 | Ninguém.                           |
 
 ```text title="Diagrama: o caminho de uma calibração"
 Rascunho → Em execução → Em revisão → Gerando PDF → Aprovada → Retificada
@@ -120,8 +122,9 @@ iniciar a emissão logo depois da aprovação, o sistema devolve a calibração 
 avisa.
 
 <Aside type="caution">
-  **Separação de funções.** Quem executou, criou ou enviou a calibração para revisão não a aprova
-  (nos laboratórios acreditados, sem exceção). Veja [Revisão e aprovação](./revisao-e-aprovacao.mdx).
+  **Separação de funções.** Quem executou, criou ou enviou a calibração para
+  revisão não a aprova (nos laboratórios acreditados, sem exceção). Veja
+  [Revisão e aprovação](./revisao-e-aprovacao.mdx).
 </Aside>
 
 ## A página da calibração
@@ -129,31 +132,74 @@ avisa.
 Cada calibração tem uma página própria, com **um foco por estado**: o cartão do lado direito diz o
 próximo passo e a ação que o seu papel pode fazer agora, e nada além disso.
 
-| Estado | O cartão diz | Ação principal |
-| :-- | :-- | :-- |
-| **Rascunho**, **Em execução**, **Devolvida** | **Próximo passo** | **Iniciar execução**, **Continuar execução** ou **Corrigir execução** (leva a [Executar](./execucao.mdx)). |
-| **Em revisão** | **Sua decisão** (para quem pode aprovar) ou **Aguardando aprovação** | **Aprovar e assinar** e **Devolver para correção**. |
-| **Gerando PDF** | **Emitindo o certificado** | Nenhuma: o PDF aparece quando fica pronto. |
-| **Falha na emissão** | **A emissão falhou** | **Tentar emitir de novo** ou **Devolver para correção**. |
-| **Aprovada** ou **Retificada** | O registro imutável | Veja [Certificados](../certificados/visao-geral.mdx). |
+| Estado                                       | O cartão diz                                                         | Ação principal                                                                                             |
+| :------------------------------------------- | :------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Rascunho**, **Em execução**, **Devolvida** | **Próximo passo**                                                    | **Iniciar execução**, **Continuar execução** ou **Corrigir execução** (leva a [Executar](./execucao.mdx)). |
+| **Em revisão**                               | **Sua decisão** (para quem pode aprovar) ou **Aguardando aprovação** | **Aprovar e assinar** e **Devolver para correção**.                                                        |
+| **Gerando PDF**                              | **Emitindo o certificado**                                           | Nenhuma: o PDF aparece quando fica pronto.                                                                 |
+| **Falha na emissão**                         | **A emissão falhou**                                                 | **Tentar emitir de novo** ou **Devolver para correção**.                                                   |
+| **Aprovada** ou **Retificada**               | O registro imutável                                                  | Veja [Certificados](../certificados/visao-geral.mdx).                                                      |
 
-Abaixo do cartão ficam as **Propriedades**, cada fato uma vez só: **Prazo** (com o aviso de
-vencimento), **Técnico**, **Método** (a revisão congelada e a versão do motor GUM), **Serviço**,
-**Tipo**, **Local** e **Faturamento**. O cabeçalho mostra o instrumento, o código da calibração, o
-estado e uma linha com o cliente, a tag e o número de série.
+Uma linha no topo da página diz onde você está: **Calibrações**, o símbolo do estado da calibração
+e o código. À direita ficam **Copiar link**, **Copiar código** e o menu de ações (**⋯**). Quando você
+abre a calibração a partir de uma lista, a linha mostra também a posição na fila, por exemplo
+**2 / 3 em Em revisão**, com as setas para a anterior e a próxima: **K** e **J** fazem o mesmo, para
+quem revisa a fila sem voltar à lista. Abaixo vêm o instrumento e uma linha com o cliente, a tag e o
+número de série. O estado não aparece como etiqueta: quem o diz é a aba da etapa atual e o símbolo
+na linha do topo.
+
+![A calibração em revisão: a linha do topo com 2 / 3 em Em revisão, a aba Revisão em Aguardando sua decisão, a frase do veredito com a maior incerteza, a tabela de resultados com maior U, a rastreabilidade e, à direita, Sua decisão e as propriedades](./calibracao-revisao.webp)
+
+Abaixo do cartão ficam as **Propriedades**, sem rótulos: o ícone diz o que cada uma é, e cada fato
+aparece uma vez só. **Prazo** (vermelho, com o ícone e **Atrasada há N dias**, quando atrasou),
+**Técnico** (com **Executou em**), quem **aprovou e assinou** e quando, **Método** (a revisão
+congelada e a versão do motor GUM), **Serviço**, **Local** e **Faturamento**. O que você pode
+mudar agora tem um seletor: o **Técnico** abre uma lista com busca enquanto a calibração está
+aberta (atalho **A**; os números **1** a **9** escolhem enquanto a busca está vazia). Um valor que
+falta aparece como a ação, em cinza: **Atribuir técnico**.
 
 O progresso aparece em três abas, as **Etapas da calibração**. Cada aba diz em uma palavra onde
 está:
 
-| Aba | Enquanto não chegou | Quando é a atual | Depois |
-| :-- | :-- | :-- | :-- |
-| **Execução** | — | **Não iniciada**, **Em andamento · 3 pontos**, **Devolvida ao técnico** | **Concluída** |
-| **Revisão** | **Após o envio** (aba bloqueada) | **Aguardando aprovação** | **Aprovada** |
-| **Certificado** | **Após a aprovação** (aba bloqueada) | **Emitindo** ou **Falha na emissão** | **Emitido** (ou **Retirado**, **Substituído**) |
+| Aba             | Enquanto não chegou                  | Quando é a atual                                                                | Depois                                         |
+| :-------------- | :----------------------------------- | :------------------------------------------------------------------------------ | :--------------------------------------------- |
+| **Execução**    | —                                    | **Não iniciada**, **Em andamento · 3 pontos**, **Devolvida ao técnico**         | **Concluída**                                  |
+| **Revisão**     | **Após o envio** (aba bloqueada)     | **Aguardando sua decisão** (para quem pode aprovar) ou **Aguardando aprovação** | **Aprovada**                                   |
+| **Certificado** | **Após a aprovação** (aba bloqueada) | **Emitindo** ou **Falha na emissão**                                            | **Emitido** (ou **Retirado**, **Substituído**) |
 
 Uma calibração cancelada mostra as três etapas como não realizadas. Ao mudar de estado, a página
-abre a etapa em que a calibração entrou. Abaixo das abas, **Atividade da calibração** lista o
-histórico: criação, execução, devolução, aprovação, retificação.
+abre a etapa em que a calibração entrou.
+
+Na revisão, a frase do veredito traz também a maior incerteza expandida, o ponto e o fator de
+abrangência; na tabela **Resultados por ponto**, a linha correspondente leva a marca **maior U**.
+Leituras brutas e orçamento de incerteza ficam numa linha que abre. A **Rastreabilidade** lista os
+padrões e o ambiente, um por linha, com o sinal de conferido à direita.
+
+Uma calibração aprovada abre no **certificado**: a miniatura do PDF (clique para ver em tamanho
+grande), o número, a situação (**Vigente**, **Substituído**, **Retirado**), quando foi emitido, se
+o PDF foi assinado e com ou sem o símbolo de acreditação, e o resumo **sha256** da entrada do
+certificado congelada na aprovação. No cartão da direita, **Baixar certificado** e **Etiqueta**.
+
+![A calibração aprovada: o certificado em primeiro lugar, com a miniatura, Vigente, a emissão e a entrada do certificado, e na atividade a aprovação com o motivo e a separação de funções](./calibracao-emitida.webp)
+
+### Atividade e comentários
+
+**Atividade** é a trilha de auditoria da calibração, na ordem em que as coisas aconteceram: quem
+criou, registrou as leituras, enviou, aprovou ou devolveu, com data e hora, o motivo entre aspas e,
+à direita, a posição de cada registro na cadeia de auditoria do laboratório (**#466**). **Ver
+alterações** abre o que mudou. Eventos calculados, como **O prazo venceu**, dizem que estão **fora
+da cadeia de auditoria**. O título informa se a trilha desta calibração está **íntegra** (cada
+registro confere com o seu resumo e com o anterior) ou onde ela quebrou. **Exportar** baixa a
+trilha em CSV, para o avaliador.
+
+Os comentários entram na mesma linha do tempo, como cartões. Escreva no campo do fim da página e
+publique (**Ctrl+Enter**). Um comentário não altera a calibração, não pode ser editado nem apagado e
+ocupa uma posição na cadeia de auditoria, como os demais registros.
+
+![A atividade da calibração: a trilha íntegra com as posições na cadeia, um comentário e o campo para comentar](./calibracao-atividade.webp)
+
+No aplicativo desktop sem conexão, a atividade mostra as datas que a calibração guarda e diz que a
+trilha e os comentários ficam disponíveis online.
 
 O menu de ações (**Ações da calibração**) reúne tudo o que é permitido agora:
 
