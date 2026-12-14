@@ -70,7 +70,6 @@ export function parseContractDraft(
     title: draft.title.trim(),
     agreementCode: draft.agreementCode.trim() || undefined,
     currency,
-    // Calendar days travel as the day ("2026-10-15").
     effectiveFrom: draft.effectiveFrom,
     effectiveTo: draft.effectiveTo || undefined,
     defaultPaymentTermDays: termDays,
