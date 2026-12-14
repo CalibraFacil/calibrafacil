@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-77 evidence tables out of 147; 433 foreign keys in schema.ts, 123 of them ON DELETE CASCADE.
+77 evidence tables out of 149; 434 foreign keys in schema.ts, 124 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -644,7 +644,7 @@ Refused by:
 
 ### Deleting a `user` row
 
-Rows Postgres deletes along with it (13 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `list_view`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `session`, `sso_provider`.
+Rows Postgres deletes along with it (14 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `list_view`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `portal_session`, `session`, `sso_provider`.
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **45**.
@@ -760,7 +760,7 @@ Refused by:
 
 ## Organization footprint
 
-Tables with no organization footprint (16): `account`, `app_queue_job`, `asset_type`, `cron_run`, `email_suppression`, `email_webhook_event`, `legal_metrology_regulation`, `notification_preference`, `organization`, `passkey`, `platform_event_log`, `public_code_redeem_throttle`, `queue_job_receipt`, `session`, `user`, `verification`.
+Tables with no organization footprint (18): `account`, `app_queue_job`, `asset_type`, `cron_run`, `email_suppression`, `email_webhook_event`, `legal_metrology_regulation`, `notification_preference`, `organization`, `passkey`, `platform_event_log`, `portal_session`, `portal_verification`, `public_code_redeem_throttle`, `queue_job_receipt`, `session`, `user`, `verification`.
 
 Evidence outside the footprint: `platform_event_log`.
 
