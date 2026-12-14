@@ -263,7 +263,8 @@ export function catalogSuggestions(
     const fixed = ORDER.indexOf(key)
     return fixed >= 0 ? fixed : ORDER.length
   }
-  return out.toSorted((a, b) => rank(a.key) - rank(b.key))
+  out.sort((a, b) => rank(a.key) - rank(b.key))
+  return out
 }
 
 export function withCatalogOption<T extends CatalogIdentity>(
