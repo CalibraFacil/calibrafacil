@@ -47,6 +47,10 @@ msgstr "{count, plural, =0 {0 vencimentos neste dia} one {# vencimento neste dia
 msgid "{count, plural, =0 {0 vencimentos} one {# vencimento} other {# vencimentos}}"
 msgstr "{count, plural, =0 {0 vencimentos} one {# vencimento} other {# vencimentos}}"
 
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "{count, plural, =0 {sem opcionais} one {com # opcional} other {com # opcionais}}"
+msgstr "{count, plural, =0 {sem opcionais} one {com # opcional} other {com # opcionais}}"
+
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "{count} a vencer"
 msgstr "{count} a vencer"
@@ -521,6 +525,18 @@ msgstr "aprovado em {date}"
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Aprovado em {date}"
 msgstr "Aprovado em {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Aprovado, com os opcionais aceitos"
+msgstr "Aprovado, com os opcionais aceitos"
+
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Aprovar o orçamento de {total}, {optionals}?"
+msgstr "Aprovar o orçamento de {total}, {optionals}?"
+
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Aprovar o orçamento de {total}, com o opcional {optional}?"
+msgstr "Aprovar o orçamento de {total}, com o opcional {optional}?"
 
 #: apps/portal/src/features/dashboard/attention.ts
 #: apps/portal/src/features/public-access/public-quote-page.tsx
@@ -2562,6 +2578,10 @@ msgstr "Marcas de Reparo e de Selagem"
 msgid "Marque ao menos um instrumento"
 msgstr "Marque ao menos um instrumento"
 
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Marque os opcionais que você quer incluir. Eles não entram no total até você marcar."
+msgstr "Marque os opcionais que você quer incluir. Eles não entram no total até você marcar."
+
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
 msgstr "Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
@@ -3349,10 +3369,23 @@ msgstr "obrigatório"
 msgid "Observações"
 msgstr "Observações"
 
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Opcionais"
+msgstr "Opcionais"
+
 #: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
 #: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
 msgid "opcional"
 msgstr "opcional"
+
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Opcional aceito"
+msgstr "Opcional aceito"
+
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Opcional deixado de fora"
+msgstr "Opcional deixado de fora"
 
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "opcional: o laboratório confirma"
@@ -4665,8 +4698,21 @@ msgid "Total"
 msgstr "Total"
 
 #: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Total aprovado: {amount}."
+msgstr "Total aprovado: {amount}."
+
+#: apps/portal/src/features/service-orders/quote-optionals.tsx
+msgid "Total aprovado: {total} ({count})"
+msgstr "Total aprovado: {total} ({count})"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
 msgid "Total do orçamento: {amount}."
 msgstr "Total do orçamento: {amount}."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Total sem opcionais"
+msgstr "Total sem opcionais"
 
 #: apps/portal/src/features/requests/new-request-page.tsx
 #: apps/portal/src/features/requests/request-detail-page.tsx

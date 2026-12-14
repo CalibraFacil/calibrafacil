@@ -834,6 +834,10 @@ msgstr "{count, plural, =0 {étalon} one {étalon} other {étalons}}"
 msgid "{count, plural, =0 {Reenviar 0 documentos ao ERP?} one {Reenviar # documento ao ERP?} other {Reenviar # documentos ao ERP?}}"
 msgstr "{count, plural, =0 {Renvoyer 0 document à l’ERP?} one {Renvoyer # document à l’ERP?} other {Renvoyer # documents à l’ERP?}}"
 
+#: apps/web/src/features/service-orders/components/quote-optionals-text.ts
+msgid "{count, plural, =0 {sem opcionais} one {com # opcional} other {com # opcionais}}"
+msgstr "{count, plural, =0 {sans option} one {avec # option} other {avec # options}}"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{count, plural, =0 {Solicitação aprovada e convertida em 0 calibrações} one {Solicitação aprovada e convertida em # calibração} other {Solicitação aprovada e convertida em # calibrações}}"
 msgstr "{count, plural, =0 {Demande approuvée et convertie en 0 étalonnage} one {Demande approuvée et convertie en # étalonnage} other {Demande approuvée et convertie en # étalonnages}}"
@@ -4760,6 +4764,10 @@ msgstr "Approbation"
 msgid "Aprovação da qualidade"
 msgstr "Approbation de la qualité"
 
+#: apps/web/src/features/service-orders/detail-page.tsx
+msgid "Aprovação do cliente registrada"
+msgstr "Approbation du client enregistrée"
+
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Aprovação no mês"
 msgstr "Approbation du mois"
@@ -4881,6 +4889,10 @@ msgstr "Approuvée par le client; le service peut se poursuivre."
 msgid "Aprovado por"
 msgstr "Approuvé par"
 
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
+msgid "Aprovado, com os opcionais aceitos"
+msgstr "Approuvée, avec les options acceptées"
+
 #: apps/web/src/features/jobs/components/certificate-progress-button.tsx
 msgid "Aprovando"
 msgstr "Approbation"
@@ -4927,6 +4939,14 @@ msgstr "Approuver et envoyer les notifications ({selectedCount})"
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Aprovar e publicar"
 msgstr "Approuver et publier"
+
+#: apps/web/src/features/service-orders/components/quote-optionals-text.ts
+msgid "Aprovar o orçamento de {total}, {optionals}?"
+msgstr "Approuver la soumission de {total}, {optionals}?"
+
+#: apps/web/src/features/service-orders/components/quote-optionals-text.ts
+msgid "Aprovar o orçamento de {total}, com o opcional {optional}?"
+msgstr "Approuver la soumission de {total}, avec l’option {optional}?"
 
 #: apps/web/src/features/methods/record-model.ts
 msgid "Aprovar qualidade"
@@ -6177,6 +6197,10 @@ msgstr "Rechercher dans la liste"
 msgid "Buscar nas configurações"
 msgstr "Rechercher dans les paramètres"
 
+#: apps/web/src/features/service-orders/components/quote-item-service-picker.tsx
+msgid "Buscar no catálogo de serviços..."
+msgstr "Rechercher dans le catalogue de services..."
+
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Buscar nº do certificado…"
 msgstr "Rechercher un n° de certificat…"
@@ -7041,6 +7065,7 @@ msgstr "Annulation, suppression et désactivation à distance."
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 #: apps/web/src/features/service-orders/components/evaluation-revision-dialog.tsx
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
@@ -7347,6 +7372,10 @@ msgstr "Chargement du BT..."
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Carregando serviços compatíveis para conversão."
 msgstr "Chargement des services compatibles pour la conversion."
+
+#: apps/web/src/features/service-orders/components/quote-item-service-picker.tsx
+msgid "Carregando serviços..."
+msgstr "Chargement des services..."
 
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 #: apps/web/src/features/personnel/training-page.tsx
@@ -8377,6 +8406,7 @@ msgid "Código (SKU)"
 msgstr "Code (SKU)"
 
 #: apps/web/src/features/nfse/nfse-note-card.tsx
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
 msgid "Código {code}"
 msgstr "Code {code}"
 
@@ -8624,6 +8654,10 @@ msgstr "Tel qu’il figure sur le certificat d’accréditation"
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Como aparece no certificado, sobre o papel branco"
 msgstr "Tel qu’il apparaît sur le certificat, sur papier blanc"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Como aprovou"
+msgstr "Mode d’approbation"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -10928,6 +10962,10 @@ msgstr "Définir la règle par défaut"
 msgid "Deixar a guarda só avisar?"
 msgstr "Laisser la garde avertir seulement?"
 
+#: apps/web/src/features/service-orders/detail-model.tsx
+msgid "Deixe ao menos um item obrigatório: o orçamento não pode ter só opcionais."
+msgstr "Gardez au moins un élément obligatoire : une soumission ne peut pas avoir que des options."
+
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Deixe em “Escopo geral” para uma competência que não se limita a um tipo."
 msgstr "Laissez « Portée générale » pour une compétence qui ne se limite pas à un type."
@@ -12109,6 +12147,7 @@ msgstr "C’est lui qui signe le certificat. Les données du titulaire et la val
 #: apps/web/src/features/customers/components/customer-peek.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "E-mail"
 msgstr "Courriel"
@@ -13639,6 +13678,10 @@ msgid "Erro ao liberar certificado com exceção"
 msgstr "Erreur lors de la mise à disposition du certificat par dérogation"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
+msgid "Erro ao registrar a aprovação do orçamento"
+msgstr "Erreur à l’enregistrement de l’approbation de la soumission"
+
+#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Erro ao registrar entrega"
 msgstr "Erreur lors de l’enregistrement de la livraison"
 
@@ -14505,6 +14548,7 @@ msgid "Eventos recentes"
 msgstr "Événements récents"
 
 #: apps/web/src/features/review/review-page.tsx
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Evidência"
 msgstr "Preuve"
 
@@ -14654,6 +14698,10 @@ msgstr "Ex. : AC-2026-001"
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Ex.: ACME…"
 msgstr "Ex. : ACME…"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Ex.: aprovado por telefone às 14h, falando com o comprador."
+msgstr "Ex. : approuvé par téléphone à 14 h, avec l’acheteur."
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Ex.: BAL-001…"
@@ -21150,6 +21198,10 @@ msgstr "Aucun service enregistré"
 msgid "Nenhum serviço corresponde à busca ou ao filtro aplicado."
 msgstr "Aucun service ne correspond à la recherche ou au filtre appliqué."
 
+#: apps/web/src/features/service-orders/components/quote-item-service-picker.tsx
+msgid "Nenhum serviço do catálogo para este instrumento"
+msgstr "Aucun service du catalogue pour cet instrument"
+
 #: apps/web/src/features/jobs/new-page.tsx
 msgid "Nenhum serviço encontrado"
 msgstr "Aucun service trouvé"
@@ -21914,6 +21966,10 @@ msgstr "Nom de l’organisation"
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Nome da visão"
 msgstr "Nom de la vue"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Nome de quem aprovou pelo cliente"
+msgstr "Nom de la personne qui a approuvé pour le client"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
@@ -23675,19 +23731,39 @@ msgstr "En ligne"
 msgid "Ontem"
 msgstr "Hier"
 
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Opcionais que o cliente aceitou"
+msgstr "Options acceptées par le client"
+
+#: apps/web/src/features/service-orders/components/quote-items-table.tsx
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
+msgid "Opcionais, fora do total"
+msgstr "Options, hors du total"
+
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
+#: apps/web/src/features/service-orders/components/quote-items-table.tsx
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
 msgid "opcional"
 msgstr "facultatif"
 
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/service-orders/components/quote-items-table.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Opcional"
 msgstr "Facultatif"
 
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
+msgid "Opcional aceito"
+msgstr "Option acceptée"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Opcional agora: pode ser preenchida depois, durante a investigação."
 msgstr "Facultatif pour l’instant : peut être remplie plus tard, pendant l’investigation."
+
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
+msgid "Opcional deixado de fora"
+msgstr "Option laissée de côté"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Opcional no leiaute nacional; alguns municípios exigem."
@@ -23705,6 +23781,10 @@ msgstr "Facultatif, mais utile pour les documents commerciaux et les livraisons.
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Opcional: a conta em que os recebimentos caem."
 msgstr "Facultatif : le compte où arrivent les encaissements."
+
+#: apps/web/src/features/service-orders/components/quote-items-table.tsx
+msgid "Opcional: o cliente aceita ou deixa de fora ao aprovar. Fica fora do total. Só peças, serviços e serviços externos podem ser opcionais, e o orçamento precisa de ao menos um item obrigatório."
+msgstr "Option : le client la prend ou la laisse de côté à l’approbation. Elle reste hors du total. Seules les pièces, les services et les services externes peuvent être en option, et la soumission doit avoir au moins un élément obligatoire."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
@@ -24316,6 +24396,7 @@ msgstr "Autres sessions fermées"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/quality/labels.ts
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Outro"
 msgstr "Autre"
@@ -25184,6 +25265,10 @@ msgstr "Personnel"
 #: apps/web/src/app/router/route-registry.ts
 msgid "Pessoal e competências"
 msgstr "Personnel et compétences"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Pessoalmente"
+msgstr "En personne"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Pessoas"
@@ -26695,6 +26780,10 @@ msgstr "Qui accède au laboratoire et avec quel rôle"
 msgid "Quem acessa o laboratório, com qual papel, e convites pendentes."
 msgstr "Qui accède au laboratoire, avec quel rôle, et les invitations en attente."
 
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Quem aprovou"
+msgstr "Approuvé par"
+
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Quem assina o contrato e como ele aparece nas cobranças."
 msgstr "Qui signe le contrat et comment il apparaît sur les facturations."
@@ -27327,6 +27416,15 @@ msgstr "Consigner la livraison"
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Registrar a revisão técnica de {methodName}?"
 msgstr "Enregistrer la revue technique de {methodName}?"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Registrar aprovação"
+msgstr "Enregistrer l’approbation"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+#: apps/web/src/features/service-orders/detail-page.tsx
+msgid "Registrar aprovação do cliente"
+msgstr "Enregistrer l’approbation du client"
 
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/record-model.ts
@@ -30645,6 +30743,10 @@ msgstr "Seul le symbole de la Cgcre (RBC) est pris en charge. Avec un autre orga
 msgid "Só para mim"
 msgstr "Pour moi seulement"
 
+#: apps/web/src/features/service-orders/detail-model.tsx
+msgid "Só peças, serviços e serviços externos podem ser opcionais."
+msgstr "Seules les pièces, les services et les services externes peuvent être en option."
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
 msgstr "Seuls les propriétaires et les administrateurs modifient les données fiscales. Vous pouvez consulter ce qui est configuré."
@@ -31302,6 +31404,7 @@ msgstr "téléphone"
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/onboarding/organization-page.tsx
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -31898,9 +32001,18 @@ msgstr "Total"
 msgid "Total / pago"
 msgstr "Total / payé"
 
+#: apps/web/src/features/service-orders/components/quote-optionals-text.ts
+msgid "Total aprovado: {total} ({optionals})"
+msgstr "Total approuvé : {total} ({optionals})"
+
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Total previsto"
 msgstr "Total prévu"
+
+#: apps/web/src/features/service-orders/components/quote-items-table.tsx
+#: apps/web/src/features/service-orders/components/quote-version-details.tsx
+msgid "Total sem opcionais"
+msgstr "Total sans les options"
 
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-new-page.tsx
@@ -32655,6 +32767,10 @@ msgstr "Utilisez PNG, JPG ou WebP"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Use quando a divergência foi tratada fora do CalibraFácil e não deve mais aparecer na fila. O registro local e o remoto não são alterados; o motivo fica na trilha de auditoria."
 msgstr "À utiliser lorsque l’écart a été traité hors de CalibraFácil et ne doit plus apparaître dans la file. Les enregistrements local et distant ne sont pas modifiés; le motif reste dans la piste d’audit."
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "Use quando o cliente aprovou fora do portal. A aprovação e a evidência ficam no histórico da OS."
+msgstr "Utilisez cette option quand le client a approuvé hors du portail. L’approbation et la preuve restent dans l’historique du bon de travail."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Use só o hostname, por exemplo portal.suaempresa.com.br."
@@ -34106,6 +34222,10 @@ msgstr "WECO · 8 du même côté"
 #: apps/web/src/features/spc/types.ts
 msgid "WECO · ponto além de 3σ"
 msgstr "WECO · point au-delà de 3σ"
+
+#: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+msgid "WhatsApp"
+msgstr "WhatsApp"
 
 #: apps/web/src/features/spc/types.ts
 msgid "X̄-R (subgrupos)"
