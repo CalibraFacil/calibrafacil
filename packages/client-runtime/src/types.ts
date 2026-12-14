@@ -103,7 +103,7 @@ import type {
   MaterialRecord,
   MaterialsListResponse,
   SaveAccreditedScopeLineResponse as ContractSaveAccreditedScopeLineResponse,
-  ScopeEnforcementMode as ContractScopeEnforcementMode,
+  ScopeMethodOption as ContractScopeMethodOption,
   ServiceAuditLogEntry,
   ServiceRecord,
   ServicesListResponse,
@@ -233,7 +233,7 @@ export type { AssetTypeListItem };
 export type { EnvironmentalLimitsApi };
 
 export type AccreditedScopeLine = ContractAccreditedScopeLine;
-export type ScopeEnforcementMode = ContractScopeEnforcementMode;
+export type ScopeMethodOption = ContractScopeMethodOption;
 export type AccreditedScopeResponse = ContractAccreditedScopeResponse;
 export type SaveAccreditedScopeLineInput = z.input<
   typeof AccreditedScopeLineSchema

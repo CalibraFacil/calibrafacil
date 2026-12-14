@@ -23,19 +23,30 @@ const accreditedScopeLineSchema = z.object({
   description: nullableString,
   validFrom: nullableString,
   validUntil: nullableString,
+  assetTypeId: nullableNumber,
+  methodRootIds: z.array(z.number()).nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 export type AccreditedScopeLine = z.infer<typeof accreditedScopeLineSchema>;
 
-const scopeEnforcementModeSchema = z.enum(["warn", "enforce"]);
-export type ScopeEnforcementMode = z.infer<typeof scopeEnforcementModeSchema>;
+const scopeAssetTypeOptionSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+});
+
+const scopeMethodOptionSchema = z.object({
+  rootId: z.number(),
+  name: z.string(),
+  version: z.number(),
+});
+export type ScopeMethodOption = z.infer<typeof scopeMethodOptionSchema>;
 
 export const accreditedScopeResponseSchema = z.object({
   lines: z.array(accreditedScopeLineSchema),
   unit: unitContextSchema,
-  enforcementMode: scopeEnforcementModeSchema,
-  enforcementModeIsDefault: z.boolean(),
+  assetTypes: z.array(scopeAssetTypeOptionSchema),
+  methods: z.array(scopeMethodOptionSchema),
 });
 export type AccreditedScopeResponse = z.infer<
   typeof accreditedScopeResponseSchema
@@ -76,18 +87,6 @@ export const accreditedScopeEndpoints = {
     params: z.object({ id: routeId }),
     response: z.object({ message: z.string() }),
     failure: uiText("Falha ao remover"),
-    policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
-  }),
-  setEnforcementMode: endpoint({
-    method: "put",
-    path: "/api/accredited-scope/enforcement",
-    body: z.object({ mode: scopeEnforcementModeSchema }),
-    response: z.object({
-      message: z.string(),
-      enforcementMode: scopeEnforcementModeSchema,
-    }),
-    failure: uiText("Falha ao alterar o modo da guarda de escopo"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

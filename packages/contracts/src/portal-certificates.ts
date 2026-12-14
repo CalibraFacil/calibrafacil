@@ -4,7 +4,12 @@ import {
 } from "@calibra-facil/schemas";
 import { z } from "zod";
 
-import { nullableNumber, nullableString, paginationSchema } from "./common";
+import {
+  nullableNumber,
+  nullableString,
+  paginationSchema,
+  scopeVerdictSchema,
+} from "./common";
 
 const jsonRecordSchema = z.record(z.string(), z.unknown());
 const releaseStatusSchema = z.enum(["RELEASED", "PAYMENT_PENDING"]);
@@ -153,6 +158,7 @@ export const portalCertificateDetailSchema = z.object({
     number: nullableString,
     bodyCode: z.string().optional(),
     bodyName: nullableString.optional(),
+    verdict: scopeVerdictSchema.optional(),
   }),
   certificateLanguage: CertificateLanguageSchema.optional(),
   amendment: portalCertificateAmendmentSchema.nullable(),

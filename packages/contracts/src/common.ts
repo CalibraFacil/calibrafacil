@@ -1,7 +1,10 @@
+import { SCOPE_VERDICTS } from "@calibra-facil/shared/accreditation";
 import { z } from "zod";
 
 export const nullableString = z.string().nullable();
 export const nullableNumber = z.number().nullable();
+
+export const scopeVerdictSchema = z.enum(SCOPE_VERDICTS);
 
 export const jsonRecordSchema = z.record(z.string(), z.unknown());
 

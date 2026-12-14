@@ -265,7 +265,6 @@ const volumeProductDefinition: TemplateProductDefinition = {
   validations: [],
   uncertaintyParams: [],
   certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-  accreditedScope: false,
 };
 
 function buildDraft(args: BuildDraftArgs = {}): MethodDraft {

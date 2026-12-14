@@ -37,6 +37,7 @@ import {
   AddressSchema,
   CertificateLanguageSchema,
 } from "@calibra-facil/schemas";
+import { scopeVerdictSchema } from "./common";
 
 export type ServerShape<T> = T extends string
   ? string extends T
@@ -468,6 +469,8 @@ const jobAccreditationSealSchema = z.object({
   withheldReason: nullableString,
   evaluatedAt: z.string(),
   bodyCode: z.string().optional(),
+  verdict: scopeVerdictSchema.optional(),
+  outsidePointsMarked: z.boolean().optional(),
 });
 
 const jobCertificateLanguageSchema = z.object({
@@ -487,7 +490,18 @@ const scopeComplianceFindingSchema = z.object({
   cmcUnit: nullableString,
   scopeLineId: nullableNumber,
   message: z.string(),
+  tableKey: nullableString.optional(),
+  rowIndex: nullableNumber.optional(),
 });
+
+const jobScopeAssessmentSchema = z.object({
+  verdict: scopeVerdictSchema,
+  status: scopeComplianceStatusSchema.nullable(),
+  findings: z.array(scopeComplianceFindingSchema),
+  pointsTotal: z.number(),
+  pointsEvaluated: z.number(),
+});
+export type JobScopeAssessment = z.infer<typeof jobScopeAssessmentSchema>;
 
 const asFoundConformitySchema = z.enum([
   "CONFORMING",
@@ -608,6 +622,7 @@ export const jobDetailSchema = z.object({
   scopeComplianceFindings: z.array(scopeComplianceFindingSchema).nullable(),
   scopeOverrideJustification: nullableString,
   accreditationSeal: jobAccreditationSealSchema.nullable().optional(),
+  scopeAssessment: jobScopeAssessmentSchema.nullable().optional(),
   certificateLanguage: jobCertificateLanguageSchema.optional(),
   certificateLifecycle: jobCertificateLifecycleSchema.nullable().optional(),
   amendmentInProgress: jobAmendmentInProgressSchema.nullable().optional(),
