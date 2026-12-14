@@ -129,6 +129,10 @@ const EmailDomainHealthJobMessageSchema = z.object({
   type: z.literal("EMAIL_DOMAIN_HEALTH"),
 });
 
+const InstrumentCatalogSyncJobMessageSchema = z.object({
+  type: z.literal("INSTRUMENT_CATALOG_SYNC"),
+});
+
 export const QueueMessageSchema = z.discriminatedUnion("type", [
   CertificateJobMessageSchema,
   LabelJobMessageSchema,
@@ -146,6 +150,7 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   NfseDanfseJobMessageSchema,
   SpcRecomputeJobMessageSchema,
   EmailDomainHealthJobMessageSchema,
+  InstrumentCatalogSyncJobMessageSchema,
 ]);
 
 export const BackgroundJobMessageSchema = z.discriminatedUnion("type", [
@@ -225,6 +230,7 @@ const BACKGROUND_JOB_TYPES = {
   NFSE_DANFSE: { queue: true, retry: INTERNAL_RETRY },
   SPC_RECOMPUTE: { queue: true, retry: INTERNAL_RETRY },
   EMAIL_DOMAIN_HEALTH: { queue: true, retry: INTERNAL_RETRY },
+  INSTRUMENT_CATALOG_SYNC: { queue: true, retry: INTERNAL_RETRY },
 } as const satisfies Record<
   BackgroundJobType,
   { queue: true; retry: RetryPolicy } | { queue: false }

@@ -98,6 +98,7 @@ const PRODUCER_FIXTURES = {
   },
   "spc recompute timer": { type: "SPC_RECOMPUTE" },
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
+  "instrument catalog sync timer": { type: "INSTRUMENT_CATALOG_SYNC" },
 } satisfies Record<string, BackgroundJobMessage>;
 
 describe("background job union", () => {

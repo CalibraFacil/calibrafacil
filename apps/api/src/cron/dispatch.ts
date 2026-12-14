@@ -2,6 +2,7 @@ import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { timingSafeEqual } from "node:crypto";
 import {
   readDatabaseConfig,
+  readInstrumentCatalogConfig,
   readJobsConfig,
   readRuntimeConfig,
 } from "@calibra-facil/config";
@@ -188,6 +189,13 @@ const CRON_TASKS = {
     run: () => enqueueBackgroundJob({ type: "EMAIL_DOMAIN_HEALTH" }),
   },
   "portal-domain-reverify": { run: () => reverifyPortalDomains() },
+  "instrument-catalog-sync": {
+    run: async () => {
+      if (!readInstrumentCatalogConfig().syncEnabled) return { enabled: false };
+      await enqueueBackgroundJob({ type: "INSTRUMENT_CATALOG_SYNC" });
+      return { enabled: true };
+    },
+  },
   "certificate-drift": { run: runCertificateDrift },
   "records-purge": { run: runRecordsPurge },
   "sync-change-log-purge": { run: purgeSyncChangeLog },
