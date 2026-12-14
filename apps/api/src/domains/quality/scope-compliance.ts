@@ -23,7 +23,7 @@ export type JobScopeClassification = {
 
 const MAX_METHOD_LINEAGE_DEPTH = 200;
 
-export async function methodRootIdOf(
+async function methodRootIdOf(
   executor: Pick<OrgExecutor, "select">,
   organizationId: string,
   methodId: number,

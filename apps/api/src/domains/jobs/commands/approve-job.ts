@@ -212,7 +212,7 @@ async function evaluateRelease(
   };
 }
 
-export function needsOutsideScopeConfirmation(verdict: ScopeVerdict): boolean {
+function needsOutsideScopeConfirmation(verdict: ScopeVerdict): boolean {
   return (
     verdict === "outside" ||
     verdict === "partly_outside" ||
