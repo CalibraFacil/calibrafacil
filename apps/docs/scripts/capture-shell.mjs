@@ -131,7 +131,7 @@ const SHOTS = [
   },
   {
     name: "primeiros-passos/atalhos",
-    url: "/dashboard/jobs",
+    url: "/dashboard",
     region: async (page) => {
       await page.locator("body").click({ position: { x: 1100, y: 20 } });
       await page.keyboard.press("Shift+?");
