@@ -110,9 +110,7 @@ export function usePortalKeys(): PortalKeys {
 
 export const portalPublicKeys = {
   branding: ["portal-branding"] as const,
-  organizations: ["portal-organizations"] as const,
-  acceptInviteOrganization: (organizationSlug: string) =>
-    ["portal-organizations", "accept-invite", organizationSlug] as const,
+  accesses: ["portal-accesses"] as const,
   invitation: (token: string | undefined) =>
     ["portal-invitation", token] as const,
   magicLinkPreview: (token: string | undefined) =>

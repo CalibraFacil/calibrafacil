@@ -153,7 +153,7 @@ export const portalAuthClient = createBetterAuthClient({
   sessionOptions: {
     refetchOnWindowFocus: false,
   },
-  plugins: [magicLinkClient(), organizationPluginConfig],
+  plugins: [magicLinkClient()],
 });
 
 export const {
@@ -181,10 +181,6 @@ export const getPortalSession = () => {
   });
   return inflightPortalSession;
 };
-export const usePortalListOrganizations = portalAuthClient.useListOrganizations;
-export const usePortalActiveOrganization =
-  portalAuthClient.useActiveOrganization;
-export const portalOrganization = portalAuthClient.organization;
 export const labPasskey = labAuthClient.passkey;
 
 export async function hasPermission(

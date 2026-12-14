@@ -18,6 +18,7 @@ import {
   getApiBaseUrl,
   readPortalJsonResult,
 } from "@/lib/api-fetch";
+import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
 type MagicLinkPreview = MagicLinkPreviewResponse;
@@ -39,6 +40,25 @@ function isFoundPreview(
   value: MagicLinkPreview | undefined,
 ): value is Extract<MagicLinkPreview, { found: true }> {
   return value?.found === true;
+}
+
+export function magicLinkVerifyUrl(
+  token: string,
+  callbackURL: string | undefined,
+  origin: string,
+): string {
+  const verifyUrl = new URL(
+    "/api/auth/portal/magic-link/verify",
+    getApiBaseUrl(),
+  );
+  verifyUrl.searchParams.set("token", token);
+  if (callbackURL) verifyUrl.searchParams.set("callbackURL", callbackURL);
+  const errorUrl = new URL("/sign-in", origin);
+  errorUrl.searchParams.set("error", "magic-link");
+  const redirect = sanitizePortalRedirect(callbackURL);
+  if (redirect !== "/") errorUrl.searchParams.set("redirect", redirect);
+  verifyUrl.searchParams.set("errorCallbackURL", errorUrl.toString());
+  return verifyUrl.toString();
 }
 
 function getInitials(value: string): string {
@@ -70,13 +90,11 @@ export function MagicLinkPage({
   function handleEnter() {
     if (!token) return;
     setEntering(true);
-    const verifyUrl = new URL(
-      "/api/auth/portal/magic-link/verify",
-      getApiBaseUrl(),
+    window.location.href = magicLinkVerifyUrl(
+      token,
+      callbackURL,
+      window.location.origin,
     );
-    verifyUrl.searchParams.set("token", token);
-    if (callbackURL) verifyUrl.searchParams.set("callbackURL", callbackURL);
-    window.location.href = verifyUrl.toString();
   }
 
   if (!token) {

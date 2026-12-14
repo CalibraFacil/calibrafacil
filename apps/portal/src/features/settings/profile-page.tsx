@@ -1,17 +1,16 @@
 import { t } from "@lingui/core/macro";
 import { LogOutIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
-import {
-  portalSignOut,
-  usePortalActiveOrganization,
-  usePortalSession,
-} from "@calibra-facil/auth/client";
+import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import { Button } from "@calibra-facil/ui/button";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
+
+import { portalAccessesQueryOptions } from "@/features/shell/portal-startup";
 
 function getInitials(name: string) {
   return name
@@ -35,7 +34,8 @@ async function handleSignOut() {
 
 export function ProfileSettingsPage() {
   const { data: session, isPending } = usePortalSession();
-  const { data: activeOrg } = usePortalActiveOrganization();
+  const { data: accesses } = useQuery(portalAccessesQueryOptions());
+  const activeAccess = accesses?.find((access) => access.active);
 
   if (isPending) {
     return (
@@ -79,7 +79,7 @@ export function ProfileSettingsPage() {
         </div>
         <DetailsList className="mt-5">
           <DetailsItem label={t`Empresa`}>
-            {activeOrg?.name ?? t`Nenhuma selecionada`}
+            {activeAccess?.name ?? t`Nenhuma selecionada`}
           </DetailsItem>
           <DetailsItem label={t`Acesso`}>{t`Portal do cliente`}</DetailsItem>
           <DetailsItem

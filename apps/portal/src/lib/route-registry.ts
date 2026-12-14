@@ -115,7 +115,7 @@ const portalRoutes = {
   },
   "/sign-in": { title: msg`Entrar`, afterSignIn: false },
   "/magic-link": { title: msg`Link de acesso`, afterSignIn: false },
-  "/accept-invite": { title: msg`Convite`, afterSignIn: false },
+  "/accept-invite": { title: msg`Convite`, afterSignIn: true },
   "/access-code": { title: msg`Acesso ao orçamento`, afterSignIn: false },
   "/service-order-access/$token": { title: msg`Orçamento`, afterSignIn: false },
   "/v/$token": { title: msg`Verificação de certificado`, afterSignIn: false },

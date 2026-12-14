@@ -5,17 +5,15 @@ import { useState } from "react";
 import {
   portalAuthClient,
   portalSignOut,
-  usePortalActiveOrganization,
   usePortalSession,
 } from "@calibra-facil/auth/client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import { PortalSidebar } from "@/features/shell/portal-sidebar";
 import { PortalHeader } from "@/features/shell/portal-header";
-import { CrossTabOrgSync } from "@/features/shell/cross-tab-org-sync";
+import { CrossTabAccessSync } from "@/features/shell/cross-tab-access-sync";
 import { SidebarInset, SidebarProvider } from "@calibra-facil/ui/sidebar";
 import { Spinner } from "@calibra-facil/ui/spinner";
-import { getWebAppUrl } from "@/lib/runtime-env";
 import { LockKeyholeIcon } from "lucide-react";
 import {
   PublicShell,
@@ -28,7 +26,7 @@ import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { PortalOrgProvider } from "@/lib/portal-org-context";
 import { applyPortalLabTimeZone } from "@/lib/lab-time-zone";
 import {
-  portalOrganizationsQueryOptions,
+  portalAccessesQueryOptions,
   type PortalStartup,
 } from "@/features/shell/portal-startup";
 
@@ -134,10 +132,8 @@ export function PortalLayout({
           `${window.location.pathname}${window.location.search}${window.location.hash}`,
         );
   const { data: liveSession, isPending: sessionPending } = usePortalSession();
-  const { data: activeOrg } = usePortalActiveOrganization();
-
-  const { data: clientOrganizations = [], isPending: orgsLoading } = useQuery(
-    portalOrganizationsQueryOptions(),
+  const { data: accesses = [], isPending: accessesLoading } = useQuery(
+    portalAccessesQueryOptions(),
   );
 
   const session = liveSession ?? startup?.session ?? null;
@@ -154,7 +150,7 @@ export function PortalLayout({
     return <Navigate to="/sign-in" search={{ redirect: signInRedirect }} />;
   }
 
-  if (orgsLoading) {
+  if (accessesLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Spinner className="size-8" />
@@ -162,23 +158,15 @@ export function PortalLayout({
     );
   }
 
-  if (clientOrganizations.length === 0) {
+  if (accesses.length === 0) {
     return (
       <PublicShell>
         <PublicStatusCard
           icon={LockKeyholeIcon}
           title={t`Acesso não disponível`}
-          description={t`Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório.`}
+          description={t`Você não tem acesso ativo a nenhum cliente no portal. Peça um novo convite ao laboratório.`}
         >
           <Button
-            onClick={() => {
-              window.location.href = `${getWebAppUrl()}/dashboard`;
-            }}
-          >
-            {t`Abrir o painel do laboratório`}
-          </Button>
-          <Button
-            variant="outline"
             onClick={async () => {
               await portalSignOut();
               navigate({ to: "/sign-in" });
@@ -191,15 +179,15 @@ export function PortalLayout({
     );
   }
 
-  const activeOrganizationId = activeOrg?.id ?? startup?.organizationId ?? null;
-  const labZone = applyPortalLabTimeZone(
-    clientOrganizations,
-    activeOrganizationId,
-  );
+  const activeAccessId =
+    accesses.find((access) => access.active)?.id ?? startup?.accessId ?? null;
+  const labZone = applyPortalLabTimeZone(accesses, activeAccessId);
 
   return (
-    <PortalOrgProvider organizationId={activeOrganizationId}>
-      <CrossTabOrgSync />
+    <PortalOrgProvider
+      organizationId={activeAccessId === null ? null : String(activeAccessId)}
+    >
+      <CrossTabAccessSync />
       <SidebarProvider>
         <a
           href="#conteudo"
