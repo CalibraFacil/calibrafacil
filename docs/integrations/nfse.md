@@ -16,6 +16,23 @@ choices is [nfse-research.md](./nfse-research.md). This page is for whoever chan
 | `packages/documents/src/DanfseHtml.tsx`                  | The DANFSe page (NT 008 v1.03, Anexo I).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `apps/web/src/features/nfse/`, `features/settings/nfse/` | The screens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
+## What the screens read
+
+The NFS-e section of a billing document (`nfse-section.tsx`) runs the issue check with the list of
+notes and offers only what the check allows: "Emitir NFS-e" when `canIssue`, the blockers as a list
+(each code mapped to the place that fixes it by `blockerFix` in `forms.ts`; an unknown code is shown
+without a link) when it does not, and one state with "Vincular NFS-e" when the blocker is
+`erp_issues_notes`. The screen reads the code and shows the API's message as it comes, so the rule
+behind that blocker can change without the screen changing. `nothing_to_invoice` is not shown: the
+note that holds the lines is on the page.
+
+What a note is doing is one function, `noteSituation` (draft, waiting, a send that did not finish,
+a number held by another note, authorised, refused, closed without a note, cancelled, substituted),
+and the card, the stages (`sendStages`) and the window that follows a send all read it. The review
+renders `draftPreview` group by group, so a row added there appears in the sheet. After the
+confirmation the window stays open and follows the note through the section's query, polled faster
+while it is open; nothing about the send lives in the window. The five dialogs load on demand.
+
 ## One interface to the issuing service
 
 Everything outside `packages/nfse/src/national/` talks to `NfseProvider` (`issue`, `findByDpsId`,
