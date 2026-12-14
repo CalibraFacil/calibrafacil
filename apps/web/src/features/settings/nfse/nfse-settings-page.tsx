@@ -16,7 +16,7 @@ import {
 import { formatCnpj } from '@calibra-facil/shared/cnpj'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -61,10 +61,12 @@ import {
   nfseSettingsQueryOptions,
   serviceFiscalCodesQueryOptions,
 } from './queries'
+import { LegalReferenceHint } from './legal-reference-hint'
+import { NfseReadiness } from './nfse-readiness'
 import { ServiceFiscalCodesSection } from './service-codes-section'
 
 const PAGE_TITLE = msg`NFS-e`
-const PAGE_DESCRIPTION = msg`Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código.`
+const PAGE_DESCRIPTION = msg`Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nenhum código sozinho.`
 
 const NONE = 'none'
 
@@ -162,6 +164,7 @@ function NfseSettingsForm({
   const [errors, setErrors] = useState<FormErrors<NfseProfileForm>>({})
   const [confirmProductionOpen, setConfirmProductionOpen] = useState(false)
   const [savedAt, markSaved] = useSavedAt()
+  const [settingsLoadedAt] = useState(() => Date.now())
   const dirty = !formValuesEqual(form, baseline)
 
   const saveMutation = useMutation({
@@ -228,18 +231,11 @@ function NfseSettingsForm({
       title={i18n._(PAGE_TITLE)}
       description={i18n._(PAGE_DESCRIPTION)}
     >
-      {data.blockers.length > 0 ? (
-        <Alert variant="warning">
-          <AlertTitle>{t`Esta unidade ainda não pode emitir NFS-e`}</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc pl-4">
-              {data.blockers.map((blocker) => (
-                <li key={blocker.code}>{translateUiText(blocker.message)}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <NfseReadiness
+        data={data}
+        services={services.data?.data}
+        now={settingsLoadedAt}
+      />
 
       {canSave ? null : (
         <Alert variant="info">
@@ -419,7 +415,12 @@ function NfseSettingsForm({
             </Field>
             <Field
               label={t`Tributos aproximados (%)`}
-              description={t`Lei 12.741/2012. Em branco, a nota não declara o percentual.`}
+              description={
+                <>
+                  {t`O percentual aproximado de tributos que a nota informa ao consumidor. Em branco, a nota não declara o percentual.`}{' '}
+                  <LegalReferenceHint id="approximate-taxes" />
+                </>
+              }
               error={errors.approximateTaxPercent}
             >
               <Input
@@ -469,15 +470,26 @@ function NfseSettingsForm({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE}>{t`Nenhum`}</SelectItem>
-                {data.certificates.map((certificate) => (
-                  <SelectItem
-                    key={certificate.id}
-                    value={String(certificate.id)}
-                    disabled={!certificate.eligible}
-                  >
-                    {certificate.name}
-                  </SelectItem>
-                ))}
+                {data.certificates.map((certificate) => {
+                  const validUntil = formatInstant(
+                    certificate.validUntil,
+                    'date',
+                  )
+                  return (
+                    <SelectItem
+                      key={certificate.id}
+                      value={String(certificate.id)}
+                      disabled={!certificate.eligible}
+                    >
+                      <span className="flex flex-col">
+                        <span>{certificate.name}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {t`Válido até ${validUntil}`}
+                        </span>
+                      </span>
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </Field>

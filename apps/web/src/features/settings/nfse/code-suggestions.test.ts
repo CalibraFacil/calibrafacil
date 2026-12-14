@@ -10,9 +10,13 @@ import {
   serviceCodeSuggestions,
 } from './code-suggestions'
 import { serviceCodeFormFrom } from './forms'
+import {
+  LEGAL_REFERENCE_RECORDS,
+  legalReferenceCitation,
+} from './legal-references'
 
 describe('fiscal code suggestions for calibration laboratories', () => {
-  it('every suggestion carries codes the form accepts, a source that names the LC 116 subitem, and nothing else', () => {
+  it('every suggestion carries codes the form accepts and a verified reference to its item of the service list, kept out of the visible text', () => {
     const suggestions = serviceCodeSuggestions()
     expect(suggestions.map((suggestion) => suggestion.id)).toEqual([
       'calibration-physical',
@@ -31,8 +35,17 @@ describe('fiscal code suggestions for calibration laboratories', () => {
         issRetention: 'not_retained',
       })
       expect(parsed.success, suggestion.id).toBe(true)
-      expect(suggestion.basis, suggestion.id).toContain(
-        `subitem ${lc116ItemOf(suggestion.nationalTaxCode)?.replace(/^0/, '')}`,
+      const item = lc116ItemOf(suggestion.nationalTaxCode)?.replace(/^0/, '')
+      expect(legalReferenceCitation(suggestion.reference), suggestion.id).toBe(
+        `Lei Complementar nº 116, de 2003, lista de serviços, subitem ${item}`,
+      )
+      const record = LEGAL_REFERENCE_RECORDS[suggestion.reference]
+      expect(record.officialText.startsWith(`${item} – `), suggestion.id).toBe(
+        true,
+      )
+      expect(record.source).toMatch(/^https:\/\/www\.planalto\.gov\.br\//)
+      expect(suggestion.basis, suggestion.id).not.toMatch(
+        /\bLC\s?\d|Lei\b|art\.|subitem|§/,
       )
     }
   })

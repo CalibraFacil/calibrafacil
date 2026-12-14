@@ -306,7 +306,14 @@ describe('NfseSettingsPage', () => {
       'code-suggestion-calibration-physical',
     )
     expect(within(calibration).getByText(/17\.09\.01/)).toBeTruthy()
-    expect(within(calibration).getByText(/LC 116, subitem 17\.09/)).toBeTruthy()
+    expect(
+      within(calibration).queryByText(/LC 116|Lei Complementar/),
+    ).toBeNull()
+    expect(
+      within(calibration).getByRole('button', {
+        name: 'Base legal: Lei Complementar nº 116, de 2003, lista de serviços, subitem 17.09',
+      }),
+    ).toBeTruthy()
     expect(screen.getByText(/Não é orientação tributária/)).toBeTruthy()
     expect(
       screen

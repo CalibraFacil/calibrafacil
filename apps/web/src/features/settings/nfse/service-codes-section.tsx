@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from '@tanstack/react-query'
+import { CheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import type {
   ServiceFiscalCodeRow,
@@ -67,6 +68,7 @@ import {
   type FormErrors,
   type ServiceCodeForm,
 } from './forms'
+import { LegalReferenceHint } from './legal-reference-hint'
 import { nfseSettingsKeys } from './queries'
 
 function codeSummary(code: NonNullable<ServiceFiscalCodeRow['code']>) {
@@ -123,7 +125,7 @@ export function ServiceFiscalCodesSection({
     <SettingsSection
       id="codigos-fiscais"
       title={t`Códigos fiscais dos serviços`}
-      description={t`O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu.`}
+      description={t`O código de tributação nacional, o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu.`}
     >
       {missing > 0 ? (
         <Alert variant="warning">
@@ -252,6 +254,7 @@ function ServiceCodeDialog({
     serviceCodeFormFrom(row.code),
   )
   const [errors, setErrors] = useState<FormErrors<ServiceCodeForm>>({})
+  const [appliedId, setAppliedId] = useState<string | null>(null)
   const serviceName = row.serviceName
 
   const saveMutation = useMutation({
@@ -279,6 +282,7 @@ function ServiceCodeDialog({
   ) => {
     setForm((previous) => ({ ...previous, [key]: value }))
     setErrors((previous) => ({ ...previous, [key]: undefined }))
+    if (key === 'nationalTaxCode' || key === 'nbsCode') setAppliedId(null)
   }
 
   return (
@@ -337,7 +341,8 @@ function ServiceCodeDialog({
                           {t`${nationalCode} · NBS ${nbsCode}`}
                         </span>
                         <span className="text-muted-foreground text-xs">
-                          {t`Fonte:`} {suggestion.basis}
+                          {suggestion.basis}{' '}
+                          <LegalReferenceHint id={suggestion.reference} />
                         </span>
                       </div>
                       <Button
@@ -345,7 +350,9 @@ function ServiceCodeDialog({
                         variant="outline"
                         size="sm"
                         disabled={frozen}
+                        aria-pressed={appliedId === suggestion.id}
                         onClick={() => {
+                          setAppliedId(suggestion.id)
                           setForm((previous) =>
                             applyServiceCodeSuggestion(previous, suggestion),
                           )
@@ -356,14 +363,21 @@ function ServiceCodeDialog({
                           }))
                         }}
                       >
-                        {t`Usar`}
+                        {appliedId === suggestion.id ? (
+                          <>
+                            <CheckIcon />
+                            {t`Aplicada`}
+                          </>
+                        ) : (
+                          t`Usar`
+                        )}
                       </Button>
                     </li>
                   )
                 })}
               </ul>
               <p className="text-muted-foreground text-xs">
-                {t`Locação de instrumentos não tem ISS (Súmula Vinculante 31) e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota.`}
+                {t`Locação de instrumentos não tem ISS e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota.`}
               </p>
             </div>
           </CollapsiblePanel>
@@ -371,7 +385,7 @@ function ServiceCodeDialog({
 
         <Field
           label={t`Código de tributação nacional`}
-          description={t`6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01).`}
+          description={t`6 dígitos: o item e o subitem da lista nacional de serviços mais o desdobro nacional (ex.: 17.09.01).`}
           error={errors.nationalTaxCode}
         >
           <Input
@@ -407,7 +421,12 @@ function ServiceCodeDialog({
         </Field>
         <Field
           label={t`Alíquota do ISS (%)`}
-          description={t`Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço (LC 123, art. 21, § 4º) e atualize-a todo mês: sem ela na nota, o tomador retém 5%.`}
+          description={
+            <>
+              {t`Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço e atualize-a todo mês: sem ela na nota, o tomador retém 5%.`}{' '}
+              <LegalReferenceHint id="simples-retention-rate" />
+            </>
+          }
           error={errors.issRatePercent}
         >
           <Input
@@ -420,7 +439,12 @@ function ServiceCodeDialog({
         </Field>
         <Field
           label={t`Retenção do ISS`}
-          description={t`Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota (regra E0031).`}
+          description={
+            <>
+              {t`Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota.`}{' '}
+              <LegalReferenceHint id="iss-place" />
+            </>
+          }
           error={errors.issRetention}
         >
           <Select

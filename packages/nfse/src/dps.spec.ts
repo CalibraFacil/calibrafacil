@@ -434,7 +434,9 @@ describe("what stops a DPS before it is built", () => {
         }),
       ),
     ).toEqual([]);
-    expect(DPS_PROBLEM_MESSAGES.retention_outside_incidence).toContain("E0031");
+    expect(DPS_PROBLEM_MESSAGES.retention_outside_incidence).toContain(
+      "O sistema nacional recusa a retenção pelo tomador",
+    );
   });
 });
 
