@@ -185,7 +185,7 @@ function EmptyStateButton({
           aria-hidden
           binding={action.shortcut}
           className={cn(
-            "ms-1 -me-1",
+            "ms-1 -me-1 pointer-coarse:hidden",
             variant === "default" &&
               "text-primary-foreground/72 [&_[data-slot=kbd]]:bg-primary-foreground/16 [&_[data-slot=kbd]]:text-primary-foreground",
           )}

@@ -9,6 +9,8 @@ import { cn } from '@calibra-facil/ui/utils'
 
 import { useSyncStatus } from '@/runtime/sync-status'
 
+import { ShellTooltip } from './shell-tooltip'
+
 function subscribe(listener: () => void) {
   return onlineManager.subscribe(listener)
 }
@@ -65,10 +67,20 @@ export function ConnectionStatus({ compact = false }: { compact?: boolean }) {
         <WifiOffIcon aria-hidden className="size-3.5 shrink-0" />
         <span className="truncate">{t`Sem conexão`}</span>
       </span>
-      <Button type="button" variant="ghost" size="xs" onClick={retry}>
-        <RefreshCwIcon aria-hidden />
-        {t`Tentar de novo`}
-      </Button>
+      <ShellTooltip
+        label={t`Tentar de novo`}
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            onClick={retry}
+            aria-label={t`Tentar de novo`}
+          >
+            <RefreshCwIcon aria-hidden />
+          </Button>
+        }
+      />
     </div>
   )
 }

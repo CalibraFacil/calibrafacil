@@ -52,7 +52,7 @@ export type PanelRecord = {
 }
 
 const ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0'
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm max-md:h-11 text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0'
 
 function countLabel(count: NavCount) {
   return count.value > 999 ? '999+' : String(count.value)
@@ -219,7 +219,11 @@ export function SearchButton({
     >
       <SearchIcon aria-hidden />
       <span className="flex-1 text-start">{t`Buscar`}</span>
-      <ShortcutKeys aria-hidden binding={{ keys: ['k'], mod: true }} />
+      <ShortcutKeys
+        aria-hidden
+        binding={{ keys: ['k'], mod: true }}
+        className="pointer-coarse:hidden"
+      />
     </Button>
   )
 }

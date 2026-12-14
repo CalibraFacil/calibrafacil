@@ -95,7 +95,9 @@ export function PaletteRoot({
   const singleKeys = useSingleKeyShortcuts()
   const recentRecords = usePaletteRecents()
   const pinnedRecords = recentRecords.filter((record) => record.pinned)
-  const recents = recentRecords.filter((record) => !record.pinned)
+  const recents = recentRecords.filter(
+    (record) => !record.pinned && record.href !== recordScope?.ref.path,
+  )
 
   const [query, setQuery] = useState('')
   const debounced = useDebouncedCallback(setQuery, SEARCH_DEBOUNCE_MS)
@@ -147,7 +149,14 @@ export function PaletteRoot({
     results.groups.reduce((sum, group) => sum + group.hits.length, 0)
 
   const commands = matchCommands(allCommands, raw)
-  const commandBlocks = groupCommands(commands)
+  const recordFirst = raw === '' && recordScope !== null
+  const groupedCommands = groupCommands(commands)
+  const recordBlocks = recordFirst
+    ? groupedCommands.filter((block) => block.section === 'record')
+    : []
+  const commandBlocks = recordFirst
+    ? groupedCommands.filter((block) => block.section !== 'record')
+    : groupedCommands
   const leadWithCommands = commandsLead(commands, raw)
   const showPinned = raw === '' && pinnedRecords.length > 0
   const showRecents = raw === '' && recents.length > 0
@@ -175,7 +184,11 @@ export function PaletteRoot({
     ]),
   ]
   const hasResults = results.topHit !== null || results.groups.length > 0
+  const recordValues = recordBlocks.flatMap((block) =>
+    block.commands.map((command) => valueOf('cmd', command.id)),
+  )
   const orderedValues = [
+    ...recordValues,
     ...(showPinned ? pinnedRecords.map((r) => valueOf('recent', r.key)) : []),
     ...(showRecents ? recents.map((r) => valueOf('recent', r.key)) : []),
     ...resultValues,
@@ -322,8 +335,8 @@ export function PaletteRoot({
     command.run()
   }
 
-  const renderCommands = () =>
-    commandBlocks.map(({ section, commands: inSection }) => (
+  const renderCommands = (blocks = commandBlocks) =>
+    blocks.map(({ section, commands: inSection }) => (
       <CommandGroup heading={paletteSectionHeading(section)} key={section}>
         {inSection.map((command) => (
           <CommandItem
@@ -514,6 +527,7 @@ export function PaletteRoot({
           </p>
         ) : null}
 
+        {recordFirst ? renderCommands(recordBlocks) : null}
         {showPinned ? renderRecords(t`Fixados`, pinnedRecords, PinIcon) : null}
         {showRecents ? renderRecords(t`Recentes`, recents, ClockIcon) : null}
 
