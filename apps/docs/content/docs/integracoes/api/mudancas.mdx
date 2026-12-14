@@ -15,6 +15,17 @@ versões e as notas completas estão no
 a sua instância, o que vale para a sua integração é a versão instalada nela. A entrada mais
 recente vem primeiro.
 
+## 2026-12-14 (próxima versão): o escopo da acreditação decide o símbolo
+
+- **`POST /jobs/{id}/approve`.** Num laboratório com acreditação ativa, um resultado que não está
+  inteiramente dentro do escopo da acreditação (fora, parte fora ou não verificado) é recusado
+  com 422 `scope_violation` até a aprovação trazer `outsideScopeConfirmed: true`. Antes, só o modo
+  "bloquear" recusava, e só resultados fora do escopo; uma unidade sem linhas de escopo passava sem
+  confirmação. `scopeOverrideJustification` continua aceito e vale como confirmação. O corpo do
+  422 traz `scopeVerdict`.
+- **Método.** `accreditedScope` deixou de existir na criação e na edição de métodos: o escopo
+  cadastrado decide, ponto a ponto.
+
 ## 2026-12-13 (v0.6.0): datas sem hora são dias, no fuso do laboratório
 
 O laboratório passou a ter um fuso horário próprio
