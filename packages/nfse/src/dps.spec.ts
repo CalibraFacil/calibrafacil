@@ -239,6 +239,30 @@ describe("optional contact data", () => {
   });
 });
 
+describe("truncation", () => {
+  it("cuts a long name on a character boundary, never inside a surrogate pair", () => {
+    const base = input();
+    const { xml } = buildSignedDps(
+      {
+        ...base,
+        customer: {
+          ...base.customer,
+          name: `${"A".repeat(298)}😀${"B".repeat(5)}`,
+        },
+      },
+      credential,
+    );
+    const name = /<xNome>([^<]*)<\/xNome>/.exec(xml)?.[1] ?? "";
+    expect(Array.from(name)).toHaveLength(300);
+    expect(name.endsWith("😀…")).toBe(true);
+    expect(
+      /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(
+        name,
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("what stops a DPS before it is built", () => {
   it("a valid input has no problem, and every problem has its message", () => {
     expect(findDpsProblems(input())).toEqual([]);

@@ -25,9 +25,13 @@ implementation, chosen in `apps/api/src/domains/finance/nfse/provider-factory.ts
 change.
 
 A call that produced no business answer throws `NfseProviderError` (`transport`, `credential`,
-`unavailable`, `unexpected_response`, with `retryable`). **An answer the client does not understand
-is an error, never a refusal and never a note**: only a 4xx that names at least one rule code is a
-`rejected` outcome.
+`server_trust`, `unavailable`, `unexpected_response`, with `retryable`). **An answer the client
+does not understand is an error, never a refusal and never a note**: only a 4xx that names at least
+one rule code in the national form (`isRuleCode` in `wire.ts`: `E` and three or four digits) is a
+`rejected` outcome. A message list whose codes are anything else (a gateway's `WAF_BLOCK`, a bare
+HTTP status) is `unexpected_response`. A TLS failure on the server's own certificate chain is
+`server_trust` and is never reported as a problem with the laboratory's certificate; an answer is
+unpacked up to a fixed size and no further.
 
 ## What is official and what is not
 
@@ -56,8 +60,39 @@ Whatever turns out to differ is corrected in `wire.ts` (and the constant), nowhe
 3. The handler only ever sends the stored bytes. The national system refuses a second DPS with the
    same identity (E0014): the handler then finds the note by the DPS identity and settles with it.
 4. Every write of the handler is a compare-and-set on `status = 'SENT'`.
-5. Only a refusal **by rule** releases the lines (SENT → REJECTED). A lost, cut or unreadable
-   answer leaves the record SENT with `last_error`; "send again" re-queues the same DPS.
+5. Whatever the answer to the POST was, short of the note itself, the handler asks `findByDpsId`
+   before it writes anything. A note found settles the record as authorised, even when the answer
+   was a refusal (an earlier send had produced it). The lines are released (SENT → REJECTED) only
+   by a refusal **by rule** of a DPS the national system says produced no note. A lost, cut or
+   unreadable answer, or a lookup that fails, leaves the record SENT with `last_error`; "send
+   again" re-queues the same DPS.
+6. A note found by the DPS identity is recorded only when it **is this declaration's**:
+   `compareNoteWithDps` (`dps-match.ts`) compares the provider, the customer's id, `vServ` and
+   `dhEmi` with the stored DPS. A note that differs belongs to another issuer using the same
+   series; the record stays SENT with a `last_error` that names the note found, and a person
+   decides. There is no automatic exit from that state: the open decision is in the PR notes.
+7. The DPS identity is unique per laboratory before anything is signed: `resolveDpsNumbering`
+   (`guards.ts`) refuses a series another unit with the same CNPJ and municipality uses and never
+   lets a series go back below its last used number; `confirmNfseDraft` looks the identity up
+   before signing and answers 409 `nfse_dps_number_taken` (the unique index
+   `nfse_document_org_dps_id_uidx` is the backstop, mapped to the same 409).
+8. The billing document is part of the guarantee. `confirmNfseDraft`, `prepareNfseDrafts` and the
+   link lock the billing document row first; the void route calls `settleNfseBeforeVoid` under the
+   same lock (409 `billing_document_has_nfse` for a note in transit or a standing note, drafts
+   discarded); the handler reads the billing document's status again and never transmits for one
+   that is no longer issued (it looks the DPS up instead, and rejects locally when no note
+   exists).
+9. An imported **cancellation** releases the lines; an imported **substitution** does not (the
+   substitute covers the service) and blocks a new issue with `substitute_not_linked`. The
+   substitution chain is not followed: later notes for that document are issued elsewhere and
+   linked.
+10. Linking and issuing exclude each other in both directions, each checked again inside its own
+    transaction: `refuseLinkOverIssuedNfse` (409 `nfse_issue_in_progress`) and the linked-note
+    check of `confirmNfseDraft` (409 `nfse_already_linked`).
+11. A laboratory whose ERP issues the notes does not issue here: `erpIssuesServiceInvoices`
+    (Omie in `service_order` mode, Conta Azul in every export mode but `receivable_event`) gives
+    the blocker `erp_issues_notes`, checked at the issue check, at prepare and at confirm. The rule
+    is per laboratory because an integration has no unit.
 
 `apps/worker/src/nfse-issue.int.spec.ts` proves these against a simulator that keeps one note per
 DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` covers the requests.
@@ -72,6 +107,17 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
   `production_enabled_at` (set by an owner or admin, with an explicit confirmation).
 - The DANFSe is drawn from the authorised XML alone (NT 008 forbids printing what the XML does not
   carry) and never decides whether a note is authorised.
+- A negative service line is refused (`negative_lines`), and so is a plan whose notes do not add up
+  to the document's total (`total_mismatch`). Netting a credit into `vServ` would change the tax
+  base, which is the accountant's decision; the document discount is the declared way.
+- An uploaded XML is not trusted for being well-formed. `verifyNfseSignature`
+  (`nfse-signature.ts`) checks the enveloped XMLDSig (digest, signature, the signer's chain up to
+  ICP-Brasil, and that the signer is not the emitter itself) and sets `signature_verified_at`.
+  It proves integrity and who signed, not that the national system holds the note: that is the
+  import (`verified_at`).
+- The portal query names the laboratory and the billed customer itself and does not lean on
+  row-level security: a note is shown only for the billing document of the order's own customer,
+  in production, authorised, and with `verified_at` or `signature_verified_at` set.
 
 ## Retaking the docs screenshots
 

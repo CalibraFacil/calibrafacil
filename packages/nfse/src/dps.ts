@@ -307,8 +307,10 @@ export function dpsIdOf(params: {
 }
 
 function truncate(value: string, max: number): string {
-  const text = value.trim().replace(/[ \t]+/g, " ");
-  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+  const points = Array.from(value.trim().replace(/[ \t]+/g, " "));
+  return points.length <= max
+    ? points.join("")
+    : `${points.slice(0, max - 1).join("")}…`;
 }
 
 function statesIssRate(input: DpsInput): boolean {

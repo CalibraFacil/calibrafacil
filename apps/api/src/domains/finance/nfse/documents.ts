@@ -11,6 +11,7 @@ import {
   normalizeNfseAccessKey,
   parseNfseAccessKey,
   parseNfseXml,
+  verifyNfseSignature,
   type NfseXmlRefusal,
   type ParsedNfse,
 } from "@calibra-facil/nfse";
@@ -33,6 +34,11 @@ import {
   requireLabDocument,
 } from "../billing-document-access";
 import { loadNfseEmitter } from "./fiscal-settings";
+import {
+  lockBillingDocument,
+  nfseOfBillingDocument,
+  standsForANote,
+} from "./guards";
 import {
   nfsePdfObjectKey,
   nfseXmlObjectKey,
@@ -69,6 +75,7 @@ export function toNfseDocumentDto(
     hasXml: row.xmlObjectKey !== null,
     hasPdf: row.pdfObjectKey !== null,
     verifiedAt: row.verifiedAt,
+    signatureVerified: row.signatureVerifiedAt !== null,
     rejections: row.rejections ?? [],
     cancelReason: row.cancelReason,
     canceledAt: row.canceledAt,
@@ -180,6 +187,32 @@ export async function loadOrganizationRef(
   return row;
 }
 
+async function refuseLinkOverIssuedNfse(
+  o: Pick<OrgDb, "select">,
+  organizationId: string,
+  billingDocumentId: number,
+) {
+  const records = await nfseOfBillingDocument(
+    o,
+    organizationId,
+    billingDocumentId,
+  );
+  const issued = records.find(
+    (record) =>
+      record.source === "issued" &&
+      (record.status === "DRAFT" || standsForANote(record)),
+  );
+  if (!issued) return;
+  throw conflict(
+    "nfse_issue_in_progress",
+    issued.status === "DRAFT"
+      ? "Este documento tem um rascunho de NFS-e preparado por este sistema. Descarte o rascunho antes de vincular uma nota emitida fora, ou o serviço poderá receber duas notas."
+      : issued.status === "SENT"
+        ? "Este documento tem uma NFS-e enviada por este sistema, aguardando o sistema nacional. Espere a resposta antes de vincular outra nota."
+        : "Este documento já tem uma NFS-e autorizada emitida por este sistema. Cancele-a antes de vincular outra nota.",
+  );
+}
+
 const XML_REFUSALS: Record<NfseXmlRefusal, string> = {
   too_large: "O arquivo é grande demais para ser o XML de uma NFS-e",
   not_xml: "O arquivo não é um XML válido",
@@ -216,6 +249,7 @@ export type PreparedNfseLink = {
   parsed: ParsedNfse | null;
   xml: Buffer | null;
   pdf: Buffer | null;
+  signatureVerified: boolean;
   warnings: NfseLinkWarning[];
 };
 
@@ -226,6 +260,7 @@ export async function prepareNfseLink(
 ): Promise<PreparedNfseLink> {
   const document = await requireLabDocument(o, member, input.billingDocumentId);
   requireIssuedBillingDocument(document);
+  await refuseLinkOverIssuedNfse(o, member.organizationId, document.id);
 
   let parsed: ParsedNfse | null = null;
   let xml: Buffer | null = null;
@@ -308,6 +343,13 @@ export async function prepareNfseLink(
   }
   warnings.push("not_verified");
 
+  const signature = xml
+    ? await verifyNfseSignature(xml.toString("utf8"), {
+        emitterId: emitter?.cnpj ?? null,
+      })
+    : null;
+  if (xml && !signature?.verified) warnings.push("signature_not_verified");
+
   return {
     billingDocumentId: document.id,
     unitId: document.unitId,
@@ -315,6 +357,7 @@ export async function prepareNfseLink(
     parsed,
     xml,
     pdf,
+    signatureVerified: signature?.verified === true,
     warnings,
   };
 }
@@ -364,6 +407,8 @@ export async function insertLinkedNfse(
   files: Awaited<ReturnType<typeof storeLinkedNfseFiles>>,
 ) {
   const { parsed } = prepared;
+  await lockBillingDocument(ctx.o, ctx.org, prepared.billingDocumentId);
+  await refuseLinkOverIssuedNfse(ctx.o, ctx.org, prepared.billingDocumentId);
   const parts = parseNfseAccessKey(prepared.accessKey);
   const status = NFSE_DOCUMENT_MACHINE.requireTransition(
     null,
@@ -400,6 +445,8 @@ export async function insertLinkedNfse(
         xmlObjectKey: files.xmlObjectKey,
         xmlSha256: files.xmlSha256,
         pdfObjectKey: files.pdfObjectKey,
+        signatureVerifiedAt:
+          prepared.signatureVerified && files.xmlObjectKey ? new Date() : null,
         createdBy: ctx.actor.userId,
       })
       .returning();

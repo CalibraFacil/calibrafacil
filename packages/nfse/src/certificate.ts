@@ -75,7 +75,9 @@ function otherNames(certificate: forge.pki.Certificate): Map<string, string> {
   return names;
 }
 
-function readHolder(certificate: forge.pki.Certificate): NfseCertificateHolder {
+export function readCertificateHolder(
+  certificate: forge.pki.Certificate,
+): NfseCertificateHolder {
   const names = otherNames(certificate);
   const cnpj = (names.get(ICP_OID_COMPANY_CNPJ) ?? "")
     .replace(/[^0-9A-Za-z]/g, "")
@@ -107,7 +109,7 @@ export function inspectNfseCertificate(
   const { certificate } = parsePkcs12(p12, password);
   return {
     keyUsage: readKeyUsage(certificate),
-    holder: readHolder(certificate),
+    holder: readCertificateHolder(certificate),
   };
 }
 

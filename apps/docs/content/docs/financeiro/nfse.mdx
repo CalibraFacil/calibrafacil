@@ -32,11 +32,13 @@ Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão n
 | O laboratório é MEI, ME/EPP ou não optante do Simples Nacional; para ME/EPP, o regime de apuração | **Configurações → NFS-e** |
 | Regime especial de tributação do ISS, se houver | **Configurações → NFS-e** |
 | Inscrição municipal e código IBGE do município | **Configurações → NFS-e** |
-| A série das DPS emitidas pelo sistema e o número em que ela começa | **Configurações → NFS-e** |
+| A série das DPS emitidas pelo sistema (uma série que nenhum outro emissor do laboratório usa) e o número em que ela começa | **Configurações → NFS-e** |
 | Percentual aproximado de tributos (Lei 12.741/2012), se for informado na nota | **Configurações → NFS-e** |
 | Para cada serviço: código de tributação nacional (6 dígitos), código municipal e NBS quando o município pede | **Códigos fiscais dos serviços** |
 | Para cada serviço: o ISS é retido pelo tomador? Com qual alíquota? | **Códigos fiscais dos serviços** |
 | Linhas de peça ou material entram na nota de serviço ou vão em nota de mercadoria (NF-e)? | Fora do sistema: ele não emite nota com linhas de material |
+| Como um abatimento ou crédito (linha de valor negativo) entra na nota | Fora do sistema: ele não emite nota de um documento com linha negativa |
+| Quem emite as notas: este sistema ou o ERP (Conta Azul, Omie) | Um dos dois, nunca os dois |
 | O prazo e as condições de cancelamento do município | Valem na hora de cancelar |
 | O município do laboratório já recebe notas pelo sistema nacional? | Antes de mudar para produção |
 
@@ -54,7 +56,12 @@ Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão n
    assina a declaração e identifica o laboratório na conexão com o sistema nacional. Um **e-CPF**
    é recusado: a nota é emitida em nome da empresa.
 3. **Numeração**: a série das DPS (1 a 49999) e o próximo número. O sistema nunca reutiliza um
-   número; só aceita aumentar o próximo.
+   número; só aceita aumentar o próximo. Escolha uma série **usada só por este sistema**: a
+   identificação de uma declaração é o CNPJ, a série e o número, e o sistema nacional não aceita
+   duas iguais. Se o laboratório também emite pelo emissor nacional ou por um ERP, cada emissor
+   fica com a sua série. Duas unidades que emitem com o mesmo CNPJ no mesmo município não podem
+   usar a mesma série, e ao voltar para uma série já usada o sistema continua do último número
+   dela.
 4. **Ambiente**: **Produção restrita (testes)** ou **Produção**. Mudar para produção pede uma
    confirmação explícita, e o certificado é conferido de novo.
 
@@ -78,8 +85,8 @@ anulado). **Emitir NFS-e** abre a preparação.
 ![Emitir NFS-e: o aviso do ambiente de testes e as duas perguntas, onde e quando o serviço foi prestado](./nfse-emitir.webp)
 
 1. O sistema diz se a nota pode ser emitida e, se não pode, **cada motivo**: configuração
-   incompleta, serviço sem códigos, linha de material, cliente sem CNPJ ou CPF válido, uma nota já
-   vinculada.
+   incompleta, serviço sem códigos, linha de material, linha de valor negativo, cliente sem CNPJ
+   ou CPF válido, uma nota já vinculada, uma integração que já emite as notas.
 2. Informe **onde o serviço foi prestado** (no laboratório ou nas instalações do cliente) e a
    **data em que foi concluído**. Nada vem preenchido.
 3. **Preparar nota** cria o rascunho. Nada é enviado.
@@ -88,6 +95,22 @@ Um documento cujas linhas têm **códigos fiscais diferentes** vira uma nota por
 nota nacional tem um código de serviço só. Cada uma é conferida e confirmada à parte. Um desconto
 do documento só é declarado quando uma nota cobre o documento inteiro; com códigos diferentes e
 desconto, a emissão é recusada e a tela explica.
+
+Um documento com uma **linha de valor negativo** (um abatimento, um crédito) não é emitido por
+aqui. A nota nacional declara descontos em campos próprios, e somar a linha negativa às outras
+mudaria a base do imposto sem que ninguém tivesse decidido isso. Fature sem a linha negativa,
+usando o desconto do documento, ou emita pelo emissor nacional e vincule a nota. O sistema também
+confere que a soma das notas preparadas fecha com o total do documento; se não fechar, nada é
+preparado.
+
+### Quando um ERP emite as notas
+
+Se a integração financeira do laboratório envia as cobranças ao **Omie** como ordem de serviço, ou
+ao **Conta Azul** como venda, a NFS-e nasce lá. Emitir também por aqui daria duas notas para o
+mesmo serviço, então a emissão fica bloqueada enquanto a integração estiver ativa nesse modo: mude
+a integração para enviar só contas a receber, ou desative-a. Com a nota emitida no ERP, use
+**Vincular NFS-e**. A regra vale para o laboratório inteiro, porque a integração é do laboratório
+e não de uma unidade.
 
 ### Conferir e enviar
 
@@ -107,13 +130,26 @@ Depois de autorizada, uma nota só é corrigida com cancelamento.
 | **Enviada** | Aguardando o sistema nacional. A tela atualiza sozinha. |
 | **Autorizada** | A nota existe. O XML (o documento fiscal) e o DANFSe ficam guardados. |
 | **Rejeitada** | O sistema nacional recusou a declaração; o código e a mensagem dele aparecem como vieram. Corrija a causa e emita de novo: é uma nova declaração, com outro número. |
-| **Cancelada** / **Substituída** | A nota deixou de valer. |
+| **Cancelada** | A nota deixou de valer, e as linhas dela podem entrar em outra nota. |
+| **Substituída** | A nota foi trocada por outra, que cobre o mesmo serviço. As linhas continuam presas: vincule a nota substituta ao documento. |
 
 Se o sistema nacional não responder (queda de conexão, indisponibilidade), a nota fica **Enviada**
 com o motivo e o botão **Enviar de novo**. Ele manda **a mesma declaração**: o sistema nacional
 recusa uma declaração repetida e devolve a nota que ela já gerou, então **nunca são criadas duas
 notas** para a mesma linha de cobrança. Enquanto uma nota está em rascunho, enviada ou autorizada,
 as linhas dela não entram em outra nota.
+
+Antes de dar uma declaração como **Rejeitada** e liberar as linhas, o sistema pergunta ao sistema
+nacional se aquela declaração já gerou uma nota. Só uma recusa por regra (um código como `E0312`)
+de uma declaração que não gerou nota libera as linhas; qualquer outra resposta, ou a consulta sem
+resposta, deixa a nota **Enviada**, com o motivo.
+
+Se o sistema nacional devolver, para a série e o número da declaração, uma nota que **não é a
+desta declaração** (outro tomador, outro valor, outra data), a série está sendo usada por outro
+emissor. O registro fica **Enviado** com essa explicação e os dados da nota encontrada, e nada é
+gravado como autorizado: a nota deste documento **não foi emitida**. Escolha em **Configurações →
+NFS-e** uma série usada só por este sistema e emita este serviço pelo emissor nacional,
+vinculando a nota aqui.
 
 ![A seção NFS-e de um documento: uma nota autorizada, com a chave de acesso e os botões Baixar XML, Baixar DANFSe, Conferir no sistema nacional e Cancelar nota](./nfse-documento.webp)
 
@@ -140,6 +176,14 @@ caracteres), envie o **XML**, ou os dois; o PDF do DANFSe é opcional. Nada é e
 nacional. O sistema confere que a nota é do laboratório (pelo CNPJ da chave) e avisa quando o
 tomador ou o valor diferem do documento.
 
+Quando o XML é enviado, o sistema confere a **assinatura** dele: que o arquivo não foi alterado
+depois de assinado e que o certificado de quem assinou é da ICP-Brasil e não é o do próprio
+laboratório. Se a conferência falha, a nota é guardada com a marca **Assinatura não verificada**.
+Isso não substitui **Conferir no sistema nacional**, que é o que confirma que a nota existe.
+
+Um documento com uma nota deste sistema em rascunho, enviada ou autorizada não recebe uma nota
+vinculada: descarte o rascunho, espere a resposta ou cancele a nota antes.
+
 ![Vincular NFS-e: a chave de acesso preenchida e os campos do XML e do PDF do DANFSe](./nfse-vincular.webp)
 
 ## Conferir no sistema nacional
@@ -163,13 +207,20 @@ O prazo e as condições são do **município da nota** (sem regra própria, o s
 cancelamento não for mais permitido, a resposta do sistema nacional aparece e nada muda: o caminho
 é o pedido de análise fiscal na prefeitura.
 
-Anular o documento de cobrança **não cancela a nota**: são dois atos, e a nota precisa ser
-cancelada aqui.
+Um documento de cobrança com uma nota **enviada** ou **autorizada** em produção **não pode ser
+anulado**: cancele a nota primeiro (ou, numa nota emitida fora, cancele-a onde foi emitida e
+desvincule-a). Anular não cancela nota nenhuma, e um documento anulado com uma nota válida
+deixaria o serviço pronto para ser faturado e receber uma segunda nota. Um rascunho é descartado
+junto com a anulação; uma nota de teste não impede.
 
 ## No portal do cliente
 
-O cliente vê, na ordem de serviço, as notas **autorizadas** em produção, com o número, a chave de
-acesso, o XML, o DANFSe e o link da consulta pública.
+O cliente vê, na ordem de serviço, as notas **autorizadas** em produção do documento cobrado
+dele, com o número, a chave de acesso, o XML, o DANFSe e o link da consulta pública. Uma nota só
+aparece depois de conferida: as emitidas por aqui e as conferidas no sistema nacional aparecem;
+uma nota vinculada aparece quando a assinatura do XML foi verificada. Uma nota vinculada só pela
+chave, ou com **Assinatura não verificada**, fica fora do portal até **Conferir no sistema
+nacional**.
 
 ![O cartão Nota fiscal de serviço no portal do cliente: a nota nº 41, a chave de acesso e os botões Baixar PDF, Baixar XML e Conferir autenticidade](./nfse-portal.webp)
 

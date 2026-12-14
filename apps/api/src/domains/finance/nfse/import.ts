@@ -261,7 +261,7 @@ export async function applyNfseImport(
     );
   }
 
-  if (status !== row.status) {
+  if (status === "CANCELED" && status !== row.status) {
     await ctx.o
       .update(nfseDocumentLine)
       .set({ releasedAt: now })

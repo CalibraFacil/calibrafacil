@@ -12,6 +12,7 @@ import {
 } from "../provider";
 import {
   DUPLICATE_DPS_CODE,
+  isRuleCode,
   NATIONAL_BASE_URLS,
   eventRequestBody,
   issueRequestBody,
@@ -123,14 +124,39 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const SERVER_TRUST_CODES = new Set([
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "CERT_HAS_EXPIRED",
+  "CERT_NOT_YET_VALID",
+  "CERT_UNTRUSTED",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+  "HOSTNAME_MISMATCH",
+]);
+
+function errorCode(error: unknown): string {
+  return typeof error === "object" && error !== null
+    ? String(Reflect.get(error, "code") ?? "")
+    : "";
+}
+
+function isServerTrustFailure(error: unknown): boolean {
+  return SERVER_TRUST_CODES.has(errorCode(error));
+}
+
 function isCredentialFailure(error: unknown): boolean {
-  const code =
-    typeof error === "object" && error !== null
-      ? String(Reflect.get(error, "code") ?? "")
-      : "";
+  if (isServerTrustFailure(error)) return false;
+  const code = errorCode(error);
   return (
-    /CERT|SSL|TLS|HANDSHAKE|EPROTO/i.test(code) ||
-    /certificate|handshake|alert/i.test(describe(error))
+    /ALERT_(BAD_CERTIFICATE|UNSUPPORTED_CERTIFICATE|CERTIFICATE_REVOKED|CERTIFICATE_EXPIRED|CERTIFICATE_UNKNOWN|CERTIFICATE_REQUIRED|UNKNOWN_CA|ACCESS_DENIED)/i.test(
+      code,
+    ) ||
+    /alert (bad certificate|unsupported certificate|certificate revoked|certificate expired|certificate unknown|certificate required|unknown ca|access denied)/i.test(
+      describe(error),
+    )
   );
 }
 
@@ -159,6 +185,14 @@ export function createNationalNfseProvider(
       );
     } catch (error) {
       const credential = isCredentialFailure(error);
+      if (isServerTrustFailure(error)) {
+        throw new NfseProviderError({
+          failure: "server_trust",
+          retryable: true,
+          message: `O certificado do servidor do sistema nacional não pôde ser validado (${errorCode(error)}): ${describe(error)}. É um problema do servidor ou das raízes confiáveis desta instalação, não do certificado do laboratório.`,
+          cause: error,
+        });
+      }
       throw new NfseProviderError({
         failure: credential ? "credential" : "transport",
         retryable: !credential,
@@ -218,7 +252,9 @@ export function createNationalNfseProvider(
     if (answer.status === 401 || answer.status === 403) return null;
     if (answer.status === 429) return null;
     const messages = readMessages(answer.json);
-    return messages.some((message) => message.code !== "") ? messages : null;
+    return messages.some((message) => isRuleCode(message.code))
+      ? messages
+      : null;
   }
 
   return {

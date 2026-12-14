@@ -70,9 +70,9 @@ const nfseSettingsResponseSchemaShape = z.object({
   certificates: z.array(certificateOptionSchema),
   blockers: z.array(profileBlockerSchema),
 });
-export type NfseSettingsResponse = z.infer<
+export interface NfseSettingsResponse extends z.infer<
   typeof nfseSettingsResponseSchemaShape
->;
+> {}
 export const nfseSettingsResponseSchema: z.ZodType<NfseSettingsResponse> =
   nfseSettingsResponseSchemaShape;
 
@@ -98,9 +98,9 @@ const serviceFiscalCodesResponseSchemaShape = z.object({
   unit: unitContextSchema,
   data: z.array(serviceFiscalCodeRowSchema),
 });
-export type ServiceFiscalCodesResponse = z.infer<
+export interface ServiceFiscalCodesResponse extends z.infer<
   typeof serviceFiscalCodesResponseSchemaShape
->;
+> {}
 export const serviceFiscalCodesResponseSchema: z.ZodType<ServiceFiscalCodesResponse> =
   serviceFiscalCodesResponseSchemaShape;
 
@@ -130,6 +130,7 @@ const nfseDocumentSchemaShape = z.object({
   hasXml: z.boolean(),
   hasPdf: z.boolean(),
   verifiedAt: nullableString,
+  signatureVerified: z.boolean(),
   rejections: z.array(nfseRejectionSchema),
   cancelReason: nullableString,
   canceledAt: nullableString,
@@ -142,7 +143,7 @@ const nfseDocumentSchemaShape = z.object({
   lastError: nullableString,
   createdAt: z.string(),
 });
-export type NfseDocument = z.infer<typeof nfseDocumentSchemaShape>;
+export interface NfseDocument extends z.infer<typeof nfseDocumentSchemaShape> {}
 export const nfseDocumentSchema: z.ZodType<NfseDocument> =
   nfseDocumentSchemaShape;
 
@@ -150,15 +151,16 @@ export const NFSE_LINK_WARNINGS = [
   "customer_differs",
   "amount_differs",
   "not_verified",
+  "signature_not_verified",
 ] as const;
 export type NfseLinkWarning = (typeof NFSE_LINK_WARNINGS)[number];
 
 const nfseDocumentsResponseSchemaShape = z.object({
   data: z.array(nfseDocumentSchema),
 });
-export type NfseDocumentsResponse = z.infer<
+export interface NfseDocumentsResponse extends z.infer<
   typeof nfseDocumentsResponseSchemaShape
->;
+> {}
 export const nfseDocumentsResponseSchema: z.ZodType<NfseDocumentsResponse> =
   nfseDocumentsResponseSchemaShape;
 
@@ -178,7 +180,9 @@ const nfseImportResponseSchemaShape = z.object({
     updatedFields: z.array(z.string()),
   }),
 });
-export type NfseImportResponse = z.infer<typeof nfseImportResponseSchemaShape>;
+export interface NfseImportResponse extends z.infer<
+  typeof nfseImportResponseSchemaShape
+> {}
 export const nfseImportResponseSchema: z.ZodType<NfseImportResponse> =
   nfseImportResponseSchemaShape;
 
@@ -202,9 +206,9 @@ const nfseIssueCheckResponseSchemaShape = z.object({
   noteCount: z.number(),
   blockers: z.array(z.object({ code: z.string(), message: z.string() })),
 });
-export type NfseIssueCheckResponse = z.infer<
+export interface NfseIssueCheckResponse extends z.infer<
   typeof nfseIssueCheckResponseSchemaShape
->;
+> {}
 export const nfseIssueCheckResponseSchema: z.ZodType<NfseIssueCheckResponse> =
   nfseIssueCheckResponseSchemaShape;
 

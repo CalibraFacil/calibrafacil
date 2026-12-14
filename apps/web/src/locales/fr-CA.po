@@ -2232,6 +2232,10 @@ msgstr "La signature fige le registre : l’évaluation ne pourra plus être mo
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "La signature numérique est de nouveau exigée dans cette succursale"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
+msgstr "La signature du XML téléversé n’a pas pu être vérifiée. La note est conservée, mais elle n’apparaît dans le portail du client qu’après avoir été vérifiée dans le système national."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "La signature demande une confirmation et est enregistrée avec votre nom et la date. La personne qui fait la revue n’approuve pas."
@@ -4817,6 +4821,10 @@ msgstr "La signature numérique est maintenant facultative dans cette succursale
 #: apps/web/src/app/router/settings-search.ts
 msgid "assinatura manuscrita"
 msgstr "signature manuscrite"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Assinatura não verificada"
+msgstr "Signature non vérifiée"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"

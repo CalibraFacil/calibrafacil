@@ -7,6 +7,7 @@ import {
   nfseDocument,
   serviceOrder,
 } from "@calibra-facil/db/schema";
+import { eq } from "drizzle-orm";
 import { loginAsPortal } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import {
@@ -106,6 +107,7 @@ type NoteSeed = {
   accessKey: string | null;
   nfseNumber?: string;
   withFiles?: boolean;
+  verified?: "import" | "signature" | "none";
 };
 
 async function seedNote(
@@ -125,6 +127,14 @@ async function seedNote(
       nfseNumber: note.nfseNumber ?? null,
       issuedAt: new Date("2026-12-10T17:32:07.000Z"),
       serviceAmountCents: 45_000,
+      verifiedAt:
+        (note.verified ?? "import") === "import"
+          ? new Date("2026-12-10T17:32:07.000Z")
+          : null,
+      signatureVerifiedAt:
+        note.verified === "signature"
+          ? new Date("2026-12-10T17:32:07.000Z")
+          : null,
       xmlObjectKey: note.withFiles
         ? `org/x/nfse/${note.accessKey}/nota.xml`
         : null,
@@ -200,7 +210,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     ]);
   });
 
-  it("REQ-NFSE-PORTAL-2: a test note, a draft, a note in transit, a rejected and a canceled one are never shown", async () => {
+  it("REQ-NFSE-PORTAL-2: a test note, a draft, a note in transit, a rejected, a canceled and a note linked by its key alone are never shown", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "lab-nf",
       clientOrgId: "client-nf",
@@ -240,14 +250,60 @@ describe("portal: the NFS-e of the customer's own service order", () => {
 
     const { status, body } = await request(world.order.publicId);
     expect(status).toBe(200);
-    expect(body.data).toEqual([
-      expect.objectContaining({
-        accessKey: keyEndingIn("CCCC3"),
-        xmlUrl: null,
-        pdfUrl: null,
-        consultUrl: null,
-      }),
-    ]);
+    expect(body.data).toEqual([]);
+  });
+
+  it("REQ-NFSE-PORTAL-4: a production note is shown only once it was checked in the national system or its XML signature verified", async () => {
+    const ctx = await seedPortalContext();
+    const world = await seedOrderWithBilling(ctx);
+    await seedNote(ctx, world.billingDocumentId, {
+      status: "AUTHORIZED",
+      environment: "production",
+      accessKey: keyEndingIn("DDDD4"),
+      verified: "none",
+    });
+    await seedNote(ctx, world.billingDocumentId, {
+      status: "AUTHORIZED",
+      environment: "production",
+      accessKey: keyEndingIn("EEEE5"),
+      verified: "signature",
+    });
+    loginAsPortal({
+      userId: ctx.portalUserId,
+      organizationId: ctx.clientOrgId,
+    });
+    const { status, body } = await request(world.order.publicId);
+    expect(status).toBe(200);
+    expect(
+      body.data.map((note: { accessKey: string }) => note.accessKey),
+    ).toEqual([keyEndingIn("EEEE5")]);
+  });
+
+  it("REQ-NFSE-PORTAL-5: a note of a billing document billed to another customer of the same laboratory is not shown", async () => {
+    const ctx = await seedPortalContext();
+    const world = await seedOrderWithBilling(ctx);
+    await seedNote(ctx, world.billingDocumentId, {
+      status: "AUTHORIZED",
+      environment: "production",
+      accessKey: keyEndingIn("FFFF6"),
+    });
+    const otherCustomerId = await seedPortalCustomer({
+      labOrgId: ctx.labOrgId,
+      clientOrgId: "client-other",
+      portalUserId: "user-other",
+      customerName: "Outro Cliente do Mesmo Laboratório",
+    });
+    await db
+      .update(billingDocument)
+      .set({ customerId: otherCustomerId })
+      .where(eq(billingDocument.id, world.billingDocumentId));
+    loginAsPortal({
+      userId: ctx.portalUserId,
+      organizationId: ctx.clientOrgId,
+    });
+    const { status, body } = await request(world.order.publicId);
+    expect(status).toBe(200);
+    expect(body.data).toEqual([]);
   });
 
   it("REQ-NFSE-PORTAL-3: another customer's order, and an unknown one, are a 404", async () => {

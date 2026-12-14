@@ -102,6 +102,7 @@ describe("reading an NFS-e XML", () => {
       customer: { id: "45997418000153", name: "CLIENTE FIXTURE SA" },
       dps: {
         id: "DPS355030821122233300018100001000000000000005",
+        providerId: "11222333000181",
         environment: "2",
         series: "1",
         number: "5",

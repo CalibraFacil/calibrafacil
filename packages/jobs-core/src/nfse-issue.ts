@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readNfseConfig } from "@calibra-facil/config";
 import {
   NfseProviderError,
+  compareNoteWithDps,
   createNationalNfseProvider,
   openNfseCredential,
   parseNfseXml,
@@ -14,6 +15,7 @@ import type {
   NfseEnvironment,
   NfseIssueBackgroundJobMessage,
 } from "@calibra-facil/schemas";
+import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
 import { nfseDocumentKey } from "@calibra-facil/shared/storage-keys";
 import {
   openSigningCredential,
@@ -54,6 +56,9 @@ type RecordRow = {
   environment: NfseEnvironment | null;
   dps_id: string | null;
   dps_xml: string | null;
+  dps_series: number | null;
+  dps_number: number | null;
+  billing_status: string;
   org_slug: string | null;
 };
 
@@ -75,9 +80,13 @@ async function loadRecord(
 ): Promise<RecordRow | null> {
   const result = await session.query<RecordRow>(
     `select d.id, d.status, d.unit_id, d.environment, d.dps_id, d.dps_xml,
+            d.dps_series, d.dps_number, b.status as billing_status,
             o.slug as org_slug
        from nfse_document d
        join organization o on o.id = d.organization_id
+       join billing_document b
+         on b.id = d.billing_document_id
+        and b.organization_id = d.organization_id
       where d.id = $1 and d.organization_id = $2`,
     [id, session.organizationId],
   );
@@ -214,6 +223,12 @@ async function settleAuthorized(
       problem: `O sistema nacional respondeu com a NFS-e de outra declaração (${note.dps.id}). Nada foi alterado.`,
     };
   }
+  const mismatches = compareNoteWithDps(note, row.dps_xml ?? "");
+  if (mismatches.length > 0) {
+    return {
+      problem: `A série ${row.dps_series ?? "?"} e o número ${row.dps_number ?? "?"} desta declaração já pertencem a outra NFS-e deste CNPJ no sistema nacional (chave ${note.accessKey}), emitida por outro sistema: ela não confere com esta declaração (${mismatches.join(", ")}). Esta nota NÃO foi emitida e nada foi alterado. Em Configurações → NFS-e, escolha uma série usada só por este sistema; este registro continua aguardando uma decisão.`,
+    };
+  }
 
   const body = Buffer.from(nfseXml, "utf8");
   const xmlObjectKey = nfseDocumentKey({
@@ -307,19 +322,41 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function fetchNoteOfDps(
+type NoteLookup =
+  | { kind: "found"; nfseXml: string }
+  | { kind: "absent" }
+  | { kind: "unreadable" };
+
+async function lookupNoteOfDps(
   provider: NfseProvider,
   environment: NfseEnvironment,
   dpsId: string,
-): Promise<string | null> {
+): Promise<NoteLookup> {
   const lookup = await provider.findByDpsId({ environment, dpsId });
-  if (lookup.kind !== "found") return null;
+  if (lookup.kind !== "found") return { kind: "absent" };
   const note = await provider.fetchByAccessKey({
     environment,
     accessKey: lookup.accessKey,
   });
-  return note.kind === "found" ? note.nfseXml : null;
+  return note.kind === "found"
+    ? { kind: "found", nfseXml: note.nfseXml }
+    : { kind: "unreadable" };
 }
+
+function noteNotReadableYet(): NfseProviderError {
+  return new NfseProviderError({
+    failure: "unavailable",
+    retryable: true,
+    message:
+      "O sistema nacional informa que esta declaração já gerou uma NFS-e, mas a nota ainda não pôde ser consultada.",
+  });
+}
+
+const VOIDED_BEFORE_SENDING: NfseProviderMessage = {
+  code: "",
+  message:
+    "O documento de cobrança deixou de estar emitido antes do envio. A declaração não foi transmitida e nenhuma NFS-e foi gerada.",
+};
 
 export async function processNfseIssue(
   env: Env,
@@ -345,6 +382,9 @@ export async function processNfseIssue(
       return;
     }
     const { dps_xml: dpsXml, dps_id: dpsId, environment } = row;
+    const billable = ISSUED_BILLING_DOCUMENT_STATUSES.some(
+      (status) => status === row.billing_status,
+    );
 
     const opened = await openUnitCredential(env, session, row.unit_id);
     if ("problem" in opened) {
@@ -353,12 +393,14 @@ export async function processNfseIssue(
     }
     const provider = deps.providerFor(opened.credential);
 
-    await session.query(
-      `update nfse_document
-          set send_attempts = send_attempts + 1, updated_at = now()
-        where id = $1 and organization_id = $2 and status = 'SENT'`,
-      [row.id, session.organizationId],
-    );
+    if (billable) {
+      await session.query(
+        `update nfse_document
+            set send_attempts = send_attempts + 1, updated_at = now()
+          where id = $1 and organization_id = $2 and status = 'SENT'`,
+        [row.id, session.organizationId],
+      );
+    }
 
     const settle = async (nfseXml: string) => {
       const result = await settleAuthorized(
@@ -380,37 +422,48 @@ export async function processNfseIssue(
     };
 
     try {
+      if (!billable) {
+        const existing = await lookupNoteOfDps(provider, environment, dpsId);
+        if (existing.kind === "found") {
+          await settle(existing.nfseXml);
+          return;
+        }
+        if (existing.kind === "unreadable") throw noteNotReadableYet();
+        await settleRejected(
+          session,
+          row,
+          [VOIDED_BEFORE_SENDING],
+          message.userId,
+        );
+        return;
+      }
+
       const outcome = await provider.issue({ environment, dpsXml });
       if (outcome.kind === "authorized") {
         await settle(outcome.nfseXml);
         return;
       }
-      if (outcome.kind === "rejected") {
-        await settleRejected(session, row, outcome.messages, message.userId);
+      const existing = await lookupNoteOfDps(provider, environment, dpsId);
+      if (existing.kind === "found") {
+        await settle(existing.nfseXml);
         return;
       }
-      const nfseXml = await fetchNoteOfDps(provider, environment, dpsId);
-      if (nfseXml) {
-        await settle(nfseXml);
-        return;
+      if (existing.kind === "unreadable" || outcome.kind === "duplicate") {
+        throw noteNotReadableYet();
       }
-      throw new NfseProviderError({
-        failure: "unavailable",
-        retryable: true,
-        message:
-          "O sistema nacional informa que esta declaração já gerou uma NFS-e, mas a nota ainda não pôde ser consultada.",
-      });
+      await settleRejected(session, row, outcome.messages, message.userId);
+      return;
     } catch (error) {
       if (!(error instanceof NfseProviderError)) throw error;
 
       if (error.failure === "unexpected_response") {
-        const nfseXml = await fetchNoteOfDps(
+        const existing = await lookupNoteOfDps(
           provider,
           environment,
           dpsId,
         ).catch(() => null);
-        if (nfseXml) {
-          await settle(nfseXml);
+        if (existing?.kind === "found") {
+          await settle(existing.nfseXml);
           return;
         }
       }

@@ -32,11 +32,13 @@ Take this list to the accountant before setting up. None of it has a default val
 | Whether the laboratory is a MEI, an ME/EPP or outside the Simples Nacional; for an ME/EPP, the assessment regime | **Settings → NFS-e** |
 | The special ISS taxation regime, if any | **Settings → NFS-e** |
 | Municipal registration and the IBGE code of the municipality | **Settings → NFS-e** |
-| The series of the DPS issued by the system and the number it starts at | **Settings → NFS-e** |
+| The series of the DPS issued by the system (a series no other issuer of the laboratory uses) and the number it starts at | **Settings → NFS-e** |
 | The approximate tax percentage (Lei 12.741/2012), if stated on the note | **Settings → NFS-e** |
 | For each service: the national tax code (6 digits), and the municipal code and NBS when the municipality asks | **Tax codes of the services** |
 | For each service: is the ISS withheld by the customer? At which rate? | **Tax codes of the services** |
 | Do part or material lines go on the service note or on a goods invoice (NF-e)? | Outside the system: it issues no note with material lines |
+| How a rebate or credit (a line with a negative amount) goes on the note | Outside the system: it issues no note for a document with a negative line |
+| Who issues the notes: this system or the ERP (Conta Azul, Omie) | One of the two, never both |
 | The municipality's cancellation window and conditions | They apply when cancelling |
 | Does the laboratory's municipality already receive notes through the national system? | Before switching to production |
 
@@ -54,7 +56,11 @@ Take this list to the accountant before setting up. None of it has a default val
    declaration and identifies the laboratory on the connection to the national system. An
    **e-CPF** is refused: the note is issued in the company's name.
 3. **Numbering**: the DPS series (1 to 49999) and the next number. The system never reuses a
-   number; the next one can only be raised.
+   number; the next one can only be raised. Choose a series **used by this system alone**: a
+   declaration is identified by the CNPJ, the series and the number, and the national system
+   accepts no two alike. If the laboratory also issues on the national emitter or from an ERP, each
+   issuer keeps its own series. Two units that issue with the same CNPJ in the same municipality
+   cannot share a series, and going back to a series used before continues from its last number.
 4. **Environment**: **Produção restrita (tests)** or **Production**. Switching to production asks
    for an explicit confirmation, and the certificate is checked again.
 
@@ -78,8 +84,9 @@ void). **Issue NFS-e** opens the preparation.
 ![Issue NFS-e: the test-environment notice and the two questions, where and when the service was rendered](./nfse-emitir.en.webp)
 
 1. The system says whether the note can be issued and, if not, **every reason**: incomplete
-   settings, a service without codes, a material line, a customer without a valid CNPJ or CPF, a
-   note already linked.
+   settings, a service without codes, a material line, a line with a negative amount, a customer
+   without a valid CNPJ or CPF, a note already linked, an integration that already issues the
+   notes.
 2. Say **where the service was rendered** (at the laboratory or at the customer's site) and the
    **date it was completed**. Nothing comes filled in.
 3. **Prepare note** creates the draft. Nothing is sent.
@@ -88,6 +95,21 @@ A document whose lines have **different fiscal codes** becomes one note per code
 national note carries a single service code. Each one is reviewed and confirmed on its own. A
 document discount is only declared when one note covers the whole document; with different codes
 and a discount, issuing is refused and the screen explains.
+
+A document with a **negative line** (a rebate, a credit) is not issued from here. The national note
+declares discounts in fields of their own, and adding the negative line to the others would change
+the tax base without anyone having decided that. Bill without the negative line, using the
+document's discount, or issue on the national emitter and link the note. The system also checks
+that the prepared notes add up to the document's total; when they do not, nothing is prepared.
+
+### When an ERP issues the notes
+
+If the laboratory's financial integration sends billing to **Omie** as a service order, or to
+**Conta Azul** as a sale, the NFS-e is born there. Issuing from here as well would give the same
+service two notes, so issuing is blocked while the integration is active in that mode: switch the
+integration to send receivables only, or turn it off. With the note issued in the ERP, use **Link
+NFS-e**. The rule covers the whole laboratory, because the integration belongs to the laboratory
+and not to a unit.
 
 ### Review and send
 
@@ -107,13 +129,26 @@ and queues it for sending. Once authorized, a note can only be corrected by canc
 | **Sent** | Waiting for the national system. The screen refreshes by itself. |
 | **Authorized** | The note exists. The XML (the fiscal document) and the DANFSe are kept. |
 | **Rejected** | The national system refused the declaration; its code and message are shown as they came. Fix the cause and issue again: it is a new declaration, with another number. |
-| **Canceled** / **Replaced** | The note no longer stands. |
+| **Canceled** | The note no longer stands, and its lines can go into another note. |
+| **Replaced** | The note was exchanged for another one, which covers the same service. The lines stay held: link the replacing note to the document. |
 
 If the national system does not answer (a dropped connection, an outage), the note stays **Sent**
 with the reason and the **Send again** button. It sends **the same declaration**: the national
 system refuses a repeated declaration and returns the note it already produced, so **two notes are
 never created** for the same billing line. While a note is a draft, sent or authorized, its lines
 do not go into another note.
+
+Before a declaration is taken as **Rejected** and its lines are freed, the system asks the national
+system whether that declaration already produced a note. Only a refusal by rule (a code such as
+`E0312`) of a declaration that produced no note frees the lines; any other answer, or a lookup
+that gets no answer, leaves the note **Sent**, with the reason.
+
+If the national system returns, for the declaration's series and number, a note that **is not this
+declaration's** (another customer, another amount, another date), the series is being used by
+another issuer. The record stays **Sent** with that explanation and the data of the note found,
+and nothing is recorded as authorized: the note of this document **was not issued**. Choose in
+**Settings → NFS-e** a series used by this system alone and issue this service on the national
+emitter, linking the note here.
 
 ![The NFS-e section of a document: an authorized note, with its access key and the buttons Download XML, Download DANFSe, Check in the national system and Cancel note](./nfse-documento.en.webp)
 
@@ -141,6 +176,14 @@ upload the **XML**, or both; the DANFSe PDF is optional. Nothing is sent to the 
 The system checks that the note is the laboratory's (by the CNPJ in the key) and warns when the
 customer or the amount differ from the document.
 
+When the XML is uploaded, the system checks its **signature**: that the file was not changed after
+it was signed, and that the signer's certificate belongs to ICP-Brasil and is not the laboratory's
+own. When the check fails, the note is kept with the mark **Signature not verified**. This does not
+replace **Check in the national system**, which is what confirms the note exists.
+
+A document with a note of this system that is a draft, sent or authorized takes no linked note:
+discard the draft, wait for the answer or cancel the note first.
+
 ![Link NFS-e: the access key filled in and the fields for the XML and the DANFSe PDF](./nfse-vincular.en.webp)
 
 ## Check in the national system
@@ -164,13 +207,20 @@ the national system applies 730 days; the municipality may forbid cancelling onc
 paid). If cancelling is no longer allowed, the national system's answer is shown and nothing
 changes: the way forward is a fiscal-analysis request at the city hall.
 
-Voiding the billing document **does not cancel the note**: they are two acts, and the note must be
-canceled here.
+A billing document with a note **sent** or **authorized** in production **cannot be voided**:
+cancel the note first (or, for a note issued elsewhere, cancel it where it was issued and unlink
+it). Voiding cancels no note, and a void document with a standing note would leave the service
+ready to be billed again and to receive a second note. A draft is discarded together with the
+voiding; a test note does not stand in the way.
 
 ## In the customer portal
 
-On the service order, the customer sees the **authorized** production notes, with the number, the
-access key, the XML, the DANFSe and the link to the public consultation.
+On the service order, the customer sees the **authorized** production notes of the document billed
+to them, with the number, the access key, the XML, the DANFSe and the link to the public
+consultation. A note shows only once it was checked: those issued from here and those checked in
+the national system show; a linked note shows when the signature of its XML was verified. A note
+linked by its key alone, or marked **Signature not verified**, stays out of the portal until
+**Check in the national system**.
 
 ![The Service invoice card in the customer portal: note no. 41, the access key and the buttons to download the PDF and the XML and to check authenticity](./nfse-portal.en.webp)
 

@@ -9,6 +9,8 @@ function providerFailureMessage(error: NfseProviderError): string {
   switch (error.failure) {
     case "credential":
       return `O sistema nacional da NFS-e recusou o certificado digital do laboratório${detail}. Confira o certificado em Configurações → NFS-e.`;
+    case "server_trust":
+      return `O certificado do servidor do sistema nacional da NFS-e não pôde ser validado. Não é um problema do certificado do laboratório: avise quem administra o servidor. ${error.message}`;
     case "transport":
       return "Não foi possível falar com o sistema nacional da NFS-e (conexão ou tempo esgotado). Tente de novo em instantes.";
     case "unavailable":

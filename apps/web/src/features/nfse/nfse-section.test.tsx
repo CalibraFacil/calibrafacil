@@ -63,6 +63,7 @@ function note(overrides: Record<string, unknown> = {}) {
     hasXml: true,
     hasPdf: false,
     verifiedAt: null,
+    signatureVerified: false,
     rejections: [],
     cancelReason: null,
     canceledAt: null,
@@ -305,6 +306,34 @@ describe('NfseSection', () => {
         'O sistema nacional da NFS-e recusou o certificado digital',
       ),
     )
+  })
+
+  it('marks a linked note whose uploaded XML could not be verified, until it is checked in the national system', async () => {
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        note({ id: 9, hasXml: true, signatureVerified: false }),
+        note({ id: 10, hasXml: true, signatureVerified: true }),
+        note({
+          id: 11,
+          hasXml: true,
+          signatureVerified: false,
+          verifiedAt: '2026-12-12T12:00:00.000Z',
+        }),
+        note({ id: 12, hasXml: false, signatureVerified: false }),
+      ],
+    })
+    renderSection()
+    const unverified = await screen.findByTestId('nfse-9')
+    expect(
+      within(unverified).getByText('Assinatura não verificada'),
+    ).toBeTruthy()
+    for (const id of [10, 11, 12]) {
+      expect(
+        within(screen.getByTestId(`nfse-${id}`)).queryByText(
+          'Assinatura não verificada',
+        ),
+      ).toBeNull()
+    }
   })
 
   it('is read-only for someone who may not manage finance', async () => {

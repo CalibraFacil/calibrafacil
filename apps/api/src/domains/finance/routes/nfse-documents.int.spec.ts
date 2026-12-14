@@ -136,7 +136,11 @@ describe("linking an NFS-e issued elsewhere", () => {
       body: { billingDocumentId: document.id, xmlBase64: xmlBase64() },
     });
     expect(linked.status).toBe(201);
-    expect(linked.body.warnings).toEqual(["not_verified"]);
+    expect(linked.body.warnings).toEqual([
+      "not_verified",
+      "signature_not_verified",
+    ]);
+    expect(linked.body.data.signatureVerified).toBe(false);
     expect(linked.body.data).toMatchObject({
       accessKey: NFSE_FIXTURE_ACCESS_KEY,
       nfseNumber: "12",
@@ -189,6 +193,7 @@ describe("linking an NFS-e issued elsewhere", () => {
       "customer_differs",
       "amount_differs",
       "not_verified",
+      "signature_not_verified",
     ]);
     expect(linked.body.data.hasPdf).toBe(true);
     expect(memory.current?.objects.size).toBe(2);
@@ -350,6 +355,74 @@ describe("linking an NFS-e issued elsewhere", () => {
     expect(removed.status).toBe(409);
     expect(removed.body.code).toBe("nfse_not_removable");
     expect(await db.select().from(nfseDocument)).toHaveLength(1);
+  });
+
+  it.each([
+    ["DRAFT", "production", "rascunho"],
+    ["SENT", "production", "aguardando"],
+    ["AUTHORIZED", "production", "autorizada"],
+  ] as const)(
+    "REQ-NFSE-LINK-5: an outside note is not linked while this system's own note is %s",
+    async (status, environment, word) => {
+      const a = await seedLab();
+      const document = await seedIssuedBillingDocument(a);
+      await withStatusRepair((tx) =>
+        tx.insert(nfseDocument).values({
+          organizationId: a.orgId,
+          unitId: a.unitId,
+          billingDocumentId: document.id,
+          source: "issued",
+          status,
+          environment,
+          createdBy: a.userId,
+        }),
+      );
+      for (const body of [
+        { accessKey: NFSE_FIXTURE_ACCESS_KEY },
+        { xmlBase64: Buffer.from(nfseFixtureXml(), "utf8").toString("base64") },
+      ]) {
+        const refused = await call(a, "/documents/link", {
+          method: "POST",
+          body: { billingDocumentId: document.id, ...body },
+        });
+        expect(refused.status).toBe(409);
+        expect(refused.body.code).toBe("nfse_issue_in_progress");
+        expect(refused.body.error).toContain(word);
+      }
+      expect(await db.select().from(nfseDocument)).toHaveLength(1);
+    },
+  );
+
+  it("REQ-NFSE-LINK-5: a rejected, a canceled and a test note of this system do not stop a link", async () => {
+    const a = await seedLab();
+    const document = await seedIssuedBillingDocument(a);
+    await withStatusRepair((tx) =>
+      tx.insert(nfseDocument).values(
+        (
+          [
+            ["REJECTED", "production"],
+            ["CANCELED", "production"],
+            ["AUTHORIZED", "restricted_production"],
+          ] as const
+        ).map(([status, environment]) => ({
+          organizationId: a.orgId,
+          unitId: a.unitId,
+          billingDocumentId: document.id,
+          source: "issued" as const,
+          status,
+          environment,
+          createdBy: a.userId,
+        })),
+      ),
+    );
+    const linked = await call(a, "/documents/link", {
+      method: "POST",
+      body: {
+        billingDocumentId: document.id,
+        accessKey: NFSE_FIXTURE_ACCESS_KEY,
+      },
+    });
+    expect(linked.status).toBe(201);
   });
 });
 

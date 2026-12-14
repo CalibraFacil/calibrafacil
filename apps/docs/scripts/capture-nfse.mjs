@@ -301,6 +301,7 @@ function note(overrides) {
     hasXml: false,
     hasPdf: false,
     verifiedAt: null,
+    signatureVerified: false,
     rejections: [],
     cancelReason: null,
     canceledAt: null,

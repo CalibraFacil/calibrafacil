@@ -18,6 +18,7 @@ export type ParsedNfse = {
   customer: { id: string | null; name: string | null };
   dps: {
     id: string | null;
+    providerId: string | null;
     environment: string | null;
     series: string | null;
     number: string | null;
@@ -146,6 +147,7 @@ export function parseNfseXml(xml: string): NfseXmlResult {
       },
       dps: {
         id: dpsId,
+        providerId: personId(child(dps, "prest")),
         environment: text(dps, "tpAmb"),
         series: text(dps, "serie"),
         number: text(dps, "nDPS"),

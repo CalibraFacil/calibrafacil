@@ -9,6 +9,8 @@ export const NATIONAL_BASE_URLS: Record<NfseEnvironment, string> = {
     "https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional",
 };
 
+export const MAX_UNPACKED_BYTES = 4 * 512 * 1024;
+
 export const nationalPaths = {
   nfse: () => "/nfse",
   nfseByKey: (accessKey: string) => `/nfse/${encodeURIComponent(accessKey)}`,
@@ -25,7 +27,9 @@ export function unpackXml(value: string): string | null {
   try {
     const bytes = Buffer.from(value, "base64");
     if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return null;
-    return gunzipSync(bytes).toString("utf8");
+    return gunzipSync(bytes, {
+      maxOutputLength: MAX_UNPACKED_BYTES,
+    }).toString("utf8");
   } catch {
     return null;
   }
@@ -75,6 +79,12 @@ export function eventRequestBody(eventXml: string): string {
 }
 
 export const DUPLICATE_DPS_CODE = "E0014";
+
+const RULE_CODE = /^E\d{3,4}$/;
+
+export function isRuleCode(code: string): boolean {
+  return RULE_CODE.test(code);
+}
 
 export function readEventXml(body: unknown): string | null {
   const packed = pickText(body, EVENT_XML);

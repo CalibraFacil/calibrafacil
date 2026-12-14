@@ -2232,6 +2232,10 @@ msgstr "A assinatura congela o registro: a avaliação não poderá ser editada 
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "A assinatura digital voltou a ser exigida nesta unidade"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
+msgstr "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
@@ -4817,6 +4821,10 @@ msgstr "Assinatura digital agora é opcional nesta unidade"
 #: apps/web/src/app/router/settings-search.ts
 msgid "assinatura manuscrita"
 msgstr "assinatura manuscrita"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Assinatura não verificada"
+msgstr "Assinatura não verificada"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"

@@ -35,13 +35,27 @@ function line(
   };
 }
 
-function blockersOf(plan: ReturnType<typeof planNfse>) {
-  return plan.ok ? [] : plan.blockers.map((entry) => entry.code);
+function plan(input: {
+  lines: NfseBillingLine[];
+  documentDiscountCents: number;
+  documentTotalCents?: number;
+  reference?: string | null;
+}) {
+  const sum = input.lines.reduce((total, entry) => total + entry.totalCents, 0);
+  return planNfse({
+    ...input,
+    documentTotalCents:
+      input.documentTotalCents ?? sum - input.documentDiscountCents,
+  });
+}
+
+function blockersOf(result: ReturnType<typeof planNfse>) {
+  return result.ok ? [] : result.blockers.map((entry) => entry.code);
 }
 
 describe("planning the NFS-e of a billing document", () => {
   it("lines of one fiscal code become one note with their sum, their texts and the document's discount", () => {
-    const plan = planNfse({
+    const planned = plan({
       lines: [
         line(1),
         line(2, {
@@ -53,7 +67,7 @@ describe("planning the NFS-e of a billing document", () => {
       documentDiscountCents: 5_000,
       reference: "Ref. FAT-12",
     });
-    expect(plan).toEqual({
+    expect(planned).toEqual({
       ok: true,
       notes: [
         {
@@ -71,7 +85,7 @@ describe("planning the NFS-e of a billing document", () => {
   });
 
   it("lines of different fiscal codes are split into one note per code, never merged", () => {
-    const plan = planNfse({
+    const planned = plan({
       lines: [
         line(1),
         line(2, { codes: MAINTENANCE, totalCents: 25_000 }),
@@ -86,10 +100,10 @@ describe("planning the NFS-e of a billing document", () => {
       ],
       documentDiscountCents: 0,
     });
-    expect(plan.ok).toBe(true);
-    if (!plan.ok) return;
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) return;
     expect(
-      plan.notes.map((note) => [
+      planned.notes.map((note) => [
         note.codes.nationalTaxCode,
         note.codes.issRetention,
         note.lines.map((entry) => entry.itemId),
@@ -103,34 +117,34 @@ describe("planning the NFS-e of a billing document", () => {
   });
 
   it("a line without fiscal codes stops the whole document: no code is ever guessed", () => {
-    const plan = planNfse({
+    const planned = plan({
       lines: [line(1), line(2, { codes: null })],
       documentDiscountCents: 0,
     });
-    expect(plan.ok).toBe(false);
-    if (plan.ok) return;
-    expect(plan.blockers).toEqual([
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.blockers).toEqual([
       {
         code: "lines_without_codes",
         message: NFSE_PLAN_BLOCKER_MESSAGES.lines_without_codes,
         itemIds: [2],
       },
     ]);
-    expect(plan.blockers[0]?.message).toContain("contador");
+    expect(planned.blockers[0]?.message).toContain("contador");
   });
 
   it("a material line is refused and sent to the accountant", () => {
-    const plan = planNfse({
+    const planned = plan({
       lines: [line(1), line(2, { isMaterial: true, codes: null })],
       documentDiscountCents: 0,
     });
-    expect(blockersOf(plan)).toEqual(["material_lines"]);
+    expect(blockersOf(planned)).toEqual(["material_lines"]);
   });
 
   it("a document discount cannot be split between notes, nor applied to part of a document", () => {
     expect(
       blockersOf(
-        planNfse({
+        plan({
           lines: [line(1), line(2, { codes: MAINTENANCE })],
           documentDiscountCents: 1_000,
         }),
@@ -138,7 +152,7 @@ describe("planning the NFS-e of a billing document", () => {
     ).toEqual(["discount_with_mixed_codes"]);
     expect(
       blockersOf(
-        planNfse({
+        plan({
           lines: [line(1, { held: true }), line(2)],
           documentDiscountCents: 1_000,
         }),
@@ -147,7 +161,7 @@ describe("planning the NFS-e of a billing document", () => {
   });
 
   it("lines a live note already covers are left out; when none is left there is nothing to invoice", () => {
-    const partial = planNfse({
+    const partial = plan({
       lines: [line(1, { held: true }), line(2)],
       documentDiscountCents: 0,
     });
@@ -156,26 +170,75 @@ describe("planning the NFS-e of a billing document", () => {
     ]);
     expect(
       blockersOf(
-        planNfse({
+        plan({
           lines: [line(1, { held: true })],
           documentDiscountCents: 0,
         }),
       ),
     ).toEqual(["nothing_to_invoice"]);
-    expect(
-      blockersOf(planNfse({ lines: [], documentDiscountCents: 0 })),
-    ).toEqual(["nothing_to_invoice"]);
+    expect(blockersOf(plan({ lines: [], documentDiscountCents: 0 }))).toEqual([
+      "nothing_to_invoice",
+    ]);
   });
 
   it("a note whose lines do not add up to a positive amount is refused", () => {
     expect(
       blockersOf(
-        planNfse({
+        plan({
           lines: [line(1, { totalCents: 0 })],
           documentDiscountCents: 0,
         }),
       ),
     ).toEqual(["amount_not_positive"]);
+  });
+
+  it("a negative line (a credit) is refused: a rebate is declared as a discount, never netted into the service amount", () => {
+    const result = plan({
+      lines: [
+        line(1),
+        line(2, { totalCents: -2_000, description: "Abatimento" }),
+      ],
+      documentDiscountCents: 0,
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.blockers.map((entry) => [entry.code, entry.itemIds])).toEqual(
+      [["negative_lines", [2]]],
+    );
+    expect(result.blockers[0]?.message).toContain("contador");
+  });
+
+  it("the notes must add up to the document total when they cover the whole document", () => {
+    expect(
+      blockersOf(
+        plan({
+          lines: [line(1), line(2)],
+          documentDiscountCents: 0,
+          documentTotalCents: 19_000,
+        }),
+      ),
+    ).toEqual(["total_mismatch"]);
+    expect(
+      blockersOf(
+        plan({
+          lines: [line(1), line(2)],
+          documentDiscountCents: 1_000,
+          documentTotalCents: 19_000,
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("a partial plan, with a line already held by another note, is not compared with the whole document", () => {
+    expect(
+      blockersOf(
+        plan({
+          lines: [line(1, { held: true }), line(2)],
+          documentDiscountCents: 0,
+          documentTotalCents: 1,
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("every blocker has its message", () => {

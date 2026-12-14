@@ -52,6 +52,7 @@ export interface NfseProvider {
 
 export type NfseProviderFailure =
   | "transport"
+  | "server_trust"
   | "credential"
   | "unavailable"
   | "unexpected_response";

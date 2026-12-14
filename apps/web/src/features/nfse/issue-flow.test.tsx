@@ -64,6 +64,7 @@ function note(overrides: Record<string, unknown> = {}) {
     hasXml: false,
     hasPdf: false,
     verifiedAt: null,
+    signatureVerified: false,
     rejections: [],
     cancelReason: null,
     canceledAt: null,
