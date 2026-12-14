@@ -200,6 +200,7 @@ const SHOTS = [
       return union(page.locator('[data-slot="settings-card"]').first());
     },
     full: true,
+    height: 1080,
   },
   {
     name: "unidades-editor",
@@ -242,6 +243,9 @@ try {
         storageState: states.get(shot.user),
       });
       const page = await context.newPage();
+      if (shot.height) {
+        await page.setViewportSize({ width: WIDTH, height: shot.height });
+      }
       await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
       const region = await shot.region(page);
       const suffix = locale === "en" ? ".en" : "";
