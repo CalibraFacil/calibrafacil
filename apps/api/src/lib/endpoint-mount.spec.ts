@@ -7,10 +7,10 @@ import { endpoint, noContent, routeId } from "@calibra-facil/contracts";
 import { DomainError } from "./domain-errors";
 import { mount } from "./endpoint-mount";
 
-const recordLookups = vi.hoisted(() => ({
-  calls: [] as unknown[][],
-  known: new Map<string, number>(),
-}));
+const recordLookups = vi.hoisted(() => {
+  const calls: unknown[][] = [];
+  return { calls, known: new Map<string, number>() };
+});
 vi.mock("./record-refs", () => ({
   resolveRecordPublicId: async (
     kind: string,
