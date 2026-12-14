@@ -50,7 +50,7 @@ export type NoteActions = {
   onLink?: () => void
 }
 
-export function isRemovable(note: NfseDocument): boolean {
+function isRemovable(note: NfseDocument): boolean {
   return (
     note.source === 'linked' ||
     note.status === 'DRAFT' ||
@@ -58,7 +58,7 @@ export function isRemovable(note: NfseDocument): boolean {
   )
 }
 
-export function removeLabel(note: NfseDocument): string {
+function removeLabel(note: NfseDocument): string {
   if (note.source === 'linked') return t`Desvincular`
   if (note.status === 'DRAFT') return t`Descartar`
   return t`Remover nota de teste`

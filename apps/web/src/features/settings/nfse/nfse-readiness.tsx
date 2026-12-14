@@ -20,10 +20,7 @@ const BLOCKER_SECTION: Record<string, string> = {
 const EXPIRY_WARNING_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function certificateExpiresSoon(
-  validUntil: string,
-  now: number,
-): boolean {
+function certificateExpiresSoon(validUntil: string, now: number): boolean {
   return Date.parse(validUntil) - now < EXPIRY_WARNING_DAYS * DAY_MS
 }
 
