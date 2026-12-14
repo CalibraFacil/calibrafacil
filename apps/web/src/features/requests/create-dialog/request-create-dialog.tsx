@@ -423,7 +423,7 @@ export function RequestCreateDialog({
             <Field>
               <FieldLabel>{t`Observações`}</FieldLabel>
               <Textarea
-                className="min-h-0 resize-none px-0 py-0 text-base sm:text-sm"
+                className="min-h-0 resize-none px-0 py-0 text-base max-sm:min-h-0 sm:text-sm"
                 disabled={pending}
                 onChange={(event) => update('observations', event.target.value)}
                 placeholder={t`Quem pediu, o que pediu, prazo combinado`}

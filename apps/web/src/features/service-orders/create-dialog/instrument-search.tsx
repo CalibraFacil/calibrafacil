@@ -156,7 +156,7 @@ export function InstrumentSearch({
       </p>
       {listOpen ? (
         <div
-          className="absolute inset-x-0 top-full z-20 mt-1 flex max-h-[min(24rem,60dvh)] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg/5"
+          className="mt-3 flex max-h-[min(22rem,50dvh)] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-sm/5"
           onMouseDown={(event) => event.preventDefault()}
         >
           <div

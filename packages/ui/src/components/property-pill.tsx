@@ -306,7 +306,9 @@ export function PropertyPicker<TValue extends string>({
                   <CheckIcon aria-hidden className="size-4 shrink-0" />
                 ) : null}
                 {search === "" && index < 9 ? (
-                  <Kbd aria-hidden>{index + 1}</Kbd>
+                  <Kbd aria-hidden className="max-sm:hidden">
+                    {index + 1}
+                  </Kbd>
                 ) : null}
               </button>
             );
