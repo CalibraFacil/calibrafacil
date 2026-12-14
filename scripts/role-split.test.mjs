@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { splitDatabaseRoles } from "./role-split.mjs";
 
 const OLD =
-  "A=1\nDATABASE_URL=postgres://calibra:calibra@localhost:55432/calibra\nB=2\n";
+  "A=1\nDATABASE_URL=postgres://calibra:calibra@localhost:5442/calibra\nB=2\n";
 
 // An old layout becomes the split, everything else untouched.
 {
@@ -13,18 +13,18 @@ const OLD =
   assert.equal(result.status, "upgraded");
   assert.equal(
     result.text,
-    "A=1\nDATABASE_URL=postgres://calibra_app:calibra_app@localhost:55432/calibra\nDATABASE_OWNER_URL=postgres://calibra:calibra@localhost:55432/calibra\nB=2\n",
+    "A=1\nDATABASE_URL=postgres://calibra_app:calibra_app@localhost:5442/calibra\nDATABASE_OWNER_URL=postgres://calibra:calibra@localhost:5442/calibra\nB=2\n",
   );
 }
 
 // `$&`, `$$`, `$1`, $` and $' in the owner's password must survive verbatim.
 for (const password of ["p$&q", "p$$q", "a$1b", "x$`y", "x$'y", "$$$&$&"]) {
-  const owner = `postgres://calibra:${password}@localhost:55432/calibra`;
+  const owner = `postgres://calibra:${password}@localhost:5442/calibra`;
   const result = splitDatabaseRoles(`DATABASE_URL=${owner}\nZ=1\n`);
   assert.equal(result.status, "upgraded", password);
   assert.equal(
     result.text,
-    `DATABASE_URL=postgres://calibra_app:calibra_app@localhost:55432/calibra\nDATABASE_OWNER_URL=${owner}\nZ=1\n`,
+    `DATABASE_URL=postgres://calibra_app:calibra_app@localhost:5442/calibra\nDATABASE_OWNER_URL=${owner}\nZ=1\n`,
     password,
   );
 }

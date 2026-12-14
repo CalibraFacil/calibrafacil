@@ -5,7 +5,7 @@ const KEY = Buffer.alloc(32, 5).toString("base64");
 
 const BASE = {
   DATABASE_URL: "postgres://a/b",
-  R2_ENDPOINT: "http://localhost:59000",
+  R2_ENDPOINT: "http://localhost:7070",
   R2_ACCESS_KEY_ID: "id",
   R2_SECRET_ACCESS_KEY: "secret",
   R2_BUCKET_NAME: "docs",

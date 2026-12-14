@@ -144,7 +144,7 @@ describe("REQ-CFG-1 defaults", () => {
     const key = Buffer.alloc(32, 9).toString("base64");
     const workerEnv = {
       DATABASE_URL: "postgres://a/b",
-      R2_ENDPOINT: "http://localhost:59000",
+      R2_ENDPOINT: "http://localhost:7070",
       R2_ACCESS_KEY_ID: "id",
       R2_SECRET_ACCESS_KEY: "secret",
       R2_BUCKET_NAME: "docs",
@@ -431,7 +431,7 @@ describe("REQ-CFG-1 other runtimes", () => {
     const key = Buffer.alloc(32, 9).toString("base64");
     const config = loadWorkerConfig({
       DATABASE_URL: "postgres://a/b",
-      R2_ENDPOINT: "http://localhost:59000",
+      R2_ENDPOINT: "http://localhost:7070",
       R2_ACCESS_KEY_ID: "id",
       R2_SECRET_ACCESS_KEY: "secret",
       R2_BUCKET_NAME: "docs",
