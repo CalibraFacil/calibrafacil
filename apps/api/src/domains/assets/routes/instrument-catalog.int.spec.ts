@@ -208,7 +208,11 @@ describe("instrument catalog routes — real DB, calibra_app", () => {
     });
     const [scale] = await db
       .insert(assetType)
-      .values({ name: "Balança", slug: "balanca-digital-test", definition: [] })
+      .values({
+        name: "Instrumento de teste",
+        slug: "instrumento-teste",
+        definition: [],
+      })
       .returning({ id: assetType.id });
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const headers = { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) };
@@ -228,7 +232,7 @@ describe("instrument catalog routes — real DB, calibra_app", () => {
         }),
       });
     const linked = await create("CAT-1", SKY_LED);
-    expect(linked.status).toBe(201);
+    expect(linked.status, await linked.clone().text()).toBe(201);
     const [row] = await db
       .select({ modelId: asset.modelId })
       .from(asset)
