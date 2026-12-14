@@ -2,7 +2,7 @@ import { plural, t } from '@lingui/core/macro'
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { PlusIcon } from 'lucide-react'
+import { BuildingIcon, PlusIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   parseAsInteger,
@@ -12,7 +12,15 @@ import {
 } from 'nuqs'
 
 import { Button } from '@calibra-facil/ui/button'
+import { BulkActionBar } from '@calibra-facil/ui/bulk-action-bar'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import {
+  FilterBar,
+  FilterMenuButton,
+  type FilterProperty,
+} from '@calibra-facil/ui/filter-bar'
+import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { TableState } from '@calibra-facil/ui/table'
 import {
@@ -22,12 +30,6 @@ import {
   ListToolbar,
   ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
-import {
-  MenuGroup,
-  MenuGroupLabel,
-  MenuRadioGroup,
-  MenuRadioItem,
-} from '@calibra-facil/ui/menu'
 import { MeasuringInstrumentIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ListErrorState } from '@/components/list/list-states'
@@ -38,12 +40,19 @@ import {
   SavedViewTabs,
   type SavedView,
 } from '@/components/list/saved-view-tabs'
-import {
-  FilterChips,
-  ListFilterMenu,
-  type FilterChip,
-} from '@/components/list/list-filters'
 import { useSavedViews } from '@/components/list/use-saved-views'
+import { CopySelectionAction } from '@/components/list/copy-selection-action'
+import {
+  listShortcutHint,
+  useListShortcuts,
+} from '@/components/list/list-shortcuts'
+import {
+  LIST_DISPLAY_KEYS,
+  groupRows,
+  useListDisplay,
+  visibleRowsOf,
+} from '@/components/list/use-list-display'
+import { useListSelection } from '@/components/list/use-list-selection'
 import { useListPeek } from '@/components/list/use-list-peek'
 import { AssetPeek } from '@/features/assets/components/asset-peek'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
@@ -69,11 +78,31 @@ import {
   useAssetsListData,
   useAssetsStatusCounts,
 } from '@/features/assets/queries'
-import { formatDate } from '@/features/assets/detail-model'
+import {
+  buildAssetCalibrationStatus,
+  formatDate,
+} from '@/features/assets/detail-model'
 import { CustomerSearchCombobox } from '@/features/customers/components/customer-search-combobox'
 import { AssetsSearchBox } from '@/features/assets/components/assets-search-box'
 
 type StatusTab = 'all' | (typeof ASSET_STATUS.states)[number]
+
+const ASSET_PROPERTIES = [
+  'serialNumber',
+  'customerName',
+  'nextCalibrationDate',
+] as const
+
+function assetDueBucket(asset: {
+  status: string
+  nextCalibrationDate?: string | Date | null
+}) {
+  if (!asset.nextCalibrationDate) return 'none'
+  const level = buildAssetCalibrationStatus(asset).level
+  if (level === 'overdue') return 'overdue'
+  if (level === 'due_soon') return 'soon'
+  return 'ok'
+}
 
 function nextLabel(date: string) {
   return t`Próx. ${date}`
@@ -114,6 +143,11 @@ export function AssetsPage() {
     void setPage(1)
   }
 
+  const display = useListDisplay<'status' | 'due'>({
+    groupings: ['status', 'due'],
+    properties: ASSET_PROPERTIES,
+  })
+  const pageSize = display.group === 'none' ? ASSETS_LIST_LIMIT : 100
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
   const { data: assetTypesData } = useAssetTypesData()
 
@@ -122,7 +156,7 @@ export function AssetsPage() {
       activeOrganizationId,
       enabled,
       page: urlPage,
-      limit: ASSETS_LIST_LIMIT,
+      limit: pageSize,
       search,
       statusFilter,
       customerId: customerIdParam,
@@ -141,7 +175,7 @@ export function AssetsPage() {
   const settled = data !== undefined && !isPlaceholderData
   const { page, urlSync, isLoading } = useClampedPage({
     page: urlPage,
-    pageSize: ASSETS_LIST_LIMIT,
+    pageSize,
     total,
     query: { data, isPlaceholderData },
     rowCount: rows.length,
@@ -211,55 +245,56 @@ export function AssetsPage() {
 
   const personalViews = useSavedViews({
     listKey: 'assets',
-    keys: ['status', 'query', 'customerId', 'assetTypeId'],
+    keys: [
+      'status',
+      'query',
+      'customerId',
+      'assetTypeId',
+      ...LIST_DISPLAY_KEYS,
+    ],
     tabKey: 'status',
   })
-  const assetTypeMenu = (
-    <MenuGroup>
-      <MenuGroupLabel>{t`Tipo de instrumento`}</MenuGroupLabel>
-      <MenuRadioGroup
-        value={assetTypeIdParam ? String(assetTypeIdParam) : 'all'}
-        onValueChange={(value) => {
-          setAssetTypeIdParam(
-            typeof value === 'string' && value !== 'all' ? Number(value) : null,
-          )
-          setPage(1)
-        }}
-      >
-        <MenuRadioItem value="all">{t`Todos os tipos`}</MenuRadioItem>
-        {assetTypes.map((type) => (
-          <MenuRadioItem key={type.id} value={String(type.id)}>
-            {type.name}
-          </MenuRadioItem>
-        ))}
-      </MenuRadioGroup>
-    </MenuGroup>
-  )
-  const chips: FilterChip[] = []
-  if (assetTypeIdParam !== null) {
-    const label =
-      selectedAssetType?.name ?? (assetTypeRemoved ? t`Tipo removido` : t`Tipo`)
-    chips.push({
-      id: 'type',
-      label: t`Tipo: ${label}`,
-      text: t`Tipo: ${label}`,
-      onRemove: () => {
-        setAssetTypeIdParam(null)
-        setPage(1)
-      },
-    })
+  const filterProperties: FilterProperty[] = [
+    {
+      id: 'assetTypeId',
+      label: t`Tipo de instrumento`,
+      icon: TagIcon,
+      options: [
+        ...assetTypes.map((type) => ({
+          value: String(type.id),
+          label: type.name,
+        })),
+        ...(assetTypeRemoved && assetTypeIdParam !== null
+          ? [{ value: String(assetTypeIdParam), label: t`Tipo removido` }]
+          : []),
+      ],
+    },
+    ...(customerIdParam === null
+      ? []
+      : [
+          {
+            id: 'customerId',
+            label: t`Cliente`,
+            icon: BuildingIcon,
+            options: [
+              {
+                value: String(customerIdParam),
+                label: filteredCustomerName ?? t`cliente selecionado`,
+              },
+            ],
+          },
+        ]),
+  ]
+  const filterValues = {
+    assetTypeId: assetTypeIdParam === null ? [] : [String(assetTypeIdParam)],
+    customerId: customerIdParam === null ? [] : [String(customerIdParam)],
   }
-  if (customerIdParam !== null) {
-    const label = filteredCustomerName ?? t`cliente selecionado`
-    chips.push({
-      id: 'customer',
-      label: t`Cliente: ${label}`,
-      text: t`Cliente: ${label}`,
-      onRemove: () => {
-        setCustomerIdParam(null)
-        setPage(1)
-      },
-    })
+  const changeFilter = (id: string, values: ReadonlyArray<string>) => {
+    const next = values.at(-1)
+    const value = next === undefined ? null : Number(next)
+    if (id === 'assetTypeId') setAssetTypeIdParam(value)
+    if (id === 'customerId') setCustomerIdParam(value)
+    setPage(1)
   }
 
   const views: SavedView<StatusTab>[] = [
@@ -275,8 +310,57 @@ export function AssetsPage() {
 
   const openAsset = (id: string) =>
     navigate({ to: '/dashboard/assets/$id', params: { id } })
+  const groups =
+    display.group === 'none'
+      ? undefined
+      : display.group === 'status'
+        ? groupRows(
+            rows,
+            (asset) => ASSET_STATUS.parse(asset.status) ?? 'ACTIVE',
+            ASSET_STATUS.states.map((status) => ({
+              id: status,
+              label: ASSET_STATUS.label(status),
+              leading: (
+                <StatusGlyph
+                  glyph={ASSET_STATUS.glyph(status)}
+                  tone={ASSET_STATUS.tone(status)}
+                />
+              ),
+            })),
+          )
+        : groupRows(rows, assetDueBucket, [
+            {
+              id: 'overdue',
+              label: t`Calibração vencida`,
+              leading: <StatusGlyph glyph="failed" tone="critical" />,
+            },
+            {
+              id: 'soon',
+              label: t`Vence em breve`,
+              leading: <StatusGlyph glyph="waiting" tone="warning" />,
+            },
+            {
+              id: 'ok',
+              label: t`Em dia`,
+              leading: <StatusGlyph glyph="done" tone="ok" />,
+            },
+            {
+              id: 'none',
+              label: t`Sem próxima calibração`,
+              leading: <StatusGlyph glyph="planned" tone="neutral" />,
+            },
+          ])
+  const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
+  const selection = useListSelection({
+    rows: visibleRows,
+    getId: assetRouteId,
+  })
+  useListShortcuts({
+    onClearSelection: selection.count > 0 ? selection.clear : undefined,
+  })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
-    rows,
+    rows: visibleRows,
+    onToggleSelect: (id) => selection.toggle(id),
     getId: assetRouteId,
     label: t`Instrumentos`,
     onOpenRecord: openAsset,
@@ -346,15 +430,48 @@ export function AssetsPage() {
                   aria-label={t`Filtrar por cliente`}
                 />
               </div>
-              <ListFilterMenu activeCount={assetTypeIdParam !== null ? 1 : 0}>
-                {assetTypeMenu}
-              </ListFilterMenu>
+              <div className="flex items-center gap-1.5">
+                <FilterMenuButton
+                  activeCount={
+                    filterValues.assetTypeId.length +
+                    filterValues.customerId.length
+                  }
+                  properties={filterProperties}
+                  values={filterValues}
+                  onChange={changeFilter}
+                  shortcut={listShortcutHint('filter')}
+                />
+                <ListDisplayOptions
+                  groupings={[
+                    { value: 'status', label: t`Status` },
+                    { value: 'due', label: t`Próxima calibração` },
+                  ]}
+                  group={display.group}
+                  onGroupChange={display.setGroup}
+                  properties={[
+                    { id: 'name', label: t`Instrumento`, locked: true },
+                    { id: 'serialNumber', label: t`Nº de série` },
+                    { id: 'customerName', label: t`Cliente` },
+                    { id: 'nextCalibrationDate', label: t`Próxima calibração` },
+                    { id: 'status', label: t`Status`, locked: true },
+                  ]}
+                  hidden={display.hidden}
+                  onHiddenChange={display.setHidden}
+                  modified={display.modified}
+                  onReset={display.reset}
+                />
+              </div>
             </ListToolbarEnd>
           </ListToolbar>
-          <FilterChips
-            chips={chips}
-            onClearAll={clearFilters}
-            filterMenu={assetTypeMenu}
+          <FilterBar
+            properties={filterProperties}
+            values={filterValues}
+            onChange={changeFilter}
+            onClearAll={() => {
+              setAssetTypeIdParam(null)
+              setCustomerIdParam(null)
+              setPage(1)
+            }}
           />
 
           {error ? (
@@ -368,7 +485,7 @@ export function AssetsPage() {
               <EmptyState
                 size="sm"
                 icon={MeasuringInstrumentIcon}
-                title={t`Nenhum resultado`}
+                title={t`Nenhum instrumento com estes filtros`}
                 description={t`Nenhum instrumento corresponde à busca ou aos filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
@@ -383,6 +500,13 @@ export function AssetsPage() {
                 <DataTable
                   columns={assetsColumns}
                   data={rows}
+                  groups={groups}
+                  collapsedGroups={display.collapsed}
+                  onToggleGroup={display.toggleGroup}
+                  columnVisibility={display.columnVisibility}
+                  selection={selection.tableSelection(
+                    (asset) => t`Selecionar ${asset.tag}`,
+                  )}
                   isLoading={isLoading}
                   meta={tableMeta}
                   density="rich"
@@ -395,7 +519,7 @@ export function AssetsPage() {
                   <StackedRowsSkeleton />
                 ) : (
                   <StackedRows label={t`Instrumentos`}>
-                    {rows.map((asset) => {
+                    {visibleRows.map((asset) => {
                       const due = assetDueLabel(asset)
                       return (
                         <StackedRow
@@ -427,7 +551,13 @@ export function AssetsPage() {
                                 status={asset.status}
                               />
                             ) : due ? (
-                              <StatusBadge key="signal" tone={due.tone}>
+                              <StatusBadge
+                                key="signal"
+                                glyph={
+                                  due.tone === 'critical' ? 'failed' : 'waiting'
+                                }
+                                tone={due.tone}
+                              >
                                 {due.text}
                               </StatusBadge>
                             ) : null,
@@ -453,7 +583,7 @@ export function AssetsPage() {
             <ListFooter>
               <ListPagination
                 page={page}
-                pageSize={ASSETS_LIST_LIMIT}
+                pageSize={pageSize}
                 total={total}
                 onPageChange={setPage}
                 itemLabel={t`instrumentos`}
@@ -465,6 +595,27 @@ export function AssetsPage() {
         </ListFrame>
       )}
       {urlSync}
+      <BulkActionBar
+        count={selection.count}
+        label={plural(selection.count, {
+          0: 'Nenhum selecionado',
+          one: '# selecionado',
+          other: '# selecionados',
+        })}
+        onClear={selection.clear}
+      >
+        <CopySelectionAction
+          values={selection.selectedRows.map((asset) => asset.tag)}
+          label={t`Copiar tags`}
+          copied={(count) =>
+            plural(count, {
+              0: 'Nenhuma tag copiada',
+              one: '# tag copiada',
+              other: '# tags copiadas',
+            })
+          }
+        />
+      </BulkActionBar>
       <AssetPeek
         peek={peekProps}
         id={shownId}
