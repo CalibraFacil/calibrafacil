@@ -61,7 +61,7 @@ function ncTypes(): ReadonlyArray<RadioOption<NonConformanceFormData['type']>> {
     {
       value: 'out_of_tolerance',
       label: t`Fora de tolerância`,
-      hint: t`Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto (7.10).`,
+      hint: t`Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto.`,
     },
   ]
 }

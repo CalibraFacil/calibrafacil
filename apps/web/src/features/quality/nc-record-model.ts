@@ -112,7 +112,7 @@ export function ncNextAction(nc: NcStageInput & { capaId: number | null }): {
   if (!nc.disposition) {
     return {
       title: t`Próximo passo`,
-      description: t`Defina o que fazer com o trabalho não conforme (7.10). A resolução da NC depende dela.`,
+      description: t`Defina o que fazer com o trabalho não conforme. A resolução da NC depende dela.`,
     }
   }
   return {
@@ -201,7 +201,7 @@ export function buildNcPanelActions(
     panel.push({
       command: 'acknowledge',
       label: t`Registrar confirmação do cliente`,
-      section: t`Notificação 7.10`,
+      section: t`Notificação ao cliente`,
       ...(can({ non_conformance: ['update'] })
         ? {}
         : { disabledReason: updateRefused() }),
@@ -211,7 +211,7 @@ export function buildNcPanelActions(
     panel.push({
       command: 'amend',
       label: t`Retificar certificado`,
-      section: t`Notificação 7.10`,
+      section: t`Notificação ao cliente`,
       ...(can({ calibration: ['approve'] })
         ? {}
         : { disabledReason: t`Só um aprovador abre a retificação.` }),

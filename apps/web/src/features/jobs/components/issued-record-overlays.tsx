@@ -124,7 +124,7 @@ export function issuedRecordPanelActions(
   if (actions.canFlagOutOfTolerance) {
     list.push({
       id: 'oot',
-      label: t`Registrar NC 7.10`,
+      label: t`Registrar NC de fora de tolerância`,
       icon: <OutOfToleranceIcon />,
       section: t`Qualidade`,
       onSelect: () => actions.setIsOotDialogOpen(true),

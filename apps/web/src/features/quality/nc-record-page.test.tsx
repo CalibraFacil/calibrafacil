@@ -213,7 +213,7 @@ describe('NC record (spec §4, §3.7)', () => {
     expect(screen.queryByText('Não se aplica')).toBeNull()
     expect(
       document.querySelector('[data-slot="quality-chain-absent"]')?.textContent,
-    ).toBe('Impacto 7.10 não se aplica · sem CAPA vinculada.')
+    ).toBe('Avaliação de impacto não se aplica · sem CAPA vinculada.')
     const current = screen
       .getAllByRole('tab')
       .find((tab) => tab.getAttribute('aria-current') === 'step')
@@ -321,10 +321,12 @@ describe('NC record (spec §4, §3.7)', () => {
     expectRecordSkeleton({ primary: null })
   })
 
-  it('folds the 7.10 impact assessment form until someone starts it, so the disposition stays the focus', () => {
+  it('folds the impact assessment form until someone starts it, so the disposition stays the focus', () => {
     ncOverride.current = { type: 'out_of_tolerance' }
     renderPage()
-    expect(screen.getByRole('heading', { name: 'Impacto 7.10' })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'Notificação ao cliente' }),
+    ).toBeTruthy()
     expect(screen.queryByText('Natureza e magnitude do desvio')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar avaliação' }))
     expect(screen.getByText('Natureza e magnitude do desvio')).toBeTruthy()

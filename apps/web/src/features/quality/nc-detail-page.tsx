@@ -432,7 +432,7 @@ export function NCDetailPage({ id }: { id: string }) {
             ),
             disposition: (
               <RecordSection
-                description={t`O que fazer com o trabalho não conforme (7.10).`}
+                description={t`O que fazer com o trabalho não conforme.`}
               >
                 {nc.disposition ? (
                   <div className="flex flex-col gap-4">
@@ -499,7 +499,7 @@ export function NCDetailPage({ id }: { id: string }) {
             className="flex min-w-0 scroll-mt-6 flex-col gap-8 outline-none"
           >
             <RecordSection
-              title={t`Impacto 7.10`}
+              title={t`Notificação ao cliente`}
               description={t`Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto.`}
             >
               {ootNotification ? (
@@ -910,7 +910,7 @@ function AcknowledgementDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t`Registrar confirmação de recebimento`}
-      description={t`Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito.`}
+      description={t`Registra que o cliente confirmou a notificação por outro canal. O registro entra no histórico e não pode ser desfeito.`}
       submitLabel={t`Registrar confirmação`}
       pending={pending}
       error={error}

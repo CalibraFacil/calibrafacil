@@ -109,7 +109,7 @@ export function ImpactAssessmentCard({
   return (
     <RecordSection
       title={t`Avaliação de impacto`}
-      description={t`Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente (7.10).`}
+      description={t`Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente.`}
     >
       {isLoading ? (
         <div

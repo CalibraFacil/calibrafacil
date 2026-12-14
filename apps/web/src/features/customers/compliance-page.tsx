@@ -310,7 +310,7 @@ function ClientComplianceForm({
         <ClientSection
           icon={<BadgeCheckIcon className="size-4" />}
           title={t`Status de qualificação`}
-          description={t`Gerenciamento do status de qualificação conforme ISO 17025:2017.`}
+          description={t`Se o cliente está qualificado e até quando a qualificação vale.`}
         >
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

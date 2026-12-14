@@ -223,7 +223,7 @@ export function PersonnelPage() {
       description={
         meta
           ? undefined
-          : t`Qualificação dos técnicos por escopo (ISO/IEC 17025, 6.2): treinamento, avaliação e validade.`
+          : t`Qualificação dos técnicos por escopo: treinamento, avaliação e validade.`
       }
       meta={meta}
       primaryAction={

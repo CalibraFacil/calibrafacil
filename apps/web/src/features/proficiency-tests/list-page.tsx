@@ -224,7 +224,7 @@ export function ProficiencyTestListPage() {
       description={
         meta
           ? undefined
-          : t`Participações em ensaios de proficiência e comparações interlaboratoriais (ISO/IEC 17025, 7.7.2).`
+          : t`Participações em ensaios de proficiência e comparações interlaboratoriais.`
       }
       meta={meta}
       actions={[

@@ -341,7 +341,7 @@ export function CAPAListPage() {
       description={
         meta
           ? undefined
-          : t`Ações corretivas e preventivas (ISO/IEC 17025, 8.7): causa raiz, implementação e verificação de eficácia.`
+          : t`Ações corretivas e preventivas: causa raiz, implementação e verificação de eficácia.`
       }
       meta={meta}
       primaryAction={

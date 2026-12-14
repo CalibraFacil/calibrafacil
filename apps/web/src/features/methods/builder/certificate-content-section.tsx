@@ -131,7 +131,7 @@ function DecisionRuleSelect({
       description={
         value
           ? t`Usada no veredito como encontrado e no alerta de fora de tolerância ao cliente.`
-          : t`Não declarada: a conformidade é julgada por aceitação simples. Declare a regra do laboratório (ISO/IEC 17025 7.8.6).`
+          : t`Não declarada: a conformidade é julgada por aceitação simples. Declare a regra de decisão do laboratório.`
       }
     >
       <Select
