@@ -31,6 +31,7 @@ const INPUT: DpsInput = {
     municipalRegistration: "123456",
     simplesOption: "me_epp",
     simplesTaxRegime: "all_inside_simples",
+    ibsCbsSimplesRegime: null,
     specialTaxRegime: "none",
     phone: null,
     email: null,
@@ -46,11 +47,13 @@ const INPUT: DpsInput = {
     nationalTaxCode: "170901",
     municipalTaxCode: null,
     nbsCode: null,
+    simplesActivityCode: null,
     description: "Calibração de balança",
   },
   amounts: { serviceCents: 45_000, unconditionalDiscountCents: 0 },
   iss: { retention: "not_retained", rateBps: null },
   approximateTaxBps: null,
+  ibsCbs: null,
 };
 
 function note(xml = NOTE) {

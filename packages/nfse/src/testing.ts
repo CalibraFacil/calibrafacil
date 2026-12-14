@@ -128,4 +128,9 @@ export function makeIcpFixtureCertificate(
   };
 }
 
-export { validateAgainstXsd, type XsdValidation } from "./xsd.testing";
+export {
+  XSD_LAYOUTS,
+  validateAgainstXsd,
+  type XsdLayout,
+  type XsdValidation,
+} from "./xsd.testing";

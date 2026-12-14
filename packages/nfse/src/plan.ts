@@ -1,9 +1,11 @@
-import type { NfseIssRetention } from "@calibra-facil/schemas";
+import type {
+  NfseIbsCbsServiceCodes,
+  NfseIssRetention,
+} from "@calibra-facil/schemas";
 
-export type NfseServiceCodes = {
+export type NfseServiceCodes = NfseIbsCbsServiceCodes & {
   nationalTaxCode: string;
   municipalTaxCode: string | null;
-  nbsCode: string | null;
   issRateBps: number | null;
   issRetention: NfseIssRetention;
 };
@@ -71,6 +73,11 @@ function codesKey(codes: NfseServiceCodes): string {
     codes.nbsCode ?? "",
     codes.issRetention,
     codes.issRateBps ?? "",
+    codes.simplesActivityCode ?? "",
+    codes.ibsCbsOperationAtLab ?? "",
+    codes.ibsCbsOperationOnSite ?? "",
+    codes.ibsCbsCst ?? "",
+    codes.ibsCbsClassCode ?? "",
   ].join("|");
 }
 

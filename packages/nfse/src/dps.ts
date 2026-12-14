@@ -1,7 +1,11 @@
 import {
   nfseCompetenceRequiresIbsCbs,
+  simplesActivityMismatch,
+  type NfseDpsIbsCbs,
   type NfseEnvironment,
+  type NfseIbsCbsSimplesRegime,
   type NfseIssRetention,
+  type NfseSimplesActivity,
   type NfseSimplesOption,
   type NfseSimplesTaxRegime,
   type NfseSpecialTaxRegime,
@@ -11,6 +15,7 @@ import { bpsToPercent, centsToDecimal } from "./money";
 import { findMunicipalityByCode } from "./municipalities";
 import { NFSE_NAMESPACE } from "./nfse-xml";
 import type { NfseCredential } from "./credential";
+import { DPS_READINGS_BEFORE_RELEASE, type DpsReadings } from "./dps-readings";
 import {
   DPS_SIGNATURE_PROFILE,
   signEnveloped,
@@ -44,6 +49,7 @@ export type DpsInput = {
     municipalRegistration: string | null;
     simplesOption: NfseSimplesOption;
     simplesTaxRegime: NfseSimplesTaxRegime | null;
+    ibsCbsSimplesRegime: NfseIbsCbsSimplesRegime | null;
     specialTaxRegime: NfseSpecialTaxRegime;
     phone: string | null;
     email: string | null;
@@ -59,6 +65,7 @@ export type DpsInput = {
     nationalTaxCode: string;
     municipalTaxCode: string | null;
     nbsCode: string | null;
+    simplesActivityCode: NfseSimplesActivity | null;
     description: string;
   };
   amounts: {
@@ -70,6 +77,8 @@ export type DpsInput = {
     rateBps: number | null;
   };
   approximateTaxBps: number | null;
+  ibsCbs: NfseDpsIbsCbs | null;
+  readings?: DpsReadings;
 };
 
 export const DPS_PROBLEMS = [
@@ -82,6 +91,12 @@ export const DPS_PROBLEMS = [
   "competence_date_invalid",
   "competence_after_issue",
   "competence_requires_ibscbs",
+  "nbs_required_with_ibscbs",
+  "ibscbs_operation_invalid",
+  "ibscbs_classification_invalid",
+  "ibscbs_simples_regime_missing",
+  "simples_activity_missing",
+  "simples_activity_mismatch",
   "customer_tax_id_invalid",
   "customer_name_missing",
   "customer_address_incomplete",
@@ -111,7 +126,19 @@ export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
   competence_after_issue:
     "A data de competência não pode ser posterior à data de emissão.",
   competence_requires_ibscbs:
-    'A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, o que este sistema ainda não faz. Emita esta nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.',
+    "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento.",
+  nbs_required_with_ibscbs:
+    "Uma nota que declara IBS e CBS precisa do código NBS do serviço. Informe-o nos códigos fiscais do serviço, em Configurações → NFS-e.",
+  ibscbs_operation_invalid:
+    "O indicador da operação do IBS e da CBS tem 6 dígitos. Confira os códigos fiscais do serviço.",
+  ibscbs_classification_invalid:
+    "A situação tributária do IBS e da CBS tem 3 dígitos e a classificação tributária tem 6, começando pelos 3 da situação. Confira os códigos fiscais do serviço.",
+  ibscbs_simples_regime_missing:
+    "Falta a forma de pagar o IBS e a CBS no Simples Nacional (ME/EPP), que o sistema nacional passa a exigir. Escolha-a com o contador em Configurações → NFS-e.",
+  simples_activity_missing:
+    "Falta a atividade do Simples Nacional do serviço (ME/EPP), que o sistema nacional passa a exigir. Informe-a nos códigos fiscais do serviço, em Configurações → NFS-e.",
+  simples_activity_mismatch:
+    "A atividade do Simples Nacional não combina com o código de tributação nacional do serviço. Confira os códigos fiscais do serviço com o contador.",
   customer_tax_id_invalid:
     "O CNPJ ou CPF do cliente está em branco ou é inválido.",
   customer_name_missing:
@@ -164,6 +191,14 @@ const SPECIAL_TAX_REGIME_CODE: Record<NfseSpecialTaxRegime, string> = {
   autonomous_professional: "5",
   professional_society: "6",
   other: "9",
+};
+
+const TAXED_IN_FULL_CST = "000";
+
+const IBSCBS_SIMPLES_REGIME_CODE: Record<NfseIbsCbsSimplesRegime, string> = {
+  inside_simples: "1",
+  cbs_inside_ibs_regular: "2",
+  outside_simples: "3",
 };
 
 const ISS_RETENTION_CODE: Record<NfseIssRetention, string> = {
@@ -255,8 +290,41 @@ export function findDpsProblems(input: DpsInput): DpsProblem[] {
     if (input.competenceDate > labDay(input.issuedAt)) {
       problems.push("competence_after_issue");
     }
-    if (nfseCompetenceRequiresIbsCbs(input.competenceDate)) {
+    if (
+      nfseCompetenceRequiresIbsCbs(input.competenceDate) &&
+      input.ibsCbs === null
+    ) {
       problems.push("competence_requires_ibscbs");
+    }
+  }
+  if (input.ibsCbs !== null) {
+    if (!service.nbsCode || !/^\d{9}$/.test(service.nbsCode)) {
+      problems.push("nbs_required_with_ibscbs");
+    }
+    if (!/^\d{6}$/.test(input.ibsCbs.operationCode)) {
+      problems.push("ibscbs_operation_invalid");
+    }
+    if (
+      !/^\d{3}$/.test(input.ibsCbs.cst) ||
+      !/^\d{6}$/.test(input.ibsCbs.classCode) ||
+      !input.ibsCbs.classCode.startsWith(input.ibsCbs.cst)
+    ) {
+      problems.push("ibscbs_classification_invalid");
+    }
+  }
+  if (provider.simplesOption === "me_epp" && readingsOf(input).simplesFields) {
+    if (!provider.ibsCbsSimplesRegime) {
+      problems.push("ibscbs_simples_regime_missing");
+    }
+    if (!service.simplesActivityCode) {
+      problems.push("simples_activity_missing");
+    } else if (
+      simplesActivityMismatch(
+        service.nationalTaxCode,
+        service.simplesActivityCode,
+      )
+    ) {
+      problems.push("simples_activity_mismatch");
     }
   }
 
@@ -305,6 +373,17 @@ export function findDpsProblems(input: DpsInput): DpsProblem[] {
     problems.push("discount_exceeds_amount");
   }
   return problems;
+}
+
+function readingsOf(input: DpsInput): DpsReadings {
+  return input.readings ?? DPS_READINGS_BEFORE_RELEASE;
+}
+
+function declaresSimplesFields(input: DpsInput): boolean {
+  return (
+    input.provider.simplesOption === "me_epp" &&
+    readingsOf(input).simplesFields
+  );
 }
 
 function labDay(instant: Date): string {
@@ -412,6 +491,12 @@ export function buildInfDps(input: DpsInput): XmlElement {
                 SIMPLES_TAX_REGIME_CODE[provider.simplesTaxRegime],
               )
             : null,
+          declaresSimplesFields(input) && provider.ibsCbsSimplesRegime
+            ? el(
+                "regApIBSCBSSN",
+                IBSCBS_SIMPLES_REGIME_CODE[provider.ibsCbsSimplesRegime],
+              )
+            : null,
           el("regEspTrib", SPECIAL_TAX_REGIME_CODE[provider.specialTaxRegime]),
         ]),
       ]),
@@ -428,6 +513,9 @@ export function buildInfDps(input: DpsInput): XmlElement {
           el("cTribNac", service.nationalTaxCode),
           field("cTribMun", service.municipalTaxCode),
           field("cNBS", service.nbsCode),
+          declaresSimplesFields(input)
+            ? field("cAtvSN", service.simplesActivityCode)
+            : null,
           el("xDescServ", truncate(service.description, 2000)),
         ]),
       ]),
@@ -452,6 +540,21 @@ export function buildInfDps(input: DpsInput): XmlElement {
           el("totTrib", [totalTaxes]),
         ]),
       ]),
+      input.ibsCbs
+        ? el("IBSCBS", [
+            el("cIndOp", input.ibsCbs.operationCode),
+            el("valores", [
+              el("trib", [
+                el("CST", input.ibsCbs.cst),
+                el("cClassTrib", input.ibsCbs.classCode),
+                readingsOf(input).emptyClassGroup &&
+                input.ibsCbs.cst === TAXED_IN_FULL_CST
+                  ? el("gIBSCBS")
+                  : null,
+              ]),
+            ]),
+          ])
+        : null,
     ],
     { Id: id },
   );
