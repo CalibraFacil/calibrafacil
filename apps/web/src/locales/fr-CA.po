@@ -31572,7 +31572,6 @@ msgstr "σ_pt"
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (écart-type)"
 
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
 msgstr "{changed} Les événements de la note n’ont pas pu être lus; vérifiez qu’elle n’a pas été annulée."
@@ -32390,3 +32389,16 @@ msgstr "Lier la note"
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "XML da NFS-e"
 msgstr "XML de la NFS-e"
+
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "Comment la succursale s’identifie auprès de la municipalité sur chaque note."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Passer en production"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Seuls les propriétaires et les administrateurs modifient les données fiscales. Vous pouvez consulter ce qui est configuré."

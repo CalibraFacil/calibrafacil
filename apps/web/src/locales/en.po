@@ -32415,7 +32415,6 @@ msgstr "Net amount"
 msgid "Valores"
 msgstr "Amounts"
 
-
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "3 dígitos, quando o município exige um código complementar."
 msgstr "3 digits, when the municipality requires a complementary code."
@@ -32440,3 +32439,16 @@ msgstr "Enter the rate as a percentage, or leave it blank"
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Não conferida"
 msgstr "Not checked"
+
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "How the branch identifies itself to the municipality on each invoice."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Switch to production"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Only owners and admins change the tax data. You can see what is set up."

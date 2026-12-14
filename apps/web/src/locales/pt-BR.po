@@ -32415,7 +32415,6 @@ msgstr "Valor líquido"
 msgid "Valores"
 msgstr "Valores"
 
-
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "3 dígitos, quando o município exige um código complementar."
 msgstr "3 dígitos, quando o município exige um código complementar."
@@ -32440,3 +32439,16 @@ msgstr "Informe a alíquota em percentual, ou deixe em branco"
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Não conferida"
 msgstr "Não conferida"
+
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "Como a unidade se identifica perante o município em cada nota."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Mudar para produção"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."

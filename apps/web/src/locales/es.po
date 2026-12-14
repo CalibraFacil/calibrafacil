@@ -31572,7 +31572,6 @@ msgstr "σ_pt"
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (desviación estándar)"
 
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
 msgstr "{changed} No se pudieron leer los eventos de la nota; compruebe que no haya sido cancelada."
@@ -32390,3 +32389,16 @@ msgstr "Vincular nota"
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "XML da NFS-e"
 msgstr "XML de la NFS-e"
+
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "Cómo se identifica la sucursal ante el municipio en cada nota."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Cambiar a producción"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Solo los propietarios y los administradores cambian los datos fiscales. Usted puede consultar lo que está configurado."
