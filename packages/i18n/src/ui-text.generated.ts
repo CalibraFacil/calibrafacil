@@ -447,7 +447,6 @@ export const UI_TEXT_MESSAGES = [
   msg`Falha ao carregar as notificações`,
   msg`Falha ao carregar as notificações não lidas`,
   msg`Falha ao carregar as notificações.`,
-  msg`Falha ao carregar as organizações`,
   msg`Falha ao carregar as preferências de notificação`,
   msg`Falha ao carregar as solicitações em andamento`,
   msg`Falha ao carregar as solicitações.`,
