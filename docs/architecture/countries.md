@@ -60,7 +60,7 @@ not decide the state). `verification` (below) is the place for a future lookup r
 
 ## Data model
 
-Migration `0157_country_and_identifiers` (expand only; the CHECKs and partial indexes are also in
+Migration `0159_country_and_identifiers` (expand only; the CHECKs and partial indexes are also in
 `packages/db/sql/schema-extras.sql`):
 
 | Table               | New columns                                                                                                                                                                                                   |
@@ -78,7 +78,7 @@ Migration `0157_country_and_identifiers` (expand only; the CHECKs and partial in
 
 `legal_metrology_authorization` (tenant table): `kind` (`BR_PERMISSIONARIA`, `MX_UNIDAD_VERIFICACION`,
 `DE_INSTANDSETZER`…), `authority`, `number`, `region` (ISO 3166-2), `instrument_categories`, `unit_id`.
-0157 copies `organization.permissionaria_authorization_number` / `_state` into it.
+0159 copies `organization.permissionaria_authorization_number` / `_state` into it.
 
 ### Dual write
 

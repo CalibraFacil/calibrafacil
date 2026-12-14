@@ -29,7 +29,7 @@ function ownerUrl(): string {
 function permissionariaBackfillSql(): string {
   const migration = readFileSync(
     new URL(
-      "../../../../../packages/db/drizzle/0157_country_and_identifiers.sql",
+      "../../../../../packages/db/drizzle/0159_country_and_identifiers.sql",
       import.meta.url,
     ),
     "utf8",
@@ -40,7 +40,7 @@ function permissionariaBackfillSql(): string {
     .find((part) =>
       part.startsWith('INSERT INTO "legal_metrology_authorization"'),
     );
-  if (!statement) throw new Error("0157 has no permissionária backfill");
+  if (!statement) throw new Error("0159 has no permissionária backfill");
   return statement;
 }
 
