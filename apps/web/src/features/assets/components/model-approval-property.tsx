@@ -9,7 +9,7 @@ import { PropertyRow } from '@/components/record/property-rows'
 
 const LINK_CLASS = 'text-link hover:underline'
 
-export function modelApprovalMissing(approval: string | null | undefined) {
+function modelApprovalMissing(approval: string | null | undefined) {
   return (approval ?? '').trim() === ''
 }
 

@@ -206,7 +206,7 @@ export async function findInFlightJobsUsingStandard(
   }));
 }
 
-export const STANDARD_USAGE_IN_USE_LIMIT = 50;
+const STANDARD_USAGE_IN_USE_LIMIT = 50;
 
 export type StandardUsage = {
   inUse: Array<{

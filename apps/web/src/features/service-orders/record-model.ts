@@ -72,11 +72,11 @@ function currentCaption(stage: WorkflowTabValue, order: StageInput): string {
   }
 }
 
-export const SERVICE_ORDER_AT_RISK_DAYS = 5
+const SERVICE_ORDER_AT_RISK_DAYS = 5
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function serviceOrderCustomerWaitDays(
+function serviceOrderCustomerWaitDays(
   order: Pick<ServiceOrderDetail, 'status' | 'quotes'>,
   now: Date = new Date(),
 ): number | null {

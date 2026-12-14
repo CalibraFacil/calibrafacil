@@ -69,7 +69,7 @@ function prefillOf(asset: AssetDetail) {
   return { customerId: asset.customerId, assetId: asset.id }
 }
 
-export const ASSET_SHORTCUT = {
+const ASSET_SHORTCUT = {
   status: 'record.asset.status',
 } as const
 
