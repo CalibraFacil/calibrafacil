@@ -201,7 +201,7 @@ prescribed by Cgcre and are not affected; their fixed text goes through the same
 | Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)                      |
 | Layout in a language         | `buildCertificateLayoutData(job, { language })`                                      |
 | Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)                        |
-| Columns                      | migration `0147_certificate_language.sql`                                            |
+| Columns                      | migration `0151_certificate_language.sql`                                            |
 | Lab default endpoint         | `GET/PUT /api/certificate-language`                                                  |
 | Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                       |
 | Shown on                     | job record and approval screen, customer form, portal, verification page             |
