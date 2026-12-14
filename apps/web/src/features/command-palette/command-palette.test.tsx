@@ -211,10 +211,6 @@ async function typeQuery(value: string) {
   return input
 }
 
-/**
- * A result's title or line by its whole text: the letters the query matched
- * are wrapped in <mark> (K1), so the text spans several nodes.
- */
 function hitText(text: string) {
   return (_content: string, element: Element | null) =>
     element !== null &&
@@ -251,7 +247,6 @@ it('lists commands and recent records while empty, with no hint for a key nobody
   fireEvent.keyDown(document, { key: 'g' })
   fireEvent.keyDown(document, { key: 'c' })
   expect(mocks.navigate).not.toHaveBeenCalled()
-  // Nothing is searched until something is typed.
   for (const fn of ALL_LISTS) expect(fn).not.toHaveBeenCalled()
 })
 
@@ -341,7 +336,6 @@ it('a pasted calibration code is searched at the root and its exact match opens 
   expect(mocks.jobsList).toHaveBeenCalledWith({
     query: { page: 1, limit: 10, query: 'CAL-2026-0125' },
   })
-  // The exact match leads, whatever order the register answered in.
   const first = screen.getAllByRole('option')[0]
   if (!first) throw new Error('no options')
   expect(first.textContent).toContain('CAL-2026-0125')
@@ -361,8 +355,6 @@ it('never acts on the results of a query the user has typed past', async () => {
   openPalette()
   const input = await typeQuery('CAL-2026-0125')
   await screen.findByText('Melhor resultado')
-  // Retype before the new query is answered: the old match is still listed,
-  // but Enter runs the command that starts the new query, not that record.
   fireEvent.change(input, { target: { value: 'Trocar' } })
   const topHit = screen.getAllByRole('option')[0]
   expect(topHit?.textContent).toContain('CAL-2026-0125')
@@ -415,8 +407,6 @@ it('groups results by type, caps each group and links to all of them', async () 
   })
   expect(groups).toEqual(expect.arrayContaining(['Calibrações', 'Clientes']))
   expect(screen.getAllByText(/^CAL-2026-020/)).toHaveLength(5)
-  // Calibrações has a list page that reads the same query: "Ver todos" opens
-  // that list (paginated, the same 31 rows), not the capped results page.
   fireEvent.click(screen.getByText('Ver todos (31)'))
   expect(mocks.navigate).toHaveBeenCalledWith({
     href: '/dashboard/jobs?query=Marte',
@@ -585,26 +575,20 @@ it('Tab never traps: it scopes only from the input, between the types, and then 
     page([customerRow(1, 'Calibra Metrologia')]),
   )
   openPalette()
-  // Nothing typed: no scoping, Tab is left to the browser.
   const input = await screen.findByRole('combobox')
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
   fireEvent.change(input, { target: { value: 'Cal' } })
   await screen.findByText(hitText('Calibra Metrologia'))
-  // Tudo -> Calibrações -> Clientes scope (the event is taken) ...
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
-  // ... past the last type the browser moves focus on (to the chips, "Ações",
-  // "Fechar"), and before the first type Shift+Tab leaves the input.
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: /^Tudo/ }))
   expect(fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })).toBe(true)
-  // Every control is tabbable: the chips are not removed from the order.
   for (const chip of screen.getAllByRole('button', {
     name: /^(Tudo|Calibr|Clientes)/,
   })) {
     expect(chip.getAttribute('tabindex')).not.toBe('-1')
   }
-  // Pressed on a button (not the input), Tab is never taken.
   expect(
     fireEvent.keyDown(screen.getByRole('button', { name: /^Tudo/ }), {
       key: 'Tab',
@@ -620,16 +604,12 @@ it('the actions of a result are a second page of the same dialog: no popup, no k
   fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true })
   const dialog = screen.getByRole('dialog', { name: 'Paleta de comandos' })
   expect(await within(dialog).findByText('Abrir calibração')).toBeTruthy()
-  // Inside the one dialog (nothing portaled over the input), titled with the
-  // result, with no keyboard hint anywhere in the document.
   expect(document.querySelector('[data-slot="action-panel"]')).toBeNull()
   expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
   const title = dialog.querySelector('[data-slot="palette-actions-title"]')
   expect(title?.textContent).toContain('CAL-2026-0125')
   expect(document.querySelector('kbd')).toBeNull()
   expect(document.body.textContent).not.toMatch(/executar|navegar/)
-  // Escape steps back to the results, with the search intact; a second one
-  // closes the palette.
   fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
   await waitFor(() => {
     expect(screen.queryByText('Abrir calibração')).toBeNull()
@@ -651,9 +631,7 @@ it('keys pressed on the actions page do not reach the results behind it', async 
   await screen.findByText(hitText('Calibra Metrologia'))
   fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true })
   const filter = await screen.findByPlaceholderText('Buscar ações…')
-  // Tab on the page is not the results' type scoping.
   expect(fireEvent.keyDown(filter, { key: 'Tab' })).toBe(true)
-  // Backspace on the empty filter goes back; the results are as they were.
   fireEvent.keyDown(filter, { key: 'Backspace' })
   expect(await screen.findByText(hitText('Calibra Metrologia'))).toBeTruthy()
   expect(
@@ -681,7 +659,6 @@ it('only the platform modifier with Enter opens the actions', async () => {
   openPalette()
   const input = await typeQuery('CAL-2026-0125')
   await screen.findByText('Melhor resultado')
-  // Ctrl+Shift+Enter is not "actions" and not "open": nothing happens.
   fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true, shiftKey: true })
   expect(screen.queryByText('Abrir calibração')).toBeNull()
   expect(mocks.navigate).not.toHaveBeenCalled()
@@ -744,7 +721,6 @@ it('Enter right after a paste opens the exact match once it resolves', async () 
   mocks.jobsList.mockReturnValue(answer.promise)
   openPalette()
   const input = await screen.findByRole('combobox')
-  // A paste is searched at once, with no typing pause.
   fireEvent.change(input, { target: { value: 'CAL-2026-0125' } })
   await waitFor(() => expect(mocks.jobsList).toHaveBeenCalled())
   fireEvent.keyDown(input, { key: 'Enter' })
@@ -783,7 +759,6 @@ it('⌘↵ opens the action panel of the result: legal next step as navigation, 
   expect(screen.getByText('Abrir para revisão')).toBeTruthy()
   expect(screen.getByText('Ver prévia na lista')).toBeTruthy()
   expect(screen.getByText('Abrir em nova aba')).toBeTruthy()
-  // The step is a navigation to the record: nothing is approved from here.
   expect(mocks.navigate).not.toHaveBeenCalled()
   fireEvent.click(screen.getByText('Copiar número'))
   await waitFor(() => expect(writeText).toHaveBeenCalledWith('CAL-2026-0125'))
