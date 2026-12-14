@@ -59,7 +59,9 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-function Harness({ initial = {} }: { initial?: InboxSearch }) {
+const NO_SEARCH: InboxSearch = {}
+
+function Harness({ initial = NO_SEARCH }: { initial?: InboxSearch }) {
   const [search, setSearch] = useState<InboxSearch>(initial)
   return (
     <InboxPage
