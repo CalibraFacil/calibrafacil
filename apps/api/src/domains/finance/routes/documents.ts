@@ -4,6 +4,7 @@ import { financeEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
+import { parseNumericRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import {
   BILLING_DOCUMENT_MACHINE,
@@ -418,10 +419,12 @@ mount(
   financeEndpoints.getDocument,
   async (c, { params }) => {
     const member = c.get("member");
-    const publicId = params.id;
+    const documentId = parseNumericRouteIdentifier(params.id);
 
     const document = await orgDb(member.organizationId).transaction((o) =>
-      getDocumentByPublicId(o, member.organizationId, publicId),
+      documentId === null
+        ? getDocumentByPublicId(o, member.organizationId, params.id)
+        : getDocumentById(o, member.organizationId, documentId),
     );
     if (!document) {
       throw notFound("billing_document_not_found", "Documento nao encontrado");
