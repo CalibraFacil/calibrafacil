@@ -48,9 +48,7 @@ export const calibrationRequest = pgTable(
       .notNull(),
     invoiceRemittanceNumber: text("invoice_remittance_number"),
     invoiceRemittanceKey: text("invoice_remittance_key"),
-    invoiceRemittanceIssuedAt: timestamp("invoice_remittance_issued_at", {
-      withTimezone: true,
-    }),
+    invoiceRemittanceIssuedAt: calendarDate("invoice_remittance_issued_at"),
     carrierName: text("carrier_name"),
     onsiteAddress: jsonb("onsite_address").$type<CustomerAddress>(),
     preferredVisitDate: calendarDate("preferred_visit_date"),

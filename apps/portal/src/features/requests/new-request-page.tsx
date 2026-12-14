@@ -263,9 +263,7 @@ export function NewRequestPage({
       invoiceRemittanceKey: isCarrier ? nfKeyDigits || undefined : undefined,
       carrierName: isCarrier ? carrier || undefined : undefined,
       invoiceRemittanceIssuedAt:
-        isCarrier && nfIssuedAt
-          ? new Date(`${nfIssuedAt}T12:00:00`).toISOString()
-          : undefined,
+        isCarrier && nfIssuedAt ? nfIssuedAt : undefined,
       onsiteAddress:
         isOnsite && hasOnsiteAddress ? onsiteAddressPayload : undefined,
       preferredVisitDate:

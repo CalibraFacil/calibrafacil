@@ -407,7 +407,10 @@ export function RequestDetailPage({ id }: { id: string }) {
                 <DetailsItem label={t`Emissão`}>
                   {data.invoiceRemittanceIssuedAt ? (
                     <span className="tabular-nums">
-                      {formatInstant(data.invoiceRemittanceIssuedAt, "date")}
+                      {formatCalendarDate(
+                        data.invoiceRemittanceIssuedAt,
+                        "date",
+                      )}
                     </span>
                   ) : null}
                 </DetailsItem>

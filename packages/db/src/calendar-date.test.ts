@@ -125,7 +125,7 @@ describe("schema.ts and migrations 0116, 0149 and 0150 name the same calendar-da
         (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
       ),
     );
-    expect(migratedColumns()).toHaveLength(35);
+    expect(migratedColumns()).toHaveLength(37);
   });
 
   it("is journaled, with a `when` after the one before it", () => {
