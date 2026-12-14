@@ -276,6 +276,22 @@ export function isServiceOrderFinalStatus(status: ServiceOrderStatus) {
   return finalStatuses.includes(status);
 }
 
+const SERVICE_ORDER_OUT_OF_LAB_STATUSES = [
+  "delivered",
+  "closed",
+  "canceled",
+] satisfies ServiceOrderStatus[];
+
+export const SERVICE_ORDER_IN_LAB_STATUSES: readonly ServiceOrderStatus[] =
+  SERVICE_ORDER_STATUSES.filter(
+    (status) =>
+      !SERVICE_ORDER_OUT_OF_LAB_STATUSES.some((outside) => outside === status),
+  );
+
+export function isServiceOrderInLab(status: ServiceOrderStatus) {
+  return SERVICE_ORDER_IN_LAB_STATUSES.includes(status);
+}
+
 export function isServiceOrderStatus(
   value: unknown,
 ): value is ServiceOrderStatus {

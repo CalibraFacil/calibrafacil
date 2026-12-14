@@ -329,6 +329,7 @@ export function createDesktopApiClient(
     assets: {
       ...stubs.assets,
       list: localAssets.list,
+      intakeSearch: localAssets.intakeSearch,
       create: localAssets.create,
       get: localAssets.get,
     },

@@ -18,6 +18,7 @@ const Q13_OFFLINE_METHODS = [
   "customers.list",
   "customers.get",
   "assets.list",
+  "assets.intakeSearch",
   "assets.get",
   "standards.list",
   "standards.get",

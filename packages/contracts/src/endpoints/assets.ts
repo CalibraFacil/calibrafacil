@@ -6,6 +6,7 @@ import {
   ListAssetsQuerySchema,
   MeasurementUnitSchema,
   MetrologyRegimeSchema,
+  ServiceOrderStatusSchema,
   UpdateAssetSchema,
 } from "@calibra-facil/schemas";
 
@@ -68,6 +69,54 @@ const assetAuditEntrySchema = z.object({
 });
 export type AssetAuditLogEntry = z.infer<typeof assetAuditEntrySchema>;
 
+export const INTAKE_SEARCH_LIMIT_MAX = 50;
+
+export const assetIntakeSearchQuerySchema = z.object({
+  query: z.string().trim().max(120).default(""),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(INTAKE_SEARCH_LIMIT_MAX)
+    .default(20),
+});
+export type AssetIntakeSearchQuery = z.input<
+  typeof assetIntakeSearchQuerySchema
+>;
+
+const assetIntakeOpenServiceOrderSchema = z.object({
+  publicId: z.string(),
+  serviceOrderNumber: z.string(),
+  status: ServiceOrderStatusSchema,
+});
+
+export const assetIntakeMatchSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  tag: z.string(),
+  serialNumber: z.string(),
+  manufacturer: nullableString,
+  model: nullableString,
+  assetTypeName: z.string(),
+  status: AssetStatusSchema,
+  metrologyRegime: MetrologyRegimeSchema,
+  lastCalibrationDate: nullableString,
+  nextCalibrationDate: nullableString,
+  customerId: z.number(),
+  customerName: z.string(),
+  customerTaxId: nullableString,
+  customerSuspended: z.boolean(),
+  openServiceOrder: assetIntakeOpenServiceOrderSchema.nullable(),
+});
+export type AssetIntakeMatch = z.infer<typeof assetIntakeMatchSchema>;
+
+export const assetIntakeSearchResponseSchema = z.object({
+  data: z.array(assetIntakeMatchSchema),
+});
+export type AssetIntakeSearchData = z.infer<
+  typeof assetIntakeSearchResponseSchema
+>;
+
 export const assetEndpoints = {
   list: endpoint({
     method: "get",
@@ -87,6 +136,15 @@ export const assetEndpoints = {
     failure: uiText("Erro ao criar instrumento"),
     policy: "local-command-sync",
     permission: { equipment: ["create"] },
+  }),
+  intakeSearch: endpoint({
+    method: "get",
+    path: "/api/assets/intake-search",
+    query: assetIntakeSearchQuerySchema,
+    response: assetIntakeSearchResponseSchema,
+    failure: uiText("Falha ao buscar instrumentos"),
+    policy: "local-first-read-through-sync",
+    permission: { equipment: ["read"] },
   }),
   get: endpoint({
     method: "get",

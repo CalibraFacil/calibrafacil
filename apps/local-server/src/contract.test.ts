@@ -576,6 +576,48 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     database.close();
   });
 
+  it("REQ-TC-4: the intake search across customers parses and says which instruments are in the lab", async () => {
+    const { app, database } = bootLocalServer();
+
+    await post(app, "/api/assets", {
+      customerId: 123,
+      assetTypeId: 456,
+      name: "Balança de campo",
+      serialNumber: "SN-FIELD",
+      tag: "TAG-FIELD",
+      status: "ACTIVE",
+    });
+
+    const byTag = await parsedBody(
+      await app.request("/api/assets/intake-search?query=tag-001"),
+      assetEndpoints.intakeSearch.response,
+    );
+    expect(byTag.data.map((match) => match.tag)).toEqual(["TAG-001"]);
+    expect(byTag.data[0]?.customerName).toBe("Acme Lab");
+    expect(byTag.data[0]?.openServiceOrder?.serviceOrderNumber).toBe(
+      "OS-2026-0001",
+    );
+
+    const byCustomer = await parsedBody(
+      await app.request("/api/assets/intake-search?query=acme&limit=10"),
+      assetEndpoints.intakeSearch.response,
+    );
+    expect(byCustomer.data.map((match) => match.tag).sort()).toEqual(
+      ["TAG-001", "TAG-FIELD"].sort(),
+    );
+    expect(
+      byCustomer.data.find((match) => match.tag === "TAG-FIELD")
+        ?.openServiceOrder,
+    ).toBeNull();
+
+    const blank = await parsedBody(
+      await app.request("/api/assets/intake-search"),
+      assetEndpoints.intakeSearch.response,
+    );
+    expect(blank.data).toEqual([]);
+    database.close();
+  });
+
   it("REQ-TC-4: service-order create, list and get parse (synced and locally captured)", async () => {
     const { app, database } = bootLocalServer();
 
