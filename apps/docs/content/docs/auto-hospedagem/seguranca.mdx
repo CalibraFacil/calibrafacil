@@ -73,6 +73,20 @@ A autenticação usa o [Better Auth](https://www.better-auth.com).
   `X-Forwarded-For` só vale até `TRUSTED_PROXY_HOPS` proxies. Os limites de entrada e o endereço
   gravado com cada sessão nova usam esse mesmo endereço.
 
+### Mudanças de membros
+
+Todo convite, aceite, mudança de papel, remoção e cancelamento passa pelos ganchos do plugin de
+organização no servidor, venha do app ou de uma chamada direta, então as regras valem e cada mudança
+fica no registro de eventos do laboratório com quem a fez: o último aprovador de calibrações não pode
+ser removido nem rebaixado, as autorizações de signatário de quem sai são revogadas, e uma
+organização de cliente só admite papéis do portal. Contas do laboratório são criadas sem senha (a
+entrada é por passkey, link ou código).
+
+Versões anteriores removiam de novo os papéis do laboratório das organizações de cliente antes de
+cada operação do portal. Esse reparo acabou: os ganchos agora recusam esse vínculo. Um que tenha
+ficado de antes não dá acesso a nada, porque o portal só admite o papel do portal e o app só
+laboratórios.
+
 ### Links nos e-mails de entrada
 
 O endereço de um e-mail de entrada ou de convite é escolhido no servidor, nunca tirado da

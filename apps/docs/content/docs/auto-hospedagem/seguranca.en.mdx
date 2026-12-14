@@ -70,6 +70,19 @@ Authentication runs on [Better Auth](https://www.better-auth.com).
   `TRUSTED_PROXY_HOPS` proxies. The sign-in limits and the address recorded with each new session
   use that same address.
 
+### Membership changes
+
+Every invitation, acceptance, role change, removal and cancellation goes through the organization
+plugin's hooks on the server, whether it comes from the app or from a direct call, so the rules hold
+and each change is recorded in the laboratory's event log with who made it: the last calibration
+approver cannot be removed or demoted, a removed person's signatory authorizations are revoked, and
+a customer organization admits only portal roles. Laboratory accounts are created without a
+password (sign-in is by passkey, link or code).
+
+Earlier releases removed laboratory roles from customer organizations again before each portal
+operation. That repair is gone: the hooks now refuse such a membership. One left over from before
+grants nothing, because the portal admits only the portal role and the app only laboratories.
+
 ### Links in sign-in e-mails
 
 The address in a sign-in or invitation e-mail is chosen on the server, never taken from the
