@@ -11,7 +11,11 @@ import {
 } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import {
+  buildDashboardRequestProgress,
+  buildDashboardRequestProgressData,
   buildDashboardStats,
+  buildDashboardWorkload,
+  buildDashboardWorkloadTechnician,
   buildJobsList,
   buildServiceOrdersListResponse,
 } from '@calibra-facil/contracts/fixtures'
@@ -40,6 +44,8 @@ const api = vi.hoisted(() => ({
   standardsList: vi.fn(),
   visitsList: vi.fn(),
   stats: vi.fn(),
+  workload: vi.fn(),
+  requestProgress: vi.fn(),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -117,7 +123,11 @@ vi.mock('@/utils/api', () => ({
     calibrationRequests: { list: api.requestsList },
     standards: { list: api.standardsList },
     visits: { list: api.visitsList },
-    dashboard: { getStats: api.stats },
+    dashboard: {
+      getStats: api.stats,
+      getWorkload: api.workload,
+      getRequestProgress: api.requestProgress,
+    },
     notifications: {
       listRecent: async () => empty,
       getUnreadCount: async () => ({ count: 0 }),
@@ -152,10 +162,38 @@ vi.mock('@/utils/api', () => ({
 
 const { DashboardIndex } = await import('./page')
 
-type JobsQuery = { status?: string; technicianId?: string; overdue?: boolean }
+type JobsQuery = {
+  status?: string
+  technicianId?: string
+  overdue?: boolean
+  dueSoon?: boolean
+}
+
+function labDay(offset: number) {
+  const now = new Date()
+  return new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + offset),
+  ).toISOString()
+}
 
 function jobsFor(query: JobsQuery) {
   const [row] = buildJobsList().data
+  if (row && query.technicianId && (query.overdue || query.dueSoon)) {
+    const late = Boolean(query.overdue)
+    return {
+      data: [
+        {
+          ...row,
+          id: late ? 21 : 23,
+          jobId: late ? 'CAL-0021' : 'CAL-0023',
+          status: late ? 'REVIEW' : 'IN_PROGRESS',
+          dueDate: late ? labDay(-3) : labDay(2),
+          isOverdue: late,
+        },
+      ],
+      pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+    }
+  }
   if (!row || !query.status) return empty
   const code = {
     REJECTED: 'CAL-0009',
@@ -188,6 +226,36 @@ beforeEach(() => {
   api.requestsList.mockResolvedValue(empty)
   api.standardsList.mockResolvedValue(empty)
   api.visitsList.mockResolvedValue(empty)
+  api.workload.mockResolvedValue(
+    buildDashboardWorkload({
+      overdue: 3,
+      dueSoon: 5,
+      approvedRecent: 9,
+      technicians: [
+        buildDashboardWorkloadTechnician({ open: 6, overdue: 3, dueSoon: 4 }),
+        buildDashboardWorkloadTechnician({
+          technicianId: null,
+          technicianName: null,
+          open: 1,
+          dueSoon: 1,
+        }),
+      ],
+    }),
+  )
+  api.requestProgress.mockResolvedValue(
+    buildDashboardRequestProgressData({
+      total: 1,
+      requests: [
+        buildDashboardRequestProgress({
+          id: 7,
+          customerName: 'Laticínios Coxilha Branca',
+          total: 4,
+          done: 1,
+          overdue: 1,
+        }),
+      ],
+    }),
+  )
   api.stats.mockResolvedValue(
     buildDashboardStats({
       statusBreakdown: [{ status: 'REVIEW', count: 4 }],
@@ -217,7 +285,7 @@ function section(name: string) {
 }
 
 describe('Meu trabalho, técnico', () => {
-  it('lists their own queues and offers one primary action for the most urgent', async () => {
+  it('groups their own calibrations by deadline, each group linked to its exact list', async () => {
     renderHome()
 
     expect(
@@ -225,17 +293,35 @@ describe('Meu trabalho, técnico', () => {
     ).toBeTruthy()
     expect(screen.queryByRole('tablist', { name: 'Lente' })).toBeNull()
 
-    const returned = section('Devolvidas para correção')
-    expect(within(returned).getByText('CAL-0009')).toBeTruthy()
+    const mine = section('Minhas calibrações')
+    expect(await within(mine).findByText('CAL-0021')).toBeTruthy()
+    const groupLinks = within(mine)
+      .getAllByRole('link', { name: /Ver todas/ })
+      .map((link) => [link.textContent, link.getAttribute('href')])
+    expect(groupLinks).toEqual([
+      [
+        'Ver todas: Devolvidas para correção',
+        '#/dashboard/jobs?status=REJECTED&technician=me',
+      ],
+      ['Ver todas: Atrasadas', '#/dashboard/jobs?due=overdue&technician=me'],
+      [
+        'Ver todas: Vencem em 7 dias',
+        '#/dashboard/jobs?due=soon&technician=me',
+      ],
+    ])
+    const late = within(mine).getByText('CAL-0021').closest('li')
+    expect(late?.textContent).toContain('Em revisão')
     expect(
-      within(returned)
-        .getByRole('link', { name: /Ver todos/ })
-        .getAttribute('href'),
-    ).toBe('#/dashboard/jobs?status=REJECTED&technician=me')
-    expect(section('Em execução')).toBeTruthy()
+      within(late ?? mine).queryByRole('link', { name: /^Abrir/ }),
+    ).toBeNull()
+    const soon = within(mine).getByText('CAL-0023').closest('li')
+    expect(
+      within(soon ?? mine).getByRole('link', { name: 'Continuar' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Em execução' })).toBeNull()
     expect(section('Avaliações técnicas de OS')).toBeTruthy()
 
-    await waitFor(() => expect(api.jobsList).toHaveBeenCalledTimes(3))
+    await waitFor(() => expect(api.jobsList).toHaveBeenCalledTimes(5))
     for (const [{ query }] of api.jobsList.mock.calls) {
       expect(query.technicianId).toBe('user-1')
     }
@@ -244,6 +330,7 @@ describe('Meu trabalho, técnico', () => {
         ([{ query }]) => query.technicianId === 'user-1',
       ),
     ).toBe(true)
+    expect(api.workload).not.toHaveBeenCalled()
   })
 
   it('shows the device calibrations offline, says so, and reads nothing from the cloud', async () => {
@@ -253,8 +340,11 @@ describe('Meu trabalho, técnico', () => {
     expect(await screen.findByText('Sem conexão com a nuvem')).toBeTruthy()
     expect(section('Em execução neste dispositivo')).toBeTruthy()
     expect(section('Disponível online').textContent).toContain(
-      'Devolvidas para correção',
+      'Minhas calibrações',
     )
+    expect(
+      screen.queryByRole('region', { name: 'Minhas calibrações' }),
+    ).toBeNull()
     await waitFor(() => expect(api.jobsList).toHaveBeenCalled())
     for (const [{ query }] of api.jobsList.mock.calls) {
       expect(query.technicianId).toBeUndefined()
@@ -282,6 +372,20 @@ describe('Meu trabalho, operador', () => {
         .getAttribute('href'),
     ).toBe('#/dashboard/service-orders?status=opened')
     expect(section('Prontas para retirada')).toBeTruthy()
+  })
+
+  it('follows each converted request with its progress and a computed health', async () => {
+    world.role = 'operator'
+    renderHome()
+
+    const requests = section('Solicitações em andamento')
+    const row = (
+      await within(requests).findByText('Laticínios Coxilha Branca')
+    ).closest('a')
+    expect(row?.getAttribute('href')).toBe('#/dashboard/requests/7')
+    expect(row?.textContent).toContain('1 de 4')
+    expect(row?.textContent).toContain('Atrasada')
+    expect(row?.textContent).toContain('1 calibração atrasada')
   })
 })
 
@@ -346,6 +450,9 @@ describe('Meu trabalho, administrador', () => {
     const overdue = section('Calibrações atrasadas')
     const link = (await within(overdue).findByText('CAL-0022')).closest('a')
     const [line1, line2] = Array.from(link?.children ?? [])
+    // Line 1 is the code and the instrument only (nothing squeezes the
+    // name); the lateness follows the customer on line 2; the status badge
+    // ends the row, in the place of a second "Abrir" to the same record.
     expect(line1?.textContent).toBe(`CAL-0022${row?.assetName ?? ''}`)
     expect(line1?.textContent).not.toMatch(/atrasada|Em revisão/i)
     expect(line2?.textContent).toMatch(
@@ -356,6 +463,24 @@ describe('Meu trabalho, administrador', () => {
     expect(
       within(item ?? overdue).queryByRole('link', { name: /^Abrir/ }),
     ).toBeNull()
+  })
+
+  it('shows the team load of the operation lens with its totals linked to the jobs list', async () => {
+    window.localStorage.setItem('calibra:home:lens:user-1', '"operation"')
+    renderHome()
+
+    const load = section('Carga da equipe')
+    const overdue = await within(load).findByRole('link', {
+      name: 'Atrasadas: 3',
+    })
+    expect(overdue.getAttribute('href')).toBe('#/dashboard/jobs?due=overdue')
+    expect(
+      within(load).getByRole('link', { name: '5' }).getAttribute('href'),
+    ).toBe('#/dashboard/jobs?due=soon')
+    const table = within(load).getByRole('table', { name: 'Carga por técnico' })
+    expect(within(table).getByText('Ana Souza')).toBeTruthy()
+    expect(within(table).getByText('Sem técnico')).toBeTruthy()
+    expect(section('Solicitações em andamento')).toBeTruthy()
   })
 
   it('reviews a calibration in the decision queue, opened on that item', async () => {
@@ -375,6 +500,7 @@ describe('Meu trabalho, administrador', () => {
     renderHome()
     const lenses = screen.getByRole('tablist', { name: 'Lente' })
     expect(within(lenses).queryByRole('tab', { name: 'Financeiro' })).toBeNull()
+    // The remembered lens is gone: back to the safe default.
     expect(
       within(lenses)
         .getByRole('tab', { name: 'Revisão' })

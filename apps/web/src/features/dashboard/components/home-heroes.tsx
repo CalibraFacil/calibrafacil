@@ -3,7 +3,6 @@ import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import { formatMoney, formatPercentPoints } from '@calibra-facil/shared/format'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
-import { cn } from '@calibra-facil/ui/utils'
 
 import type { DashboardAudience } from '@/app/router/route-meta'
 import {
@@ -142,17 +141,11 @@ export function Hero({
   switch (audience) {
     case 'technician': {
       const returned = lists.jobs('returned')
+      const overdue = lists.jobs('overdue-mine')
       const inProgress = lists.jobs('in-progress')
       const drafts = lists.jobs('drafts')
       const evaluations = lists.serviceOrders('so-evaluation')
       const loading = returned.loading || inProgress.loading || drafts.loading
-      const overdue = [
-        ...returned.rows,
-        ...inProgress.rows,
-        ...drafts.rows,
-      ].filter((job) => job.isOverdue)
-      const firstOverdueId = overdue[0]?.jobId ?? ''
-      const overdueCount = overdue.length
       return (
         <HomeHero
           label={t`Na sua bancada`}
@@ -167,6 +160,16 @@ export function Hero({
               link: {
                 to: '/dashboard/jobs',
                 search: { status: 'REJECTED', technician: 'me' },
+              },
+            },
+            {
+              id: 'overdue',
+              label: t`Atrasadas`,
+              value: overdue.total ?? '—',
+              tone: overdue.total ? 'critical' : undefined,
+              link: {
+                to: '/dashboard/jobs',
+                search: { due: 'overdue', technician: 'me' },
               },
             },
             {
@@ -191,17 +194,15 @@ export function Hero({
               id: 'evaluations',
               label: t`Avaliações de OS`,
               value: evaluations.total ?? 0,
+              link: {
+                to: '/dashboard/service-orders',
+                search: {
+                  status: 'awaiting_tech_evaluation',
+                  technician: 'me',
+                },
+              },
             },
           ]}
-          aside={
-            !loading && overdue.length > 0 ? (
-              <span className={cn('font-medium', STATUS_TONE.critical.text)}>
-                {overdue.length === 1
-                  ? t`1 atrasada: ${firstOverdueId}`
-                  : t`${overdueCount} atrasadas`}
-              </span>
-            ) : null
-          }
         />
       )
     }
