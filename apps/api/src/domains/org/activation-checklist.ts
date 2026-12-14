@@ -12,7 +12,9 @@ import {
   organizationSigningCertificate,
   referenceStandard,
 } from "@calibra-facil/db/schema";
+import { getAddressFormat } from "@calibra-facil/shared/country";
 import { orgDb } from "../../lib/org-db";
+import { listPartyIdentifiers } from "../../lib/party-identifiers";
 
 type ActivationStepId =
   | "organizationProfile"
@@ -32,16 +34,33 @@ async function exists(query: Promise<Array<{ id: unknown }>>) {
   return rows.length > 0;
 }
 
-function organizationProfileIsComplete(row: {
-  name: string | null;
-  cnpj: string | null;
-  email: string | null;
-  phone: string | null;
-  city: string | null;
-  state: string | null;
-}) {
-  return [row.name, row.cnpj, row.email, row.phone, row.city, row.state].every(
-    (value) => typeof value === "string" && value.trim().length > 0,
+function present(value: string | null | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export function organizationProfileIsComplete(
+  row: {
+    name: string | null;
+    cnpj: string | null;
+    email: string | null;
+    phone: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    subdivision: string | null;
+  },
+  hasIdentifier: boolean,
+) {
+  const brazilian = row.country === null || row.country === "BR";
+  const regionDone = brazilian
+    ? present(row.state)
+    : present(row.subdivision) ||
+      present(row.state) ||
+      getAddressFormat(row.country)?.subdivision?.required !== true;
+  return (
+    [row.name, row.email, row.phone, row.city].every(present) &&
+    (present(row.cnpj) || (!brazilian && hasIdentifier)) &&
+    regionDone
   );
 }
 
@@ -65,6 +84,8 @@ async function buildActivationChecklist(
       phone: organization.phone,
       city: organization.city,
       state: organization.state,
+      country: organization.country,
+      subdivision: organization.subdivision,
       timeZone: organization.timeZone,
     })
     .from(organization)
@@ -144,7 +165,13 @@ async function buildActivationChecklist(
   const steps: ActivationChecklist["steps"] = [
     {
       id: "organizationProfile",
-      done: Boolean(org && organizationProfileIsComplete(org)),
+      done: Boolean(
+        org &&
+        organizationProfileIsComplete(
+          org,
+          (await listPartyIdentifiers(db, { kind: "organization" })).length > 0,
+        ),
+      ),
     },
     { id: "methodPublished", done: methodPublished },
     { id: "referenceStandard", done: referenceStandardRegistered },
