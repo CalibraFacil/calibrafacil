@@ -514,7 +514,7 @@ CREATE TRIGGER certificate_input_immutable_guard
 -- append function, the trigger body and the triggers on every table the desktop
 -- mirrors. Repeated from the migration verbatim between the BEGIN/END markers;
 -- packages/db/src/sync-change-log-sql.test.ts fails when they differ.
--- BEGIN sync change log functions
+-- BEGIN verbatim: sync_change_log_functions
 CREATE OR REPLACE FUNCTION calibra_sync_change_log_append(
   p_organization_id text,
   p_entity_type text,
@@ -651,8 +651,8 @@ BEGIN
   RETURN NULL;
 END
 $$;
--- END sync change log functions
--- BEGIN sync change log triggers
+-- END verbatim: sync_change_log_functions
+-- BEGIN verbatim: sync_change_log_triggers
 DROP TRIGGER IF EXISTS sync_change_log_asset_type_write ON public.asset_type;
 CREATE TRIGGER sync_change_log_asset_type_write
   AFTER INSERT OR DELETE ON public.asset_type
@@ -752,7 +752,7 @@ CREATE TRIGGER sync_change_log_mass_composition_profile_update
   AFTER UPDATE ON public.mass_composition_profile
   FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*)
   EXECUTE FUNCTION calibra_sync_change_log('mass_composition_profile');
--- END sync change log triggers
+-- END verbatim: sync_change_log_triggers
 -- Row-level security of the tenant tables (migration 0123).
 -- Enabled, never FORCEd, policy TO calibra_app only: the table owner is exempt,
 -- so only a connection as a member of calibra_app is bound (DEPLOYMENT.md,
@@ -1451,7 +1451,7 @@ CREATE POLICY tenant_isolation ON public."visit_reschedule_request" AS PERMISSIV
 -- The columns and the unique index are in schema.ts; the functions and the trigger cannot be
 -- expressed there. Repeated verbatim from the migration between the BEGIN/END markers;
 -- packages/db/src/audit-chain-sql.test.ts fails when they differ.
--- BEGIN audit hash chain functions (migration 0131)
+-- BEGIN verbatim: audit_hash_chain_functions
 -- The columns a chained table's hash covers, in no particular order (the canonical
 -- text sorts them). A column NOT listed is not covered: that is how the foreign-key
 -- ON DELETE SET NULL columns of an event log (rewritten by Postgres when a user or
@@ -1738,7 +1738,7 @@ BEGIN
   RETURN v_total;
 END
 $$;
--- END audit hash chain functions (migration 0131)
+-- END verbatim: audit_hash_chain_functions
 CREATE UNIQUE INDEX IF NOT EXISTS job_audit_log_org_chain_seq_uidx
   ON public.job_audit_log USING btree (organization_id, chain_seq);
 DROP TRIGGER IF EXISTS job_audit_log_hash_chain ON public.job_audit_log;

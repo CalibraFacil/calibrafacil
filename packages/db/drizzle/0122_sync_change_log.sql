@@ -75,7 +75,7 @@ CREATE INDEX IF NOT EXISTS "sync_change_log_org_xid_seq_idx"
 CREATE INDEX IF NOT EXISTS "sync_change_log_changed_at_idx"
   ON "sync_change_log" USING btree ("changed_at");
 --> statement-breakpoint
--- BEGIN sync change log functions
+-- BEGIN verbatim: sync_change_log_functions
 CREATE OR REPLACE FUNCTION calibra_sync_change_log_append(
   p_organization_id text,
   p_entity_type text,
@@ -212,9 +212,9 @@ BEGIN
   RETURN NULL;
 END
 $$;
--- END sync change log functions
+-- END verbatim: sync_change_log_functions
 --> statement-breakpoint
--- BEGIN sync change log triggers
+-- BEGIN verbatim: sync_change_log_triggers
 DROP TRIGGER IF EXISTS sync_change_log_asset_type_write ON public.asset_type;
 CREATE TRIGGER sync_change_log_asset_type_write
   AFTER INSERT OR DELETE ON public.asset_type
@@ -314,4 +314,4 @@ CREATE TRIGGER sync_change_log_mass_composition_profile_update
   AFTER UPDATE ON public.mass_composition_profile
   FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*)
   EXECUTE FUNCTION calibra_sync_change_log('mass_composition_profile');
--- END sync change log triggers
+-- END verbatim: sync_change_log_triggers

@@ -50,7 +50,7 @@ ALTER TABLE public.job_audit_log
   ADD COLUMN IF NOT EXISTS prev_hash bytea,
   ADD COLUMN IF NOT EXISTS row_hash bytea;
 --> statement-breakpoint
--- BEGIN audit hash chain functions (migration 0131)
+-- BEGIN verbatim: audit_hash_chain_functions
 -- The columns a chained table's hash covers, in no particular order (the canonical
 -- text sorts them). A column NOT listed is not covered: that is how the foreign-key
 -- ON DELETE SET NULL columns of an event log (rewritten by Postgres when a user or
@@ -344,7 +344,7 @@ BEGIN
   RETURN v_total;
 END
 $$;
--- END audit hash chain functions (migration 0131)
+-- END verbatim: audit_hash_chain_functions
 --> statement-breakpoint
 SELECT public.calibra_audit_chain_backfill('job_audit_log');
 --> statement-breakpoint

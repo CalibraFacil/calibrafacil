@@ -70,6 +70,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: No comments
+        run: node scripts/strip-comments.mjs --check
+
       # Unused files, dependencies, devDependencies, unlisted dependencies and
       # binaries, and unresolved imports fail the build (see knip.json). Unused
       # exports and exported types are report-only for now: they print as
@@ -95,7 +98,7 @@ jobs:
       # Node-only tests for the repo scripts (dev runner, desktop release gate).
       # No workspace package owns them, so `turbo test` never runs them.
       - name: Script tests
-        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local
+        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local && pnpm test:strip-comments
 
       # Pull requests test the packages they touch and the packages that depend
       # on them (the leading "..." in the filter); pushes to main test all, and
