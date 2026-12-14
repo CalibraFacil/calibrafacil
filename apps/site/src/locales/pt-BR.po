@@ -64,8 +64,8 @@ msgid "A página diz o que o PDF é"
 msgstr "A página diz o que o PDF é"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito)."
-msgstr "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito)."
+msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
+msgstr "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página pública que o QR code do certificado abre."

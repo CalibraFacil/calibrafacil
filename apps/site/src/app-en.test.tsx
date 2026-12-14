@@ -124,6 +124,7 @@ describe("English home page", () => {
       alt.startsWith("The public verification page"),
     );
     expect(verification).toContain("calibration of 12/03/2026");
+    expect(verification).toContain("the certificate language, English");
   });
 
   it("links to the other languages' pages, each named in itself", () => {

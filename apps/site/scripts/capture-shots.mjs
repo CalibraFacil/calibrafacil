@@ -26,10 +26,10 @@ const { values: args } = parseArgs({
 });
 
 const LANGUAGES = {
-  "pt-BR": { folder: "", browser: "pt-BR" },
-  en: { folder: "en/", browser: "en-US" },
-  "fr-CA": { folder: "fr/", browser: "fr-CA" },
-  es: { folder: "es/", browser: "es-419" },
+  "pt-BR": { folder: "", browser: "pt-BR", certificate: "pt-BR" },
+  en: { folder: "en/", browser: "en-US", certificate: "en" },
+  "fr-CA": { folder: "fr/", browser: "fr-CA", certificate: "fr-CA" },
+  es: { folder: "es/", browser: "es-419", certificate: "es-MX" },
 };
 const LOCALE = args.locale;
 const LANGUAGE = LANGUAGES[LOCALE];
@@ -338,6 +338,19 @@ const PORTAL = {
 const VERIFY = {
   url: () => `${args.portal}/v/${VERIFICATION_TOKEN}`,
   session: null,
+  prepare: async (page) => {
+    await page.route(
+      (url) => url.pathname === `/api/verify/${VERIFICATION_TOKEN}`,
+      async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        await route.fulfill({
+          response,
+          json: { ...json, certificateLanguage: LANGUAGE.certificate },
+        });
+      },
+    );
+  },
   ready: async (page) => {
     await page.locator("[data-slot='details-list']").first().waitFor();
   },
@@ -441,6 +454,7 @@ async function capture(browser, sessions, view, variant, theme, scale) {
   });
   try {
     const page = await context.newPage();
+    if (view.prepare) await view.prepare(page);
     const url =
       typeof view.url === "function" && view.url.length > 0
         ? await view.url(page)
