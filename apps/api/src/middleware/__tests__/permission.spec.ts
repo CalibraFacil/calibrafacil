@@ -42,56 +42,28 @@ function createMockContext(
   return context as Context<{ Variables: AuthVariables }>;
 }
 
-describe("requirePermission auth source isolation", () => {
+describe("requirePermission without a resolved membership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("uses only lab auth when auth source is lab", async () => {
-    const { requirePermission } = await import("../permission");
-    const middleware = requirePermission({ client: ["read"] });
+  it.each(["lab", "portal", undefined] as const)(
+    "refuses with 403 and never asks Better Auth (auth source %s)",
+    async (authSource) => {
+      const { requirePermission } = await import("../permission");
+      const middleware = requirePermission({ client: ["read"] });
+      labHasPermission.mockResolvedValue({ success: true });
+      portalHasPermission.mockResolvedValue({ success: true });
+      const next = vi.fn();
 
-    labHasPermission.mockResolvedValue({ success: false });
-    portalHasPermission.mockResolvedValue({ success: true });
+      await expect(
+        middleware(createMockContext(authSource), next),
+      ).rejects.toMatchObject({ status: 403 });
 
-    const next = vi.fn();
-
-    await expect(
-      middleware(createMockContext("lab"), next),
-    ).rejects.toMatchObject({
-      status: 403,
-    });
-
-    expect(labHasPermission).toHaveBeenCalledTimes(1);
-    expect(portalHasPermission).not.toHaveBeenCalled();
-    expect(next).not.toHaveBeenCalled();
-  }, 15_000);
-
-  it("uses only portal auth when auth source is portal", async () => {
-    const { requirePermission } = await import("../permission");
-    const middleware = requirePermission({ equipment: ["read"] });
-
-    portalHasPermission.mockResolvedValue({ success: true });
-
-    const next = vi.fn();
-    await middleware(createMockContext("portal"), next);
-
-    expect(portalHasPermission).toHaveBeenCalledTimes(1);
-    expect(labHasPermission).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalledTimes(1);
-  }, 15_000);
-
-  it("falls back to lab auth when auth source is missing", async () => {
-    const { requirePermission } = await import("../permission");
-    const middleware = requirePermission({ client: ["read"] });
-
-    labHasPermission.mockResolvedValue({ success: true });
-
-    const next = vi.fn();
-    await middleware(createMockContext(undefined), next);
-
-    expect(labHasPermission).toHaveBeenCalledTimes(1);
-    expect(portalHasPermission).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalledTimes(1);
-  }, 15_000);
+      expect(labHasPermission).not.toHaveBeenCalled();
+      expect(portalHasPermission).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+    },
+    15_000,
+  );
 });

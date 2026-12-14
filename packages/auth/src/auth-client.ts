@@ -166,7 +166,6 @@ export const {
   revokeSession,
   revokeOtherSessions,
   revokeSessions,
-  deleteUser,
 } = labAuthClient;
 
 export const portalSignOut = portalAuthClient.signOut;
