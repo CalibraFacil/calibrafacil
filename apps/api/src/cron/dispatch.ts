@@ -1,6 +1,10 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { timingSafeEqual } from "node:crypto";
-import { readJobsConfig, readRuntimeConfig } from "@calibra-facil/config";
+import {
+  readDatabaseConfig,
+  readJobsConfig,
+  readRuntimeConfig,
+} from "@calibra-facil/config";
 import { enqueueBackgroundJob } from "../lib/background-jobs";
 import {
   dispatchContaAzulSync,
@@ -22,7 +26,12 @@ import {
 import { drainServiceOrderEmailOutbox } from "../domains/service-orders";
 import { createWorkerRuntimeEnv } from "../lib/runtime-env";
 import { runCron } from "./cron-run";
-import { CRON_SCHEDULE, isCronJobName, type CronJobName } from "./schedule";
+import {
+  CRON_SCHEDULE,
+  cronAliasTarget,
+  isCronJobName,
+  type CronJobName,
+} from "./schedule";
 import { purgeSyncChangeLog } from "../domains/sync";
 import {
   createR2Client,
@@ -141,6 +150,15 @@ function runCertificateDrift() {
   });
 }
 
+function scheduledEmailsEnv() {
+  const database = readDatabaseConfig();
+  return {
+    DATABASE_URL: database.url ?? "",
+    DATABASE_OWNER_URL: database.ownerUrl,
+    DATABASE_RLS_MODE: database.rlsMode,
+  };
+}
+
 type CronTask = {
   run: () => Promise<unknown>;
   failed?: (result: unknown) => boolean;
@@ -149,7 +167,7 @@ type CronTask = {
 const CRON_TASKS = {
   integrations: { run: runIntegrations },
   "scheduled-emails": {
-    run: () => processScheduledEmails(createWorkerRuntimeEnv()),
+    run: () => processScheduledEmails(scheduledEmailsEnv()),
     failed: (result) =>
       typeof result === "object" &&
       result !== null &&
@@ -192,7 +210,9 @@ function resolveJob(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const job = resolveJob(request);
+  const requested = resolveJob(request);
+  const aliasOf = cronAliasTarget(requested);
+  const job = aliasOf ?? requested;
   if (!isCronJobName(job)) {
     return Response.json(
       { error: `Unknown cron job: ${job}` },
@@ -201,6 +221,13 @@ export async function GET(request: Request) {
   }
   if (!isCronAuthorized(request)) {
     return cronAuthFailureResponse();
+  }
+  if (aliasOf) {
+    log("warn", "cron_alias_deprecated", {
+      path: `/api/cron/${requested}`,
+      runs: job,
+      use: `/api/cron/${job}`,
+    });
   }
   const task: CronTask = CRON_TASKS[job];
   try {

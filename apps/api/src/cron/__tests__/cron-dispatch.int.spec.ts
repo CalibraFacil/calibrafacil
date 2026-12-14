@@ -1,7 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const sendMock = vi.hoisted(() => vi.fn());
+vi.mock("@calibra-facil/email-sender", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@calibra-facil/email-sender")>()),
+  sendPlatformEmail: sendMock,
+}));
+
+import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
-import { cronRun, session, user, verification } from "@calibra-facil/db/schema";
+import {
+  asset,
+  cronRun,
+  member,
+  notificationPreference,
+  organization,
+  scheduledEmailRun,
+  session,
+  user,
+  verification,
+} from "@calibra-facil/db/schema";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
+import {
+  addCalendarDays,
+  getLabClock,
+  labToday,
+} from "@calibra-facil/shared/calendar-date";
 import { truncateAll } from "../../../test/integration/db";
+import { seedBillingLab } from "../../../test/integration/billing-fixtures";
 import { GET } from "../dispatch";
 
 const originalEnv = { ...process.env };
@@ -213,5 +238,153 @@ describe("cron dispatch: certificate-drift and storage", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ checked: 0 });
+  });
+});
+
+const ZONES_AROUND_THE_WORLD = [
+  "Pacific/Pago_Pago",
+  "Pacific/Honolulu",
+  "America/Los_Angeles",
+  "America/Montreal",
+  "America/Sao_Paulo",
+  "UTC",
+  "Europe/Berlin",
+  "Asia/Kolkata",
+  "Asia/Tokyo",
+  "Pacific/Auckland",
+  "Pacific/Kiritimati",
+];
+
+function zonePastSixOClock(now: Date): string {
+  const zone = ZONES_AROUND_THE_WORLD.find((candidate) => {
+    const { hour } = getLabClock(now, candidate);
+    return hour >= 7 && hour <= 22;
+  });
+  if (!zone) throw new Error("no zone between 07:00 and 22:00");
+  return zone;
+}
+
+async function seedDigestLab() {
+  const timeZone = zonePastSixOClock(new Date());
+  const lab = await seedBillingLab("lab-alias");
+  await db
+    .update(organization)
+    .set({ timeZone })
+    .where(eq(organization.id, lab.orgId));
+  await db
+    .update(asset)
+    .set({
+      nextCalibrationDate: addCalendarDays(
+        labToday(new Date(), timeZone),
+        5,
+        timeZone,
+      ),
+    })
+    .where(eq(asset.id, lab.assetId));
+  await db.insert(user).values({
+    id: "portal-alias",
+    name: "Portal",
+    email: "portal-alias@cliente.test",
+  });
+  await db.insert(member).values({
+    id: "member-portal-alias",
+    organizationId: lab.clientOrgId,
+    userId: "portal-alias",
+    role: "client_user",
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  });
+  await db.insert(notificationPreference).values({
+    userId: "portal-alias",
+    preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+    emailEnabled: true,
+    digestFrequency: "DAILY",
+  });
+  return lab;
+}
+
+function deprecationLines() {
+  return vi
+    .mocked(console.error)
+    .mock.calls.map((call) => String(call[0]))
+    .filter((line) => line.includes("cron_alias_deprecated"));
+}
+
+describe("cron dispatch: the deprecated scheduled-e-mail paths", () => {
+  beforeEach(() => {
+    process.env.CRON_SECRET = "secret-1";
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_FROM_EMAIL = "noreply@calibrafacil.com";
+    sendMock.mockReset();
+    sendMock.mockResolvedValue({ ok: true });
+  });
+
+  it("REQ-CRON-D-5: an alias call runs scheduled-emails and sends, and a second alias call the same local day does not", async () => {
+    const lab = await seedDigestLab();
+
+    const unauthorized = await GET(request("/api/cron/notifications"));
+    expect(unauthorized.status).toBe(401);
+    expect(deprecationLines()).toEqual([]);
+
+    const first = await GET(
+      request("/api/cron/notifications", { authorization: "Bearer secret-1" }),
+    );
+    expect(first.status).toBe(200);
+    const firstBody: unknown = await first.json();
+    expect(firstBody).toMatchObject({
+      failures: 0,
+      runs: [
+        {
+          organizationId: lab.orgId,
+          recipe: "compliance-reminders",
+          outcome: "completed",
+        },
+        {
+          organizationId: lab.orgId,
+          recipe: "portal-digest",
+          outcome: "completed",
+        },
+      ],
+    });
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(Object(sendMock.mock.calls[0]?.[0]).to).toBe(
+      "portal-alias@cliente.test",
+    );
+
+    const second = await GET(
+      request("/api/cron/portal-digest", { authorization: "Bearer secret-1" }),
+    );
+    expect(second.status).toBe(200);
+    await expect(second.json()).resolves.toMatchObject({
+      runs: [],
+      failures: 0,
+    });
+    expect(sendMock).toHaveBeenCalledTimes(1);
+
+    expect(
+      (await db.select().from(scheduledEmailRun)).map((run) => [
+        run.recipe,
+        run.attempts,
+        run.completedAt !== null,
+      ]),
+    ).toEqual([
+      ["compliance-reminders", 1, true],
+      ["portal-digest", 1, true],
+    ]);
+    expect(
+      (await db.select().from(cronRun)).map((run) => [run.job, run.lastStatus]),
+    ).toEqual([["scheduled-emails", "ok"]]);
+    const lines = deprecationLines().map((line) => JSON.parse(line));
+    expect(lines).toEqual([
+      expect.objectContaining({
+        level: "warn",
+        path: "/api/cron/notifications",
+        use: "/api/cron/scheduled-emails",
+      }),
+      expect.objectContaining({
+        level: "warn",
+        path: "/api/cron/portal-digest",
+        use: "/api/cron/scheduled-emails",
+      }),
+    ]);
   });
 });

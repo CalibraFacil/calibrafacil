@@ -759,8 +759,12 @@ up by the next one the same local day, a skipped daylight-saving hour sends at t
 repeated one sends once. A run that fails is released and retried by the next tick of the day; one
 that dies mid-way keeps its claim for 50 minutes, then the next tick retries it. It runs inside the
 API process in both `BACKGROUND_JOBS_MODE`s. It replaces the `notifications` (`0 8 * * *`) and
-`portal-digest` (`0 9 * * *`) jobs: an external scheduler that called those paths now calls
-`/api/cron/scheduled-emails` every hour (the old paths answer 404).
+`portal-digest` (`0 9 * * *`) jobs. Those two paths still answer, as deprecated aliases of
+`scheduled-emails` (same secret, same lease and heartbeat row, one `cron_alias_deprecated` log line
+per call), so an external scheduler that calls them once a day still delivers to the laboratories
+whose local send hour has passed (the same-day catch-up); a laboratory whose hour comes later waits
+for the next day's call. Switch an external scheduler to `/api/cron/scheduled-emails` every hour:
+the aliases will be removed in a later release.
 
 `approval-effects-reconcile` (ISO/IEC 17025 7.10) repairs what an approval can still be missing: the
 asset out-of-tolerance event, the asset calibration-date advance and the customer alert. New
