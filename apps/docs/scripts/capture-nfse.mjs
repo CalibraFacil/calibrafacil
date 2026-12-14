@@ -313,6 +313,7 @@ function note(overrides) {
     draft: DRAFT,
     sendAttempts: 0,
     lastError: null,
+    heldNoteAccessKey: null,
     createdAt: at("2026-12-12T14:40:00-03:00"),
     ...overrides,
   };
@@ -349,6 +350,21 @@ const LINKED = note({
   hasPdf: false,
   lines: [],
   draft: null,
+});
+
+const FOREIGN_KEY = `431340922${LAB_CNPJ}0000000000038261100001M4T91`;
+
+const HELD = note({
+  id: 23,
+  publicId: "9c2e7a51-4f0d-4d3b-b6a1-2e8f5c7d1b90",
+  status: "SENT",
+  environment: "production",
+  dpsSeries: 1,
+  dpsNumber: 42,
+  draft: null,
+  sendAttempts: 2,
+  lastError: `A série 1 e o número 42 desta declaração já pertencem a outra NFS-e deste CNPJ no sistema nacional (chave ${FOREIGN_KEY}), emitida por outro sistema: ela não confere com esta declaração (customer, amount, issued_at). Esta nota NÃO foi emitida e nada foi alterado. Em Configurações → NFS-e, escolha uma série usada só por este sistema; depois, o proprietário ou um administrador pode encerrar este registro para liberar as linhas.`,
+  heldNoteAccessKey: FOREIGN_KEY,
 });
 
 const PORTAL_NOTES = {
@@ -692,6 +708,51 @@ const SHOTS = [
         page.getByText(/^(Nota fiscal de serviço|Service invoice)$/),
         page.getByText(ACCESS_KEY.slice(0, 4)),
       );
+    },
+  },
+  {
+    name: "sugestoes",
+    url: SETTINGS_URL,
+    fixtures: settingsFixtures,
+    height: SETTINGS_HEIGHT,
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Informar códigos|Enter codes)$/ })
+        .first()
+        .click();
+      const dialog = await openDialog(page);
+      await dialog
+        .getByRole("button", {
+          name: /^(Sugestões para laboratórios de calibração|Suggestions for calibration laboratories)$/,
+        })
+        .click();
+      await dialog
+        .getByText(/^(Treinamento e cursos|Training and courses)$/)
+        .waitFor();
+      await page.waitForTimeout(500);
+      return dialog;
+    },
+  },
+  {
+    name: "encerrar",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([HELD]),
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Encerrar registro|Close record)$/ })
+        .first()
+        .click();
+      const dialog = await openDialog(page);
+      await dialog
+        .locator("textarea")
+        .fill(
+          (await page.evaluate(() => window.localStorage.getItem("locale"))) ===
+            "en"
+            ? "Series 1 was also used by the national web emitter; this unit now issues in series 2."
+            : "A série 1 também era usada pelo emissor nacional na web; esta unidade passou a emitir na série 2.",
+        );
+      await page.waitForTimeout(200);
+      return dialog;
     },
   },
   {

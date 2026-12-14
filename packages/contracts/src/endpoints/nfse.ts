@@ -2,6 +2,7 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   CancelNfseInputSchema,
+  CloseHeldNfseInputSchema,
   LinkNfseInputSchema,
   NFSE_CERTIFICATE_REFUSALS,
   NFSE_DOCUMENT_SOURCES,
@@ -141,6 +142,7 @@ const nfseDocumentSchemaShape = z.object({
   draft: NfseDpsDraftSchema.nullable(),
   sendAttempts: z.number(),
   lastError: nullableString,
+  heldNoteAccessKey: nullableString,
   createdAt: z.string(),
 });
 export interface NfseDocument extends z.infer<typeof nfseDocumentSchemaShape> {}
@@ -353,6 +355,17 @@ export const nfseEndpoints = {
     body: CancelNfseInputSchema,
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao cancelar a NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_void"] },
+  }),
+  closeHeldDocument: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/close-held",
+    params: nfseDocumentIdParams,
+    body: CloseHeldNfseInputSchema,
+    response: nfseDocumentResponseSchema,
+    failure: uiText("Erro ao encerrar o registro da NFS-e"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },

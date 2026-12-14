@@ -75,6 +75,11 @@ export function ConfirmNfseDialog({
               </dl>
             </section>
           ))}
+          {draft.amounts.unconditionalDiscountCents > 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {t`O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento.`}
+            </p>
+          ) : null}
         </div>
       ) : (
         <Alert variant="error">

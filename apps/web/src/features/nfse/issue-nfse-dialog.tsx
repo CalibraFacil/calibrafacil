@@ -133,7 +133,7 @@ export function IssueNfseDialog({
 
             <Field
               label={t`Onde o serviço foi prestado?`}
-              description={t`Define o município do local da prestação na nota.`}
+              description={t`Informe o local real. É o município do local da prestação na nota; onde o ISS é devido, o sistema nacional calcula pelo código do serviço (para calibração e manutenção, o município do laboratório).`}
               error={errors.servicePlace}
             >
               <RadioGroup

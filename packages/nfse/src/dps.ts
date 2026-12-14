@@ -91,6 +91,7 @@ export const DPS_PROBLEMS = [
   "discount_exceeds_amount",
   "retention_rate_missing",
   "retention_not_allowed_for_mei",
+  "retention_outside_incidence",
 ] as const;
 export type DpsProblem = (typeof DPS_PROBLEMS)[number];
 
@@ -127,7 +128,16 @@ export const DPS_PROBLEM_MESSAGES: Record<DpsProblem, string> = {
     "Com retenção do ISS pelo tomador, a alíquota do ISS do serviço é obrigatória (a alíquota efetiva do prestador do Simples Nacional).",
   retention_not_allowed_for_mei:
     "O MEI não informa retenção nem alíquota do ISS na nota.",
+  retention_outside_incidence:
+    "O ISS deste serviço é devido no município do laboratório (LC 116, art. 3º, regra geral), e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso (regra E0031): nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador.",
 };
+
+export const PROVIDER_INCIDENCE_TAX_CODES: readonly string[] = [
+  "080201",
+  "140101",
+  "140201",
+  "170901",
+];
 
 const SIMPLES_OPTION_CODE: Record<NfseSimplesOption, string> = {
   not_optant: "1",
@@ -257,6 +267,13 @@ export function findDpsProblems(input: DpsInput): DpsProblem[] {
     }
     if (iss.rateBps === null && provider.simplesOption !== "mei") {
       problems.push("retention_rate_missing");
+    }
+    if (
+      customer.address &&
+      PROVIDER_INCIDENCE_TAX_CODES.includes(service.nationalTaxCode) &&
+      customer.address.municipalityCode !== provider.municipalityCode
+    ) {
+      problems.push("retention_outside_incidence");
     }
   }
 

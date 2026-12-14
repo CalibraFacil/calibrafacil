@@ -541,7 +541,7 @@ function NfseSettingsForm({
           <SettingsFormRow>
             <Field
               label={t`Série da DPS`}
-              description={t`De 1 a 49999, a faixa de emissão por aplicativo.`}
+              description={t`De 1 a 49999, a faixa de emissão por aplicativo. Use uma série que nenhum outro emissor do laboratório usa.`}
               error={errors.dpsSeries}
             >
               <Input
@@ -556,7 +556,7 @@ function NfseSettingsForm({
             </Field>
             <Field
               label={t`Próximo número da DPS`}
-              description={t`Não pode voltar dentro da mesma série.`}
+              description={t`Não pode voltar dentro da mesma série. Saltos não são problema: uma declaração recusada gasta o seu número, e o sistema nacional só exige que a identificação não se repita.`}
               error={errors.nextDpsNumber}
             >
               <Input

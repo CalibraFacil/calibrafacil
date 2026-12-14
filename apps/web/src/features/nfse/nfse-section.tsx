@@ -17,6 +17,7 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { calibraApi } from '@/utils/api'
 
 import { CancelNfseDialog } from './cancel-nfse-dialog'
+import { CloseHeldNfseDialog } from './close-held-nfse-dialog'
 import { ConfirmNfseDialog } from './confirm-nfse-dialog'
 import { formatAccessKey, importResultText, linkWarningText } from './forms'
 import { IssueNfseDialog } from './issue-nfse-dialog'
@@ -60,6 +61,7 @@ export function NfseSection({
   const [issueOpen, setIssueOpen] = useState(false)
   const [confirming, setConfirming] = useState<NfseDocument | null>(null)
   const [canceling, setCanceling] = useState<NfseDocument | null>(null)
+  const [closingHeld, setClosingHeld] = useState<NfseDocument | null>(null)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkWarnings, setLinkWarnings] = useState<NfseLinkWarning[]>([])
   const [removing, setRemoving] = useState<NfseDocument | null>(null)
@@ -207,6 +209,7 @@ export function NfseSection({
               onDrawDanfse={() => danfseMutation.mutate(note.id)}
               onConfirm={() => setConfirming(note)}
               onCancelNote={() => setCanceling(note)}
+              onCloseHeld={() => setClosingHeld(note)}
               onRemove={() => setRemoving(note)}
             />
           ))}
@@ -261,6 +264,25 @@ export function NfseSection({
               setCanceling(null)
               void invalidate()
               toast.success(t`NFS-e cancelada`)
+            }}
+          />
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={closingHeld !== null}
+        onOpenChange={(open) => {
+          if (!open) setClosingHeld(null)
+        }}
+      >
+        {closingHeld ? (
+          <CloseHeldNfseDialog
+            note={closingHeld}
+            onCancel={() => setClosingHeld(null)}
+            onClosed={() => {
+              setClosingHeld(null)
+              void invalidate()
+              toast.success(t`Registro encerrado; as linhas estão livres`)
             }}
           />
         ) : null}
@@ -335,6 +357,7 @@ function NfseCard({
   onDrawDanfse,
   onConfirm,
   onCancelNote,
+  onCloseHeld,
   onRemove,
 }: {
   note: NfseDocument
@@ -350,6 +373,7 @@ function NfseCard({
   onDrawDanfse: () => void
   onConfirm: () => void
   onCancelNote: () => void
+  onCloseHeld: () => void
   onRemove: () => void
 }) {
   const number = note.nfseNumber
@@ -430,7 +454,9 @@ function NfseCard({
             <AlertTitle>{t`A nota ainda não foi autorizada`}</AlertTitle>
             <AlertDescription>
               {note.lastError}{' '}
-              {t`Enviar de novo manda a mesma declaração e nunca cria uma segunda nota.`}
+              {note.heldNoteAccessKey
+                ? t`Enviar de novo consulta o sistema nacional outra vez; encerrar o registro libera as linhas, e só o proprietário ou um administrador pode fazer isso.`
+                : t`Enviar de novo manda a mesma declaração e nunca cria uma segunda nota.`}
             </AlertDescription>
           </Alert>
         ) : (
@@ -442,13 +468,21 @@ function NfseCard({
 
       {note.rejections.length > 0 ? (
         <Alert variant="error">
-          <AlertTitle>{t`O sistema nacional recusou a declaração`}</AlertTitle>
+          <AlertTitle>
+            {note.rejections.every((rejection) => rejection.code === '')
+              ? t`A declaração foi encerrada sem nota`
+              : t`O sistema nacional recusou a declaração`}
+          </AlertTitle>
           <AlertDescription>
             <ul className="list-disc pl-4">
               {note.rejections.map((rejection) => (
                 <li key={`${rejection.code}-${rejection.message}`}>
-                  <span className="font-mono">{rejection.code}</span>
-                  {': '}
+                  {rejection.code ? (
+                    <>
+                      <span className="font-mono">{rejection.code}</span>
+                      {': '}
+                    </>
+                  ) : null}
                   {rejection.message}
                 </li>
               ))}
@@ -523,6 +557,16 @@ function NfseCard({
             onClick={onResend}
           >
             {t`Enviar de novo`}
+          </Button>
+        ) : null}
+        {canManage && note.status === 'SENT' && note.heldNoteAccessKey ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onCloseHeld}
+          >
+            {t`Encerrar registro`}
           </Button>
         ) : null}
         {canManage && note.accessKey ? (

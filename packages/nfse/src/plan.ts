@@ -39,7 +39,7 @@ export const NFSE_PLAN_BLOCKER_MESSAGES: Record<NfsePlanBlockerCode, string> = {
   nothing_to_invoice:
     "Todas as linhas deste documento já têm NFS-e (em rascunho, enviada ou autorizada).",
   material_lines:
-    "Este documento tem linhas de material ou peça. Se elas entram na base do serviço ou vão em uma nota de mercadoria (NF-e) é uma decisão fiscal do contador: emita esta nota pelo emissor nacional e vincule-a aqui.",
+    "Este documento tem linhas de material ou peça. Peças e partes aplicadas em manutenção ou conserto (subitem 14.01 da LC 116) ficam sujeitas ao ICMS e vão em nota de mercadoria (NF-e), não na NFS-e, e este sistema não emite NF-e. Fature os serviços em um documento sem as linhas de material, ou emita a NFS-e pelo emissor nacional e vincule-a aqui. Insumos consumidos na própria calibração fazem parte do preço do serviço, não são uma linha à parte.",
   lines_without_codes:
     "Há linhas sem códigos fiscais: o serviço delas não tem código de tributação nacional cadastrado e a unidade não definiu um serviço padrão. O sistema não escolhe um código fiscal: peça os códigos ao contador e cadastre-os em Configurações → NFS-e.",
   discount_with_mixed_codes:

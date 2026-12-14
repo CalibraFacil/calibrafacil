@@ -72,6 +72,7 @@ function note(overrides: Record<string, unknown> = {}) {
     draft: null,
     sendAttempts: 0,
     lastError: null,
+    heldNoteAccessKey: null,
     createdAt: '2026-12-10T18:00:00.000Z',
     ...overrides,
   }

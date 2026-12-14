@@ -8,6 +8,7 @@ import { openNfseCredential } from "./credential";
 import {
   DPS_PROBLEM_MESSAGES,
   DPS_PROBLEMS,
+  PROVIDER_INCIDENCE_TAX_CODES,
   buildInfDps,
   buildSignedDps,
   customerRegistration,
@@ -34,6 +35,22 @@ const fixture = makeIcpFixtureCertificate(ca, {
   cnpj: "11222333000181",
 });
 const credential = openNfseCredential(fixture.p12, "secret");
+
+function sameCityCustomer(): DpsInput["customer"] {
+  return {
+    taxId: "45.997.418/0001-53",
+    name: "Cliente Fixture SA",
+    address: {
+      municipalityCode: "3550308",
+      cep: "01310-100",
+      street: "Avenida Paulista",
+      number: "1000",
+      complement: null,
+      neighbourhood: "Bela Vista",
+    },
+    email: null,
+  };
+}
 
 function input(overrides: Partial<DpsInput> = {}): DpsInput {
   return {
@@ -141,10 +158,13 @@ describe("the DPS against the official schema (v1.02)", () => {
 
   it("ISS retained by the customer: the rate is stated and the address is there", async () => {
     const xml = await expectValid(
-      input({ iss: { retention: "retained_by_customer", rateBps: 250 } }),
+      input({
+        iss: { retention: "retained_by_customer", rateBps: 250 },
+        customer: sameCityCustomer(),
+      }),
     );
     expect(xml).toContain("<tpRetISSQN>2</tpRetISSQN><pAliq>2.50</pAliq>");
-    expect(xml).toContain("<cMun>3509502</cMun><CEP>13010000</CEP>");
+    expect(xml).toContain("<cMun>3550308</cMun><CEP>01310100</CEP>");
   });
 
   it("a MEI, a CPF customer without an address, a discount, the municipal code and the approximate tax", async () => {
@@ -381,7 +401,40 @@ describe("what stops a DPS before it is built", () => {
           iss: { retention: "retained_by_customer", rateBps: 200 },
         }),
       ),
-    ).toEqual(["retention_not_allowed_for_mei"]);
+    ).toEqual(["retention_not_allowed_for_mei", "retention_outside_incidence"]);
+  });
+
+  it("retention by a customer in another municipality is stopped for services whose ISS is due where the laboratory is (rule E0031)", () => {
+    const retained = {
+      retention: "retained_by_customer",
+      rateBps: 200,
+    } as const;
+    expect(findDpsProblems(input({ iss: retained }))).toEqual([
+      "retention_outside_incidence",
+    ]);
+    expect(
+      findDpsProblems(input({ iss: retained, customer: sameCityCustomer() })),
+    ).toEqual([]);
+    for (const nationalTaxCode of PROVIDER_INCIDENCE_TAX_CODES) {
+      expect(
+        findDpsProblems(
+          input({
+            iss: retained,
+            service: { ...input().service, nationalTaxCode },
+          }),
+        ),
+        nationalTaxCode,
+      ).toEqual(["retention_outside_incidence"]);
+    }
+    expect(
+      findDpsProblems(
+        input({
+          iss: retained,
+          service: { ...input().service, nationalTaxCode: "110201" },
+        }),
+      ),
+    ).toEqual([]);
+    expect(DPS_PROBLEM_MESSAGES.retention_outside_incidence).toContain("E0031");
   });
 });
 
