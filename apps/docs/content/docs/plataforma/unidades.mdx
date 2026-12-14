@@ -29,12 +29,18 @@ O que cada papel faz, e como o papel na unidade eleva as permissões, está em
 
 ### As unidades
 
-A lista mostra o nome e o identificador (o *slug*) de cada unidade, a etiqueta **Padrão** na
+A lista mostra o nome e o identificador (o _slug_) de cada unidade, a etiqueta **Padrão** na
 unidade padrão e o estado **Ativa** ou **Arquivada**. Administradores globais têm estas ações:
 
-- **Nova unidade**: informe o nome (por exemplo, "Laboratório de massa") e selecione **Criar
-  unidade**. O identificador é gerado a partir do nome. Depois você atribui a equipe a ela.
-- **Renomear**: o nome muda em todo o sistema, e o identificador continua o mesmo.
+- **Nova unidade**: uma linha de edição abre no topo da lista, já com o cursor no campo.
+  Digite o nome (por exemplo, "Laboratório de massa") e tecle **Enter** ou selecione **Criar
+  unidade**; **Esc** ou **Cancelar** desiste. O identificador é gerado a partir do nome.
+  Depois você atribui a equipe a ela.
+- **Renomear**: a própria linha vira o campo, com o nome atual. **Enter** salva e **Esc**
+  cancela. O nome muda em todo o sistema, e o identificador continua o mesmo.
+
+![Lista de unidades com a linha de edição aberta no topo: o campo com Laboratório de massa, os botões Cancelar e Criar unidade e a dica Enter cria, Esc cancela](./unidades-editor.webp)
+
 - **Arquivar** e **Reativar**: uma unidade arquivada continua com os registros que já tinha, e
   você pode reativá-la quando quiser. **A unidade padrão não pode ser arquivada.**
 
@@ -45,12 +51,12 @@ Quem não é administrador global consulta a lista, mas não vê essas ações.
 Aparece para quem pode gerenciar atribuições: administradores globais e admins de unidade. Para
 cada membro, uma lista por unidade define o papel dele ali:
 
-| Papel na unidade | Significado |
-| :--- | :--- |
-| **Sem acesso** | A pessoa não opera nessa unidade. |
-| **Membro** | Opera na unidade com o papel que tem no laboratório. |
-| **Técnico** | Age como técnico na unidade. |
-| **Admin. da unidade** | Governa a unidade. |
+| Papel na unidade      | Significado                                          |
+| :-------------------- | :--------------------------------------------------- |
+| **Sem acesso**        | A pessoa não opera nessa unidade.                    |
+| **Membro**            | Opera na unidade com o papel que tem no laboratório. |
+| **Técnico**           | Age como técnico na unidade.                         |
+| **Admin. da unidade** | Governa a unidade.                                   |
 
 Depois de ajustar as listas de um membro, selecione **Salvar atribuições**. Proprietário e
 administrador aparecem com **Acesso global**: as atribuições por unidade não os restringem. Um

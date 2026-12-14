@@ -1,0 +1,73 @@
+---
+title: "Settings"
+description: "The settings overview with each page's current value, the search that finds a setting by name, and what saves on its own and what asks for confirmation."
+---
+
+**Settings** (the **Settings** button at the foot of the module rail, or the **G S** shortcut)
+opens on an overview: every settings page, grouped by subject, each with the value in force
+now. You can check how the laboratory is set up without opening page after page.
+
+![Settings overview: the Account group with Profile (Ana Administradora), Notifications (In the app and by email), Appearance (Light · English), Security, Authentication and Passkeys, and the Laboratory group with General (Currency: BRL · Mark: Cgcre), Units and governance (1 unit), Members and invitations (3 members), Environment and Accredited scope](./configuracoes-visao-geral.en.webp)
+
+## The groups
+
+| Group                     | Pages                                                                                                |
+| :------------------------ | :--------------------------------------------------------------------------------------------------- |
+| **Account**               | Profile, Notifications, Appearance, Security, Authentication and Passkeys: they apply only to you    |
+| **Laboratory**            | General (identity, accreditation, address and currency), Units, Members, Environment and Scope (CMC) |
+| **Certificates**          | Numbering, Digital signature, ICP certificates, Release to customer and Automatic send               |
+| **Portal & integrations** | Portal domain, Email domain and Integrations                                                         |
+| **Danger zone**           | Sign out of every device and delete the organization, always last                                    |
+
+On the right of each row is the current value: your name, how many members and units the
+laboratory has, the currency and the accreditation mark, the next certificate number, how many
+valid ICP certificates the unit has, the release policy and the active integrations.
+
+## Who sees what
+
+Someone who does not manage the laboratory sees the laboratory pages in the same place,
+lighter and without a link, with **Administrators** instead of the value. So everyone knows
+what exists and whom to ask. On the pages, what your role does not allow shows as text in
+place of the control (for example, **Laboratory owner only**, in the danger zone).
+
+![The Laboratory group seen by a technician: General, Units and governance and Members and invitations lighter, without an arrow, with Administrators on the right](./configuracoes-bloqueadas.en.webp)
+
+## Searching for a setting
+
+The **Search settings** field, at the top of the page list, finds pages and individual settings
+too: type **mark**, **cnpj**, **currency** or **temperature**, for example. Results are grouped
+under their page. **Enter** opens the first result and **Esc** clears the search. Opening a
+setting scrolls the page to it and the row flashes briefly so you can find it. The search
+ignores accents and case and only shows what your role can see.
+
+![Search for mark: the General page, from the Laboratory group, and under it the Accreditation and mark setting](./configuracoes-busca.en.webp)
+
+On a phone, the overview is the menu itself: the search sits at the top, and each page has a
+**‹ Settings** link back.
+
+## Saving
+
+Each row has the label and its explanation on the left and the control on the right: a switch
+to turn something on or off, a list to choose from, a button for an action, or text when the
+value can only be read.
+
+- **Preferences that apply only to you save on their own**, and a notice says what changed:
+  the theme (**Theme: Dark**), the language, the profile photo and the notifications
+  (**Calibration approved: email off**).
+- **What appears on regulated records or in the laboratory's money asks for Save**: your name,
+  the laboratory's identification, accreditation, address and technical manager, certificate
+  numbering, environmental limits and units. A page with unsaved changes warns you before you
+  leave it.
+- **Changes with a wide effect ask for confirmation** on top of saving, as they already did: the
+  currency, the signing policy, release to customer, automatic send, the scope's issuance
+  guard, member roles, SSO and API keys.
+
+![Appearance: the Theme row, with Same as system chosen, and the Language row, with the notice Theme: Same as system in the corner](./configuracoes-tema.en.webp)
+
+An option that depends on another shows dimmed, not hidden, while the main one is off: with
+**Accreditation active** off, the body, the number and the validity stay visible but not
+editable, and stay stored. On the notifications page, the **Email** column dims when the email
+channel is off.
+
+A list with a single field, like [units](../plataforma/unidades.mdx), creates and renames in
+the row itself: **Enter** saves and **Esc** cancels.
