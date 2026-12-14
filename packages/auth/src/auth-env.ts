@@ -1,3 +1,5 @@
+import { rawEnv } from "@calibra-facil/config";
+
 export function readEnv(name: string): string | undefined {
   const value = process.env[name]?.trim();
   return value ? value : undefined;
@@ -16,4 +18,12 @@ export function readEnvList(name: string): string[] {
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
+}
+
+export function environmentFingerprint(): string {
+  return JSON.stringify(
+    Object.entries(rawEnv()).sort(([left], [right]) =>
+      left.localeCompare(right),
+    ),
+  );
 }

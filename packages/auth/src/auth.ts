@@ -16,7 +16,7 @@ import {
   ne,
   sql,
 } from "drizzle-orm";
-import { admin as adminPlugin, organization } from "better-auth/plugins";
+import { organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { passkey } from "@better-auth/passkey";
@@ -38,14 +38,16 @@ import {
   deliverPortalMagicLinkEmail,
   emailNotConfiguredError,
 } from "./auth-emails";
-import { getRequiredEnv, readEnv, readEnvList } from "./auth-env";
 import {
-  PORTAL_ACCESS_ROLES,
-  ac,
-  platformAc,
-  platformRoles,
-  roles,
-} from "./access";
+  environmentFingerprint,
+  getRequiredEnv,
+  readEnv,
+  readEnvList,
+} from "./auth-env";
+import { PORTAL_ACCESS_ROLES, ac, roles } from "./access";
+import { membershipHooks } from "./membership-hooks";
+
+export { MEMBERSHIP_ERRORS } from "./membership-hooks";
 import {
   closeLabAccountSetupEnrollment,
   closeLabAccountSetupEnrollmentsForUser,
@@ -62,9 +64,6 @@ import {
   resolveWebBaseUrl,
 } from "./app-url";
 import { log } from "./log";
-import { membershipHooks } from "./membership-hooks";
-
-export { MEMBERSHIP_ERRORS } from "./membership-hooks";
 import {
   CLIENT_ADDRESS_HEADER,
   SURFACE_STORES,
@@ -899,30 +898,52 @@ function labDisplayNameFromEmail(email: string) {
 
 async function ensureLabInvitationUser(email: string): Promise<void> {
   const normalizedEmail = normalizeLabAccessEmail(email);
+  await ensureAuthUser({
+    name: labDisplayNameFromEmail(normalizedEmail),
+    email: normalizedEmail,
+  });
+}
 
-  const [existing] = await getDb()
-    .select({ id: schema.user.id })
+async function findUserByNormalizedEmail(email: string) {
+  const [existing] = await getSystemDb()
+    .select({
+      id: schema.user.id,
+      name: schema.user.name,
+      email: schema.user.email,
+    })
     .from(schema.user)
-    .where(eq(sql<string>`lower(${schema.user.email})`, normalizedEmail))
+    .where(eq(sql<string>`lower(${schema.user.email})`, email))
     .limit(1);
-  if (existing) return;
+  return existing ?? null;
+}
+
+export type EnsuredAuthUser = {
+  created: boolean;
+  user: { id: string; name: string; email: string };
+};
+
+export async function ensureAuthUser(input: {
+  name: string;
+  email: string;
+}): Promise<EnsuredAuthUser> {
+  const email = normalizeLabAccessEmail(input.email);
+  const existing = await findUserByNormalizedEmail(email);
+  if (existing) return { created: false, user: existing };
 
   try {
-    await getLabAuth().api.createUser({
-      body: {
-        name: labDisplayNameFromEmail(normalizedEmail),
-        email: normalizedEmail,
-        password: randomBytes(24).toString("base64url"),
-        role: "user",
-      },
-    });
+    const context = await createLabAuth().$context;
+    const created = await context.internalAdapter.createUser(
+      { name: input.name.trim() || email, email, emailVerified: false },
+      { method: "platform-provisioning" },
+    );
+    return {
+      created: true,
+      user: { id: created.id, name: created.name, email: created.email },
+    };
   } catch (error) {
-    const [reloaded] = await getDb()
-      .select({ id: schema.user.id })
-      .from(schema.user)
-      .where(eq(sql<string>`lower(${schema.user.email})`, normalizedEmail))
-      .limit(1);
+    const reloaded = await findUserByNormalizedEmail(email);
     if (!reloaded) throw error;
+    return { created: false, user: reloaded };
   }
 }
 
@@ -1583,11 +1604,6 @@ export function createLabAuth(options: LabAuthOptions = {}) {
           max: 5,
         },
         sendVerificationOTP: sendLabVerificationOtp,
-      }),
-      adminPlugin({
-        ac: platformAc,
-        roles: platformRoles,
-        defaultRole: "user",
       }),
       createOrganizationPlugin(),
       sso({

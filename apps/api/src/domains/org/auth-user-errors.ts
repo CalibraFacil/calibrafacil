@@ -32,14 +32,3 @@ export function authErrorSignals(error: unknown) {
 
   return { status, message };
 }
-
-export function userCreateErrorWasDuplicate(error: unknown) {
-  const { status, message } = authErrorSignals(error);
-
-  return (
-    status === 409 ||
-    message.includes("already exists") ||
-    message.includes("duplicate") ||
-    message.includes("unique")
-  );
-}
