@@ -24,13 +24,13 @@ O formulário tem estas seções. **Salvar alterações** grava só o que mudou.
 | :--- | :--- |
 | **Identificação** | **Nome** da organização e **Slug**, um identificador curto usado em endereços da organização. |
 | **Logotipo** | **Enviar logo** (**Trocar logo**, se já houver um). PNG, JPG ou WebP, até 2 MB. **Remover** tira o logotipo dos novos certificados e do portal; os certificados já emitidos não mudam. |
-| **Dados fiscais** | O **CNPJ**. Ao informar um CNPJ válido, o sistema preenche os campos em branco do endereço e do contato. Ele nunca sobrescreve o que você já digitou. Se a consulta falhar, preencha à mão. Um CNPJ com dígitos errados avisa, mas ainda deixa salvar. |
+| **País e região** | O **País do laboratório**, os padrões do país e o **Fuso horário do laboratório**. Veja [País do laboratório](./pais-do-laboratorio.mdx) e [Fuso horário](#fuso-horário), abaixo. |
+| **Identidade legal** | Os identificadores do laboratório no país dele; no Brasil, o **CNPJ**. Ao informar um CNPJ válido, o sistema preenche os campos em branco do endereço e do contato. Ele nunca sobrescreve o que você já digitou. Se a consulta falhar, preencha à mão. Um CNPJ com dígitos errados avisa, mas ainda deixa salvar. Veja [Identificadores e endereços](./identificadores-e-enderecos.mdx). |
 | **Acreditação** | **Acreditação ativa**, **Organismo de acreditação** (a Cgcre ou outro organismo), **Número de acreditação** (com a Cgcre, só o número, e o prefixo CAL é fixo; com outro organismo, exatamente como foi emitido, por exemplo 7486.01), **Início da vigência** e **Fim da vigência**. Mostra uma prévia do que o certificado imprime: o selo RBC com a Cgcre, ou o nome do organismo e o número como texto com qualquer outro (o selo da Cgcre é o único símbolo implementado). Fora da vigência, os certificados saem sem a acreditação. |
-| **Autorização de reparo** | **Nº de autorização** e **UF** da oficina permissionária (RBMLQ-I, metrologia legal). É distinta da acreditação e aparece nos documentos de reparo. |
-| **Endereço** | Rua, número, complemento, bairro, cidade, UF e CEP. Sai no cabeçalho dos certificados. |
+| **Autorização de reparo** | **Nº de autorização** e **UF** da oficina permissionária (RBMLQ-I, metrologia legal). É distinta da acreditação e aparece nos documentos de reparo. Só aparece com o módulo **Portarias do Inmetro** (veja [Módulos](./pais-do-laboratorio.mdx#configurações--módulos)). |
+| **Endereço** | No Brasil, CEP, rua, número, complemento, bairro, cidade e UF; em outro país, os campos do país (veja [O endereço de cada país](./identificadores-e-enderecos.mdx#o-endereço-de-cada-país)). Sai no cabeçalho dos certificados. |
 | **Contato** | **Telefone**, **Email** e **Website**. O e-mail de contato é também o endereço para onde vão as respostas dos clientes (veja a seção Domínio de e-mail, mais abaixo). |
 | **Responsável técnico** | **Nome** e **Cargo ou título** que aparecem nos certificados de calibração. |
-| **Fuso horário** | O **Fuso horário do laboratório**, um fuso IANA (por exemplo `America/Sao_Paulo` ou `America/Toronto`). Veja [Fuso horário](#fuso-horário), abaixo. |
 
 O selo de acreditação mostra um destes estados: **Selo ativo**, **Selo desativado**, **Falta o
 organismo**, **Falta o nome do organismo**, **Falta o número** ou **Vigência expirada**. Com um
@@ -96,8 +96,9 @@ as etiquetas e os certificados. Também decide o que é **hoje**: quando um praz
 padrão expira, quando começa o mês dos relatórios e o ano da numeração (uma OS aberta às 23h30 de
 31 de dezembro em Montreal é numerada no ano que termina).
 
-Todo laboratório começa em `America/Sao_Paulo` (horário de Brasília). Um laboratório em outro lugar
-escolhe o seu na lista, que mostra o desvio de hoje em relação ao UTC, com o horário de verão
+O **Fuso horário do laboratório** fica na seção **País e região**. Ele começa como o fuso do país
+escolhido na configuração inicial (`America/Sao_Paulo`, o horário de Brasília, no Brasil). Para outro
+fuso, escolha-o na lista, que mostra o desvio de hoje em relação ao UTC, com o horário de verão
 incluído. Montreal e Toronto usam `America/Toronto`; Manaus, `America/Manaus`; Lisboa,
 `Europe/Lisbon`. Só proprietário e administrador mudam o fuso, e a mudança fica no registro de
 eventos da organização com o fuso anterior e o novo.
