@@ -7,6 +7,7 @@ import { Button } from "./button";
 import {
   Menu,
   MenuCheckboxItem,
+  MenuGroup,
   MenuGroupLabel,
   MenuPopup,
   MenuRadioGroup,
@@ -128,36 +129,38 @@ export function FilterMenu({
       <MenuTrigger render={trigger} data-slot="filter-menu-trigger">
         {children}
       </MenuTrigger>
-      <MenuPopup align="start" className="min-w-56" data-slot="filter-menu">
-        <MenuGroupLabel className="flex items-center justify-between gap-4">
-          {t`Filtrar por`}
-          {shortcut ? <MenuShortcut>{shortcut}</MenuShortcut> : null}
-        </MenuGroupLabel>
-        {properties.map((property) => {
-          const Icon = property.icon;
-          return (
-            <MenuSub
-              key={property.id}
-              onOpenChange={(next) => {
-                if (next) property.onOpen?.();
-              }}
-            >
-              <MenuSubTrigger>
-                {Icon ? (
-                  <Icon aria-hidden className="text-muted-foreground" />
-                ) : null}
-                {property.label}
-              </MenuSubTrigger>
-              <MenuSubPopup className="min-w-56">
-                <FilterOptions
-                  property={property}
-                  values={values[property.id] ?? []}
-                  onChange={onChange}
-                />
-              </MenuSubPopup>
-            </MenuSub>
-          );
-        })}
+      <MenuPopup align="start" className="min-w-56" data-filter-menu="">
+        <MenuGroup>
+          <MenuGroupLabel className="flex items-center justify-between gap-4">
+            {t`Filtrar por`}
+            {shortcut ? <MenuShortcut>{shortcut}</MenuShortcut> : null}
+          </MenuGroupLabel>
+          {properties.map((property) => {
+            const Icon = property.icon;
+            return (
+              <MenuSub
+                key={property.id}
+                onOpenChange={(next) => {
+                  if (next) property.onOpen?.();
+                }}
+              >
+                <MenuSubTrigger>
+                  {Icon ? (
+                    <Icon aria-hidden className="text-muted-foreground" />
+                  ) : null}
+                  {property.label}
+                </MenuSubTrigger>
+                <MenuSubPopup className="min-w-56">
+                  <FilterOptions
+                    property={property}
+                    values={values[property.id] ?? []}
+                    onChange={onChange}
+                  />
+                </MenuSubPopup>
+              </MenuSub>
+            );
+          })}
+        </MenuGroup>
       </MenuPopup>
     </Menu>
   );

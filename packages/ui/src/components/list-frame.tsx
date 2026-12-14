@@ -8,7 +8,7 @@ import {
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { formatNumber } from "@calibra-facil/shared/format";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { observeOverflowEdges } from "../lib/overflow-edges";
 import { cn } from "../lib/utils";
@@ -72,9 +72,11 @@ export function ListSearch({
   placeholder = t`Buscar…`,
   "aria-label": ariaLabel,
   className,
+  inputRef,
 }: {
   value: string;
   onValueChange: (value: string) => void;
+  inputRef?: Ref<HTMLInputElement>;
   placeholder?: string;
   "aria-label"?: string;
   className?: string;
@@ -88,6 +90,7 @@ export function ListSearch({
         <SearchIcon aria-hidden className="size-4 opacity-72" />
       </InputGroupAddon>
       <InputGroupInput
+        ref={inputRef}
         type="search"
         size="sm"
         value={value}

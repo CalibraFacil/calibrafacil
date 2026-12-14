@@ -31,6 +31,7 @@ export type ListDisplayOptionsProps = {
   modified: boolean;
   onReset: () => void;
   shortcutHint?: ReactNode;
+  layout?: ReactNode;
 };
 
 export function ListDisplayOptions({
@@ -43,6 +44,7 @@ export function ListDisplayOptions({
   modified,
   onReset,
   shortcutHint,
+  layout,
 }: ListDisplayOptionsProps) {
   const propertiesLabelId = useId();
   const groupOptions: ReadonlyArray<ListDisplayGrouping> = [
@@ -84,12 +86,17 @@ export function ListDisplayOptions({
       <PopoverPopup
         align="end"
         className="w-[min(22rem,calc(100vw-2rem))]"
-        data-slot="list-display-popup"
+        data-list-display=""
       >
         <div className="flex items-center justify-between gap-2">
           <PopoverTitle className="text-sm">{t`Exibição`}</PopoverTitle>
           {shortcutHint}
         </div>
+        {layout ? (
+          <div data-slot="list-display-layout" className="flex flex-col">
+            {layout}
+          </div>
+        ) : null}
         {groupings.length > 0 && onGroupChange ? (
           <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground text-sm">

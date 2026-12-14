@@ -28,6 +28,7 @@
     "./action-panel": "./src/components/action-panel.tsx",
     "./focus-shell": "./src/components/focus-shell.tsx",
     "./pdf-preview": "./src/components/pdf-preview.tsx",
+    "./keyboard": "./src/components/keyboard.ts",
     "./catalog": "./src/locales/index.ts",
     "./date-fns-locale": "./src/lib/date-fns-locale.ts",
     "./*": "./src/components/*.tsx"
