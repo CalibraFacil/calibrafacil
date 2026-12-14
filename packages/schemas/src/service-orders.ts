@@ -10,6 +10,7 @@ import {
   SERVICE_ORDER_RECOMMENDED_ACTIONS,
   SERVICE_ORDER_STATUSES,
 } from "@calibra-facil/shared";
+import { quoteLinesProblem } from "@calibra-facil/shared/quote-optionals";
 import { z } from "zod";
 import { calendarDayInputSchema } from "./calendar-day";
 import { queryFlag } from "./query-flag";
@@ -161,20 +162,61 @@ const ServiceOrderPricedItemSchema = z.object({
   notes: nullableText,
 });
 
-export const CreateServiceOrderQuoteSchema = z.object({
+const ServiceOrderQuoteItemInputSchema = ServiceOrderPricedItemSchema.extend({
+  optional: z.boolean().default(false),
+});
+
+const QUOTE_LINES_PROBLEM_MESSAGES = {
+  no_required_line: uiText(
+    "O orçamento precisa de ao menos um item que não seja opcional.",
+  ),
+  optional_not_allowed: uiText(
+    "Só peças, serviços e serviços externos podem ser opcionais.",
+  ),
+} as const;
+
+function refineQuoteLines(
+  items: ReadonlyArray<z.infer<typeof ServiceOrderQuoteItemInputSchema>>,
+  ctx: z.RefinementCtx,
+) {
+  const problem = quoteLinesProblem(items);
+  if (problem) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["items"],
+      message: QUOTE_LINES_PROBLEM_MESSAGES[problem],
+    });
+  }
+}
+
+const ServiceOrderQuoteFieldsSchema = z.object({
   validUntil: z.string().datetime().optional().nullable(),
   paymentTerms: z.string().trim().max(1000).optional().nullable(),
   deliveryEstimate: z.string().trim().max(500).optional().nullable(),
   warrantyTerms: nullableText,
   clientMessage: nullableText,
   internalNotes: nullableText,
-  items: z.array(ServiceOrderPricedItemSchema).min(1),
+  items: z.array(ServiceOrderQuoteItemInputSchema).min(1),
 });
 
+export const CreateServiceOrderQuoteSchema =
+  ServiceOrderQuoteFieldsSchema.superRefine((value, ctx) =>
+    refineQuoteLines(value.items, ctx),
+  );
+
 export const UpdateServiceOrderQuoteDraftSchema =
-  CreateServiceOrderQuoteSchema.partial().extend({
-    items: z.array(ServiceOrderPricedItemSchema).optional(),
-  });
+  ServiceOrderQuoteFieldsSchema.partial()
+    .extend({
+      items: z.array(ServiceOrderQuoteItemInputSchema).optional(),
+    })
+    .superRefine((value, ctx) => {
+      if (value.items) refineQuoteLines(value.items, ctx);
+    });
+
+const OptionalItemIdsSchema = z
+  .array(z.number().int().positive())
+  .max(500)
+  .default([]);
 
 export const SendServiceOrderQuoteSchema = z.object({
   clientMessage: nullableText,
@@ -186,6 +228,7 @@ export const ApproveServiceOrderQuoteManuallySchema = z.object({
   approvedAt: z.string().datetime().optional(),
   manualApprovalEvidenceType: ServiceOrderManualApprovalEvidenceTypeSchema,
   manualApprovalEvidenceText: z.string().trim().min(3).max(5000),
+  optionalItemIds: OptionalItemIdsSchema,
 });
 
 export const RejectServiceOrderQuoteManuallySchema = z.object({
@@ -194,6 +237,7 @@ export const RejectServiceOrderQuoteManuallySchema = z.object({
 
 export const ApproveServiceOrderQuotePortalSchema = z.object({
   acceptedTerms: z.boolean().default(true),
+  optionalItemIds: OptionalItemIdsSchema,
 });
 
 export const RejectServiceOrderQuotePortalSchema = z.object({
@@ -250,6 +294,7 @@ export const PublicServiceOrderAccessViewSchema = z.object({
         version: z.number(),
         status: z.string(),
         totalCents: z.number(),
+        approvedOptionalItemIds: z.array(z.number()).default([]),
         validUntil: z.string().nullable().optional(),
         clientMessage: z.string().nullable().optional(),
         warrantyTerms: z.string().nullable().optional(),
@@ -258,6 +303,8 @@ export const PublicServiceOrderAccessViewSchema = z.object({
             z.object({
               id: z.number(),
               type: z.string().optional(),
+              optional: z.boolean().default(false),
+              code: z.string().nullable().optional(),
               description: z.string(),
               quantity: z.union([z.string(), z.number()]).optional(),
               unit: z.string().nullable().optional(),
