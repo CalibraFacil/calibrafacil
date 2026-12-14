@@ -34,7 +34,7 @@ import {
 } from "@calibra-facil/contracts/sync-entities";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../lib/org-db";
-import type { MemberData } from "../../middleware/permission";
+import { memberTimeZone, type MemberData } from "../../middleware/permission";
 import {
   SYNC_ENTITY_SOURCES,
   type SyncEntityRow,
@@ -214,7 +214,11 @@ export async function buildBootstrapPageResponse(input: {
       name: user.name ?? null,
       email: user.email ?? null,
     },
-    organization: { id: member.organizationId, type: member.organizationType },
+    organization: {
+      id: member.organizationId,
+      type: member.organizationType,
+      timeZone: memberTimeZone(member),
+    },
     activeUnits: member.accessibleUnits.map((unit) => ({
       id: unit.id,
       name: unit.name,

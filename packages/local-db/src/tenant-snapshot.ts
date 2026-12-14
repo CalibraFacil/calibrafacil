@@ -1,4 +1,5 @@
 import { syncBootstrapResponseSchema } from "@calibra-facil/contracts";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 
 import type { LocalDatabase } from "./database";
 import type { LocalDatabasePartition } from "./partitions";
@@ -90,6 +91,18 @@ export function getLocalSessionSnapshot(database: LocalDatabase) {
 
   const snapshot = syncBootstrapResponseSchema.safeParse(parsed);
   return snapshot.success ? snapshot.data : null;
+}
+
+/**
+ * The laboratory's IANA time zone, as its latest bootstrap snapshot carries it
+ * (the cloud's `organization.timeZone`): the zone this database reads "today"
+ * and overdue in while offline. The default zone (America/Sao_Paulo) when the
+ * database was never bootstrapped or the cloud predates the setting.
+ */
+export function readLocalLabTimeZone(database: LocalDatabase): string {
+  return resolveLabTimeZone(
+    getLocalSessionSnapshot(database)?.organization.timeZone,
+  );
 }
 
 function parseJson(value: string): unknown {

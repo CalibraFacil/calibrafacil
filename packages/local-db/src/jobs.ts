@@ -3,6 +3,7 @@ import {
   labDaysUntil,
   type JobStatus,
 } from "@calibra-facil/schemas";
+import { readLocalLabTimeZone } from "./tenant-snapshot";
 import type { LocalDatabase } from "./database";
 import { stableLocalNumericId } from "./ids";
 
@@ -105,6 +106,9 @@ export function listLocalJobs(
 ): LocalJobsListData {
   const page = Math.max(1, input.page);
   const limit = Math.max(1, Math.min(input.limit, 100));
+  // Overdue in the laboratory's own zone (from its bootstrap snapshot).
+  const timeZone = readLocalLabTimeZone(database);
+  const now = new Date();
   const offset = (page - 1) * limit;
   const conditions: string[] = ["j.deleted_at IS NULL"];
   const params: Record<string, string | number> = {};
@@ -210,10 +214,12 @@ LIMIT @limit OFFSET @offset
       // The due date is a calendar day: overdue once that day is over in the
       // laboratory, not when its instant has passed on the UTC clock.
       isOverdue: row.due_date
-        ? isCalendarDatePast(new Date(row.due_date))
+        ? isCalendarDatePast(new Date(row.due_date), now, timeZone)
         : false,
       // Whole laboratory days to the due day (negative once it is past).
-      daysUntilDue: row.due_date ? labDaysUntil(new Date(row.due_date)) : null,
+      daysUntilDue: row.due_date
+        ? labDaysUntil(new Date(row.due_date), now, timeZone)
+        : null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       syncState: row.sync_state,

@@ -19,6 +19,7 @@ import {
   requireTargetOf,
 } from "@calibra-facil/schemas/job-transitions";
 import type { LocalDatabase } from "./database";
+import { readLocalLabTimeZone } from "./tenant-snapshot";
 import {
   LocalDomainError,
   LocalNotFoundError,
@@ -69,7 +70,7 @@ export function getLocalJobDetail(database: LocalDatabase, routeId: string) {
   const job = findLocalJob(database, routeId);
   if (!job) return null;
 
-  return toJobDetail(job);
+  return toJobDetail(job, readLocalLabTimeZone(database));
 }
 
 export function saveLocalJobExecution(
@@ -407,7 +408,7 @@ WHERE j.deleted_at IS NULL
   return rows.find((row) => String(stableLocalNumericId(row.id)) === routeId);
 }
 
-function toJobDetail(job: LocalJobRow) {
+function toJobDetail(job: LocalJobRow, timeZone: string) {
   const storedAssetSnapshot = parseJsonRecord(job.asset_snapshot_json);
   const assetId = job.asset_remote_id ?? stableLocalNumericId(job.asset_id);
   const assetTypeId =
@@ -489,9 +490,11 @@ function toJobDetail(job: LocalJobRow) {
     dueDate: job.due_date,
     // The due date is a calendar day (laboratory time), as in the job list.
     isOverdue: job.due_date
-      ? isCalendarDatePast(new Date(job.due_date))
+      ? isCalendarDatePast(new Date(job.due_date), new Date(), timeZone)
       : false,
-    daysUntilDue: job.due_date ? labDaysUntil(new Date(job.due_date)) : null,
+    daysUntilDue: job.due_date
+      ? labDaysUntil(new Date(job.due_date), new Date(), timeZone)
+      : null,
     performedAt: job.performed_at,
     submittedAt: job.submitted_at,
     approvedAt: job.approved_at,
@@ -617,6 +620,8 @@ export function judgeLocalStandards(
       backdateReason: input.backdateReason,
       mode: input.mode ?? "desktop_explicit",
       requireBackdateReason: input.requireBackdateReason,
+      // In the laboratory's zone, from its bootstrap snapshot.
+      timeZone: readLocalLabTimeZone(database),
     },
     localStandardFacts(loadLocalStandardRows(database, input.standardIds)),
   );
