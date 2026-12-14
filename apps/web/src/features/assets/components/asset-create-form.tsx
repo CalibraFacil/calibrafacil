@@ -108,6 +108,7 @@ function focusField(field: AssetFormField) {
 
 export function AssetCreateForm({
   defaultCustomerId = null,
+  defaultTag = '',
   lockCustomer = false,
   lockedCustomerName,
   onSaved,
@@ -115,6 +116,7 @@ export function AssetCreateForm({
   variant = 'page',
 }: {
   defaultCustomerId?: number | null
+  defaultTag?: string
   lockCustomer?: boolean
   lockedCustomerName?: string
   onSaved: (asset: CreatedAsset) => void
@@ -126,6 +128,7 @@ export function AssetCreateForm({
   const [formData, setFormData] = useState<AssetFormData>(() => ({
     ...initialFormData,
     customerId: defaultCustomerId ?? null,
+    tag: defaultTag,
   }))
   const [errors, setErrors] = useState<Partial<Record<AssetFormField, string>>>(
     {},

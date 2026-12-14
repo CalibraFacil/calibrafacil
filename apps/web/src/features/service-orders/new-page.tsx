@@ -20,6 +20,8 @@ import type { NewServiceOrderCustomer } from '@/features/service-orders/types'
 import type { NewServiceOrderSearch } from '@/features/service-orders/new-order-prefill'
 import { customerDetailQueryOptions } from '@/features/customers/queries'
 import {
+  applyServiceOrderFieldChange,
+  INITIAL_SERVICE_ORDER_FORM,
   nextInstrumentFormData,
   parseServiceOrderForm,
   submitIntentFromKey,
@@ -84,29 +86,6 @@ type EntitySheetKind =
   | 'asset-create'
   | 'asset-edit'
 
-const initialFormData: ServiceOrderFormData = {
-  customerId: null,
-  assetId: null,
-  intakeType: 'counter',
-  isExternalService: false,
-  priority: 'normal',
-  deliveryMethod: 'pickup_at_lab',
-  claimedDefect: '',
-  intakeCondition: '',
-  accessories: '',
-  removedSealingMarkNumber: '',
-  invoiceRemittanceNumber: '',
-  invoiceRemittanceKey: '',
-  carrierName: '',
-  carrierDocument: '',
-  thirdPartyName: '',
-  thirdPartyDocument: '',
-  thirdPartyPhone: '',
-  clientVisibleNotes: '',
-  internalNotes: '',
-  evaluationFeeCents: '',
-}
-
 function parseIntakeType(value: string): ServiceOrderFormData['intakeType'] {
   switch (value) {
     case 'carrier':
@@ -152,7 +131,7 @@ export function NewServiceOrderPage({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState<ServiceOrderFormData>(() => ({
-    ...initialFormData,
+    ...INITIAL_SERVICE_ORDER_FORM,
     customerId: prefill.customerId ?? null,
     assetId: prefill.assetId ?? null,
   }))
@@ -294,39 +273,10 @@ export function NewServiceOrderPage({
     field: TKey,
     value: ServiceOrderFormData[TKey],
   ) => {
-    setFormData((current) => {
-      const next = { ...current, [field]: value }
-      if (field === 'customerId') {
-        next.assetId = null
-        setAssetSearch('')
-      }
-      if (field === 'intakeType' && value !== 'carrier') {
-        next.carrierName = ''
-        next.carrierDocument = ''
-      }
-      if (field === 'intakeType' && value !== 'third_party') {
-        next.thirdPartyName = ''
-        next.thirdPartyDocument = ''
-        next.thirdPartyPhone = ''
-      }
-      if (field === 'intakeType' && value === 'warranty_return') {
-        next.priority = 'warranty'
-      }
-      if (field === 'isExternalService') {
-        next.deliveryMethod = 'pickup_at_lab'
-        if (value === true) {
-          next.intakeType = 'internal'
-          next.carrierName = ''
-          next.carrierDocument = ''
-          next.thirdPartyName = ''
-          next.thirdPartyDocument = ''
-          next.thirdPartyPhone = ''
-        } else {
-          next.intakeType = 'counter'
-        }
-      }
-      return next
-    })
+    setFormData((current) =>
+      applyServiceOrderFieldChange(current, field, value),
+    )
+    if (field === 'customerId') setAssetSearch('')
 
     if (errors[field]) {
       setErrors((current) => ({ ...current, [field]: undefined }))

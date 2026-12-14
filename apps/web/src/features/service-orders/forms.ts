@@ -186,6 +186,99 @@ export function parseServiceOrderForm(
 
 export type ServiceOrderSubmitIntent = 'save' | 'save-and-another'
 
+export function applyServiceOrderFieldChange<
+  TKey extends keyof ServiceOrderFormData,
+>(
+  current: ServiceOrderFormData,
+  field: TKey,
+  value: ServiceOrderFormData[TKey],
+): ServiceOrderFormData {
+  const next: ServiceOrderFormData = { ...current, [field]: value }
+  if (field === 'customerId') {
+    next.assetId = null
+  }
+  if (field === 'intakeType' && value !== 'carrier') {
+    next.carrierName = ''
+    next.carrierDocument = ''
+  }
+  if (field === 'intakeType' && value !== 'third_party') {
+    next.thirdPartyName = ''
+    next.thirdPartyDocument = ''
+    next.thirdPartyPhone = ''
+  }
+  if (field === 'intakeType' && value === 'warranty_return') {
+    next.priority = 'warranty'
+  }
+  if (field === 'isExternalService') {
+    next.deliveryMethod = 'pickup_at_lab'
+    if (value === true) {
+      next.intakeType = 'internal'
+      next.carrierName = ''
+      next.carrierDocument = ''
+      next.thirdPartyName = ''
+      next.thirdPartyDocument = ''
+      next.thirdPartyPhone = ''
+    } else {
+      next.intakeType = 'counter'
+    }
+  }
+  return next
+}
+
+function missingFieldLabel(field: ServiceOrderFormField): string {
+  switch (field) {
+    case 'customerId':
+    case 'assetId':
+      return t`instrumento`
+    case 'claimedDefect':
+      return t`defeito reclamado`
+    case 'intakeCondition':
+      return t`condição aparente`
+    case 'carrierName':
+      return t`transportadora`
+    case 'thirdPartyName':
+      return t`portador`
+    case 'evaluationFeeCents':
+      return t`taxa de avaliação válida`
+    default:
+      return t`dados válidos`
+  }
+}
+
+export function missingServiceOrderFields(
+  data: ServiceOrderFormData,
+): string[] {
+  const parsed = parseServiceOrderForm(data)
+  if (parsed.success) return []
+  const labels = parsed.fieldErrors.map((error) =>
+    missingFieldLabel(error.field),
+  )
+  return [...new Set(labels.length > 0 ? labels : [t`dados válidos`])]
+}
+
+export const INITIAL_SERVICE_ORDER_FORM: ServiceOrderFormData = {
+  customerId: null,
+  assetId: null,
+  intakeType: 'counter',
+  isExternalService: false,
+  priority: 'normal',
+  deliveryMethod: 'pickup_at_lab',
+  claimedDefect: '',
+  intakeCondition: '',
+  accessories: '',
+  removedSealingMarkNumber: '',
+  invoiceRemittanceNumber: '',
+  invoiceRemittanceKey: '',
+  carrierName: '',
+  carrierDocument: '',
+  thirdPartyName: '',
+  thirdPartyDocument: '',
+  thirdPartyPhone: '',
+  clientVisibleNotes: '',
+  internalNotes: '',
+  evaluationFeeCents: '',
+}
+
 export function nextInstrumentFormData(
   current: ServiceOrderFormData,
 ): ServiceOrderFormData {
