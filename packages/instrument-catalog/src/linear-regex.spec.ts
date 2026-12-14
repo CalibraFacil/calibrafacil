@@ -38,6 +38,32 @@ function expectLinear(runWith: (size: number) => unknown): void {
   expect(large / Math.max(small, 1)).toBeLessThan(MAX_GROWTH);
 }
 
+const unendedHeader = (size: number) =>
+  `seq_ato=0"><strong>Portaria numero0${" ".repeat(size)}`;
+
+const repeatedHeaders = (size: number) =>
+  'seq_ato=1"><strong>Portaria número 2 '.repeat(size / 40);
+
+const spacedBrand = (size: number) => `marca a${" ".repeat(size)}x`;
+
+const quotedBrand = (size: number) => `marca X${'"'.repeat(size)}y`;
+
+const dashedBrand = (size: number) =>
+  `marca XY${" ".repeat(size)}-${" ".repeat(size)}portaria`;
+
+const tabbedList = (size: number) => `${"\t".repeat(size)}AB1, AB2`;
+
+const commaList = (size: number) => `AB1${", ".repeat(size)}x`;
+
+const spacedModels = (size: number) => `os modelos A1${" ".repeat(size)}x`;
+
+const spacedInclusion = (size: number) =>
+  `Incluir${" ".repeat(size)}que aprova os modelos B2`;
+
+const repeatedAnnexes = (size: number) => "anexo 0-".repeat(size / 8);
+
+const tabbedFamily = (size: number) => `xx${"\t".repeat(size)}y`;
+
 describe("the reader stays linear on pathological input", () => {
   it("strips tags from a run of unclosed '<'", () => {
     expectLinear((size) => htmlText("<".repeat(size)));
@@ -47,14 +73,10 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("reads a result page whose header never ends", () => {
-    const unended = (size: number) =>
-      `seq_ato=0"><strong>Portaria numero0${" ".repeat(size)}`;
-    const repeated = (size: number) =>
-      'seq_ato=1"><strong>Portaria número 2 '.repeat(size / 40);
-    expectLinear((size) => parseResultPage(unended(size)));
-    expectLinear((size) => parseResultPage(repeated(size)));
-    expect(parseResultPage(unended(LONG))).toEqual([]);
-    expect(parseResultPage(repeated(LONG))).toEqual([]);
+    expectLinear((size) => parseResultPage(unendedHeader(size)));
+    expectLinear((size) => parseResultPage(repeatedHeaders(size)));
+    expect(parseResultPage(unendedHeader(LONG))).toEqual([]);
+    expect(parseResultPage(repeatedHeaders(LONG))).toEqual([]);
   });
 
   it("reads the category of a summary after a long run of spaces", () => {
@@ -69,16 +91,12 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("reads brands among long runs of spaces and quotes", () => {
-    const spaced = (size: number) => `marca a${" ".repeat(size)}x`;
-    const quoted = (size: number) => `marca X${'"'.repeat(size)}y`;
-    const dashed = (size: number) =>
-      `marca XY${" ".repeat(size)}-${" ".repeat(size)}portaria`;
-    expectLinear((size) => brandsIn(spaced(size)));
-    expectLinear((size) => brandsIn(quoted(size)));
-    expectLinear((size) => brandsIn(dashed(size)));
-    expect(brandsIn(spaced(LONG))).toEqual(["a x"]);
-    expect(brandsIn(quoted(LONG))).toEqual([]);
-    expect(brandsIn(dashed(LONG))).toEqual(["XY"]);
+    expectLinear((size) => brandsIn(spacedBrand(size)));
+    expectLinear((size) => brandsIn(quotedBrand(size)));
+    expectLinear((size) => brandsIn(dashedBrand(size)));
+    expect(brandsIn(spacedBrand(LONG))).toEqual(["a x"]);
+    expect(brandsIn(quotedBrand(LONG))).toEqual([]);
+    expect(brandsIn(dashedBrand(LONG))).toEqual(["XY"]);
     expect(
       brandsIn("Aprovar o modelo X1, marca Datalogic - Portaria retificada"),
     ).toEqual(["Datalogic"]);
@@ -88,38 +106,36 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("splits model lists padded with tabs and spaces", () => {
-    const tabbed = (size: number) => `${"\t".repeat(size)}AB1, AB2`;
-    const commas = (size: number) => `AB1${", ".repeat(size)}x`;
-    expectLinear((size) => splitModels(tabbed(size), false));
-    expectLinear((size) => splitModels(commas(size), false));
-    expect(splitModels(tabbed(LONG), false)).toEqual([
+    expectLinear((size) => splitModels(tabbedList(size), false));
+    expectLinear((size) => splitModels(commaList(size), false));
+    expect(splitModels(tabbedList(LONG), false)).toEqual([
       { name: "AB1", family: false },
       { name: "AB2", family: false },
     ]);
-    expect(splitModels(commas(LONG), false)).toEqual([
+    expect(splitModels(commaList(LONG), false)).toEqual([
       { name: "AB1", family: false },
       { name: "x", family: false },
     ]);
   });
 
   it("finds where a model list ends and what an inclusion names", () => {
-    const list = (size: number) => `os modelos A1${" ".repeat(size)}x`;
-    const inclusion = (size: number) =>
-      `Incluir${" ".repeat(size)}que aprova os modelos B2`;
-    expectLinear((size) => modelsIn(list(size)));
-    expectLinear((size) => modelsIn(inclusion(size)));
-    expect(modelsIn(list(LONG))).toEqual([{ name: "A1 x", family: false }]);
-    expect(modelsIn(inclusion(LONG))).toEqual([{ name: "B2", family: false }]);
+    expectLinear((size) => modelsIn(spacedModels(size)));
+    expectLinear((size) => modelsIn(spacedInclusion(size)));
+    expect(modelsIn(spacedModels(LONG))).toEqual([
+      { name: "A1 x", family: false },
+    ]);
+    expect(modelsIn(spacedInclusion(LONG))).toEqual([
+      { name: "B2", family: false },
+    ]);
   });
 
   it("reads the annex captions of a family without a table", () => {
-    const annexes = (size: number) => "anexo 0-".repeat(size / 8);
     expectLinear((size) =>
-      familyMembersIn(annexes(size), [{ name: "AD", family: true }]),
+      familyMembersIn(repeatedAnnexes(size), [{ name: "AD", family: true }]),
     );
     expectLinear((size) => annexModelLists(" ".repeat(size)));
     expect(
-      familyMembersIn(annexes(LONG), [{ name: "AD", family: true }]),
+      familyMembersIn(repeatedAnnexes(LONG), [{ name: "AD", family: true }]),
     ).toEqual([]);
     expect(annexModelLists(" ".repeat(LONG))).toEqual([]);
     expect(
@@ -153,9 +169,8 @@ describe("the reader stays linear on pathological input", () => {
   });
 
   it("takes a family's trailing wildcard off after a long run of tabs", () => {
-    const tabbed = (size: number) => `xx${"\t".repeat(size)}y`;
-    expectLinear((size) => familyStem(tabbed(size)));
-    expect(familyStem(tabbed(LONG))).toBe(`… y`);
+    expectLinear((size) => familyStem(tabbedFamily(size)));
+    expect(familyStem(tabbedFamily(LONG))).toBe(`… y`);
     const cases: Record<string, string> = {
       "VTX-xxx": "VTX",
       "LAxxx/A": "LA…/A",
