@@ -12,7 +12,8 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { InboxPage, validateInboxSearch, type InboxSearch } from './inbox-page'
+import { InboxPage } from './inbox-page'
+import { validateInboxSearch, type InboxSearch } from './inbox-search'
 
 const mocks = vi.hoisted(() => ({
   listRecent: vi.fn(),

@@ -33,30 +33,10 @@ import { calibraApi } from '@/utils/api'
 
 import { notificationKeys } from './keys'
 import { notificationVisual } from './notification-item'
+import type { InboxFilter, InboxSearch } from './inbox-search'
 import { useUnreadNotificationsData } from './queries'
 
-export type InboxFilter = 'all' | 'unread'
-
-export type InboxSearch = { filter?: InboxFilter; item?: number }
-
 const PAGE_SIZE = 30
-
-export function validateInboxSearch(
-  search: Record<string, unknown>,
-): InboxSearch {
-  const filter = search.filter === 'unread' ? 'unread' : undefined
-  const raw = search.item
-  const item =
-    typeof raw === 'number'
-      ? raw
-      : typeof raw === 'string' && /^\d+$/.test(raw)
-        ? Number(raw)
-        : undefined
-  return {
-    ...(filter ? { filter } : {}),
-    ...(item !== undefined && Number.isSafeInteger(item) ? { item } : {}),
-  }
-}
 
 function timeAgo(iso: string) {
   return formatDistanceToNow(new Date(iso), {

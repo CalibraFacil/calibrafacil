@@ -1,10 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { routeHead } from '@/app/router/route-registry'
-import {
-  InboxPage,
-  validateInboxSearch,
-} from '@/features/notifications/inbox-page'
+import { InboxPage } from '@/features/notifications/inbox-page'
+import { validateInboxSearch } from '@/features/notifications/inbox-search'
 
 export const Route = createFileRoute('/dashboard/inbox')({
   validateSearch: validateInboxSearch,
