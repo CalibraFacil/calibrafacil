@@ -1764,6 +1764,10 @@ msgid "Falha ao carregar API keys"
 msgstr "Impossible de charger les clés d’API"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as calibrações que usam o padrão"
+msgstr "Échec du chargement des étalonnages qui utilisent l’étalon"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as notas fiscais."
 msgstr "Échec du chargement des factures."
 

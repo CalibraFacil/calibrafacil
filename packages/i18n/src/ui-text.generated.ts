@@ -442,6 +442,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Falha ao carregar agenda da Conta Azul`,
   msg`Falha ao carregar alterações aguardando envio`,
   msg`Falha ao carregar anexos locais`,
+  msg`Falha ao carregar as calibrações que usam o padrão`,
   msg`Falha ao carregar as notas fiscais.`,
   msg`Falha ao carregar as notificações`,
   msg`Falha ao carregar as notificações não lidas`,
