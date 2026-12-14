@@ -1784,10 +1784,6 @@ msgid "Falha ao carregar as notificações."
 msgstr "Falha ao carregar as notificações."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao carregar as organizações"
-msgstr "Falha ao carregar as organizações"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Falha ao carregar as preferências de notificação"
 
