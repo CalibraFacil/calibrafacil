@@ -221,6 +221,12 @@ REVOKE UPDATE, DELETE, TRUNCATE ON public."training_record_audit_log" FROM calib
 REVOKE UPDATE, DELETE, TRUNCATE ON public."visit_audit_log" FROM calibra_app;
 REVOKE UPDATE, TRUNCATE ON public."certificate_input" FROM calibra_app;
 -- END generated: calibra_evidence_grants
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."inmetro_catalog_sync_run" FROM calibra_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."inmetro_type_approval" FROM calibra_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."instrument_brand" FROM calibra_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."instrument_manufacturer" FROM calibra_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."instrument_model" FROM calibra_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."instrument_model_approval" FROM calibra_app;
 --> statement-breakpoint
 -- BEGIN generated: calibra_rls_tenant_isolation
 ALTER TABLE public."accredited_scope_line" ENABLE ROW LEVEL SECURITY;
