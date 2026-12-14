@@ -169,9 +169,17 @@ function StandardDueCell({ standard }: { standard: ReferenceStandard }) {
   )
 }
 
-export function StandardStatusBadge({ status }: { status: StandardStatus }) {
+export function StandardStatusBadge({
+  status,
+  appearance = 'pill',
+}: {
+  status: StandardStatus
+  appearance?: 'pill' | 'plain'
+}) {
   return (
     <StatusBadge
+      appearance={appearance}
+      glyph={REFERENCE_STANDARD_STATUS.glyph(status)}
       tone={REFERENCE_STANDARD_STATUS.tone(status)}
       description={STATUS_HELP.referenceStandard[status]}
     >
@@ -364,7 +372,9 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   {
     accessorKey: 'status',
     header: () => t`Status`,
-    cell: ({ row }) => <StandardStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <StandardStatusBadge status={row.original.status} appearance="plain" />
+    ),
   },
   {
     id: 'actions',

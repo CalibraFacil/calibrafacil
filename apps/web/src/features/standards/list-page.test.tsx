@@ -127,7 +127,9 @@ describe('standards list page states', () => {
     })
     renderPage('?query=zzz')
 
-    expect(await screen.findByText('Nenhum resultado')).toBeTruthy()
+    expect(
+      await screen.findByText('Nenhum padrão com estes filtros'),
+    ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeTruthy()
     expect(screen.queryByText('Nenhum padrão cadastrado')).toBeNull()
   })
