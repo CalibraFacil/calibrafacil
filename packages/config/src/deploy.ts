@@ -161,6 +161,10 @@ export const DEPLOY_SECTIONS: readonly DeploySection[] = [
         example: example.commented("a-long-random-token"),
       },
       {
+        name: "PORTAL_AUTH_SECRET",
+        example: example.commented(""),
+      },
+      {
         name: "SSO_DEFAULT_ORGANIZATION",
         example: example.commented("my-lab"),
       },
