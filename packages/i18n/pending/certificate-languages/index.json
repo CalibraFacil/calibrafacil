@@ -1,0 +1,121 @@
+{
+ "locale": "pt-BR",
+ "index": {
+  "c001": {
+   "context": null,
+   "source": "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
+  },
+  "c002": {
+   "context": null,
+   "source": "Como sai no certificado"
+  },
+  "c003": {
+   "context": null,
+   "source": "definido na aprovação"
+  },
+  "c004": {
+   "context": null,
+   "source": "Em que idioma o laboratório emite os certificados de calibração. Um cliente pode ter o seu próprio idioma; um certificado já emitido nunca muda de idioma."
+  },
+  "c005": {
+   "context": null,
+   "source": "escolhido para esta calibração"
+  },
+  "c006": {
+   "context": null,
+   "source": "Fator de abrangência"
+  },
+  "c007": {
+   "context": null,
+   "source": "Idioma"
+  },
+  "c008": {
+   "context": "certificate language",
+   "source": "Idioma"
+  },
+  "c009": {
+   "context": null,
+   "source": "Idioma da retificação"
+  },
+  "c010": {
+   "context": null,
+   "source": "idioma do certificado"
+  },
+  "c011": {
+   "context": null,
+   "source": "Idioma do certificado: <0>{name}</0> ({source})."
+  },
+  "c012": {
+   "context": null,
+   "source": "Idioma dos certificados"
+  },
+  "c013": {
+   "context": null,
+   "source": "Idioma dos certificados salvo"
+  },
+  "c014": {
+   "context": null,
+   "source": "Idioma padrão"
+  },
+  "c015": {
+   "context": null,
+   "source": "língua"
+  },
+  "c016": {
+   "context": null,
+   "source": "O certificado original foi emitido em {originalLanguageName}. A retificação mantém esse idioma, a menos que você escolha outro."
+  },
+  "c017": {
+   "context": null,
+   "source": "o idioma dos certificados"
+  },
+  "c018": {
+   "context": null,
+   "source": "O separador decimal segue o idioma"
+  },
+  "c019": {
+   "context": null,
+   "source": "Os certificados deste cliente são emitidos neste idioma. Sem escolha, vale o padrão do laboratório. Um certificado já emitido não muda de idioma."
+  },
+  "c020": {
+   "context": null,
+   "source": "padrão do laboratório"
+  },
+  "c021": {
+   "context": null,
+   "source": "Padrão do laboratório"
+  },
+  "c022": {
+   "context": null,
+   "source": "preferência do cliente"
+  },
+  "c023": {
+   "context": null,
+   "source": "Salvar idioma"
+  },
+  "c024": {
+   "context": null,
+   "source": "Só o administrador da organização altera o idioma padrão. Você pode consultar o atual."
+  },
+  "c025": {
+   "context": null,
+   "source": "tradução"
+  },
+  "c026": {
+   "context": null,
+   "source": "Vale para os clientes sem idioma próprio (no cadastro do cliente) e é decidido na aprovação: mudar aqui não altera certificados já aprovados."
+  },
+  "c027": {
+   "context": null,
+   "source": "Idioma do certificado"
+  },
+  "c028": {
+   "context": null,
+   "source": "Falha ao carregar o idioma dos certificados"
+  },
+  "c029": {
+   "context": null,
+   "source": "Falha ao salvar o idioma dos certificados"
+  }
+ }
+}
