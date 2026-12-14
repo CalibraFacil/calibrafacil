@@ -1062,10 +1062,6 @@ function createOrganizationPlugin() {
     },
     organizationHooks: {
       ...membershipHooks,
-      afterAddMember: async (data) => {
-        if (organizationProvisioning.getStore()) return;
-        await membershipHooks.afterAddMember(data);
-      },
       beforeCreateOrganization: async ({ user }) => {
         const provisioning = organizationProvisioning.getStore();
         if (!provisioning) {
