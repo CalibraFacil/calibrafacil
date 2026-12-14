@@ -41,14 +41,6 @@ const RequestCreateDialog = lazy(loaders.request)
 
 const CreateDialogsContext = createContext<CreateDialogs | null>(null)
 
-export function useCreateDialogs(): CreateDialogs {
-  const context = useContext(CreateDialogsContext)
-  if (!context) {
-    throw new Error('useCreateDialogs must be used within CreateDialogsProvider')
-  }
-  return context
-}
-
 export function useOptionalCreateDialogs(): CreateDialogs | null {
   return useContext(CreateDialogsContext)
 }
