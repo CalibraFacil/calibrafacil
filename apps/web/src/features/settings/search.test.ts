@@ -149,6 +149,14 @@ describe('settings search', () => {
   })
 })
 
+function certificatesLabel(
+  hidden: ReadonlyArray<'nfse' | 'icpBrasil' | 'inmetro' | 'brazilianErp'>,
+) {
+  return settingsNavGroupsFor(true, hidden)
+    .flatMap((group) => group.items)
+    .find((item) => item.to === '/dashboard/settings/certificates')?.label
+}
+
 describe('settings hidden by the laboratory country', () => {
   const outsideBrazil = [
     'nfse',
@@ -177,11 +185,7 @@ describe('settings hidden by the laboratory country', () => {
   })
 
   it('names the signing certificates page without ICP-Brasil outside Brazil', () => {
-    const label = (hidden: ReadonlyArray<(typeof outsideBrazil)[number]>) =>
-      settingsNavGroupsFor(true, hidden)
-        .flatMap((group) => group.items)
-        .find((item) => item.to === '/dashboard/settings/certificates')?.label
-    expect(label([])).toBe('Certificados ICP')
-    expect(label(outsideBrazil)).toBe('Certificados de assinatura')
+    expect(certificatesLabel([])).toBe('Certificados ICP')
+    expect(certificatesLabel(outsideBrazil)).toBe('Certificados de assinatura')
   })
 })
