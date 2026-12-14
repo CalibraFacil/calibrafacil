@@ -2,11 +2,12 @@ import {
   asset,
   calibrationJob,
   customer,
+  customerPortalAccess,
   member,
   organization,
   user,
 } from "@calibra-facil/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import { labDaysUntil, resolveLabTimeZone } from "@calibra-facil/shared";
 import { getRecipientsByRole } from "../delivery";
@@ -83,26 +84,54 @@ export function adminsAndOwners(organizationId: string): Promise<string[]> {
   return getRecipientsByRole(organizationId, ["admin", "owner"]);
 }
 
-export async function listMemberIds(organizationId: string): Promise<string[]> {
-  const members = await inOrg(organizationId, (o) =>
-    o
-      .select({ userId: member.userId })
-      .from(member)
-      .where(eq(member.organizationId, organizationId)),
-  );
-  return members.map((m) => m.userId);
+export async function listPortalRecipientIds(
+  laboratoryId: string,
+  target: { customerId: number } | { customerGroupId: number },
+): Promise<string[]> {
+  const rows = await inOrg(laboratoryId, async (o) => {
+    if ("customerGroupId" in target) {
+      return o
+        .select({ portalUserId: customerPortalAccess.portalUserId })
+        .from(customerPortalAccess)
+        .where(
+          and(
+            eq(customerPortalAccess.labOrganizationId, laboratoryId),
+            eq(customerPortalAccess.status, "active"),
+            eq(customerPortalAccess.customerGroupId, target.customerGroupId),
+          ),
+        );
+    }
+    const [owner] = await o
+      .select({ groupId: customer.groupId })
+      .from(customer)
+      .where(eq(customer.id, target.customerId))
+      .limit(1);
+    return o
+      .select({ portalUserId: customerPortalAccess.portalUserId })
+      .from(customerPortalAccess)
+      .where(
+        and(
+          eq(customerPortalAccess.labOrganizationId, laboratoryId),
+          eq(customerPortalAccess.status, "active"),
+          owner?.groupId
+            ? or(
+                eq(customerPortalAccess.customerId, target.customerId),
+                eq(customerPortalAccess.customerGroupId, owner.groupId),
+              )
+            : eq(customerPortalAccess.customerId, target.customerId),
+        ),
+      );
+  });
+  return [...new Set(rows.map((row) => row.portalUserId))];
 }
 
 export async function getCustomerPortalContact(
   laboratoryId: string,
   customerId: number,
-): Promise<{ authOrganizationId: string | null; name: string } | undefined> {
+): Promise<{ name: string } | undefined> {
   const [row] = await inOrg(laboratoryId, (o) =>
     o
-      .select({
-        authOrganizationId: customer.authOrganizationId,
-        name: customer.name,
-      })
+      .select({ name: customer.name })
       .from(customer)
       .where(eq(customer.id, customerId))
       .limit(1),

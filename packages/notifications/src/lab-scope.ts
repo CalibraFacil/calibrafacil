@@ -6,14 +6,16 @@ import {
   calibrationVisit,
   customer,
   customerGroup,
+  customerPortalAccess,
   member,
   notificationPreference,
   organization,
   portalExportJob,
+  portalUser,
   user,
 } from "@calibra-facil/db/schema";
 import type { PortalDigestFrequency } from "@calibra-facil/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 
 export function inOrg<R>(
   organizationId: string,
@@ -68,64 +70,62 @@ export async function listPortalDigestRecipients(
   frequencies: PortalDigestFrequency[],
   labOrganizationId?: string,
 ) {
-  const optedInWhere = and(
-    eq(organization.type, "CLIENT"),
-    eq(member.role, "client_user"),
+  const optedIn = and(
+    eq(customerPortalAccess.status, "active"),
     inArray(notificationPreference.digestFrequency, frequencies),
     eq(notificationPreference.emailEnabled, true),
+    labOrganizationId
+      ? eq(customerPortalAccess.labOrganizationId, labOrganizationId)
+      : undefined,
   );
 
-  const customerRecipients = await systemDb
-    .selectDistinct({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      frequency: notificationPreference.digestFrequency,
-      customerId: customer.id,
-      labOrganizationId: customer.labOrganizationId,
-    })
-    .from(member)
-    .innerJoin(organization, eq(member.organizationId, organization.id))
-    .innerJoin(customer, eq(customer.authOrganizationId, organization.id))
-    .innerJoin(user, eq(member.userId, user.id))
-    .innerJoin(
-      notificationPreference,
-      eq(notificationPreference.userId, member.userId),
-    )
-    .where(
-      labOrganizationId
-        ? and(optedInWhere, eq(customer.labOrganizationId, labOrganizationId))
-        : optedInWhere,
-    );
+  const customerRecipients = (
+    await systemDb
+      .selectDistinct({
+        userId: portalUser.id,
+        email: portalUser.email,
+        name: portalUser.name,
+        frequency: notificationPreference.digestFrequency,
+        customerId: customerPortalAccess.customerId,
+        labOrganizationId: customerPortalAccess.labOrganizationId,
+      })
+      .from(customerPortalAccess)
+      .innerJoin(
+        portalUser,
+        eq(portalUser.id, customerPortalAccess.portalUserId),
+      )
+      .innerJoin(
+        notificationPreference,
+        eq(notificationPreference.userId, customerPortalAccess.portalUserId),
+      )
+      .where(and(optedIn, isNotNull(customerPortalAccess.customerId)))
+  ).flatMap((row) =>
+    row.customerId === null ? [] : [{ ...row, customerId: row.customerId }],
+  );
 
-  const groupRecipients = await systemDb
-    .selectDistinct({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      frequency: notificationPreference.digestFrequency,
-      groupId: customerGroup.id,
-      labOrganizationId: customerGroup.labOrganizationId,
-    })
-    .from(member)
-    .innerJoin(organization, eq(member.organizationId, organization.id))
-    .innerJoin(
-      customerGroup,
-      eq(customerGroup.authOrganizationId, organization.id),
-    )
-    .innerJoin(user, eq(member.userId, user.id))
-    .innerJoin(
-      notificationPreference,
-      eq(notificationPreference.userId, member.userId),
-    )
-    .where(
-      labOrganizationId
-        ? and(
-            optedInWhere,
-            eq(customerGroup.labOrganizationId, labOrganizationId),
-          )
-        : optedInWhere,
-    );
+  const groupRecipients = (
+    await systemDb
+      .selectDistinct({
+        userId: portalUser.id,
+        email: portalUser.email,
+        name: portalUser.name,
+        frequency: notificationPreference.digestFrequency,
+        groupId: customerPortalAccess.customerGroupId,
+        labOrganizationId: customerPortalAccess.labOrganizationId,
+      })
+      .from(customerPortalAccess)
+      .innerJoin(
+        portalUser,
+        eq(portalUser.id, customerPortalAccess.portalUserId),
+      )
+      .innerJoin(
+        notificationPreference,
+        eq(notificationPreference.userId, customerPortalAccess.portalUserId),
+      )
+      .where(and(optedIn, isNotNull(customerPortalAccess.customerGroupId)))
+  ).flatMap((row) =>
+    row.groupId === null ? [] : [{ ...row, groupId: row.groupId }],
+  );
 
   const branchesByGroup = new Map<number, number[]>();
   const groupIds = [...new Set(groupRecipients.map((row) => row.groupId))];

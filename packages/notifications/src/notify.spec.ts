@@ -36,7 +36,7 @@ const COLUMN_VALUES: Record<string, unknown> = {
   labName: "Lab Acme",
   technicianName: "João",
   requestSubmittedBy: "cust-1",
-  requestAuthOrganizationId: "org-client",
+  requestChannel: "portal",
   jobIdentifier: "OS-100",
   customerId: 5,
   assetId: 9,
@@ -96,6 +96,9 @@ function rowsFor(fields: Record<string, unknown> | undefined) {
   const keys = Object.keys(fields);
   if (keys.length === 1 && keys[0] === "userId") {
     return [{ userId: "u1" }, { userId: "u2" }];
+  }
+  if (keys.length === 1 && keys[0] === "portalUserId") {
+    return [{ portalUserId: "u1" }, { portalUserId: "u2" }];
   }
   if (keys.length === 1 && keys[0] === "id") return [{ id: 1 }, { id: 2 }];
   return [Object.fromEntries(keys.map((key) => [key, COLUMN_VALUES[key]]))];
@@ -308,7 +311,7 @@ const CASES: readonly {
       {
         to: ["u1", "u2"],
         type: "CERTIFICATE_READY",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Certificado de calibração disponível",
         message:
@@ -325,7 +328,7 @@ const CASES: readonly {
       {
         to: ["u1", "u2"],
         type: "ASSET_FOUND_OUT_OF_TOLERANCE",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Ação requerida: avaliar impacto",
         message:
@@ -342,7 +345,7 @@ const CASES: readonly {
       {
         to: ["u1", "u2"],
         type: "AUDIT_PACK_READY",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Pacote de auditoria disponível",
         message:
@@ -364,7 +367,7 @@ const CASES: readonly {
       {
         to: ["u1", "u2"],
         type: "CERTIFICATE_AMENDED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Certificado de calibração retificado",
         message:
@@ -1040,7 +1043,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "CALIBRATION_REQUEST_UNDER_REVIEW",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "MEDIUM",
         title: "Solicitação em análise",
         message: "Lab Acme começou a analisar a solicitação #5.",
@@ -1069,7 +1072,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "CALIBRATION_REQUEST_APPROVED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Solicitação de calibração aprovada",
         message: "Lab Acme aprovou a solicitação #5.",
@@ -1090,7 +1093,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "CALIBRATION_REQUEST_REJECTED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Solicitação de calibração recusada",
         message: "Lab Acme recusou a solicitação #5. Motivo: motivo",
@@ -1111,7 +1114,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "CALIBRATION_REQUEST_CONVERTED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Solicitação convertida em calibrações",
         message: "Lab Acme converteu a solicitação #5 em 2 calibrações.",
@@ -1132,7 +1135,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "CALIBRATION_REQUEST_CONVERTED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Solicitação convertida em calibrações",
         message: "Lab Acme converteu a solicitação #5 em 1 calibração.",
@@ -1175,7 +1178,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_CONFIRMED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Visita no local confirmada",
         message:
@@ -1202,7 +1205,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_RESCHEDULED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Visita no local reagendada",
         message:
@@ -1220,7 +1223,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_RESCHEDULED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Visita no local reagendada",
         message:
@@ -1252,7 +1255,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_CANCELLED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Visita no local cancelada",
         message:
@@ -1279,7 +1282,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_CANCELLED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Visita no local cancelada",
         message: "Lab Acme cancelou sua visita de calibração no local.",
@@ -1305,7 +1308,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_REMINDER",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "MEDIUM",
         title: "Lembrete de visita no local",
         message:
@@ -1363,7 +1366,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_RESCHEDULE_DECLINED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Reagendamento não foi possível",
         message: "Lab Acme não pôde reagendar a visita de 30/06/2026: motivo",
@@ -1380,7 +1383,7 @@ const CASES: readonly {
       {
         to: ["cust-1"],
         type: "VISIT_RESCHEDULE_DECLINED",
-        organizationId: "org-client",
+        organizationId: "org-lab",
         priority: "HIGH",
         title: "Reagendamento não foi possível",
         message:

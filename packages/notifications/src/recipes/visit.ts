@@ -44,7 +44,7 @@ async function getVisitDetails(visitId: number): Promise<{
   labTimeZone: string;
   technicianName: string | null;
   requestSubmittedBy: string | null;
-  requestAuthOrganizationId: string | null;
+  requestFromPortal: boolean;
 } | null> {
   const laboratoryId = await findVisitLaboratory(visitId);
   if (!laboratoryId) return null;
@@ -63,7 +63,7 @@ async function getVisitDetails(visitId: number): Promise<{
         labTimeZone: organization.timeZone,
         technicianName: user.name,
         requestSubmittedBy: calibrationRequest.submittedBy,
-        requestAuthOrganizationId: calibrationRequest.authOrganizationId,
+        requestChannel: calibrationRequest.channel,
       })
       .from(calibrationVisit)
       .innerJoin(customer, eq(calibrationVisit.customerId, customer.id))
@@ -80,28 +80,12 @@ async function getVisitDetails(visitId: number): Promise<{
       .limit(1),
   );
 
-  return visit ?? null;
+  if (!visit) return null;
+  const { requestChannel, ...rest } = visit;
+  return { ...rest, requestFromPortal: requestChannel === "portal" };
 }
 
 const VISIT_LAB_STAFF_ROLES = ["owner", "admin", "operator"];
-
-async function getPortalOrgForCustomer(
-  laboratoryId: string,
-  customerId: number,
-): Promise<string | null> {
-  const [row] = await inOrg(laboratoryId, (o) =>
-    o
-      .select({
-        authOrganizationId: customer.authOrganizationId,
-        groupAuthOrganizationId: customerGroup.authOrganizationId,
-      })
-      .from(customer)
-      .leftJoin(customerGroup, eq(customer.groupId, customerGroup.id))
-      .where(eq(customer.id, customerId))
-      .limit(1),
-  );
-  return row?.authOrganizationId ?? row?.groupAuthOrganizationId ?? null;
-}
 
 export const visitRecipes = {
   async *VISIT_SCHEDULED({ visitId, actorUserId }) {
@@ -140,11 +124,7 @@ export const visitRecipes = {
 
   async *VISIT_CONFIRMED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
-    if (
-      !visit ||
-      !visit.requestSubmittedBy ||
-      !visit.requestAuthOrganizationId
-    ) {
+    if (!visit || !visit.requestSubmittedBy || !visit.requestFromPortal) {
       return;
     }
     if (visit.requestSubmittedBy === actorUserId) return;
@@ -157,7 +137,7 @@ export const visitRecipes = {
 
     yield {
       recipientUserId: visit.requestSubmittedBy,
-      organizationId: visit.requestAuthOrganizationId,
+      organizationId: visit.organizationId,
       type: "VISIT_CONFIRMED",
       priority: "HIGH",
       title: "Visita no local confirmada",
@@ -204,12 +184,12 @@ export const visitRecipes = {
 
     if (
       visit.requestSubmittedBy &&
-      visit.requestAuthOrganizationId &&
+      visit.requestFromPortal &&
       visit.requestSubmittedBy !== actorUserId
     ) {
       yield {
         recipientUserId: visit.requestSubmittedBy,
-        organizationId: visit.requestAuthOrganizationId,
+        organizationId: visit.organizationId,
         type: "VISIT_RESCHEDULED",
         priority: "HIGH",
         title: "Visita no local reagendada",
@@ -254,12 +234,12 @@ export const visitRecipes = {
 
     if (
       visit.requestSubmittedBy &&
-      visit.requestAuthOrganizationId &&
+      visit.requestFromPortal &&
       visit.requestSubmittedBy !== actorUserId
     ) {
       yield {
         recipientUserId: visit.requestSubmittedBy,
-        organizationId: visit.requestAuthOrganizationId,
+        organizationId: visit.organizationId,
         type: "VISIT_CANCELLED",
         priority: "HIGH",
         title: "Visita no local cancelada",
@@ -306,10 +286,10 @@ export const visitRecipes = {
       };
     }
 
-    if (visit.requestSubmittedBy && visit.requestAuthOrganizationId) {
+    if (visit.requestSubmittedBy && visit.requestFromPortal) {
       yield {
         recipientUserId: visit.requestSubmittedBy,
-        organizationId: visit.requestAuthOrganizationId,
+        organizationId: visit.organizationId,
         type: "VISIT_REMINDER",
         priority: "MEDIUM",
         title: "Lembrete de visita no local",
@@ -408,17 +388,11 @@ export const visitRecipes = {
     );
     if (!declined || declined.requestedBy === actorUserId) return;
 
-    const portalOrgId = await getPortalOrgForCustomer(
-      visit.organizationId,
-      declined.customerId,
-    );
-    if (!portalOrgId) return;
-
     const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     yield {
       recipientUserId: declined.requestedBy,
-      organizationId: portalOrgId,
+      organizationId: visit.organizationId,
       type: "VISIT_RESCHEDULE_DECLINED",
       priority: "HIGH",
       title: "Reagendamento não foi possível",

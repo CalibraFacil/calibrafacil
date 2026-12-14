@@ -1,6 +1,9 @@
-import { organization, portalExportJob } from "@calibra-facil/db/schema";
+import {
+  customer,
+  customerGroup,
+  portalExportJob,
+} from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
-import { db } from "@calibra-facil/db";
 import {
   formatCalendarDate,
   formatInstant,
@@ -12,7 +15,7 @@ import {
   getJobDetails,
   getAssetDetails,
   adminsAndOwners,
-  listMemberIds,
+  listPortalRecipientIds,
   getCustomerPortalContact,
   getLabTimeZone,
 } from "./lookups";
@@ -29,11 +32,13 @@ export const portalRecipes = {
       job.customerId,
     );
 
-    if (!customerData?.authOrganizationId) return;
+    if (!customerData) return;
 
     const assetData = await getAssetDetails(job.organizationId, job.assetId);
 
-    const portalUserIds = await listMemberIds(customerData.authOrganizationId);
+    const portalUserIds = await listPortalRecipientIds(job.organizationId, {
+      customerId: job.customerId,
+    });
 
     const portalUrl = `${getPortalBaseUrl()}/certificates`;
     const emailBrand = await getLabEmailBrand(job.organizationId);
@@ -41,7 +46,7 @@ export const portalRecipes = {
     for (const portalUserId of portalUserIds) {
       yield {
         recipientUserId: portalUserId,
-        organizationId: customerData.authOrganizationId,
+        organizationId: job.organizationId,
         type: "CERTIFICATE_READY",
         priority: "HIGH",
         title: "Certificado de calibração disponível",
@@ -75,11 +80,13 @@ export const portalRecipes = {
       job.customerId,
     );
 
-    if (!customerData?.authOrganizationId) return;
+    if (!customerData) return;
 
     const assetData = await getAssetDetails(job.organizationId, job.assetId);
 
-    const portalUserIds = await listMemberIds(customerData.authOrganizationId);
+    const portalUserIds = await listPortalRecipientIds(job.organizationId, {
+      customerId: job.customerId,
+    });
 
     const portalUrl = `${getPortalBaseUrl()}/assets/${job.assetId}`;
     const emailBrand = await getLabEmailBrand(job.organizationId);
@@ -88,7 +95,7 @@ export const portalRecipes = {
     for (const portalUserId of portalUserIds) {
       yield {
         recipientUserId: portalUserId,
-        organizationId: customerData.authOrganizationId,
+        organizationId: job.organizationId,
         type: "ASSET_FOUND_OUT_OF_TOLERANCE",
         priority: "HIGH",
         title: "Ação requerida: avaliar impacto",
@@ -121,7 +128,8 @@ export const portalRecipes = {
         .select({
           id: portalExportJob.id,
           labOrganizationId: portalExportJob.labOrganizationId,
-          authOrganizationId: portalExportJob.authOrganizationId,
+          customerId: portalExportJob.customerId,
+          customerGroupId: portalExportJob.customerGroupId,
           params: portalExportJob.params,
           certificateCount: portalExportJob.certificateCount,
           expiresAt: portalExportJob.expiresAt,
@@ -133,13 +141,35 @@ export const portalRecipes = {
 
     if (!exportRow) return;
 
-    const [authOrganization] = await db
-      .select({ name: organization.name })
-      .from(organization)
-      .where(eq(organization.id, exportRow.authOrganizationId))
-      .limit(1);
+    const { customerId, customerGroupId } = exportRow;
+    const target =
+      customerId !== null
+        ? { customerId }
+        : customerGroupId !== null
+          ? { customerGroupId }
+          : null;
+    if (!target) return;
+    const targetName = await inOrg(exportRow.labOrganizationId, async (o) => {
+      if (customerId !== null) {
+        const [row] = await o
+          .select({ name: customer.name })
+          .from(customer)
+          .where(eq(customer.id, customerId))
+          .limit(1);
+        return row?.name;
+      }
+      const [row] = await o
+        .select({ name: customerGroup.name })
+        .from(customerGroup)
+        .where(eq(customerGroup.id, customerGroupId ?? -1))
+        .limit(1);
+      return row?.name;
+    });
 
-    const portalUserIds = await listMemberIds(exportRow.authOrganizationId);
+    const portalUserIds = await listPortalRecipientIds(
+      exportRow.labOrganizationId,
+      target,
+    );
 
     const timeZone = await getLabTimeZone(exportRow.labOrganizationId);
     const periodLabel = `${formatCalendarDate(exportRow.params.dateFrom, "date", { timeZone })} a ${formatCalendarDate(exportRow.params.dateTo, "date", { timeZone })}`;
@@ -152,7 +182,7 @@ export const portalRecipes = {
     for (const portalUserId of portalUserIds) {
       yield {
         recipientUserId: portalUserId,
-        organizationId: exportRow.authOrganizationId,
+        organizationId: exportRow.labOrganizationId,
         type: "AUDIT_PACK_READY",
         priority: "HIGH",
         title: "Pacote de auditoria disponível",
@@ -165,7 +195,7 @@ export const portalRecipes = {
         emailContext: {
           type: "auditPack",
           data: {
-            customerName: authOrganization?.name,
+            customerName: targetName,
             periodLabel,
             certificateCount: exportRow.certificateCount ?? 0,
             expiresAtLabel,
@@ -187,14 +217,17 @@ export const portalRecipes = {
       originalJob.customerId,
     );
 
-    if (!customerData?.authOrganizationId) return;
+    if (!customerData) return;
 
     const assetData = await getAssetDetails(
       originalJob.organizationId,
       originalJob.assetId,
     );
 
-    const portalUserIds = await listMemberIds(customerData.authOrganizationId);
+    const portalUserIds = await listPortalRecipientIds(
+      originalJob.organizationId,
+      { customerId: originalJob.customerId },
+    );
 
     const { actionUrl, portalUrl } = buildCertificateAmendedLinks({
       portalBaseUrl: getPortalBaseUrl(),
@@ -205,7 +238,7 @@ export const portalRecipes = {
     for (const portalUserId of portalUserIds) {
       yield {
         recipientUserId: portalUserId,
-        organizationId: customerData.authOrganizationId,
+        organizationId: originalJob.organizationId,
         type: "CERTIFICATE_AMENDED",
         priority: "HIGH",
         title: "Certificado de calibração retificado",

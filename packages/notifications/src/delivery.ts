@@ -7,6 +7,7 @@ import {
   notification,
   notificationPreference,
   member,
+  portalUser,
   user,
   organization,
   type NotificationType,
@@ -769,11 +770,26 @@ async function sendNotificationEmail(options: {
     return false;
   }
 
-  const [userData] = await db
+  const [actorData] = await db
     .select({ email: user.email, name: user.name })
     .from(user)
     .where(eq(user.id, recipientUserId))
     .limit(1);
+  const userData =
+    typeof actorData?.email === "string" &&
+    actorData.email.toLowerCase().endsWith(".invalid")
+      ? {
+          name: actorData.name,
+          email:
+            (
+              await db
+                .select({ email: portalUser.email })
+                .from(portalUser)
+                .where(eq(portalUser.id, recipientUserId))
+                .limit(1)
+            )[0]?.email ?? "",
+        }
+      : actorData;
 
   if (!userData?.email) {
     log.warn(`[Notifications] User ${recipientUserId} has no email`);
