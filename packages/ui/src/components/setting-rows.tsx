@@ -79,10 +79,12 @@ export function SettingRow({
   dimmed = false,
   nested = false,
   tone = "default",
+  inline = false,
   className,
   children,
 }: {
   id?: string;
+  inline?: boolean;
   label: ReactNode;
   help?: ReactNode;
   htmlFor?: string;
@@ -112,7 +114,14 @@ export function SettingRow({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col gap-3 @md/settings:flex-row @md/settings:items-center @md/settings:justify-between @md/settings:gap-6">
+      <div
+        className={cn(
+          "flex min-w-0 gap-3 @md/settings:gap-6",
+          inline
+            ? "flex-row items-center justify-between"
+            : "flex-col @md/settings:flex-row @md/settings:items-center @md/settings:justify-between",
+        )}
+      >
         <div
           className={cn("min-w-0 flex-1 space-y-0.5", dimmed && "opacity-64")}
         >

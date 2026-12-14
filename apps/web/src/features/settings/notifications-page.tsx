@@ -381,6 +381,7 @@ export function NotificationsSettingsPage() {
         >
           <SettingsCard>
             <SettingRow
+              inline
               id="global-email"
               htmlFor="global-email-switch"
               label={t`Receber notificações por email`}
@@ -395,6 +396,7 @@ export function NotificationsSettingsPage() {
               }
             />
             <SettingRow
+              inline
               id="self-notifications"
               htmlFor="self-notifications-switch"
               label={t`Notificar minhas próprias ações`}
