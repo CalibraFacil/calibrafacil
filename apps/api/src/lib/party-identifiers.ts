@@ -4,10 +4,12 @@ import type { PartyIdentifierInput } from "@calibra-facil/schemas";
 import {
   checkIdentifier,
   IDENTIFIER_SCHEME_KEYS,
+  IDENTIFIER_SCHEMES,
   identifierFromLegacyTaxId,
   type IdentifierCheck,
   type IdentifierSchemeKey,
 } from "@calibra-facil/shared/country";
+import { invalid } from "./domain-errors";
 import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 
 export type PartyOwner =
@@ -203,12 +205,35 @@ async function writeChecks(
     .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.id - b.id);
 }
 
+export function assertIdentifiersAccepted(
+  inputs: readonly PartyIdentifierInput[],
+): void {
+  const seen = new Set<string>();
+  for (const input of inputs) {
+    const check = checkIdentifier(input.scheme, input.value);
+    if (check.blocking) {
+      throw invalid(
+        "invalid_request",
+        check.state === "checksum_warning"
+          ? `O dígito verificador do ${IDENTIFIER_SCHEMES[input.scheme].localName} não confere`
+          : `Formato não reconhecido para ${IDENTIFIER_SCHEMES[input.scheme].localName}`,
+      );
+    }
+    const key = `${check.scheme}:${check.value}`;
+    if (seen.has(key)) {
+      throw invalid("invalid_request", "Este identificador já está na lista");
+    }
+    seen.add(key);
+  }
+}
+
 export function replacePartyIdentifiers(
   o: Writer,
   owner: PartyOwner,
   inputs: readonly PartyIdentifierInput[],
   createdBy: string | null,
 ): Promise<PartyIdentifierRecord[]> {
+  assertIdentifiersAccepted(inputs);
   return writeChecks(o, owner, checksFromInputs(inputs), createdBy);
 }
 

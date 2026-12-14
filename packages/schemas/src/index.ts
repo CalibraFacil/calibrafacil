@@ -1,10 +1,7 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
-import {
-  CountryCodeSchema,
-  PartyIdentifiersInputSchema,
-  type PostalAddressInput,
-} from "./parties";
+import type { PostalAddress } from "@calibra-facil/shared/country/types";
+import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
   ECCENTRICITY_INDICATOR_VARIANTS,
@@ -108,7 +105,7 @@ export const AddressSchema = z.object({
   subdivision: z.string().max(16).optional(),
   postalCode: z.string().max(16).optional(),
   addressLanguage: z.enum(["nl", "fr", "de"]).optional(),
-}) satisfies z.ZodType<Address & PostalAddressInput>;
+}) satisfies z.ZodType<Address & PostalAddress>;
 
 export const CertificateLanguageSchema = z.enum(CERTIFICATE_LANGUAGES);
 

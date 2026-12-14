@@ -18,6 +18,10 @@
       "types": "./src/job-transitions.ts",
       "default": "./src/job-transitions.ts"
     },
+    "./notification-types": {
+      "types": "./src/notification-types.ts",
+      "default": "./src/notification-types.ts"
+    },
     "./machines": {
       "types": "./src/machines/index.ts",
       "default": "./src/machines/index.ts"
