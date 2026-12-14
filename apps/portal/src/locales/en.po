@@ -901,6 +901,10 @@ msgstr "Totalizer capacity"
 msgid "Capacidade Máxima"
 msgstr "Maximum capacity"
 
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Carga mínima (Min)"
+msgstr "Minimum capacity (Min)"
+
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Carimbo do tempo"
 msgstr "Timestamp"
@@ -1098,6 +1102,10 @@ msgstr "Light"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe"
 msgstr "Class"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe de exatidão"
+msgstr "Accuracy class"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe de Exatidão"
@@ -1487,6 +1495,10 @@ msgstr "Scale division"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Divisão de Escala"
 msgstr "Scale division"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Divisão de verificação (e)"
+msgstr "Verification scale interval (e)"
 
 #: apps/portal/src/features/shell/portal-sidebar.tsx
 msgid "Documentação"
@@ -3105,6 +3117,10 @@ msgstr "Invoice number"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Canais"
 msgstr "Number of channels"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Número de divisões (n)"
+msgstr "Number of scale intervals (n)"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Memórias"

@@ -14,6 +14,21 @@ export const SPEC_CATALOG: Record<string, Record<string, SpecField>> = {
   "balanca-digital": {
     capacity: { type: "number", label: msg`Capacidade Máxima`, unit: "g" },
     resolution: { type: "number", label: msg`Resolução (d)`, unit: "g" },
+    accuracyClass: { type: "select", label: msg`Classe de exatidão` },
+    verificationScaleInterval: {
+      type: "number",
+      label: msg`Divisão de verificação (e)`,
+      unit: "g",
+    },
+    minimumCapacity: {
+      type: "number",
+      label: msg`Carga mínima (Min)`,
+      unit: "g",
+    },
+    verificationScaleIntervals: {
+      type: "number",
+      label: msg`Número de divisões (n)`,
+    },
     weighingRanges: { type: "weighing_ranges", label: msg`Faixas de pesagem` },
     portaria: { type: "text", label: msg`Portaria` },
     inmetroRegistration: {

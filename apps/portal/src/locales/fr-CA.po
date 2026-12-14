@@ -901,6 +901,10 @@ msgstr "Capacité du totalisateur"
 msgid "Capacidade Máxima"
 msgstr "Capacité maximale"
 
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Carga mínima (Min)"
+msgstr "Portée minimale (Min)"
+
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Carimbo do tempo"
 msgstr "Horodatage"
@@ -1098,6 +1102,10 @@ msgstr "Clair"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe"
 msgstr "Classe"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe de exatidão"
+msgstr "Classe de précision"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Classe de Exatidão"
@@ -1487,6 +1495,10 @@ msgstr "Échelon"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Divisão de Escala"
 msgstr "Échelon"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Divisão de verificação (e)"
+msgstr "Échelon de vérification (e)"
 
 #: apps/portal/src/features/shell/portal-sidebar.tsx
 msgid "Documentação"
@@ -3105,6 +3117,10 @@ msgstr "Numéro de la facture"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Canais"
 msgstr "Nombre de canaux"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Número de divisões (n)"
+msgstr "Nombre d’échelons (n)"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Número de Memórias"
