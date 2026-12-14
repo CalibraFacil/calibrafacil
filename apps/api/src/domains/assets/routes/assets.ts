@@ -54,6 +54,7 @@ import {
 } from "../asset-writes";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
+import { assertLinkableCatalogModel } from "../instrument-catalog";
 import { toRecord } from "@calibra-facil/shared/record";
 
 const CommandPaletteAssetSearchQuerySchema = z.object({
@@ -546,6 +547,7 @@ mount(assetsRouter, PREFIX, assetEndpoints.get, async (c, { params }) => {
         name: asset.name,
         manufacturer: asset.manufacturer,
         model: asset.model,
+        modelId: asset.modelId,
         serialNumber: asset.serialNumber,
         tag: asset.tag,
         status: asset.status,
@@ -672,6 +674,10 @@ mount(
           if (input.manufacturer !== undefined)
             updateData.manufacturer = input.manufacturer || null;
           if (input.model !== undefined) updateData.model = input.model || null;
+          if (input.modelId !== undefined) {
+            await assertLinkableCatalogModel(ctx.o, input.modelId);
+            updateData.modelId = input.modelId;
+          }
           if (input.serialNumber !== undefined)
             updateData.serialNumber = input.serialNumber;
           if (input.tag !== undefined) updateData.tag = input.tag;

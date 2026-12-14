@@ -306,6 +306,7 @@ export const CreateAssetSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   manufacturer: z.string().optional(),
   model: z.string().optional(),
+  modelId: z.string().min(1).max(200).nullable().optional(),
   serialNumber: z.string().min(1, uiText("Número de série é obrigatório")),
   tag: z.string().min(1, uiText("Tag é obrigatória")),
   status: AssetStatusSchema.optional().default("ACTIVE"),

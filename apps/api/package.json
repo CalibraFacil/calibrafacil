@@ -36,6 +36,7 @@
     "@calibra-facil/documents": "workspace:^",
     "@calibra-facil/email": "workspace:^",
     "@calibra-facil/email-sender": "workspace:^",
+    "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/interval-analysis": "workspace:^",
     "@calibra-facil/jobs-core": "workspace:^",
     "@calibra-facil/lab-email-domain": "workspace:^",

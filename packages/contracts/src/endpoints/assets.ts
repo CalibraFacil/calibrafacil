@@ -51,6 +51,7 @@ export const assetsListResponseSchema = z.object({
 export type AssetsListResponse = z.infer<typeof assetsListResponseSchema>;
 
 export const assetDetailSchema = assetSchema.extend({
+  modelId: z.string().nullable().optional(),
   installedAt: nullableString,
   regulatedInterval: jsonRecordSchema.nullable(),
   nextLegalVerificationDate: nullableString,

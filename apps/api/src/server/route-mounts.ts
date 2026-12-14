@@ -33,6 +33,7 @@ import {
 import {
   assetTypesRouter,
   assetsRouter,
+  instrumentCatalogRouter,
   legalMetrologyRegulationsRouter,
 } from "../domains/assets/routes";
 import {
@@ -142,6 +143,7 @@ export function mountApiRoutes(
     .route("/api/assets", assetsRouter)
     .route("/api/asset-types", assetTypesRouter)
     .route("/api/legal-metrology-regulations", legalMetrologyRegulationsRouter)
+    .route("/api/instrument-catalog", instrumentCatalogRouter)
     .route("/api/methods", methodsRouter)
     .route("/api/services", servicesRouter)
     .route("/api/materials", materialsRouter)
