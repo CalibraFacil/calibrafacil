@@ -16,6 +16,27 @@ instance, what applies to your integration is the version installed there. Newes
 
 Error messages (`error.message`) are in Portuguese. Branch on `error.code`.
 
+## 2026-12-13 (v0.6.0): dates without a time are days, in the laboratory's zone
+
+The laboratory now has its own time zone
+([Time zone](../../plataforma/organizacao-e-membros.mdx#time-zone)), and dates without a time are
+stored as days.
+
+- **`requestedDueDate`** (`POST /requests` and `PATCH /requests/{id}`) accepts a day
+  (`"2026-10-15"`), which was refused with 400 before, as well as an ISO 8601 instant. An instant
+  is read as the day it falls on in the laboratory's zone. The response returns the stored day as
+  UTC midnight (`"2026-10-15T00:00:00.000Z"`), no longer the instant sent.
+- **`lastCalibrationDate`** (`PUT /assets/{id}`): an instant is read in the laboratory's zone, no
+  longer in Brasília time.
+- **`installedAt`** (`PUT /assets/{id}`) is now a day: an instant is read as the day it falls on in
+  the laboratory's zone, and the response returns that day's UTC midnight.
+- **Consolidated reports** (`GET /reports/consolidated/executive-overview` and
+  `GET /reports/consolidated/comparison`): the period, the cutoffs and what is overdue count days
+  in the laboratory's zone.
+
+For a laboratory in `America/Sao_Paulo`, the default, the stored days are the same as before. Send
+dates without a time as days (`YYYY-MM-DD`) and read the response by its date part.
+
 ## 2026-11-08 (v0.5.0): `POST /jobs` returns refusals with the right code
 
 Some calibration-creation refusals used to be recognized by their message text, and answered

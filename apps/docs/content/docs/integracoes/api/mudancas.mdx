@@ -15,6 +15,27 @@ versões e as notas completas estão no
 a sua instância, o que vale para a sua integração é a versão instalada nela. A entrada mais
 recente vem primeiro.
 
+## 2026-12-13 (v0.6.0): datas sem hora são dias, no fuso do laboratório
+
+O laboratório passou a ter um fuso horário próprio
+([Fuso horário](../../plataforma/organizacao-e-membros.mdx#fuso-horário)), e as datas sem hora
+passaram a ser gravadas como dias.
+
+- **`requestedDueDate`** (`POST /requests` e `PATCH /requests/{id}`) aceita um dia
+  (`"2026-10-15"`), que antes era recusado com 400, além de um instante ISO 8601. Um instante é
+  lido como o dia que ele é no fuso do laboratório. A resposta devolve o dia gravado como
+  meia-noite UTC (`"2026-10-15T00:00:00.000Z"`), e não mais o instante enviado.
+- **`lastCalibrationDate`** (`PUT /assets/{id}`): um instante é lido no fuso do laboratório, e
+  não mais no horário de Brasília.
+- **`installedAt`** (`PUT /assets/{id}`) passou a ser um dia: um instante é lido como o dia que
+  ele é no fuso do laboratório, e a resposta devolve a meia-noite UTC desse dia.
+- **Relatórios consolidados** (`GET /reports/consolidated/executive-overview` e
+  `GET /reports/consolidated/comparison`): o período, os cortes e o que está vencido contam os dias
+  no fuso do laboratório.
+
+Num laboratório em `America/Sao_Paulo`, o padrão, os dias gravados são os mesmos de antes. Envie
+datas sem hora como dias (`AAAA-MM-DD`) e leia a resposta pela parte da data.
+
 ## 2026-11-08 (v0.5.0): `POST /jobs` devolve a recusa com o código certo
 
 Antes, algumas recusas da criação de calibração, que a API reconhecia pelo texto da mensagem,
