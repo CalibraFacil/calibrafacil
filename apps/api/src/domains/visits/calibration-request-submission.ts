@@ -15,6 +15,7 @@ export async function submitCalibrationRequest(
     assetIds: number[];
     observations: string | undefined;
     requestedDueDate: Date | null;
+    channel: NonNullable<NewCalibrationRequest["channel"]>;
     fields?: Partial<NewCalibrationRequest>;
   },
 ) {
@@ -28,6 +29,7 @@ export async function submitCalibrationRequest(
       authOrganizationId: params.authOrganizationId,
       observations: params.observations || null,
       requestedDueDate: params.requestedDueDate,
+      channel: params.channel,
       submittedBy: ctx.actor.userId,
     })
     .returning();
@@ -46,6 +48,7 @@ export async function submitCalibrationRequest(
     changes: {
       initial: {
         assetIds: params.assetIds,
+        channel: params.channel,
         observations: params.observations || null,
         requestedDueDate: params.requestedDueDate?.toISOString() ?? null,
       },

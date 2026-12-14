@@ -2,7 +2,9 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   ApproveCalibrationRequestSchema,
+  CalibrationRequestChannelSchema,
   ConvertCalibrationRequestSchema,
+  LabCreateCalibrationRequestSchema,
   ListCalibrationRequestsQuerySchema,
   RejectCalibrationRequestSchema,
   ReviewCalibrationRequestSchema,
@@ -22,6 +24,7 @@ export type CalibrationRequestStatus = z.infer<
 const calibrationRequestListItemSchema = z.object({
   id: z.number(),
   status: calibrationRequestStatusSchema,
+  channel: CalibrationRequestChannelSchema,
   observations: nullableString,
   requestedDueDate: nullableString,
   submittedAt: z.string(),
@@ -68,6 +71,7 @@ export type CalibrationRequestItem = z.infer<
 export const calibrationRequestDetailSchema = z.object({
   id: z.number(),
   status: calibrationRequestStatusSchema,
+  channel: CalibrationRequestChannelSchema,
   observations: nullableString,
   internalNotes: nullableString,
   requestedDueDate: nullableString,
@@ -100,6 +104,11 @@ export type CalibrationRequestDetail = z.infer<
 
 const successSchema = z.object({ success: z.literal(true) });
 
+export const calibrationRequestCreateResponseSchema = z.object({
+  id: z.number(),
+  status: calibrationRequestStatusSchema,
+});
+
 const convertResponseSchema = z.object({
   success: z.literal(true),
   jobs: z.array(
@@ -124,6 +133,17 @@ export const calibrationRequestEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
+  }),
+  create: endpoint({
+    method: "post",
+    path: "/api/calibration-requests",
+    body: LabCreateCalibrationRequestSchema,
+    response: calibrationRequestCreateResponseSchema,
+    status: 201,
+    failure: uiText("Erro ao registrar solicitação"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { request: ["create"] },
   }),
   get: endpoint({
     method: "get",

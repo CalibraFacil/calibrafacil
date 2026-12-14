@@ -169,6 +169,7 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
           assetIds,
           observations: input.observations,
           requestedDueDate,
+          channel: "api",
         });
 
         if (externalId) {

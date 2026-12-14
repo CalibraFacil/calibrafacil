@@ -143,7 +143,7 @@ const operator = ac.newRole({
   ...memberAc.statements,
 
   calibration: ["create", "read", "assign_technician", "execute", "submit"],
-  request: ["read", "update", "convert"],
+  request: ["create", "read", "update", "convert"],
   template: ["read"],
   standard: ["read"],
   equipment: ["create", "read", "update", "delete"],

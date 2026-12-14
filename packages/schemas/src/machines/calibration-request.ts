@@ -27,6 +27,22 @@ export const CALIBRATION_REQUEST_STATUS = defineStatusVocabulary(
   },
 );
 
+export const CALIBRATION_REQUEST_CHANNELS = [
+  "portal",
+  "phone",
+  "email",
+  "api",
+] as const;
+export type CalibrationRequestChannel =
+  (typeof CALIBRATION_REQUEST_CHANNELS)[number];
+
+export const LAB_CALIBRATION_REQUEST_CHANNELS = [
+  "phone",
+  "email",
+] as const satisfies readonly CalibrationRequestChannel[];
+export type LabCalibrationRequestChannel =
+  (typeof LAB_CALIBRATION_REQUEST_CHANNELS)[number];
+
 export const OPEN_CALIBRATION_REQUEST_STATUSES = [
   "PENDING",
   "UNDER_REVIEW",

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { calendarDate } from "../calendar-date";
 import type {
+  CalibrationRequestChannel,
   CalibrationRequestStatus,
   VisitRescheduleRequestStatus,
   VisitStatus,
@@ -38,6 +39,10 @@ export const calibrationRequest = pgTable(
     status: text("status")
       .$type<CalibrationRequestStatus>()
       .default("PENDING")
+      .notNull(),
+    channel: text("channel")
+      .$type<CalibrationRequestChannel>()
+      .default("portal")
       .notNull(),
     observations: text("observations"),
     internalNotes: text("internal_notes"),

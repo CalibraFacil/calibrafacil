@@ -246,6 +246,10 @@ ALTER TABLE organization
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_currency_iso;
 ALTER TABLE organization
   ADD CONSTRAINT organization_currency_iso CHECK (currency ~ '^[A-Z]{3}$');
+ALTER TABLE calibration_request DROP CONSTRAINT IF EXISTS calibration_request_channel_check;
+ALTER TABLE calibration_request
+  ADD CONSTRAINT calibration_request_channel_check
+  CHECK (channel IN ('portal', 'phone', 'email', 'api'));
 ALTER TABLE service_order DROP CONSTRAINT IF EXISTS service_order_currency_iso;
 ALTER TABLE service_order
   ADD CONSTRAINT service_order_currency_iso CHECK (currency ~ '^[A-Z]{3}$');
