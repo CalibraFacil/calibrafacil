@@ -35,6 +35,8 @@ import type {
   PortalFleetAsset,
   PortalFleetAssetsResponse,
   PortalIntervalInsight,
+  PortalAccessesResponse,
+  PortalInvitationSummary,
   PortalOrganizationsResponse,
   PortalUnitsResponse,
   PortalUnitsSummaryResponse,
@@ -52,6 +54,31 @@ export function buildPortalBranding(
   overrides: Partial<PortalBrandingResponse> = {},
 ): PortalBrandingResponse {
   return { name: "Laboratório Exemplo", logo: null, ...overrides };
+}
+
+export function buildPortalAccesses(): PortalAccessesResponse {
+  return [
+    {
+      id: 1,
+      name: "Indústria Exemplo Ltda",
+      kind: "unit",
+      labOrganizationId: "lab-1",
+      labName: "Laboratório Exemplo",
+      labLogo: null,
+      labTimeZone: "America/Sao_Paulo",
+      active: true,
+    },
+  ];
+}
+
+export function buildPortalInvitationSummary(): PortalInvitationSummary {
+  return {
+    id: "inv-1",
+    status: "pending",
+    targetName: "Indústria Exemplo Ltda",
+    labName: "Laboratório Exemplo",
+    expiresAt: "2030-01-01T00:00:00.000Z",
+  };
 }
 
 export function buildPortalOrganizations(): PortalOrganizationsResponse {

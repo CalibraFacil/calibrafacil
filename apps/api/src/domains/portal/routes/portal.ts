@@ -12,7 +12,13 @@ import {
   type AuthVariables,
 } from "../../../middleware/permission";
 import { type R2Env } from "../../../lib/storage";
-import { listPortalClientOrganizations } from "../portal-customer-scope";
+import {
+  listPortalAccesses,
+  resolveActivePortalAccess,
+  setPortalSessionAccess,
+} from "../../../lib/portal-access";
+import { forbidden } from "../../../lib/domain-errors";
+import { refreshPortalSessionCookie } from "../portal-session-cookie";
 import { orgDb } from "../../../lib/org-db";
 import { portalAssetsRouter } from "./portal-assets";
 import { portalAuditPacksRouter } from "./portal-audit-packs";
@@ -57,14 +63,78 @@ mount(
   [requirePortalAuth],
   async (c) => {
     const session = c.get("session");
-    const portalLabScope = await requirePortalLabScope(c);
-
-    const clientOrganizations = await listPortalClientOrganizations({
-      userId: session.user.id,
-      labScope: portalLabScope,
+    const accesses = await listPortalAccesses({
+      portalUserId: session.user.id,
+      labScope: await requirePortalLabScope(c),
     });
 
-    return clientOrganizations;
+    return accesses.map((access) => ({
+      id: String(access.id),
+      name: access.name,
+      slug: `access-${access.id}`,
+      logo: access.labLogo,
+      type: "CLIENT",
+      createdAt: access.createdAt.toISOString(),
+      memberRole: "client_user",
+      kind: access.kind,
+      labTimeZone: access.labTimeZone,
+    }));
+  },
+);
+
+mount(
+  portalRouter,
+  PREFIX,
+  portalShellEndpoints.accesses,
+  [requirePortalAuth],
+  async (c) => {
+    const session = c.get("session");
+    const accesses = await listPortalAccesses({
+      portalUserId: session.user.id,
+      labScope: await requirePortalLabScope(c),
+    });
+    const active = await resolveActivePortalAccess({
+      portalUserId: session.user.id,
+      preferredAccessId: session.session.activeAccessId ?? null,
+      labScope: null,
+    });
+
+    return accesses.map((access) => ({
+      id: access.id,
+      name: access.name,
+      kind: access.kind,
+      labOrganizationId: access.labOrganizationId,
+      labName: access.labName,
+      labLogo: access.labLogo,
+      labTimeZone: access.labTimeZone,
+      active: access.id === active?.id,
+    }));
+  },
+);
+
+mount(
+  portalRouter,
+  PREFIX,
+  portalShellEndpoints.setActiveAccess,
+  [requirePortalAuth],
+  async (c, { body }) => {
+    const session = c.get("session");
+    const access = await resolveActivePortalAccess({
+      portalUserId: session.user.id,
+      preferredAccessId: body.accessId,
+      labScope: null,
+    });
+    if (!access || access.id !== body.accessId) {
+      throw forbidden(
+        "portal_access_required",
+        "Esta conta não tem acesso a este cliente.",
+      );
+    }
+
+    await setPortalSessionAccess(session.session.id, access.id);
+    await refreshPortalSessionCookie(c);
+
+    return { activeAccessId: access.id };
   },
 );
 

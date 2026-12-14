@@ -4,6 +4,8 @@ import { db } from "@calibra-facil/db";
 import {
   member,
   organization,
+  customerPortalAccess,
+  portalUser,
   portalVerification,
   session as authSession,
   user,
@@ -123,4 +125,41 @@ export async function sessionRowFor(userId: string) {
     .from(authSession)
     .where(eq(authSession.userId, userId));
   return row;
+}
+
+export async function seedPortalUser(id: string, email: string) {
+  await db.insert(portalUser).values({
+    id,
+    name: `Portal ${id}`,
+    email: email.toLowerCase(),
+    emailVerified: true,
+  });
+  await db.insert(user).values({
+    id,
+    name: `Portal ${id}`,
+    email: `${id}@portal-actor.invalid`,
+    emailVerified: true,
+  });
+  return { id, email: email.toLowerCase() };
+}
+
+export async function seedPortalAccess(params: {
+  labOrganizationId: string;
+  portalUserId: string;
+  customerId?: number;
+  customerGroupId?: number;
+}) {
+  const [row] = await db
+    .insert(customerPortalAccess)
+    .values({
+      labOrganizationId: params.labOrganizationId,
+      portalUserId: params.portalUserId,
+      customerId: params.customerId ?? null,
+      customerGroupId: params.customerGroupId ?? null,
+      status: "active",
+      acceptedAt: NOW,
+    })
+    .returning({ id: customerPortalAccess.id });
+  if (!row) throw new Error("seedPortalAccess: no row");
+  return row.id;
 }

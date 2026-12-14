@@ -37,6 +37,37 @@ export type PortalOrganizationsResponse = z.infer<
   typeof portalOrganizationsResponseSchema
 >;
 
+export const portalAccessesResponseSchema = z.array(
+  z.object({
+    id: z.number(),
+    name: z.string(),
+    kind: z.enum(["unit", "group"]),
+    labOrganizationId: z.string(),
+    labName: z.string(),
+    labLogo: nullableString,
+    labTimeZone: z.string(),
+    active: z.boolean(),
+  }),
+);
+export type PortalAccessesResponse = z.infer<
+  typeof portalAccessesResponseSchema
+>;
+
+export const portalSetActiveAccessRequestSchema = z.object({
+  accessId: z.number().int().positive(),
+});
+
+export const portalInvitationSummarySchema = z.object({
+  id: z.string(),
+  status: z.enum(["pending", "accepted", "cancelled", "expired"]),
+  targetName: z.string(),
+  labName: z.string(),
+  expiresAt: z.string(),
+});
+export type PortalInvitationSummary = z.infer<
+  typeof portalInvitationSummarySchema
+>;
+
 export const portalUnitsResponseSchema = z.object({
   mode: portalScopeModeSchema.optional(),
   units: z.array(z.object({ id: z.number(), name: z.string() })),

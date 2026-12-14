@@ -15,7 +15,10 @@ import {
   portalFleetAssetsResponseSchema,
   portalIntervalInsightSchema,
   portalIntervalUpdateResponseSchema,
+  portalAccessesResponseSchema,
+  portalInvitationSummarySchema,
   portalOrganizationsResponseSchema,
+  portalSetActiveAccessRequestSchema,
   portalUnitsResponseSchema,
   portalUnitsSummaryResponseSchema,
 } from "../portal-fleet";
@@ -115,6 +118,42 @@ export const portalShellEndpoints = {
     path: "/api/portal/organizations",
     response: portalOrganizationsResponseSchema,
     failure: uiText("Falha ao carregar as organizações"),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+  accesses: endpoint({
+    method: "get",
+    path: "/api/portal/accesses",
+    response: portalAccessesResponseSchema,
+    failure: uiText("Falha ao carregar os acessos"),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+  setActiveAccess: endpoint({
+    method: "post",
+    path: "/api/portal/accesses/active",
+    body: portalSetActiveAccessRequestSchema,
+    response: z.object({ activeAccessId: z.number() }),
+    failure: uiText("Falha ao trocar de cliente"),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+} as const satisfies EndpointGroup;
+
+export const portalInvitationEndpoints = {
+  get: endpoint({
+    method: "get",
+    path: "/api/portal/invitations/:id",
+    response: portalInvitationSummarySchema,
+    failure: uiText("Falha ao carregar o convite"),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+  accept: endpoint({
+    method: "post",
+    path: "/api/portal/invitations/:id/accept",
+    response: z.object({ accessId: z.number() }),
+    failure: uiText("Falha ao aceitar o convite"),
     policy: "cloud-only",
     desktopLabel: PORTAL_DESKTOP_LABEL,
   }),

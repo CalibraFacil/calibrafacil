@@ -112,6 +112,35 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "Operator CLI only (portal-identity:report): runs the portal identity migration across every laboratory on the owner connection inside a transaction it always rolls back, to report the counts before an upgrade. No route reaches it.",
   },
   {
+    category: "auth-session",
+    file: "apps/api/src/lib/portal-access.ts",
+    tables: ["customer_portal_access", "customer", "customer_group"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): a signed-in portal user's own access rows, by portal_user_id, across every laboratory that gave them access; the row chosen then names the laboratory every later statement is scoped to.",
+  },
+  {
+    category: "auth-session",
+    file: "packages/auth/src/portal-identity.ts",
+    tables: [
+      "portal_invitation",
+      "customer_portal_access",
+      "customer",
+      "customer_group",
+    ],
+    kinds: ["select"],
+    reason:
+      "System path (getSystemDb): before anyone is signed in, the portal sign-in gate looks up the address's pending invitation or active accesses (which name the laboratories whose portal the link must point at), and a new session's default access by portal_user_id.",
+  },
+  {
+    category: "public-token",
+    file: "apps/api/src/domains/portal/portal-invitations.ts",
+    tables: ["portal_invitation", "customer", "customer_group"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): the invitation page reads one invitation by its unguessable id before anyone is signed in; the row names the laboratory, and the acceptance then runs in orgDb(that laboratory).",
+  },
+  {
     category: "cron-queue",
     file: "apps/api/src/domains/org/records-purge.ts",
     tables: ["customer"],

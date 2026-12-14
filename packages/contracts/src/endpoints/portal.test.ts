@@ -21,6 +21,13 @@ const responses: Array<[EndpointDef, unknown]> = [
     PORTAL_ENDPOINT_GROUPS.shell.organizations,
     fixtures.buildPortalOrganizations(),
   ],
+  [PORTAL_ENDPOINT_GROUPS.shell.accesses, fixtures.buildPortalAccesses()],
+  [PORTAL_ENDPOINT_GROUPS.shell.setActiveAccess, { activeAccessId: 1 }],
+  [
+    PORTAL_ENDPOINT_GROUPS.invitations.get,
+    fixtures.buildPortalInvitationSummary(),
+  ],
+  [PORTAL_ENDPOINT_GROUPS.invitations.accept, { accessId: 1 }],
   [dashboard.overview, buildPortalOverview()],
   [dashboard.units, fixtures.buildPortalUnits()],
   [dashboard.unitsSummary, fixtures.buildPortalUnitsSummary()],

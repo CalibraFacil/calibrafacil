@@ -65,6 +65,7 @@ import {
   webhooksRouter,
 } from "../domains/notifications/routes";
 import {
+  portalInvitationsRouter,
   portalNotificationsRouter,
   portalRequestsRouter,
   portalVisitsRouter,
@@ -136,6 +137,7 @@ export function mountApiRoutes(
     .route("/api/customer-groups", customerGroupsRouter)
     .route("/api/invitations", invitationsRouter)
     .route("/api/lab-setup", labSetupRouter)
+    .route("/api/portal/invitations", portalInvitationsRouter)
     .route("/api/portal", portalRouter)
     .route("/api/portal/notifications", portalNotificationsRouter)
     .route("/api/portal/requests", portalRequestsRouter)
