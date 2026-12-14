@@ -231,7 +231,7 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 ### From 0.5.x to 0.6.0
 
-Take a backup first. The API's start-up applies migrations 0143 to 0159 and the
+Take a backup first. The API's start-up applies migrations 0143 to 0166 and the
 `country_and_identifiers` data migration by itself. None needs a manual step; 0149 rewrites columns in
 21 tables and is the only one that holds a table for more than an instant.
 

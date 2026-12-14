@@ -36,6 +36,10 @@ msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
 msgstr "La clasificación tributaria tiene 6 dígitos (p. ej.: 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A conta de um cliente só recebe acesso ao portal."
+msgstr "Una cuenta de cliente solo recibe acceso al portal."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A data de execução não pode estar no futuro"
 msgstr "La fecha de ejecución no puede estar en el futuro"
 
@@ -2828,6 +2832,10 @@ msgid "Muitas tentativas. Solicite um novo código e tente novamente."
 msgstr "Demasiados intentos. Solicite un nuevo código e intente de nuevo."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
+msgstr "No se puede eliminar ni degradar al último miembro capaz de aprobar calibraciones."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não exportado"
 msgstr "No exportado"
 
@@ -3040,6 +3048,10 @@ msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua 
 msgstr "El IBS y la CBS entran en la guía única del Simples. El total de la nota sigue igual al valor cobrado. Es el caso de la mayoría de los laboratorios pequeños."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O identificador não muda enquanto o laboratório usa login único."
+msgstr "El identificador no cambia mientras el laboratorio usa inicio de sesión único."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "o indicador da operação para o local do serviço, nos códigos fiscais do serviço"
 msgstr "el indicador de la operación para el lugar del servicio, en los códigos fiscales del servicio"
 
@@ -3050,10 +3062,6 @@ msgstr "El indicador de la operación tiene 6 dígitos (p. ej.: 050101)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O indicador da operação tem 6 dígitos (ex.: 050102)"
 msgstr "El indicador de la operación tiene 6 dígitos (p. ej.: 050102)"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O identificador não muda enquanto o laboratório usa login único."
-msgstr "El identificador no cambia mientras el laboratorio usa inicio de sesión único."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"
@@ -3814,59 +3822,3 @@ msgstr "σ_pt debe ser mayor que cero"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "σ_pt é obrigatório para escores z/z′"
 msgstr "σ_pt es obligatorio para puntajes z/z′"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A acreditação do laboratório não está ativa nas configurações."
-msgstr "La acreditación del laboratorio no está activa en la configuración."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A conta de um cliente só recebe acesso ao portal."
-msgstr "Una cuenta de cliente solo recibe acceso al portal."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A data de emissão está fora da vigência da acreditação do laboratório."
-msgstr "La fecha de emisión está fuera de la vigencia de la acreditación del laboratorio."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-msgstr "La emisión fue liberada con justificación de desvío del alcance acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-msgstr "La incertidumbre expandida informada es menor que la CMC del alcance acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-msgstr "La sucursal no tiene líneas de alcance acreditado (CMC) registradas; no se pudo verificar el alcance."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao alterar o modo da guarda de escopo"
-msgstr "No se pudo cambiar el modo de la protección de alcance"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-msgstr "Hay un punto calibrado fuera del alcance de acreditación (rango o magnitud sin línea de alcance)."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
-msgstr "No se puede eliminar ni degradar al último miembro capaz de aprobar calibraciones."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
-msgstr "Ningún punto se pudo comparar con el alcance de acreditación."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O escopo acreditado não foi avaliado para este job."
-msgstr "El alcance de acreditación no se evaluó para este trabajo."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O método não está no escopo acreditado."
-msgstr "El método no está en el alcance de acreditación."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "El organismo o el número de acreditación no está completado en la configuración del laboratorio."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-msgstr "Parte de los puntos no se pudo comparar con el alcance de acreditación (unidad incompatible con la CMC o punto sin incertidumbre)."
