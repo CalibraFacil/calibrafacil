@@ -440,6 +440,13 @@ const DANFSE_XML = [
   "</infDPS></DPS></infNFSe></NFSe>",
 ].join("");
 
+const IBSCBS_CHECK = {
+  requiredFrom: "2027-01-01",
+  gapsAtLab: [],
+  gapsOnSite: [],
+  addsToTotal: false,
+};
+
 const responses = {
   settings: contracts.nfseEndpoints.getSettings.response.parse(SETTINGS),
   serviceCodes:
@@ -456,17 +463,13 @@ const responses = {
     environment: "restricted_production",
     noteCount: 1,
     blockers: [],
-    ibsCbs: {
-      requiredFrom: "2027-01-01",
-      gapsAtLab: [],
-      gapsOnSite: [],
-      addsToTotal: false,
-    },
+    ibsCbs: IBSCBS_CHECK,
   }),
   linesHeld: contracts.nfseEndpoints.checkIssue.response.parse({
     canIssue: false,
     environment: "production",
     noteCount: 0,
+    ibsCbs: IBSCBS_CHECK,
     blockers: [
       {
         code: "nothing_to_invoice",
@@ -479,6 +482,7 @@ const responses = {
     canIssue: false,
     environment: "restricted_production",
     noteCount: 0,
+    ibsCbs: IBSCBS_CHECK,
     blockers: [
       {
         code: "certificate_missing",
@@ -962,7 +966,7 @@ const SHOTS = [
         .first()
         .click();
       const dialog = await openDialog(page);
-      const fields = dialog.locator("fieldset").last();
+      const fields = dialog.locator("[data-slot='service-ibs-cbs']");
       await fields.waitFor();
       return fields;
     },
