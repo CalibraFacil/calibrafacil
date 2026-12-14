@@ -2624,10 +2624,12 @@ msgid "Mensurando é obrigatório"
 msgstr "Le mesurande est obligatoire"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
-msgstr "Devise invalide. Utilisez un code ISO 4217, comme BRL ou CAD"
 msgid "Microempresa municipal"
 msgstr "Microentreprise municipale"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
+msgstr "Devise invalide. Utilisez un code ISO 4217, comme BRL ou CAD"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Motivo da rejeição é obrigatório"
