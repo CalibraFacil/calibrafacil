@@ -305,8 +305,15 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
     );
   });
 
-  it("is what approving the same job freezes today", () => {
+  it("is what approving the same job freezes today, but for the layout version", () => {
     const today = freeze({ ...goldenJob(), signatory: stored.job.signatory });
-    expect(certificateInputSha256(today)).toBe(certificateInputSha256(stored));
+    expect(stored.layout.version).toBe("1.1.0");
+    expect(today.layout.version).toBe("1.2.0");
+    expect(
+      certificateInputSha256({
+        ...today,
+        layout: { ...today.layout, version: stored.layout.version },
+      }),
+    ).toBe(certificateInputSha256(stored));
   });
 });
