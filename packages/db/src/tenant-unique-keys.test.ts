@@ -23,6 +23,36 @@ const GLOBAL_UNIQUE_KEYS: Readonly<Record<string, string>> = {
     "Opaque gen_random_uuid() used in client and portal URLs; never derived from a per-lab sequence.",
   "service_order(public_id)":
     "Opaque gen_random_uuid() used in portal URLs; never derived from a per-lab sequence.",
+  "calibration_job(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "calibration_method(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "calibration_request(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "calibration_visit(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "commercial_agreement(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "control_chart(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "corrective_action(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "customer(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "customer_group(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "material(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "non_conformance(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "personnel_competence(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "proficiency_test(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "reference_standard(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
+  "service(public_id)":
+    "Opaque gen_random_uuid() used in lab-app URLs; never derived from a per-lab sequence.",
   "calibration_job(verification_token)":
     "Random public certificate verification token: a secret, resolved without knowing the lab.",
   "oot_notification(ack_token)":

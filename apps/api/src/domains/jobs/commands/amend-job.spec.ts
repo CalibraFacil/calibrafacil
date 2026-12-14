@@ -12,6 +12,7 @@ import type { JobRow } from "./job-actor";
 const NOT_CARRIED: Record<string, string> = {
   id: "identity of the new row",
   jobId: "the amendment gets its own certificate number",
+  publicId: "the amendment is its own record with its own URL",
   certificateName: "the amendment gets its own certificate number",
   certificateNumberingSnapshot: "numbering of the new certificate number",
   organizationId: "set explicitly from the original",

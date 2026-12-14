@@ -11,17 +11,6 @@ export function methodRouteId(method: {
   return `${slugifyRouteIdentifier(method.name)}-v${method.version}`;
 }
 
-export function standardRouteId(standard: {
-  id: string | number;
-  name: string;
-}): string {
-  return `${slugifyRouteIdentifier(standard.name)}-${standard.id}`;
-}
-
-export function assetRouteId(asset: { tag: string }): string {
-  return slugifyRouteIdentifier(asset.tag);
-}
-
 export function clientRouteId(client: {
   name: string;
   taxId?: string | null;
