@@ -23,6 +23,7 @@
     "./stage-tracker": "./src/components/stage-tracker.tsx",
     "./stage-tabs": "./src/components/stage-tabs.tsx",
     "./record-timeline": "./src/components/record-timeline.tsx",
+    "./record-comment-composer": "./src/components/record-comment-composer.tsx",
     "./peek": "./src/components/peek.tsx",
     "./split-view": "./src/components/split-view.tsx",
     "./action-panel": "./src/components/action-panel.tsx",

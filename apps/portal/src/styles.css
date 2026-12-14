@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@calibra-facil/ui/tokens.css";
-@source not "../../../packages/ui/src/components/{accordion,action-panel,alert-dialog,autocomplete,checkbox-group,combobox,command,context-menu,data-plate,data-table-faceted-filter,data-table-view-options,date-picker,drawer,field,fieldset,focus-shell,form,form-section,group,meter,number-field,pagination,peek,preview-card,progress,radio-group,readout,revision-stamp,slider,split-view,stage-tabs,toggle,toggle-group,toolbar}.tsx";
+@source not "../../../packages/ui/src/components/{accordion,action-panel,alert-dialog,autocomplete,checkbox-group,combobox,command,context-menu,data-plate,data-table-faceted-filter,data-table-view-options,date-picker,drawer,field,fieldset,focus-shell,form,form-section,group,meter,number-field,pagination,peek,preview-card,progress,radio-group,readout,record-comment-composer,revision-stamp,slider,split-view,stage-tabs,toggle,toggle-group,toolbar}.tsx";
 @source not "../../../packages/ui/src/components/record-styles.ts";
 @source not "../../../packages/ui/src/**/*.test.{ts,tsx}";
 @source not "./**/*.test.{ts,tsx}";

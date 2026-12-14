@@ -4,8 +4,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 
+import { RecordCommentComposer } from "./record-comment-composer";
 import {
-  RecordCommentComposer,
   RecordTimeline,
   type TimelineEntry,
   type TimelineEvent,

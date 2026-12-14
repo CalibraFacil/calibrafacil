@@ -25,8 +25,8 @@ import { Button } from '@calibra-facil/ui/button'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
+import { RecordCommentComposer } from '@calibra-facil/ui/record-comment-composer'
 import {
-  RecordCommentComposer,
   RecordTimeline,
   type TimelineEntry,
 } from '@calibra-facil/ui/record-timeline'

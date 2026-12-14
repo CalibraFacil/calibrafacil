@@ -5,8 +5,8 @@ import type { ReactNode } from 'react'
 import type { RecordComment } from '@calibra-facil/contracts'
 import type { RecordCommentType } from '@calibra-facil/shared/record-comments'
 import { Button } from '@calibra-facil/ui/button'
+import { RecordCommentComposer } from '@calibra-facil/ui/record-comment-composer'
 import {
-  RecordCommentComposer,
   RecordTimeline,
   type TimelineComment,
   type TimelineEntry,
