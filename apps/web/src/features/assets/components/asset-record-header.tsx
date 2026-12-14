@@ -13,7 +13,6 @@ import type { LucideIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { formatInstant, formatLocale } from '@calibra-facil/shared/format'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import {
   CalibrationIcon,
@@ -38,7 +37,7 @@ import {
   type AssetCommandId,
 } from '@/features/assets/record-model'
 import type { AssetDetail } from '@/features/assets/types'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 
 const NO_ACTIONS: ReadonlyArray<ActionPanelAction> = []
 
@@ -85,10 +84,7 @@ export function AssetRecordHeader({
   extraActions?: ReadonlyArray<ActionPanelAction>
 }) {
   const navigate = useNavigate()
-  const customerRouteId = clientRouteId({
-    name: asset.customerName,
-    taxId: asset.customerTaxId,
-  })
+  const customerRouteId = asset.customerPublicId
   const prefill = prefillOf(asset)
 
   const run = (id: AssetCommandId) => {
@@ -239,7 +235,11 @@ export function AssetNextActionCard({
   asset: AssetDetail
   primary: AssetCommand | null
   secondary: ReadonlyArray<AssetCommand>
-  openCalibration?: { jobId: string; statusLabel: string } | null
+  openCalibration?: {
+    jobId: string
+    publicId: string
+    statusLabel: string
+  } | null
 }) {
   const calibration = buildAssetCalibrationStatus(asset)
   if (openCalibration && calibration.level !== 'retired') {
@@ -266,7 +266,7 @@ export function AssetNextActionCard({
             render={
               <Link
                 to="/dashboard/jobs/$id"
-                params={{ id: jobRouteId(openCalibration) }}
+                params={{ id: recordRouteId(openCalibration) }}
               />
             }
           >

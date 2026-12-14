@@ -6,10 +6,8 @@ import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
 import { CalibrationRequestIcon } from '@calibra-facil/ui/metrology-icons'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { usePeekCan } from '@/components/list/peek-access'
 import { RecordPeek, type PeekRelation } from '@/components/list/record-peek'
-import { jobRouteId } from '@/lib/route-identifiers'
 import type { ListPeek } from '@/components/list/use-list-peek'
 import { calibrationRequestDetailQueryOptions } from '@/features/requests/queries'
 import {
@@ -47,16 +45,13 @@ export function RequestPeek({
       id: `item-${item.id}`,
       label: item.convertedJobCode ?? t`Instrumento`,
       value: `${item.assetName} · ${item.assetTag}`,
-      render: item.convertedJobCode ? (
+      render: item.convertedJobPublicId ? (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: jobRouteId({ jobId: item.convertedJobCode }) }}
+          params={{ id: item.convertedJobPublicId }}
         />
       ) : (
-        <Link
-          to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: item.assetTag }) }}
-        />
+        <Link to="/dashboard/assets/$id" params={{ id: item.assetPublicId }} />
       ),
     })
   }

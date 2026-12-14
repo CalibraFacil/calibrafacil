@@ -36,16 +36,12 @@ import { jobKeys } from '@/features/jobs/keys'
 import { useJobDetailData } from '@/features/jobs/queries'
 import { useApprovedRecordActions } from '@/features/jobs/use-approved-record-actions'
 import { useIssuedAccreditationSeal } from '@/features/jobs/use-issued-accreditation-seal'
-import { apiRouteParam, jobRouteId } from '@/lib/route-identifiers'
+import { apiRouteParam, recordRouteId } from '@/lib/route-identifiers'
 
 import { certificateTitleOf } from './components/columns'
 import { certificateLanguageName } from './certificate-language'
 import { certificateLanguageTag } from '@calibra-facil/shared/certificate-language'
 import { STATUS_HELP } from '@/lib/status-help'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { Property, PropertiesList } from '@/components/record/properties-list'
 import { RecordHeader } from '@/components/record/record-header'
@@ -154,7 +150,7 @@ function IssuedCertificateRecord({
   const seal = useIssuedAccreditationSeal(job)
   const lifecycle = certificateLifecycleOf(job)
   const title = certificateTitleOf(job)
-  const routeId = jobRouteId(job)
+  const routeId = recordRouteId(job)
   const revision = job.supersedesId ? job.amendmentNumber || 1 : 0
   const events = jobRecordEvents(job)
   const copy = cardCopy(lifecycle)
@@ -186,10 +182,7 @@ function IssuedCertificateRecord({
         <Link
           to="/dashboard/clients/$id/overview"
           params={{
-            id: clientRouteId({
-              name: job.customerName,
-              taxId: job.customerTaxId,
-            }),
+            id: job.customerPublicId,
           }}
           className="hover:text-foreground hover:underline"
         >
@@ -205,9 +198,7 @@ function IssuedCertificateRecord({
         <Link
           to="/dashboard/assets/$id"
           params={{
-            id: job.assetTag
-              ? assetRouteId({ tag: job.assetTag })
-              : String(job.assetId),
+            id: job.assetPublicId,
           }}
           className="hover:text-foreground hover:underline"
         >

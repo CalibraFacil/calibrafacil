@@ -4,10 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 
 import { CERTIFICATE_LIFECYCLE_STATUS } from '@calibra-facil/schemas'
 import { formatInstant } from '@calibra-facil/shared/format'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
@@ -62,10 +58,7 @@ export function CertificatePeek({
       label: t`Instrumento`,
       value: job.assetName ?? job.assetTag,
       render: (
-        <Link
-          to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: job.assetTag }) }}
-        />
+        <Link to="/dashboard/assets/$id" params={{ id: job.assetPublicId }} />
       ),
     })
   }
@@ -78,10 +71,7 @@ export function CertificatePeek({
         <Link
           to="/dashboard/clients/$id"
           params={{
-            id: clientRouteId({
-              name: job.customerName,
-              taxId: job.customerTaxId,
-            }),
+            id: job.customerPublicId,
           }}
         />
       ),

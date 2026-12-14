@@ -72,7 +72,7 @@ export function DecisionReceipt({
   decision: ReviewDecision
   onDismiss: () => void
 }) {
-  const pageId = jobPageId(decision.code)
+  const pageId = jobPageId(decision)
   const ref = useRef<HTMLDivElement>(null)
   useMountEffect(() => {
     ref.current?.focus({ preventScroll: true })

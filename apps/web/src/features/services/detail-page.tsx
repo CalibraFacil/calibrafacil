@@ -1,4 +1,3 @@
-import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
 import {
   CircleDollarSignIcon,
@@ -41,13 +40,7 @@ import { formatPrice } from '@calibra-facil/shared/format'
 import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 
 function getMethodRouteParam(service: ServiceDetail): string {
-  if (service.methodId && service.methodName && service.methodVersion) {
-    return methodRouteId({
-      name: service.methodName,
-      version: service.methodVersion,
-    })
-  }
-  return String(service.methodId)
+  return service.methodPublicId ?? String(service.methodId)
 }
 
 function tatLabel(tat: number | null) {

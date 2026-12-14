@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
 
@@ -99,10 +98,7 @@ export function AssetDetailPage({ id }: { id: string }) {
 
   const primary = assetPrimaryCommand(can, asset)
   const secondary = assetSecondaryCommands(can, asset, primary)
-  const customerRouteId = clientRouteId({
-    name: asset.customerName,
-    taxId: asset.customerTaxId,
-  })
+  const customerRouteId = asset.customerPublicId
 
   const firstPage = firstJobsQuery.data
   const recentJobs = firstPage?.data ?? []
@@ -169,6 +165,7 @@ export function AssetDetailPage({ id }: { id: string }) {
               openJob
                 ? {
                     jobId: openJob.jobId,
+                    publicId: openJob.publicId,
                     statusLabel: JOB_STATUS.label(openJob.status),
                   }
                 : null

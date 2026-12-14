@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
@@ -134,7 +134,7 @@ export function ClientsPage({
   const visibleRows = visibleRowsOf(groups, rows, display.collapsed)
   const selection = useListSelection({
     rows: visibleRows,
-    getId: clientRouteId,
+    getId: recordRouteId,
   })
   useListShortcuts({
     onSearch: () => searchInput.current?.focus(),
@@ -143,7 +143,7 @@ export function ClientsPage({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
     onToggleSelect: (id) => selection.toggle(id),
-    getId: clientRouteId,
+    getId: recordRouteId,
     label: t`Clientes`,
     onOpenRecord: openClient,
     prefetch: (id) =>
@@ -316,7 +316,7 @@ export function ClientsPage({
                         link={(props) => (
                           <Link
                             to="/dashboard/clients/$id"
-                            params={{ id: clientRouteId(client) }}
+                            params={{ id: recordRouteId(client) }}
                             {...props}
                           />
                         )}
@@ -379,7 +379,7 @@ export function ClientsPage({
       <CustomerPeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((client) => clientRouteId(client) === shownId)}
+        row={rows.find((client) => recordRouteId(client) === shownId)}
       />
     </PageContainer>
   )

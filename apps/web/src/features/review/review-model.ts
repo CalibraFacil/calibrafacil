@@ -27,7 +27,7 @@ import type {
 } from '@/features/jobs/detail-model'
 import { arrayValueAt, formatReviewValue } from '@/features/jobs/detail-model'
 import type { MethodListItem } from '@/features/methods/types'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 
 import { REVIEW_TABS, type ReviewTab } from './review-search'
 
@@ -360,8 +360,8 @@ export function resolveSelectedItem(
   return ids[0] ?? null
 }
 
-export function jobPageId(code: string): string {
-  return jobRouteId({ jobId: code })
+export function jobPageId(job: { publicId: string }): string {
+  return recordRouteId(job)
 }
 
 export const RETURN_REASON_CODES = [

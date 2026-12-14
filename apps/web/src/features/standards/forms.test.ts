@@ -334,6 +334,7 @@ function validRenewForm(): StandardRenewFormData {
 function validStandardDetail(): StandardDetail {
   return {
     id: 1,
+    publicId: 'standard-1',
     name: 'Peso classe F1',
     kind: 'generic_scalar',
     type: 'Peso',

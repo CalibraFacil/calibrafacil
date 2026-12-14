@@ -66,7 +66,7 @@ import { rememberRecordQueue } from '@/lib/record-queue'
 import { JOB_RECORD_QUEUE } from './record-queue-kind'
 import { useListSelection } from '@/components/list/use-list-selection'
 import { useSavedViews } from '@/components/list/use-saved-views'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import {
   technicianIdForScope,
   type TechnicianScope,
@@ -437,14 +437,14 @@ function JobsList({
     rememberRecordQueue({
       kind: JOB_RECORD_QUEUE,
       label: queueLabel,
-      ids: visibleRows.map(jobRouteId),
+      ids: visibleRows.map(recordRouteId),
     })
     return navigate({ to: '/dashboard/jobs/$id', params: { id } })
   }
-  const selection = useListSelection({ rows: visibleRows, getId: jobRouteId })
+  const selection = useListSelection({ rows: visibleRows, getId: recordRouteId })
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows: visibleRows,
-    getId: jobRouteId,
+    getId: recordRouteId,
     label: t`Calibrações`,
     onOpenRecord: openJob,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
@@ -788,7 +788,7 @@ function JobsList({
       <JobPeek
         peek={peekProps}
         id={shownId}
-        row={rows.find((job) => jobRouteId(job) === shownId)}
+        row={rows.find((job) => recordRouteId(job) === shownId)}
       />
     </PageContainer>
   )
@@ -806,7 +806,7 @@ function JobStackedRow({ job }: { job: Job }) {
       link={(props) => (
         <Link
           to="/dashboard/jobs/$id"
-          params={{ id: jobRouteId(job) }}
+          params={{ id: recordRouteId(job) }}
           {...props}
         />
       )}

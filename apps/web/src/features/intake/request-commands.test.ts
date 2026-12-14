@@ -24,6 +24,7 @@ function item(overrides: Partial<CalibrationRequestItem> = {}) {
   return {
     id: 1,
     assetId: 10,
+    assetPublicId: 'asset-10',
     assetName: 'Paquímetro',
     assetTag: 'PAQ-0042',
     assetSerialNumber: 'S1',

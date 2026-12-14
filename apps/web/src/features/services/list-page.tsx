@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { useMemo, useState } from 'react'
-import { serviceRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -270,7 +270,7 @@ export function ServicesListPage() {
                   onRowClick={(service) =>
                     navigate({
                       to: '/dashboard/services/$id',
-                      params: { id: serviceRouteId(service) },
+                      params: { id: recordRouteId(service) },
                     })
                   }
                 />
@@ -286,7 +286,7 @@ export function ServicesListPage() {
                         link={(props) => (
                           <Link
                             to="/dashboard/services/$id"
-                            params={{ id: serviceRouteId(service) }}
+                            params={{ id: recordRouteId(service) }}
                             {...props}
                           />
                         )}

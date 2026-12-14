@@ -1,7 +1,6 @@
-import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import { describe, expect, it } from 'vitest'
 
-import { apiRouteParam, jobRouteId } from './route-identifiers'
+import { apiRouteParam, recordRouteId } from './route-identifiers'
 
 describe('apiRouteParam', () => {
   it('preserves slashes through Hono client path interpolation', () => {
@@ -21,21 +20,12 @@ describe('apiRouteParam', () => {
   })
 })
 
-describe('jobRouteId', () => {
-  it('keeps slash-bearing job identifiers in one dashboard route segment', () => {
-    expect(jobRouteId({ jobId: 'R-0001/2026' })).toBe('R-0001%2F2026')
-  })
-
-  it('normalizes already encoded job identifiers before building dashboard routes', () => {
-    expect(jobRouteId({ jobId: 'R-0001%2F2026' })).toBe('R-0001%2F2026')
-    expect(jobRouteId({ jobId: 'R-0001%252F2026' })).toBe('R-0001%2F2026')
-  })
-})
-
-describe('standardRouteId', () => {
-  it('uses a readable slug plus the stable id to avoid name collisions', () => {
-    expect(standardRouteId({ id: 42, name: 'JP06 - 10kg' })).toBe(
-      'jp06-10kg-42',
-    )
+describe('recordRouteId', () => {
+  it("routes by the record's public id, never by its code or database id", () => {
+    expect(
+      recordRouteId({
+        publicId: '0f8fad5b-d9cb-469f-a165-70867728950e',
+      }),
+    ).toBe('0f8fad5b-d9cb-469f-a165-70867728950e')
   })
 })

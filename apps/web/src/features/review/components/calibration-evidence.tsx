@@ -96,10 +96,7 @@ export function CalibrationEvidence({
             variant="outline"
             size="sm"
             render={
-              <Link
-                to="/dashboard/jobs/$id"
-                params={{ id: jobPageId(job.jobId) }}
-              />
+              <Link to="/dashboard/jobs/$id" params={{ id: jobPageId(job) }} />
             }
           >
             <Trans>Abrir calibração</Trans>
@@ -295,7 +292,7 @@ function LastCalibrationComparison({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <Link
               to="/dashboard/jobs/$id"
-              params={{ id: jobPageId(last.previous.jobId) }}
+              params={{ id: jobPageId(last.previous) }}
               className="font-mono text-link text-[0.8125rem] tabular-nums underline-offset-2 hover:underline"
             >
               {last.previous.jobId}

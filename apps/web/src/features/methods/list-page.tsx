@@ -1,6 +1,6 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
-import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
 import { OnboardingStepHint } from '@/features/onboarding/step-hint'
@@ -147,7 +147,7 @@ export function MethodsListPage({
       toast.success(t`Nova versão criada`)
       navigate({
         to: '/dashboard/methods/$id/edit',
-        params: { id: methodRouteId(data) },
+        params: { id: recordRouteId(data) },
       })
     },
     onError: (error) => {
@@ -318,7 +318,7 @@ export function MethodsListPage({
                   onRowClick={(method) =>
                     navigate({
                       to: '/dashboard/methods/$id',
-                      params: { id: methodRouteId(method) },
+                      params: { id: recordRouteId(method) },
                     })
                   }
                 />
@@ -392,7 +392,7 @@ function MethodsMobileList({
         >
           <Link
             to="/dashboard/methods/$id"
-            params={{ id: methodRouteId(method) }}
+            params={{ id: recordRouteId(method) }}
             className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-3.5 pr-1 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="flex min-w-0 items-start justify-between gap-2">

@@ -14,7 +14,6 @@ import {
   RecordItemList,
   RecordSection,
 } from '@/components/record/record-section'
-import { jobRouteId } from '@/lib/route-identifiers'
 
 export type OotEventsState =
   | { state: 'loading' }
@@ -63,7 +62,7 @@ export function AssetOotEvents({
               title={
                 <Link
                   to="/dashboard/jobs/$id"
-                  params={{ id: jobRouteId({ jobId: event.jobIdentifier }) }}
+                  params={{ id: event.jobPublicId }}
                   className="font-mono text-[0.8125rem] text-link tabular-nums hover:underline"
                 >
                   {event.jobIdentifier}

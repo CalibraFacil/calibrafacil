@@ -17,6 +17,7 @@ import {
   buildJobDetail,
   buildJobMutationResponse,
   buildJobsList,
+  fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
 import type {
   JobAllowedActions,
@@ -108,6 +109,7 @@ function listRow(overrides: Partial<JobListItem>): JobListItem {
 const QUEUE = [
   listRow({
     id: 1,
+    publicId: fixturePublicId(1),
     jobId: 'CAL-0001',
     status: 'REVIEW',
     assetName: 'Tacômetro digital',
@@ -116,6 +118,7 @@ const QUEUE = [
   }),
   listRow({
     id: 2,
+    publicId: fixturePublicId(2),
     jobId: 'CAL-0002',
     status: 'REVIEW',
     assetName: 'Balança analítica',
@@ -178,17 +181,17 @@ beforeEach(() => {
   queue = [...QUEUE]
   details.clear()
   for (const row of QUEUE) {
-    details.set(
-      row.jobId,
-      buildJobDetail({
-        id: row.id,
-        jobId: row.jobId,
-        status: 'REVIEW',
-        assetName: row.assetName,
-        technicianName: row.technicianName,
-        allowedActions: ALLOWED,
-      }),
-    )
+    const detail = buildJobDetail({
+      id: row.id,
+      publicId: row.publicId,
+      jobId: row.jobId,
+      status: 'REVIEW',
+      assetName: row.assetName,
+      technicianName: row.technicianName,
+      allowedActions: ALLOWED,
+    })
+    details.set(row.jobId, detail)
+    details.set(row.publicId, detail)
   }
   api.jobsList.mockImplementation(
     async ({ query }: { query: { status?: string } }) => {
@@ -289,9 +292,10 @@ describe('Decisões', () => {
 
   it('disables approval for the executor and says why', async () => {
     details.set(
-      'CAL-0001',
+      fixturePublicId(1),
       buildJobDetail({
         id: 1,
+        publicId: fixturePublicId(1),
         jobId: 'CAL-0001',
         status: 'REVIEW',
         technicianName: 'Tina Técnica',

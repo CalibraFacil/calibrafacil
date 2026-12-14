@@ -19,7 +19,7 @@ import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
 import { jobPeekQueryOptions } from '@/features/jobs/components/job-peek'
 import { certificateLifecycleOf } from '@/features/jobs/detail-model/record'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { STATUS_HELP } from '@/lib/status-help'
 
 export type CertificateRow = JobListItem
@@ -46,7 +46,7 @@ function approvalTime(row: { approvedAt: string | null }): number {
 
 export function WithdrawnMark({ row }: { row: CertificateRow }) {
   const { data } = useQuery({
-    ...jobPeekQueryOptions(jobRouteId(row)),
+    ...jobPeekQueryOptions(recordRouteId(row)),
     enabled: false,
   })
   if (!data || certificateLifecycleOf(data) !== 'WITHDRAWN') return null
@@ -64,7 +64,7 @@ function CertificateLink({ row }: { row: CertificateRow }) {
   return (
     <Link
       to="/dashboard/certificates/$id"
-      params={{ id: jobRouteId(row) }}
+      params={{ id: recordRouteId(row) }}
       className="font-medium font-mono tabular-nums hover:underline"
       tabIndex={-1}
     >
@@ -74,7 +74,7 @@ function CertificateLink({ row }: { row: CertificateRow }) {
 }
 
 function CertificateRowActions({ row }: { row: CertificateRow }) {
-  const id = jobRouteId(row)
+  const id = recordRouteId(row)
   const jobId = row.jobId
   return (
     <Menu>

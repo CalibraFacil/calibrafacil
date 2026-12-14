@@ -246,6 +246,7 @@ describe('job detail model', () => {
   it('builds the approved record model consumed by the approved job component', () => {
     const model = buildApprovedJobRecordModel({
       id: 7,
+      publicId: 'job-7',
       jobId: 'JOB-7',
       status: 'APPROVED',
       customerName: 'Cliente',

@@ -68,7 +68,7 @@ import { WorkloadCard } from '@/features/dashboard/components/workload-card'
 import { HomeNotices } from '@/features/dashboard/components/home-notices'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 
 const DASHBOARD_INDEX_MOUNT_MARK = 'dashboard:index:mount'
@@ -349,7 +349,7 @@ function PrimaryAction({
     return (
       <Link
         to="/dashboard/jobs/$id/execute"
-        params={{ id: jobRouteId(next.job) }}
+        params={{ id: recordRouteId(next.job) }}
         preload="intent"
         className={buttonVariants()}
       >

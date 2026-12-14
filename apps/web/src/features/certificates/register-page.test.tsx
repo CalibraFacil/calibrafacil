@@ -55,7 +55,10 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-import { buildJobDetail } from '@calibra-facil/contracts/fixtures'
+import {
+  buildJobDetail,
+  fixturePublicId,
+} from '@calibra-facil/contracts/fixtures'
 
 import { jobPeekQueryOptions } from '@/features/jobs/components/job-peek'
 import { CertificatesRegisterPage } from './register-page'
@@ -63,6 +66,7 @@ import { CertificatesRegisterPage } from './register-page'
 function row(id: number, certificateName: string | null) {
   return {
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-00${id}`,
     certificateName,
     status: 'APPROVED',
@@ -138,7 +142,7 @@ describe('CertificatesRegisterPage', () => {
       .getAllByRole('link')
       .find((element) => element.textContent === 'CAL-2026-00116')
     expect(link?.getAttribute('href')).toBe(
-      '/dashboard/certificates/CAL-2026-00116',
+      `/dashboard/certificates/${fixturePublicId(116)}`,
     )
   })
 
@@ -190,7 +194,7 @@ describe('CertificatesRegisterPage', () => {
       defaultOptions: { queries: { retry: false } },
     })
     queryClient.setQueryData(
-      jobPeekQueryOptions('CAL-2026-00115').queryKey,
+      jobPeekQueryOptions(fixturePublicId(115)).queryKey,
       buildJobDetail({
         id: 115,
         jobId: 'CAL-2026-00115',

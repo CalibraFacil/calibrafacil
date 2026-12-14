@@ -18,6 +18,7 @@ import type { MethodStatus } from '@/features/methods/types'
 function method(status: MethodStatus): Method {
   return {
     id: 1,
+    publicId: 'method-1',
     name: 'Calibração de Instrumento de Pesagem Não-Automático (NAWI)',
     description: null,
     assetTypeId: 1,

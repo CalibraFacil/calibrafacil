@@ -13,6 +13,7 @@ import {
 } from '@testing-library/react'
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 const dashboard = vi.hoisted(
   (): {
@@ -111,6 +112,7 @@ function renderPage(
 function job(id: number) {
   return {
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     certificateName: null,
     status: 'DRAFT',
@@ -381,12 +383,14 @@ describe('jobs list page states', () => {
     if (!tableRow) throw new Error('row not found')
     fireEvent.click(tableRow)
     await waitFor(() =>
-      expect(urlUpdates.at(-1)?.searchParams.get('peek')).toBe('CAL-2026-0007'),
+      expect(urlUpdates.at(-1)?.searchParams.get('peek')).toBe(
+        fixturePublicId(7),
+      ),
     )
     expect(urlUpdates.at(-1)?.options.history).toBe('push')
     expect(await screen.findByRole('dialog')).toBeTruthy()
     expect(getMock).toHaveBeenCalledWith({
-      params: { id: 'CAL-2026-0007' },
+      params: { id: fixturePublicId(7) },
     })
   })
 

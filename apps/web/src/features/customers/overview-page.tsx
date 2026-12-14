@@ -3,7 +3,6 @@ import { Trans } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { formatInstant } from '@calibra-facil/shared/format'
 
 import {
@@ -37,7 +36,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { STATUS_HELP } from '@/lib/status-help'
 
 const ROW_LINK_CLASS =
@@ -278,7 +277,7 @@ export function ClientOverviewTab({ id }: { id: string }) {
                   <li key={asset.id}>
                     <Link
                       to="/dashboard/assets/$id"
-                      params={{ id: assetRouteId(asset) }}
+                      params={{ id: recordRouteId(asset) }}
                       className={ROW_LINK_CLASS}
                     >
                       <AssetFamilyTile
@@ -338,7 +337,7 @@ export function ClientOverviewTab({ id }: { id: string }) {
                   code={
                     <Link
                       to="/dashboard/jobs/$id"
-                      params={{ id: jobRouteId(job) }}
+                      params={{ id: recordRouteId(job) }}
                       className="text-link hover:underline"
                     >
                       {job.jobId}

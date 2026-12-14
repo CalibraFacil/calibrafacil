@@ -24,7 +24,7 @@ import {
 } from '@calibra-facil/ui/tooltip'
 import { cn } from '@calibra-facil/ui/utils'
 
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { ASSET_FAMILY_ICONS, assetFamily } from '@/shared/asset-family-icon'
 import type { Job } from '@/features/jobs/types'
 
@@ -65,7 +65,7 @@ export function JobBoardCard({
   onMove: (to: BoardColumnId) => void
   onRetry: () => void
 }) {
-  const id = jobRouteId(job)
+  const id = recordRouteId(job)
   const failed = job.status === 'RENDER_FAILED'
   const due = boardDueLabel(job)
   const age = stageAge(job.updatedAt, now)
@@ -100,7 +100,7 @@ export function JobBoardCard({
       onDragStart={startDrag}
       onDragEnd={onDragEnd}
       onClick={clickCard}
-      data-job-card={id}
+      data-job-card={job.jobId}
       data-selected={selected ? '' : undefined}
       aria-label={`${job.jobId}, ${instrument}`}
       className={cn(

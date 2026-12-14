@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro'
-import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 
 import { CircleDollarSignIcon, ReceiptIcon } from 'lucide-react'
@@ -320,19 +319,14 @@ function ClientInfoForm({
           customerId={customerId}
           groups={groups}
           showGroupField={hasCustomerGroups}
-          onSaved={(updated) => {
+          onSaved={() => {
             if (shouldReturnToSyncConflicts(conflictReturn)) {
               navigate({ to: '/dashboard/sync/conflicts' })
               return
             }
             navigate({
               to: '/dashboard/clients/$id/info',
-              params: {
-                id: clientRouteId({
-                  name: (updated.name ?? '').trim(),
-                  taxId: updated.taxId?.trim() || null,
-                }),
-              },
+              params: { id: customer.publicId },
             })
           }}
         />

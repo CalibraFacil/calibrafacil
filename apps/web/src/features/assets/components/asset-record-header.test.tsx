@@ -62,7 +62,9 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 function asset(overrides: Partial<AssetDetail> = {}): AssetDetail {
   return {
     id: 7,
+    publicId: 'asset-7',
     customerId: 2,
+    customerPublicId: 'customer-2',
     assetTypeId: 1,
     name: 'Balança de Bancada Filizola BP-15',
     manufacturer: 'Filizola',

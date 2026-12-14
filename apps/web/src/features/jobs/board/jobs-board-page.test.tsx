@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 const listMock = vi.hoisted(() => vi.fn())
 const writeMocks = vi.hoisted(() => ({
@@ -82,6 +83,7 @@ import { JobsBoardPage } from './jobs-board-page'
 function job(id: number, status: string, extra: Record<string, unknown> = {}) {
   return {
     id,
+    publicId: fixturePublicId(id),
     jobId: `CAL-2026-${String(id).padStart(4, '0')}`,
     certificateName: null,
     status,

@@ -1,10 +1,10 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   METHOD_MACHINE,
   type MethodStatus,
 } from '@calibra-facil/schemas/machines'
-import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -70,7 +70,7 @@ export function EditMethodPage({ id }: { id: string }) {
       toast.success(t`Nova versão criada`)
       navigate({
         to: '/dashboard/methods/$id/edit',
-        params: { id: methodRouteId(created) },
+        params: { id: recordRouteId(created) },
       })
     },
     onError: (mutationError) => {

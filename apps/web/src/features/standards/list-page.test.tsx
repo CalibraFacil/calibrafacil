@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fixturePublicId } from '@calibra-facil/contracts/fixtures'
 
 const dashboard = vi.hoisted(
   (): {
@@ -66,6 +67,7 @@ function renderPage(searchParams = '') {
 function standard(id: number) {
   return {
     id,
+    publicId: fixturePublicId(id),
     name: `Massa ${id}`,
     kind: 'mass',
     type: 'E2',

@@ -13,14 +13,8 @@ import {
   NON_CONFORMANCE_STATUS,
   REFERENCE_STANDARD_STATUS,
 } from '@calibra-facil/schemas/machines'
-import {
-  assetRouteId,
-  clientRouteId,
-  methodRouteId,
-  standardRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { calibraApi } from '@/utils/api'
 
 import { compactText, normalizeText } from './ranking'
@@ -94,7 +88,7 @@ const jobsFetcher: SearchFetcher = {
       const codeMatches = normalizeText(job.jobId).includes(text)
       const customer = job.customerName ?? t`Sem cliente`
       const instrument = job.assetName ?? job.assetTag
-      const href = `/dashboard/jobs/${jobRouteId(job)}`
+      const href = `/dashboard/jobs/${recordRouteId(job)}`
       const asCertificate =
         certificateMatches && !codeMatches && certificate !== null
       if (!asCertificate) {
@@ -105,7 +99,7 @@ const jobsFetcher: SearchFetcher = {
           code: job.jobId,
           subtitle: joinParts(customer, instrument, status),
           href,
-          peekId: jobRouteId(job),
+          peekId: recordRouteId(job),
           listPath: '/dashboard/jobs',
           status: job.status,
           codes: [job.jobId],
@@ -245,8 +239,8 @@ const assetsFetcher: SearchFetcher = {
             asset.customerName,
             asset.serialNumber ? serialLabel(asset.serialNumber) : null,
           ),
-          href: `/dashboard/assets/${assetRouteId(asset)}`,
-          peekId: assetRouteId(asset),
+          href: `/dashboard/assets/${recordRouteId(asset)}`,
+          peekId: recordRouteId(asset),
           listPath: '/dashboard/assets',
           status: asset.status,
           codes: [asset.tag],
@@ -276,8 +270,8 @@ const customersFetcher: SearchFetcher = {
           title: customer.name,
           code: null,
           subtitle: joinParts(customer.taxId, customer.email),
-          href: `/dashboard/clients/${clientRouteId(customer)}`,
-          peekId: clientRouteId(customer),
+          href: `/dashboard/clients/${recordRouteId(customer)}`,
+          peekId: recordRouteId(customer),
           listPath: '/dashboard/clients',
           status: null,
           codes: [],
@@ -310,8 +304,8 @@ const standardsFetcher: SearchFetcher = {
             standard.manufacturer,
             statusText(REFERENCE_STANDARD_STATUS, standard.status),
           ),
-          href: `/dashboard/standards/${standardRouteId(standard)}`,
-          peekId: standardRouteId(standard),
+          href: `/dashboard/standards/${recordRouteId(standard)}`,
+          peekId: recordRouteId(standard),
           listPath: '/dashboard/standards',
           status: standard.status,
           codes: [],
@@ -344,7 +338,7 @@ const methodsFetcher: SearchFetcher = {
             method.assetTypeName,
             statusText(METHOD_STATUS, method.status),
           ),
-          href: `/dashboard/methods/${methodRouteId(method)}`,
+          href: `/dashboard/methods/${recordRouteId(method)}`,
           peekId: null,
           listPath: null,
           status: method.status,

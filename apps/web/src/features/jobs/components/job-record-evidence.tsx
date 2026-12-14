@@ -5,7 +5,6 @@ import { CircleCheckIcon, TriangleAlertIcon } from 'lucide-react'
 
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { parseNumberInput } from '@calibra-facil/shared/number-input'
-import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import {
   Accordion,
   AccordionContent,
@@ -451,7 +450,11 @@ export function JobTraceability({
               title={
                 <Link
                   to="/dashboard/standards/$id"
-                  params={{ id: standardRouteId(standard) }}
+                  params={{
+                    id:
+                      job.standardPublicIds?.[String(standard.id)] ??
+                      String(standard.id),
+                  }}
                   className="hover:underline"
                 >
                   {standard.name}

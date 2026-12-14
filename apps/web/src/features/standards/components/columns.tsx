@@ -1,5 +1,5 @@
+import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
-import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
   REFERENCE_STANDARD_MACHINE,
@@ -195,7 +195,7 @@ export function StandardRowActions({
   standard: ReferenceStandard
   meta?: StandardsTableMeta
 }) {
-  const id = standardRouteId(standard)
+  const id = recordRouteId(standard)
   const standardName = standard.name
   return (
     <Menu>
@@ -310,7 +310,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
           <TruncatedText className={FLEX_FILL} text={row.original.name}>
             <Link
               to="/dashboard/standards/$id"
-              params={{ id: standardRouteId(row.original) }}
+              params={{ id: recordRouteId(row.original) }}
               tabIndex={-1}
               className="font-medium hover:underline"
             >
