@@ -182,12 +182,68 @@ pagamento** e a **Mensagem ao cliente**.
 
 Emitem orçamentos o administrador e o proprietário.
 
+Ao escolher um serviço, o campo **Buscar no catálogo de serviços** sugere os serviços do
+[catálogo](../cadastros/servicos.mdx) feitos para o tipo do instrumento da OS (e os que valem para
+qualquer tipo) e preenche a descrição e o preço. Uma peça escolhida do catálogo de materiais leva o
+código do material para o orçamento, como estava no momento.
+
+### Itens opcionais
+
+Uma peça, um serviço ou um serviço externo pode ser marcado como **Opcional**: o cliente aceita ou
+deixa de fora ao aprovar. O item opcional fica fora do total. Frete, desconto, taxa de avaliação e
+**Outro** nunca são opcionais, e o orçamento precisa de ao menos um item obrigatório.
+
+![Itens do orçamento na aba Orçamento: a troca da célula e a célula de carga obrigatórias; a capa protetora e a limpeza interna marcadas como Opcional; no rodapé, Total sem opcionais e Opcionais, fora do total](./orcamento-opcionais-editor.webp)
+
+O rodapé mostra o **Total sem opcionais**, que é o valor do orçamento, e a soma dos **Opcionais, fora
+do total**. O e-mail do orçamento lista os opcionais numa seção à parte, depois do total.
+
+### Como o cliente escolhe
+
+No portal e no link do e-mail, cada opcional aparece com uma caixa. Ao marcar, o **Total aprovado**
+muda na hora (**sem opcionais**, **com 1 opcional**, **com 2 opcionais**...), e o cliente confirma o
+valor que aprova: por exemplo, "Aprovar o orçamento de R$ 595,00, com o opcional Capa protetora de
+acrílico?". Quem recusa o orçamento não leva nenhum opcional.
+
+![A página do orçamento para o cliente: os opcionais com caixas de seleção, a capa protetora marcada e o Total aprovado com 1 opcional](./orcamento-opcionais-cliente.webp)
+
+O valor aprovado é o total com os opcionais aceitos. É ele que vale daí em diante: os itens da
+execução, o que será cobrado, o documento de cobrança, os totais da lista de OS e o e-mail de
+aprovação usam só os itens aceitos.
+
+### Registrar a aprovação do cliente
+
+Quando o cliente aprova fora do portal (por telefone, WhatsApp, e-mail ou pessoalmente), use
+**Registrar aprovação do cliente** na versão enviada. Informe **Quem aprovou**, **Como aprovou** e a
+**Evidência**, e marque os opcionais que o cliente aceitou. A aprovação e a evidência ficam no
+histórico da OS. Registram a aprovação o administrador e o proprietário.
+
+![Diálogo Registrar aprovação do cliente: quem aprovou, como, a evidência, os opcionais com a capa protetora marcada e o Total aprovado](./orcamento-opcionais-aprovacao-manual.webp)
+
+Depois da aprovação, **Versões do orçamento** marca cada opcional como **Opcional aceito** ou
+**Opcional deixado de fora** e mostra o valor **Aprovado, com os opcionais aceitos**.
+
+![Versões do orçamento depois da aprovação: a capa protetora como Opcional aceito, a limpeza interna como Opcional deixado de fora e o valor aprovado com os opcionais aceitos](./orcamento-opcionais-versoes.webp)
+
+### O PDF do orçamento
+
+O PDF marca cada item opcional com **(opcional)**, mostra o código das peças do catálogo e traz o
+**Total sem opcionais** e a soma dos opcionais, fora do total. Depois da aprovação, o PDF é gerado
+de novo: cada opcional diz se foi aceito ou deixado de fora, e o total passa a ser **Aprovado, com os
+opcionais aceitos**.
+
+![O PDF do orçamento enviado: os opcionais marcados, o código da célula de carga e o Total sem opcionais](./orcamento-opcionais-pdf-enviado.webp)
+
+![O PDF do mesmo orçamento depois da aprovação: a capa protetora aceita, a limpeza interna deixada de fora e o valor aprovado](./orcamento-opcionais-pdf-aprovado.webp)
+
+### A decisão do cliente
+
 O cliente decide pelo portal (**Revisar orçamento**, depois **Aprovar orçamento** ou **Recusar**) ou
 pelo link do e-mail, que pede o **código de aprovação** enviado junto: 8 letras e números, que
 deixa de funcionar quando o orçamento é respondido ou expira. A decisão é registrada com a data e
 quem decidiu. Aprovado, a OS vai para **Orçamento aprovado**; recusado, para **Orçamento
 recusado**. Um orçamento adicional respondido quando o instrumento já está na bancada não muda a
-etapa da OS: só registra a resposta. O laboratório não registra a decisão pelo cliente no app.
+etapa da OS: só registra a resposta.
 
 ## Execução
 
@@ -230,7 +286,7 @@ laboratório.
 ## Cobrança da OS
 
 A OS é cobrada inteira, por um único documento. Ele reúne o que a própria OS cobra (os itens do
-orçamento aprovado, ou a taxa de avaliação, se estiver aplicada) e uma linha para cada
+orçamento aprovado que o cliente aceitou, ou a taxa de avaliação, se estiver aplicada) e uma linha para cada
 calibração aberta a partir da OS ou vinculada a ela, com o preço do serviço da calibração. A
 propriedade **Faturamento** diz em que pé a OS está, e, antes de ser faturada, a seção **O que será
 cobrado** lista essas linhas. Depois de faturada, o bloco **Cobrança** mostra os valores **Em
@@ -242,12 +298,12 @@ completas estão em [Pronto para faturar](../financeiro/pronto-para-faturar.mdx)
 
 ## Documentos
 
-| Documento                      | Quando                                                               |
-| :----------------------------- | :------------------------------------------------------------------- |
-| **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele. |
-| **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                |
-| **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe.              |
-| **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                      |
+| Documento                      | Quando                                                                          |
+| :----------------------------- | :------------------------------------------------------------------------------ |
+| **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele.            |
+| **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                           |
+| **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe, e de novo na aprovação. |
+| **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                                 |
 
 Os documentos da OS são gerados em português, qualquer que seja o idioma da tela.
 

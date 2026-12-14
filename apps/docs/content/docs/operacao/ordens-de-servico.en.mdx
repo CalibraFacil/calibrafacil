@@ -184,13 +184,71 @@ terms** and the **Message to the customer**.
 
 Admins and owners issue quotes.
 
+On a service line, **Search the service catalog** suggests the services in the
+[catalog](../cadastros/servicos.mdx) made for the order's instrument type (and those that fit any
+type) and fills in the description and the price. A part picked from the materials catalog carries
+the material's code into the quote, as it was at that moment.
+
+### Optional items
+
+A part, a service or an external service can be marked **Optional**: the customer takes it or
+leaves it out when approving. An optional item stays out of the total. Freight, discount,
+evaluation fee and **Other** are never optional, and a quote needs at least one required item.
+
+![Quote items in the Quote tab: the load cell replacement and the load cell required; the protective cover and the internal cleaning marked Optional; in the footer, Total without optional items and Optional items, not in the total](./orcamento-opcionais-editor.en.webp)
+
+The footer shows the **Total without optional items**, which is the quote's value, and the sum of
+the **Optional items, not in the total**. The quote email lists the optional items in a section of
+their own, after the total.
+
+### How the customer chooses
+
+In the portal and from the email link, each optional item has a checkbox. As the customer ticks
+them, the **Approved total** changes at once (**without optional items**, **with 1 optional item**,
+**with 2 optional items**...), and the customer confirms the value they approve: for example,
+"Approve the quote for R$ 595.00, with the optional item Capa protetora de acrílico?". A customer who
+declines the quote takes no optional items.
+
+![The quote page for the customer: the optional items with checkboxes, the protective cover ticked and the Approved total with 1 optional item](./orcamento-opcionais-cliente.en.webp)
+
+The approved value is the total plus the accepted optional items. From then on it is the one that
+counts: the execution items, what will be billed, the billing document, the totals in the order list
+and the approval email use only the accepted items.
+
+### Record the customer's approval
+
+When the customer approves outside the portal (by phone, WhatsApp, email or in person), use
+**Record the customer's approval** on the sent version. Fill in **Approved by**, **How they
+approved** and the **Evidence**, and tick the optional items the customer accepted. The approval and
+its evidence stay in the order's history. Admins and owners record approvals.
+
+![The Record the customer's approval dialog: who approved, how, the evidence, the optional items with the protective cover ticked and the Approved total](./orcamento-opcionais-aprovacao-manual.en.webp)
+
+After the approval, **Quote versions** marks each optional item as **Optional item accepted** or
+**Optional item left out** and shows the value **Approved, with the optional items accepted**.
+
+![Quote versions after the approval: the protective cover as Optional item accepted, the internal cleaning as Optional item left out and the approved value](./orcamento-opcionais-versoes.en.webp)
+
+### The quote PDF
+
+The PDF marks each optional item **(opcional)**, shows the code of catalog parts and gives the
+**Total sem opcionais** (total without optional items) and the sum of the optional items, outside the
+total. After the approval the PDF is generated again: each optional item says whether it was
+accepted (**Opcional aceito**) or left out (**Opcional deixado de fora**), and the total becomes
+**Aprovado, com os opcionais aceitos**. Like the other order documents, the PDF is in Portuguese.
+
+![The PDF of the sent quote: the optional items marked, the load cell's code and the total without optional items](./orcamento-opcionais-pdf-enviado.webp)
+
+![The PDF of the same quote after the approval: the protective cover accepted, the internal cleaning left out and the approved value](./orcamento-opcionais-pdf-aprovado.webp)
+
+### The customer's decision
+
 The customer decides in the portal (**Review quote**, then **Approve quote** or **Decline**) or from
 the link in the email, which asks for the **approval code** sent with it: 8 letters and digits that
 stop working once the quote is answered or expires. The decision is recorded with the date and who
 decided. When approved, the order goes to **Quote approved**; when declined, to **Quote declined**.
 An additional quote answered while the instrument is already on the bench does not change the
-order's stage: it only records the answer. The lab does not record the decision on the customer's
-behalf in the app.
+order's stage: it only records the answer.
 
 ## Execution
 
@@ -233,7 +291,7 @@ laboratory's copy.
 ## Billing the order
 
 The order is billed whole, in one document. It gathers what the order itself charges (the approved
-quote's items, or the evaluation fee, if applied) and one line for each calibration
+quote's items the customer accepted, or the evaluation fee, if applied) and one line for each calibration
 opened from the order or linked to it, at the price of that calibration's service. The **Billing**
 property says where the order stands, and before it is billed the **What will be billed** section
 lists those lines. Once billed, the **Billing** block shows the **Open**, **Overdue** and
@@ -245,12 +303,12 @@ rules are in [Ready to bill](../financeiro/pronto-para-faturar.mdx).
 
 ## Documents
 
-| Document             | When                                                                       |
-| :------------------- | :------------------------------------------------------------------------- |
-| **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it. |
-| **Instrument tag**   | Generated when the order is opened.                                        |
-| **Quote** (PDF)      | Generated on each issue, in the format the customer receives.              |
-| **Delivery receipt** | Generated on request, after the delivery is recorded.                      |
+| Document             | When                                                                                 |
+| :------------------- | :----------------------------------------------------------------------------------- |
+| **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it.           |
+| **Instrument tag**   | Generated when the order is opened.                                                  |
+| **Quote** (PDF)      | Generated on each issue, in the format the customer receives, and again on approval. |
+| **Delivery receipt** | Generated on request, after the delivery is recorded.                                |
 
 SO documents are generated in Brazilian Portuguese, whatever language the screen is in.
 
