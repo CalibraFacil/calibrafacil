@@ -57,6 +57,13 @@ As migrações ficam em `packages/db/drizzle/` (`NNNN_nome.sql`), em ordem. O `i
 - num banco existente, aplica as pendentes (`drizzle-kit migrate`), cada uma registrada em
   `drizzle.__drizzle_migrations`.
 
+Depois das migrações em SQL, o `init` roda as **migrações de dados**: passos em TypeScript que
+preenchem colunas novas com o mesmo código da aplicação (a conferência de CNPJ e CPF, por exemplo).
+Cada uma roda uma vez, numa transação, e fica registrada em `drizzle.__calibra_data_migrations`, com
+um resumo do que fez. Elas só preenchem o que está vazio, então rodar de novo não muda nada. Fora do
+`init` (num banco preparado com `db:bootstrap` sem o `tsx` instalado, por exemplo), rode
+`pnpm --dir packages/db db:data-migrate`, que conecta como `DATABASE_OWNER_URL` (ou `DATABASE_URL`).
+
 Rodar de novo sem migração pendente não muda nada. Na CI, um teste sobe um banco preparado pela
 versão anterior, aplica as migrações da nova e compara o resultado, objeto por objeto, com um banco
 criado do zero: a atualização é testada, não só a instalação nova.
@@ -86,9 +93,9 @@ as versões 0.4.1 a 0.5.1.
 
 ### De 0.5.x para 0.6.0
 
-O `init` aplica sozinho as migrações 0143 a 0155. Nenhuma pede um passo manual no banco; a 0149
-reescreve colunas de 21 tabelas e é a única que segura uma tabela por mais que um instante. Faça
-o backup antes, como sempre.
+O `init` aplica sozinho as migrações 0143 a 0157 e a migração de dados `country_and_identifiers`.
+Nenhuma pede um passo manual no banco; a 0149 reescreve colunas de 21 tabelas e é a única que segura
+uma tabela por mais que um instante. Faça o backup antes, como sempre.
 
 - **Envio automático (0143 a 0146).** O envio em **Certificado aprovado** passa a acontecer quando
   o certificado é emitido. Uma OS que ainda não pode ser enviada fica numa tabela nova,
@@ -128,6 +135,27 @@ o backup antes, como sempre.
   `/api/cron/scheduled-emails`, de hora em hora; `/api/cron/notifications` e
   `/api/cron/portal-digest` continuam funcionando, mas estão obsoletos
   ([Tarefas agendadas](./implantacao.mdx#tarefas-agendadas)).
+- **País e identificadores (0157).** Só acrescenta: `organization.country`, `country_confirmed` e
+  `enabled_modules`; colunas de endereço genéricas (`postal_code`, `subdivision`, `locality`,
+  `city_code`, `unit_detail`) no laboratório e nas unidades; `country` em unidades, clientes e
+  fornecedores; as tabelas `party_identifier` e `legal_metrology_authorization`. As colunas antigas
+  (`cnpj`, `cep`, `neighbourhood`, `state`, `tax_id`, `permissionaria_*`) **continuam** e a API grava
+  as duas formas, então scripts seus que leem as antigas seguem funcionando. A própria migração copia
+  a autorização de permissionária para `legal_metrology_authorization` (tipo `BR_PERMISSIONARIA`).
+  Depois, a migração de dados `country_and_identifiers` preenche o resto:
+  - **País do laboratório:** dado como certo (`country_confirmed`) só com um CNPJ válido, moeda BRL e
+    um fuso brasileiro. Senão, deduzido da moeda e do fuso, e um administrador confirma ao entrar
+    ([Confirmar o país](../plataforma/pais-do-laboratorio.mdx#confirmar-o-país-depois-da-atualização)).
+  - **Clientes e fornecedores:** recebem `BR` só com um CNPJ ou CPF válido ou um CEP no formato
+    brasileiro; os outros ficam sem país, e a tela pede o país do cliente.
+  - **Identificadores:** o `cnpj` do laboratório e das unidades e o `tax_id` de clientes e
+    fornecedores viram linhas de `party_identifier` (CNPJ ou CPF pelo tamanho, conferidos; o que não
+    é nem um nem outro fica como identificador sem tipo, sem verificação). O CEP, o bairro e a UF
+    válida também vão para as colunas novas de endereço.
+
+  Fora do Brasil, NFS-e, ICP-Brasil, portarias do Inmetro, Conta Azul e Omie passam a ficar
+  escondidos (os dados ficam). `create-lab` aceita `--country` (e `--currency`, `--time-zone`).
+
 - **SSO num botão (opcional).** `SSO_DEFAULT_ORGANIZATION` com o slug do laboratório transforma o
   SSO dele num botão na tela de entrada. Deixe vazia numa instalação com vários laboratórios
   ([Referência de configuração](./configuracao.mdx#autenticação)).
@@ -136,7 +164,9 @@ o backup antes, como sempre.
   e `frame-src` e uma regra de CORS no bucket; sem isso, a pré-visualização usa o visualizador
   de PDF do navegador ([Frontends](./implantacao.mdx#frontends)).
 - **Desktop.** Atualize o app desktop: o de antes conta o dia, sem conexão, no horário de
-  Brasília.
+  Brasília. O novo aplica a migração local 0027, que guarda o país e os identificadores dos clientes e
+  os inclui na busca sem conexão. Não é preciso subir a versão mínima: um desktop antigo ignora os
+  campos novos e continua sincronizando.
 
 O `init` aplica sozinho as migrações 0125 a 0139. São curtas, exceto a 0138, que converte as
 colunas de valor de `reference_standard` de `real` para `double precision` (um bloqueio breve numa

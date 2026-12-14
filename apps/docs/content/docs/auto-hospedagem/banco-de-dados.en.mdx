@@ -148,7 +148,10 @@ pnpm --dir apps/api create-lab --name "Example Lab" --email you@example.com
 ```
 
 (With Docker: `docker compose exec api bun src/cli/create-lab.ts ...`.) It reads the API's
-environment, needs `APP_URL`, creates the lab and its owner and prints the claim link; details in
+environment, needs `APP_URL`, creates the lab and its owner and prints the claim link. With
+`--country FR` (a two-letter ISO code) the country is already confirmed and the currency and time zone
+come from it unless `--currency` and `--time-zone` say otherwise; without `--country` the owner
+chooses the country at setup. Details in
 [Quick start with Docker](./inicio-rapido.mdx#install). There is no public lab sign-up.
 
 ## Rolling back

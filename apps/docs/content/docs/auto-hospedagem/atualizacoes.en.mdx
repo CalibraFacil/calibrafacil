@@ -59,6 +59,13 @@ Migrations live in `packages/db/drizzle/` (`NNNN_name.sql`), in order. `init` (o
 - on an existing database, applies the pending ones (`drizzle-kit migrate`), each recorded in
   `drizzle.__drizzle_migrations`.
 
+After the SQL migrations, `init` runs the **data migrations**: TypeScript steps that fill new columns
+with the application's own code (the CNPJ and CPF checks, for example). Each runs once, in one
+transaction, and is recorded in `drizzle.__calibra_data_migrations` with a summary of what it did.
+They only fill what is empty, so running them again changes nothing. Outside `init` (on a database
+prepared by `db:bootstrap` without `tsx` installed, for example), run
+`pnpm --dir packages/db db:data-migrate`, which connects as `DATABASE_OWNER_URL` (or `DATABASE_URL`).
+
 Running it again with nothing pending changes nothing. In CI, a test prepares a database with the
 previous release, applies the new release's migrations and compares the result, object by object,
 with a database created from scratch: the upgrade path is tested, not only a fresh install.
@@ -88,8 +95,9 @@ releases 0.4.1 to 0.5.1.
 
 ### From 0.5.x to 0.6.0
 
-`init` applies migrations 0143 to 0155 by itself. None needs a manual step in the database; 0149
-rewrites columns in 21 tables and is the only one that holds a table for more than an instant.
+`init` applies migrations 0143 to 0157 and the `country_and_identifiers` data migration by itself.
+None needs a manual step in the database; 0149 rewrites columns in 21 tables and is the only one that
+holds a table for more than an instant.
 Take a backup first, as always.
 
 - **Automatic send (0143 to 0146).** The send on **Certificate approved** now fires when the
@@ -130,6 +138,28 @@ Take a backup first, as always.
   scheduled email go out once per laboratory and day. Point your scheduler at the hourly
   `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
   but are deprecated ([Scheduled jobs](./implantacao.mdx#scheduled-jobs)).
+- **Country and identifiers (0157).** Expand only: `organization.country`, `country_confirmed` and
+  `enabled_modules`; generic address columns (`postal_code`, `subdivision`, `locality`, `city_code`,
+  `unit_detail`) on the laboratory and its units; `country` on units, customers and suppliers; the
+  `party_identifier` and `legal_metrology_authorization` tables. The old columns (`cnpj`, `cep`,
+  `neighbourhood`, `state`, `tax_id`, `permissionaria_*`) **stay** and the API writes both shapes, so
+  your scripts that read the old ones keep working. The migration itself copies the permissionária
+  authorization into `legal_metrology_authorization` (kind `BR_PERMISSIONARIA`). Then the
+  `country_and_identifiers` data migration fills in the rest:
+  - **Laboratory country:** taken as certain (`country_confirmed`) only with a valid CNPJ, BRL and a
+    Brazilian time zone. Otherwise it is inferred from the currency and time zone, and an
+    administrator confirms it on sign-in
+    ([Confirming the country](../plataforma/pais-do-laboratorio.mdx#confirming-the-country-after-the-upgrade)).
+  - **Customers and suppliers:** get `BR` only from a valid CNPJ or CPF or a Brazilian-format CEP;
+    the others are left without a country, and the screen asks for the customer's country.
+  - **Identifiers:** the laboratory's and units' `cnpj` and the customers' and suppliers' `tax_id`
+    become `party_identifier` rows (CNPJ or CPF by length, checked; anything else becomes an untyped,
+    unchecked identifier). The CEP, neighbourhood and a valid state also go into the new address
+    columns.
+
+  Outside Brazil, NFS-e, ICP-Brasil, Inmetro portarias, Conta Azul and Omie are now hidden (their
+  data is kept). `create-lab` takes `--country` (and `--currency`, `--time-zone`).
+
 - **SSO in one button (optional).** `SSO_DEFAULT_ORGANIZATION` set to the laboratory's slug turns
   its SSO into one button on the sign-in page. Leave it unset on an installation with several
   laboratories ([Configuration reference](./configuracao.mdx#authentication)).
@@ -137,7 +167,10 @@ Take a backup first, as always.
   storage. Outside Cloudflare R2, add your storage's origin to `connect-src` and `frame-src` and a
   CORS rule on the bucket; without them, the preview falls back to the browser's PDF viewer
   ([Frontends](./implantacao.mdx#frontends)).
-- **Desktop.** Update the desktop app: the previous one counts days offline in Brasília time.
+- **Desktop.** Update the desktop app: the previous one counts days offline in Brasília time. The new
+  one applies local migration 0027, which keeps the customers' country and identifiers and includes
+  them in the offline search. The minimum version does not need raising: an older desktop ignores the
+  new fields and keeps syncing.
 
 `init` applies migrations 0125 to 0139 by itself. They are short, except 0138, which converts the
 `reference_standard` value columns from `real` to `double precision` (a brief lock on a small

@@ -231,9 +231,9 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 ### From 0.5.x to 0.6.0
 
-Take a backup first. The API's start-up applies migrations 0143 to 0155 by itself. None needs a
-manual step; 0149 rewrites columns in 21 tables and is the only one that holds a table for more than
-an instant.
+Take a backup first. The API's start-up applies migrations 0143 to 0157 and the
+`country_and_identifiers` data migration by itself. None needs a manual step; 0149 rewrites columns in
+21 tables and is the only one that holds a table for more than an instant.
 
 - **Automatic send (0143 to 0146).** The send on "Certificado aprovado" fires when the certificate is
   issued. An order that cannot be sent yet waits in `automatic_send_open_order` (backfilled from the
@@ -266,11 +266,44 @@ an instant.
   out once per laboratory and local day. Point the scheduler at the hourly
   `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
   but are deprecated (_Scheduled jobs_).
+- **Country and identifiers (0157).** Expand only. `organization` gains `country` (ISO 3166-1
+  alpha-2, nullable), `country_confirmed` and `enabled_modules` (jsonb); `organization` and
+  `organization_unit` gain `postal_code`, `subdivision` (ISO 3166-2, e.g. `BR-SP`), `locality`,
+  `city_code` and `unit_detail`; `organization_unit`, `customer` and `supplier` gain `country`;
+  `customer.address` gains the postal keys next to `cep`, `neighbourhood` and `state`. New tenant
+  tables: `party_identifier` and `legal_metrology_authorization` (the migration copies the
+  permissionária columns into it as `BR_PERMISSIONARIA`). The old columns (`cnpj`, `cep`,
+  `neighbourhood`, `state`, `tax_id`, `permissionaria_*`) are kept and dual-written by the API:
+  `organization.cnpj` and `organization_unit.cnpj` hold the `BR_CNPJ` identifier only, and
+  `customer.tax_id` / `supplier.tax_id` the primary identifier's display value.
+- **Data migration `country_and_identifiers`.** `init` runs it after the SQL migrations (and so
+  does `db:bootstrap` on an existing database, when `tsx` is installed); elsewhere run `pnpm --dir packages/db db:data-migrate`
+  (as `DATABASE_OWNER_URL`, else `DATABASE_URL`). It runs once, in one transaction, records itself in
+  `drizzle.__calibra_data_migrations` with a summary, and only fills empty values, so a second run
+  changes nothing. Its rules:
+  - a laboratory's country is confirmed only with a valid CNPJ, `BRL` and a Brazilian time zone;
+    otherwise it is inferred from the currency and time zone (`CAD` + `America/Toronto` is `CA`,
+    unresolved cases fall back to `BR`) with `country_confirmed = false`, and an administrator is asked
+    to confirm it on the next sign-in;
+  - a customer or supplier gets `BR` only from a valid CNPJ or CPF or a Brazilian-format CEP; any other
+    is left without a country (the app shows "Country needed");
+  - `cnpj` and `tax_id` become `party_identifier` rows: CNPJ or CPF by length and checked with the app's
+    own code (alphanumeric CNPJ included); anything else becomes `UNSPECIFIED`, `unchecked`;
+  - `cep`, `neighbourhood` and a valid `state` are copied into the postal keys.
+
+  Outside Brazil the NFS-e, ICP-Brasil, Inmetro and Brazilian-ERP modules are hidden by the
+  laboratory's country (data kept; Settings → Modules turns one back on). `create-lab` takes
+  `--country`, `--currency` and `--time-zone`. See
+  [`docs/architecture/countries.md`](./docs/architecture/countries.md).
+
 - **One-button SSO (optional).** `SSO_DEFAULT_ORGANIZATION`, below.
 - **Certificate preview.** The app and the portal fetch the PDF from storage for the pdf.js preview:
   outside Cloudflare R2, add the storage origin to `connect-src` and `frame-src` and a bucket CORS rule
   allowing `GET` from the app's origin (see _Frontends_).
-- **Desktop.** Update the desktop app: the previous one counts offline days in São Paulo time.
+- **Desktop.** Update the desktop app: the previous one counts offline days in São Paulo time. The
+  new one applies local migration 0027 (`country` and `identifiers_json` on the customers mirror,
+  searched offline). The minimum desktop version does not need raising: the cloud only adds fields
+  to the customer sync, and an older desktop ignores them.
 
 ### From 0.3.x to 0.4.0
 
@@ -751,12 +784,14 @@ browser's PDF frame.
 ### Database and first laboratory
 
 ```bash
-pnpm --dir apps/api init        # schema, catalogs, buckets, portal service account
+pnpm --dir apps/api init        # schema, data migrations, catalogs, buckets, portal service account
 pnpm --dir apps/api create-lab --name "Laboratório Exemplo" --email voce@laboratorio.com.br
 ```
 
 Both read the API's environment (Bun loads `apps/api/.env`). `init` is idempotent: run it
-before every deploy. `create-lab` is the only way to open a laboratory (there is no public
+before every deploy. `create-lab` takes `--country` (ISO 3166-1 alpha-2): the country is then
+confirmed and fills the currency and time zone unless `--currency` or `--time-zone` is given; without
+it the owner picks the country at setup. `create-lab` is the only way to open a laboratory (there is no public
 self-service sign-up); its people then join by invitation. Every laboratory gets every feature:
 there are no plans or limits to configure.
 

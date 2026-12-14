@@ -150,7 +150,10 @@ pnpm --dir apps/api create-lab --name "Laboratório Exemplo" --email voce@labora
 ```
 
 (Com o Docker: `docker compose exec api bun src/cli/create-lab.ts ...`.) Ele lê o mesmo ambiente da
-API, precisa de `APP_URL`, cria o laboratório e o proprietário e imprime o link de acesso; detalhes
+API, precisa de `APP_URL`, cria o laboratório e o proprietário e imprime o link de acesso. Com
+`--country FR` (código ISO de duas letras), o país já fica confirmado e a moeda e o fuso vêm dele, a
+não ser que `--currency` e `--time-zone` digam outra coisa; sem `--country`, o proprietário escolhe o
+país na configuração inicial. Detalhes
 em [Início rápido com Docker](./inicio-rapido.mdx#instalar). Não há cadastro público de
 laboratórios.
 
