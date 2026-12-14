@@ -28,14 +28,6 @@ msgid ", etapa atual"
 msgstr ", etapa actual"
 
 #: packages/ui/src/components/record-timeline.tsx
-msgid ", por"
-msgstr ", por"
-
-#: packages/ui/src/components/record-timeline.tsx
-msgid ", por {actor}"
-msgstr ", por {actor}"
-
-#: packages/ui/src/components/record-timeline.tsx
 msgid "(vazio)"
 msgstr "(vacío)"
 
@@ -51,6 +43,10 @@ msgstr "{currentPage} de {pageCount}"
 #: packages/ui/src/components/list-frame.tsx
 msgid "{from}–{to} de {count}"
 msgstr "{from}–{to} de {count}"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "{hidden, plural, =0 {Mostrar 0 eventos anteriores} one {Mostrar # evento anterior} other {Mostrar # eventos anteriores}}"
+msgstr "{hidden, plural, =0 {Mostrar 0 eventos anteriores} one {Mostrar # evento anterior} other {Mostrar # eventos anteriores}}"
 
 #: packages/ui/src/components/property-pill.tsx
 msgid "{label}…"
@@ -133,6 +129,10 @@ msgstr "Anterior"
 msgid "Assinatura"
 msgstr "Firma"
 
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Atividade"
+msgstr "Actividad"
+
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Aumentar zoom"
 msgstr "Acercar"
@@ -206,8 +206,8 @@ msgid "Comentário"
 msgstr "Comentario"
 
 #: packages/ui/src/components/record-timeline.tsx
-msgid "Compacto"
-msgstr "Compacto"
+msgid "Comentários entram na trilha e não alteram o registro."
+msgstr "Los comentarios entran en el registro de auditoría y no modifican el registro."
 
 #: packages/ui/src/components/stage-tabs.tsx
 msgid "Conclua as etapas anteriores."
@@ -228,14 +228,6 @@ msgstr "Creación"
 #: packages/ui/src/components/record-timeline.tsx
 msgid "de"
 msgstr "de"
-
-#: packages/ui/src/components/record-timeline.tsx
-msgid "Densidade da linha do tempo"
-msgstr "Densidad de la línea de tiempo"
-
-#: packages/ui/src/components/record-timeline.tsx
-msgid "Detalhado"
-msgstr "Detallado"
 
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Diminuir zoom"
@@ -264,6 +256,10 @@ msgstr "luego"
 #: packages/ui/src/components/bulk-action-bar.tsx
 msgid "Esc"
 msgstr "Esc"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Escrever um comentário…"
+msgstr "Escribir un comentario…"
 
 #: packages/ui/src/components/keyboard.ts
 msgid "Espaço"
@@ -402,14 +398,14 @@ msgstr "método {method}"
 msgid "Mostra a barra lateral em dispositivos móveis."
 msgstr "Muestra la barra lateral en dispositivos móviles."
 
-#: packages/ui/src/components/record-timeline.tsx
-msgid "Mostrar detalhes"
-msgstr "Mostrar detalles"
-
 #: packages/ui/src/components/autocomplete.tsx
 #: packages/ui/src/components/combobox.tsx
 msgid "Mostrar opções"
 msgstr "Mostrar opciones"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Mostrar só os mais recentes"
+msgstr "Mostrar solo los más recientes"
 
 #: packages/ui/src/components/revision-stamp.tsx
 msgid "motor GUM {engine}"
@@ -473,8 +469,8 @@ msgid "O servidor recusou o PDF (HTTP {status})."
 msgstr "El servidor rechazó el PDF (HTTP {status})."
 
 #: packages/ui/src/components/record-timeline.tsx
-msgid "ocultar"
-msgstr "ocultar"
+msgid "Ocultar alterações"
+msgstr "Ocultar cambios"
 
 #: packages/ui/src/components/record-timeline.tsx
 msgid "Ocultar detalhes"
@@ -518,6 +514,10 @@ msgstr "a"
 msgid "pendente"
 msgstr "pendiente"
 
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Posição na cadeia de auditoria"
+msgstr "Posición en la cadena de auditoría"
+
 #: packages/ui/src/components/peek.tsx
 msgid "Prévia"
 msgstr "Vista previa"
@@ -534,6 +534,10 @@ msgstr "Siguiente"
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Próxima página"
 msgstr "Página siguiente"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Publicar comentário"
+msgstr "Publicar comentario"
 
 #: packages/ui/src/components/combobox.tsx
 msgid "Remover"
@@ -592,12 +596,12 @@ msgid "Tabela de {itemName}"
 msgstr "Tabla de {itemName}"
 
 #: packages/ui/src/components/record-timeline.tsx
-msgid "ver alterações ({changeCount})"
-msgstr "ver cambios ({changeCount})"
+msgid "Ver alterações"
+msgstr "Ver cambios"
 
 #: packages/ui/src/components/record-timeline.tsx
-msgid "ver detalhes"
-msgstr "ver detalles"
+msgid "Ver detalhes"
+msgstr "Ver detalles"
 
 #: packages/ui/src/components/pdf-viewer.tsx
 msgid "Zoom"

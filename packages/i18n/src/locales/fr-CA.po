@@ -1448,6 +1448,10 @@ msgid "Erro na renovação"
 msgstr "Échec du renouvellement"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Escreva o comentário"
+msgstr "Écrivez le commentaire"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
 msgstr "Cette action doit être enregistrée dans la boîte d’envoi locale avant la synchronisation avec le nuage. Réessayez ou vérifiez l’état de la synchronisation."
 
@@ -1674,6 +1678,10 @@ msgstr "Impossible de charger l’identité du laboratoire."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a notificação ao cliente"
 msgstr "Impossible de charger la notification au client"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a trilha de auditoria"
+msgstr "Échec du chargement de la piste d’audit"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar agenda da Conta Azul"
@@ -1994,6 +2002,10 @@ msgstr "Impossible de charger les bons de travail."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "Impossible de charger les certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os comentários"
+msgstr "Échec du chargement des commentaires"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os indicadores de confiabilidade"
@@ -2760,6 +2772,10 @@ msgid "Não foi possível marcar todas como lidas."
 msgstr "Impossible de marquer toutes les notifications comme lues."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível publicar o comentário"
+msgstr "Impossible de publier le commentaire"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível registrar a avaliação."
 msgstr "Impossible d’enregistrer l’évaluation."
 
@@ -2910,6 +2926,10 @@ msgstr "Le code de taxation national a 6 chiffres (p. ex. 17.09.01)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "Le code NBS a 9 chiffres (p. ex. 1.1404.42.00)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O comentário passou do limite de 4000 caracteres"
+msgstr "Le commentaire dépasse la limite de 4000 caractères"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."

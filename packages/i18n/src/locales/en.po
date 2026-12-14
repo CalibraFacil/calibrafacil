@@ -1448,6 +1448,10 @@ msgid "Erro na renovação"
 msgstr "Renewal failed"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Escreva o comentário"
+msgstr "Write the comment"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
 msgstr "This action must be saved to the local outbox before syncing with the cloud. Try again or check the sync status."
 
@@ -1674,6 +1678,10 @@ msgstr "Could not load the lab identity."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar a notificação ao cliente"
 msgstr "Could not load the customer notification"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a trilha de auditoria"
+msgstr "Failed to load the audit trail"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar agenda da Conta Azul"
@@ -1994,6 +2002,10 @@ msgstr "Could not load the service orders."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "Could not load the certificates"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os comentários"
+msgstr "Failed to load the comments"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os indicadores de confiabilidade"
@@ -2760,6 +2772,10 @@ msgid "Não foi possível marcar todas como lidas."
 msgstr "Could not mark all as read."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível publicar o comentário"
+msgstr "Could not post the comment"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível registrar a avaliação."
 msgstr "Could not record the evaluation."
 
@@ -2910,6 +2926,10 @@ msgstr "The national tax code has 6 digits (e.g. 17.09.01)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
 msgstr "The NBS code has 9 digits (e.g. 1.1404.42.00)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O comentário passou do limite de 4000 caracteres"
+msgstr "The comment is over the 4000-character limit"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
