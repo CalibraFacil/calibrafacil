@@ -108,16 +108,36 @@ cursors, as a Conta Azul reconnect to another account does.
 3. Sync customers and services once, then billing documents flow on send/approval and
    payments come back every 30 min.
 
-## Omie is never active next to another financial ERP
+## One financial ERP per unit
 
-Today the core does not enforce one ERP: several generic connectors (and Conta Azul next
-to them) may be active, and a document export picks "the most recently updated active
-financial ERP". That stays as it is for them. Omie is exclusive, so billing never splits
-between Omie and something else: connecting or enabling Omie is refused (409
-`integration_erp_already_active`) while another financial ERP is active, and while Omie
-is active, creating or enabling a generic connector and starting the Conta Azul OAuth
-are refused the same way. (The Conta Azul OAuth callback itself is unchanged; its start
-is the gate.)
+An integration is scoped to one unit (`organization_integration.unit_id`) or to all units
+(`unit_id` null, what every integration created before migration 0161 keeps). Every
+outbound path routes by the record's unit: the export of a billing document picks the
+active financial ERP serving the document's unit (a unit-scoped one first, else an
+all-units one; none means `not_configured` and nothing is sent), and a sync run of an
+integration loads only its unit's billing documents, service orders, payables, services
+and materials, agreements without a unit scope or scoped to it, and the customers with a
+billing document, service order or calibration in it (`integrations/unit-scope.ts`; the
+worker's generic HTTP path does the same in SQL). Inbound receivables (Omie and Conta
+Azul polls) only settle documents of the integration's unit.
+
+At most one active financial ERP serves a unit, whatever the provider: connecting,
+enabling, creating or moving an integration is refused (409
+`integration_erp_already_active`, naming the other integration and its scope) when an
+active one covers the same unit, and an all-units integration overlaps every unit. The
+checks run under one advisory lock per laboratory (`integration:financial_erp:<org>`);
+the partial unique index `organization_integration_unit_active_uidx` backs the per-unit
+case. Rows that already overlapped before 0161 (two all-units integrations) are left
+alone. The Conta Azul OAuth state carries the unit, and a callback that would overlap
+redirects with `reason=scope_taken`. `PUT /api/integrations/:id/unit` moves an
+integration; a provider keeps at most one row per scope, so the upsert of a reconnect
+stays unambiguous.
+
+Omie reports the account's CNPJ (`ListarEmpresas`, stored as `connectedCompanyCnpj`).
+The list returns `companyCheck` per integration (each covered unit's effective CNPJ,
+the unit's own or the laboratory's, against the account's), and connecting with a
+mismatch writes an `integration.company_mismatch` warning event. Nothing is blocked.
+Conta Azul and the generic connector expose no account CNPJ (`unavailable`).
 
 ## Not verified without an Omie account
 

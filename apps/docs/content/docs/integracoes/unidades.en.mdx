@@ -1,0 +1,85 @@
+---
+title: "Integrations per unit"
+description: "Connect each unit to its own company's ERP: the unit of each integration, the one-ERP-per-unit rule, the different-CNPJ warning and each unit's NFS-e."
+---
+
+A laboratory with more than one unit can have a CNPJ (the Brazilian company tax ID) for each of
+them. Each CNPJ has its own ERP account: the branch's billing has to go to the branch's account, not
+to the head office's. So each financial integration ([Omie](./omie.mdx),
+[Conta Azul](./conta-azul.mdx) or the [generic HTTP connector](./conectores-erp.mdx)) covers **one
+unit** or **all units**.
+
+**All units** is right when every unit invoices under the same CNPJ, and it is what the integrations
+that already existed keep: nothing changes for a lab with a single CNPJ. Everything happens in
+**Settings → Integrations**, restricted to admins and owners. The unit choice appears when the lab
+has more than one active unit.
+
+## Where each unit stands
+
+At the top of the page, the **ERP per unit** section shows, for each unit, its CNPJ, the integration that
+receives its billing and who issues the NFS-e (the Brazilian service invoice).
+
+![The ERP per unit section: Matriz Campinas sends its billing to Omie, which issues the NFS-e; Filial Curitiba has no ERP and issues the NFS-e from CalibraFácil](./unidades-por-unidade.en.webp)
+
+- **Omie**, **Conta Azul** or the connector's name: the integration that receives the unit's
+  billing. With **(all units)**, it is an integration that covers the whole lab.
+- **No ERP**: the unit sends nothing to any ERP. Its billing stays in CalibraFácil only.
+- **NFS-e issued in the ERP**: the unit's integration sends billing as a service order (Omie) or as
+  a sale (Conta Azul), and the note is issued in the ERP. **NFS-e from CalibraFácil**: the unit
+  issues the note here. See [NFS-e](../financeiro/nfse.mdx#when-an-erp-issues-the-notes).
+
+## The unit of an integration
+
+Each integration card has the **Unit** field, right below the account's name.
+
+![The Omie card with the Unit field: the integration covers Matriz Campinas only](./unidades-integracao-unidade.en.webp)
+
+Choose **All units** or one unit. The change applies at once, to what is sent next:
+
+- A **billing document** goes to the integration of the document's unit. A unit without an
+  integration sends nothing.
+- The **syncs** of customers, services, service orders and payables carry only what belongs to the
+  integration's unit: the services and materials registered in it, its orders and billing
+  documents, and the customers that have a billing document, order or calibration in it.
+- The **payments** the ERP sends back only settle documents of the integration's unit (or units).
+
+What was already sent stays in the ERP. Changing an integration's unit neither deletes nor moves
+entries already made there.
+
+## One ERP per unit
+
+Each unit sends its billing to a single financial ERP. So:
+
+- two active integrations cannot cover the same unit;
+- an **All units** integration takes every unit: while it is active, no other one is activated for
+  a unit, and the other way round.
+
+When the choice collides with another active integration, the screen names it and the connect
+button is turned off. Disable the other integration or choose another unit. Labs that already had
+two active integrations for all units keep them as they were; the rule applies to what is
+connected, activated or moved to another unit from now on.
+
+## Connect another unit's account
+
+With an integration already connected and more than one unit, the **ERP account for another unit**
+section connects the account of another company. Open the section, choose the unit and connect Omie
+(the app key and app secret of the branch's account) or Conta Azul (through the authorization in
+Conta Azul itself, with a user of the branch's account).
+
+![Connecting another Omie account: the chosen unit is Filial Curitiba, followed by the app key and the app secret](./unidades-outra-conta.en.webp)
+
+Each connected account shows as a card of its own, with its unit, its defaults and its activity.
+
+## A CNPJ different from the unit's
+
+Omie reports the CNPJ of the connected account's company. CalibraFácil compares it with the CNPJ of
+each unit of the integration (the unit's own, or the lab's when the unit has none). When one
+differs, the card names the units whose billing would be booked under the wrong company, and the
+integration's activity records the warning on connect.
+
+![The different-CNPJ warning: the Omie account belongs to Matriz Campinas's CNPJ, and the integration covers all units, Filial Curitiba included, which has another CNPJ](./unidades-cnpj-divergente.en.webp)
+
+The warning blocks nothing. Connect the right company's account, or limit the integration to the
+unit with the account's CNPJ. Conta Azul and the HTTP connector do not report the account's CNPJ:
+when the units of one of those integrations have different CNPJs, the card asks you to check by
+hand.

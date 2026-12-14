@@ -1,0 +1,86 @@
+---
+title: "Integrações por unidade"
+description: "Ligar cada unidade ao ERP da empresa dela: a unidade de cada integração, a regra de um ERP por unidade, o aviso de CNPJ diferente e a NFS-e de cada unidade."
+---
+
+Um laboratório com mais de uma unidade pode ter um CNPJ em cada uma. Cada CNPJ tem a sua conta no
+ERP: as cobranças da filial precisam ir para a conta da filial, não para a da matriz. Por isso cada
+integração financeira ([Omie](./omie.mdx), [Conta Azul](./conta-azul.mdx) ou o
+[conector HTTP genérico](./conectores-erp.mdx)) vale para **uma unidade** ou para **todas as
+unidades**.
+
+**Todas as unidades** é o certo quando todas as unidades emitem pelo mesmo CNPJ, e é como ficam as
+integrações que já existiam: nada muda para quem tem um só CNPJ. Tudo se faz em **Configurações →
+Integrações**, tela restrita a administradores e proprietários. A escolha de unidade aparece quando
+o laboratório tem mais de uma unidade ativa.
+
+## Como fica cada unidade
+
+No alto da página, a seção **ERP por unidade** mostra, para cada unidade, o CNPJ, a integração que recebe
+as cobranças dela e quem emite a NFS-e.
+
+![A seção ERP por unidade: a Matriz Campinas envia as cobranças ao Omie, que emite a NFS-e; a Filial Curitiba não tem ERP e emite a NFS-e pelo CalibraFácil](./unidades-por-unidade.webp)
+
+- **Omie**, **Conta Azul** ou o nome do conector: a integração que recebe as cobranças da unidade.
+  Com **(todas as unidades)**, é uma integração que vale para o laboratório inteiro.
+- **Sem ERP**: a unidade não envia nada a nenhum ERP. As cobranças dela ficam só no CalibraFácil.
+- **NFS-e emitida no ERP**: a integração da unidade manda as cobranças como ordem de serviço (Omie)
+  ou como venda (Conta Azul), e a nota nasce no ERP. **NFS-e pelo CalibraFácil**: a unidade emite a
+  nota por aqui. Veja [NFS-e](../financeiro/nfse.mdx#quando-um-erp-emite-as-notas).
+
+## A unidade de uma integração
+
+Cada cartão de integração tem o campo **Unidade**, logo abaixo do nome da conta.
+
+![O cartão do Omie com o campo Unidade: a integração vale só para a Matriz Campinas](./unidades-integracao-unidade.webp)
+
+Escolha **Todas as unidades** ou uma unidade. A mudança vale na hora, para os próximos envios:
+
+- Uma **cobrança** vai para a integração da unidade do documento. Uma unidade sem integração não
+  envia nada.
+- As **sincronizações** de clientes, serviços, ordens de serviço e contas a pagar levam só o que é
+  da unidade da integração: os serviços e materiais cadastrados nela, as ordens e cobranças dela e
+  os clientes que têm cobrança, ordem ou calibração nela.
+- Os **recebimentos** que o ERP devolve só dão baixa em documentos da unidade (ou das unidades) da
+  integração.
+
+O que já foi enviado continua no ERP. Mudar a unidade de uma integração não apaga nem move
+lançamentos já feitos lá.
+
+## Um ERP por unidade
+
+Cada unidade envia as cobranças para um único ERP financeiro. Por isso:
+
+- duas integrações ativas não podem valer para a mesma unidade;
+- uma integração de **Todas as unidades** ocupa todas elas: com ela ativa, nenhuma outra é ativada
+  para uma unidade, e vice-versa.
+
+Quando a escolha colide com outra integração ativa, a tela diz qual é e o botão de conectar fica
+desligado. Desative a outra integração ou escolha outra unidade. Laboratórios que já tinham duas
+integrações ativas para todas as unidades continuam como estavam; a regra vale para o que se
+conecta, ativa ou muda de unidade daqui em diante.
+
+## Conectar a conta de outra unidade
+
+Com uma integração já conectada e mais de uma unidade, a seção **Conta de ERP para outra unidade**
+conecta a conta de outra empresa. Abra a seção, escolha a unidade e conecte o Omie (app key e app
+secret da conta da filial) ou o Conta Azul (pela autorização no próprio Conta Azul, com o usuário
+da conta da filial).
+
+![Conectar outra conta Omie: a unidade escolhida é a Filial Curitiba, abaixo vêm a app key e o app secret](./unidades-outra-conta.webp)
+
+Cada conta conectada aparece como um cartão próprio, com a sua unidade, os seus padrões e a sua
+atividade.
+
+## CNPJ diferente do da unidade
+
+O Omie informa o CNPJ da empresa da conta conectada. O CalibraFácil compara esse CNPJ com o de cada
+unidade da integração (o da unidade, ou o do laboratório quando a unidade não tem um próprio). Se
+algum for diferente, o cartão avisa quais unidades seriam lançadas na empresa errada, e a atividade
+da integração registra o aviso ao conectar.
+
+![Aviso de CNPJ diferente: a conta Omie é do CNPJ da Matriz Campinas, e a integração vale para todas as unidades, inclusive a Filial Curitiba, que tem outro CNPJ](./unidades-cnpj-divergente.webp)
+
+O aviso não bloqueia nada. Conecte a conta da empresa certa, ou limite a integração à unidade do
+CNPJ da conta. O Conta Azul e o conector HTTP não informam o CNPJ da conta: quando as unidades de
+uma dessas integrações têm CNPJs diferentes, o cartão pede que você confira à mão.

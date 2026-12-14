@@ -214,6 +214,7 @@ const responses = {
   document: finance.financeEndpoints.getDocument.response.parse(DOCUMENT),
   integrations: integrations.integrationEndpoints.list.response.parse({
     data: [omieIntegration()],
+    units: [],
   }),
   runItems:
     integrations.integrationEndpoints.listRunItems.response.parse(RUN_ITEMS),

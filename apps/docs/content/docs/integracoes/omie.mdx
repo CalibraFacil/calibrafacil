@@ -18,9 +18,10 @@ administradores e proprietários. O Omie é uma das integrações financeiras, a
 - **Acesso à API no Omie.** A empresa precisa ter o acesso à API do Omie (o add-on de API) ativo no
   plano dela. Sem ele, o Omie recusa a conexão (veja [Problemas e soluções](#problemas-e-soluções)).
 - **Um usuário administrador no Omie**, para ver o aplicativo da empresa e as chaves dele.
-- **Nenhum outro ERP financeiro ativo aqui.** O Omie não fica ativo junto com outro ERP financeiro:
-  desative antes o Conta Azul ou o conector HTTP, se houver. Com o Omie ativo, nenhum outro é
-  conectado ou ativado.
+- **Um ERP por unidade.** Cada unidade envia as cobranças para um único ERP financeiro. Escolha a
+  unidade da conta Omie ao conectar (ou **Todas as unidades**, quando todas emitem pelo mesmo CNPJ);
+  uma unidade já atendida por outra integração ativa não recebe o Omie. Veja
+  [Integrações por unidade](./unidades.mdx).
 - **O cadastro em ordem.** Clientes com CNPJ ou CPF válido e endereço completo, e serviços com
   preço, vão ao Omie sem retrabalho.
 - **Valores em reais.** O Omie recebe valores só em reais (BRL). Serviços e documentos de cobrança
@@ -210,7 +211,7 @@ apagam os vínculos da empresa anterior.
 | Uma mensagem do Omie sobre um campo (por exemplo, _O preenchimento da tag [cep] é obrigatório_) | O Omie recusou um dado do registro. Corrija o cadastro aqui e reprocesse.                                                                                                              |
 | _Escolha a categoria de receita padrão do Omie antes de enviar o faturamento_                   | Falta a **Categoria de receita** na aba **Padrões**.                                                                                                                                   |
 | _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_ | Modo ordem de serviço: sincronize o catálogo ou preencha os dois códigos padrão.                                                                                                       |
-| _Desative a integração … antes de conectar o Omie_                                             | Há outro ERP financeiro ativo. Desative-o e conecte o Omie.                                                                                                                            |
+| _A integração … já está ativa para …_                                                          | Outra integração ativa já envia as cobranças dessa unidade. Desative-a ou escolha outra unidade (veja [Integrações por unidade](./unidades.mdx)).                                      |
 | _O Omie recebe valores em reais (BRL), e este registro está em CAD_                             | O serviço ou o documento está em outra moeda (veja [Moeda](../plataforma/organizacao-e-membros.mdx#moeda)). Ele não foi enviado e nenhum valor é convertido: lance-o no Omie à mão. |
 
 Um documento em outra moeda aparece na aba **Atividade** como item que falhou, com o código
