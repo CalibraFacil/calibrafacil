@@ -413,7 +413,26 @@ const COMPOSITE_KEYS = listTenancy().flatMap((table) => table.compositeKeys);
 
 const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   issued_certificate_status_event: { event: "'ISSUED'", source: "'api'" },
+  legal_metrology_authorization: { kind: "'BR_PERMISSIONARIA'" },
+  party_identifier: { scheme: "'BR_CNPJ'", validation_state: "'valid'" },
 };
+
+const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {
+  unit_id: "'unit'",
+  customer_id: "'customer'",
+  supplier_id: "'supplier'",
+};
+
+function checkedFillers(key: { table: string; column: string }) {
+  const ownerKind =
+    key.table === "party_identifier"
+      ? PARTY_IDENTIFIER_OWNER_KINDS[key.column]
+      : undefined;
+  return {
+    ...CHECKED_FILLERS[key.table],
+    ...(ownerKind ? { owner_kind: ownerKind } : {}),
+  };
+}
 
 describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (all of them, from the registry)", () => {
   beforeEach(async () => {
@@ -464,7 +483,7 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
         );
         if (!parent) throw new Error("probe parent not stored");
         const childRow = await fillerRow(key.table, {
-          ...CHECKED_FILLERS[key.table],
+          ...checkedFillers(key),
           organization_id: `'${childOrganization}'`,
           [key.column]: String(parent.id),
         });
