@@ -656,6 +656,7 @@ describe("service fiscal codes", () => {
       method: "PUT",
       body: {
         nationalTaxCode: "170901",
+        nbsCode: "114044200",
         issRateBps: null,
         issRetention: "not_retained",
       },

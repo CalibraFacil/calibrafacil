@@ -337,6 +337,12 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
       environment: "restricted_production",
       noteCount: 1,
       blockers: [],
+      ibsCbs: {
+        requiredFrom: "2027-01-01",
+        gapsAtLab: ["nbs", "operation", "classification"],
+        gapsOnSite: ["nbs", "operation", "classification"],
+        addsToTotal: false,
+      },
     });
   });
 
