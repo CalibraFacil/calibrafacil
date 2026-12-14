@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS "instrument_brand" (
 	"id" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
 	"aliases" text[] DEFAULT '{}'::text[] NOT NULL,
-	"manufacturer_id" text REFERENCES "instrument_manufacturer"("id") ON DELETE restrict,
+	"manufacturer_id" text CONSTRAINT "instrument_brand_manufacturer_id_instrument_manufacturer_id_fk" REFERENCES "instrument_manufacturer"("id") ON DELETE restrict,
 	"asset_type_slugs" text[] DEFAULT '{}'::text[] NOT NULL,
 	"verified" boolean DEFAULT false NOT NULL,
 	"source" text DEFAULT '' NOT NULL,
@@ -26,7 +26,7 @@ CREATE INDEX IF NOT EXISTS "instrument_brand_asset_types_idx" ON "instrument_bra
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "instrument_model" (
 	"id" text PRIMARY KEY NOT NULL,
-	"brand_id" text NOT NULL REFERENCES "instrument_brand"("id") ON DELETE restrict,
+	"brand_id" text NOT NULL CONSTRAINT "instrument_model_brand_id_instrument_brand_id_fk" REFERENCES "instrument_brand"("id") ON DELETE restrict,
 	"name" text NOT NULL,
 	"family" boolean DEFAULT false NOT NULL,
 	"name_pattern" text,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS "instrument_model" (
 	"source" text NOT NULL,
 	"source_note" text DEFAULT '' NOT NULL,
 	"search_text" text DEFAULT '' NOT NULL,
-	"reviewed_by_user_id" text REFERENCES "user"("id") ON DELETE set null,
+	"reviewed_by_user_id" text CONSTRAINT "instrument_model_reviewed_by_user_id_user_id_fk" REFERENCES "user"("id") ON DELETE set null,
 	"reviewed_at" timestamp,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS "inmetro_type_approval" (
 	"ementa" text NOT NULL,
 	"list" text NOT NULL,
 	"pdf_url" text,
-	"parent_id" text REFERENCES "inmetro_type_approval"("id") ON DELETE restrict,
+	"parent_id" text CONSTRAINT "inmetro_type_approval_parent_id_inmetro_type_approval_id_fk" REFERENCES "inmetro_type_approval"("id") ON DELETE restrict,
 	"requerente" text,
 	"requerente_cnpj" text,
 	"fabricante" text,
@@ -82,8 +82,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS "inmetro_type_approval_seq_ato_uidx" ON "inmet
 CREATE INDEX IF NOT EXISTS "inmetro_type_approval_number_idx" ON "inmetro_type_approval" USING btree ("number", "year");
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "instrument_model_approval" (
-	"model_id" text NOT NULL REFERENCES "instrument_model"("id") ON DELETE restrict,
-	"approval_id" text NOT NULL REFERENCES "inmetro_type_approval"("id") ON DELETE restrict,
+	"model_id" text NOT NULL CONSTRAINT "instrument_model_approval_model_id_instrument_model_id_fk" REFERENCES "instrument_model"("id") ON DELETE restrict,
+	"approval_id" text NOT NULL CONSTRAINT "instrument_model_approval_approval_id_inmetro_type_approval_id_" REFERENCES "inmetro_type_approval"("id") ON DELETE restrict,
 	"role" text NOT NULL,
 	CONSTRAINT "instrument_model_approval_pk" PRIMARY KEY ("model_id", "approval_id")
 );
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS "inmetro_catalog_sync_run" (
 	"note" text DEFAULT '' NOT NULL
 );
 --> statement-breakpoint
-ALTER TABLE "asset" ADD COLUMN IF NOT EXISTS "model_id" text REFERENCES "instrument_model"("id") ON DELETE restrict;
+ALTER TABLE "asset" ADD COLUMN IF NOT EXISTS "model_id" text CONSTRAINT "asset_model_id_instrument_model_id_fk" REFERENCES "instrument_model"("id") ON DELETE restrict;
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "asset_model_id_idx" ON "asset" USING btree ("model_id");
 --> statement-breakpoint
