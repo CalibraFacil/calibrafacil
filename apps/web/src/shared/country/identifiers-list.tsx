@@ -263,6 +263,7 @@ function IdentifierRow({
 
   const inputProps = {
     id: inputId,
+    'aria-label': name,
     value: draft.value,
     disabled,
     placeholder: identifierPlaceholder(draft.scheme),
