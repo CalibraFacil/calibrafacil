@@ -465,6 +465,10 @@ msgstr "El sitio de CalibraFácil es una sola página; la guía de uso está en 
 msgid "O técnico trabalha sem internet"
 msgstr "El técnico trabaja sin internet"
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "O técnico vê as próprias calibrações agrupadas pelo prazo; quem atende o cliente vê o progresso de cada solicitação; quem administra vê a carga da equipe na semana."
+msgstr "Cada técnico ve sus propias calibraciones agrupadas por plazo; quien atiende al cliente ve el avance de cada solicitud; quien administra ve la carga del equipo en la semana."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O teste que fixa o motor"
 msgstr "La prueba que fija el motor"
@@ -632,6 +636,10 @@ msgstr "Título del certificado: Certificado de Calibração, CAL-2026-0093."
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."
 msgstr "Todas son borradores: el metrólogo revisa y publica."
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Um início para cada função"
+msgstr "Un inicio para cada función"
 
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "Uma caixa de entrada para os avisos"

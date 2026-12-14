@@ -465,6 +465,10 @@ msgstr "The CalibraFácil site is a single page; the user guide is in the docume
 msgid "O técnico trabalha sem internet"
 msgstr "Technicians work without internet"
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "O técnico vê as próprias calibrações agrupadas pelo prazo; quem atende o cliente vê o progresso de cada solicitação; quem administra vê a carga da equipe na semana."
+msgstr "Technicians see their own calibrations grouped by deadline; whoever serves customers sees each request's progress; admins see the team's workload for the week."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O teste que fixa o motor"
 msgstr "The test that pins the engine"
@@ -632,6 +636,10 @@ msgstr "The certificate's title, in Portuguese: Certificado de Calibração (cal
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."
 msgstr "All are drafts: a metrologist reviews and publishes them."
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Um início para cada função"
+msgstr "A home page for every role"
 
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "Uma caixa de entrada para os avisos"

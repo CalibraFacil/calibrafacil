@@ -1,6 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { CommandIcon, InboxIcon, ListFilterIcon } from "lucide-react";
+import {
+  CommandIcon,
+  InboxIcon,
+  LayoutDashboardIcon,
+  ListFilterIcon,
+} from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
@@ -9,6 +14,12 @@ import { Container, LEDE, SectionTitle, reveal } from "./section";
 
 function dailyFeatures(): Feature[] {
   return [
+    {
+      key: "home",
+      icon: LayoutDashboardIcon,
+      title: t`Um início para cada função`,
+      text: t`O técnico vê as próprias calibrações agrupadas pelo prazo; quem atende o cliente vê o progresso de cada solicitação; quem administra vê a carga da equipe na semana.`,
+    },
     {
       key: "palette",
       icon: CommandIcon,
