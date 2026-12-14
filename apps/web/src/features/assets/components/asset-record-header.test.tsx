@@ -21,8 +21,10 @@ import { registerNcAction } from '@/features/quality/register-nc-action'
 
 import {
   AssetNextActionCard,
-  AssetProperties,
-  AssetRecordHeader,
+  AssetPropertyRows,
+  AssetTitle,
+  AssetTopBar,
+  assetRecordActions,
 } from './asset-record-header'
 
 globalThis.ResizeObserver ??= class {
@@ -98,30 +100,48 @@ function renderFor(role: Parameters<typeof roleCan>[0], record = asset()) {
   const secondary = assetSecondaryCommands(can, record, primary)
   render(
     <>
-      <AssetRecordHeader
+      <AssetTopBar
         asset={record}
-        routeId="mha-bal-001"
-        primary={primary}
-        secondary={secondary}
+        actions={assetRecordActions({
+          asset: record,
+          routeId: 'mha-bal-001',
+          primary,
+          secondary,
+          navigate: vi.fn(),
+        })}
       />
+      <AssetTitle asset={record} />
       <AssetNextActionCard
         asset={record}
         primary={primary}
         secondary={secondary}
       />
-      <AssetProperties asset={record} />
+      <AssetPropertyRows
+        asset={record}
+        routeId="mha-bal-001"
+        canEdit={false}
+        statusEdit={null}
+      />
     </>,
   )
+}
+
+function titleRegion(): HTMLElement {
+  const header = document.querySelector<HTMLElement>(
+    '[data-slot="page-header"]',
+  )
+  if (!header) throw new Error('no record title')
+  return header
 }
 
 function nextAction() {
   return screen.getByRole('region', { name: /Próxima calibração|descartado/ })
 }
 
-describe('AssetRecordHeader', () => {
+describe('instrument record frame', () => {
   afterEach(() => cleanup())
 
-  it('shows one title line and one identity line: no chips, no plate', () => {
+  it('shows one title line and one identity line: the tag in the top bar, the situation in the properties', () => {
     renderFor('admin')
     expect(
       screen.getByRole('heading', {
@@ -129,9 +149,13 @@ describe('AssetRecordHeader', () => {
         name: 'Balança de Bancada Filizola BP-15',
       }),
     ).toBeTruthy()
-    const header = screen.getByRole('region', { name: 'Dados do instrumento' })
-    expect(within(header).getByText('MHA-BAL-001')).toBeTruthy()
-    expect(within(header).getByText('Ativo')).toBeTruthy()
+    const header = titleRegion()
+    expect(within(header).queryByText('MHA-BAL-001')).toBeNull()
+    expect(
+      document.querySelector('[data-slot="record-top-bar-code"]')?.textContent,
+    ).toBe('MHA-BAL-001')
+    const properties = screen.getByRole('region', { name: 'Propriedades' })
+    expect(within(properties).getByText('Ativo')).toBeTruthy()
     expect(within(header).getByText('XKUUX4B7A')).toBeTruthy()
     expect(within(header).queryByText('Filizola BP-15')).toBeNull()
     expect(
@@ -147,17 +171,17 @@ describe('AssetRecordHeader', () => {
 
   it('adds the make and model to the identity line when the name lacks them', () => {
     renderFor('admin', asset({ name: 'Balança da expedição' }))
-    const header = screen.getByRole('region', { name: 'Dados do instrumento' })
+    const header = titleRegion()
     expect(within(header).getByText('Filizola BP-15')).toBeTruthy()
   })
 
   it('states each fact once: the type and dates in the properties, not the header', () => {
     renderFor('admin')
-    const header = screen.getByRole('region', { name: 'Dados do instrumento' })
+    const header = titleRegion()
     expect(within(header).queryByText('Balança Digital')).toBeNull()
     const properties = screen.getByRole('region', { name: 'Propriedades' })
     expect(within(properties).getByText('Balança Digital')).toBeTruthy()
-    expect(within(properties).getByText('20/10/2026')).toBeTruthy()
+    expect(within(properties).getByText(/20\/10\/2026/)).toBeTruthy()
     expect(screen.getAllByText('XKUUX4B7A')).toHaveLength(1)
     expect(screen.getAllByText('Balança Digital')).toHaveLength(1)
   })
@@ -214,17 +238,21 @@ describe('AssetRecordHeader', () => {
     const record = asset()
     const primary = assetPrimaryCommand(can, record)
     render(
-      <AssetRecordHeader
+      <AssetTopBar
         asset={record}
-        routeId="mha-bal-001"
-        primary={primary}
-        secondary={assetSecondaryCommands(can, record, primary)}
-        extraActions={[
-          registerNcAction(
-            { kind: 'asset', id: record.id, code: record.tag },
-            { navigate, can },
-          ),
-        ]}
+        actions={assetRecordActions({
+          asset: record,
+          routeId: 'mha-bal-001',
+          primary,
+          secondary: assetSecondaryCommands(can, record, primary),
+          navigate: vi.fn(),
+          extraActions: [
+            registerNcAction(
+              { kind: 'asset', id: record.id, code: record.tag },
+              { navigate, can },
+            ),
+          ],
+        })}
       />,
     )
     fireEvent.click(

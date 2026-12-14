@@ -336,6 +336,7 @@ export type RecordTimelineProps = {
   title?: ReactNode | null;
   status?: ReactNode;
   action?: ReactNode;
+  toolbar?: ReactNode;
   entries: ReadonlyArray<TimelineEntry>;
   collapseAfter?: number;
   empty?: ReactNode;
@@ -348,6 +349,7 @@ export function RecordTimeline({
   title,
   status,
   action,
+  toolbar,
   entries,
   collapseAfter = DEFAULT_COLLAPSE_AFTER,
   empty,
@@ -391,6 +393,7 @@ export function RecordTimeline({
           ) : null}
         </div>
       ) : null}
+      {toolbar}
       {ordered.length === 0 ? (
         <div
           className="text-muted-foreground text-sm"

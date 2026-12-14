@@ -1,18 +1,29 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   BuildingIcon,
+  CalendarCheckIcon,
+  CalendarPlusIcon,
   CopyIcon,
+  FactoryIcon,
   PencilIcon,
   PlusIcon,
+  RulerIcon,
   UserIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
-import { formatInstant, formatLocale } from '@calibra-facil/shared/format'
+import { formatLocale } from '@calibra-facil/shared/format'
+import type { MassUnit } from '@calibra-facil/shared'
+import {
+  ASSET_STATUS,
+  ASSET_STATUSES,
+  type AssetStatus,
+} from '@calibra-facil/schemas/machines'
+import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import {
   CalibrationIcon,
@@ -22,10 +33,15 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
 import { NextActionCard } from '@/components/record/next-action-card'
 import { PrimaryCommandButton } from '@/components/record/primary-command-button'
-import { Property, PropertiesList } from '@/components/record/properties-list'
-import { RecordHeader } from '@/components/record/record-header'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { AssetStatusBadge } from '@/features/assets/components/columns'
+import {
+  PickerPropertyRow,
+  PropertyRow,
+  PropertyRows,
+} from '@/components/record/property-rows'
+import { RecordTitle } from '@/components/record/record-title'
+import { RecordTopBar } from '@/components/record/record-top-bar'
+import { SpecificationsDisplay } from '@/components/specifications-display'
+import type { SpecFieldDefinition } from '@/components/dynamic-specs-form'
 import {
   buildAssetCalibrationStatus,
   formatDate,
@@ -53,37 +69,25 @@ function prefillOf(asset: AssetDetail) {
   return { customerId: asset.customerId, assetId: asset.id }
 }
 
-function AssetRecordStatusBadge({ asset }: { asset: AssetDetail }) {
-  if (asset.status !== 'ACTIVE')
-    return <AssetStatusBadge status={asset.status} />
-  const calibration = buildAssetCalibrationStatus(asset)
-  if (calibration.level === 'overdue' || calibration.level === 'due_soon') {
-    return (
-      <StatusBadge
-        tone={calibration.tone}
-        description={calibration.description}
-      >
-        {calibration.label}
-      </StatusBadge>
-    )
-  }
-  return <AssetStatusBadge status={asset.status} />
-}
+export const ASSET_SHORTCUT = {
+  status: 'record.asset.status',
+} as const
 
-export function AssetRecordHeader({
+export function assetRecordActions({
   asset,
   routeId,
   primary,
   secondary,
   extraActions = NO_ACTIONS,
+  navigate,
 }: {
   asset: AssetDetail
   routeId: string
   primary: AssetCommand | null
   secondary: ReadonlyArray<AssetCommand>
   extraActions?: ReadonlyArray<ActionPanelAction>
-}) {
-  const navigate = useNavigate()
+  navigate: ReturnType<typeof useNavigate>
+}): ActionPanelAction[] {
   const customerRouteId = asset.customerPublicId
   const prefill = prefillOf(asset)
 
@@ -115,7 +119,7 @@ export function AssetRecordHeader({
     }
   }
 
-  const actions: ActionPanelAction[] = [
+  return [
     ...(primary ? [primary] : []).concat(secondary).map((command) => {
       const Icon = COMMAND_ICON[command.id]
       return {
@@ -130,7 +134,44 @@ export function AssetRecordHeader({
     }),
     ...extraActions,
   ]
+}
 
+function assetDue(asset: AssetDetail) {
+  const calibration = buildAssetCalibrationStatus(asset)
+  return asset.status === 'ACTIVE' &&
+    (calibration.level === 'overdue' || calibration.level === 'due_soon')
+    ? calibration
+    : null
+}
+
+export function AssetTopBar({
+  asset,
+  actions,
+  primaryId,
+}: {
+  asset: AssetDetail
+  actions: ReadonlyArray<ActionPanelAction>
+  primaryId?: string
+}) {
+  const due = assetDue(asset)
+  return (
+    <RecordTopBar
+      section={{ label: t`Instrumentos`, render: <Link to="/dashboard/assets" /> }}
+      code={asset.tag}
+      status={{
+        glyph: ASSET_STATUS.glyph(asset.status),
+        tone: due ? due.tone : ASSET_STATUS.tone(asset.status),
+        label: due ? due.label : ASSET_STATUS.label(asset.status),
+      }}
+      actions={actions}
+      actionsLabel={t`Ações do instrumento`}
+      primaryId={primaryId}
+    />
+  )
+}
+
+export function AssetTitle({ asset }: { asset: AssetDetail }) {
+  const customerRouteId = asset.customerPublicId
   const identity: Array<{ key: string; node: ReactNode }> = [
     {
       key: 'customer',
@@ -168,16 +209,10 @@ export function AssetRecordHeader({
   }
 
   return (
-    <RecordHeader
+    <RecordTitle
       label={t`Dados do instrumento`}
-      back={{ label: t`Instrumentos`, render: <Link to="/dashboard/assets" /> }}
       title={asset.name}
-      code={asset.tag}
-      status={<AssetRecordStatusBadge asset={asset} />}
       identity={identity}
-      actions={actions}
-      actionsLabel={t`Ações do instrumento`}
-      primaryId={primary?.id}
     />
   )
 }
@@ -314,37 +349,171 @@ export function AssetNextActionCard({
   )
 }
 
-export function AssetProperties({ asset }: { asset: AssetDetail }) {
-  const legalVerificationDate = formatDate(asset.nextLegalVerificationDate)
+export type AssetStatusEdit = {
+  disabledReason?: string
+  onChange: (status: AssetStatus) => void
+}
+
+function StatusRow({
+  asset,
+  edit,
+}: {
+  asset: AssetDetail
+  edit: AssetStatusEdit | null
+}) {
+  const due = assetDue(asset)
+  const icon = (
+    <StatusGlyph
+      glyph={ASSET_STATUS.glyph(asset.status)}
+      tone={due ? due.tone : ASSET_STATUS.tone(asset.status)}
+      label={ASSET_STATUS.label(asset.status)}
+    />
+  )
+  const label = t`Situação`
+  const sub = due ? due.label : null
+  const subTone = due ? due.tone : undefined
+  if (!edit) {
+    return (
+      <PropertyRow icon={icon} label={label} sub={sub} subTone={subTone}>
+        {ASSET_STATUS.label(asset.status)}
+      </PropertyRow>
+    )
+  }
   return (
-    <PropertiesList>
-      <Property label={t`Tipo`}>{asset.assetTypeName}</Property>
-      <Property label={t`Unidade base`}>{asset.baseMeasurementUnit}</Property>
-      <Property label={t`Regime`}>
-        {METROLOGY_REGIME_SHORT_LABELS[asset.metrologyRegime]}
-      </Property>
-      <Property label={t`Verificação legal`}>
-        {asset.nextLegalVerificationDate ? (
-          <span className="tabular-nums">{t`até ${legalVerificationDate}`}</span>
+    <PickerPropertyRow
+      icon={icon}
+      label={label}
+      value={asset.status}
+      sub={sub}
+      subTone={subTone}
+      unsetLabel={label}
+      options={ASSET_STATUSES.map((status) => ({
+        value: status,
+        label: ASSET_STATUS.label(status),
+      }))}
+      shortcut={{
+        id: ASSET_SHORTCUT.status,
+        key: 's',
+        label: t`Mudar a situação`,
+      }}
+      disabledReason={edit.disabledReason}
+      onSelect={(value) => {
+        const next = ASSET_STATUS.parse(value)
+        if (next) edit.onChange(next)
+      }}
+    >
+      {ASSET_STATUS.label(asset.status)}
+    </PickerPropertyRow>
+  )
+}
+
+export function AssetPropertyRows({
+  asset,
+  routeId,
+  canEdit,
+  statusEdit,
+  children,
+}: {
+  asset: AssetDetail
+  routeId: string
+  canEdit: boolean
+  statusEdit: AssetStatusEdit | null
+  children?: ReactNode
+}) {
+  const legalVerificationDate = formatDate(asset.nextLegalVerificationDate)
+  const baseUnit = asset.baseMeasurementUnit
+  const lastCalibration = asset.lastCalibrationDate
+    ? formatDate(asset.lastCalibrationDate)
+    : null
+  const installed = asset.installedAt ? formatDate(asset.installedAt) : null
+  const regime = METROLOGY_REGIME_SHORT_LABELS[asset.metrologyRegime]
+  return (
+    <PropertyRows>
+      <StatusRow asset={asset} edit={statusEdit} />
+      <PropertyRow
+        icon={<RulerIcon />}
+        label={t`Tipo`}
+        sub={baseUnit ? t`Unidade base ${baseUnit}` : null}
+      >
+        {asset.assetTypeName}
+      </PropertyRow>
+      <PropertyRow
+        icon={<FactoryIcon />}
+        label={t`Regime`}
+        sub={
+          asset.nextLegalVerificationDate
+            ? t`Verificação legal até ${legalVerificationDate}`
+            : null
+        }
+      >
+        {regime}
+      </PropertyRow>
+      <PropertyRow
+        icon={<CalendarCheckIcon />}
+        label={t`Calibrado em`}
+        unsetLabel={t`Nunca calibrado`}
+      >
+        {lastCalibration ? (
+          <span className="tabular-nums">{t`Calibrado em ${lastCalibration}`}</span>
         ) : null}
-      </Property>
-      <Property label={t`Calibrado em`} empty={t`Nunca calibrado`}>
-        {asset.lastCalibrationDate ? (
-          <span className="tabular-nums">
-            {formatDate(asset.lastCalibrationDate)}
-          </span>
-        ) : null}
-      </Property>
-      <Property label={t`Instalado em`}>
-        {asset.installedAt ? (
-          <span className="tabular-nums">{formatDate(asset.installedAt)}</span>
-        ) : null}
-      </Property>
-      <Property label={t`Cadastrado em`}>
-        <span className="tabular-nums">
-          {formatInstant(asset.createdAt, 'date')}
-        </span>
-      </Property>
-    </PropertiesList>
+      </PropertyRow>
+      {installed ? (
+        <PropertyRow icon={<CalendarPlusIcon />} label={t`Instalado em`}>
+          <span className="tabular-nums">{t`Instalado em ${installed}`}</span>
+        </PropertyRow>
+      ) : canEdit ? (
+        <li
+          className="flex min-h-9 min-w-0 items-start gap-2.5 px-2 py-1.5"
+          data-slot="property-row"
+        >
+          <CalendarPlusIcon
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          />
+          <Link
+            to="/dashboard/assets/$id/edit"
+            params={{ id: routeId }}
+            className="text-muted-foreground text-sm hover:text-foreground hover:underline"
+          >
+            {t`Definir data de instalação`}
+          </Link>
+        </li>
+      ) : null}
+      {children}
+    </PropertyRows>
+  )
+}
+
+export function AssetSpecificationRows({
+  definition,
+  specifications,
+  activeMassUnit,
+  edit,
+}: {
+  definition: SpecFieldDefinition[]
+  specifications: Record<string, unknown> | null | undefined
+  activeMassUnit: MassUnit | null
+  edit: ReactNode
+}) {
+  const titleId = useId()
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="flex min-w-0 flex-col gap-2 px-2"
+      data-slot="asset-specifications"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 id={titleId} className="font-medium text-muted-foreground text-xs">
+          {t`Especificações`}
+        </h2>
+        {edit}
+      </div>
+      <SpecificationsDisplay
+        definition={definition}
+        specifications={specifications}
+        activeMassUnit={activeMassUnit}
+        layout="rows"
+      />
+    </section>
   )
 }

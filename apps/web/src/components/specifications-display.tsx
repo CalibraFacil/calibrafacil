@@ -13,6 +13,7 @@ interface SpecificationsDisplayProps {
   definition: SpecFieldDefinition[]
   specifications: Record<string, unknown> | null | undefined
   activeMassUnit?: MassUnit | null
+  layout?: 'grid' | 'rows'
 }
 
 function ptBrNumber(value: number): string {
@@ -39,6 +40,7 @@ export function SpecificationsDisplay({
   definition,
   specifications,
   activeMassUnit = null,
+  layout = 'grid',
 }: SpecificationsDisplayProps) {
   if (!definition || definition.length === 0 || !specifications) {
     return (
@@ -61,8 +63,13 @@ export function SpecificationsDisplay({
     )
   }
 
+  const rows = layout === 'rows'
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div
+      className={
+        rows ? 'flex min-w-0 flex-col gap-1.5' : 'grid gap-4 sm:grid-cols-2'
+      }
+    >
       {fieldsWithValues.map((field) => {
         const value = specifications[field.key]
         let displayValue: string
@@ -84,12 +91,24 @@ export function SpecificationsDisplay({
         return (
           <div
             key={field.key}
-            className={field.type === 'weighing_ranges' ? 'sm:col-span-2' : ''}
+            className={
+              rows
+                ? 'flex min-w-0 items-baseline justify-between gap-4'
+                : field.type === 'weighing_ranges'
+                  ? 'sm:col-span-2'
+                  : ''
+            }
           >
             <p className="text-muted-foreground text-sm">
               {sentenceCase(field.label)}
             </p>
-            <p className="whitespace-pre-line text-sm tabular-nums">
+            <p
+              className={
+                rows
+                  ? 'whitespace-pre-line text-end font-mono text-[0.8125rem] tabular-nums'
+                  : 'whitespace-pre-line text-sm tabular-nums'
+              }
+            >
               {displayValue}
             </p>
           </div>
