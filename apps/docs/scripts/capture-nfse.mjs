@@ -1,6 +1,7 @@
 /* oxlint-disable no-await-in-loop -- one shot at a time: the dev stack and its
    database are shared, and the captures must not race each other. */
-import { mkdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +22,11 @@ const { values: args } = parseArgs({
   options: {
     locale: { type: "string", default: "all" },
     web: { type: "string", default: "http://localhost:5173" },
+    portal: { type: "string", default: "http://localhost:5174" },
+    "portal-email": {
+      type: "string",
+      default: "qualidade@coxilhabranca.example",
+    },
     mailpit: { type: "string", default: "http://localhost:8025" },
     only: { type: "string" },
     out: { type: "string" },
@@ -53,6 +59,10 @@ const contracts = await tsImport(
 );
 const finance = await tsImport(
   "../../../packages/contracts/src/endpoints/finance.ts",
+  import.meta.url,
+);
+const portalContracts = await tsImport(
+  "../../../packages/contracts/src/endpoints/portal-engagement.ts",
   import.meta.url,
 );
 const cnpj = await tsImport(
@@ -325,6 +335,51 @@ const AUTHORIZED = note({
   sendAttempts: 1,
 });
 
+const LINKED = note({
+  id: 22,
+  publicId: "5a1f0c3e-7d92-4b61-a2c8-9e4f6b1d0a37",
+  source: "linked",
+  status: "AUTHORIZED",
+  environment: null,
+  accessKey: ACCESS_KEY,
+  nfseNumber: "41",
+  dpsSeries: 1,
+  hasXml: false,
+  hasPdf: false,
+  lines: [],
+  draft: null,
+});
+
+const PORTAL_NOTES = {
+  data: [
+    {
+      publicId: AUTHORIZED.publicId,
+      nfseNumber: "41",
+      accessKey: ACCESS_KEY,
+      issuedAt: AUTHORIZED.issuedAt,
+      serviceAmountCents: 186_000,
+      xmlUrl: "https://storage.example/nfse-41.xml",
+      pdfUrl: "https://storage.example/danfse-41.pdf",
+      consultUrl: AUTHORIZED.consultUrl,
+    },
+  ],
+};
+
+const DANFSE_XML = [
+  `<?xml version="1.0" encoding="UTF-8"?><NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02"><infNFSe Id="NFS${ACCESS_KEY}">`,
+  "<xLocEmi>Novo Hamburgo</xLocEmi><xLocPrestacao>Novo Hamburgo</xLocPrestacao><nNFSe>41</nNFSe><cLocIncid>4313409</cLocIncid><xLocIncid>Novo Hamburgo</xLocIncid>",
+  "<xTribNac>Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto, restauração, blindagem, manutenção e conservação de máquinas, veículos, aparelhos, equipamentos, motores, elevadores ou de qualquer objeto.</xTribNac>",
+  "<verAplic>SefinNac_1.6.0</verAplic><ambGer>2</ambGer><tpEmis>1</tpEmis><procEmi>1</procEmi><cStat>100</cStat><dhProc>2026-12-12T14:42:10-03:00</dhProc><nDFSe>784512</nDFSe>",
+  `<emit><CNPJ>${LAB_CNPJ}</CNPJ><IM>48291</IM><xNome>${LAB.toUpperCase()}</xNome><enderNac><xLgr>Rua dos Metrologistas</xLgr><nro>120</nro><xBairro>Centro</xBairro><cMun>4313409</cMun><UF>RS</UF><CEP>93510000</CEP></enderNac></emit>`,
+  "<valores><vLiq>1860.00</vLiq></valores>",
+  `<DPS versao="1.02"><infDPS Id="DPS43134092${LAB_CNPJ}00001000000000000041"><tpAmb>1</tpAmb><dhEmi>2026-12-12T14:42:00-03:00</dhEmi><verAplic>CalibraFacil-1</verAplic><serie>1</serie><nDPS>41</nDPS><dCompet>2026-12-10</dCompet><tpEmit>1</tpEmit><finNFSe>0</finNFSe><cLocEmi>4313409</cLocEmi>`,
+  `<prest><CNPJ>${LAB_CNPJ}</CNPJ><IM>48291</IM><regTrib><opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN><regEspTrib>0</regEspTrib></regTrib></prest>`,
+  `<toma><CNPJ>${CUSTOMER_CNPJ}</CNPJ><xNome>${CUSTOMER.toUpperCase()}</xNome><end><endNac><cMun>4318705</cMun><CEP>93010000</CEP></endNac><xLgr>Rua Independência</xLgr><nro>1840</nro><xBairro>Centro</xBairro></end></toma>`,
+  `<indDest>0</indDest><serv><locPrest><cLocPrestacao>4313409</cLocPrestacao></locPrest><cServ><cTribNac>140101</cTribNac><xDescServ>${SERVICE_DESCRIPTION}</xDescServ></cServ></serv>`,
+  "<valores><vServPrest><vServ>1860.00</vServ></vServPrest><trib><tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>1</tpRetISSQN></tribMun><totTrib><pTotTribSN>6.00</pTotTribSN></totTrib></trib></valores>",
+  "</infDPS></DPS></infNFSe></NFSe>",
+].join("");
+
 const responses = {
   settings: contracts.nfseEndpoints.getSettings.response.parse(SETTINGS),
   serviceCodes:
@@ -332,6 +387,10 @@ const responses = {
   document: finance.financeEndpoints.getDocument.response.parse(DOCUMENT),
   notes: (rows) =>
     contracts.nfseEndpoints.listDocuments.response.parse({ data: rows }),
+  portalNotes:
+    portalContracts.portalServiceOrderEndpoints.nfse.response.parse(
+      PORTAL_NOTES,
+    ),
   issueCheck: contracts.nfseEndpoints.checkIssue.response.parse({
     canIssue: true,
     environment: "restricted_production",
@@ -339,7 +398,25 @@ const responses = {
     blockers: [],
   }),
 };
-for (const rows of [[], [note({})], [AUTHORIZED]]) responses.notes(rows);
+for (const rows of [[], [note({})], [AUTHORIZED], [LINKED]]) {
+  responses.notes(rows);
+}
+const danfseDir = await mkdtemp(join(tmpdir(), "capture-nfse-"));
+await writeFile(join(danfseDir, "note.xml"), DANFSE_XML);
+const danfseHtml = execFileSync(
+  "bun",
+  [
+    "-e",
+    'import { readFileSync } from "node:fs"; import { buildDanfseHtml } from "./src/nfse-danfse.ts"; const html = await buildDanfseHtml({ nfseXml: readFileSync(process.argv[1], "utf8"), state: "authorized" }); process.stdout.write(html ?? "");',
+    join(danfseDir, "note.xml"),
+  ],
+  {
+    cwd: here("../../../packages/jobs-core"),
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  },
+);
+if (!danfseHtml) throw new Error("the DANFSe fixture is not an NFS-e");
 console.log("fixtures match the contracts");
 
 async function waitForMail(to, since) {
@@ -419,6 +496,37 @@ async function labSession(browser) {
   return state;
 }
 
+async function portalSession(browser) {
+  const context = await newContext(browser, { locale: "pt-BR" });
+  const page = await context.newPage();
+  await page.goto(`${args.portal}/sign-in`, { waitUntil: "networkidle" });
+  const since = new Date(Date.now() - 1000);
+  const email = args["portal-email"];
+  await page.locator("#email").fill(email);
+  await page.locator("#email").press("Enter");
+  const mail = await waitForMail(email, since);
+  const link = mail.Text.match(/https?:\/\/\S*magic-link\S*/)?.[0];
+  if (!link) throw new Error("no magic link in the portal sign-in e-mail");
+  await page.goto(link, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: /^(Entrar no portal|Enter the portal)/ })
+    .last()
+    .click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/magic-link"), {
+    timeout: 30_000,
+  });
+  await page.waitForLoadState("networkidle");
+  const orders = await page.request.get(
+    `${args.portal}/api/portal/service-orders`,
+  );
+  const body = await orders.json();
+  const order = body.data?.[0];
+  if (!order) throw new Error("the portal customer has no service order");
+  const state = await context.storageState();
+  await context.close();
+  return { state, orderId: order.publicId ?? order.id };
+}
+
 const SETTINGS_URL = "/dashboard/settings/nfse";
 const DOCUMENT_URL = `/dashboard/finance/documents/${DOCUMENT_ID}`;
 const SETTINGS_PATH = /^\/api\/finance\/nfse\/settings$/;
@@ -426,6 +534,8 @@ const SERVICE_CODES_PATH = /^\/api\/finance\/nfse\/service-codes$/;
 const NOTES_PATH = /^\/api\/finance\/nfse\/documents$/;
 const ISSUE_CHECK_PATH = /^\/api\/finance\/nfse\/documents\/issue-check$/;
 const DOCUMENT_PATH = new RegExp(`^/api/finance/documents/${DOCUMENT_ID}$`);
+
+const PORTAL_NOTES_PATH = /^\/api\/portal\/service-orders\/[^/]+\/nfse$/;
 
 const settingsFixtures = [
   [SETTINGS_PATH, responses.settings],
@@ -533,6 +643,57 @@ const SHOTS = [
     },
   },
   {
+    name: "vincular",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([]),
+    region: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Vincular NFS-e|Link NFS-e)$/ })
+        .first()
+        .click();
+      const dialog = await openDialog(page);
+      await dialog.locator("input:not([type='file'])").first().fill(ACCESS_KEY);
+      await page.waitForTimeout(200);
+      return dialog;
+    },
+    pad: 24,
+  },
+  {
+    name: "importar",
+    url: DOCUMENT_URL,
+    fixtures: documentFixtures([LINKED]),
+    region: async (page) => {
+      const section = nfseSection(page);
+      await section.waitFor();
+      await section
+        .getByRole("button", {
+          name: /^(Conferir no sistema nacional|Check in the national system)$/,
+        })
+        .waitFor();
+      return section;
+    },
+  },
+  {
+    name: "portal",
+    app: "portal",
+    url: (sessions) => `/service-orders/${sessions.portal.orderId}`,
+    fixtures: [[PORTAL_NOTES_PATH, responses.portalNotes]],
+    height: SETTINGS_HEIGHT,
+    region: async (page) => {
+      const title = page
+        .getByText(/^(Nota fiscal de serviço|Service invoice)$/)
+        .first();
+      await title.waitFor();
+      const key = page.getByText(ACCESS_KEY.slice(0, 4)).first();
+      await key.waitFor();
+      return innermost(
+        page,
+        page.getByText(/^(Nota fiscal de serviço|Service invoice)$/),
+        page.getByText(ACCESS_KEY.slice(0, 4)),
+      );
+    },
+  },
+  {
     name: "cancelar",
     url: DOCUMENT_URL,
     fixtures: documentFixtures([AUTHORIZED]),
@@ -560,15 +721,38 @@ const SHOTS = [
   },
 ];
 
-async function capture(browser, storageState, locale, shot) {
+async function captureDanfse(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 794, height: 1123 },
+    deviceScaleFactor: SCALE,
+    colorScheme: "light",
+  });
+  const page = await context.newPage();
+  await page.setContent(`<!DOCTYPE html>${danfseHtml}`, {
+    waitUntil: "networkidle",
+  });
+  const png = await page.locator(".page").screenshot();
+  const file = `${OUT}nfse-danfse.webp`;
+  await writeFile(
+    file,
+    await sharp(png).webp({ lossless: true, effort: 6 }).toBuffer(),
+  );
+  console.log(`  ${file}`);
+  await context.close();
+}
+
+async function capture(browser, sessions, locale, shot) {
+  const portal = shot.app === "portal";
+  const origin = portal ? args.portal : args.web;
+  const url = typeof shot.url === "function" ? shot.url(sessions) : shot.url;
   const context = await newContext(browser, {
     locale,
-    storageState,
+    storageState: portal ? sessions.portal.state : sessions.lab,
     fixtures: shot.fixtures,
     height: shot.height,
   });
   const page = await context.newPage();
-  await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
+  await page.goto(`${origin}${url}`, { waitUntil: "networkidle" });
   const region = await shot.region(page).catch(async (error) => {
     const path = join(tmpdir(), `capture-nfse-${shot.name}.png`);
     await page.screenshot({ path });
@@ -604,14 +788,22 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium",
 });
 try {
-  const storageState = await labSession(browser);
+  const wanted = SHOTS.filter((shot) => !ONLY || ONLY.has(shot.name));
+  const sessions = {
+    lab: wanted.some((shot) => shot.app !== "portal")
+      ? await labSession(browser)
+      : null,
+    portal: wanted.some((shot) => shot.app === "portal")
+      ? await portalSession(browser)
+      : null,
+  };
   for (const locale of LOCALES) {
     console.log(locale);
-    for (const shot of SHOTS) {
-      if (ONLY && !ONLY.has(shot.name)) continue;
-      await capture(browser, storageState, locale, shot);
+    for (const shot of wanted) {
+      await capture(browser, sessions, locale, shot);
     }
   }
+  if (!ONLY || ONLY.has("danfse")) await captureDanfse(browser);
 } finally {
   await browser.close();
 }

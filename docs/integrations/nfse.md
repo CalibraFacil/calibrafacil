@@ -72,3 +72,29 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
   `production_enabled_at` (set by an owner or admin, with an explicit confirmation).
 - The DANFSe is drawn from the authorised XML alone (NT 008 forbids printing what the XML does not
   carry) and never decides whether a note is authorised.
+
+## Retaking the docs screenshots
+
+`apps/docs/scripts/capture-nfse.mjs` retakes the images of the user guide (nine screens per
+language and one rendered DANFSe) from this branch's own dev stack. The shared dev database does
+not have to carry the NFS-e tables, and must not be written to: run the stack on a throwaway
+Postgres (and object store) built from this schema.
+
+```bash
+docker run -d --name nfse-docs-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=calibra -p 0:5432 <the postgres image of docker-compose.yml>
+docker run -d --name nfse-docs-s3 -e ROOT_ACCESS_KEY=calibra -e ROOT_SECRET_KEY=calibra-dev-secret -v /data -p 0:7070 versity/versitygw:v1.11.0 --port :7070 posix /data
+# in apps/api/.env (a local copy): DATABASE_OWNER_URL, DATABASE_URL (calibra_app), R2_ENDPOINT and
+# R2_PUBLIC_ENDPOINT pointing at the two containers; the runner does not pass these from the shell
+pnpm --dir packages/db db:bootstrap
+(cd packages/db && bun src/seed-asset-types.ts && bun scripts/seed-dev-lab.ts)
+pnpm --dir apps/api seed:demo
+pnpm dev:isolated
+node apps/docs/scripts/capture-nfse.mjs --web http://localhost:<web> --portal http://localhost:<portal>
+docker rm -f -v nfse-docs-pg nfse-docs-s3
+```
+
+The script aborts every request that is not a GET (the sign-in calls aside) and answers the NFS-e
+GETs with fixtures parsed by the contracts: a fictitious laboratory and customer, no certificate,
+no call to the national system. The portal shot signs in as the demo customer's contact
+(`--portal-email`) and uses one of its real service orders. The DANFSe image is the page the worker
+would print, rendered by `buildDanfseHtml` under Bun from a fictitious production note.
