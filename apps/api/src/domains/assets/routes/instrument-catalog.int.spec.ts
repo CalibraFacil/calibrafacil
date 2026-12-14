@@ -202,7 +202,10 @@ describe("instrument catalog routes — real DB, calibra_app", () => {
 
   it("links an asset to a catalog model and refuses an unknown or refused one", async () => {
     const org = await seedOrg({ orgId: "org-cat", role: "admin" });
-    const customerId = await seedCustomer({ labOrganizationId: org.orgId });
+    const customerId = await seedCustomer({
+      labOrganizationId: org.orgId,
+      name: "Mercado Central",
+    });
     const [scale] = await db
       .insert(assetType)
       .values({ name: "Balança", slug: "balanca-digital-test", definition: [] })

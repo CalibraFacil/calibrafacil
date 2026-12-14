@@ -29,7 +29,7 @@ import {
   type SearchHit,
   type SearchIndex,
 } from "@calibra-facil/instrument-catalog/search";
-import { and, count, desc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 
 import { invalid } from "../../lib/domain-errors";
 
@@ -140,7 +140,6 @@ async function readIndex(version: string): Promise<Loaded> {
       pattern: instrumentModel.namePattern,
       aliases: instrumentModel.aliases,
       assetTypes: instrumentModel.assetTypeSlugs,
-      uses: sql<number>`(select count(*)::int from asset where asset.model_id = ${instrumentModel.id})`,
     })
     .from(instrumentModel)
     .where(
@@ -176,7 +175,7 @@ async function readIndex(version: string): Promise<Loaded> {
     })),
     models.map((model) => ({
       ...model,
-      uses: Number(model.uses) || 0,
+      uses: 0,
       approvals: (approvals.get(model.id) ?? []).map((row) => ({
         number: row.number,
         year: row.year,
