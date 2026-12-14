@@ -6,6 +6,8 @@ ALTER TABLE "service_order_quote_item" ADD COLUMN IF NOT EXISTS "code" text;
 --> statement-breakpoint
 ALTER TABLE "service_order_quote" ADD COLUMN IF NOT EXISTS "approved_optional_item_ids" integer[] DEFAULT '{}'::integer[] NOT NULL;
 --> statement-breakpoint
+ALTER TABLE "service_order_quote" ADD COLUMN IF NOT EXISTS "approved_pdf_r2_key" text;
+--> statement-breakpoint
 ALTER TABLE service_order_quote_item DROP CONSTRAINT IF EXISTS service_order_quote_item_optional_type;
 --> statement-breakpoint
 ALTER TABLE service_order_quote_item

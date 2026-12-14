@@ -64,6 +64,7 @@ export async function processDocumentMessage(
         env,
         body.serviceOrderId,
         body.quoteId,
+        body.variant ?? "sent",
       );
     } else {
       result = await processServiceOrderDeliveryReceipt(

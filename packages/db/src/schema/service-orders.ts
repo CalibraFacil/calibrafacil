@@ -575,6 +575,7 @@ export const serviceOrderQuote = pgTable(
     rejectedAt: timestamp("rejected_at"),
     rejectionReason: text("rejection_reason"),
     pdfR2Key: text("pdf_r2_key"),
+    approvedPdfR2Key: text("approved_pdf_r2_key"),
     portalAccessTokenHash: text("portal_access_token_hash"),
     createdByUserId: text("created_by_user_id")
       .notNull()

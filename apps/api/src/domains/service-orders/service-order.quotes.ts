@@ -633,6 +633,7 @@ export async function approveServiceOrderQuoteManually(
     type: "SERVICE_ORDER_QUOTE",
     serviceOrderId,
     quoteId,
+    variant: "approved",
     userId: ctx.actor.userId,
   });
 }
@@ -878,6 +879,7 @@ export async function approveServiceOrderQuoteByPortalUser(
     type: "SERVICE_ORDER_QUOTE",
     serviceOrderId,
     quoteId,
+    variant: "approved",
     userId: ctx.actor.userId,
   });
 }

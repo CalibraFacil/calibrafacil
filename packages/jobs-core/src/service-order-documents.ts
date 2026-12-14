@@ -117,10 +117,46 @@ export async function processServiceOrderTag(
   }
 }
 
+export type QuoteDocumentVariant = "sent" | "approved";
+
+export function quoteDocumentPlan(
+  variant: QuoteDocumentVariant,
+  row: { status: string; approved_optional_item_ids?: number[] | null },
+):
+  | { ok: false; error: string }
+  | {
+      ok: true;
+      keyType: "QUOTE" | "QUOTE_APPROVED";
+      column: "pdf_r2_key" | "approved_pdf_r2_key";
+      status: string;
+      approvedOptionalItemIds: number[];
+    } {
+  if (variant === "approved") {
+    if (row.status !== "approved") {
+      return { ok: false, error: "Quote is not approved" };
+    }
+    return {
+      ok: true,
+      keyType: "QUOTE_APPROVED",
+      column: "approved_pdf_r2_key",
+      status: "approved",
+      approvedOptionalItemIds: row.approved_optional_item_ids ?? [],
+    };
+  }
+  return {
+    ok: true,
+    keyType: "QUOTE",
+    column: "pdf_r2_key",
+    status: "sent",
+    approvedOptionalItemIds: [],
+  };
+}
+
 export async function processServiceOrderQuote(
   env: Env,
   serviceOrderId: number,
   quoteId: number | undefined,
+  variant: QuoteDocumentVariant = "sent",
 ): Promise<{ success: boolean; error?: string }> {
   try {
     if (!quoteId) return { success: false, error: "Missing quoteId" };
@@ -148,13 +184,15 @@ export async function processServiceOrderQuote(
       return { row: quoteResult.rows[0], items: itemsResult.rows };
     });
     if (!quote.row) return { success: false, error: "Quote not found" };
+    const plan = quoteDocumentPlan(variant, quote.row);
+    if (!plan.ok) return { success: false, error: plan.error };
     const data: ServiceOrderQuoteData = {
       ...base,
       quote: {
         quoteNumber: quote.row.quote_number,
         version: quote.row.version,
-        status: quote.row.status,
-        approvedOptionalItemIds: quote.row.approved_optional_item_ids ?? [],
+        status: plan.status,
+        approvedOptionalItemIds: plan.approvedOptionalItemIds,
         validUntil: quote.row.valid_until,
         paymentTerms: quote.row.payment_terms,
         deliveryEstimate: quote.row.delivery_estimate,
@@ -188,7 +226,7 @@ export async function processServiceOrderQuote(
       serviceOrderNumber: base.serviceOrderNumber,
       year,
       month,
-      type: "QUOTE",
+      type: plan.keyType,
       quoteNumber: quote.row.quote_number,
       version: quote.row.version,
     });
@@ -197,7 +235,9 @@ export async function processServiceOrderQuote(
     });
     await withOrgDbClient(env, organizationId, (client) =>
       client.query(
-        `UPDATE service_order_quote SET pdf_r2_key = $2 WHERE id = $1`,
+        plan.column === "approved_pdf_r2_key"
+          ? `UPDATE service_order_quote SET approved_pdf_r2_key = $2 WHERE id = $1`
+          : `UPDATE service_order_quote SET pdf_r2_key = $2 WHERE id = $1`,
         [quoteId, key],
       ),
     );

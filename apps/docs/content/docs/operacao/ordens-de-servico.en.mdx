@@ -233,9 +233,10 @@ After the approval, **Quote versions** marks each optional item as **Optional it
 
 The PDF marks each optional item **(opcional)**, shows the code of catalog parts and gives the
 **Total sem opcionais** (total without optional items) and the sum of the optional items, outside the
-total. After the approval the PDF is generated again: each optional item says whether it was
-accepted (**Opcional aceito**) or left out (**Opcional deixado de fora**), and the total becomes
-**Aprovado, com os opcionais aceitos**. Like the other order documents, the PDF is in Portuguese.
+total. The PDF sent to the customer is kept as it went out, unchanged. The approval produces a second
+PDF, the approved quote: in it each optional item says whether it was accepted (**Opcional aceito**)
+or left out (**Opcional deixado de fora**), and the total becomes **Aprovado, com os opcionais
+aceitos**. Like the other order documents, both PDFs are in Portuguese.
 
 ![The PDF of the sent quote: the optional items marked, the load cell's code and the total without optional items](./orcamento-opcionais-pdf-enviado.webp)
 
@@ -307,7 +308,7 @@ rules are in [Ready to bill](../financeiro/pronto-para-faturar.mdx).
 | :------------------- | :----------------------------------------------------------------------------------- |
 | **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it.           |
 | **Instrument tag**   | Generated when the order is opened.                                                  |
-| **Quote** (PDF)      | Generated on each issue, in the format the customer receives, and again on approval. |
+| **Quote** (PDF)      | Generated on each issue, in the format the customer receives; the approval produces a second, approved PDF. |
 | **Delivery receipt** | Generated on request, after the delivery is recorded.                                |
 
 SO documents are generated in Brazilian Portuguese, whatever language the screen is in.

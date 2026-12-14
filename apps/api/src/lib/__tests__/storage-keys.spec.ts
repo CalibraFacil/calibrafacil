@@ -179,6 +179,19 @@ describe("service order doc keys (month-partitioned)", () => {
       }).key,
     ).toBe(`org/${PART}/2026/05/service-orders/SO-2026-001/quotes/Q-7-v3.pdf`);
   });
+
+  it("approved quote, beside the sent one", () => {
+    expect(
+      serviceOrderDocKey({
+        ...base,
+        type: "QUOTE_APPROVED",
+        quoteNumber: "Q-7",
+        version: 3,
+      }).key,
+    ).toBe(
+      `org/${PART}/2026/05/service-orders/SO-2026-001/quotes/Q-7-v3-aprovado.pdf`,
+    );
+  });
 });
 
 describe("other documents-bucket keys", () => {

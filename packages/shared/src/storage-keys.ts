@@ -183,7 +183,7 @@ export interface ServiceOrderDocKeyParams {
   serviceOrderNumber: string;
   year: number;
   month: string;
-  type: "INTAKE" | "TAG" | "QUOTE" | "DELIVERY";
+  type: "INTAKE" | "TAG" | "QUOTE" | "QUOTE_APPROVED" | "DELIVERY";
   version?: number;
   tagNumber?: string;
   quoteNumber?: string;
@@ -206,7 +206,10 @@ export function serviceOrderDocKey(
     suffix = `tag-${tag}.pdf`;
   } else {
     const quote = encodeKeyPart("quoteNumber", params.quoteNumber ?? "quote");
-    suffix = `quotes/${quote}-v${version}.pdf`;
+    suffix =
+      params.type === "QUOTE_APPROVED"
+        ? `quotes/${quote}-v${version}-aprovado.pdf`
+        : `quotes/${quote}-v${version}.pdf`;
   }
   return { bucket: bucketFor("SERVICE_ORDER_DOC"), key: `${base}/${suffix}` };
 }

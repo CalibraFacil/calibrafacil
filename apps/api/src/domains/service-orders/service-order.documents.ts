@@ -259,6 +259,7 @@ export async function getQuoteDocumentDownloadUrl(
   serviceOrderId: number,
   quoteId: number,
   organizationId: string,
+  variant: "sent" | "approved" = "sent",
 ) {
   const [quote] = await orgDb(organizationId).transaction((o) =>
     o
@@ -273,9 +274,9 @@ export async function getQuoteDocumentDownloadUrl(
       .limit(1),
   );
 
-  return quote?.pdfR2Key
-    ? createDocumentDownloadUrl(env, quote.pdfR2Key)
-    : null;
+  const key =
+    variant === "approved" ? quote?.approvedPdfR2Key : quote?.pdfR2Key;
+  return key ? createDocumentDownloadUrl(env, key) : null;
 }
 
 async function createDocumentDownloadUrl(
