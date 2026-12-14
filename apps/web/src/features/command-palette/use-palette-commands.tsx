@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import {
   CalibrationIcon,
-  EnvironmentalConditionsIcon,
   MeasuringInstrumentIcon,
   NonconformityIcon,
   ServiceOrderIcon,
@@ -27,6 +26,7 @@ import {
   navViewHref,
   resolveNavModules,
   resolveNavViews,
+  settingsNavGroupsFor,
   type NavAccess,
 } from '@/app/router/route-meta'
 import { navIcons } from '@/app/shell/icons'
@@ -37,6 +37,10 @@ import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { moduleShortcutId, SHELL_SHORTCUT } from '@/app/shell/shortcuts'
 import { INBOX_PATH } from '@/features/notifications/inbox-path'
+import {
+  SETTINGS_PAGES,
+  type SettingsKeyword,
+} from '@/features/settings/registry'
 
 import type { PaletteCommand } from './commands'
 import { useCommandPalette } from './command-context'
@@ -49,6 +53,12 @@ function words(text: string): string[] {
 
 function icon(Icon: LucideIcon) {
   return <Icon aria-hidden="true" />
+}
+
+function keywordWords(keywords: ReadonlyArray<SettingsKeyword>): string[] {
+  return keywords.flatMap((keyword) =>
+    words(typeof keyword === 'string' ? keyword : i18n._(keyword)),
+  )
 }
 
 type CreateCommand = {
@@ -200,17 +210,43 @@ export function usePaletteCommands(): PaletteCommand[] {
     })
   }
 
-  if (isLabManager && !offline) {
-    commands.push({
-      id: 'go-environment',
-      section: 'go',
-      label: t`Condições ambientais`,
-      hint: t`Configurações`,
-      icon: icon(EnvironmentalConditionsIcon),
-      keywords: words(t`configurar ambiente temperatura umidade`),
-      featured: false,
-      run: go('/dashboard/settings/environment'),
-    })
+  if (!offline) {
+    const settingsHint = t`Configurações`
+    for (const group of settingsNavGroupsFor(isLabManager)) {
+      for (const page of group.items) {
+        const definition = SETTINGS_PAGES[page.to]
+        commands.push({
+          id: `settings:${page.to}`,
+          section: 'go',
+          label: page.label,
+          hint: settingsHint,
+          icon: icon(definition.icon),
+          keywords: [
+            ...words(t`configurar configurações`),
+            ...words(i18n._(definition.description)),
+            ...keywordWords(definition.keywords),
+          ],
+          featured: false,
+          run: go(page.to),
+        })
+        for (const setting of definition.settings) {
+          commands.push({
+            id: `settings:${page.to}#${setting.anchor}`,
+            section: 'go',
+            label: i18n._(setting.label),
+            hint: page.label,
+            icon: icon(definition.icon),
+            keywords: [
+              ...words(settingsHint),
+              ...words(page.label),
+              ...keywordWords(setting.keywords ?? []),
+            ],
+            featured: false,
+            run: go(`${page.to}#${setting.anchor}`),
+          })
+        }
+      }
+    }
   }
 
   commands.push(
