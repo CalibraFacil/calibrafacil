@@ -69,6 +69,7 @@ export function RegionSection({
   const countryChanged = country !== savedCountry
   const suggestedZone = defaults.timeZone
   const hiddenNames = hidden.map(countryModuleTitle).join(', ')
+  const defaultCurrency = defaults.currency
 
   return (
     <SettingsSection
@@ -97,7 +98,7 @@ export function RegionSection({
               <DefaultHint>{defaultHint}</DefaultHint>
             ) : (
               <DefaultHint>
-                {t`O padrão para ${countryName} é ${defaults.currency}; mude em Moeda, abaixo.`}
+                {t`O padrão para ${countryName} é ${defaultCurrency}; mude em Moeda, abaixo.`}
               </DefaultHint>
             )}
           </RegionRow>

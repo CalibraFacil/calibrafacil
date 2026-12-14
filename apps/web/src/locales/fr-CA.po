@@ -262,6 +262,11 @@ msgstr "{0, plural, =0 {0 instrument} one {# instrument} other {# instruments}}"
 msgid "{0, plural, =0 {0 items} one {# item} other {# items}}"
 msgstr "{0, plural, =0 {0 élément} one {# élément} other {# éléments}}"
 
+#. placeholder {0}: options.length
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{0, plural, =0 {0 países} one {# país} other {# países}}"
+msgstr "{0, plural, =0 {0 pays} one {# pays} other {# pays}}"
+
 #. placeholder {0}: events.length
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "{0, plural, =0 {0 recusadas} one {# recusada} other {# recusadas}}"
@@ -1354,6 +1359,10 @@ msgstr "{label} (ne se déclenche pas encore)"
 msgid "{label} copiado"
 msgstr "{label} copié"
 
+#: apps/web/src/shared/country/address-labels.ts
+msgid "{label} é obrigatório neste país."
+msgstr "Champ obligatoire dans ce pays : {label}."
+
 #: apps/web/src/features/customers/financial-timeline-model.ts
 msgid "{label} em {syncedAt}"
 msgstr "{label} le {syncedAt}"
@@ -1361,6 +1370,10 @@ msgstr "{label} le {syncedAt}"
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "{label} indisponível para {nominal} {standardName}."
 msgstr "{label} non disponible pour {nominal} {standardName}."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{label} por unidade"
+msgstr "{label} par succursale"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "{label}: {activeLabel}"
@@ -1560,6 +1573,10 @@ msgstr "{name} sera avisé."
 #: apps/web/src/app/shell/module-rail.tsx
 msgid "{name}, há pendências"
 msgstr "{name}, éléments en attente"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "{name}: padrões regionais"
+msgstr "{name} : paramètres régionaux par défaut"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."
@@ -2108,6 +2125,10 @@ msgstr "{title} autorisée"
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "{title}: o envio continua e a resposta aparece nesta página."
 msgstr "{title} : l’envoi continue et la réponse s’affiche sur cette page."
+
+#: apps/web/src/components/country-module-gate.tsx
+msgid "{title} não está ativo neste laboratório"
+msgstr "{title} n’est pas activé pour ce laboratoire"
 
 #: apps/web/src/features/service-orders/peek-model.ts
 msgid "{title}. {description}"
@@ -2780,6 +2801,10 @@ msgstr "L’émission a échoué. L’étalonnage apparaît dans le groupe « �
 msgid "A enviar"
 msgstr "À envoyer"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A etapa do certificado ICP-Brasil A1 no início e os textos de assinatura brasileiros."
+msgstr "L’étape du certificat ICP-Brasil A1 au démarrage et les textes de signature brésiliens."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A etiqueta (tag) deste instrumento já está em uso na nuvem."
 msgstr "L’étiquette (tag) de cet instrument est déjà utilisée dans le nuage."
@@ -2832,6 +2857,10 @@ msgstr "L’énoncé de traçabilité au SI n’est imprimé sur le certificat q
 #: apps/web/src/features/jobs/components/approved-record-label-polling.tsx
 msgid "A geração está demorando mais que o esperado..."
 msgstr "La génération prend plus de temps que prévu..."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
+msgstr "L’ICP-Brasil est la chaîne de certificats numériques du Brésil; ailleurs, le certificat de signature de votre pays s’applique."
 
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "A identidade do laboratório nos certificados: nome, logotipo, acreditação e contato."
@@ -2900,6 +2929,14 @@ msgstr "La NC passe à « En analyse » et la décision est versée à l’his
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "A NC passa a “Resolvida” e deixa de aceitar alterações: a correção fica registrada, com autor e data, e não pode ser reaberta."
 msgstr "La NC passe à « Résolue » et n’accepte plus de modifications : la correction est consignée, avec l’auteur et la date, et ne peut pas être rouverte."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "A NFS-e é a nota fiscal de serviço municipal brasileira."
+msgstr "La NFS-e est la facture de services municipale brésilienne."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota ainda não foi autorizada"
+msgstr "La note n’a pas encore été autorisée"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "A nota ainda não foi conferida no sistema nacional."
@@ -3467,6 +3504,10 @@ msgstr "Ouvrir l’instrument"
 msgid "Abrir integrações"
 msgstr "Ouvrir les intégrations"
 
+#: apps/web/src/components/country-module-gate.tsx
+msgid "Abrir Módulos"
+msgstr "Ouvrir Modules"
+
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 msgid "Abrir na bancada"
 msgstr "Ouvrir au banc"
@@ -3598,6 +3639,10 @@ msgstr "accepter"
 msgid "Aceitar"
 msgstr "Accepter"
 
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Aceita o sufixo CEDEX."
+msgstr "Le suffixe CEDEX est accepté."
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Aceitar convite"
 msgstr "Accepter l’invitation"
@@ -3726,6 +3771,10 @@ msgstr "Actions pour {code}"
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Ações de {jobId}"
 msgstr "Actions de {jobId}"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Ações de {name}"
+msgstr "Actions pour {name}"
 
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 #: apps/web/src/features/search/search-page.tsx
@@ -3905,6 +3954,10 @@ msgstr "Ajouter une plage"
 msgid "Adicionar fórmula"
 msgstr "Ajouter une formule"
 
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Adicionar identificador"
+msgstr "Ajouter un identifiant"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Adicionar impressora de rede"
 msgstr "Ajouter une imprimante réseau"
@@ -3953,6 +4006,10 @@ msgstr "Ajouter une section"
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Ajouter un service"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Adicionar um certificado de assinatura"
+msgstr "Ajouter un certificat de signature"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Adicionar validação"
@@ -4308,6 +4365,18 @@ msgstr "Alertes par type"
 msgid "Algo deu errado ao carregar esta página"
 msgstr "Une erreur s’est produite lors du chargement de cette page"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Alguns números verdadeiros do Reino Unido falham nesta conta. Confirme no serviço da HMRC antes de faturar."
+msgstr "Certains numéros britanniques authentiques échouent à ce calcul. Confirmez-le auprès du service de la HMRC avant de facturer."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Alguns números verdadeiros falham nesta conta. Confirme no registro da CRA."
+msgstr "Certains numéros authentiques échouent à ce calcul. Confirmez-le dans le registre de l’ARC."
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Alguns recursos só existem em um país. Os que não valem no país do laboratório ficam escondidos; ative aqui os que você usa mesmo assim. Nenhum dado é apagado."
+msgstr "Certaines fonctions n’existent que dans un pays. Celles qui ne s’appliquent pas au pays du laboratoire sont masquées; activez ici celles que vous utilisez quand même. Aucune donnée n’est supprimée."
+
 #: apps/web/src/features/search/search-page.tsx
 msgid "Alguns registros não responderam"
 msgstr "Certains registres n’ont pas répondu"
@@ -4623,7 +4692,7 @@ msgstr "À la confirmation"
 msgid "ao menos {count} {noun}"
 msgstr "au moins {count} {noun}"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
 msgstr "Une fois l’enregistrement fait, les heures s’affichent dans le nouveau fuseau horaire. Aucune date enregistrée ne change, et les certificats déjà émis gardent le fuseau horaire de leur émission."
 
@@ -5238,6 +5307,10 @@ msgstr "Les entreprises qui envoient des instruments à étalonner."
 msgid "as integrações"
 msgstr "les intégrations"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "As integrações com os ERPs brasileiros."
+msgstr "Les intégrations avec les ERP brésiliens."
+
 #: apps/web/src/features/jobs/components/job-record-panels.tsx
 msgid "As leituras e os resultados estão na revisão."
 msgstr "Les lectures et les résultats sont en revue."
@@ -5301,6 +5374,10 @@ msgstr "Les versements apparaissent lorsqu’un document de facturation est émi
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "as políticas de liberação"
 msgstr "les politiques de mise à disposition"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "As portarias e o catálogo de modelos do Inmetro só valem no Brasil."
+msgstr "Les portarias et le catalogue de modèles de l’Inmetro ne s’appliquent qu’au Brésil."
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "as preferências de notificação"
@@ -5375,6 +5452,10 @@ msgstr "La signature numérique est maintenant obligatoire dans cette succursale
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura digital agora é opcional nesta unidade"
 msgstr "La signature numérique est maintenant facultative dans cette succursale"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Assinatura ICP-Brasil"
+msgstr "Signature ICP-Brasil"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "assinatura manuscrita"
@@ -5489,10 +5570,18 @@ msgstr "Service sous garantie"
 msgid "Ativa"
 msgstr "Active"
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Ativado"
+msgstr "Activé"
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Ativado em"
 msgstr "Activé le"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "ativar"
+msgstr "activer"
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
@@ -6016,9 +6105,7 @@ msgstr "Avis sur vos propres actions activés"
 msgid "Avisos de calibrações, certificados e prazos do laboratório."
 msgstr "Avis sur les étalonnages, les certificats et les échéances du laboratoire."
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Bairro"
 msgstr "Quartier"
 
@@ -6199,6 +6286,10 @@ msgstr "rejet"
 msgid "branding"
 msgstr "image de marque"
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Brasil"
+msgstr "Brésil"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Busca"
@@ -6317,6 +6408,10 @@ msgstr "Rechercher un BT, un client ou un no de série…"
 #: apps/web/src/app/shell/shortcuts.ts
 msgid "Buscar ou ir para…"
 msgstr "Rechercher ou aller à…"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Buscar país"
+msgstr "Rechercher un pays"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Buscar pelo número da OS…"
@@ -6642,6 +6737,10 @@ msgstr "Enregistrez une pièce ou un matériel du catalogue pour l’utiliser da
 msgid "Cadastro de clientes (por CNPJ/CPF e código de integração)."
 msgstr "Fiches clients (par CNPJ/CPF et code d’intégration)."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Cadastro de Pessoas Físicas"
+msgstr "Registre brésilien des contribuables particuliers"
+
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Cadastro do cliente"
 msgstr "Fiche du client"
@@ -6653,6 +6752,10 @@ msgstr "fiche minimale"
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 msgid "Cadastro mínimo: ele já fica selecionado na OS ao salvar."
 msgstr "Fiche minimale : il est sélectionné sur le bon de travail à l’enregistrement."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Cadastro Nacional da Pessoa Jurídica"
+msgstr "Registre national brésilien des personnes morales"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Cadastros"
@@ -7179,6 +7282,7 @@ msgstr "Annulation, suppression et désactivation à distance."
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -7700,10 +7804,6 @@ msgstr "Cellules de charge, dynamomètres et clés dynamométriques."
 msgid "Cenários de preview"
 msgstr "Scénarios d’aperçu"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Centro"
-msgstr "Centre-ville"
-
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Centro de custo"
 msgstr "Centre de coûts"
@@ -7984,9 +8084,17 @@ msgstr "Certificats concernés pas encore notifiés. L’envoi est idempotent pa
 msgid "Certificados afetados pelo recall"
 msgstr "Certificats concernés par le rappel"
 
+#: apps/web/src/app/router/route-registry.ts
+msgid "Certificados de assinatura"
+msgstr "Certificats de signature"
+
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
 msgstr "Certificats du client"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Certificados em"
+msgstr "Certificats en"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -8094,10 +8202,8 @@ msgstr "Liste de vérification du déploiement avant la mise en production."
 msgid "cidade"
 msgstr "ville"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/components/customer-peek.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Cidade"
 msgstr "Ville"
 
@@ -8445,22 +8551,13 @@ msgstr "CNPJ {0}"
 msgid "CNPJ copiado"
 msgstr "CNPJ copié"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato."
-msgstr "CNPJ du laboratoire. Lorsque vous indiquez un CNPJ valide, nous remplissons les champs vides de l’adresse et des coordonnées."
-
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "CNPJ do perfil da organização"
 msgstr "CNPJ du profil de l’organisation"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
 msgid "CNPJ inválido — verifique os dígitos. Você ainda pode salvar."
 msgstr "CNPJ invalide — vérifiez les chiffres. Vous pouvez tout de même enregistrer."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CNPJ inválido. Verifique os dígitos. Você ainda pode salvar."
-msgstr "CNPJ invalide. Vérifiez les chiffres. Vous pouvez quand même enregistrer."
 
 #: apps/web/src/lib/cnpj-lookup.ts
 msgid "CNPJ não encontrado na Receita Federal. Preencha manualmente."
@@ -8569,6 +8666,10 @@ msgstr "Code de projet par défaut"
 msgid "Código enviado"
 msgstr "Code envoyé"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Código fiscal"
+msgstr "Code fiscal"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Código IBGE do município"
 msgstr "Code IBGE de la municipalité"
@@ -8581,6 +8682,10 @@ msgstr "Code invalide."
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Código NBS"
 msgstr "Code NBS"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Código postal"
+msgstr "Code postal"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
@@ -8809,6 +8914,10 @@ msgstr "Comment le service apparaît dans le catalogue, les soumissions et les b
 msgid "Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
 msgstr "Comment le système réagit lorsqu’un certificat accrédité enfreint la portée : point hors de l’étendue ou incertitude inférieure à la CMC."
 
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Como os clientes falam com o laboratório"
+msgstr "Comment les clients joignent le laboratoire"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Como preparar"
 msgstr "Comment la préparer"
@@ -8965,9 +9074,7 @@ msgstr "Compilé sans erreur"
 msgid "Compilar"
 msgstr "Compiler"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Complemento"
 msgstr "Complément"
 
@@ -8986,10 +9093,6 @@ msgstr "complétez les spécifications de l’instrument."
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "Complete o cadastro do instrumento para salvar as leituras."
 msgstr "Complétez la fiche de l’instrument pour enregistrer les lectures."
-
-#: apps/web/src/features/onboarding/organization-page.tsx
-msgid "Complete o laboratório"
-msgstr "Complétez le laboratoire"
 
 #: apps/web/src/features/dashboard/dashboard-access-states.tsx
 msgid "Complete o onboarding"
@@ -9126,6 +9229,10 @@ msgstr "Terminer la visite"
 msgid "Conclusão"
 msgstr "Conclusion"
 
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Condado"
+msgstr "Comté"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Condenado"
 msgstr "Condamné"
@@ -9219,6 +9326,10 @@ msgstr "Connectez-vous à Internet et synchronisez avant de compter sur le mode 
 msgid "Conecte o CalibraFácil ao ERP financeiro (Conta Azul, Omie ou um conector HTTP) para sincronizar pessoas, catálogo, faturamento e fiscal."
 msgstr "Connectez CalibraFácil au progiciel financier (Conta Azul, Omie ou un connecteur HTTP) pour synchroniser les personnes, le catalogue, la facturation et la fiscalité."
 
+#: apps/web/src/features/settings/integrations-page.tsx
+msgid "Conecte o CalibraFácil ao ERP financeiro por um conector HTTP para sincronizar pessoas, catálogo e faturamento."
+msgstr "Connectez CalibraFácil à votre ERP financier par un connecteur HTTP pour synchroniser les personnes, le catalogue et la facturation."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Conecte o ERP (opcional)"
 msgstr "Connectez l’ERP (facultatif)"
@@ -9242,6 +9353,10 @@ msgstr "Connecteur créé"
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "Conector HTTP genérico"
 msgstr "Connecteur HTTP générique"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Conectores HTTP com o ERP do laboratório"
+msgstr "Connecteurs HTTP vers l’ERP du laboratoire"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Conexão OAuth para pessoas, catálogo, comercial, financeiro, fiscal, documentos e reconciliação, sem middleware HTTP."
@@ -9396,6 +9511,10 @@ msgstr "Configurez une imprimante thermique (Browser Print, USB ou série)."
 msgid "Configure uma impressora térmica para imprimir etiquetas."
 msgstr "Configurez une imprimante thermique pour imprimer des étiquettes."
 
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Confira agora; cada um pode mudar depois em Configurações."
+msgstr "Vérifiez-les maintenant; chacun peut être modifié plus tard dans Paramètres."
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Confira antes de salvar"
 msgstr "Vérifiez avant d’enregistrer"
@@ -9453,6 +9572,10 @@ msgstr "Nous confirmons que le TXT publié est celui attendu."
 msgid "Confirmar"
 msgstr "Confirmer"
 
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Confirmar {chosenName}"
+msgstr "Confirmer {chosenName}"
+
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Confirmar adoção"
 msgstr "Confirmer l’adoption"
@@ -9480,6 +9603,10 @@ msgstr "Confirmer la visite"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Confirme a retirada e gere o comprovante de entrega."
 msgstr "Confirmez la récupération et générez le bon de livraison."
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Confirme o país do laboratório"
+msgstr "Confirmez le pays du laboratoire"
 
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
@@ -9653,6 +9780,14 @@ msgstr "Conta Azul connecté"
 msgid "Conta Azul desconectada"
 msgstr "Conta Azul déconnecté"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Conta Azul e Omie"
+msgstr "Conta Azul et Omie"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Conta Azul e Omie atendem empresas brasileiras e recebem valores só em reais."
+msgstr "Conta Azul et Omie servent les entreprises brésiliennes et n’acceptent que des montants en réais."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "Conta Azul não conectada"
 msgstr "Conta Azul non connecté"
@@ -9735,6 +9870,14 @@ msgstr "contato@lab.com.br"
 msgid "contato@laboratorio.com"
 msgstr "contato@laboratorio.com"
 
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Contatos"
+msgstr "Coordonnées"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Contém o número de cidadão; use o btw-id"
+msgstr "Contient le numéro de citoyen; utilisez le btw-id"
+
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/components/columns.tsx
 msgid "Conteúdo"
@@ -9767,6 +9910,7 @@ msgstr "Contexte du modèle"
 
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
+#: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Continuar"
 msgstr "Continuer"
 
@@ -10201,6 +10345,16 @@ msgstr "Corrigez la date de l’étalonnage"
 #: apps/web/src/features/jobs/execute-page-helpers.ts
 msgid "corrija a data da calibração."
 msgstr "corrigez la date de l’étalonnage."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Corrija o identificador antes de continuar."
+msgstr "Corrigez l’identifiant avant de continuer."
+
+#: apps/web/src/features/customers/forms.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Corrija os identificadores marcados antes de salvar."
+msgstr "Corrigez les identifiants signalés avant d’enregistrer."
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Covariância"
@@ -10675,10 +10829,9 @@ msgstr "Données de l’étalon"
 msgid "Dados editados"
 msgstr "Données modifiées"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
-msgid "Dados fiscais"
-msgstr "Données fiscales"
+msgid "dados fiscais"
+msgstr "données fiscales"
 
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "dados inválidos"
@@ -11030,6 +11183,10 @@ msgstr "Définit la priorité et le mode de suivi de la CAPA."
 msgid "Define as especificações e o enquadramento do instrumento."
 msgstr "Définit les spécifications et la classification de l’instrument."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Define os identificadores, o formato do endereço e os módulos que você vê."
+msgstr "Détermine les identifiants, le format d’adresse et les modules affichés."
+
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Definições"
 msgstr "Définitions"
@@ -11050,6 +11207,10 @@ msgstr "Défini dans la fiche de l’instrument; cette position ne change pas pe
 #: apps/web/src/features/services/new-page.tsx
 msgid "definido pelo método"
 msgstr "défini par la méthode"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Definimos o país do seu laboratório como {inferredName} a partir das configurações dele. Confirme ou troque: o país decide os identificadores, o formato do endereço e os módulos que aparecem."
+msgstr "Nous avons réglé le pays de votre laboratoire sur {inferredName} d’après ses paramètres. Confirmez-le ou changez-le : le pays détermine les identifiants, le format d’adresse et les modules affichés."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Definir {certificateName} como padrão"
@@ -11152,6 +11313,10 @@ msgstr "Dépendance absente dans le nuage"
 msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
 msgstr "Une fois autorisée, une note ne se corrige que par annulation. Quelque chose ne va pas? Abandonnez le brouillon, corrigez la fiche et préparez la note de nouveau."
 
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Depois"
+msgstr "Plus tard"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível."
 msgstr "Après la publication, nous confirmons l’enregistrement. D’ici là, la connexion SSO est indisponible."
@@ -11163,6 +11328,10 @@ msgstr "Après la fermeture, la CAPA n’accepte plus de modifications et ne peu
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Depois, encerre este registro para liberar as linhas."
 msgstr "Ensuite, fermez cet enregistrement pour libérer les lignes."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Depois do primeiro certificado ou documento de cobrança emitido, o país só muda pelo suporte."
+msgstr "Après l’émission du premier certificat ou document de facturation, le pays ne peut être changé que par le soutien."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
@@ -11211,6 +11380,10 @@ msgstr "Désépingler du panneau"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Desativado"
 msgstr "Désactivé"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "desativar"
+msgstr "désactiver"
 
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
@@ -11812,6 +11985,10 @@ msgstr "Saisissez <0>{organizationName}</0> pour confirmer"
 msgid "Digite a senha"
 msgstr "Saisissez le mot de passe"
 
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Digite o CEP primeiro: rua, bairro, cidade e UF são preenchidos. Confira o que veio."
+msgstr "Saisissez d’abord le CEP : la rue, le bairro, la ville et l’État se remplissent. Vérifiez le résultat."
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Digite o código de 6 dígitos recebido no email provisionado."
 msgstr "Saisissez le code à 6 chiffres reçu au courriel provisionné."
@@ -11827,6 +12004,10 @@ msgstr "Saisissez au moins {minLength} caractères pour rechercher dans les enre
 #: apps/web/src/features/search/search-page.tsx
 msgid "Digite pelo menos {minLength} caracteres."
 msgstr "Saisissez au moins {minLength} caractères."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Dígito verificador não confere"
+msgstr "Chiffre de contrôle incorrect"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Dígitos"
@@ -11867,6 +12048,7 @@ msgstr "Disponibilité"
 msgid "Disponíveis apenas para administradores globais da organização."
 msgstr "Disponibles uniquement pour les administrateurs globaux de l’organisation."
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Disponível"
 msgstr "Disponible"
@@ -11970,6 +12152,10 @@ msgstr "appareils"
 #: apps/web/src/features/standards/record-model.ts
 msgid "Distribuição"
 msgstr "Loi"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Distrito"
+msgstr "District"
 
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Divergência marcada como resolvida"
@@ -12094,10 +12280,6 @@ msgstr "Document de facturation créé pour {createdCustomer}"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Documento de entrega"
 msgstr "Document de livraison"
-
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Documento de identificação fiscal."
-msgstr "Document d’identification fiscale."
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -12660,6 +12842,10 @@ msgstr "En préparation"
 msgid "em parcelas vencidas"
 msgstr "en versements échus"
 
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "em preparo"
+msgstr "en préparation"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Em preparo pelo laboratório; o cliente só o recebe depois de enviado."
 msgstr "En préparation par le laboratoire; le client ne la reçoit qu’une fois envoyée."
@@ -12811,6 +12997,10 @@ msgstr "Émission"
 msgid "emissão {issuedOn}"
 msgstr "émis le {issuedOn}"
 
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Emissão da nota fiscal de serviço eletrônica e os dados fiscais do laboratório."
+msgstr "L’émission de la facture de services électronique et les données fiscales du laboratoire."
+
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "Emissão do certificado (fora da conta em aberto)"
 msgstr "Émission du certificat (hors du décompte en cours)"
@@ -12947,6 +13137,10 @@ msgstr "Émettre sans signature numérique?"
 msgid "Emitir v{version}"
 msgstr "Émettre la v{version}"
 
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Empresa"
+msgstr "Entreprise"
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
@@ -13069,6 +13263,7 @@ msgstr "adresse"
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Endereço"
 msgstr "Adresse"
@@ -13076,6 +13271,14 @@ msgstr "Adresse"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Endereço (IP)"
 msgstr "Adresse (IP)"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Endereço (linha 1)"
+msgstr "Adresse (ligne 1)"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Endereço (linha 2)"
+msgstr "Adresse (ligne 2)"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Endereço base do middleware HTTP, com https."
@@ -13106,8 +13309,8 @@ msgid "Endereço padrão"
 msgstr "Adresse par défaut"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
-msgid "Endereço, acreditação e responsável técnico ficam em Configurações; o CNPJ preenche esses campos por lá."
-msgstr "L’adresse, l’accréditation et le responsable technique se trouvent dans Paramètres; le CNPJ y remplit ces champs."
+msgid "Endereço, acreditação e responsável técnico ficam em Configurações."
+msgstr "L’adresse, l’accréditation et le responsable technique se trouvent dans Paramètres."
 
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 msgid "Endereço/local"
@@ -13778,6 +13981,7 @@ msgstr "Erreur lors de la mise à jour des préférences"
 msgid "Erro ao atualizar regra"
 msgstr "Erreur lors de la mise à jour de la règle"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Erro ao atualizar unidade"
 msgstr "Impossible de mettre à jour la succursale"
@@ -14006,6 +14210,14 @@ msgstr "Choisissez l’organisme"
 msgid "Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras."
 msgstr "Choisissez l’étalon et le point surveillé. Les limites de contrôle sont calculées automatiquement à partir des premières lectures."
 
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Escolha o país"
+msgstr "Choisissez le pays"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Escolha o país do cliente; os identificadores e o endereço seguem o formato dele."
+msgstr "Choisissez le pays du client; les identifiants et l’adresse suivent son format."
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Escolha o período, desmarque os certificados que não devem receber aviso e aprove o envio. Quem aprova fica registrado na não conformidade."
 msgstr "Choisissez la période, décochez les certificats qui ne doivent pas recevoir d’avis et approuvez l’envoi. La personne qui approuve est consignée dans la non-conformité."
@@ -14090,6 +14302,10 @@ msgstr "Choisir le thème…"
 #: apps/web/src/features/certificates/certificate-language.tsx
 msgid "escolhido para esta calibração"
 msgstr "choisie pour cet étalonnage"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Escondido"
+msgstr "Masqué"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -14365,8 +14581,7 @@ msgstr "Cette version de Calibra Fácil Desktop ne peut plus synchroniser. Mette
 msgid "Esta visita não tem calibrações vinculadas."
 msgstr "Cette visite n’a aucun étalonnage lié."
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "État"
 
@@ -14475,6 +14690,10 @@ msgstr "cette adresse"
 msgid "este escopo"
 msgstr "cette portée"
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Este fuso não é de {countryName}."
+msgstr "Ce fuseau horaire n’est pas celui du pays choisi ({countryName})."
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "Este grupo não existe ou foi removido."
 msgstr "Ce groupe n’existe pas ou a été supprimé."
@@ -14523,9 +14742,17 @@ msgstr "Cette méthode est publiée et ne peut pas être modifiée directement. 
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Ce navigateur n’offre pas de clés d’accès dans ce contexte. Utilisez l’une des méthodes par courriel ci-dessous."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Este número não tem dígito verificador; só o formato é conferido."
+msgstr "Ce numéro n’a pas de chiffre de contrôle; seul le format est vérifié."
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
 msgstr "Ce brouillon ne peut plus être envoyé. Supprimez-le et préparez la NFS-e de nouveau."
+
+#: apps/web/src/components/country-module-gate.tsx
+msgid "Este recurso só vale em outro país. Um administrador pode ativá-lo em Configurações → Módulos."
+msgstr "Cette fonction ne s’applique que dans un autre pays. Un administrateur peut l’activer dans Paramètres → Modules."
 
 #: apps/web/src/features/command-palette/commands.ts
 msgid "Este registro"
@@ -14550,6 +14777,10 @@ msgstr "ce type"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Este tipo de arquivo não é aceito como anexo. Use foto (JPEG, PNG, WebP, HEIC), PDF ou texto."
 msgstr "Ce type de fichier n’est pas accepté comme pièce jointe. Utilisez une photo (JPEG, PNG, WebP, HEIC), un PDF ou du texte."
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Estes campos não se aplicam a {current} e saem ao salvar: {fields}."
+msgstr "Ces champs ne s’appliquent pas à {current} et seront retirés à l’enregistrement : {fields}."
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Estes preços valem para as calibrações novas do cliente."
@@ -14579,6 +14810,10 @@ msgstr "Structurez les opérations du laboratoire par succursale opérationnelle
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Etapa"
 msgstr "Étape"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Etapa {current} de {total}"
+msgstr "Étape {current} sur {total}"
 
 #: apps/web/src/features/jobs/components/execute-section.tsx
 msgid "Etapa {step} (concluída):"
@@ -14780,15 +15015,9 @@ msgstr "Ex. : {example}"
 msgid "Ex.: 0"
 msgstr "Ex. : 0"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
 msgid "Ex.: 00.000.000/0000-00…"
 msgstr "Ex. : 00.000.000/0000-00…"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: 00000-000…"
-msgstr "Ex. : 00000-000…"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Ex.: 1 kg nominal"
@@ -14797,11 +15026,6 @@ msgstr "Ex. : 1 kg nominal"
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Ex.: 1060"
 msgstr "Ex. : 1060"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: 123…"
-msgstr "Ex. : 123…"
 
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Ex.: 14.01. Para linhas cujo serviço não foi sincronizado."
@@ -14893,11 +15117,6 @@ msgstr "Ex. : Étalonnage de balances analytiques jusqu’à 220 g"
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Ex.: Célula de carga 500 kg"
 msgstr "Ex. : Cellule de charge 500 kg"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: Centro…"
-msgstr "Ex. : Centre-ville…"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Ex.: certificado expirado ou comprometido"
@@ -15025,6 +15244,10 @@ msgstr "ex. : mm"
 msgid "Ex.: NC-2026-0001"
 msgstr "Ex. : NC-2026-0001"
 
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Ex.: número do regulamento ou da aprovação de modelo"
+msgstr "Ex. : numéro du règlement ou de l’approbation de modèle"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Ex.: o técnico não tem outra data nesta semana."
 msgstr "Ex. : le technicien n’a pas d’autre date cette semaine."
@@ -15049,24 +15272,6 @@ msgstr "Ex. : Rede Metrológica RS"
 msgid "Ex.: Revisões atrasadas"
 msgstr "Ex. : Revues en retard"
 
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: Rua das Calibrações…"
-msgstr "Ex. : rue des Étalonnages…"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-msgid "Ex.: Rua das Flores…"
-msgstr "Ex. : rue des Fleurs…"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: Sala 4, bloco B…"
-msgstr "Ex. : Bureau 4, bâtiment B…"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: São Paulo…"
-msgstr "Ex. : São Paulo…"
-
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Ex.: SC-500"
 msgstr "Ex. : SC-500"
@@ -15078,11 +15283,6 @@ msgstr "Ex. : sans périodicité Inmetro; l’ANEEL relève d’un régime dist
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Ex.: SENAI, fabricante, treinamento interno"
 msgstr "Ex. : SENAI, fabricant, formation interne"
-
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-msgid "Ex.: SP…"
-msgstr "Ex. : SP…"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Ex.: telefone, e-mail, reunião"
@@ -15498,6 +15698,7 @@ msgstr "Impossible de mettre à jour l’horaire"
 msgid "Falha ao atualizar documento"
 msgstr "Échec de la mise à jour du document"
 
+#: apps/web/src/features/onboarding/organization-page.tsx
 #: apps/web/src/features/settings/organization-save.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Falha ao atualizar organização"
@@ -15836,6 +16037,14 @@ msgstr "Impossible d’enregistrer la correspondance"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Falha ao salvar o aplicativo Conta Azul."
 msgstr "Échec de l’enregistrement de l’application Conta Azul."
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Falha ao salvar o país"
+msgstr "Impossible d’enregistrer le pays"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Falha ao salvar os módulos"
+msgstr "Impossible d’enregistrer les modules"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Falha ao salvar remetente"
@@ -16492,6 +16701,10 @@ msgstr "format"
 msgid "Formato"
 msgstr "Format"
 
+#: apps/web/src/shared/country/address-fields.tsx
+msgid "Formato de {label} não reconhecido. Confira; você ainda pode salvar."
+msgstr "Format non reconnu ({label}). Vérifiez; vous pouvez quand même enregistrer."
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Formato do número"
@@ -16500,6 +16713,18 @@ msgstr "Format du numéro"
 #: apps/web/src/features/settings/registry.ts
 msgid "Formato e sequência do número do certificado"
 msgstr "Format et séquence du numéro de certificat"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Formato não reconhecido"
+msgstr "Format non reconnu"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Formato não reconhecido. Confira; você ainda pode salvar."
+msgstr "Format non reconnu. Vérifiez; vous pouvez quand même enregistrer."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Formato não reconhecido. Corrija para salvar."
+msgstr "Format non reconnu. Corrigez-le pour enregistrer."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Formatos de exemplo"
@@ -16603,11 +16828,11 @@ msgstr "rôles"
 msgid "fuso horário"
 msgstr "fuseau horaire"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/onboarding/country-step.tsx
 msgid "Fuso horário"
 msgstr "Fuseau horaire"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Fuso horário do laboratório"
 msgstr "Fuseau horaire du laboratoire"
@@ -17086,6 +17311,28 @@ msgstr "I-MR (individuelles)"
 msgid "Idade"
 msgstr "Âge"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identidade da unidade {unitName} salva"
+msgstr "Identité de la succursale {unitName} enregistrée"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Identidade e endereço"
+msgstr "Identité et adresse"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identidade e endereço de {unitName}"
+msgstr "Identité et adresse de {unitName}"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Identidade legal"
+msgstr "Identité légale"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Identidade legal do laboratório"
+msgstr "Identité légale du laboratoire"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "Identidade, acreditação, endereço e moeda"
 msgstr "Identité, accréditation, adresse et devise"
@@ -17123,9 +17370,42 @@ msgstr "Identification du laboratoire"
 msgid "Identificação fiscal"
 msgstr "Identification fiscale"
 
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Identificador"
+msgstr "Identifiant"
+
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "Identificador copiado"
+msgstr "Identifiant copié"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Identificador curto usado em endereços da organização."
 msgstr "Identifiant court utilisé dans les adresses de l’organisation."
+
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "Identificador fiscal"
+msgstr "Identifiant fiscal"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador fiscal do país"
+msgstr "Identifiant fiscal du pays"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador para contratos federais"
+msgstr "Identifiant pour les contrats fédéraux"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Identificador sem tipo"
+msgstr "Identifiant sans type"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "identificadores"
+msgstr "identifiants"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Identificadores"
+msgstr "Identifiants"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/command-palette/groups/preference-groups.tsx
@@ -17139,6 +17419,7 @@ msgctxt "certificate language"
 msgid "Idioma"
 msgstr "Langue"
 
+#: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma da interface"
 msgstr "Langue de l’interface"
@@ -17159,6 +17440,7 @@ msgstr "Langue du certificat : <0>{name}</0> ({source})."
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Idioma dos certificados"
 msgstr "Langue des certificats"
 
@@ -17256,6 +17538,10 @@ msgstr "Mise en œuvre le"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar."
 msgstr "Mise en œuvre : vérifier l’efficacité de l’action et consigner la preuve avant de clore."
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Impostos, identificadores e documentos desta unidade passam a seguir o país dela, não o do laboratório."
+msgstr "Les taxes, les identifiants et les documents de cette succursale suivront alors son pays, et non celui du laboratoire."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Impresso no certificado. Deixe em branco se a calibração seguiu o método sem alterações."
@@ -17466,6 +17752,10 @@ msgstr "Indicateur placé au-dessus du plateau"
 msgid "Indicadores do período"
 msgstr "Indicateurs de la période"
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
+msgstr "Non offerts au pays suivant et masqués ({countryName}) : {hiddenNames}. Activez-les dans Paramètres → Modules au besoin."
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Indisponível"
 msgstr "Indisponible"
@@ -17473,6 +17763,10 @@ msgstr "Indisponible"
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "indisponível agora"
 msgstr "non disponible pour le moment"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Indisponível em {countryName}:"
+msgstr "Non offert au pays suivant, {countryName} :"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Indisponível no momento"
@@ -18135,6 +18429,10 @@ msgstr "ISS"
 msgid "ISS {rate}"
 msgstr "ISS {rate}"
 
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Isso define seus identificadores fiscais, o formato do endereço, a moeda, o papel e os módulos que você vê. Os padrões regionais podem mudar depois."
+msgstr "Ce choix détermine vos identifiants fiscaux, le format d’adresse, la devise, le format de papier et les modules affichés. Les paramètres régionaux pourront être modifiés plus tard."
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Issuer"
 msgstr "Issuer"
@@ -18549,6 +18847,10 @@ msgstr "Activée"
 msgid "Ligada; ainda não rodou."
 msgstr "Activée; elle n’a pas encore tourné."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Licença estadual de imposto sobre vendas"
+msgstr "Permis de taxe de vente de l’État"
+
 #: apps/web/src/features/assets/forms.ts
 msgid "Limite a partir da instalação"
 msgstr "Limite à partir de l’installation"
@@ -18801,6 +19103,10 @@ msgstr "Lieu de prestation"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Local do serviço"
 msgstr "Lieu du service"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Localidade"
+msgstr "Localité"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Log de alterações de conformidade"
@@ -19225,6 +19531,10 @@ msgstr "Membres de l’organisation"
 msgid "Membros e convites"
 msgstr "Membres et invitations"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Menção do registro de comércio"
+msgstr "Mention du registre du commerce"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
 msgid "Menor"
@@ -19568,17 +19878,35 @@ msgstr "Mode fiscal"
 msgid "Modo offline. Alterações locais serão sincronizadas quando a conexão voltar."
 msgstr "Mode hors ligne. Les modifications locales seront synchronisées au retour de la connexion."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "módulos"
+msgstr "modules"
+
+#: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/app/shell/module-rail.tsx
+#: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "Módulos"
 msgstr "Modules"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Módulos atualizados"
+msgstr "Modules mis à jour"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/modules/modules-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Módulos por país"
+msgstr "Modules par pays"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "moeda"
 msgstr "devise"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
+#: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/services/detail-page.tsx
 #: apps/web/src/features/settings/organization/currency-section.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Moeda"
 msgstr "Devise"
 
@@ -19622,10 +19950,6 @@ msgstr "Préparez les articles et enregistrez le brouillon de la soumission avan
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Monte uma nova versão do orçamento ou devolva o instrumento sem o serviço."
 msgstr "Préparez une nouvelle version de la soumission ou retournez l’instrument sans le service."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo."
-msgstr "Montréal et Toronto utilisent America/Toronto; São Paulo et Brasília, America/Sao_Paulo."
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Mostrando {loaded} de {total}. <0>Ver na lista</0>"
@@ -19974,6 +20298,10 @@ msgstr "Dans le nuage, l’étalonnage est dans un statut qui ne permet pas cett
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Na sua bancada"
 msgstr "Sur votre banc"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Nação"
+msgstr "Nation"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "nada aguardando fatura"
@@ -20736,6 +21064,10 @@ msgstr "Non généré : la compilation n’a pas abouti"
 msgid "Não gerado: corrija os erros e compile de novo"
 msgstr "Non généré : corrigez les erreurs et compilez de nouveau"
 
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Não guarde este número"
+msgstr "Ne conservez pas ce numéro"
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "Não há conta no laboratório para este e-mail"
 msgstr "Le laboratoire n’a aucun compte pour ce courriel"
@@ -20877,6 +21209,10 @@ msgstr "sans objet"
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Não se aplica"
 msgstr "Sans objet"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Não usados em {name}"
+msgstr "Non utilisés au pays : {name}"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
@@ -21315,6 +21651,10 @@ msgstr "Aucun étalon lié pour l’instant"
 #: apps/web/src/features/dashboard/page.tsx
 msgid "nenhum padrão."
 msgstr "aucun étalon."
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Nenhum país encontrado"
+msgstr "Aucun pays trouvé"
 
 #: apps/web/src/features/standards/components/standard-certificate-document-panel.tsx
 msgid "Nenhum PDF enviado para este padrão."
@@ -21972,6 +22312,10 @@ msgstr "aucune visite prévue."
 msgid "Neste dispositivo"
 msgstr "Sur cet appareil"
 
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Neste país o endereço não pede estado nem região."
+msgstr "Dans ce pays, l’adresse ne demande ni province ni région."
+
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "NF de remessa"
@@ -21988,6 +22332,7 @@ msgstr "NF-e, NFS-e, statut, clé et liens."
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/nfse/nfse-section.tsx
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/shared/country/module-labels.ts
 msgid "NFS-e"
 msgstr "NFS-e"
 
@@ -22719,12 +23064,10 @@ msgstr "Numérotée et signée : série {series}, numéro {dpsNumber}"
 msgid "número"
 msgstr "numéro"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Número"
 msgstr "Numéro"
 
@@ -22732,9 +23075,21 @@ msgstr "Numéro"
 msgid "número da acreditação"
 msgstr "numéro d’accréditation"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da entidade jurídica"
+msgstr "Numéro de l’entité juridique"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Número da NC, calibração, reclamação ou auditoria que originou esta CAPA."
 msgstr "Numéro de la NC, de l’étalonnage, de la plainte ou de l’audit à l’origine de cette CAPA."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da seguridade social"
+msgstr "Numéro de sécurité sociale"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número da unidade legal"
+msgstr "Numéro de l’unité légale"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Número de acreditação"
@@ -22743,6 +23098,58 @@ msgstr "Numéro d’accréditation"
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
 msgstr "Nombre d’échelons (n)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de cidadão"
+msgstr "Numéro de citoyen"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa (Canadá)"
+msgstr "Numéro d’entreprise (Canada)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa (KBO/BCE)"
+msgstr "Numéro d’entreprise (BCE/KBO)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de empresa do Quebec"
+msgstr "Numéro d’entreprise du Québec"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de GST/HST"
+msgstr "Numéro de TPS/TVH"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação do empregador"
+msgstr "Numéro d’identification d’employeur"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação econômica"
+msgstr "Numéro d’identification économique"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de identificação fiscal"
+msgstr "Numéro d’identification fiscale"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de IVA"
+msgstr "Numéro de TVA"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de IVA intracomunitário"
+msgstr "Numéro de TVA intracommunautaire"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de PST provincial"
+msgstr "Numéro de TVP provinciale"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de QST (Quebec)"
+msgstr "Numéro de TVQ (Québec)"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de seguro social"
+msgstr "Numéro d’assurance sociale"
 
 #: apps/web/src/features/assets/forms.ts
 #: apps/web/src/features/settings/certificates-page.tsx
@@ -22768,6 +23175,10 @@ msgstr "Numéro de série du fabricant…"
 msgid "Número de série é obrigatório"
 msgstr "Le numéro de série est obligatoire"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número de VAT do Reino Unido"
+msgstr "Numéro de TVA du Royaume-Uni"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Número digitado que irá na via do cliente"
 msgstr "Numéro saisi, qui figurera sur l’exemplaire du client"
@@ -22783,6 +23194,58 @@ msgstr "Numéro du certificat d’étalonnage de l’étalon, qui prouve la tra�
 #: apps/web/src/features/standards/forms.ts
 msgid "Número do certificado é obrigatório"
 msgstr "Le numéro du certificat est obligatoire"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número do estabelecimento"
+msgstr "Numéro d’établissement"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número do registro nacional de pessoas"
+msgstr "Numéro de registre national"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número estatístico"
+msgstr "Numéro statistique"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número fiscal da empresa"
+msgstr "Numéro fiscal de l’entreprise"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número fiscal pessoal"
+msgstr "Numéro fiscal personnel"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número na Câmara de Comércio"
+msgstr "Numéro à la Chambre de commerce"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número na Companies House"
+msgstr "Numéro à la Companies House"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro comercial"
+msgstr "Numéro au registre du commerce"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro de empresas"
+msgstr "Numéro au registre des entreprises"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número no registro judicial"
+msgstr "Numéro au registre judiciaire"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número pessoal de identificação"
+msgstr "Numéro d’identification personnel"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Número pessoal do serviço público"
+msgstr "Numéro personnel de service public"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
+msgstr "Les numéros commençant par 2 à 8 sont des unités d’établissement. Saisissez le numéro d’entreprise (commence par 0 ou 1)."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Nunca"
@@ -22852,6 +23315,10 @@ msgstr "Le catalogue est commun à tous les laboratoires de cette installation; 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "Le catalogue proposé à l’enregistrement des instruments, bâti à partir des approbations de modèle de l’Inmetro. Les nouveaux modèles n’y apparaissent qu’une fois acceptés ici."
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "O catálogo de portarias, a autorização de permissionária e o catálogo de modelos aprovados."
+msgstr "Le catalogue des portarias, l’autorisation de permissionária et le catalogue des modèles approuvés."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
@@ -22988,9 +23455,9 @@ msgstr "L’application de bureau met à jour le cache local avec les données d
 msgid "O desktop está usando a API da nuvem para manter paridade com o web app."
 msgstr "L’application de bureau utilise l’API du nuage pour rester à parité avec l’application Web."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso."
-msgstr "Le jour auquel appartient chaque enregistrement et les heures affichées à l’écran, dans le portail, dans les courriels et sur les documents suivent ce fuseau horaire."
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O dia a que cada registro pertence e os horários mostrados seguem este fuso. {defaultHint}."
+msgstr "Le jour de chaque enregistrement et les heures affichées suivent ce fuseau. {defaultHint}."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "O dia em que as leituras foram feitas, como sai no certificado."
@@ -22999,6 +23466,14 @@ msgstr "Le jour où les lectures ont été prises, tel qu’il figure sur le cer
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O diagnóstico é a base do orçamento enviado ao cliente."
 msgstr "Le diagnostic est la base de la soumission envoyée au client."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "O dígito verificador não confere. Confira; você ainda pode salvar."
+msgstr "Le chiffre de contrôle est incorrect. Vérifiez; vous pouvez quand même enregistrer."
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "O dígito verificador não confere. Corrija para salvar."
+msgstr "Le chiffre de contrôle est incorrect. Corrigez-le pour enregistrer."
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "O documento a entregar ao cliente. Correções só por retificação (menu ⋯)."
@@ -23114,6 +23589,10 @@ msgstr "La fin de la période de validité ne peut pas précéder le début."
 msgid "O fluxo de qualificação foi encerrado. Para qualificar o técnico neste escopo, abra uma nova solicitação."
 msgstr "Le processus de qualification est terminé. Pour qualifier le technicien pour cette portée, ouvrez une nouvelle demande."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "O formato deste país-membro não é conferido; confirme no VIES."
+msgstr "Le format de cet État membre n’est pas vérifié; confirmez-le dans VIES."
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "O formato do número precisa conter {sequenceToken}."
 msgstr "Le format du numéro doit contenir {sequenceToken}."
@@ -23181,10 +23660,6 @@ msgstr "Le laboratoire se connecte par l’application {clientId}."
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "O laboratório conecta pelo aplicativo deste servidor. Cadastre um próprio para usá-lo no lugar."
 msgstr "Le laboratoire se connecte par l’application de ce serveur. Enregistrez la vôtre pour l’utiliser à la place."
-
-#: apps/web/src/features/onboarding/organization-page.tsx
-msgid "O laboratório já foi criado e vinculado à sua conta. Confira os contatos para concluir."
-msgstr "Le laboratoire a déjà été créé et lié à votre compte. Vérifiez les coordonnées pour terminer."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -23300,6 +23775,10 @@ msgstr "Le nom saisi ne correspond pas au nom de l’organisation"
 msgid "o nome do registro {recordType} ({recordName})"
 msgstr "le nom de l’enregistrement {recordType} ({recordName})"
 
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "O nome e o identificador principal em {countryName}. Os demais números ficam em Configurações."
+msgstr "Le nom et l’identifiant principal (pays : {countryName}). Les autres numéros se trouvent dans Paramètres."
+
 #: apps/web/src/features/settings/organization-save.ts
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
 msgstr "Le nom et le slug ont été enregistrés, mais pas les données du laboratoire : {message}"
@@ -23353,6 +23832,10 @@ msgstr "L’étalon {name} n’a pas encore de PDF du certificat original."
 msgid "O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo."
 msgstr "L’étalon est hors tolérance : décidez de l’impact sur les certificats déjà émis avec lui avant de le renouveler."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O padrão para {countryName} é {defaultCurrency}; mude em Moeda, abaixo."
+msgstr "La valeur par défaut ({countryName}) est {defaultCurrency}; modifiez-la sous Devise, plus bas."
+
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
 msgstr "L’étalon passe à « Hors tolérance » et ne revient à « Actif » qu’au renouvellement du certificat. Évaluez ensuite l’impact sur les certificats émis dans le panneau de rappel de cette page."
@@ -23373,6 +23856,14 @@ msgstr "Le paiement ne retient pas le certificat : le client y accède dès qu�
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "O painel se preenche quando a primeira cobrança é emitida. Três passos levam até lá."
 msgstr "Le tableau de bord se remplit lorsque la première facturation est émise. Trois étapes y mènent."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "O país define seus identificadores fiscais, o formato do endereço, a moeda, o papel e os módulos que você vê."
+msgstr "Le pays détermine vos identifiants fiscaux, le format d’adresse, la devise, le format de papier et les modules affichés."
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "O país do cliente define os identificadores e o formato do endereço."
+msgstr "Le pays du client détermine les identifiants et le format d’adresse."
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "O papel global do membro foi ajustado."
@@ -23698,6 +24189,10 @@ msgstr "Le SSO ne crée pas de comptes. Demandez une invitation à l’administr
 msgid "O status informado por esta alteração não é o que a calibração assume na nuvem."
 msgstr "Le statut indiqué par cette modification n’est pas celui de l’étalonnage dans le nuage."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "O tamanho não é de CNPJ nem de CPF."
+msgstr "La longueur ne correspond ni à un CNPJ ni à un CPF."
+
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "o técnico"
 msgstr "le technicien"
@@ -23963,6 +24458,10 @@ msgstr "Où se trouve chaque bon de travail terminé entre la facturation et l�
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Onde e como o serviço começa."
 msgstr "Où et comment le service commence."
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Onde fica o seu laboratório?"
+msgstr "Où se trouve votre laboratoire?"
 
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Onde o serviço foi prestado?"
@@ -24549,6 +25048,10 @@ msgstr "BT fermé"
 msgid "Os escores e o veredito de cada ponto são calculados e o relatório do provedor fica registrado nesta rodada. Um resultado satisfatório atualiza o item do plano de participação desta parte do escopo: a última participação e o próximo vencimento mudam. Um resultado insatisfatório abre uma CAPA automaticamente."
 msgstr "Les scores et le verdict de chaque point sont calculés et le rapport du fournisseur est consigné dans cette ronde. Un résultat satisfaisant met à jour l’élément du plan de participation pour cette partie de la portée : la dernière participation et la prochaine échéance changent. Un résultat insatisfaisant ouvre automatiquement une CAPA."
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Os estabelecimentos dos Correios franceses seguem outra conta."
+msgstr "Les établissements de La Poste suivent un autre calcul."
+
 #: apps/web/src/features/assets/components/asset-oot-events.tsx
 msgid "os eventos"
 msgstr "les événements"
@@ -24585,6 +25088,10 @@ msgstr "Les liens du portail envoyés aux clients utilisent désormais cette adr
 msgid "os membros"
 msgstr "les membres"
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "os módulos"
+msgstr "les modules"
+
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "OS neste dispositivo"
 msgstr "BT sur cet appareil"
@@ -24593,9 +25100,21 @@ msgstr "BT sur cet appareil"
 msgid "Os números e a lista consideram os {listLimit} documentos emitidos mais recentes."
 msgstr "Les chiffres et la liste portent sur les {listLimit} documents émis les plus récents."
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Os números e o endereço próprios desta unidade. Em branco, valem os do laboratório."
+msgstr "Les numéros et l’adresse propres à cette succursale. Laissés vides, ceux du laboratoire s’appliquent."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Os números que identificam o laboratório. Saem nos orçamentos, nas cobranças e, onde o país espera, nos certificados."
+msgstr "Les numéros qui identifient le laboratoire. Ils figurent sur les soumissions, les factures et, là où le pays l’exige, sur les certificats."
+
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "Os padrões são vinculados na execução: sem eles não há rastreabilidade."
 msgstr "Les étalons sont liés à l’exécution : sans eux, il n’y a aucune traçabilité."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Os Países Baixos usam duas contas para este número; confirme no VIES."
+msgstr "Les Pays-Bas utilisent deux calculs pour ce numéro; confirmez-le dans VIES."
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Os pedidos enviados pelos clientes pelo portal, e os que o laboratório recebe por telefone ou e-mail, aparecem aqui prontos para triagem."
@@ -24678,6 +25197,14 @@ msgstr "Autre organisme"
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Outro: preencher fabricante e modelo à mão"
 msgstr "Autre: saisir le fabricant et le modèle à la main"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Outro país"
+msgstr "Autre pays"
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Outro país (perfil genérico)"
+msgstr "Autre pays (profil générique)"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -24849,6 +25376,10 @@ msgstr "Étalon multicanal"
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Padrão não encontrado"
 msgstr "Étalon introuvable"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão para {countryName}"
+msgstr "Par défaut : {countryName}"
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Padrão rastreável"
@@ -25044,6 +25575,54 @@ msgstr "Pagination des visites"
 msgid "Painel financeiro"
 msgstr "Tableau de bord financier"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "país"
+msgstr "pays"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/customers/components/customer-peek.tsx
+msgid "País"
+msgstr "Pays"
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "País da unidade"
+msgstr "Pays de la succursale"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+#: apps/web/src/features/onboarding/country-step.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "País do laboratório"
+msgstr "Pays du laboratoire"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "País do laboratório: {chosenName}"
+msgstr "Pays du laboratoire : {chosenName}"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "País do laboratório: {countryName}."
+msgstr "Pays du laboratoire : {countryName}."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "País e região"
+msgstr "Pays et région"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "País mudou de {previous}. Estes campos não se aplicam a {current}: {fields}. Os valores ficam guardados até você salvar; volte o país para recuperá-los."
+msgstr "Le pays a changé ({previous} auparavant). Ces champs ne s’appliquent pas à {current} : {fields}. Les valeurs sont conservées jusqu’à l’enregistrement; remettez le pays pour les récupérer."
+
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "País necessário"
+msgstr "Pays requis"
+
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "País sugerido pelos dados do cliente. Confira antes de salvar."
+msgstr "Pays suggéré d’après les données du client. Vérifiez-le avant d’enregistrer."
+
+#: apps/web/src/shared/country/country-select.tsx
+msgid "Países com perfil"
+msgstr "Pays avec profil"
+
 #: apps/web/src/features/command-palette/command-palette.tsx
 msgid "Paleta de comandos"
 msgstr "Palette de commandes"
@@ -25057,6 +25636,8 @@ msgid "papel"
 msgstr "rôle"
 
 #: apps/web/src/features/methods/builder/formula-editor.tsx
+#: apps/web/src/features/onboarding/country-step.tsx
+#: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Papel"
 msgstr "Rôle"
 
@@ -25318,6 +25899,10 @@ msgstr "Pièce"
 msgid "Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
 msgstr "Demandez la qualification d’un technicien pour une portée d’étalonnage : la formation et l’évaluation sont consignées ici."
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Peça a um administrador do laboratório para ativar ou desativar um módulo."
+msgstr "Demandez à un administrateur du laboratoire d’activer ou de désactiver un module."
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Peça a um proprietário ou administrador para convidar pessoas ou mudar funções."
 msgstr "Demandez à un propriétaire ou à un administrateur d’inviter des personnes ou de changer les rôles."
@@ -25452,6 +26037,10 @@ msgstr "Profil de numérotation enregistré"
 msgid "Perfil de unidade atualizado"
 msgstr "Profil de la succursale mis à jour"
 
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "perfil genérico"
+msgstr "profil générique"
+
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Perfil removido"
 msgstr "Profil supprimé"
@@ -25534,6 +26123,7 @@ msgstr "Poids individuel"
 msgid "Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração."
 msgstr "Poids étalons par classe (M1, F1, M2…) utilisés pour composer la masse de référence pendant l’étalonnage."
 
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Pessoa"
 msgstr "Personne"
@@ -25849,6 +26439,10 @@ msgstr "Par événement"
 msgid "Por OS"
 msgstr "Par BT"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Por padrão a unidade segue o país do laboratório ({labCountryName})."
+msgstr "Par défaut, la succursale suit le pays du laboratoire ({labCountryName})."
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Por projeto"
 msgstr "Par projet"
@@ -25942,6 +26536,10 @@ msgstr "portal.suaempresa.com.br"
 #: apps/web/src/features/settings/registry.ts
 msgid "portaria"
 msgstr "arrêté"
+
+#: apps/web/src/shared/country/module-labels.ts
+msgid "Portarias do Inmetro"
+msgstr "Portarias de l’Inmetro"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "português"
@@ -26307,6 +26905,10 @@ msgstr "Première visite? L’administrateur de votre laboratoire envoie l’inv
 msgid "Primeiros passos"
 msgstr "Premiers pas"
 
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Principal"
+msgstr "Principal"
+
 #: apps/web/src/features/service-orders/components/record-header.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -26524,6 +27126,10 @@ msgstr "Fournisseur SSO supprimé"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Provider ID"
 msgstr "Provider ID"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Província"
+msgstr "Province"
 
 #: apps/web/src/features/assets/list-page.tsx
 msgid "Próx. {date}"
@@ -27187,13 +27793,22 @@ msgstr "raison sociale"
 
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/onboarding/organization-page.tsx
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Razão social"
 msgstr "Raison sociale"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Razão social da unidade"
+msgstr "Raison sociale de la succursale"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Razão social, CNPJ, contato e cidade saem impressos no certificado."
 msgstr "La raison sociale, le CNPJ, le contact et la ville sont imprimés sur le certificat."
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Razão social, identificadores, contato e endereço saem impressos nos documentos."
+msgstr "La raison sociale, les identifiants, les coordonnées et l’adresse figurent sur les documents."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Reação a violação do escopo"
@@ -27448,6 +28063,10 @@ msgstr "accusés de réception enregistrés ({accepted} réf. [VERIFICAR])"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
 msgstr "Récurrence pour les revenus et les ventes générées."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Recursos que dependem do país do laboratório"
+msgstr "Fonctions qui dépendent du pays du laboratoire"
 
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/requests/peek-model.ts
@@ -27893,6 +28512,10 @@ msgstr "Enregistrement"
 msgid "Registro atualizado"
 msgstr "Enregistrement mis à jour"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro comercial"
+msgstr "Registre du commerce"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Registro de alterações em dados de conformidade."
 msgstr "Registre des modifications des données de conformité."
@@ -27913,6 +28536,10 @@ msgstr "Enregistrement DNS de vérification SSO"
 msgid "Registro do certificado"
 msgstr "Registre du certificat"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro econômico e administrativo"
+msgstr "Registre économique et administratif"
+
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Registro encerrado; as linhas estão livres"
 msgstr "Enregistrement fermé; les lignes sont libres"
@@ -27925,6 +28552,10 @@ msgstr "Enregistrement supprimé"
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Registro fechado"
 msgstr "Registre fermé"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Registro Federal de Contribuintes"
+msgstr "Registre fédéral des contribuables"
 
 #: apps/web/src/features/quality/nc-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
@@ -28135,6 +28766,7 @@ msgstr "retirer"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
+#: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Remover"
 msgstr "Retirer"
 
@@ -29124,6 +29756,10 @@ msgstr "Révoquer le certificat"
 msgid "Revogar chave"
 msgstr "Révoquer la clé"
 
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se aplica."
+msgstr "RFC générique pour un client sans RFC propre; le chiffre de contrôle ne s’applique pas."
+
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "Rodada"
 msgstr "Ronde"
@@ -29175,15 +29811,9 @@ msgstr "Libellé de l’étendue"
 msgid "rua"
 msgstr "rue"
 
-#: apps/web/src/features/customers/components/customer-create-form.tsx
-#: apps/web/src/features/customers/components/customer-edit-form.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/country/address-labels.ts
 msgid "Rua"
 msgstr "Rue"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Rua das Calibrações"
-msgstr "Rua das Calibrações"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "rubrica"
@@ -29193,9 +29823,17 @@ msgstr "paraphe"
 msgid "S/N {serialNumber}"
 msgstr "S/N {serialNumber}"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Sai no cabeçalho dos certificados."
-msgstr "Figure dans l’en-tête des certificats."
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sai na cobrança"
+msgstr "Figure sur la facture"
+
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Sai no cabeçalho dos documentos."
+msgstr "Figure dans l’en-tête des documents."
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sai no certificado"
+msgstr "Figure sur le certificat"
 
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Saída"
@@ -29245,9 +29883,9 @@ msgstr "Quitter sans enregistrer?"
 msgid "Saiu da Entrada"
 msgstr "Sorti de la Réception"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Sala 101"
-msgstr "Bureau 101"
+#: apps/web/src/shared/country/address-labels.ts
+msgid "Sala, andar ou conjunto"
+msgstr "Bureau, étage ou local"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Saldo atual por conta financeira."
@@ -29293,6 +29931,10 @@ msgstr "Enregistrer"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Salvar ({modKey}+Enter)"
 msgstr "Enregistrer ({modKey}+Entrée)"
+
+#: apps/web/src/features/dashboard/country-confirmation.tsx
+msgid "Salvar {chosenName}"
+msgstr "Enregistrer {chosenName}"
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
@@ -29401,6 +30043,10 @@ msgstr "Enregistrer l’expéditeur"
 msgid "Salvar revisão"
 msgstr "Enregistrer la révision"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Salvar unidade"
+msgstr "Enregistrer la succursale"
+
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Salvar visão"
 msgstr "Enregistrer la vue"
@@ -29448,10 +30094,6 @@ msgstr "Enregistré sur l’appareil <0>{savedAt}</0>"
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
 msgstr "Ce sont les classifications les plus courantes, chacune avec sa source. Utiliser une suggestion remplit seulement le code national et le NBS dans ce formulaire : vérifiez avec le comptable et la municipalité avant d’enregistrer. Ce n’est pas un conseil fiscal."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "São Paulo"
-msgstr "São Paulo"
 
 #: apps/web/src/features/reports/model.ts
 msgid "Saudável"
@@ -29647,6 +30289,7 @@ msgstr "Sélectionner une formation existante"
 
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
+#: apps/web/src/shared/country/address-fields.tsx
 msgid "Selecione"
 msgstr "Sélectionner"
 
@@ -30144,6 +30787,10 @@ msgstr "Sans certificat par défaut, l’émission est bloquée"
 msgid "Sem padrão: saem sem assinatura"
 msgstr "Sans certificat par défaut : émis sans signature"
 
+#: apps/web/src/features/customers/components/customer-country.tsx
+msgid "Sem país, os identificadores e o endereço do cliente não são conferidos. Escolha o país em Editar."
+msgstr "Sans pays, les identifiants et l’adresse du client ne sont pas vérifiés. Choisissez le pays dans Modifier."
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "sem papel"
 msgstr "sans rôle"
@@ -30317,6 +30964,10 @@ msgstr "Aucune variable : les formules utilisent directement les champs d’ent
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Sem vencimento"
 msgstr "Sans échéance"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Sem verificação"
+msgstr "Non vérifié"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "Sem versão"
@@ -30563,6 +31214,10 @@ msgstr "Sessions actives"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Seu escopo"
 msgstr "Votre portée"
+
+#: apps/web/src/features/onboarding/organization-page.tsx
+msgid "Seu laboratório"
+msgstr "Votre laboratoire"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Seu nome completo"
@@ -30973,6 +31628,10 @@ msgstr "Seuls les administrateurs gèrent les membres"
 msgid "Só administradores globais gerenciam integrações"
 msgstr "Seuls les administrateurs globaux gèrent les intégrations"
 
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Só administradores mudam os módulos"
+msgstr "Seuls les administrateurs modifient les modules"
+
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
 msgstr "Seuls les modèles dont le contexte métrologique est complet apparaissent ici. Revenez bientôt — le catalogue s’enrichit à mesure que de nouveaux modèles sont validés."
@@ -31064,6 +31723,10 @@ msgstr "Seuls les propriétaires et les administrateurs modifient les données f
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Só quem administra o laboratório a altera."
 msgstr "Seuls les administrateurs du laboratoire peuvent la modifier."
+
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Só se for diferente da razão social do laboratório."
+msgstr "Seulement si elle diffère de la raison sociale du laboratoire."
 
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um aprovador abre a retificação."
@@ -31516,6 +32179,10 @@ msgstr "Sous-total"
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Sucata"
 msgstr "Mise au rebut"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Sugerido pelo seu navegador"
+msgstr "Suggéré par votre navigateur"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Sugerir composição"
@@ -32029,6 +32696,10 @@ msgstr "Type d’activité"
 msgid "Tipo de carta"
 msgstr "Type de carte"
 
+#: apps/web/src/features/customers/components/customer-party-fields.tsx
+msgid "Tipo de cliente"
+msgstr "Type de client"
+
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Tipo de cobrança"
 msgstr "Type de facturation"
@@ -32236,9 +32907,17 @@ msgstr "Toutes les méthodes"
 msgid "Todos os modelos entram como <0>Rascunho · Não acreditado</0> e exigem a verificação do seu laboratório antes do uso."
 msgstr "Tous les modèles arrivent en <0>Brouillon · Non accrédité</0> et exigent la vérification de votre laboratoire avant l’utilisation."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Todos os módulos ficam visíveis em {countryName}."
+msgstr "Tous les modules restent visibles ({countryName})."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."
 msgstr "Tous les autres appareils seront déconnectés de votre compte immédiatement et devront se reconnecter. Cette session reste ouverte."
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Todos os países"
+msgstr "Tous les pays"
 
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Todos os status"
@@ -32296,6 +32975,10 @@ msgstr "Rendre la signature facultative dans cette succursale?"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Tornar opcional"
 msgstr "Rendre facultative"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Tornar principal"
+msgstr "Rendre principal"
 
 #: apps/web/src/features/methods/template-spec.ts
 msgid "Torque"
@@ -32907,6 +33590,10 @@ msgstr "Succursale déliée"
 msgid "Unidade do item {position}"
 msgstr "Unité de l’article {position}"
 
+#: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
+msgid "Unidade em outro país"
+msgstr "Succursale dans un autre pays"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Unidade padrão de produtos."
 msgstr "Unité par défaut des produits."
@@ -33044,6 +33731,10 @@ msgstr "Utiliser {0}: {1}"
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Usar {subdomainSuggestion}"
 msgstr "Utiliser {subdomainSuggestion}"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Usar {suggestedZone}"
+msgstr "Utiliser {suggestedZone}"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "Usar outro email"
@@ -33290,6 +33981,7 @@ msgid "Validar conexão"
 msgstr "Valider la connexion"
 
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/shared/country/identifier-labels.ts
 msgid "Válido"
 msgstr "Valide"
 
@@ -33518,6 +34210,14 @@ msgstr "Montants du document"
 msgid "Valores em gramas (unidade canônica). Cada perfil é único por classe e nominal."
 msgstr "Valeurs en grammes (unité canonique). Chaque profil est unique par classe et par nominal."
 
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "valores nunca convertidos"
+msgstr "montants jamais convertis"
+
+#: apps/web/src/features/onboarding/country-step.tsx
+msgid "Vamos pedir"
+msgstr "Nous vous demanderons"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Variáveis"
 msgstr "Variables"
@@ -33530,6 +34230,10 @@ msgstr "Variables et valeurs qui entrent dans les calculs de la méthode."
 #: apps/web/src/features/methods/builder/draft-operations.ts
 msgid "Variável"
 msgstr "Variable"
+
+#: apps/web/src/shared/country/identifier-labels.ts
+msgid "Vazio"
+msgstr "Vide"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Vazio = sem controle de vigência."
@@ -33990,8 +34694,13 @@ msgstr "Vérifiée le {verifiedOn}"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/domain-setup.tsx
+#: apps/web/src/shared/country/identifier-labels.ts
 msgid "Verificado"
 msgstr "Vérifié"
+
+#: apps/web/src/shared/country/identifiers-list.tsx
+msgid "Verificado · {verifiedAt}"
+msgstr "Vérifié · {verifiedAt}"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
@@ -34464,6 +35173,7 @@ msgstr "Remis en service avec le nouveau certificat."
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+#: apps/web/src/features/onboarding/organization-page.tsx
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Voltar"
 msgstr "Retour"
