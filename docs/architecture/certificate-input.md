@@ -42,6 +42,33 @@ migration 0118). The document type is `CertificateInput`
   environmental and location snapshots, execution data and results, method
   deviations, the amendment link, and the service-order receipt data
 
+### Country, address and identifiers
+
+Since migration 0157 the laboratory, the calibrating body and the customer may carry their country
+and identifiers (see [countries.md](countries.md)). All the new fields are optional, so
+`schemaVersion` did not change and every input frozen before them is still valid:
+
+- `job.lab` and `job.calibratingBody` (`FrozenPartyIdentity`): `country` (ISO 3166-1 alpha-2 or null),
+  `address` (a `PostalAddress`: `country`, `street`, `number`, `unit`, `complement`, `locality`,
+  `city`, `cityCode`, `subdivision` as ISO 3166-2, `postalCode`, `addressLanguage`) and `identifiers`,
+  an ordered list of `{ scheme, label, display }`, primary first. `label` is the scheme's local name
+  resolved at approval (`CNPJ`, `SIREN`, `USt-IdNr.`; for `EU_VAT` the member state's own name), so a
+  later rename in the registry does not change an issued certificate. A unit with no country of its
+  own is frozen with the laboratory's.
+- `job.customer`: `country` and `identifiers` (same shape). Its `address` stays the customer address
+  object, which now may also hold the postal keys (`country`, `postalCode`, `locality`,
+  `subdivision`, `cityCode`, `unit`, `addressLanguage`) next to `cep`, `neighbourhood` and `state`.
+
+The legacy fields stay in every input: `cnpj`, `cep`, `neighbourhood`, `state` on the laboratory and
+the calibrating body, `taxId` on the customer. The renderer uses the new fields when they are present
+and falls back to the legacy ones otherwise, which is the only path for an input frozen before 0157
+(or by a laboratory with no country). A Brazilian laboratory renders exactly as before: the golden
+`every-block.html` files are byte-identical. **Frozen JSON is never rewritten** to add the new
+fields; an amendment of an old certificate carries the original's frozen record as it is.
+
+What a certificate prints from these fields follows the laboratory's country
+([countries.md, "Documents"](countries.md#documents)).
+
 The logo and the signature are embedded as `data:` URIs: the logo object is
 deleted when the lab uploads another one. They are read from object storage
 BEFORE the approval opens its transaction (no network I/O while the job row is
