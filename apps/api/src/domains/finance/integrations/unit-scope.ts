@@ -37,13 +37,6 @@ export function integrationServesUnit(unitId: number): SQL | undefined {
   );
 }
 
-export function unitScopesOverlap(
-  a: IntegrationUnitScope,
-  b: IntegrationUnitScope,
-): boolean {
-  return a === null || b === null || a === b;
-}
-
 export function customerInUnitCondition(
   organizationId: string,
   customerIdColumn: AnyColumn,
@@ -101,14 +94,14 @@ export async function requireIntegrationUnit(
   return { id: unit.id, name: unit.name };
 }
 
-export type OverlappingErp = {
+type OverlappingErp = {
   id: string;
   name: string;
   unitId: number | null;
   unitName: string | null;
 };
 
-export async function findOverlappingFinancialErp(
+async function findOverlappingFinancialErp(
   params: {
     organizationId: string;
     unitId: IntegrationUnitScope;
@@ -145,7 +138,7 @@ export async function findOverlappingFinancialErp(
   return other ?? null;
 }
 
-export function overlapMessage(
+function overlapMessage(
   other: OverlappingErp,
   wanted: { unitName: string | null },
 ): string {

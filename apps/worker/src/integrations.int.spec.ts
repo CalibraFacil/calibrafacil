@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import {
+  billingDocument,
+  organizationIntegration,
+  organizationUnit,
+} from "@calibra-facil/db/schema";
 import { processIntegrationSync } from "@calibra-facil/jobs-core/integrations";
 import { routeOutboundThroughGlobalFetch } from "@calibra-facil/shared/outbound-testing";
 import { db, truncateAll } from "../test/integration/db";
@@ -10,6 +15,7 @@ import {
   seedOrg,
   seedSyncRun,
 } from "../test/integration/seed";
+import { withStatusRepair } from "../test/integration/state-fixtures";
 
 type RecordedCall = { url: string; method: string; body: unknown };
 
@@ -143,6 +149,68 @@ afterEach(() => {
 });
 
 describe("processIntegrationSync (worker real-DB integration)", () => {
+  it("REQ-WORK-INT-004 a unit's integration pushes only the customers with activity in that unit", async () => {
+    const { orgA, custA1 } = await seedTwoTenants();
+    const [filial] = await withStatusRepair((tx) =>
+      tx
+        .insert(organizationUnit)
+        .values({
+          organizationId: orgA.orgId,
+          name: "Filial",
+          slug: "filial",
+          status: "ACTIVE",
+          createdBy: orgA.userId,
+        })
+        .returning({ id: organizationUnit.id }),
+    );
+    if (!filial) throw new Error("unit insert failed");
+    await withStatusRepair((tx) =>
+      tx
+        .update(organizationIntegration)
+        .set({ unitId: filial.id })
+        .where(eq(organizationIntegration.id, INTEGRATION_A)),
+    );
+    await withStatusRepair((tx) =>
+      tx.insert(billingDocument).values({
+        organizationId: orgA.orgId,
+        unitId: filial.id,
+        customerId: custA1,
+        documentNumber: "FAT-FILIAL-1",
+        status: "ISSUED",
+        dueDate: new Date("2026-02-01T00:00:00.000Z"),
+        subtotalCents: 10_000,
+        totalCents: 10_000,
+        createdBy: orgA.userId,
+        updatedBy: orgA.userId,
+      }),
+    );
+    const calls = installFetchMock();
+    const runId = "run-A-unit";
+    await seedSyncRun({
+      runId,
+      integrationId: INTEGRATION_A,
+      organizationId: orgA.orgId,
+      target: "customer",
+    });
+
+    await processIntegrationSync(makeTestEnv(), {
+      type: "INTEGRATION_SYNC",
+      integrationId: INTEGRATION_A,
+      organizationId: orgA.orgId,
+      runId,
+      target: "customer",
+      limit: 50,
+      trigger: "manual",
+    });
+
+    const pushed = calls.map((call) =>
+      call.body && typeof call.body === "object"
+        ? Reflect.get(call.body, "externalId")
+        : null,
+    );
+    expect(pushed).toEqual([`customer:${custA1}`]);
+  });
+
   it("REQ-WORK-INT-001 cross-tenant isolation: only org-A entities are loaded, pushed, and linked", async () => {
     const { orgA, custA1, custA2, custB1 } = await seedTwoTenants();
     const calls = installFetchMock();
