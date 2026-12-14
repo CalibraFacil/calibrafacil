@@ -147,7 +147,9 @@ describe('ServiceOrderCreateDialog', () => {
       'Falta: defeito reclamado, condição aparente',
     )
     expect(
-      screen.getByTestId('service-order-create-submit').hasAttribute('disabled'),
+      screen
+        .getByTestId('service-order-create-submit')
+        .hasAttribute('disabled'),
     ).toBe(true)
   })
 
@@ -202,10 +204,12 @@ describe('ServiceOrderCreateDialog', () => {
     fillTexts()
 
     fireEvent.click(screen.getByTestId('intake-type-pill'))
-    fireEvent.click(await screen.findByRole('option', { name: /Transportadora/ }))
+    fireEvent.click(
+      await screen.findByRole('option', { name: /Transportadora/ }),
+    )
 
-    expect(
-      screen.getByTestId('service-order-create-status').textContent,
-    ).toBe('Falta: transportadora')
+    expect(screen.getByTestId('service-order-create-status').textContent).toBe(
+      'Falta: transportadora',
+    )
   })
 })

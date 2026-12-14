@@ -24,7 +24,7 @@ export type CalibrationRequestStatus = z.infer<
 const calibrationRequestListItemSchema = z.object({
   id: z.number(),
   status: calibrationRequestStatusSchema,
-  channel: CalibrationRequestChannelSchema,
+  channel: CalibrationRequestChannelSchema.default("portal"),
   observations: nullableString,
   requestedDueDate: nullableString,
   submittedAt: z.string(),
@@ -71,7 +71,7 @@ export type CalibrationRequestItem = z.infer<
 export const calibrationRequestDetailSchema = z.object({
   id: z.number(),
   status: calibrationRequestStatusSchema,
-  channel: CalibrationRequestChannelSchema,
+  channel: CalibrationRequestChannelSchema.default("portal"),
   observations: nullableString,
   internalNotes: nullableString,
   requestedDueDate: nullableString,

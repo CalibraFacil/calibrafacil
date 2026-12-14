@@ -3,6 +3,7 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import {
   ArrowLeftRightIcon,
   Building2Icon,
+  FlaskConicalIcon,
   HandshakeIcon,
   MapPinIcon,
   PackageCheckIcon,
@@ -38,10 +39,7 @@ export type InstrumentState = {
 export function instrumentState(
   instrument: Pick<
     IntakeInstrument,
-    | 'status'
-    | 'nextCalibrationDate'
-    | 'customerSuspended'
-    | 'openServiceOrder'
+    'status' | 'nextCalibrationDate' | 'customerSuspended' | 'openServiceOrder'
   >,
   now: Date = new Date(),
 ): InstrumentState {
@@ -87,7 +85,11 @@ export function instrumentState(
   if (calibration.level === 'valid') {
     return { kind: 'valid', text: t`em dia`, tone: 'ok' }
   }
-  return { kind: 'unscheduled', text: t`sem calibração programada`, tone: 'neutral' }
+  return {
+    kind: 'unscheduled',
+    text: t`sem calibração programada`,
+    tone: 'neutral',
+  }
 }
 
 export type InstrumentGroup = {
@@ -134,7 +136,7 @@ export type ServiceLocation = 'lab' | 'field'
 
 export function serviceLocationOptions(): Option<ServiceLocation>[] {
   return [
-    { value: 'lab', label: t`No laboratório`, icon: Building2Icon },
+    { value: 'lab', label: t`No laboratório`, icon: FlaskConicalIcon },
     {
       value: 'field',
       label: t`No cliente`,
@@ -144,7 +146,9 @@ export function serviceLocationOptions(): Option<ServiceLocation>[] {
   ]
 }
 
-export function intakeTypeOptions(): Option<ServiceOrderFormData['intakeType']>[] {
+export function intakeTypeOptions(): Option<
+  ServiceOrderFormData['intakeType']
+>[] {
   return [
     { value: 'counter', label: t`Balcão`, icon: StoreIcon },
     { value: 'carrier', label: t`Transportadora`, icon: TruckIcon },

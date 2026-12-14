@@ -389,7 +389,7 @@ export function ServiceOrderCreateDialog({
               <Field>
                 <FieldLabel>{t`Defeito reclamado *`}</FieldLabel>
                 <Textarea
-                  className="min-h-0 resize-none px-0 py-0 text-base sm:text-sm"
+                  className="min-h-0 resize-none px-0 py-0 text-base max-sm:min-h-0 sm:text-sm"
                   disabled={pending}
                   onChange={(event) =>
                     updateField('claimedDefect', event.target.value)
@@ -407,7 +407,7 @@ export function ServiceOrderCreateDialog({
               <Field>
                 <FieldLabel>{t`Condição aparente *`}</FieldLabel>
                 <Textarea
-                  className="min-h-0 resize-none px-0 py-0 text-base sm:text-sm"
+                  className="min-h-0 resize-none px-0 py-0 text-base max-sm:min-h-0 sm:text-sm"
                   disabled={pending}
                   onChange={(event) =>
                     updateField('intakeCondition', event.target.value)
