@@ -11,7 +11,7 @@ export async function submitCalibrationRequest(
   params: {
     unitId: number;
     customerId: number;
-    authOrganizationId: string;
+    authOrganizationId: string | null;
     assetIds: number[];
     observations: string | undefined;
     requestedDueDate: Date | null;

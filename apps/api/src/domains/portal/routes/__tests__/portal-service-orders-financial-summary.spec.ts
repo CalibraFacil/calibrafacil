@@ -5,7 +5,7 @@ import { applyErrorHandling } from "../../../../server/error-handling";
 import { portalServiceOrdersRouter } from "../../../service-orders/routes/service-orders";
 
 const mocks = vi.hoisted(() => ({
-  getPortalCustomerForAuthOrganization: vi.fn(),
+  getPortalCustomerForAccess: vi.fn(),
   resolvePortalServiceOrderIdByPublicId: vi.fn(),
   getServiceOrderDetail: vi.fn(),
   buildPortalServiceOrderFinancialSummary: vi.fn(),
@@ -31,19 +31,12 @@ vi.mock("../../../../middleware/permission", () => {
   };
 
   const requirePortalOrganization = async (c: Context, next: Next) => {
-    c.set("member", {
-      id: "member-1",
-      role: "client_user",
-      organizationId: "client-org-1",
-      organizationType: "CLIENT",
-      userId: "portal-user-1",
-      activeUnitId: null,
-      activeUnitName: null,
-      accessibleUnitIds: [],
-      accessibleUnits: [],
-      selectedUnitScope: "unit",
-      canAccessAllUnits: false,
-      unitRole: null,
+    c.set("portalAccess", {
+      id: 11,
+      portalUserId: "portal-user-1",
+      labOrganizationId: "lab-org-1",
+      customerId: 7,
+      customerGroupId: null,
     });
     await next();
   };
@@ -60,8 +53,7 @@ vi.mock("../../../../middleware/permission", () => {
 });
 
 vi.mock("../../../service-orders/service-order.list-queries", () => ({
-  getPortalCustomerForAuthOrganization:
-    mocks.getPortalCustomerForAuthOrganization,
+  getPortalCustomerForAccess: mocks.getPortalCustomerForAccess,
   resolvePortalServiceOrderIdByPublicId:
     mocks.resolvePortalServiceOrderIdByPublicId,
   getServiceOrderSummaryReport: vi.fn(),
@@ -119,7 +111,7 @@ const visibleSummary = {
 describe("portal service-order financial summary route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.getPortalCustomerForAuthOrganization.mockResolvedValue({
+    mocks.getPortalCustomerForAccess.mockResolvedValue({
       id: 10,
       labOrganizationId: "lab-org-1",
     });
@@ -157,9 +149,13 @@ describe("portal service-order financial summary route", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ data: visibleSummary });
-    expect(mocks.getPortalCustomerForAuthOrganization).toHaveBeenCalledWith(
-      "client-org-1",
-    );
+    expect(mocks.getPortalCustomerForAccess).toHaveBeenCalledWith({
+      id: 11,
+      portalUserId: "portal-user-1",
+      labOrganizationId: "lab-org-1",
+      customerId: 7,
+      customerGroupId: null,
+    });
     expect(mocks.buildPortalServiceOrderFinancialSummary).toHaveBeenCalledWith({
       organizationId: "lab-org-1",
       serviceOrderId: 42,
@@ -248,7 +244,7 @@ describe("portal service-order financial summary route", () => {
       error: "OS nao encontrada",
       code: "service_order_not_found",
     });
-    expect(mocks.getPortalCustomerForAuthOrganization).not.toHaveBeenCalled();
+    expect(mocks.getPortalCustomerForAccess).not.toHaveBeenCalled();
     expect(
       mocks.buildPortalServiceOrderFinancialSummary,
     ).not.toHaveBeenCalled();

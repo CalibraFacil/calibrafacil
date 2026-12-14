@@ -18,7 +18,7 @@ export function labDayOfInstant(column: SQLWrapper, timeZone: string): SQL {
   return sql`((${column} at time zone 'UTC') at time zone ${sql.raw(timeZoneSqlLiteral(timeZone))})::date`;
 }
 
-export function organizationTimeZoneOf(organizationIdColumn: SQLWrapper): SQL {
+function organizationTimeZoneOf(organizationIdColumn: SQLWrapper): SQL {
   return sql`(select ${organization.timeZone} from ${organization} where ${organization.id} = ${organizationIdColumn})`;
 }
 

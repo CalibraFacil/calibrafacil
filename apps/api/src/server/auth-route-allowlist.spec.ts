@@ -37,9 +37,6 @@ describe("Better Auth route allowlist (P0-1)", () => {
       ["POST", "/sign-out"],
       ["POST", "/sign-in/magic-link"],
       ["GET", "/magic-link/verify"],
-      ["GET", "/organization/list"],
-      ["POST", "/organization/set-active"],
-      ["POST", "/organization/accept-invitation"],
       ["POST", "/update-user"],
     ] as const) {
       expect(
@@ -50,6 +47,9 @@ describe("Better Auth route allowlist (P0-1)", () => {
     for (const [method, path] of [
       ["POST", "/sign-in/email-otp"],
       ["GET", "/passkey/list-user-passkeys"],
+      ["GET", "/organization/list"],
+      ["POST", "/organization/set-active"],
+      ["POST", "/organization/accept-invitation"],
       ["POST", "/organization/invite-member"],
       ["POST", "/organization/update"],
       ["POST", "/organization/remove-member"],

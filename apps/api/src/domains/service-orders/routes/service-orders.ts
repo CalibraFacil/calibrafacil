@@ -62,7 +62,7 @@ import {
   resolveServiceOrderIdByPublicId,
 } from "../service-order.queries";
 import {
-  getPortalCustomerForAuthOrganization,
+  getPortalCustomerForAccess,
   getServiceOrderSummaryReport,
   listServiceOrdersForLab,
   listServiceOrdersForPortalCustomer,
@@ -800,9 +800,8 @@ mount(
   portalServiceOrderEndpoints.list,
   [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
   async (c, { query }) => {
-    const member = c.get("member");
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer)
       return {
@@ -825,9 +824,8 @@ mount(
   async (c, { params }) => {
     if (c.get("authSource") !== "portal") throw serviceOrderNotFound();
 
-    const member = c.get("member");
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer) throw serviceOrderNotFound();
 
@@ -876,9 +874,8 @@ mount(
   async (c, { params }) => {
     if (c.get("authSource") !== "portal") throw serviceOrderNotFound();
 
-    const member = c.get("member");
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer) throw serviceOrderNotFound();
 
@@ -903,9 +900,8 @@ mount(
   portalServiceOrderEndpoints.get,
   [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
   async (c, { params }) => {
-    const member = c.get("member");
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer) throw serviceOrderNotFound();
     const orderId = await resolvePortalServiceOrderIdByPublicId(
@@ -933,10 +929,9 @@ mount(
   portalServiceOrderEndpoints.approveQuote,
   [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
   async (c, { params, body }) => {
-    const member = c.get("member");
     const { id: publicId, quoteId } = params;
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer) throw serviceOrderQuoteNotFound();
     const id = await resolvePortalServiceOrderIdByPublicId(
@@ -962,11 +957,10 @@ mount(
   portalServiceOrderEndpoints.rejectQuote,
   [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
   async (c, { params, body }) => {
-    const member = c.get("member");
     const { id: publicId, quoteId } = params;
     const input = body;
-    const linkedCustomer = await getPortalCustomerForAuthOrganization(
-      member.organizationId,
+    const linkedCustomer = await getPortalCustomerForAccess(
+      c.get("portalAccess"),
     );
     if (!linkedCustomer) throw serviceOrderQuoteNotFound();
     const id = await resolvePortalServiceOrderIdByPublicId(

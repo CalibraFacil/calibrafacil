@@ -85,7 +85,6 @@ mount(
   portalAssetEndpoints.list,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { query: filters }) => {
-    const member = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const { page, limit, query, dueStatus, sortBy, sortDir, ids, unitId } =
@@ -93,7 +92,7 @@ mount(
     const offset = (page - 1) * limit;
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: member.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -239,10 +238,9 @@ mount(
   portalAssetEndpoints.get,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { params }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
 
@@ -364,11 +362,10 @@ mount(
   portalAssetEndpoints.intervalInsight,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { params }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -465,10 +462,9 @@ portalAssetsRouter.get(
   ...requirePortalProtected,
   requirePermission({ equipment: ["read"] }),
   async (c) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
@@ -586,7 +582,6 @@ mount(
   [...requirePortalProtected, requirePermission({ equipment: ["update"] })],
   async (c, { params, body }) => {
     const session = c.get("session");
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
 
     const { intervalMonths, rationale, source } = body;
@@ -594,7 +589,7 @@ mount(
       source === "engine" ? "engine_applied" : "customer_confirmed";
 
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope) {
@@ -689,10 +684,9 @@ mount(
   portalAssetEndpoints.driftSeries,
   [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
   async (c, { params }) => {
-    const portalMember = c.get("member");
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({
-      activeOrgId: portalMember.organizationId,
+      access: c.get("portalAccess"),
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {

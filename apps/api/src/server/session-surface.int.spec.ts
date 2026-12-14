@@ -5,11 +5,15 @@ import {
   seedLab,
   seedMagicLinkToken,
   seedMember,
+  seedPortalAccess,
+  seedPortalUser,
   seedUser,
   signInWithMagicLink,
   signInWithPortalMagicLink,
 } from "../../test/integration/identity-fixtures";
 import { createApiApp } from "../app";
+import { db } from "@calibra-facil/db";
+import { customer as customerTable } from "@calibra-facil/db/schema";
 
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
@@ -167,16 +171,26 @@ describe("session surfaces: a session works only on the surface that created it"
   beforeAll(async () => {
     await truncateAll();
     const staff = await seedUser("surface-staff");
-    const customer = await seedUser("surface-customer", "customer@client.test");
     await seedLab("surface-lab");
     await seedLab("surface-client", "CLIENT");
     await seedMember("surface-lab", staff.id, new Date("2021-01-01"), "owner");
-    await seedMember(
-      "surface-client",
-      customer.id,
-      new Date("2021-01-01"),
-      "client_user",
+    const customer = await seedPortalUser(
+      "surface-customer",
+      "customer@client.test",
     );
+    const [customerRow] = await db
+      .insert(customerTable)
+      .values({
+        name: "Cliente",
+        labOrganizationId: "surface-lab",
+        authOrganizationId: "surface-client",
+      })
+      .returning({ id: customerTable.id });
+    await seedPortalAccess({
+      labOrganizationId: "surface-lab",
+      portalUserId: customer.id,
+      customerId: customerRow?.id ?? -1,
+    });
     labCookie = (await signInWithMagicLink(staff.email)).cookie;
     portalCookie = (await signInWithPortalMagicLink(customer.email)).cookie;
     expect(labCookie).toContain("lab.session_token=");
@@ -308,11 +322,17 @@ describe("session surfaces: a session works only on the surface that created it"
 
       const setActive = await asApplicationRole(() =>
         app.request(
-          `/api/auth/${surface}/organization/set-active`,
+          surface === "lab"
+            ? "/api/auth/lab/organization/set-active"
+            : "/api/portal/accesses/active",
           {
             method: "POST",
             headers: { cookie, origin, "content-type": "application/json" },
-            body: JSON.stringify({ organizationId: "surface-lab" }),
+            body: JSON.stringify(
+              surface === "lab"
+                ? { organizationId: "surface-lab" }
+                : { accessId: 1 },
+            ),
           },
           ENV,
         ),

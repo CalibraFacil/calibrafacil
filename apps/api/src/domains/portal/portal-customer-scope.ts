@@ -1,14 +1,12 @@
 import { systemDb } from "@calibra-facil/db";
-import { organizationTimeZoneOf } from "../../lib/lab-time-zone";
-import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   customer,
   customerGroup,
-  member,
-  organization,
+  customerPortalAccess,
+  portalExportJob,
 } from "@calibra-facil/db/schema";
-import { PORTAL_ACCESS_ROLES } from "@calibra-facil/auth/access";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import type { PortalAccessData } from "../../lib/portal-access";
 
 type PortalScopeCustomer = {
   id: number;
@@ -32,24 +30,31 @@ export type PortalCustomerScope =
       labOrganizationId: string;
     };
 
+const customerColumns = {
+  id: customer.id,
+  name: customer.name,
+  labOrganizationId: customer.labOrganizationId,
+};
+
 export async function resolvePortalCustomerScope(params: {
-  activeOrgId: string;
+  access: PortalAccessData;
   labScope: string | null;
 }): Promise<PortalCustomerScope | null> {
-  const { activeOrgId, labScope } = params;
+  const { access, labScope } = params;
+  if (labScope && access.labOrganizationId !== labScope) return null;
 
-  const [directCustomer] = await systemDb
-    .select({
-      id: customer.id,
-      name: customer.name,
-      labOrganizationId: customer.labOrganizationId,
-    })
-    .from(customer)
-    .where(eq(customer.authOrganizationId, activeOrgId))
-    .limit(1);
-
-  if (directCustomer) {
-    if (labScope && directCustomer.labOrganizationId !== labScope) return null;
+  if (access.customerId !== null) {
+    const [directCustomer] = await systemDb
+      .select(customerColumns)
+      .from(customer)
+      .where(
+        and(
+          eq(customer.id, access.customerId),
+          eq(customer.labOrganizationId, access.labOrganizationId),
+        ),
+      )
+      .limit(1);
+    if (!directCustomer) return null;
     return {
       mode: "single",
       groupId: null,
@@ -59,38 +64,23 @@ export async function resolvePortalCustomerScope(params: {
     };
   }
 
-  const [group] = await systemDb
-    .select({
-      id: customerGroup.id,
-      labOrganizationId: customerGroup.labOrganizationId,
-    })
-    .from(customerGroup)
-    .where(eq(customerGroup.authOrganizationId, activeOrgId))
-    .limit(1);
-
-  if (!group) return null;
-  if (labScope && group.labOrganizationId !== labScope) return null;
-
+  if (access.customerGroupId === null) return null;
   const branches = await systemDb
-    .select({
-      id: customer.id,
-      name: customer.name,
-      labOrganizationId: customer.labOrganizationId,
-    })
+    .select(customerColumns)
     .from(customer)
     .where(
       and(
-        eq(customer.groupId, group.id),
-        eq(customer.labOrganizationId, group.labOrganizationId),
+        eq(customer.groupId, access.customerGroupId),
+        eq(customer.labOrganizationId, access.labOrganizationId),
       ),
     );
 
   return {
     mode: "group",
-    groupId: group.id,
+    groupId: access.customerGroupId,
     customerIds: branches.map((branch) => branch.id),
     customerById: new Map(branches.map((branch) => [branch.id, branch])),
-    labOrganizationId: group.labOrganizationId,
+    labOrganizationId: access.labOrganizationId,
   };
 }
 
@@ -102,74 +92,31 @@ export function applyUnitFilter(
   return scope.customerIds.includes(unitId) ? [unitId] : [];
 }
 
+async function activeAccessRows(userId: string, labScope: string | null) {
+  return systemDb
+    .select({
+      labOrganizationId: customerPortalAccess.labOrganizationId,
+      customerId: customerPortalAccess.customerId,
+      customerGroupId: customerPortalAccess.customerGroupId,
+    })
+    .from(customerPortalAccess)
+    .where(
+      and(
+        eq(customerPortalAccess.portalUserId, userId),
+        eq(customerPortalAccess.status, "active"),
+        labScope
+          ? eq(customerPortalAccess.labOrganizationId, labScope)
+          : undefined,
+      ),
+    );
+}
+
 export async function resolvePortalNotificationOrgIds(params: {
   userId: string;
   labScope: string | null;
 }): Promise<string[]> {
-  const { userId, labScope } = params;
-
-  const orgs = await systemDb
-    .select({ orgId: member.organizationId })
-    .from(member)
-    .innerJoin(organization, eq(member.organizationId, organization.id))
-    .where(
-      and(
-        eq(member.userId, userId),
-        eq(organization.type, "CLIENT"),
-        inArray(member.role, PORTAL_ACCESS_ROLES),
-      ),
-    );
-
-  const memberOrgIds = orgs.map((row) => row.orgId);
-  if (memberOrgIds.length === 0) return [];
-
-  const orgIds = new Set<string>();
-
-  const directCustomers = await systemDb
-    .select({ authOrganizationId: customer.authOrganizationId })
-    .from(customer)
-    .where(
-      and(
-        inArray(customer.authOrganizationId, memberOrgIds),
-        labScope ? eq(customer.labOrganizationId, labScope) : undefined,
-      ),
-    );
-  for (const row of directCustomers) {
-    if (row.authOrganizationId) orgIds.add(row.authOrganizationId);
-  }
-
-  const groups = await systemDb
-    .select({
-      id: customerGroup.id,
-      authOrganizationId: customerGroup.authOrganizationId,
-    })
-    .from(customerGroup)
-    .where(
-      and(
-        inArray(customerGroup.authOrganizationId, memberOrgIds),
-        labScope ? eq(customerGroup.labOrganizationId, labScope) : undefined,
-      ),
-    );
-  for (const row of groups) {
-    if (row.authOrganizationId) orgIds.add(row.authOrganizationId);
-  }
-  const groupIds = groups.map((row) => row.id);
-  if (groupIds.length > 0) {
-    const branchOrgs = await systemDb
-      .select({ authOrganizationId: customer.authOrganizationId })
-      .from(customer)
-      .where(
-        and(
-          inArray(customer.groupId, groupIds),
-          labScope ? eq(customer.labOrganizationId, labScope) : undefined,
-        ),
-      );
-    for (const row of branchOrgs) {
-      if (row.authOrganizationId) orgIds.add(row.authOrganizationId);
-    }
-  }
-
-  return [...orgIds];
+  const rows = await activeAccessRows(params.userId, params.labScope);
+  return [...new Set(rows.map((row) => row.labOrganizationId))];
 }
 
 export type PortalAccessibleCustomers = {
@@ -181,62 +128,42 @@ export async function resolvePortalAccessibleCustomers(params: {
   userId: string;
   labScope: string | null;
 }): Promise<PortalAccessibleCustomers> {
-  const { userId, labScope } = params;
-
-  const orgs = await systemDb
-    .select({ orgId: member.organizationId })
-    .from(member)
-    .innerJoin(organization, eq(member.organizationId, organization.id))
-    .where(
-      and(
-        eq(member.userId, userId),
-        eq(organization.type, "CLIENT"),
-        inArray(member.role, PORTAL_ACCESS_ROLES),
-      ),
-    );
-
-  const orgIds = orgs.map((row) => row.orgId);
-  if (orgIds.length === 0) return { customerIds: [], labOrganizationIds: [] };
-
+  const rows = await activeAccessRows(params.userId, params.labScope);
   const labByCustomerId = new Map<number, string>();
 
-  const directCustomers = await systemDb
-    .select({ id: customer.id, labOrganizationId: customer.labOrganizationId })
-    .from(customer)
-    .where(
-      and(
-        inArray(customer.authOrganizationId, orgIds),
-        labScope ? eq(customer.labOrganizationId, labScope) : undefined,
-      ),
-    );
-  for (const row of directCustomers) {
-    labByCustomerId.set(row.id, row.labOrganizationId);
-  }
-
-  const groups = await systemDb
-    .select({ id: customerGroup.id })
-    .from(customerGroup)
-    .where(
-      and(
-        inArray(customerGroup.authOrganizationId, orgIds),
-        labScope ? eq(customerGroup.labOrganizationId, labScope) : undefined,
-      ),
-    );
-  const groupIds = groups.map((row) => row.id);
-  if (groupIds.length > 0) {
-    const groupCustomers = await systemDb
+  const directIds = rows
+    .map((row) => row.customerId)
+    .filter((id): id is number => id !== null);
+  if (directIds.length > 0) {
+    const direct = await systemDb
       .select({
         id: customer.id,
         labOrganizationId: customer.labOrganizationId,
       })
       .from(customer)
+      .where(inArray(customer.id, directIds));
+    for (const row of direct)
+      labByCustomerId.set(row.id, row.labOrganizationId);
+  }
+
+  const groupIds = rows
+    .map((row) => row.customerGroupId)
+    .filter((id): id is number => id !== null);
+  if (groupIds.length > 0) {
+    const branches = await systemDb
+      .select({
+        id: customer.id,
+        labOrganizationId: customer.labOrganizationId,
+      })
+      .from(customer)
+      .innerJoin(customerGroup, eq(customerGroup.id, customer.groupId))
       .where(
         and(
           inArray(customer.groupId, groupIds),
-          labScope ? eq(customer.labOrganizationId, labScope) : undefined,
+          eq(customer.labOrganizationId, customerGroup.labOrganizationId),
         ),
       );
-    for (const row of groupCustomers) {
+    for (const row of branches) {
       labByCustomerId.set(row.id, row.labOrganizationId);
     }
   }
@@ -248,9 +175,13 @@ export async function resolvePortalAccessibleCustomers(params: {
 }
 
 export async function resolvePortalLinkedCustomer(params: {
-  authOrganizationId: string;
+  access: PortalAccessData;
   labScope: string | null;
 }) {
+  if (params.access.customerId === null) return null;
+  if (params.labScope && params.access.labOrganizationId !== params.labScope) {
+    return null;
+  }
   const [linkedCustomer] = await systemDb
     .select({
       id: customer.id,
@@ -261,10 +192,8 @@ export async function resolvePortalLinkedCustomer(params: {
     .from(customer)
     .where(
       and(
-        eq(customer.authOrganizationId, params.authOrganizationId),
-        params.labScope
-          ? eq(customer.labOrganizationId, params.labScope)
-          : undefined,
+        eq(customer.id, params.access.customerId),
+        eq(customer.labOrganizationId, params.access.labOrganizationId),
       ),
     )
     .limit(1);
@@ -272,44 +201,12 @@ export async function resolvePortalLinkedCustomer(params: {
   return linkedCustomer ?? null;
 }
 
-export async function listPortalClientOrganizations(params: {
-  userId: string;
-  labScope: string | null;
-}) {
-  return systemDb
-    .select({
-      id: organization.id,
-      name: organization.name,
-      slug: organization.slug,
-      logo: organization.logo,
-      type: organization.type,
-      createdAt: organization.createdAt,
-      memberRole: member.role,
-      kind: sql<
-        "unit" | "group"
-      >`case when ${customerGroup.id} is not null then 'group' else 'unit' end`,
-      labTimeZone: sql<string>`coalesce(${organizationTimeZoneOf(
-        sql`coalesce(${customer.labOrganizationId}, ${customerGroup.labOrganizationId})`,
-      )}, ${DEFAULT_LAB_TIME_ZONE})`,
-    })
-    .from(member)
-    .innerJoin(organization, eq(member.organizationId, organization.id))
-    .leftJoin(customer, eq(customer.authOrganizationId, organization.id))
-    .leftJoin(
-      customerGroup,
-      eq(customerGroup.authOrganizationId, organization.id),
-    )
-    .where(
-      and(
-        eq(member.userId, params.userId),
-        eq(organization.type, "CLIENT"),
-        inArray(member.role, PORTAL_ACCESS_ROLES),
-        params.labScope
-          ? or(
-              eq(customer.labOrganizationId, params.labScope),
-              eq(customerGroup.labOrganizationId, params.labScope),
-            )
-          : undefined,
-      ),
-    );
+export function portalExportTarget(access: PortalAccessData): SQL {
+  if (access.customerId !== null) {
+    return eq(portalExportJob.customerId, access.customerId);
+  }
+  if (access.customerGroupId !== null) {
+    return eq(portalExportJob.customerGroupId, access.customerGroupId);
+  }
+  return sql`false`;
 }

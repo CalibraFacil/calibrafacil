@@ -142,7 +142,18 @@ export function loginAsPortal(params: {
   userId: string;
   organizationId: string;
 }) {
-  portalGetSessionMock.mockResolvedValue(sessionFor(params));
+  portalGetSessionMock.mockImplementation(async () => {
+    const { ensureLegacyPortalAccess } = await import("./portal-login");
+    const accessId = await ensureLegacyPortalAccess(
+      params.userId,
+      params.organizationId,
+    );
+    const session = sessionFor(params);
+    return {
+      ...session,
+      session: { ...session.session, activeAccessId: accessId },
+    };
+  });
 }
 
 export function logoutPortal() {

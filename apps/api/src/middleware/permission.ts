@@ -528,14 +528,13 @@ export function requirePermission(permissions: PermissionCheck) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const permStartedAt = performance.now();
     const member = c.get("member");
+    const role: RoleName | null = member
+      ? getEffectivePermissionRole(member, permissions)
+      : c.get("portalAccess")
+        ? "client_user"
+        : null;
 
-    if (
-      !member ||
-      !hasPermissionLocally(
-        getEffectivePermissionRole(member, permissions),
-        permissions,
-      )
-    ) {
+    if (!role || !hasPermissionLocally(role, permissions)) {
       throw new HTTPException(403, {
         message: "Insufficient permissions",
       });
