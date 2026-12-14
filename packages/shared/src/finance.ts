@@ -4,7 +4,10 @@ import {
   labCalendarDayKey,
   labTimeZone,
 } from "./calendar-date";
-import { defineStatusVocabulary, type SignalTone } from "./status-vocabulary";
+import {
+  defineStatusVocabulary,
+  type StatusPresentation,
+} from "./status-vocabulary";
 
 export const COMMERCIAL_AGREEMENT_STATUSES = [
   "DRAFT",
@@ -53,15 +56,12 @@ export const ISSUED_BILLING_DOCUMENT_STATUSES = [
 ] as const satisfies readonly BillingDocumentStatus[];
 
 const BILLING_DOCUMENT_PRESENTATION = {
-  DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
-  ISSUED: { label: uiText("Emitido"), tone: "info" },
-  PAID: { label: uiText("Recebido"), tone: "ok" },
-  OVERDUE: { label: uiText("Vencido"), tone: "critical" },
-  VOID: { label: uiText("Anulado"), tone: "neutral" },
-} as const satisfies Record<
-  BillingDocumentStatus,
-  { label: string; tone: SignalTone }
->;
+  DRAFT: { label: uiText("Rascunho"), tone: "neutral", glyph: "planned" },
+  ISSUED: { label: uiText("Emitido"), tone: "info", glyph: "waiting" },
+  PAID: { label: uiText("Recebido"), tone: "ok", glyph: "done" },
+  OVERDUE: { label: uiText("Vencido"), tone: "critical", glyph: "failed" },
+  VOID: { label: uiText("Anulado"), tone: "neutral", glyph: "canceled" },
+} as const satisfies Record<BillingDocumentStatus, StatusPresentation>;
 
 export const BILLING_DOCUMENT_STATUS = defineStatusVocabulary(
   BILLING_DOCUMENT_STATUSES,
@@ -239,7 +239,7 @@ export const FINANCIAL_STATUSES = [
 export type FinancialStatus = (typeof FINANCIAL_STATUSES)[number];
 
 export const FINANCIAL_STATUS = defineStatusVocabulary(FINANCIAL_STATUSES, {
-  UNBILLED: { label: uiText("Não faturado"), tone: "neutral" },
+  UNBILLED: { label: uiText("Não faturado"), tone: "neutral", glyph: "open" },
   ...BILLING_DOCUMENT_PRESENTATION,
 });
 

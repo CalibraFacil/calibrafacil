@@ -24,36 +24,73 @@ export type ServiceOrderStatus = (typeof SERVICE_ORDER_STATUSES)[number];
 export const SERVICE_ORDER_STATUS = defineStatusVocabulary(
   SERVICE_ORDER_STATUSES,
   {
-    opened: { label: uiText("Aberta"), tone: "info" },
+    opened: { label: uiText("Aberta"), tone: "info", glyph: "open" },
     awaiting_tech_evaluation: {
       label: uiText("Aguardando avaliação do técnico"),
       tone: "info",
+      glyph: "waiting",
     },
-    under_evaluation: { label: uiText("Em avaliação técnica"), tone: "info" },
+    under_evaluation: {
+      label: uiText("Em avaliação técnica"),
+      tone: "info",
+      glyph: "progress",
+    },
     awaiting_quote_approval: {
       label: uiText("Aguardando aprovação do orçamento"),
       tone: "warning",
+      glyph: "waiting",
     },
-    quote_approved: { label: uiText("Orçamento aprovado"), tone: "ok" },
-    quote_rejected: { label: uiText("Orçamento recusado"), tone: "critical" },
-    repair_in_progress: { label: uiText("Reparo em andamento"), tone: "info" },
+    quote_approved: {
+      label: uiText("Orçamento aprovado"),
+      tone: "ok",
+      glyph: "open",
+    },
+    quote_rejected: {
+      label: uiText("Orçamento recusado"),
+      tone: "critical",
+      glyph: "refused",
+    },
+    repair_in_progress: {
+      label: uiText("Reparo em andamento"),
+      tone: "info",
+      glyph: "progress",
+    },
     awaiting_calibration: {
       label: uiText("Aguardando calibração"),
       tone: "info",
+      glyph: "open",
     },
     calibration_in_progress: {
       label: uiText("Calibração em andamento"),
       tone: "info",
+      glyph: "progress",
     },
     awaiting_final_review: {
       label: uiText("Aguardando revisão final"),
       tone: "info",
+      glyph: "review",
     },
-    ready_for_pickup: { label: uiText("Pronta para retirada"), tone: "ok" },
-    delivered: { label: uiText("Entregue ao cliente"), tone: "neutral" },
-    closed: { label: uiText("Encerrada"), tone: "neutral" },
-    canceled: { label: uiText("Cancelada"), tone: "critical" },
-    warranty_return: { label: uiText("Retorno em garantia"), tone: "warning" },
+    ready_for_pickup: {
+      label: uiText("Pronta para retirada"),
+      tone: "ok",
+      glyph: "done",
+    },
+    delivered: {
+      label: uiText("Entregue ao cliente"),
+      tone: "neutral",
+      glyph: "done",
+    },
+    closed: { label: uiText("Encerrada"), tone: "neutral", glyph: "done" },
+    canceled: {
+      label: uiText("Cancelada"),
+      tone: "critical",
+      glyph: "canceled",
+    },
+    warranty_return: {
+      label: uiText("Retorno em garantia"),
+      tone: "warning",
+      glyph: "returned",
+    },
   },
 );
 

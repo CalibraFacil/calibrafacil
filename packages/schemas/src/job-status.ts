@@ -17,15 +17,27 @@ export const JobStatusSchema = z.enum([
 export type JobStatus = z.infer<typeof JobStatusSchema>;
 
 export const JOB_STATUS = defineStatusVocabulary(JobStatusSchema.options, {
-  DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
-  IN_PROGRESS: { label: uiText("Em execução"), tone: "info" },
-  REVIEW: { label: uiText("Em revisão"), tone: "warning" },
-  GENERATING_PDF: { label: uiText("Gerando PDF"), tone: "info" },
-  RENDER_FAILED: { label: uiText("Falha na emissão"), tone: "critical" },
-  APPROVED: { label: uiText("Aprovada"), tone: "ok" },
-  REJECTED: { label: uiText("Devolvida"), tone: "critical" },
-  CANCELED: { label: uiText("Cancelada"), tone: "neutral" },
-  SUPERSEDED: { label: uiText("Retificada"), tone: "neutral" },
+  DRAFT: { label: uiText("Rascunho"), tone: "neutral", glyph: "planned" },
+  IN_PROGRESS: {
+    label: uiText("Em execução"),
+    tone: "info",
+    glyph: "progress",
+  },
+  REVIEW: { label: uiText("Em revisão"), tone: "warning", glyph: "review" },
+  GENERATING_PDF: {
+    label: uiText("Gerando PDF"),
+    tone: "info",
+    glyph: "waiting",
+  },
+  RENDER_FAILED: {
+    label: uiText("Falha na emissão"),
+    tone: "critical",
+    glyph: "failed",
+  },
+  APPROVED: { label: uiText("Aprovada"), tone: "ok", glyph: "done" },
+  REJECTED: { label: uiText("Devolvida"), tone: "critical", glyph: "returned" },
+  CANCELED: { label: uiText("Cancelada"), tone: "neutral", glyph: "canceled" },
+  SUPERSEDED: { label: uiText("Retificada"), tone: "neutral", glyph: "done" },
 });
 
 export const OPEN_JOB_STATUSES = [

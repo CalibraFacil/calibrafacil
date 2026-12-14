@@ -15,11 +15,15 @@ export type CalibrationRequestStatus =
 export const CALIBRATION_REQUEST_STATUS = defineStatusVocabulary(
   CALIBRATION_REQUEST_STATUSES,
   {
-    PENDING: { label: uiText("Pendente"), tone: "info" },
-    UNDER_REVIEW: { label: uiText("Em análise"), tone: "warning" },
-    APPROVED: { label: uiText("Aprovada"), tone: "ok" },
-    REJECTED: { label: uiText("Recusada"), tone: "critical" },
-    CONVERTED: { label: uiText("Convertida"), tone: "neutral" },
+    PENDING: { label: uiText("Pendente"), tone: "info", glyph: "open" },
+    UNDER_REVIEW: {
+      label: uiText("Em análise"),
+      tone: "warning",
+      glyph: "review",
+    },
+    APPROVED: { label: uiText("Aprovada"), tone: "ok", glyph: "done" },
+    REJECTED: { label: uiText("Recusada"), tone: "critical", glyph: "refused" },
+    CONVERTED: { label: uiText("Convertida"), tone: "neutral", glyph: "done" },
   },
 );
 
