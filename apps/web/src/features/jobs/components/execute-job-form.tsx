@@ -1,8 +1,14 @@
 import type { JobExecutionWarning } from '@calibra-facil/contracts'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
+import { CalendarIcon, FilePenLineIcon, MapPinIcon } from 'lucide-react'
+import {
+  EnvironmentalConditionsIcon,
+  ReferenceStandardIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Trans } from '@lingui/react/macro'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
@@ -24,7 +30,6 @@ import {
   buildEnvironmentWarnings,
   DEFAULT_PHASE_MODE,
   getAssetIndicatorPosition,
-  isAwaitingInputResult,
   isExecutionEditable,
   type CalibrationLocationSnapshot,
   type CalibrationPhaseSnapshot,
@@ -60,7 +65,7 @@ import { ExecuteStaleStandardsAlert } from './execute-stale-standards-alert'
 import { ExecuteStandardsCard } from './execute-standards-card'
 import { ExecuteLocationCard } from './execute-location-card'
 import { ExecuteEnvironmentCard } from './execute-environment-card'
-import { ExecuteMeasurementCard } from './execute-measurement-card'
+import { EccentricityIndicator } from '@/components/eccentricity-indicator'
 import {
   renderExecuteMethodField,
   type ExecuteMethodFieldContext,
@@ -72,7 +77,6 @@ import {
   ExecuteCalculationContextCard,
 } from './execute-results-panels'
 import {
-  buildAssetSpecSummaryItems,
   executionInitialValues,
   getEnvironmentStatus,
   summarizeRequiredFields,
@@ -98,21 +102,23 @@ import {
   benchPointGroups,
   benchPointReadout,
   benchSubmitChecklist,
-  buildBenchSteps,
   decisionRuleKindOf,
   decisionRuleStatementOf,
   fieldKeyOfStep,
-  readingsStepId,
   type BenchChecklistItem,
 } from '../bench/bench-model'
 import {
   BenchInstrumentSummary,
-  BenchMetaStrip,
   BenchSaveState,
   useBenchSaveTarget,
   type BenchLastSave,
 } from '../bench/bench-header'
-import { BenchStepHeader, BenchStepRail } from '../bench/bench-steps'
+import {
+  BenchSetupPills,
+  type BenchPill,
+  type BenchPillId,
+} from '../bench/bench-setup-pills'
+import { ExecuteSectionAs } from './execute-section'
 import {
   BenchResultRail,
   type BenchStandardInUse,
@@ -141,11 +147,9 @@ export function ExecuteJobForm({
   const assetIndicatorPosition = getAssetIndicatorPosition(job)
   const assetBaseMeasurementUnit =
     job.assetSnapshot?.baseMeasurementUnit ?? null
-  const {
-    displayUnitFor,
-    convertValueToDisplayUnit,
-    convertCanonicalValueToDisplayUnit,
-  } = useAssetUnitConversion(assetBaseMeasurementUnit)
+  const { displayUnitFor, convertValueToDisplayUnit } = useAssetUnitConversion(
+    assetBaseMeasurementUnit,
+  )
 
   const [initialValues] = useState(() => executionInitialValues(job))
   const [formData, setFormData] = useState<Record<string, unknown>>(
@@ -171,8 +175,8 @@ export function ExecuteJobForm({
     location: true,
     environment: true,
     data: true,
-    results: true,
-    validations: true,
+    results: false,
+    validations: false,
     debug: false,
   })
   const [performedAt, setPerformedAt] = useState<string>(
@@ -284,7 +288,6 @@ export function ExecuteJobForm({
     manualFields,
     phaseBlocks,
     displayManualFields,
-    displayAssetSpecFields,
     displayAssetSpecifications,
     hasMassCompositionColumns,
     eccentricityFields,
@@ -410,7 +413,6 @@ export function ExecuteJobForm({
   const { canSubmit } = submitGate
 
   const isEditable = isExecutionEditable(job.status)
-  const submitted = !isEditable && job.status !== 'CANCELED'
   const { requiredFields, completedRequiredFields } = summarizeRequiredFields(
     manualFields,
     formData,
@@ -427,11 +429,6 @@ export function ExecuteJobForm({
     envWarningCount: envWarnings.length,
   })
   const environmentSummary = formatEnvironmentSummary(environment)
-  const assetSpecSummaryItems = buildAssetSpecSummaryItems({
-    displayAssetSpecFields,
-    job,
-    convertCanonicalValueToDisplayUnit,
-  })
   const methodFieldContext: ExecuteMethodFieldContext = {
     formData,
     calibrationPhases,
@@ -478,7 +475,7 @@ export function ExecuteJobForm({
   const [reportedPoint, setReportedPoint] = useState<BenchActivePoint | null>(
     null,
   )
-  const [currentStepId, setCurrentStepId] = useState<string | null>(null)
+  const [openPill, setOpenPill] = useState<BenchPillId | null>(null)
   const activePoint =
     pointList.find((point) => isSameBenchPoint(point, reportedPoint)) ??
     pointList[0] ??
@@ -490,7 +487,6 @@ export function ExecuteJobForm({
     setReportedPoint((previous) =>
       isSameBenchPoint(previous, point) ? previous : point,
     )
-    setCurrentStepId(readingsStepId(point.fieldKey))
   }, [])
   const activeField = activePoint
     ? displayManualFields.find((field) => field.key === activePoint.fieldKey)
@@ -554,46 +550,6 @@ export function ExecuteJobForm({
     },
   )
 
-  const resultAwaitingCount = activeCalculationFormulas.filter((formula) => {
-    const result = displayedFormulaResults[formula.outputKey]
-    return result ? isAwaitingInputResult(result) : false
-  }).length
-  const formulaAlertCount = benchWorksheetWarnings({
-    envWarnings: [],
-    validationResults,
-    formulaResults,
-    formulas: activeCalculationFormulas,
-  }).length
-
-  const steps = buildBenchSteps(
-    {
-      isEditable,
-      performedAt,
-      performedAtField: performedAtState.field,
-      locationDone:
-        validateCalibrationLocationForSubmit(calibrationLocation) === null,
-      selectedStandardCount: selectedStandardIds.length,
-      standardProblemCount: problemStandardIds.size,
-      missingAssetSpecCount: missingAssetSpecFields.length,
-      environment: {
-        done: environmentDone,
-        warnings: envWarnings,
-        summary: environmentSummary,
-      },
-      pointGroups,
-      scalarReadings,
-      result: {
-        formulaCount: activeCalculationFormulas.length,
-        awaitingCount: resultAwaitingCount,
-        alertCount: formulaAlertCount,
-      },
-      canSubmit,
-      blockedReason: submitGate.blockedReason,
-      submitted,
-    },
-    currentStepId,
-  )
-
   const checklistAlerts = benchWorksheetWarnings({
     envWarnings,
     validationResults,
@@ -653,43 +609,18 @@ export function ExecuteJobForm({
   ]
 
   const openSectionsFor = (stepId: string, elementId?: string) => {
-    if (stepId === BENCH_STEP.environment) setSectionOpen('environment')(true)
+    if (stepId === BENCH_STEP.environment) setOpenPill('environment')
+    if (elementId === BENCH_ELEMENT.date) setOpenPill('date')
     if (stepId === BENCH_STEP.result) setSectionOpen('results')(true)
-    if (elementId === BENCH_ELEMENT.standards) {
-      setSectionOpen('standards')(true)
-    }
-    if (elementId === BENCH_ELEMENT.location) setSectionOpen('location')(true)
+    if (elementId === BENCH_ELEMENT.standards) setOpenPill('standards')
+    if (elementId === BENCH_ELEMENT.location) setOpenPill('location')
     if (stepId === BENCH_STEP.readings || fieldKeyOfStep(stepId) !== null) {
       setSectionOpen('data')(true)
     }
   }
-  const goToStep = (stepId: string) => {
-    setCurrentStepId(stepId)
-    setResultSheetOpen(false)
-    if (stepId === BENCH_STEP.submit) {
-      setChecklistOpen(true)
-      return
-    }
-    openSectionsFor(stepId)
-    const fieldKey = fieldKeyOfStep(stepId)
-    afterRender(() => {
-      if (fieldKey !== null) {
-        const group = pointGroups.find((item) => item.fieldKey === fieldKey)
-        const row = group?.firstIncompleteRow ?? (group?.total ? 0 : null)
-        if (row !== null && row !== undefined) {
-          setReportedPoint({ fieldKey, rowIndex: row })
-        }
-        focusBenchPoint(fieldKey, row ?? null)
-        return
-      }
-      focusBenchElement(stepElementId(stepId))
-    })
-  }
-
   const jumpTo = (item: BenchChecklistItem) => {
     const { target } = item
     if (target.kind === 'point') {
-      setCurrentStepId(readingsStepId(target.fieldKey))
       setSectionOpen('data')(true)
       afterRender(() => {
         if (target.rowIndex !== null) {
@@ -702,7 +633,6 @@ export function ExecuteJobForm({
       })
       return
     }
-    setCurrentStepId(target.stepId)
     openSectionsFor(target.stepId, target.elementId)
     afterRender(() => focusBenchElement(target.elementId))
   }
@@ -711,7 +641,6 @@ export function ExecuteJobForm({
     const point = pointList[index]
     if (!point) return
     setReportedPoint(point)
-    setCurrentStepId(readingsStepId(point.fieldKey))
     setSectionOpen('data')(true)
     afterRender(() => focusBenchPoint(point.fieldKey, point.rowIndex))
   }
@@ -720,6 +649,159 @@ export function ExecuteJobForm({
     void navigate({ to: '/dashboard/jobs/$id', params: { id: jobId } })
   }
 
+  const firstStandard = standardsInUse[0]
+  const moreStandards = standardsInUse.length - 1
+  const standardName = firstStandard?.name ?? ''
+  const dateDone =
+    performedAt !== '' && isPerformedDateValid && isBackdateReasonSatisfied
+  const performedDay = performedAt ? formatCalendarDate(performedAt) : ''
+  const locationDone =
+    validateCalibrationLocationForSubmit(calibrationLocation) === null
+  const methodName = job.methodSnapshot.methodName
+  const pointTotal = Math.max(0, ...pointGroups.map((group) => group.total))
+  const methodLine =
+    pointTotal > 0
+      ? plural(pointTotal, {
+          0: `${methodName} · 0 pontos`,
+          one: `${methodName} · # ponto`,
+          other: `${methodName} · # pontos`,
+        })
+      : methodName
+  const setupPills: BenchPill[] = [
+    {
+      id: 'standards',
+      elementId: BENCH_ELEMENT.standards,
+      icon: <ReferenceStandardIcon />,
+      label: firstStandard
+        ? moreStandards > 0
+          ? t`Padrões: ${standardName} +${moreStandards}`
+          : t`Padrões: ${standardName}`
+        : t`Escolher padrões`,
+      state:
+        selectedStandardIds.length === 0
+          ? 'missing'
+          : problemStandardIds.size > 0
+            ? 'warning'
+            : 'done',
+      content: (
+        <>
+          <ExecuteStandardsCard
+            complete={selectedStandardIds.length > 0}
+            open
+            onOpenChange={setSectionOpen('standards')}
+            hasMassCompositionColumns={hasMassCompositionColumns}
+            selectedStandardIds={selectedStandardIds}
+            selectedStandardsMissingCertificatePdf={
+              selectedStandardsMissingCertificatePdf
+            }
+            standardsData={standardsData}
+            onToggleStandard={toggleStandard}
+            convertValueToDisplayUnit={convertValueToDisplayUnit}
+            displayUnitFor={displayUnitFor}
+          />
+        </>
+      ),
+    },
+    {
+      id: 'date',
+      elementId: BENCH_ELEMENT.date,
+      icon: <CalendarIcon />,
+      label: dateDone
+        ? t`Calibrada em ${performedDay}`
+        : performedAt
+          ? t`Revisar a data da calibração`
+          : t`Definir data da calibração`,
+      state: dateDone ? 'done' : 'missing',
+      content: (
+        <ExecuteCalibrationDateCard
+          part="date"
+          complete={dateDone}
+          performedAt={performedAt}
+          requiresBackdateReason={requiresBackdateReason}
+          backdateDays={backdateDays}
+          backdateReason={backdateReason}
+          methodDeviations={methodDeviations}
+          isEditable={isEditable}
+          onPerformedAtChange={setPerformedAt}
+          onBackdateReasonChange={setBackdateReason}
+          onMethodDeviationsChange={setMethodDeviations}
+        />
+      ),
+    },
+    {
+      id: 'environment',
+      elementId: BENCH_ELEMENT.environment,
+      icon: <EnvironmentalConditionsIcon />,
+      label: environmentSummary ?? t`Registrar o ambiente`,
+      state:
+        envWarnings.length > 0
+          ? 'warning'
+          : environmentDone
+            ? 'done'
+            : 'missing',
+      content: (
+        <div
+          id={stepElementId(BENCH_STEP.environment)}
+          tabIndex={-1}
+          className="outline-none"
+        >
+          <ExecuteEnvironmentCard
+            complete={environmentDone}
+            open
+            onOpenChange={setSectionOpen('environment')}
+            envWarnings={envWarnings}
+            envLimits={envLimits}
+            environment={environment}
+            setEnvironment={setEnvironment}
+            isEditable={isEditable}
+          />
+        </div>
+      ),
+    },
+    {
+      id: 'location',
+      elementId: BENCH_ELEMENT.location,
+      icon: <MapPinIcon />,
+      label: locationDone
+        ? locationLabel(calibrationLocation.type)
+        : t`Definir o local`,
+      state: locationDone ? 'done' : 'missing',
+      content: (
+        <ExecuteLocationCard
+          complete={locationDone}
+          open
+          onOpenChange={setSectionOpen('location')}
+          job={job}
+          calibrationLocation={calibrationLocation}
+          setCalibrationLocation={setCalibrationLocation}
+        />
+      ),
+    },
+    {
+      id: 'deviations',
+      elementId: 'bench-deviations',
+      icon: <FilePenLineIcon />,
+      label: methodDeviations.trim()
+        ? t`Com desvios do método`
+        : t`Sem desvios do método`,
+      state: methodDeviations.trim() ? 'done' : 'optional',
+      content: (
+        <ExecuteCalibrationDateCard
+          part="deviations"
+          performedAt={performedAt}
+          requiresBackdateReason={requiresBackdateReason}
+          backdateDays={backdateDays}
+          backdateReason={backdateReason}
+          methodDeviations={methodDeviations}
+          isEditable={isEditable}
+          onPerformedAtChange={setPerformedAt}
+          onBackdateReasonChange={setBackdateReason}
+          onMethodDeviationsChange={setMethodDeviations}
+        />
+      ),
+    },
+  ]
+
   const resultRail = (
     <BenchResultRail
       readout={readout}
@@ -727,8 +809,6 @@ export function ExecuteJobForm({
       hasPoints={pointList.length > 0}
       decisionRule={decisionRuleText}
       criteria={validationResults}
-      standards={standardsInUse}
-      environment={{ summary: environmentSummary, warnings: envWarnings }}
     />
   )
 
@@ -768,34 +848,17 @@ export function ExecuteJobForm({
         exitLabel={t({ message: 'Sair', context: 'leave the bench' })}
         className="grid-cols-1 [&_[data-slot=focus-shell-aside]]:max-lg:hidden [&_[data-slot=focus-shell-rail-mobile]]:sticky [&_[data-slot=focus-shell-rail-mobile]]:top-0 [&_[data-slot=focus-shell-rail-mobile]]:z-10 [&_[data-slot=focus-shell-rail-mobile]]:bg-background"
         title={
-          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
-            <nav
-              aria-label={t`Trilha`}
-              className="flex items-center gap-1.5 text-sm max-sm:hidden"
-            >
-              <Link
-                to="/dashboard/jobs"
-                className="text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
-              >
-                <Trans>Calibrações</Trans>
-              </Link>
-              <span aria-hidden className="text-muted-foreground/64">
-                /
-              </span>
-            </nav>
-            <h1 className="font-mono font-semibold text-sm tabular-nums">
+          <h1 className="min-w-0 truncate text-sm">
+            <span className="font-medium font-mono tabular-nums">
               {job.jobId}
-            </h1>
-            <BenchMetaStrip
-              job={job}
-              point={
-                activePoint && activeGroup
-                  ? { index: activePoint.rowIndex, total: activeGroup.total }
-                  : null
-              }
-              environmentSummary={environmentSummary}
-            />
-          </div>
+            </span>
+            <span className="text-muted-foreground">
+              {[job.assetName, job.assetTag, job.customerName]
+                .filter(Boolean)
+                .map((part) => ` · ${part}`)
+                .join('')}
+            </span>
+          </h1>
         }
         status={
           <BenchSaveState
@@ -811,14 +874,6 @@ export function ExecuteJobForm({
               <Trans>Somente leitura</Trans>
             </Badge>
           )
-        }
-        rail={<BenchStepRail steps={steps} onSelect={goToStep} />}
-        railMobile={
-          <BenchStepHeader
-            steps={steps}
-            selectedId={currentStepId}
-            onSelect={goToStep}
-          />
         }
         aside={resultRail}
         asideLabel={t`Resultado ao vivo`}
@@ -858,157 +913,89 @@ export function ExecuteJobForm({
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <SyncConflictReturnNotice search={conflictReturn} />
 
-          <div
-            id={stepElementId(BENCH_STEP.preparation)}
-            tabIndex={-1}
-            className="flex scroll-mt-4 flex-col gap-4 outline-none"
-          >
-            <BenchInstrumentSummary
-              job={job}
-              assetSpecSummaryItems={assetSpecSummaryItems}
-              missingAssetSpecFields={missingAssetSpecFields}
-            />
-            <div
-              id={BENCH_ELEMENT.date}
-              tabIndex={-1}
-              className="scroll-mt-4 outline-none"
-            >
-              <ExecuteCalibrationDateCard
-                complete={
-                  performedAt !== '' &&
-                  isPerformedDateValid &&
-                  isBackdateReasonSatisfied
-                }
-                performedAt={performedAt}
-                requiresBackdateReason={requiresBackdateReason}
-                backdateDays={backdateDays}
-                backdateReason={backdateReason}
-                methodDeviations={methodDeviations}
-                isEditable={isEditable}
-                onPerformedAtChange={setPerformedAt}
-                onBackdateReasonChange={setBackdateReason}
-                onMethodDeviationsChange={setMethodDeviations}
-              />
+          <div className="flex flex-col gap-3">
+            <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 className="font-semibold text-xl tracking-tight">
+                <Trans>Leituras</Trans>
+              </h2>
+              <p className="min-w-0 text-pretty text-muted-foreground text-sm">
+                {methodLine}
+              </p>
             </div>
-
-            {staleStandardItems.length > 0 && (
-              <ExecuteStaleStandardsAlert
-                items={staleStandardItems}
-                isEditable={isEditable}
-                onRemove={toggleStandard}
-              />
-            )}
-
             <div
-              id={BENCH_ELEMENT.standards}
+              id={stepElementId(BENCH_STEP.preparation)}
               tabIndex={-1}
               className="scroll-mt-4 outline-none"
             >
-              <ExecuteStandardsCard
-                complete={selectedStandardIds.length > 0}
-                open={sectionsOpen.standards}
-                onOpenChange={setSectionOpen('standards')}
-                hasMassCompositionColumns={hasMassCompositionColumns}
-                selectedStandardIds={selectedStandardIds}
-                selectedStandardsMissingCertificatePdf={
-                  selectedStandardsMissingCertificatePdf
-                }
-                standardsData={standardsData}
-                onToggleStandard={toggleStandard}
-                convertValueToDisplayUnit={convertValueToDisplayUnit}
-                displayUnitFor={displayUnitFor}
-              />
-            </div>
-
-            <div
-              id={BENCH_ELEMENT.location}
-              tabIndex={-1}
-              className="scroll-mt-4 outline-none"
-            >
-              <ExecuteLocationCard
-                complete={
-                  validateCalibrationLocationForSubmit(calibrationLocation) ===
-                  null
-                }
-                open={sectionsOpen.location}
-                onOpenChange={setSectionOpen('location')}
-                job={job}
-                calibrationLocation={calibrationLocation}
-                setCalibrationLocation={setCalibrationLocation}
+              <BenchSetupPills
+                pills={setupPills}
+                openId={openPill}
+                onOpenChange={setOpenPill}
               />
             </div>
           </div>
 
-          <div
-            id={stepElementId(BENCH_STEP.environment)}
-            tabIndex={-1}
-            className="scroll-mt-4 outline-none"
-          >
-            <ExecuteEnvironmentCard
-              complete={environmentDone}
-              open={sectionsOpen.environment}
-              onOpenChange={setSectionOpen('environment')}
-              envWarnings={envWarnings}
-              envLimits={envLimits}
-              environment={environment}
-              setEnvironment={setEnvironment}
+          <BenchInstrumentSummary
+            missingAssetSpecFields={missingAssetSpecFields}
+          />
+
+          {staleStandardItems.length > 0 ? (
+            <ExecuteStaleStandardsAlert
+              items={staleStandardItems}
               isEditable={isEditable}
+              onRemove={toggleStandard}
             />
-          </div>
+          ) : null}
 
           <div
             id={stepElementId(BENCH_STEP.readings)}
             tabIndex={-1}
-            className="scroll-mt-4 outline-none"
+            className="flex scroll-mt-4 flex-col gap-5 outline-none"
           >
-            <ExecuteMeasurementCard
-              complete={
-                requiredFields.length > 0 &&
-                completedRequiredFields.length >= requiredFields.length
-              }
-              open={sectionsOpen.data}
-              onOpenChange={setSectionOpen('data')}
-              job={job}
-              manualFieldCount={manualFields.length}
-              eccentricityFieldCount={eccentricityFields.length}
-              selectedIndicatorPosition={selectedIndicatorPosition}
-              eccentricityIndicatorVariant={eccentricityIndicatorVariant}
-            >
-              {displayManualFields.map((field) =>
-                renderExecuteMethodField(field, methodFieldContext),
-              )}
-            </ExecuteMeasurementCard>
+            {eccentricityIndicatorVariant !== null &&
+            eccentricityFields.length === 0 ? (
+              <EccentricityIndicator
+                value={selectedIndicatorPosition}
+                variant={eccentricityIndicatorVariant}
+                readOnly
+              />
+            ) : null}
+            {displayManualFields.map((field) =>
+              renderExecuteMethodField(field, methodFieldContext),
+            )}
           </div>
 
           <div
             id={stepElementId(BENCH_STEP.result)}
             tabIndex={-1}
-            className="flex scroll-mt-4 flex-col gap-4 outline-none"
+            className="flex scroll-mt-4 flex-col gap-1 outline-none"
           >
-            <ExecuteResultsCard
-              open={sectionsOpen.results}
-              onOpenChange={setSectionOpen('results')}
-              activeCalculationFormulas={activeCalculationFormulas}
-              resultsSource={resultsSource}
-              displayedFormulaResults={displayedFormulaResults}
-              displayUnitFor={displayUnitFor}
-            />
-            <ExecuteValidationsCard
-              open={sectionsOpen.validations}
-              onOpenChange={setSectionOpen('validations')}
-              validationResults={validationResults}
-            />
-            {officialExecution ? (
-              <ExecuteOfficialExecutionCard
-                officialExecution={officialExecution}
-                officialDiagnosticCount={officialDiagnosticCount}
+            <ExecuteSectionAs presentation="line">
+              <ExecuteResultsCard
+                open={sectionsOpen.results}
+                onOpenChange={setSectionOpen('results')}
+                activeCalculationFormulas={activeCalculationFormulas}
+                resultsSource={resultsSource}
+                displayedFormulaResults={displayedFormulaResults}
+                displayUnitFor={displayUnitFor}
               />
-            ) : null}
-            <ExecuteCalculationContextCard
-              open={sectionsOpen.debug}
-              onOpenChange={setSectionOpen('debug')}
-              context={context}
-            />
+              <ExecuteValidationsCard
+                open={sectionsOpen.validations}
+                onOpenChange={setSectionOpen('validations')}
+                validationResults={validationResults}
+              />
+              {officialExecution ? (
+                <ExecuteOfficialExecutionCard
+                  officialExecution={officialExecution}
+                  officialDiagnosticCount={officialDiagnosticCount}
+                />
+              ) : null}
+              <ExecuteCalculationContextCard
+                open={sectionsOpen.debug}
+                onOpenChange={setSectionOpen('debug')}
+                context={context}
+              />
+            </ExecuteSectionAs>
           </div>
           <p className="sr-only" aria-live="polite">
             {environmentAnnouncement(environmentStatus)}
@@ -1041,6 +1028,12 @@ export function ExecuteJobForm({
       </Sheet>
     </BenchActivePointProvider>
   )
+}
+
+function locationLabel(type: CalibrationLocationSnapshot['type']): string {
+  if (type === 'customer_site') return t`No cliente`
+  if (type === 'other') return t`Outro local`
+  return t`Laboratório`
 }
 
 function environmentAnnouncement(environmentStatus: string) {

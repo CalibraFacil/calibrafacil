@@ -16,7 +16,6 @@ import {
   useBrowserOnlineStatus,
   useOptionalSyncStatus,
 } from '@/runtime/sync-status'
-import type { buildAssetSpecSummaryItems } from '../execute-page-helpers'
 import { BENCH_ELEMENT } from './bench-model'
 
 export function BenchMetaStrip({
@@ -190,46 +189,13 @@ export function BenchSaveState({
 }
 
 export function BenchInstrumentSummary({
-  job,
-  assetSpecSummaryItems,
   missingAssetSpecFields,
 }: {
-  job: JobData
-  assetSpecSummaryItems: ReturnType<typeof buildAssetSpecSummaryItems>
   missingAssetSpecFields: MethodInputField[]
 }) {
+  if (missingAssetSpecFields.length === 0) return null
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-pretty font-medium text-sm">
-        <span>
-          {job.customerName} · {job.assetName}
-        </span>
-        {job.assetTag ? (
-          <span className="ms-1.5 font-mono font-normal text-[0.8125rem] text-muted-foreground tabular-nums">
-            {job.assetTag}
-          </span>
-        ) : null}
-      </p>
-      {assetSpecSummaryItems.length > 0 ? (
-        <dl
-          aria-label={t`Características do instrumento`}
-          className="flex flex-wrap gap-x-6 gap-y-2"
-        >
-          {assetSpecSummaryItems.map((item) => (
-            <div key={item.key} className="flex flex-col gap-0.5">
-              <dt className="text-label text-muted-foreground">{item.label}</dt>
-              <dd className="font-mono text-sm tabular-nums">
-                {item.value}
-                {item.unit ? (
-                  <span className="ms-1 font-sans text-muted-foreground text-xs">
-                    {item.unit}
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
       {missingAssetSpecFields.length > 0 ? (
         <Alert
           variant="error"

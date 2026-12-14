@@ -135,7 +135,9 @@ describe('the bench gate', () => {
           ?.contains(document.activeElement),
       ).toBe(true),
     )
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(
+      screen.queryByRole('dialog', { name: 'O que falta para enviar' }),
+    ).toBeNull()
     expect(apiMocks.submitExecution).not.toHaveBeenCalled()
   })
 

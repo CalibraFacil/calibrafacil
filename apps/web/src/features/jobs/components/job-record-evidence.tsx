@@ -477,7 +477,12 @@ export function JobTraceability({
                   </span>
                 </>
               }
-              trailing={<Verified ok={validity.valid} label={validity.label} />}
+              trailing={
+                <Verified
+                  ok={validity.valid && validity.tone !== 'warning'}
+                  label={validity.label}
+                />
+              }
             />
           )
         })

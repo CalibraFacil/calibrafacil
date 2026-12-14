@@ -70,6 +70,7 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 }))
 
 import { ExecuteJobPage } from './execute-page'
+import { BENCH_PILL, openBenchPill } from './bench/bench-pills-test-support'
 
 describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () => {
   beforeEach(() => {
@@ -101,6 +102,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
       String(now.getMonth() + 1).padStart(2, '0'),
       String(now.getDate()).padStart(2, '0'),
     ].join('-')
+    openBenchPill(BENCH_PILL.date)
     fireEvent.change(screen.getByLabelText('Data'), {
       target: { value: today },
     })
@@ -114,6 +116,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
     })
     renderExecutePage()
     pickToday()
+    openBenchPill(BENCH_PILL.location)
 
     const submit = screen.getByRole('button', { name: /enviar para revisão/i })
     expect(screen.getByText('Local da calibração')).toBeTruthy()
@@ -198,6 +201,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
       isLoading: false,
     })
     renderExecutePage()
+    openBenchPill(BENCH_PILL.location)
 
     fireEvent.change(
       screen.getByPlaceholderText('Endereço ou descrição do local'),
