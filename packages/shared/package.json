@@ -19,6 +19,8 @@
     "./measurement-report": "./src/measurement-report.ts",
     "./calibration-record": "./src/calibration-record.ts",
     "./cnpj": "./src/cnpj.ts",
+    "./cpf": "./src/cpf.ts",
+    "./country": "./src/country/index.ts",
     "./mass-units": "./src/mass-units.ts",
     "./public-urls": "./src/public-urls.ts",
     "./audit-pack": "./src/audit-pack.ts",
