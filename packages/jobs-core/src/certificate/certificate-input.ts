@@ -237,6 +237,7 @@ async function loadCertificateJobSource(
     signatoryRecords,
     assetRow.assetTypeId ?? null,
     job.approvedAt ?? new Date(),
+    resolveLabTimeZone(lab.timeZone),
   );
 
   const [unitRow] = job.unitId

@@ -1,5 +1,6 @@
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import {
+  calendarDateFromInput,
   calendarDateFromKey,
   calendarDateKey,
   labCalendarDayKey,
@@ -28,11 +29,13 @@ export function pickSignatoryRecord(
   records: readonly SignatoryRecordCandidate[],
   assetTypeId: number | null,
   at: Date,
+  timeZone: string,
 ): SignatoryRecordCandidate | null {
+  const day = labCalendarDayKey(at, timeZone);
   const live = records.filter((record) => {
     if (record.expiresAt === null) return true;
-    const expires = new Date(record.expiresAt);
-    return !Number.isNaN(expires.getTime()) && expires >= at;
+    const expires = calendarDateFromInput(record.expiresAt, timeZone);
+    return expires !== null && calendarDateKey(expires, timeZone) >= day;
   });
   const exact =
     assetTypeId === null

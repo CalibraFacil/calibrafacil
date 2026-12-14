@@ -1,6 +1,11 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { authorizedSignatory, asset } from "@calibra-facil/db/schema";
 import { and, count, eq, isNull } from "drizzle-orm";
+import {
+  calendarDateKey,
+  labCalendarDayKey,
+} from "@calibra-facil/shared/calendar-date";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 
 export interface SignatoryAuthorizationRecord {
   assetTypeId: number | null;
@@ -11,9 +16,12 @@ export function isAuthorizedToSign(
   records: SignatoryAuthorizationRecord[],
   assetTypeId: number | null,
   now: Date,
+  timeZone: string,
 ): boolean {
+  const today = labCalendarDayKey(now, timeZone);
   return records.some((record) => {
-    if (record.expiresAt && record.expiresAt < now) return false;
+    if (record.expiresAt && calendarDateKey(record.expiresAt, timeZone) < today)
+      return false;
     if (record.assetTypeId === null) return true;
     return assetTypeId !== null && record.assetTypeId === assetTypeId;
   });
@@ -82,7 +90,13 @@ export async function checkApproverIsAuthorizedSignatory(
       ),
     );
 
-  return isAuthorizedToSign(records, assetRow?.assetTypeId ?? null, new Date())
+  const timeZone = await readLabTimeZone(executor, params.organizationId);
+  return isAuthorizedToSign(
+    records,
+    assetRow?.assetTypeId ?? null,
+    new Date(),
+    timeZone,
+  )
     ? { ok: true, enforced: true }
     : { ok: false, enforced: true, reason: "not_authorized" };
 }
