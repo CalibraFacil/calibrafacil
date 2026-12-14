@@ -587,6 +587,18 @@ const RUN_ITEMS_PATH = /^\/api\/integrations\/[^/]+\/runs\/[^/]+\/items$/;
 const DRIFT_PATH = /^\/api\/integrations\/drift$/;
 const DOCUMENT_PATH = new RegExp(`^/api/finance/documents/${DOCUMENT_ID}$`);
 
+const CONTA_AZUL_APP_PATH = /^\/api\/integrations\/conta-azul\/app$/;
+const CONTA_AZUL_REDIRECT_URI =
+  "https://lims.seulaboratorio.com.br/api/integrations/conta-azul/oauth/callback";
+const contaAzulApp = (registered) =>
+  contracts.integrationEndpoints.getContaAzulApp.response.parse({
+    source: registered ? "organization" : null,
+    clientId: registered ? "4mh1k2v0demo9client" : null,
+    clientSecretLast4: registered ? "q7Zk" : null,
+    redirectUri: CONTA_AZUL_REDIRECT_URI,
+    updatedAt: registered ? at("2026-12-10T09:30:00-03:00") : null,
+  });
+
 const connectedFixtures = (billingMode) => [
   [LIST, responses.list(billingMode)],
   [CATALOG("categories"), responses.categories],
@@ -621,7 +633,40 @@ async function openTab(page, name) {
   await page.waitForTimeout(400);
 }
 
+const contaAzulCard = (page) =>
+  page.locator("section.rounded-xl.border", { hasText: "Conta Azul" }).first();
+
 const SHOTS = [
+  {
+    name: "conta-azul-cadastrar",
+    file: "conta-azul-cadastrar-aplicativo",
+    locales: ["pt-BR"],
+    url: INTEGRATIONS,
+    fixtures: [
+      [LIST, responses.list("none")],
+      [CONTA_AZUL_APP_PATH, contaAzulApp(false)],
+    ],
+    region: async (page) => {
+      const card = contaAzulCard(page);
+      await card.getByText(/Antes de conectar/).waitFor();
+      return card;
+    },
+  },
+  {
+    name: "conta-azul-cadastrado",
+    file: "conta-azul-aplicativo-cadastrado",
+    locales: ["pt-BR"],
+    url: INTEGRATIONS,
+    fixtures: [
+      [LIST, responses.list("none")],
+      [CONTA_AZUL_APP_PATH, contaAzulApp(true)],
+    ],
+    region: async (page) => {
+      const card = contaAzulCard(page);
+      await card.getByText(/Secret terminado em/).waitFor();
+      return card;
+    },
+  },
   {
     name: "not-connected",
     url: INTEGRATIONS,
@@ -781,7 +826,7 @@ async function capture(browser, storageState, locale, shot) {
   };
   const png = await page.screenshot({ clip, fullPage: true });
   const suffix = locale === "en" ? ".en" : "";
-  const file = `${OUT}omie-${shot.name}${suffix}.webp`;
+  const file = `${OUT}${shot.file ?? `omie-${shot.name}`}${suffix}.webp`;
   await writeFile(
     file,
     await sharp(png).webp({ lossless: true, effort: 6 }).toBuffer(),
@@ -800,6 +845,7 @@ try {
     console.log(locale);
     for (const shot of SHOTS) {
       if (ONLY && !ONLY.has(shot.name)) continue;
+      if (shot.locales && !shot.locales.includes(locale)) continue;
       await capture(browser, storageState, locale, shot);
     }
   }
