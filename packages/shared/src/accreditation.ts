@@ -1,6 +1,11 @@
 import { uiText, uiTextRecord } from "./ui-text.js";
 import { getLabClock, labTimeZone, startOfLabDay } from "./calendar-date.js";
 import { accreditationBodyRules } from "./accreditation-rules.js";
+import {
+  SCOPE_VERDICTS,
+  isScopeVerdict,
+  type ScopeVerdict,
+} from "./scope-verdict.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
 
@@ -395,19 +400,7 @@ export type AccreditationSealWithheldReason =
   | "scope_no_scope_lines"
   | "scope_not_assessed";
 
-export const SCOPE_VERDICTS = [
-  "inside",
-  "partly_outside",
-  "outside",
-  "unverified",
-  "not_accredited",
-] as const;
-
-export type ScopeVerdict = (typeof SCOPE_VERDICTS)[number];
-
-export function isScopeVerdict(value: unknown): value is ScopeVerdict {
-  return SCOPE_VERDICTS.some((verdict) => verdict === value);
-}
+export { SCOPE_VERDICTS, isScopeVerdict, type ScopeVerdict };
 
 export type AccreditationSealDecision =
   | {

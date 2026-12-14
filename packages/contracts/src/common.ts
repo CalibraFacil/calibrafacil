@@ -1,4 +1,4 @@
-import { SCOPE_VERDICTS } from "@calibra-facil/shared/accreditation";
+import { SCOPE_VERDICTS } from "@calibra-facil/shared/scope-verdict";
 import { z } from "zod";
 
 export const nullableString = z.string().nullable();
