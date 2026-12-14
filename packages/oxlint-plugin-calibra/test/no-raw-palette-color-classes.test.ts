@@ -62,16 +62,10 @@ describe("calibra/no-raw-palette-color-classes (real oxlint)", () => {
     });
   });
 
-  it("REQ-UI-4: grandfathers the exact baseline count and fails above it", async () => {
-    const [entry] = [...PALETTE_BASELINE];
-    if (!entry) throw new Error("expected a baselined file");
-    const [path, count] = entry;
-
-    await expectClean(RULE, {
-      [path]: `export const c = "${paletteClasses(count)}";\n`,
-    });
+  it("REQ-UI-4: the allowance reached zero, so the last grandfathered file reports one raw class", async () => {
+    expect(PALETTE_BASELINE.size).toBe(0);
     await expectViolation(RULE, {
-      [path]: `export const c = "${paletteClasses(count + 1)}";\n`,
+      "apps/web/src/features/settings/appearance-page.tsx": `export const c = "${paletteClasses(1)}";\n`,
     });
   });
 });
