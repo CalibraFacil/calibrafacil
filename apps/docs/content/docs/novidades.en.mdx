@@ -13,6 +13,19 @@ and whoever integrates through the API finds the behaviour changes in the [API c
 The full list, commit by commit, is in
 [`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
 
+## 2026-12-14: laboratories outside Brazil
+
+The laboratory has a **country**, chosen in the first setup step and in **Settings → Organization →
+Country and region**. It decides the identifiers (SIREN, USt-IdNr., EIN, RFC…, checked by each
+country's rule), the address format, the currency, paper and certificate-language defaults, and hides
+the modules that only exist in Brazil (NFS-e, ICP-Brasil, Inmetro portarias, Conta Azul and Omie),
+which **Settings → Modules** can turn back on. Customers and units also have their own country,
+identifiers and address. A Brazilian laboratory sees no new field; laboratories that already used the
+system confirm the country the upgrade inferred. See
+[The laboratory's country](./plataforma/pais-do-laboratorio.mdx),
+[Identifiers and addresses](./plataforma/identificadores-e-enderecos.mdx) and
+[Customers from other countries](./cadastros/clientes.mdx#customers-from-other-countries).
+
 ## 2026-12-14: NFS-e, issued by the laboratory
 
 The laboratory can issue its own NFS-e through the national system: fiscal settings in

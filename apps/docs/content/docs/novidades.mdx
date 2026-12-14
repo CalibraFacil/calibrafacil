@@ -13,6 +13,19 @@ e quem integra por API, as mudanças de comportamento em [Mudanças da API](./in
 A lista completa, commit a commit, fica no
 [`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
 
+## 2026-12-14: laboratórios fora do Brasil
+
+O laboratório tem um **país**, escolhido na primeira etapa da configuração inicial e em
+**Configurações → Organização → País e região**. Ele decide os identificadores (SIREN, USt-IdNr., EIN,
+RFC…, conferidos pela regra de cada país), o formato do endereço, os padrões de moeda, papel e idioma
+dos certificados, e esconde os módulos que só existem no Brasil (NFS-e, ICP-Brasil, portarias do
+Inmetro, Conta Azul e Omie), que **Configurações → Módulos** volta a ligar. Clientes e unidades também
+têm país, identificadores e endereço próprios. Um laboratório brasileiro não vê campo novo; os que já
+usavam o sistema confirmam o país que a atualização deduziu. Veja
+[País do laboratório](./plataforma/pais-do-laboratorio.mdx),
+[Identificadores e endereços](./plataforma/identificadores-e-enderecos.mdx) e
+[Clientes de outros países](./cadastros/clientes.mdx#clientes-de-outros-países).
+
 ## 2026-12-14: NFS-e emitida pelo laboratório
 
 O laboratório pode emitir a sua NFS-e pelo sistema nacional: dados fiscais em **Configurações →
