@@ -69,7 +69,12 @@ async function copyOfJob(jobId: number) {
     .from(calibrationJob)
     .where(eq(calibrationJob.id, jobId));
   if (!row) throw new Error("copyOfJob: job not found");
-  const { id: _id, verificationToken: _token, ...rest } = row;
+  const {
+    id: _id,
+    publicId: _publicId,
+    verificationToken: _token,
+    ...rest
+  } = row;
   const [copy] = await db
     .insert(calibrationJob)
     .values({ ...rest, jobId: `${row.jobId}-2`, status: "DRAFT" })
