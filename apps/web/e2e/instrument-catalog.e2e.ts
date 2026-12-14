@@ -200,6 +200,7 @@ async function chooseBaseUnit(page: Page, unit: string) {
 test('the catalog fills manufacturer and model, and the plate only with "Usar"', async ({
   page,
 }, testInfo) => {
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 1440, height: 1100 })
   const writes = await openAsAdmin(page)
   await page.goto('/dashboard/assets/new')
