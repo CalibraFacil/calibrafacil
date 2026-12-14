@@ -16,6 +16,12 @@ describe("undeliverable recipients", () => {
     expect(undeliverableRecipient({ to: "ok@lab.test" })).toBeNull();
   });
 
+  it("reads a recipient full of unclosed angle brackets in linear time", () => {
+    const started = performance.now();
+    expect(undeliverableRecipient({ to: "<".repeat(50_000) })).toBeNull();
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   it("refuses to send to one, before any transport is used", async () => {
     const result = await sendPlatformEmail({
       from: "noreply@lab.test",
