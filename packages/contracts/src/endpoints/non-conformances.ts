@@ -261,7 +261,7 @@ export const nonConformanceEndpoints = {
     path: "/api/nc/:id/oot-notification",
     params: z.object({ id: routeId }),
     response: z.object({ data: ootNotificationSchema.nullable() }),
-    failure: uiText("Falha ao carregar notificação 7.10"),
+    failure: uiText("Falha ao carregar a notificação ao cliente"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },

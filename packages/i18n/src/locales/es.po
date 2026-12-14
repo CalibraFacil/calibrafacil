@@ -1656,6 +1656,10 @@ msgid "Falha ao carregar a identidade do laboratório."
 msgstr "No se pudo cargar la identidad del laboratorio."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a notificação ao cliente"
+msgstr "No se pudo cargar la notificación al cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar agenda da Conta Azul"
 msgstr "No se pudo cargar la programación de Conta Azul"
 
@@ -1906,10 +1910,6 @@ msgstr "No se pudieron cargar las no conformidades"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar NC"
 msgstr "No se pudo cargar la NC"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao carregar notificação 7.10"
-msgstr "No se pudo cargar la notificación 7.10"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o aplicativo Conta Azul"
@@ -2556,8 +2556,8 @@ msgid "Informe os valores do novo certificado (incerteza, valores certificados o
 msgstr "Ingrese los valores del nuevo certificado (incertidumbre, valores certificados o canales)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Informe se os clientes afetados foram notificados (IATF 16949 §7.1.5.2.1)"
-msgstr "Indique si se notificó a los clientes afectados (IATF 16949 §7.1.5.2.1)"
+msgid "Informe se os clientes afetados foram notificados"
+msgstr "Indique si los clientes afectados fueron notificados"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe um valor"

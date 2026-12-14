@@ -53,9 +53,7 @@ export const RecordOotImpactAssessmentSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["customerNotified"],
-        message: uiText(
-          "Informe se os clientes afetados foram notificados (IATF 16949 §7.1.5.2.1)",
-        ),
+        message: uiText("Informe se os clientes afetados foram notificados"),
       });
     }
   });
