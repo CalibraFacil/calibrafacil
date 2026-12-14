@@ -1172,6 +1172,10 @@ msgid "Erro ao emitir orçamento"
 msgstr "Error issuing the quote"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao encerrar o registro da NFS-e"
+msgstr "Could not close the NFS-e record"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar a NFS-e"
 msgstr "Could not send the NFS-e"
 

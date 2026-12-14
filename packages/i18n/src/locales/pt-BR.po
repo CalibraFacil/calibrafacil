@@ -1172,6 +1172,10 @@ msgid "Erro ao emitir orçamento"
 msgstr "Erro ao emitir orçamento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao encerrar o registro da NFS-e"
+msgstr "Erro ao encerrar o registro da NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar a NFS-e"
 msgstr "Erro ao enviar a NFS-e"
 

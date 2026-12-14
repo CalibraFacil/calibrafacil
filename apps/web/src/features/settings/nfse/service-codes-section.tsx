@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
 import {
   useMutation,
@@ -18,6 +19,11 @@ import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@calibra-facil/ui/collapsible'
 import {
   Dialog,
   DialogContent,
@@ -47,6 +53,11 @@ import {
   SettingsRow,
   SettingsSection,
 } from '../settings-page'
+import {
+  applyServiceCodeSuggestion,
+  fiscalGuideUrl,
+  serviceCodeSuggestions,
+} from './code-suggestions'
 import {
   formatNationalTaxCode,
   formatNbsCode,
@@ -282,9 +293,80 @@ function ServiceCodeDialog({
         <DialogHeader>
           <DialogTitle>{t`Códigos fiscais de ${serviceName}`}</DialogTitle>
           <DialogDescription>
-            {t`Preencha com os códigos que o contador do laboratório indicou para este serviço neste município. O sistema não sugere nem confere a classificação.`}
+            {t`Preencha com os códigos confirmados pelo contador do laboratório para este serviço neste município. Nenhum código vem preenchido, e o sistema não confere a classificação.`}
           </DialogDescription>
         </DialogHeader>
+
+        <Collapsible>
+          <CollapsibleTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            {t`Sugestões para laboratórios de calibração`}
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            <div className="flex flex-col gap-3 pt-3">
+              <p className="text-muted-foreground text-sm">
+                {t`São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária.`}{' '}
+                <a
+                  className="underline"
+                  href={fiscalGuideUrl(i18n.locale)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t`Ler o guia fiscal`}
+                </a>
+              </p>
+              <ul className="flex flex-col gap-3">
+                {serviceCodeSuggestions().map((suggestion) => {
+                  const nationalCode = formatNationalTaxCode(
+                    suggestion.nationalTaxCode,
+                  )
+                  const nbsCode = formatNbsCode(suggestion.nbsCode)
+                  return (
+                    <li
+                      key={suggestion.id}
+                      className="flex items-start justify-between gap-3 rounded-md border p-3"
+                      data-testid={`code-suggestion-${suggestion.id}`}
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="text-sm font-medium">
+                          {suggestion.title}
+                        </span>
+                        <span className="font-mono text-sm tabular-nums">
+                          {t`${nationalCode} · NBS ${nbsCode}`}
+                        </span>
+                        <span className="text-muted-foreground text-xs">
+                          {t`Fonte:`} {suggestion.basis}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={frozen}
+                        onClick={() => {
+                          setForm((previous) =>
+                            applyServiceCodeSuggestion(previous, suggestion),
+                          )
+                          setErrors((previous) => ({
+                            ...previous,
+                            nationalTaxCode: undefined,
+                            nbsCode: undefined,
+                          }))
+                        }}
+                      >
+                        {t`Usar`}
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="text-muted-foreground text-xs">
+                {t`Locação de instrumentos não tem ISS (Súmula Vinculante 31) e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota.`}
+              </p>
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
 
         <Field
           label={t`Código de tributação nacional`}
@@ -324,7 +406,7 @@ function ServiceCodeDialog({
         </Field>
         <Field
           label={t`Alíquota do ISS (%)`}
-          description={t`Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota.`}
+          description={t`Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço (LC 123, art. 21, § 4º) e atualize-a todo mês: sem ela na nota, o tomador retém 5%.`}
           error={errors.issRatePercent}
         >
           <Input
@@ -335,7 +417,11 @@ function ServiceCodeDialog({
             onChange={(event) => set('issRatePercent', event.target.value)}
           />
         </Field>
-        <Field label={t`Retenção do ISS`} error={errors.issRetention}>
+        <Field
+          label={t`Retenção do ISS`}
+          description={t`Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota (regra E0031).`}
+          error={errors.issRetention}
+        >
           <Select
             value={form.issRetention === '' ? null : form.issRetention}
             readOnly={frozen}

@@ -45,10 +45,16 @@ import {
   prepareNfseDrafts,
   resendNfse,
 } from "../nfse/issue";
+import {
+  applyHeldNfseClosure,
+  confirmForeignNote,
+  requireHeldNfse,
+} from "../nfse/close-held";
 import { resolveDpsNumbering } from "../nfse/guards";
 import { nfseProviderFor } from "../nfse/provider-factory";
 import {
   insertLinkedNfse,
+  linesOf,
   listNfseOfBillingDocument,
   loadOrganizationRef,
   prepareNfseLink,
@@ -628,6 +634,50 @@ mount(
       (ctx) => applyNfseCancellation(ctx, member, target, input, outcome),
     );
     return { data: toNfseDocumentDto(applied.row, applied.lines) };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.closeHeldDocument,
+  fiscalManagers,
+  async (c, { params, body: input }) => {
+    const member = c.get("member");
+    const { target, credential } = await orgDb(
+      member.organizationId,
+    ).transaction(async (o) => {
+      const found = await requireHeldNfse(o, member, params.id);
+      return {
+        target: found,
+        credential: await loadUnitNfseCredential(
+          o,
+          c.env,
+          member.organizationId,
+          found.unitId,
+        ),
+      };
+    });
+    const foreign = await confirmForeignNote(
+      nfseProviderFor(credential.credential),
+      target,
+    );
+    const data = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) => {
+        const row = await applyHeldNfseClosure(
+          ctx,
+          member,
+          target,
+          foreign,
+          input,
+        );
+        const lines = await linesOf(ctx.o, ctx.org, [row.id]);
+        return toNfseDocumentDto(row, lines.get(row.id) ?? []);
+      },
+    );
+    return { data };
   },
 );
 

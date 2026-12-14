@@ -303,6 +303,9 @@ export const API_ERROR_CODES = [
   "nfse_issue_in_progress",
   "nfse_dps_number_taken",
   "nfse_series_taken",
+  "nfse_not_held",
+  "nfse_held_note_gone",
+  "nfse_held_note_is_ours",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

@@ -62,6 +62,7 @@ type FakeProvider = {
   issue: NfseIssueOutcome | Error | "authorize";
   event: NfseEventOutcome | Error;
   events: NfseEventsOutcome;
+  noteOfDps: string | Error | null;
   calls: string[];
   dpsReceived: string[];
   eventsReceived: string[];
@@ -91,11 +92,17 @@ function fakeProvider(): NfseProvider {
     },
     findByDpsId: async () => {
       fake.calls.push("findByDpsId");
-      return { kind: "not_found" };
+      if (fake.noteOfDps instanceof Error) throw fake.noteOfDps;
+      return fake.noteOfDps === null
+        ? { kind: "not_found" }
+        : { kind: "found", accessKey: NFSE_FIXTURE_ACCESS_KEY };
     },
     fetchByAccessKey: async () => {
       fake.calls.push("fetchByAccessKey");
-      return { kind: "not_found" };
+      if (fake.noteOfDps instanceof Error) throw fake.noteOfDps;
+      return fake.noteOfDps === null
+        ? { kind: "not_found" }
+        : { kind: "found", nfseXml: fake.noteOfDps };
     },
     fetchRemoteState: async () => {
       fake.calls.push("fetchRemoteState");
@@ -298,6 +305,7 @@ beforeEach(async () => {
     issue: "authorize",
     event: { kind: "registered", eventXml: null },
     events: { kind: "known", state: "authorized" },
+    noteOfDps: null,
     calls: [],
     dpsReceived: [],
     eventsReceived: [],
@@ -1134,6 +1142,43 @@ describe("what else stops a second note for the same service", () => {
     expect(sent.body.data.dpsNumber).toBe(6);
   });
 
+  it("REQ-NFSE-RET: retention by a customer in another municipality is stopped before a declaration is numbered (rule E0031)", async () => {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    await db
+      .update(serviceFiscalCode)
+      .set({ issRetention: "retained_by_customer", issRateBps: 200 })
+      .where(eq(serviceFiscalCode.serviceId, lab.serviceId));
+
+    const refused = await prepare(lab, document.id);
+    expect(refused.status).toBe(422);
+    const blocker = refused.body.details.blockers.find(
+      (entry: { code: string }) => entry.code === "retention_outside_incidence",
+    );
+    expect(blocker?.message).toContain("E0031");
+    expect(await db.select().from(nfseDocument)).toHaveLength(0);
+
+    await db
+      .update(customer)
+      .set({
+        address: {
+          cep: "01310-100",
+          street: "Avenida Paulista",
+          number: "1000",
+          neighbourhood: "Bela Vista",
+          city: "São Paulo",
+          state: "SP",
+        },
+      })
+      .where(eq(customer.id, lab.customerId));
+    const sameCity = await prepare(lab, document.id);
+    expect(sameCity.status).toBe(201);
+    expect(sameCity.body.data[0].draft.iss).toEqual({
+      retention: "retained_by_customer",
+      rateBps: 200,
+    });
+  });
+
   it("REQ-NFSE-PLAN: a negative line stops the issue, and so does a set of notes that does not add up to the document", async () => {
     const lab = await seedIssuingLab();
     const credit = await seedIssuedBillingDocument(lab, [
@@ -1155,6 +1200,188 @@ describe("what else stops a second note for the same service", () => {
     ]);
     expect((await prepare(lab, document.id)).status).toBe(422);
     expect(await db.select().from(nfseDocument)).toHaveLength(0);
+  });
+});
+
+describe("closing a record held by another issuer's note", () => {
+  const REASON = {
+    reason:
+      "A série 1 era usada também pelo emissor nacional; mudamos para a 2.",
+  };
+
+  async function heldRecord(options: { run?: boolean } = {}) {
+    const lab = await seedIssuingLab();
+    const document = await seedIssuedBillingDocument(lab);
+    const id: number = (await prepare(lab, document.id)).body.data[0].id;
+    const confirmed = await call(lab, `/documents/${id}/confirm`, {
+      method: "POST",
+    });
+    expect(confirmed.status).toBe(200);
+    if (!fakes.provider) throw new Error("no provider");
+    fakes.provider.issue = {
+      kind: "duplicate",
+      messages: [{ code: "E0014", message: "DPS já existente" }],
+    };
+    fakes.provider.noteOfDps = nfseFixtureXml();
+    if (options.run !== false) {
+      const [job] = await queuedIssueJobs();
+      if (!job) throw new Error("no queued job");
+      await processNfseIssue(
+        workerEnvForSpecs(fakes.store),
+        {
+          type: "NFSE_ISSUE",
+          nfseDocumentId: id,
+          organizationId: lab.orgId,
+          userId: lab.userId,
+        },
+        { attempt: 1, maxAttempts: 5 },
+        { providerFor: () => fakeProvider() },
+      );
+    }
+    fakes.provider.calls = [];
+    return { lab, document, id };
+  }
+
+  async function close(lab: BillingLab, id: number, body: unknown = REASON) {
+    return call(lab, `/documents/${id}/close-held`, { method: "POST", body });
+  }
+
+  async function lineOf(id: number) {
+    const [line] = await db
+      .select()
+      .from(nfseDocumentLine)
+      .where(eq(nfseDocumentLine.nfseDocumentId, id));
+    if (!line) throw new Error("line not found");
+    return line;
+  }
+
+  it("REQ-NFSE-HELD-2: the worker marks the record with the foreign note's key, and the record says so", async () => {
+    const { lab, document, id } = await heldRecord();
+    const record = await recordOf(id);
+    expect(record.status).toBe("SENT");
+    expect(record.heldNoteAccessKey).toBe(NFSE_FIXTURE_ACCESS_KEY);
+    const listed = await call(
+      lab,
+      `/documents?billingDocumentId=${document.id}`,
+    );
+    expect(listed.body.data[0]).toMatchObject({
+      id,
+      status: "SENT",
+      heldNoteAccessKey: NFSE_FIXTURE_ACCESS_KEY,
+    });
+    expect(listed.body.data[0].lastError).toContain("NÃO foi emitida");
+  });
+
+  it("REQ-NFSE-HELD-3: closing asks the national system again, ends the record with the reason, frees the lines and leaves the trail", async () => {
+    const { lab, document, id } = await heldRecord();
+    expect((await prepare(lab, document.id)).status).toBe(422);
+
+    const closed = await close(lab, id);
+    expect(closed.status).toBe(200);
+    expect(fakes.provider?.calls).toEqual(["findByDpsId", "fetchByAccessKey"]);
+    expect(closed.body.data).toMatchObject({
+      id,
+      status: "REJECTED",
+      accessKey: null,
+      lastError: null,
+      heldNoteAccessKey: null,
+    });
+    expect(closed.body.data.rejections).toHaveLength(1);
+    expect(closed.body.data.rejections[0].message).toContain(
+      NFSE_FIXTURE_ACCESS_KEY,
+    );
+    expect(closed.body.data.rejections[0].message).toContain(REASON.reason);
+    expect((await lineOf(id)).releasedAt).not.toBeNull();
+
+    const [entry] = await db
+      .select()
+      .from(financialAuditLog)
+      .where(eq(financialAuditLog.action, "nfse.held_closed"));
+    expect(entry?.performedBy).toBe(lab.userId);
+    expect(entry?.entityId).toBe(String(id));
+    expect(entry?.changes).toMatchObject({
+      reason: REASON.reason,
+      foundAccessKey: NFSE_FIXTURE_ACCESS_KEY,
+      dpsId: `DPS35503082${LAB_CNPJ}00001000000000000005`,
+    });
+
+    const again = await close(lab, id);
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe("nfse_not_held");
+    expect((await prepare(lab, document.id)).status).toBe(201);
+  });
+
+  it("REQ-NFSE-HELD-4: the reason is mandatory, and only the owner or an administrator may close", async () => {
+    const { lab, id } = await heldRecord();
+    const missing = await close(lab, id, {});
+    expect(missing.status).toBe(400);
+    const short = await close(lab, id, { reason: "curto" });
+    expect(short.status).toBe(400);
+    expect(fakes.provider?.calls).toEqual([]);
+
+    const technician = await seedBillingLab("org-tech", "technician");
+    loginAs({ userId: technician.userId, organizationId: technician.orgId });
+    const refused = await close(technician, id);
+    expect(refused.status).toBe(403);
+    expect((await recordOf(id)).status).toBe("SENT");
+    expect((await lineOf(id)).releasedAt).toBeNull();
+  });
+
+  it("REQ-NFSE-HELD-5: a record that is waiting for another reason cannot be closed", async () => {
+    const { lab, id } = await heldRecord({ run: false });
+    const refused = await close(lab, id);
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("nfse_not_held");
+    expect(fakes.provider?.calls).toEqual([]);
+    expect((await recordOf(id)).status).toBe("SENT");
+  });
+
+  it("REQ-NFSE-HELD-6: nothing is closed when the note found is this declaration's own, when no note is found any more, or when the national system does not answer", async () => {
+    const { lab, id } = await heldRecord();
+    if (!fakes.provider) throw new Error("no provider");
+
+    fakes.provider.noteOfDps = nfseXmlFor((await recordOf(id)).dpsXml ?? "");
+    const ours = await close(lab, id);
+    expect(ours.status).toBe(409);
+    expect(ours.body.code).toBe("nfse_held_note_is_ours");
+    expect(ours.body.error).toContain("Enviar de novo");
+
+    fakes.provider.noteOfDps = null;
+    const gone = await close(lab, id);
+    expect(gone.status).toBe(409);
+    expect(gone.body.code).toBe("nfse_held_note_gone");
+
+    fakes.provider.noteOfDps = new NfseProviderError({
+      failure: "unavailable",
+      retryable: true,
+      status: 503,
+      message: "O sistema nacional está indisponível: HTTP 503",
+    });
+    const down = await close(lab, id);
+    expect(down.status).toBe(503);
+    expect(down.body.code).toBe("nfse_provider_unavailable");
+
+    fakes.provider.noteOfDps = "<NFSe>not a note</NFSe>";
+    const unreadable = await close(lab, id);
+    expect(unreadable.status).toBe(502);
+
+    const record = await recordOf(id);
+    expect(record.status).toBe("SENT");
+    expect(record.heldNoteAccessKey).toBe(NFSE_FIXTURE_ACCESS_KEY);
+    expect((await lineOf(id)).releasedAt).toBeNull();
+    const audit = await db
+      .select()
+      .from(financialAuditLog)
+      .where(eq(financialAuditLog.action, "nfse.held_closed"));
+    expect(audit).toHaveLength(0);
+  });
+
+  it("REQ-NFSE-LAB: another laboratory cannot close the record", async () => {
+    const { id } = await heldRecord();
+    const other = await seedIssuingLab("org-b");
+    const refused = await close(other, id);
+    expect(refused.status).toBe(404);
+    expect((await recordOf(id)).status).toBe("SENT");
   });
 });
 

@@ -69,8 +69,13 @@ Whatever turns out to differ is corrected in `wire.ts` (and the constant), nowhe
 6. A note found by the DPS identity is recorded only when it **is this declaration's**:
    `compareNoteWithDps` (`dps-match.ts`) compares the provider, the customer's id, `vServ` and
    `dhEmi` with the stored DPS. A note that differs belongs to another issuer using the same
-   series; the record stays SENT with a `last_error` that names the note found, and a person
-   decides. There is no automatic exit from that state: the open decision is in the PR notes.
+   series; the record stays SENT with a `last_error` that names the note found and
+   `held_note_access_key` set to its key. The exit is a person's: `close-held.ts` (owner or admin,
+   a mandatory reason) asks `findByDpsId` again and closes the record (SENT → REJECTED by the
+   `close_held` command, lines released, audit `nfse.held_closed` with the reason and the found
+   note's key) only while the note found is still not this declaration's. A note that turns out
+   to be ours, or no note at all, refuses the closing and sends the person to "send again": with
+   the identity free or ours, the stored DPS can still become a note, so the lines must stay held.
 7. The DPS identity is unique per laboratory before anything is signed: `resolveDpsNumbering`
    (`guards.ts`) refuses a series another unit with the same CNPJ and municipality uses and never
    lets a series go back below its last used number; `confirmNfseDraft` looks the identity up
@@ -107,6 +112,15 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
   `production_enabled_at` (set by an owner or admin, with an explicit confirmation).
 - The DANFSe is drawn from the authorised XML alone (NT 008 forbids printing what the XML does not
   carry) and never decides whether a note is authorised.
+- Fiscal help never fills anything by itself. The suggestions of
+  `apps/web/src/features/settings/nfse/code-suggestions.ts` (calibration under 17.09, maintenance
+  under 14.01, training under 8.02, each with its source) only fill the form when a person clicks,
+  and the research behind them is the user guide `financeiro/nfse-guia-fiscal`
+  ([what it changes in the code](./nfse-fiscal-guide.md)).
+- Retention by a customer in another municipality is stopped before a number is spent
+  (`retention_outside_incidence` in `dps.ts`) for the codes whose ISS is due at the provider's
+  establishment (`PROVIDER_INCIDENCE_TAX_CODES`, read off the national incidence table): the
+  national system would refuse the DPS with E0031.
 - A negative service line is refused (`negative_lines`), and so is a plan whose notes do not add up
   to the document's total (`total_mismatch`). Netting a credit into `vServ` would change the tax
   base, which is the accountant's decision; the document discount is the declared way.
@@ -121,7 +135,7 @@ DPS identity; `apps/api/src/domains/finance/routes/nfse-issue.int.spec.ts` cover
 
 ## Retaking the docs screenshots
 
-`apps/docs/scripts/capture-nfse.mjs` retakes the images of the user guide (nine screens per
+`apps/docs/scripts/capture-nfse.mjs` retakes the images of the user guide (eleven screens per
 language and one rendered DANFSe) from this branch's own dev stack. The shared dev database does
 not have to carry the NFS-e tables, and must not be written to: run the stack on a throwaway
 Postgres (and object store) built from this schema.
@@ -132,7 +146,7 @@ docker run -d --name nfse-docs-s3 -e ROOT_ACCESS_KEY=calibra -e ROOT_SECRET_KEY=
 # in apps/api/.env (a local copy): DATABASE_OWNER_URL, DATABASE_URL (calibra_app), R2_ENDPOINT and
 # R2_PUBLIC_ENDPOINT pointing at the two containers; the runner does not pass these from the shell
 pnpm --dir packages/db db:bootstrap
-(cd packages/db && bun src/seed-asset-types.ts && bun scripts/seed-dev-lab.ts)
+(cd packages/db && bun src/seed-asset-types.ts && DATABASE_URL="$DATABASE_OWNER_URL" bun scripts/seed-dev-lab.ts)
 pnpm --dir apps/api seed:demo
 pnpm dev:isolated
 node apps/docs/scripts/capture-nfse.mjs --web http://localhost:<web> --portal http://localhost:<portal>

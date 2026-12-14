@@ -87,6 +87,7 @@ export function toNfseDocumentDto(
     draft: row.status === "DRAFT" ? draftOf(row.dpsDraft) : null,
     sendAttempts: row.sendAttempts,
     lastError: row.status === "SENT" ? row.lastError : null,
+    heldNoteAccessKey: row.status === "SENT" ? row.heldNoteAccessKey : null,
     createdAt: row.createdAt,
   };
 }
@@ -96,7 +97,7 @@ function draftOf(value: unknown) {
   return parsed.success ? parsed.data : null;
 }
 
-async function linesOf(
+export async function linesOf(
   o: Pick<OrgDb, "select">,
   organizationId: string,
   documentIds: number[],

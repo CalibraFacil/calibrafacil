@@ -295,6 +295,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Erro ao desvincular cliente do grupo`,
   msg`Erro ao emitir documento`,
   msg`Erro ao emitir orçamento`,
+  msg`Erro ao encerrar o registro da NFS-e`,
   msg`Erro ao enviar a NFS-e`,
   msg`Erro ao enviar certificado do padrão`,
   msg`Erro ao enviar para o financeiro`,

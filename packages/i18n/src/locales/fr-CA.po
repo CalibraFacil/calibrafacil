@@ -1172,6 +1172,10 @@ msgid "Erro ao emitir orçamento"
 msgstr "Erreur lors de l’émission de la soumission"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao encerrar o registro da NFS-e"
+msgstr "Erreur à la fermeture de l’enregistrement de la NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar a NFS-e"
 msgstr "Erreur à l’envoi de la NFS-e"
 

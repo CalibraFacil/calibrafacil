@@ -256,7 +256,7 @@ describe('NfseSettingsPage', () => {
     expect(screen.queryByText('Emitir NFS-e em produção?')).toBeNull()
   })
 
-  it('flags the services without fiscal codes and never suggests a code', async () => {
+  it('flags the services without fiscal codes and never fills a code by itself', async () => {
     mocks.getSettings.mockResolvedValue(settings())
     mocks.listServiceCodes.mockResolvedValue(SERVICES)
     renderPage()
@@ -285,6 +285,52 @@ describe('NfseSettingsPage', () => {
       await screen.findByText('Informe o código de tributação nacional'),
     ).toBeTruthy()
     expect(screen.getByText('Escolha a regra de retenção do ISS')).toBeTruthy()
+    expect(mocks.saveServiceCode).not.toHaveBeenCalled()
+  })
+
+  it('offers sourced suggestions for a calibration laboratory; using one fills the codes and saves nothing', async () => {
+    mocks.getSettings.mockResolvedValue(settings())
+    mocks.listServiceCodes.mockResolvedValue(SERVICES)
+    renderPage()
+
+    const withoutCodes = await screen.findByTestId('service-fiscal-code-1')
+    fireEvent.click(
+      within(withoutCodes).getByRole('button', { name: 'Informar códigos' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Sugestões para laboratórios de calibração',
+      }),
+    )
+    const calibration = await screen.findByTestId(
+      'code-suggestion-calibration-physical',
+    )
+    expect(within(calibration).getByText(/17\.09\.01/)).toBeTruthy()
+    expect(within(calibration).getByText(/LC 116, subitem 17\.09/)).toBeTruthy()
+    expect(screen.getByText(/Não é orientação tributária/)).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: 'Ler o guia fiscal' })
+        .getAttribute('href'),
+    ).toContain('/financeiro/nfse-guia-fiscal')
+
+    fireEvent.click(within(calibration).getByRole('button', { name: 'Usar' }))
+    const national = screen.getByLabelText('Código de tributação nacional')
+    const nbs = screen.getByLabelText('Código NBS')
+    if (
+      !(national instanceof HTMLInputElement) ||
+      !(nbs instanceof HTMLInputElement)
+    ) {
+      throw new Error('not inputs')
+    }
+    expect(national.value).toBe('170901')
+    expect(nbs.value).toBe('114044200')
+    expect(mocks.saveServiceCode).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar códigos' }))
+    expect(
+      await screen.findByText('Escolha a regra de retenção do ISS'),
+    ).toBeTruthy()
     expect(mocks.saveServiceCode).not.toHaveBeenCalled()
   })
 

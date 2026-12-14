@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS "nfse_document" (
   "pdf_object_key" text,
   "verified_at" timestamp,
   "signature_verified_at" timestamp,
+  "held_note_access_key" text,
   "rejections" jsonb,
   "cancel_reason_code" text,
   "cancel_reason" text,

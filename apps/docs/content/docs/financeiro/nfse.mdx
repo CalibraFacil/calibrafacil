@@ -25,7 +25,9 @@ Três regras valem em toda esta página:
 
 ## O que decidir com o contador
 
-Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão no sistema.
+Antes de configurar, leve esta lista ao contador. Nada disso tem valor padrão no sistema. O
+[guia fiscal para laboratórios de calibração](./nfse-guia-fiscal.mdx) traz o que a lei e o sistema
+nacional dizem sobre cada ponto, com as fontes.
 
 | Decisão | Onde entra |
 | :-- | :-- |
@@ -72,6 +74,18 @@ informe o código de tributação nacional, o código municipal e o NBS (quando 
 regra de retenção do ISS.
 
 ![Códigos fiscais dos serviços: um serviço com o código 14.01.01 e outro sem códigos, marcado como não faturável](./nfse-codigos.webp)
+
+Na janela de cada serviço, **Sugestões para laboratórios de calibração** lista os enquadramentos
+mais comuns (calibração no subitem 17.09, manutenção no 14.01, treinamento no 8.02), cada um com a
+fonte. **Usar** só preenche o código nacional e o NBS no formulário: nada é salvo sem a sua
+confirmação, a retenção e a alíquota continuam por sua conta, e nenhum código vem preenchido. São
+sugestões, não orientação tributária; o [guia fiscal](./nfse-guia-fiscal.mdx) explica cada uma.
+
+![A janela dos códigos fiscais de um serviço com as sugestões para laboratórios de calibração abertas: cada sugestão com o código nacional, o NBS, a fonte e o botão Usar](./nfse-sugestoes.webp)
+
+Com **ISS retido pelo tomador**, o sistema não prepara a nota de calibração, manutenção,
+assistência técnica ou treinamento quando o cliente é de outro município: o imposto desses
+serviços é do município do laboratório, e o sistema nacional recusaria a nota.
 
 Um serviço sem código **não pode ser faturado**. Para linhas digitadas à mão (sem serviço do
 catálogo), escolha em **Serviço das linhas sem serviço do catálogo** qual serviço empresta os seus
@@ -147,9 +161,27 @@ resposta, deixa a nota **Enviada**, com o motivo.
 Se o sistema nacional devolver, para a série e o número da declaração, uma nota que **não é a
 desta declaração** (outro tomador, outro valor, outra data), a série está sendo usada por outro
 emissor. O registro fica **Enviado** com essa explicação e os dados da nota encontrada, e nada é
-gravado como autorizado: a nota deste documento **não foi emitida**. Escolha em **Configurações →
-NFS-e** uma série usada só por este sistema e emita este serviço pelo emissor nacional,
-vinculando a nota aqui.
+gravado como autorizado: a nota deste documento **não foi emitida**.
+
+### Encerrar um registro retido
+
+Um registro nessa situação não se resolve sozinho, e as linhas dele continuam presas. Para
+liberá-las:
+
+1. Em **Configurações → NFS-e**, escolha uma série usada só por este sistema.
+2. No documento, **Encerrar registro**. Só o **proprietário** ou um **administrador** pode fazer
+   isso, e o **motivo** é obrigatório (15 a 500 caracteres).
+
+![Encerrar este registro sem nota: a chave da nota do outro emissor, o que o sistema confere antes de encerrar e o campo do motivo](./nfse-encerrar.webp)
+
+Antes de encerrar, o sistema **consulta de novo o sistema nacional**. O registro só é encerrado se
+a nota encontrada para aquela série e número continuar **não sendo** a desta declaração. Se for a
+nota deste documento, ou se não houver mais nota nenhuma, nada muda e a tela manda usar **Enviar de
+novo**; se o sistema nacional não responder, nada muda.
+
+Encerrado, o registro fica como **Rejeitada**, com o motivo, o seu nome e a chave da nota
+encontrada no histórico, e as linhas voltam a poder entrar em uma nota: emita de novo, agora na
+série nova.
 
 ![A seção NFS-e de um documento: uma nota autorizada, com a chave de acesso e os botões Baixar XML, Baixar DANFSe, Conferir no sistema nacional e Cancelar nota](./nfse-documento.webp)
 

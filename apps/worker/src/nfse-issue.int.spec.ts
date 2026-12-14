@@ -756,8 +756,25 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     expect(record.lastError).toContain("série 1");
     expect(record.lastError).toContain("NÃO foi emitida");
     expect(record.lastError).toContain("customer, amount, issued_at");
+    expect(record.heldNoteAccessKey).toBe(ACCESS_KEY);
     expect((await lineOf(seeded.recordId)).releasedAt).toBeNull();
     expect(await auditActions()).toEqual([]);
+  });
+
+  it("REQ-NFSE-HELD-1: a record waiting for any other reason is not marked as held by a foreign note", async () => {
+    const seeded = await seedSentRecord();
+    const national = simulator(["unavailable"]);
+    await expect(
+      processNfseIssue(
+        seeded.env,
+        messageOf(seeded),
+        FIRST_OF_FIVE,
+        national.deps,
+      ),
+    ).rejects.toThrow();
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("SENT");
+    expect(record.heldNoteAccessKey).toBeNull();
   });
 
   it("REQ-NFSE-VOID: a billing document voided before the send is never transmitted; the declaration ends and frees its line", async () => {

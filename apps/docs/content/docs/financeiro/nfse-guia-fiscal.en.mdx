@@ -1,0 +1,347 @@
+---
+title: "NFS-e: fiscal guide for calibration laboratories"
+description: "What the law and the national system say about the service code for calibration, ISS withholding, parts and materials, discounts, the place of service, cancellation and numbering, and what each laboratory must confirm with its accountant and its city hall."
+---
+
+This guide answers the fiscal questions that come up when a calibration laboratory sets up the
+[NFS-e](./nfse.mdx): which code to use, when the customer withholds the ISS (the municipal service
+tax), where parts go, how to declare a discount, which municipality the tax belongs to when the
+service is done at the customer's site, until when a note can be canceled and whether a gap in the
+numbering is a problem.
+
+<Aside type="caution">
+  **This is not tax advice.** It is a reading of the laws, of the tables of the national NFS-e
+  system and of court decisions, made for a typical laboratory (accredited to ISO/IEC 17025,
+  calibrating customers' instruments in its own laboratory and at the customer's site). Each
+  laboratory's classification depends on its articles of association, its municipality and its tax
+  regime. Confirm every point with the accountant and, where the guide says so, with the city hall.
+  The sources were read on 14 December 2026.
+</Aside>
+
+Each answer gives the **legal basis**, **what varies by municipality** and a level of
+**confidence**:
+
+- **High**: the text of the law or the rule of the national system says it plainly.
+- **Medium**: the most defensible reading, but no rule names the case, or part of the
+  municipalities do it differently.
+- **Low**: an indication, with no primary source that settles it.
+
+## Summary
+
+| Question | Short answer | Confidence |
+| :-- | :-- | :-- |
+| Service code for calibration | Subitem **17.09** of LC 116, national code **17.09.01**, NBS **1.1404.42.00** (or **1.1404.43.00** for electrical quantities) | Medium |
+| Maintenance, adjustment and repair | Subitem **14.01**, code **14.01.01**, NBS **1.2001.82.00** | High |
+| Training | Subitem **8.02**, code **08.02.01**, NBS **1.2205.19.00** | High |
+| Rental of instruments | No ISS (Súmula Vinculante 31); national code **99.04.01**, which this system does not issue yet | High |
+| ISS withheld by the customer | Only when the customer is in the laboratory's municipality **and** that municipality's law makes it liable | High |
+| Parts and materials | Parts used in a repair (14.01): ICMS, on a **goods invoice (NF-e)**, outside the NFS-e. Supplies used up in the calibration: part of the service price | High for 14.01 |
+| Document discount | An **unconditional** discount: it reduces the ISS base. A discount that depends on paying on time is **conditional** and does not | High |
+| Place of a service done at the customer's site | The ISS still belongs to the **laboratory's municipality** | High |
+| Cancellation | Each municipality's rules; with none set, 730 days | High |
+| Gaps in the DPS numbering | Not a problem in the national system | Medium |
+
+## 1. Which code to use
+
+The national note asks three things about the service: the **subitem of the list of LC 116/2003**,
+the **national tax code** (`cTribNac`, six digits: item, subitem and breakdown) and, with the IBS
+and CBS fields, the **NBS code**.
+
+### Calibration of instruments
+
+**The list of LC 116 has no item that names calibration, verification or metrology.** Nor does the
+national service list of the NFS-e system (Anexo B). Two classifications are in use:
+
+| | Subitem 17.09 | Subitem 14.01 |
+| :-- | :-- | :-- |
+| Text | "Perícias, laudos, exames técnicos e análises técnicas" (expert reports, technical examinations and technical analyses). | "Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto, restauração, blindagem, manutenção e conservação de máquinas, veículos, aparelhos, equipamentos, motores, elevadores ou de qualquer objeto (exceto peças e partes empregadas, que ficam sujeitas ao ICMS)" (servicing, repair and maintenance of machines, devices and equipment, except the parts used, which are subject to ICMS). |
+| National code | 17.09.01 | 14.01.01 |
+| NBS | 1.1404.42.00 (technical analysis and examination of physical properties), 1.1404.43.00 (of electrical and mechanical systems) or 1.1404.49.00 (other) | 1.2001.82.00 (maintenance and repair of medical, dental, optical and precision instruments and equipment) |
+| Simples Nacional | An activity under the **fator R**: Anexo V, or Anexo III when payroll is 28% or more of revenue (LC 123, art. 18, § 5º-I, VI and VIII, and § 5º-J) | **Anexo III** in every case (LC 123, art. 18, § 5º-B, IX: installation, repair and maintenance services in general) |
+
+**The guide suggests 17.09 for calibration sold as a service of its own**, that is, comparing the
+instrument with standards and delivering a certificate with the results and the uncertainty. The
+reasons:
+
+- The result of the service is a technical document with measurements, which is what "technical
+  examinations and technical analyses" describes. Calibration neither changes nor repairs the
+  instrument.
+- The official classification of activities (CNAE) puts "calibrações de instrumentos; serviços de",
+  "aferição de instrumentos de medidas" and "metrologia; serviços de" in subclass **7120-1/00,
+  Testes e análises técnicas**, not in the maintenance one (3312-1/02). The CNAE does not decide
+  the ISS, but it shows how the public administration describes the activity.
+- The correlation table of the national system (Anexo VIII) ties 17.09 to the NBS codes 1.1404.4x,
+  "technical analysis and examination".
+
+**14.01 is defensible when the calibration is part of a maintenance or adjustment job**: whoever
+repairs, adjusts and then calibrates renders, as a whole, a service of "servicing, repair and
+maintenance". The São Paulo state treasury, answering a company that maintains measuring
+instruments, treated "repair, calibration and verification" together, under 14.01 (Resposta à
+Consulta 21366/2020). It is an answer about ICMS, from a state body, but it shows the reading
+exists.
+
+**We found no municipal ruling that names calibration.** The STJ (the superior court) allows each
+item of the list to be read extensively to reach services of the same kind (Tema 132), which
+leaves room for both readings.
+
+- **What varies by municipality:** the classification the local tax office accepts; the
+  **municipal tax code** (`cTribMun`, three digits), which some municipalities require; the ISS
+  rate, from 2% to 5% (LC 116, arts. 8º and 8º-A).
+- **What to confirm:** with the accountant, the classification of each service (calibration,
+  maintenance) and its effect on the Simples Nacional, which can be larger than that of the ISS
+  itself: under 17.09 the annex depends on the fator R; under 14.01 it is always Anexo III. With
+  the city hall, when in doubt, through a formal consultation.
+- **Confidence: medium.**
+
+### Neighbouring services
+
+| Service | Subitem | National code | NBS | Confidence |
+| :-- | :-- | :-- | :-- | :-- |
+| Maintenance, adjustment and repair of instruments | 14.01 | 14.01.01 | 1.2001.82.00 | High |
+| Technical assistance (visit, diagnosis, guidance) | 14.02 | 14.02.01 | 1.2001.82.00 | Medium |
+| Tests, measurements and technical reports | 17.09 | 17.09.01 | 1.1404.4x | High |
+| Training and courses | 8.02 | 08.02.01 | 1.2205.19.00 | High |
+| Rental of instruments, without an operator | No ISS | 99.04.01 | 1.1101.90.00 | High |
+
+**Renting out instruments is not a service for the ISS.** Item 3.01 of the list was vetoed, and
+Súmula Vinculante 31 of the STF (the supreme court) says the ISS on the rental of movable goods is
+unconstitutional. When a contract mixes rental and service, only the service part pays ISS, and
+the contract has to separate object and price. With the tax reform, rental came to have a fiscal
+document for the IBS and the CBS: the national system created code **99.04.01** ("Locação de Bens
+Móveis"), with a group of its own in the XML. **This system does not issue that code yet**: issue
+on the national emitter and link the note.
+
+In the system, **Settings → NFS-e → Tax codes of the services** shows these suggestions in each
+service's window, with the source. Using a suggestion only fills in the form; nothing is saved
+without your confirmation, and no code comes filled in.
+
+## 2. ISS withheld by the customer
+
+**For calibration, maintenance, technical assistance and training, the customer withholds the ISS
+only when it is in the laboratory's own municipality and that municipality's law makes it
+liable.**
+
+- LC 116, art. 6º, lets each municipality assign the liability to third parties **by law**. Its
+  § 2º, II, already makes the company that takes the service liable for a closed list of subitems
+  (3.05, 7.02, 7.04, 7.05, 7.09, 7.10, 7.12, 7.16, 7.17, 7.19, 11.02, 17.05 and 17.10).
+  **Subitems 8.02, 14.01, 14.02 and 17.09 are not on it.**
+- The tax on these services is due in the laboratory's municipality (see question 5). A
+  municipality can only order the withholding of a tax that is its own. That is why the national
+  system **refuses** a note with ISS withheld by the customer when the municipality of incidence is
+  not the customer's (rule **E0031**).
+- The STF decided that a municipality may neither require the registration of an out-of-town
+  provider nor order the customer to withhold the ISS for lack of that registration (Tema 1020,
+  the "CPOM"). If a customer in another city says it will withhold on that ground, the laboratory
+  has that decision on its side.
+
+**In the Simples Nacional** (LC 123, art. 21, § 4º):
+
+- withholding is allowed only where LC 116 allows it;
+- the rate withheld is the **effective ISS rate** the laboratory was subject to **in the month
+  before the service**, and it **must be on the note**;
+- in the month the business starts, 2% is withheld, and the difference is settled later on a
+  municipal slip;
+- **if the note does not state the rate, the customer withholds 5%**;
+- the amount withheld and paid is final: that revenue pays no ISS again inside the Simples;
+- the MEI, and whoever pays ISS as a fixed amount, is not subject to withholding.
+
+In the system: withholding is chosen per service, together with the rate. With withholding,
+**update the rate every month** with the effective rate of the month before (the accountant takes
+it from the Simples computation). The system does not let you prepare the note of one of these
+four codes with withholding when the customer is in another municipality, and says why.
+
+- **What varies by municipality:** which customers the local law makes liable (as a rule, public
+  bodies and large companies of the municipality itself).
+- **What to confirm:** the tax-substitution law of the laboratory's municipality.
+- **Confidence: high.** Federal withholdings (IRRF, PIS/Cofins/CSLL, INSS) were not researched; the
+  system does not declare them.
+
+## 3. Parts and materials
+
+**It depends on the subitem, and the text of the list decides.**
+
+- **Repair and maintenance (14.01):** the item itself says "exceto peças e partes empregadas, que
+  ficam sujeitas ao ICMS". The part replaced is merchandise: it goes on a **goods invoice (NF-e)**,
+  with ICMS, and **does not go on the NFS-e**. The service goes on the NFS-e. In the Simples
+  Nacional the two revenues are kept apart (commerce and service). The São Paulo state treasury
+  confirms it: a 14.01 service on an end user's good pays ISS, except for the parts used, which
+  are subject to ICMS.
+- **Calibration and testing (17.09) and technical assistance (14.02):** the item carries no
+  exception. The general rule (LC 116, art. 1º, § 2º) is that the listed services are not subject
+  to ICMS "ainda que sua prestação envolva fornecimento de mercadorias" (even when rendering them
+  involves supplying goods). What is **used up in the calibration** (gases, solutions, seals,
+  labels) is a cost of the service and is part of the price. A part **handed to the customer**
+  along with the calibration is something else: it is a sale, and goes on an NF-e.
+- **Shipping the customer's instrument:** a customer that is an ICMS taxpayer sends the instrument
+  with a shipment-for-repair invoice, and the laboratory returns it with a return invoice; it is
+  not a sale. The rules are each state's.
+
+In the system: **a billing document with a material line does not become an NFS-e**, and the
+screen explains. Bill the services without the material lines, or issue on the national emitter
+and link the note. The system issues no NF-e.
+
+- **What varies:** the ICMS rules belong to the state, not the municipality.
+- **What to confirm:** if the laboratory sells parts often, how to issue the NF-e and how to keep
+  the revenues apart in the Simples.
+- **Confidence: high** for 14.01; **medium** for the line between a supply and a part in the
+  others.
+
+## 4. Discount
+
+**A discount given on the document itself, depending on nothing, is unconditional and reduces the
+ISS base.** A discount that depends on a future event (paying by the due date, for example) is
+conditional: it reduces the amount receivable, but not the tax base.
+
+- The ISS base is the price of the service (LC 116, art. 7º). The national note has both fields
+  and computes: **tax base = service amount − unconditional discount − deductions**; **net amount =
+  service amount − unconditional discount − conditional discount − withholdings**.
+- In the Simples Nacional, gross revenue excludes "as vendas canceladas e os descontos
+  incondicionais concedidos" (LC 123, art. 3º, § 1º). A conditional discount does not leave the
+  revenue.
+- The STJ has ruled the same way: only an unconditional discount stays out of the ISS base.
+- The national system refuses an unconditional discount equal to or larger than the service amount
+  (rule E0431).
+
+In the system: **the discount of the billing document goes on the note as an unconditional
+discount.** Use the document discount only for discounts with no condition. An early-payment
+discount must not be entered there. A line with a negative amount is not issued, because adding it
+to the others would change the base without anyone having decided so.
+
+- **What to confirm:** whether the municipality's law sets any requirement of form for the
+  unconditional discount (being on the quote or the contract, for example). We did not research
+  municipal laws.
+- **Confidence: high** for the rule and for the note's computation.
+
+## 5. Which municipality the ISS belongs to when the service is done at the customer's site
+
+**The laboratory's municipality**, also when the calibration is done at the premises of a customer
+in another city.
+
+- The rule of LC 116, art. 3º, is the **place of the provider's establishment**. The exceptions are
+  its items I to XXV, and subitems 8.02, 14.01, 14.02 and 17.09 **are in none of them**.
+- The incidence table of the national system marks these codes only with "provider's
+  establishment". The issuer does not choose the municipality of incidence: it states the **place
+  where the service was rendered**, and the system computes the incidence from the code.
+- The STJ (Temas 354 and 355) decided that the municipality where the service is performed may
+  charge the ISS only if the provider has an **economic or professional unit** there (LC 116,
+  art. 4º). A technician who goes to the customer, calibrates and comes back is not a unit.
+
+**Careful:** a permanent presence at the customer (a fixed team, a room, equipment and service on
+site for months) can be seen as an establishment, and then the tax belongs to that municipality.
+
+In the system: when issuing, state **where the service was actually rendered**. That fills in the
+place of service on the note and does not change the municipality of the tax.
+
+- **What varies by municipality:** nothing in the rule; what varies is how hard some
+  municipalities push to charge out-of-town providers.
+- **Confidence: high.**
+
+## 6. Cancellation
+
+**The rules belong to the municipality of the note**, set as parameters in the national system:
+
+- a **maximum window**: if the municipality sets none, **730 days** apply;
+- a **maximum amount** for direct cancellation, if the municipality sets one;
+- whether a note **with no customer identified** may be canceled;
+- whether a note whose **tax was already paid** may be canceled (if not, error E0827).
+
+Outside those conditions the way is the **Solicitação de Análise Fiscal para Cancelamento**, which
+the city hall grants or denies. The city hall can also cancel on its own motion. A cancellation
+asks for a reason (error in issuing, service not rendered or other) and a justification of 15 to
+255 characters.
+
+A provider in the Simples Nacional **cannot change the customer, the competence date or the amount
+by substitution**: to correct one of those, the note is canceled and another one is issued.
+
+In the system: **Cancel note** sends the request; if the municipality does not allow it, the
+national system's answer is shown and nothing changes. A billing document with a standing note
+cannot be voided before that.
+
+- **What varies by municipality:** everything on the list above.
+- **What to confirm:** the window and the conditions of the laboratory's municipality.
+- **Confidence: high** for the mechanism.
+
+## 7. Gaps in the numbering
+
+**They are not a problem in the national system.**
+
+- The declaration (DPS) has a series and a number. The rule of the national system is that the
+  combination of municipality, CNPJ, series and number **must not repeat** (rule E0014). **There is
+  no sequence rule** in the layout, and no procedure to void unused numbers, as the NF-e has.
+- A refused declaration produced no document at all; its number is simply not used again.
+- The **number of the NFS-e** is given by the national system, and its own documentation warns
+  that it can have holes (a number reserved during a failure is dropped and never reused).
+
+In the system: every confirmed declaration spends a number, even if it is refused afterwards, and
+the number never comes back. Use a **series of this system alone**: the range 1 to 49999 is the
+one for applications; the national web emitter uses 70000 onwards.
+
+- **What varies by municipality:** a municipality that keeps its own system may have its own rule;
+  what this system issues goes straight to the national system.
+- **Confidence: medium.** The conclusion comes from the absence of a sequence rule; we found no
+  official text saying, in those words, that gaps in the DPS are accepted.
+
+## The tax reform
+
+The ISS does not end at once. The calendar of Constitutional Amendment 132/2023:
+
+| Year | What changes |
+| :-- | :-- |
+| 2026 | Test year: CBS at 0.9% and IBS at 0.1%, offset against PIS/Cofins. The IBS and CBS fields enter the note in stages |
+| 2027 | CBS in force; PIS and Cofins extinct. IBS at 0.1% |
+| 2029 to 2032 | ISS and ICMS reduced to 9/10, 8/10, 7/10 and 6/10 |
+| 2033 | ISS and ICMS extinct |
+
+For a laboratory in the Simples Nacional: the IBS and the CBS go into the single regime; the
+taxpayer may choose to pay them under the regular regime, so that the customer takes the full
+credit (Constitution, art. 146, § 2º and § 3º). It is a commercial and fiscal decision for 2027,
+with the accountant. The **NBS code** gains weight, because the IBS and the CBS are classified by
+it.
+
+Today this system issues for Simples Nacional providers and does not declare the IBS and CBS group
+yet.
+
+## What to take to the accountant
+
+1. The classification of each service (17.09 or 14.01 for calibration) and its effect on the
+   Simples annex.
+2. The municipal tax code, if the municipality requires one.
+3. Whether any customer in the municipality is liable to withhold the ISS, and the effective rate
+   of the month.
+4. How to issue the NF-e for parts and keep the revenues apart.
+5. Whether the discounts given are unconditional.
+6. The municipality's cancellation window.
+7. In 2027, whether it pays to settle IBS and CBS outside the Simples.
+
+## Sources
+
+The laws and court pages are in Portuguese.
+
+Laws and Constitution (Planalto):
+
+- [Lei Complementar 116/2003](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm): arts. 1º, 3º, 4º, 6º, 7º, 8º and 8º-A; list, subitems 3.01 (vetoed), 8.02, 14.01, 14.02 and 17.09.
+- [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): art. 3º, § 1º; art. 18, § 4º, V, § 5º-B, IX, § 5º-I, VI and VIII, § 5º-J; art. 21, § 4º.
+- [Emenda Constitucional 132/2023](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm): ADCT, arts. 125 to 129; Constitution, art. 146.
+- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm).
+
+Courts:
+
+- STF, [Súmula Vinculante 31](https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26&sumula=1286) (rental of movable goods).
+- STF, [Tema 1020, RE 1.167.509](https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=5563078&numeroProcesso=1167509&classeProcesso=RE&numeroTema=1020) (registration of out-of-town providers).
+- STJ, [Tema 355, REsp 1.060.210/SC](https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=355&cod_tema_final=355) (place of the provider's establishment).
+- STJ, [Jurisprudência em Teses nº 64](https://www.stj.jus.br/internet_docs/jurisprudencia/jurisprudenciaemteses/Jurisprud%C3%AAncia%20em%20teses%2064%20-%20Impostos%20Municipais%20II%20ISS.pdf): theses 1 (extensive reading of the list), 3 (economic or professional unit), 4 (mixed operations) and 12 (rental).
+
+National NFS-e system (gov.br/nfse):
+
+- [Current technical documentation](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (layout and rules of the DPS and the NFS-e, v1.02; rules E0014, E0031, E0431, E1295 and the incidence table) and Anexo B (national service list and NBS).
+- [Tax-reform documents](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc): Anexo VIII (correlation between service item, NBS and Simples activity).
+- [Frequently asked questions](https://www.gov.br/nfse/pt-br/perguntas-frequentes): questions 7.2, 7.4 and 7.9 (incidence and withholding), 9.2 to 9.4 (cancellation), 16.1 and 16.2 (rental), 18.1 and 18.5 (series and numbering), 20.2 and 20.3 (Simples Nacional).
+
+Other:
+
+- IBGE, CNAE 2.3, subclasses [7120-1/00](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/7120100) and [3312-1/02](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/3312102).
+- SEFAZ-SP, [Resposta à Consulta Tributária 21366/2020](https://www.legisweb.com.br/legislacao/?id=394845) (repair, calibration and verification; a copy in a legislation repository).
+
+What could not be confirmed in a primary source: a municipal ruling that names calibration; the
+case numbers of the STJ decisions on unconditional discounts (the rule is in the law and in the
+note's layout); an official text saying that gaps in the DPS numbering are accepted.

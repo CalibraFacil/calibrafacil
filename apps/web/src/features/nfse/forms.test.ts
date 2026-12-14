@@ -12,7 +12,9 @@ import {
   formatBps,
   importResultText,
   linkWarningText,
+  buildCloseHeldPayload,
   validateCancelForm,
+  validateCloseHeldReason,
   validateIssueForm,
   validateLinkForm,
 } from './forms'
@@ -147,6 +149,24 @@ describe('issue NFS-e form', () => {
       servicePlace: 'customer',
       competenceDate: TODAY,
     })
+  })
+})
+
+describe('close held NFS-e record form', () => {
+  it('asks for a reason of 15 to 500 characters and sends it trimmed', () => {
+    expect(validateCloseHeldReason('')).toBe(
+      'Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres',
+    )
+    expect(validateCloseHeldReason('   curto demais   ')).toBeDefined()
+    expect(validateCloseHeldReason('x'.repeat(501))).toBe(
+      'A explicação tem no máximo 500 caracteres',
+    )
+    expect(
+      validateCloseHeldReason('A série 1 era dividida com o emissor nacional.'),
+    ).toBeUndefined()
+    expect(
+      buildCloseHeldPayload('  A série 1 era dividida com o emissor.  '),
+    ).toEqual({ reason: 'A série 1 era dividida com o emissor.' })
   })
 })
 

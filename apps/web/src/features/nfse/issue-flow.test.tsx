@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   confirmIssue: vi.fn(),
   resendIssue: vi.fn(),
   cancelDocument: vi.fn(),
+  closeHeldDocument: vi.fn(),
   requestDanfse: vi.fn(),
 }))
 
@@ -73,6 +74,7 @@ function note(overrides: Record<string, unknown> = {}) {
     draft: draftFixture(),
     sendAttempts: 0,
     lastError: null,
+    heldNoteAccessKey: null,
     createdAt: '2026-12-10T18:00:00.000Z',
     ...overrides,
   }
@@ -237,6 +239,128 @@ describe('issuing an NFS-e', () => {
       }),
     )
     expect(await screen.findByText(/O ambiente da NFS-e mudou/)).toBeTruthy()
+  })
+
+  it('a record held by another issuer’s note can be closed with a reason, and only by someone who manages finance', async () => {
+    const FOREIGN = '3550308221122233300018100000000000122612000015A7K3'
+    const held = note({
+      id: 11,
+      status: 'SENT',
+      draft: null,
+      dpsNumber: 5,
+      lastError:
+        'A série 1 e o número 5 desta declaração já pertencem a outra NFS-e deste CNPJ. Esta nota NÃO foi emitida.',
+      heldNoteAccessKey: FOREIGN,
+    })
+    mocks.listDocuments.mockResolvedValue({ data: [held] })
+    mocks.closeHeldDocument.mockRejectedValueOnce(
+      new Error('A nota encontrada confere com esta declaração.'),
+    )
+    mocks.closeHeldDocument.mockResolvedValueOnce({
+      data: { ...held, status: 'REJECTED', heldNoteAccessKey: null },
+    })
+    renderSection()
+
+    const card = await screen.findByTestId('nfse-11')
+    expect(within(card).getByText(/NÃO foi emitida/)).toBeTruthy()
+    expect(
+      within(card).getByText(/encerrar o registro libera as linhas/),
+    ).toBeTruthy()
+    expect(within(card).queryByText(/nunca cria uma segunda nota/)).toBeNull()
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Encerrar registro' }),
+    )
+
+    expect(
+      await screen.findByText(/pertencem a uma NFS-e de outro emissor/),
+    ).toBeTruthy()
+    const submit = screen
+      .getAllByRole('button', { name: 'Encerrar registro' })
+      .at(-1)
+    if (!submit) throw new Error('no submit button')
+    fireEvent.click(submit)
+    expect(await screen.findByText(/com pelo menos 15 caracteres/)).toBeTruthy()
+    expect(mocks.closeHeldDocument).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Motivo/ }), {
+      target: { value: 'A série 1 era usada também pelo emissor nacional.' },
+    })
+    fireEvent.click(submit)
+    expect(
+      await screen.findByText('A nota encontrada confere com esta declaração.'),
+    ).toBeTruthy()
+    fireEvent.click(submit)
+    await waitFor(() =>
+      expect(mocks.closeHeldDocument).toHaveBeenLastCalledWith({
+        params: { id: 11 },
+        body: { reason: 'A série 1 era usada também pelo emissor nacional.' },
+      }),
+    )
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith(
+        'Registro encerrado; as linhas estão livres',
+      ),
+    )
+  })
+
+  it('a record that waits for any other reason, or a reader, gets no way to close it', async () => {
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        note({
+          id: 10,
+          status: 'SENT',
+          draft: null,
+          lastError: 'O sistema nacional está indisponível: HTTP 503',
+        }),
+      ],
+    })
+    renderSection()
+    const waiting = await screen.findByTestId('nfse-10')
+    expect(
+      within(waiting).queryByRole('button', { name: 'Encerrar registro' }),
+    ).toBeNull()
+    cleanup()
+
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        note({
+          id: 11,
+          status: 'SENT',
+          draft: null,
+          lastError: 'Esta nota NÃO foi emitida.',
+          heldNoteAccessKey:
+            '3550308221122233300018100000000000122612000015A7K3',
+        }),
+      ],
+    })
+    renderSection(false)
+    const held = await screen.findByTestId('nfse-11')
+    expect(
+      within(held).queryByRole('button', { name: 'Encerrar registro' }),
+    ).toBeNull()
+  })
+
+  it('a declaration closed by a person is not shown as a refusal of the national system', async () => {
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        note({
+          id: 12,
+          status: 'REJECTED',
+          draft: null,
+          rejections: [
+            { code: '', message: 'Registro encerrado por uma pessoa.' },
+          ],
+        }),
+      ],
+    })
+    renderSection()
+    const card = await screen.findByTestId('nfse-12')
+    expect(
+      within(card).getByText('A declaração foi encerrada sem nota'),
+    ).toBeTruthy()
+    expect(
+      within(card).queryByText('O sistema nacional recusou a declaração'),
+    ).toBeNull()
   })
 
   it('a draft can be discarded; a note that waits shows why and can be sent again', async () => {

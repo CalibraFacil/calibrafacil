@@ -6,6 +6,8 @@ import type {
 import {
   NFSE_CANCEL_TEXT_MAX,
   NFSE_CANCEL_TEXT_MIN,
+  NFSE_CLOSE_HELD_REASON_MAX,
+  NFSE_CLOSE_HELD_REASON_MIN,
   NFSE_ISS_RETENTION_LABELS,
   NFSE_PDF_UPLOAD_MAX_BYTES,
   NFSE_SERVICE_PLACE_LABELS,
@@ -15,6 +17,7 @@ import {
   lc116ItemOf,
   normalizeNfseAccessKey,
   type CancelNfseInput,
+  type CloseHeldNfseInput,
   type LinkNfseInput,
   type NfseCancelReason,
   type NfseDpsDraft,
@@ -175,6 +178,21 @@ export function buildCancelPayload(
 ): CancelNfseInput | null {
   if (form.reason === '') return null
   return { reason: form.reason, text: form.text.trim() }
+}
+
+export function validateCloseHeldReason(reason: string): string | undefined {
+  const length = reason.trim().length
+  if (length < NFSE_CLOSE_HELD_REASON_MIN) {
+    return t`Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres`
+  }
+  if (length > NFSE_CLOSE_HELD_REASON_MAX) {
+    return t`A explicação tem no máximo 500 caracteres`
+  }
+  return undefined
+}
+
+export function buildCloseHeldPayload(reason: string): CloseHeldNfseInput {
+  return { reason: reason.trim() }
 }
 
 function formatDay(day: string): string {

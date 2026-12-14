@@ -161,12 +161,19 @@ async function openUnitCredential(
   }
 }
 
-async function hold(session: OrgSession, id: number, reason: string) {
+async function hold(
+  session: OrgSession,
+  id: number,
+  reason: string,
+  heldNoteAccessKey: string | null = null,
+) {
   await session.query(
     `update nfse_document
-        set last_error = $3, updated_at = now()
+        set last_error = $3,
+            held_note_access_key = coalesce($4, held_note_access_key),
+            updated_at = now()
       where id = $1 and organization_id = $2 and status = 'SENT'`,
-    [id, session.organizationId, reason.slice(0, 2000)],
+    [id, session.organizationId, reason.slice(0, 2000), heldNoteAccessKey],
   );
 }
 
@@ -209,7 +216,7 @@ async function settleAuthorized(
   row: RecordRow,
   nfseXml: string,
   userId: string,
-): Promise<"settled" | { problem: string }> {
+): Promise<"settled" | { problem: string; heldNoteAccessKey?: string }> {
   const parsed = parseNfseXml(nfseXml);
   if (!parsed.ok) {
     return {
@@ -226,7 +233,8 @@ async function settleAuthorized(
   const mismatches = compareNoteWithDps(note, row.dps_xml ?? "");
   if (mismatches.length > 0) {
     return {
-      problem: `A série ${row.dps_series ?? "?"} e o número ${row.dps_number ?? "?"} desta declaração já pertencem a outra NFS-e deste CNPJ no sistema nacional (chave ${note.accessKey}), emitida por outro sistema: ela não confere com esta declaração (${mismatches.join(", ")}). Esta nota NÃO foi emitida e nada foi alterado. Em Configurações → NFS-e, escolha uma série usada só por este sistema; este registro continua aguardando uma decisão.`,
+      problem: `A série ${row.dps_series ?? "?"} e o número ${row.dps_number ?? "?"} desta declaração já pertencem a outra NFS-e deste CNPJ no sistema nacional (chave ${note.accessKey}), emitida por outro sistema: ela não confere com esta declaração (${mismatches.join(", ")}). Esta nota NÃO foi emitida e nada foi alterado. Em Configurações → NFS-e, escolha uma série usada só por este sistema; depois, o proprietário ou um administrador pode encerrar este registro para liberar as linhas.`,
+      heldNoteAccessKey: note.accessKey,
     };
   }
 
@@ -250,7 +258,8 @@ async function settleAuthorized(
                 service_amount_cents = coalesce($6, service_amount_cents),
                 net_amount_cents = coalesce($7, net_amount_cents),
                 iss_amount_cents = $8, xml_object_key = $9, xml_sha256 = $10,
-                verified_at = now(), last_error = null, updated_at = now()
+                verified_at = now(), last_error = null,
+                held_note_access_key = null, updated_at = now()
           where id = $1 and organization_id = $2 and status = 'SENT'`,
         [
           row.id,
@@ -411,7 +420,12 @@ export async function processNfseIssue(
         message.userId,
       );
       if (result !== "settled") {
-        await hold(session, row.id, result.problem);
+        await hold(
+          session,
+          row.id,
+          result.problem,
+          result.heldNoteAccessKey ?? null,
+        );
         return;
       }
       try {

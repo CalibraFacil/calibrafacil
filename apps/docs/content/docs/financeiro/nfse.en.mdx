@@ -26,6 +26,8 @@ Three rules hold on this whole page:
 ## What to decide with the accountant
 
 Take this list to the accountant before setting up. None of it has a default value in the system.
+The [fiscal guide for calibration laboratories](./nfse-guia-fiscal.mdx) says what the law and the
+national system state on each point, with the sources.
 
 | Decision | Where it goes |
 | :-- | :-- |
@@ -71,6 +73,20 @@ the national tax code, the municipal code and the NBS (when the municipality ask
 withholding rule.
 
 ![Tax codes of the services: one service with the code 14.01.01 and another without codes, marked as not invoiceable](./nfse-codigos.en.webp)
+
+In each service's window, **Suggestions for calibration laboratories** lists the most common
+classifications (calibration under subitem 17.09, maintenance under 14.01, training under 8.02),
+each with its source. **Use** only fills in the national code and the NBS on the form: nothing is
+saved without your confirmation, the withholding and the rate stay yours to decide, and no code
+comes filled in. They are suggestions, not tax advice; the [fiscal guide](./nfse-guia-fiscal.mdx)
+explains each one.
+
+![The tax-codes window of a service with the suggestions for calibration laboratories open: each suggestion with the national code, the NBS, the source and the Use button](./nfse-sugestoes.en.webp)
+
+With **ISS withheld by the customer**, the system does not prepare the note of a calibration,
+maintenance, technical-assistance or training service when the customer is in another
+municipality: the tax on these services belongs to the laboratory's municipality, and the national
+system would refuse the note.
 
 A service without a code **cannot be invoiced**. For lines typed by hand (with no catalog
 service), choose under **Service for lines with no catalog service** which service lends its
@@ -146,9 +162,25 @@ that gets no answer, leaves the note **Sent**, with the reason.
 If the national system returns, for the declaration's series and number, a note that **is not this
 declaration's** (another customer, another amount, another date), the series is being used by
 another issuer. The record stays **Sent** with that explanation and the data of the note found,
-and nothing is recorded as authorized: the note of this document **was not issued**. Choose in
-**Settings → NFS-e** a series used by this system alone and issue this service on the national
-emitter, linking the note here.
+and nothing is recorded as authorized: the note of this document **was not issued**.
+
+### Close a held record
+
+A record in that situation does not resolve by itself, and its lines stay held. To free them:
+
+1. In **Settings → NFS-e**, choose a series used by this system alone.
+2. On the document, **Close record**. Only the **owner** or an **administrator** can do it, and
+   the **reason** is mandatory (15 to 500 characters).
+
+![Close this record without a note: the key of the other issuer's note, what the system checks before closing and the reason field](./nfse-encerrar.en.webp)
+
+Before closing, the system **asks the national system again**. The record is closed only if the
+note found for that series and number is still **not** this declaration's. If it is this
+document's note, or if there is no note any more, nothing changes and the screen tells you to use
+**Send again**; if the national system does not answer, nothing changes.
+
+Once closed, the record shows as **Rejected**, with the reason, your name and the key of the note
+found in the history, and its lines can go into a note again: issue again, now in the new series.
 
 ![The NFS-e section of a document: an authorized note, with its access key and the buttons Download XML, Download DANFSe, Check in the national system and Cancel note](./nfse-documento.en.webp)
 

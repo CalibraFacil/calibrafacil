@@ -1,0 +1,326 @@
+---
+title: "NFS-e: guia fiscal para laboratórios de calibração"
+description: "O que a lei e o sistema nacional dizem sobre o código do serviço de calibração, a retenção do ISS, peças e materiais, descontos, o local do serviço, o cancelamento e a numeração, e o que cada laboratório precisa confirmar com o contador e com a prefeitura."
+---
+
+Este guia responde às perguntas fiscais que aparecem quando um laboratório de calibração configura
+a [NFS-e](./nfse.mdx): qual código usar, quando o cliente retém o ISS, onde entram as peças, como
+declarar um desconto, de qual município é o imposto num serviço feito no cliente, até quando dá
+para cancelar e se um salto na numeração é problema.
+
+<Aside type="caution">
+  **Isto não é orientação tributária.** É uma leitura das leis, das tabelas do sistema nacional da
+  NFS-e e de decisões dos tribunais, feita para um laboratório típico (acreditado na ISO/IEC 17025,
+  que calibra instrumentos de clientes no próprio laboratório e nas instalações do cliente). O
+  enquadramento de cada laboratório depende do contrato social, do município e do regime tributário.
+  Confirme cada ponto com o contador e, quando o guia disser, com a prefeitura. As fontes foram
+  consultadas em 14/12/2026.
+</Aside>
+
+Cada resposta traz a **base legal**, **o que varia por município** e um grau de **confiança**:
+
+- **Alta**: o texto da lei ou a regra do sistema nacional diz isso sem margem.
+- **Média**: a leitura mais defensável, mas nenhuma norma trata do caso pelo nome, ou há prática
+  diferente em parte dos municípios.
+- **Baixa**: indício, sem fonte primária que resolva.
+
+## Resumo
+
+| Pergunta | Resposta curta | Confiança |
+| :-- | :-- | :-- |
+| Código do serviço de calibração | Subitem **17.09** da LC 116, código nacional **17.09.01**, NBS **1.1404.42.00** (ou **1.1404.43.00** para grandezas elétricas) | Média |
+| Manutenção, ajuste e conserto | Subitem **14.01**, código **14.01.01**, NBS **1.2001.82.00** | Alta |
+| Treinamento | Subitem **8.02**, código **08.02.01**, NBS **1.2205.19.00** | Alta |
+| Locação de instrumentos | Sem ISS (Súmula Vinculante 31); código nacional **99.04.01**, que este sistema ainda não emite | Alta |
+| Retenção do ISS pelo cliente | Só quando o cliente fica no município do laboratório **e** a lei desse município o torna responsável | Alta |
+| Peças e materiais | Peças aplicadas num conserto (14.01): ICMS, em **NF-e**, fora da NFS-e. Insumos consumidos na calibração: parte do preço do serviço | Alta para o 14.01 |
+| Desconto do documento | Desconto **incondicionado**: reduz a base do ISS. Desconto que depende de pagamento em dia é **condicionado** e não reduz | Alta |
+| Local do serviço feito no cliente | O ISS continua devido ao **município do laboratório** | Alta |
+| Cancelamento | Regras de cada município; sem regra própria, 730 dias | Alta |
+| Saltos na numeração da DPS | Não são problema no sistema nacional | Média |
+
+## 1. Qual código usar
+
+A nota nacional pede três coisas para o serviço: o **subitem da lista da LC 116/2003**, o **código
+de tributação nacional** (`cTribNac`, seis dígitos: item, subitem e desdobro) e, com os campos de
+IBS e CBS, o **código NBS**.
+
+### Calibração de instrumentos
+
+**A lista da LC 116 não tem um item que nomeie calibração, aferição ou metrologia.** A lista
+nacional de serviços do sistema da NFS-e (Anexo B) também não. Há dois enquadramentos em uso:
+
+| | Subitem 17.09 | Subitem 14.01 |
+| :-- | :-- | :-- |
+| Texto | "Perícias, laudos, exames técnicos e análises técnicas." | "Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto, restauração, blindagem, manutenção e conservação de máquinas, veículos, aparelhos, equipamentos, motores, elevadores ou de qualquer objeto (exceto peças e partes empregadas, que ficam sujeitas ao ICMS)." |
+| Código nacional | 17.09.01 | 14.01.01 |
+| NBS | 1.1404.42.00 (análise e exames técnicos de propriedades físicas), 1.1404.43.00 (de sistemas elétricos e mecânicos) ou 1.1404.49.00 (outros) | 1.2001.82.00 (manutenção e reparação de instrumentos e equipamentos médico-hospitalares, odontológicos, óticos e de precisão) |
+| Simples Nacional | Atividade sujeita ao **fator R**: Anexo V, ou Anexo III quando a folha é 28% ou mais da receita (LC 123, art. 18, § 5º-I, VI e VIII, e § 5º-J) | **Anexo III** em qualquer caso (LC 123, art. 18, § 5º-B, IX: "serviços de instalação, de reparos e de manutenção em geral") |
+
+**O guia sugere o 17.09 para a calibração vendida como serviço próprio**, isto é, a comparação do
+instrumento com padrões e a entrega de um certificado com os resultados e a incerteza. Os motivos:
+
+- O resultado do serviço é um documento técnico com medições, que é o que "exames técnicos e
+  análises técnicas" descreve. A calibração não altera nem conserta o instrumento.
+- A classificação oficial de atividades (CNAE) põe "calibrações de instrumentos; serviços de",
+  "aferição de instrumentos de medidas" e "metrologia; serviços de" na subclasse **7120-1/00,
+  Testes e análises técnicas**, e não na de manutenção (3312-1/02). A CNAE não decide o ISS, mas
+  mostra como a administração pública descreve a atividade.
+- A tabela de correlação do sistema nacional (Anexo VIII) liga o 17.09 aos NBS 1.1404.4x, de
+  "análise e exames técnicos".
+
+**O 14.01 é defensável quando a calibração é parte de um serviço de manutenção ou ajuste**: quem
+conserta, ajusta e depois calibra presta, no conjunto, um serviço de "revisão, conserto e
+manutenção". A Secretaria da Fazenda de São Paulo, respondendo a uma empresa de manutenção de
+instrumentos de medida, tratou "conserto, calibração e aferição" em conjunto, à luz do 14.01
+(Resposta à Consulta 21366/2020). É uma resposta sobre ICMS, de um órgão estadual, mas mostra que a
+leitura existe.
+
+**Não encontramos decisão de município que trate de calibração pelo nome.** O STJ admite
+interpretação extensiva de cada item da lista para alcançar serviços congêneres (Tema 132), o que
+dá espaço às duas leituras.
+
+- **O que varia por município:** o enquadramento que a fiscalização local aceita; o **código de
+  tributação municipal** (`cTribMun`, três dígitos), que alguns municípios exigem; a alíquota do
+  ISS, entre 2% e 5% (LC 116, arts. 8º e 8º-A).
+- **O que confirmar:** com o contador, o enquadramento por serviço (calibração, manutenção) e o
+  efeito no Simples Nacional, que pode ser maior que o do próprio ISS: no 17.09 o anexo depende do
+  fator R; no 14.01 é sempre o Anexo III. Com a prefeitura, se houver dúvida, por consulta formal.
+- **Confiança: média.**
+
+### Serviços vizinhos
+
+| Serviço | Subitem | Código nacional | NBS | Confiança |
+| :-- | :-- | :-- | :-- | :-- |
+| Manutenção, ajuste e conserto de instrumentos | 14.01 | 14.01.01 | 1.2001.82.00 | Alta |
+| Assistência técnica (visita, diagnóstico, orientação) | 14.02 | 14.02.01 | 1.2001.82.00 | Média |
+| Ensaios, medições e laudos técnicos | 17.09 | 17.09.01 | 1.1404.4x | Alta |
+| Treinamento e cursos | 8.02 | 08.02.01 | 1.2205.19.00 | Alta |
+| Locação de instrumentos, sem operador | Sem ISS | 99.04.01 | 1.1101.90.00 | Alta |
+
+**Locação de instrumentos não é serviço para o ISS.** O item 3.01 da lista foi vetado, e a Súmula
+Vinculante 31 do STF diz que é inconstitucional o ISS sobre locação de bens móveis. Quando o
+contrato mistura locação e serviço, só a parte do serviço paga ISS, e o contrato precisa separar
+objeto e preço. Com a reforma tributária, a locação passou a ter documento fiscal para o IBS e a
+CBS: o sistema nacional criou o código **99.04.01** ("Locação de Bens Móveis"), com um grupo próprio
+no XML. **Este sistema ainda não emite esse código**: emita pelo emissor nacional e vincule a nota.
+
+No sistema, **Configurações → NFS-e → Códigos fiscais dos serviços** traz essas sugestões na janela
+de cada serviço, com a fonte. Usar uma sugestão só preenche o formulário; nada é salvo sem a sua
+confirmação, e nenhum código vem preenchido.
+
+## 2. Retenção do ISS pelo cliente
+
+**Para calibração, manutenção, assistência técnica e treinamento, o cliente só retém o ISS quando
+fica no mesmo município do laboratório e a lei desse município o torna responsável.**
+
+- A LC 116, art. 6º, deixa cada município atribuir a responsabilidade a terceiros **por lei**. O
+  § 2º, II, já torna responsável a pessoa jurídica tomadora de uma lista fechada de subitens (3.05,
+  7.02, 7.04, 7.05, 7.09, 7.10, 7.12, 7.16, 7.17, 7.19, 11.02, 17.05 e 17.10). **Os subitens 8.02,
+  14.01, 14.02 e 17.09 não estão nela.**
+- O imposto desses serviços é devido no município do laboratório (veja a pergunta 5). Um município
+  só pode mandar reter o imposto que é dele. Por isso o sistema nacional **recusa** a nota com ISS
+  retido pelo tomador quando o município de incidência não é o do tomador (regra **E0031**).
+- O STF decidiu que um município não pode exigir cadastro de prestador de fora nem mandar o tomador
+  reter o ISS por falta desse cadastro (Tema 1020, o "CPOM"). Se um cliente de outra cidade disser
+  que vai reter por esse motivo, o laboratório tem essa decisão a seu favor.
+
+**No Simples Nacional** (LC 123, art. 21, § 4º):
+
+- a retenção só cabe onde a LC 116 permite;
+- a alíquota retida é a **alíquota efetiva de ISS** a que o laboratório estava sujeito **no mês
+  anterior ao do serviço**, e ela **tem de constar na nota**;
+- no mês de início de atividade, retêm-se 2%, e a diferença se acerta depois em guia do município;
+- **se a nota não informar a alíquota, o tomador retém 5%**;
+- o valor retido e recolhido é definitivo: essa receita não paga ISS de novo no Simples;
+- o MEI e quem recolhe ISS em valor fixo não sofrem retenção.
+
+No sistema: a retenção é escolhida por serviço, junto com a alíquota. Com retenção, **atualize a
+alíquota todo mês** com a alíquota efetiva do mês anterior (o contador a tira da apuração do
+Simples). O sistema não deixa preparar a nota de um desses quatro códigos com retenção quando o
+cliente é de outro município, e diz por quê.
+
+- **O que varia por município:** quais tomadores a lei local torna responsáveis (em geral órgãos
+  públicos e grandes empresas do próprio município).
+- **O que confirmar:** a lei de substituição tributária do município do laboratório.
+- **Confiança: alta.** Retenções federais (IRRF, PIS/Cofins/CSLL, INSS) não foram pesquisadas; o
+  sistema não as declara.
+
+## 3. Peças e materiais
+
+**Depende do subitem, e o texto da lista decide.**
+
+- **Conserto e manutenção (14.01):** o próprio item diz "exceto peças e partes empregadas, que
+  ficam sujeitas ao ICMS". A peça trocada é mercadoria: vai em **nota de mercadoria (NF-e)**, com
+  ICMS, e **não entra na NFS-e**. O serviço vai na NFS-e. No Simples Nacional, as duas receitas são
+  segregadas (comércio e serviço). A Fazenda de São Paulo confirma: o serviço do 14.01 em bem de
+  usuário final paga ISS, "com exceção das partes e peças empregadas, que se sujeitam ao ICMS".
+- **Calibração e ensaios (17.09) e assistência técnica (14.02):** o item não traz exceção. A regra
+  geral (LC 116, art. 1º, § 2º) é que os serviços da lista não ficam sujeitos ao ICMS "ainda que
+  sua prestação envolva fornecimento de mercadorias". O que é **consumido na calibração** (gases,
+  soluções, lacres, etiquetas) é custo do serviço e compõe o preço. Uma peça **entregue ao cliente**
+  junto com a calibração é outra coisa: é uma venda, e vai em NF-e.
+- **Remessa do instrumento do cliente:** o cliente contribuinte do ICMS manda o instrumento com
+  nota de remessa para conserto, e o laboratório o devolve com nota de retorno; não é venda. As
+  regras são de cada Estado.
+
+No sistema: **um documento de cobrança com linha de material não vira NFS-e**, e a tela explica.
+Fature os serviços sem as linhas de material, ou emita pelo emissor nacional e vincule a nota. O
+sistema não emite NF-e.
+
+- **O que varia:** as regras de ICMS são do Estado, não do município.
+- **O que confirmar:** se o laboratório vende peças com frequência, como emitir a NF-e e como
+  segregar as receitas no Simples.
+- **Confiança: alta** para o 14.01; **média** para a fronteira entre insumo e peça nos outros.
+
+## 4. Desconto
+
+**O desconto dado no próprio documento, sem depender de nada, é incondicionado e reduz a base do
+ISS.** Um desconto que depende de um evento futuro (pagar até o vencimento, por exemplo) é
+condicionado: reduz o valor a receber, mas não a base do imposto.
+
+- A base do ISS é o preço do serviço (LC 116, art. 7º). A nota nacional tem os dois campos e
+  calcula: **base de cálculo = valor do serviço − desconto incondicionado − deduções**; **valor
+  líquido = valor do serviço − desconto incondicionado − desconto condicionado − retenções**.
+- No Simples Nacional, a receita bruta exclui "as vendas canceladas e os descontos incondicionais
+  concedidos" (LC 123, art. 3º, § 1º). Um desconto condicionado não sai da receita.
+- O STJ tem decidido no mesmo sentido: só o desconto incondicionado fica fora da base do ISS.
+- O sistema nacional recusa um desconto incondicionado igual ou maior que o valor do serviço
+  (regra E0431).
+
+No sistema: **o desconto do documento de cobrança vai na nota como desconto incondicionado.** Use
+o desconto do documento só para descontos sem condição. Um desconto por pagamento antecipado não
+deve ser lançado ali. Uma linha de valor negativo não é emitida, porque somá-la às outras mudaria a
+base sem que ninguém decidisse.
+
+- **O que confirmar:** se a lei do município faz alguma exigência de forma para o desconto
+  incondicionado (constar da proposta ou do contrato, por exemplo). Não pesquisamos leis municipais.
+- **Confiança: alta** para a regra e para o cálculo da nota.
+
+## 5. De qual município é o ISS no serviço feito no cliente
+
+**Do município do laboratório**, também quando a calibração é feita nas instalações do cliente em
+outra cidade.
+
+- A regra da LC 116, art. 3º, é o **local do estabelecimento prestador**. As exceções são os
+  incisos I a XXV, e os subitens 8.02, 14.01, 14.02 e 17.09 **não estão em nenhum**.
+- A tabela de incidência do sistema nacional marca esses códigos só com "estabelecimento do
+  prestador". O emissor não escolhe o município de incidência: informa o **local da prestação**, e
+  o sistema calcula a incidência pelo código.
+- O STJ (Temas 354 e 355) decidiu que o município onde o serviço é executado só pode cobrar o ISS
+  se houver ali uma **unidade econômica ou profissional** do prestador (LC 116, art. 4º). Um técnico
+  que vai ao cliente, calibra e volta não é uma unidade.
+
+**Cuidado:** uma presença permanente no cliente (equipe fixa, sala, equipamentos e atendimento no
+local por meses) pode ser vista como estabelecimento, e aí o imposto passa a ser daquele município.
+
+No sistema: ao emitir, informe **onde o serviço foi prestado de fato**. Isso preenche o local da
+prestação da nota e não muda o município do imposto.
+
+- **O que varia por município:** nada na regra; varia a insistência de alguns municípios em cobrar
+  de prestadores de fora.
+- **Confiança: alta.**
+
+## 6. Cancelamento
+
+**As regras são do município da nota**, parametrizadas no sistema nacional:
+
+- **prazo máximo**: se o município não definir, valem **730 dias**;
+- **valor máximo** para cancelamento direto, se o município definir;
+- se aceita cancelar nota **sem tomador identificado**;
+- se aceita cancelar nota com **imposto já recolhido** (se não, erro E0827).
+
+Fora dessas condições, o caminho é a **Solicitação de Análise Fiscal para Cancelamento**, que a
+prefeitura defere ou indefere. A prefeitura também pode cancelar de ofício. O cancelamento pede um
+motivo (erro na emissão, serviço não prestado ou outros) e uma justificativa de 15 a 255
+caracteres.
+
+Um prestador do Simples Nacional **não consegue trocar o tomador, a data de competência nem o valor
+por substituição**: para corrigir um desses, cancela-se a nota e emite-se outra.
+
+No sistema: **Cancelar nota** envia o pedido; se o município não permitir, a resposta do sistema
+nacional aparece e nada muda. Um documento de cobrança com nota válida não pode ser anulado antes.
+
+- **O que varia por município:** tudo o que está na lista acima.
+- **O que confirmar:** o prazo e as condições do município do laboratório.
+- **Confiança: alta** para o mecanismo.
+
+## 7. Saltos na numeração
+
+**Não são um problema no sistema nacional.**
+
+- A declaração (DPS) tem série e número. A regra do sistema nacional é que a combinação de
+  município, CNPJ, série e número **não se repita** (regra E0014). **Não há regra de sequência** no
+  leiaute, nem procedimento de inutilização de números, como existe na NF-e.
+- Uma declaração recusada não gerou documento nenhum; o número dela simplesmente não é usado de
+  novo.
+- O **número da NFS-e** é dado pelo sistema nacional, e a própria documentação avisa que ele pode
+  ter buracos (um número reservado numa falha é descartado e nunca reaproveitado).
+
+No sistema: cada declaração confirmada gasta um número, mesmo que seja recusada depois, e o número
+nunca volta. Use uma **série só deste sistema**: a faixa de 1 a 49999 é a dos aplicativos; o
+emissor nacional na web usa a 70000 em diante.
+
+- **O que varia por município:** um município que mantém sistema próprio pode ter regra própria; o
+  que este sistema emite vai direto ao sistema nacional.
+- **Confiança: média.** A conclusão vem da ausência de regra de sequência; não achamos texto oficial
+  que diga, com essas palavras, que saltos na DPS são aceitos.
+
+## A reforma tributária
+
+O ISS não acaba de uma vez. O calendário da Emenda Constitucional 132/2023:
+
+| Ano | O que muda |
+| :-- | :-- |
+| 2026 | Ano de teste: CBS a 0,9% e IBS a 0,1%, compensados com PIS/Cofins. Os campos de IBS e CBS entram na nota por etapas |
+| 2027 | CBS em vigor; PIS e Cofins extintos. IBS a 0,1% |
+| 2029 a 2032 | ISS e ICMS reduzidos a 9/10, 8/10, 7/10 e 6/10 |
+| 2033 | ISS e ICMS extintos |
+
+Para o laboratório do Simples Nacional: o IBS e a CBS entram no regime único; o optante pode escolher
+recolhê-los pelo regime regular, para que o cliente aproveite o crédito cheio (Constituição,
+art. 146, § 2º e § 3º). É uma decisão comercial e fiscal para 2027, com o contador. O **código NBS**
+ganha importância, porque é por ele que o IBS e a CBS são classificados.
+
+Este sistema emite hoje para optantes do Simples Nacional e ainda não declara o grupo de IBS e CBS.
+
+## O que levar ao contador
+
+1. O enquadramento de cada serviço (17.09 ou 14.01 para calibração) e o efeito no anexo do Simples.
+2. O código de tributação municipal, se o município exigir.
+3. Se algum cliente do município é responsável por reter o ISS, e a alíquota efetiva do mês.
+4. Como emitir a NF-e das peças e segregar as receitas.
+5. Se os descontos praticados são incondicionados.
+6. O prazo de cancelamento do município.
+7. Em 2027, se vale recolher IBS e CBS fora do Simples.
+
+## Fontes
+
+Leis e Constituição (Planalto):
+
+- [Lei Complementar 116/2003](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm): arts. 1º, 3º, 4º, 6º, 7º, 8º e 8º-A; lista, subitens 3.01 (vetado), 8.02, 14.01, 14.02 e 17.09.
+- [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): art. 3º, § 1º; art. 18, § 4º, V, § 5º-B, IX, § 5º-I, VI e VIII, § 5º-J; art. 21, § 4º.
+- [Emenda Constitucional 132/2023](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm): ADCT, arts. 125 a 129; Constituição, art. 146.
+- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm).
+
+Tribunais:
+
+- STF, [Súmula Vinculante 31](https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26&sumula=1286) (locação de bens móveis).
+- STF, [Tema 1020, RE 1.167.509](https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=5563078&numeroProcesso=1167509&classeProcesso=RE&numeroTema=1020) (cadastro de prestadores de outros municípios).
+- STJ, [Tema 355, REsp 1.060.210/SC](https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=355&cod_tema_final=355) (local do estabelecimento prestador).
+- STJ, [Jurisprudência em Teses nº 64](https://www.stj.jus.br/internet_docs/jurisprudencia/jurisprudenciaemteses/Jurisprud%C3%AAncia%20em%20teses%2064%20-%20Impostos%20Municipais%20II%20ISS.pdf): teses 1 (interpretação extensiva da lista), 3 (unidade econômica ou profissional), 4 (operações mistas) e 12 (locação).
+
+Sistema nacional da NFS-e (gov.br/nfse):
+
+- [Documentação técnica atual](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (leiaute e regras da DPS e da NFS-e, v1.02; regras E0014, E0031, E0431, E1295 e a tabela de incidência) e Anexo B (lista de serviço nacional e NBS).
+- [Documentos da reforma tributária](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc): Anexo VIII (correlação entre item de serviço, NBS e atividade do Simples).
+- [Perguntas frequentes](https://www.gov.br/nfse/pt-br/perguntas-frequentes): perguntas 7.2, 7.4 e 7.9 (incidência e retenção), 9.2 a 9.4 (cancelamento), 16.1 e 16.2 (locação), 18.1 e 18.5 (séries e numeração), 20.2 e 20.3 (Simples Nacional).
+
+Outras:
+
+- IBGE, CNAE 2.3, subclasses [7120-1/00](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/7120100) e [3312-1/02](https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/3312102).
+- SEFAZ-SP, [Resposta à Consulta Tributária 21366/2020](https://www.legisweb.com.br/legislacao/?id=394845) (conserto, calibração e aferição; reprodução em repositório de legislação).
+
+O que não foi possível confirmar em fonte primária: uma decisão municipal que nomeie calibração; o
+número dos acórdãos do STJ sobre desconto incondicionado (a regra está na lei e no leiaute da nota);
+um texto oficial que diga que saltos na numeração da DPS são aceitos.

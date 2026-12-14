@@ -590,3 +590,21 @@ export const CancelNfseInputSchema = z.object({
     ),
 });
 export type CancelNfseInput = z.infer<typeof CancelNfseInputSchema>;
+
+export const NFSE_CLOSE_HELD_REASON_MIN = 15;
+export const NFSE_CLOSE_HELD_REASON_MAX = 500;
+
+export const CloseHeldNfseInputSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(
+      NFSE_CLOSE_HELD_REASON_MIN,
+      "Explique por que o registro está sendo encerrado com pelo menos 15 caracteres",
+    )
+    .max(
+      NFSE_CLOSE_HELD_REASON_MAX,
+      "A explicação do encerramento tem no máximo 500 caracteres",
+    ),
+});
+export type CloseHeldNfseInput = z.infer<typeof CloseHeldNfseInputSchema>;

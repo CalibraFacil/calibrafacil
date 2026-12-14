@@ -32398,7 +32398,6 @@ msgstr "Vincular nota"
 msgid "XML da NFS-e"
 msgstr "XML de la NFS-e"
 
-
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Como a unidade se identifica perante o município em cada nota."
 msgstr "Cómo se identifica la sucursal ante el municipio en cada nota."
@@ -32410,3 +32409,149 @@ msgstr "Cambiar a producción"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
 msgstr "Solo los propietarios y los administradores cambian los datos fiscales. Usted puede consultar lo que está configurado."
+
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "{nationalCode} · NBS {nbsCode}"
+msgstr "{nationalCode} · NBS {nbsCode}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A declaração foi encerrada sem nota"
+msgstr "La declaración se cerró sin nota"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A explicação tem no máximo 500 caracteres"
+msgstr "La explicación tiene como máximo 500 caracteres"
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "A série e o número desta declaração pertencem a uma NFS-e de outro emissor (chave {foreignKey}). A nota deste documento não foi emitida."
+msgstr "La serie y el número de esta declaración pertenecen a una NFS-e de otro emisor (clave {foreignKey}). La nota de este documento no fue emitida."
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Antes de encerrar, o sistema consulta de novo o sistema nacional. O registro só é encerrado se a nota encontrada continuar não sendo a desta declaração; se for a nota deste documento, ou se não houver mais nota, nada muda e a tela diz o que fazer."
+msgstr "Antes de cerrar, el sistema consulta de nuevo el sistema nacional. El registro solo se cierra si la nota encontrada sigue sin ser la de esta declaración; si es la nota de este documento, o si ya no hay ninguna nota, nada cambia y la pantalla indica qué hacer."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Assistência técnica"
+msgstr "Asistencia técnica"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Calibração de instrumentos com certificado (massa, temperatura, pressão, dimensional e outras grandezas físicas)"
+msgstr "Calibración de instrumentos con certificado (masa, temperatura, presión, dimensional y otras magnitudes físicas)"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Calibração de instrumentos de grandezas elétricas"
+msgstr "Calibración de instrumentos de magnitudes eléctricas"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "De 1 a 49999, a faixa de emissão por aplicativo. Use uma série que nenhum outro emissor do laboratório usa."
+msgstr "De 1 a 49999, el rango de emisión por aplicación. Use una serie que ningún otro emisor del laboratorio use."
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
+msgstr "De 15 a 500 caracteres. Queda en el historial, con su nombre y la clave de la nota encontrada."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota. Com retenção pelo tomador, informe a alíquota efetiva de ISS do mês anterior ao do serviço (LC 123, art. 21, § 4º) e atualize-a todo mês: sem ela na nota, o tomador retém 5%."
+msgstr "En blanco para el optante del Simples Nacional que calcula el ISS dentro del régimen: la nota no indica la alícuota. Con retención por el cliente, informe la alícuota efectiva de ISS del mes anterior al del servicio (LC 123, art. 21, § 4º) y actualícela cada mes: sin ella en la nota, el cliente retiene el 5%."
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Encerrar este registro sem nota"
+msgstr "Cerrar este registro sin nota"
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+msgid "Encerrar libera as linhas do documento para uma nova nota. Faça isso depois de escolher, em Configurações → NFS-e, uma série usada só por este sistema."
+msgstr "Cerrar libera las líneas del documento para una nueva nota. Hágalo después de elegir, en Configuración → NFS-e, una serie usada solo por este sistema."
+
+#: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Encerrar registro"
+msgstr "Cerrar registro"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Ensaios, medições e laudos técnicos"
+msgstr "Ensayos, mediciones e informes técnicos"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo consulta o sistema nacional outra vez; encerrar o registro libera as linhas, e só o proprietário ou um administrador pode fazer isso."
+msgstr "Enviar de nuevo consulta otra vez el sistema nacional; cerrar el registro libera las líneas, y solo el propietario o un administrador puede hacerlo."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres"
+msgstr "Explique por qué se cierra el registro, con al menos 15 caracteres"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Fonte:"
+msgstr "Fuente:"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Informe o local real. É o município do local da prestação na nota; onde o ISS é devido, o sistema nacional calcula pelo código do serviço (para calibração e manutenção, o município do laboratório)."
+msgstr "Informe el lugar real. Es el municipio del lugar de la prestación en la nota; dónde se debe el ISS lo calcula el sistema nacional por el código del servicio (para calibración y mantenimiento, el municipio del laboratorio)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 14.01 (revisão, conserto, manutenção e conservação de aparelhos e equipamentos). As peças e partes empregadas ficam sujeitas ao ICMS e vão em NF-e, fora da NFS-e. NBS 1.2001.82.00 (manutenção e reparação de instrumentos de precisão)."
+msgstr "LC 116, subítem 14.01 (revisión, reparación, mantenimiento y conservación de aparatos y equipos). Las piezas y partes empleadas quedan sujetas al ICMS y van en NF-e, fuera de la NFS-e. NBS 1.2001.82.00 (mantenimiento y reparación de instrumentos de precisión)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 14.02 (assistência técnica)."
+msgstr "LC 116, subítem 14.02 (asistencia técnica)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09 (perícias, laudos, exames técnicos e análises técnicas). A lista não nomeia calibração; a CNAE 7120-1/00 (testes e análises técnicas) inclui os serviços de calibração de instrumentos. Há municípios que tratam calibração como 14.01: confirme."
+msgstr "LC 116, subítem 17.09 (peritajes, informes, exámenes técnicos y análisis técnicos). La lista no nombra la calibración; la CNAE 7120-1/00 (ensayos y análisis técnicos) incluye los servicios de calibración de instrumentos. Hay municipios que tratan la calibración como 14.01: confirme."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09. NBS 1.1404.43.00 (análise e exames técnicos de sistemas elétricos e mecânicos), na tabela de correlação do sistema nacional."
+msgstr "LC 116, subítem 17.09. NBS 1.1404.43.00 (análisis y exámenes técnicos de sistemas eléctricos y mecánicos), en la tabla de correlación del sistema nacional."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 17.09. NBS 1.1404.49.00 (análise e exames técnicos não classificados em outras posições)."
+msgstr "LC 116, subítem 17.09. NBS 1.1404.49.00 (análisis y exámenes técnicos no clasificados en otras posiciones)."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "LC 116, subitem 8.02 (instrução, treinamento e avaliação de conhecimentos). NBS 1.2205.19.00 (outros serviços de educação, inclusive treinamento)."
+msgstr "LC 116, subítem 8.02 (instrucción, capacitación y evaluación de conocimientos). NBS 1.2205.19.00 (otros servicios de educación, incluida la capacitación)."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Ler o guia fiscal"
+msgstr "Leer la guía fiscal"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Locação de instrumentos não tem ISS (Súmula Vinculante 31) e usa um código próprio (99.04.01), que este sistema ainda não emite: emita pelo emissor nacional e vincule a nota."
+msgstr "El alquiler de instrumentos no tiene ISS (Súmula Vinculante 31) y usa un código propio (99.04.01), que este sistema aún no emite: emita por el emisor nacional y vincule la nota."
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Manutenção, ajuste e conserto de instrumentos"
+msgstr "Mantenimiento, ajuste y reparación de instrumentos"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Não pode voltar dentro da mesma série. Saltos não são problema: uma declaração recusada gasta o seu número, e o sistema nacional só exige que a identificação não se repita."
+msgstr "No puede retroceder dentro de la misma serie. Los saltos no son un problema: una declaración rechazada gasta su número, y el sistema nacional solo exige que la identificación no se repita."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento."
+msgstr "El descuento del documento va en la nota como descuento incondicionado, que reduce la base de cálculo del ISS. Un descuento que depende de algo futuro, como el pago puntual, es condicionado y no debe registrarse como descuento del documento."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Para calibração, manutenção, assistência técnica e treinamento o ISS é devido no município do laboratório, também quando o serviço é feito no cliente. O tomador só retém quando fica nesse mesmo município e a lei municipal o torna responsável; fora disso o sistema nacional recusa a nota (regra E0031)."
+msgstr "Para calibración, mantenimiento, asistencia técnica y capacitación el ISS se debe en el municipio del laboratorio, también cuando el servicio se hace en el cliente. El cliente solo retiene cuando está en ese mismo municipio y la ley municipal lo hace responsable; fuera de eso el sistema nacional rechaza la nota (regla E0031)."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Preencha com os códigos confirmados pelo contador do laboratório para este serviço neste município. Nenhum código vem preenchido, e o sistema não confere a classificação."
+msgstr "Complete con los códigos confirmados por el contador del laboratorio para este servicio en este municipio. Ningún código viene completado, y el sistema no comprueba la clasificación."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Registro encerrado; as linhas estão livres"
+msgstr "Registro cerrado; las líneas están libres"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional e o NBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
+msgstr "Son los encuadres más comunes, cada uno con su fuente. Usar una sugerencia solo completa el código nacional y el NBS en este formulario: revíselos con el contador y con el municipio antes de guardar. No es asesoría tributaria."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sugestões para laboratórios de calibração"
+msgstr "Sugerencias para laboratorios de calibración"
+
+#: apps/web/src/features/settings/nfse/code-suggestions.ts
+msgid "Treinamento e cursos"
+msgstr "Capacitación y cursos"
