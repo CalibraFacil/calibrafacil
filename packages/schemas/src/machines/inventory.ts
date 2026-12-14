@@ -30,10 +30,18 @@ export const ASSET_STATUSES = [
 export type AssetStatus = (typeof ASSET_STATUSES)[number];
 
 export const ASSET_STATUS = defineStatusVocabulary(ASSET_STATUSES, {
-  ACTIVE: { label: uiText("Ativo"), tone: "ok" },
-  INACTIVE: { label: uiText("Inativo"), tone: "neutral" },
-  MAINTENANCE: { label: uiText("Em manutenção"), tone: "warning" },
-  SCRAPPED: { label: uiText("Descartado"), tone: "critical" },
+  ACTIVE: { label: uiText("Ativo"), tone: "ok", glyph: "steady" },
+  INACTIVE: { label: uiText("Inativo"), tone: "neutral", glyph: "open" },
+  MAINTENANCE: {
+    label: uiText("Em manutenção"),
+    tone: "warning",
+    glyph: "paused",
+  },
+  SCRAPPED: {
+    label: uiText("Descartado"),
+    tone: "critical",
+    glyph: "canceled",
+  },
 });
 
 export const ASSET_MACHINE = defineStateMachine({
@@ -58,10 +66,18 @@ export type ReferenceStandardStatus =
 export const REFERENCE_STANDARD_STATUS = defineStatusVocabulary(
   REFERENCE_STANDARD_STATUSES,
   {
-    ACTIVE: { label: uiText("Ativo"), tone: "ok" },
-    INACTIVE: { label: uiText("Inativo"), tone: "neutral" },
-    OUT_OF_TOLERANCE: { label: uiText("Fora de tolerância"), tone: "critical" },
-    SENT_FOR_CALIBRATION: { label: uiText("Em calibração"), tone: "warning" },
+    ACTIVE: { label: uiText("Ativo"), tone: "ok", glyph: "steady" },
+    INACTIVE: { label: uiText("Inativo"), tone: "neutral", glyph: "open" },
+    OUT_OF_TOLERANCE: {
+      label: uiText("Fora de tolerância"),
+      tone: "critical",
+      glyph: "failed",
+    },
+    SENT_FOR_CALIBRATION: {
+      label: uiText("Em calibração"),
+      tone: "warning",
+      glyph: "waiting",
+    },
   },
 );
 

@@ -1,3 +1,5 @@
+import { translateUiText } from "./ui-text.js";
+
 export type SignalTone = "ok" | "critical" | "warning" | "info" | "neutral";
 
 export const SIGNAL_TONES = [
@@ -8,11 +10,39 @@ export const SIGNAL_TONES = [
   "neutral",
 ] as const satisfies readonly SignalTone[];
 
-import { translateUiText } from "./ui-text.js";
+export const STATUS_GLYPHS = [
+  "planned",
+  "open",
+  "progress",
+  "review",
+  "waiting",
+  "steady",
+  "paused",
+  "done",
+  "returned",
+  "refused",
+  "canceled",
+  "failed",
+] as const;
+
+export type StatusGlyph = (typeof STATUS_GLYPHS)[number];
+
+const GLYPH_BY_TONE: Record<SignalTone, StatusGlyph> = {
+  ok: "done",
+  critical: "failed",
+  warning: "review",
+  info: "progress",
+  neutral: "planned",
+};
+
+export function defaultGlyphForTone(tone: SignalTone): StatusGlyph {
+  return GLYPH_BY_TONE[tone];
+}
 
 export type StatusPresentation = {
   label: string;
   tone: SignalTone;
+  glyph?: StatusGlyph;
   labelContext?: string;
 };
 
@@ -21,6 +51,7 @@ export type StatusVocabulary<S extends string> = {
   readonly presentation: Readonly<Record<S, StatusPresentation>>;
   label(state: S): string;
   tone(state: S): SignalTone;
+  glyph(state: S): StatusGlyph;
   parse(value: unknown): S | null;
   is(value: unknown): value is S;
   require(value: unknown): S;
@@ -42,6 +73,9 @@ export function defineStatusVocabulary<S extends string>(
         presentation[state].labelContext,
       ),
     tone: (state) => presentation[state].tone,
+    glyph: (state) =>
+      presentation[state].glyph ??
+      defaultGlyphForTone(presentation[state].tone),
     parse: (value) => (is(value) ? value : null),
     require: (value) => {
       if (is(value)) return value;

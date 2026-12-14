@@ -4,7 +4,7 @@ import { defineStatusVocabulary } from "./status-vocabulary";
 
 const vocabulary = defineStatusVocabulary(["OPEN", "CLOSED"] as const, {
   OPEN: { label: "Aberta", tone: "info" },
-  CLOSED: { label: "Fechada", tone: "neutral" },
+  CLOSED: { label: "Fechada", tone: "neutral", glyph: "done" },
 });
 
 describe("defineStatusVocabulary", () => {
@@ -27,5 +27,10 @@ describe("defineStatusVocabulary", () => {
       { value: "OPEN", label: "Aberta" },
       { value: "CLOSED", label: "Fechada" },
     ]);
+  });
+
+  it("gives each state its declared glyph, else the tone's default", () => {
+    expect(vocabulary.glyph("CLOSED")).toBe("done");
+    expect(vocabulary.glyph("OPEN")).toBe("progress");
   });
 });

@@ -16,11 +16,23 @@ export type CorrectiveActionStatus =
 export const CORRECTIVE_ACTION_STATUS = defineStatusVocabulary(
   CORRECTIVE_ACTION_STATUSES,
   {
-    OPEN: { label: uiText("Aberta"), tone: "critical" },
-    INVESTIGATION: { label: uiText("Em investigação"), tone: "warning" },
-    IMPLEMENTATION: { label: uiText("Implementação"), tone: "info" },
-    VERIFICATION: { label: uiText("Verificação"), tone: "info" },
-    CLOSED: { label: uiText("Fechada"), tone: "ok" },
+    OPEN: { label: uiText("Aberta"), tone: "critical", glyph: "open" },
+    INVESTIGATION: {
+      label: uiText("Em investigação"),
+      tone: "warning",
+      glyph: "progress",
+    },
+    IMPLEMENTATION: {
+      label: uiText("Implementação"),
+      tone: "info",
+      glyph: "progress",
+    },
+    VERIFICATION: {
+      label: uiText("Verificação"),
+      tone: "info",
+      glyph: "review",
+    },
+    CLOSED: { label: uiText("Fechada"), tone: "ok", glyph: "done" },
   },
 );
 
@@ -72,9 +84,13 @@ export type NonConformanceStatus = (typeof NON_CONFORMANCE_STATUSES)[number];
 export const NON_CONFORMANCE_STATUS = defineStatusVocabulary(
   NON_CONFORMANCE_STATUSES,
   {
-    open: { label: uiText("Aberta"), tone: "critical" },
-    under_review: { label: uiText("Em análise"), tone: "warning" },
-    resolved: { label: uiText("Resolvida"), tone: "ok" },
+    open: { label: uiText("Aberta"), tone: "critical", glyph: "open" },
+    under_review: {
+      label: uiText("Em análise"),
+      tone: "warning",
+      glyph: "review",
+    },
+    resolved: { label: uiText("Resolvida"), tone: "ok", glyph: "done" },
   },
 );
 

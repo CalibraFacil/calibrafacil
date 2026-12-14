@@ -1,4 +1,7 @@
-import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
+import type {
+  SignalTone,
+  StatusGlyph as StatusGlyphKind,
+} from "@calibra-facil/shared/status-vocabulary";
 import {
   type ComponentProps,
   createContext,
@@ -12,10 +15,13 @@ import {
 import { STATUS_TONE } from "../lib/status-tone";
 import { cn } from "../lib/utils";
 import { Badge } from "./badge";
+import { StatusGlyph } from "./status-glyph";
 import { Tooltip, TooltipPopup, TooltipPrimitive } from "./tooltip";
 
 type StatusBadgeProps = ComponentProps<typeof Badge> & {
   tone: SignalTone;
+  glyph?: StatusGlyphKind;
+  appearance?: "pill" | "plain";
   dot?: boolean;
   description?: ReactNode;
   descriptionLabel?: ReactNode;
@@ -31,6 +37,8 @@ function StatusBadgeFocusable({ children }: { children: ReactNode }) {
 
 function StatusBadge({
   tone,
+  glyph,
+  appearance = "pill",
   dot = true,
   description,
   descriptionLabel,
@@ -45,32 +53,50 @@ function StatusBadge({
   const hasDescription =
     description !== undefined && description !== null && description !== "";
 
-  const badge = (
-    <Badge
-      data-tone={tone}
-      className={cn("gap-1.5", STATUS_TONE[tone].surface, className)}
-      {...(hasDescription
-        ? {
-            "aria-describedby": descriptionId,
-            "data-has-description": "",
-            ...(focusable ? { tabIndex: 0 } : {}),
-          }
-        : {})}
-      {...props}
-    >
-      {dot ? (
-        <span
-          aria-hidden
-          data-slot="status-badge-dot"
-          className={cn(
-            "size-1.5 shrink-0 rounded-full",
-            STATUS_TONE[tone].dot,
-          )}
-        />
-      ) : null}
-      {children}
-    </Badge>
-  );
+  const marker = glyph ? (
+    <StatusGlyph glyph={glyph} tone={tone} />
+  ) : dot ? (
+    <span
+      aria-hidden
+      data-slot="status-badge-dot"
+      className={cn("size-1.5 shrink-0 rounded-full", STATUS_TONE[tone].dot)}
+    />
+  ) : null;
+
+  const describedProps = hasDescription
+    ? {
+        "aria-describedby": descriptionId,
+        "data-has-description": "",
+        ...(focusable ? { tabIndex: 0 } : {}),
+      }
+    : {};
+
+  const badge =
+    appearance === "plain" ? (
+      <span
+        data-slot="status-label"
+        data-tone={tone}
+        className={cn(
+          "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-foreground text-sm",
+          className,
+        )}
+        {...describedProps}
+        {...props}
+      >
+        {marker}
+        {children}
+      </span>
+    ) : (
+      <Badge
+        data-tone={tone}
+        className={cn("gap-1.5", STATUS_TONE[tone].surface, className)}
+        {...describedProps}
+        {...props}
+      >
+        {marker}
+        {children}
+      </Badge>
+    );
 
   if (!hasDescription) return badge;
 
@@ -109,5 +135,9 @@ function StatusBadge({
   );
 }
 
-export { StatusBadge, StatusBadgeFocusable };
+function StatusLabel(props: Omit<StatusBadgeProps, "appearance">) {
+  return <StatusBadge appearance="plain" {...props} />;
+}
+
+export { StatusBadge, StatusBadgeFocusable, StatusLabel };
 export type { StatusBadgeProps };
