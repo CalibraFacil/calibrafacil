@@ -27,9 +27,9 @@ const loaders: Record<
   () => Promise<{ default: ComponentType<CreateDialogProps> }>
 > = {
   'service-order': () =>
-    import(
-      '@/features/service-orders/create-dialog/service-order-create-dialog'
-    ).then((module) => ({ default: module.ServiceOrderCreateDialog })),
+    import('@/features/service-orders/create-dialog/service-order-create-dialog').then(
+      (module) => ({ default: module.ServiceOrderCreateDialog }),
+    ),
   request: () =>
     import('@/features/requests/create-dialog/request-create-dialog').then(
       (module) => ({ default: module.RequestCreateDialog }),
