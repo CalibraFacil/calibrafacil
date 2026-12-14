@@ -31,7 +31,10 @@ import {
   RefetchErrorAlert,
 } from "@/components/query-error-alert";
 import { StatusPill } from "@/components/status-pill";
-import { Timeline, type TimelineItem } from "@/components/timeline";
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from "@calibra-facil/ui/record-timeline";
 import { isPortalNotFound } from "@/lib/api-fetch";
 import { isMidJobQuote } from "@/lib/status-labels";
 import {
@@ -271,17 +274,14 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
     { label: t`Marca de Reparo`, value: order.inmetroRepairMarkNumber },
   ].filter((seal) => seal.value?.trim());
 
-  const activity: Array<TimelineItem> = [...(order.events ?? [])]
+  const activity: Array<TimelineEvent> = (order.events ?? [])
     .filter((event) => EVENT_LABEL[event.eventType])
-    .sort(
-      (a, b) =>
-        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id,
-    )
     .map((event) => ({
+      id: String(event.id),
       title: i18n._(EVENT_LABEL[event.eventType]),
-      meta: formatInstant(event.createdAt, "date-time-medium"),
-      tone: "neutral",
-      state: "done",
+      at: event.createdAt,
+      timeLabel: formatInstant(event.createdAt, "date-time-medium"),
+      type: "status",
     }));
 
   const hasDocuments =
@@ -519,7 +519,11 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
 
           {activity.length > 0 ? (
             <Section title={t`Atividade`}>
-              <Timeline items={activity} />
+              <RecordTimeline
+                label={t`Atividade`}
+                title={null}
+                entries={activity}
+              />
             </Section>
           ) : null}
         </div>

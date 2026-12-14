@@ -11,7 +11,10 @@ import { Button } from "@calibra-facil/ui/button";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { formatInstant } from "@calibra-facil/shared/format";
 
-import { Timeline, type TimelineItem } from "@/components/timeline";
+import {
+  RecordTimeline,
+  type TimelineEvent,
+} from "@calibra-facil/ui/record-timeline";
 import {
   CopyVerificationLinkButton,
   DownloadCertificateButton,
@@ -67,7 +70,7 @@ function EventLink({
   }
 }
 
-function toTimelineItem(event: InstrumentEvent): TimelineItem {
+function toTimelineItem(event: InstrumentEvent): TimelineEvent {
   const code = event.code ? (
     event.link ? (
       <EventLink link={event.link}>{event.code}</EventLink>
@@ -78,10 +81,13 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
     )
   ) : null;
   const certificate = event.certificate;
+  const Icon = KIND_ICON[event.kind];
   return {
-    state: "done",
+    id: event.id,
+    at: event.at,
+    timeLabel: formatInstant(event.at, "date-medium"),
     tone: event.tone,
-    icon: KIND_ICON[event.kind],
+    icon: <Icon />,
     title: (
       <>
         {event.title}
@@ -89,9 +95,6 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
       </>
     ),
     meta: (
-      <time dateTime={event.at}>{formatInstant(event.at, "date-medium")}</time>
-    ),
-    description: (
       <span className="flex flex-col gap-1.5">
         <span>
           <span className="text-foreground">
@@ -162,7 +165,11 @@ export function InstrumentTimelineSection({
       ) : null}
 
       {events.length > 0 ? (
-        <Timeline label={t`Linha do tempo do instrumento`} items={events} />
+        <RecordTimeline
+          label={t`Linha do tempo do instrumento`}
+          title={null}
+          entries={events}
+        />
       ) : timeline.isLoading ? null : (
         <p className="py-3 text-muted-foreground text-sm">
           {asset.inLab
