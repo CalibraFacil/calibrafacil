@@ -17,7 +17,9 @@ import type {
   NfseDocumentStatus,
   NfseDpsDraft,
   NfseEnvironment,
+  NfseIbsCbsSimplesRegime,
   NfseIssRetention,
+  NfseSimplesActivity,
   NfseSimplesOption,
   NfseSimplesTaxRegime,
   NfseSpecialTaxRegime,
@@ -46,6 +48,9 @@ export const nfseFiscalProfile = pgTable(
     municipalityCode: text("municipality_code").notNull(),
     simplesOption: text("simples_option").$type<NfseSimplesOption>().notNull(),
     simplesTaxRegime: text("simples_tax_regime").$type<NfseSimplesTaxRegime>(),
+    ibsCbsSimplesRegime: text(
+      "ibs_cbs_simples_regime",
+    ).$type<NfseIbsCbsSimplesRegime>(),
     specialTaxRegime: text("special_tax_regime")
       .$type<NfseSpecialTaxRegime>()
       .default("none")
@@ -112,6 +117,13 @@ export const serviceFiscalCode = pgTable(
     nbsCode: text("nbs_code"),
     issRateBps: integer("iss_rate_bps"),
     issRetention: text("iss_retention").$type<NfseIssRetention>().notNull(),
+    simplesActivityCode: text(
+      "simples_activity_code",
+    ).$type<NfseSimplesActivity>(),
+    ibsCbsOperationAtLab: text("ibs_cbs_operation_at_lab"),
+    ibsCbsOperationOnSite: text("ibs_cbs_operation_on_site"),
+    ibsCbsCst: text("ibs_cbs_cst"),
+    ibsCbsClassCode: text("ibs_cbs_class_code"),
     updatedBy: text("updated_by")
       .notNull()
       .references(() => user.id),
