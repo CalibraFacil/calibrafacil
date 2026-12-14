@@ -139,19 +139,23 @@ afterEach(() => {
 });
 
 describe("portal sign-in e-mail links are built from the recipient's laboratory", () => {
-  it("refuses a foreign callback even when the request names it in x-sso-issuer-origin, and sends nothing", async () => {
+  it("keeps the token on the laboratory's portal when the request names a foreign callback and x-sso-issuer-origin", async () => {
     const context = await seedPortalContext();
     const email = `${context.portalUserId}@client.test`;
 
-    const response = await post(
+    await post(
       "portal",
       "/sign-in/magic-link",
       { email, callbackURL: `${ATTACKER}/dashboard` },
       { origin: PORTAL, "x-sso-issuer-origin": ATTACKER },
     );
 
-    expect(response.status).toBe(403);
-    expect(outbox.sent).toHaveLength(0);
+    expect(outbox.sent).toHaveLength(1);
+    expect(outbox.sent[0]?.text).not.toContain("attacker.example");
+    const link = linkSentTo(email);
+    expect(link.origin).toBe(PORTAL);
+    expect(link.searchParams.get("token")).toBeTruthy();
+    expect(link.searchParams.get("callbackURL")).toBe(`${PORTAL}/`);
   });
 
   it("links to the laboratory's portal when the request carries the header with a portal callback", async () => {
@@ -301,18 +305,20 @@ describe("lab sign-in e-mails keep working without the header channel", () => {
     expect(link.pathname).toBe("/magic-link");
   });
 
-  it("refuses a lab magic link whose callback is named only by x-sso-issuer-origin", async () => {
+  it("keeps the lab token on the configured web app when the request names a foreign callback and x-sso-issuer-origin", async () => {
     const staff = await seedLabMember();
 
-    const response = await post(
+    await post(
       "lab",
       "/sign-in/magic-link",
       { email: staff.email, callbackURL: `${ATTACKER}/dashboard` },
       { origin: WEB, "x-sso-issuer-origin": ATTACKER },
     );
 
-    expect(response.status).toBe(403);
-    expect(outbox.sent).toHaveLength(0);
+    expect(outbox.sent).toHaveLength(1);
+    const link = linkSentTo(staff.email);
+    expect(link.origin).toBe(WEB);
+    expect(link.searchParams.get("token")).toBeTruthy();
   });
 
   it("accepts the desktop app's origin for a lab magic link", async () => {
