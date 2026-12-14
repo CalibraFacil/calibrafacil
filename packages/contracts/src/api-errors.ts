@@ -87,6 +87,8 @@ export const API_ERROR_CODES = [
   "pt_plan_item_not_found",
   "scope_line_not_found",
   "scope_line_unit_mismatch",
+  "scope_line_asset_type_unknown",
+  "scope_line_method_unknown",
   "environmental_limits_not_found",
   "material_not_found",
   "catalog_model_not_found",

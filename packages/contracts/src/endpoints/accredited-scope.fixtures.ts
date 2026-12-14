@@ -21,6 +21,8 @@ export function buildAccreditedScopeLine(
     description: "Balanças classe II",
     validFrom: null,
     validUntil: null,
+    assetTypeId: null,
+    methodRootIds: null,
     createdAt: "2026-01-10T12:00:00.000Z",
     updatedAt: "2026-01-10T12:00:00.000Z",
     ...overrides,
@@ -33,8 +35,8 @@ export function buildAccreditedScopeResponse(
   return {
     lines: [buildAccreditedScopeLine()],
     unit: { unitId: 1, unitName: "Matriz" },
-    enforcementMode: "warn",
-    enforcementModeIsDefault: true,
+    assetTypes: [{ id: 1, name: "Balança" }],
+    methods: [{ rootId: 10, name: "Calibração de balanças", version: 2 }],
     ...overrides,
   };
 }

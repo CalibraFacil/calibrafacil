@@ -6,7 +6,7 @@ import {
   RedeemServiceOrderAccessCodeResponseSchema,
 } from "@calibra-facil/schemas";
 
-import { nullableString } from "./common";
+import { nullableString, scopeVerdictSchema } from "./common";
 
 const verificationLinkSchema = z.object({
   id: z.number(),
@@ -41,6 +41,7 @@ export const verificationResponseSchema = z.object({
       number: nullableString,
       bodyCode: z.string().optional(),
       bodyName: nullableString.optional(),
+      verdict: scopeVerdictSchema.optional(),
     })
     .optional(),
   customer: z.string(),

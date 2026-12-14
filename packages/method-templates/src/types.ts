@@ -32,7 +32,6 @@ export type TemplateProductDefinition = {
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
   certificateContent: MethodCertificateContent | null;
-  accreditedScope: boolean;
 };
 
 type VerificarSeverity = "info" | "action" | "platform";

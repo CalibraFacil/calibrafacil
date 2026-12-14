@@ -1097,7 +1097,6 @@ export const CreateMethodSchema = z.object({
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),
-  accreditedScope: z.boolean().optional(),
 });
 
 export const UpdateMethodSchema = CreateMethodSchema.partial();
@@ -1646,6 +1645,7 @@ export const ApproveJobSchema = z.object({
   reason: z.string().optional(),
   environmentalJustification: z.string().optional(),
   scopeOverrideJustification: z.string().max(1000).optional(),
+  outsideScopeConfirmed: z.boolean().optional(),
 });
 
 export const RejectJobSchema = z.object({
@@ -1726,6 +1726,12 @@ export const AccreditedScopeLineSchema = z
     description: z.string().max(500).nullable().optional(),
     validFrom: calendarDayInputSchema.nullable().optional(),
     validUntil: calendarDayInputSchema.nullable().optional(),
+    assetTypeId: z.number().int().positive().nullable().optional(),
+    methodRootIds: z
+      .array(z.number().int().positive())
+      .max(200)
+      .nullable()
+      .optional(),
   })
   .refine((line) => line.rangeMax >= line.rangeMin, {
     message: uiText(
