@@ -75,15 +75,16 @@ export type NfseDpsReadingEnv = {
   NFSE_DPS_EMPTY_IBSCBS_GROUP?: string;
 };
 
-function dpsReadingsAt(
-  env: NfseDpsReadingEnv,
-  issuedAt: Date,
-): DpsReadings {
+function dpsReadingsAt(env: NfseDpsReadingEnv, issuedAt: Date): DpsReadings {
   return resolveDpsReadings({
     issuedAt,
     simplesFields: parseDpsReadingSwitch(env.NFSE_DPS_SIMPLES_FIELDS),
     emptyClassGroup: parseDpsReadingSwitch(env.NFSE_DPS_EMPTY_IBSCBS_GROUP),
   });
+}
+
+function brasiliaDay(instant: Date): string {
+  return new Date(instant.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
 }
 
 function ibsCbsSettingsIncomplete(gaps: NfseIbsCbsGap[]): IssueBlocker {
@@ -487,6 +488,7 @@ function evaluateIssue(
       });
     } else if (
       nfseCompetenceRequiresIbsCbs(input.competenceDate) &&
+      input.competenceDate <= brasiliaDay(now) &&
       ibsCbsGaps[input.servicePlace].length > 0
     ) {
       blockers.push(ibsCbsSettingsIncomplete(ibsCbsGaps[input.servicePlace]));
