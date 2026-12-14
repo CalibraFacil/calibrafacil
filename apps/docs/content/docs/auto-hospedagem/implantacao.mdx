@@ -9,14 +9,14 @@ gerenciados. As variáveis citadas estão na [Referência de configuração](./c
 
 ## As peças
 
-| Componente           | Requisito                                                                       |
-| :------------------- | :------------------------------------------------------------------------------ |
-| API e worker         | [Bun](https://bun.sh) 1.x (o repositório fixa a versão em `.bun-version`)       |
-| Apps web             | Hospedagem estática para `apps/web` e `apps/portal`, com fallback de SPA para `index.html` |
-| Banco                | PostgreSQL 15 ou mais novo, com `pg_trgm` e `unaccent` ([Banco de dados e papéis](./banco-de-dados.mdx)) |
-| Armazenamento        | Qualquer armazenamento compatível com S3 (Cloudflare R2, AWS S3, MinIO...), dois buckets |
-| Geração de PDF       | [Gotenberg](https://gotenberg.dev) acessível pela API e pelo worker              |
-| E-mail               | Um servidor SMTP ou uma conta da [Resend](https://resend.com)                    |
+| Componente     | Requisito                                                                                                |
+| :------------- | :------------------------------------------------------------------------------------------------------- |
+| API e worker   | [Bun](https://bun.sh) 1.x (o repositório fixa a versão em `.bun-version`)                                |
+| Apps web       | Hospedagem estática para `apps/web` e `apps/portal`, com fallback de SPA para `index.html`               |
+| Banco          | PostgreSQL 15 ou mais novo, com `pg_trgm` e `unaccent` ([Banco de dados e papéis](./banco-de-dados.mdx)) |
+| Armazenamento  | Qualquer armazenamento compatível com S3 (Cloudflare R2, AWS S3, MinIO...), dois buckets                 |
+| Geração de PDF | [Gotenberg](https://gotenberg.dev) acessível pela API e pelo worker                                      |
+| E-mail         | Um servidor SMTP ou uma conta da [Resend](https://resend.com)                                            |
 
 ## Endereços
 
@@ -26,11 +26,11 @@ não há CORS.
 
 A API também pode ter um host próprio:
 
-| Host                 | Serve                                                                         |
-| :------------------- | :---------------------------------------------------------------------------- |
-| `app.example.com`    | O app do laboratório (`apps/web`)                                             |
+| Host                 | Serve                                                                              |
+| :------------------- | :--------------------------------------------------------------------------------- |
+| `app.example.com`    | O app do laboratório (`apps/web`)                                                  |
 | `portal.example.com` | O portal do cliente (`apps/portal`), incluindo a página de verificação `/v/:token` |
-| `api.example.com`    | A API (`apps/api`), quando não fica em `/api`                                 |
+| `api.example.com`    | A API (`apps/api`), quando não fica em `/api`                                      |
 
 Nesse caso, defina `AUTH_COOKIE_DOMAIN` (por exemplo `.example.com`) para o cookie de sessão valer
 nos subdomínios, e construa os frontends com `VITE_API_URL=https://api.example.com`.
@@ -160,23 +160,23 @@ A API serve suas tarefas agendadas em `/api/cron/<tarefa>`, protegidas por
 */30 * * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://api.example.com/api/cron/queue-backstop
 ```
 
-| Tarefa                       | Agenda (UTC)   | O que faz                                                            |
-| :--------------------------- | :------------- | :------------------------------------------------------------------- |
-| `integrations`               | `*/30 * * * *` | Sincronizações agendadas das integrações                             |
-| `service-order-emails`       | `*/30 * * * *` | E-mails pendentes de ordens de serviço                               |
-| `oot-emails`                 | `*/30 * * * *` | Avisos de fora de tolerância                                         |
-| `queue-backstop`             | `*/30 * * * *` | Recupera tarefas da fila abandonadas e certificados presos em geração |
-| `automatic-send`             | `*/5 * * * *`  | Envio automático após o certificado aprovado                         |
-| `spc-recompute`              | `0 3 * * *`    | Recalcula as cartas de controle                                      |
+| Tarefa                       | Agenda (UTC)   | O que faz                                                                                        |
+| :--------------------------- | :------------- | :----------------------------------------------------------------------------------------------- |
+| `integrations`               | `*/30 * * * *` | Sincronizações agendadas das integrações                                                         |
+| `service-order-emails`       | `*/30 * * * *` | E-mails pendentes de ordens de serviço                                                           |
+| `oot-emails`                 | `*/30 * * * *` | Avisos de fora de tolerância                                                                     |
+| `queue-backstop`             | `*/30 * * * *` | Recupera tarefas da fila abandonadas e certificados presos em geração                            |
+| `automatic-send`             | `*/5 * * * *`  | Envio automático após o certificado aprovado                                                     |
+| `spc-recompute`              | `0 3 * * *`    | Recalcula as cartas de controle                                                                  |
 | `portal-domain-reverify`     | `15 3 * * *`   | Confere de novo os domínios próprios do portal; desativa o que está sem o registro TXT há 3 dias |
-| `email-domain-health`        | `30 3 * * *`   | Confere os domínios de envio dos laboratórios                        |
-| `approval-effects-reconcile` | `45 3 * * *`   | Completa efeitos de aprovações dos últimos 30 dias que ficaram faltando |
-| `sync-change-log-purge`      | `15 4 * * *`   | Limpa o log de mudanças do desktop                                   |
-| `audit-chain-verify`         | `45 4 * * *`   | Verifica as cadeias de hash das trilhas de auditoria                 |
-| `auth-maintenance`           | `30 4 * * 1`   | Manutenção da autenticação                                           |
-| `records-purge`              | `0 5 * * 0`    | Expurgo de laboratórios excluídos (desligado por padrão)             |
-| `certificate-drift`          | `0 6 * * *`    | Aponta PDFs cujo conteúdo difere do que foi emitido                  |
-| `scheduled-emails`           | `0 * * * *`    | Lembretes de vencimento e resumo do portal, na hora local de cada laboratório |
+| `email-domain-health`        | `30 3 * * *`   | Confere os domínios de envio dos laboratórios                                                    |
+| `approval-effects-reconcile` | `45 3 * * *`   | Completa efeitos de aprovações dos últimos 30 dias que ficaram faltando                          |
+| `sync-change-log-purge`      | `15 4 * * *`   | Limpa o log de mudanças do desktop                                                               |
+| `audit-chain-verify`         | `45 4 * * *`   | Verifica as cadeias de hash das trilhas de auditoria                                             |
+| `auth-maintenance`           | `30 4 * * 1`   | Manutenção da autenticação                                                                       |
+| `records-purge`              | `0 5 * * 0`    | Expurgo de laboratórios excluídos (desligado por padrão)                                         |
+| `certificate-drift`          | `0 6 * * *`    | Aponta PDFs cujo conteúdo difere do que foi emitido                                              |
+| `scheduled-emails`           | `0 * * * *`    | Lembretes de vencimento e resumo do portal, na hora local de cada laboratório                    |
 
 `scheduled-emails` roda de hora em hora e envia, para cada laboratório, o que a hora local dele já
 alcançou: os lembretes às 05:00 e o resumo do portal às 06:00. Cada envio é registrado por
@@ -221,10 +221,10 @@ um volume montado nelas precisa ser gravável por esse uid.
 O app desktop (`apps/desktop`, Electron) usa a nuvem da sua instância para entrar e sincronizar.
 Por isso um build precisa saber o endereço dela, embutido no build:
 
-| Variável                    | Significado                                    | Padrão                  |
-| :-------------------------- | :--------------------------------------------- | :---------------------- |
-| `VITE_DESKTOP_AUTH_API_URL` | API da nuvem com que o desktop se autentica    | `http://localhost:3000` |
-| `VITE_DESKTOP_AUTH_ORIGIN`  | Origem web apresentada à autenticação da API   | `http://localhost:5173` |
+| Variável                    | Significado                                  | Padrão                  |
+| :-------------------------- | :------------------------------------------- | :---------------------- |
+| `VITE_DESKTOP_AUTH_API_URL` | API da nuvem com que o desktop se autentica  | `http://localhost:3000` |
+| `VITE_DESKTOP_AUTH_ORIGIN`  | Origem web apresentada à autenticação da API | `http://localhost:5173` |
 
 `CALIBRA_DESKTOP_AUTH_API_URL` e `CALIBRA_DESKTOP_AUTH_ORIGIN` as substituem na execução, para testar
 um build contra outro ambiente.
