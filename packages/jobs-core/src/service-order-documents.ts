@@ -41,7 +41,7 @@ export async function processServiceOrderTag(
     const read = await withOrgDbClient(env, organizationId, async (client) => {
       const result = await client.query(
         `
-        SELECT so.organization_id, so.service_order_number, so.opened_at,
+        SELECT so.organization_id, so.public_id, so.service_order_number, so.opened_at,
           (SELECT o.time_zone FROM organization o WHERE o.id = so.organization_id) AS lab_time_zone,
           c.name AS customer_name, snap.asset_name, snap.serial_number, snap.patrimony_number,
           tag.id AS tag_id, tag.tag_number
@@ -62,7 +62,7 @@ export async function processServiceOrderTag(
     if (!read) return { success: false, error: "Service order not found" };
     const { row: data, org } = read;
     const qrSvg = await QRCode.toString(
-      `${appBaseUrl()}/dashboard/service-orders/${serviceOrderId}`,
+      `${appBaseUrl()}/dashboard/service-orders/${encodeURIComponent(data.public_id ?? String(serviceOrderId))}`,
       { type: "svg", width: 200, margin: 1, errorCorrectionLevel: "M" },
     );
     const tag: ServiceOrderTagData = {
