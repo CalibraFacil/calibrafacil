@@ -44,6 +44,7 @@ import {
   nfseXmlObjectKey,
   type NfseObjectStore,
 } from "./storage";
+import { readCustomerTaxId } from "../../../lib/party-identifiers";
 
 const CONSULT_URL = "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
 
@@ -331,7 +332,10 @@ export async function prepareNfseLink(
         ),
       )
       .limit(1);
-    const billedId = (billed?.taxId ?? "").replace(/[^0-9A-Za-z]/g, "");
+    const billedTaxId = billed
+      ? await readCustomerTaxId(o, document.customerId, billed.taxId)
+      : null;
+    const billedId = (billedTaxId ?? "").replace(/[^0-9A-Za-z]/g, "");
     if (parsed.customer.id && billedId && parsed.customer.id !== billedId) {
       warnings.push("customer_differs");
     }
