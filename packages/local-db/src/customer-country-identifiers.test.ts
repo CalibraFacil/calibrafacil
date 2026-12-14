@@ -135,9 +135,9 @@ function customerColumns(database: LocalDatabase) {
 }
 
 describe("migration 0029: customer country and identifiers", () => {
-  it("is registered under id 28 and a fresh mirror has the columns", () => {
+  it("is registered under id 29 and a fresh mirror has the columns", () => {
     expect(
-      localDbMigrations.find((migration) => migration.id === 28)?.name,
+      localDbMigrations.find((migration) => migration.id === 29)?.name,
     ).toBe("customer_country_identifiers");
     const database = openLocalDatabase({ filePath: databasePath() });
     const columns = customerColumns(database);
@@ -160,7 +160,7 @@ CREATE TABLE local_schema_migrations (
       "INSERT INTO local_schema_migrations (id, name, applied_at) VALUES (?, ?, ?)",
     );
     for (const migration of localDbMigrations.filter(
-      (candidate) => candidate.id < 28,
+      (candidate) => candidate.id < 29,
     )) {
       database.exec(migration.sql);
       record.run(migration.id, migration.name, UPDATED_AT);

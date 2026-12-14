@@ -2024,6 +2024,10 @@ msgid "Falha ao carregar o painel"
 msgstr "No se pudo cargar el panel"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil do laboratório"
+msgstr "No se pudo cargar el perfil del laboratorio"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o provedor de identidade"
 msgstr "Error al cargar el proveedor de identidad"
 
@@ -2656,6 +2660,10 @@ msgid "Informe o motivo para descartar esta alteração."
 msgstr "Indique el motivo para descartar este cambio."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número"
+msgstr "Ingrese el número"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
 msgstr "Ingrese el número de acreditación del laboratorio que calibró el patrón"
 
@@ -3168,6 +3176,10 @@ msgid "Pago"
 msgstr "Pagado"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "País inválido"
+msgstr "País no válido"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
 msgstr "Para quien superó el sublímite estatal del Simples: la CBS sigue en la guía única y el IBS se calcula aparte. A partir de 2027 el IBS se suma al total de la nota."
 
@@ -3540,6 +3552,10 @@ msgid "Só peças, serviços e serviços externos podem ser opcionais."
 msgstr "Solo piezas, servicios y servicios externos pueden ser opcionales."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Só um identificador pode ser o principal"
+msgstr "Solo un identificador puede ser el principal"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"
 msgstr "A consultar"
 
@@ -3790,78 +3806,3 @@ msgstr "σ_pt debe ser mayor que cero"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "σ_pt é obrigatório para escores z/z′"
 msgstr "σ_pt es obligatorio para puntajes z/z′"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A acreditação do laboratório não está ativa nas configurações."
-msgstr "La acreditación del laboratorio no está activa en la configuración."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A data de emissão está fora da vigência da acreditação do laboratório."
-msgstr "La fecha de emisión está fuera de la vigencia de la acreditación del laboratorio."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-msgstr "La emisión fue liberada con justificación de desvío del alcance acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-msgstr "La incertidumbre expandida informada es menor que la CMC del alcance acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-msgstr "La sucursal no tiene líneas de alcance acreditado (CMC) registradas; no se pudo verificar el alcance."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Este identificador já está na lista"
-msgstr "Este identificador ya está en la lista"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao alterar o modo da guarda de escopo"
-msgstr "No se pudo cambiar el modo de la protección de alcance"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao carregar o perfil do laboratório"
-msgstr "No se pudo cargar el perfil del laboratorio"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Formato não reconhecido"
-msgstr "Formato no reconocido"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-msgstr "Hay un punto calibrado fuera del alcance de acreditación (rango o magnitud sin línea de alcance)."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Informe o número"
-msgstr "Ingrese el número"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
-msgstr "Ningún punto se pudo comparar con el alcance de acreditación."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O dígito verificador não confere"
-msgstr "El dígito verificador no coincide"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O escopo acreditado não foi avaliado para este job."
-msgstr "El alcance de acreditación no se evaluó para este trabajo."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O método não está no escopo acreditado."
-msgstr "El método no está en el alcance de acreditación."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "El organismo o el número de acreditación no está completado en la configuración del laboratorio."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "País inválido"
-msgstr "País no válido"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-msgstr "Parte de los puntos no se pudo comparar con el alcance de acreditación (unidad incompatible con la CMC o punto sin incertidumbre)."
-
-msgid "Só um identificador pode ser o principal"
-msgstr "Solo un identificador puede ser el principal"

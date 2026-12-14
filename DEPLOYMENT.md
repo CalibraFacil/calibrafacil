@@ -266,7 +266,7 @@ Take a backup first. The API's start-up applies migrations 0143 to 0159 and the
   out once per laboratory and local day. Point the scheduler at the hourly
   `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
   but are deprecated (_Scheduled jobs_).
-- **Country and identifiers (0159).** Expand only. `organization` gains `country` (ISO 3166-1
+- **Country and identifiers (0165).** Expand only. `organization` gains `country` (ISO 3166-1
   alpha-2, nullable), `country_confirmed` and `enabled_modules` (jsonb); `organization` and
   `organization_unit` gain `postal_code`, `subdivision` (ISO 3166-2, e.g. `BR-SP`), `locality`,
   `city_code` and `unit_detail`; `organization_unit`, `customer` and `supplier` gain `country`;
@@ -301,7 +301,7 @@ Take a backup first. The API's start-up applies migrations 0143 to 0159 and the
   outside Cloudflare R2, add the storage origin to `connect-src` and `frame-src` and a bucket CORS rule
   allowing `GET` from the app's origin (see _Frontends_).
 - **Desktop.** Update the desktop app: the previous one counts offline days in São Paulo time. The
-  new one applies local migration 0028 (`country` and `identifiers_json` on the customers mirror,
+  new one applies local migration 0029 (`country` and `identifiers_json` on the customers mirror,
   searched offline). The minimum desktop version does not need raising: the cloud only adds fields
   to the customer sync, and an older desktop ignores them.
 
@@ -604,7 +604,7 @@ configures its fiscal data and chooses its e-CNPJ in Settings → NFS-e. What th
 The built-in addresses were derived from the official documentation addresses. If the national
 system answers elsewhere, set `NFSE_NATIONAL_PRODUCTION_URL` and/or `NFSE_NATIONAL_RESTRICTED_URL`
 (API and worker). Migrations 0152 and 0153 add the NFS-e tables; the start-up applies them.
-Migration 0163 adds the IBS/CBS settings (from competence 2027-01-01 every Simples note declares
+Migration 0160 adds the IBS/CBS settings (from competence 2027-01-01 every Simples note declares
 the group). `NFSE_DPS_SIMPLES_FIELDS` and `NFSE_DPS_EMPTY_IBSCBS_GROUP` (`auto`, `on`, `off`; API)
 decide when an ME/EPP's declaration carries the NT 009 Release 4 fields: `auto` follows the
 published date, 2026-12-24; switch them if the national system moves that date.

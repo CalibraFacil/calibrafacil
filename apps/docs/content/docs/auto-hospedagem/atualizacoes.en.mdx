@@ -138,7 +138,7 @@ Take a backup first, as always.
   scheduled email go out once per laboratory and day. Point your scheduler at the hourly
   `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
   but are deprecated ([Scheduled jobs](./implantacao.mdx#scheduled-jobs)).
-- **Country and identifiers (0159).** Expand only: `organization.country`, `country_confirmed` and
+- **Country and identifiers (0165).** Expand only: `organization.country`, `country_confirmed` and
   `enabled_modules`; generic address columns (`postal_code`, `subdivision`, `locality`, `city_code`,
   `unit_detail`) on the laboratory and its units; `country` on units, customers and suppliers; the
   `party_identifier` and `legal_metrology_authorization` tables. The old columns (`cnpj`, `cep`,
@@ -168,7 +168,7 @@ Take a backup first, as always.
   CORS rule on the bucket; without them, the preview falls back to the browser's PDF viewer
   ([Frontends](./implantacao.mdx#frontends)).
 - **Desktop.** Update the desktop app: the previous one counts days offline in Brasília time. The new
-  one applies local migration 0028, which keeps the customers' country and identifiers and includes
+  one applies local migration 0029, which keeps the customers' country and identifiers and includes
   them in the offline search. The minimum version does not need raising: an older desktop ignores the
   new fields and keeps syncing.
 

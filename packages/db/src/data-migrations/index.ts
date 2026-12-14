@@ -194,7 +194,7 @@ async function countryAndIdentifiers(tx: TransactionSql): Promise<string> {
 export const DATA_MIGRATIONS: readonly DataMigration[] = [
   {
     name: "country_and_identifiers",
-    after: "0159_country_and_identifiers",
+    after: "0165_country_and_identifiers",
     run: countryAndIdentifiers,
   },
 ];

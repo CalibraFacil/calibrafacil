@@ -2024,6 +2024,10 @@ msgid "Falha ao carregar o painel"
 msgstr "Falha ao carregar o painel"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil do laboratório"
+msgstr "Falha ao carregar o perfil do laboratório"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o provedor de identidade"
 msgstr "Falha ao carregar o provedor de identidade"
 
@@ -2656,6 +2660,10 @@ msgid "Informe o motivo para descartar esta alteração."
 msgstr "Informe o motivo para descartar esta alteração."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número"
+msgstr "Informe o número"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
 msgstr "Informe o número de acreditação do laboratório que calibrou o padrão"
 
@@ -3168,6 +3176,10 @@ msgid "Pago"
 msgstr "Pago"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "País inválido"
+msgstr "País inválido"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
 msgstr "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
 
@@ -3540,6 +3552,10 @@ msgid "Só peças, serviços e serviços externos podem ser opcionais."
 msgstr "Só peças, serviços e serviços externos podem ser opcionais."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Só um identificador pode ser o principal"
+msgstr "Só um identificador pode ser o principal"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"
 msgstr "Sob consulta"
 
@@ -3790,78 +3806,3 @@ msgstr "σ_pt deve ser maior que zero"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "σ_pt é obrigatório para escores z/z′"
 msgstr "σ_pt é obrigatório para escores z/z′"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A acreditação do laboratório não está ativa nas configurações."
-msgstr "A acreditação do laboratório não está ativa nas configurações."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A data de emissão está fora da vigência da acreditação do laboratório."
-msgstr "A data de emissão está fora da vigência da acreditação do laboratório."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-msgstr "A emissão foi liberada com justificativa de desvio do escopo acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-msgstr "A incerteza expandida reportada é menor que a CMC do escopo acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-msgstr "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Este identificador já está na lista"
-msgstr "Este identificador já está na lista"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao alterar o modo da guarda de escopo"
-msgstr "Falha ao alterar o modo da guarda de escopo"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao carregar o perfil do laboratório"
-msgstr "Falha ao carregar o perfil do laboratório"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Formato não reconhecido"
-msgstr "Formato não reconhecido"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-msgstr "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo)."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Informe o número"
-msgstr "Informe o número"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
-msgstr "Nenhum ponto pôde ser comparado ao escopo acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O dígito verificador não confere"
-msgstr "O dígito verificador não confere"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O escopo acreditado não foi avaliado para este job."
-msgstr "O escopo acreditado não foi avaliado para este job."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O método não está no escopo acreditado."
-msgstr "O método não está no escopo acreditado."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "País inválido"
-msgstr "País inválido"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-msgstr "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza)."
-
-msgid "Só um identificador pode ser o principal"
-msgstr "Só um identificador pode ser o principal"

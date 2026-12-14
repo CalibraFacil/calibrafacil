@@ -44,7 +44,7 @@ migration 0118). The document type is `CertificateInput`
 
 ### Country, address and identifiers
 
-Since migration 0159 the laboratory, the calibrating body and the customer may carry their country
+Since migration 0165 the laboratory, the calibrating body and the customer may carry their country
 and identifiers (see [countries.md](countries.md)). All the new fields are optional, so
 `schemaVersion` did not change and every input frozen before them is still valid:
 
@@ -61,7 +61,7 @@ and identifiers (see [countries.md](countries.md)). All the new fields are optio
 
 The legacy fields stay in every input: `cnpj`, `cep`, `neighbourhood`, `state` on the laboratory and
 the calibrating body, `taxId` on the customer. The renderer uses the new fields when they are present
-and falls back to the legacy ones otherwise, which is the only path for an input frozen before 0159
+and falls back to the legacy ones otherwise, which is the only path for an input frozen before 0165
 (or by a laboratory with no country). A Brazilian laboratory renders exactly as before: the golden
 `every-block.html` files are byte-identical. **Frozen JSON is never rewritten** to add the new
 fields; an amendment of an old certificate carries the original's frozen record as it is.

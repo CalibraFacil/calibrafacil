@@ -213,6 +213,7 @@ REVOKE UPDATE, DELETE, TRUNCATE ON public."organization_event_log" FROM calibra_
 REVOKE UPDATE, DELETE, TRUNCATE ON public."personnel_competence_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."platform_event_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."proficiency_test_audit_log" FROM calibra_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON public."record_comment" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."reference_standard_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."reference_standard_calibration" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."service_audit_log" FROM calibra_app;
@@ -702,6 +703,11 @@ CREATE POLICY tenant_isolation ON public."public_api_webhook_subscription" AS PE
 ALTER TABLE public."receivable_installment" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."receivable_installment";
 CREATE POLICY tenant_isolation ON public."receivable_installment" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."record_comment" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."record_comment";
+CREATE POLICY tenant_isolation ON public."record_comment" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."reference_standard" ENABLE ROW LEVEL SECURITY;
