@@ -22,19 +22,34 @@ Fora dos estados **Rascunho**, **Em execução** e **Devolvida**, a página abre
 
 ## Como a página é organizada
 
-- **Topo:** o código da calibração, o instrumento, o método, o ponto em que você está e o resumo
-  do ambiente. À direita fica o estado do salvamento (veja [Salvar e não perder leituras](#salvar-e-não-perder-leituras)).
-- **Trilha de etapas, à esquerda:** **Preparação**, **Ambiente**, uma etapa **Leituras** para cada
-  tabela de leituras do método, **Resultado** e **Envio**. Cada etapa mostra se está concluída,
-  bloqueada ou é a atual.
+A página é as leituras. Nada fica entre o título e a tabela além de uma linha de etiquetas com a
+preparação.
+
+- **Topo:** **Sair** (**Esc**), o código da calibração, o instrumento, a tag e o cliente. À direita
+  fica o estado do salvamento (veja [Salvar e não perder leituras](#salvar-e-não-perder-leituras)).
+- **Leituras:** o título, o método e o número de pontos e, logo abaixo, as etiquetas da
+  preparação: **Padrões**, **Data da calibração**, **Ambiente**, **Local** e **Desvios do método**.
+  Cada etiqueta diz o que está registrado e abre o seu painel. A que falta aparece como a ação, em
+  vermelho (**Definir data da calibração**); a que tem alerta fica em amarelo; **Sem desvios do
+  método** fica tracejada enquanto está vazia.
+- **A tabela de leituras**, em **Grade** ou **Cartões** (o celular abre em **Cartões**).
+- **Resultados**, **Critérios de aceitação**, **Rastreabilidade do cálculo** e **Contexto de
+  cálculo** ficam em linhas fechadas no fim; cada uma abre o seu conteúdo.
 - **Resultado ao vivo, à direita:** o resultado do ponto que você está preenchendo (em telas
   estreitas, um botão **Resultado do ponto** abre o mesmo painel).
-- **Barra de baixo:** **Salvar rascunho**, **Enviar para revisão** e, quando há mais de um ponto,
-  **Ponto anterior** e **Próximo ponto**.
+- **Barra de baixo:** o que falta para enviar, **Salvar rascunho**, **Enviar para revisão** e,
+  quando há mais de um ponto, **Ponto anterior** e **Próximo ponto**.
 
-Fora de um campo, **Esc** volta à calibração; dentro de um campo, cancela a edição.
+![A bancada: as etiquetas da preparação acima da tabela, com Definir data da calibração em vermelho, o painel de padrões aberto e o resultado ao vivo à direita](./calibracao-bancada.webp)
+
+Na bancada só dois atalhos funcionam, para não disputar com a digitação das leituras: **Ctrl+S**
+salva o rascunho (de qualquer lugar, inclusive de dentro de uma leitura) e **Esc**, fora de um
+campo, volta à calibração; dentro de um campo, cancela a edição. Os itens que faltam na barra de
+baixo levam à etiqueta certa e abrem o seu painel.
 
 ## Preparação
+
+Cada item abaixo é uma etiqueta acima da tabela de leituras.
 
 1. **Instrumento.** O resumo mostra as características do instrumento que o método usa. Se o
    cadastro não tem uma especificação que o método exige, a página avisa (**O instrumento não tem
@@ -100,8 +115,8 @@ têm uma linha por ponto de calibração.
 À medida que você preenche, o painel **Resultado ao vivo** calcula o ponto atual com o método e os
 padrões escolhidos: os resultados das fórmulas, os **Critérios de aceitação** (**Atendido**,
 **Não atendido**, **Aviso**, **Aguardando**), o veredito da regra de decisão do método e o
-**Orçamento de incerteza** (**Ver orçamento de incerteza**). Ele traz também os **Padrões em
-uso** com a validade de cada um e as condições ambientais.
+**Orçamento de incerteza** (**Ver orçamento de incerteza**). Os padrões e o ambiente ficam nas
+etiquetas acima da tabela.
 
 É uma **prévia**: o resultado oficial é recalculado pelo servidor no envio. Se uma fórmula usa um
 valor que o método não fornece, o painel diz qual. Como o método calcula é assunto de [Fórmulas](../metodos/formulas.mdx),
@@ -110,7 +125,7 @@ incerteza](../incerteza/motor-matematico.mdx).
 
 ## Salvar e não perder leituras
 
-- **Salvar rascunho** grava as leituras na calibração (que passa de **Rascunho** para **Em
+- **Salvar rascunho** (ou **Ctrl+S**) grava as leituras na calibração (que passa de **Rascunho** para **Em
   execução**) e mostra **Dados salvos com sucesso!**. O topo diz se há **Alterações não
   salvas** ou quando foi o último salvamento.
 - Enquanto você digita, o aplicativo também guarda uma cópia local no próprio dispositivo (o topo

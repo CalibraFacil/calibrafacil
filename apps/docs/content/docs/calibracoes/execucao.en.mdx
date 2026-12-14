@@ -23,19 +23,34 @@ In any state other than **Draft**, **In progress** and **Returned**, the page op
 
 ## How the page is laid out
 
-- **Top:** the calibration code, the instrument, the method, the point you are on and the
-  environment summary. On the right is the save state (see [Saving, and not losing readings](#saving-and-not-losing-readings)).
-- **Step rail, on the left:** **Preparation**, **Environment**, one **Readings** step for each
-  readings table in the method, **Result** and the last step, labeled **Shipping** in the English screens
-  (it is the submission step). Each step shows whether it is done, blocked or current.
+The page is the readings. Nothing sits between the title and the table except one row of pills
+for the preparation.
+
+- **Top:** **Exit** (**Esc**), the calibration code, the instrument, the tag and the customer. On
+  the right is the save state (see [Saving, and not losing readings](#saving-and-not-losing-readings)).
+- **Readings:** the title, the method and the number of points and, right below, the preparation
+  pills: **Standards**, **Calibration date**, **Environment**, **Location** and **Deviations from
+  the method**. Each pill says what is recorded and opens its panel. A missing one reads as the
+  action, in red (**Set the calibration date**); one with a warning is amber; **No deviations from
+  the method** is dashed while it is empty.
+- **The readings table**, in **Grid** or **Cards** (a phone opens on **Cards**).
+- **Results**, **Acceptance criteria**, **Calculation traceability** and **Calculation context**
+  are closed lines at the end; each opens its content.
 - **Live result, on the right:** the result for the point you are filling in (on narrow screens, a
   **Point result** button opens the same panel).
-- **Bottom bar:** **Save draft**, **Send for review** and, when there is more than one point,
-  **Previous point** and **Next point**.
+- **Bottom bar:** what is missing to submit, **Save draft**, **Send for review** and, when there
+  is more than one point, **Previous point** and **Next point**.
 
-Outside a field, **Esc** goes back to the calibration; inside a field, it cancels the edit.
+![The bench: the preparation pills above the table, with Set the calibration date in red, the standards panel open and the live result on the right](./calibracao-bancada.en.webp)
+
+Only two shortcuts work on the bench, so they never compete with typing readings: **Ctrl+S** saves
+the draft (from anywhere, including inside a reading) and **Esc**, outside a field, goes back to
+the calibration; inside a field, it cancels the edit. The missing items in the bottom bar take you
+to the right pill and open its panel.
 
 ## Preparation
+
+Each item below is a pill above the readings table.
 
 1. **Instrument.** The summary shows the instrument characteristics the method uses. If the
    instrument record lacks a specification the method requires, the page warns you (**The
@@ -100,8 +115,8 @@ methods](../metodos/visao-geral.mdx)). Tables have one row per calibration point
 As you fill in the readings, the **Live result** panel calculates the current point with the
 method and the standards you chose: the formula results, the **Acceptance criteria** (**Met**,
 **Not met**, **Warning**, **Pending**), the verdict of the method's decision rule and the
-**Uncertainty budget** (**View uncertainty budget**). It also shows the **Standards in use** with
-each one's validity, and the environmental conditions.
+**Uncertainty budget** (**View uncertainty budget**). The standards and the environment are in the
+pills above the table.
 
 It is a **preview**: the server recalculates the official result on submission. If a formula uses
 a value the method does not supply, the panel says which. How the method calculates is covered in
@@ -110,7 +125,7 @@ and [Uncertainty calculations](../incerteza/motor-matematico.mdx).
 
 ## Saving, and not losing readings
 
-- **Save draft** writes the readings to the calibration (which moves from **Draft** to **In
+- **Save draft** (or **Ctrl+S**) writes the readings to the calibration (which moves from **Draft** to **In
   progress**) and shows **Data saved successfully!**. The top says whether there are **Unsaved
   changes** or when the last save was.
 - While you type, the app also keeps a local copy on the device itself (the top shows a note that
