@@ -5,7 +5,6 @@ import {
   provisionOrganization,
 } from "@calibra-facil/auth";
 import {
-  INTERNAL_ROLES,
   PORTAL_MANAGEABLE_MEMBER_ROLES,
   isPortalManageableMemberRole,
 } from "@calibra-facil/auth/access";
@@ -16,7 +15,7 @@ import {
   organization,
   user,
 } from "@calibra-facil/db/schema";
-import { and, eq, lt, ne, or, SQL } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import { getPortalBaseUrlForClientOrganization } from "../org";
 import { defaultPortalBaseUrl } from "@calibra-facil/auth/portal-links";
 import { orgDb } from "../../lib/org-db";
@@ -151,85 +150,15 @@ export async function createClientOrganizationAsServiceOwner(params: {
     );
   }
 
-  const orgType = toRecord(orgResult).type;
-
-  if (orgType !== "CLIENT") {
-    await db
-      .update(organization)
-      .set({ type: "CLIENT" })
-      .where(eq(organization.id, orgResult.id));
+  if (toRecord(orgResult).type !== "CLIENT") {
+    throw new PortalServiceAccountError(
+      "Organizacao de cliente criada com tipo invalido",
+      500,
+      "CLIENT_ORG_CREATE_FAILED",
+    );
   }
-
-  await enforceClientPortalMembershipBoundary(orgResult.id);
 
   return orgResult;
-}
-
-export async function enforceClientPortalMembershipBoundary(
-  organizationId: string,
-) {
-  const serviceUser = await getPortalServiceUser();
-
-  const [org] = await db
-    .select({ id: organization.id, type: organization.type })
-    .from(organization)
-    .where(eq(organization.id, organizationId))
-    .limit(1);
-
-  if (!org || org.type !== "CLIENT") {
-    return {
-      serviceOwnerAdded: false,
-      serviceOwnerPromoted: false,
-      removedInternalMembers: 0,
-    };
-  }
-
-  return orgDb(organizationId).transaction(async (clientOrg) => {
-    const [existingServiceMembership] = await clientOrg
-      .select({ id: member.id, role: member.role })
-      .from(member)
-      .where(eq(member.userId, serviceUser.id))
-      .limit(1);
-
-    let serviceOwnerAdded = false;
-    let serviceOwnerPromoted = false;
-
-    if (!existingServiceMembership) {
-      await clientOrg.insert(member).values({
-        id: crypto.randomUUID(),
-        organizationId,
-        userId: serviceUser.id,
-        role: "owner",
-        createdAt: new Date(),
-      });
-      serviceOwnerAdded = true;
-    } else if (existingServiceMembership.role !== "owner") {
-      await clientOrg
-        .update(member)
-        .set({ role: "owner" })
-        .where(eq(member.id, existingServiceMembership.id));
-      serviceOwnerPromoted = true;
-    }
-
-    const removableInternalRoleConditions: Array<SQL<unknown>> =
-      INTERNAL_ROLES.map((role) => eq(member.role, role));
-
-    const removedMembers = await clientOrg
-      .delete(member)
-      .where(
-        and(
-          ne(member.userId, serviceUser.id),
-          or(...removableInternalRoleConditions),
-        ),
-      )
-      .returning();
-
-    return {
-      serviceOwnerAdded,
-      serviceOwnerPromoted,
-      removedInternalMembers: removedMembers.length,
-    };
-  });
 }
 
 export async function createPortalInvitationAsService(params: {
