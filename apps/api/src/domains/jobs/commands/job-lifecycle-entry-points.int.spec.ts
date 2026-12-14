@@ -398,7 +398,9 @@ const EDIT: Case = {
     // due_date is a calendar day.
     expect(row.dueDate?.toISOString().slice(0, 10)).toBe("2031-03-04");
   },
-  changes: () => ({ dueDate: { old: null, new: DUE_DATE } }),
+  changes: () => ({
+    dueDate: { old: null, new: "2031-03-04T00:00:00.000Z" },
+  }),
   entries: [
     {
       name: "public API",

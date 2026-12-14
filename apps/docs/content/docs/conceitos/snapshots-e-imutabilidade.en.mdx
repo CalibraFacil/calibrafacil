@@ -56,6 +56,11 @@ After approval, the database, and not just the screen, refuses the change:
 - **The calibration audit trail is chained**: each row carries the hash of the previous one, and the system
   recomputes each laboratory's chain every day. If a row is altered, removed or inserted out of order, the
   check reports the break and notifies the admins.
+- **Dates without a time in the trail** (a calibration's due date, before and after an edit) are recorded
+  as the day itself, at UTC midnight (`2031-03-04T00:00:00.000Z` is 4 March), the same form as each edit's
+  previous value. Rows written before migration 0149 may hold, as the new value, the moment the browser
+  sent (local noon or midnight); the day they record is that moment's day in Brasília time, every
+  laboratory's zone until then.
 
 Correcting an approved record is possible, but through a path that leaves a trace: the
 [amendment](../certificados/retificacao.mdx), which creates a new calibration linked to the previous one, or

@@ -21,6 +21,13 @@ Migration `0130_evidence_privileges_owner_hatch` (roadmap 2, B1) makes that a pr
   operator's audited repair in `psql` as the owner, and the test harness. A deployment whose `DATABASE_URL` is
   the owner (`DATABASE_RLS_MODE=shadow`) has no protection: use the role split.
 
+- **Calendar days in `job_audit_log`.** A due-date change (`update`, `changes.dueDate`) and a create's
+  `initial.dueDate` hold the stored `date` as an ISO instant at UTC midnight, the form `old` has always had
+  (it is read from the column). Rows written before migration 0149 recorded `new` as the instant the client
+  sent; the day it names is `getDateOnlyDay` in `America/Sao_Paulo` (exact UTC midnight is its UTC day, any
+  other instant its São Paulo day), every laboratory's zone before the setting existed. Rows are never
+  rewritten (the chain would break).
+
 - **Hash chain (migration 0131).** `job_audit_log` carries a per-organization hash chain: `chain_seq`,
   `prev_hash` and `row_hash = sha256(prev_hash || canonical row)`, assigned by a `BEFORE INSERT` trigger that
   takes `pg_advisory_xact_lock(hashtextextended('job_audit_log:<organization>', 7041))` to the end of the
