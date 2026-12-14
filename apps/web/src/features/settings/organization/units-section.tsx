@@ -40,16 +40,8 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@calibra-facil/ui/dialog'
 import { Field } from '@calibra-facil/ui/field'
-import { Input } from '@calibra-facil/ui/input'
+import { InlineNameEditor } from '@calibra-facil/ui/inline-name-editor'
 import {
   Select,
   SelectContent,
@@ -127,9 +119,7 @@ export function OrganizationUnitsSection({
   >(null)
   const [assignmentDraftOverrides, setAssignmentDraftOverrides] =
     useState<AssignmentDrafts>({})
-  const [unitDialog, setUnitDialog] = useState<UnitDialog>(null)
-  const [unitDialogOpen, setUnitDialogOpen] = useState(false)
-  const [unitNameInput, setUnitNameInput] = useState('')
+  const [unitEditor, setUnitEditor] = useState<UnitDialog>(null)
   const [archiveTarget, setArchiveTarget] = useState<OrganizationUnit | null>(
     null,
   )
@@ -153,12 +143,12 @@ export function OrganizationUnitsSection({
   const createUnitMutation = useMutation({
     mutationFn: async (name: string) =>
       calibraApi.units.createAdminUnit({ body: { name } }),
-    onSuccess: async () => {
-      setUnitDialogOpen(false)
+    onSuccess: async (_result, name) => {
+      setUnitEditor(null)
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
-      toast.success(t`Unidade criada com sucesso`)
+      toast.success(t`Unidade ${name} criada`)
     },
     onError: (error) => {
       toast.error(
@@ -179,14 +169,21 @@ export function OrganizationUnitsSection({
         params: { id: unitId },
         body: payload,
       }),
-    onSuccess: async () => {
+    onSuccess: async (_result, { payload }) => {
       setUpdatingUnitId(null)
-      setUnitDialogOpen(false)
+      setUnitEditor(null)
       setArchiveOpen(false)
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
-      toast.success(t`Unidade atualizada com sucesso`)
+      const unitName = payload.name ?? ''
+      toast.success(
+        payload.name
+          ? t`Unidade renomeada para ${unitName}`
+          : payload.status === 'ARCHIVED'
+            ? t`Unidade arquivada`
+            : t`Unidade reativada`,
+      )
     },
     onError: (error) => {
       setUpdatingUnitId(null)
@@ -258,31 +255,22 @@ export function OrganizationUnitsSection({
   }
 
   const openCreate = () => {
-    setUnitNameInput('')
-    setUnitDialog({ kind: 'create' })
-    setUnitDialogOpen(true)
+    setUnitEditor({ kind: 'create' })
   }
 
   const openRename = (unit: OrganizationUnit) => {
-    setUnitNameInput(unit.name)
-    setUnitDialog({ kind: 'rename', unit })
-    setUnitDialogOpen(true)
+    setUnitEditor({ kind: 'rename', unit })
   }
 
-  const submitUnitDialog = () => {
-    const name = unitNameInput.trim()
-    if (!name || !unitDialog) return
-    if (unitDialog.kind === 'create') {
+  const submitUnitName = (name: string) => {
+    if (!unitEditor) return
+    if (unitEditor.kind === 'create') {
       createUnitMutation.mutate(name)
       return
     }
-    if (name === unitDialog.unit.name) {
-      setUnitDialogOpen(false)
-      return
-    }
-    setUpdatingUnitId(unitDialog.unit.id)
+    setUpdatingUnitId(unitEditor.unit.id)
     updateUnitMutation.mutate({
-      unitId: unitDialog.unit.id,
+      unitId: unitEditor.unit.id,
       payload: { name },
     })
   }
@@ -300,8 +288,22 @@ export function OrganizationUnitsSection({
     })
   }
 
-  const unitDialogPending =
-    createUnitMutation.isPending || updateUnitMutation.isPending
+  const creating = unitEditor?.kind === 'create'
+  const renamingId = unitEditor?.kind === 'rename' ? unitEditor.unit.id : null
+  const createEditor = (
+    <li className="px-4 py-3.5">
+      <InlineNameEditor
+        label={t`Nome da nova unidade`}
+        placeholder={t`Ex.: Laboratório de massa`}
+        hint={t`Enter cria, Esc cancela. Depois você atribui os membros a ela.`}
+        submitLabel={t`Criar unidade`}
+        cancelLabel={t`Cancelar`}
+        pending={createUnitMutation.isPending}
+        onSubmit={submitUnitName}
+        onCancel={() => setUnitEditor(null)}
+      />
+    </li>
+  )
   const activeCount = units.filter((unit) => unit.status === 'ACTIVE').length
   const activeLabel = plural(activeCount, {
     0: '# ativas',
@@ -313,7 +315,11 @@ export function OrganizationUnitsSection({
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4" aria-label={t`Unidades`}>
+      <section
+        id="unidades"
+        className="flex scroll-mt-16 flex-col gap-4 md:scroll-mt-4"
+        aria-label={t`Unidades`}
+      >
         <BlockTitle
           title={t`Unidades`}
           description={
@@ -323,7 +329,7 @@ export function OrganizationUnitsSection({
           }
           action={
             canManageOrganizationUnits ? (
-              <Button onClick={openCreate}>
+              <Button onClick={openCreate} disabled={creating}>
                 <PlusIcon />
                 {t`Nova unidade`}
               </Button>
@@ -356,6 +362,8 @@ export function OrganizationUnitsSection({
             what={t`as unidades`}
             onRetry={onRetryUnits}
           />
+        ) : units.length === 0 && creating ? (
+          <RowList aria-label={t`Unidades do laboratório`}>{createEditor}</RowList>
         ) : units.length === 0 ? (
           <SettingsEmpty
             icon={NetworkIcon}
@@ -371,9 +379,26 @@ export function OrganizationUnitsSection({
           />
         ) : (
           <RowList aria-label={t`Unidades do laboratório`}>
+            {creating ? createEditor : null}
             {units.map((unit) => {
               const busy =
                 updatingUnitId === unit.id || updateUnitMutation.isPending
+              if (renamingId === unit.id) {
+                return (
+                  <li key={unit.id} className="px-4 py-3.5">
+                    <InlineNameEditor
+                      initialValue={unit.name}
+                      label={t`Novo nome de ${{ unit: unit.name }}`}
+                      hint={t`Enter salva, Esc cancela. O identificador (${{ slug: unit.slug }}) continua o mesmo.`}
+                      submitLabel={t`Salvar nome`}
+                      cancelLabel={t`Cancelar`}
+                      pending={updateUnitMutation.isPending}
+                      onSubmit={submitUnitName}
+                      onCancel={() => setUnitEditor(null)}
+                    />
+                  </li>
+                )
+              }
               return (
                 <SettingsRow
                   key={unit.id}
@@ -440,7 +465,8 @@ export function OrganizationUnitsSection({
 
       {canViewGovernance ? (
         <section
-          className="flex flex-col gap-4"
+          id="governanca"
+          className="flex scroll-mt-16 flex-col gap-4 md:scroll-mt-4"
           aria-label={t`Governança por unidade`}
         >
           <BlockTitle
@@ -627,67 +653,6 @@ export function OrganizationUnitsSection({
           )}
         </section>
       ) : null}
-
-      <Dialog
-        open={unitDialogOpen}
-        onOpenChange={(next) => {
-          if (!next && unitDialogPending) return
-          setUnitDialogOpen(next)
-        }}
-      >
-        <DialogContent>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              submitUnitDialog()
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>
-                {unitDialog?.kind === 'rename'
-                  ? t`Renomear ${{ unit: unitDialog.unit.name }}`
-                  : t`Nova unidade`}
-              </DialogTitle>
-              <DialogDescription>
-                {unitDialog?.kind === 'rename'
-                  ? t`O nome muda em todo o sistema. O identificador (slug) continua o mesmo.`
-                  : t`Dê um nome ao local ou setor. Depois você atribui os membros a ela.`}
-              </DialogDescription>
-            </DialogHeader>
-            <div>
-              <Field label={t`Nome da unidade`}>
-                <Input
-                  autoFocus
-                  value={unitNameInput}
-                  onChange={(event) => setUnitNameInput(event.target.value)}
-                  placeholder={t`Ex.: Laboratório de massa`}
-                  disabled={unitDialogPending}
-                />
-              </Field>
-            </div>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={unitDialogPending}
-                onClick={() => setUnitDialogOpen(false)}
-              >
-                {t`Cancelar`}
-              </Button>
-              <Button
-                type="submit"
-                loading={unitDialogPending}
-                disabled={!unitNameInput.trim()}
-              >
-                {unitDialog?.kind === 'rename'
-                  ? t`Salvar nome`
-                  : t`Criar unidade`}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
 
       <ConfirmActionDialog
         open={archiveOpen}
