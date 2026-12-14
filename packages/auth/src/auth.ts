@@ -261,7 +261,7 @@ function getConfiguredTrustedOrigins(): string[] {
   ].filter((origin): origin is string => origin !== null);
 }
 
-type AuthSurface = "lab" | "portal";
+export type AuthSurface = "lab" | "portal";
 
 function isIpv4Address(hostname: string): boolean {
   const parts = hostname.split(".");
@@ -330,30 +330,26 @@ function normalizeDynamicTrustedOrigin(
   }
 }
 
-function createTrustedOrigins(
+export function createTrustedOrigins(
   isProduction: boolean,
   surface: AuthSurface,
-): string[] | ((request?: Request) => Promise<string[]>) {
-  const baseOrigins = isProduction
-    ? ["app://calibra-facil", ...getConfiguredTrustedOrigins()]
-    : [...DEV_TRUSTED_ORIGINS, ...getConfiguredTrustedOrigins()];
+  extraTrustedOrigins: readonly string[] = [],
+): (request?: Request) => Promise<string[]> {
+  const baseOrigins = [
+    ...(isProduction ? ["app://calibra-facil"] : DEV_TRUSTED_ORIGINS),
+    ...getConfiguredTrustedOrigins(),
+    ...extraTrustedOrigins
+      .map((origin) => normalizeDynamicTrustedOrigin(origin, isProduction))
+      .filter((origin): origin is string => origin !== null),
+  ];
 
   return async (request?: Request) => {
     const origins = new Set(baseOrigins);
     const requestUrl = request ? new URL(request.url) : null;
-    const issuerOrigin = normalizeDynamicTrustedOrigin(
-      request?.headers.get("x-sso-issuer-origin") ?? null,
-      isProduction,
-    );
-
     const requestOrigin = normalizeDynamicTrustedOrigin(
       request?.headers.get("origin") ?? null,
       isProduction,
     );
-
-    if (issuerOrigin) {
-      origins.add(issuerOrigin);
-    }
 
     if (
       requestOrigin &&
@@ -985,7 +981,10 @@ function createOrganizationPlugin() {
   });
 }
 
-function createSharedConfig(surface: AuthSurface) {
+function createSharedConfig(
+  surface: AuthSurface,
+  extraTrustedOrigins: readonly string[] = [],
+) {
   const isProduction = isProductionRuntime();
   const configuredApiUrl = readEnv("API_URL");
   const crossSubDomainCookieDomain = getCrossSubDomainCookieDomain();
@@ -1079,7 +1078,11 @@ function createSharedConfig(surface: AuthSurface) {
         },
       },
     },
-    trustedOrigins: createTrustedOrigins(isProduction, surface),
+    trustedOrigins: createTrustedOrigins(
+      isProduction,
+      surface,
+      extraTrustedOrigins,
+    ),
     session: {
       cookieCache: {
         enabled: true,
@@ -1389,8 +1392,15 @@ function createLabPasskeyPluginOptions(isProduction: boolean) {
   }
 }
 
-export function createLabAuth() {
-  const sharedConfig = createSharedConfig("lab");
+export type LabAuthOptions = {
+  ssoIssuerOrigin?: string;
+};
+
+export function createLabAuth(options: LabAuthOptions = {}) {
+  const sharedConfig = createSharedConfig(
+    "lab",
+    options.ssoIssuerOrigin ? [options.ssoIssuerOrigin] : [],
+  );
   const isProduction = isProductionRuntime();
   const baseURL = createBaseUrlConfig(isProduction);
 

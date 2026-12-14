@@ -150,16 +150,6 @@ function serializeProvider(provider: SsoProviderRow) {
   };
 }
 
-function buildAuthHeaders(requestHeaders: Headers, issuerOrigin?: string) {
-  const headers = new Headers(requestHeaders);
-
-  if (issuerOrigin) {
-    headers.set("x-sso-issuer-origin", issuerOrigin);
-  }
-
-  return headers;
-}
-
 function normalizeDashboardRedirectPath(value: string | undefined) {
   if (!value || value.startsWith("//")) return "/dashboard";
 
@@ -359,8 +349,9 @@ mount(
       );
     }
 
-    const auth = createLabAuth();
-    const issuerOrigin = new URL(input.issuer).origin;
+    const auth = createLabAuth({
+      ssoIssuerOrigin: new URL(input.issuer).origin,
+    });
     const response = await auth.api.registerSSOProvider({
       body: {
         providerId: input.providerId,
@@ -375,7 +366,7 @@ mount(
           scopes: parseScopes(input.scopes),
         },
       },
-      headers: buildAuthHeaders(c.req.raw.headers, issuerOrigin),
+      headers: c.req.raw.headers,
       asResponse: true,
     });
 
@@ -441,7 +432,7 @@ mount(
     const auth = createLabAuth();
     const response = await auth.api.requestDomainVerification({
       body: { providerId },
-      headers: buildAuthHeaders(c.req.raw.headers),
+      headers: c.req.raw.headers,
       asResponse: true,
     });
 
@@ -499,7 +490,7 @@ mount(
     const auth = createLabAuth();
     const response = await auth.api.verifyDomain({
       body: { providerId },
-      headers: buildAuthHeaders(c.req.raw.headers),
+      headers: c.req.raw.headers,
       asResponse: true,
     });
 
@@ -556,7 +547,7 @@ mount(
     const auth = createLabAuth();
     const response = await auth.api.deleteSSOProvider({
       body: { providerId },
-      headers: buildAuthHeaders(c.req.raw.headers),
+      headers: c.req.raw.headers,
       asResponse: true,
     });
 
@@ -618,7 +609,7 @@ mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
       errorCallbackURL: ssoErrorCallbackURL(redirectPath),
       ...(input.email ? { loginHint: input.email } : {}),
     },
-    headers: buildAuthHeaders(c.req.raw.headers),
+    headers: c.req.raw.headers,
     asResponse: true,
   });
 
