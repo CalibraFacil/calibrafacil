@@ -57,7 +57,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/personnel/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium hover:underline"
       >

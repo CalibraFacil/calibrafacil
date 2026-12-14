@@ -341,6 +341,7 @@ describe('service order detail model', () => {
     expect(
       materialToQuoteItemPatch({
         id: 5,
+        publicId: 'material-5',
         name: 'Correia dentada',
         description: null,
         sku: 'CB-100',
@@ -370,6 +371,7 @@ describe('service order detail model', () => {
     expect(
       materialToQuoteItemPatch({
         id: 6,
+        publicId: 'material-6',
         name: 'Item sem preço',
         description: null,
         sku: null,
@@ -389,6 +391,7 @@ describe('service order detail model', () => {
   it('REQ-CUR-020: a material priced in another currency than the order prefills no price (amounts are never carried across currencies)', () => {
     const cadMaterial = {
       id: 7,
+      publicId: 'material-7',
       name: 'Célula de carga',
       description: null,
       sku: 'CEL-7',

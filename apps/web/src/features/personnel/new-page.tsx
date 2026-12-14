@@ -68,7 +68,7 @@ export function NewCompetencePage() {
       toast.success(t`Solicitação de competência criada`)
       void navigate({
         to: '/dashboard/personnel/$id',
-        params: { id: String(result.id) },
+        params: { id: result.publicId },
       })
     },
     onError: (error) => toast.error(error.message),

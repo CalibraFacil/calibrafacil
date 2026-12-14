@@ -24,7 +24,7 @@ import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { EmptyState } from '@calibra-facil/ui/empty'
 
-export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
+export function CustomerGroupOverviewTab({ groupId }: { groupId: string }) {
   const { data: group, isLoading } = useCustomerGroupDetailData(groupId)
 
   if (isLoading) {

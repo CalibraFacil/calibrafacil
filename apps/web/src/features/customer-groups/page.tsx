@@ -153,7 +153,7 @@ export function CustomerGroupsPage() {
                   onRowClick={(group) =>
                     navigate({
                       to: '/dashboard/clients/groups/$groupId/overview',
-                      params: { groupId: String(group.id) },
+                      params: { groupId: group.publicId },
                     })
                   }
                 />
@@ -169,7 +169,7 @@ export function CustomerGroupsPage() {
                         link={(props) => (
                           <Link
                             to="/dashboard/clients/groups/$groupId/overview"
-                            params={{ groupId: String(group.id) }}
+                            params={{ groupId: group.publicId }}
                             {...props}
                           />
                         )}
@@ -265,7 +265,7 @@ function CreateGroupDialog({
           onOpenChange(false)
           navigate({
             to: '/dashboard/clients/groups/$groupId/unidades',
-            params: { groupId: String(group.id) },
+            params: { groupId: group.publicId },
           })
         },
         onError: (error) => toast.error(error.message),

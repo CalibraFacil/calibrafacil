@@ -31,6 +31,7 @@ const EVENT: CustomerOotEvent = {
   status: 'OPEN',
   detectedAt: '2026-11-02T10:00:00.000Z',
   assetId: 7,
+  assetPublicId: 'asset-7',
   assetTag: 'MHA-BAL-001',
   assetName: 'Balança',
   jobId: 12,

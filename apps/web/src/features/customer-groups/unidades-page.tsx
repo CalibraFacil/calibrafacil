@@ -22,7 +22,7 @@ import {
   useRemoveBranchMutation,
 } from '@/features/customer-groups/queries'
 
-export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
+export function CustomerGroupUnidadesTab({ groupId }: { groupId: string }) {
   const detailQuery = useCustomerGroupDetailData(groupId)
   const assignMutation = useAssignBranchMutation(groupId)
   const removeMutation = useRemoveBranchMutation(groupId)

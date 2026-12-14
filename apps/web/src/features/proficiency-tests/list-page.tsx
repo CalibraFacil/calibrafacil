@@ -245,7 +245,7 @@ export function ProficiencyTestListPage() {
   const openRound = (round: PtRound) =>
     navigate({
       to: '/dashboard/proficiency-tests/$id',
-      params: { id: String(round.id) },
+      params: { id: round.publicId },
     })
 
   return (
@@ -363,7 +363,7 @@ export function ProficiencyTestListPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/proficiency-tests/$id"
-                          params={{ id: String(round.id) }}
+                          params={{ id: round.publicId }}
                           {...props}
                         />
                       )}

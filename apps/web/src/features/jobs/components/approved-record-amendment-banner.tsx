@@ -88,7 +88,7 @@ export function ApprovedRecordAmendmentBanner({
             Há uma retificação em andamento (
             <Link
               to="/dashboard/jobs/$id"
-              params={{ id: inProgress.jobId }}
+              params={{ id: inProgress.publicId }}
               className="font-medium underline"
             >
               {amendmentCode}

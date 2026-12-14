@@ -321,7 +321,7 @@ export function NCListPage() {
   )
 
   const openNc = (nc: NonConformanceRow) =>
-    navigate({ to: '/dashboard/nc/$id', params: { id: String(nc.id) } })
+    navigate({ to: '/dashboard/nc/$id', params: { id: nc.publicId } })
 
   return (
     <PageContainer>
@@ -450,7 +450,7 @@ export function NCListPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/nc/$id"
-                          params={{ id: String(nc.id) }}
+                          params={{ id: nc.publicId }}
                           {...props}
                         />
                       )}

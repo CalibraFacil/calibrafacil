@@ -260,3 +260,7 @@ export function useRemoveSpcReading(chartId: string) {
     },
   })
 }
+
+export function loadControlChartRef(id: string) {
+  return calibraApi.spc.getChart({ params: { id } })
+}

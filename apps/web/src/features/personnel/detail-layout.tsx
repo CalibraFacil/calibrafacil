@@ -42,6 +42,7 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
     id,
     competence
       ? {
+          id: competence.id,
           status: competence.status,
           userId: competence.userId,
           userName: competence.userName,

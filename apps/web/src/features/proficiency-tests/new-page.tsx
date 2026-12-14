@@ -111,7 +111,7 @@ export function NewProficiencyTestPage() {
         toast.success(t`Ensaio ${ptRound} registrado com sucesso`)
         void navigate({
           to: '/dashboard/proficiency-tests/$id',
-          params: { id: String(result.id) },
+          params: { id: result.publicId },
         })
       },
       onError: (error) => toast.error(error.message),

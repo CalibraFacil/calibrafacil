@@ -142,7 +142,7 @@ function EditServiceForm({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all })
       queryClient.invalidateQueries({
-        queryKey: serviceKeys.detail(serviceData.id),
+        queryKey: serviceKeys.detail(serviceData.publicId),
       })
       toast.success(t`Serviço atualizado com sucesso!`)
       navigate({ to: '/dashboard/services' })

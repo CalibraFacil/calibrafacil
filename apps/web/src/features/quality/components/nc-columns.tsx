@@ -68,7 +68,7 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
     cell: ({ row }) => (
       <Link
         to="/dashboard/nc/$id"
-        params={{ id: String(row.original.id) }}
+        params={{ id: row.original.publicId }}
         tabIndex={-1}
         className="font-medium font-mono hover:underline"
       >

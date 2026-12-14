@@ -96,6 +96,7 @@ export function standardIdFromAuditLog(
 
 type ChainStandard = {
   id: number
+  publicId?: string
   name: string
   serialNumber: string | null
 }
@@ -104,6 +105,7 @@ export type NcChainInput = {
   nc: Pick<
     NonConformanceDetail,
     | 'id'
+    | 'publicId'
     | 'ncNumber'
     | 'type'
     | 'status'
@@ -132,7 +134,7 @@ function sourceNode(input: NcChainInput): ChainNode {
           ? t`Calibração · fora de tolerância (como encontrado)`
           : t`Calibração`,
       state: 'done',
-      link: { kind: 'job', id: String(nc.job.id) },
+      link: { kind: 'job', id: nc.job.publicId },
     }
   }
   if (nc.triggerSource === 'standard_recall') {
@@ -148,7 +150,12 @@ function sourceNode(input: NcChainInput): ChainNode {
         : t`Padrão fora de tolerância`,
       state: 'done',
       ...(standardId
-        ? { link: { kind: 'standard', id: String(standardId) } }
+        ? {
+            link: {
+              kind: 'standard',
+              id: input.standard?.publicId ?? String(standardId),
+            },
+          }
         : {}),
     }
   }
@@ -183,7 +190,7 @@ function ncNode(input: NcChainInput, self: boolean): ChainNode {
       tone: ncStatusTone(nc),
     },
     state: nc.status === 'resolved' ? 'done' : 'current',
-    ...(self ? { self: true } : { link: { kind: 'nc', id: String(nc.id) } }),
+    ...(self ? { self: true } : { link: { kind: 'nc', id: nc.publicId } }),
   }
 }
 
@@ -216,7 +223,9 @@ function impactNode(input: NcChainInput): ChainNode {
           ? {
               link: {
                 kind: 'standard',
-                id: String(input.standard?.id ?? input.standardId),
+                id:
+                  input.standard?.publicId ??
+                  String(input.standard?.id ?? input.standardId),
               },
             }
           : {}),
@@ -244,7 +253,9 @@ function impactNode(input: NcChainInput): ChainNode {
         ? {
             link: {
               kind: 'standard',
-              id: String(input.standard?.id ?? input.standardId),
+              id:
+                input.standard?.publicId ??
+                String(input.standard?.id ?? input.standardId),
             },
           }
         : {}),
@@ -276,6 +287,7 @@ function impactNode(input: NcChainInput): ChainNode {
 type ChainCapa = Pick<
   CorrectiveActionRow,
   | 'id'
+  | 'publicId'
   | 'capaNumber'
   | 'status'
   | 'dueDate'
@@ -318,9 +330,7 @@ function capaNode(
       tone: capaStatusTone(capa.status, overdue),
     },
     state: capa.status === 'CLOSED' ? 'done' : 'current',
-    ...(self
-      ? { self: true }
-      : { link: { kind: 'capa', id: String(capa.id) } }),
+    ...(self ? { self: true } : { link: { kind: 'capa', id: capa.publicId } }),
   }
 }
 
@@ -397,6 +407,7 @@ export function buildCapaChain(
   capa: Pick<
     CapaDetail,
     | 'id'
+    | 'publicId'
     | 'capaNumber'
     | 'status'
     | 'dueDate'
@@ -445,7 +456,7 @@ export function buildCapaChain(
             }
           : {}),
         state: ncStatus === 'resolved' ? 'done' : 'current',
-        link: { kind: 'nc', id: String(first.id) },
+        link: { kind: 'nc', id: first.publicId },
       }
     : {
         id: 'nc',

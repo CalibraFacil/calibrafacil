@@ -106,7 +106,7 @@ export function useVisitCounts({
   return { counts, rescheduleRequested: results[statusFilters.length]?.data }
 }
 
-function visitDetailQueryOptions(visitId: number) {
+function visitDetailQueryOptions(visitId: string) {
   return queryOptions({
     queryKey: visitKeys.detail(visitId),
     queryFn: () => calibraApi.visits.get({ params: { id: visitId } }),
@@ -117,7 +117,7 @@ export function useVisitDetailData({
   visitId,
   enabled,
 }: {
-  visitId: number
+  visitId: string
   enabled: boolean
 }) {
   return useQuery({
@@ -151,4 +151,8 @@ export function useVisitsListData({
     }),
     enabled: Boolean(activeOrganizationId) && enabled,
   })
+}
+
+export function loadVisitRef(id: string) {
+  return calibraApi.visits.get({ params: { id } })
 }

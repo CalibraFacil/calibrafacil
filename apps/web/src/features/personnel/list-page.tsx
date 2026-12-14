@@ -260,7 +260,7 @@ export function PersonnelPage() {
   const openCompetence = (competence: CompetenceRow) =>
     navigate({
       to: '/dashboard/personnel/$id',
-      params: { id: String(competence.id) },
+      params: { id: competence.publicId },
     })
   const otherSelected = OTHER_STATUSES.find((s) => s === statusFilter)
 
@@ -378,7 +378,7 @@ export function PersonnelPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/personnel/$id"
-                          params={{ id: String(competence.id) }}
+                          params={{ id: competence.publicId }}
                           {...props}
                         />
                       )}
@@ -521,7 +521,7 @@ function MatrixView({
                   {competence ? (
                     <Link
                       to="/dashboard/personnel/$id"
-                      params={{ id: String(competence.id) }}
+                      params={{ id: competence.publicId }}
                       aria-label={t`${statusLabel}: ${technicianName}, ${assetTypeName}`}
                       className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >

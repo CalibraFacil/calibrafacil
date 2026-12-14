@@ -80,6 +80,7 @@ import { CAPADetailPage } from './capa-detail-page'
 function capa(overrides: Partial<CapaDetail> = {}): CapaDetail {
   return {
     id: 7,
+    publicId: 'capa-7',
     capaNumber: 'CAPA-2026-007',
     organizationId: 'org-1',
     source: 'nc',
@@ -118,6 +119,7 @@ function capa(overrides: Partial<CapaDetail> = {}): CapaDetail {
     linkedNCs: [
       {
         id: 12,
+        publicId: 'nc-12',
         ncNumber: 'NC-2026-012',
         type: 'work',
         description: 'Massa F1 contaminada.',

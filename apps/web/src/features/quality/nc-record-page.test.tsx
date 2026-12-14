@@ -131,7 +131,12 @@ const NC = {
   dispositionApproverName: null,
   resolverName: null,
   capa: null,
-  job: { id: 41, jobId: 'CAL-2026-0041', status: 'IN_PROGRESS' },
+  job: {
+    id: 41,
+    publicId: 'job-41',
+    jobId: 'CAL-2026-0041',
+    status: 'IN_PROGRESS',
+  },
   ageDays: 9,
 }
 
@@ -206,7 +211,7 @@ describe('NC record (spec §4, §3.7)', () => {
       within(chain)
         .getByRole('link', { name: 'CAL-2026-0041' })
         .getAttribute('href'),
-    ).toBe('/dashboard/jobs/41')
+    ).toBe('/dashboard/jobs/job-41')
     expect(within(chain).queryByText('este registro')).toBeNull()
     expect(within(chain).getAllByRole('listitem')).toHaveLength(1)
     expect(screen.queryByText('Sem CAPA')).toBeNull()

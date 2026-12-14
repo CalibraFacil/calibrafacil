@@ -71,7 +71,7 @@ export function NewFinanceContractPage() {
       })
       navigate({
         to: '/dashboard/finance/contracts/$id',
-        params: { id: String(result.data.id) },
+        params: { id: result.data.publicId },
       })
     },
     onError: (error) => toast.error(error.message),

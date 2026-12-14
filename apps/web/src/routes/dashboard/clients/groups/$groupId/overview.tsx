@@ -8,10 +8,7 @@ export const Route = createFileRoute(
   '/dashboard/clients/groups/$groupId/overview',
 )({
   loader: ({ context, params }) =>
-    loadCustomerGroupDetailData(
-      context.queryClient,
-      Number.parseInt(params.groupId, 10),
-    ),
+    loadCustomerGroupDetailData(context.queryClient, params.groupId),
   head: () => routeHead('/dashboard/clients/groups/$groupId/overview'),
   component: CustomerGroupOverviewRoute,
 })
@@ -19,5 +16,5 @@ export const Route = createFileRoute(
 function CustomerGroupOverviewRoute() {
   const { groupId } = Route.useParams()
 
-  return <CustomerGroupOverviewTab groupId={Number.parseInt(groupId, 10)} />
+  return <CustomerGroupOverviewTab groupId={groupId} />
 }

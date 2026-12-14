@@ -104,7 +104,7 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: materialKeys.all })
       queryClient.invalidateQueries({
-        queryKey: materialKeys.detail(String(materialData.id)),
+        queryKey: materialKeys.detail(materialData.publicId),
       })
       toast.success(t`Material atualizado com sucesso!`)
       navigate({ to: '/dashboard/materials' })

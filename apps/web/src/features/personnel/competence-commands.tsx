@@ -40,6 +40,7 @@ type CommandDialog =
 type EvaluationPayload = ReturnType<typeof createCompetenceEvaluationPayload>
 
 type CompetenceForCommands = {
+  id: number
   status: CompetenceStatus
   userId: string | null
   userName: string | null
@@ -229,6 +230,7 @@ export function useCompetenceCommands(
           open={dialog === 'assign'}
           onOpenChange={setOpen('assign')}
           competenceId={id}
+          competenceRecordId={competence.id}
           userId={competence.userId}
           userName={competence.userName ?? t`Técnico`}
           onAssigned={() => {

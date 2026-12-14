@@ -14,6 +14,7 @@ function capaRow(
 ) {
   return {
     id: 7,
+    publicId: 'capa-7',
     capaNumber: 'CAPA-2026-007',
     organizationId: 'org',
     source: 'nc_detection',
@@ -53,12 +54,18 @@ function ncInput(overrides: Partial<NcChainInput['nc']> = {}): NcChainInput {
   return {
     nc: {
       id: 12,
+      publicId: 'nc-12',
       ncNumber: 'NC-2026-012',
       type: 'out_of_tolerance',
       status: 'open',
       disposition: null,
       triggerSource: 'as_found_verdict',
-      job: { id: 41, jobId: 'CAL-2026-0041', status: 'APPROVED' },
+      job: {
+        id: 41,
+        publicId: 'job-41',
+        jobId: 'CAL-2026-0041',
+        status: 'APPROVED',
+      },
       capa: null,
       ...overrides,
     },
@@ -82,7 +89,7 @@ describe('buildNcChain', () => {
     expect(chain[0]).toMatchObject({
       title: 'CAL-2026-0041',
       mono: true,
-      link: { kind: 'job', id: '41' },
+      link: { kind: 'job', id: 'job-41' },
       detail: 'Calibração · fora de tolerância (como encontrado)',
     })
     expect(chain[1]).toMatchObject({ self: true, state: 'current' })
@@ -173,7 +180,7 @@ describe('buildNcChain', () => {
     )
     expect(late[3]).toMatchObject({
       title: 'CAPA-2026-007',
-      link: { kind: 'capa', id: '7' },
+      link: { kind: 'capa', id: 'capa-7' },
       status: { tone: 'critical' },
     })
     expect(late[3]?.detail).toContain('atrasada')
@@ -206,6 +213,7 @@ describe('buildCapaChain', () => {
       linkedNCs: [
         {
           id: 12,
+          publicId: 'nc-12',
           ncNumber: 'NC-2026-012',
           type: 'work',
           description: 'Leitura fora',
@@ -214,6 +222,7 @@ describe('buildCapaChain', () => {
         },
         {
           id: 13,
+          publicId: 'nc-13',
           ncNumber: 'NC-2026-013',
           type: 'work',
           description: 'Outra',
@@ -235,7 +244,7 @@ describe('buildCapaChain', () => {
     expect(chain[1]).toMatchObject({
       step: 'NCs (2)',
       title: 'NC-2026-012',
-      link: { kind: 'nc', id: '12' },
+      link: { kind: 'nc', id: 'nc-12' },
       detail: 'e NC-2026-013',
     })
     expect(chain[2]).toMatchObject({ self: true })

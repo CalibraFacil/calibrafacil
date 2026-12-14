@@ -27,7 +27,7 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
           <TruncatedText className={FLEX_FILL} text={row.original.parameter}>
             <Link
               to="/dashboard/spc/$id"
-              params={{ id: String(row.original.id) }}
+              params={{ id: row.original.publicId }}
               tabIndex={-1}
               className="font-medium hover:underline"
             >
@@ -78,7 +78,9 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
       row.original.capaId ? (
         <Link
           to="/dashboard/capa/$id"
-          params={{ id: String(row.original.capaId) }}
+          params={{
+            id: row.original.capaPublicId ?? String(row.original.capaId),
+          }}
           tabIndex={-1}
           className="font-medium font-mono hover:underline"
         >

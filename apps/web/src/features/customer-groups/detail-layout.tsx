@@ -11,7 +11,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 const TAB_VALUES = ['overview', 'unidades', 'gestor'] as const
 type TabValue = (typeof TAB_VALUES)[number]
 
-function activeTabFor(pathname: string, groupId: number): TabValue {
+function activeTabFor(pathname: string, groupId: string): TabValue {
   const base = `/dashboard/clients/groups/${groupId}/`
   return (
     TAB_VALUES.find((value) => pathname.startsWith(`${base}${value}`)) ??
@@ -20,7 +20,7 @@ function activeTabFor(pathname: string, groupId: number): TabValue {
 }
 
 type CustomerGroupDetailLayoutProps = {
-  groupId: number
+  groupId: string
 }
 
 export function CustomerGroupDetailLayout({

@@ -105,13 +105,11 @@ export function isWorkflowStepCurrent(
 
 export function filterAssignableTrainingRecords(
   records: AssignableTrainingRecord[],
-  competenceId: string,
+  competenceId: number,
 ) {
-  const numericCompetenceId = Number(competenceId)
   return records.filter(
     (record) =>
-      record.competenceId === null ||
-      record.competenceId === numericCompetenceId,
+      record.competenceId === null || record.competenceId === competenceId,
   )
 }
 

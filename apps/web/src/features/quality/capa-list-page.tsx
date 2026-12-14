@@ -353,7 +353,7 @@ export function CAPAListPage() {
   )
 
   const openCapa = (capa: CapaRow) =>
-    navigate({ to: '/dashboard/capa/$id', params: { id: String(capa.id) } })
+    navigate({ to: '/dashboard/capa/$id', params: { id: capa.publicId } })
 
   return (
     <PageContainer>
@@ -488,7 +488,7 @@ export function CAPAListPage() {
                       link={(props) => (
                         <Link
                           to="/dashboard/capa/$id"
-                          params={{ id: String(capa.id) }}
+                          params={{ id: capa.publicId }}
                           {...props}
                         />
                       )}

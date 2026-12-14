@@ -206,7 +206,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                 {t`Uma CAPA foi aberta automaticamente para tratar o resultado.`}{' '}
                 <Link
                   to="/dashboard/capa/$id"
-                  params={{ id: String(pt.capaId) }}
+                  params={{ id: pt.capaPublicId ?? String(pt.capaId) }}
                   className="font-medium underline-offset-2 hover:underline"
                 >
                   {t`Abrir CAPA #${capaId}`}
@@ -218,6 +218,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
           {isUnsatisfactory && pt.standardId ? (
             <StandardRecallCallout
               standardId={pt.standardId}
+              standardPublicId={pt.standardPublicId ?? String(pt.standardId)}
               standardName={pt.standardName}
               message={t`Resultado insatisfatório: considere revisar os certificados emitidos com este padrão (recall de padrão).`}
             />
@@ -373,7 +374,9 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                 {pt.standardId ? (
                   <Link
                     to="/dashboard/standards/$id"
-                    params={{ id: String(pt.standardId) }}
+                    params={{
+                      id: pt.standardPublicId ?? String(pt.standardId),
+                    }}
                     className="hover:underline"
                   >
                     {pt.standardName ?? t`Padrão #${standardId}`}
@@ -384,7 +387,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                 <DetailsItem label={t`CAPA`}>
                   <Link
                     to="/dashboard/capa/$id"
-                    params={{ id: String(pt.capaId) }}
+                    params={{ id: pt.capaPublicId ?? String(pt.capaId) }}
                     className="hover:underline"
                   >
                     {t`CAPA #${capaId}`}
