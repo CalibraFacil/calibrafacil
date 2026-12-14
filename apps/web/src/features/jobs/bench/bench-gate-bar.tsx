@@ -34,6 +34,8 @@ import type {
   BenchChecklistItem,
   BenchGateSummary,
 } from './bench-model'
+import { ShortcutHint } from '@calibra-facil/ui/shortcuts'
+import { BENCH_SAVE_SHORTCUT } from './bench-save-shortcut'
 
 const CHECK_TEXT: Record<BenchCheck, string> = {
   ok: '✓',
@@ -274,6 +276,7 @@ export function BenchGateBar({
             >
               <SaveIcon />
               <Trans>Salvar rascunho</Trans>
+              <ShortcutHint id={BENCH_SAVE_SHORTCUT} className="ms-1" />
             </Button>
             <SubmitControl
               canSubmit={canSubmit}

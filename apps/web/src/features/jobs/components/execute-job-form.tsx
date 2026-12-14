@@ -119,6 +119,8 @@ import {
   type BenchPillId,
 } from '../bench/bench-setup-pills'
 import { ExecuteSectionAs } from './execute-section'
+import { KeyboardShortcuts } from '@calibra-facil/ui/shortcuts'
+import { BENCH_SAVE_SHORTCUT } from '../bench/bench-save-shortcut'
 import {
   BenchResultRail,
   type BenchStandardInUse,
@@ -843,6 +845,30 @@ export function ExecuteJobForm({
         onRestore={restoreDraft}
         onDiscard={discardDraft}
       />
+      {isEditable ? (
+        <KeyboardShortcuts
+          shortcuts={[
+            {
+              id: BENCH_SAVE_SHORTCUT,
+              binding: { keys: ['s'], mod: true },
+              label: t`Salvar rascunho`,
+              group: t`Bancada`,
+              anywhere: true,
+              run: () => {
+                if (
+                  saveMutation.isPending ||
+                  submitMutation.isPending ||
+                  missingAssetSpecFields.length > 0
+                ) {
+                  return true
+                }
+                saveMutation.mutate(currentValues)
+                return true
+              },
+            },
+          ]}
+        />
+      ) : null}
       <FocusShell
         onExit={exitBench}
         exitLabel={t({ message: 'Sair', context: 'leave the bench' })}
