@@ -339,3 +339,37 @@ describe("REQ-QPUB-020: approval code section", () => {
     expect(html).not.toContain("K7WM3P9A");
   });
 });
+
+describe("quote optionals in the quote e-mail", () => {
+  const withOptional: QuoteEmailProps = {
+    ...SAMPLE_PROPS,
+    items: [
+      ...SAMPLE_ITEMS,
+      {
+        id: 6,
+        type: "part",
+        description: "Capa protetora de acrílico",
+        quantity: 1,
+        unit: "un",
+        unitPriceCents: 9000,
+        totalPriceCents: 9000,
+        optional: true,
+      },
+    ],
+  };
+
+  it("lists the optional line under Opcionais and labels the total without it", async () => {
+    const html = await renderEmail(withOptional);
+    expect(html).toContain("Opcionais");
+    expect(html).toContain("Capa protetora de acrílico");
+    expect(html).toContain("Total sem opcionais");
+    expect(html).toContain("1.150,00");
+  });
+
+  it("calls the freight and discount block Frete e descontos, not Opcionais", async () => {
+    const html = await renderEmail();
+    expect(html).toContain("Frete e descontos");
+    expect(html).not.toContain("Opcionais");
+    expect(html).not.toContain("Total sem opcionais");
+  });
+});

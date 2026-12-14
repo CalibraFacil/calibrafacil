@@ -25,6 +25,7 @@ export interface QuoteEmailItem {
   unit: string;
   unitPriceCents: number;
   totalPriceCents: number;
+  optional?: boolean;
 }
 
 export interface QuoteEmailProps {
@@ -70,28 +71,34 @@ const SERVICE_TYPES = new Set([
 
 const PART_TYPES = new Set(["part"]);
 
-const OPTIONAL_TYPES = new Set(["freight", "discount"]);
+const ADJUSTMENT_TYPES = new Set(["freight", "discount"]);
 
 function groupItems(items: QuoteEmailItem[]): {
   services: QuoteEmailItem[];
   parts: QuoteEmailItem[];
+  adjustments: QuoteEmailItem[];
   optionals: QuoteEmailItem[];
 } {
   const services: QuoteEmailItem[] = [];
   const parts: QuoteEmailItem[] = [];
+  const adjustments: QuoteEmailItem[] = [];
   const optionals: QuoteEmailItem[] = [];
 
   for (const item of items) {
-    if (SERVICE_TYPES.has(item.type)) {
+    if (item.optional === true) {
+      optionals.push(item);
+    } else if (SERVICE_TYPES.has(item.type)) {
       services.push(item);
     } else if (PART_TYPES.has(item.type)) {
       parts.push(item);
-    } else if (OPTIONAL_TYPES.has(item.type)) {
-      optionals.push(item);
+    } else if (ADJUSTMENT_TYPES.has(item.type)) {
+      adjustments.push(item);
+    } else {
+      services.push(item);
     }
   }
 
-  return { services, parts, optionals };
+  return { services, parts, adjustments, optionals };
 }
 
 interface ItemRowProps {
@@ -165,13 +172,13 @@ export function QuoteEmail({
 }: QuoteEmailProps) {
   const labName = emailBrandName(brand);
 
-  const { services, parts, optionals } = groupItems(items);
+  const { services, parts, adjustments, optionals } = groupItems(items);
 
   const assetDesc = [assetManufacturer, assetModel].filter(Boolean).join(" ");
   const previewText = `Orçamento ${serviceOrderNumber} — ${assetDesc || "instrumento"} — ${formatMoney(totalCents, currency)}`;
 
-  const hasOptionals =
-    freightCents > 0 || discountCents > 0 || optionals.length > 0;
+  const hasAdjustments =
+    freightCents > 0 || discountCents > 0 || adjustments.length > 0;
 
   return (
     <ServiceOrderEmailLayout previewText={previewText} brand={brand}>
@@ -232,12 +239,12 @@ export function QuoteEmail({
             currency={currency}
           />
 
-          {hasOptionals ? (
+          {hasAdjustments ? (
             <Section className="mb-4">
               <Text className="m-0 mb-2 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
-                Opcionais
+                Frete e descontos
               </Text>
-              {optionals.map((item) => (
+              {adjustments.map((item) => (
                 <ItemRow key={item.id} item={item} currency={currency} />
               ))}
               {freightCents > 0 ? (
@@ -255,9 +262,25 @@ export function QuoteEmail({
 
           <Section className="mt-2 border-t-2 border-t-brand pt-3">
             <Text className="m-0 text-right font-sans text-[18px] font-bold leading-[1.3] text-fg">
-              Total: {formatMoney(totalCents, currency)}
+              {optionals.length > 0 ? "Total sem opcionais" : "Total"}:{" "}
+              {formatMoney(totalCents, currency)}
             </Text>
           </Section>
+
+          {optionals.length > 0 ? (
+            <Section className="mt-5">
+              <Text className="m-0 mb-1 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
+                Opcionais
+              </Text>
+              <Text className="m-0 mb-3 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3">
+                Você escolhe, ao aprovar, quais destes entram no serviço. Eles
+                ficam fora do total acima.
+              </Text>
+              {optionals.map((item) => (
+                <ItemRow key={item.id} item={item} currency={currency} />
+              ))}
+            </Section>
+          ) : null}
         </Section>
 
         <Paragraph>
@@ -315,6 +338,16 @@ QuoteEmail.PreviewProps = {
       unit: "un",
       unitPriceCents: 18000,
       totalPriceCents: 18000,
+    },
+    {
+      id: 3,
+      type: "part",
+      description: "Capa protetora de acrílico",
+      quantity: 1,
+      unit: "un",
+      unitPriceCents: 9000,
+      totalPriceCents: 9000,
+      optional: true,
     },
   ],
   subtotalServicesCents: 25000,

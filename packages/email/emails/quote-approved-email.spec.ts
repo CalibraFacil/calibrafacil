@@ -41,3 +41,45 @@ describe("REQ-SOEMAIL-031: QuoteApprovedEmail template renders the required fiel
     expect(html).toContain("0,00");
   });
 });
+
+describe("approved quote e-mail with optionals", () => {
+  it("lists the optionals the customer accepted", async () => {
+    const html = await render(
+      QuoteApprovedEmail({
+        serviceOrderNumber: "OS-2026-042",
+        customerName: "Empresa Teste SA",
+        totalApprovedCents: 155000,
+        acceptedOptionals: [
+          { description: "Capa protetora de acrílico", totalPriceCents: 9000 },
+        ],
+        optionalsOffered: 2,
+      }),
+    );
+    expect(html).toContain("Aprovado, com os opcionais aceitos");
+    expect(html).toContain("Capa protetora de acrílico");
+    expect(html).toContain("1.550,00");
+  });
+
+  it("says it was approved without optionals when none were taken", async () => {
+    const html = await render(
+      QuoteApprovedEmail({
+        serviceOrderNumber: "OS-2026-042",
+        customerName: "Empresa Teste SA",
+        totalApprovedCents: 146000,
+        optionalsOffered: 1,
+      }),
+    );
+    expect(html).toContain("Aprovado sem opcionais.");
+  });
+
+  it("says nothing about optionals when the quote had none", async () => {
+    const html = await render(
+      QuoteApprovedEmail({
+        serviceOrderNumber: "OS-2026-042",
+        customerName: "Empresa Teste SA",
+        totalApprovedCents: 146000,
+      }),
+    );
+    expect(html).not.toContain("Opcionais");
+  });
+});
