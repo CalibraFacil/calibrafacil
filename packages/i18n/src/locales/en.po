@@ -124,12 +124,12 @@ msgid "Abertura de calibração"
 msgstr "Calibration opening"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)"
-msgstr "Guarded acceptance with guard band w = U (ILAC-G8 4.2.2, binary)"
+msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
+msgstr "Guarded acceptance with guard band w = U (ILAC-G8, binary)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)"
-msgstr "Simple acceptance (ILAC-G8 4.2.1, no guard band)"
+msgid "Aceitação simples (ILAC-G8, sem banda de guarda)"
+msgstr "Simple acceptance (ILAC-G8, no guard band)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aceito"
@@ -3192,8 +3192,8 @@ msgid "Registro de não conformidade"
 msgstr "Nonconformity record"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)"
-msgstr "Non-binary rule with w = U (ILAC-G8 4.2.3: pass, conditional pass, conditional fail, fail)"
+msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Non-binary rule with w = U (ILAC-G8: pass, conditional pass, conditional fail, fail)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rejeitada"

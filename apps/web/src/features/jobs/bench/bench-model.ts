@@ -763,7 +763,7 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
       return {
         tone: 'critical',
         label: t`Não conforme condicional`,
-        note: t`Fora da tolerância por menos de U (ILAC-G8 4.2.3).`,
+        note: t`Fora da tolerância por menos de U (ILAC-G8).`,
       }
     case 'indeterminado':
       return { tone: 'warning', label: t`Indeterminado (zona de guarda)` }
@@ -771,7 +771,7 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
       return {
         tone: 'warning',
         label: t`Conforme condicional`,
-        note: t`Dentro da tolerância por menos de U (ILAC-G8 4.2.3).`,
+        note: t`Dentro da tolerância por menos de U (ILAC-G8).`,
       }
     case undefined: {
       const verdict = text.trim()
@@ -816,13 +816,13 @@ export function decisionFromMargin({
       return withNote({
         tone: 'warning',
         label: t`Conforme condicional`,
-        note: t`Dentro da tolerância por menos de U (ILAC-G8 4.2.3).`,
+        note: t`Dentro da tolerância por menos de U (ILAC-G8).`,
       })
     case 'conditional_fail':
       return withNote({
         tone: 'critical',
         label: t`Não conforme condicional`,
-        note: t`Fora da tolerância por menos de U (ILAC-G8 4.2.3).`,
+        note: t`Fora da tolerância por menos de U (ILAC-G8).`,
       })
     case 'fail':
       return withNote(
@@ -830,7 +830,7 @@ export function decisionFromMargin({
           ? {
               tone: 'critical',
               label: t`Não conforme`,
-              note: t`Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8 4.2.2).`,
+              note: t`Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8).`,
             }
           : { tone: 'critical', label: t`Não conforme` },
       )

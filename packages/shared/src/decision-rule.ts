@@ -17,13 +17,13 @@ export type PointDecision =
 export const DECISION_RULE_LABELS: Record<DecisionRuleKind, string> =
   uiTextRecord({
     simple_acceptance: uiText(
-      "Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)",
+      "Aceitação simples (ILAC-G8, sem banda de guarda)",
     ),
     guarded_acceptance: uiText(
-      "Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)",
+      "Aceitação com banda de guarda w = U (ILAC-G8, binária)",
     ),
     non_binary: uiText(
-      "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)",
+      "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)",
     ),
   });
 

@@ -10766,12 +10766,12 @@ msgid "dentro da faixa"
 msgstr "within range"
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Dentro da tolerância por menos de U (ILAC-G8 4.2.3)."
-msgstr "Within tolerance by less than U (ILAC-G8 4.2.3)."
+msgid "Dentro da tolerância por menos de U (ILAC-G8)."
+msgstr "Within tolerance by less than U (ILAC-G8)."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8 4.2.2)."
-msgstr "Within tolerance, but less than U from the limit: the guard band rejects it (ILAC-G8 4.2.2)."
+msgid "Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8)."
+msgstr "Within tolerance, but less than U from the limit: the guard band rejects it (ILAC-G8)."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "Dentro dos limites"
@@ -15869,8 +15869,8 @@ msgid "Fontes de incerteza combinadas no resultado (GUM)."
 msgstr "Uncertainty sources combined in the result (GUM)."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Fora da tolerância por menos de U (ILAC-G8 4.2.3)."
-msgstr "Out of tolerance by less than U (ILAC-G8 4.2.3)."
+msgid "Fora da tolerância por menos de U (ILAC-G8)."
+msgstr "Out of tolerance by less than U (ILAC-G8)."
 
 #: apps/web/src/features/quality/overview-model.ts
 msgid "fora de controle"
