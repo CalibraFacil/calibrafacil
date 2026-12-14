@@ -414,4 +414,57 @@ describe("DOM-02 — repair OS → calibration link", () => {
 
     logout();
   });
+  it("GET /:id returns the calibrations the OS opened, and only its own", async () => {
+    const orgA = await seedJobFixture({ orgId: "org-a", userId: "user-a" });
+    const soId = await seedServiceOrder({
+      organizationId: orgA.orgId,
+      unitId: orgA.unitId,
+      customerId: orgA.customerId,
+      assetId: orgA.assetId,
+      openedByUserId: orgA.userId,
+      serviceOrderNumber: "OS-A-JOBS",
+    });
+    const otherSo = await seedServiceOrder({
+      organizationId: orgA.orgId,
+      unitId: orgA.unitId,
+      customerId: orgA.customerId,
+      assetId: orgA.assetId,
+      openedByUserId: orgA.userId,
+      serviceOrderNumber: "OS-A-OTHER",
+    });
+    const open = (sourceServiceOrderId: number) =>
+      withOrg(orgA.orgId, { userId: orgA.userId, ipAddress: null }, (ctx) =>
+        createCalibrationJob({
+          organizationId: orgA.orgId,
+          unitId: orgA.unitId,
+          createdBy: orgA.userId,
+          assetId: orgA.assetId,
+          serviceId: orgA.serviceId,
+          sourceServiceOrderId,
+          executor: ctx.tx,
+        }),
+      );
+    const linked = await open(soId);
+    await open(otherSo);
+
+    loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
+    const res = await serviceOrdersRouter.request(`/${soId}`, {
+      headers: JSON_HEADERS,
+    });
+
+    expect(res.status).toBe(200);
+    const body: {
+      data: {
+        calibrations: Array<{ id: number; jobId: string; status: string }>;
+        assetTakesModelApproval: boolean;
+        assetModelApproval: string | null;
+      };
+    } = await res.json();
+    expect(body.data.calibrations.map((job) => job.id)).toEqual([linked.id]);
+    expect(body.data.calibrations[0]?.jobId).toBe(linked.jobId);
+    expect(body.data.assetTakesModelApproval).toBe(false);
+    expect(body.data.assetModelApproval).toBeNull();
+
+    logout();
+  });
 });
