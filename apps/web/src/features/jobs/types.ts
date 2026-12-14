@@ -32,6 +32,7 @@ export type JobsListQueryInput = {
   statusFilter: JobsListStatus | ''
   due?: JobsListDue
   technicianId?: string
+  limit?: number
 }
 
 export type JobTechniciansData = JobTechniciansResponse

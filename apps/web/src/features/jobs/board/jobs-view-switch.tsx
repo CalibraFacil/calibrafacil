@@ -30,7 +30,7 @@ export function JobsViewSwitch({
         onValueChange={onValueChange}
         options={options}
         aria-labelledby={labelId}
-        className="shrink-0 [&_[data-slot=segmented-control-item]]:min-w-0"
+        className="shrink-0 [&_[data-slot=segmented-control-item]]:min-w-0 in-data-[slot=list-display-layout]:w-full in-data-[slot=list-display-layout]:[&_[data-slot=segmented-control-item]]:flex-1"
       />
     </>
   )
