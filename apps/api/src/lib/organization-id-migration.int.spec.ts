@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
+  COMPOSITE_KEYS_ADDED_AFTER_0118,
   CREATED_AFTER_0118,
   ORG_ID_UNIQUES_ADDED_AFTER_0118,
   ORGANIZATION_BACKFILL,
@@ -30,6 +31,9 @@ const TABLES_AT_0118 = listTenancy()
   .filter((table) => !CREATED_AFTER_0118.includes(table.name))
   .map((table) => ({
     ...table,
+    compositeKeys: table.compositeKeys.filter(
+      (key) => !(key.name in COMPOSITE_KEYS_ADDED_AFTER_0118),
+    ),
     orgIdUniques: table.orgIdUniques.filter(
       (unique) => !ORG_ID_UNIQUES_ADDED_AFTER_0118.includes(unique.name),
     ),
@@ -89,7 +93,17 @@ function mustPsql(database: string, input: string): string {
 }
 
 function revertToMain(): string {
-  const later = [`DROP TABLE IF EXISTS ${CREATED_AFTER_0118.join(", ")};`];
+  const later = [
+    `DROP TABLE IF EXISTS ${CREATED_AFTER_0118.join(", ")};`,
+    ...listTenancy().flatMap((table) =>
+      table.compositeKeys
+        .filter((key) => key.name in COMPOSITE_KEYS_ADDED_AFTER_0118)
+        .map(
+          (key) =>
+            `ALTER TABLE ${table.name} DROP CONSTRAINT IF EXISTS ${key.name};`,
+        ),
+    ),
+  ];
   const chain = [
     "DROP TRIGGER IF EXISTS job_audit_log_hash_chain ON job_audit_log;",
     "ALTER TABLE job_audit_log DROP COLUMN IF EXISTS chain_seq, DROP COLUMN IF EXISTS prev_hash, DROP COLUMN IF EXISTS row_hash;",
