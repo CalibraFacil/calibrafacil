@@ -404,3 +404,8 @@ export function useNewServiceOrderAssetsData({
     enabled: Boolean(customerId),
   })
 }
+
+export async function loadServiceOrderRef(id: string) {
+  if (!/^\d+$/.test(id)) return { publicId: id }
+  return calibraApi.serviceOrders.get({ params: { id } })
+}
