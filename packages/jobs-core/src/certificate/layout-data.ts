@@ -1,5 +1,12 @@
 import {
   calibratingBodyAddressText,
+  certificateCustomerIdentifier,
+  certificateLabIdentifiers,
+  foreignSchemeLabel,
+  normalizedDocumentCountry,
+  postalAddressFromRecord,
+  postalAddressText,
+  printsAsBrazil,
   formatDecimalPtBr,
   fractionDigitsOf,
   renderEccentricityIndicatorSvgMarkup,
@@ -484,6 +491,70 @@ function customerAddress(job: CertificateJobData): string | null {
   return full || null;
 }
 
+function labAddressText(job: CertificateJobData): string | null {
+  if (printsAsBrazil(job.lab.country) || !job.lab.address) {
+    return joinAddress(job);
+  }
+  return postalAddressText(job.lab.address);
+}
+
+type FrozenBody = NonNullable<CertificateJobData["calibratingBody"]>;
+
+function bodyCountry(body: FrozenBody, job: CertificateJobData) {
+  return body.country !== undefined ? body.country : job.lab.country;
+}
+
+function bodyAddressText(
+  body: FrozenBody,
+  job: CertificateJobData,
+): string | null {
+  if (printsAsBrazil(bodyCountry(body, job)) || !body.address) {
+    return calibratingBodyAddressText(body);
+  }
+  return postalAddressText(body.address);
+}
+
+function customerCountry(job: CertificateJobData): string | null {
+  return (
+    normalizedDocumentCountry(job.customer.country) ??
+    normalizedDocumentCountry(job.customer.address?.country) ??
+    (printsAsBrazil(job.lab.country)
+      ? null
+      : normalizedDocumentCountry(job.lab.country))
+  );
+}
+
+function customerAddressText(job: CertificateJobData): string | null {
+  const country = customerCountry(job);
+  const address = job.customer.address;
+  if (printsAsBrazil(country) || !address) return customerAddress(job);
+  return postalAddressText(postalAddressFromRecord(country, address));
+}
+
+function customerBlock(
+  job: CertificateJobData,
+): CalibrationCertificateData["customer"] {
+  const addressText = customerAddressText(job);
+  if (printsAsBrazil(job.lab.country)) {
+    const label = foreignSchemeLabel(job.customer.identifiers);
+    return {
+      name: job.customer.name,
+      taxId: job.customer.taxId,
+      ...(label ? { taxIdLabel: label } : {}),
+      addressText,
+    };
+  }
+  const printed = job.customer.identifiers
+    ? certificateCustomerIdentifier(job.lab.country, job.customer.identifiers)
+    : null;
+  return {
+    name: job.customer.name,
+    taxId: printed?.display ?? null,
+    ...(printed?.label ? { taxIdLabel: printed.label } : {}),
+    addressText,
+  };
+}
+
 export type BuildLayoutDataOptions = {
   qrCodeDataUrl?: string | null;
   accredited?: boolean;
@@ -602,6 +673,9 @@ function buildLayoutDataIn(
     options.firstIssuance === true ||
     language !== DEFAULT_CERTIFICATE_LANGUAGE;
   const calibratingBody = current ? (job.calibratingBody ?? null) : null;
+  const brazilianLab = calibratingBody
+    ? printsAsBrazil(bodyCountry(calibratingBody, job))
+    : printsAsBrazil(job.lab.country);
 
   const m2 = secondaryCertificateMessages(language);
   const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
@@ -623,26 +697,48 @@ function buildLayoutDataIn(
 
     ...(calibratingBody
       ? {
-          calibratingBody: {
-            legalName: calibratingBody.legalName,
-            cnpj: calibratingBody.cnpj
-              ? formatCnpj(calibratingBody.cnpj)
-              : null,
-            addressText: calibratingBodyAddressText(calibratingBody),
-          },
+          calibratingBody: brazilianLab
+            ? {
+                legalName: calibratingBody.legalName,
+                cnpj: calibratingBody.cnpj
+                  ? formatCnpj(calibratingBody.cnpj)
+                  : null,
+                addressText: calibratingBodyAddressText(calibratingBody),
+              }
+            : {
+                legalName: calibratingBody.legalName,
+                cnpj: null,
+                identifiers: certificateLabIdentifiers(
+                  bodyCountry(calibratingBody, job),
+                  calibratingBody.identifiers,
+                ),
+                addressText: bodyAddressText(calibratingBody, job),
+              },
         }
       : {}),
 
     lab: {
       name: job.lab.name,
-      cnpj: calibratingBody
-        ? calibratingBody.cnpj
-          ? formatCnpj(calibratingBody.cnpj)
-          : null
-        : job.lab.cnpj,
+      ...(brazilianLab
+        ? {
+            cnpj: calibratingBody
+              ? calibratingBody.cnpj
+                ? formatCnpj(calibratingBody.cnpj)
+                : null
+              : job.lab.cnpj,
+          }
+        : {
+            cnpj: null,
+            identifiers: calibratingBody
+              ? certificateLabIdentifiers(
+                  bodyCountry(calibratingBody, job),
+                  calibratingBody.identifiers,
+                )
+              : certificateLabIdentifiers(job.lab.country, job.lab.identifiers),
+          }),
       addressText: calibratingBody
-        ? calibratingBodyAddressText(calibratingBody)
-        : joinAddress(job),
+        ? bodyAddressText(calibratingBody, job)
+        : labAddressText(job),
       phone: job.lab.phone,
       email: job.lab.email,
       website: job.lab.website,
@@ -655,11 +751,7 @@ function buildLayoutDataIn(
           }
         : {}),
     },
-    customer: {
-      name: job.customer.name,
-      taxId: job.customer.taxId,
-      addressText: customerAddress(job),
-    },
+    customer: customerBlock(job),
     item: {
       description: job.asset.name,
       manufacturer: job.asset.manufacturer,
