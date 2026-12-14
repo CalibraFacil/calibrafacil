@@ -81,7 +81,7 @@ function useCertificateDocument(standard: StandardDetail) {
 
   return {
     document: standard.certificateDocument,
-    inputRef,
+    openPicker: () => inputRef.current?.click(),
     input,
     selectedFileName,
     uploadAvailability,
@@ -137,7 +137,7 @@ export function StandardCertificateDocumentRow({
                   ? 'w-fit text-muted-foreground text-xs hover:text-foreground hover:underline disabled:no-underline'
                   : 'w-fit text-start text-muted-foreground text-sm hover:text-foreground hover:underline disabled:no-underline'
               }
-              onClick={() => doc.inputRef.current?.click()}
+              onClick={doc.openPicker}
               disabled={disabled || doc.uploadMutation.isPending}
             >
               {doc.uploadMutation.isPending && selectedFileName ? (
@@ -165,7 +165,6 @@ export function StandardCertificateDocumentPanel({
 }) {
   const doc = useCertificateDocument(standard)
   const document = doc.document
-  const inputRef = doc.inputRef
   const selectedFileName = doc.selectedFileName
   const uploadAvailability = doc.uploadAvailability
   const downloadAvailability = doc.downloadAvailability
@@ -218,7 +217,7 @@ export function StandardCertificateDocumentPanel({
               type="button"
               variant={prominent && !document ? 'default' : 'outline'}
               size="sm"
-              onClick={() => inputRef.current?.click()}
+              onClick={doc.openPicker}
               disabled={disabled || uploadMutation.isPending}
             >
               {uploadMutation.isPending ? (
