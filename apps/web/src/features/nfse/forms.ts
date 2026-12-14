@@ -142,7 +142,7 @@ export const EMPTY_ISSUE_FORM: IssueNfseForm = {
 
 export type IssueIbsCbsCheck = NfseIssueCheckResponse['ibsCbs']
 
-export function ibsCbsGapsFor(
+function ibsCbsGapsFor(
   check: IssueIbsCbsCheck | undefined,
   servicePlace: NfseServicePlace | '',
 ): NfseIbsCbsGap[] {
@@ -150,7 +150,7 @@ export function ibsCbsGapsFor(
   return servicePlace === 'provider' ? check.gapsAtLab : check.gapsOnSite
 }
 
-export function ibsCbsIncompleteText(gaps: readonly NfseIbsCbsGap[]): string {
+function ibsCbsIncompleteText(gaps: readonly NfseIbsCbsGap[]): string {
   const missing = gaps.map((gap) => NFSE_IBSCBS_GAP_LABELS[gap]).join('; ')
   return t`Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: ${missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`
 }
