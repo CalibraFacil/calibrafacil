@@ -349,6 +349,7 @@ mount(
       const [org] = await laboratory
         .select({
           cnpj: organization.cnpj,
+          country: organization.country,
           email: organization.email,
           phone: organization.phone,
         })
@@ -359,7 +360,11 @@ mount(
       return {
         claimed: true as const,
         organizationId: validation.token.organizationId,
-        needsOnboarding: !org?.cnpj || !org.email || !org.phone,
+        needsOnboarding:
+          !org?.country ||
+          (org.country === "BR" && !org.cnpj) ||
+          !org.email ||
+          !org.phone,
       };
     } catch (error) {
       const message = errorMessage(error);
