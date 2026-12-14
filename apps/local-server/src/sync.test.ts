@@ -5,7 +5,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   applySyncBootstrap,
+  getLocalCustomerDetail,
   getSyncCursor,
+  listLocalCustomers,
   listSyncConflicts,
   listPendingOutboxEvents,
   markOutboxEventsFailedForRetry,
@@ -389,6 +391,77 @@ describe("createLocalSyncRuntime", () => {
     database.close();
   });
 
+  it("pulls a customer's country and identifiers into the mirror and follows their changes", async () => {
+    const dbPath = createTempDatabasePath();
+    const database = openLocalDatabase({ filePath: dbPath });
+    const siret = {
+      id: 41,
+      scheme: "FR_SIRET",
+      value: "73282932000074",
+      display: "732 829 320 00074",
+      issuingCountry: "FR",
+      isPrimary: true,
+      validationState: "valid",
+      verification: null,
+    };
+    const vat = {
+      id: 42,
+      scheme: "EU_VAT",
+      value: "FR44732829320",
+      display: "FR 44 732829320",
+      issuingCountry: "FR",
+      isPrimary: true,
+      validationState: "unchecked",
+      verification: null,
+    };
+    const pages = [
+      {
+        cursor: "v2|2026-01-15T10:00:01.000Z|customer|7",
+        hasMore: false,
+        events: [frenchCustomerEvent(siret, "2026-01-15T10:00:01.000Z")],
+      },
+      {
+        cursor: "v2|2026-01-15T10:00:09.000Z|customer|7",
+        hasMore: false,
+        events: [frenchCustomerEvent(vat, "2026-01-15T10:00:09.000Z")],
+      },
+    ];
+    const runtime = createLocalSyncRuntime(
+      { ...createConfig(dbPath), cloudApiUrl: "https://api.example.test" },
+      database,
+      {
+        fetch: async (input) => {
+          const url = new URL(String(input));
+          if (url.pathname !== "/api/sync/pull") {
+            throw new Error(`Unexpected URL ${url}`);
+          }
+          return Response.json(
+            pages.shift() ?? { cursor: null, hasMore: false, events: [] },
+          );
+        },
+      },
+    );
+    applySyncBootstrap(database, syncBootstrap("org-1", 1, "user-1"));
+
+    await runtime.runPushSync();
+    expect(getLocalCustomerDetail(database, "7")).toMatchObject({
+      name: "Métrologie Lyon",
+      taxId: siret.display,
+      country: "FR",
+      identifiers: [siret],
+    });
+
+    await runtime.runPushSync();
+    expect(getLocalCustomerDetail(database, "7")).toMatchObject({
+      taxId: vat.display,
+      identifiers: [vat],
+    });
+    expect(
+      listLocalCustomers(database, { page: 1, limit: 20, query: "FR44" }).data,
+    ).toHaveLength(1);
+    database.close();
+  });
+
   it("pulls from the pull cursor after a push instead of restarting from the push cursor", async () => {
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
@@ -746,6 +819,27 @@ function pulledCustomer(
     payload: {
       id,
       name,
+      updatedAt,
+    },
+  };
+}
+
+function frenchCustomerEvent(
+  identifier: { display: string },
+  updatedAt: string,
+) {
+  return {
+    cloudEventId: `cloud:customer:7:${updatedAt}`,
+    entityType: "customer",
+    entityId: 7,
+    operation: "upsert",
+    occurredAt: updatedAt,
+    payload: {
+      id: 7,
+      name: "Métrologie Lyon",
+      taxId: identifier.display,
+      country: "FR",
+      identifiers: [identifier],
       updatedAt,
     },
   };
