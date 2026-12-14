@@ -141,7 +141,7 @@ export async function processServiceOrderQuote(
         [quoteId],
       );
       const itemsResult = await client.query(
-        `SELECT description, quantity, unit, unit_price_cents, total_price_cents, type
+        `SELECT id, description, code, optional, quantity, unit, unit_price_cents, total_price_cents, type
          FROM service_order_quote_item WHERE quote_id = $1 ORDER BY sort_order, id`,
         [quoteId],
       );
@@ -153,12 +153,17 @@ export async function processServiceOrderQuote(
       quote: {
         quoteNumber: quote.row.quote_number,
         version: quote.row.version,
+        status: quote.row.status,
+        approvedOptionalItemIds: quote.row.approved_optional_item_ids ?? [],
         validUntil: quote.row.valid_until,
         paymentTerms: quote.row.payment_terms,
         deliveryEstimate: quote.row.delivery_estimate,
         warrantyTerms: quote.row.warranty_terms,
         clientMessage: quote.row.client_message,
         items: quote.items.map((item) => ({
+          id: item.id,
+          code: item.code,
+          optional: item.optional === true,
           description: item.description,
           quantity: item.quantity,
           unit: item.unit,

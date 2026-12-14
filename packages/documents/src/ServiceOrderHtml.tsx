@@ -1,5 +1,11 @@
 /** @jsxImportSource react */
 import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
+import {
+  approvedQuoteCents,
+  quoteItemDecision,
+  quoteTotals,
+  type QuoteItemDecision,
+} from "@calibra-facil/shared/quote-optionals";
 import type { ReactNode } from "react";
 
 type ServiceOrderDocumentItem = {
@@ -83,17 +89,25 @@ export type ServiceOrderTagData = {
   timeZone?: string;
 };
 
+export type ServiceOrderQuoteDocumentItem = ServiceOrderDocumentItem & {
+  id?: number;
+  code?: string | null;
+  optional?: boolean;
+};
+
 export type ServiceOrderQuoteData = ServiceOrderDocumentData & {
   quote: {
     quoteNumber: string;
     version: number;
+    status?: string;
+    approvedOptionalItemIds?: number[];
     validUntil?: Date | string | null;
     paymentTerms?: string | null;
     deliveryEstimate?: string | null;
     warrantyTerms?: string | null;
     diagnosis?: string | null;
     clientMessage?: string | null;
-    items: ServiceOrderDocumentItem[];
+    items: ServiceOrderQuoteDocumentItem[];
     subtotalServicesCents: number;
     subtotalPartsCents: number;
     discountCents: number;
@@ -213,6 +227,11 @@ const pageStyles = `
   .quote-table th { background: #f3f4f6; font-weight: 700; }
   .num { text-align: right; }
   .total { font-size: 15px; font-weight: 700; }
+  .item-code { color: #6b7280; font-size: 8pt; }
+  .optional-tag { color: #6b7280; font-style: italic; }
+  .optional-note { color: #6b7280; font-size: 8pt; margin-top: 2px; }
+  tr.left-out td { color: #9ca3af; }
+  tr.left-out .line-total { text-decoration: line-through; }
   .tag { width: 90mm; min-height: 42mm; border: 1px solid #111827; padding: 6mm; display: grid; grid-template-columns: 1fr 24mm; gap: 5mm; }
   .tag-title { font-size: 18px; font-weight: 700; }
   .tag .qr { width: 24mm; height: 24mm; }
@@ -1289,6 +1308,81 @@ export function ServiceOrderTagHtml({ tag }: { tag: ServiceOrderTagData }) {
   );
 }
 
+const QUOTE_DECISION_NOTES: Record<"accepted" | "left_out", string> = {
+  accepted: "Opcional aceito",
+  left_out: "Opcional deixado de fora",
+};
+
+function quoteLineDecision(
+  item: ServiceOrderQuoteDocumentItem,
+  quote: ServiceOrderQuoteData["quote"],
+): QuoteItemDecision {
+  if (!item.optional) return "required";
+  if (item.id === undefined) return "offered";
+  return quoteItemDecision(
+    { id: item.id, optional: true },
+    {
+      status: quote.status ?? "sent",
+      approvedOptionalItemIds: quote.approvedOptionalItemIds,
+    },
+  );
+}
+
+function QuoteTotalsBlock({ data }: { data: ServiceOrderQuoteData }) {
+  const optionals = quoteTotals(
+    data.quote.items.map((item) => ({
+      type: "service",
+      totalPriceCents: item.totalPriceCents,
+      optional: item.optional,
+    })),
+  );
+  if (optionals.optionalCount === 0) {
+    return (
+      <div className="total">
+        Total: {money(data.quote.totalCents, data.currency)}
+      </div>
+    );
+  }
+  const approved = data.quote.status === "approved";
+  const identified = data.quote.items.flatMap((item) =>
+    item.id === undefined
+      ? []
+      : [
+          {
+            id: item.id,
+            optional: item.optional,
+            totalPriceCents: item.totalPriceCents,
+          },
+        ],
+  );
+  const approvedCents = approvedQuoteCents(
+    data.quote,
+    identified,
+    data.quote.approvedOptionalItemIds ?? [],
+  );
+  return (
+    <>
+      <div className="total">
+        Total sem opcionais: {money(data.quote.totalCents, data.currency)}
+      </div>
+      <Field
+        label="Opcionais, fora do total"
+        value={money(optionals.optionalCents, data.currency)}
+      />
+      {approved ? (
+        <div className="total">
+          Aprovado, com os opcionais aceitos:{" "}
+          {money(approvedCents, data.currency)}
+        </div>
+      ) : (
+        <div className="optional-note">
+          O cliente aceita ou deixa de fora cada opcional ao aprovar.
+        </div>
+      )}
+    </>
+  );
+}
+
 export function ServiceOrderQuoteHtml({
   data,
 }: {
@@ -1351,19 +1445,38 @@ export function ServiceOrderQuoteHtml({
               </tr>
             </thead>
             <tbody>
-              {data.quote.items.map((item, index) => (
-                <tr key={index}>
-                  <td>{item.description}</td>
-                  <td className="num">{item.quantity}</td>
-                  <td>{item.unit}</td>
-                  <td className="num">
-                    {money(item.unitPriceCents, data.currency)}
-                  </td>
-                  <td className="num">
-                    {money(item.totalPriceCents, data.currency)}
-                  </td>
-                </tr>
-              ))}
+              {data.quote.items.map((item, index) => {
+                const decision = quoteLineDecision(item, data.quote);
+                return (
+                  <tr
+                    key={item.id ?? index}
+                    className={decision === "left_out" ? "left-out" : undefined}
+                  >
+                    <td>
+                      {item.description}
+                      {item.optional ? (
+                        <span className="optional-tag"> (opcional)</span>
+                      ) : null}
+                      {item.code ? (
+                        <div className="item-code">Código {item.code}</div>
+                      ) : null}
+                      {decision === "accepted" || decision === "left_out" ? (
+                        <div className="optional-note">
+                          {QUOTE_DECISION_NOTES[decision]}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="num">{item.quantity}</td>
+                    <td>{item.unit}</td>
+                    <td className="num">
+                      {money(item.unitPriceCents, data.currency)}
+                    </td>
+                    <td className="num line-total">
+                      {money(item.totalPriceCents, data.currency)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           <div className="section grid">
@@ -1395,9 +1508,7 @@ export function ServiceOrderQuoteHtml({
                 label="Descontos"
                 value={money(data.quote.discountCents, data.currency)}
               />
-              <div className="total">
-                Total: {money(data.quote.totalCents, data.currency)}
-              </div>
+              <QuoteTotalsBlock data={data} />
             </div>
           </div>
         </main>
