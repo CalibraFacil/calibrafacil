@@ -201,11 +201,12 @@ msgstr "Cargando…"
 msgid "Colunas"
 msgstr "Columnas"
 
+#: packages/ui/src/components/record-comment-composer.tsx
 #: packages/ui/src/components/record-timeline.tsx
 msgid "Comentário"
 msgstr "Comentario"
 
-#: packages/ui/src/components/record-timeline.tsx
+#: packages/ui/src/components/record-comment-composer.tsx
 msgid "Comentários entram na trilha e não alteram o registro."
 msgstr "Los comentarios entran en el registro de auditoría y no modifican el registro."
 
@@ -257,7 +258,7 @@ msgstr "luego"
 msgid "Esc"
 msgstr "Esc"
 
-#: packages/ui/src/components/record-timeline.tsx
+#: packages/ui/src/components/record-comment-composer.tsx
 msgid "Escrever um comentário…"
 msgstr "Escribir un comentario…"
 
@@ -535,7 +536,7 @@ msgstr "Siguiente"
 msgid "Próxima página"
 msgstr "Página siguiente"
 
-#: packages/ui/src/components/record-timeline.tsx
+#: packages/ui/src/components/record-comment-composer.tsx
 msgid "Publicar comentário"
 msgstr "Publicar comentario"
 

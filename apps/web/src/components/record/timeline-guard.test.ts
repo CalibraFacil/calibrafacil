@@ -7,6 +7,7 @@ const REPO = fileURLToPath(new URL('../../../../../', import.meta.url))
 const ROOTS = ['apps/web/src', 'packages/ui/src']
 
 const CANONICAL = 'packages/ui/src/components/record-timeline.tsx'
+const COMPOSER = 'packages/ui/src/components/record-comment-composer.tsx'
 
 const TIMELINE_NAMED_FILES: Readonly<Record<string, string>> = {
   [CANONICAL]: 'the one timeline component',
@@ -68,12 +69,15 @@ describe('one timeline', () => {
     expect(named.filter((path) => !(path in TIMELINE_NAMED_FILES))).toEqual([])
   })
 
-  it('the timeline module exports one component, its composer and their types', () => {
-    const module = FILES.find(({ path }) => path === CANONICAL)
-    const exported = [
-      ...(module?.text ?? '').matchAll(/^export function (\w+)/gm),
-    ].map((match) => match[1])
-    expect(exported.sort()).toEqual(['RecordCommentComposer', 'RecordTimeline'])
+  it('the timeline module exports one component, and the composer lives beside it', () => {
+    const exportsOf = (path: string) =>
+      [
+        ...(FILES.find((file) => file.path === path)?.text ?? '').matchAll(
+          /^export function (\w+)/gm,
+        ),
+      ].map((match) => match[1])
+    expect(exportsOf(CANONICAL)).toEqual(['RecordTimeline'])
+    expect(exportsOf(COMPOSER)).toEqual(['RecordCommentComposer'])
   })
 
   it('nothing re-creates the old event-item adapter', () => {
