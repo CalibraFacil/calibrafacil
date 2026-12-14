@@ -224,6 +224,10 @@ msgstr "Document"
 msgid "documento.pdf"
 msgstr "document.pdf"
 
+#: packages/ui/src/components/shortcuts.tsx
+msgid "então"
+msgstr "then"
+
 #: packages/ui/src/components/keyboard.ts
 msgid "Espaço"
 msgstr "Space"
