@@ -285,6 +285,7 @@ describe("REQ-C2-1: the calibrating body", () => {
 
 describe("REQ-C1-2: the signatory comes from the authorized-signatory record", () => {
   const AT = new Date("2026-03-10T12:00:00.000Z");
+  const ZONE = "America/Sao_Paulo";
   const record = (
     id: number,
     assetTypeId: number | null,
@@ -301,14 +302,14 @@ describe("REQ-C1-2: the signatory comes from the authorized-signatory record", (
 
   it("prefers the record for the asset type over the org-wide one", () => {
     expect(
-      pickSignatoryRecord([record(1, null), record(2, 9)], 9, AT)?.id,
+      pickSignatoryRecord([record(1, null), record(2, 9)], 9, AT, ZONE)?.id,
     ).toBe(2);
   });
 
   it("falls back to the org-wide record, and to none when nothing covers the scope", () => {
-    expect(pickSignatoryRecord([record(1, null)], 9, AT)?.id).toBe(1);
-    expect(pickSignatoryRecord([record(2, 8)], 9, AT)).toBeNull();
-    expect(pickSignatoryRecord([], 9, AT)).toBeNull();
+    expect(pickSignatoryRecord([record(1, null)], 9, AT, ZONE)?.id).toBe(1);
+    expect(pickSignatoryRecord([record(2, 8)], 9, AT, ZONE)).toBeNull();
+    expect(pickSignatoryRecord([], 9, AT, ZONE)).toBeNull();
   });
 
   it("skips an expired record", () => {
@@ -317,9 +318,45 @@ describe("REQ-C1-2: the signatory comes from the authorized-signatory record", (
         [record(1, 9, { expiresAt: new Date("2026-03-01T00:00:00.000Z") })],
         9,
         AT,
+        ZONE,
       ),
     ).toBeNull();
   });
+
+  it.each([
+    [
+      "America/Sao_Paulo",
+      "2026-03-11T02:59:00.000Z",
+      "2026-03-11T03:00:00.000Z",
+    ],
+    [
+      "America/Montreal",
+      "2026-03-11T03:59:00.000Z",
+      "2026-03-11T04:00:00.000Z",
+    ],
+    ["Asia/Kolkata", "2026-03-10T18:29:00.000Z", "2026-03-10T18:30:00.000Z"],
+    [
+      "Pacific/Auckland",
+      "2026-03-10T10:59:00.000Z",
+      "2026-03-10T11:00:00.000Z",
+    ],
+  ])(
+    "in %s the expiry day covers an approval until the lab's midnight",
+    (zone, lastMinute, nextDay) => {
+      for (const expiresAt of [
+        "2026-03-10",
+        new Date("2026-03-10T00:00:00.000Z"),
+      ]) {
+        const records = [record(1, 9, { expiresAt })];
+        expect(
+          pickSignatoryRecord(records, 9, new Date(lastMinute), zone)?.id,
+        ).toBe(1);
+        expect(
+          pickSignatoryRecord(records, 9, new Date(nextDay), zone),
+        ).toBeNull();
+      }
+    },
+  );
 
   it("freezes the record's own title, trimmed, and never invents one", () => {
     expect(

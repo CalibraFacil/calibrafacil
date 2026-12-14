@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   buildCertificateInput,
   certificateContentRulesFor,
@@ -271,5 +272,41 @@ describe("an A2LA laboratory (discussion #416)", () => {
       accredited: false,
       withheldReason: "lab_accreditation_incomplete",
     });
+  });
+});
+
+describe("an input frozen before the signatory's expiry became a calendar day", () => {
+  const bytes = readFileSync(
+    new URL("./signatory-frozen-input.golden.json", import.meta.url),
+    "utf8",
+  );
+  const stored: unknown = JSON.parse(bytes);
+  if (!isCertificateInput(stored)) throw new Error("unexpected shape");
+
+  it("is the stored input, unchanged", () => {
+    expect(sha256(bytes)).toBe(
+      "f646df1f98fb344506beecc3581fda818126e67087a725a5c2318b8868b6778e",
+    );
+    expect(certificateInputSha256(stored)).toBe(
+      "ea909386c39a7fd65128227f95bd3d8da76d5b9a33b870181dd4eb4485577d13",
+    );
+    expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
+  });
+
+  it("renders the same bytes, sealed and re-rendered", () => {
+    const sealed = render(stored, { firstIssuance: true });
+    expect(sha256(sealed.html)).toBe(
+      "6b44032462e5262826b672caaf97f874d70e712a7b275464cdd271031f127bcd",
+    );
+    expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
+    const again = render(stored, { firstIssuance: false });
+    expect(sha256(again.html)).toBe(
+      "6b44032462e5262826b672caaf97f874d70e712a7b275464cdd271031f127bcd",
+    );
+  });
+
+  it("is what approving the same job freezes today", () => {
+    const today = freeze({ ...goldenJob(), signatory: stored.job.signatory });
+    expect(certificateInputSha256(today)).toBe(certificateInputSha256(stored));
   });
 });

@@ -75,7 +75,7 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
   });
 });
 
-describe("schema.ts and migrations 0116 and 0149 name the same calendar-date columns (REQ-CAL-002)", () => {
+describe("schema.ts and migrations 0116, 0149 and 0150 name the same calendar-date columns (REQ-CAL-002)", () => {
   function declaredCalendarColumns(): string[] {
     const found: string[] = [];
     for (const value of Object.values(schema)) {
@@ -99,13 +99,17 @@ describe("schema.ts and migrations 0116 and 0149 name the same calendar-date col
       /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN "\2" = date_trunc\('day', "\2"\) THEN "\2"::date ELSE \(\("\2" AT TIME ZONE 'UTC'\) AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
     const timestamptz =
       /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN \("\2" AT TIME ZONE 'UTC'\) = date_trunc\('day', "\2" AT TIME ZONE 'UTC'\) THEN \("\2" AT TIME ZONE 'UTC'\)::date ELSE \("\2" AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
+    const instant =
+      /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(\(\("\2" AT TIME ZONE 'UTC'\) AT TIME ZONE 'America\/Sao_Paulo'\)::date\);/g;
     const sql = [
       read("0116_calendar_date_columns.sql"),
       read("0149_organization_time_zone.sql"),
+      read("0150_lab_time_zone_followups.sql"),
     ].join("\n");
     return [
       ...Array.from(sql.matchAll(timestamp), (m) => `${m[1]}.${m[2]}`),
       ...Array.from(sql.matchAll(timestamptz), (m) => `${m[1]}.${m[2]}`),
+      ...Array.from(sql.matchAll(instant), (m) => `${m[1]}.${m[2]}`),
     ].sort();
   }
 
@@ -121,7 +125,7 @@ describe("schema.ts and migrations 0116 and 0149 name the same calendar-date col
         (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
       ),
     );
-    expect(migratedColumns()).toHaveLength(34);
+    expect(migratedColumns()).toHaveLength(35);
   });
 
   it("is journaled, with a `when` after the one before it", () => {

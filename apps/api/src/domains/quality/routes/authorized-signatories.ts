@@ -13,8 +13,11 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { SIGNATORY_MACHINE } from "@calibra-facil/schemas/machines";
+import { calendarDayInputSchema } from "@calibra-facil/schemas";
+import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -24,7 +27,7 @@ const GrantSignatorySchema = z.object({
   assetTypeId: z.number().int().positive().nullable().optional(),
   scopeDescription: z.string().max(500).optional(),
   title: z.string().trim().max(160).optional(),
-  expiresAt: z.string().datetime().optional(),
+  expiresAt: calendarDayInputSchema.optional(),
   notes: z.string().max(1000).optional(),
 });
 
@@ -115,7 +118,10 @@ export const authorizedSignatoriesRouter = createRouter<{
               title: input.title || null,
               status: "ACTIVE",
               authorizedBy: session.user.id,
-              expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+              expiresAt: calendarDateFromInput(
+                input.expiresAt,
+                memberTimeZone(memberData),
+              ),
               notes: input.notes ?? null,
             })
             .returning();

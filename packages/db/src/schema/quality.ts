@@ -532,7 +532,7 @@ export const authorizedSignatory = pgTable(
       .notNull()
       .references(() => user.id),
     authorizedAt: timestamp("authorized_at").defaultNow().notNull(),
-    expiresAt: timestamp("expires_at"),
+    expiresAt: calendarDate("expires_at"),
     revokedBy: text("revoked_by").references(() => user.id),
     revokedAt: timestamp("revoked_at"),
     notes: text("notes"),
