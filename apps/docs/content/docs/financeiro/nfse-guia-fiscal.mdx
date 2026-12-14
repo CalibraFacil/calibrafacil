@@ -282,11 +282,39 @@ recolhê-los pelo regime regular, para que o cliente aproveite o crédito cheio 
 art. 146, § 2º e § 3º). É uma decisão comercial e fiscal para 2027, com o contador. O **código NBS**
 ganha importância, porque é por ele que o IBS e a CBS são classificados.
 
-Este sistema emite hoje para optantes do Simples Nacional e ainda não declara o grupo de IBS e CBS.
-Para os optantes, esse grupo é facultativo em 2026 e obrigatório nas notas com data de competência
-a partir de 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto
-nº 7/2026). Por isso o sistema recusa preparar ou enviar uma nota com competência em 2027: emita-a
-pelo Emissor Nacional e vincule-a ao documento de cobrança.
+### O grupo de IBS e CBS na nota
+
+Para os optantes do Simples Nacional, o grupo de IBS e CBS é facultativo em 2026 e obrigatório nas
+notas com data de competência a partir de 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º,
+§ 1º, na redação do Ato Conjunto nº 7/2026). As alíquotas de teste de 2026 não se aplicam aos
+optantes (LC 214/2025, art. 348, III, "c"). A regra E0855 do leiaute v1.02 rejeita a nota sem o
+grupo; até 31/12/2026 essa rejeição está suspensa, e a ausência é tratada como desconformidade.
+
+A declaração leva só a classificação; os valores são calculados pelo sistema nacional e gravados na
+nota autorizada. Este sistema declara, a partir da competência 01/01/2027:
+
+| Campo | O que é | Para calibração (17.09) |
+| :-- | :-- | :-- |
+| `cIndOp` | Indicador da operação: onde o IBS e a CBS são devidos | **050101** no laboratório; **050102** no cliente (serviço prestado sobre bem móvel) |
+| `CST` e `cClassTrib` | Situação e classificação tributária | **000** e **000001** (tributação integral) |
+| `cNBS` | Código NBS do serviço, obrigatório com o grupo (regra E0322) | 1.1404.42.00 ou 1.1404.43.00 |
+| `regApIBSCBSSN` (ME/EPP) | Como o IBS e a CBS são apurados: 1 pelo Simples; 2 CBS pelo Simples e IBS pelo regime regular; 3 os dois pelo regime regular | Decisão do laboratório com o contador |
+| `cAtvSN` (ME/EPP) | Atividade do Simples (LC 123/2006) | **09**, sujeita ao fator R (Anexo III ou V); 14.01, 14.02 e 8.02: **07** |
+
+Os códigos sugeridos são os da tabela de correlação do sistema nacional (Anexo VIII v1.02.00, de
+26/10/2026). Com a opção **3** (e, para o IBS, a **2**), o IBS e a CBS somam-se ao valor da nota a
+partir de 2027 (`vTotNF = vLiq + vCBS + vIBSTot`): o cliente deve mais que o valor cobrado. O sistema
+pede uma confirmação explícita antes de enviar uma nota assim e não altera a cobrança. Com a opção
+**1**, o total da nota é o valor líquido.
+
+`regApIBSCBSSN` e `cAtvSN` vêm da NT 009, item 2.4 ("Release 4", prevista para 24/12/2026 nos dois
+ambientes), que os torna obrigatórios para ME/EPP sem condição de data. O esquema XSD v1.02 publicado
+(08/12/2026) ainda não os traz. O sistema os envia a partir de 24/12/2026, e quem hospeda o sistema
+pode antecipar ou adiar isso enquanto o sistema nacional não publica o esquema novo
+([Configuração](../auto-hospedagem/configuracao.mdx#nfs-e-sistema-nacional)).
+
+Sem os dados de IBS e CBS da unidade e do serviço, o sistema não prepara uma nota de 2027 e diz o
+que falta; a alternativa é emitir pelo Emissor Nacional e vincular a nota ao documento de cobrança.
 
 ## O que levar ao contador
 
@@ -305,7 +333,7 @@ Leis e Constituição (Planalto):
 - [Lei Complementar 116/2003](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm): arts. 1º, 3º, 4º, 6º, 7º, 8º e 8º-A; lista, subitens 3.01 (vetado), 8.02, 14.01, 14.02 e 17.09.
 - [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): art. 3º, § 1º; art. 18, § 4º, V, § 5º-B, IX, § 5º-I, VI e VIII, § 5º-J; art. 21, § 4º.
 - [Emenda Constitucional 132/2023](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm): ADCT, arts. 125 a 129; Constituição, art. 146.
-- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm).
+- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm): art. 348, III, "c" (alíquotas de 2026 fora do Simples).
 
 Tribunais:
 
@@ -316,8 +344,11 @@ Tribunais:
 
 Sistema nacional da NFS-e (gov.br/nfse):
 
-- [Documentação técnica atual](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (leiaute e regras da DPS e da NFS-e, v1.02; regras E0014, E0031, E0431, E1295 e a tabela de incidência) e Anexo B (lista de serviço nacional e NBS).
+- [Documentação técnica atual](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (leiaute e regras da DPS e da NFS-e, v1.02; regras E0014, E0031, E0322, E0431, E0855, E1295 e a tabela de incidência) e Anexo B (lista de serviço nacional e NBS).
 - [Documentos da reforma tributária](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc): Anexo VIII (correlação entre item de serviço, NBS e atividade do Simples).
+- [NT SE/CGNFS-e nº 009 v1.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf), item 2.4 (evoluções para o Simples Nacional), e o seu [Anexo VI v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx) (leiaute e regras de `regApIBSCBSSN` e `cAtvSN`).
+- [Anexo VIII v1.02.00](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx): item 17.09, NBS 1.1404.42.00 e 1.1404.43.00, atividade 9, indicadores 050101 e 050102, classificação 000001.
+- [Cronograma das releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009): Release 4 em 24/12/2026.
 - [Perguntas frequentes](https://www.gov.br/nfse/pt-br/perguntas-frequentes): perguntas 7.2, 7.4 e 7.9 (incidência e retenção), 9.2 a 9.4 (cancelamento), 16.1 e 16.2 (locação), 18.1 e 18.5 (séries e numeração), 20.2 e 20.3 (Simples Nacional).
 
 Receita Federal e Comitê Gestor do IBS:

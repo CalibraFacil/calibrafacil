@@ -298,11 +298,40 @@ credit (Constitution, art. 146, § 2º and § 3º). It is a commercial and fisca
 with the accountant. The **NBS code** gains weight, because the IBS and the CBS are classified by
 it.
 
-Today this system issues for Simples Nacional providers and does not declare the IBS and CBS group
-yet. For them that group is optional in 2026 and mandatory on notes with a competence date from
-01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, as worded by Ato Conjunto nº 7/2026).
-So the system refuses to prepare or send a note whose competence is in 2027: issue it on the
-Emissor Nacional and link it to the billing document.
+### The IBS and CBS group on the note
+
+For Simples Nacional providers, the IBS and CBS group is optional in 2026 and mandatory on notes
+with a competence date from 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, as worded
+by Ato Conjunto nº 7/2026). The 2026 test rates do not apply to them (LC 214/2025, art. 348, III,
+"c"). Rule E0855 of layout v1.02 rejects a note without the group; until 31/12/2026 that rejection
+is suspended and the absence is treated as non-conformity.
+
+The declaration carries only the classification; the amounts are computed by the national system
+and written into the authorized note. From competence 01/01/2027 this system declares:
+
+| Field | What it is | For calibration (17.09) |
+| :-- | :-- | :-- |
+| `cIndOp` | Operation indicator: where IBS and CBS are due | **050101** at the laboratory; **050102** at the customer (service done on a movable good) |
+| `CST` and `cClassTrib` | Tax situation and classification | **000** and **000001** (fully taxed) |
+| `cNBS` | The service's NBS code, required with the group (rule E0322) | 1.1404.42.00 or 1.1404.43.00 |
+| `regApIBSCBSSN` (ME/EPP) | How IBS and CBS are assessed: 1 in the Simples; 2 CBS in the Simples and IBS under the regular regime; 3 both under the regular regime | The laboratory's decision, with the accountant |
+| `cAtvSN` (ME/EPP) | Simples activity (LC 123/2006) | **09**, subject to the fator R (Anexo III or V); 14.01, 14.02 and 8.02: **07** |
+
+The suggested codes are those of the national correlation table (Anexo VIII v1.02.00, of
+26/10/2026). With option **3** (and, for IBS, option **2**), IBS and CBS are added to the note's
+value from 2027 (`vTotNF = vLiq + vCBS + vIBSTot`): the customer owes more than the billed amount.
+The system asks for an explicit confirmation before sending such a note and does not change the
+billing. With option **1**, the note's total is the net amount.
+
+`regApIBSCBSSN` and `cAtvSN` come from NT 009, item 2.4 ("Release 4", scheduled for 24/12/2026 in
+both environments), which makes them mandatory for an ME/EPP with no date condition. The published
+XSD v1.02 (08/12/2026) does not carry them yet. The system sends them from 24/12/2026, and whoever
+hosts the system can bring that forward or postpone it while the national system has not published
+the new schema ([Configuration](../auto-hospedagem/configuracao.mdx#nfs-e-sistema-nacional)).
+
+Without the IBS and CBS data of the branch and of the service, the system does not prepare a 2027
+note and says what is missing; the alternative is to issue on the Emissor Nacional and link the
+note to the billing document.
 
 ## What to take to the accountant
 
@@ -325,7 +354,7 @@ Laws and Constitution (Planalto):
 - [Lei Complementar 116/2003](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm): arts. 1º, 3º, 4º, 6º, 7º, 8º and 8º-A; list, subitems 3.01 (vetoed), 8.02, 14.01, 14.02 and 17.09.
 - [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): art. 3º, § 1º; art. 18, § 4º, V, § 5º-B, IX, § 5º-I, VI and VIII, § 5º-J; art. 21, § 4º.
 - [Emenda Constitucional 132/2023](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm): ADCT, arts. 125 to 129; Constitution, art. 146.
-- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm).
+- [Lei Complementar 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm): art. 348, III, "c" (2026 rates outside the Simples).
 
 Courts:
 
@@ -336,8 +365,11 @@ Courts:
 
 National NFS-e system (gov.br/nfse):
 
-- [Current technical documentation](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (layout and rules of the DPS and the NFS-e, v1.02; rules E0014, E0031, E0431, E1295 and the incidence table) and Anexo B (national service list and NBS).
+- [Current technical documentation](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual): Anexo I (layout and rules of the DPS and the NFS-e, v1.02; rules E0014, E0031, E0322, E0431, E0855, E1295 and the incidence table) and Anexo B (national service list and NBS).
 - [Tax-reform documents](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc): Anexo VIII (correlation between service item, NBS and Simples activity).
+- [NT SE/CGNFS-e nº 009 v1.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf), item 2.4 (Simples Nacional evolutions), and its [Anexo VI v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx) (layout and rules of `regApIBSCBSSN` and `cAtvSN`).
+- [Anexo VIII v1.02.00](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx): item 17.09, NBS 1.1404.42.00 and 1.1404.43.00, activity 9, indicators 050101 and 050102, classification 000001.
+- [NT 009 release schedule](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009): Release 4 on 24/12/2026.
 - [Frequently asked questions](https://www.gov.br/nfse/pt-br/perguntas-frequentes): questions 7.2, 7.4 and 7.9 (incidence and withholding), 9.2 to 9.4 (cancellation), 16.1 and 16.2 (rental), 18.1 and 18.5 (series and numbering), 20.2 and 20.3 (Simples Nacional).
 
 Receita Federal and the IBS Management Committee (CGIBS):

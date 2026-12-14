@@ -210,30 +210,53 @@ integration must ask the Parâmetros Municipais API per lab, never assume from a
 
 ### 1.9 CBS/IBS: what the layout requires in 2026 and 2027
 
-- **Schedule** (Ato Conjunto RFB/CGIBS nº 4 of 30 July 2026) [S20]: NFS-e for services in general
-  subject to ISS from **1 October 2026**; specific cases (platforms, subitems 1.03, 1.05, 1.09 and
-  16.01, leases, condominiums, intangibles) from 1 December 2026; **documents of Simples Nacional
-  taxpayers from 1 January 2027**.
-- **2026 is tolerant.** Until 31 December 2026 a note without the IBSCBS group is not rejected, but
-  the omission counts as "desconformidade", subject to sanctions; a note that does fill the group
-  has it fully validated [S15 §15.1, §15.2][S19].
-- **Simples labs in 2026**: the national emitter is mandatory, the IBSCBS group is not. The layout
-  itself says "para optantes do Simples Nacional, os grupos IBSCBS só serão obrigatórios a partir
-  de 2027" [S7][S15 §20.4].
-- **Simples labs in 2027.** NT 009 adds Simples-specific fields: `regApIBSCBSSN` (CBS/IBS computed
-  inside the Simples or under the regular regime), `cAtvSN` (the activity code under LC 123), and in
-  the NFS-e the group `gTribSN` and `vReceitaBrutaSN` [S11]. The Receita says that from January 2027
-  the Calculadora de Tributos also computes for Simples companies and that "basta a nota enviar as
-  informações básicas da operação" [S19].
-  **Sources disagree** on scope: the FAQ ties the 1 January 2027 date to optants "que optarem pelo
-  destaque na janela de setembro/2026" [S15 §15.1], while the Receita's schedule lists all Simples
-  documents under that date [S20]. An accountant has to say which applies to a given lab.
+Corrected on 2026-12-14 against Ato Conjunto RFB/CGIBS nº 7 of 11 November 2026 [S42], which amends
+nº 4 [S20]; the earlier text of this section gave 1 December 2026 for the specific cases and left the
+Simples scope open.
+
+- **Schedule** (Ato Conjunto nº 4, art. 1, III, as amended by nº 7) [S20][S42]: NFS-e for services in
+  general subject to ISS (alínea "d", which covers 17.09) from **1 October 2026**, unchanged; the
+  specific cases of alíneas "a"–"c" (platforms, subitems 1.03, 1.05, 1.09, 16.01) from **1 March
+  2027**, and alíneas "e"–"h" (intangibles, condominiums, leases, residual) from **1 January 2027**.
+- **Simples Nacional optants** (new § 1º of art. 1) [S42]: from **1 January 2027** for alíneas
+  "d"–"h" (calibration included) and 1 March 2027 for the others. This covers every Simples optant
+  (ME, EPP and MEI), not only those who chose something in the September 2026 window. The FAQ wording
+  that tied the date to optants "que optarem pelo destaque na janela de setembro/2026" [S15 §15.1]
+  predates Ato nº 7 and contradicts the FAQ's own answers 15.4, 15.5 and 20.4; the act's text
+  settles it.
+- **2026 rates do not reach Simples optants**: LC 214/2025, art. 348, III, "c" [S43].
+- **2026 is tolerant.** Rule E0855 of Anexo I v1.02 rejects a DPS without the IBSCBS group from
+  competence 1 October 2026, but until 31 December 2026 the omission is not rejected; it counts as
+  "desconformidade", subject to sanctions. A note that does fill the group has it fully validated
+  [S15 §15.1, §15.2][S19]. No official text confirms that E0855 starts rejecting on 1 January 2027;
+  plan for it.
+- **Simples labs in 2026**: the national emitter is mandatory (from 1 November 2026 for ME/EPP), the
+  IBSCBS group is not. The layout says "para optantes do Simples Nacional, os grupos IBSCBS só serão
+  obrigatórios a partir de 2027" [S7][S15 §20.4].
+- **Simples labs in 2027.** NT 009 v1.02, item 2.4, and its Anexo VI v1.04.02 [S11][S44] add
+  `prest/regTrib/regApIBSCBSSN` (1 IBS and CBS inside the Simples; 2 CBS inside, IBS under the regular
+  regime; 3 both under the regular regime), `serv/cServ/cAtvSN` (the LC 123 activity: 07–14, 90) and
+  `opSimpNac = 4` (pending), and in the NFS-e `vReceitaBrutaSN` and `gTribSN`. Anexo VI makes
+  `regApIBSCBSSN` and `cAtvSN` **mandatory whenever `opSimpNac` is 3 or 4, with no date condition**,
+  and adds rule E0960 (`gIBSCBS` required when the class is taxed). These ship in **"Release 4", on
+  24 December 2026 in both environments** [S45]; the XSD v1.02 of 8 December 2026 does not carry them
+  yet. The Receita says the Calculadora computes for Simples companies from January 2027 and "basta a
+  nota enviar as informações básicas da operação" [S19].
+- **Codes for calibration** (Anexo VIII v1.02.00) [S46]: item 17.09, NBS 1.1404.42.00 and
+  1.1404.43.00, `cAtvSN` 9 (fator R, Anexo III or V), `cIndOp` 050101 at the provider's
+  establishment and 050102 away from it, `cClassTrib` 000001 (CST 000). 14.01/14.02: `cAtvSN` 7.
 - **Non-Simples labs** must already carry the IBSCBS group (since 1 October 2026): the operation
-  indicator `cIndOp`, the tax situation code and `cClassTrib`, plus the NBS code [S7][S11][S14].
-- **Totals.** During 2026 `vTotNF = vLiq`; from 1 January 2027 the total adds CBS and IBS
-  [S15 §15.5].
+  indicator `cIndOp`, the tax situation code and `cClassTrib`, plus the NBS code (rule E0322)
+  [S7][S11][S14].
+- **Totals.** During 2026 `vTotNF = vLiq`. From 1 January 2027 the total adds CBS and IBS for the
+  regular regime and for a Simples provider with `regApIBSCBSSN` 3; with 2 it adds IBS; with 1 it
+  stays `vLiq` (the taxes are inside the DAS) [S15 §15.5][S44].
 - **New in v1.02**: alphanumeric CNPJ (all CNPJ fields became text) [S11]. Calibra Fácil stores tax
   ids as text already, but any digits-only validation would break.
+- **What Calibra Fácil does** (December 2026): it declares the group for a Simples note with a
+  competence from 1 January 2027, sends `regApIBSCBSSN` and `cAtvSN` from 24 December 2026 (a switch
+  for operators), and refuses a 2027 note whose IBS/CBS settings are incomplete; see
+  [nfse.md](./nfse.md).
 
 ## 2. Aggregators
 
@@ -725,3 +748,8 @@ All read on 2026-12-13. "Extracted locally" means I downloaded the public file a
 - `nuvemfiscal.com.br`: the domain did not resolve.
 - `docs.plugnotas.com.br`: rendered client-side, no text returned.
 - The gov.br Power BI panel of municipal adhesion: not opened; the downloadable list was used instead.
+- [S42] Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026 (amends nº 4): https://cgibs.gov.br/upload/arquivos/202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf
+- [S43] Lei Complementar 214/2025, art. 348 (Planalto): https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm
+- [S44] Anexo VI LeiautesRN_RTC_IBSCBS v1.04.02-NT009: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx
+- [S45] Cronograma das releases da NT 009 (updated 09/12/2026): https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009
+- [S46] Anexo VIII, correlation item × NBS × cAtvSN × cIndOp × cClassTrib v01.02.00 (26/10/2026): https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx

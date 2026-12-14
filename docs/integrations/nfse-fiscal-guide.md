@@ -20,12 +20,16 @@ it, so that a change in the guide is followed by a change here.
 | Place of an on-site service             | The laboratory's municipality; the note states where the service was rendered and the national system computes the incidence   | The question "where was the service rendered" explains it; nothing is computed here.                                                                                                 |
 | Cancellation                            | Each municipality's parameters, 730 days by default                                                                            | The cancel dialog shows the national system's answer; nothing is decided here.                                                                                                       |
 | Gaps in the DPS numbering               | Not a problem: only uniqueness is checked                                                                                      | The numbering field says so; a number is never reused.                                                                                                                               |
+| IBS and CBS from 2027                   | Every Simples note with competence from 2027-01-01 declares the group; the laboratory states the classification only           | Each suggestion carries `ibsCbs` (Simples activity, `cIndOp` at the lab and on site, CST, `cClassTrib`) with its own source line; the regime is a unit setting.         |
 
 The code values in `code-suggestions.ts` and `PROVIDER_INCIDENCE_TAX_CODES` were read off the
 official tables on 14 December 2026: Anexo B (national service list and NBS), Anexo VIII
 (correlation of service item, NBS and Simples activity) and the incidence sheet of Anexo I, all
 under `gov.br/nfse`. When a new version of those tables is published, check the six suggestions
-and the four codes against it.
+and the four codes against it. The IBS/CBS values of each suggestion come from Anexo VIII v1.02.00
+(26 October 2026): activity 9 and `cIndOp` 050101/050102 for 17.09, activity 7 and 050101/050102
+for 14.01 and 14.02, activity 7 and 030101/030102 for 8.02, class 000001 (CST 000) for all; their
+tooltips cite that table, and the regime field cites Anexo VI of NT 009.
 
 ## Legal references on the screens
 

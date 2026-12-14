@@ -24,10 +24,12 @@ Three rules hold on this whole page:
   national emitter and link the note.
 
   From the competence date **01/01/2027**, the note of a Simples Nacional
-  provider must declare IBS and CBS too. While the system does not declare that
-  group, it neither prepares nor sends a note whose competence is in 2027: issue
-  it on the Emissor Nacional (the national issuer), then use **Link NFS-e** on
-  the billing document.
+  provider must declare IBS and CBS too. The system declares that group when the
+  IBS and CBS settings of the branch and of the services are complete ([IBS and
+  CBS from 2027](#ibs-and-cbs-from-2027)); without them it neither prepares nor
+  sends a note whose competence is in 2027, and says what is missing. Then
+  complete the settings, or issue the note on the Emissor Nacional (the national
+  issuer) and use **Link NFS-e** on the billing document.
 </Aside>
 
 ## What to decide with the accountant
@@ -39,12 +41,14 @@ national system state on each point, with the sources.
 | Decision                                                                                                                 | Where it goes                                                             |
 | :----------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
 | Whether the laboratory is a MEI, an ME/EPP or outside the Simples Nacional; for an ME/EPP, the assessment regime         | **Settings → NFS-e**                                                      |
+| For an ME/EPP: how IBS and CBS are paid from 2027 (inside the Simples, only CBS inside, or both outside)                 | **Settings → NFS-e**                                                      |
 | The special ISS taxation regime, if any                                                                                  | **Settings → NFS-e**                                                      |
 | Municipal registration and the IBGE code of the municipality                                                             | **Settings → NFS-e**                                                      |
 | The series of the DPS issued by the system (a series no other issuer of the laboratory uses) and the number it starts at | **Settings → NFS-e**                                                      |
 | The approximate tax percentage (Lei 12.741/2012), if stated on the note                                                  | **Settings → NFS-e**                                                      |
 | For each service: the national tax code (6 digits), and the municipal code and NBS when the municipality asks            | **Tax codes of the services**                                             |
 | For each service: is the ISS withheld by the customer? At which rate?                                                    | **Tax codes of the services**                                             |
+| For each service: the NBS, the Simples activity, the operation indicators (at the laboratory and at the customer) and the IBS and CBS tax situation and classification | **Tax codes of the services**                                             |
 | Do part or material lines go on the service note or on a goods invoice (NF-e)?                                           | Outside the system: it issues no note with material lines                 |
 | How a rebate or credit (a line with a negative amount) goes on the note                                                  | Outside the system: it issues no note for a document with a negative line |
 | Who issues the notes: this system or the ERP (Conta Azul, Omie)                                                          | One of the two, never both                                                |
@@ -81,15 +85,15 @@ that resolves it.
 ### Tax codes of the services
 
 On the same page, **Tax codes of the services** lists the branch's services. For each one, enter
-the national tax code, the municipal code and the NBS (when the municipality asks) and the ISS
-withholding rule.
+the national tax code, the municipal code (when the municipality asks), the NBS and the ISS
+withholding rule. The NBS is required: a note that declares IBS and CBS cannot go without it.
 
 ![Tax codes of the services: one service with the code 14.01.01 and another without codes, marked as not invoiceable](./nfse-codigos.en.webp)
 
 In each service's window, **Suggestions for calibration laboratories** lists the most common
 classifications (calibration under subitem 17.09, maintenance under 14.01, training under 8.02),
 each explained in plain words; the **ⓘ** beside it shows the legal basis. **Use** only fills in the
-national code and the NBS on the form (the button then says **Applied**): nothing is saved without
+national code, the NBS and the IBS and CBS fields on the form (the button then says **Applied**): nothing is saved without
 your confirmation, the withholding and the rate stay yours to decide, and no code comes filled in.
 They are suggestions, not tax advice; the [fiscal guide](./nfse-guia-fiscal.mdx) explains each
 one.
@@ -104,6 +108,46 @@ system would refuse the note.
 A service without a code **cannot be invoiced**. For lines typed by hand (with no catalog
 service), choose under **Service for lines with no catalog service** which service lends its
 codes; without it, a document with manual lines is not issued.
+
+### IBS and CBS from 2027
+
+Every note with a competence date from **01/01/2027** declares IBS and CBS, the taxes of the tax
+reform. The laboratory states only how the service is classified; the amounts are computed by the
+national system on authorization and appear on the DANFSe. With the accountant, fill in:
+
+1. For an **ME/EPP**, in **Settings → NFS-e**, **IBS and CBS in the Simples Nacional**:
+   - **IBS and CBS paid inside the Simples Nacional**: both go into the single Simples payment, and
+     the note's total stays equal to the billed amount. This is the case for most small
+     laboratories.
+   - **CBS inside the Simples Nacional and IBS outside it**: for a company over the Simples state
+     sublimit. From 2027 the IBS is added to the note's total.
+   - **IBS and CBS paid outside the Simples Nacional**: a choice so that the customer takes the
+     full credit. From 2027 IBS and CBS are added to the note's total, which becomes higher than
+     the billed amount.
+
+   A MEI does not fill in this field.
+
+![Settings → NFS-e: the Simples assessment regime and, right below it, how IBS and CBS are paid, with the explanation of the chosen option](./nfse-ibscbs-regime.en.webp)
+
+2. On each service, in the **tax codes** window, the **IBS and CBS (notes from 2027)** group:
+   - **Simples Nacional activity** (ME/EPP only): the Simples annex under which the service's
+     revenue is taxed. For calibration (17.09) the national table gives **09**, subject to the
+     fator R; for maintenance and technical assistance (14.01 and 14.02) and training (8.02),
+     **07**.
+   - **Operation indicator** at the laboratory and at the customer: says where IBS and CBS are
+     due. For a service done on an instrument, **050101** when it is done at the laboratory and
+     **050102** when it is done at the customer's premises. When issuing, the note uses one or the
+     other according to the answer to **Where was the service rendered?**.
+   - **Tax situation** and **tax classification**: for a fully taxed service, **000** and
+     **000001**.
+
+   The **Suggestions for calibration laboratories** fill these fields with what the national
+   correlation table gives, with the source beside it.
+
+![The tax-codes window of a service: the IBS and CBS group with the Simples activity, the two operation indicators, the tax situation and the tax classification](./nfse-ibscbs-codigos.en.webp)
+
+When you issue a 2027 note and any of these is missing for the place given, the issue window says
+what is missing before preparing the note.
 
 ## Issue the note of a billing document
 
@@ -169,6 +213,16 @@ send continues and the answer appears on the page. On a document with more than 
 the next note** opens the next draft.
 
 ![The window after the confirmation: the steps of the send completed, NFS-e no. 41 authorized with its access key and the Download DANFSe and Download XML buttons](./nfse-acompanhar.en.webp)
+
+On a 2027 note, the review also shows the **IBS and CBS** group: how they are paid, the Simples
+activity, the operation indicator and the classification. When IBS and CBS (or only IBS) are paid
+outside the Simples, they are added to the billed amount: the note's total becomes higher than the
+billing document. The review says so and sends only after you tick **Understood: issue the note
+with IBS and CBS added to the billed amount**. The system does not change the billing; the exact
+total appears on the DANFSe after authorization, and any adjustment to the billing is made
+separately.
+
+![Review and send a 2027 note with IBS and CBS paid outside the Simples: the warning that the note's total will be higher than the billed amount, and the confirmation box](./nfse-ibscbs-conferir.en.webp)
 
 ### After sending
 
