@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { CertificateSection } from "@/components/landing/certificate-section";
 import { FieldSection } from "@/components/landing/field-section";
 import { Hero } from "@/components/landing/hero";
+import { LabSection } from "@/components/landing/lab-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { NotFound } from "@/components/landing/not-found";
@@ -39,6 +40,7 @@ export function HomePage() {
       <UncertaintySection />
       <CertificateSection />
       <FieldSection />
+      <LabSection />
       <RunSection />
     </Layout>
   );

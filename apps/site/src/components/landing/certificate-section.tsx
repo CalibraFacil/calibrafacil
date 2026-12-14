@@ -99,7 +99,7 @@ export function CertificateSection() {
               </SubTitle>
               <p className="mt-3 text-[0.9375rem] leading-[1.6] text-tx-2">
                 <Trans>
-                  Com o certificado A1 <Nowrap>ICP-Brasil</Nowrap> do
+                  No Brasil, com o certificado A1 <Nowrap>ICP-Brasil</Nowrap> do
                   laboratório, o PDF sai assinado em PAdES e a página confere a
                   assinatura. Sem ele, como nesta demonstração, a página avisa
                   que o PDF não tem assinatura.
