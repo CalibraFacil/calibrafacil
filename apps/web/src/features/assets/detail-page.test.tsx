@@ -77,6 +77,18 @@ vi.mock('@/features/assets/queries', () => ({
     isError: false,
     refetch: vi.fn(),
   }),
+  useInstrumentCatalogModel: () => ({ data: null }),
+}))
+vi.mock('@/components/record/use-record-comments', () => ({
+  useRecordComments: () => ({
+    available: true,
+    unavailableMessage: null,
+    comments: [],
+    isLoading: false,
+    error: null,
+    pending: false,
+    publish: vi.fn(),
+  }),
 }))
 
 import { AssetDetailPage } from './detail-page'
@@ -155,27 +167,24 @@ describe('instrument record page', () => {
     expect(commands?.[1]?.textContent).toContain('Nova OS')
   })
 
-  it('never contradicts the rail: an overdue instrument carries the critical due badge, not a green "Ativo"', () => {
+  it('never contradicts the rail: an overdue instrument says so beside its situation, without a green glyph', () => {
+    const situation = () =>
+      document.querySelector('[data-slot="property-row"]')?.textContent ?? ''
     renderPage()
-    const header = document.querySelector('[data-slot="record-header"]')
-    expect(header?.textContent).toContain('Calibração vencida')
-    expect(header?.textContent).not.toContain('Ativo')
+    expect(situation()).toContain('Calibração vencida')
+    expect(document.querySelector('[data-slot="record-header"]')).toBeNull()
     cleanup()
     const soon = new Date(Date.now() + 5 * 86_400_000)
     renderPage(asset({ nextCalibrationDate: soon.toISOString().slice(0, 10) }))
-    expect(
-      document.querySelector('[data-slot="record-header"]')?.textContent,
-    ).toContain('Vence em breve')
+    expect(situation()).toContain('Vence em breve')
     cleanup()
     const later = new Date(Date.now() + 200 * 86_400_000)
     renderPage(asset({ nextCalibrationDate: later.toISOString().slice(0, 10) }))
-    expect(
-      document.querySelector('[data-slot="record-header"]')?.textContent,
-    ).toContain('Ativo')
+    expect(situation()).toContain('Ativo')
+    expect(situation()).not.toContain('Vence')
     cleanup()
     renderPage(asset({ status: 'SCRAPPED' }))
-    const retired = document.querySelector('[data-slot="record-header"]')
-    expect(retired?.textContent).not.toContain('Calibração vencida')
+    expect(situation()).not.toContain('Calibração vencida')
   })
 
   it('has no empty sections: what is not there is one quiet line', () => {
@@ -197,9 +206,7 @@ describe('instrument record page', () => {
 
   it('reads the specifications in pt-BR: decimal comma, sentence-case labels', () => {
     renderPage()
-    const specs = screen.getByRole('region', {
-      name: 'Especificações técnicas',
-    })
+    const specs = screen.getByRole('region', { name: 'Especificações' })
     expect(within(specs).getByText('0,01 g')).toBeTruthy()
     expect(within(specs).getByText('3.200 g')).toBeTruthy()
     expect(within(specs).getByText('Capacidade máxima')).toBeTruthy()

@@ -198,6 +198,7 @@ function assetAuditVocabulary(): AuditEventVocabulary {
     actions: {
       create: { title: t`Instrumento cadastrado`, type: 'created' },
       update: { title: t`Dados alterados`, type: 'edited' },
+      status_change: { title: t`Situação alterada`, type: 'status' },
       delete: {
         title: t`Instrumento excluído`,
         type: 'alert',

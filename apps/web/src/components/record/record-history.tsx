@@ -85,6 +85,9 @@ export function RecordHistory({
   events,
   empty,
   footnote,
+  toolbar,
+  allEvents,
+  showComments = true,
 }: {
   recordType: RecordCommentType
   recordId: number
@@ -93,13 +96,18 @@ export function RecordHistory({
   events: ReadonlyArray<TimelineEvent>
   empty?: ReactNode
   footnote?: ReactNode
+  toolbar?: ReactNode
+  allEvents?: ReadonlyArray<TimelineEvent>
+  showComments?: boolean
 }) {
   const comments = useRecordComments(recordType, recordId)
+  const commentRows = commentEntries(comments.comments)
   const entries: TimelineEntry[] = [
     ...events,
-    ...commentEntries(comments.comments),
+    ...(showComments ? commentRows : []),
   ]
-  const count = entries.length
+  const all: TimelineEntry[] = [...(allEvents ?? events), ...commentRows]
+  const count = all.length
   const summary = plural(count, {
     0: 'Histórico completo · nenhum evento',
     one: 'Histórico completo · # evento',
@@ -123,7 +131,7 @@ export function RecordHistory({
             variant="ghost"
             size="xs"
             onClick={() =>
-              download(`${code}-historico.csv`, recordHistoryCsv(code, entries))
+              download(`${code}-historico.csv`, recordHistoryCsv(code, all))
             }
           >
             <DownloadIcon />
@@ -131,6 +139,7 @@ export function RecordHistory({
           </Button>
         ) : null
       }
+      toolbar={toolbar}
       entries={entries}
       empty={empty}
       className="border-t pt-6"

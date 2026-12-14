@@ -95,11 +95,14 @@ function readChanges(
   return { shown, raw }
 }
 
+export const COMMENT_AUDIT_ACTION = 'comment'
+
 export function buildRecordTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
   vocabulary: AuditEventVocabulary,
 ): TimelineEvent[] {
-  return [...logs]
+  return logs
+    .filter((log) => log.action !== COMMENT_AUDIT_ACTION)
     .sort(
       (a, b) =>
         new Date(b.performedAt).getTime() - new Date(a.performedAt).getTime(),

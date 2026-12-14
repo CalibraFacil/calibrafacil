@@ -5,7 +5,11 @@ import { JOB_STATUS } from '@calibra-facil/schemas'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { TriangleAlertIcon } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { PencilIcon, TriangleAlertIcon } from 'lucide-react'
+import type { AssetStatus } from '@calibra-facil/schemas/machines'
+import { Button } from '@calibra-facil/ui/button'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import {
   useAssetAuditLogData,
@@ -13,7 +17,17 @@ import {
   useAssetDetailData,
   useAssetJobsData,
   useAssetServiceOrdersData,
+  useInstrumentCatalogModel,
 } from '@/features/assets/queries'
+import { assetKeys } from '@/features/assets/keys'
+import { APPROVAL_SPEC_KEY } from '@/features/assets/catalog-form'
+import {
+  CatalogModelProperty,
+  ModelApprovalProperty,
+} from '@/features/assets/components/model-approval-property'
+import { RecordHistory } from '@/components/record/record-history'
+import { useOperationAvailability } from '@/runtime/use-operation-availability'
+import { calibraApi } from '@/utils/api'
 import {
   ASSET_TIMELINE_FILTERS,
   assetOpenCalibration,
@@ -25,8 +39,12 @@ import {
 } from '@/features/assets/record-model'
 import {
   AssetNextActionCard,
-  AssetProperties,
-  AssetRecordHeader,
+  AssetPropertyRows,
+  AssetSpecificationRows,
+  AssetTitle,
+  AssetTopBar,
+  assetRecordActions,
+  type AssetStatusEdit,
 } from '@/features/assets/components/asset-record-header'
 import {
   AssetOotEvents,
@@ -34,7 +52,6 @@ import {
 } from '@/features/assets/components/asset-oot-events'
 import { AssetCalibrationHistory } from '@/features/assets/components/asset-calibration-history'
 import { RecordServiceOrdersTable } from '@/features/assets/components/record-service-orders-table'
-import type { AssetDetail } from '@/features/assets/types'
 import { usePeekCan } from '@/components/list/peek-access'
 import { registerNcAction } from '@/features/quality/register-nc-action'
 import {
@@ -47,10 +64,8 @@ import { RecordSection } from '@/components/record/record-section'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader } from '@calibra-facil/ui/page-header'
-import { Timeline } from '@calibra-facil/ui/record-timeline'
 import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { SpecificationsDisplay } from '@/components/specifications-display'
 import {
   ECCENTRICITY_INDICATOR_SPEC_KEY,
   EccentricityIndicator,
@@ -70,6 +85,32 @@ export function AssetDetailPage({ id }: { id: string }) {
   const firstJobsQuery = useAssetJobsData({ assetId, page: 1 })
   const ordersQuery = useAssetServiceOrdersData(assetId)
   const ootQuery = useAssetCustomerOotEventsData(asset?.customerId)
+  const queryClient = useQueryClient()
+  const canEdit = can({ equipment: ['update'] })
+  const updateAvailability = useOperationAvailability('assets', 'update')
+  const catalogAvailability = useOperationAvailability(
+    'instrumentCatalog',
+    'model',
+  )
+  const catalogModel = useInstrumentCatalogModel(
+    asset?.modelId ?? null,
+    catalogAvailability.available,
+  )
+  const updateStatus = useMutation({
+    mutationFn: (status: AssetStatus) =>
+      calibraApi.assets.update({ params: { id }, body: { status } }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: assetKeys.detail(id) }),
+        queryClient.invalidateQueries({ queryKey: assetKeys.auditLog(id) }),
+        queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+      ])
+      toast.success(t`Situação atualizada`)
+    },
+    onError: (error) => {
+      toast.error(error.message || t`Não foi possível mudar a situação.`)
+    },
+  })
 
   if (isLoading) {
     return <AssetDetailSkeleton />
@@ -138,23 +179,57 @@ export function AssetDetailPage({ id }: { id: string }) {
   const noOrders = Boolean(ordersQuery.data) && ordersTotal === 0
   const noOot = oot.state === 'ready' && oot.events.length === 0
   const quietLine = emptyAssetSectionsLine({ noOot, noOrders })
+  const indicator = asset.specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY]
+  const indicatorPosition = isEccentricityIndicatorPosition(indicator)
+    ? indicator
+    : null
+  const showEccentricityIndicator = isWeighingScaleAssetType({
+    name: asset.assetTypeName,
+    slug: asset.assetTypeSlug,
+  })
+
+  const statusEdit: AssetStatusEdit | null = canEdit
+    ? {
+        ...(updateAvailability.available
+          ? {}
+          : { disabledReason: updateAvailability.message }),
+        onChange: (status) => updateStatus.mutate(status),
+      }
+    : null
+  const specDefinition = (asset.assetTypeDefinition ?? []).filter(
+    (field) =>
+      field.key !== ECCENTRICITY_INDICATOR_SPEC_KEY &&
+      field.key !== APPROVAL_SPEC_KEY,
+  )
+  const takesApproval =
+    (asset.assetTypeDefinition ?? []).some(
+      (field) => field.key === APPROVAL_SPEC_KEY,
+    ) || asset.metrologyRegime === 'LEGAL'
+  const approval = asset.specifications?.[APPROVAL_SPEC_KEY]
+  const allEvents = cut.kept.map((entry) => entry.event)
 
   return (
     <RecordLayout
-      header={
-        <AssetRecordHeader
+      topBar={
+        <AssetTopBar
           asset={asset}
-          routeId={id}
-          primary={primary}
-          secondary={secondary}
-          extraActions={[
-            registerNcAction(
-              { kind: 'asset', id: asset.id, code: asset.tag },
-              { navigate, can },
-            ),
-          ]}
+          primaryId={primary?.id}
+          actions={assetRecordActions({
+            asset,
+            routeId: id,
+            primary,
+            secondary,
+            navigate,
+            extraActions: [
+              registerNcAction(
+                { kind: 'asset', id: asset.id, code: asset.tag },
+                { navigate, can },
+              ),
+            ],
+          })}
         />
       }
+      header={<AssetTitle asset={asset} />}
       rail={
         <>
           <AssetNextActionCard
@@ -171,12 +246,65 @@ export function AssetDetailPage({ id }: { id: string }) {
                 : null
             }
           />
-          <AssetProperties asset={asset} />
+          <AssetPropertyRows
+            asset={asset}
+            routeId={id}
+            canEdit={canEdit}
+            statusEdit={statusEdit}
+          >
+            <CatalogModelProperty option={catalogModel.data ?? null} />
+            {takesApproval ? (
+              <ModelApprovalProperty
+                approval={typeof approval === 'string' ? approval : null}
+                legal={asset.metrologyRegime === 'LEGAL'}
+                assetTag={asset.tag}
+                canEdit={canEdit}
+                catalogApproval={catalogModel.data?.approval ?? null}
+              />
+            ) : null}
+          </AssetPropertyRows>
+          {specDefinition.length > 0 ? (
+            <AssetSpecificationRows
+              definition={specDefinition}
+              specifications={asset.specifications ?? null}
+              activeMassUnit={asset.baseMeasurementUnit ?? null}
+              edit={
+                canEdit ? (
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t`Editar especificações`}
+                    render={
+                      <Link
+                        to="/dashboard/assets/$id/edit"
+                        params={{ id }}
+                      />
+                    }
+                  >
+                    <PencilIcon />
+                  </Button>
+                ) : null
+              }
+            />
+          ) : null}
         </>
       }
       phoneBar
     >
-      <RecordSection title={t`Calibrações`}>
+      <RecordSection
+        title={
+          jobsTotal ? (
+            <>
+              {t`Calibrações`}
+              <span className="ms-2 font-normal text-muted-foreground text-sm tabular-nums">
+                {jobsTotal}
+              </span>
+            </>
+          ) : (
+            t`Calibrações`
+          )
+        }
+      >
         {jobsQuery.data && jobsTotal === 0 ? (
           <p className="text-muted-foreground text-sm">
             {t`Nenhuma calibração registrada para este instrumento.`}
@@ -222,7 +350,15 @@ export function AssetDetailPage({ id }: { id: string }) {
         </p>
       ) : null}
 
-      <AssetSpecifications asset={asset} />
+      {showEccentricityIndicator && indicatorPosition ? (
+        <RecordSection title={t`Indicador de excentricidade`}>
+          <EccentricityIndicator
+            value={indicatorPosition}
+            readOnly
+            className="border-t-0 pt-0"
+          />
+        </RecordSection>
+      ) : null}
 
       {asset.comments ? (
         <RecordSection title={t`Observações`}>
@@ -232,42 +368,46 @@ export function AssetDetailPage({ id }: { id: string }) {
         </RecordSection>
       ) : null}
 
-      <RecordSection title={t`Atividade`}>
-        <div className="min-w-0 max-w-full overflow-x-auto">
-          <SegmentedControl
-            name="asset-timeline-filter"
-            size="sm"
-            value={filter}
-            onValueChange={setFilter}
-            options={ASSET_TIMELINE_FILTERS}
-            aria-labelledby="asset-timeline-filter-label"
+      <RecordHistory
+        recordType="asset"
+        recordId={asset.id}
+        code={asset.tag}
+        label={t`Atividade do instrumento`}
+        events={events}
+        allEvents={allEvents}
+        showComments={filter === 'all'}
+        toolbar={
+          <div className="min-w-0 max-w-full overflow-x-auto">
+            <SegmentedControl
+              name="asset-timeline-filter"
+              size="sm"
+              value={filter}
+              onValueChange={setFilter}
+              options={ASSET_TIMELINE_FILTERS}
+              aria-labelledby="asset-timeline-filter-label"
+            />
+            <span id="asset-timeline-filter-label" className="sr-only">
+              {t`Filtrar eventos`}
+            </span>
+          </div>
+        }
+        empty={
+          filter === 'all'
+            ? timelineCutoff === null
+              ? t`Nenhum evento registrado.`
+              : t`Nenhum evento no período mostrado.`
+            : timelineCutoff === null
+              ? t`Nenhum evento deste tipo registrado.`
+              : t`Nenhum evento deste tipo no período mostrado.`
+        }
+        footnote={
+          <ActivityFootnotes
+            cutoff={timelineCutoff}
+            ootFailed={oot.state === 'error'}
+            onRetryOot={() => void ootQuery.refetch()}
           />
-          <span id="asset-timeline-filter-label" className="sr-only">
-            {t`Filtrar eventos`}
-          </span>
-        </div>
-        <Timeline
-          label={t`Atividade do instrumento`}
-          events={events}
-          density="rows"
-          empty={
-            <p className="py-3 text-muted-foreground text-sm">
-              {filter === 'all'
-                ? timelineCutoff === null
-                  ? t`Nenhum evento registrado.`
-                  : t`Nenhum evento no período mostrado.`
-                : timelineCutoff === null
-                  ? t`Nenhum evento deste tipo registrado.`
-                  : t`Nenhum evento deste tipo no período mostrado.`}
-            </p>
-          }
-        />
-        <ActivityFootnotes
-          cutoff={timelineCutoff}
-          ootFailed={oot.state === 'error'}
-          onRetryOot={() => void ootQuery.refetch()}
-        />
-      </RecordSection>
+        }
+      />
     </RecordLayout>
   )
 }
@@ -319,43 +459,6 @@ function ActivityFootnotes({
         </p>
       ) : null}
     </div>
-  )
-}
-
-function AssetSpecifications({ asset }: { asset: AssetDetail }) {
-  const specifications = asset.specifications ?? null
-  const visibleDefinition =
-    asset.assetTypeDefinition?.filter(
-      (field) => field.key !== ECCENTRICITY_INDICATOR_SPEC_KEY,
-    ) ?? []
-  const hasSpecs = visibleDefinition.length > 0
-  const indicator = specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY]
-  const position = isEccentricityIndicatorPosition(indicator) ? indicator : null
-  const showEccentricityIndicator =
-    position !== null &&
-    isWeighingScaleAssetType({
-      name: asset.assetTypeName,
-      slug: asset.assetTypeSlug,
-    })
-  if (!hasSpecs && !showEccentricityIndicator) return null
-
-  return (
-    <RecordSection title={t`Especificações técnicas`}>
-      {hasSpecs ? (
-        <SpecificationsDisplay
-          definition={visibleDefinition}
-          specifications={specifications}
-          activeMassUnit={asset.baseMeasurementUnit ?? null}
-        />
-      ) : null}
-      {showEccentricityIndicator ? (
-        <EccentricityIndicator
-          value={position}
-          readOnly
-          className={hasSpecs ? 'mt-2' : 'border-t-0 pt-0'}
-        />
-      ) : null}
-    </RecordSection>
   )
 }
 
