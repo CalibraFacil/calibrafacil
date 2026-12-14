@@ -78,23 +78,36 @@ import {
 import { useOmieConnectMutation, useOmieMutations } from './omie-mutations'
 import { LiveDot, OmieLogo, SectionTitle } from './shared'
 import { IntegrationTargetList } from './target-list'
+import { ConnectUnitField, IntegrationScopeBar } from './unit-scope'
+import {
+  findScopeConflict,
+  scopeConflictMessage,
+  type UnitOption,
+} from './unit-scope-model'
 
 export function OmieCard({
+  addingAnother = false,
   integration,
+  integrations = [],
   onRefresh,
-  otherActiveErpName = null,
+  units = [],
 }: {
+  addingAnother?: boolean
   integration: IntegrationSummary | null
+  integrations?: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
-  otherActiveErpName?: string | null
+  units?: readonly UnitOption[]
 }) {
   const config = integration ? getOmieConfig(integration) : null
   if (!integration || !config) {
     return (
       <OmieConnect
+        addingAnother={addingAnother}
+        initialUnitId={integration?.unitId ?? null}
+        integrations={integrations}
         onRefresh={onRefresh}
-        otherActiveErpName={otherActiveErpName}
         reconnecting={Boolean(integration)}
+        units={units}
       />
     )
   }
@@ -103,16 +116,21 @@ export function OmieCard({
       config={config}
       integration={integration}
       onRefresh={onRefresh}
+      units={units}
     />
   )
 }
 
 function OmieCredentialsForm({
+  disabled = false,
   onDone,
   submitLabel,
+  unitId,
 }: {
+  disabled?: boolean
   onDone: () => Promise<void> | void
   submitLabel: string
+  unitId: number | null
 }) {
   const [draft, setDraft] = useState({ appKey: '', appSecret: '' })
   const [error, setError] = useState<string | null>(null)
@@ -130,7 +148,7 @@ function OmieCredentialsForm({
       return
     }
     setError(null)
-    connect.mutate(parsed.value)
+    connect.mutate({ ...parsed.value, unitId })
   }
 
   return (
@@ -168,7 +186,11 @@ function OmieCredentialsForm({
         <FieldDescription>
           {t`No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar.`}
         </FieldDescription>
-        <Button onClick={submit} loading={connect.isPending}>
+        <Button
+          onClick={submit}
+          loading={connect.isPending}
+          disabled={disabled}
+        >
           <PlugIcon />
           {submitLabel}
         </Button>
@@ -181,14 +203,28 @@ function OmieCredentialsForm({
 }
 
 function OmieConnect({
+  addingAnother,
+  initialUnitId,
+  integrations,
   onRefresh,
-  otherActiveErpName,
   reconnecting,
+  units,
 }: {
+  addingAnother: boolean
+  initialUnitId: number | null
+  integrations: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
-  otherActiveErpName: string | null
   reconnecting: boolean
+  units: readonly UnitOption[]
 }) {
+  const [unitId, setUnitId] = useState<number | null>(initialUnitId)
+  const conflict = findScopeConflict(
+    integrations.filter(
+      (other) => other.provider !== 'omie' || other.unitId !== unitId,
+    ),
+    unitId,
+    null,
+  )
   return (
     <section className="overflow-hidden rounded-xl border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-5">
@@ -196,7 +232,7 @@ function OmieConnect({
           <OmieLogo />
           <div className="space-y-1">
             <h2 className="font-semibold text-base tracking-tight">
-              {t`Omie`}
+              {addingAnother ? t`Outra conta Omie` : t`Omie`}
             </h2>
             <p className="max-w-md text-pretty text-muted-foreground text-sm">
               {t`Clientes, serviços e faturamento vão para o Omie (contas a receber ou ordem de serviço); a baixa dos recebimentos volta sozinha.`}
@@ -208,16 +244,19 @@ function OmieConnect({
         </StatusBadge>
       </div>
       <div className="space-y-4 px-5 py-5">
-        {otherActiveErpName ? (
+        <ConnectUnitField units={units} value={unitId} onChange={setUnitId} />
+        {conflict ? (
           <Alert>
             <AlertDescription className="text-pretty">
-              {t`O Omie não fica ativo junto com outro ERP financeiro. Desative ${otherActiveErpName} antes de conectar o Omie.`}
+              {scopeConflictMessage(conflict)}
             </AlertDescription>
           </Alert>
         ) : null}
         <OmieCredentialsForm
+          disabled={conflict !== null}
           onDone={onRefresh}
           submitLabel={t`Conectar Omie`}
+          unitId={unitId}
         />
       </div>
     </section>
@@ -244,10 +283,12 @@ function OmiePanel({
   config,
   integration,
   onRefresh,
+  units,
 }: {
   config: OmieConnectionConfig
   integration: IntegrationSummary
   onRefresh: () => Promise<void>
+  units: readonly UnitOption[]
 }) {
   const [credentialsOpen, setCredentialsOpen] = useState(false)
   const connector = useConnectorMutations({
@@ -384,6 +425,12 @@ function OmiePanel({
           </div>
         </div>
 
+        <IntegrationScopeBar
+          integration={integration}
+          onRefresh={onRefresh}
+          units={units}
+        />
+
         <CollapsibleContent>
           <div className="space-y-5 border-t px-5 py-5">
             {integration.lastValidationError ? (
@@ -401,6 +448,7 @@ function OmiePanel({
                   description={t`Cole a app key e o app secret atuais do aplicativo no Omie. Credenciais de outra empresa apagam os vínculos antigos.`}
                 />
                 <OmieCredentialsForm
+                  unitId={integration.unitId}
                   submitLabel={t`Salvar e testar`}
                   onDone={async () => {
                     setCredentialsOpen(false)

@@ -574,6 +574,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Falha ao marcar as notificações como lidas`,
   msg`Falha ao marcar drift como resolvido`,
   msg`Falha ao montar prévia`,
+  msg`Falha ao mudar a unidade da integração`,
   msg`Falha ao recusar orçamento.`,
   msg`Falha ao reenviar convite`,
   msg`Falha ao reenviar o evento recusado`,

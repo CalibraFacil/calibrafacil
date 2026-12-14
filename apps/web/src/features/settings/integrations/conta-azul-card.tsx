@@ -71,6 +71,12 @@ import {
 import { IntegrationActivity } from './activity'
 import { ContaAzulLogo, LiveDot } from './shared'
 import { integrationKeys } from '@/features/settings/keys'
+import { ConnectUnitField, IntegrationScopeBar } from './unit-scope'
+import {
+  findScopeConflict,
+  scopeConflictMessage,
+  type UnitOption,
+} from './unit-scope-model'
 
 function getContaAzulConfig(
   integration: IntegrationSummary,
@@ -83,13 +89,19 @@ function getContaAzulConfig(
 }
 
 export function ContaAzulCard({
+  addingAnother = false,
   integration,
+  integrations = [],
   onRefresh,
   oauthError = null,
+  units = [],
 }: {
+  addingAnother?: boolean
   integration: IntegrationSummary | null
+  integrations?: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
   oauthError?: { reason: string | null } | null
+  units?: readonly UnitOption[]
 }) {
   return (
     <div className="space-y-3">
@@ -100,20 +112,39 @@ export function ContaAzulCard({
           </AlertDescription>
         </Alert>
       ) : null}
-      <ContaAzulCardBody integration={integration} onRefresh={onRefresh} />
+      <ContaAzulCardBody
+        addingAnother={addingAnother}
+        integration={integration}
+        integrations={integrations}
+        onRefresh={onRefresh}
+        units={units}
+      />
     </div>
   )
 }
 
 function ContaAzulCardBody({
+  addingAnother,
   integration,
+  integrations,
   onRefresh,
+  units,
 }: {
+  addingAnother: boolean
   integration: IntegrationSummary | null
+  integrations: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
+  units: readonly UnitOption[]
 }) {
   if (!integration) {
-    return <ContaAzulConnect onRefresh={onRefresh} />
+    return (
+      <ContaAzulConnect
+        addingAnother={addingAnother}
+        integrations={integrations}
+        onRefresh={onRefresh}
+        units={units}
+      />
+    )
   }
 
   const config = getContaAzulConfig(integration)
@@ -129,7 +160,13 @@ function ContaAzulCardBody({
             </p>
           </div>
         </div>
-        <ContaAzulConnect compact onRefresh={onRefresh} />
+        <ContaAzulConnect
+          compact
+          initialUnitId={integration.unitId}
+          integrations={integrations}
+          onRefresh={onRefresh}
+          units={units}
+        />
       </section>
     )
   }
@@ -139,22 +176,39 @@ function ContaAzulCardBody({
       config={config}
       integration={integration}
       onRefresh={onRefresh}
+      units={units}
     />
   )
 }
 
 function ContaAzulConnect({
+  addingAnother = false,
   compact,
+  initialUnitId = null,
+  integrations,
   onRefresh,
+  units,
 }: {
+  addingAnother?: boolean
   compact?: boolean
+  initialUnitId?: number | null
+  integrations: readonly IntegrationSummary[]
   onRefresh: () => Promise<void>
+  units: readonly UnitOption[]
 }) {
+  const [unitId, setUnitId] = useState<number | null>(initialUnitId)
+  const conflict = findScopeConflict(
+    integrations.filter(
+      (other) => other.provider !== 'conta_azul' || other.unitId !== unitId,
+    ),
+    unitId,
+    null,
+  )
   const appQuery = useQuery(contaAzulAppQueryOptions())
   const oauthMutation = useMutation({
     mutationFn: async () =>
       calibraApi.integrations.startContaAzulOAuth({
-        body: { returnTo: '/dashboard/settings/integrations' },
+        body: { returnTo: '/dashboard/settings/integrations', unitId },
       }),
     onSuccess: (data) => {
       window.location.assign(data.authorizationUrl)
@@ -172,6 +226,7 @@ function ContaAzulConnect({
     <Button
       onClick={() => oauthMutation.mutate()}
       loading={oauthMutation.isPending}
+      disabled={conflict !== null}
     >
       <ExternalLinkIcon />
       {t`Conectar Conta Azul`}
@@ -189,7 +244,7 @@ function ContaAzulConnect({
           <ContaAzulLogo />
           <div className="space-y-1">
             <h2 className="font-semibold text-base tracking-tight">
-              {t`Conta Azul`}
+              {addingAnother ? t`Outra conta Conta Azul` : t`Conta Azul`}
             </h2>
             <p className="max-w-md text-pretty text-muted-foreground text-sm">
               {t`Conexão OAuth para pessoas, catálogo, comercial, financeiro, fiscal, documentos e reconciliação, sem middleware HTTP.`}
@@ -200,6 +255,14 @@ function ContaAzulConnect({
       </div>
 
       <div className="space-y-5 px-5 py-5">
+        <ConnectUnitField units={units} value={unitId} onChange={setUnitId} />
+        {conflict ? (
+          <Alert>
+            <AlertDescription className="text-pretty">
+              {scopeConflictMessage(conflict)}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <div className="grid grid-cols-2 gap-2.5 @lg:grid-cols-3">
           {getContaAzulCapabilities().map((capability) => (
             <div
@@ -249,10 +312,12 @@ function ContaAzulPanel({
   config,
   integration,
   onRefresh,
+  units,
 }: {
   config: ContaAzulConnectionConfig
   integration: IntegrationSummary
   onRefresh: () => Promise<void>
+  units: readonly UnitOption[]
 }) {
   const queryClient = useQueryClient()
   const [appDialogOpen, setAppDialogOpen] = useState(false)
@@ -439,6 +504,12 @@ function ContaAzulPanel({
             </div>
           </div>
         </div>
+
+        <IntegrationScopeBar
+          integration={integration}
+          onRefresh={onRefresh}
+          units={units}
+        />
 
         <CollapsibleContent>
           <div className="space-y-5 border-t px-5 py-5">

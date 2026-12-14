@@ -2,7 +2,12 @@ import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDownIcon, ServerIcon, UnlinkIcon } from 'lucide-react'
+import {
+  Building2Icon,
+  ChevronDownIcon,
+  ServerIcon,
+  UnlinkIcon,
+} from 'lucide-react'
 import { msg, plural, t } from '@lingui/core/macro'
 
 import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
@@ -22,6 +27,12 @@ import {
   NewGenericConnectorForm,
 } from './integrations/generic-connector'
 import { SectionTitle } from './integrations/shared'
+import { UnitCoverageSection } from './integrations/unit-scope'
+import {
+  needsUnitScope,
+  unitOptionsOf,
+  type UnitOption,
+} from './integrations/unit-scope-model'
 import { integrationKeys } from '@/features/settings/keys'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
 
@@ -86,17 +97,19 @@ export function IntegrationsSettingsPage({
   }
 
   const payload = integrationsQuery.data
-  const contaAzulIntegration =
-    payload.data.find((item) => item.provider === 'conta_azul') ?? null
-  const omieIntegration =
-    payload.data.find((item) => item.provider === 'omie') ?? null
+  const units = unitOptionsOf(payload.units)
+  const multiUnit = needsUnitScope(payload.units)
+  const contaAzulIntegrations = payload.data.filter(
+    (item) => item.provider === 'conta_azul',
+  )
+  const omieIntegrations = payload.data.filter(
+    (item) => item.provider === 'omie',
+  )
+  const contaAzulIntegration = contaAzulIntegrations[0] ?? null
+  const omieIntegration = omieIntegrations[0] ?? null
   const genericIntegrations = payload.data.filter(
     (item) => item.provider === 'generic_http',
   )
-  const otherActiveErp =
-    payload.data.find(
-      (item) => item.provider !== 'omie' && item.status === 'ACTIVE',
-    ) ?? null
 
   return (
     <SettingsPage
@@ -132,20 +145,60 @@ export function IntegrationsSettingsPage({
         },
       ]}
     >
-      <ContaAzulCard
-        integration={contaAzulIntegration}
-        onRefresh={refreshIntegrations}
-        oauthError={contaAzulOAuthError}
-      />
+      <UnitCoverageSection units={payload.units} />
 
-      <OmieCard
-        integration={omieIntegration}
-        onRefresh={refreshIntegrations}
-        otherActiveErpName={otherActiveErp?.name ?? null}
-      />
+      {contaAzulIntegrations.length === 0 ? (
+        <ContaAzulCard
+          integration={null}
+          integrations={payload.data}
+          onRefresh={refreshIntegrations}
+          oauthError={contaAzulOAuthError}
+          units={units}
+        />
+      ) : (
+        contaAzulIntegrations.map((integration, index) => (
+          <ContaAzulCard
+            key={integration.id}
+            integration={integration}
+            integrations={payload.data}
+            onRefresh={refreshIntegrations}
+            oauthError={index === 0 ? contaAzulOAuthError : null}
+            units={units}
+          />
+        ))
+      )}
+
+      {omieIntegrations.length === 0 ? (
+        <OmieCard
+          integration={null}
+          integrations={payload.data}
+          onRefresh={refreshIntegrations}
+          units={units}
+        />
+      ) : (
+        omieIntegrations.map((integration) => (
+          <OmieCard
+            key={integration.id}
+            integration={integration}
+            integrations={payload.data}
+            onRefresh={refreshIntegrations}
+            units={units}
+          />
+        ))
+      )}
+
+      {multiUnit && (contaAzulIntegration || omieIntegration) ? (
+        <AnotherAccountSection
+          integrations={payload.data}
+          onRefresh={refreshIntegrations}
+          units={units}
+        />
+      ) : null}
 
       <GenericConnectorsSection
         integrations={genericIntegrations}
+        allIntegrations={payload.data}
+        units={units}
         defaultOpen={
           genericIntegrations.length > 0 ||
           (!contaAzulIntegration && !omieIntegration)
@@ -156,14 +209,80 @@ export function IntegrationsSettingsPage({
   )
 }
 
+function AnotherAccountSection({
+  integrations,
+  onRefresh,
+  units,
+}: {
+  integrations: IntegrationSummary[]
+  onRefresh: () => Promise<void>
+  units: UnitOption[]
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <section className="overflow-hidden rounded-xl border bg-card">
+        <CollapsibleTrigger
+          render={
+            <button
+              type="button"
+              className="group/another flex w-full items-center justify-between gap-3 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            />
+          }
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Building2Icon aria-hidden className="size-4.5" />
+            </span>
+            <span className="space-y-0.5">
+              <span className="block font-semibold text-sm">
+                {t`Conta de ERP para outra unidade`}
+              </span>
+              <span className="block text-muted-foreground text-xs">
+                {t`Para uma unidade com outro CNPJ, conecte a conta Omie ou Conta Azul da empresa dela.`}
+              </span>
+            </span>
+          </span>
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded/another:rotate-180"
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="space-y-4 border-t px-5 py-5">
+            <OmieCard
+              addingAnother
+              integration={null}
+              integrations={integrations}
+              onRefresh={onRefresh}
+              units={units}
+            />
+            <ContaAzulCard
+              addingAnother
+              integration={null}
+              integrations={integrations}
+              onRefresh={onRefresh}
+              units={units}
+            />
+          </div>
+        </CollapsibleContent>
+      </section>
+    </Collapsible>
+  )
+}
+
 function GenericConnectorsSection({
+  allIntegrations,
   defaultOpen,
   integrations,
   onRefresh,
+  units,
 }: {
+  allIntegrations: IntegrationSummary[]
   defaultOpen: boolean
   integrations: IntegrationSummary[]
   onRefresh: () => Promise<void>
+  units: UnitOption[]
 }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
@@ -212,7 +331,11 @@ function GenericConnectorsSection({
                 title={t`Novo conector`}
                 description={t`Configure o endpoint HTTP que receberá os payloads normalizados.`}
               />
-              <NewGenericConnectorForm onRefresh={onRefresh} />
+              <NewGenericConnectorForm
+                integrations={allIntegrations}
+                onRefresh={onRefresh}
+                units={units}
+              />
             </section>
 
             {integrations.map((integration) => (
@@ -220,6 +343,7 @@ function GenericConnectorsSection({
                 key={integration.id}
                 integration={integration}
                 onRefresh={onRefresh}
+                units={units}
               />
             ))}
           </div>

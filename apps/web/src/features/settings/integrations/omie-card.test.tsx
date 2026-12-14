@@ -76,8 +76,26 @@ describe('OmieCard', () => {
 
     await vi.waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1))
     expect(mocks.connectOmie).toHaveBeenCalledWith({
-      body: { appKey: '3812345678901', appSecret: 'c0ffee5ecret9f3a' },
+      body: {
+        appKey: '3812345678901',
+        appSecret: 'c0ffee5ecret9f3a',
+        unitId: null,
+      },
     })
+  })
+
+  it('offers the unit choice when the lab has several units', () => {
+    const units = [
+      { unitId: 1, unitName: 'Matriz' },
+      { unitId: 2, unitName: 'Filial Sul' },
+    ]
+
+    renderCard(
+      <OmieCard integration={null} onRefresh={vi.fn()} units={units} />,
+    )
+
+    expect(screen.getByText('Unidade')).toBeTruthy()
+    expect(screen.getByText('Todas as unidades')).toBeTruthy()
   })
 
   it('says what is wrong before calling Omie', () => {
@@ -92,19 +110,28 @@ describe('OmieCard', () => {
     expect(mocks.connectOmie).not.toHaveBeenCalled()
   })
 
-  it('names the other active ERP (Omie is never active next to one)', () => {
+  it('names the ERP that already serves the chosen unit and holds the connect', () => {
     renderCard(
       <OmieCard
         integration={null}
+        integrations={[
+          buildIntegrationSummary({
+            id: 'caz-1',
+            provider: 'conta_azul',
+            name: 'Conta Azul',
+          }),
+        ]}
         onRefresh={vi.fn()}
-        otherActiveErpName="Conta Azul"
       />,
     )
     expect(
       screen.getByText(
-        'O Omie não fica ativo junto com outro ERP financeiro. Desative Conta Azul antes de conectar o Omie.',
+        'Conta Azul já envia as cobranças de todas as unidades. Cada unidade manda as cobranças para um único ERP: desative Conta Azul ou limite-a a uma unidade.',
       ),
     ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Conectar Omie' }),
+    ).toHaveProperty('disabled', true)
   })
 
   it('shows the connected company, the key it holds and what is missing', () => {

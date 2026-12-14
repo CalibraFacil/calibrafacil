@@ -2300,6 +2300,10 @@ msgid "Falha ao montar prévia"
 msgstr "Could not build preview"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao mudar a unidade da integração"
+msgstr "Failed to change the integration's unit"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "Could not decline the quote."
 
