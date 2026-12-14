@@ -29,9 +29,10 @@ Below come three parts:
    ([Notifications](../plataforma/notificacoes.mdx)).
 
 <Aside type="note" title="A number always equals its rows">
-  Every count comes from the same list that **View all** opens, under the same filter. If a
-  section says 3, the list it opens has 3 rows. The numbers in the views panel on the left
-  follow the same rule, so the panel and the page never disagree.
+  Every count comes from the same list that **View all** opens, under the same
+  filter. If a section says 3, the list it opens has 3 rows. The numbers in the
+  views panel on the left follow the same rule, so the panel and the page never
+  disagree.
 </Aside>
 
 ## What each role sees
@@ -39,24 +40,64 @@ Below come three parts:
 ### Technician
 
 The main number is **On your bench**: your **Returned**, **In progress** and **Drafts**
-calibrations, plus **SO evaluations**. If any is overdue, the page says so ("1 overdue:
-CAL-…" or "N overdue").
+calibrations. Beside it come **Overdue** (your open calibrations past their due date) and **SO
+evaluations**; each number opens the list it counts.
 
 The primary button at the top takes you to the most urgent item: first a returned
 calibration (**Fix**), then the one in progress with the nearest due date (**Continue**), then
 the oldest draft (**Start**). It opens the [Run](../calibracoes/execucao.mdx) page.
 
-Sections: **Returned for correction**, **In progress**, **Drafts assigned to you** and **SO
-technical evaluations**. On the side: **Today's schedule** (your visits for the day) and
-**Standards due in 30 days**.
+The **My calibrations** section puts everything that is yours into one list, grouped by due
+date rather than by stage:
+
+1. **Returned for correction**: someone is waiting for your correction.
+2. **Overdue**: open calibrations past their due date.
+3. **Due in 7 days**: from today to a week from now, split by day (**Today**, **Tomorrow**,
+   then the weekday).
+4. **No due date this week**: the rest of the bench (in progress or draft, with no due date or
+   a later one). This group shows no number, because no list shows exactly these rows.
+
+Each group shows how many calibrations it has and **See all**, which opens the calibrations
+list under the same filter. Each row has the button for the next step; a calibration **In
+review** shows its stage and no button, because it waits on the reviewer, not on you.
+
+![The My calibrations section: the Returned for correction, Overdue and Due in 7 days groups, each with its count and See all; inside Due in 7 days the calibrations are split by day, each with a Continue or Start button](./meu-trabalho-minhas-calibracoes.en.webp)
+
+Next section: **SO technical evaluations**. On the side: **Today's schedule** (your visits for
+the day) and **Standards due in 30 days**.
 
 ### Operator
 
 The main number is **At intake**: **Requests** to triage, **Open SOs**, **Awaiting customer**
 and **Ready**. The button at the top is **New SO**.
 
-Sections: **Requests to triage**, **Open SOs without evaluation**, **Awaiting customer** and
-**Ready for pickup**. On the side: **Today's visits**, the unit's.
+Sections: **Requests to triage**, **Requests in progress**, **Open SOs without evaluation**,
+**Awaiting customer** and **Ready for pickup**. On the side: **Today's visits**, the unit's.
+
+### Requests in progress
+
+A converted calibration request becomes one calibration per instrument. The **Requests in
+progress** section (also in the **Operations** lens) follows the converted requests that
+still have an open calibration, to answer the customer who asks "how is my order going?". Each
+row shows:
+
+- the progress: a ring and "2 of 5", the approved calibrations over the converted ones
+  (cancelled ones do not count);
+- the customer, the request number and how many are in review;
+- the status, computed from the due dates, with the reason on one line and the time since the
+  calibrations last moved.
+
+| Status          | When                                                                                                          |
+| :-------------- | :------------------------------------------------------------------------------------------------------------ |
+| **Overdue**     | a calibration of the request is past its due date, or the customer's requested date has passed with work open |
+| **At risk**     | the nearest due date (the customer's or a calibration's) is 2 days away or less, with work open               |
+| **On track**    | the nearest due date is further away                                                                          |
+| **No due date** | neither the request nor its calibrations have a due date                                                      |
+
+Nobody writes this status: it is computed again every time the page refreshes. The row opens
+the request, which lists each calibration and its stage.
+
+![The Requests in progress section: two requests, each with the progress ring and 0 of 2 or 0 of 1, the customer, the Overdue or On track status and the reason, such as 2 overdue calibrations, with the time since the last activity](./meu-trabalho-solicitacoes.en.webp)
 
 ### Owner and administrator
 
@@ -65,16 +106,34 @@ is available), **Quality** and **Management**. The lens only changes what the pa
 never what you can do. Your choice is remembered per user in this browser; without one, the
 page opens on **Review**.
 
-| Lens           | Main number                                                                       | Sections and links                                                                                                                              |
-| :------------- | :-------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Review**     | **Awaiting your decision**: the sum of all the decision queues                    | **Calibrations in review**, **Issuance failures**; links under **Other decisions**: **NCs without disposition**, **Methods awaiting approval**, **CAPAs in verification**, **Competences to evaluate** |
-| **Operations** | **In progress**, with the **Open by stage** bar and **Open board**                | **Requests to triage**, **Awaiting technical evaluation**, **Awaiting customer**, **Ready for pickup**, **Overdue calibrations**               |
-| **Finance**    | **Ready to bill**, in money, with **Ready SOs**, **Receivable**, **Overdue charges** and **Pending ERP exports** | **Ready to bill** ([Finance](../financeiro/visao-geral.mdx))                                                                |
-| **Quality**    | **Pending quality decisions**: **NCs without disposition**, **Overdue CAPAs**, **Charts with a signal** and **PT plan overdue** | **Standards out of tolerance**, **Standards due soon**; **Quality queue**                                                      |
-| **Management** | **Overdue**, with **Due today**, **Next 7 days**, **Open**, **Approved this month** and **Approval this month** | **Overdue**; the **Open by stage** panel and the pace of review decisions (30 or 90 days); **Quality and traceability**                         |
+| Lens           | Main number                                                                                                                     | Sections and links                                                                                                                                                                                     |
+| :------------- | :------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Review**     | **Awaiting your decision**: the sum of all the decision queues                                                                  | **Calibrations in review**, **Issuance failures**; links under **Other decisions**: **NCs without disposition**, **Methods awaiting approval**, **CAPAs in verification**, **Competences to evaluate** |
+| **Operations** | **In progress**, with the **Open by stage** bar and **Open board**                                                              | **Team load**, **Requests to triage**, **Requests in progress**, **Awaiting technical evaluation**, **Awaiting customer**, **Ready for pickup**, **Overdue calibrations**                              |
+| **Finance**    | **Ready to bill**, in money, with **Ready SOs**, **Receivable**, **Overdue charges** and **Pending ERP exports**                | **Ready to bill** ([Finance](../financeiro/visao-geral.mdx))                                                                                                                                           |
+| **Quality**    | **Pending quality decisions**: **NCs without disposition**, **Overdue CAPAs**, **Charts with a signal** and **PT plan overdue** | **Standards out of tolerance**, **Standards due soon**; **Quality queue** (with **Competences to evaluate**)                                                                                           |
+| **Management** | **Overdue**, with **Due today**, **Next 7 days**, **Open**, **Approved this month** and **Approval this month**                 | **Overdue**; the **Open by stage** panel and the pace of review decisions (30 or 90 days); **Quality and traceability**                                                                                |
 
 In the **Review** lens the number also adds the calibrations you ran or sent for review
 yourself: they count, but need another approver.
+
+### Team load
+
+In the **Operations** lens, **Team load** shows whether the week fits the laboratory:
+
+- **Due in 7 days**: open calibrations due from today to a week from now (opens the list under
+  that filter), beside **Approved in the last 8 days**, the recent pace over the same span of
+  time.
+- One bar per due day, from today to the end of the window, and the **Overdue** bar on the left
+  (opens the overdue ones). The day bars add up to the **Due in 7 days** number.
+- **Load by technician**: for each technician, the **Open** calibrations (draft, in progress,
+  in review and returned), **Overdue**, **Due in 7 days** and **Approved in 8 days**. The **No
+  technician** row gathers the work nobody has been given.
+
+There is no capacity percentage: the app does not record hours per technician, so it shows the
+numbers side by side instead of a projection.
+
+![The Team load panel: Due in 7 days and Approved in the last 8 days, the bars per due day with the red Overdue bar on the left, and the Load by technician table](./meu-trabalho-carga.en.webp)
 
 ### Member
 
@@ -90,25 +149,25 @@ queues for your role. Each queue is an already filtered list with its count besi
 with no items shows no number, and the number turns red only when something is late or
 blocked. When something like that waits on you, the module rail shows a dot on the module.
 
-| Queue                          | Who sees it                | What it opens                                                    |
-| :----------------------------- | :------------------------- | :--------------------------------------------------------------- |
-| **Home**                       | Everyone                   | This page                                                        |
-| **Decisions**                  | Owner and administrator    | The **Decisions** page, described below                          |
-| **Calibrations in review**     | Owner and administrator    | Calibrations with the **In review** status                       |
-| **Issuance failures**          | Owner and administrator    | Calibrations whose certificate was not generated (in red)        |
-| **Methods awaiting approval**  | Owner and administrator    | Methods waiting for approval                                     |
-| **NCs without disposition**    | Owner and administrator    | Open nonconformities                                             |
-| **CAPAs in verification**      | Owner and administrator    | Corrective actions in verification                               |
-| **Competences to evaluate**    | Owner and administrator    | Personnel competences waiting for evaluation                     |
-| **Returned**                   | Technician                 | Your calibrations returned for correction (in red)               |
-| **In progress**                | Technician                 | Your calibrations in progress                                    |
-| **Drafts**                     | Technician                 | Your drafts                                                      |
-| **SO evaluations**             | Technician                 | Service orders waiting for your technical evaluation             |
-| **Standards due soon**         | Technician                 | Reference standards close to their due date                      |
-| **Requests to triage**         | Operator                   | Pending requests                                                 |
-| **Open SOs**                   | Operator                   | Open service orders                                              |
-| **Awaiting customer**          | Operator                   | Service orders whose quote is waiting for the customer           |
-| **Ready for pickup**           | Operator                   | Service orders ready for pickup                                  |
+| Queue                         | Who sees it             | What it opens                                             |
+| :---------------------------- | :---------------------- | :-------------------------------------------------------- |
+| **Home**                      | Everyone                | This page                                                 |
+| **Decisions**                 | Owner and administrator | The **Decisions** page, described below                   |
+| **Calibrations in review**    | Owner and administrator | Calibrations with the **In review** status                |
+| **Issuance failures**         | Owner and administrator | Calibrations whose certificate was not generated (in red) |
+| **Methods awaiting approval** | Owner and administrator | Methods waiting for approval                              |
+| **NCs without disposition**   | Owner and administrator | Open nonconformities                                      |
+| **CAPAs in verification**     | Owner and administrator | Corrective actions in verification                        |
+| **Competences to evaluate**   | Owner and administrator | Personnel competences waiting for evaluation              |
+| **Returned**                  | Technician              | Your calibrations returned for correction (in red)        |
+| **In progress**               | Technician              | Your calibrations in progress                             |
+| **Drafts**                    | Technician              | Your drafts                                               |
+| **SO evaluations**            | Technician              | Service orders waiting for your technical evaluation      |
+| **Standards due soon**        | Technician              | Reference standards close to their due date               |
+| **Requests to triage**        | Operator                | Pending requests                                          |
+| **Open SOs**                  | Operator                | Open service orders                                       |
+| **Awaiting customer**         | Operator                | Service orders whose quote is waiting for the customer    |
+| **Ready for pickup**          | Operator                | Service orders ready for pickup                           |
 
 A technician's queues use the "assigned to me" filter: the count and the list show only what
 is yours. The other roles' queues are the laboratory's. The other modules have their own
@@ -131,6 +190,6 @@ nothing to decide sees **Nothing for you to decide here**. The details are in
 Without a connection to the cloud, **My work** shows the calibrations (and, for the operator,
 the service orders) that are on this computer, for the whole team: offline, the ones assigned
 to you cannot be told apart. The titles say "on this device". What needs the cloud (the
-decision queues, **Notices**, requests, visits and finance) is listed under **Available
-online**. What you save here syncs when you reconnect
+decision queues, **My calibrations**, **Notices**, requests, visits and finance) is listed
+under **Available online**. What you save here syncs when you reconnect
 ([Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx)).
