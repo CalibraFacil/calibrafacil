@@ -52,6 +52,7 @@ function browserLanguages(): readonly string[] {
 
 function browserTimeZone(): string | null {
   try {
+    // oxlint-disable-next-line calibra/no-raw-locale-formatting
     return Intl.DateTimeFormat().resolvedOptions().timeZone
   } catch {
     return null
