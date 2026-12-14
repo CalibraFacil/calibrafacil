@@ -9,6 +9,11 @@ import {
   type AccreditationBodyCode,
 } from "@calibra-facil/shared/accreditation";
 import { isSupportedTimeZone } from "@calibra-facil/shared/calendar-date";
+import {
+  CountryCodeSchema,
+  CountryModuleSchema,
+  PartyIdentifiersInputSchema,
+} from "./parties";
 
 const profileText = (max: number) =>
   z
@@ -86,6 +91,15 @@ export const UpdateOrganizationProfileSchema = z
     city: profileText(120),
     state: profileText(64),
     cep: profileText(16),
+    country: CountryCodeSchema.optional(),
+    confirmCountry: z.boolean().optional(),
+    postalCode: profileText(16),
+    subdivision: profileText(16),
+    locality: profileText(120),
+    cityCode: profileText(16),
+    unitDetail: profileText(64),
+    identifiers: PartyIdentifiersInputSchema.optional(),
+    enabledModules: z.array(CountryModuleSchema).max(10).optional(),
     phone: profileText(40),
     email: profileText(254).refine(
       (value) => !value || validEmail.safeParse(value).success,

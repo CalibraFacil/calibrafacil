@@ -7,6 +7,7 @@ import {
   UpdateMemberRoleSchema,
   UpdateUnitSchema,
   UnitAssignmentRoleSchema,
+  PartyIdentifierSchema,
 } from "@calibra-facil/schemas";
 
 import { nullableString } from "../common";
@@ -71,6 +72,13 @@ const organizationUnitSchema = z.object({
   city: nullableString,
   state: nullableString,
   cep: nullableString,
+  country: nullableString.optional(),
+  postalCode: nullableString.optional(),
+  subdivision: nullableString.optional(),
+  locality: nullableString.optional(),
+  cityCode: nullableString.optional(),
+  unitDetail: nullableString.optional(),
+  identifiers: z.array(PartyIdentifierSchema).optional(),
 });
 export type OrganizationUnit = z.infer<typeof organizationUnitSchema>;
 
