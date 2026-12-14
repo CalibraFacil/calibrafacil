@@ -182,8 +182,12 @@ them:
 reached: the reminders at 05:00 and the portal digest at 06:00. Each send is recorded per
 laboratory, recipe and local day (`scheduled_email_run`): a repeated or doubled run never sends
 again, and a missed hour is caught up by the next run of the same day. It replaces the
-`notifications` and `portal-digest` jobs; an external scheduler now calls
-`/api/cron/scheduled-emails` every hour.
+`notifications` and `portal-digest` jobs. The two old paths still answer, as deprecated aliases of
+`scheduled-emails` (same secret, same run record, one warning log line per call): an external
+scheduler that calls them once a day still delivers to the laboratories whose local hour has
+passed, and a laboratory whose hour comes later waits for the next day's call. Switch an external
+scheduler to `/api/cron/scheduled-emails` every hour: the aliases will be removed in a later
+release.
 
 `records-purge` only deletes with `RECORDS_PURGE_ENABLED=true` and `RECORDS_PURGE_MODE=execute`;
 read the

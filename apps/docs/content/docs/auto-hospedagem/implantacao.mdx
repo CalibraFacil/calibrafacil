@@ -181,8 +181,12 @@ A API serve suas tarefas agendadas em `/api/cron/<tarefa>`, protegidas por
 alcançou: os lembretes às 05:00 e o resumo do portal às 06:00. Cada envio é registrado por
 laboratório, tipo e dia local (`scheduled_email_run`): uma execução repetida ou em dobro não envia
 de novo, e uma hora perdida é recuperada na execução seguinte do mesmo dia. Ela substitui as tarefas
-`notifications` e `portal-digest`; um agendador externo passa a chamar
-`/api/cron/scheduled-emails` a cada hora.
+`notifications` e `portal-digest`. Os dois caminhos antigos ainda respondem, como apelidos
+obsoletos de `scheduled-emails` (mesmo segredo, mesmo registro de execução, uma linha de log de
+aviso por chamada): um agendador externo que os chama uma vez por dia continua entregando aos
+laboratórios cuja hora local já passou, e um laboratório cuja hora vem depois espera a chamada do
+dia seguinte. Troque o agendador externo para `/api/cron/scheduled-emails` a cada hora: os apelidos
+saem em uma versão futura.
 
 `records-purge` só apaga com `RECORDS_PURGE_ENABLED=true` e `RECORDS_PURGE_MODE=execute`; leia
 antes o
