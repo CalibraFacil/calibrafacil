@@ -19,6 +19,8 @@ import {
   ncDescriptionBeyondTitle,
   ncNextAction,
   ncTitle,
+  ncRecordBody,
+  ncRecordTitle,
 } from './nc-record-model'
 
 const admin = roleCan('admin')
@@ -204,6 +206,42 @@ describe('ncDescriptionBeyondTitle', () => {
     expect(
       ncDescriptionBeyondTitle('Leitura fora da faixa. Repetida duas vezes.'),
     ).toBe('Leitura fora da faixa. Repetida duas vezes.')
+  })
+})
+
+describe('ncRecordTitle', () => {
+  const description =
+    'Padrão de referência Jogo E2 (nº de série E2-1, certificado C-1) encontrado fora de tolerância. Recall: avaliar os certificados.'
+
+  it('names an out-of-tolerance NC after its stored standard, and keeps the generated text as the body', () => {
+    const nc = {
+      type: 'out_of_tolerance',
+      description,
+      standard: { name: 'Jogo de Pesos Padrão E2' },
+    }
+    expect(ncRecordTitle(nc)).toBe(
+      'Jogo de Pesos Padrão E2 encontrado fora de tolerância',
+    )
+    expect(ncRecordBody(nc)).toBe(description)
+  })
+
+  it('falls back to the first sentence when no standard is stored', () => {
+    const nc = { type: 'work', description: 'Leitura errada. Refazer.' }
+    expect(ncRecordTitle(nc)).toBe('Leitura errada')
+    expect(ncRecordBody(nc)).toBe('Leitura errada. Refazer.')
+  })
+})
+
+describe('NC stage age', () => {
+  it('says how long the disposition has waited', () => {
+    const tabs = buildNcStageTabs({
+      status: 'open',
+      disposition: null,
+      ageDays: 5,
+    })
+    expect(tabs.find((tab) => tab.value === 'disposition')?.caption).toBe(
+      'Aguardando decisão · 5 dias',
+    )
   })
 })
 

@@ -4,7 +4,11 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { OOT_NOTIFICATION_STATUS } from '@calibra-facil/schemas/machines'
+import {
+  NON_CONFORMANCE_STATUS,
+  OOT_NOTIFICATION_STATUS,
+} from '@calibra-facil/schemas/machines'
+import { TagIcon } from 'lucide-react'
 import { formatInstant } from '@calibra-facil/shared/format'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -26,13 +30,12 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { usePeekCan } from '@/components/list/peek-access'
 import { NextActionCard } from '@/components/record/next-action-card'
 import { PrimaryCommandButton } from '@/components/record/primary-command-button'
-import { Property, PropertiesList } from '@/components/record/properties-list'
-import { RecordHeader } from '@/components/record/record-header'
+import { PropertyRow, PropertyRows } from '@/components/record/property-rows'
+import { RecordHistory } from '@/components/record/record-history'
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
-import {
-  RecordActivity,
-  RecordSection,
-} from '@/components/record/record-section'
+import { RecordSection } from '@/components/record/record-section'
+import { RecordTitle } from '@/components/record/record-title'
+import { RecordTopBar } from '@/components/record/record-top-bar'
 import { isLabManagerRole, useCurrentRole } from '@/hooks/use-current-role'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
@@ -40,19 +43,14 @@ import {
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
 import { dashboardKeys } from '@/features/dashboard/keys'
-import {
-  buildNcChain,
-  standardIdFromAuditLog,
-} from '@/features/quality/chain-model'
+import { buildNcChain } from '@/features/quality/chain-model'
 import { ImpactAssessmentCard } from '@/features/quality/components/impact-assessment-card'
 import {
-  isAgeingNc,
-  NcStatusBadge,
-} from '@/features/quality/components/nc-columns'
-import { QualityChain } from '@/features/quality/components/quality-chain'
+  QualityChain,
+  type ChainExtraRow,
+} from '@/features/quality/components/quality-chain'
 import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
 import {
-  formatAgeDays,
   labelOf,
   minTextDescription,
   NC_DISPOSITION_LABELS,
@@ -68,9 +66,9 @@ import {
   buildNcStageTabs,
   buildNcTimelineEvents,
   defaultNcStage,
-  ncDescriptionBeyondTitle,
   ncNextAction,
-  ncTitle,
+  ncRecordBody,
+  ncRecordTitle,
   type NcCommand,
   type NcPanelAction,
 } from '@/features/quality/nc-record-model'
@@ -80,10 +78,7 @@ import {
   useNonConformanceImpactAssessmentData,
   useNonConformanceOotNotificationData,
 } from '@/features/quality/queries'
-import {
-  standardDetailQueryOptions,
-  standardRecallQueryOptions,
-} from '@/features/standards/queries'
+import { standardRecallQueryOptions } from '@/features/standards/queries'
 import { calibraApi } from '@/utils/api'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import {
@@ -150,14 +145,8 @@ export function NCDetailPage({ id }: { id: string }) {
   } = useNonConformanceImpactAssessmentData({ id, enabled: enabled && isOot })
   const impactAssessment = impactAssessmentResponse?.data ?? null
 
-  const standardId =
-    nc?.triggerSource === 'standard_recall'
-      ? standardIdFromAuditLog(auditLog?.data ?? [])
-      : null
-  const { data: standard } = useQuery({
-    ...standardDetailQueryOptions(String(standardId ?? '')),
-    enabled: enabled && standardId !== null,
-  })
+  const standard = nc?.standard ?? null
+  const standardId = standard?.id ?? null
   const { data: recallResponse } = useQuery({
     ...standardRecallQueryOptions(String(standardId ?? '')),
     enabled: enabled && standardId !== null,
@@ -307,7 +296,7 @@ export function NCDetailPage({ id }: { id: string }) {
       ? {
           id: standard.id,
           name: standard.name,
-          serialNumber: standard.serialNumber,
+          serialNumber: standard.serialNumber ?? '',
         }
       : null,
     standardId,
@@ -321,17 +310,68 @@ export function NCDetailPage({ id }: { id: string }) {
     target?.focus({ preventScroll: true })
   }
   const isResolved = nc.status === 'resolved'
-  const ageing = isAgeingNc(nc)
   const next = ncNextAction(nc)
-  const title = ncTitle(nc.description)
-  const fullDescription = ncDescriptionBeyondTitle(nc.description)
-  const stageInput = { status: nc.status, disposition: nc.disposition }
+  const title = ncRecordTitle(nc)
+  const fullDescription = ncRecordBody(nc)
+  const stageInput = {
+    status: nc.status,
+    disposition: nc.disposition,
+    ageDays: nc.ageDays,
+  }
+  const capaRow = panelActions.find((action) => action.id === 'capa')
+  const chainExtra: ChainExtraRow[] = [
+    ...(isOot && !impactOpen && !impactAssessment && !isImpactAssessmentLoading
+      ? [
+          {
+            key: 'assessment',
+            step: t`Avaliação`,
+            title: t`Avaliação de impacto`,
+            meta: t`não iniciada`,
+            trailing: (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => setImpactOpen(true)}
+              >
+                {t`Iniciar`}
+              </Button>
+            ),
+          },
+        ]
+      : []),
+    ...(capaRow && !nc.capaId
+      ? [
+          {
+            key: 'capa',
+            step: t`CAPA`,
+            title: (
+              <button
+                type="button"
+                className="text-start text-muted-foreground hover:text-foreground hover:underline disabled:cursor-default disabled:no-underline"
+                disabled={Boolean(capaRow.disabledReason)}
+                title={capaRow.disabledReason}
+                onClick={() => setDialog('capa')}
+              >
+                {t`Escalar para CAPA`}
+              </button>
+            ),
+            meta: t`gerente técnico`,
+          },
+        ]
+      : []),
+  ]
   const jobCode = nc.job?.jobId ?? ''
   const acknowledgedVia = ootNotification?.acknowledgedVia
     ? getAcknowledgedViaLabel(ootNotification.acknowledgedVia)
     : null
   const detectedAt = formatInstant(nc.detectedAt, 'date-time')
   const detectedBy = nc.detectedByName ?? nc.detectedBy
+  const triggerSentence =
+    nc.triggerSource === 'standard_recall'
+      ? t`Aberta ao marcar o padrão fora de tolerância.`
+      : nc.triggerSource === 'as_found_verdict'
+        ? t`Aberta pelo resultado como encontrado da calibração.`
+        : t`Registrada manualmente.`
   const approverName = nc.dispositionApproverName
   const approvedAt = formatInstant(nc.dispositionApprovedAt, 'date-time')
   const resolverName = nc.resolverName
@@ -354,21 +394,50 @@ export function NCDetailPage({ id }: { id: string }) {
   return (
     <>
       <RecordLayout
-        header={
-          <RecordHeader
-            label={t`Dados da não conformidade`}
-            back={{
+        topBar={
+          <RecordTopBar
+            section={{
               label: t`Não conformidades`,
               render: <Link to="/dashboard/nc" />,
             }}
-            title={title}
-            titleFull={fullDescription ?? undefined}
             code={nc.ncNumber}
-            status={<NcStatusBadge nc={nc} />}
+            status={{
+              glyph: NON_CONFORMANCE_STATUS.glyph(nc.status),
+              tone: NON_CONFORMANCE_STATUS.tone(nc.status),
+              label: NON_CONFORMANCE_STATUS.label(nc.status),
+            }}
             actions={panelActions}
             actionsLabel={t`Ações da NC`}
             primaryId={primary.kind === 'command' ? primary.command : undefined}
           />
+        }
+        header={
+          <div className="flex min-w-0 flex-col gap-4">
+            <RecordTitle
+              label={t`Dados da não conformidade`}
+              title={title}
+              identity={[
+                {
+                  key: 'detected',
+                  node: (
+                    <Trans>
+                      Registrada em{' '}
+                      <span className="tabular-nums">{detectedAt}</span> por{' '}
+                      {detectedBy}
+                    </Trans>
+                  ),
+                },
+              ]}
+            />
+            {fullDescription ? (
+              <p
+                className="max-w-3xl whitespace-pre-wrap text-pretty text-sm leading-6"
+                data-slot="nc-description"
+              >
+                {fullDescription}
+              </p>
+            ) : null}
+          </div>
         }
         rail={
           <>
@@ -384,22 +453,15 @@ export function NCDetailPage({ id }: { id: string }) {
                     : undefined
               }
             />
-            <PropertiesList>
-              <Property label={t`Tipo`}>
+            <PropertyRows>
+              <PropertyRow
+                icon={<TagIcon />}
+                label={t`Tipo`}
+                valueTone={isOot ? 'critical' : undefined}
+              >
                 {labelOf(NC_TYPE_LABELS, nc.type)}
-              </Property>
-              {isResolved ? null : (
-                <Property
-                  label={t`Idade`}
-                  detail={ageing ? t`acima do prazo de tratamento` : null}
-                  detailTone="warning"
-                >
-                  <span className="tabular-nums">
-                    {formatAgeDays(nc.ageDays)}
-                  </span>
-                </Property>
-              )}
-            </PropertiesList>
+              </PropertyRow>
+            </PropertyRows>
           </>
         }
         phoneBar={primary.kind === 'command'}
@@ -412,22 +474,9 @@ export function NCDetailPage({ id }: { id: string }) {
           panels={{
             record: (
               <RecordSection>
-                <div className="flex flex-col gap-3">
-                  {fullDescription ? (
-                    <p className="whitespace-pre-wrap text-pretty text-sm">
-                      {fullDescription}
-                    </p>
-                  ) : null}
-                  <p className="text-muted-foreground text-sm">
-                    <Trans>
-                      Detectada em{' '}
-                      <span className="text-foreground tabular-nums">
-                        {detectedAt}
-                      </span>{' '}
-                      por <span className="text-foreground">{detectedBy}</span>.
-                    </Trans>
-                  </p>
-                </div>
+                <p className="text-muted-foreground text-sm">
+                  {triggerSentence}
+                </p>
               </RecordSection>
             ),
             disposition: (
@@ -595,33 +644,24 @@ export function NCDetailPage({ id }: { id: string }) {
                 assessment={impactAssessment}
                 isLoading={isImpactAssessmentLoading}
               />
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5">
-                <p className="min-w-0 text-sm">
-                  {t`Avaliação de impacto`}{' '}
-                  <span className="text-muted-foreground">
-                    ·{' '}
-                    {isImpactAssessmentLoading
-                      ? t`carregando…`
-                      : t`não iniciada`}
-                  </span>
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isImpactAssessmentLoading}
-                  onClick={() => setImpactOpen(true)}
-                >
-                  {t`Iniciar avaliação`}
-                </Button>
-              </div>
-            )}
+            ) : null}
           </div>
         ) : null}
 
-        <QualityChain nodes={chain} onOpenTab={openSection} />
+        <QualityChain
+          nodes={chain}
+          onOpenTab={openSection}
+          extra={chainExtra}
+          hideAbsent={capaRow && !nc.capaId ? ['capa'] : []}
+        />
 
-        <RecordActivity label={t`Atividade da NC`} events={timelineEvents} />
+        <RecordHistory
+          recordType="non_conformance"
+          recordId={nc.id}
+          code={nc.ncNumber}
+          label={t`Atividade da NC`}
+          events={timelineEvents}
+        />
       </RecordLayout>
 
       <DispositionDialog

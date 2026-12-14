@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import {
   buildCapaChain,
   buildNcChain,
-  standardIdFromAuditLog,
   type NcChainInput,
 } from './chain-model'
 
@@ -103,21 +102,8 @@ describe('buildNcChain', () => {
     expect(chain[4]).toMatchObject({ state: 'none' })
   })
 
-  it('links a recall NC to its standard (from the audit log) and summarises the recall', () => {
-    const standardId = standardIdFromAuditLog([
-      { action: 'disposition', changes: { initial: { standardId: 99 } } },
-      {
-        action: 'create',
-        changes: {
-          initial: {
-            type: 'out_of_tolerance',
-            triggerSource: 'standard_recall',
-            standardId: 5,
-          },
-        },
-      },
-    ])
-    expect(standardId).toBe(5)
+  it('links a recall NC to its stored standard and summarises the recall', () => {
+    const standardId = 5
     const chain = buildNcChain({
       ...ncInput({ job: null, triggerSource: 'standard_recall' }),
       standard: { id: 5, name: 'Bloco padrão 100 mm', serialNumber: 'BP-9' },

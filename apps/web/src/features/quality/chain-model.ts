@@ -4,7 +4,6 @@ import { msg, t } from '@lingui/core/macro'
 import type {
   CapaDetail,
   CorrectiveActionRow,
-  NonConformanceAuditLogEntry,
   NonConformanceDetail,
   OotNotification,
   StandardRecall,
@@ -70,29 +69,6 @@ const STEP = {
   capa: msg`CAPA`,
   effectiveness: msg`Eficácia`,
 } as const satisfies Record<ChainNodeId, MessageDescriptor>
-
-export function standardIdFromAuditLog(
-  entries: ReadonlyArray<
-    Pick<NonConformanceAuditLogEntry, 'action' | 'changes'>
-  >,
-): number | null {
-  for (const entry of entries) {
-    if (entry.action !== 'create') continue
-    const changes: unknown = entry.changes
-    if (typeof changes !== 'object' || changes === null) continue
-    const initial: unknown = Reflect.get(changes, 'initial')
-    if (typeof initial !== 'object' || initial === null) continue
-    const standardId: unknown = Reflect.get(initial, 'standardId')
-    if (
-      typeof standardId === 'number' &&
-      Number.isInteger(standardId) &&
-      standardId > 0
-    ) {
-      return standardId
-    }
-  }
-  return null
-}
 
 type ChainStandard = {
   id: number
