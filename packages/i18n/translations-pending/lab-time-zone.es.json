@@ -1,0 +1,10 @@
+{
+ "\u0004Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão.": "Al guardar, las horas se muestran en la nueva zona horaria. Ninguna fecha registrada cambia y los certificados ya emitidos conservan la zona horaria de su emisión.",
+ "\u0004data": "fecha",
+ "\u0004Fuso horário": "Zona horaria",
+ "\u0004Fuso horário do laboratório": "Zona horaria del laboratorio",
+ "\u0004horário": "hora",
+ "\u0004Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo.": "Montreal y Toronto usan America/Toronto; São Paulo y Brasilia, America/Sao_Paulo.",
+ "\u0004O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso.": "El día al que pertenece cada registro y las horas que se muestran en pantalla, en el portal, en los correos electrónicos y en los documentos siguen esta zona horaria.",
+ "\u0004Fuso horário inválido": "Zona horaria no válida"
+}
