@@ -571,6 +571,10 @@ configures its fiscal data and chooses its e-CNPJ in Settings → NFS-e. What th
 The built-in addresses were derived from the official documentation addresses. If the national
 system answers elsewhere, set `NFSE_NATIONAL_PRODUCTION_URL` and/or `NFSE_NATIONAL_RESTRICTED_URL`
 (API and worker). Migrations 0152 and 0153 add the NFS-e tables; the start-up applies them.
+Migration 0163 adds the IBS/CBS settings (from competence 2027-01-01 every Simples note declares
+the group). `NFSE_DPS_SIMPLES_FIELDS` and `NFSE_DPS_EMPTY_IBSCBS_GROUP` (`auto`, `on`, `off`; API)
+decide when an ME/EPP's declaration carries the NT 009 Release 4 fields: `auto` follows the
+published date, 2026-12-24; switch them if the national system moves that date.
 
 An installation that serves one laboratory can make that laboratory's SSO provider one button on
 the sign-in page ("Entrar com Microsoft", with no organization slug or e-mail): set
