@@ -66,6 +66,14 @@ export type {
   SignedDps,
 } from "./dps";
 export {
+  DPS_READING_SWITCHES,
+  DPS_READINGS_BEFORE_RELEASE,
+  DPS_SIMPLES_RELEASE_FROM,
+  parseDpsReadingSwitch,
+  resolveDpsReadings,
+} from "./dps-readings";
+export type { DpsReadingSwitch, DpsReadings } from "./dps-readings";
+export {
   NFSE_CANCEL_EVENT,
   buildSignedCancelEvent,
   cancelEventIdOf,

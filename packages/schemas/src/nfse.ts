@@ -85,6 +85,76 @@ export const NFSE_ISS_RETENTION_LABELS: Record<NfseIssRetention, string> =
     retained_by_customer: uiText("Retido pelo tomador"),
   });
 
+export const NFSE_IBSCBS_SIMPLES_REGIMES = [
+  "inside_simples",
+  "cbs_inside_ibs_regular",
+  "outside_simples",
+] as const;
+export type NfseIbsCbsSimplesRegime =
+  (typeof NFSE_IBSCBS_SIMPLES_REGIMES)[number];
+
+export const NFSE_IBSCBS_SIMPLES_REGIME_LABELS: Record<
+  NfseIbsCbsSimplesRegime,
+  string
+> = uiTextRecord({
+  inside_simples: uiText("IBS e CBS pagos dentro do Simples Nacional"),
+  cbs_inside_ibs_regular: uiText(
+    "CBS dentro do Simples Nacional e IBS fora dele (sublimite ultrapassado)",
+  ),
+  outside_simples: uiText("IBS e CBS pagos fora do Simples Nacional"),
+});
+
+export const NFSE_IBSCBS_SIMPLES_REGIME_HINTS: Record<
+  NfseIbsCbsSimplesRegime,
+  string
+> = uiTextRecord({
+  inside_simples: uiText(
+    "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos.",
+  ),
+  cbs_inside_ibs_regular: uiText(
+    "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota.",
+  ),
+  outside_simples: uiText(
+    "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado.",
+  ),
+});
+
+export function nfseIbsCbsAddsToTotal(
+  regime: NfseIbsCbsSimplesRegime | null | undefined,
+): boolean {
+  return regime === "cbs_inside_ibs_regular" || regime === "outside_simples";
+}
+
+export const NFSE_SIMPLES_ACTIVITIES = [
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "90",
+] as const;
+export type NfseSimplesActivity = (typeof NFSE_SIMPLES_ACTIVITIES)[number];
+
+export const NFSE_SIMPLES_ACTIVITY_LABELS: Record<NfseSimplesActivity, string> =
+  uiTextRecord({
+    "07": uiText("Serviços com ISS tributados só pelo Anexo III"),
+    "08": uiText("Serviços contábeis com ISS em valor fixo (Anexo III)"),
+    "09": uiText("Serviços sujeitos ao fator R (Anexo III ou V)"),
+    "10": uiText("Transporte municipal de passageiros (Anexo III)"),
+    "11": uiText("Locação de bens móveis e operações sem ISS (Anexo III)"),
+    "12": uiText("Construção civil, Anexo III"),
+    "13": uiText("Construção civil, Anexo IV"),
+    "14": uiText("Serviços do Anexo IV"),
+    "90": uiText("Operações não tributadas"),
+  });
+
+export const NFSE_IBSCBS_OPERATION_CODE = /^\d{6}$/;
+export const NFSE_IBSCBS_CST = /^\d{3}$/;
+export const NFSE_IBSCBS_CLASS_CODE = /^\d{6}$/;
+
 export const NFSE_NATIONAL_TAX_CODE = /^\d{6}$/;
 export const NFSE_MUNICIPAL_TAX_CODE = /^\d{3}$/;
 export const NFSE_NBS_CODE = /^\d{9}$/;
@@ -131,6 +201,7 @@ export const NfseFiscalProfileInputSchema = z
       ),
     simplesOption: z.enum(NFSE_SIMPLES_OPTIONS),
     simplesTaxRegime: z.enum(NFSE_SIMPLES_TAX_REGIMES).nullish(),
+    ibsCbsSimplesRegime: z.enum(NFSE_IBSCBS_SIMPLES_REGIMES).nullish(),
     specialTaxRegime: z.enum(NFSE_SPECIAL_TAX_REGIMES),
     signingCertificateId: z.number().int().positive().nullish(),
     environment: z.enum(NFSE_ENVIRONMENTS),
@@ -169,10 +240,60 @@ export const NfseFiscalProfileInputSchema = z
         ),
       });
     }
+    if (value.simplesOption !== "me_epp" && value.ibsCbsSimplesRegime) {
+      context.addIssue({
+        code: "custom",
+        path: ["ibsCbsSimplesRegime"],
+        message: uiText(
+          "A forma de pagar o IBS e a CBS no Simples Nacional só se aplica a ME/EPP",
+        ),
+      });
+    }
   });
 export type NfseFiscalProfileInput = z.infer<
   typeof NfseFiscalProfileInputSchema
 >;
+
+const SIMPLES_ACTIVITY_ITEMS: ReadonlyArray<{
+  activities: readonly NfseSimplesActivity[];
+  matches: (nationalTaxCode: string) => boolean;
+  message: string;
+}> = [
+  {
+    activities: ["10"],
+    matches: (code) => code.startsWith("1601"),
+    message: uiText(
+      "A atividade 10 do Simples é a do transporte municipal de passageiros, e só vale para ele",
+    ),
+  },
+  {
+    activities: ["11"],
+    matches: (code) => code === "990401",
+    message: uiText(
+      "A atividade 11 do Simples é a da locação de bens móveis (99.04.01), e só vale para ela",
+    ),
+  },
+  {
+    activities: ["12", "13"],
+    matches: (code) => code.startsWith("0702") || code.startsWith("0705"),
+    message: uiText(
+      "As atividades 12 e 13 do Simples são as da construção civil (7.02 e 7.05), e só valem para elas",
+    ),
+  },
+];
+
+export function simplesActivityMismatch(
+  nationalTaxCode: string,
+  activity: NfseSimplesActivity | null,
+): string | null {
+  for (const rule of SIMPLES_ACTIVITY_ITEMS) {
+    const chosen = activity !== null && rule.activities.includes(activity);
+    if (chosen !== rule.matches(nationalTaxCode)) {
+      return activity === null ? null : rule.message;
+    }
+  }
+  return null;
+}
 
 export const ServiceFiscalCodeInputSchema = z.object({
   nationalTaxCode: z
@@ -187,10 +308,14 @@ export const ServiceFiscalCodeInputSchema = z.object({
     NFSE_MUNICIPAL_TAX_CODE,
     uiText("O código de tributação municipal tem 3 dígitos"),
   ),
-  nbsCode: optionalDigits(
-    NFSE_NBS_CODE,
-    uiText("O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"),
-  ),
+  nbsCode: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/[.\s-]/g, ""))
+    .refine(
+      (value) => NFSE_NBS_CODE.test(value),
+      uiText("O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"),
+    ),
   issRateBps: z
     .number()
     .int()
@@ -199,6 +324,59 @@ export const ServiceFiscalCodeInputSchema = z.object({
     .nullish()
     .transform((value) => value ?? null),
   issRetention: z.enum(NFSE_ISS_RETENTIONS),
+  simplesActivityCode: z
+    .enum(NFSE_SIMPLES_ACTIVITIES)
+    .nullish()
+    .transform((value) => value ?? null),
+  ibsCbsOperationAtLab: optionalDigits(
+    NFSE_IBSCBS_OPERATION_CODE,
+    uiText("O indicador da operação tem 6 dígitos (ex.: 050101)"),
+  ),
+  ibsCbsOperationOnSite: optionalDigits(
+    NFSE_IBSCBS_OPERATION_CODE,
+    uiText("O indicador da operação tem 6 dígitos (ex.: 050102)"),
+  ),
+  ibsCbsCst: optionalDigits(
+    NFSE_IBSCBS_CST,
+    uiText("A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"),
+  ),
+  ibsCbsClassCode: optionalDigits(
+    NFSE_IBSCBS_CLASS_CODE,
+    uiText("A classificação tributária tem 6 dígitos (ex.: 000001)"),
+  ),
+}).superRefine((value, context) => {
+  if ((value.ibsCbsCst === null) !== (value.ibsCbsClassCode === null)) {
+    context.addIssue({
+      code: "custom",
+      path: [value.ibsCbsCst === null ? "ibsCbsCst" : "ibsCbsClassCode"],
+      message: uiText(
+        "Informe a situação tributária e a classificação tributária juntas",
+      ),
+    });
+  } else if (
+    value.ibsCbsCst !== null &&
+    value.ibsCbsClassCode !== null &&
+    !value.ibsCbsClassCode.startsWith(value.ibsCbsCst)
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["ibsCbsClassCode"],
+      message: uiText(
+        "A classificação tributária começa pelos 3 dígitos da situação tributária",
+      ),
+    });
+  }
+  const activity = simplesActivityMismatch(
+    value.nationalTaxCode,
+    value.simplesActivityCode,
+  );
+  if (activity) {
+    context.addIssue({
+      code: "custom",
+      path: ["simplesActivityCode"],
+      message: activity,
+    });
+  }
 });
 export type ServiceFiscalCodeInput = z.infer<
   typeof ServiceFiscalCodeInputSchema
@@ -368,6 +546,79 @@ export type ServiceFiscalCodeFields = {
   issRetention: NfseIssRetention;
 };
 
+export type NfseIbsCbsServiceCodes = {
+  nbsCode: string | null;
+  simplesActivityCode: NfseSimplesActivity | null;
+  ibsCbsOperationAtLab: string | null;
+  ibsCbsOperationOnSite: string | null;
+  ibsCbsCst: string | null;
+  ibsCbsClassCode: string | null;
+};
+
+export const NFSE_IBSCBS_GAPS = [
+  "simples_regime",
+  "simples_activity",
+  "nbs",
+  "operation",
+  "classification",
+] as const;
+export type NfseIbsCbsGap = (typeof NFSE_IBSCBS_GAPS)[number];
+
+export const NFSE_IBSCBS_GAP_LABELS: Record<NfseIbsCbsGap, string> =
+  uiTextRecord({
+    simples_regime: uiText(
+      "a forma de pagar o IBS e a CBS no Simples Nacional, nas configurações da unidade",
+    ),
+    simples_activity: uiText(
+      "a atividade do Simples Nacional, nos códigos fiscais do serviço",
+    ),
+    nbs: uiText("o código NBS, nos códigos fiscais do serviço"),
+    operation: uiText(
+      "o indicador da operação para o local do serviço, nos códigos fiscais do serviço",
+    ),
+    classification: uiText(
+      "a situação e a classificação tributária do IBS e da CBS, nos códigos fiscais do serviço",
+    ),
+  });
+
+export function nfseIbsCbsOperationFor(
+  codes: Pick<
+    NfseIbsCbsServiceCodes,
+    "ibsCbsOperationAtLab" | "ibsCbsOperationOnSite"
+  >,
+  servicePlace: NfseServicePlace,
+): string | null {
+  return servicePlace === "provider"
+    ? codes.ibsCbsOperationAtLab
+    : codes.ibsCbsOperationOnSite;
+}
+
+export function nfseIbsCbsGaps(input: {
+  simplesOption: NfseSimplesOption;
+  ibsCbsSimplesRegime: NfseIbsCbsSimplesRegime | null;
+  codes: NfseIbsCbsServiceCodes;
+  servicePlace: NfseServicePlace;
+  declaresGroup: boolean;
+  declaresSimplesFields: boolean;
+}): NfseIbsCbsGap[] {
+  const gaps: NfseIbsCbsGap[] = [];
+  const mePp = input.simplesOption === "me_epp";
+  if (mePp && input.declaresSimplesFields) {
+    if (!input.ibsCbsSimplesRegime) gaps.push("simples_regime");
+    if (!input.codes.simplesActivityCode) gaps.push("simples_activity");
+  }
+  if (input.declaresGroup) {
+    if (!input.codes.nbsCode) gaps.push("nbs");
+    if (!nfseIbsCbsOperationFor(input.codes, input.servicePlace)) {
+      gaps.push("operation");
+    }
+    if (!input.codes.ibsCbsCst || !input.codes.ibsCbsClassCode) {
+      gaps.push("classification");
+    }
+  }
+  return gaps;
+}
+
 export function serviceCanBeInvoiced(
   code: ServiceFiscalCodeFields | null | undefined,
 ): code is ServiceFiscalCodeFields {
@@ -494,6 +745,7 @@ export type NfseDpsDraft = {
     municipalRegistration: string | null;
     simplesOption: NfseSimplesOption;
     simplesTaxRegime: NfseSimplesTaxRegime | null;
+    ibsCbsSimplesRegime: NfseIbsCbsSimplesRegime | null;
     specialTaxRegime: NfseSpecialTaxRegime;
     phone: string | null;
     email: string | null;
@@ -518,11 +770,19 @@ export type NfseDpsDraft = {
     nationalTaxCode: string;
     municipalTaxCode: string | null;
     nbsCode: string | null;
+    simplesActivityCode: NfseSimplesActivity | null;
     description: string;
   };
   amounts: { serviceCents: number; unconditionalDiscountCents: number };
   iss: { retention: NfseIssRetention; rateBps: number | null };
   approximateTaxBps: number | null;
+  ibsCbs: NfseDpsIbsCbs | null;
+};
+
+export type NfseDpsIbsCbs = {
+  operationCode: string;
+  cst: string;
+  classCode: string;
 };
 
 export const NfseDpsDraftSchema: z.ZodType<NfseDpsDraft> = z.object({
@@ -537,6 +797,10 @@ export const NfseDpsDraftSchema: z.ZodType<NfseDpsDraft> = z.object({
     municipalRegistration: z.string().nullable(),
     simplesOption: z.enum(NFSE_SIMPLES_OPTIONS),
     simplesTaxRegime: z.enum(NFSE_SIMPLES_TAX_REGIMES).nullable(),
+    ibsCbsSimplesRegime: z
+      .enum(NFSE_IBSCBS_SIMPLES_REGIMES)
+      .nullable()
+      .default(null),
     specialTaxRegime: z.enum(NFSE_SPECIAL_TAX_REGIMES),
     phone: z.string().nullable(),
     email: z.string().nullable(),
@@ -563,6 +827,10 @@ export const NfseDpsDraftSchema: z.ZodType<NfseDpsDraft> = z.object({
     nationalTaxCode: z.string(),
     municipalTaxCode: z.string().nullable(),
     nbsCode: z.string().nullable(),
+    simplesActivityCode: z
+      .enum(NFSE_SIMPLES_ACTIVITIES)
+      .nullable()
+      .default(null),
     description: z.string(),
   }),
   amounts: z.object({
@@ -574,7 +842,20 @@ export const NfseDpsDraftSchema: z.ZodType<NfseDpsDraft> = z.object({
     rateBps: z.number().int().nullable(),
   }),
   approximateTaxBps: z.number().int().nullable(),
+  ibsCbs: z
+    .object({
+      operationCode: z.string().regex(NFSE_IBSCBS_OPERATION_CODE),
+      cst: z.string().regex(NFSE_IBSCBS_CST),
+      classCode: z.string().regex(NFSE_IBSCBS_CLASS_CODE),
+    })
+    .nullable()
+    .default(null),
 });
+
+export const ConfirmNfseInputSchema = z.object({
+  acceptIbsCbsOnTop: z.boolean().optional(),
+});
+export type ConfirmNfseInput = z.infer<typeof ConfirmNfseInputSchema>;
 
 export const NFSE_CANCEL_REASONS = [
   "issuance_error",

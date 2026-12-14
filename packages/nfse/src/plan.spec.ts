@@ -13,6 +13,11 @@ const CALIBRATION: NfseServiceCodes = {
   nbsCode: null,
   issRateBps: null,
   issRetention: "not_retained",
+  simplesActivityCode: null,
+  ibsCbsOperationAtLab: null,
+  ibsCbsOperationOnSite: null,
+  ibsCbsCst: null,
+  ibsCbsClassCode: null,
 };
 const MAINTENANCE: NfseServiceCodes = {
   ...CALIBRATION,
