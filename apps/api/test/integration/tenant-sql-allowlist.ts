@@ -78,6 +78,15 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "System path (getSystemDb): Better Auth's SSO callback (/api/auth/lab/sso/callback/:providerId) resolves the provider its own path names, before anyone is signed in: the provider id is what learns the laboratory. One row, by provider_id only.",
   },
   {
+    category: "auth-session",
+    file: "packages/auth/src/sso-confinement.ts",
+    tables: ["sso_provider"],
+    kinds: ["select"],
+    sql: /from "sso_provider" where "sso_provider"\."provider_id" = \$1/,
+    reason:
+      "System path (getSystemDb): when Better Auth's SSO callback creates the session, the provider id in its own path names the laboratory the session is confined to, before anyone is signed in. One row, by provider_id only.",
+  },
+  {
     category: "cron-queue",
     file: "apps/api/src/domains/org/records-purge.ts",
     tables: ["customer"],

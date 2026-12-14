@@ -1472,6 +1472,10 @@ msgid "Esta passkey já está cadastrada nesta conta."
 msgstr "Esta passkey ya está registrada en esta cuenta."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este."
+msgstr "Esta sesión inició con el inicio de sesión único de otro laboratorio. Cierre la sesión y vuelva a entrar para acceder a este."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
 msgstr "Esta pantalla depende de la API de la nube y no está disponible sin conexión. Verifique la conexión e intente de nuevo."
 
@@ -2910,6 +2914,10 @@ msgstr "El código NBS tiene 9 dígitos (p. ej.: 1.1404.42.00)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
 msgstr "El alcance de acreditación no se evaluó para este trabajo."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O identificador não muda enquanto o laboratório usa login único."
+msgstr "El identificador no cambia mientras el laboratorio usa inicio de sesión único."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O início da vigência não pode ser posterior ao fim"

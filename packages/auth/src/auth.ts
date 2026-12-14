@@ -49,6 +49,15 @@ import { membershipHooks } from "./membership-hooks";
 
 export { MEMBERSHIP_ERRORS } from "./membership-hooks";
 import {
+  ssoConfinementPlugin,
+  ssoOrganizationForSessionContext,
+} from "./sso-confinement";
+
+export {
+  SSO_SESSION_CONFINED,
+  sessionSsoOrganizationId,
+} from "./sso-confinement";
+import {
   closeLabAccountSetupEnrollment,
   closeLabAccountSetupEnrollmentsForUser,
   hasActiveLabMembership,
@@ -1519,6 +1528,16 @@ function buildLabAuth(options: LabAuthOptions = {}) {
 
   return betterAuth({
     ...sharedConfig,
+    session: {
+      ...sharedConfig.session,
+      additionalFields: {
+        ssoOrganizationId: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+      },
+    },
     basePath: "/api/auth/lab",
     baseURL,
     onAPIError: {
@@ -1527,10 +1546,24 @@ function buildLabAuth(options: LabAuthOptions = {}) {
     databaseHooks: {
       session: {
         create: {
-          async before(session: {
-            activeOrganizationId?: string | null;
-            userId: string;
-          }) {
+          async before(
+            session: {
+              activeOrganizationId?: string | null;
+              userId: string;
+            },
+            context: unknown,
+          ) {
+            const ssoOrganizationId =
+              await ssoOrganizationForSessionContext(context);
+            if (ssoOrganizationId) {
+              return {
+                data: {
+                  ssoOrganizationId,
+                  activeOrganizationId: ssoOrganizationId,
+                },
+              };
+            }
+
             if (session.activeOrganizationId) {
               return;
             }
@@ -1591,8 +1624,9 @@ function buildLabAuth(options: LabAuthOptions = {}) {
         sendVerificationOTP: sendLabVerificationOtp,
       }),
       createOrganizationPlugin(),
+      ssoConfinementPlugin(),
       sso({
-        providersLimit: 1,
+        providersLimit: async () => Number.MAX_SAFE_INTEGER,
         disableImplicitSignUp: true,
         organizationProvisioning: {
           disabled: true,
