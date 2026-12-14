@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/db.ts",
     "./for-org": "./src/for-org.ts",
+    "./data-migrations": "./src/data-migrations/index.ts",
     "./certificate-status-events": "./src/certificate-status-events.ts",
     "./evidence-tables": "./src/evidence-tables.ts",
     "./job-events": "./src/job-events.ts",
@@ -33,6 +34,7 @@
     "db:generate": "drizzle-kit generate",
     "db:bootstrap": "node ./scripts/bootstrap.mjs",
     "db:migrate": "drizzle-kit migrate",
+    "db:data-migrate": "tsx ./scripts/data-migrate.ts",
     "db:studio": "drizzle-kit studio --port 4000",
     "db:seed:legal-metrology-regulations": "tsx ./src/seed-legal-metrology-regulations.ts",
     "db:seed:instrument-catalog": "tsx ./src/seed-instrument-catalog.ts",
