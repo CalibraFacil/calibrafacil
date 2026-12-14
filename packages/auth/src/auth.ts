@@ -63,6 +63,12 @@ import {
 } from "./app-url";
 import { log } from "./log";
 import {
+  CLIENT_ADDRESS_HEADER,
+  SURFACE_STORES,
+  hashMagicLinkToken,
+  type AuthSurface,
+} from "./auth-surfaces";
+import {
   buildPortalMagicLinkEmailUrl,
   choosePortalOrigin,
   customPortalBaseUrl,
@@ -72,6 +78,10 @@ import {
 } from "./portal-links";
 
 let devFallbackAuthSecret: string | null = null;
+
+async function hashMagicLinkTokenAsync(token: string): Promise<string> {
+  return hashMagicLinkToken(token);
+}
 
 function originOf(value: string | undefined): string | null {
   if (!value) return null;
@@ -275,12 +285,11 @@ function getConfiguredTrustedOrigins(): string[] {
     originOf(configuredAppUrl()),
     originOf(readEnv("PORTAL_APP_URL")),
     originOf(defaultPortalBaseUrl()),
-    originOf(readEnv("SITE_URL")),
     ...readEnvList("AUTH_TRUSTED_ORIGINS").map((entry) => originOf(entry)),
   ].filter((origin): origin is string => origin !== null);
 }
 
-export type AuthSurface = "lab" | "portal";
+export type { AuthSurface } from "./auth-surfaces";
 
 function isIpv4Address(hostname: string): boolean {
   const parts = hostname.split(".");
@@ -1126,9 +1135,7 @@ function createSharedConfig(
   const useSecureCookies =
     isProduction || configuredApiUrl?.startsWith("https://") === true;
   const authSecret = resolveAuthSecret(isProduction);
-  const defaultSameSite: "lax" | "none" = useCrossSubDomainCookies
-    ? "none"
-    : "lax";
+  const store = SURFACE_STORES[surface];
 
   return {
     secret: authSecret,
@@ -1214,12 +1221,17 @@ function createSharedConfig(
       extraTrustedOrigins,
     ),
     session: {
+      modelName: store.sessionModel,
       cookieCache: {
         enabled: true,
         maxAge: 60 * 5,
+        version: store.cookieCacheVersion,
       },
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
+    },
+    verification: {
+      modelName: store.verificationModel,
     },
     advanced: {
       crossSubDomainCookies:
@@ -1230,8 +1242,11 @@ function createSharedConfig(
             }
           : { enabled: false },
       defaultCookieAttributes: {
-        sameSite: defaultSameSite,
+        sameSite: "lax" as const,
         secure: useSecureCookies,
+      },
+      ipAddress: {
+        ipAddressHeaders: [CLIENT_ADDRESS_HEADER],
       },
     },
   };
@@ -1586,7 +1601,7 @@ export function createLabAuth(options: LabAuthOptions = {}) {
         expiresIn: 60 * 10,
         sendMagicLink: sendLabMagicLink,
         disableSignUp: true,
-        storeToken: "hashed",
+        storeToken: { type: "custom-hasher", hash: hashMagicLinkTokenAsync },
         rateLimit: {
           window: 60,
           max: 5,
@@ -1674,7 +1689,7 @@ export function createPortalAuth() {
       magicLink({
         expiresIn: 60 * 10,
         sendMagicLink: sendPortalMagicLink,
-        storeToken: "hashed",
+        storeToken: { type: "custom-hasher", hash: hashMagicLinkTokenAsync },
         rateLimit: {
           window: 60,
           max: 5,

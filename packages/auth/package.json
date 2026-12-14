@@ -8,7 +8,8 @@
     "./lab-access": "./src/lab-access.ts",
     "./error-messages": "./src/error-messages.ts",
     "./access": "./src/access.ts",
-    "./portal-links": "./src/portal-links.ts"
+    "./portal-links": "./src/portal-links.ts",
+    "./surfaces": "./src/auth-surfaces.ts"
   },
   "description": "",
   "scripts": {

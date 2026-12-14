@@ -6,6 +6,7 @@ import { db } from "@calibra-facil/db";
 import {
   member,
   organization,
+  portalVerification,
   user,
   verification,
 } from "@calibra-facil/db/schema";
@@ -25,20 +26,23 @@ async function seedMagicToken(params: {
   name?: string;
   expiresAt?: Date;
   identifierOverride?: string;
+  surface?: "lab" | "portal";
 }): Promise<string> {
   const rawToken = rawMagicToken();
   const identifier =
     params.identifierOverride ?? `magic-link:${hashToken(rawToken)}`;
-  await db.insert(verification).values({
-    id: `ver-${randomBytes(6).toString("hex")}`,
-    identifier,
-    value: JSON.stringify({
-      type: "magic-link",
-      email: params.email,
-      ...(params.name ? { name: params.name } : {}),
-    }),
-    expiresAt: params.expiresAt ?? new Date(Date.now() + 10 * 60 * 1000),
-  });
+  await db
+    .insert(params.surface === "portal" ? portalVerification : verification)
+    .values({
+      id: `ver-${randomBytes(6).toString("hex")}`,
+      identifier,
+      value: JSON.stringify({
+        type: "magic-link",
+        email: params.email,
+        ...(params.name ? { name: params.name } : {}),
+      }),
+      expiresAt: params.expiresAt ?? new Date(Date.now() + 10 * 60 * 1000),
+    });
   return rawToken;
 }
 
@@ -191,6 +195,7 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
     const portalToken = await seedMagicToken({
       email: "cliente@portal.test",
       name: "Cliente Portal",
+      surface: "portal",
     });
 
     const portalRes = await magicLinkRouter.request(
@@ -206,6 +211,17 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       organizationName: "ACME Indústria",
       organizationLogo: null,
     });
+
+    const portalTokenAtLab = await magicLinkRouter.request(
+      `/preview?token=${encodeURIComponent(portalToken)}`,
+    );
+    expect((await portalTokenAtLab.json()).found).toBe(false);
+    const labTokenAtPortal = await magicLinkRouter.request(
+      `/preview?surface=portal&token=${encodeURIComponent(
+        await seedMagicToken({ email: "cliente@portal.test" }),
+      )}`,
+    );
+    expect((await labTokenAtPortal.json()).found).toBe(false);
 
     const labSurfaceRes = await magicLinkRouter.request(
       `/preview?token=${encodeURIComponent(

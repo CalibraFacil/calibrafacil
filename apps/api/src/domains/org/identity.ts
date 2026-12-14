@@ -1,9 +1,11 @@
 import { db, systemDb } from "@calibra-facil/db";
 import {
   invitation,
+  labAccountSetupToken,
   member,
   organization,
   platformEventLog,
+  portalVerification,
   session as sessionTable,
   ssoProvider,
   user,
@@ -46,15 +48,16 @@ export async function findUserImage(userId: string) {
   return current?.image ?? null;
 }
 
-export async function findLiveVerificationValue(hashedIdentifier: string) {
+export async function findLiveVerificationValue(
+  surface: "lab" | "portal",
+  identifier: string,
+) {
+  const table = surface === "portal" ? portalVerification : verification;
   const [record] = await db
-    .select({ value: verification.value })
-    .from(verification)
+    .select({ value: table.value })
+    .from(table)
     .where(
-      and(
-        eq(verification.identifier, hashedIdentifier),
-        gt(verification.expiresAt, new Date()),
-      ),
+      and(eq(table.identifier, identifier), gt(table.expiresAt, new Date())),
     )
     .limit(1);
   return record?.value ?? null;
