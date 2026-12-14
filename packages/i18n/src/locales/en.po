@@ -1272,6 +1272,14 @@ msgid "Erro ao reenviar a NFS-e"
 msgstr "Could not send the NFS-e again"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a aprovação do orçamento"
+msgstr "Error recording the quote approval"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a recusa do orçamento"
+msgstr "Error recording the quote refusal"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao registrar confirmação de recebimento"
 msgstr "Could not record the receipt confirmation"
 
@@ -2912,6 +2920,10 @@ msgid "O número de acreditação aceita letras, números, espaços e os separad
 msgstr "The accreditation number accepts letters, digits, spaces and the separators . , - / ( ) # :"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O orçamento precisa de ao menos um item que não seja opcional."
+msgstr "The quote needs at least one item that is not optional."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
 msgstr "The accreditation body or number is not filled in the laboratory settings."
 
@@ -3346,6 +3358,10 @@ msgstr "Synced"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sincronizado com avisos"
 msgstr "Synced with warnings"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Só peças, serviços e serviços externos podem ser opcionais."
+msgstr "Only parts, services and external services can be optional."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"

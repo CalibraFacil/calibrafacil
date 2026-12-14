@@ -1272,6 +1272,14 @@ msgid "Erro ao reenviar a NFS-e"
 msgstr "Erreur au nouvel envoi de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a aprovação do orçamento"
+msgstr "Erreur à l’enregistrement de l’approbation de la soumission"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a recusa do orçamento"
+msgstr "Erreur à l’enregistrement du refus de la soumission"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao registrar confirmação de recebimento"
 msgstr "Impossible d’enregistrer la confirmation de réception"
 
@@ -2912,6 +2920,10 @@ msgid "O número de acreditação aceita letras, números, espaços e os separad
 msgstr "Le numéro d’accréditation accepte des lettres, des chiffres, des espaces et les séparateurs . , - / ( ) # :"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O orçamento precisa de ao menos um item que não seja opcional."
+msgstr "La soumission doit avoir au moins un élément qui n’est pas en option."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
 msgstr "L’organisme ou le numéro d’accréditation n’est pas renseigné dans les paramètres du laboratoire."
 
@@ -3346,6 +3358,10 @@ msgstr "Synchronisé"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sincronizado com avisos"
 msgstr "Synchronisé avec avertissements"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Só peças, serviços e serviços externos podem ser opcionais."
+msgstr "Seules les pièces, les services et les services externes peuvent être en option."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"
