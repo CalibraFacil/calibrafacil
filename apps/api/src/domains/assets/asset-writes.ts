@@ -28,6 +28,7 @@ import {
 } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
 import { deriveRegulatedNextDate } from "./regulated-interval";
+import { assertLinkableCatalogModel } from "./instrument-catalog";
 
 type AssetRow = typeof asset.$inferSelect;
 
@@ -74,6 +75,8 @@ export async function createLabAsset(
   if (!foundCustomer) {
     throw notFound("customer_not_found", "Cliente não encontrado");
   }
+
+  await assertLinkableCatalogModel(ctx.o, input.modelId);
 
   const foundAssetType = await findAssetTypeById(input.assetTypeId, ctx.o);
   if (!foundAssetType) {
@@ -146,6 +149,7 @@ export async function createLabAsset(
       name: input.name,
       manufacturer: input.manufacturer || null,
       model: input.model || null,
+      modelId: input.modelId ?? null,
       serialNumber: input.serialNumber,
       tag: input.tag,
       status: input.status || "ACTIVE",
