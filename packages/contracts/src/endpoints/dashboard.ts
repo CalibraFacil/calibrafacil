@@ -60,6 +60,54 @@ export const dashboardStatsSchema = z.object({
 });
 export type DashboardStats = z.infer<typeof dashboardStatsSchema>;
 
+const workloadTechnicianSchema = z.object({
+  technicianId: z.string().nullable(),
+  technicianName: z.string().nullable(),
+  open: z.number(),
+  overdue: z.number(),
+  dueSoon: z.number(),
+  approvedRecent: z.number(),
+});
+export type DashboardWorkloadTechnician = z.infer<
+  typeof workloadTechnicianSchema
+>;
+
+export const dashboardWorkloadSchema = z.object({
+  today: z.string(),
+  windowDays: z.number(),
+  overdue: z.number(),
+  dueSoon: z.number(),
+  days: z.array(z.object({ date: z.string(), count: z.number() })),
+  approvedRecent: z.number(),
+  technicians: z.array(workloadTechnicianSchema),
+});
+export type DashboardWorkload = z.infer<typeof dashboardWorkloadSchema>;
+
+const requestProgressItemSchema = z.object({
+  id: z.number(),
+  customerName: z.string(),
+  requestedDueDate: z.string().nullable(),
+  convertedAt: z.string().nullable(),
+  total: z.number(),
+  done: z.number(),
+  inReview: z.number(),
+  overdue: z.number(),
+  nextDueDate: z.string().nullable(),
+  lastActivityAt: z.string().nullable(),
+});
+export type DashboardRequestProgress = z.infer<
+  typeof requestProgressItemSchema
+>;
+
+export const dashboardRequestProgressSchema = z.object({
+  today: z.string(),
+  total: z.number(),
+  requests: z.array(requestProgressItemSchema),
+});
+export type DashboardRequestProgressData = z.infer<
+  typeof dashboardRequestProgressSchema
+>;
+
 export const dashboardEndpoints = {
   getStats: endpoint({
     method: "get",
@@ -69,5 +117,23 @@ export const dashboardEndpoints = {
     policy: "cloud-only",
     desktopLabel: "Painel",
     permission: { calibration: ["read"] },
+  }),
+  getWorkload: endpoint({
+    method: "get",
+    path: "/api/dashboard/workload",
+    response: dashboardWorkloadSchema,
+    failure: uiText("Falha ao carregar a carga da equipe"),
+    policy: "cloud-only",
+    desktopLabel: "Painel",
+    permission: { calibration: ["read"] },
+  }),
+  getRequestProgress: endpoint({
+    method: "get",
+    path: "/api/dashboard/request-progress",
+    response: dashboardRequestProgressSchema,
+    failure: uiText("Falha ao carregar as solicitações em andamento"),
+    policy: "cloud-only",
+    desktopLabel: "Painel",
+    permission: { request: ["read"] },
   }),
 } as const satisfies EndpointGroup;

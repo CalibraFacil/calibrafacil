@@ -1,4 +1,11 @@
-import type { DashboardJob, DashboardStats } from "./dashboard";
+import type {
+  DashboardJob,
+  DashboardRequestProgress,
+  DashboardRequestProgressData,
+  DashboardStats,
+  DashboardWorkload,
+  DashboardWorkloadTechnician,
+} from "./dashboard";
 
 export function buildDashboardJob(
   overrides: Partial<DashboardJob> = {},
@@ -47,6 +54,69 @@ export function buildDashboardStats(
     ptRoundsPending: 0,
     spcChartsWithSignals: 0,
     dueSoonJobs: [],
+    ...overrides,
+  };
+}
+
+export function buildDashboardWorkloadTechnician(
+  overrides: Partial<DashboardWorkloadTechnician> = {},
+): DashboardWorkloadTechnician {
+  return {
+    technicianId: "user-ana",
+    technicianName: "Ana Souza",
+    open: 0,
+    overdue: 0,
+    dueSoon: 0,
+    approvedRecent: 0,
+    ...overrides,
+  };
+}
+
+export function buildDashboardWorkload(
+  overrides: Partial<DashboardWorkload> = {},
+): DashboardWorkload {
+  const today = overrides.today ?? "2026-02-10";
+  const start = Date.parse(`${today}T00:00:00.000Z`);
+  return {
+    today,
+    windowDays: 8,
+    overdue: 0,
+    dueSoon: 0,
+    days: Array.from({ length: 8 }, (_, index) => ({
+      date: new Date(start + index * 86_400_000).toISOString().slice(0, 10),
+      count: 0,
+    })),
+    approvedRecent: 0,
+    technicians: [],
+    ...overrides,
+  };
+}
+
+export function buildDashboardRequestProgress(
+  overrides: Partial<DashboardRequestProgress> = {},
+): DashboardRequestProgress {
+  return {
+    id: 1,
+    customerName: "Metalúrgica Alfa Ltda",
+    requestedDueDate: null,
+    convertedAt: "2026-02-01T12:00:00.000Z",
+    total: 4,
+    done: 1,
+    inReview: 1,
+    overdue: 0,
+    nextDueDate: "2026-02-14",
+    lastActivityAt: "2026-02-09T15:00:00.000Z",
+    ...overrides,
+  };
+}
+
+export function buildDashboardRequestProgressData(
+  overrides: Partial<DashboardRequestProgressData> = {},
+): DashboardRequestProgressData {
+  return {
+    today: "2026-02-10",
+    total: 0,
+    requests: [],
     ...overrides,
   };
 }
