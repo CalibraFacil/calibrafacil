@@ -274,6 +274,38 @@ describe('issuing an NFS-e', () => {
     expect(mocks.prepareIssue).not.toHaveBeenCalled()
   })
 
+  it('from 2027 the dialog lists the IBS/CBS reason with the way out, and the date field repeats it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-04T13:00:00.000Z'))
+    try {
+      mocks.listDocuments.mockResolvedValue({ data: [] })
+      mocks.checkIssue.mockResolvedValue(READY)
+      renderSection()
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Emitir NFS-e' }),
+      )
+      const dialog = await screen.findByRole('dialog')
+      const blockers = await within(dialog).findByRole('list', {
+        name: 'O que falta para emitir',
+      })
+      expect(within(blockers).getByText(/Vincular NFS-e/)).toBeTruthy()
+      expect(
+        within(blockers)
+          .getByRole('link', { name: /Abrir o Emissor Nacional/ })
+          .getAttribute('href'),
+      ).toBe('https://www.nfse.gov.br/EmissorNacional/')
+      fireEvent.change(
+        within(dialog).getByLabelText('Data em que o serviço foi concluído'),
+        { target: { value: '2027-01-02' } },
+      )
+      expect(
+        within(dialog).getAllByText(/a partir de 01\/01\/2027/).length,
+      ).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('prepares the draft, then shows the whole declaration and sends only when the person confirms', async () => {
     mocks.listDocuments
       .mockResolvedValueOnce({ data: [] })

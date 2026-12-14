@@ -3483,6 +3483,10 @@ msgstr "Open navigation"
 msgid "Abrir o cadastro do cliente"
 msgstr "Open the customer record"
 
+#: apps/web/src/features/nfse/forms.ts
+msgid "Abrir o Emissor Nacional"
+msgstr "Open the Emissor Nacional"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Abrir o portal"
 msgstr "Open the portal"
