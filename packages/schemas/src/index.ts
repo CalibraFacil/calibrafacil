@@ -52,6 +52,31 @@ import {
 } from "./machines/calibration-request";
 import { JobStatusSchema } from "./job-status";
 import { ReferenceStandardKindSchema } from "./reference-standard-kind";
+export * from "./background-jobs";
+export * from "./calendar-day";
+export * from "./notification-types";
+export * from "./calibration-record";
+export * from "./execution-performed-at";
+export * from "./standard-validity";
+export * from "./standards-judgement";
+export * from "./job-transitions";
+export * from "./certificate-lifecycle";
+export * from "./sync-status";
+export * from "./organization-lifecycle";
+export * from "./organization-profile";
+export * from "./integrations";
+export * from "./portal-fleet";
+export * from "./signing-policy";
+export * from "./printing";
+export * from "./proficiency-tests";
+export * from "./quality";
+export * from "./reference-standard-kind";
+export * from "./reference-standard-kind-map";
+export * from "./service-orders";
+export * from "./query-flag";
+export * from "./units";
+export * from "./nfse";
+export * from "./parties";
 import { AddressSchema } from "./address";
 import { CertificateLanguageSchema } from "./certificate-language";
 import { AssetStatusSchema, MetrologyRegimeSchema } from "./asset-query";
@@ -89,31 +114,6 @@ export {
   PortalListNotificationsQuerySchema,
   PortalUpdateNotificationPreferencesSchema,
 } from "./notification-preferences";
-export * from "./background-jobs";
-export * from "./calendar-day";
-export * from "./notification-types";
-export * from "./calibration-record";
-export * from "./execution-performed-at";
-export * from "./standard-validity";
-export * from "./standards-judgement";
-export * from "./job-transitions";
-export * from "./certificate-lifecycle";
-export * from "./sync-status";
-export * from "./organization-lifecycle";
-export * from "./organization-profile";
-export * from "./integrations";
-export * from "./portal-fleet";
-export * from "./signing-policy";
-export * from "./printing";
-export * from "./proficiency-tests";
-export * from "./quality";
-export * from "./reference-standard-kind";
-export * from "./reference-standard-kind-map";
-export * from "./service-orders";
-export * from "./query-flag";
-export * from "./units";
-export * from "./nfse";
-export * from "./parties";
 
 export const CreateCustomerSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
