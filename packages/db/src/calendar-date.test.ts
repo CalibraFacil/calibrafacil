@@ -81,7 +81,7 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
   });
 });
 
-describe("schema.ts and migrations 0116 and 0147 name the same calendar-date columns (REQ-CAL-002)", () => {
+describe("schema.ts and migrations 0116 and 0149 name the same calendar-date columns (REQ-CAL-002)", () => {
   function declaredCalendarColumns(): string[] {
     const found: string[] = [];
     for (const value of Object.values(schema)) {
@@ -107,7 +107,7 @@ describe("schema.ts and migrations 0116 and 0147 name the same calendar-date col
       /ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" TYPE date USING \(CASE WHEN \("\2" AT TIME ZONE 'UTC'\) = date_trunc\('day', "\2" AT TIME ZONE 'UTC'\) THEN \("\2" AT TIME ZONE 'UTC'\)::date ELSE \("\2" AT TIME ZONE 'America\/Sao_Paulo'\)::date END\);/g;
     const sql = [
       read("0116_calendar_date_columns.sql"),
-      read("0147_organization_time_zone.sql"),
+      read("0149_organization_time_zone.sql"),
     ].join("\n");
     return [
       ...Array.from(sql.matchAll(timestamp), (m) => `${m[1]}.${m[2]}`),
