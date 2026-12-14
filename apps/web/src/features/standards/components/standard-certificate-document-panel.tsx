@@ -98,6 +98,8 @@ export function StandardCertificateDocumentRow({
 }) {
   const doc = useCertificateDocument(standard)
   const document = doc.document
+  const selectedFileName = doc.selectedFileName
+  const fileSize = document ? formatFileSize(document.fileSize) : ''
   return (
     <li
       className="flex min-h-9 min-w-0 items-start gap-2.5 px-2 py-1.5"
@@ -138,10 +140,10 @@ export function StandardCertificateDocumentRow({
               onClick={() => doc.inputRef.current?.click()}
               disabled={disabled || doc.uploadMutation.isPending}
             >
-              {doc.uploadMutation.isPending && doc.selectedFileName ? (
-                <Trans>Enviando {doc.selectedFileName}</Trans>
+              {doc.uploadMutation.isPending && selectedFileName ? (
+                <Trans>Enviando {selectedFileName}</Trans>
               ) : document ? (
-                t`Substituir PDF · ${formatFileSize(document.fileSize)}`
+                t`Substituir PDF · ${fileSize}`
               ) : (
                 t`Anexar o PDF do certificado`
               )}

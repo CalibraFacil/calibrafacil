@@ -1768,6 +1768,10 @@ msgid "Falha ao carregar API keys"
 msgstr "Falha ao carregar API keys"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as calibrações que usam o padrão"
+msgstr "Falha ao carregar as calibrações que usam o padrão"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as notas fiscais."
 msgstr "Falha ao carregar as notas fiscais."
 
