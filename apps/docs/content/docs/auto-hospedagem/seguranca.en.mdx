@@ -46,7 +46,8 @@ Authentication runs on [Better Auth](https://www.better-auth.com).
 - **Lab app:** a 6-digit code or a link by email (valid for 10 minutes), or a passkey. There is no
   sign-up: people join by invitation, and a lab is only created with `create-lab`. Tokens are
   stored hashed, and code and link requests are limited to 5 per minute.
-- **Customer portal:** a link by email, valid for 10 minutes.
+- **Customer portal:** a link by email, valid for 10 minutes, on a portal account, separate from
+  laboratory accounts ([Portal accounts](#portal-accounts)).
 - **Account setup links** (a new lab's owner, an invited colleague) are valid for 48 hours and
   create at most one passkey: after the first passkey, or the first sign-in by any method, the link
   only finishes joining the lab for someone already signed in. Sending a new link cancels the
@@ -75,13 +76,39 @@ Authentication runs on [Better Auth](https://www.better-auth.com).
 Every invitation, acceptance, role change, removal and cancellation goes through the organization
 plugin's hooks on the server, whether it comes from the app or from a direct call, so the rules hold
 and each change is recorded in the laboratory's event log with who made it: the last calibration
-approver cannot be removed or demoted, a removed person's signatory authorizations are revoked, and
-a customer organization admits only portal roles. Laboratory accounts are created without a
-password (sign-in is by passkey, link or code).
+approver cannot be removed or demoted and a removed person's signatory authorizations are revoked.
+Laboratory accounts are created without a password (sign-in is by passkey, link or code). Portal
+people are not members of any laboratory: their access is a separate record, described next.
 
-Earlier releases removed laboratory roles from customer organizations again before each portal
-operation. That repair is gone: the hooks now refuse such a membership. One left over from before
-grants nothing, because the portal admits only the portal role and the app only laboratories.
+### Portal accounts
+
+The portal has accounts of its own, separate from laboratory accounts. The laboratory grants each
+portal person **access to a customer or to a customer group**, and every portal request is answered
+for the session's access, checked on the server.
+
+- **Independent accounts.** The same email can have a laboratory account and a portal account.
+  Neither depends on the other, and neither signs in to the other side: a portal account does not
+  open the lab app, and a laboratory account does not open the portal.
+- **Invitation.** Staff invite from the customer's or the group's users screen. The invitation is a
+  sign-in link sent by email; accepting it grants the access. The portal only creates an account
+  for an email with a pending invitation.
+- **Immediate revocation.** Removing a person revokes the access at once: their next request for
+  that customer is refused. Their other accesses remain.
+- **Several customers.** One person can have access to several customers and, on an instance with
+  several laboratories, at different laboratories. They switch customers in the portal's customer
+  menu.
+- **A secret of its own.** Portal sessions and sign-in links are signed with a portal-only secret:
+  derived from `BETTER_AUTH_SECRET` by default, or `PORTAL_AUTH_SECRET` when set (at least 32
+  characters). Changing that secret (`PORTAL_AUTH_SECRET`, or `BETTER_AUTH_SECRET` while the other
+  is unset) signs every portal user out. `PORTAL_AUTH_SECRET` does not affect laboratory sessions.
+- **Audit record.** Each portal person also has an internal actor record, used only so audit
+  trails can name them. The database guarantees that this record never signs in to the
+  laboratory, never holds a laboratory membership or session, and never receives email.
+- **Notifications.** Notifications meant for portal users are kept under the laboratory.
+
+The old customer organizations, their memberships and the portal service account
+(`PORTAL_SERVICE_USER_ID`) stay in the database, unused, until a later release removes them;
+nothing reads them any more.
 
 ### Corporate sign-in (SSO)
 
@@ -120,12 +147,16 @@ The marketing site (`SITE_URL`) and the certificate verification page (`VERIFY_U
 sign-in origins: they get CORS without credentials, and a request from them that carries a session
 cookie is refused.
 
-### Updating to separate app and portal sessions
+### Updating to the portal's own sessions and accounts
 
-The update moves the portal sessions that are open to the portal's own store, using the record made
-when each session was created (or, for older ones, the kind of organization it points at). Nobody is
-signed out. Sign-in links sent in the ten minutes before the update keep working. Setup links
-already sent keep their original lifetime, but each one creates at most one passkey from then on.
+No laboratory user is signed out, and lab app sign-in links sent in the ten minutes before the
+update keep working. Setup links already sent keep their original lifetime, but each one creates at
+most one passkey from then on.
+
+On the portal, the update moves people to its own accounts: every portal user signs in again once,
+with the same email, and finds the same customers, documents and history. Portal sign-in links sent
+before the update and not yet used stop working; invitations already sent keep working. See
+[Upgrades and migrations](./atualizacoes.mdx#separate-portal-accounts-0166).
 
 ## Secrets and master keys
 
@@ -135,7 +166,8 @@ already sent keep their original lifetime, but each one creates at most one pass
 | `INTEGRATIONS_MASTER_KEY`    | Integration tokens (ERP)                                             | Never, once data is encrypted |
 | `PUBLIC_API_MASTER_KEY`      | Public-API webhook secrets (falls back to `INTEGRATIONS_MASTER_KEY`) | Never, once data is encrypted |
 | `EMAIL_DOMAIN_MASTER_KEY`    | The Resend keys of labs' own sending domains                         | Never, once data is encrypted |
-| `BETTER_AUTH_SECRET`         | Session signing                                                      | —                             |
+| `BETTER_AUTH_SECRET`         | Session signing (portal sessions too, without `PORTAL_AUTH_SECRET`)  | —                             |
+| `PORTAL_AUTH_SECRET`         | Portal session and sign-in link signing (optional)                   | Signs every portal user out   |
 | `QUOTE_APPROVAL_CODE_PEPPER` | Quote approval codes                                                 | Voids the outstanding codes   |
 | `CRON_SECRET`                | The `/api/cron/*` endpoints                                          | Any time                      |
 | `METRICS_TOKEN`              | `/api/metrics`                                                       | Any time                      |

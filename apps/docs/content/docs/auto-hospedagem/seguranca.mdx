@@ -49,7 +49,8 @@ A autenticação usa o [Better Auth](https://www.better-auth.com).
   passkey. Não há cadastro: uma pessoa entra por convite, e um laboratório só é criado pelo
   `create-lab`. Os tokens são guardados como hash, e os pedidos de código e de link têm limite de 5
   por minuto.
-- **Portal do cliente:** link por e-mail, válido por 10 minutos.
+- **Portal do cliente:** link por e-mail, válido por 10 minutos, numa conta do portal, separada
+  das contas do laboratório ([Contas do portal](#contas-do-portal)).
 - **Links de configuração de conta** (o dono de um laboratório novo, um colega convidado) valem 48
   horas e criam no máximo uma passkey: depois da primeira passkey, ou da primeira entrada por
   qualquer método, o link só conclui a entrada no laboratório para quem já entrou. Enviar um link
@@ -78,14 +79,39 @@ A autenticação usa o [Better Auth](https://www.better-auth.com).
 Todo convite, aceite, mudança de papel, remoção e cancelamento passa pelos ganchos do plugin de
 organização no servidor, venha do app ou de uma chamada direta, então as regras valem e cada mudança
 fica no registro de eventos do laboratório com quem a fez: o último aprovador de calibrações não pode
-ser removido nem rebaixado, as autorizações de signatário de quem sai são revogadas, e uma
-organização de cliente só admite papéis do portal. Contas do laboratório são criadas sem senha (a
-entrada é por passkey, link ou código).
+ser removido nem rebaixado e as autorizações de signatário de quem sai são revogadas. Contas do
+laboratório são criadas sem senha (a entrada é por passkey, link ou código). As pessoas do portal
+não são membros de nenhum laboratório: o acesso delas é outro registro, descrito a seguir.
 
-Versões anteriores removiam de novo os papéis do laboratório das organizações de cliente antes de
-cada operação do portal. Esse reparo acabou: os ganchos agora recusam esse vínculo. Um que tenha
-ficado de antes não dá acesso a nada, porque o portal só admite o papel do portal e o app só
-laboratórios.
+### Contas do portal
+
+O portal tem contas próprias, separadas das contas do laboratório. O laboratório dá a cada pessoa
+do portal **acesso a um cliente ou a um grupo de clientes**, e cada pedido do portal é respondido
+pelo acesso da sessão, conferido no servidor.
+
+- **Contas independentes.** O mesmo e-mail pode ter uma conta do laboratório e uma conta do
+  portal. Uma não depende da outra, e nenhuma entra do outro lado: a conta do portal não abre o app
+  do laboratório, e a do laboratório não abre o portal.
+- **Convite.** A equipe convida pela tela de usuários do cliente ou do grupo. O convite é um link
+  de entrada enviado por e-mail; aceitá-lo dá o acesso. O portal só cria uma conta para um e-mail
+  com convite pendente.
+- **Revogação imediata.** Remover a pessoa revoga o acesso na hora: o próximo pedido dela àquele
+  cliente é recusado. Os outros acessos dela continuam.
+- **Vários clientes.** Uma pessoa pode ter acesso a vários clientes e, numa instância com vários
+  laboratórios, em laboratórios diferentes. Ela troca de cliente no menu de clientes do portal.
+- **Segredo próprio.** As sessões e os links de entrada do portal são assinados com um segredo só
+  do portal: derivado da `BETTER_AUTH_SECRET` por padrão, ou a `PORTAL_AUTH_SECRET` quando
+  definida (32 caracteres ou mais). Trocar esse segredo (a `PORTAL_AUTH_SECRET`, ou a
+  `BETTER_AUTH_SECRET` enquanto a outra não está definida) desconecta todos os usuários do portal.
+  A `PORTAL_AUTH_SECRET` não afeta as sessões do laboratório.
+- **Registro para auditoria.** Cada pessoa do portal tem também um registro interno de ator,
+  usado só para que as trilhas de auditoria a nomeiem. O banco garante que esse registro nunca
+  entra no laboratório, nunca tem vínculo nem sessão de laboratório e nunca recebe e-mail.
+- **Notificações.** Os avisos destinados aos usuários do portal ficam guardados sob o
+  laboratório.
+
+As organizações antigas dos clientes, os vínculos delas e a conta de serviço do portal
+(`PORTAL_SERVICE_USER_ID`) ficam no banco sem uso até uma versão futura removê-los; nada mais os lê.
 
 ### Login corporativo (SSO)
 
@@ -125,13 +151,17 @@ O site institucional (`SITE_URL`) e a página de verificação de certificados (
 origens de entrada: recebem CORS sem credenciais, e uma requisição vinda deles com cookie de sessão é
 recusada.
 
-### Atualização para sessões separadas do app e do portal
+### Atualização para sessões e contas próprias do portal
 
-A atualização move as sessões abertas do portal para o lugar próprio do portal, usando o registro
-feito quando cada sessão foi criada (ou, nas mais antigas, o tipo de organização a que ela aponta).
-Ninguém é desconectado. Links de entrada enviados nos dez minutos antes da atualização continuam
-valendo. Links de configuração já enviados mantêm a validade original, mas daí em diante cada um cria
-no máximo uma passkey.
+Ninguém do laboratório é desconectado, e links de entrada do app enviados nos dez minutos antes da
+atualização continuam valendo. Links de configuração já enviados mantêm a validade original, mas
+daí em diante cada um cria no máximo uma passkey.
+
+No portal, a atualização passa as pessoas para as contas próprias: cada usuário do portal entra de
+novo uma vez, com o mesmo e-mail, e encontra os mesmos clientes, documentos e histórico. Links de
+entrada do portal enviados antes da atualização e ainda não usados deixam de valer; os convites
+já enviados continuam valendo. Veja
+[Atualizações e migrações](./atualizacoes.mdx#contas-separadas-do-portal-0166).
 
 ## Segredos e chaves mestras
 
@@ -141,7 +171,8 @@ no máximo uma passkey.
 | `INTEGRATIONS_MASTER_KEY`    | Os tokens das integrações (ERP)                                              | Nunca, com dados cifrados     |
 | `PUBLIC_API_MASTER_KEY`      | Os segredos dos webhooks da API pública (reserva: `INTEGRATIONS_MASTER_KEY`) | Nunca, com dados cifrados     |
 | `EMAIL_DOMAIN_MASTER_KEY`    | As chaves Resend dos domínios de envio dos laboratórios                      | Nunca, com dados cifrados     |
-| `BETTER_AUTH_SECRET`         | A assinatura das sessões                                                     | —                             |
+| `BETTER_AUTH_SECRET`         | A assinatura das sessões (as do portal também, sem `PORTAL_AUTH_SECRET`)     | —                             |
+| `PORTAL_AUTH_SECRET`         | A assinatura das sessões e dos links de entrada do portal (opcional)         | Desconecta o portal           |
 | `QUOTE_APPROVAL_CODE_PEPPER` | Os códigos de aprovação de orçamento                                         | Invalida os códigos em aberto |
 | `CRON_SECRET`                | Os endpoints `/api/cron/*`                                                   | Livre                         |
 | `METRICS_TOKEN`              | `/api/metrics`                                                               | Livre                         |

@@ -16,16 +16,21 @@ portal tem também versão em inglês.
 
 ## Entrar
 
-O cliente não cria conta. O laboratório cadastra o e-mail dele e o convida (veja
-[Configurar o portal e dar acesso](./configuracao.mdx)). Depois disso, a entrada é sem senha:
+O cliente não cria conta sozinho: a conta do portal nasce do convite do laboratório (veja
+[Configurar o portal e dar acesso](./configuracao.mdx)) e é separada das contas do laboratório.
+Depois disso, a entrada é sem senha:
 
 1. Na tela **Portal do cliente**, o cliente informa o e-mail e seleciona **Receber link de acesso**.
 2. O portal envia um e-mail com um link. O link vale por **10 minutos**.
 3. Ao abrir o link, o cliente confirma a entrada na tela **Bem-vindo de volta** e cai em **Início**.
 
-Se o link vence, a tela avisa e basta pedir outro (**Enviar novo link**). Só entram e-mails que o
-laboratório cadastrou. O e-mail do convite e o do link de acesso saem em
-português, qualquer que seja o idioma escolhido no portal.
+Se o link vence ou já foi usado, a tela avisa e basta pedir outro (**Enviar novo link**). Só entram
+e-mails que o laboratório convidou. O e-mail do convite e o do link de acesso saem em português,
+qualquer que seja o idioma escolhido no portal.
+
+Na atualização que deu ao portal contas próprias, todo usuário do portal entra de novo uma vez, com
+o mesmo e-mail; os clientes, os documentos e o histórico continuam os mesmos. A tela de entrada
+mostra o aviso **Atualizamos o acesso ao portal** a quem já usava o portal.
 
 O **idioma** do portal (**Português (Brasil)** ou **English**) se escolhe na própria tela de
 entrada e fica salvo no navegador.
@@ -36,8 +41,9 @@ código do e-mail (veja *Aprovar orçamentos*, mais abaixo).
 ## O menu
 
 O menu lateral tem quatro entradas: **Início**, **Instrumentos**, **Pedidos** e **Documentos**.
-No pé ficam **Configurações** e **Documentação**. No topo, o seletor troca de empresa, para quem
-pertence a mais de uma. **Instrumentos** mostra um contador de instrumentos vencidos, e **Pedidos**
+No pé ficam **Configurações** e **Documentação**. No topo, o menu de clientes troca de cliente, para
+quem tem acesso a mais de um; quando os clientes são de laboratórios diferentes, cada um mostra o
+nome do laboratório. **Instrumentos** mostra um contador de instrumentos vencidos, e **Pedidos**
 mostra quantos orçamentos esperam resposta. A busca (**Ctrl K**) encontra instrumentos e
 certificados de qualquer tela. O sino leva às notificações.
 
@@ -193,4 +199,5 @@ Os e-mails de aviso saem em português, com a marca do laboratório.
 
 - Editar o cadastro dos instrumentos (só a periodicidade).
 - Abrir uma ordem de serviço: o cliente envia uma solicitação, e o laboratório abre a ordem.
-- Ver dados de outra empresa. Um cliente que pertence a mais de uma empresa troca no seletor do topo.
+- Ver dados de outra empresa. Quem tem acesso a mais de um cliente troca no menu de clientes, no
+  topo.
