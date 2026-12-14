@@ -2272,6 +2272,10 @@ msgid "Função não encontrada."
 msgstr "Rol no encontrado."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fuso horário inválido"
+msgstr "Zona horaria no válida"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Gerada"
 msgstr "Generada"
 
