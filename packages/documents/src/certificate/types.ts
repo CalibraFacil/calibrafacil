@@ -67,6 +67,7 @@ export type CertificateResultRow = {
   expandedUncertainty?: string | null;
   coverageFactor?: string | null;
   effectiveDegreesOfFreedom?: string | null;
+  outsideScope?: boolean;
 };
 
 export type CertificateResultTable = {
@@ -142,6 +143,9 @@ export type CalibrationCertificateData = {
   environment?: CertificateEnvironment | null;
 
   accredited: boolean;
+  accreditationDeclaration?: "outside_scope" | "none";
+  outsideScopeNote?: Array<{ text: string; lang?: string }> | null;
+  prescribedAccreditationStatement?: { text: string; lang: string } | null;
 
   resultTables: CertificateResultTable[];
   repeatability?: CertificateRepeatability | null;

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import {
   decideAccreditationSeal,
   type AccreditationSealWithheldReason,
+  type ScopeVerdict,
 } from "@calibra-facil/shared";
 import {
   isCertificateLanguage,
@@ -26,7 +27,7 @@ import type {
 import { isRecord } from "@calibra-facil/shared/record";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.2.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.3.0";
 
 function layoutRevision(
   layoutVersion: string | null | undefined,
@@ -57,13 +58,22 @@ export function renderedLayoutVersionFor(params: {
   frozenLayoutVersion: string | null | undefined;
   firstIssuance: boolean;
 }): string {
-  if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) {
     return CERTIFICATE_LAYOUT_VERSION;
   }
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) return "1.2.0";
   if (certificateContentRulesFor(params.frozenLayoutVersion) === "current") {
     return "1.1.0";
   }
   return params.firstIssuance ? "1.1.0" : "1.0.0";
+}
+
+export type CertificateAccreditationRules = "legacy" | "scope";
+
+export function certificateAccreditationRulesFor(
+  layoutVersion: string | null | undefined,
+): CertificateAccreditationRules {
+  return revisionAtLeast(layoutVersion, 1, 3) ? "scope" : "legacy";
 }
 
 export type CertificateContentRules = "legacy" | "current";
@@ -82,7 +92,13 @@ export const CERTIFICATE_INPUT_SCHEMA_VERSION = 1;
 
 export type FrozenScopeEvaluation = {
   status: string;
-  findings: ReadonlyArray<{ kind: string; message?: string }> | null;
+  findings: ReadonlyArray<{
+    kind: string;
+    message?: string;
+    tableKey?: string | null;
+    rowIndex?: number | null;
+  }> | null;
+  pointsTotal?: number | null;
 };
 
 export type CertificateInput = {
@@ -96,6 +112,8 @@ export type CertificateInput = {
     evaluatedAt: string;
     withheldReason?: AccreditationSealWithheldReason | null;
     scopeEvaluation?: FrozenScopeEvaluation | null;
+    verdict?: ScopeVerdict;
+    outsidePointsMarked?: boolean;
   };
   job: CertificateJobData;
 };
@@ -288,8 +306,6 @@ export function buildCertificateInput(
 
   const seal = decideAccreditationSeal({
     lab: job.lab,
-    methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-    scopeOverrideJustification: job.scopeOverrideJustification,
     scopeEvaluation,
     atDate: approvedAt,
   });
@@ -318,6 +334,8 @@ export function buildCertificateInput(
       evaluatedAt: approvedAt.toISOString(),
       withheldReason: seal.withheldReason,
       scopeEvaluation,
+      verdict: seal.verdict,
+      outsidePointsMarked: seal.outsidePointsMarked,
     },
     job: frozenJob,
   };

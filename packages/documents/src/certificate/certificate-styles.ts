@@ -374,27 +374,31 @@ export function certificateHeaderHtml(params: {
   accreditationNumberText: string | null;
   accreditationBodyName?: string | null;
   language?: CertificateLanguage | null;
+  prescribedStatement?: { text: string; lang: string } | null;
 }): string {
   const bodyName = params.accreditationBodyName;
+  const prescribed = params.prescribedStatement;
   const accredited = params.accreditationNumberText
-    ? bodyName === undefined
-      ? prescribedSentenceHtml(params.language, (messages) =>
-          fillMessage(messages.runningHeaderAccredited, {
-            number: params.accreditationNumberText ?? "",
-          }),
-        )
-      : localizedSentenceHtml(params.language, (messages) =>
-          fillMessage(
-            bodyName
-              ? messages.runningHeaderAccreditedBody
-              : messages.runningHeaderAccreditedUnnamedBody,
-            {
-              standard: ACCREDITATION_STANDARD,
-              body: bodyName ?? "",
+    ? prescribed
+      ? `<span lang="${escapeHtml(prescribed.lang)}">${escapeHtml(prescribed.text)}</span>`
+      : bodyName === undefined
+        ? prescribedSentenceHtml(params.language, (messages) =>
+            fillMessage(messages.runningHeaderAccredited, {
               number: params.accreditationNumberText ?? "",
-            },
-          ),
-        )
+            }),
+          )
+        : localizedSentenceHtml(params.language, (messages) =>
+            fillMessage(
+              bodyName
+                ? messages.runningHeaderAccreditedBody
+                : messages.runningHeaderAccreditedUnnamedBody,
+              {
+                standard: ACCREDITATION_STANDARD,
+                body: bodyName ?? "",
+                number: params.accreditationNumberText ?? "",
+              },
+            ),
+          )
     : "";
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;display:flex;justify-content:space-between;gap:8mm;">
   <span style="flex:1;min-width:0;">${accredited}</span>
@@ -421,13 +425,18 @@ export function certificateFooterHtml(
 export function certificateHeaderHtmlFor(
   data: Pick<
     CalibrationCertificateData,
-    "certificateNumber" | "accredited" | "lab" | "language"
+    | "certificateNumber"
+    | "accredited"
+    | "lab"
+    | "language"
+    | "prescribedAccreditationStatement"
   >,
 ): string {
   const scheme = resolveAccreditationScheme(data.lab);
   return certificateHeaderHtml({
     certificateNumber: data.certificateNumber,
     language: data.language ?? null,
+    prescribedStatement: data.prescribedAccreditationStatement ?? null,
     accreditationNumberText: data.accredited
       ? accreditationNumberText(data.lab)
       : null,

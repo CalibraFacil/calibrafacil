@@ -135,6 +135,10 @@ export const frCA: CertificateMessages = {
     "Les résultats de ce certificat ne sont pas couverts par l'accréditation du laboratoire ({body}).",
   declarationNotCovered:
     "Les résultats de ce certificat ne sont pas couverts par l'accréditation du laboratoire.",
+  declarationOutsideScope:
+    "Ce certificat est émis hors de la portée d'accréditation du laboratoire.",
+  outsideScopePointsNote:
+    "Les points marqués d'un * sont hors de la portée d'accréditation du laboratoire.",
   accreditationMarkNumberLabel: "Nº d'accréditation",
 
   provenanceEngine: "moteur {version}",

@@ -452,6 +452,7 @@ export async function freezeCertificateInput(
   tx: Transaction,
   job: JobRow,
   images: PrefetchedImages,
+  scope: { pointsTotal?: number | null } = {},
 ): Promise<{ sha256: string; input: CertificateInput }> {
   const { source, language } = await loadCertificateJobSource(tx, job, images);
   const input = buildCertificateInput(
@@ -460,6 +461,9 @@ export async function freezeCertificateInput(
       ? {
           status: job.scopeComplianceStatus,
           findings: job.scopeComplianceFindings,
+          ...(scope.pointsTotal != null
+            ? { pointsTotal: scope.pointsTotal }
+            : {}),
         }
       : null,
     { language },

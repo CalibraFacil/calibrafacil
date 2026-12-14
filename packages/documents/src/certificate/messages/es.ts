@@ -135,6 +135,10 @@ export const es: CertificateMessages = {
     "Los resultados de este certificado no están cubiertos por la acreditación del laboratorio ({body}).",
   declarationNotCovered:
     "Los resultados de este certificado no están cubiertos por la acreditación del laboratorio.",
+  declarationOutsideScope:
+    "Este certificado se emite fuera del alcance de la acreditación del laboratorio.",
+  outsideScopePointsNote:
+    "Los puntos marcados con * están fuera del alcance de la acreditación del laboratorio.",
   accreditationMarkNumberLabel: "Acreditación n.º",
 
   provenanceEngine: "motor {version}",

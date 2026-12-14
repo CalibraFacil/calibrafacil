@@ -5,13 +5,19 @@ import {
   renderEccentricityIndicatorSvgMarkup,
   roundMeasurementForReport,
   certificateImageContextFromJob,
+  type CertificateAccreditationRules,
   type CertificateContentRules,
   type CertificateJobData,
   type CertificateTypography,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
 import {
+  accreditationBodyRules,
+  accreditationNumberText,
+  bodyStatementFor,
+  fillBodyStatement,
   isAccreditationSealEligible,
+  resolveAccreditationScheme,
   resolveLabTimeZone,
 } from "@calibra-facil/shared";
 import {
@@ -263,6 +269,7 @@ function buildResultTable(
   tableKey: string,
   phase: Phase | null,
   m: CertificateMessages,
+  outsideRows: ReadonlySet<string>,
 ): { table: CertificateResultTable | null; ambiguous: string[] } {
   const columns = collectColumns(formulas, tableKey, phase);
   if (columns.ambiguous.length > 0) {
@@ -324,6 +331,9 @@ function buildResultTable(
       expandedUncertainty: rounded?.uncertainty ?? null,
       coverageFactor: formatCoverageFactor(coverageValues[index]),
       effectiveDegreesOfFreedom: formatEffectiveDof(dofValues[index]),
+      ...(outsideRows.has(outsideRowKey(tableKey, index))
+        ? { outsideScope: true }
+        : {}),
     });
   }
 
@@ -337,11 +347,16 @@ function buildResultTable(
   };
 }
 
+function outsideRowKey(tableKey: string, rowIndex: number): string {
+  return `${tableKey}#${rowIndex}`;
+}
+
 function buildResultTables(
   job: CertificateJobData,
   formulas: MethodFormula[],
   tableKey: string,
   m: CertificateMessages,
+  outsideRows: ReadonlySet<string> = new Set(),
 ): { tables: CertificateResultTable[]; ambiguous: string[] } {
   const declaredPhases = new Set(
     formulas
@@ -351,7 +366,14 @@ function buildResultTables(
   );
 
   if (declaredPhases.size === 0) {
-    const single = buildResultTable(job, formulas, tableKey, null, m);
+    const single = buildResultTable(
+      job,
+      formulas,
+      tableKey,
+      null,
+      m,
+      outsideRows,
+    );
     return {
       tables: single.table ? [single.table] : [],
       ambiguous: single.ambiguous,
@@ -362,7 +384,14 @@ function buildResultTables(
   const ambiguous: string[] = [];
   for (const phase of ["before", "after"] satisfies Phase[]) {
     if (!declaredPhases.has(phase)) continue;
-    const built = buildResultTable(job, formulas, tableKey, phase, m);
+    const built = buildResultTable(
+      job,
+      formulas,
+      tableKey,
+      phase,
+      m,
+      outsideRows,
+    );
     if (built.table) tables.push(built.table);
     ambiguous.push(...built.ambiguous);
   }
@@ -484,9 +513,23 @@ function customerAddress(job: CertificateJobData): string | null {
   return full || null;
 }
 
+export type FrozenSealForLayout = {
+  verdict?: unknown;
+  outsidePointsMarked?: boolean;
+  scopeEvaluation?: {
+    findings?: ReadonlyArray<{
+      kind: string;
+      tableKey?: string | null;
+      rowIndex?: number | null;
+    }> | null;
+  } | null;
+};
+
 export type BuildLayoutDataOptions = {
   qrCodeDataUrl?: string | null;
   accredited?: boolean;
+  accreditationRules?: CertificateAccreditationRules;
+  seal?: FrozenSealForLayout | null;
   verificationUrl?: string;
   contentRules?: CertificateContentRules;
   typography?: CertificateTypography;
@@ -539,8 +582,9 @@ function buildLayoutDataIn(
     );
   }
 
+  const accreditation = scopeAccreditationLayout(job, options, language, m);
   const built = tableKey
-    ? buildResultTables(job, formulas, tableKey, m)
+    ? buildResultTables(job, formulas, tableKey, m, accreditation.outsideRows)
     : { tables: [], ambiguous: [] };
   const tables = built.tables;
   if (built.ambiguous.length > 0) {
@@ -710,6 +754,7 @@ function buildLayoutDataIn(
       : null,
 
     accredited,
+    ...accreditation.data,
     resultTables: tables,
     uncertaintyStatement: verified
       ? buildCoverageStatement({
@@ -789,6 +834,87 @@ function buildLayoutDataIn(
   }
 
   return { ok: true, data };
+}
+
+function scopeAccreditationLayout(
+  job: CertificateJobData,
+  options: BuildLayoutDataOptions,
+  language: CertificateLanguage,
+  m: CertificateMessages,
+): {
+  outsideRows: ReadonlySet<string>;
+  data: Pick<
+    CalibrationCertificateData,
+    | "accreditationDeclaration"
+    | "outsideScopeNote"
+    | "prescribedAccreditationStatement"
+  >;
+} {
+  const none = { outsideRows: new Set<string>(), data: {} };
+  if (options.accreditationRules !== "scope") return none;
+  const seal = options.seal ?? null;
+  if (options.accredited !== true) {
+    return {
+      outsideRows: new Set(),
+      data: {
+        accreditationDeclaration:
+          seal?.verdict === "partly_outside" ? "outside_scope" : "none",
+      },
+    };
+  }
+  const rules = accreditationBodyRules(job.lab.accreditationBodyCode);
+  const scheme = resolveAccreditationScheme(job.lab);
+  const number = accreditationNumberText(job.lab);
+  const insideStatement =
+    scheme.kind === "text"
+      ? bodyStatementFor(rules.insideStatement, language)
+      : null;
+  const prescribed =
+    insideStatement && number
+      ? {
+          prescribedAccreditationStatement: {
+            text: fillBodyStatement(insideStatement.text, {
+              number,
+              lab: job.lab.name,
+            }),
+            lang: insideStatement.language,
+          },
+        }
+      : {};
+  if (seal?.outsidePointsMarked !== true) {
+    return { outsideRows: new Set(), data: prescribed };
+  }
+  const outsideRows = new Set(
+    (seal.scopeEvaluation?.findings ?? []).flatMap((finding) =>
+      finding.tableKey != null && finding.rowIndex != null
+        ? [outsideRowKey(finding.tableKey, finding.rowIndex)]
+        : [],
+    ),
+  );
+  const legend = bodyStatementFor(rules.outsideResultLegend, language);
+  const m2 = secondaryCertificateMessages(language);
+  const secondLanguage = certificateLanguageParts(language).secondary;
+  const legendLines = legend
+    ? [{ text: legend.text, lang: legend.language }]
+    : [
+        { text: m.outsideScopePointsNote },
+        ...(m2 && secondLanguage
+          ? [{ text: m2.outsideScopePointsNote, lang: secondLanguage }]
+          : []),
+      ];
+  const disclaimer = bodyStatementFor(rules.partlyOutsideDisclaimer, language);
+  return {
+    outsideRows,
+    data: {
+      ...prescribed,
+      outsideScopeNote: [
+        ...legendLines,
+        ...(disclaimer
+          ? [{ text: disclaimer.text, lang: disclaimer.language }]
+          : []),
+      ],
+    },
+  };
 }
 
 function celsiusSymbol(

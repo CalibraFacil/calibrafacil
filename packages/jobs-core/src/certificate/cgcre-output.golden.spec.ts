@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   buildCertificateInput,
+  certificateAccreditationRulesFor,
   certificateContentRulesFor,
   certificateInputSha256,
   isCertificateInput,
@@ -126,6 +127,13 @@ function goldenJob(
   };
 }
 
+function asLayout120(input: CertificateInput): CertificateInput {
+  const { verdict, outsidePointsMarked, ...seal } = input.seal;
+  void verdict;
+  void outsidePointsMarked;
+  return { ...input, layout: { ...input.layout, version: "1.2.0" }, seal };
+}
+
 function freeze(job: CertificateJobData): CertificateInput {
   const built = buildCertificateInput(job, { status: "PASS", findings: [] });
   const reread: unknown = JSON.parse(
@@ -141,9 +149,11 @@ function render(
 ): { html: string; header: string } {
   const layout = buildCertificateLayoutData(input.job, {
     contentRules: certificateContentRulesFor(input.layout.version),
+    accreditationRules: certificateAccreditationRulesFor(input.layout.version),
     firstIssuance: options.firstIssuance,
     qrCodeDataUrl: QR,
     accredited: input.seal.accredited,
+    seal: input.seal,
     verificationUrl: input.verificationUrl,
   });
   if (!layout.ok) throw new Error(layout.reasons.join("; "));
@@ -158,16 +168,20 @@ function render(
 const GOLDEN = {
   inputSha256Layout110:
     "ebd20268274ac33c539e59bd83ad1a5374a93afa297c85079d2063bdfc1cda9a",
-  inputSha256:
+  inputSha256Layout120:
     "266cbee706903c30344f8fdd56553b7bfd22368841ace4001ba8cbac2101c91e",
+  inputSha256:
+    "76b591477956ba7e6df571cd3bc520194de3877cfe0623e2073e119f77ee1e2d",
   accreditedHtml:
     "1c1e4a5dbb5a9098f934f57eb0f0bfa67df3a61f9cef93dd18bf0a8a261485ab",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
     "1c1e4a5dbb5a9098f934f57eb0f0bfa67df3a61f9cef93dd18bf0a8a261485ab",
-  withheldHtml:
+  withheldHtmlLayout120:
     "a3e3ae9e125143ed7eeea5c69df3cd8bf25c57941132970f55d49aaa022570b4",
+  withheldHtml:
+    "06bda1df53ee12897cd02b4f48307b6dc6914daf30f341de2b88edbc2ff40950",
   withheldHeader:
     "f6a99c2fa24a69d9c5497a538c04aa1915cc65a03d9e3fee2aec211eb99b3efe",
 };
@@ -179,13 +193,17 @@ describe("a Cgcre certificate renders byte-identically (golden)", () => {
     );
   });
 
-  it("layout 1.2.0 is the only change to the input frozen under 1.1.0", () => {
+  it("layout 1.3.0 adds only the scope verdict to the input frozen under 1.2.0, which adds only its version to 1.1.0", () => {
     const input = freeze(goldenJob());
-    expect(input.layout.version).toBe("1.2.0");
+    expect(input.layout.version).toBe("1.3.0");
+    expect(input.seal.verdict).toBe("inside");
+    expect(input.seal.outsidePointsMarked).toBe(false);
+    const layout120 = asLayout120(input);
+    expect(certificateInputSha256(layout120)).toBe(GOLDEN.inputSha256Layout120);
     expect(
       certificateInputSha256({
-        ...input,
-        layout: { ...input.layout, version: "1.1.0" },
+        ...layout120,
+        layout: { ...layout120.layout, version: "1.1.0" },
       }),
     ).toBe(GOLDEN.inputSha256Layout110);
   });
@@ -210,6 +228,26 @@ describe("a Cgcre certificate renders byte-identically (golden)", () => {
     );
     expect(sha256(html)).toBe(GOLDEN.withheldHtml);
     expect(sha256(header)).toBe(GOLDEN.withheldHeader);
+  });
+
+  it("an input frozen under 1.2.0 without the seal re-renders the bytes it was issued with", () => {
+    const { html, header } = render(
+      asLayout120(freeze(goldenJob({ accreditationActive: false }))),
+      { firstIssuance: true },
+    );
+    expect(sha256(html)).toBe(GOLDEN.withheldHtmlLayout120);
+    expect(html).toContain(
+      "Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro.",
+    );
+    expect(sha256(header)).toBe(GOLDEN.withheldHeader);
+  });
+
+  it("from 1.3.0 a laboratory without accreditation makes no claim about accreditation", () => {
+    const { html } = render(freeze(goldenJob({ accreditationActive: false })), {
+      firstIssuance: true,
+    });
+    expect(html).not.toContain("acreditação Cgcre");
+    expect(html).not.toContain("escopo da acreditação");
   });
 });
 
@@ -308,11 +346,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("is what approving the same job freezes today, but for the layout version", () => {
     const today = freeze({ ...goldenJob(), signatory: stored.job.signatory });
     expect(stored.layout.version).toBe("1.1.0");
-    expect(today.layout.version).toBe("1.2.0");
+    expect(today.layout.version).toBe("1.3.0");
+    const layout120 = asLayout120(today);
     expect(
       certificateInputSha256({
-        ...today,
-        layout: { ...today.layout, version: stored.layout.version },
+        ...layout120,
+        layout: { ...layout120.layout, version: stored.layout.version },
       }),
     ).toBe(certificateInputSha256(stored));
   });
