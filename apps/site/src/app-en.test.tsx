@@ -110,7 +110,7 @@ describe("English home page", () => {
       expect(() => readFileSync(path), file).not.toThrow();
     }
     expect(text(section(HOME, "certificado"))).toContain(
-      "Certificates are issued in Portuguese.",
+      "Certificate CAL-2026-0093, in Portuguese,",
     );
   });
 
