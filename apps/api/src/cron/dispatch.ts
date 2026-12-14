@@ -15,7 +15,11 @@ import {
 } from "../domains/finance";
 import { processScheduledIntegrationSyncs } from "@calibra-facil/jobs-core/integrations";
 import { processScheduledEmails } from "@calibra-facil/jobs-core/scheduled";
-import { cleanupExpiredAuthRecords, runRecordsPurge } from "../domains/org";
+import {
+  cleanupExpiredAuthRecords,
+  reverifyPortalDomains,
+  runRecordsPurge,
+} from "../domains/org";
 import {
   drainOotEmailOutbox,
   runCertificateDriftCheck,
@@ -183,6 +187,7 @@ const CRON_TASKS = {
   "email-domain-health": {
     run: () => enqueueBackgroundJob({ type: "EMAIL_DOMAIN_HEALTH" }),
   },
+  "portal-domain-reverify": { run: () => reverifyPortalDomains() },
   "certificate-drift": { run: runCertificateDrift },
   "records-purge": { run: runRecordsPurge },
   "sync-change-log-purge": { run: purgeSyncChangeLog },

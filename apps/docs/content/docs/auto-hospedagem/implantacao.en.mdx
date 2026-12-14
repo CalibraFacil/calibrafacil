@@ -169,6 +169,7 @@ them:
 | `queue-backstop`             | `*/30 * * * *` | Recovers abandoned queue jobs and certificates stuck in generation   |
 | `automatic-send`             | `*/5 * * * *`  | Automatic send after a certificate is approved                       |
 | `spc-recompute`              | `0 3 * * *`    | Recomputes the control charts                                        |
+| `portal-domain-reverify`     | `15 3 * * *`   | Re-checks the portal custom domains; deactivates one whose TXT record has been missing for 3 days |
 | `email-domain-health`        | `30 3 * * *`   | Checks the labs' sending domains                                     |
 | `approval-effects-reconcile` | `45 3 * * *`   | Completes missing effects of approvals from the last 30 days         |
 | `sync-change-log-purge`      | `15 4 * * *`   | Trims the desktop change log                                         |

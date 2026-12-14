@@ -21,34 +21,7 @@ import {
   requireRole,
 } from "../../../middleware/permission";
 import { eq } from "drizzle-orm";
-import { toRecord } from "@calibra-facil/shared/record";
-
-function stripTxtQuotes(value: string): string {
-  return value.replace(/^"+|"+$/g, "");
-}
-
-async function fetchTxtAnswers(hostname: string): Promise<string[]> {
-  const response = await fetch(
-    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=TXT`,
-    {
-      headers: {
-        Accept: "application/dns-json",
-      },
-    },
-  );
-
-  if (!response.ok) return [];
-
-  const payload: unknown = await response.json();
-  const answerValue = toRecord(payload).Answer;
-  const answers = Array.isArray(answerValue) ? answerValue : [];
-
-  return answers
-    .map((answer) => toRecord(answer).data)
-    .map((data) => (typeof data === "string" ? data.trim() : null))
-    .filter((value): value is string => Boolean(value))
-    .map(stripTxtQuotes);
-}
+import { fetchTxtAnswers } from "../portal-domain-dns";
 
 function serializeDomain(
   record: typeof organizationCustomDomain.$inferSelect | null,

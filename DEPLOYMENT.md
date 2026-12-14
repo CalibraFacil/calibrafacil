@@ -777,6 +777,7 @@ from inside the compose network.)
 | `spc-recompute`              | `0 3 * * *`    |
 | `approval-effects-reconcile` | `45 3 * * *`   |
 | `email-domain-health`        | `30 3 * * *`   |
+| `portal-domain-reverify`     | `15 3 * * *`   |
 | `certificate-drift`          | `0 6 * * *`    |
 | `scheduled-emails`           | `0 * * * *`    |
 | `auth-maintenance`           | `30 4 * * 1`   |
