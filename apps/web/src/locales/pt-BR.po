@@ -346,6 +346,10 @@ msgstr "{activeCount, plural, =0 {Nenhuma ativa} one {# ativa} other {# ativas}}
 msgid "{activeLabel} de {unitTotal}. Cada unidade tem seus próprios registros e equipe."
 msgstr "{activeLabel} de {unitTotal}. Cada unidade tem seus próprios registros e equipe."
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "{acts} portarias"
+msgstr "{acts} portarias"
+
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "{ageing} sem disposição há mais de {NC_AGEING_DAYS} dias"
 msgstr "{ageing} sem disposição há mais de {NC_AGEING_DAYS} dias"
@@ -447,6 +451,10 @@ msgstr "{blockedLabel} Revise-as em Conflitos de sincronização."
 msgid "{branchTotal} unidades"
 msgstr "{branchTotal} unidades"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "{brands} marcas"
+msgstr "{brands} marcas"
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "{browser} em {platform}"
 msgstr "{browser} em {platform}"
@@ -498,6 +506,14 @@ msgstr "{certifiedCount, plural, =0 {0 valores certificados} one {# valor certif
 #: apps/web/src/features/standards/components/columns.tsx
 msgid "{certifiedCount, plural, =0 {0 valores} one {# valor} other {# valores}}"
 msgstr "{certifiedCount, plural, =0 {0 valores} one {# valor} other {# valores}}"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "{changed, plural, =0 {Nenhum modelo mudou: já tinham sido decididos} one {# modelo aceito: já aparece no cadastro} other {# modelos aceitos: já aparecem no cadastro}}"
+msgstr "{changed, plural, =0 {Nenhum modelo mudou: já tinham sido decididos} one {# modelo aceito: já aparece no cadastro} other {# modelos aceitos: já aparecem no cadastro}}"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "{changed, plural, =0 {Nenhum modelo mudou: já tinham sido decididos} one {# modelo recusado} other {# modelos recusados}}"
+msgstr "{changed, plural, =0 {Nenhum modelo mudou: já tinham sido decididos} one {# modelo recusado} other {# modelos recusados}}"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
@@ -1410,6 +1426,10 @@ msgstr "{linkedCount}/{localCount} clientes vinculados."
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 msgstr "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{low} a {high}"
+msgstr "{low} a {high}"
+
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{maintenanceCount} em manutenção"
 msgstr "{maintenanceCount} em manutenção"
@@ -1484,6 +1504,10 @@ msgstr "{missingCount, plural, =0 {Faltam 0 campos obrigatórios} one {Falta # c
 #: apps/web/src/features/jobs/execute-page-helpers.ts
 msgid "{missingReadings, plural, =0 {preencha as 0 leituras obrigatórias que faltam.} one {preencha a leitura obrigatória que falta.} other {preencha as # leituras obrigatórias que faltam.}}"
 msgstr "{missingReadings, plural, =0 {preencha as 0 leituras obrigatórias que faltam.} one {preencha a leitura obrigatória que falta.} other {preencha as # leituras obrigatórias que faltam.}}"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "{models} modelos no cadastro"
+msgstr "{models} modelos no cadastro"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "{moreLabel} visões"
@@ -2053,6 +2077,14 @@ msgstr "{termDays, plural, =0 {prazo 0 dias} one {prazo # dia} other {prazo # di
 msgid "{text}: remover filtro"
 msgstr "{text}: remover filtro"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{times} e"
+msgstr "{times} e"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{times} e ({total})"
+msgstr "{times} e ({total})"
+
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "{title} · prévia"
 msgstr "{title} · prévia"
@@ -2060,6 +2092,14 @@ msgstr "{title} · prévia"
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "{title} · prévia calculada na bancada"
 msgstr "{title} · prévia calculada na bancada"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{title} (célula de carga)"
+msgstr "{title} (célula de carga)"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{title} (indicador)"
+msgstr "{title} (indicador)"
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "{title} autorizada"
@@ -2133,6 +2173,10 @@ msgstr "{trainingCount, plural, =0 {0 treinamentos vinculados} one {# treinament
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "{typed} de {KEY_LENGTH}"
 msgstr "{typed} de {KEY_LENGTH}"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "{typed} fica como modelo"
+msgstr "{typed} fica como modelo"
 
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "{typeLabel} · início {startedOn}"
@@ -2973,6 +3017,10 @@ msgstr "A partir da próxima execução, esse tipo de instrumento volta a usar o
 msgid "a partir de {fromText}"
 msgstr "a partir de {fromText}"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "a partir de {low}"
+msgstr "a partir de {low}"
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "a partir de {minText} {unit}"
 msgstr "a partir de {minText} {unit}"
@@ -3000,6 +3048,10 @@ msgstr "A pessoa recebe um link por email para entrar no laboratório com a fun�
 #: apps/web/src/features/printing/web-serial.ts
 msgid "A porta serial não está disponível para escrita."
 msgstr "A porta serial não está disponível para escrita."
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "A Portaria Inmetro 457/2021 pede a portaria do modelo na OS de instrumento sob controle legal. Placa apagada? Confira pelo fabricante e pelo modelo."
+msgstr "A Portaria Inmetro 457/2021 pede a portaria do modelo na OS de instrumento sob controle legal. Placa apagada? Confira pelo fabricante e pelo modelo."
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
@@ -3076,6 +3128,14 @@ msgstr "a sua assinatura"
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
 msgstr "A tabela não possui colunas definidas."
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "A última leitura ({when}) falhou e será tentada na próxima semana."
+msgstr "A última leitura ({when}) falhou e será tentada na próxima semana."
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "A última leitura ({when}) parou: o site do Inmetro recusou a consulta."
+msgstr "A última leitura ({when}) parou: o site do Inmetro recusou a consulta."
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "a unidade"
@@ -3526,6 +3586,14 @@ msgstr "Ação recomendada"
 msgid "Aceita apenas: {allowedIps}"
 msgstr "Aceita apenas: {allowedIps}"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "aceitar"
+msgstr "aceitar"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Aceitar"
+msgstr "Aceitar"
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Aceitar convite"
 msgstr "Aceitar convite"
@@ -3537,6 +3605,10 @@ msgstr "Aceitar convite para participar de uma organização"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Aceitar e reagendar"
 msgstr "Aceitar e reagendar"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Aceitar todos"
+msgstr "Aceitar todos"
 
 #: apps/web/src/features/dashboard/dashboard-access-states.tsx
 msgid "Acessar Portal do Cliente"
@@ -4764,9 +4836,18 @@ msgstr "Aprovação"
 msgid "Aprovação da qualidade"
 msgstr "Aprovação da qualidade"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "aprovação de modelo"
+msgstr "aprovação de modelo"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aprovação do cliente registrada"
 msgstr "Aprovação do cliente registrada"
+
+#: apps/web/src/features/assets/catalog-form.ts
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Aprovação do modelo"
+msgstr "Aprovação do modelo"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Aprovação no mês"
@@ -5225,6 +5306,10 @@ msgstr "as preferências de notificação"
 msgid "as regras de envio"
 msgstr "as regras de envio"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Às segundas, o sistema lê com calma a consulta pública de portarias de aprovação de modelo e guarda os modelos novos para conferência."
+msgstr "Às segundas, o sistema lê com calma a consulta pública de portarias de aprovação de modelo e guarda os modelos novos para conferência."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "as sessões desta conta"
 msgstr "as sessões desta conta"
@@ -5360,6 +5445,10 @@ msgstr "até {agreementEnd}"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "até {defaultValidUntil}"
 msgstr "até {defaultValidUntil}"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "até {high}"
+msgstr "até {high}"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "até {legalVerificationDate}"
@@ -6111,6 +6200,10 @@ msgstr "branding"
 msgid "Busca"
 msgstr "Busca"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Busca nas aprovações de modelo do Inmetro. Não achou? Use \"Outro\" e escreva abaixo."
+msgstr "Busca nas aprovações de modelo do Inmetro. Não achou? Use \"Outro\" e escreva abaixo."
+
 #: apps/web/src/features/search/availability.ts
 msgid "Busca offline: {searchedLabels} no dispositivo. Não pesquisáveis sem conexão: {missingLabels}."
 msgstr "Busca offline: {searchedLabels} no dispositivo. Não pesquisáveis sem conexão: {missingLabels}."
@@ -6118,6 +6211,10 @@ msgstr "Busca offline: {searchedLabels} no dispositivo. Não pesquisáveis sem c
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Buscando instrumentos…"
 msgstr "Buscando instrumentos…"
+
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Buscando no catálogo…"
+msgstr "Buscando no catálogo…"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Buscando os dados do CNPJ."
@@ -7234,6 +7331,14 @@ msgstr "Características do instrumento"
 msgid "Carga da equipe"
 msgstr "Carga da equipe"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Carga máxima (Max)"
+msgstr "Carga máxima (Max)"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Carga mínima (Min)"
+msgstr "Carga mínima (Min)"
+
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
 msgstr "Carga por técnico"
@@ -7493,6 +7598,10 @@ msgstr "Carteira de certificados ICP"
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Cartões"
 msgstr "Cartões"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "catálogo"
+msgstr "catálogo"
 
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
@@ -8010,6 +8119,10 @@ msgstr "Classe"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Classe {profileClass}"
 msgstr "Classe {profileClass}"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Classe de exatidão"
+msgstr "Classe de exatidão"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
@@ -9143,6 +9256,10 @@ msgstr "Confere"
 msgid "Confere o cálculo do motor — não o processo de medição do seu laboratório."
 msgstr "Confere o cálculo do motor — não o processo de medição do seu laboratório."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "conferência"
+msgstr "conferência"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Conferência, acessórios devolvidos ou observações do cliente."
 msgstr "Conferência, acessórios devolvidos ou observações do cliente."
@@ -9278,6 +9395,14 @@ msgstr "Configure uma impressora térmica para imprimir etiquetas."
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Confira antes de salvar"
 msgstr "Confira antes de salvar"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Confira marca, modelo e portaria antes de aceitar: o que for aceito passa a ser sugerido a todos no cadastro de instrumentos. Recusado, não volta a ser proposto."
+msgstr "Confira marca, modelo e portaria antes de aceitar: o que for aceito passa a ser sugerido a todos no cadastro de instrumentos. Recusado, não volta a ser proposto."
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Confira na placa"
+msgstr "Confira na placa"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Confirmação"
@@ -9441,6 +9566,10 @@ msgstr "Consulta"
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta de contas a pagar concluída"
 msgstr "Consulta de contas a pagar concluída"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Consulta de legislação, classe PAM"
+msgstr "Consulta de legislação, classe PAM"
 
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta de pagamentos concluída"
@@ -10051,6 +10180,7 @@ msgstr "Corrige um problema que já ocorreu."
 msgid "corrigir"
 msgstr "corrigir"
 
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Corrigir"
@@ -11310,6 +11440,14 @@ msgstr "desde {from}"
 msgid "Desfazer"
 msgstr "Desfazer"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Desligada"
+msgstr "Desligada"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Desligada nesta instalação. O catálogo usa a carga inicial que vem com o sistema."
+msgstr "Desligada nesta instalação. O catálogo usa a carga inicial que vem com o sistema."
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
 msgstr "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
@@ -11351,6 +11489,7 @@ msgstr "Destinação"
 msgid "Destinatário"
 msgstr "Destinatário"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Desvincular"
@@ -11851,6 +11990,14 @@ msgstr "Divergências de integração"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Divergências pendentes"
 msgstr "Divergências pendentes"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Divisão de verificação (e)"
+msgstr "Divisão de verificação (e)"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Divisão real (d)"
+msgstr "Divisão real (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -12574,6 +12721,10 @@ msgstr "Em serviço"
 msgid "em tendência"
 msgstr "em tendência"
 
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Em uso"
+msgstr "Em uso"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Em uso pelo cliente."
 msgstr "Em uso pelo cliente."
@@ -12581,6 +12732,10 @@ msgstr "Em uso pelo cliente."
 #: apps/web/src/features/review/review-model.ts
 msgid "Em verificação"
 msgstr "Em verificação"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Em vigor"
+msgstr "Em vigor"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
@@ -15249,6 +15404,23 @@ msgstr "Fabricante"
 msgid "Fabricante / modelo"
 msgstr "Fabricante / modelo"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Fabricante e modelo"
+msgstr "Fabricante e modelo"
+
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Fabricante e modelo vieram do catálogo; o texto abaixo continua editável."
+msgstr "Fabricante e modelo vieram do catálogo; o texto abaixo continua editável."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "fabricantes"
+msgstr "fabricantes"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Fabricantes e modelos"
+msgstr "Fabricantes e modelos"
+
 #: apps/web/src/features/passkeys/components/passkey-nudge-banner.tsx
 msgid "Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail."
 msgstr "Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail."
@@ -15276,6 +15448,10 @@ msgstr "Faixa ±2σ"
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "Faixa 1…"
 msgstr "Faixa 1…"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Faixa de temperatura"
+msgstr "Faixa de temperatura"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Faixas aceitáveis de temperatura, umidade e pressão na hora de calibrar. Fora da faixa, a execução sinaliza."
@@ -15803,6 +15979,10 @@ msgstr "Faltam leituras ou resultados calculados."
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 msgid "Faltando"
 msgstr "Faltando"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Família"
+msgstr "Família"
 
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Fase no certificado"
@@ -16999,6 +17179,10 @@ msgstr "Idioma: {name}"
 msgid "Igual"
 msgstr "Igual"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "igual a e"
+msgstr "igual a e"
+
 #: apps/web/src/features/settings/appearance-page.tsx
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Igual ao sistema"
@@ -17250,6 +17434,10 @@ msgstr "Indicação"
 msgid "Indicação média"
 msgstr "Indicação média"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Indicador"
+msgstr "Indicador"
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Indicador de excentricidade"
 msgstr "Indicador de excentricidade"
@@ -17317,6 +17505,10 @@ msgstr "Informação"
 #: apps/web/src/features/customers/info-page.tsx
 msgid "Informações do cliente"
 msgstr "Informações do cliente"
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Informar a portaria"
+msgstr "Informar a portaria"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Informar códigos"
@@ -18214,6 +18406,11 @@ msgstr "Leitura registrada"
 msgid "Leitura removida"
 msgstr "Leitura removida"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Leitura semanal do Inmetro"
+msgstr "Leitura semanal do Inmetro"
+
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
 #: apps/web/src/features/jobs/components/execute-measurement-card.tsx
@@ -18339,6 +18536,14 @@ msgstr "LIC"
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "LIC (limite inferior)"
 msgstr "LIC (limite inferior)"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Ligada"
+msgstr "Ligada"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Ligada; ainda não rodou."
+msgstr "Ligada; ainda não rodou."
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Limite a partir da instalação"
@@ -18798,6 +19003,10 @@ msgstr "Marca de selagem (metrologia legal) rompida na entrada para abrir o inst
 msgid "Marca de selagem retirada"
 msgstr "Marca de selagem retirada"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Marca e modelo da placa, ou a portaria…"
+msgstr "Marca e modelo da placa, ou a portaria…"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca física"
 msgstr "Marca física"
@@ -18805,6 +19014,10 @@ msgstr "Marca física"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca física aposta na via do laboratório"
 msgstr "Marca física aposta na via do laboratório"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Marca parecida com a digitada"
+msgstr "Marca parecida com a digitada"
 
 #: apps/web/src/features/standards/list-page.tsx
 msgid "Marcar {pendingName} como fora de tolerância?"
@@ -18837,6 +19050,10 @@ msgstr "Marcar resolvido"
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "Marcar todas como lidas"
 msgstr "Marcar todas como lidas"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "marcas"
+msgstr "marcas"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -19278,6 +19495,10 @@ msgstr "Modelo GUM"
 msgid "Modelo GUM (motor)"
 msgstr "Modelo GUM (motor)"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "modelos"
+msgstr "modelos"
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Modelos com tokens entre chaves. O exemplo acima mostra o resultado."
 msgstr "Modelos com tokens entre chaves. O exemplo acima mostra o resultado."
@@ -19297,6 +19518,11 @@ msgstr "Modelos explícitos de mensurando, fontes de incerteza, fator de abrang�
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Modelos GUM"
 msgstr "Modelos GUM"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Modelos para conferir"
+msgstr "Modelos para conferir"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Modo"
@@ -19821,9 +20047,17 @@ msgstr "Nada na sua bancada"
 msgid "Nada nesta etapa"
 msgstr "Nada nesta etapa"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Nada no catálogo com esse nome"
+msgstr "Nada no catálogo com esse nome"
+
 #: apps/web/src/lib/clipboard-table.ts
 msgid "Nada para colar."
 msgstr "Nada para colar."
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Nada para conferir"
+msgstr "Nada para conferir"
 
 #: apps/web/src/features/review/review-page.tsx
 msgid "Nada para você decidir aqui"
@@ -19956,6 +20190,10 @@ msgstr "Não conformidades sem disposição"
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Não conformidades, ações corretivas, ensaios de proficiência e cartas de controle."
 msgstr "Não conformidades, ações corretivas, ensaios de proficiência e cartas de controle."
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Não consta"
+msgstr "Não consta"
 
 #: apps/web/src/features/materials/components/columns.tsx
 msgid "Não controla"
@@ -22498,6 +22736,10 @@ msgstr "Número da NC, calibração, reclamação ou auditoria que originou esta
 msgid "Número de acreditação"
 msgstr "Número de acreditação"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Número de divisões (n)"
+msgstr "Número de divisões (n)"
+
 #: apps/web/src/features/assets/forms.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -22590,6 +22832,22 @@ msgstr "O cache local ainda não foi baixado. Sincronize ao menos uma vez com co
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O cache local ainda não tem bootstrap completo para fallback offline."
 msgstr "O cache local ainda não tem bootstrap completo para fallback offline."
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "o catálogo de fabricantes e modelos"
+msgstr "o catálogo de fabricantes e modelos"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "O catálogo de marcas e modelos das portarias do Inmetro"
+msgstr "O catálogo de marcas e modelos das portarias do Inmetro"
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
+msgstr "O catálogo é o mesmo para todos os laboratórios desta instalação; quem confere é o laboratório que a administra."
+
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
+msgstr "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
@@ -24413,6 +24671,10 @@ msgstr "Outro motivo"
 msgid "Outro organismo"
 msgstr "Outro organismo"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
+msgid "Outro: preencher fabricante e modelo à mão"
+msgstr "Outro: preencher fabricante e modelo à mão"
+
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
 msgstr "Outros status"
@@ -24905,6 +25167,10 @@ msgstr "parcelas em aberto a vencer"
 msgid "Parcelas em aberto e projeção, pela data de vencimento."
 msgstr "Parcelas em aberto e projeção, pela data de vencimento."
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Parecido com o digitado"
+msgstr "Parecido com o digitado"
+
 #: apps/web/src/features/methods/list-page.tsx
 msgid "Parta de um modelo do catálogo, já com fórmulas, fontes e orçamento de incerteza, ou monte um método do zero."
 msgstr "Parta de um modelo do catálogo, já com fórmulas, fontes e orçamento de incerteza, ou monte um método do zero."
@@ -24990,7 +25256,9 @@ msgstr "Patrimônio"
 msgid "Payload bruto · {title}"
 msgstr "Payload bruto · {title}"
 
+#: apps/web/src/features/assets/components/instrument-model-picker.tsx
 #: apps/web/src/features/customers/certificates-page.tsx
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "PDF"
 msgstr "PDF"
 
@@ -25091,6 +25359,10 @@ msgstr "Pedidos de calibração dos clientes, pelo portal, telefone ou e-mail, p
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Pedidos de calibração enviados pelo cliente, com a situação da análise."
 msgstr "Pedidos de calibração enviados pelo cliente, com a situação da análise."
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Pela portaria digitada"
+msgstr "Pela portaria digitada"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
@@ -25770,6 +26042,10 @@ msgstr "prazo do cliente era {date}, {remainingText}"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Prazo do serviço"
 msgstr "Prazo do serviço"
+
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Prazo expirado"
+msgstr "Prazo expirado"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/components/request-peek.tsx
@@ -26595,6 +26871,10 @@ msgstr "Qualquer prazo"
 msgid "Quando a data de uma visita de calibração in loco muda"
 msgstr "Quando a data de uma visita de calibração in loco muda"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Quando a leitura semanal trouxer modelos novos, eles aparecem aqui."
+msgstr "Quando a leitura semanal trouxer modelos novos, eles aparecem aqui."
+
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Quando foi detectada e a que trabalho se refere."
 msgstr "Quando foi detectada e a que trabalho se refere."
@@ -27191,9 +27471,14 @@ msgstr "Recusado pelo cliente"
 msgid "Recusado pelo cliente."
 msgstr "Recusado pelo cliente."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "recusar"
+msgstr "recusar"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/requests/detail-page.tsx
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Recusar"
 msgstr "Recusar"
@@ -28786,6 +29071,11 @@ msgstr "Revisões"
 msgid "Revisões do método"
 msgstr "Revisões do método"
 
+#: apps/web/src/features/assets/catalog-form.ts
+msgid "Revista"
+msgstr "Revista"
+
+#: apps/web/src/features/assets/catalog-form.ts
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Revogada"
 msgstr "Revogada"
@@ -29879,6 +30169,10 @@ msgstr "Sem política, o cliente acessa o certificado assim que ele é aprovado:
 msgid "Sem pontos com tolerância"
 msgstr "Sem pontos com tolerância"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Sem portaria ligada"
+msgstr "Sem portaria ligada"
+
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/dashboard/home-insights.ts
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
@@ -30695,6 +30989,10 @@ msgstr "Só com a chave, a nota fica guardada e aparece no portal do cliente dep
 msgid "Só instrumentos ativos deste cliente."
 msgstr "Só instrumentos ativos deste cliente."
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Só leitura"
+msgstr "Só leitura"
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Só local"
 msgstr "Só local"
@@ -31210,6 +31508,10 @@ msgstr "Sucata"
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Sugerir composição"
 msgstr "Sugerir composição"
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Sugestões da aprovação do modelo"
+msgstr "Sugestões da aprovação do modelo"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Sugestões para laboratórios de calibração"
@@ -32256,6 +32558,10 @@ msgstr "última execução falhou"
 msgid "Última execução: {lastRun}"
 msgstr "Última execução: {lastRun}"
 
+#: apps/web/src/features/settings/instrument-catalog-page.tsx
+msgid "Última leitura em {when}: {acts} atos novos, {models} modelos para conferir."
+msgstr "Última leitura em {when}: {acts} atos novos, {models} modelos para conferir."
+
 #: apps/web/src/features/jobs/board/job-board-card.tsx
 msgid "Última mudança {age}"
 msgstr "Última mudança {age}"
@@ -32711,10 +33017,17 @@ msgstr "Usada no veredito como encontrado e no alerta de fora de tolerância ao 
 msgid "Usando cache local"
 msgstr "Usando cache local"
 
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Usar"
 msgstr "Usar"
+
+#. placeholder {0}: suggestion.label
+#. placeholder {1}: suggestion.text
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Usar {0}: {1}"
+msgstr "Usar {0}: {1}"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Usar {subdomainSuggestion}"
@@ -33172,6 +33485,10 @@ msgstr "Valores certificados"
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Valores certificados de massa"
 msgstr "Valores certificados de massa"
+
+#: apps/web/src/features/assets/components/catalog-suggestions.tsx
+msgid "Valores da portaria, não da placa: confira e use um a um. Uma faixa vale para a família inteira e não vira número."
+msgstr "Valores da portaria, não da placa: confira e use um a um. Uma faixa vale para a família inteira e não vira número."
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "Valores de referência usados ao montar orçamentos e ordens de serviço."

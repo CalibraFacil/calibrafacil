@@ -151,10 +151,12 @@ export function InstrumentCatalogSettingsPage() {
       toast.success(
         input.decision === 'accepted'
           ? plural(changed, {
+              0: 'Nenhum modelo mudou: já tinham sido decididos',
               one: '# modelo aceito: já aparece no cadastro',
               other: '# modelos aceitos: já aparecem no cadastro',
             })
           : plural(changed, {
+              0: 'Nenhum modelo mudou: já tinham sido decididos',
               one: '# modelo recusado',
               other: '# modelos recusados',
             }),
