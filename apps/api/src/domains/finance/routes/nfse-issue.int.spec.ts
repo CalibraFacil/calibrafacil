@@ -651,7 +651,7 @@ describe("a competence date from 2027-01-01", () => {
         competenceDate: "2026-12-31",
       },
     });
-    expect(december.status).toBe(200);
+    expect(december.status).toBe(201);
   });
 
   it("REQ-NFSE-IBSCBS-GUARD: a draft whose competence reached 2027 is not signed, and no number is spent", async () => {
