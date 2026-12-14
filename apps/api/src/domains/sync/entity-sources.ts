@@ -27,6 +27,7 @@ import {
   type SyncEntity,
 } from "@calibra-facil/contracts/sync-entities";
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { listIdentifiersByOwner } from "../../lib/party-identifiers";
 import { buildUnitScopeCondition } from "../../lib/units";
 import type { MemberData } from "../../middleware/permission";
 import { attachReferenceStandardCertificateDocuments } from "./standard-documents";
@@ -167,6 +168,7 @@ const customerSource = define({
     publicId: customer.publicId,
     name: customer.name,
     taxId: customer.taxId,
+    country: customer.country,
     email: customer.email,
     phone: customer.phone,
     address: customer.address,
@@ -176,7 +178,23 @@ const customerSource = define({
   id: customer.id,
   unit: null,
   deletedAt: null,
+  enrich: attachCustomerIdentifiers,
 });
+
+async function attachCustomerIdentifiers(
+  o: OrgDb,
+  rows: Array<Record<string, unknown>>,
+) {
+  const ids = rows.flatMap((row) =>
+    typeof row.id === "number" ? [row.id] : [],
+  );
+  const byCustomer = await listIdentifiersByOwner(o, "customer", ids);
+  return rows.map((row) => ({
+    ...row,
+    identifiers:
+      typeof row.id === "number" ? (byCustomer.get(row.id) ?? []) : [],
+  }));
+}
 
 const assetSource = define({
   entityType: "asset",
