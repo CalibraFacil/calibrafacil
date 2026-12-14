@@ -3,9 +3,9 @@ import { systemDb as ownerDb } from "@calibra-facil/db";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-const journalSchema = z.object({
-  entries: z.array(z.object({ tag: z.string() })),
-});
+const journalEntrySchema = z.object({ tag: z.string(), when: z.number() });
+const journalSchema = z.object({ entries: z.array(journalEntrySchema) });
+type JournalEntry = z.infer<typeof journalEntrySchema>;
 
 const countsSchema = z.object({
   people: z.coerce.number(),
@@ -28,19 +28,66 @@ const MIGRATIONS = new URL(
   import.meta.url,
 );
 
-export function portalIdentityMigrationStatements(): string[] {
-  const journal = journalSchema.parse(
+function readJournal(): JournalEntry[] {
+  return journalSchema.parse(
     JSON.parse(readFileSync(new URL("meta/_journal.json", MIGRATIONS), "utf8")),
-  );
-  const entry = journal.entries.find((candidate) =>
-    candidate.tag.endsWith("_portal_identity"),
-  );
-  if (!entry)
-    throw new Error("The portal identity migration is not in the journal.");
+  ).entries;
+}
+
+function statementsOf(entry: JournalEntry): string[] {
   return readFileSync(new URL(`${entry.tag}.sql`, MIGRATIONS), "utf8")
     .split("--> statement-breakpoint")
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
+}
+
+function portalIdentityEntry(entries: readonly JournalEntry[]): JournalEntry {
+  const entry = entries.find((candidate) =>
+    candidate.tag.endsWith("_portal_identity"),
+  );
+  if (!entry)
+    throw new Error("The portal identity migration is not in the journal.");
+  return entry;
+}
+
+export function portalIdentityMigrationStatements(): string[] {
+  return statementsOf(portalIdentityEntry(readJournal()));
+}
+
+export function migrationsToDryRun(
+  entries: readonly JournalEntry[],
+  lastAppliedWhen: number | null,
+): JournalEntry[] {
+  const target = portalIdentityEntry(entries);
+  if (lastAppliedWhen === null) return [target];
+  if (target.when <= lastAppliedWhen) return [];
+  return entries.filter(
+    (entry) => entry.when > lastAppliedWhen && entry.when <= target.when,
+  );
+}
+
+async function lastAppliedMigrationWhen(): Promise<number | null> {
+  const [presence] = rowsOf(
+    await ownerDb.execute(
+      sql.raw(
+        `SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS "present"`,
+      ),
+    ),
+  );
+  if (!z.object({ present: z.literal(true) }).safeParse(presence).success) {
+    return null;
+  }
+  const [latest] = rowsOf(
+    await ownerDb.execute(
+      sql.raw(
+        `SELECT max("created_at") AS "when" FROM "drizzle"."__drizzle_migrations"`,
+      ),
+    ),
+  );
+  const parsed = z
+    .object({ when: z.coerce.number().nullable() })
+    .safeParse(latest);
+  return parsed.success ? parsed.data.when : null;
 }
 
 function rowsOf(result: unknown): unknown[] {
@@ -53,6 +100,7 @@ function rowsOf(result: unknown): unknown[] {
 }
 
 export type PortalIdentityReport = {
+  migrations: string[];
   before: z.infer<typeof countsSchema>;
   after: z.infer<typeof afterSchema>;
   error: string | null;
@@ -65,7 +113,27 @@ class DryRunRollback extends Error {
 }
 
 export async function portalIdentityDryRun(): Promise<PortalIdentityReport> {
-  const statements = portalIdentityMigrationStatements();
+  const migrations = migrationsToDryRun(
+    readJournal(),
+    await lastAppliedMigrationWhen(),
+  );
+  if (migrations.length === 0) {
+    return {
+      migrations: [],
+      before: { people: 0, memberships: 0, invitations: 0, notifications: 0 },
+      after: {
+        portal_users: 0,
+        mirror_actors: 0,
+        accesses: 0,
+        invitations: 0,
+        notifications_left: 0,
+        shared_people: 0,
+      },
+      error: "The portal identity migration is already applied.",
+    };
+  }
+  const statements = migrations.flatMap(statementsOf);
+  const tags = migrations.map((entry) => entry.tag);
   try {
     await ownerDb.transaction(async (tx) => {
       let before: PortalIdentityReport["before"] = {
@@ -117,7 +185,7 @@ export async function portalIdentityDryRun(): Promise<PortalIdentityReport> {
               ),
             )[0],
           );
-      throw new DryRunRollback({ before, after, error });
+      throw new DryRunRollback({ migrations: tags, before, after, error });
     });
   } catch (outcome) {
     if (outcome instanceof DryRunRollback) return outcome.report;
