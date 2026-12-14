@@ -1,3 +1,4 @@
+import { fixturePublicId } from "../public-id.fixtures";
 import type {
   CustomerDetail,
   CustomerRecord,
@@ -8,7 +9,8 @@ export function buildCustomerRecord(
   overrides: Partial<CustomerRecord> = {},
 ): CustomerRecord {
   return {
-    id: 1,
+    id: overrides.id ?? 1,
+    publicId: fixturePublicId(overrides.id ?? 1),
     name: "Metalúrgica Alfa Ltda",
     tradeName: "Alfa",
     taxId: "12.345.678/0001-90",

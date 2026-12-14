@@ -72,9 +72,11 @@ mount(
       const rows = await o
         .select({
           id: service.id,
+          publicId: service.publicId,
           name: service.name,
           description: service.description,
           methodId: service.methodId,
+          methodPublicId: calibrationMethod.publicId,
           methodName: calibrationMethod.name,
           methodVersion: calibrationMethod.version,
           methodStatus: calibrationMethod.status,
@@ -122,6 +124,7 @@ servicesRouter.get(
       const [found] = await o
         .select({
           id: service.id,
+          publicId: service.publicId,
           label: service.name,
         })
         .from(service)
@@ -152,9 +155,11 @@ mount(servicesRouter, PREFIX, serviceEndpoints.get, async (c, { params }) => {
     const [found] = await o
       .select({
         id: service.id,
+        publicId: service.publicId,
         name: service.name,
         description: service.description,
         methodId: service.methodId,
+        methodPublicId: calibrationMethod.publicId,
         methodName: calibrationMethod.name,
         methodVersion: calibrationMethod.version,
         methodStatus: calibrationMethod.status,

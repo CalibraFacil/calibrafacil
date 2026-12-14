@@ -11,6 +11,7 @@ import { endpoint, type EndpointGroup } from "./define";
 
 const serviceRowSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   description: nullableString,
   methodId: nullableNumber,
@@ -24,6 +25,7 @@ const serviceRowSchema = z.object({
 });
 
 const serviceSchema = serviceRowSchema.extend({
+  methodPublicId: nullableString,
   methodName: nullableString,
   methodVersion: nullableNumber,
   methodStatus: nullableString,

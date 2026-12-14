@@ -19,6 +19,7 @@ import { orgDb } from "../../../lib/org-db";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { loadJobFinancialContexts } from "../../finance";
+import { loadJobRecordPublicIds } from "../job-record-public-ids";
 import type { IntegrationsEnv } from "../../finance";
 import {
   calibrationJob,
@@ -139,6 +140,8 @@ import { requireFreshSession } from "../../../middleware/fresh-session";
 import { reportServerError } from "../../../lib/observability";
 const approverUser = alias(user, "approverUser");
 const rejectorUser = alias(user, "rejectorUser");
+const supersedesJob = alias(calibrationJob, "supersedesJob");
+const supersededByJob = alias(calibrationJob, "supersededByJob");
 
 function statusConflictFor(jobId: number, organizationId: string) {
   return orgDb(organizationId).transaction((o) => jobStatusConflict(jobId, o));
@@ -261,6 +264,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
     const jobs = await o
       .select({
         id: calibrationJob.id,
+        publicId: calibrationJob.publicId,
         jobId: calibrationJob.jobId,
         certificateName: calibrationJob.certificateName,
         status: calibrationJob.status,
@@ -270,8 +274,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
         updatedAt: calibrationJob.updatedAt,
         approvedAt: calibrationJob.approvedAt,
         customerId: calibrationJob.customerId,
+        customerPublicId: customer.publicId,
         customerName: customer.name,
         assetId: calibrationJob.assetId,
+        assetPublicId: asset.publicId,
         assetName: asset.name,
         assetTag: asset.tag,
         serviceId: calibrationJob.serviceId,
@@ -281,8 +287,8 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
         methodSnapshot: calibrationJob.methodSnapshot,
       })
       .from(calibrationJob)
-      .leftJoin(customer, eq(calibrationJob.customerId, customer.id))
-      .leftJoin(asset, eq(calibrationJob.assetId, asset.id))
+      .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
+      .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
       .leftJoin(service, eq(calibrationJob.serviceId, service.id))
       .leftJoin(user, eq(calibrationJob.technicianId, user.id))
       .where(whereCondition)
@@ -336,6 +342,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
       const [job] = await o
         .select({
           id: calibrationJob.id,
+          publicId: calibrationJob.publicId,
           jobId: calibrationJob.jobId,
           certificateName: calibrationJob.certificateName,
           certificateNumberingSnapshot:
@@ -373,11 +380,14 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           rejectedAt: calibrationJob.rejectedAt,
           rejectionReason: calibrationJob.rejectionReason,
           supersedesId: calibrationJob.supersedesId,
+          supersedesPublicId: supersedesJob.publicId,
           supersededById: calibrationJob.supersededById,
+          supersededByPublicId: supersededByJob.publicId,
           amendmentNumber: calibrationJob.amendmentNumber,
           amendmentReason: calibrationJob.amendmentReason,
           supersededAt: calibrationJob.supersededAt,
           customerId: calibrationJob.customerId,
+          customerPublicId: customer.publicId,
           customerName: customer.name,
           customerTaxId: customer.taxId,
           customerAddress: customer.address,
@@ -390,6 +400,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           labState: organization.state,
           labCep: organization.cep,
           assetId: calibrationJob.assetId,
+          assetPublicId: asset.publicId,
           assetName: asset.name,
           assetTag: asset.tag,
           assetTypeId: asset.assetTypeId,
@@ -417,12 +428,20 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           labCertificateLanguage: organization.certificateLanguage,
         })
         .from(calibrationJob)
-        .leftJoin(customer, eq(calibrationJob.customerId, customer.id))
+        .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
         .leftJoin(
           organization,
           eq(calibrationJob.organizationId, organization.id),
         )
-        .leftJoin(asset, eq(calibrationJob.assetId, asset.id))
+        .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
+        .leftJoin(
+          supersedesJob,
+          eq(calibrationJob.supersedesId, supersedesJob.id),
+        )
+        .leftJoin(
+          supersededByJob,
+          eq(calibrationJob.supersededById, supersededByJob.id),
+        )
         .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
         .leftJoin(service, eq(calibrationJob.serviceId, service.id))
         .leftJoin(user, eq(calibrationJob.technicianId, user.id))
@@ -449,6 +468,11 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
       );
       const certificateLifecycle =
         (await loadCertificateLifecycles(o, [job])).get(job.id) ?? null;
+      const recordPublicIds = await loadJobRecordPublicIds(
+        o,
+        memberData.organizationId,
+        job,
+      );
       const [amendmentInProgress] =
         job.status === "APPROVED"
           ? await o
@@ -498,6 +522,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           : null;
       return {
         job,
+        recordPublicIds,
         financialContextMap,
         certificateLifecycle,
         amendmentInProgress: amendmentInProgress ?? null,
@@ -511,6 +536,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   }
   const {
     job: loadedJob,
+    recordPublicIds,
     financialContextMap,
     certificateLifecycle,
     amendmentInProgress,
@@ -551,6 +577,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   const timeZone = memberTimeZone(memberData);
   const result = {
     ...job,
+    ...recordPublicIds,
     assetSnapshot: derivedAssetSnapshot,
     accreditationSeal: frozenSealOf(frozenSeal, frozenAccreditationBodyCode),
     scopeAssessment: scopeAssessment
@@ -1016,6 +1043,7 @@ mount(
       },
       amendedJob: {
         id: amendedJob.id,
+        publicId: amendedJob.publicId,
         jobId: amendedJob.jobId,
         status: "DRAFT" as const,
         amendmentNumber,

@@ -13,6 +13,7 @@ import { endpoint, type EndpointGroup } from "./define";
 
 const methodSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   description: nullableString,
   version: z.number(),
@@ -54,6 +55,7 @@ export type MethodDetail = z.infer<typeof methodDetailSchema>;
 
 const storedMethodSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   name: z.string(),
   description: nullableString,
   version: z.number(),

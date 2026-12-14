@@ -1,3 +1,4 @@
+import { fixturePublicId } from "./public-id.fixtures";
 import type {
   JobAmendResponse,
   JobCreateResponse,
@@ -75,6 +76,7 @@ const method = {
 export function buildJobRow(overrides: Partial<JobRow> = {}): JobRow {
   return {
     id: 7,
+    publicId: fixturePublicId(7),
     jobId: "CAL-0007",
     certificateName: "CAL-0007",
     certificateNumberingSnapshot: null,
@@ -153,6 +155,7 @@ export function buildJobMutationResponse(
 export function buildJobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
   return {
     id: 7,
+    publicId: fixturePublicId(7),
     jobId: "CAL-0007",
     certificateName: "CAL-0007",
     certificateNumberingSnapshot: null,
@@ -229,11 +232,14 @@ export function buildJobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
     rejectedAt: null,
     rejectionReason: null,
     supersedesId: null,
+    supersedesPublicId: null,
     supersededById: null,
+    supersededByPublicId: null,
     amendmentNumber: null,
     amendmentReason: null,
     supersededAt: null,
     customerId: 4,
+    customerPublicId: fixturePublicId(4),
     customerName: "Cliente Exemplo",
     customerTaxId: "12345678000190",
     customerAddress: { city: "São Paulo", state: "SP" },
@@ -246,6 +252,7 @@ export function buildJobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
     labState: null,
     labCep: null,
     assetId: 5,
+    assetPublicId: fixturePublicId(5),
     assetName: "Balança analítica",
     assetTag: "BAL-01",
     assetTypeId: 2,
@@ -281,6 +288,7 @@ export function buildJobsList(): JobsListResponse {
     data: [
       {
         id: 7,
+        publicId: fixturePublicId(7),
         jobId: "CAL-0007",
         certificateName: "CAL-0007",
         status: "IN_PROGRESS",
@@ -290,8 +298,10 @@ export function buildJobsList(): JobsListResponse {
         updatedAt: "2026-05-19T10:00:00.000Z",
         approvedAt: null,
         customerId: 4,
+        customerPublicId: fixturePublicId(4),
         customerName: "Cliente Exemplo",
         assetId: 5,
+        assetPublicId: fixturePublicId(5),
         assetName: "Balança analítica",
         assetTag: "BAL-01",
         serviceId: 6,
@@ -316,6 +326,7 @@ export function buildJobAmendResponse(): JobAmendResponse {
     originalJob: { id: 7, jobId: "CAL-0007", status: "APPROVED" },
     amendedJob: {
       id: 8,
+      publicId: fixturePublicId(8),
       jobId: "CAL-0007-R1",
       status: "DRAFT",
       amendmentNumber: 1,

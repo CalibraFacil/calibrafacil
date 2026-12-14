@@ -207,6 +207,7 @@ export type BillingDocumentListItem = z.infer<typeof documentListItemSchema>;
 
 const eligibleJobSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   jobId: z.string(),
   customerId: z.number(),
   customerName: z.string(),

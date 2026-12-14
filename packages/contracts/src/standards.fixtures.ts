@@ -1,3 +1,4 @@
+import { fixturePublicId } from "./public-id.fixtures";
 import type {
   DeleteEnvironmentalLimitResponse,
   EffectiveEnvironmentalLimitsResponse,
@@ -38,7 +39,8 @@ export function buildStandardRecord(
   overrides: Partial<StandardRecord> = {},
 ): StandardRecord {
   return {
-    id: 1,
+    id: overrides.id ?? 1,
+    publicId: fixturePublicId(overrides.id ?? 1),
     name: "Massa padrão",
     kind: "generic_scalar",
     type: "Peso",

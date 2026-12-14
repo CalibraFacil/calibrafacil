@@ -68,6 +68,7 @@ async function getRequestItems(
       requestId: calibrationRequestItem.requestId,
       id: calibrationRequestItem.id,
       assetId: asset.id,
+      assetPublicId: asset.publicId,
       assetName: asset.name,
       assetTag: asset.tag,
       assetSerialNumber: asset.serialNumber,

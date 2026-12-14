@@ -118,6 +118,7 @@ mount(customerGroupsRouter, PREFIX, customerGroupEndpoints.list, async (c) => {
     o
       .select({
         id: customerGroup.id,
+        publicId: customerGroup.publicId,
         name: customerGroup.name,
         authOrganizationId: customerGroup.authOrganizationId,
         createdAt: customerGroup.createdAt,
@@ -145,6 +146,7 @@ mount(
       const [group] = await o
         .select({
           id: customerGroup.id,
+          publicId: customerGroup.publicId,
           name: customerGroup.name,
           authOrganizationId: customerGroup.authOrganizationId,
           createdAt: customerGroup.createdAt,
@@ -165,6 +167,7 @@ mount(
       const branchRows = await o
         .select({
           id: customer.id,
+          publicId: customer.publicId,
           name: customer.name,
           taxId: customer.taxId,
         })

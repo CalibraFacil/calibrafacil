@@ -341,6 +341,7 @@ mount(
           assetTag: asset.tag,
           assetName: asset.name,
           jobId: assetOotEvent.jobId,
+          jobPublicId: calibrationJob.publicId,
           jobIdentifier: calibrationJob.jobId,
           assessmentDecision: assetOotImpactAssessment.decision,
           assessmentCreatedAt: assetOotImpactAssessment.createdAt,
