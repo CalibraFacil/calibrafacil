@@ -287,6 +287,14 @@ export function useStandardRecallData(id: string) {
   return useQuery(standardRecallQueryOptions(id))
 }
 
+export function useStandardUsageData(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: standardKeys.usage(id),
+    queryFn: () => calibraApi.standards.getUsage({ params: { id } }),
+    enabled,
+  })
+}
+
 export function useImpactedCertificatesData(
   id: string,
   {

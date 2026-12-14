@@ -60,6 +60,20 @@ vi.mock('@/features/standards/queries', () => ({
     },
   }),
   useStandardRecallData: () => ({ data: { data: state.recall } }),
+  useStandardUsageData: () => ({
+    data: { data: { inUse: [], inUseTotal: 0, issuedCount: 0 } },
+  }),
+}))
+vi.mock('@/components/record/use-record-comments', () => ({
+  useRecordComments: () => ({
+    available: true,
+    unavailableMessage: null,
+    comments: [],
+    isLoading: false,
+    error: null,
+    pending: false,
+    publish: vi.fn(),
+  }),
 }))
 
 vi.mock('@/features/standards/components/standard-recall-panel', () => ({
@@ -70,7 +84,10 @@ vi.mock('@/features/standards/components/standard-recall-panel', () => ({
 }))
 vi.mock(
   '@/features/standards/components/standard-certificate-document-panel',
-  () => ({ StandardCertificateDocumentPanel: () => null }),
+  () => ({
+    StandardCertificateDocumentPanel: () => null,
+    StandardCertificateDocumentRow: () => null,
+  }),
 )
 vi.mock('@/features/spc/components/standard-spc-panel', () => ({
   StandardSpcPanel: () => null,
@@ -130,12 +147,21 @@ describe('standard record page', () => {
   it('names the standard in one title line, the certificate facts once in the properties', () => {
     renderPage('ACTIVE')
 
-    const header = screen.getByRole('region', { name: 'Dados do padrão' })
+    const header = document.querySelector<HTMLElement>(
+      '[data-slot="page-header"]',
+    )
+    if (!header) throw new Error('no record title')
     expect(
       within(header).getByRole('heading', { name: 'Massa padrão 1 kg' }),
     ).toBeTruthy()
-    expect(within(header).getByText('Ativo')).toBeTruthy()
-    expect(within(header).getByText('SN-0042')).toBeTruthy()
+    expect(
+      document.querySelector('[data-slot="record-top-bar-code"]')?.textContent,
+    ).toBe('SN-0042')
+    expect(
+      within(screen.getByRole('region', { name: 'Propriedades' })).getByText(
+        'Ativo',
+      ),
+    ).toBeTruthy()
     expect(within(header).getByText('Mettler XS')).toBeTruthy()
     expect(within(header).queryByText('LRM-2026-001')).toBeNull()
     const properties = screen.getByRole('region', { name: 'Propriedades' })
@@ -162,9 +188,9 @@ describe('standard record page', () => {
     expect(
       screen.getByRole('button', { name: 'Avaliar impacto e recall' }),
     ).toBeTruthy()
-    const header = screen.getByRole('region', { name: 'Dados do padrão' })
-    expect(within(header).getByText('Fora de tolerância')).toBeTruthy()
-    expect(within(header).queryByText('Recall a avaliar')).toBeNull()
+    const properties = screen.getByRole('region', { name: 'Propriedades' })
+    expect(within(properties).getByText('Fora de tolerância')).toBeTruthy()
+    expect(screen.queryByText('Recall a avaliar')).toBeNull()
     const recallPanel = screen.getByRole('region', { name: 'Recall e impacto' })
     const values = screen.getByRole('region', { name: 'Valores certificados' })
     expect(

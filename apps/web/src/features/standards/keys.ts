@@ -23,6 +23,7 @@ export const standardKeys = {
   detail: (id: string | number) => ['standards', id] as const,
   auditLog: (id: string | number) => ['standards', id, 'audit-log'] as const,
   recall: (id: string | number) => ['standards', id, 'recall'] as const,
+  usage: (id: string | number) => ['standards', id, 'usage'] as const,
   label: (id: string | number) => ['standards', id, 'label'] as const,
   impactedCertificates: (
     id: string | number,
