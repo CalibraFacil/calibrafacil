@@ -67,6 +67,7 @@ export type ServiceOrderQuoteItem = {
 
 type ServiceOrderCalibration = {
   id: number
+  publicId: string
   jobId: string
   status: JobStatus
   serviceName?: string | null

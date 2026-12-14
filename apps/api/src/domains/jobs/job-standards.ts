@@ -211,6 +211,7 @@ const STANDARD_USAGE_IN_USE_LIMIT = 50;
 export type StandardUsage = {
   inUse: Array<{
     id: number;
+    publicId: string;
     jobId: string;
     status: JobStatus;
     assetName: string | null;
@@ -233,6 +234,7 @@ export async function findStandardUsage(
     executor
       .select({
         id: calibrationJob.id,
+        publicId: calibrationJob.publicId,
         jobId: calibrationJob.jobId,
         status: calibrationJob.status,
         assetName: asset.name,

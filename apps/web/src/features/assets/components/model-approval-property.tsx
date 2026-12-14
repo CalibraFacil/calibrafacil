@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { BadgeCheckIcon, PackageIcon } from 'lucide-react'
 
 import type { CatalogOption } from '@calibra-facil/contracts'
-import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 
 import { PropertyRow } from '@/components/record/property-rows'
 
@@ -39,23 +38,23 @@ export function CatalogModelProperty({
 export function ModelApprovalProperty({
   approval,
   legal,
-  assetTag,
+  assetPublicId,
   canEdit,
   catalogApproval,
 }: {
   approval: string | null | undefined
   legal: boolean
-  assetTag: string | null | undefined
+  assetPublicId: string | null | undefined
   canEdit: boolean
   catalogApproval?: CatalogOption['approval'] | null
 }) {
   const missing = modelApprovalMissing(approval)
   const value = (approval ?? '').trim()
   const editLink =
-    canEdit && assetTag ? (
+    canEdit && assetPublicId ? (
       <Link
         to="/dashboard/assets/$id/edit"
-        params={{ id: assetRouteId({ tag: assetTag }) }}
+        params={{ id: assetPublicId }}
         className={LINK_CLASS}
       >
         {missing ? t`Informar a portaria` : t`Corrigir`}

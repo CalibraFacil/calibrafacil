@@ -1247,7 +1247,7 @@ function ServiceOrderDetailContent({
                 <ModelApprovalProperty
                   approval={order.assetModelApproval}
                   legal={order.assetMetrologyRegime === 'LEGAL'}
-                  assetTag={order.assetTag}
+                  assetPublicId={order.assetPublicId}
                   canEdit={can({ equipment: ['update'] })}
                 />
               ) : null}

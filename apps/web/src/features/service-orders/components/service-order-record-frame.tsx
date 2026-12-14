@@ -14,10 +14,6 @@ import {
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
 import { formatInstant } from '@calibra-facil/shared/format'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 
@@ -28,7 +24,7 @@ import {
 } from '@/components/record/record-title'
 import { RecordTopBar } from '@/components/record/record-top-bar'
 import { RelationRow, RelationSection } from '@/components/record/relation-rows'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import {
   deliveryMethodOptions,
   intakeTypeOptions,
@@ -92,12 +88,7 @@ export function ServiceOrderTitle({ order }: { order: ServiceOrderDetail }) {
       node: (
         <Link
           to="/dashboard/clients/$id/overview"
-          params={{
-            id: clientRouteId({
-              name: order.customerName,
-              taxId: order.customerTaxId,
-            }),
-          }}
+          params={{ id: order.customerPublicId }}
           className={IDENTITY_LINK}
         >
           <BuildingIcon aria-hidden className="size-3.5" />
@@ -113,7 +104,7 @@ export function ServiceOrderTitle({ order }: { order: ServiceOrderDetail }) {
       node: (
         <Link
           to="/dashboard/assets/$id"
-          params={{ id: assetRouteId({ tag: assetTag }) }}
+          params={{ id: order.assetPublicId }}
           className="font-mono text-[0.8125rem] tabular-nums hover:text-foreground hover:underline"
           aria-label={t`Instrumento ${assetTag}`}
         >
@@ -271,7 +262,7 @@ export function ServiceOrderCalibrations({
               title={
                 <Link
                   to="/dashboard/jobs/$id"
-                  params={{ id: jobRouteId(job) }}
+                  params={{ id: recordRouteId(job) }}
                   className="font-mono text-[0.8125rem] tabular-nums hover:underline"
                 >
                   {job.jobId}

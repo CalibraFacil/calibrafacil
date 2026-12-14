@@ -154,6 +154,7 @@ const serviceOrderExecutionSchema = z.object({
 
 const serviceOrderCalibrationSchema = z.object({
   id: z.number(),
+  publicId: z.string(),
   jobId: z.string(),
   status: JobStatusSchema,
   serviceName: nullableString.optional(),

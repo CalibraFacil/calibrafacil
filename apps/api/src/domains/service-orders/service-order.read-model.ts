@@ -287,6 +287,7 @@ export async function getServiceOrderDetail(
     o
       .select({
         id: calibrationJob.id,
+        publicId: calibrationJob.publicId,
         jobId: calibrationJob.jobId,
         status: calibrationJob.status,
         serviceName: service.name,

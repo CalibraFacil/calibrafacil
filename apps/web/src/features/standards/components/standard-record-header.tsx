@@ -23,7 +23,7 @@ import { PropertyRow, PropertyRows } from '@/components/record/property-rows'
 import { RecordTitle } from '@/components/record/record-title'
 import { RecordTopBar } from '@/components/record/record-top-bar'
 import { RelationRow, RelationSection } from '@/components/record/relation-rows'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { recordRouteId } from '@/lib/route-identifiers'
 import { StandardCertificateDocumentRow } from '@/features/standards/components/standard-certificate-document-panel'
 import { formatStandardDate } from '@/features/standards/dates'
 import type { StandardDetail } from '@/features/standards/types'
@@ -248,7 +248,7 @@ export function StandardUsageSection({
             title={
               <Link
                 to="/dashboard/jobs/$id"
-                params={{ id: jobRouteId(job) }}
+                params={{ id: recordRouteId(job) }}
                 className="hover:underline"
               >
                 <span className="font-mono text-[0.8125rem] tabular-nums">

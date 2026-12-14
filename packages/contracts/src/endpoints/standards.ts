@@ -251,6 +251,7 @@ const standardUsageResponseSchema = z.object({
     inUse: z.array(
       z.object({
         id: z.number(),
+        publicId: z.string(),
         jobId: z.string(),
         status: JobStatusSchema,
         assetName: nullableString,

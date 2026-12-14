@@ -112,6 +112,7 @@ export const ncDetailSchema = ncRowSchema.extend({
   standard: z
     .object({
       id: z.number(),
+      publicId: z.string(),
       name: z.string(),
       serialNumber: nullableString,
       certificateNumber: nullableString,

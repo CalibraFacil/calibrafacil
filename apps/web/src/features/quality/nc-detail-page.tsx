@@ -147,9 +147,10 @@ export function NCDetailPage({ id }: { id: string }) {
 
   const standard = nc?.standard ?? null
   const standardId = standard?.id ?? null
+  const standardRouteId = standard?.publicId ?? null
   const { data: recallResponse } = useQuery({
-    ...standardRecallQueryOptions(String(standardId ?? '')),
-    enabled: enabled && standardId !== null,
+    ...standardRecallQueryOptions(standardRouteId ?? ''),
+    enabled: enabled && standardRouteId !== null,
   })
 
   const timelineEvents = useMemo(
@@ -295,6 +296,7 @@ export function NCDetailPage({ id }: { id: string }) {
     standard: standard
       ? {
           id: standard.id,
+          publicId: standard.publicId,
           name: standard.name,
           serialNumber: standard.serialNumber ?? '',
         }
