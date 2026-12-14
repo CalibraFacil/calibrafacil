@@ -51,6 +51,10 @@ msgstr ", no leída"
 msgid "· cópia guardada neste aparelho"
 msgstr "· copia guardada en este dispositivo"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "· pedido recebido por telefone ou e-mail"
+msgstr "· pedido recibido por teléfono o correo electrónico"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "· Secret terminado em <0>{clientSecretLast4}</0>"
 msgstr "· Secret terminado en <0>{clientSecretLast4}</0>"
@@ -989,6 +993,14 @@ msgstr "{done} de {total} lecturas obligatorias"
 msgid "{draftCount, plural, =0 {0 rascunhos} one {# rascunho} other {# rascunhos}}"
 msgstr "{draftCount, plural, =0 {0 borradores} one {# borrador} other {# borradores}}"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "{dueCount, plural, =0 {Adicionar} one {Adicionar o vencido} other {Adicionar os #}}"
+msgstr "{dueCount, plural, =0 {Agregar} one {Agregar el vencido} other {Agregar los #}}"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "{dueCount, plural, =0 {Nenhum vencido ou a vencer.} one {Este cliente tem # instrumento vencido ou a vencer.} other {Este cliente tem # instrumentos vencidos ou a vencer.}}"
+msgstr "{dueCount, plural, =0 {Ninguno vencido ni por vencer.} one {Este cliente tiene # instrumento vencido o por vencer.} other {Este cliente tiene # instrumentos vencidos o por vencer.}}"
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{dueSoon} a vencer em 30 dias"
 msgstr "{dueSoon} por vencer en 30 días"
@@ -1916,6 +1928,7 @@ msgstr "{sent}; {failed} falló y sigue seleccionada."
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Actualice la página para ver el estado actual de la OS."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "{serviceOrderNumber} criada"
 msgstr "{serviceOrderNumber} creada"
@@ -3306,6 +3319,10 @@ msgstr "Abrir integraciones"
 msgid "Abrir na bancada"
 msgstr "Abrir en el banco"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Abrir na página completa"
+msgstr "Abrir la página completa"
+
 #: apps/web/src/app/shell/app-shell.tsx
 msgid "Abrir navegação"
 msgstr "Abrir navegación"
@@ -3324,6 +3341,7 @@ msgid "Abrir orçamento"
 msgstr "Abrir cotización"
 
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Abrir OS"
 msgstr "Abrir OS"
@@ -3449,9 +3467,11 @@ msgid "Acesso restrito"
 msgstr "Acceso restringido"
 
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 msgid "Acessórios"
 msgstr "Accesorios"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Acessórios recebidos"
 msgstr "Accesorios recibidos"
@@ -3717,6 +3737,7 @@ msgstr "Agregar fórmula"
 msgid "Adicionar impressora de rede"
 msgstr "Agregar impresora de red"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Adicionar instrumento"
 msgstr "Agregar instrumento"
@@ -5807,6 +5828,7 @@ msgstr "Los cobros y atrasos de Omie actualizan aquí las cuotas."
 msgid "baixas registradas"
 msgstr "pagos registrados"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Balcão"
 msgstr "Mostrador"
@@ -5922,6 +5944,10 @@ msgstr "Búsqueda"
 msgid "Busca offline: {searchedLabels} no dispositivo. Não pesquisáveis sem conexão: {missingLabels}."
 msgstr "Búsqueda sin conexión: {searchedLabels} en el dispositivo. No se pueden buscar sin conexión: {missingLabels}."
 
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Buscando instrumentos…"
+msgstr "Buscando instrumentos…"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Buscando os dados do CNPJ."
 msgstr "Buscando los datos del CNPJ."
@@ -5975,6 +6001,10 @@ msgstr "Buscar e ir a"
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Buscar grupo…"
 msgstr "Buscar grupo…"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Buscar instrumento"
+msgstr "Buscar instrumento"
 
 #: apps/web/src/features/command-palette/command-palette.tsx
 msgid "Buscar laboratório…"
@@ -6063,10 +6093,15 @@ msgstr "Buscar por código, nombre o número de serie…"
 msgid "Buscar por nome ou código…"
 msgstr "Buscar por nombre o código…"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Buscar por nome ou tag…"
+msgstr "Buscar por nombre o etiqueta…"
+
 #: apps/web/src/features/customers/list-page.tsx
 msgid "Buscar por nome, CNPJ ou e-mail…"
 msgstr "Buscar por nombre, CNPJ o correo…"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Buscar por nome, CNPJ/CPF ou e-mail"
 msgstr "Buscar por nombre, CNPJ/CPF o correo"
@@ -6146,6 +6181,10 @@ msgstr "Buscar tipo de instrumento…"
 #: apps/web/src/features/settings/finance-scope-target-select.tsx
 msgid "Buscar…"
 msgstr "Buscar…"
+
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Busque por tag, série, nome ou cliente. O cliente vem junto."
+msgstr "Busque por etiqueta, serie, nombre o cliente. El cliente viene con él."
 
 #: apps/web/src/features/command-palette/command-palette.tsx
 msgid "Busque registros em todos os módulos, vá para uma página ou crie algo."
@@ -6239,6 +6278,10 @@ msgstr "Cada sucursal mantiene su propia cartera de certificados A1 (.p12/.pfx) 
 msgid "Cadastrado em"
 msgstr "Registrado el"
 
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Cadastrar instrumento “{query}”"
+msgstr "Registrar instrumento “{query}”"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Cadastrar o padrão de referência"
 msgstr "Registrar el patrón de referencia"
@@ -6326,6 +6369,14 @@ msgstr "Registro de clientes (por CNPJ/CPF y código de integración)."
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Cadastro do cliente"
 msgstr "Registro del cliente"
+
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "cadastro mínimo"
+msgstr "registro mínimo"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Cadastro mínimo: ele já fica selecionado na OS ao salvar."
+msgstr "Registro mínimo: queda seleccionado en la OS al guardar."
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Cadastros"
@@ -6771,6 +6822,10 @@ msgstr "Canal {position}: complete clave, nombre y unidad"
 msgid "Canal 1"
 msgstr "Canal 1"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Canal do pedido"
+msgstr "Canal del pedido"
+
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 msgid "Canal principal de atendimento e convite de acesso do cliente."
 msgstr "Canal principal de atención e invitación de acceso del cliente."
@@ -7047,6 +7102,7 @@ msgstr "Cargando cartas"
 msgid "Carregando certificados"
 msgstr "Cargando certificados"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Carregando clientes…"
 msgstr "Cargando clientes…"
@@ -7075,6 +7131,7 @@ msgstr "Cargando impresoras..."
 msgid "Carregando instrumentos"
 msgstr "Cargando instrumentos"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Carregando instrumentos…"
 msgstr "Cargando instrumentos…"
@@ -7705,6 +7762,7 @@ msgstr "Clave de acceso"
 msgid "Chave de API"
 msgstr "Clave de API"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Chave NF-e"
 msgstr "Clave NF-e"
@@ -7795,6 +7853,7 @@ msgstr "client_secret_basic"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/requests/forms.ts
 #: apps/web/src/features/settings/registry.ts
 msgid "cliente"
 msgstr "cliente"
@@ -7847,6 +7906,7 @@ msgstr "Cliente \"{customerName}\" creado y seleccionado"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Cliente *"
 msgstr "Cliente *"
@@ -7933,6 +7993,10 @@ msgstr "Cliente e instrumento que están ingresando. Cada OS corresponde a un in
 msgid "Cliente é obrigatório"
 msgstr "El cliente es obligatorio"
 
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
+msgid "Cliente leva ao laboratório"
+msgstr "El cliente lo lleva al laboratorio"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/info-page.tsx
@@ -7976,10 +8040,15 @@ msgstr "cliente seleccionado"
 msgid "Cliente solicitou reagendamento"
 msgstr "El cliente solicitó reprogramar"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "cliente suspenso"
+msgstr "cliente suspendido"
+
 #: apps/web/src/features/jobs/new-page.tsx
 msgid "Cliente suspenso. Reative a qualificação em Conformidade antes de criar novas ordens de serviço."
 msgstr "Cliente suspendido. Reactive la calificación en Conformidad antes de crear nuevas órdenes de servicio."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Cliente suspenso. Regularize a qualificação antes de abrir uma nova OS."
 msgstr "Cliente suspendido. Regularice la calificación antes de abrir una nueva OS."
@@ -8663,6 +8732,7 @@ msgstr "Comprobante de entrega emitido"
 msgid "Comprovante de entrega enviado para geração"
 msgstr "Comprobante de entrega enviado para generación"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Comprovante e etiqueta em processamento."
 msgstr "Comprobante y etiqueta en procesamiento."
@@ -8737,6 +8807,11 @@ msgstr "Dado de baja"
 msgid "Condição"
 msgstr "Condición"
 
+#: apps/web/src/features/service-orders/forms.ts
+msgid "condição aparente"
+msgstr "condición aparente"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Condição aparente *"
 msgstr "Condición aparente *"
@@ -9372,6 +9447,7 @@ msgstr "contrato"
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/automatic-send-page.tsx
@@ -9812,6 +9888,7 @@ msgstr "Creada el"
 msgid "Criada, ainda sem medição. O técnico atribuído mede na bancada e envia para revisão."
 msgstr "Creada, aún sin medición. El técnico asignado mide en el banco de trabajo y la envía a revisión."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Criadas agora:"
 msgstr "Creadas ahora:"
@@ -9852,6 +9929,10 @@ msgstr "Crear"
 #: apps/web/src/app/shell/shortcuts.ts
 msgid "Criar (menu Novo)"
 msgstr "Crear (menú Nuevo)"
+
+#: apps/web/src/app/shell/shortcuts.ts
+msgid "Criar (no formulário aberto)"
+msgstr "Crear (en el formulario abierto)"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Criar a cobrança de {jobLabel}?"
@@ -9919,6 +10000,10 @@ msgstr "Crear instrumento"
 msgid "Criar laboratório"
 msgstr "Crear laboratorio"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Criar mais"
+msgstr "Crear más"
+
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Criar material"
 msgstr "Crear material"
@@ -9938,6 +10023,14 @@ msgstr "crear nuevo ingreso registrar"
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Criar novo treinamento"
 msgstr "Crear nueva capacitación"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Criar OS"
+msgstr "Crear OS"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Criar OS ({modKey}+Enter)"
+msgstr "Crear OS ({modKey}+Enter)"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "criar os balcão entrada"
@@ -10083,6 +10176,8 @@ msgstr "Cronograma"
 msgid "Cronômetros, temporizadores e frequência."
 msgstr "Cronómetros, temporizadores y frecuencia."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
@@ -10249,6 +10344,7 @@ msgstr "datos no válidos"
 #: apps/web/src/features/personnel/forms.ts
 #: apps/web/src/features/proficiency-tests/forms.ts
 #: apps/web/src/features/quality/forms.ts
+#: apps/web/src/features/requests/forms.ts
 #: apps/web/src/features/service-orders/forms.ts
 #: apps/web/src/features/services/forms.ts
 #: apps/web/src/features/spc/forms.ts
@@ -10293,6 +10389,11 @@ msgstr "Datos que identifican al cliente en cotizaciones, órdenes y certificado
 #: apps/web/src/features/jobs/use-execution-submission.ts
 msgid "Dados salvos com sucesso!"
 msgstr "¡Datos guardados correctamente!"
+
+#: apps/web/src/features/requests/forms.ts
+#: apps/web/src/features/service-orders/forms.ts
+msgid "dados válidos"
+msgstr "datos válidos"
 
 #. Completes "As alterações ___ ainda não foram salvas" (unsaved changes)
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
@@ -10507,6 +10608,11 @@ msgstr "Decisiones de revisión"
 msgid "Decisões pendentes"
 msgstr "Decisiones pendientes"
 
+#: apps/web/src/features/service-orders/forms.ts
+msgid "defeito reclamado"
+msgstr "defecto reportado"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Defeito reclamado *"
 msgstr "Defecto reportado *"
@@ -11170,6 +11276,7 @@ msgstr "Detectar de nuevo"
 msgid "Deve ser exatamente a cadastrada no aplicativo, no Portal do Desenvolvedor."
 msgstr "Debe ser exactamente la registrada en la aplicación, en el Portal del Desarrollador."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Devolução"
 msgstr "Devolución"
@@ -11545,6 +11652,7 @@ msgstr "documento"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Documento"
@@ -11580,6 +11688,7 @@ msgstr "Documento anulado"
 msgid "Documento criado"
 msgstr "Documento creado"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Documento da transportadora"
 msgstr "Documento del transportista"
@@ -12089,10 +12198,20 @@ msgstr "En calibración externa"
 msgid "Em conexões HTTPS, abra <0>https://localhost:9101</0> uma vez e aceite o certificado do Browser Print."
 msgstr "En conexiones HTTPS, abra <0>https://localhost:9101</0> una vez y acepte el certificado de Browser Print."
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "em dia"
+msgstr "al día"
+
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Em dia"
 msgstr "Al día"
+
+#. placeholder {0}: current.length
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Em dia · {0}"
+msgstr "Al día · {0}"
 
 #: apps/web/src/lib/status-help.ts
 msgid "Em edição; ainda não pode ser usado em calibrações. Ao terminar, segue para revisão técnica."
@@ -12648,6 +12767,14 @@ msgstr "Enter crea, Esc cancela. Después le asignas los miembros."
 msgid "Enter salva, Esc cancela. O identificador ({slug}) continua o mesmo."
 msgstr "Enter guarda, Esc cancela. El identificador ({slug}) sigue igual."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Entra na triagem como pendente, recebida por e-mail."
+msgstr "Entra en la clasificación como pendiente, recibida por correo electrónico."
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Entra na triagem como pendente, recebida por telefone."
+msgstr "Entra en la clasificación como pendiente, recibida por teléfono."
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
@@ -13085,6 +13212,7 @@ msgid "Envie um convite por email para um novo usuário do portal."
 msgstr "Envíe una invitación por correo a un nuevo usuario del portal."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Envio"
 msgstr "Envío"
@@ -13094,6 +13222,7 @@ msgctxt "bench step"
 msgid "Envio"
 msgstr "Envío"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Envio ao cliente"
@@ -13488,6 +13617,10 @@ msgstr "Elija una sucursal"
 msgid "Escolha…"
 msgstr "Elegir…"
 
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "escolher"
+msgstr "elegir"
+
 #: apps/web/src/features/command-palette/command-palette.tsx
 msgid "Escolher o idioma…"
 msgstr "Elegir el idioma…"
@@ -13763,6 +13896,10 @@ msgstr "Esta visita no tiene calibraciones vinculadas."
 msgid "Estado"
 msgstr "Estado"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Estado físico, danos, lacres, embalagem"
+msgstr "Estado físico, daños, sellos, embalaje"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Estado físico, danos, sujeira, marcas de selagem, embalagem"
 msgstr "Estado físico, daños, suciedad, marcas de sellado, embalaje"
@@ -13823,6 +13960,10 @@ msgstr "Este cliente aún no tiene instrumentos. Registre el primero para abrir 
 msgid "Este cliente não existe ou você não tem acesso a ele."
 msgstr "Este cliente no existe o usted no tiene acceso a él."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Este cliente não tem instrumentos ativos. Cadastre o instrumento antes de registrar o pedido."
+msgstr "Este cliente no tiene instrumentos activos. Registre el instrumento antes de registrar el pedido."
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Este convite já foi aceito."
 msgstr "Esta invitación ya fue aceptada."
@@ -13863,6 +14004,10 @@ msgstr "este ámbito"
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "Este grupo não existe ou foi removido."
 msgstr "Este grupo no existe o fue eliminado."
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Este instrumento já está no laboratório em <0>{number}</0>. Abra outra OS só para um serviço separado."
+msgstr "Este instrumento ya está en el laboratorio en <0>{number}</0>. Abra otra OS solo para un servicio aparte."
 
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este link de acesso é inválido."
@@ -15300,6 +15445,12 @@ msgstr "Falta el número"
 msgid "Falta o organismo"
 msgstr "Falta el organismo"
 
+#. placeholder {0}: missing.join(', ')
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Falta: {0}"
+msgstr "Falta: {0}"
+
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 msgid "Falta: {gaps}"
@@ -15413,6 +15564,8 @@ msgstr "cerrar"
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/onboarding/tour.ts
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Fechar"
 msgstr "Cerrar"
@@ -15693,6 +15846,7 @@ msgstr "Fuente de datos: caché local"
 msgid "Fonte de dados: nuvem"
 msgstr "Fuente de datos: nube"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Fonte, cabo, maleta, adaptadores"
 msgstr "Fuente, cable, maletín, adaptadores"
@@ -15954,6 +16108,7 @@ msgid "g…"
 msgstr "g…"
 
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Garantia"
@@ -15978,6 +16133,10 @@ msgstr "Genérico: valor único"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Gera o número da OS, o comprovante de recebimento e a etiqueta."
 msgstr "Genera el número de la OS, el comprobante de recepción y la etiqueta."
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Gera o número, o comprovante de recebimento e a etiqueta."
+msgstr "Genera el número, el comprobante de recepción y la etiqueta."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Gerados pelo serviço de envio. Copie exatamente como estão, sem alterar nada."
@@ -17173,6 +17332,10 @@ msgstr "Insertar valor certificado"
 msgid "Instalado em"
 msgstr "Instalado el"
 
+#: apps/web/src/features/service-orders/forms.ts
+msgid "instrumento"
+msgstr "instrumento"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/app/shell/create-menu.tsx
 #: apps/web/src/app/shell/record-memory.ts
@@ -17198,6 +17361,7 @@ msgstr "Instalado el"
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/services/components/columns.tsx
@@ -17208,6 +17372,7 @@ msgstr "Instalado el"
 msgid "Instrumento"
 msgstr "Instrumento"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Instrumento \"{assetName}\" criado e selecionado"
 msgstr "Instrumento \"{assetName}\" creado y seleccionado"
@@ -17307,6 +17472,7 @@ msgstr "Instrumento con calibración por vencer"
 
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
+#: apps/web/src/features/requests/forms.ts
 msgid "instrumentos"
 msgstr "instrumentos"
 
@@ -17350,6 +17516,10 @@ msgstr "instrumentos con calibración vencida"
 msgid "Instrumentos do cliente"
 msgstr "Instrumentos del cliente"
 
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Instrumentos encontrados"
+msgstr "Instrumentos encontrados"
+
 #: apps/web/src/features/customers/overview-page.tsx
 msgid "Instrumentos que precisam de atenção"
 msgstr "Instrumentos que requieren atención"
@@ -17380,6 +17550,7 @@ msgstr "Integraciones"
 msgid "Interface"
 msgstr "Interfaz"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Interna"
 msgstr "Interna"
@@ -18095,6 +18266,7 @@ msgstr "Lugar de la calibración"
 msgid "Local da prestação"
 msgstr "Lugar de la prestación"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Local do serviço"
 msgstr "Lugar del servicio"
@@ -18167,8 +18339,13 @@ msgid "Maior volume"
 msgstr "Mayor volumen"
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 msgid "Mais"
 msgstr "Más"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Mais · {extras}"
+msgstr "Más · {extras}"
 
 #: apps/web/src/features/dashboard/components/my-calibrations.tsx
 msgid "Mais {moreHidden} nas listas: abra \"Ver todas\" no grupo."
@@ -18201,6 +18378,10 @@ msgstr "Más acciones para {standardName}"
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "mais campos"
 msgstr "campos más"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Mais campos"
+msgstr "Más campos"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Mais de 90 dias"
@@ -18286,6 +18467,7 @@ msgstr "Marca de reparación actualizada"
 msgid "Marca de selagem (metrologia legal) rompida na entrada para abrir o instrumento."
 msgstr "Marca de sellado (metrología legal) rota al ingreso para abrir el instrumento."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Marca de selagem retirada"
 msgstr "Marca de sellado retirada"
@@ -20158,6 +20340,7 @@ msgid "Navegador desconhecido"
 msgstr "Navegador desconocido"
 
 #: apps/web/src/features/command-palette/palette-root.tsx
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "navegar"
 msgstr "navegar"
 
@@ -20300,6 +20483,7 @@ msgstr "Ningún cliente coincide con la búsqueda."
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/customers/components/customer-search-combobox.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nenhum cliente encontrado"
 msgstr "No se encontró ningún cliente"
@@ -20447,6 +20631,11 @@ msgstr "Ningún instrumento coincide con la búsqueda."
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nenhum instrumento encontrado para este cliente"
 msgstr "No se encontró ningún instrumento para este cliente"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Nenhum instrumento encontrado."
+msgstr "No se encontró ningún instrumento."
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Nenhum instrumento nesta visita"
@@ -21194,6 +21383,7 @@ msgstr "ninguna visita programada."
 msgid "Neste dispositivo"
 msgstr "En este dispositivo"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "NF de remessa"
 msgstr "Factura de remisión"
@@ -21287,6 +21477,7 @@ msgstr "En el catálogo"
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "No cliente"
 msgstr "En el cliente"
@@ -21303,6 +21494,7 @@ msgstr "N.º de la marca"
 msgid "Nº da Marca de Reparo"
 msgstr "N.º de la marca de reparación"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nº da marca de selagem retirada"
 msgstr "N.º de la marca de sellado retirada"
@@ -21335,11 +21527,17 @@ msgid "Nº do certificado"
 msgstr "N.º del certificado"
 
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "No laboratório"
 msgstr "En el laboratorio"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "no laboratório · {number}"
+msgstr "en el laboratorio · {number}"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "No local do cliente"
 msgstr "En el sitio del cliente"
@@ -21509,6 +21707,7 @@ msgid "Nominal em gramas"
 msgstr "Nominal en gramos"
 
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -21730,12 +21929,12 @@ msgstr "Nueva orden de servicio"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/record-model.ts
+#: apps/web/src/features/create-flows/create-buttons.tsx
 #: apps/web/src/features/customers/orders-page.tsx
 #: apps/web/src/features/customers/peek-model.ts
 #: apps/web/src/features/customers/record-model.ts
-#: apps/web/src/features/dashboard/page.tsx
-#: apps/web/src/features/intake/intake-page.tsx
 #: apps/web/src/features/requests/list-page.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Nova OS"
 msgstr "Nueva OS"
@@ -21845,6 +22044,7 @@ msgstr "Nuevo grupo de clientes"
 #: apps/web/src/features/assets/new-page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Novo instrumento"
 msgstr "Nuevo instrumento"
@@ -22669,6 +22869,10 @@ msgstr "Qué se observó, dónde, cómo se detectó y cuál es el impacto potenc
 msgid "O que muda agora"
 msgstr "Lo que cambia ahora"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "O que o cliente relata"
+msgstr "Lo que reporta el cliente"
+
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "O que o técnico informa ou o sistema lê a cada ponto."
 msgstr "Lo que el técnico ingresa o el sistema lee en cada punto."
@@ -22842,6 +23046,10 @@ msgstr "el técnico"
 msgid "O técnico atende no endereço cadastrado do cliente."
 msgstr "El técnico atiende en la dirección registrada del cliente."
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "O técnico atende no endereço do cliente"
+msgstr "El técnico atiende en la dirección del cliente"
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O técnico da calibração não tem competência ativa para este tipo de instrumento."
 msgstr "El técnico de la calibración no tiene competencia activa para este tipo de instrumento."
@@ -22929,6 +23137,7 @@ msgstr "Obligatorio. Queda registrado en el historial."
 msgid "Observação"
 msgstr "Observación"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Observação interna"
 msgstr "Observación interna"
@@ -22937,6 +23146,7 @@ msgstr "Observación interna"
 msgid "Observação para o cliente"
 msgstr "Observación para el cliente"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Observação visível ao cliente"
 msgstr "Observación visible para el cliente"
@@ -22955,6 +23165,7 @@ msgstr "Observación visible para el cliente"
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 #: apps/web/src/features/requests/components/request-peek.tsx
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Observações"
@@ -23139,6 +23350,7 @@ msgstr "Opcional por ahora: puede completarse después, durante la investigació
 msgid "Opcional no leiaute nacional; alguns municípios exigem."
 msgstr "Opcional en el modelo nacional; algunos municipios lo exigen."
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Opcional, aplicada se o orçamento for recusado."
 msgstr "Opcional, se aplica si se rechaza la cotización."
@@ -23587,6 +23799,7 @@ msgstr "las invitaciones"
 msgid "OS criada"
 msgstr "OS creada"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "OS criada com comprovante e etiqueta em processamento"
 msgstr "OS creada con comprobante y etiqueta en procesamiento"
@@ -23700,8 +23913,8 @@ msgid "Os padrões são vinculados na execução: sem eles não há rastreabilid
 msgstr "Los patrones se vinculan en la ejecución: sin ellos no hay trazabilidad."
 
 #: apps/web/src/features/requests/list-page.tsx
-msgid "Os pedidos enviados pelos clientes pelo portal aparecem aqui, prontos para triagem."
-msgstr "Las solicitudes que los clientes envían por el portal aparecen aquí, listas para clasificar."
+msgid "Os pedidos enviados pelos clientes pelo portal, e os que o laboratório recebe por telefone ou e-mail, aparecem aqui prontos para triagem."
+msgstr "Los pedidos que los clientes envían por el portal, y los que el laboratorio recibe por teléfono o correo electrónico, aparecen aquí listos para la clasificación."
 
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Os pontos desta calibração não têm erro por ponto para comparar."
@@ -24437,19 +24650,23 @@ msgstr "Piezas utilizadas"
 msgid "Peças, acessórios, padrões e itens físicos."
 msgstr "Piezas, accesorios, patrones y artículos físicos."
 
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+msgid "pedido telefone e-mail cliente calibração"
+msgstr "pedido teléfono correo cliente calibración"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/record-model.ts
 msgctxt "customer orders tab"
 msgid "Pedidos"
 msgstr "Solicitudes"
 
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Pedidos de calibração dos clientes, pelo portal, telefone ou e-mail, para triar e converter em calibrações."
+msgstr "Pedidos de calibración de los clientes, por el portal, teléfono o correo electrónico, para clasificar y convertir en calibraciones."
+
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Pedidos de calibração enviados pelo cliente, com a situação da análise."
 msgstr "Solicitudes de calibración enviadas por el cliente, con la situación del análisis."
-
-#: apps/web/src/features/requests/list-page.tsx
-msgid "Pedidos de calibração enviados pelos clientes, para triar e converter em calibrações."
-msgstr "Solicitudes de calibración enviadas por los clientes, para clasificar y convertir en calibraciones."
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
@@ -24899,6 +25116,10 @@ msgstr "Puntos dentro de tolerancia"
 msgid "por {actor}"
 msgstr "por {actor}"
 
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
+msgid "Por e-mail"
+msgstr "Por correo electrónico"
+
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Por evento"
 msgstr "Por evento"
@@ -24940,6 +25161,10 @@ msgstr "¿Por qué se puede aceptar el trabajo en esta condición?"
 msgid "Por tecnologia"
 msgstr "Por tecnología"
 
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
+msgid "Por telefone"
+msgstr "Por teléfono"
+
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Por unidade"
 msgstr "Por sucursal"
@@ -24952,10 +25177,16 @@ msgstr "Puerto"
 msgid "Porta serial conectada."
 msgstr "Puerto serial conectado."
 
+#: apps/web/src/features/service-orders/forms.ts
+msgid "portador"
+msgstr "portador"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Portador *"
 msgstr "Portador *"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Portador terceiro"
 msgstr "Portador tercero"
@@ -25037,6 +25268,11 @@ msgctxt "service turnaround"
 msgid "Prazo"
 msgstr "Plazo de entrega"
 
+#. placeholder {0}: formatCalendarDate(formData.requestedDueDate)
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Prazo {0}"
+msgstr "Fecha límite {0}"
+
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "Prazo {date}"
@@ -25075,6 +25311,10 @@ msgstr "Plazo de pago (días)"
 msgid "Prazo depois"
 msgstr "Vencen más adelante"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Prazo desejado"
+msgstr "Plazo deseado"
+
 #: apps/web/src/features/services/forms.ts
 msgid "Prazo deve ser pelo menos 1 dia"
 msgstr "El plazo de entrega debe ser de al menos 1 día"
@@ -25101,6 +25341,10 @@ msgstr "Fecha límite solicitada"
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Prazo pedido vencido em {date}"
 msgstr "Fecha límite solicitada vencida el {date}"
+
+#: apps/web/src/features/requests/forms.ts
+msgid "prazo válido"
+msgstr "una fecha límite válida"
 
 #: apps/web/src/features/quality/components/capa-columns.tsx
 msgid "Prazo vencido"
@@ -25332,6 +25576,7 @@ msgid "Primeiros passos"
 msgstr "Primeros pasos"
 
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Prioridade"
 msgstr "Prioridad"
@@ -25479,6 +25724,14 @@ msgstr "Propiedad"
 #: apps/web/src/components/record/properties-list.tsx
 msgid "Propriedades"
 msgstr "Propiedades"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Propriedades da OS"
+msgstr "Propiedades de la OS"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Propriedades da solicitação"
+msgstr "Propiedades de la solicitud"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
@@ -25777,6 +26030,10 @@ msgstr "Tablero"
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Quadro de calibrações"
 msgstr "Tablero de calibraciones"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Quais instrumentos vão para calibração?"
+msgstr "¿Qué instrumentos van a calibración?"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
@@ -26099,6 +26356,10 @@ msgstr "Quién ejecuta esta calibración. El cambio queda registrado en el histo
 msgid "Quem organiza a rodada e emite o relatório final."
 msgstr "Quién organiza la ronda y emite el informe final."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Quem pediu, o que pediu, prazo combinado"
+msgstr "Quién pidió, qué pidió, la fecha acordada"
+
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Quem será qualificado."
 msgstr "Quién será calificado."
@@ -26299,6 +26560,18 @@ msgstr "recibida {age}"
 #: apps/web/src/lib/status-help.ts
 msgid "Recebida do cliente, aguardando a análise do laboratório, que aprova ou recusa."
 msgstr "Recibida del cliente, en espera del análisis del laboratorio, que aprueba o rechaza."
+
+#: apps/web/src/features/requests/channel-labels.ts
+msgid "recebida pela API"
+msgstr "recibida por la API"
+
+#: apps/web/src/features/requests/channel-labels.ts
+msgid "recebida por e-mail"
+msgstr "recibida por correo electrónico"
+
+#: apps/web/src/features/requests/channel-labels.ts
+msgid "recebida por telefone"
+msgstr "recibida por teléfono"
 
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/finance/console/console-vitals.tsx
@@ -26672,6 +26945,10 @@ msgstr "Registrado por"
 msgid "Registrando..."
 msgstr "Registrando..."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Registrar ({modKey}+Enter)"
+msgstr "Registrar ({modKey}+Enter)"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Registrar a avaliação técnica"
 msgstr "Registrar la evaluación técnica"
@@ -26776,6 +27053,13 @@ msgstr "Registrar resultados"
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Registrar revisão técnica"
 msgstr "Registrar revisión técnica"
+
+#: apps/web/src/features/command-palette/use-palette-commands.tsx
+#: apps/web/src/features/create-flows/create-buttons.tsx
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+#: apps/web/src/features/requests/list-page.tsx
+msgid "Registrar solicitação"
+msgstr "Registrar solicitud"
 
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Registre a acreditação, se houver."
@@ -27099,6 +27383,11 @@ msgstr "Quitar"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Remover “{removingScope}” do plano?"
 msgstr "¿Eliminar “{removingScope}” del plan?"
+
+#. placeholder {0}: item.tag
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Remover {0}"
+msgstr "Quitar {0}"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Remover {assetName} da visita"
@@ -27820,11 +28109,13 @@ msgstr "Modificados"
 msgid "Retificar certificado"
 msgstr "Modificar certificado"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Retirada no laboratório"
 msgstr "Retiro en el laboratorio"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Retirada por terceiro"
@@ -27855,6 +28146,7 @@ msgstr "¿Devolver {methodName} a borrador?"
 msgid "Retornar para rascunho"
 msgstr "Devolver a borrador"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Retorno em garantia"
@@ -28665,6 +28957,10 @@ msgstr "Seleccione el tipo de instrumento"
 msgid "Selecione ou crie uma organização para gerenciar suas configurações."
 msgstr "Seleccione o cree una organización para gestionar su configuración."
 
+#: apps/web/src/features/requests/forms.ts
+msgid "Selecione pelo menos um instrumento"
+msgstr "Seleccione al menos un instrumento"
+
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Selecione pelo menos uma OS elegível"
 msgstr "Seleccione al menos una OS elegible"
@@ -28675,6 +28971,7 @@ msgstr "Seleccione un archivo"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/jobs/forms.ts
+#: apps/web/src/features/requests/forms.ts
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Selecione um cliente"
 msgstr "Seleccione un cliente"
@@ -28785,6 +29082,10 @@ msgstr "sin cálculos en este método"
 msgid "Sem cálculos neste método"
 msgstr "Sin cálculos en este método"
 
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "sem calibração programada"
+msgstr "sin calibración programada"
+
 #: apps/web/src/features/assets/detail-model.ts
 msgid "Sem calibração programada"
 msgstr "Sin calibración programada"
@@ -28848,6 +29149,7 @@ msgstr "sin criterios definidos"
 msgid "Sem dados de margem ainda."
 msgstr "Aún no hay datos de margen."
 
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
 #: apps/web/src/lib/finance-formatters.ts
 msgid "Sem data"
 msgstr "Sin fecha"
@@ -28890,6 +29192,7 @@ msgstr "Sin tratamiento"
 msgid "Sem disposição: definir o que fazer com o trabalho afetado, com justificativa. Aprovar uma disposição é do gestor."
 msgstr "Sin tratamiento: definir qué hacer con el trabajo afectado, con justificación. Aprobar un tratamiento le corresponde al gerente."
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Sem documento/e-mail"
 msgstr "Sin documento/correo"
@@ -29300,6 +29603,7 @@ msgid "série"
 msgstr "serie"
 
 #: apps/web/src/features/search/sources.ts
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "série {serial}"
 msgstr "serie {serial}"
 
@@ -29889,6 +30193,10 @@ msgstr "Solo avisa"
 msgid "Só avisar"
 msgstr "Solo advertir"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Só instrumentos ativos deste cliente."
+msgstr "Solo los instrumentos activos de este cliente."
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Só local"
 msgstr "Solo local"
@@ -30037,6 +30345,10 @@ msgstr "Solicitud"
 msgid "Solicitação #{id}"
 msgstr "Solicitud #{id}"
 
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Solicitação #{id} registrada"
+msgstr "Solicitud #{id} registrada"
+
 #: apps/web/src/features/dashboard/components/request-progress.tsx
 msgid "Solicitação #{requestId}"
 msgstr "Solicitud #{requestId}"
@@ -30108,6 +30420,10 @@ msgstr "Solicitud n.º {requestId}"
 #: apps/web/src/features/customers/record-model.ts
 msgid "Solicitação nº {requestId} enviada pelo portal"
 msgstr "Solicitud n.º {requestId} enviada por el portal"
+
+#: apps/web/src/app/shell/create-menu.tsx
+msgid "Solicitação recebida"
+msgstr "Solicitud recibida"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -30473,6 +30789,12 @@ msgstr "Tamaño del subgrupo: {detail}"
 msgid "Tarde"
 msgstr "Tarde"
 
+#. placeholder {0}: formData.evaluationFeeCents.trim()
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
+msgid "Taxa {0}"
+msgstr "Tarifa {0}"
+
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Taxa de avaliação"
@@ -30481,6 +30803,10 @@ msgstr "Tarifa de evaluación"
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Taxa de avaliação inválida"
 msgstr "Tarifa de evaluación no válida"
+
+#: apps/web/src/features/service-orders/forms.ts
+msgid "taxa de avaliação válida"
+msgstr "una tarifa de evaluación válida"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Taxonomia fiscal padrão"
@@ -30576,6 +30902,7 @@ msgstr "teléfono"
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/onboarding/organization-page.tsx
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -30893,6 +31220,7 @@ msgstr "Tipo de cobro"
 msgid "Tipo de correção"
 msgstr "Tipo de corrección"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Tipo de entrada"
 msgstr "Tipo de ingreso"
@@ -31206,12 +31534,20 @@ msgstr "Transferencias"
 msgid "Transição de status"
 msgstr "Transición de estado"
 
+#: apps/web/src/features/service-orders/forms.ts
+msgid "transportadora"
+msgstr "transportista"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/requests/detail-page.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Transportadora"
 msgstr "Transportista"
 
+#: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Transportadora *"
 msgstr "Transportista *"
@@ -31319,6 +31655,10 @@ msgstr "Cambiar foto"
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Trocar imagem"
 msgstr "Cambiar imagen"
+
+#: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
+msgid "Trocar instrumento"
+msgstr "Cambiar instrumento"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Trocar logo"
@@ -31812,6 +32152,7 @@ msgstr "Unitario"
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-item.tsx
 #: apps/web/src/features/service-orders/components/record-header.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Urgente"
@@ -32378,6 +32719,7 @@ msgid "Vence amanhã"
 msgstr "Vence mañana"
 
 #: apps/web/src/features/assets/components/columns.tsx
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 msgid "vence em {days, plural, =0 {0 dias} one {# dia} other {# dias}}"
 msgstr "vence en {days, plural, =0 {0 días} one {# día} other {# días}}"
 
@@ -32404,11 +32746,13 @@ msgstr "Vence el <0>{nextDate}</0> <1>({distance})</1>."
 #: apps/web/src/features/assets/detail-model.ts
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Vence em breve"
 msgstr "Vence pronto"
 
 #: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/customers/due-model.ts
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 msgid "vence hoje"
 msgstr "vence hoy"
 
@@ -32446,9 +32790,17 @@ msgstr "Venció el <0>{nextDate}</0> <1>({distance})</1>. Se requiere recalibrac
 msgid "Venceu em <0>{nextDate}</0> <1>({validityLabel})</1>. Não pode ser usado em novas calibrações até a renovação."
 msgstr "Venció el <0>{nextDate}</0> <1>({validityLabel})</1>. No puede usarse en nuevas calibraciones hasta su renovación."
 
+#: apps/web/src/features/requests/create-dialog/composer-model.ts
+msgid "Vencida"
+msgstr "Vencida"
+
 #: apps/web/src/features/assets/components/columns.tsx
 msgid "vencida há {daysOverdue, plural, =0 {0 dias} one {# dia} other {# dias}}"
 msgstr "vencida hace {daysOverdue, plural, =0 {0 días} one {# día} other {# días}}"
+
+#: apps/web/src/features/service-orders/create-dialog/intake-model.ts
+msgid "vencida há {overdue, plural, =0 {0 dias} one {# dia} other {# dias}}"
+msgstr "vencida hace {overdue, plural, =0 {0 días} one {# día} other {# días}}"
 
 #: apps/web/src/features/assets/detail-model.ts
 msgid "Vencida há {overdue, plural, =0 {0 dias} one {# dia} other {# dias}}. Recalibração necessária antes do uso."
@@ -32500,6 +32852,10 @@ msgstr "vencidos"
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Vencidos"
 msgstr "Vencidos"
+
+#: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
+msgid "Vencidos e a vencer"
+msgstr "Vencidos y por vencer"
 
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx

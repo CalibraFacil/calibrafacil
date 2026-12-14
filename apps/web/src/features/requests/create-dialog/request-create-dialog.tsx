@@ -34,7 +34,11 @@ import {
 import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Kbd, KbdGroup } from '@calibra-facil/ui/kbd'
-import { Popover, PopoverPopup, PopoverTrigger } from '@calibra-facil/ui/popover'
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from '@calibra-facil/ui/popover'
 import {
   PropertyPicker,
   PropertyPopover,
@@ -123,8 +127,9 @@ export function RequestCreateDialog({
   const missing = missingLabRequestFields(formData)
 
   const createMutation = useMutation({
-    mutationFn: (body: Parameters<typeof calibraApi.calibrationRequests.create>[0]['body']) =>
-      calibraApi.calibrationRequests.create({ body }),
+    mutationFn: (
+      body: Parameters<typeof calibraApi.calibrationRequests.create>[0]['body'],
+    ) => calibraApi.calibrationRequests.create({ body }),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: requestKeys.all })
       const id = result.id
@@ -279,7 +284,10 @@ export function RequestCreateDialog({
                         : t`Nenhum cliente encontrado`}
                     </ComboboxEmpty>
                     {customerOptions.map((customer) => (
-                      <ComboboxItem key={customer.id} value={String(customer.id)}>
+                      <ComboboxItem
+                        key={customer.id}
+                        value={String(customer.id)}
+                      >
                         <div className="flex flex-col">
                           <span>{customer.name}</span>
                           <span className="text-muted-foreground text-xs">
@@ -375,7 +383,8 @@ export function RequestCreateDialog({
                   {plural(dueCount, {
                     0: 'Nenhum vencido ou a vencer.',
                     one: 'Este cliente tem # instrumento vencido ou a vencer.',
-                    other: 'Este cliente tem # instrumentos vencidos ou a vencer.',
+                    other:
+                      'Este cliente tem # instrumentos vencidos ou a vencer.',
                   })}
                   <Button
                     className="h-auto p-0"
@@ -399,12 +408,16 @@ export function RequestCreateDialog({
                   </Button>
                 </p>
               ) : null}
-              {formData.customerId && !assets.isLoading && instruments.length === 0 ? (
+              {formData.customerId &&
+              !assets.isLoading &&
+              instruments.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
                   {t`Este cliente não tem instrumentos ativos. Cadastre o instrumento antes de registrar o pedido.`}
                 </p>
               ) : null}
-              {errors.assetIds ? <FieldError>{errors.assetIds}</FieldError> : null}
+              {errors.assetIds ? (
+                <FieldError>{errors.assetIds}</FieldError>
+              ) : null}
             </div>
 
             <Field>
@@ -505,7 +518,9 @@ export function RequestCreateDialog({
                 </>
               ) : (
                 <span className="truncate">
-                  {t`Entra como pendente na triagem, marcada ${channelLabel.toLowerCase()}.`}
+                  {formData.channel === 'email'
+                    ? t`Entra na triagem como pendente, recebida por e-mail.`
+                    : t`Entra na triagem como pendente, recebida por telefone.`}
                 </span>
               )}
             </div>

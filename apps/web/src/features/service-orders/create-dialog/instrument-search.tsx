@@ -114,14 +114,10 @@ export function InstrumentSearch({
   }
 
   const rowId = (index: number) => `${listId}-row-${index}`
-  const offsets = groups.reduce<number[]>(
-    (starts, group, index) => [
-      ...starts,
-      index === 0
-        ? 0
-        : (starts[index - 1] ?? 0) + (groups[index - 1]?.items.length ?? 0),
-    ],
-    [],
+  const offsets = groups.map((_group, index) =>
+    groups
+      .slice(0, index)
+      .reduce((total, previous) => total + previous.items.length, 0),
   )
 
   return (
