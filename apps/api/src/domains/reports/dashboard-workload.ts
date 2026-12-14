@@ -20,7 +20,7 @@ import { and, eq, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
 
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
-export const WORKLOAD_WINDOW_DAYS = 8;
+const WORKLOAD_WINDOW_DAYS = 8;
 
 const BENCH_JOB_STATUSES = [
   ...OPEN_JOB_STATUSES,
@@ -140,7 +140,7 @@ export async function loadWorkload(
   };
 }
 
-export const REQUEST_PROGRESS_LIMIT = 8;
+const REQUEST_PROGRESS_LIMIT = 8;
 
 export async function loadRequestProgress(
   o: OrgDb,

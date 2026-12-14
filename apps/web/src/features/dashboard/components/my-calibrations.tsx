@@ -28,7 +28,7 @@ import {
 
 const WINDOW_DAYS = 8
 
-export function actionForStatus(status: string): HomeRowAction {
+function actionForStatus(status: string): HomeRowAction {
   switch (status) {
     case 'REJECTED':
       return 'fix'
