@@ -1,7 +1,7 @@
 import {
   CERTIFICATE_LIFECYCLE_STATUS,
   type CertificateLifecycleStatus,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/certificate-lifecycle";
 
 import { StatusPill } from "@/components/status-pill";
 

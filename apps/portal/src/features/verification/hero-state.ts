@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import {
   CERTIFICATE_LIFECYCLE_STATUS,
   type CertificateLifecycleStatus,
-} from "@calibra-facil/schemas";
+} from "@calibra-facil/schemas/certificate-lifecycle";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 import type { SignatureVerdictOverall } from "./queries";

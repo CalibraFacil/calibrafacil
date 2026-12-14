@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
-import { PortalNotificationType } from "@calibra-facil/schemas";
+import type { PortalNotificationType } from "@calibra-facil/schemas/notification-types";
 
 import { toast } from "@calibra-facil/ui/toast-facade";
 
