@@ -67,6 +67,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '@calibra-facil/ui/native-select'
+import { Fieldset } from '@calibra-facil/ui/fieldset'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
@@ -82,6 +83,7 @@ import {
   keepFocusWhenDisabled,
   SettingsFormActions,
   useSavedAt,
+  SettingsFormCard,
   SettingsFormRow,
   SettingsSection,
 } from '../settings-page'
@@ -405,27 +407,29 @@ function OrganizationForms({
           title={t`Identificação`}
           description={t`O nome aparece no cabeçalho dos certificados, no portal e nos emails.`}
         >
-          <Field label={t`Nome`} error={nameError}>
-            <Input
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-                setNameError(null)
-              }}
-              placeholder={t`Nome da organização`}
-            />
-          </Field>
-          <Field
-            label={t`Slug`}
-            description={t`Identificador curto usado em endereços da organização.`}
-          >
-            <Input
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder={t`slug-da-organizacao`}
-              className="font-mono"
-            />
-          </Field>
+          <SettingsFormCard>
+            <Field label={t`Nome`} error={nameError}>
+              <Input
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setNameError(null)
+                }}
+                placeholder={t`Nome da organização`}
+              />
+            </Field>
+            <Field
+              label={t`Slug`}
+              description={t`Identificador curto usado em endereços da organização.`}
+            >
+              <Input
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder={t`slug-da-organizacao`}
+                className="font-mono"
+              />
+            </Field>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -433,54 +437,56 @@ function OrganizationForms({
           title={t`Logotipo`}
           description={t`Aparece no laboratório, no portal e nos certificados. PNG, JPG ou WebP, até 2 MB.`}
         >
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/32">
-              {organizationLogo ? (
-                <img
-                  src={organizationLogo}
-                  alt={t`Logo de ${{ name: activeOrg.name }}`}
-                  className="max-h-full max-w-full object-contain"
-                />
-              ) : (
-                <Building2Icon
-                  aria-hidden
-                  className="size-8 text-muted-foreground"
-                />
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                aria-label={t`Arquivo do logotipo`}
-                onChange={handleLogoFileChange}
-              />
-              <Button
-                ref={uploadButtonRef}
-                type="button"
-                variant="outline"
-                loading={logoUploadMutation.isPending}
-                {...keepFocusWhenDisabled(
-                  logoBusy || isSaving,
-                  logoUploadMutation.isPending,
+          <SettingsFormCard>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/32">
+                {organizationLogo ? (
+                  <img
+                    src={organizationLogo}
+                    alt={t`Logo de ${{ name: activeOrg.name }}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <Building2Icon
+                    aria-hidden
+                    className="size-8 text-muted-foreground"
+                  />
                 )}
-                onClick={() => logoInputRef.current?.click()}
-              >
-                <CloudUploadIcon />
-                {organizationLogo ? t`Trocar logo` : t`Enviar logo`}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={!organizationLogo || logoBusy || isSaving}
-                onClick={() => setConfirmLogoRemoval(true)}
-              >
-                {t`Remover`}
-              </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  aria-label={t`Arquivo do logotipo`}
+                  onChange={handleLogoFileChange}
+                />
+                <Button
+                  ref={uploadButtonRef}
+                  type="button"
+                  variant="outline"
+                  loading={logoUploadMutation.isPending}
+                  {...keepFocusWhenDisabled(
+                    logoBusy || isSaving,
+                    logoUploadMutation.isPending,
+                  )}
+                  onClick={() => logoInputRef.current?.click()}
+                >
+                  <CloudUploadIcon />
+                  {organizationLogo ? t`Trocar logo` : t`Enviar logo`}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={!organizationLogo || logoBusy || isSaving}
+                  onClick={() => setConfirmLogoRemoval(true)}
+                >
+                  {t`Remover`}
+                </Button>
+              </div>
             </div>
-          </div>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -488,32 +494,34 @@ function OrganizationForms({
           title={t`Dados fiscais`}
           description={t`CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato.`}
         >
-          <Field
-            label="CNPJ"
-            description={
-              cnpjLookup.status === 'loading'
-                ? t`Buscando os dados do CNPJ.`
-                : cnpjLookup.status === 'success'
-                  ? t`Preenchemos os campos que estavam em branco. Confira antes de salvar.`
-                  : undefined
-            }
-          >
-            <MaskedInput
-              maskOptions={cnpjMask}
-              value={iso.cnpj}
-              onInput={(e) => {
-                setField('cnpj', e.currentTarget.value)
-                cnpjLookup.lookupCnpj(e.currentTarget.value)
-              }}
-              placeholder="00.000.000/0000-00"
-              className="font-mono"
-            />
-          </Field>
-          {cnpjInvalid ? (
-            <p className="-mt-3 text-sm text-warning-foreground">
-              {t`CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.`}
-            </p>
-          ) : null}
+          <SettingsFormCard>
+            <Field
+              label="CNPJ"
+              description={
+                cnpjLookup.status === 'loading'
+                  ? t`Buscando os dados do CNPJ.`
+                  : cnpjLookup.status === 'success'
+                    ? t`Preenchemos os campos que estavam em branco. Confira antes de salvar.`
+                    : undefined
+              }
+            >
+              <MaskedInput
+                maskOptions={cnpjMask}
+                value={iso.cnpj}
+                onInput={(e) => {
+                  setField('cnpj', e.currentTarget.value)
+                  cnpjLookup.lookupCnpj(e.currentTarget.value)
+                }}
+                placeholder="00.000.000/0000-00"
+                className="font-mono"
+              />
+            </Field>
+            {cnpjInvalid ? (
+              <p className="-mt-3 text-sm text-warning-foreground">
+                {t`CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.`}
+              </p>
+            ) : null}
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -521,145 +529,163 @@ function OrganizationForms({
           title={t`Acreditação`}
           description={t`O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação.`}
         >
-          <div className="flex flex-col gap-6 @xl:flex-row">
-            <div className="flex min-w-0 flex-1 flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
-                <label
-                  htmlFor="org-accreditation-active"
-                  className="flex cursor-pointer items-center gap-3 font-medium text-sm"
-                >
-                  <Switch
-                    id="org-accreditation-active"
-                    checked={iso.accreditationActive}
-                    onCheckedChange={(checked) =>
-                      setField('accreditationActive', checked)
-                    }
-                  />
-                  {t`Acreditação ativa`}
-                </label>
-                <StatusBadge tone={sealBadge.tone}>
-                  {sealBadge.label}
-                </StatusBadge>
-              </div>
-              <SettingsFormRow>
-                <Field
-                  label={t`Organismo de acreditação`}
-                  description={
-                    iso.accreditationBodyCode &&
-                    iso.accreditationBodyCode !== 'cgcre'
-                      ? t`Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto.`
-                      : t`O selo da Cgcre (RBC) é o único símbolo implementado.`
-                  }
-                >
-                  <Select
-                    value={iso.accreditationBodyCode || null}
-                    onValueChange={(value) => {
-                      if (typeof value === 'string') {
-                        setIso((current) =>
-                          withAccreditationBody(current, value),
-                        )
-                      }
-                    }}
+          <SettingsFormCard>
+            <div className="flex flex-col gap-6 @xl:flex-row">
+              <div className="flex min-w-0 flex-1 flex-col gap-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label
+                    htmlFor="org-accreditation-active"
+                    className="flex min-w-0 cursor-pointer flex-col gap-0.5"
                   >
-                    <SelectTrigger aria-label={t`Organismo de acreditação`}>
-                      <SelectValue>
-                        {accreditationBodyLabel(iso.accreditationBodyCode)}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ACCREDITATION_BODIES.map((body) => (
-                        <SelectItem key={body.code} value={body.code}>
-                          {`${body.name} — ${body.fullName}`}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="other">{t`Outro organismo`}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
-                {iso.accreditationBodyCode === 'other' ? (
-                  <Field label={t`Nome do organismo`}>
-                    <Input
-                      value={iso.accreditationBody}
-                      maxLength={ACCREDITATION_BODY_NAME_MAX_LENGTH}
-                      onChange={(e) =>
-                        setField('accreditationBody', e.target.value)
+                    <span className="font-medium text-sm">
+                      {t`Acreditação ativa`}
+                    </span>
+                    <span className="text-muted-foreground text-sm">
+                      {iso.accreditationActive
+                        ? t`Os certificados saem com a acreditação durante a vigência.`
+                        : t`Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados.`}
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <StatusBadge tone={sealBadge.tone}>
+                      {sealBadge.label}
+                    </StatusBadge>
+                    <Switch
+                      id="org-accreditation-active"
+                      checked={iso.accreditationActive}
+                      onCheckedChange={(checked) =>
+                        setField('accreditationActive', checked)
                       }
-                      placeholder={t`Como aparece no certificado de acreditação`}
                     />
-                  </Field>
-                ) : null}
-              </SettingsFormRow>
-              {iso.accreditationBodyCode === 'cgcre' ? (
-                <Field
-                  label={t`Número de acreditação`}
-                  description={t`Só o número; o prefixo CAL é fixo no selo.`}
+                  </div>
+                </div>
+                <Fieldset
+                  disabled={!iso.accreditationActive}
+                  render={<fieldset disabled={!iso.accreditationActive} />}
+                  aria-label={t`Dados da acreditação`}
+                  className="flex min-w-0 flex-col gap-5 border-t pt-5 transition-opacity disabled:opacity-64 motion-reduce:transition-none"
                 >
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <InputGroupText className="font-semibold">
-                        {ACCREDITATION_NUMBER_PREFIX}
-                      </InputGroupText>
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      inputMode="numeric"
-                      className="font-mono tabular-nums"
-                      value={iso.accreditationNumber}
-                      onChange={(e) =>
-                        setField(
-                          'accreditationNumber',
-                          normalizeAccreditationNumber(e.target.value),
-                        )
+                  <SettingsFormRow>
+                    <Field
+                      label={t`Organismo de acreditação`}
+                      description={
+                        iso.accreditationBodyCode &&
+                        iso.accreditationBodyCode !== 'cgcre'
+                          ? t`Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto.`
+                          : t`O selo da Cgcre (RBC) é o único símbolo implementado.`
                       }
-                      placeholder="0123"
-                    />
-                  </InputGroup>
-                </Field>
-              ) : (
-                <Field
-                  label={t`Número de acreditação`}
-                  description={t`Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01).`}
-                  error={accreditationNumberError(iso)}
-                >
-                  <Input
-                    className="font-mono"
-                    value={iso.accreditationNumber}
-                    maxLength={ACCREDITATION_NUMBER_MAX_LENGTH}
-                    onChange={(e) =>
-                      setField('accreditationNumber', e.target.value)
-                    }
-                    placeholder="7486.01"
-                  />
-                </Field>
-              )}
-              <SettingsFormRow>
-                <Field label={t`Início da vigência`}>
-                  <DateInput
-                    value={draftToDate(iso.accreditationValidFrom)}
-                    onChange={(date) =>
-                      setField('accreditationValidFrom', dateToDraft(date))
-                    }
-                  />
-                </Field>
-                <Field
-                  label={t`Fim da vigência`}
-                  description={t`Vazio = sem controle de vigência.`}
-                >
-                  <DateInput
-                    value={draftToDate(iso.accreditationValidUntil)}
-                    onChange={(date) =>
-                      setField('accreditationValidUntil', dateToDraft(date))
-                    }
-                  />
-                </Field>
-              </SettingsFormRow>
+                    >
+                      <Select
+                        value={iso.accreditationBodyCode || null}
+                        onValueChange={(value) => {
+                          if (typeof value === 'string') {
+                            setIso((current) =>
+                              withAccreditationBody(current, value),
+                            )
+                          }
+                        }}
+                      >
+                        <SelectTrigger aria-label={t`Organismo de acreditação`}>
+                          <SelectValue>
+                            {accreditationBodyLabel(iso.accreditationBodyCode)}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ACCREDITATION_BODIES.map((body) => (
+                            <SelectItem key={body.code} value={body.code}>
+                              {`${body.name} — ${body.fullName}`}
+                            </SelectItem>
+                          ))}
+                          <SelectItem value="other">{t`Outro organismo`}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    {iso.accreditationBodyCode === 'other' ? (
+                      <Field label={t`Nome do organismo`}>
+                        <Input
+                          value={iso.accreditationBody}
+                          maxLength={ACCREDITATION_BODY_NAME_MAX_LENGTH}
+                          onChange={(e) =>
+                            setField('accreditationBody', e.target.value)
+                          }
+                          placeholder={t`Como aparece no certificado de acreditação`}
+                        />
+                      </Field>
+                    ) : null}
+                  </SettingsFormRow>
+                  {iso.accreditationBodyCode === 'cgcre' ? (
+                    <Field
+                      label={t`Número de acreditação`}
+                      description={t`Só o número; o prefixo CAL é fixo no selo.`}
+                    >
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <InputGroupText className="font-semibold">
+                            {ACCREDITATION_NUMBER_PREFIX}
+                          </InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          inputMode="numeric"
+                          className="font-mono tabular-nums"
+                          value={iso.accreditationNumber}
+                          onChange={(e) =>
+                            setField(
+                              'accreditationNumber',
+                              normalizeAccreditationNumber(e.target.value),
+                            )
+                          }
+                          placeholder="0123"
+                        />
+                      </InputGroup>
+                    </Field>
+                  ) : (
+                    <Field
+                      label={t`Número de acreditação`}
+                      description={t`Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01).`}
+                      error={accreditationNumberError(iso)}
+                    >
+                      <Input
+                        className="font-mono"
+                        value={iso.accreditationNumber}
+                        maxLength={ACCREDITATION_NUMBER_MAX_LENGTH}
+                        onChange={(e) =>
+                          setField('accreditationNumber', e.target.value)
+                        }
+                        placeholder="7486.01"
+                      />
+                    </Field>
+                  )}
+                  <SettingsFormRow>
+                    <Field label={t`Início da vigência`}>
+                      <DateInput
+                        value={draftToDate(iso.accreditationValidFrom)}
+                        onChange={(date) =>
+                          setField('accreditationValidFrom', dateToDraft(date))
+                        }
+                      />
+                    </Field>
+                    <Field
+                      label={t`Fim da vigência`}
+                      description={t`Vazio = sem controle de vigência.`}
+                    >
+                      <DateInput
+                        value={draftToDate(iso.accreditationValidUntil)}
+                        onChange={(date) =>
+                          setField('accreditationValidUntil', dateToDraft(date))
+                        }
+                      />
+                    </Field>
+                  </SettingsFormRow>
+                </Fieldset>
+              </div>
+              <AccreditationSealPreview
+                status={sealStatus}
+                accreditationNumber={iso.accreditationNumber}
+                bodyCode={iso.accreditationBodyCode}
+                bodyName={iso.accreditationBody}
+              />
             </div>
-            <AccreditationSealPreview
-              status={sealStatus}
-              accreditationNumber={iso.accreditationNumber}
-              bodyCode={iso.accreditationBodyCode}
-              bodyName={iso.accreditationBody}
-            />
-          </div>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -667,34 +693,39 @@ function OrganizationForms({
           title={t`Autorização de reparo`}
           description={t`Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo.`}
         >
-          <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
-            <Field label={t`Nº de autorização`}>
-              <Input
-                className="font-mono"
-                value={iso.permissionariaAuthorizationNumber}
-                onChange={(e) =>
-                  setField('permissionariaAuthorizationNumber', e.target.value)
-                }
-                placeholder="0123"
-              />
-            </Field>
-            <Field label="UF">
-              <Input
-                maxLength={2}
-                value={iso.permissionariaAuthorizationState}
-                onChange={(e) =>
-                  setField(
-                    'permissionariaAuthorizationState',
-                    e.target.value
-                      .toUpperCase()
-                      .replace(/[^A-Z]/g, '')
-                      .slice(0, 2),
-                  )
-                }
-                placeholder="RS"
-              />
-            </Field>
-          </div>
+          <SettingsFormCard>
+            <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
+              <Field label={t`Nº de autorização`}>
+                <Input
+                  className="font-mono"
+                  value={iso.permissionariaAuthorizationNumber}
+                  onChange={(e) =>
+                    setField(
+                      'permissionariaAuthorizationNumber',
+                      e.target.value,
+                    )
+                  }
+                  placeholder="0123"
+                />
+              </Field>
+              <Field label="UF">
+                <Input
+                  maxLength={2}
+                  value={iso.permissionariaAuthorizationState}
+                  onChange={(e) =>
+                    setField(
+                      'permissionariaAuthorizationState',
+                      e.target.value
+                        .toUpperCase()
+                        .replace(/[^A-Z]/g, '')
+                        .slice(0, 2),
+                    )
+                  }
+                  placeholder="RS"
+                />
+              </Field>
+            </div>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -702,64 +733,66 @@ function OrganizationForms({
           title={t`Endereço`}
           description={t`Sai no cabeçalho dos certificados.`}
         >
-          <div className="grid gap-5 @lg:grid-cols-3">
-            <Field label={t`Rua`} className="@lg:col-span-2">
-              <Input
-                value={iso.street}
-                onChange={(e) => setField('street', e.target.value)}
-                placeholder={t`Rua das Calibrações`}
-              />
-            </Field>
-            <Field label={t`Número`}>
-              <Input
-                value={iso.number}
-                onChange={(e) => setField('number', e.target.value)}
-                placeholder="123"
-              />
-            </Field>
-          </div>
-          <SettingsFormRow>
-            <Field label={t`Complemento`}>
-              <Input
-                value={iso.complement}
-                onChange={(e) => setField('complement', e.target.value)}
-                placeholder={t`Sala 101`}
-              />
-            </Field>
-            <Field label={t`Bairro`}>
-              <Input
-                value={iso.neighbourhood}
-                onChange={(e) => setField('neighbourhood', e.target.value)}
-                placeholder={t`Centro`}
-              />
-            </Field>
-          </SettingsFormRow>
-          <div className="grid gap-5 @lg:grid-cols-[1fr_5rem_9rem]">
-            <Field label={t`Cidade`}>
-              <Input
-                value={iso.city}
-                onChange={(e) => setField('city', e.target.value)}
-                placeholder={t`São Paulo`}
-              />
-            </Field>
-            <Field label="UF">
-              <Input
-                value={iso.state}
-                onChange={(e) => setField('state', e.target.value)}
-                placeholder="SP"
-                maxLength={2}
-              />
-            </Field>
-            <Field label="CEP">
-              <MaskedInput
-                maskOptions={cepMask}
-                value={iso.cep}
-                onInput={(e) => setField('cep', e.currentTarget.value)}
-                placeholder="00000-000"
-                className="tabular-nums"
-              />
-            </Field>
-          </div>
+          <SettingsFormCard>
+            <div className="grid gap-5 @lg:grid-cols-3">
+              <Field label={t`Rua`} className="@lg:col-span-2">
+                <Input
+                  value={iso.street}
+                  onChange={(e) => setField('street', e.target.value)}
+                  placeholder={t`Rua das Calibrações`}
+                />
+              </Field>
+              <Field label={t`Número`}>
+                <Input
+                  value={iso.number}
+                  onChange={(e) => setField('number', e.target.value)}
+                  placeholder="123"
+                />
+              </Field>
+            </div>
+            <SettingsFormRow>
+              <Field label={t`Complemento`}>
+                <Input
+                  value={iso.complement}
+                  onChange={(e) => setField('complement', e.target.value)}
+                  placeholder={t`Sala 101`}
+                />
+              </Field>
+              <Field label={t`Bairro`}>
+                <Input
+                  value={iso.neighbourhood}
+                  onChange={(e) => setField('neighbourhood', e.target.value)}
+                  placeholder={t`Centro`}
+                />
+              </Field>
+            </SettingsFormRow>
+            <div className="grid gap-5 @lg:grid-cols-[1fr_5rem_9rem]">
+              <Field label={t`Cidade`}>
+                <Input
+                  value={iso.city}
+                  onChange={(e) => setField('city', e.target.value)}
+                  placeholder={t`São Paulo`}
+                />
+              </Field>
+              <Field label="UF">
+                <Input
+                  value={iso.state}
+                  onChange={(e) => setField('state', e.target.value)}
+                  placeholder="SP"
+                  maxLength={2}
+                />
+              </Field>
+              <Field label="CEP">
+                <MaskedInput
+                  maskOptions={cepMask}
+                  value={iso.cep}
+                  onInput={(e) => setField('cep', e.currentTarget.value)}
+                  placeholder="00000-000"
+                  className="tabular-nums"
+                />
+              </Field>
+            </div>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -767,34 +800,36 @@ function OrganizationForms({
           title={t`Contato`}
           description={t`Como o cliente fala com o laboratório.`}
         >
-          <SettingsFormRow>
-            <Field label={t`Telefone`}>
-              <MaskedInput
-                type="tel"
-                inputMode="tel"
-                maskOptions={brazilPhoneMask}
-                value={iso.phone}
-                onInput={(e) => setField('phone', e.currentTarget.value)}
-                placeholder="(11) 99999-9999"
-                className="tabular-nums"
-              />
-            </Field>
-            <Field label={t`Email`}>
+          <SettingsFormCard>
+            <SettingsFormRow>
+              <Field label={t`Telefone`}>
+                <MaskedInput
+                  type="tel"
+                  inputMode="tel"
+                  maskOptions={brazilPhoneMask}
+                  value={iso.phone}
+                  onInput={(e) => setField('phone', e.currentTarget.value)}
+                  placeholder="(11) 99999-9999"
+                  className="tabular-nums"
+                />
+              </Field>
+              <Field label={t`Email`}>
+                <Input
+                  type="email"
+                  value={iso.email}
+                  onChange={(e) => setField('email', e.target.value)}
+                  placeholder={t`contato@lab.com.br`}
+                />
+              </Field>
+            </SettingsFormRow>
+            <Field label={t`Website`}>
               <Input
-                type="email"
-                value={iso.email}
-                onChange={(e) => setField('email', e.target.value)}
-                placeholder={t`contato@lab.com.br`}
+                value={iso.website}
+                onChange={(e) => setField('website', e.target.value)}
+                placeholder={t`https://lab.com.br`}
               />
             </Field>
-          </SettingsFormRow>
-          <Field label={t`Website`}>
-            <Input
-              value={iso.website}
-              onChange={(e) => setField('website', e.target.value)}
-              placeholder={t`https://lab.com.br`}
-            />
-          </Field>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection
@@ -802,26 +837,28 @@ function OrganizationForms({
           title={t`Responsável técnico`}
           description={t`Nome e cargo que aparecem nos certificados de calibração.`}
         >
-          <SettingsFormRow>
-            <Field label={t`Nome`}>
-              <Input
-                value={iso.technicalManagerName}
-                onChange={(e) =>
-                  setField('technicalManagerName', e.target.value)
-                }
-                placeholder={t`Dr. João Silva`}
-              />
-            </Field>
-            <Field label={t`Cargo ou título`}>
-              <Input
-                value={iso.technicalManagerTitle}
-                onChange={(e) =>
-                  setField('technicalManagerTitle', e.target.value)
-                }
-                placeholder={t`Responsável Técnico`}
-              />
-            </Field>
-          </SettingsFormRow>
+          <SettingsFormCard>
+            <SettingsFormRow>
+              <Field label={t`Nome`}>
+                <Input
+                  value={iso.technicalManagerName}
+                  onChange={(e) =>
+                    setField('technicalManagerName', e.target.value)
+                  }
+                  placeholder={t`Dr. João Silva`}
+                />
+              </Field>
+              <Field label={t`Cargo ou título`}>
+                <Input
+                  value={iso.technicalManagerTitle}
+                  onChange={(e) =>
+                    setField('technicalManagerTitle', e.target.value)
+                  }
+                  placeholder={t`Responsável Técnico`}
+                />
+              </Field>
+            </SettingsFormRow>
+          </SettingsFormCard>
         </SettingsSection>
 
         <SettingsSection

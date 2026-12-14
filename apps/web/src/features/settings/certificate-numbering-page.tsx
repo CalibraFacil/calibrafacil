@@ -269,6 +269,7 @@ function CertificateNumberingForm({
         </SettingsSection>
 
         <SettingsSection
+          id="formato"
           title={t`Formato`}
           description={t`Modelos com tokens entre chaves. O exemplo acima mostra o resultado.`}
           disabled={!canSave}
@@ -316,6 +317,7 @@ function CertificateNumberingForm({
         </SettingsSection>
 
         <SettingsSection
+          id="sequencia"
           title={t`Sequência`}
           description={t`Quando o contador volta ao início e como ele avança.`}
           disabled={!canSave}

@@ -192,6 +192,7 @@ export function SignatureSettingsPage() {
     >
       <div className="flex flex-col">
         <SettingsSection
+          id="imagem"
           title={t`Imagem`}
           description={t`PNG com fundo transparente, até 500 KB. Recomendado: 400 × 150 pixels.`}
         >

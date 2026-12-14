@@ -8,6 +8,7 @@ import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Switch } from '@calibra-facil/ui/switch'
+import { SettingRow, SettingsCard } from '@calibra-facil/ui/setting-rows'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { cn } from '@calibra-facil/ui/utils'
 import { calibraApi } from '@/utils/api'
@@ -210,10 +211,14 @@ export function NotificationsSettingsPage() {
   } = useNotificationPreferencesData()
 
   const updateMutation = useMutation({
-    mutationFn: async (data: {
+    mutationFn: async ({
+      savedMessage: _savedMessage,
+      ...data
+    }: {
       preferences?: Partial<Record<NotificationType, NotificationChannels>>
       emailEnabled?: boolean
       notifySelfActions?: boolean
+      savedMessage: string
     }) => calibraApi.notifications.updatePreferences({ body: data }),
     onMutate: async (newData) => {
       await queryClient.cancelQueries({
@@ -249,7 +254,14 @@ export function NotificationsSettingsPage() {
           context.previousData,
         )
       }
-      toast.error(t`Erro ao atualizar preferências`)
+      toast.error(t`Erro ao atualizar preferências`, {
+        description: t`Nada foi alterado. Tente de novo.`,
+      })
+    },
+    onSuccess: (_result, variables) => {
+      toast.success(variables.savedMessage, {
+        id: 'notification-preferences-saved',
+      })
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -274,23 +286,41 @@ export function NotificationsSettingsPage() {
       ...current,
       [channel]: !current[channel],
     }
+    const eventTitle =
+      getNotificationSettings().find((item) => item.id === notificationType)
+        ?.title ?? ''
+    const savedMessage =
+      channel === 'inApp'
+        ? updated.inApp
+          ? t`${eventTitle}: aviso no app ligado`
+          : t`${eventTitle}: aviso no app desligado`
+        : updated.email
+          ? t`${eventTitle}: email ligado`
+          : t`${eventTitle}: email desligado`
 
     updateMutation.mutate({
       preferences: {
         [notificationType]: updated,
       },
+      savedMessage,
     })
   }
 
   const toggleGlobalEmail = () => {
     updateMutation.mutate({
       emailEnabled: !emailEnabled,
+      savedMessage: emailEnabled
+        ? t`Notificações por email desligadas`
+        : t`Notificações por email ligadas`,
     })
   }
 
   const toggleSelfNotifications = () => {
     updateMutation.mutate({
       notifySelfActions: !notifySelfActions,
+      savedMessage: notifySelfActions
+        ? t`Avisos das suas próprias ações desligados`
+        : t`Avisos das suas próprias ações ligados`,
     })
   }
 
@@ -349,24 +379,36 @@ export function NotificationsSettingsPage() {
           title={t`Canais`}
           description={t`O que vale para todos os eventos abaixo.`}
         >
-          <div className="divide-y rounded-xl border bg-card">
-            <ChannelRow
+          <SettingsCard>
+            <SettingRow
               id="global-email"
-              title={t`Receber notificações por email`}
-              description={t`Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento.`}
-              checked={emailEnabled}
-              onCheckedChange={toggleGlobalEmail}
-              disabled={updateMutation.isPending}
+              htmlFor="global-email-switch"
+              label={t`Receber notificações por email`}
+              help={t`Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento.`}
+              control={
+                <Switch
+                  id="global-email-switch"
+                  checked={emailEnabled}
+                  onCheckedChange={toggleGlobalEmail}
+                  disabled={updateMutation.isPending}
+                />
+              }
             />
-            <ChannelRow
+            <SettingRow
               id="self-notifications"
-              title={t`Notificar minhas próprias ações`}
-              description={t`Avisa você quando você mesmo atribui uma calibração a si.`}
-              checked={notifySelfActions}
-              onCheckedChange={toggleSelfNotifications}
-              disabled={updateMutation.isPending}
+              htmlFor="self-notifications-switch"
+              label={t`Notificar minhas próprias ações`}
+              help={t`Avisa você quando você mesmo atribui uma calibração a si.`}
+              control={
+                <Switch
+                  id="self-notifications-switch"
+                  checked={notifySelfActions}
+                  onCheckedChange={toggleSelfNotifications}
+                  disabled={updateMutation.isPending}
+                />
+              }
             />
-          </div>
+          </SettingsCard>
         </SettingsSection>
 
         <SettingsSection
@@ -391,7 +433,12 @@ export function NotificationsSettingsPage() {
                   <span className="text-center font-medium text-muted-foreground text-xs">
                     {t`No app`}
                   </span>
-                  <span className="text-center font-medium text-muted-foreground text-xs">
+                  <span
+                    className={cn(
+                      'text-center font-medium text-muted-foreground text-xs',
+                      !emailEnabled && 'opacity-64',
+                    )}
+                  >
                     {t`Email`}
                   </span>
                 </div>
@@ -448,36 +495,3 @@ export function NotificationsSettingsPage() {
 
 const MATRIX_ROW =
   'grid grid-cols-[minmax(0,1fr)_3.5rem_3.5rem] gap-3 px-4 @md:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
-
-function ChannelRow({
-  id,
-  title,
-  description,
-  checked,
-  onCheckedChange,
-  disabled,
-}: {
-  id: string
-  title: string
-  description: string
-  checked: boolean
-  onCheckedChange: () => void
-  disabled: boolean
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3.5">
-      <label htmlFor={id} className="min-w-0 cursor-pointer space-y-0.5">
-        <span className="block font-medium text-sm">{title}</span>
-        <span className="block text-muted-foreground text-sm">
-          {description}
-        </span>
-      </label>
-      <Switch
-        id={id}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-      />
-    </div>
-  )
-}

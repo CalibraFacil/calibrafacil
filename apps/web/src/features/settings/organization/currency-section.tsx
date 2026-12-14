@@ -10,7 +10,7 @@ import {
 import { formatMoney } from '@calibra-facil/shared/format'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Field } from '@calibra-facil/ui/field'
+import { SettingRow, SettingsCard } from '@calibra-facil/ui/setting-rows'
 import {
   Select,
   SelectContent,
@@ -66,48 +66,56 @@ export function OrganizationCurrencySection({
       title={t`Moeda`}
       description={t`A moeda dos preços, orçamentos e cobranças que o laboratório cria.`}
     >
-      <Field
-        label={t`Moeda do laboratório`}
-        description={t`Serviços, materiais, contratos e ordens de serviço criados depois de uma mudança usam a nova moeda. O que já existe continua na moeda em que foi criado: nenhum valor é convertido.`}
-      >
-        <Select
-          value={selected}
-          disabled={query.isPending || mutation.isPending}
-          onValueChange={(value) => {
-            if (typeof value === 'string') setPicked(value)
-          }}
+      <SettingsCard>
+        <SettingRow
+          label={t`Moeda do laboratório`}
+          help={t`Serviços, materiais, contratos e ordens de serviço criados depois de uma mudança usam a nova moeda. O que já existe continua na moeda em que foi criado: nenhum valor é convertido.`}
+          control={({ labelId }) => (
+            <>
+              <Select
+                value={selected}
+                disabled={query.isPending || mutation.isPending}
+                onValueChange={(value) => {
+                  if (typeof value === 'string') setPicked(value)
+                }}
+              >
+                <SelectTrigger
+                  aria-labelledby={labelId}
+                  className="@md/settings:w-56"
+                >
+                  {selectedLabel}
+                </SelectTrigger>
+                <SelectContent>
+                  {currencySelectOptions(saved).map((code) => (
+                    <SelectItem key={code} value={code}>
+                      {currencyLabel(code)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                variant={dirty ? 'default' : 'outline'}
+                disabled={!dirty || mutation.isPending}
+                onClick={() => setConfirming(true)}
+              >
+                {t`Salvar moeda`}
+              </Button>
+            </>
+          )}
         >
-          <SelectTrigger aria-label={t`Moeda do laboratório`}>
-            {selectedLabel}
-          </SelectTrigger>
-          <SelectContent>
-            {currencySelectOptions(saved).map((code) => (
-              <SelectItem key={code} value={code}>
-                {currencyLabel(code)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
-      <p className="text-sm text-muted-foreground">
-        {t`Um valor aparece assim: ${sample}. Os separadores seguem o idioma de quem lê.`}
-      </p>
-      {isErpSupportedCurrency(selected) ? null : (
-        <Alert variant="warning">
-          <AlertDescription>
-            {t`A Conta Azul recebe valores só em reais. Documentos em ${selected} não são enviados a ela; o conector de ERP genérico só os envia quando o mapeamento inclui o campo da moeda.`}
-          </AlertDescription>
-        </Alert>
-      )}
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          disabled={!dirty || mutation.isPending}
-          onClick={() => setConfirming(true)}
-        >
-          {t`Salvar moeda`}
-        </Button>
-      </div>
+          <p className="mt-3 text-muted-foreground text-sm">
+            {t`Um valor aparece assim: ${sample}. Os separadores seguem o idioma de quem lê.`}
+          </p>
+          {isErpSupportedCurrency(selected) ? null : (
+            <Alert variant="warning" className="mt-3">
+              <AlertDescription>
+                {t`A Conta Azul recebe valores só em reais. Documentos em ${selected} não são enviados a ela; o conector de ERP genérico só os envia quando o mapeamento inclui o campo da moeda.`}
+              </AlertDescription>
+            </Alert>
+          )}
+        </SettingRow>
+      </SettingsCard>
       <ConfirmActionDialog
         open={confirming}
         onOpenChange={(open) => {

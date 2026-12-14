@@ -157,7 +157,7 @@ export function SecuritySettingsPage() {
           description={t`Não encontramos sessões abertas para esta conta.`}
         />
       ) : (
-        <RowList aria-label={t`Sessões ativas`}>
+        <RowList id="sessoes" aria-label={t`Sessões ativas`}>
           {[...sessions]
             .sort(
               (a, b) =>
