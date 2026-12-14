@@ -57,8 +57,9 @@ prerender activates each page's catalog before rendering it, and writes its `<ht
 is what `main.tsx` reads to activate the same catalog before hydrating; the shared number
 formatters follow (`1,5` in pt-BR and French, `1.5` in English and in Spanish, written as
 `es-419`). The user documentation (`/docs`) is in pt-BR and English: the French and Spanish
-pages link to the English one. The issued certificate is pt-BR in every
-language, so its crops are shared and the English page notes it.
+pages link to the English one. The demo certificate was issued in pt-BR,
+so its crops are shared by every language and the other pages say so in its caption, along with
+the languages certificates can be issued in.
 
 The one `404.html` (Cloudflare serves it for every missing path, `/en/...`, `/fr/...` and `/es/...`
 included) is the pt-BR page with a line in English, French and Spanish that leads to each home
@@ -70,7 +71,7 @@ reader came from, and it never guesses from the browser.
 `public/shots` holds the app as the pt-BR page shows it, and `public/shots/en`, `/fr` and `/es` as
 the English, French and Spanish pages show it, under the same names
 (`src/components/landing/shots.ts`, which records each language's capture height where it
-differs). The certificate crops (`cert-*`) are shared: the certificate is issued in pt-BR.
+differs). The certificate crops (`cert-*`) are shared: the demo certificate was issued in pt-BR.
 `scripts/capture-shots.mjs` captures them from the running dev stack, read-only (see the comment
 at its top), one language per run (`--locale pt-BR|en|fr-CA|es`):
 

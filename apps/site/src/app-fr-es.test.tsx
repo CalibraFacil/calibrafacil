@@ -187,12 +187,18 @@ describe.each([
 });
 
 describe("the certificate's caption", () => {
-  it("says in each language that certificates are issued in Portuguese", () => {
+  it("says the demo certificate is in Portuguese and certificates come in four languages", () => {
     expect(text(section(FR, "certificado"))).toContain(
-      "Les certificats sont émis en portugais.",
+      "Le certificat CAL-2026-0093, en portugais,",
+    );
+    expect(text(section(FR, "certificado"))).toContain(
+      "en anglais, en français et en espagnol",
     );
     expect(text(section(ES, "certificado"))).toContain(
-      "Los certificados se emiten en portugués.",
+      "El certificado CAL-2026-0093, en portugués,",
+    );
+    expect(text(section(ES, "certificado"))).toContain(
+      "en inglés, francés y español",
     );
   });
 });

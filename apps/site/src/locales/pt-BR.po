@@ -382,8 +382,12 @@ msgid "O cálculo de incerteza sai pronto"
 msgstr "O cálculo de incerteza sai pronto"
 
 #: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado CAL-2026-0093, gerado pelo modelo de certificado do sistema."
-msgstr "O certificado CAL-2026-0093, gerado pelo modelo de certificado do sistema."
+msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também os emite em inglês, francês e espanhol."
+msgstr "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também os emite em inglês, francês e espanhol."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "O certificado no idioma do cliente"
+msgstr "O certificado no idioma do cliente"
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O cliente acompanha os próprios instrumentos"
@@ -484,6 +488,10 @@ msgstr "Portal"
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Portal · Balança Analítica Marte AUY220"
 msgstr "Portal · Balança Analítica Marte AUY220"
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Português, inglês, francês canadense ou espanhol, também o do México, ou francês e inglês no mesmo certificado. Com o selo da Cgcre, as frases que ela prescreve ficam em português, com a tradução."
+msgstr "Português, inglês, francês canadense ou espanhol, também o do México, ou francês e inglês no mesmo certificado. Com o selo da Cgcre, as frases que ela prescreve ficam em português, com a tradução."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Português, inglês, francês e espanhol"

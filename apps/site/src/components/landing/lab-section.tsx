@@ -4,6 +4,7 @@ import {
   BadgeCheckIcon,
   CoinsIcon,
   DecimalsArrowRightIcon,
+  FileTextIcon,
   KeyRoundIcon,
   LanguagesIcon,
   PlugIcon,
@@ -41,6 +42,12 @@ function labFeatures(): Feature[] {
       icon: LanguagesIcon,
       title: t`Português, inglês, francês e espanhol`,
       text: t`O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá.`,
+    },
+    {
+      key: "certificates",
+      icon: FileTextIcon,
+      title: t`O certificado no idioma do cliente`,
+      text: t`Português, inglês, francês canadense ou espanhol, também o do México, ou francês e inglês no mesmo certificado. Com o selo da Cgcre, as frases que ela prescreve ficam em português, com a tradução.`,
     },
     {
       key: "numbers",
