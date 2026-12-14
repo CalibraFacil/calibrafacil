@@ -87,6 +87,10 @@ msgstr "La primera página del certificado CAL-2026-0093, del título a los resu
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
 msgstr "La sección 7 del certificado, los resultados en gramos, con el punto, el error y la incertidumbre expandida U: {results}."
 
+#: apps/site/src/head.ts
+msgid "A tela inicial do sistema do laboratório de calibração CalibraFácil, com as calibrações que aguardam revisão, em dados fictícios."
+msgstr "La pantalla de inicio del sistema del laboratorio de calibración CalibraFácil, en portugués, con las calibraciones que esperan revisión; los datos son ficticios."
+
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Abrir menu"
 msgstr "Abrir menú"
@@ -96,8 +100,8 @@ msgid "Abrir no GitHub Codespaces"
 msgstr "Abrir en GitHub Codespaces"
 
 #: apps/site/src/components/landing/certificate-section.tsx
-msgid "Aprovada, a calibração congela e vira o PDF da <0>ISO/IEC 17025</0> §7.8. O QR code do documento abre uma página pública que confere o registro e compara o arquivo, sem ninguém ligar para o laboratório."
-msgstr "Una vez aprobada, la calibración se congela y se convierte en el PDF de la <0>ISO/IEC 17025</0> §7.8. El código QR del documento abre una página pública que verifica el registro y compara el archivo, sin que nadie llame al laboratorio."
+msgid "Aprovada, a calibração congela e vira o certificado em PDF com o que a <0>ISO/IEC 17025</0> pede. O QR code do documento abre uma página pública que confere o registro e compara o arquivo, sem ninguém ligar para o laboratório."
+msgstr "Una vez aprobada, la calibración se congela y se convierte en el certificado en PDF con lo que pide la <0>ISO/IEC 17025</0>. El código QR del documento abre una página pública que verifica el registro y compara el archivo, sin que nadie llame al laboratorio."
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Arredondamento na carga"
@@ -436,10 +440,6 @@ msgstr "El factor <0>k</0> viene de los {dof} grados de libertad efectivos, y <1
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O motor refaz cada número"
 msgstr "El motor rehace cada número"
-
-#: apps/site/src/head.ts
-msgid "A tela inicial do sistema do laboratório de calibração CalibraFácil, com as calibrações que aguardam revisão, em dados fictícios."
-msgstr "La pantalla de inicio del sistema del laboratorio de calibración CalibraFácil, en portugués, con las calibraciones que esperan revisión; los datos son ficticios."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O próprio banco recusa toda consulta que não informe o laboratório."
