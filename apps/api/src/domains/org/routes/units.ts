@@ -848,7 +848,7 @@ mount(
         if ((remainingApprovers?.value ?? 0) === 0) {
           throw conflict(
             "LAST_CALIBRATION_APPROVER",
-            "Não é possível rebaixar o último membro capaz de aprovar calibrações. A organização precisa manter ao menos um aprovador (separação de funções, ISO/IEC 17025 6.2.4).",
+            "Não é possível rebaixar o último membro capaz de aprovar calibrações. A organização precisa manter ao menos um aprovador (separação de funções).",
           );
         }
       }

@@ -94,7 +94,7 @@ export const ootAckRouter = createRouter()
       page(
         "Confirmar recebimento",
         `<h1>Confirmar recebimento</h1>${context}
-<p>Ao confirmar, você registra apenas o <strong>recebimento</strong> desta notificação (ABNT NBR ISO/IEC 17025, item 7.10). A confirmação não implica concordância com o conteúdo.</p>
+<p>Ao confirmar, você registra apenas o <strong>recebimento</strong> desta notificação. A confirmação não implica concordância com o conteúdo.</p>
 <form method="post"><button type="submit">Confirmo o recebimento</button></form>
 <p class="muted">Em caso de dúvidas, responda ao e-mail da notificação ou contate o laboratório.</p>`,
       ),

@@ -51,14 +51,14 @@ export function approvalRefusalError(
     case "signatory_roster_empty":
       return forbidden(
         "APPROVAL_ROSTER_EMPTY",
-        "O laboratório acreditado não mantém signatários autorizados ativos (ISO/IEC 17025 §6.2.6): ninguém pode liberar o certificado. Cadastre ao menos um signatário autorizado e tente novamente.",
+        "O laboratório acreditado não mantém signatários autorizados ativos: ninguém pode liberar o certificado. Cadastre ao menos um signatário autorizado e tente novamente.",
       );
     case "standards_refused":
       return approvalStandardsRefusalDomainError(result.refusal);
     case "not_authorized_signatory":
       return forbidden(
         "APPROVER_NOT_AUTHORIZED_SIGNATORY",
-        "O aprovador não é um signatário autorizado para este tipo de instrumento (ISO/IEC 17025 §6.2.6). A liberação do certificado deve ser feita por um signatário autorizado.",
+        "O aprovador não é um signatário autorizado para este tipo de instrumento. A liberação do certificado deve ser feita por um signatário autorizado.",
       );
     case "environmental_justification_required":
       return invalid(
