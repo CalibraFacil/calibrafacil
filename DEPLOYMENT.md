@@ -231,7 +231,7 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 ### From 0.5.x to 0.6.0
 
-Take a backup first. The API's start-up applies migrations 0143 to 0157 and the
+Take a backup first. The API's start-up applies migrations 0143 to 0159 and the
 `country_and_identifiers` data migration by itself. None needs a manual step; 0149 rewrites columns in
 21 tables and is the only one that holds a table for more than an instant.
 
@@ -266,7 +266,7 @@ Take a backup first. The API's start-up applies migrations 0143 to 0157 and the
   out once per laboratory and local day. Point the scheduler at the hourly
   `/api/cron/scheduled-emails`; `/api/cron/notifications` and `/api/cron/portal-digest` still work
   but are deprecated (_Scheduled jobs_).
-- **Country and identifiers (0157).** Expand only. `organization` gains `country` (ISO 3166-1
+- **Country and identifiers (0159).** Expand only. `organization` gains `country` (ISO 3166-1
   alpha-2, nullable), `country_confirmed` and `enabled_modules` (jsonb); `organization` and
   `organization_unit` gain `postal_code`, `subdivision` (ISO 3166-2, e.g. `BR-SP`), `locality`,
   `city_code` and `unit_detail`; `organization_unit`, `customer` and `supplier` gain `country`;
@@ -301,7 +301,7 @@ Take a backup first. The API's start-up applies migrations 0143 to 0157 and the
   outside Cloudflare R2, add the storage origin to `connect-src` and `frame-src` and a bucket CORS rule
   allowing `GET` from the app's origin (see _Frontends_).
 - **Desktop.** Update the desktop app: the previous one counts offline days in São Paulo time. The
-  new one applies local migration 0027 (`country` and `identifiers_json` on the customers mirror,
+  new one applies local migration 0028 (`country` and `identifiers_json` on the customers mirror,
   searched offline). The minimum desktop version does not need raising: the cloud only adds fields
   to the customer sync, and an older desktop ignores them.
 

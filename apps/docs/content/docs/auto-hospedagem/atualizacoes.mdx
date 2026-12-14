@@ -93,7 +93,7 @@ as versões 0.4.1 a 0.5.1.
 
 ### De 0.5.x para 0.6.0
 
-O `init` aplica sozinho as migrações 0143 a 0157 e a migração de dados `country_and_identifiers`.
+O `init` aplica sozinho as migrações 0143 a 0159 e a migração de dados `country_and_identifiers`.
 Nenhuma pede um passo manual no banco; a 0149 reescreve colunas de 21 tabelas e é a única que segura
 uma tabela por mais que um instante. Faça o backup antes, como sempre.
 
@@ -135,7 +135,7 @@ uma tabela por mais que um instante. Faça o backup antes, como sempre.
   `/api/cron/scheduled-emails`, de hora em hora; `/api/cron/notifications` e
   `/api/cron/portal-digest` continuam funcionando, mas estão obsoletos
   ([Tarefas agendadas](./implantacao.mdx#tarefas-agendadas)).
-- **País e identificadores (0157).** Só acrescenta: `organization.country`, `country_confirmed` e
+- **País e identificadores (0159).** Só acrescenta: `organization.country`, `country_confirmed` e
   `enabled_modules`; colunas de endereço genéricas (`postal_code`, `subdivision`, `locality`,
   `city_code`, `unit_detail`) no laboratório e nas unidades; `country` em unidades, clientes e
   fornecedores; as tabelas `party_identifier` e `legal_metrology_authorization`. As colunas antigas
@@ -164,7 +164,7 @@ uma tabela por mais que um instante. Faça o backup antes, como sempre.
   e `frame-src` e uma regra de CORS no bucket; sem isso, a pré-visualização usa o visualizador
   de PDF do navegador ([Frontends](./implantacao.mdx#frontends)).
 - **Desktop.** Atualize o app desktop: o de antes conta o dia, sem conexão, no horário de
-  Brasília. O novo aplica a migração local 0027, que guarda o país e os identificadores dos clientes e
+  Brasília. O novo aplica a migração local 0028, que guarda o país e os identificadores dos clientes e
   os inclui na busca sem conexão. Não é preciso subir a versão mínima: um desktop antigo ignora os
   campos novos e continua sincronizando.
 
