@@ -15,3 +15,18 @@ export function requestChannelPhrase(
       return null
   }
 }
+
+export function requestChannelLabel(
+  channel: CalibrationRequestChannel | undefined,
+): string {
+  switch (channel) {
+    case 'phone':
+      return t`Telefone`
+    case 'email':
+      return t`E-mail`
+    case 'api':
+      return t`API`
+    default:
+      return t`Portal do cliente`
+  }
+}

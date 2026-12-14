@@ -15,6 +15,7 @@ import {
   UserIcon,
   XIcon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -54,11 +55,10 @@ import {
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import {
-  eventTimelineEntries,
-  type EventTimelineItem,
-} from '@/components/event-timeline'
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
 import { useSession } from '@calibra-facil/auth/client'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -166,8 +166,16 @@ function DetailSkeleton() {
   )
 }
 
-function buildVisitTimeline(visit: VisitDetail): EventTimelineItem[] {
-  const items: EventTimelineItem[] = [
+type VisitStep = {
+  id: string
+  title: string
+  timestamp: string | null
+  description?: string | null
+  icon: LucideIcon
+}
+
+function buildVisitTimeline(visit: VisitDetail): TimelineEvent[] {
+  const items: VisitStep[] = [
     {
       id: 'created',
       title: t`Visita criada`,
@@ -194,9 +202,19 @@ function buildVisitTimeline(visit: VisitDetail): EventTimelineItem[] {
       icon: XIcon,
     },
   ]
-  return items
-    .filter((item) => item.timestamp)
-    .sort((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
+  return items.flatMap((item): TimelineEvent[] => {
+    if (!item.timestamp) return []
+    const Icon = item.icon
+    return [
+      {
+        id: item.id,
+        title: item.title,
+        at: item.timestamp,
+        icon: <Icon />,
+        ...(item.description ? { meta: item.description } : {}),
+      },
+    ]
+  })
 }
 
 function VisitDetailContent({ visit }: { visit: VisitDetail }) {
@@ -748,7 +766,7 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
 
           <RecordTimeline
             label={t`Histórico`}
-            entries={eventTimelineEntries(buildVisitTimeline(visit))}
+            entries={buildVisitTimeline(visit)}
             className="border-t pt-6"
           />
         </aside>

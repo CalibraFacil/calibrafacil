@@ -18,14 +18,8 @@ const TIMELINE_NAMED_FILES: Readonly<Record<string, string>> = {
     'a list of financial documents, not an event timeline',
   'apps/web/src/features/customers/financial-timeline-model.test.ts':
     'its tests',
-  'apps/web/src/components/event-timeline.tsx':
-    'adapter: event items to timeline events; the service-order model still types its items with it',
 }
 
-const LEGACY_TIMELINE_CALLERS: Readonly<Record<string, string>> = {
-  'apps/web/src/features/assets/detail-page.tsx':
-    'the instrument record, rebuilt in part B',
-}
 
 const TIMELINE_MARKUP = [
   /data-slot=["'](record-)?timeline/,
@@ -75,14 +69,38 @@ describe('one timeline', () => {
     expect(named.filter((path) => !(path in TIMELINE_NAMED_FILES))).toEqual([])
   })
 
-  it('the legacy Timeline export keeps only the callers part B still owns', () => {
-    const callers = FILES.filter(
+  it('the timeline module exports one component, its composer and their types', () => {
+    const module = FILES.find(({ path }) => path === CANONICAL)
+    const exported = [
+      ...(module?.text ?? '').matchAll(/^export function (\w+)/gm),
+    ].map((match) => match[1])
+    expect(exported.sort()).toEqual(['RecordCommentComposer', 'RecordTimeline'])
+  })
+
+  it('nothing re-creates the old event-item adapter', () => {
+    const offenders = FILES.filter(
       ({ path, text }) =>
-        path !== CANONICAL &&
-        /import\s*\{[^}]*\bTimeline\b[^}]*\}\s*from\s*'@calibra-facil\/ui\/record-timeline'/.test(
+        path !== 'apps/web/src/components/record/timeline-guard.test.ts' &&
+        /\b(EventTimelineItem|eventTimelineEntries)\b|components\/event-timeline/.test(
           text,
         ),
     ).map(({ path }) => path)
-    expect(callers.sort()).toEqual(Object.keys(LEGACY_TIMELINE_CALLERS).sort())
+    expect(offenders).toEqual([])
+  })
+
+  it('every portal timeline is the one component too', () => {
+    const portal = sourceFiles(join(REPO, 'apps/portal/src')).map((path) => ({
+      path: repoPath(path),
+      text: readFileSync(path, 'utf8'),
+    }))
+    const offenders = portal
+      .filter(
+        ({ path, text }) =>
+          !path.endsWith('.test.ts') &&
+          !path.endsWith('.test.tsx') &&
+          TIMELINE_MARKUP.some((marker) => marker.test(text)),
+      )
+      .map(({ path }) => path)
+    expect(offenders).toEqual([])
   })
 })

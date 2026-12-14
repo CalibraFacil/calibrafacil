@@ -9,6 +9,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
 import {
@@ -42,11 +43,10 @@ import {
 } from '@calibra-facil/ui/table'
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
-import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import {
-  eventTimelineEntries,
-  type EventTimelineItem,
-} from '@/components/event-timeline'
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
@@ -72,7 +72,7 @@ import { RecordSection, RecordText } from '@/shared/record-section'
 
 const AUDIT_ACTIONS: Record<
   string,
-  { label: MessageDescriptor; icon: EventTimelineItem['icon'] }
+  { label: MessageDescriptor; icon: LucideIcon }
 > = {
   create: { label: msg`Ensaio registrado`, icon: PlusIcon },
   update: { label: msg`Registro atualizado`, icon: EyeIcon },
@@ -164,15 +164,17 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
       : { label: t`Aguardando relatório final`, tone: 'info' },
   ]
 
-  const timeline: EventTimelineItem[] = (auditLog?.data ?? []).map((log) => {
+  const timeline: TimelineEvent[] = (auditLog?.data ?? []).map((log) => {
     const known = AUDIT_ACTIONS[log.action]
+    const Icon = known?.icon ?? TriangleAlertIcon
+    const actor = log.performedByName ?? log.performedBy
     return {
       id: String(log.id),
       title: known ? i18n._(known.label) : log.action,
-      timestamp: log.performedAt,
-      description: log.reason,
-      actor: log.performedByName ?? log.performedBy,
-      icon: known?.icon ?? TriangleAlertIcon,
+      at: log.performedAt,
+      icon: <Icon />,
+      ...(actor ? { actor } : {}),
+      ...(log.reason ? { meta: log.reason } : {}),
     }
   })
 
@@ -413,7 +415,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
 
           <RecordTimeline
             label={t`Histórico`}
-            entries={eventTimelineEntries(timeline)}
+            entries={timeline}
             className="border-t pt-6"
           />
         </aside>

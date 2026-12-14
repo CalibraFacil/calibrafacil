@@ -14,6 +14,7 @@ import {
   UserIcon,
   XIcon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import {
   CALIBRATION_REQUEST_MACHINE,
@@ -51,11 +52,11 @@ import {
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import {
-  eventTimelineEntries,
-  type EventTimelineItem,
-} from '@/components/event-timeline'
+  RecordTimeline,
+  type TimelineEvent,
+} from '@calibra-facil/ui/record-timeline'
+import { requestChannelLabel } from '@/features/requests/channel-labels'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import {
@@ -141,10 +142,18 @@ function deliveryLabel(method: CalibrationRequestDetail['deliveryMethod']) {
   return t`Levar ao laboratório`
 }
 
+type RequestStep = {
+  id: string
+  title: string
+  timestamp: string | null
+  actor: string | null
+  icon: LucideIcon
+}
+
 function buildRequestTimeline(
   request: CalibrationRequestDetail,
-): EventTimelineItem[] {
-  const items: EventTimelineItem[] = [
+): TimelineEvent[] {
+  const items: RequestStep[] = [
     {
       id: 'submitted',
       title: t`Solicitação enviada`,
@@ -181,9 +190,19 @@ function buildRequestTimeline(
       icon: CircleCheckIcon,
     },
   ]
-  return items
-    .filter((item) => item.timestamp)
-    .sort((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
+  return items.flatMap((item): TimelineEvent[] => {
+    if (!item.timestamp) return []
+    const Icon = item.icon
+    return [
+      {
+        id: item.id,
+        title: item.title,
+        at: item.timestamp,
+        icon: <Icon />,
+        ...(item.actor ? { actor: item.actor } : {}),
+      },
+    ]
+  })
 }
 
 function RequestWorkbench({
@@ -949,6 +968,9 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
               <DetailsItem label={t`Prazo pedido`}>
                 {formatCalendarDate(request.requestedDueDate, 'date')}
               </DetailsItem>
+              <DetailsItem label={t`Canal`}>
+                {requestChannelLabel(request.channel)}
+              </DetailsItem>
               <DetailsItem label={t`Envio`}>
                 {deliveryLabel(request.deliveryMethod)}
               </DetailsItem>
@@ -972,7 +994,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
 
           <RecordTimeline
             label={t`Histórico`}
-            entries={eventTimelineEntries(buildRequestTimeline(request))}
+            entries={buildRequestTimeline(request)}
             className="border-t pt-6"
           />
         </aside>
