@@ -1,4 +1,4 @@
-import { PORTAL_NOTIFICATION_TYPES } from "@calibra-facil/schemas";
+import { PORTAL_NOTIFICATION_TYPES } from "@calibra-facil/schemas/notification-types";
 import { describe, expect, it } from "vitest";
 
 import {

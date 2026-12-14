@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SERVICE_ORDER_STATUSES } from "@calibra-facil/shared/service-orders";
-import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
+import { CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines/calibration-request";
 
 import {
   convertedProgress,
