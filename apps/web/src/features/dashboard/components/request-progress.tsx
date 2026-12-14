@@ -10,6 +10,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
 import {
+  healthGlyph,
   progressText,
   requestHealth,
   sinceText,
@@ -130,6 +131,7 @@ export function RequestProgressSection({
                     <span className="col-span-2 flex min-w-0 items-center gap-2 ps-[4.75rem] sm:col-span-1 sm:flex-col sm:items-end sm:gap-0.5 sm:ps-0">
                       <StatusBadge
                         tone={health.tone}
+                        glyph={healthGlyph(health.tone)}
                         description={t`Calculado pelos prazos: atrasada quando uma calibração passou do prazo ou o prazo do cliente passou; em risco quando o prazo mais próximo é em até 2 dias.`}
                       >
                         {health.label}

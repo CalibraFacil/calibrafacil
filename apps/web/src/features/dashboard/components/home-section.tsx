@@ -35,6 +35,7 @@ import {
 } from '@/features/dashboard/dashboard-model'
 import {
   customerReplyRiskHelp,
+  healthGlyph,
   waitingOnCustomerAtRisk,
 } from '@/features/dashboard/home-insights'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
@@ -377,6 +378,7 @@ export function ServiceOrderRow({
       {atRisk ? (
         <StatusBadge
           tone="warning"
+          glyph={healthGlyph('warning')}
           description={customerReplyRiskHelp()}
           className="shrink-0"
         >
@@ -462,6 +464,7 @@ export function StandardRow({ standard }: { standard: HomeStandard }) {
       {oot ? (
         <StatusBadge
           tone={REFERENCE_STANDARD_STATUS.tone(standard.status)}
+          glyph={REFERENCE_STANDARD_STATUS.glyph(standard.status)}
           description={STATUS_HELP.referenceStandard[standard.status]}
         >
           {REFERENCE_STANDARD_STATUS.label(standard.status)}
@@ -514,6 +517,7 @@ export function VisitRow({ visit }: { visit: HomeVisit }) {
       </Link>
       <StatusBadge
         tone={VISIT_STATUS.tone(visit.status)}
+        glyph={VISIT_STATUS.glyph(visit.status)}
         description={STATUS_HELP.visit[visit.status]}
       >
         {VISIT_STATUS.label(visit.status)}
