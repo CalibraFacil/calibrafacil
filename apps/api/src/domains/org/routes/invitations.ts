@@ -102,7 +102,7 @@ async function ensureInvitationUser(email: string) {
 
 const PREFIX = "/api/invitations";
 
-export const SETUP_LINK_RESEND_COOLDOWN_MS = 60_000;
+const SETUP_LINK_RESEND_COOLDOWN_MS = 60_000;
 
 export const invitationsRouter = createRouter();
 
