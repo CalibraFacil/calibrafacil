@@ -1,0 +1,182 @@
+---
+title: "KSeF (Poland) and CFDI (Mexico)"
+description: "How a Polish branch sends invoices to KSeF and a Mexican branch seals and stamps CFDI through a PAC: connection, digital seal certificate, sending, KSeF number and folio fiscal, QR, CFDI cancellation and payment complement."
+---
+
+In Poland and Mexico an invoice only counts once the tax authority registers it. In **Poland** it
+goes to **KSeF** (Krajowy System e-Faktur), the national system, as an **FA(3)**, and KSeF returns
+the **KSeF number** and the official receipt (**UPO**). In **Mexico** it is a **CFDI 4.0**: the
+laboratory seals it with its **digital seal certificate (CSD)** and a **PAC** (Proveedor Autorizado
+de Certificación) stamps it and returns the **folio fiscal (UUID)**.
+
+CalibraFácil does this from the issued document, in the same **Electronic delivery** section as the
+other channels (see [E-invoice delivery](./envio-fatura-eletronica.mdx)). The document is still
+issued and numbered in CalibraFácil; the FA(3) or the CFDI carries that number.
+
+| Channel  | Connection                              | What CalibraFácil keeps                                                          | Fixing a mistake                                                  |
+| -------- | --------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **KSeF** | direct, with a KSeF token               | the FA(3) as sent, the KSeF number, the UPO and the QR link                      | a credit note, sent as a _faktura korygująca_                     |
+| **CFDI** | through a PAC (SW Sapien), with the CSD | the sealed CFDI, the stamped XML, the folio fiscal and the SAT verification link | cancellation with a SAT reason, or a credit note (CFDI de egreso) |
+
+## KSeF (Poland)
+
+### When it is mandatory
+
+| Taxpayer                                           | Issue through KSeF from |
+| -------------------------------------------------- | ----------------------- |
+| 2024 sales above PLN 200 million, tax included     | 2026-02-01              |
+| Other VAT taxpayers                                | 2026-04-01              |
+| Up to PLN 10,000 a month in invoices, tax included | 2027-01-01              |
+
+Penalties for errors in KSeF apply from 2027-01-01. The connection asks for the laboratory's size
+and shows the date that applies to it.
+
+### Connect
+
+In **Settings → Integrations**, on the branch's **KSeF (Poland)** card:
+
+1. Enter the **laboratory NIP**, the context in which CalibraFácil signs in to KSeF.
+2. Choose the **taxpayer size**.
+3. Choose the environment: **Test** uses the Ministry's pre-production environment (test data, no
+   fiscal value); **Production** issues for real.
+4. Paste the **KSeF token**. It is generated in KSeF itself by someone with access to the company,
+   with the permissions to issue (`InvoiceWrite`) and read (`InvoiceRead`) invoices.
+
+CalibraFácil signs in to KSeF with the token before saving. The token is stored encrypted and the
+screen shows only its last four characters. Only administrators and owners connect, replace the
+token or disconnect.
+
+![The KSeF (Poland) card connected: the NIP, the token ending in 9c4e, the taxpayer size and the date from which KSeF is mandatory](./fatura-nacional-ksef-conexao.en.webp)
+
+### Send an invoice
+
+On the issued billing document, under **Electronic delivery**, **Send to KSeF**. CalibraFácil builds
+the FA(3) (23, 8 or 5% rates, 0%, exempt with its legal basis, a service to an EU business with the
+reverse-charge annotation, outside the country), opens a KSeF session, sends the encrypted invoice
+and closes the session. KSeF processes it in seconds: CalibraFácil checks right after and, if needed,
+every minute. Once KSeF registers the invoice, the section shows **Registered by the tax
+authority**, the **KSeF number**, **Download UPO** and **Verify in KSeF**, the same link as the QR
+printed on the PDF.
+
+![An invoice registered in KSeF: the KSeF number, the registration date, the UPO and the verification link](./fatura-nacional-ksef-documento.en.webp)
+
+The billing PDF prints the **verification QR** with the KSeF number under it (or **OFFLINE** while
+the number has not arrived).
+
+### Correct
+
+In KSeF an invoice is neither cancelled nor voided: a registered billing document cannot be voided
+in CalibraFácil. A mistake is corrected with a **credit note**, which goes to KSeF as a _faktura
+korygująca_ citing the original's KSeF number. The credit note only goes once the original has a
+KSeF number.
+
+### Offline modes
+
+KSeF allows three cases where the invoice is issued outside it and sent later:
+
+| Mode          | When                                     | Deadline to send                       |
+| ------------- | ---------------------------------------- | -------------------------------------- |
+| **offline24** | the taxpayer's choice                    | by the next business day after issue   |
+| **offline**   | unavailability announced by the Ministry | by the next business day after it ends |
+| **awaryjny**  | an announced KSeF failure                | within 7 business days after it ends   |
+
+CalibraFácil always sends online. If KSeF is down, the send stays queued and CalibraFácil retries on
+its own for about a day. Issuing in offline mode (with the second QR, signed with an offline-type
+KSeF certificate) is not done by CalibraFácil yet.
+
+## CFDI (Mexico)
+
+### Connect
+
+In **Settings → Integrations**, on the branch's **CFDI (Mexico)** card:
+
+1. **Issuer:** the RFC, the name exactly as on the _Constancia de Situación Fiscal_ (without the
+   company type) and the tax regime.
+2. **Place of issue:** the postal code (the CFDI's _LugarExpedicion_) and the time zone.
+3. **SAT codes:** the _clave de producto o servicio_ for calibration services (confirm it with your
+   accountant) and the _clave de unidad_ (E48, service unit). The series is optional.
+4. **PAC access:** the PAC dashboard's permanent token, or the user and password.
+5. **Digital seal certificate (CSD):** the `.cer` file, the `.key` file and the key password. Use
+   the CSD issued by the SAT, not the e.firma.
+
+CalibraFácil checks that the key opens with the password, that it is the certificate's key, that the
+certificate belongs to the issuer's RFC and is valid, and reads the stamp balance at the PAC before
+saving. The key and the password are stored encrypted like the signing certificates; the screen
+shows the certificate number and validity. **Replace certificate** uploads a new CSD when the
+current one expires.
+
+![The CFDI (Mexico) card connected through SW Sapien: the account with its stamp balance, the issuer settings and the digital seal certificate with its number and validity](./fatura-nacional-cfdi-conexao.en.webp)
+
+### Stamp an invoice
+
+On the issued billing document, under **Electronic delivery**, **Stamp the CFDI**. CalibraFácil asks
+what the CFDI needs about the customer and the sale:
+
+- the **customer's tax regime** and the **CFDI use**, as on the customer's _Constancia de Situación
+  Fiscal_;
+- the **payment method:** **PUE** (paid at once) or **PPD** (in instalments or on credit);
+- the **payment form:** the one used for PUE; **99 (Por definir)** for PPD.
+
+The choices of the customer's last CFDI come prefilled.
+
+![The CFDI confirmation: the customer's tax regime, the CFDI use, the payment method and form](./fatura-nacional-cfdi-timbrar.en.webp)
+
+CalibraFácil builds the CFDI 4.0 (16 or 8% IVA per item, 0%, exempt or not subject), seals it with
+the branch's CSD and has the PAC stamp it. The customer needs an RFC and the tax-domicile postal code
+on its address; a foreign customer goes out with the generic foreign RFC and its country of
+residence. For now the CFDI is issued in Mexican pesos.
+
+Once stamped, the section shows **Registered by the tax authority**, the **folio fiscal (UUID)**,
+**Download stamped XML** and **Verify with the SAT**. The billing PDF becomes the printed
+representation of the CFDI: the folio fiscal, the CSD and SAT certificate serial numbers, the
+certification time, the seals, the certification complement's original chain, the regime, the use,
+the payment method and form, and the SAT QR.
+
+![A stamped CFDI: the folio fiscal, the SAT link, the stamped XML, the cancellation request and the payment complements](./fatura-nacional-cfdi-documento.en.webp)
+
+### Payment complement
+
+An invoice stamped as **PPD** lists, in the same section, each payment received. **Issue
+complement** asks for the payment form received and stamps a payment CFDI (Pagos 2.0) citing the
+invoice's folio fiscal, the previous balance, the amount paid and the remaining balance, with the
+proportional IVA. The SAT expects the complement by the 5th of the month after the payment.
+
+### Cancel a CFDI
+
+**Request cancellation** asks for the SAT reason:
+
+| Reason | When                                                                                                      |
+| ------ | --------------------------------------------------------------------------------------------------------- |
+| 01     | issued with errors, with relation: needs the folio fiscal of the replacing CFDI (stamp the new one first) |
+| 02     | issued with errors, without relation                                                                      |
+| 03     | the operation did not take place                                                                          |
+| 04     | nominative operation related to a global invoice                                                          |
+
+The request goes to the SAT through the PAC, with the branch's CSD. Depending on the amount and the
+date, the customer has to accept: the section shows **Cancellation requested** and CalibraFácil asks
+the SAT until it answers. Accepted, the CFDI becomes **Cancelled** and the cancellation acuse can be
+downloaded; refused, it goes back to **Registered by the tax authority** with the reason. A billing
+document with a valid CFDI cannot be voided: request the cancellation first.
+
+![The cancellation confirmation with the SAT reason](./fatura-nacional-cfdi-cancelar.en.webp)
+
+### Credit note
+
+In Mexico, a CalibraFácil credit note is sent as a **CFDI de egreso** related to the original
+invoice's folio fiscal (which must be stamped). The egreso asks for the regime and the use (usually
+G02, returns, discounts or rebates) and the payment form.
+
+## Errors
+
+Each failure shows in plain words, with the KSeF or PAC code underneath. Unavailability, rate limits
+and network failures go back to the queue and CalibraFácil retries on its own; other errors stop the
+send, and **Send again** resends after the fix.
+
+| Message                                               | What to do                                                              |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| The provider refused the credentials                  | the KSeF token or the PAC access changed: replace the key               |
+| The digital seal certificate (CSD) cannot be used     | the CSD expired, was revoked or is not the issuer's: upload another     |
+| The provider refused the document (KSeF 450, CFDI40…) | the code names the field; fix the record or the document and send again |
+| A tax on the document does not fit the CFDI / FA(3)   | review the document's rates and tax treatment                           |
+
+Each step (queue, send, registration, cancellation) is in the document's history.

@@ -161,3 +161,45 @@ sandbox before production:
 - Holded: the v2 API (`/api/v2/invoices`, `/credit-notes`, `/approve`, `/pdf`, `/numbering-series`,
   `/taxes`, `/webhooks`); `tax_operation` values (`general`, `intra`, `exento`); finding an earlier
   document by contact and date and the `notes` marker; the webhook body carrying the document `id`.
+
+## National clearance: KSeF and CFDI (migration 0180)
+
+The same framework carries the two clearance systems, where the invoice counts only once the tax
+authority registers it:
+
+- **KSeF (`ksef` channel, direct).** `packages/einvoice-delivery/src/ksef/` writes the FA(3)
+  (`fa3.ts`, schema `FA (3)` 1-0E, a KOR correction cites the original's KSeF number) and talks to
+  KSeF 2.0 (`client.ts`): a challenge, the KSeF token encrypted with RSA-OAEP under the Ministry's
+  `KsefTokenEncryption` key, the authentication status, the access token, an online session with an
+  AES-256-CBC key wrapped under `SymmetricKeyEncryption`, the encrypted invoice, the session closed.
+  The send ends in `SUBMITTED` with the KOD I verification link; the poll (a minute later, then the
+  cron) reads the KSeF number and the UPO into `CLEARED`; a duplicate (440) is read as its original
+  number. A KSeF document is never voided.
+- **CFDI (`cfdi` channel, SW Sapien).** `src/cfdi/` builds the CFDI 4.0 ingreso, egreso (related 01
+  to the original UUID) and the Pagos 2.0 complement from the billing source (`draft.ts`, `model.ts`);
+  the plan stores the draft, and at send time the adapter writes the XML with the date in the lab's
+  zone, builds the cadena original in TypeScript, seals it with the unit's CSD (`csd.ts`) and stamps it
+  (`sw.ts`, `POST /cfdi33/stamp/v4`); the stamped XML replaces the payload and is kept as the receipt.
+  Cancellation (`POST /cfdi33/cancel/csd`, reasons 01–04) moves the send to `CANCEL_REQUESTED`; the
+  SAT status service (`sat-status.ts`) settles it to `CANCELLED`, or back to `CLEARED` when the
+  receiver refuses. A document or credit note with a live CFDI is not voided.
+- **Tables.** `einvoice_connection` keeps the CSD: the certificate and its number in clear, the
+  private key and its password sealed with the signing keyring (`sealSigningCredential`, bound to the
+  organization, unit and certificate number). `einvoice_transmission` gains the clearance number and
+  time, the receipt (UPO or stamped XML), the verification link, the CFDI send options, the
+  cancellation (reason, replacement UUID, times, acuse) and `payment_receipt` as a third subject for
+  the payment complement. The machine gains `CLEARED`, `CANCEL_REQUESTED` and `CANCELLED`.
+- **Tests.** The FA(3) and CFDI XML are validated against the vendored official schemas, and the
+  cadena original is compared with the SAT stylesheet run in SaxonJS
+  (`packages/einvoice-delivery/validation/README.md`).
+
+### Verified only against documentation
+
+- KSeF 2.0: the flow, the field names and the status codes come from the Ministry's documentation
+  repository and OpenAPI (`CIRFMF/ksef-docs`); nothing was sent to the test or demo environment.
+  The sandbox environment of a connection is the pre-production (DEMO) environment.
+- SW Sapien: the stamp, cancel, authenticate and balance endpoints and their JSON come from SW's
+  public Postman collection; the 307 "timbre previo" reply carrying the previous stamp is from SW's
+  error list.
+- The SAT status service (`ConsultaCFDIService.svc`, `Consulta`): the SOAP action and the response
+  element names follow public descriptions, not a live call.

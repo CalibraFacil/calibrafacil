@@ -61,7 +61,7 @@ function taxpayerSizeLabel(size: KsefTaxpayerSize): string {
   }
 }
 
-export function ksefDeadlineText(size: KsefTaxpayerSize): string {
+function ksefDeadlineText(size: KsefTaxpayerSize): string {
   const from = formatCalendarDate(KSEF_MANDATORY_FROM[size])
   const penalties = formatCalendarDate(KSEF_PENALTIES_FROM)
   return t`Emitir pelo KSeF é obrigatório para esta unidade desde ${from}. As multas por erros no KSeF valem a partir de ${penalties}.`

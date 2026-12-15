@@ -65,7 +65,6 @@ import {
   CsdSummary,
   KsefFields,
   SwSapienFields,
-  ksefDeadlineText,
 } from './clearance-fields'
 import {
   channelsOf,
@@ -628,11 +627,6 @@ function ConnectionDetails({
             </Button>
           </AlertDescription>
         </Alert>
-      ) : null}
-      {connection.config.provider === 'ksef' ? (
-        <p className="text-pretty text-muted-foreground text-xs">
-          {ksefDeadlineText(connection.config.taxpayerSize)}
-        </p>
       ) : null}
       {connection.provider === 'lexware_office' ||
       connection.provider === 'datev' ? (
