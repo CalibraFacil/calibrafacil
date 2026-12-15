@@ -15,6 +15,7 @@ import {
   localSessionSnapshotResponseSchema,
   localSyncConflictResolveResponseSchema,
   localSyncConflictsResponseSchema,
+  markEndpoints,
   methodEndpoints,
   standardEndpoints,
   type EndpointDef,
@@ -130,6 +131,7 @@ export function createDesktopApiClient(
     desktopTransport,
     options,
   );
+  const localMarks = endpointClient(markEndpoints, desktopTransport, options);
   const localAssetTypes = endpointClient(
     assetTypeEndpoints,
     desktopTransport,
@@ -394,6 +396,11 @@ export function createDesktopApiClient(
       get: localJobs.get,
       saveExecution: localJobs.saveExecution,
       submitExecution: localJobs.submitExecution,
+    },
+    marks: {
+      ...stubs.marks,
+      listForJob: localMarks.listForJob,
+      recordEntries: localMarks.recordEntries,
     },
     serviceOrders: {
       ...stubs.serviceOrders,

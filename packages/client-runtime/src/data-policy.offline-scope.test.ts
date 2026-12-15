@@ -7,6 +7,8 @@ const Q13_OFFLINE_METHODS = [
   "jobs.get",
   "jobs.saveExecution",
   "jobs.submitExecution",
+  "marks.listForJob",
+  "marks.recordEntries",
   "attachments.list",
   "attachments.upload",
   "environmentalLimits.list",
@@ -99,6 +101,12 @@ describe("REQ-OFF-2: the policy registry matches the Q13 offline scope", () => {
     "reports.getExecutiveOverview",
     "serviceOrders.deliver",
     "units.updateMemberRole",
+    "marks.receiveLot",
+    "marks.distributeMarks",
+    "marks.closeMarks",
+    "marks.markAccountabilityReported",
+    "marks.communicateNotice",
+    "marks.exportAccountability",
   ])(
     "%s is online-only (approval, certificates, signing, finance, settings, authoring, quality)",
     (method) => {
@@ -121,6 +129,7 @@ describe("REQ-OFF-2: the policy registry matches the Q13 offline scope", () => {
       "attachments.upload",
       "jobs.saveExecution",
       "jobs.submitExecution",
+      "marks.recordEntries",
       "serviceOrders.create",
     ]);
   });

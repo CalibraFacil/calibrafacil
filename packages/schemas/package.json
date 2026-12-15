@@ -97,6 +97,10 @@
     "./state-machine": {
       "types": "./src/state-machine.ts",
       "default": "./src/state-machine.ts"
+    },
+    "./marks": {
+      "types": "./src/marks.ts",
+      "default": "./src/marks.ts"
     }
   },
   "scripts": {
