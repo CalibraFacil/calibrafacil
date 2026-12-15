@@ -1193,6 +1193,10 @@ msgid "Erro ao carregar as configurações de impostos"
 msgstr "Die Steuereinstellungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as contas e os impostos do provedor"
+msgstr "Fehler beim Laden der Konten und Steuern des Anbieters"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as integrações de fatura eletrônica"
 msgstr "Fehler beim Laden der E-Rechnungs-Integrationen"
 
@@ -2047,6 +2051,10 @@ msgstr "Verloren"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Ungültiger Bereich: Die Obergrenze muss größer als die Untergrenze sein"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir a autorização do provedor"
+msgstr "Die Autorisierung beim Anbieter konnte nicht geöffnet werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir o certificado de isenção"

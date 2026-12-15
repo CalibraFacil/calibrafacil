@@ -124,14 +124,16 @@ export function transmissionStatusLabel(
   channel?: EInvoiceDeliveryChannel,
 ): string {
   if (channel && isBookkeepingChannel(channel)) {
-    if (status === 'DELIVERED') return t`Lançada`
+    if (status === 'DELIVERED') {
+      return t({ message: 'Lançada', context: 'accounting posting' })
+    }
     if (status === 'REJECTED') return t`Anulada no provedor`
   }
   return EINVOICE_TRANSMISSION_STATUS.label(status)
 }
 
 const PROVIDER_STATUS_TOKENS: Record<string, MessageDescriptor> = {
-  created: msg`Lançada`,
+  created: msg({ message: 'Lançada', context: 'accounting posting' }),
   open: msg`Em aberto`,
   OPEN: msg`Em aberto`,
   AUTHORISED: msg`Aprovada, em aberto`,

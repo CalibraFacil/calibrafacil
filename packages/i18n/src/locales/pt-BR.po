@@ -1193,6 +1193,10 @@ msgid "Erro ao carregar as configurações de impostos"
 msgstr "Erro ao carregar as configurações de impostos"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as contas e os impostos do provedor"
+msgstr "Erro ao carregar as contas e os impostos do provedor"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as integrações de fatura eletrônica"
 msgstr "Erro ao carregar as integrações de fatura eletrônica"
 
@@ -2047,6 +2051,10 @@ msgstr "Extraviada"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Faixa inválida: o limite superior deve ser maior que o inferior"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir a autorização do provedor"
+msgstr "Falha ao abrir a autorização do provedor"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir o certificado de isenção"

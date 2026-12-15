@@ -372,6 +372,11 @@ msgstr "{0, plural, =0 {Aucune sélectionnée} one {# sélectionnée} other {# s
 msgid "{0} (todas as unidades)"
 msgstr "{0} (toutes les succursales)"
 
+#. placeholder {0}: channelName(row.channel)
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "{0} calculou {providerTax} de imposto; o documento mostra {ourTax}. Confira os códigos de imposto da integração ou o endereço do cliente."
+msgstr "{0} a calculé {providerTax} de taxes; le document indique {ourTax}. Vérifiez les codes de taxe de l’intégration ou l’adresse du client."
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} clients sur {total} ont confirmé"
@@ -1709,13 +1714,33 @@ msgstr "{n, plural, =0 {au moins 0 BT ouvert} one {au moins # BT ouvert} other {
 msgid "{n, plural, =0 {ao menos 0 solicitações pendentes} one {ao menos # solicitação pendente} other {ao menos # solicitações pendentes}}"
 msgstr "{n, plural, =0 {au moins 0 demande en attente} one {au moins # demande en attente} other {au moins # demandes en attente}}"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "{name} alíquota zero"
+msgstr "{name} taux zéro"
+
 #: apps/web/src/features/settings/summaries.tsx
 msgid "{name} ativa"
 msgstr "{name} active"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "{name} autoliquidação"
+msgstr "{name} autoliquidation"
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "{name} conectado. Escolha abaixo como os documentos entram nele."
+msgstr "{name} est connecté. Choisissez ci-dessous comment les documents y sont comptabilisés."
+
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{name} deixa de ser {fromLabel}: perde o acesso administrativo ao laboratório e passa a {toLabel}."
 msgstr "{name} cesse d’être {fromLabel} : perd l’accès administratif au laboratoire et devient {toLabel}."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "{name} fora do campo de incidência"
+msgstr "{name} hors champ"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "{name} isento"
+msgstr "{name} exonéré"
 
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 msgid "{name} já envia as cobranças da unidade {unitName}. Cada unidade manda as cobranças para um único ERP: desative {name} ou escolha outra unidade."
@@ -1797,6 +1822,7 @@ msgstr "{open, plural, =0 {0 en cours} one {# en cours} other {# en cours}}"
 msgid "{open, plural, =0 {Base: 0 calibrações abertas} one {Base: # calibração aberta} other {Base: # calibrações abertas}}"
 msgstr "{open, plural, =0 {Base : 0 étalonnage ouvert} one {Base : # étalonnage ouvert} other {Base : # étalonnages ouverts}}"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "{open} em andamento, {failed} com falha"
 msgstr "{open} en cours, {failed} en échec"
@@ -2418,6 +2444,10 @@ msgstr "{unitName} émettra désormais des certificats d’étalonnage sans sign
 msgid "{unjudged} sem tolerância"
 msgstr "{unjudged} sans tolérance"
 
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "{unmapped} códigos de imposto"
+msgstr "{unmapped} codes de taxe"
+
 #: apps/web/src/features/notifications/notification-center.tsx
 msgid "{unreadCount, plural, =0 {0 não lidas} one {# não lida} other {# não lidas}}"
 msgstr "{unreadCount, plural, =0 {0 non lue} one {# non lue} other {# non lues}}"
@@ -2562,6 +2592,10 @@ msgstr "<0>U</0> : incertitude élargie de l’étalon. <1>k</1> : facteur d�
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "0–30 dias"
 msgstr "0–30 jours"
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "1 código de imposto"
+msgstr "1 code de taxe"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "1. Por quê? ...\n"
@@ -2746,6 +2780,18 @@ msgstr "La signature demande une confirmation et est enregistrée avec votre nom
 msgid "A autoridade configurada no servidor"
 msgstr "L’autorité configurée sur le serveur"
 
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "A autorização expirou ou foi aberta em outra sessão. Conecte de novo a partir desta página."
+msgstr "L’autorisation a expiré ou a été ouverte dans une autre session. Connectez-vous de nouveau à partir de cette page."
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "A autorização foi cancelada no provedor. Nada foi conectado."
+msgstr "L’autorisation a été annulée chez le fournisseur. Rien n’a été connecté."
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "A autorização não trouxe nenhuma empresa. Conecte de novo e escolha a empresa."
+msgstr "L’autorisation n’a renvoyé aucune entreprise. Connectez-vous de nouveau et choisissez l’entreprise."
+
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "A autorização venceu e ainda há marcas em estoque"
 msgstr "L’autorisation est échue et il reste des marques en stock"
@@ -2922,6 +2968,14 @@ msgstr "Le compte connecté cesse de se synchroniser jusqu’à ce que le labora
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 msgid "A conta conectada é do CNPJ {account}, diferente do CNPJ de {units}. As cobranças dessas unidades seriam lançadas na empresa errada: conecte a conta da empresa certa ou limite esta integração à unidade desse CNPJ."
 msgstr "Le compte connecté appartient au CNPJ {account}, différent du CNPJ de {units}. La facturation de ces succursales serait inscrite dans la mauvaise entreprise : connectez le compte de la bonne entreprise ou limitez cette intégration à la succursale de ce CNPJ."
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "a conta de receita"
+msgstr "le compte de revenus"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "a conta de receita das linhas"
+msgstr "le compte de revenus des lignes"
 
 #: apps/web/src/shared/privacy/labels.ts
 msgid "A conta do portal também é usada por outro laboratório"
@@ -3591,6 +3645,14 @@ msgstr "La visite reste à la date actuelle et le client sera avisé avec le mot
 #: apps/web/src/features/command-palette/use-record-scope.tsx
 msgid "aba"
 msgstr "onglet"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Abater a nota de crédito da fatura em aberto"
+msgstr "Imputer la note de crédit à la facture impayée"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Abatida da fatura"
+msgstr "Imputée à la facture"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Abatido do total da cobrança."
@@ -4604,6 +4666,7 @@ msgstr "En attente de la revue technique par un autre approbateur du laboratoire
 msgid "Aguardando a revisão técnica por um aprovador do laboratório."
 msgstr "En attente de la revue technique par un approbateur du laboratoire."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 #: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Aguardando aprovação"
@@ -5130,6 +5193,10 @@ msgstr "Joindre la XRechnung à l’écriture"
 msgid "Anexar o PDF do certificado"
 msgstr "Joindre le PDF du certificat"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Anexar o PDF do documento"
+msgstr "Joindre le PDF du document"
+
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "Anexar PDF ou foto"
 msgstr "Joindre un PDF ou une photo"
@@ -5235,6 +5302,14 @@ msgstr "Avant et après"
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "Antes e depois do ajuste"
 msgstr "Avant et après l’ajustage"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Anulada"
+msgstr "Annulée"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Anulada no provedor"
+msgstr "Annulée chez le fournisseur"
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -5571,6 +5646,7 @@ msgstr "Approbations et rejets par jour · {period}"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/requests/peek-model.ts
 #: apps/web/src/features/review/components/calibration-evidence.tsx
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Aprovada"
 msgstr "Approuvé"
 
@@ -5599,10 +5675,18 @@ msgstr "approuvé le {approvedOn}"
 msgid "aprovada em <0>{previousApprovedOn}</0>"
 msgstr "approuvé le <0>{previousApprovedOn}</0>"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Aprovada entra no contas a receber na hora; rascunho espera a revisão no Xero."
+msgstr "Approuvée entre aussitôt dans les comptes clients; Brouillon attend la vérification dans Xero."
+
 #: apps/web/src/features/personnel/detail-page.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Aprovada por"
 msgstr "Approuvée par"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Aprovada, em aberto"
+msgstr "Approuvée, en attente de paiement"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Aprovada, mas a conversão falhou"
@@ -6742,6 +6826,10 @@ msgstr "Autorisation retirée"
 msgid "Autorização salva"
 msgstr "Autorisation enregistrée"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Autorização vale até"
+msgstr "Autorisation valide jusqu’au"
+
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorizações"
@@ -6758,6 +6846,10 @@ msgstr "Autorisations, périodicité légale et approbation de modèle"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Autorizada"
 msgstr "Autorisée"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Autorize de novo na conta do {name}. Os mapeamentos ficam se a empresa for a mesma."
+msgstr "Autorisez de nouveau dans le compte {name}. Les correspondances sont conservées s’il s’agit de la même entreprise."
 
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Auxiliar"
@@ -7529,6 +7621,10 @@ msgstr "Chaque État décide : aucune échéance légale nationale"
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
 msgstr "Chaque langue écrit les nombres et les dates à sa façon; les unités et les symboles (U, k, ν(eff), SI) sont les mêmes dans toutes."
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Cada imposto do CalibraFácil precisa de um código do provedor. O CalibraFácil não envia um documento com imposto sem código."
+msgstr "Chaque taxe de CalibraFácil a besoin d’un code du fournisseur. CalibraFácil n’envoie pas de document comportant une taxe sans code."
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cada instrumento é uma calibração, executada no local do cliente."
@@ -9824,6 +9920,14 @@ msgstr "Code vérifié. Connexion..."
 msgid "Código, categoria técnica e rastreabilidade física."
 msgstr "Code, catégorie technique et traçabilité physique."
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Códigos de imposto"
+msgstr "Codes de taxe"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Códigos de imposto escolhidos aqui"
+msgstr "Codes de taxe choisis ici"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "códigos fiscais"
 msgstr "codes fiscaux"
@@ -9970,6 +10074,10 @@ msgstr "Si un courriel est indiqué, l’invitation au portail est envoyée auto
 msgid "Com falha"
 msgstr "En échec"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Com o imposto automático, o QuickBooks calcula o valor pelo endereço do cliente; o CalibraFácil só diz se a linha é tributável."
+msgstr "Avec la taxe de vente automatisée, QuickBooks calcule le montant selon l’adresse du client; CalibraFácil indique seulement si la ligne est taxable."
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Com o responsável"
 msgstr "Avec le responsable"
@@ -10107,6 +10215,10 @@ msgstr "Comment les certificats d’étalonnage de ce laboratoire sont émis et 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Como os clientes falam com o laboratório"
 msgstr "Comment les clients joignent le laboratoire"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Como os documentos entram"
+msgstr "Comment les documents sont comptabilisés"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Como preparar"
@@ -10536,6 +10648,10 @@ msgstr "Connectée le {connectedAt}"
 msgid "Conectar"
 msgstr "Connecter"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Conectar {name}"
+msgstr "Connecter {name}"
+
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Conectar Conta Azul"
 msgstr "Connecter Conta Azul"
@@ -10761,6 +10877,10 @@ msgstr "Vérifiez la marque, le modèle et l’acte avant d’accepter: ce qui e
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
 msgid "Confira na placa"
 msgstr "Vérifiez sur la plaque"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Confira no QuickBooks se o imposto automático está ligado e se o serviço de calibração é tributável em cada estado onde a unidade tem registro."
+msgstr "Vérifiez dans QuickBooks que la taxe de vente automatisée est activée et que le service d’étalonnage est taxable dans chaque État où la succursale est inscrite."
 
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "Confira os campos destacados."
@@ -11106,6 +11226,10 @@ msgstr "Compte clients"
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "Conta de ERP para outra unidade"
 msgstr "Compte ERP pour une autre succursale"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Conta de receita"
+msgstr "Compte de revenus"
 
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Conta do portal"
@@ -11763,6 +11887,10 @@ msgstr "Crédit partiel"
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "Crédito total"
 msgstr "Crédit total"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Crédito usado por inteiro"
+msgstr "Crédit entièrement utilisé"
 
 #: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
 msgid "Créditos ao cliente sobre documentos já emitidos, total ou parcial."
@@ -13918,6 +14046,11 @@ msgstr "Document envoyé à l’ERP"
 msgid "Documento financeiro"
 msgstr "Document financier"
 
+#. placeholder {0}: channelName(option.channel)
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "Documento lançado em {0}"
+msgstr "Document comptabilisé dans {0}"
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Documento não encontrado"
 msgstr "Document introuvable"
@@ -14385,6 +14518,7 @@ msgstr "Dans 90 jours"
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/finance/console/console-vitals.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Em aberto"
 msgstr "Ouvert"
@@ -14462,6 +14596,10 @@ msgstr "En étalonnage externe"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Em conexões HTTPS, abra <0>https://localhost:9101</0> uma vez e aceite o certificado do Browser Print."
 msgstr "Sur les connexions HTTPS, ouvrez <0>https://localhost:9101</0> une fois et acceptez le certificat de Browser Print."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Em Configurações → Integrações, escolha no {channel} o que falta para este documento:"
+msgstr "Dans Paramètres → Intégrations, choisissez dans {channel} ce qui manque pour ce document :"
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 msgid "em dia"
@@ -14848,6 +14986,7 @@ msgstr "Émettre la v{version}"
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Empresa"
 msgstr "Entreprise"
 
@@ -15447,6 +15586,10 @@ msgstr "soumis"
 msgid "Enviado"
 msgstr "Envoyé"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Enviado à contabilidade"
+msgstr "Envoyé au logiciel comptable"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Enviado a terceiro"
 msgstr "Envoyé à un tiers"
@@ -16028,6 +16171,10 @@ msgstr "Escalader en CAPA"
 msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Escaladez en CAPA si la cause exige une action corrective."
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Escolha a organização"
+msgstr "Choisissez l’organisation"
+
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Escolha a região"
 msgstr "Choisissez la région"
@@ -16158,6 +16305,10 @@ msgstr "Choisissez le type pour pouvoir enregistrer."
 msgid "Escolha o titular do pedido."
 msgstr "Choisissez la personne concernée par la demande."
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Escolha um item"
+msgstr "Choisissez un article"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Escolha um na carteira (ícone de estrela)."
 msgstr "Choisissez-en un dans le portefeuille (icône d’étoile)."
@@ -16170,6 +16321,10 @@ msgstr "Choisissez un enregistrement valide"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Escolha um serviço para cada instrumento para liberar a conversão."
 msgstr "Choisissez un service pour chaque instrument afin de permettre la conversion."
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Escolha uma conta"
+msgstr "Choisissez un compte"
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Escolha uma linha de leituras para ver o resultado do ponto."
@@ -16701,6 +16856,10 @@ msgstr "Ce numéro n’a pas de chiffre de contrôle; seul le format est vérifi
 msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
 msgstr "Cet organisme n’autorise pas le symbole d’accréditation sur les étiquettes d’étalonnage."
 
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "Este provedor não atende o país desta unidade."
+msgstr "Ce fournisseur ne dessert pas le pays de cette succursale."
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
 msgstr "Ce brouillon ne peut plus être envoyé. Supprimez-le et préparez la NFS-e de nouveau."
@@ -16724,6 +16883,14 @@ msgstr "Cet enregistrement n’est pas à l’étape affichée par la liste."
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Este segredo é exibido só uma vez. Depois de fechar, não dá para vê-lo de novo."
 msgstr "Ce secret n’est affiché qu’une seule fois. Après la fermeture, vous ne pourrez plus le voir."
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Este servidor ainda não tem o aplicativo do {name} configurado. Quem administra o servidor registra o aplicativo e informa o endereço de retorno abaixo."
+msgstr "Ce serveur n’a pas encore d’application {name} configurée. La personne qui administre le serveur enregistre l’application et y indique l’adresse de retour ci-dessous."
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "Este servidor ainda não tem o aplicativo do provedor configurado. Peça a quem administra o servidor."
+msgstr "Ce serveur n’a pas encore d’application du fournisseur configurée. Demandez-le à la personne qui administre le serveur."
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "este tipo"
@@ -17326,6 +17493,10 @@ msgstr "Exceptions par type d’instrument"
 #: apps/web/src/features/methods/runtime/mass-composition-suggest.ts
 msgid "Excede em {excess} {unit}"
 msgstr "Dépasse de {excess} {unit}"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Excluída"
+msgstr "Supprimée"
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Excluído"
@@ -18251,6 +18422,11 @@ msgstr "Il reste à définir la date et le technicien pour confirmer."
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
 msgstr "Il reste à choisir comment l’IBS et la CBS sont payés, dans le régime fiscal."
+
+#. placeholder {0}: missing.join(', ')
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Falta escolher: {0}."
+msgstr "Reste à choisir : {0}."
 
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Falta informação"
@@ -19885,6 +20061,10 @@ msgstr "taxe"
 msgid "Imposto"
 msgstr "Taxe"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Imposto automático do QuickBooks"
+msgstr "Taxe de vente automatisée de QuickBooks"
+
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Imposto do item"
 msgstr "Taxe de l’article"
@@ -19903,12 +20083,17 @@ msgid "Imposto em {0}"
 msgstr "Taxes en {0}"
 
 #: apps/web/src/features/finance/tax-display.ts
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Imposto sobre vendas"
 msgstr "Taxe de vente"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Imposto sobre vendas (EUA)"
 msgstr "Taxe de vente (É.-U.)"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Imposto sobre vendas {rate}{region}"
+msgstr "Taxe de vente {rate}{region}"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -20858,6 +21043,7 @@ msgstr "Intégration désactivée"
 msgid "Integração desconectada"
 msgstr "Intégration déconnectée"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Integração salva"
 msgstr "Intégration enregistrée"
@@ -20966,6 +21152,10 @@ msgstr "exemption"
 msgid "Isento"
 msgstr "Exonéré"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Isento de imposto sobre vendas{region}"
+msgstr "Exonéré de taxe de vente{region}"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "ISS"
 msgstr "ISS"
@@ -20997,6 +21187,10 @@ msgstr "Élément ajouté au plan de participation"
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Item da LC 116 padrão"
 msgstr "Article de la LC 116 par défaut"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Item de serviço"
+msgstr "Article de service"
 
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Item vinculado"
@@ -21054,6 +21248,14 @@ msgstr "TVA"
 #: apps/web/src/features/finance/tax-display.ts
 msgid "IVA 0% de exportação: confirme as condições com o contador."
 msgstr "IVA 0 % à l’exportation : confirmez les conditions avec votre comptable."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Já estava no QuickBooks com este número"
+msgstr "Existait déjà dans QuickBooks avec ce numéro"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Já estava no Xero com este número"
+msgstr "Existait déjà dans Xero avec ce numéro"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Já guardei"
@@ -21214,22 +21416,67 @@ msgstr "Laboratoires"
 msgid "Lança cada fatura e nota de crédito emitida como lançamento de venda no Lexware Office, com a XRechnung anexada, e traz de volta o pagamento."
 msgstr "Inscrit chaque facture et note de crédit émise comme pièce de vente dans Lexware Office, avec la XRechnung jointe, et rapporte le paiement."
 
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Lança cada fatura e nota de crédito emitida no QuickBooks Online, com o cliente, os códigos de imposto e o PDF, e traz de volta o pagamento."
+msgstr "Comptabilise chaque facture et note de crédit émise dans QuickBooks Online, avec le client, les codes de taxe et le PDF, et rapporte le paiement."
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Lança cada fatura e nota de crédito emitida no Xero, com o contato, as alíquotas de imposto e o PDF, e traz de volta o pagamento."
+msgstr "Comptabilise chaque facture et note de crédit émise dans Xero, avec le contact, les taux de taxe et le PDF, et rapporte le paiement."
+
 #: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/marks/display.ts
 msgid "Lançada"
 msgstr "Saisie"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgctxt "accounting posting"
+msgid "Lançada"
+msgstr "Comptabilisée"
+
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Lançada, ir para a próxima"
 msgstr "Saisie, passer à la suivante"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançado na contabilidade"
+msgstr "Comptabilisé"
 
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Lançados e dispensados"
 msgstr "Saisies et dispensées"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançamento anulado na contabilidade"
+msgstr "Comptabilisation annulée"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançamento contábil na fila"
+msgstr "Comptabilisation en file d’attente"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançamento contábil refeito"
+msgstr "Comptabilisation refaite"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançamento na contabilidade falhou"
+msgstr "Échec de la comptabilisation"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Lançamentos"
+msgstr "Comptabilisations"
+
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Lançar"
 msgstr "Saisir"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançar no QuickBooks Online"
+msgstr "Comptabiliser dans QuickBooks Online"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Lançar no Xero"
+msgstr "Comptabiliser dans Xero"
 
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Lance no sistema do órgão antes do prazo."
@@ -23251,6 +23498,14 @@ msgstr "Rien."
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Não"
 msgstr "Non"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Não abatida da fatura"
+msgstr "Non imputée à la facture"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Não abatida da fatura ({code})"
+msgstr "Non imputée à la facture ({code})"
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Não atendido"
@@ -25995,6 +26250,10 @@ msgstr "Nouvelle demande de compétence"
 msgid "Nova tentativa de envio agendada"
 msgstr "Nouvelle tentative d’envoi planifiée"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Nova tentativa de lançamento agendada"
+msgstr "Nouvelle tentative de comptabilisation planifiée"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "nova unidade"
 msgstr "nouvelle succursale"
@@ -26486,6 +26745,10 @@ msgstr "Le cache local n’a pas encore d’amorçage complet pour le repli hors
 msgid "O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito."
 msgstr "CalibraFácil produit la facture électronique, conserve le fichier tel qu’envoyé et suit la livraison et la réponse du client. Un document envoyé ne se corrige pas : en cas d’erreur, émettez une note de crédit."
 
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "O CalibraFácil lança o documento com o mesmo número em {confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi."
+msgstr "CalibraFácil comptabilise le document sous le même numéro dans {confirmChannel}, trouve ou crée le client, joint le PDF et suit le paiement. Ce qui a été envoyé est conservé ici, tel quel."
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "O CalibraFácil testa a chave no provedor antes de salvar."
 msgstr "CalibraFácil teste la clé auprès du fournisseur avant d’enregistrer."
@@ -26641,6 +26904,11 @@ msgstr "Le client a refusé la soumission. L’instrument retourne au client san
 #: apps/web/src/features/onboarding/steps.ts
 msgid "O CNPJ preenche razão social, endereço e contato."
 msgstr "Le CNPJ remplit la raison sociale, l’adresse et le contact."
+
+#. placeholder {0}: taxKeyLabel(problem)
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "o código de imposto de {0}"
+msgstr "le code de taxe de {0}"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "O código de tributação nacional, o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
@@ -26998,6 +27266,18 @@ msgstr "L’article {line} n’utilise pas la TVA; la facture électronique euro
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "O item {line} tem mais de um imposto; a fatura eletrônica europeia aceita só um IVA por item."
 msgstr "L’article {line} a plus d’une taxe; la facture électronique européenne n’accepte qu’une TVA par article."
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "o item de serviço"
+msgstr "l’article de service"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "o item de serviço das linhas"
+msgstr "l’article de service des lignes"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "O item do QuickBooks em cada linha; ele leva a conta de receita."
+msgstr "L’article QuickBooks de chaque ligne; il porte le compte de revenus."
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados."
@@ -27398,6 +27678,10 @@ msgstr "Le fournisseur d’identité n’est pas configuré correctement"
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O provedor de identidade recusou o acesso"
 msgstr "Le fournisseur d’identité a refusé l’accès"
+
+#: apps/web/src/features/settings/integrations/accounting-model.ts
+msgid "O provedor não confirmou a autorização. Tente conectar de novo."
+msgstr "Le fournisseur n’a pas confirmé l’autorisation. Essayez de vous connecter de nouveau."
 
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "O provedor não respondeu agora. O CalibraFácil tenta de novo sozinho."
@@ -28412,6 +28696,10 @@ msgstr "Organisation mise à jour"
 msgid "Organização excluída. Os registros foram mantidos."
 msgstr "Organisation supprimée. Les enregistrements ont été conservés."
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Organização no Xero"
+msgstr "Organisation Xero"
+
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "organização unidade alternar"
 msgstr "organisation succursale changer"
@@ -29212,6 +29500,14 @@ msgstr "Étalons : {standardName}"
 msgid "Padrões: {standardName} +{moreStandards}"
 msgstr "Étalons : {standardName} +{moreStandards}"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Paga"
+msgstr "Payée"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Paga em parte"
+msgstr "Payée en partie"
+
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "Pagamento"
 msgstr "Paiement"
@@ -29219,6 +29515,10 @@ msgstr "Paiement"
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Pagamento informado pela rede"
 msgstr "Paiement signalé par le réseau"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Pagamento registrado na contabilidade"
+msgstr "Paiement enregistré en comptabilité"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Pagamento: {terms}"
@@ -29654,6 +29954,18 @@ msgstr "PDF du DANFSe"
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "PDF emitido"
 msgstr "PDF émis"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "PDF não anexado"
+msgstr "PDF non joint"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "PDF não anexado ({code})"
+msgstr "PDF non joint ({code})"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "PDF não gerado"
+msgstr "PDF non généré"
 
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "PDF pendente"
@@ -31924,7 +32236,9 @@ msgstr "Qui sera qualifié."
 msgid "Quem vê a visão"
 msgstr "Qui voit la vue"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 #: apps/web/src/features/jobs/board/board-model.ts
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Rascunho"
 msgstr "Brouillon"
 
@@ -32346,8 +32660,13 @@ msgstr "Rapprochement planifié sans webhooks."
 #: apps/web/src/features/customers/financial-timeline-model.ts
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Reconectar"
 msgstr "Reconnecter"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Reconectar {name}"
+msgstr "Reconnecter {name}"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Reconecte"
@@ -34644,6 +34963,7 @@ msgstr "Enregistrer l’avis"
 msgid "Salvar códigos"
 msgstr "Enregistrer les codes"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Salvar configuração"
@@ -35308,6 +35628,10 @@ msgstr "Sans client"
 msgid "Sem CNPJ"
 msgstr "Sans CNPJ"
 
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Sem código"
+msgstr "Aucun code"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Sem códigos fiscais"
 msgstr "Sans codes fiscaux"
@@ -35488,6 +35812,7 @@ msgstr "Sans impact"
 msgid "Sem impacto significativo"
 msgstr "Aucun impact important"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Sem imposto"
 msgstr "Sans taxe"
@@ -36476,6 +36801,10 @@ msgstr "Situation"
 #: apps/web/src/features/assets/record-model.ts
 msgid "Situação alterada"
 msgstr "Situation modifiée"
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Situação ao lançar"
+msgstr "Statut à la comptabilisation"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Situação atual"
@@ -40434,6 +40763,10 @@ msgstr "Vous avez saisi le domaine principal."
 #: apps/web/src/features/quality/components/capa-verify-dialog.tsx
 msgid "Você é o único verificador habilitado do laboratório. Explique por que a verificação é feita sem independência."
 msgstr "Vous êtes le seul vérificateur habilité du laboratoire. Expliquez pourquoi la vérification est faite sans indépendance."
+
+#: apps/web/src/features/settings/integrations/accounting-section.tsx
+msgid "Você entra na conta do {name}, escolhe a empresa e autoriza o CalibraFácil a lançar faturas e notas de crédito e a ler os pagamentos."
+msgstr "Vous vous connectez au compte {name}, choisissez l’entreprise et autorisez CalibraFácil à comptabiliser les factures et les notes de crédit et à lire les paiements."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Você está em um escopo operacional sem poderes de governança."

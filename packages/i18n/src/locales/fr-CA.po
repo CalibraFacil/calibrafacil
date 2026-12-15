@@ -1193,6 +1193,10 @@ msgid "Erro ao carregar as configurações de impostos"
 msgstr "Impossible de charger les paramètres de taxes"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as contas e os impostos do provedor"
+msgstr "Erreur au chargement des comptes et des taxes du fournisseur"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as integrações de fatura eletrônica"
 msgstr "Erreur au chargement des intégrations de facturation électronique"
 
@@ -2047,6 +2051,10 @@ msgstr "Égarée"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Étendue invalide : la limite supérieure doit être plus grande que la limite inférieure"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir a autorização do provedor"
+msgstr "Échec de l’ouverture de l’autorisation du fournisseur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir o certificado de isenção"
