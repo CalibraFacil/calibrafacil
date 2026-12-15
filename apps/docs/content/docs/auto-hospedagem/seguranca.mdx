@@ -252,10 +252,37 @@ pnpm --filter @calibra-facil/signing trust-list:eu
 
 O comando baixa a lista de listas da Comissão Europeia, recusa-a se não estiver assinada por um dos
 certificados da Comissão fixados em `packages/signing/src/eu-trust-list/xml-signature.ts`, baixa a lista de
-cada Estado-membro e guarda só as assinadas por um certificado que a lista da Comissão nomeia. Ele imprime
-as listas que não conseguiu baixar ou conferir e guarda as demais. Quando a Comissão anunciar novos
-certificados de assinatura no Jornal Oficial, acrescente antes as impressões SHA-256 deles ao conjunto
-fixado. A cópia só muda com uma nova versão; nada é baixado durante a emissão.
+cada Estado-membro da UE e do Espaço Econômico Europeu e guarda só as assinadas por um certificado que a
+lista da Comissão nomeia. As listas de outros territórios que a Comissão ainda aponta (a lista britânica
+congelada em 2020) ficam de fora.
+
+Cada lista tem um tempo limite e é tentada de novo, com pausas crescentes, antes de o comando desistir.
+Quando o servidor de um país não responde, o comando usa a cópia da mesma lista que a Comissão publica no
+seu painel eIDAS, e só a guarda se a assinatura do país conferir com o certificado nomeado; o relatório
+diz quais listas vieram dessa cópia. No fim ele imprime, para cada país, o número da lista e quantos
+serviços de selo guardou, as falhas e os países que faltam. Se faltar algum país da UE ou do Espaço
+Econômico Europeu, o comando termina com erro e não grava a cópia; para gravá-la mesmo assim, rode-o com
+`-- --allow-missing`.
+
+Quando a Comissão anunciar novos certificados de assinatura no Jornal Oficial, acrescente antes as
+impressões SHA-256 deles ao conjunto fixado. A cópia só muda com uma nova versão; nada é baixado durante a
+emissão.
+
+### A lista de confiança do Reino Unido
+
+Um laboratório do Reino Unido tem o emissor conferido também na lista de confiança britânica, que vem em
+`packages/signing/src/uk-trust-list/snapshot.generated.ts`. Para atualizá-la:
+
+```bash
+pnpm --filter @calibra-facil/signing trust-list:uk
+```
+
+O comando baixa a lista publicada pelo Information Commissioner's Office
+(`https://tl.ico.org.uk/uktrustedlist/UKTL.xml`) e a recusa se não estiver assinada por um dos
+certificados de verificação do ICO fixados em `packages/signing/src/uk-trust-list/snapshot.ts`: o
+**TL Signing 01** pela impressão SHA-256, e o **TL Signing 02** e o **TL Signing 03** pelas impressões
+que o ICO publica na página da lista. Quando o ICO anunciar um certificado novo, acrescente-o ao conjunto
+fixado antes de atualizar a cópia.
 
 ## Requisições para URLs configuradas pelos laboratórios
 

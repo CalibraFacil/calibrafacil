@@ -244,10 +244,37 @@ pnpm --filter @calibra-facil/signing trust-list:eu
 
 The command downloads the list of trusted lists from the European Commission, refuses it unless it is
 signed by one of the Commission certificates pinned in `packages/signing/src/eu-trust-list/xml-signature.ts`,
-then downloads every member state's list and keeps only those signed by a certificate the Commission's
-list names. It prints the lists it could not reach or verify and keeps the rest. When the Commission
-announces new signing certificates in the Official Journal, add their SHA-256 fingerprints to the pinned
-set first. The copy only changes with a new version; nothing is fetched while issuing.
+then downloads the list of every EU and European Economic Area member state and keeps only those signed by
+a certificate the Commission's list names. Lists of other territories the Commission still points to (the
+UK list frozen in 2020) are left out.
+
+Each list has a timeout and is retried, with growing pauses, before the command gives up on it. When a
+country's server does not answer, the command takes the copy of the same list the Commission publishes on
+its eIDAS dashboard, and keeps it only if the country's signature checks out against the named
+certificate; the report says which lists came from that copy. At the end it prints, for each country, the
+list's number and how many seal services it kept, the failures, and the countries that are missing. If an
+EU or EEA country is missing, the command exits with an error and does not write the copy; to write it
+anyway, run it with `-- --allow-missing`.
+
+When the Commission announces new signing certificates in the Official Journal, add their SHA-256
+fingerprints to the pinned set first. The copy only changes with a new version; nothing is fetched while
+issuing.
+
+### The UK trusted list
+
+A laboratory in the United Kingdom also has its issuer checked against the UK trusted list, which ships in
+`packages/signing/src/uk-trust-list/snapshot.generated.ts`. Refresh it with:
+
+```bash
+pnpm --filter @calibra-facil/signing trust-list:uk
+```
+
+The command downloads the list the Information Commissioner's Office publishes
+(`https://tl.ico.org.uk/uktrustedlist/UKTL.xml`) and refuses it unless it is signed by one of the ICO's
+verification certificates pinned in `packages/signing/src/uk-trust-list/snapshot.ts`: **TL Signing 01** by
+its SHA-256 fingerprint, and **TL Signing 02** and **TL Signing 03** by the thumbprints the ICO publishes on
+the list's page. When the ICO announces a new certificate, add it to the pinned set before refreshing the
+copy.
 
 ## Requests to lab-configured URLs
 
