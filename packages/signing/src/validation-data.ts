@@ -15,7 +15,7 @@ export interface RevocationSource {
   fetchOcsp(url: string, request: Uint8Array): Promise<Uint8Array | null>;
 }
 
-export interface ValidationData {
+interface ValidationData {
   certificates: Uint8Array[];
   crls: Uint8Array[];
   ocspResponses: Uint8Array[];

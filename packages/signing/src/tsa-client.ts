@@ -63,7 +63,7 @@ function primitiveContent(signedData: pkijs.SignedData): void {
   });
 }
 
-export function parseTstInfo(signedData: pkijs.SignedData): pkijs.TSTInfo {
+function parseTstInfo(signedData: pkijs.SignedData): pkijs.TSTInfo {
   const content = signedData.encapContentInfo;
   if (content.eContentType !== OID_TST_INFO || !content.eContent) {
     throw new Error("the token carries no TSTInfo");

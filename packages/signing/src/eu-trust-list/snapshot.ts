@@ -13,7 +13,7 @@ import {
   type TrustListSignatureVerifier,
 } from "./xml-signature.js";
 
-export interface TrustedListSource {
+interface TrustedListSource {
   territory: string;
   url: string;
   sequenceNumber: number | null;

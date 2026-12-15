@@ -8,7 +8,7 @@ const OID_QC_TYPE_ESIGN = "0.4.0.1862.1.6.1";
 const OID_QC_TYPE_ESEAL = "0.4.0.1862.1.6.2";
 const OID_QC_TYPE_WEB = "0.4.0.1862.1.6.3";
 
-export type QcType = "esign" | "eseal" | "web";
+type QcType = "esign" | "eseal" | "web";
 
 export interface QcStatements {
   present: boolean;
