@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-78 evidence tables out of 166; 480 foreign keys in schema.ts, 147 of them ON DELETE CASCADE.
+78 evidence tables out of 172; 496 foreign keys in schema.ts, 155 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -476,7 +476,7 @@ For each root, the CASCADE closure is followed (what Postgres removes with the r
 
 ### Deleting a `organization` row
 
-Rows Postgres deletes along with it (59 tables by CASCADE): `accredited_scope_line`, `asset`, `asset_model_approval`, `automatic_send_rule`, `calibration_method`, `certificate_numbering_profile`, `certificate_release_policy`, `commercial_agreement_service_term`, `commercial_agreement_unit_scope`, `customer`, `customer_group`, `customer_portal_access`, `customer_tax_exemption`, `environmental_limits`, `integration_connection`, `integration_oauth_app`, `integration_object_link`, `integration_sync_cursor`, `integration_sync_item`, `integration_sync_run`, `invitation`, `lab_account_setup_token`, `laboratory_accreditation`, `legal_metrology_authorization`, `list_view`, `mass_composition_profile`, `material`, `member`, `member_unit_assignment`, `member_visual_signature`, `nfse_fiscal_profile`, `notification`, `oot_email_outbox`, `organization_api_key`, `organization_custom_domain`, `organization_email_domain`, `organization_integration`, `organization_signing_certificate`, `organization_tax_registration`, `organization_unit`, `party_identifier`, `portal_export_job`, `portal_invitation`, `public_api_idempotency_key`, `public_api_resource_ref`, `public_api_webhook_delivery`, `public_api_webhook_subscription`, `scheduled_email_run`, `scheduled_notification`, `service`, `service_fiscal_code`, `service_order_email_outbox`, `service_order_public_access_token`, `service_order_settings`, `sso_provider`, `supplier`, `sync_applied_event`, `sync_change_log`, `sync_change_log_purge`.
+Rows Postgres deletes along with it (65 tables by CASCADE): `accredited_scope_line`, `asset`, `asset_model_approval`, `automatic_send_rule`, `calibration_method`, `certificate_numbering_profile`, `certificate_release_policy`, `commercial_agreement_service_term`, `commercial_agreement_unit_scope`, `customer`, `customer_contact`, `customer_contact_consent`, `customer_group`, `customer_portal_access`, `customer_tax_exemption`, `data_subject_request`, `environmental_limits`, `integration_connection`, `integration_oauth_app`, `integration_object_link`, `integration_sync_cursor`, `integration_sync_item`, `integration_sync_run`, `invitation`, `lab_account_setup_token`, `laboratory_accreditation`, `legal_hold`, `legal_metrology_authorization`, `list_view`, `mass_composition_profile`, `material`, `member`, `member_unit_assignment`, `member_visual_signature`, `nfse_fiscal_profile`, `notification`, `oot_email_outbox`, `organization_api_key`, `organization_custom_domain`, `organization_email_domain`, `organization_integration`, `organization_signing_certificate`, `organization_tax_registration`, `organization_unit`, `party_identifier`, `portal_export_job`, `portal_invitation`, `public_api_idempotency_key`, `public_api_resource_ref`, `public_api_webhook_delivery`, `public_api_webhook_subscription`, `retention_policy`, `retention_sweep_run`, `scheduled_email_run`, `scheduled_notification`, `service`, `service_fiscal_code`, `service_order_email_outbox`, `service_order_public_access_token`, `service_order_settings`, `sso_provider`, `supplier`, `sync_applied_event`, `sync_change_log`, `sync_change_log_purge`.
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
@@ -600,7 +600,7 @@ Refused by:
 
 ### Deleting a `customer` row
 
-Rows Postgres deletes along with it (8 tables by CASCADE): `asset`, `asset_model_approval`, `automatic_send_rule`, `certificate_release_policy`, `customer_portal_access`, `customer_tax_exemption`, `party_identifier`, `portal_invitation`.
+Rows Postgres deletes along with it (10 tables by CASCADE): `asset`, `asset_model_approval`, `automatic_send_rule`, `certificate_release_policy`, `customer_contact`, `customer_contact_consent`, `customer_portal_access`, `customer_tax_exemption`, `party_identifier`, `portal_invitation`.
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **3**.

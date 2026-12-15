@@ -62,9 +62,13 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "automatic_send_open_order",
   "billing_document_tax_line",
   "certificate_input",
+  "customer_contact",
+  "customer_contact_consent",
   "customer_tax_exemption",
+  "data_subject_request",
   "issued_certificate_status_event",
   "laboratory_accreditation",
+  "legal_hold",
   "legal_metrology_authorization",
   "nfse_document",
   "nfse_document_line",
@@ -72,6 +76,8 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "organization_tax_registration",
   "party_identifier",
   "reference_standard_calibration",
+  "retention_policy",
+  "retention_sweep_run",
   "service_fiscal_code",
 ];
 

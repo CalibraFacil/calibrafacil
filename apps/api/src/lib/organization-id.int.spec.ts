@@ -427,6 +427,8 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
     jurisdiction: "'US-TX'",
     certificate_number: "'EX-1'",
   },
+  customer_contact: { name: "'Contact'" },
+  customer_contact_consent: { status: "'granted'", source: "'form'" },
 };
 
 const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {

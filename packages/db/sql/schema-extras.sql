@@ -329,6 +329,54 @@ ALTER TABLE legal_metrology_authorization
 ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_validity_order;
 ALTER TABLE legal_metrology_authorization
   ADD CONSTRAINT legal_metrology_authorization_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);
+ALTER TABLE customer_contact DROP CONSTRAINT IF EXISTS customer_contact_name_present;
+ALTER TABLE customer_contact
+  ADD CONSTRAINT customer_contact_name_present CHECK (anonymised_at IS NOT NULL OR btrim(coalesce(name, '')) <> '');
+ALTER TABLE customer_contact DROP CONSTRAINT IF EXISTS customer_contact_anonymised_cleared;
+ALTER TABLE customer_contact
+  ADD CONSTRAINT customer_contact_anonymised_cleared CHECK (anonymised_at IS NULL OR (name IS NULL AND email IS NULL AND phone IS NULL AND job_title IS NULL AND marketing_status IS NULL AND marketing_basis IS NULL AND marketing_recorded_at IS NULL));
+ALTER TABLE customer_contact DROP CONSTRAINT IF EXISTS customer_contact_marketing_status_known;
+ALTER TABLE customer_contact
+  ADD CONSTRAINT customer_contact_marketing_status_known CHECK (marketing_status IS NULL OR marketing_status IN ('granted', 'withdrawn', 'refused'));
+ALTER TABLE customer_contact DROP CONSTRAINT IF EXISTS customer_contact_marketing_basis_known;
+ALTER TABLE customer_contact
+  ADD CONSTRAINT customer_contact_marketing_basis_known CHECK (marketing_basis IS NULL OR marketing_basis IN ('consent', 'existing_customer', 'legitimate_interest', 'implied_purchase', 'implied_inquiry'));
+ALTER TABLE customer_contact_consent DROP CONSTRAINT IF EXISTS customer_contact_consent_status_known;
+ALTER TABLE customer_contact_consent
+  ADD CONSTRAINT customer_contact_consent_status_known CHECK (status IN ('granted', 'withdrawn', 'refused'));
+ALTER TABLE customer_contact_consent DROP CONSTRAINT IF EXISTS customer_contact_consent_basis_known;
+ALTER TABLE customer_contact_consent
+  ADD CONSTRAINT customer_contact_consent_basis_known CHECK (basis IS NULL OR basis IN ('consent', 'existing_customer', 'legitimate_interest', 'implied_purchase', 'implied_inquiry'));
+ALTER TABLE customer_contact_consent DROP CONSTRAINT IF EXISTS customer_contact_consent_source_known;
+ALTER TABLE customer_contact_consent
+  ADD CONSTRAINT customer_contact_consent_source_known CHECK (source IN ('form', 'portal', 'email_reply', 'phone', 'in_person', 'unsubscribe_link', 'import'));
+ALTER TABLE legal_hold DROP CONSTRAINT IF EXISTS legal_hold_subject_kind_known;
+ALTER TABLE legal_hold
+  ADD CONSTRAINT legal_hold_subject_kind_known CHECK (subject_kind IN ('customer', 'customer_contact', 'portal_user', 'service_order'));
+ALTER TABLE legal_hold DROP CONSTRAINT IF EXISTS legal_hold_reason_present;
+ALTER TABLE legal_hold
+  ADD CONSTRAINT legal_hold_reason_present CHECK (btrim(reason) <> '');
+ALTER TABLE legal_hold DROP CONSTRAINT IF EXISTS legal_hold_release_consistent;
+ALTER TABLE legal_hold
+  ADD CONSTRAINT legal_hold_release_consistent CHECK ((status = 'released') = (released_at IS NOT NULL));
+ALTER TABLE data_subject_request DROP CONSTRAINT IF EXISTS data_subject_request_kind_known;
+ALTER TABLE data_subject_request
+  ADD CONSTRAINT data_subject_request_kind_known CHECK (kind IN ('access', 'export', 'erasure'));
+ALTER TABLE data_subject_request DROP CONSTRAINT IF EXISTS data_subject_request_subject_kind_known;
+ALTER TABLE data_subject_request
+  ADD CONSTRAINT data_subject_request_subject_kind_known CHECK (subject_kind IN ('customer_contact', 'portal_user'));
+ALTER TABLE data_subject_request DROP CONSTRAINT IF EXISTS data_subject_request_settled_consistent;
+ALTER TABLE data_subject_request
+  ADD CONSTRAINT data_subject_request_settled_consistent CHECK ((status = 'completed') = (completed_at IS NOT NULL) AND (status = 'rejected') = (rejected_at IS NOT NULL));
+ALTER TABLE retention_policy DROP CONSTRAINT IF EXISTS retention_policy_years_range;
+ALTER TABLE retention_policy
+  ADD CONSTRAINT retention_policy_years_range CHECK (years IS NULL OR years BETWEEN 1 AND 100);
+ALTER TABLE retention_policy DROP CONSTRAINT IF EXISTS retention_policy_record_class_known;
+ALTER TABLE retention_policy
+  ADD CONSTRAINT retention_policy_record_class_known CHECK (record_class IN ('calibration_records', 'raw_data', 'billing_documents', 'quotes', 'service_orders', 'customer_contacts', 'audit_trail', 'portal_accounts', 'communications'));
+ALTER TABLE retention_sweep_run DROP CONSTRAINT IF EXISTS retention_sweep_run_mode_known;
+ALTER TABLE retention_sweep_run
+  ADD CONSTRAINT retention_sweep_run_mode_known CHECK (mode IN ('report', 'apply'));
 ALTER TABLE asset_model_approval DROP CONSTRAINT IF EXISTS asset_model_approval_kind_shape;
 ALTER TABLE asset_model_approval
   ADD CONSTRAINT asset_model_approval_kind_shape CHECK (kind ~ '^[A-Z][A-Z0-9_]*$');
@@ -1059,6 +1107,16 @@ DROP POLICY IF EXISTS tenant_isolation ON public."customer_audit_log";
 CREATE POLICY tenant_isolation ON public."customer_audit_log" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."customer_contact" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."customer_contact";
+CREATE POLICY tenant_isolation ON public."customer_contact" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."customer_contact_consent" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."customer_contact_consent";
+CREATE POLICY tenant_isolation ON public."customer_contact_consent" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."customer_group" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."customer_group";
 CREATE POLICY tenant_isolation ON public."customer_group" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1072,6 +1130,11 @@ CREATE POLICY tenant_isolation ON public."customer_portal_access" AS PERMISSIVE 
 ALTER TABLE public."customer_tax_exemption" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."customer_tax_exemption";
 CREATE POLICY tenant_isolation ON public."customer_tax_exemption" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."data_subject_request" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."data_subject_request";
+CREATE POLICY tenant_isolation ON public."data_subject_request" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."environmental_limits" ENABLE ROW LEVEL SECURITY;
@@ -1157,6 +1220,11 @@ CREATE POLICY tenant_isolation ON public."lab_account_setup_token" AS PERMISSIVE
 ALTER TABLE public."laboratory_accreditation" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."laboratory_accreditation";
 CREATE POLICY tenant_isolation ON public."laboratory_accreditation" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."legal_hold" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."legal_hold";
+CREATE POLICY tenant_isolation ON public."legal_hold" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."legal_metrology_authorization" ENABLE ROW LEVEL SECURITY;
@@ -1387,6 +1455,16 @@ CREATE POLICY tenant_isolation ON public."reference_standard_calibration" AS PER
 ALTER TABLE public."reference_standard_certificate_document" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."reference_standard_certificate_document";
 CREATE POLICY tenant_isolation ON public."reference_standard_certificate_document" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."retention_policy" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."retention_policy";
+CREATE POLICY tenant_isolation ON public."retention_policy" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."retention_sweep_run" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."retention_sweep_run";
+CREATE POLICY tenant_isolation ON public."retention_sweep_run" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."scheduled_email_run" ENABLE ROW LEVEL SECURITY;
@@ -3901,6 +3979,101 @@ DROP TRIGGER IF EXISTS cron_run_last_status_transition_guard ON public.cron_run;
 CREATE TRIGGER cron_run_last_status_transition_guard
   BEFORE INSERT OR UPDATE OF last_status ON public.cron_run
   FOR EACH ROW EXECUTE FUNCTION calibra_cron_run_last_status_guard();
+
+-- BEGIN generated: calibra_legal_hold_status_guard
+CREATE OR REPLACE FUNCTION calibra_legal_hold_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('active') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal legal hold creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A legal hold is created in active.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('active', 'released')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal legal hold transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the legal hold with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_legal_hold_status_guard
+
+DROP TRIGGER IF EXISTS legal_hold_status_transition_guard ON public.legal_hold;
+CREATE TRIGGER legal_hold_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.legal_hold
+  FOR EACH ROW EXECUTE FUNCTION calibra_legal_hold_status_guard();
+
+-- BEGIN generated: calibra_data_subject_request_status_guard
+CREATE OR REPLACE FUNCTION calibra_data_subject_request_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('received') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal data subject request creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A data subject request is created in received.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('received', 'completed'),
+    ('received', 'rejected')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal data subject request transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the data subject request with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_data_subject_request_status_guard
+
+DROP TRIGGER IF EXISTS data_subject_request_status_transition_guard ON public.data_subject_request;
+CREATE TRIGGER data_subject_request_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.data_subject_request
+  FOR EACH ROW EXECUTE FUNCTION calibra_data_subject_request_status_guard();
 
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
 ALTER TABLE organization
