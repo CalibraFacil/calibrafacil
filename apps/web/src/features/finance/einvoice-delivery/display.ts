@@ -32,9 +32,14 @@ import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import { einvoiceProblemText } from '@/features/finance/einvoice-display'
 
-const CHANNEL_NAMES: Record<'peppol' | 'fr_platform', MessageDescriptor> = {
+const CHANNEL_NAMES: Record<
+  'peppol' | 'fr_platform' | 'ksef' | 'cfdi',
+  MessageDescriptor
+> = {
   peppol: msg`Rede Peppol`,
   fr_platform: msg`Plataforma credenciada (França)`,
+  ksef: msg`KSeF (Polônia)`,
+  cfdi: msg`CFDI (México)`,
 }
 
 export function channelName(channel: EInvoiceDeliveryChannel): string {
@@ -73,6 +78,10 @@ export function sendActionLabel(channel: EInvoiceDeliveryChannel): string {
       return t`Emitir no Moloni`
     case 'holded':
       return t`Emitir no Holded`
+    case 'ksef':
+      return t`Enviar ao KSeF`
+    case 'cfdi':
+      return t`Timbrar o CFDI`
   }
 }
 
@@ -83,8 +92,25 @@ function problemOf(raw: string): EInvoiceProblem | null {
   return { code: known, line: line ? Number(line) : null }
 }
 
+const CLEARANCE_PROBLEMS: Record<string, MessageDescriptor> = {
+  seller_nip_missing: msg`O laboratório não tem NIP no cadastro.`,
+  seller_not_polish: msg`O emissor não é um laboratório polonês.`,
+  unsupported_rate: msg`Uma alíquota do documento não tem campo no FA(3) (23, 8 ou 5%, 0%, isento, fora do país).`,
+  foreign_currency_tax_missing: msg`Em moeda estrangeira, o FA(3) pede o imposto em złoty: informe a taxa de câmbio do imposto no documento (um só grupo de imposto).`,
+  original_missing: msg`A nota de crédito não tem o documento original.`,
+  no_lines: msg`O documento não tem itens.`,
+  issuer_rfc_missing: msg`Informe o RFC do emissor na integração.`,
+  receiver_rfc_missing: msg`O cliente mexicano não tem RFC no cadastro.`,
+  receiver_postal_code: msg`O endereço do cliente não tem um código postal de 5 algarismos (o do domicílio fiscal).`,
+  receiver_country: msg`O país do cliente estrangeiro não está na lista do CFDI que o CalibraFácil conhece.`,
+  currency_not_supported: msg`O CFDI sai em pesos mexicanos (MXN) por enquanto.`,
+  unsupported_tax: msg`Um imposto do documento não cabe no CFDI (IVA de 16, 8 ou 0%, isento ou não objeto).`,
+}
+
 export function problemTexts(problems: readonly string[]): string[] {
   return problems.flatMap((raw) => {
+    const clearance = CLEARANCE_PROBLEMS[raw]
+    if (clearance) return [i18n._(clearance)]
     const problem = problemOf(raw)
     return problem ? [einvoiceProblemText(problem)] : []
   })
@@ -125,6 +151,12 @@ export function blockText(option: EInvoiceChannelOptionDto): string | null {
       return t`O DATEV recebe uma exportação por período, em Configurações → Integrações.`
     case 'mapping_missing':
       return t`Em Configurações → Integrações, escolha no ${channel} o que falta para este documento:`
+    case 'original_not_cleared':
+      return option.channel === 'ksef'
+        ? t`A fatura original ainda não tem número KSeF: a correção vai depois que o KSeF registrar a original.`
+        : t`A fatura original ainda não tem CFDI timbrado: timbre a original antes do egreso.`
+    case 'certificate_missing':
+      return t`A unidade ainda não enviou o certificado de selo digital (CSD). Envie em Configurações → Integrações.`
   }
 }
 
@@ -332,6 +364,10 @@ const AUDIT_EVENT_LABELS: Record<string, MessageDescriptor> = {
   failed: msg`Envio da fatura eletrônica falhou`,
   retry_scheduled: msg`Nova tentativa de envio agendada`,
   requeued: msg`Fatura eletrônica enviada de novo`,
+  cleared: msg`Fatura registrada pelo fisco`,
+  cancel_requested: msg`Cancelamento do CFDI pedido`,
+  cancelled: msg`CFDI cancelado`,
+  cancel_refused: msg`O cliente recusou o cancelamento do CFDI`,
 }
 
 const LEGAL_EVENT_LABELS: Record<string, MessageDescriptor> = {
@@ -396,8 +432,20 @@ export function deliveryAuditTone(action: string): SignalTone | null {
   const event = auditEvent(action)?.event
   if (!event) return null
   if (event === 'failed' || event === 'rejected') return 'critical'
-  if (event === 'retry_scheduled' || event === 'in_review') return 'warning'
-  if (event === 'delivered' || event === 'accepted' || event === 'paid') {
+  if (
+    event === 'retry_scheduled' ||
+    event === 'in_review' ||
+    event === 'cancel_requested' ||
+    event === 'cancel_refused'
+  ) {
+    return 'warning'
+  }
+  if (
+    event === 'delivered' ||
+    event === 'accepted' ||
+    event === 'paid' ||
+    event === 'cleared'
+  ) {
     return 'ok'
   }
   return 'info'
@@ -407,6 +455,7 @@ export function deliveryAuditMeta(changes: unknown): string | null {
   if (typeof changes !== 'object' || changes === null) return null
   const provider: unknown = Reflect.get(changes, 'provider')
   const code: unknown =
+    Reflect.get(changes, 'clearanceNumber') ??
     Reflect.get(changes, 'providerStatusCode') ??
     Reflect.get(changes, 'providerCode')
   const legalNumber: unknown = Reflect.get(changes, 'legalNumber')

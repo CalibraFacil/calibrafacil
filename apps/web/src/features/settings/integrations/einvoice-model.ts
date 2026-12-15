@@ -6,6 +6,7 @@ import {
   type EInvoiceConnectionDto,
 } from '@calibra-facil/contracts/einvoice-delivery'
 import {
+  type CfdiAuthMode,
   DATEV_DEFAULT_DEBTOR_ACCOUNT,
   DATEV_DEFAULT_REVENUE_ACCOUNTS,
   EINVOICE_DELIVERY_PROVIDER_SPECS,
@@ -17,6 +18,7 @@ import {
   type LegalInvoiceConnectionConfig,
   type QuickBooksConnectionConfig,
   type XeroConnectionConfig,
+  type KsefTaxpayerSize,
 } from '@calibra-facil/shared/einvoice-delivery'
 
 import { newHoldedConfig } from './legal-invoice-model'
@@ -51,6 +53,40 @@ export type ConnectionDraft = {
   includeEInvoices: boolean
   accounting: QuickBooksConnectionConfig | XeroConnectionConfig | null
   legal: LegalInvoiceConnectionConfig | null
+  nip: string
+  taxpayerSize: KsefTaxpayerSize
+  cfdiAuthMode: CfdiAuthMode
+  rfc: string
+  issuerName: string
+  taxRegime: string
+  expeditionPostalCode: string
+  productCode: string
+  unitCode: string
+  series: string
+  timeZone: string
+  csd: CsdDraft
+}
+
+export type CsdDraft = {
+  certificateBase64: string
+  certificateFileName: string
+  keyBase64: string
+  keyFileName: string
+  password: string
+}
+
+export const EMPTY_CSD: CsdDraft = {
+  certificateBase64: '',
+  certificateFileName: '',
+  keyBase64: '',
+  keyFileName: '',
+  password: '',
+}
+
+export function csdReady(csd: CsdDraft): boolean {
+  return (
+    csd.certificateBase64 !== '' && csd.keyBase64 !== '' && csd.password !== ''
+  )
 }
 
 export function providersForChannel(
@@ -111,6 +147,18 @@ export function emptyDraft(
     includeEInvoices: true,
     accounting: null,
     legal: null,
+    nip: '',
+    taxpayerSize: 'standard',
+    cfdiAuthMode: 'token',
+    rfc: '',
+    issuerName: '',
+    taxRegime: '601',
+    expeditionPostalCode: '',
+    productCode: '',
+    unitCode: 'E48',
+    series: '',
+    timeZone: 'America/Mexico_City',
+    csd: EMPTY_CSD,
   }
 }
 
@@ -172,6 +220,25 @@ export function draftFromConnection(
     case 'moloni':
     case 'holded':
       return { ...draft, legal: config }
+    case 'ksef':
+      return {
+        ...draft,
+        nip: config.nip,
+        taxpayerSize: config.taxpayerSize,
+      }
+    case 'sw_sapien':
+      return {
+        ...draft,
+        cfdiAuthMode: config.authMode,
+        rfc: config.rfc,
+        issuerName: config.issuerName,
+        taxRegime: config.taxRegime,
+        expeditionPostalCode: config.expeditionPostalCode,
+        productCode: config.productCode,
+        unitCode: config.unitCode,
+        series: config.series ?? '',
+        timeZone: config.timeZone,
+      }
   }
 }
 
@@ -277,6 +344,25 @@ function configOfDraft(draft: ConnectionDraft): EInvoiceConnectionConfigInput {
     case 'moloni':
       if (draft.legal?.provider === draft.provider) return draft.legal
       return newHoldedConfig()
+    case 'ksef':
+      return {
+        provider: 'ksef',
+        nip: draft.nip.replace(/[\s-]/g, ''),
+        taxpayerSize: draft.taxpayerSize,
+      }
+    case 'sw_sapien':
+      return {
+        provider: 'sw_sapien',
+        authMode: draft.cfdiAuthMode,
+        rfc: draft.rfc.trim().toUpperCase(),
+        issuerName: draft.issuerName.trim(),
+        taxRegime: draft.taxRegime,
+        expeditionPostalCode: draft.expeditionPostalCode.trim(),
+        productCode: draft.productCode.trim(),
+        unitCode: draft.unitCode.trim().toUpperCase(),
+        series: optional(draft.series),
+        timeZone: draft.timeZone.trim(),
+      }
   }
 }
 
@@ -305,6 +391,24 @@ function fieldMessage(field: string): string {
       return t`O número do cliente DATEV tem até 5 algarismos.`
     case 'categories':
       return t`Escolha as categorias do Lexware Office.`
+    case 'nip':
+      return t`O NIP tem 10 algarismos.`
+    case 'rfc':
+      return t`O RFC tem 12 caracteres (pessoa moral) ou 13 (pessoa física).`
+    case 'issuerName':
+      return t`Informe o nome do emissor exatamente como na Constancia de Situación Fiscal.`
+    case 'expeditionPostalCode':
+      return t`O código postal tem 5 algarismos.`
+    case 'productCode':
+      return t`A clave de producto o servicio do SAT tem 8 algarismos.`
+    case 'unitCode':
+      return t`Informe a clave de unidad do SAT (por exemplo E48).`
+    case 'series':
+      return t`A série tem até 25 caracteres.`
+    case 'timeZone':
+      return t`Informe o fuso horário do local de emissão.`
+    case 'csd':
+      return t`Envie o certificado (.cer), a chave privada (.key) e a senha da chave do CSD.`
     default:
       return t`Revise os campos da integração.`
   }
@@ -315,14 +419,22 @@ function issueField(path: readonly PropertyKey[]): string {
   const last = keys.at(-1) ?? ''
   if (keys.includes('categories')) return 'categories'
   if (keys.includes('revenueAccounts')) return 'revenueAccounts'
+  if (keys.includes('csd')) return 'csd'
   return last
 }
 
 export function parseConnectionDraft(
   draft: ConnectionDraft,
   unitId: number,
-  options: { requireSecret: boolean },
+  options: { requireSecret: boolean; requireCsd?: boolean },
 ): DraftResult {
+  if (
+    draft.provider === 'sw_sapien' &&
+    options.requireCsd &&
+    !csdReady(draft.csd)
+  ) {
+    return { ok: false, field: 'csd', message: fieldMessage('csd') }
+  }
   const spec = EINVOICE_DELIVERY_PROVIDER_SPECS[draft.provider]
   const needsSecret = spec.hasSecret && options.requireSecret
   const secret = optional(draft.secret)
@@ -331,8 +443,10 @@ export function parseConnectionDraft(
   }
   if (
     needsSecret &&
-    draft.provider === 'afnor_pa' &&
-    draft.authMode === 'client_credentials' &&
+    ((draft.provider === 'afnor_pa' &&
+      draft.authMode === 'client_credentials') ||
+      (draft.provider === 'sw_sapien' &&
+        draft.cfdiAuthMode === 'user_password')) &&
     !optional(draft.clientId)
   ) {
     return { ok: false, field: 'clientId', message: fieldMessage('clientId') }
@@ -343,6 +457,17 @@ export function parseConnectionDraft(
     config: configOfDraft(draft),
     secret: spec.hasSecret ? (secret ?? 'x'.repeat(8)) : null,
     clientId: optional(draft.clientId),
+    ...(draft.provider === 'sw_sapien'
+      ? {
+          csd: csdReady(draft.csd)
+            ? {
+                certificateBase64: draft.csd.certificateBase64,
+                keyBase64: draft.csd.keyBase64,
+                password: draft.csd.password,
+              }
+            : null,
+        }
+      : {}),
   })
   if (!parsed.success) {
     const field = issueField(parsed.error.issues[0]?.path ?? [])

@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
   retryTransmission: vi.fn(),
   refreshTransmission: vi.fn(),
   getLegalInvoiceFile: vi.fn(),
+  cancelTransmission: vi.fn(),
+  sendPaymentComplement: vi.fn(),
+  getTransmissionReceipt: vi.fn(),
 }))
 
 const toasts = vi.hoisted(() => ({
@@ -253,5 +256,142 @@ describe('EInvoiceDeliverySection', () => {
     )
     await waitFor(() => expect(createObjectURL).toHaveBeenCalled())
     vi.unstubAllGlobals()
+  })
+
+  it('stamps a CFDI with the customer options, then shows the UUID and asks the reason to cancel', async () => {
+    const cfdiChannel = {
+      ...deliveryFixture().channels[0]!,
+      channel: 'cfdi' as const,
+      provider: 'sw_sapien' as const,
+      format: 'cfdi-4.0',
+      recipientScheme: null,
+      recipientIdentifier: null,
+    }
+    const stamped = transmissionFixture({
+      id: 52,
+      provider: 'sw_sapien',
+      channel: 'cfdi',
+      status: 'CLEARED',
+      format: 'cfdi-4.0',
+      clearanceNumber: 'E710E588-269D-421E-81C3-2B77F58C31AA',
+      clearanceAt: '2026-12-14T16:14:30.000Z',
+      verificationUrl:
+        'https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?id=E710E588-269D-421E-81C3-2B77F58C31AA',
+      hasReceipt: true,
+      sendOptions: {
+        kind: 'cfdi',
+        receiverTaxRegime: '601',
+        use: 'G03',
+        paymentMethod: 'PPD',
+        paymentForm: '99',
+      },
+    })
+    mocks.getDocumentDelivery.mockResolvedValue({
+      data: deliveryFixture({
+        sellerCountry: 'MX',
+        channels: [cfdiChannel],
+        cfdiDefaults: {
+          kind: 'cfdi',
+          receiverTaxRegime: '626',
+          use: 'G03',
+          paymentMethod: 'PUE',
+          paymentForm: '03',
+        },
+      }),
+    })
+    mocks.sendDocument.mockResolvedValue({
+      data: deliveryFixture({
+        sellerCountry: 'MX',
+        channels: [{ ...cfdiChannel, block: 'already_sent' }],
+        transmissions: [stamped],
+      }),
+    })
+    renderSection()
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Timbrar o CFDI/ }),
+    )
+    expect(
+      await screen.findByText('626 - Régimen Simplificado de Confianza'),
+    ).toBeTruthy()
+    const confirm = await screen.findAllByRole('button', {
+      name: /Timbrar o CFDI/,
+    })
+    fireEvent.click(confirm.at(-1)!)
+    await waitFor(() =>
+      expect(mocks.sendDocument).toHaveBeenCalledWith({
+        params: { id: 7 },
+        body: {
+          channel: 'cfdi',
+          options: {
+            kind: 'cfdi',
+            receiverTaxRegime: '626',
+            use: 'G03',
+            paymentMethod: 'PUE',
+            paymentForm: '03',
+          },
+        },
+      }),
+    )
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith('CFDI timbrado'),
+    )
+  })
+
+  it('a stamped CFDI offers the SAT link, the XML and the cancellation, and a PPD invoice its payment complements', async () => {
+    mocks.getDocumentDelivery.mockResolvedValue({
+      data: deliveryFixture({
+        sellerCountry: 'MX',
+        channels: [],
+        transmissions: [
+          transmissionFixture({
+            id: 52,
+            provider: 'sw_sapien',
+            channel: 'cfdi',
+            status: 'CLEARED',
+            clearanceNumber: 'E710E588-269D-421E-81C3-2B77F58C31AA',
+            verificationUrl:
+              'https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?id=E710',
+            hasReceipt: true,
+          }),
+        ],
+        payments: [
+          {
+            receiptId: 9,
+            receivedAt: '2026-12-20T18:00:00.000Z',
+            amountCents: 232_000,
+            installmentNumber: 1,
+            method: 'BANK_TRANSFER',
+            transmissions: [],
+          },
+        ],
+      }),
+    })
+    mocks.cancelTransmission.mockResolvedValue({
+      data: transmissionFixture({ status: 'CANCEL_REQUESTED' }),
+    })
+    renderSection()
+    expect(
+      await screen.findByText('E710E588-269D-421E-81C3-2B77F58C31AA'),
+    ).toBeTruthy()
+    expect(
+      screen.getByText('Verificar no SAT').closest('a')?.getAttribute('href'),
+    ).toContain('verificacfdi.facturaelectronica.sat.gob.mx')
+    expect(
+      screen.getByRole('button', { name: /Baixar XML timbrado/ }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: /Emitir complemento/ }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Pedir cancelamento/ }))
+    const submit = await screen.findAllByRole('button', {
+      name: /Pedir cancelamento/,
+    })
+    fireEvent.click(submit.at(-1)!)
+    await waitFor(() =>
+      expect(mocks.cancelTransmission).toHaveBeenCalledWith({
+        params: { id: 52 },
+        body: { reason: '02', replacement: null },
+      }),
+    )
   })
 })

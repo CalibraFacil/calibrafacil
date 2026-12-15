@@ -61,6 +61,13 @@ import { einvoiceDeliveryKeys } from '@/features/finance/einvoice-delivery/queri
 import { einvoiceDeliveryApi } from '@/utils/einvoice-delivery-api'
 
 import {
+  CsdFields,
+  CsdSummary,
+  KsefFields,
+  SwSapienFields,
+  ksefDeadlineText,
+} from './clearance-fields'
+import {
   channelsOf,
   draftFromConnection,
   emptyDraft,
@@ -93,6 +100,14 @@ const INLINE_FIELDS = new Set([
   'consultantNumber',
   'clientNumber',
   'revenueAccounts',
+  'nip',
+  'rfc',
+  'issuerName',
+  'expeditionPostalCode',
+  'productCode',
+  'unitCode',
+  'series',
+  'csd',
 ])
 
 function channelDescription(channel: EInvoiceDeliveryChannel): string {
@@ -115,6 +130,10 @@ function channelDescription(channel: EInvoiceDeliveryChannel): string {
       return t`Em Portugal a fatura legal sai de um programa certificado pela AT. O Moloni emite cada fatura e nota de crédito com a série, o ATCUD e o QR e devolve o número legal e o PDF.`
     case 'holded':
       return t`Na Espanha a fatura legal sai de um programa de faturação conforme. O Holded emite cada fatura e retificativa com a série, o registro VERI*FACTU ou TicketBAI e devolve o número legal e o PDF.`
+    case 'ksef':
+      return t`Envia cada fatura e nota de crédito emitida ao KSeF, o sistema nacional de faturas da Polônia, em FA(3), e guarda o número KSeF, o recibo oficial (UPO) e o QR de verificação.`
+    case 'cfdi':
+      return t`Sela cada fatura e nota de crédito emitida como CFDI 4.0 com o certificado de selo digital da unidade e a timbra num PAC; guarda o folio fiscal e o XML timbrado, cancela com os motivos do SAT e emite o complemento de pagamento.`
   }
 }
 
@@ -136,6 +155,10 @@ function secretLabel(provider: EInvoiceDeliveryProvider): string {
     case 'fatture_in_cloud':
     case 'moloni':
       return ''
+    case 'ksef':
+      return t`Token KSeF`
+    case 'sw_sapien':
+      return t`Token ou senha do PAC`
   }
 }
 
@@ -159,6 +182,10 @@ function secretHelp(provider: EInvoiceDeliveryProvider): string {
     case 'fatture_in_cloud':
     case 'moloni':
       return ''
+    case 'ksef':
+      return t`Gerado no KSeF por quem tem acesso à empresa, com a permissão de emitir faturas (InvoiceWrite) e de consultá-las (InvoiceRead). Comece pelo ambiente de teste.`
+    case 'sw_sapien':
+      return t`O token infinito do painel do PAC, ou a senha do usuário. Comece pelo ambiente de teste.`
   }
 }
 
@@ -394,6 +421,9 @@ function ChannelCard({
             webhookToken={webhookToken}
           />
         ) : null}
+        {connected && connection?.provider === 'sw_sapien' && !replacing ? (
+          <CsdSummary connection={connection} onSaved={onRefresh} />
+        ) : null}
         {!oauthProvider && showConnect ? (
           <ConnectForm
             unit={unit}
@@ -599,6 +629,11 @@ function ConnectionDetails({
           </AlertDescription>
         </Alert>
       ) : null}
+      {connection.config.provider === 'ksef' ? (
+        <p className="text-pretty text-muted-foreground text-xs">
+          {ksefDeadlineText(connection.config.taxpayerSize)}
+        </p>
+      ) : null}
       {connection.provider === 'lexware_office' ||
       connection.provider === 'datev' ? (
         <p className="flex items-start gap-2 text-pretty text-muted-foreground text-xs">
@@ -754,6 +789,17 @@ function ProviderFields({
       ) : null}
       {provider === 'datev' ? (
         <DatevFields draft={draft} setDraft={setDraft} error={error} />
+      ) : null}
+      {provider === 'ksef' ? (
+        <KsefFields draft={draft} setDraft={setDraft} errorOf={errorOf} />
+      ) : null}
+      {provider === 'sw_sapien' ? (
+        <SwSapienFields
+          draft={draft}
+          setDraft={setDraft}
+          errorOf={errorOf}
+          withSecret={withSecret}
+        />
       ) : null}
       {provider === 'lexware_office' ? (
         <SwitchRow
@@ -958,6 +1004,7 @@ function ConnectForm({
   const submit = () => {
     const parsed = parseConnectionDraft(draft, unit.id, {
       requireSecret: true,
+      requireCsd: !replacing,
     })
     if (!parsed.ok) {
       setError({ field: parsed.field, message: parsed.message })
@@ -998,6 +1045,15 @@ function ConnectForm({
         error={error}
         withSecret
       />
+      {draft.provider === 'sw_sapien' ? (
+        <CsdFields
+          csd={draft.csd}
+          error={error?.field === 'csd' ? error.message : undefined}
+          onChange={(update) =>
+            setDraft((current) => ({ ...current, csd: update(current.csd) }))
+          }
+        />
+      ) : null}
       {error && !INLINE_FIELDS.has(error.field) ? (
         <Alert variant="error">
           <AlertDescription>{error.message}</AlertDescription>
