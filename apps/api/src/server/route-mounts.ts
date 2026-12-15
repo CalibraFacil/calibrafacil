@@ -70,6 +70,7 @@ import {
 import { runApiHealthCheck } from "./health";
 import { methodsRouter } from "../domains/methods/routes";
 import { recordCommentsRouter } from "../domains/records/routes";
+import { marksRouter } from "../domains/marks/routes";
 import {
   notificationsRouter,
   webhooksRouter,
@@ -194,6 +195,7 @@ export function mountApiRoutes(
     .route("/api/api-keys", apiKeysRouter)
     .route("/api/list-views", listViewsRouter)
     .route("/api/records", recordCommentsRouter)
+    .route("/api/marks", marksRouter)
     .route("/api/portal-domains", portalDomainsRouter)
     .route("/api/email-domains", emailDomainsRouter)
     .route("/api/certificate-numbering", certificateNumberingRouter)

@@ -39,6 +39,13 @@ const EXPECTED_ALLOWED: Record<Operation, readonly RoleName[]> = {
   submit_local_execution: FIELD_ROLES,
   create_local_service_order_intake: ["owner", "admin", "operator", "member"],
   create_local_attachment: FIELD_ROLES,
+  record_local_mark_entries: [
+    "owner",
+    "admin",
+    "technician",
+    "operator",
+    "member",
+  ],
 };
 
 describe("REQ-SYNC-RBAC-1: the push permission table", () => {

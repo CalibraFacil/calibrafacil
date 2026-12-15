@@ -2,6 +2,11 @@ import {
   legalMetrologyAuthorizationEndpoints,
   type LegalMetrologyAuthorization,
 } from "@calibra-facil/contracts";
+import {
+  authorizationKindHasMarkType,
+  invalidMarkSupplyEntries,
+  isMarkTypeId,
+} from "@calibra-facil/shared/country/marks";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   legalMetrologyAuthorization,
@@ -56,13 +61,37 @@ function serializeAuthorization(row: Row): LegalMetrologyAuthorization {
     validFrom: dayOrNull(row.validFrom),
     validUntil: dayOrNull(row.validUntil),
     sealIdentifiers: stringList(row.sealIdentifiers),
+    markSupply: Object.fromEntries(
+      Object.entries(row.markSupply).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ),
     notes: row.notes,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
+function checkedMarkSupply(input: LegalMetrologyAuthorizationInput) {
+  const invalidTypes = invalidMarkSupplyEntries(input.markSupply).concat(
+    Object.keys(input.markSupply).filter(
+      (markType) =>
+        !isMarkTypeId(markType) ||
+        !authorizationKindHasMarkType(input.kind, markType),
+    ),
+  );
+  if (invalidTypes.length > 0) {
+    throw invalid(
+      "mark_supply_model_not_allowed",
+      "Esta origem não é permitida para este tipo de marca",
+      { details: { markTypes: [...new Set(invalidTypes)] } },
+    );
+  }
+  return input.markSupply;
+}
+
 function valuesOf(input: LegalMetrologyAuthorizationInput) {
   return {
+    markSupply: checkedMarkSupply(input),
     kind: input.kind,
     unitId: input.unitId,
     authority: input.authority,

@@ -20,6 +20,7 @@ export const legalMetrologyAuthorizationSchema = z.object({
   validFrom: nullableString,
   validUntil: nullableString,
   sealIdentifiers: z.array(z.string()),
+  markSupply: z.record(z.string(), z.string()),
   notes: nullableString,
   updatedAt: z.string(),
 });
