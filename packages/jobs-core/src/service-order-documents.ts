@@ -1,14 +1,13 @@
-import { renderToString } from "react-dom/server";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import {
-  ServiceOrderDeliveryReceiptHtml,
-  ServiceOrderQuoteHtml,
-  ServiceOrderTagHtml,
+  renderServiceOrderDeliveryReceiptHtml,
+  renderServiceOrderQuoteHtml,
+  renderServiceOrderTagHtml,
+  serviceOrderDocumentMessages,
   type ServiceOrderDeliveryReceiptData,
   type ServiceOrderQuoteData,
   type ServiceOrderTagData,
 } from "@calibra-facil/documents";
-import React from "react";
 import QRCode from "qrcode";
 import {
   getYearMonth,
@@ -20,6 +19,7 @@ import { generatePdfFromHtml, withOrgDbClient } from "./pdf-render.js";
 import {
   findServiceOrderOrganization,
   loadServiceOrderDocumentBase,
+  serviceOrderDocumentLanguage,
 } from "./service-order-data.js";
 import { bucketBinding, fetchOrgRefById } from "./storage-helpers.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
@@ -42,10 +42,13 @@ export async function processServiceOrderTag(
       const result = await client.query(
         `
         SELECT so.organization_id, so.public_id, so.service_order_number, so.opened_at,
-          (SELECT o.time_zone FROM organization o WHERE o.id = so.organization_id) AS lab_time_zone,
+          o.time_zone AS lab_time_zone, o.country AS lab_country,
+          o.certificate_language AS lab_certificate_language,
+          c.certificate_language AS customer_certificate_language,
           c.name AS customer_name, snap.asset_name, snap.serial_number, snap.patrimony_number,
           tag.id AS tag_id, tag.tag_number
         FROM service_order so
+        LEFT JOIN organization o ON o.id = so.organization_id
         LEFT JOIN customer c ON so.customer_id = c.id
         LEFT JOIN service_order_asset_snapshot snap ON snap.service_order_id = so.id
         LEFT JOIN service_order_tag tag ON tag.service_order_id = so.id
@@ -61,23 +64,23 @@ export async function processServiceOrderTag(
     });
     if (!read) return { success: false, error: "Service order not found" };
     const { row: data, org } = read;
+    const { language, labCountry } = serviceOrderDocumentLanguage(data);
+    const fallback = serviceOrderDocumentMessages(language).fallback;
     const qrSvg = await QRCode.toString(
       `${appBaseUrl()}/dashboard/service-orders/${encodeURIComponent(data.public_id ?? String(serviceOrderId))}`,
       { type: "svg", width: 200, margin: 1, errorCorrectionLevel: "M" },
     );
     const tag: ServiceOrderTagData = {
       serviceOrderNumber: data.service_order_number,
-      customerName: data.customer_name ?? "Cliente",
-      assetName: data.asset_name ?? "Instrumento",
+      customerName: data.customer_name ?? fallback.customer,
+      assetName: data.asset_name ?? fallback.instrument,
       serialNumber: data.serial_number,
       patrimonyNumber: data.patrimony_number,
       openedAt: data.opened_at,
       qrCodeDataUrl: `data:image/svg+xml;base64,${btoa(qrSvg)}`,
       timeZone: resolveLabTimeZone(data.lab_time_zone),
     };
-    const html = renderToString(
-      React.createElement(ServiceOrderTagHtml, { tag }),
-    );
+    const html = renderServiceOrderTagHtml(tag, { language, labCountry });
     const pdfBuffer = await generatePdfFromHtml(env, html);
     const { year, month } = getYearMonth(data.opened_at, "openedAt");
     const tagNumber =
@@ -170,7 +173,7 @@ export async function processServiceOrderQuote(
     if (!organizationId || !loaded) {
       return { success: false, error: "Service order not found" };
     }
-    const { data: base, org } = loaded;
+    const { data: base, org, language, labCountry } = loaded;
     const quote = await withOrgDbClient(env, organizationId, async (client) => {
       const quoteResult = await client.query(
         `SELECT * FROM service_order_quote WHERE id = $1`,
@@ -216,9 +219,7 @@ export async function processServiceOrderQuote(
         totalCents: quote.row.total_cents,
       },
     };
-    const html = renderToString(
-      React.createElement(ServiceOrderQuoteHtml, { data }),
-    );
+    const html = renderServiceOrderQuoteHtml(data, { language, labCountry });
     const pdfBuffer = await generatePdfFromHtml(env, html, {
       paper: data.paper,
     });
@@ -269,7 +270,7 @@ export async function processServiceOrderDeliveryReceipt(
     if (!organizationId || !loaded) {
       return { success: false, error: "Service order not found" };
     }
-    const { data: base } = loaded;
+    const { data: base, language, labCountry } = loaded;
 
     const payload = await withOrgDbClient(
       env,
@@ -380,9 +381,10 @@ export async function processServiceOrderDeliveryReceipt(
       },
     };
 
-    const html = renderToString(
-      React.createElement(ServiceOrderDeliveryReceiptHtml, { data }),
-    );
+    const html = renderServiceOrderDeliveryReceiptHtml(data, {
+      language,
+      labCountry,
+    });
     const pdfBuffer = await generatePdfFromHtml(env, html, {
       paper: data.paper,
     });
