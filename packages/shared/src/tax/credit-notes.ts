@@ -444,15 +444,15 @@ export function planCreditNote(
     : planPartial(document, prior, balance, request.lines);
 }
 
-const PAYMENT_TERM_MENTION_KEYS: readonly string[] = [
+const PAYMENT_TERM_MENTION_KEYS: ReadonlySet<string> = new Set([
   "fr_late_payment",
   "fr_no_early_payment_discount",
-];
+]);
 
 export function creditNoteLegalMentions(
   mentions: readonly BillingLegalMentionSnapshot[],
 ): BillingLegalMentionSnapshot[] {
   return mentions.filter(
-    (mention) => !PAYMENT_TERM_MENTION_KEYS.includes(mention.key),
+    (mention) => !PAYMENT_TERM_MENTION_KEYS.has(mention.key),
   );
 }

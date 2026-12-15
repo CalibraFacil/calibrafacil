@@ -98,9 +98,6 @@ export const BILLING_CREDIT_NOTE_STATUS = defineStatusVocabulary(
   },
 );
 
-export const CREDITABLE_BILLING_DOCUMENT_STATUSES =
-  ISSUED_BILLING_DOCUMENT_STATUSES;
-
 export const CREDIT_NOTE_SCOPES = ["full", "partial"] as const;
 export type CreditNoteScope = (typeof CREDIT_NOTE_SCOPES)[number];
 

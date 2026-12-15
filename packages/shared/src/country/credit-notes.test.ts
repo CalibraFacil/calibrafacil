@@ -8,8 +8,8 @@ import { SUPPORTED_COUNTRIES } from "./types";
 
 describe("credit-note rules per country", () => {
   it("has a rule for every supported country", () => {
-    expect(Object.keys(CREDIT_NOTE_RULES).sort()).toEqual(
-      [...SUPPORTED_COUNTRIES].sort(),
+    expect(new Set(Object.keys(CREDIT_NOTE_RULES))).toEqual(
+      new Set(SUPPORTED_COUNTRIES),
     );
   });
 
