@@ -14,6 +14,11 @@ import type {
 } from '@calibra-facil/contracts'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
+import {
+  deliveryAuditLabel,
+  deliveryAuditTone,
+} from '@/features/finance/einvoice-delivery/display'
+
 import type { CreditNoteFormError } from './forms'
 
 export function creditNoteReasonLabel(code: CreditNoteReasonCode): string {
@@ -103,10 +108,12 @@ const AUDIT_ACTION_LABELS: Record<string, MessageDescriptor> = {
 
 export function creditNoteAuditLabel(action: string): string {
   const label = AUDIT_ACTION_LABELS[action]
-  return label ? i18n._(label) : action
+  return label ? i18n._(label) : (deliveryAuditLabel(action) ?? action)
 }
 
 export function creditNoteAuditTone(action: string): SignalTone {
+  const delivery = deliveryAuditTone(action)
+  if (delivery) return delivery
   if (action === 'credit_note.void') return 'critical'
   if (action === 'credit_note.issue') return 'info'
   return 'neutral'

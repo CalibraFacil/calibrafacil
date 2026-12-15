@@ -74,6 +74,7 @@ import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { documentActivityEntries } from '@/features/finance/document-activity'
 import { NfseSection } from '@/features/nfse/nfse-section'
 import { EInvoiceDialog } from '@/features/finance/components/einvoice-dialog'
+import { EInvoiceDeliverySection } from '@/features/finance/einvoice-delivery/delivery-section'
 import { CreateCreditNoteDialog } from '@/features/finance/credit-notes/create-credit-note-dialog'
 import { DocumentCreditSection } from '@/features/finance/credit-notes/document-credit-section'
 import { useDocumentCredit } from '@/features/finance/credit-notes/queries'
@@ -666,6 +667,17 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
           {credit && !isDraft ? (
             <DocumentCreditSection credit={credit} />
           ) : null}
+
+          {isDraft ? null : (
+            <EInvoiceDeliverySection
+              target={{ kind: 'document', id: document.id }}
+              title={title}
+              canSend={Boolean(financeAccess.data?.canExportFinancial)}
+              onOpenEInvoice={
+                offersEInvoice ? () => setEInvoiceOpen(true) : undefined
+              }
+            />
+          )}
 
           {isDraft || isVoid || !nfseEnabled ? null : (
             <NfseSection

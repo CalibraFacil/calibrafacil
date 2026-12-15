@@ -43,6 +43,7 @@ import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { useFinanceAccess } from '@/hooks/use-finance-access'
+import { EInvoiceDeliverySection } from '@/features/finance/einvoice-delivery/delivery-section'
 import { CreditNoteStatusBadge } from '@/features/finance/components/finance-status-badges'
 import { EInvoiceDialog } from '@/features/finance/components/einvoice-dialog'
 import { Money } from '@/features/finance/finance-display'
@@ -364,6 +365,14 @@ export function CreditNoteDetailPage({ id }: { id: string }) {
             <p className="px-0.5 text-muted-foreground text-xs">
               {creditVoidBlockedText()}
             </p>
+          ) : null}
+
+          {isIssued && !statement ? (
+            <EInvoiceDeliverySection
+              target={{ kind: 'creditNote', id: creditNote.id }}
+              title={title}
+              canSend={Boolean(financeAccess.data?.canExportFinancial)}
+            />
           ) : null}
         </div>
 

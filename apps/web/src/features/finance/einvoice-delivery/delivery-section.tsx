@@ -1,0 +1,443 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { t } from '@lingui/core/macro'
+import {
+  FileCodeIcon,
+  InfoIcon,
+  RefreshCwIcon,
+  RotateCcwIcon,
+  SendIcon,
+} from 'lucide-react'
+import type {
+  EInvoiceChannelOptionDto,
+  EInvoiceTransmissionDto,
+} from '@calibra-facil/contracts'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Badge } from '@calibra-facil/ui/badge'
+import { Button } from '@calibra-facil/ui/button'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { formatInstant } from '@calibra-facil/shared/format'
+
+import { financeKeys } from '@/features/finance/keys'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { calibraApi } from '@/utils/api'
+
+import {
+  blockText,
+  channelName,
+  deliveryErrorText,
+  problemTexts,
+  processingRuleLabel,
+  providerName,
+  sendActionLabel,
+  transmissionStatusLabel,
+  transmissionStatusTone,
+} from './display'
+import {
+  deliveryQueryOptions,
+  einvoiceDeliveryKeys,
+  type DeliveryTarget,
+} from './queries'
+
+const POLL_MS = 8000
+
+function needsPolling(transmissions: readonly EInvoiceTransmissionDto[]) {
+  return transmissions.some(
+    (row) => row.status === 'QUEUED' || row.status === 'SUBMITTED',
+  )
+}
+
+function when(value: string | null): string | null {
+  return value ? formatInstant(value, 'date-time') : null
+}
+
+export function EInvoiceDeliverySection({
+  target,
+  title,
+  canSend,
+  onOpenEInvoice,
+}: {
+  target: DeliveryTarget
+  title: string
+  canSend: boolean
+  onOpenEInvoice?: () => void
+}) {
+  const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState<EInvoiceChannelOptionDto | null>(
+    null,
+  )
+  const delivery = useQuery({
+    ...deliveryQueryOptions(target),
+    refetchInterval: (query) =>
+      needsPolling(query.state.data?.data.transmissions ?? [])
+        ? POLL_MS
+        : false,
+  })
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: einvoiceDeliveryKeys.target(target),
+      }),
+      queryClient.invalidateQueries({
+        queryKey:
+          target.kind === 'document'
+            ? financeKeys.documents
+            : financeKeys.creditNotes,
+      }),
+    ])
+  }
+
+  const sendMutation = useMutation({
+    mutationFn: (option: EInvoiceChannelOptionDto) =>
+      target.kind === 'document'
+        ? calibraApi.einvoiceDelivery.sendDocument({
+            params: { id: target.id },
+            body: { channel: option.channel },
+          })
+        : calibraApi.einvoiceDelivery.sendCreditNote({
+            params: { id: target.id },
+            body: { channel: option.channel },
+          }),
+    onSuccess: async (result, option) => {
+      setConfirming(null)
+      await refresh()
+      const latest = result.data.transmissions.find(
+        (row) => row.channel === option.channel,
+      )
+      if (latest?.status === 'FAILED') {
+        toast.error(t`O envio não foi aceito. Veja o motivo abaixo.`)
+      } else if (latest?.status === 'QUEUED') {
+        toast.warning(
+          t`O provedor não respondeu agora. O CalibraFácil tenta de novo sozinho.`,
+        )
+      } else {
+        toast.success(t`Fatura eletrônica enviada`)
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  const retryMutation = useMutation({
+    mutationFn: (id: number) =>
+      calibraApi.einvoiceDelivery.retryTransmission({ params: { id } }),
+    onSuccess: async () => {
+      await refresh()
+      toast.success(t`Envio refeito`)
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  const refreshMutation = useMutation({
+    mutationFn: (id: number) =>
+      calibraApi.einvoiceDelivery.refreshTransmission({ params: { id } }),
+    onSuccess: async () => {
+      await refresh()
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  if (delivery.isPending) {
+    return <Skeleton className="h-24 w-full rounded-xl" />
+  }
+  if (delivery.isError) {
+    return (
+      <Alert variant="error">
+        <AlertDescription>{delivery.error.message}</AlertDescription>
+      </Alert>
+    )
+  }
+  const data = delivery.data.data
+  if (
+    data.channels.length === 0 &&
+    data.transmissions.length === 0 &&
+    !data.publicBuyer
+  ) {
+    return null
+  }
+  const confirmChannel = confirming ? channelName(confirming.channel) : ''
+
+  return (
+    <section
+      aria-labelledby="einvoice-delivery"
+      className="flex flex-col gap-2"
+    >
+      <div className="flex flex-col gap-0.5 px-0.5">
+        <h2
+          id="einvoice-delivery"
+          className="flex min-h-7 items-center font-medium text-muted-foreground text-sm"
+        >
+          {t`Envio eletrônico`}
+        </h2>
+        <p className="text-muted-foreground text-xs">
+          {t`A fatura eletrônica vai pelo canal que a unidade conectou. O arquivo enviado fica guardado aqui, como foi.`}
+        </p>
+      </div>
+
+      {data.publicBuyer ? (
+        <Alert variant="info">
+          <InfoIcon />
+          <AlertTitle>{t`Cliente do setor público`}</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-2">
+            <span>
+              {t`Para órgãos públicos alemães, a XRechnung segue pelo portal de faturas do órgão (ou pela rede Peppol). Baixe-a e envie por lá.`}
+            </span>
+            {onOpenEInvoice ? (
+              <Button size="sm" variant="outline" onClick={onOpenEInvoice}>
+                <FileCodeIcon />
+                {t`Baixar XRechnung`}
+              </Button>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col divide-y rounded-xl border bg-card">
+        {data.channels.map((option) => (
+          <ChannelRow
+            key={option.channel}
+            option={option}
+            latest={
+              data.transmissions.find(
+                (row) => row.channel === option.channel,
+              ) ?? null
+            }
+            canSend={canSend}
+            onSend={() => setConfirming(option)}
+          />
+        ))}
+        {data.transmissions.map((row) => (
+          <TransmissionRow
+            key={row.id}
+            row={row}
+            canSend={canSend}
+            busy={retryMutation.isPending || refreshMutation.isPending}
+            onRetry={() => retryMutation.mutate(row.id)}
+            onRefresh={() => refreshMutation.mutate(row.id)}
+          />
+        ))}
+      </div>
+
+      <ConfirmActionDialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null)
+        }}
+        title={t`Enviar ${title} por ${confirmChannel}?`}
+        description={t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`}
+        confirmLabel={confirming ? sendActionLabel(confirming.channel) : ''}
+        pending={sendMutation.isPending}
+        onConfirm={() => {
+          if (confirming) sendMutation.mutate(confirming)
+        }}
+      />
+    </section>
+  )
+}
+
+function ChannelRow({
+  option,
+  latest,
+  canSend,
+  onSend,
+}: {
+  option: EInvoiceChannelOptionDto
+  latest: EInvoiceTransmissionDto | null
+  canSend: boolean
+  onSend: () => void
+}) {
+  const blocked = blockText(option)
+  const problems = problemTexts(option.problems)
+  const rule = processingRuleLabel(option.processingRule)
+  const showSend = option.channel !== 'datev' && option.block !== 'already_sent'
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3.5 @lg:flex-row @lg:items-start @lg:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-sm">
+            {channelName(option.channel)}
+          </span>
+          {option.provider ? (
+            <span className="text-muted-foreground text-xs">
+              {providerName(option.provider)}
+            </span>
+          ) : null}
+          {option.environment === 'sandbox' ? (
+            <Badge variant="outline">{t`Ambiente de teste`}</Badge>
+          ) : null}
+          {latest ? (
+            <StatusBadge tone={transmissionStatusTone(latest.status)}>
+              {transmissionStatusLabel(latest.status)}
+            </StatusBadge>
+          ) : null}
+        </div>
+        {option.recipientIdentifier ? (
+          <span className="text-muted-foreground text-xs">
+            {t`Destinatário`}{' '}
+            <span className="font-mono">
+              {option.recipientScheme}:{option.recipientIdentifier}
+            </span>
+          </span>
+        ) : null}
+        {rule ? (
+          <span className="text-muted-foreground text-xs">{rule}</span>
+        ) : null}
+        {blocked && option.block !== 'already_sent' ? (
+          <span className="text-pretty text-muted-foreground text-xs">
+            {blocked}
+          </span>
+        ) : null}
+        {problems.length > 0 ? (
+          <ul className="list-disc pl-4 text-muted-foreground text-xs">
+            {problems.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      {showSend ? (
+        <Button
+          size="sm"
+          variant={option.block ? 'outline' : 'default'}
+          disabled={!canSend || option.block !== null}
+          onClick={onSend}
+          className="shrink-0"
+        >
+          <SendIcon />
+          {sendActionLabel(option.channel)}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function TransmissionRow({
+  row,
+  canSend,
+  busy,
+  onRetry,
+  onRefresh,
+}: {
+  row: EInvoiceTransmissionDto
+  canSend: boolean
+  busy: boolean
+  onRetry: () => void
+  onRefresh: () => void
+}) {
+  const sentAt = when(row.submittedAt ?? row.createdAt)
+  const nextAttempt = when(row.nextAttemptAt)
+  const attempts = row.attempts
+  const live =
+    row.status === 'QUEUED' ||
+    row.status === 'SUBMITTED' ||
+    row.status === 'DELIVERED' ||
+    row.status === 'IN_REVIEW' ||
+    row.status === 'ACCEPTED'
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <StatusBadge tone={transmissionStatusTone(row.status)}>
+            {transmissionStatusLabel(row.status)}
+          </StatusBadge>
+          <span>{channelName(row.channel)}</span>
+          <span className="text-muted-foreground text-xs">
+            {providerName(row.provider)}
+          </span>
+          {sentAt ? (
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {sentAt}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex gap-2">
+          {row.status === 'FAILED' && canSend ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={onRetry}
+            >
+              <RotateCcwIcon />
+              {t`Enviar de novo`}
+            </Button>
+          ) : null}
+          {live ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={onRefresh}
+            >
+              <RefreshCwIcon />
+              {t`Consultar agora`}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      <dl className="grid gap-x-4 gap-y-1 text-xs @lg:grid-cols-2">
+        {row.providerReference ? (
+          <div className="flex gap-1.5">
+            <dt className="text-muted-foreground">{t`Código no provedor`}</dt>
+            <dd className="font-mono">{row.providerReference}</dd>
+          </div>
+        ) : null}
+        {row.providerStatus ? (
+          <div className="flex gap-1.5">
+            <dt className="text-muted-foreground">{t`Situação no provedor`}</dt>
+            <dd>
+              {row.providerStatus}
+              {row.providerStatusCode &&
+              row.providerStatusCode !== row.providerStatus
+                ? ` (${row.providerStatusCode})`
+                : ''}
+            </dd>
+          </div>
+        ) : null}
+        <div className="flex gap-1.5">
+          <dt className="text-muted-foreground">{t`Arquivo`}</dt>
+          <dd className="truncate font-mono">{row.fileName}</dd>
+        </div>
+        <div className="flex gap-1.5">
+          <dt className="text-muted-foreground">SHA-256</dt>
+          <dd className="truncate font-mono" title={row.payloadSha256}>
+            {row.payloadSha256.slice(0, 16)}…
+          </dd>
+        </div>
+      </dl>
+      {row.responseReason && row.status !== 'FAILED' ? (
+        <p className="text-pretty text-sm">
+          <span className="text-muted-foreground">{t`Resposta do cliente:`}</span>{' '}
+          {row.responseReason}
+        </p>
+      ) : null}
+      {row.lastErrorCode ? (
+        <Alert variant={row.status === 'FAILED' ? 'error' : 'warning'}>
+          <AlertDescription className="flex flex-col gap-1">
+            <span>{deliveryErrorText(row.lastErrorCode)}</span>
+            {row.lastErrorProviderCode || row.lastErrorMessage ? (
+              <span className="font-mono text-xs">
+                {[row.lastErrorProviderCode, row.lastErrorMessage]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            ) : null}
+            {row.status === 'QUEUED' && nextAttempt ? (
+              <span className="text-xs">
+                {t`Tentativa ${attempts}; a próxima é em ${nextAttempt}.`}
+              </span>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </div>
+  )
+}
