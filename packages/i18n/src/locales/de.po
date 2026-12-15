@@ -1756,6 +1756,10 @@ msgid "Falha ao atualizar conformidade"
 msgstr "Konformität konnte nicht aktualisiert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar o perfil de assinatura"
+msgstr "Das Signaturprofil konnte nicht aktualisiert werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao atualizar o perfil do laboratório"
 msgstr "Laborprofil konnte nicht aktualisiert werden"
 
@@ -2114,6 +2118,10 @@ msgstr "Katalogmodell konnte nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Dashboard konnte nicht geladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil de assinatura"
+msgstr "Das Signaturprofil konnte nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o perfil do laboratório"
