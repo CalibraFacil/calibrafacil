@@ -1058,6 +1058,34 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.0)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.1.6(@types/node@24.13.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/einvoice:
+    dependencies:
+      '@calibra-facil/shared':
+        specifier: workspace:^
+        version: link:../shared
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
+    devDependencies:
+      '@repo/typescript-config':
+        specifier: workspace:^
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^24.13.0
+        version: 24.13.0
+      saxonjs-he:
+        specifier: 3.0.0-beta2
+        version: 3.0.0-beta2
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@24.13.0)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.1.6(@types/node@24.13.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      xmllint-wasm:
+        specifier: 5.3.0
+        version: 5.3.0(@types/node@24.13.0)
+      xslt3-he:
+        specifier: 3.0.0-beta2
+        version: 3.0.0-beta2
+
   packages/email:
     dependencies:
       '@calibra-facil/shared':
@@ -8424,6 +8452,9 @@ packages:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
 
+  saxonjs-he@3.0.0-beta2:
+    resolution: {integrity: sha512-ZoxMP1BzQ6qGv9oJIDRFh87D1G1wOJysuHqW7PrxF+5MMvYxv2gApIdQ87mxpAQb42fmZlLnT4AvcIC7d+hgpQ==}
+
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
 
@@ -9383,6 +9414,10 @@ packages:
   xpath@0.0.34:
     resolution: {integrity: sha512-FxF6+rkr1rNSQrhUNYrAFJpRXNzlDoMxeXN5qI84939ylEv3qqPFKa85Oxr6tDaJKqwW6KKyo2v26TSv3k6LeA==}
     engines: {node: '>=0.6.0'}
+
+  xslt3-he@3.0.0-beta2:
+    resolution: {integrity: sha512-Kj+ICegvwaj9qzdeC2VvL+4S35pqbYzR+A7VkLu2eTijJRGKhRgY/mbOsim/nJOV6Hs3QyNs6ibyxYAlcmd1OA==}
+    hasBin: true
 
   xtend@4.0.2:
     resolution: {integrity: sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==}
@@ -16644,6 +16679,8 @@ snapshots:
     dependencies:
       xmlchars: 2.2.0
 
+  saxonjs-he@3.0.0-beta2: {}
+
   scheduler@0.27.0: {}
 
   scroll-into-view-if-needed@3.1.0:
@@ -17804,6 +17841,10 @@ snapshots:
   xpath@0.0.33: {}
 
   xpath@0.0.34: {}
+
+  xslt3-he@3.0.0-beta2:
+    dependencies:
+      saxonjs-he: 3.0.0-beta2
 
   xtend@4.0.2: {}
 
