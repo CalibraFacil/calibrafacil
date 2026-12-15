@@ -271,6 +271,7 @@ async function syncPermissionaria(
     authority: "Inmetro",
     number,
     region,
+    capabilities: ["repair", "seal"],
     createdBy,
   });
 }

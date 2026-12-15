@@ -116,4 +116,51 @@ describe("decideAssetCalibrationAdvance", () => {
     expect(advance).not.toBeNull();
     expect(advance && "nextLegalVerificationDate" in advance).toBe(false);
   });
+
+  it("Germany: a late Eichung continues the old period, in the lab's zone", () => {
+    const advance = decideAssetCalibrationAdvance({
+      calibrationDate: new Date("2026-02-10T09:00:00.000Z"),
+      timeZone: "Europe/Berlin",
+      asset: {
+        ...BASE_ASSET,
+        lastCalibrationDate: new Date("2023-11-02T00:00:00.000Z"),
+        nextLegalVerificationDate: new Date("2025-12-31T00:00:00.000Z"),
+        regulatedInterval: {
+          kind: "ends_on_december_31",
+          valueMonths: 24,
+          continueLatePeriod: true,
+          regulationReference: "Mess- und Eichverordnung (MessEV)",
+          operationalizedByDelegate: false,
+        },
+      },
+    });
+    expect(advance?.nextLegalVerificationDate?.toISOString()).toBe(
+      "2027-12-31T00:00:00.000Z",
+    );
+  });
+
+  it("Mexico: a verification at 23:30 on 31 December in Mexico City falls in that year's window", () => {
+    const advance = decideAssetCalibrationAdvance({
+      calibrationDate: new Date("2026-01-01T05:30:00.000Z"),
+      timeZone: "America/Mexico_City",
+      asset: {
+        ...BASE_ASSET,
+        regulatedInterval: {
+          kind: "window",
+          windows: [
+            { from: "01-01", to: "03-31" },
+            { from: "07-01", to: "09-30" },
+          ],
+          regulationReference: "NOM-010-SCFI-1994",
+          operationalizedByDelegate: false,
+        },
+      },
+    });
+    expect(advance?.lastCalibrationDate.toISOString()).toBe(
+      "2025-12-31T00:00:00.000Z",
+    );
+    expect(advance?.nextLegalVerificationDate?.toISOString()).toBe(
+      "2026-03-31T00:00:00.000Z",
+    );
+  });
 });
