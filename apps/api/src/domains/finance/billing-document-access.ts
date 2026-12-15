@@ -12,6 +12,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import {
+  normalizeExchangeRate,
   resolveTaxPlan,
   taxCodeOptions,
   taxLineKey,
@@ -202,6 +203,9 @@ export async function getDocumentById(
 
   return {
     ...document,
+    taxCurrencyRate: document.taxCurrencyRate
+      ? normalizeExchangeRate(document.taxCurrencyRate)
+      : null,
     sellerCountry: document.sellerSnapshot?.country ?? context.sellerCountry,
     taxSummary,
     taxWarnings,
