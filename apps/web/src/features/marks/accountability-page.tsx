@@ -196,7 +196,11 @@ function Detail({
             <dt className="text-muted-foreground text-sm">
               {accountabilityFieldLabel(field.key)}
             </dt>
-            <dd className="min-w-0 truncate text-sm">{field.value ?? '—'}</dd>
+            <dd className="min-w-0 truncate text-sm">
+              {field.key === 'service_date' && field.value
+                ? formatDay(field.value)
+                : (field.value ?? '—')}
+            </dd>
             {field.value ? <CopyValue value={field.value} /> : <span />}
           </div>
         ))}
@@ -307,14 +311,14 @@ function ExportBar() {
   })
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <Field label={t`De`}>
+      <Field label={t`De`} className="w-44">
         <Input
           type="date"
           value={from}
           onChange={(event) => setFrom(event.target.value)}
         />
       </Field>
-      <Field label={t`Até`}>
+      <Field label={t`Até`} className="w-44">
         <Input
           type="date"
           value={to}
