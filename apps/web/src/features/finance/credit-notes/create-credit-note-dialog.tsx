@@ -108,13 +108,10 @@ export function CreateCreditNoteDialog({
     )
   }
 
-  const scopeOptions: { value: CreditNoteScopeChoice; label: string }[] =
-    credit.fullAvailable
-      ? [
-          { value: 'full', label: t`Crédito total` },
-          { value: 'partial', label: t`Crédito parcial` },
-        ]
-      : [{ value: 'partial', label: t`Crédito parcial` }]
+  const scopeOptions: { value: CreditNoteScopeChoice; label: string }[] = [
+    { value: 'full', label: t`Crédito total` },
+    { value: 'partial', label: t`Crédito parcial` },
+  ]
   const methodOptions: { value: CreditNoteMethod; label: string }[] = [
     { value: 'lines', label: t`Por quantidade` },
     { value: 'amount', label: t`Por valor` },
@@ -135,7 +132,7 @@ export function CreateCreditNoteDialog({
               : t`Emitir nota de crédito`}
           </DialogTitle>
           <DialogDescription>
-            {t`Credita ${documentTitle} ao cliente. As linhas levam os mesmos impostos da fatura de origem, inclusive a autoliquidação. Resta creditar ${remaining}.`}
+            {t`Credita ${documentTitle} ao cliente. As linhas levam os mesmos impostos e menções fiscais da fatura de origem. Resta creditar ${remaining}.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -147,23 +144,24 @@ export function CreateCreditNoteDialog({
             </Alert>
           ) : null}
 
-          <div className="flex flex-col gap-2">
-            <span id="credit-scope-label" className="font-medium text-sm">
-              {t`O que creditar`}
-            </span>
-            <SegmentedControl
-              name="credit-scope"
-              value={form.scope}
-              onValueChange={(scope) => patch({ scope })}
-              options={scopeOptions}
-              aria-labelledby="credit-scope-label"
-            />
-            {credit.fullAvailable ? null : (
-              <p className="text-muted-foreground text-xs">
-                {t`Este documento já tem crédito: credite o restante por quantidade ou por valor.`}
-              </p>
-            )}
-          </div>
+          {credit.fullAvailable ? (
+            <div className="flex flex-col gap-2">
+              <span id="credit-scope-label" className="font-medium text-sm">
+                {t`O que creditar`}
+              </span>
+              <SegmentedControl
+                name="credit-scope"
+                value={form.scope}
+                onValueChange={(scope) => patch({ scope })}
+                options={scopeOptions}
+                aria-labelledby="credit-scope-label"
+              />
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {t`Este documento já tem crédito: credite o restante por quantidade ou por valor.`}
+            </p>
+          )}
 
           {form.scope === 'partial' ? (
             <div className="flex flex-col gap-2">

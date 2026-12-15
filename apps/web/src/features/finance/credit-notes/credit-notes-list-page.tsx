@@ -45,7 +45,11 @@ function makeColumns(): ColumnDef<CreditNoteListItem, unknown>[] {
               to="/dashboard/finance/credit-notes/$id"
               params={{ id: row.original.publicId }}
               tabIndex={-1}
-              className="font-medium font-mono hover:underline"
+              className={
+                row.original.creditNoteNumber
+                  ? 'font-medium font-mono hover:underline'
+                  : 'font-medium hover:underline'
+              }
             >
               {creditNoteTitle(row.original)}
             </Link>

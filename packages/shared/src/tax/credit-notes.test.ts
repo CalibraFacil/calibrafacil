@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CreditNoteError,
   creditBalance,
+  creditNoteLegalMentions,
   planCreditNote,
   type CreditPlan,
   type CreditSourceDocument,
@@ -345,5 +346,16 @@ describe("credit notes", { timeout: 30_000 }, () => {
     expect(plan.taxCents).toBe(0);
     expect(plan.summary).toEqual([]);
     expect(creditBalance(document, asPrior(plan)).fullyCredited).toBe(true);
+  });
+
+  it("keeps the tax and operation wording of the original and drops its payment terms", () => {
+    expect(
+      creditNoteLegalMentions([
+        { key: "reverse_charge", text: "Autoliquidation" },
+        { key: "fr_operation_category", text: "Prestation de services" },
+        { key: "fr_late_payment", text: "Pénalités de retard" },
+        { key: "fr_no_early_payment_discount", text: "Pas d'escompte" },
+      ]).map((mention) => mention.key),
+    ).toEqual(["reverse_charge", "fr_operation_category"]);
   });
 });
