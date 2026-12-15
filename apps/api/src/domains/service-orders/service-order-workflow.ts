@@ -39,6 +39,8 @@ import {
   generateServiceOrderNumber,
 } from "./service-order-numbering";
 import {
+  applyDocumentTaxes,
+  freezeDocumentTaxes,
   generateBillingDocumentNumber,
   planServiceOrderBilling,
   readLabCurrency,
@@ -785,12 +787,20 @@ export async function createBillingDocumentFromServiceOrder(
         ];
 
   await tx.insert(billingDocumentItem).values(billingItems);
+  await applyDocumentTaxes(tx, {
+    documentId: document.id,
+    mode: { kind: "defaults" },
+  });
+  const frozen = await freezeDocumentTaxes(tx, {
+    documentId: document.id,
+    enforceBlockingWarnings: false,
+  });
   await tx.insert(receivableInstallment).values({
     organizationId: order.organizationId,
     documentId: document.id,
     installmentNumber: 1,
     dueDate,
-    amountCents: subtotalCents,
+    amountCents: frozen.totals.totalCents,
     currency: plan.currency,
   });
   await tx.insert(financialAuditLog).values({

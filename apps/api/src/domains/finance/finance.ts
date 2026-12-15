@@ -83,6 +83,7 @@ import {
   isTransientDatabaseError,
 } from "../../lib/db-errors";
 import { settleOpenAutomaticSends } from "./automatic-send-open-order";
+import { applyDocumentTaxes, freezeDocumentTaxes } from "./billing-taxes";
 import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
 
 type FinanceDbExecutor = Pick<OrgExecutor, "insert" | "select" | "update">;
@@ -1532,13 +1533,22 @@ async function sendServiceOrderToFinance(params: {
           })),
         );
 
+        await applyDocumentTaxes(o, {
+          documentId: document.id,
+          mode: { kind: "defaults" },
+        });
+        const frozen = await freezeDocumentTaxes(o, {
+          documentId: document.id,
+          enforceBlockingWarnings: false,
+        });
+
         await o.insert(receivableInstallment).values({
           organizationId,
           documentId: document.id,
           installmentNumber: 1,
           status: "OPEN",
           dueDate,
-          amountCents: subtotalCents,
+          amountCents: frozen.totals.totalCents,
           currency,
         });
 
@@ -1678,6 +1688,10 @@ async function issueDraftBillingDocument(
     existing.status,
     "issue",
   );
+  const frozen = await freezeDocumentTaxes(o, {
+    documentId,
+    enforceBlockingWarnings: false,
+  });
 
   const issueDate = new Date();
   const documentNumber = await generateBillingDocumentNumber(
@@ -1717,7 +1731,7 @@ async function issueDraftBillingDocument(
       installmentNumber: 1,
       status: "OPEN",
       dueDate: effectiveDueDate,
-      amountCents: existing.totalCents,
+      amountCents: frozen.totals.totalCents,
       currency: existing.currency,
     });
   }

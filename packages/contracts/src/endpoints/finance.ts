@@ -21,6 +21,17 @@ import {
 } from "@calibra-facil/shared";
 
 import { CurrencyCodeSchema } from "@calibra-facil/schemas";
+import {
+  CUSTOMER_TAX_TREATMENTS,
+  LEGAL_MENTION_KEYS,
+  PARTY_KINDS,
+  TAX_CATEGORIES,
+  TAX_TREATMENTS,
+  TAX_TYPES,
+  TAX_WARNINGS,
+  isValidExchangeRate,
+  isValidRatePercent,
+} from "@calibra-facil/shared/tax";
 
 import { nullableNumber, nullableString } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
@@ -65,11 +76,35 @@ export const CreateDocumentSchema = z.object({
   discountCents: z.number().int().min(0).default(0),
 });
 
+export const taxTypeSchema = z.enum(TAX_TYPES);
+export const taxCategorySchema = z.enum(TAX_CATEGORIES);
+const taxTreatmentSchema = z.enum(TAX_TREATMENTS);
+const taxWarningSchema = z.enum(TAX_WARNINGS);
+
+const ratePercentSchema = z
+  .string()
+  .trim()
+  .refine(isValidRatePercent, {
+    message: uiText(
+      "Informe a alíquota com até 4 casas decimais, entre 0 e 100",
+    ),
+  });
+
+export const TaxLineInputSchema = z.object({
+  taxType: taxTypeSchema,
+  category: taxCategorySchema,
+  ratePercent: ratePercentSchema,
+  jurisdiction: z.string().trim().max(10).nullable().default(null),
+  exemptionReasonCode: z.string().trim().max(40).nullable().default(null),
+  exemptionText: z.string().trim().max(300).nullable().default(null),
+});
+
 const UpdateDocumentItemSchema = z.object({
   id: z.number().int().positive(),
   description: z.string().trim().min(1).max(240),
   quantity: z.number().int().min(1).max(999).default(1),
   unitPriceCents: z.number().int().min(0),
+  taxes: z.array(TaxLineInputSchema).max(4).optional(),
 });
 
 export const UpdateDocumentSchema = z.object({
@@ -78,6 +113,39 @@ export const UpdateDocumentSchema = z.object({
   discountCents: z.number().int().min(0).default(0),
   reason: z.string().trim().max(500).optional(),
   items: z.array(UpdateDocumentItemSchema).optional(),
+  resetTaxes: z.boolean().optional(),
+  taxCurrencyRate: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || isValidExchangeRate(value), {
+      message: uiText("Informe a taxa de câmbio como um número positivo"),
+    })
+    .nullable()
+    .optional(),
+  taxCurrencyRateSource: z.string().trim().max(200).nullable().optional(),
+});
+
+export const TaxRegistrationInputSchema = z.object({
+  country: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/),
+  subdivision: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}-[A-Z0-9]{1,3}$/)
+    .nullable()
+    .default(null),
+  taxType: taxTypeSchema,
+  registrationNumber: z.string().trim().max(60).nullable().default(null),
+  ratePercent: ratePercentSchema.nullable().default(null),
+  appliesToCalibration: z.boolean().default(true),
+});
+
+export const BillingMentionsInputSchema = z.object({
+  mentions: z.record(z.enum(LEGAL_MENTION_KEYS), z.string().trim().max(600)),
 });
 
 export const VoidDocumentSchema = z.object({
@@ -196,6 +264,7 @@ const documentListItemSchema = z.object({
   dueDate: z.string(),
   subtotalCents: z.number(),
   discountCents: z.number(),
+  taxCents: z.number(),
   totalCents: z.number(),
   currency: z.string(),
   exportStatus: exportStatusSchema,
@@ -237,6 +306,54 @@ const installmentSchema = z.object({
   paymentReference: nullableString,
 });
 
+const taxLineSchema = z.object({
+  taxType: taxTypeSchema,
+  category: taxCategorySchema,
+  ratePercent: z.string(),
+  jurisdiction: nullableString,
+  exemptionReasonCode: nullableString,
+  exemptionText: nullableString,
+});
+
+const computedTaxLineSchema = taxLineSchema.extend({
+  baseCents: z.number(),
+  taxCents: z.number(),
+});
+
+const partySnapshotSchema = z.object({
+  name: z.string(),
+  legalName: nullableString,
+  kind: z.enum(PARTY_KINDS).nullable(),
+  country: nullableString,
+  address: z.object({
+    street: nullableString,
+    number: nullableString,
+    complement: nullableString,
+    locality: nullableString,
+    city: nullableString,
+    subdivision: nullableString,
+    postalCode: nullableString,
+    country: nullableString,
+  }),
+  identifiers: z.array(
+    z.object({
+      scheme: z.string(),
+      value: z.string(),
+      display: z.string(),
+      issuingCountry: nullableString,
+    }),
+  ),
+  taxRegistrations: z.array(
+    z.object({
+      country: z.string(),
+      subdivision: nullableString,
+      taxType: taxTypeSchema,
+      registrationNumber: z.string(),
+    }),
+  ),
+});
+export type BillingPartySnapshotDto = z.infer<typeof partySnapshotSchema>;
+
 export const documentDetailSchema = z.object({
   id: z.number(),
   publicId: z.string(),
@@ -253,7 +370,32 @@ export const documentDetailSchema = z.object({
   currency: z.string(),
   subtotalCents: z.number(),
   discountCents: z.number(),
+  taxCents: z.number(),
   totalCents: z.number(),
+  taxTreatment: taxTreatmentSchema,
+  taxJurisdiction: nullableString,
+  taxCurrency: nullableString,
+  taxCurrencyRate: nullableString,
+  taxCurrencyRateSource: nullableString,
+  taxCurrencyTaxCents: nullableNumber,
+  sellerCountry: z.string(),
+  sellerSnapshot: partySnapshotSchema.nullable(),
+  buyerSnapshot: partySnapshotSchema.nullable(),
+  legalMentions: z.array(z.object({ key: z.string(), text: z.string() })),
+  taxSummary: z.array(
+    z.object({
+      taxType: taxTypeSchema,
+      category: taxCategorySchema,
+      ratePercent: z.string(),
+      jurisdiction: nullableString,
+      baseCents: z.number(),
+      taxCents: z.number(),
+    }),
+  ),
+  taxWarnings: z.array(taxWarningSchema),
+  taxCodes: z.array(
+    z.object({ id: z.string(), lines: z.array(taxLineSchema) }),
+  ),
   notes: nullableString,
   exportStatus: exportStatusSchema,
   exportedAt: nullableString,
@@ -274,6 +416,7 @@ export const documentDetailSchema = z.object({
       unitPriceCents: z.number(),
       totalCents: z.number(),
       sortOrder: z.number(),
+      taxes: z.array(computedTaxLineSchema),
     }),
   ),
   installments: z.array(installmentSchema),
@@ -300,6 +443,32 @@ export const documentDetailSchema = z.object({
   ),
 });
 export type BillingDocumentDetails = z.infer<typeof documentDetailSchema>;
+
+const taxRegistrationSchema = z.object({
+  id: z.number(),
+  country: z.string(),
+  subdivision: nullableString,
+  taxType: taxTypeSchema,
+  registrationNumber: nullableString,
+  ratePercent: nullableString,
+  appliesToCalibration: z.boolean(),
+});
+export type TaxRegistrationDto = z.infer<typeof taxRegistrationSchema>;
+
+const taxSettingsSchema = z.object({
+  country: z.string(),
+  registrations: z.array(taxRegistrationSchema),
+  mentions: z.array(
+    z.object({
+      key: z.enum(LEGAL_MENTION_KEYS),
+      defaultText: z.string(),
+      text: nullableString,
+    }),
+  ),
+});
+export type TaxSettingsDto = z.infer<typeof taxSettingsSchema>;
+
+export const customerTaxTreatmentSchema = z.enum(CUSTOMER_TAX_TREATMENTS);
 
 const documentRowSchema = z.object({
   id: z.number(),
@@ -858,6 +1027,67 @@ export const financeEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
+  }),
+  getDocumentPdf: endpoint({
+    method: "get",
+    path: "/api/finance/documents/:id/pdf",
+    params: z.object({ id: routeId }),
+    response: z.unknown(),
+    failure: uiText("Erro ao gerar o PDF do documento"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["read"] },
+  }),
+  getTaxSettings: endpoint({
+    method: "get",
+    path: "/api/finance/tax-settings",
+    response: dataSchema(taxSettingsSchema),
+    failure: uiText("Erro ao carregar as configurações de impostos"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["read"] },
+  }),
+  updateBillingMentions: endpoint({
+    method: "put",
+    path: "/api/finance/tax-settings/mentions",
+    body: BillingMentionsInputSchema,
+    response: dataSchema(taxSettingsSchema),
+    failure: uiText("Erro ao salvar as menções legais"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { settings: ["update"] },
+  }),
+  createTaxRegistration: endpoint({
+    method: "post",
+    path: "/api/finance/tax-settings/registrations",
+    body: TaxRegistrationInputSchema,
+    response: dataSchema(taxSettingsSchema),
+    status: 201,
+    failure: uiText("Erro ao salvar o registro fiscal"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { settings: ["update"] },
+  }),
+  updateTaxRegistration: endpoint({
+    method: "put",
+    path: "/api/finance/tax-settings/registrations/:id",
+    params: z.object({ id: routeId }),
+    body: TaxRegistrationInputSchema,
+    response: dataSchema(taxSettingsSchema),
+    failure: uiText("Erro ao salvar o registro fiscal"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { settings: ["update"] },
+  }),
+  deleteTaxRegistration: endpoint({
+    method: "delete",
+    path: "/api/finance/tax-settings/registrations/:id",
+    params: z.object({ id: routeId }),
+    response: dataSchema(taxSettingsSchema),
+    failure: uiText("Erro ao remover o registro fiscal"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { settings: ["update"] },
   }),
   updateDocument: endpoint({
     method: "put",
