@@ -121,6 +121,10 @@ export const billingDocumentItem = pgTable(
       foreignColumns: [billingDocument.id, billingDocument.organizationId],
       name: "billing_document_item_document_id_tenant_fk",
     }).onDelete("cascade"),
+    unique("billing_document_item_id_org_uidx").on(
+      table.id,
+      table.organizationId,
+    ),
   ],
 );
 

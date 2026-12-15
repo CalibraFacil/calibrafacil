@@ -10,6 +10,10 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import type {
+  CustomerTaxTreatment,
+  PartyKind,
+} from "@calibra-facil/shared/tax";
 import { organization, portalUser, user } from "./identity";
 
 export type CustomerAddress = {
@@ -72,6 +76,12 @@ export const customer = pgTable(
     certificateLanguage: text(
       "certificate_language",
     ).$type<CertificateLanguage>(),
+    partyKind: text("party_kind").$type<PartyKind>(),
+    taxTreatment: text("tax_treatment")
+      .$type<CustomerTaxTreatment>()
+      .default("auto")
+      .notNull(),
+    taxExemptionReason: text("tax_exemption_reason"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

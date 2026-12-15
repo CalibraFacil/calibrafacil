@@ -60,13 +60,16 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
 export const CREATED_AFTER_0118: readonly string[] = [
   "asset_model_approval",
   "automatic_send_open_order",
+  "billing_document_tax_line",
   "certificate_input",
+  "customer_tax_exemption",
   "issued_certificate_status_event",
   "laboratory_accreditation",
   "legal_metrology_authorization",
   "nfse_document",
   "nfse_document_line",
   "nfse_fiscal_profile",
+  "organization_tax_registration",
   "party_identifier",
   "reference_standard_calibration",
   "service_fiscal_code",
@@ -80,6 +83,7 @@ export const COMPOSITE_KEYS_ADDED_AFTER_0118: Readonly<Record<string, string>> =
   };
 
 export const ORG_ID_UNIQUES_ADDED_AFTER_0118: readonly string[] = [
+  "billing_document_item_id_org_uidx",
   "customer_id_lab_org_uidx",
   "supplier_id_org_uidx",
 ];
