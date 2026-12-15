@@ -23,6 +23,7 @@
     "check:cycles": "node scripts/check-import-cycles.mjs",
     "check:comments": "node scripts/strip-comments.mjs --check",
     "test:strip-comments": "node --test scripts/strip-comments.test.mjs",
+    "test:ci-test-shard": "node --test scripts/ci-test-shard.test.mjs",
     "strip-comments": "node scripts/strip-comments.mjs",
     "i18n:extract": "pnpm --filter @calibra-facil/i18n gen:ui-text && lingui extract --clean",
     "knip": "knip --no-progress",

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { localCommand, readJobRunSteps } from "./lib/ci-steps.mjs";
+import {
+  CI_GATE_JOBS,
+  localCommand,
+  readJobRunSteps,
+} from "./lib/ci-steps.mjs";
 
 const sample = `name: CI
 jobs:
@@ -59,8 +63,8 @@ const workflow = readFileSync(
   new URL("../.github/workflows/ci.yml", import.meta.url),
   "utf8",
 );
-const real = readJobRunSteps(workflow, "ci").map((step) =>
-  localCommand(step.run),
+const real = CI_GATE_JOBS.flatMap((job) => readJobRunSteps(workflow, job)).map(
+  (step) => localCommand(step.run),
 );
 for (const gate of [
   "check-blocked-deps.mjs",
@@ -73,13 +77,24 @@ for (const gate of [
   "pnpm run format:check",
   "pnpm run check-types",
   "pnpm test:role-split",
-  "turbo test",
+  "pnpm test:ci-test-shard",
+  "ci-test-shard.mjs",
 ]) {
   assert.ok(
     real.some((command) => command.includes(gate)),
-    `ci.yml's ci job runs ${gate}`,
+    `ci.yml's gate jobs run ${gate}`,
   );
 }
+assert.deepEqual(
+  readJobRunSteps(workflow, "ci").map((step) => step.name),
+  ["Every gate passed"],
+  "the required ci job only gathers the gate jobs' results",
+);
+assert.match(
+  workflow,
+  new RegExp(`needs: \\[${CI_GATE_JOBS.join(", ")}\\]`),
+  "the required ci job waits on every gate job",
+);
 for (const command of real) {
   assert.doesNotMatch(command, /(^|\s)bunx?\s/, `${command} has no Bun left`);
 }
