@@ -8,6 +8,7 @@ import {
   serial,
   jsonb,
   integer,
+  unique,
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
 import { organization, organizationUnit, user } from "./identity";
@@ -131,6 +132,58 @@ export const legalMetrologyAuthorization = pgTable(
       columns: [table.unitId, table.organizationId],
       foreignColumns: [organizationUnit.id, organizationUnit.organizationId],
       name: "legal_metrology_authorization_unit_id_tenant_fk",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const laboratoryAccreditation = pgTable(
+  "laboratory_accreditation",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    unitId: integer("unit_id").references(() => organizationUnit.id, {
+      onDelete: "cascade",
+    }),
+    bodyCode: text("body_code"),
+    bodyName: text("body_name"),
+    number: text("number").notNull(),
+    scopeLabel: text("scope_label"),
+    grantedAt: calendarDate("granted_at"),
+    validFrom: calendarDate("valid_from"),
+    validUntil: calendarDate("valid_until"),
+    active: boolean("active").default(true).notNull(),
+    position: integer("position").default(0).notNull(),
+    scopeUrl: text("scope_url"),
+    markImageKey: text("mark_image_key"),
+    markImageContentType: text("mark_image_content_type"),
+    combinedMarkImageKey: text("combined_mark_image_key"),
+    combinedMarkImageContentType: text("combined_mark_image_content_type"),
+    combinedMarkAuthorized: boolean("combined_mark_authorized")
+      .default(false)
+      .notNull(),
+    markOnLabels: boolean("mark_on_labels").default(false).notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("laboratory_accreditation_org_idx").on(table.organizationId),
+    index("laboratory_accreditation_unit_idx").on(table.unitId),
+    unique("laboratory_accreditation_id_org_uidx").on(
+      table.id,
+      table.organizationId,
+    ),
+    foreignKey({
+      columns: [table.unitId, table.organizationId],
+      foreignColumns: [organizationUnit.id, organizationUnit.organizationId],
+      name: "laboratory_accreditation_unit_id_tenant_fk",
     }).onDelete("cascade"),
   ],
 );

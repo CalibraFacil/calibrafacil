@@ -1065,6 +1065,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."lab_account_setup_token";
 CREATE POLICY tenant_isolation ON public."lab_account_setup_token" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."laboratory_accreditation" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."laboratory_accreditation";
+CREATE POLICY tenant_isolation ON public."laboratory_accreditation" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."legal_metrology_authorization" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."legal_metrology_authorization";
 CREATE POLICY tenant_isolation ON public."legal_metrology_authorization" AS PERMISSIVE FOR ALL TO calibra_app
@@ -3807,10 +3812,27 @@ ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_bo
 ALTER TABLE organization
   ADD CONSTRAINT organization_accreditation_body_code_known CHECK (
     accreditation_body_code IS NULL OR accreditation_body_code IN (
-      'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'ema', 'oaa',
+      'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'cala', 'ema', 'oaa',
       'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'belac', 'inab',
       'ipac', 'rva', 'pca', 'aa', 'other'
     )
+  );
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_paper_size_known;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_paper_size_known CHECK (paper_size IS NULL OR paper_size IN ('A4', 'Letter'));
+ALTER TABLE laboratory_accreditation DROP CONSTRAINT IF EXISTS laboratory_accreditation_body_known;
+ALTER TABLE laboratory_accreditation
+  ADD CONSTRAINT laboratory_accreditation_body_known CHECK (
+    body_code IS NULL OR body_code IN (
+      'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'cala', 'ema', 'oaa',
+      'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'belac', 'inab',
+      'ipac', 'rva', 'pca', 'aa', 'other'
+    )
+  );
+ALTER TABLE laboratory_accreditation DROP CONSTRAINT IF EXISTS laboratory_accreditation_valid_window;
+ALTER TABLE laboratory_accreditation
+  ADD CONSTRAINT laboratory_accreditation_valid_window CHECK (
+    valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until
   );
 
 -- BEGIN generated: calibra_nfse_document_status_guard

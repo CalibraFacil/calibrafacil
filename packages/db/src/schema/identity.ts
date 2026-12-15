@@ -197,6 +197,7 @@ export const organization = pgTable(
       .$type<CertificateLanguage>()
       .default("pt-BR")
       .notNull(),
+    paperSize: text("paper_size").$type<"A4" | "Letter">(),
     permissionariaAuthorizationNumber: text(
       "permissionaria_authorization_number",
     ),
