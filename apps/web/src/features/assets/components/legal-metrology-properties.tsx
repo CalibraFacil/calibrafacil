@@ -1,7 +1,12 @@
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheckIcon, ExternalLinkIcon, ScaleIcon, XIcon } from 'lucide-react'
+import {
+  BadgeCheckIcon,
+  ExternalLinkIcon,
+  ScaleIcon,
+  XIcon,
+} from 'lucide-react'
 import type { AssetModelApproval } from '@calibra-facil/contracts'
 import { AssetModelApprovalInputSchema } from '@calibra-facil/schemas'
 import { labCalendarDayKey } from '@calibra-facil/shared/calendar-date'
@@ -39,7 +44,10 @@ import {
 } from '@calibra-facil/ui/select'
 
 import { PropertyRow } from '@/components/record/property-rows'
-import { legalRuleFromForm, regulatedFormFieldsFromAsset } from '@/features/assets/forms'
+import {
+  legalRuleFromForm,
+  regulatedFormFieldsFromAsset,
+} from '@/features/assets/forms'
 import { assetKeys } from '@/features/assets/keys'
 import { useAssetModelApprovalsData } from '@/features/assets/queries'
 import type { AssetDetail } from '@/features/assets/types'
@@ -371,9 +379,7 @@ export function ModelApprovalsProperty({
               className="text-link hover:underline"
               onClick={() => setAdding(true)}
             >
-              {rows.length === 0
-                ? t`Registrar aprovação`
-                : t`Registrar outra`}
+              {rows.length === 0 ? t`Registrar aprovação` : t`Registrar outra`}
             </button>
           ) : null
         }

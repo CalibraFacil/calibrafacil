@@ -44,7 +44,12 @@ export const LegalMetrologyCapabilitySchema = z.enum(
 export const LegalMetrologyAuthorizationInputSchema = z
   .object({
     kind: LegalMetrologyAuthorizationKindSchema,
-    unitId: z.number().int().positive().nullish().transform((v) => v ?? null),
+    unitId: z
+      .number()
+      .int()
+      .positive()
+      .nullish()
+      .transform((v) => v ?? null),
     authority: optionalText(200),
     number: z
       .string()
