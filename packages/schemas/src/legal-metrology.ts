@@ -6,6 +6,7 @@ import {
   MODEL_APPROVAL_KINDS,
 } from "@calibra-facil/shared/country/legal-metrology";
 import { LEGAL_METROLOGY_AUTHORIZATION_KINDS } from "@calibra-facil/shared/country/types";
+import { MarkSupplySettingSchema } from "./marks";
 
 const optionalText = (max: number) =>
   z
@@ -71,6 +72,7 @@ export const LegalMetrologyAuthorizationInputSchema = z
       .array(z.string().trim().min(1).max(80))
       .max(200)
       .default([]),
+    markSupply: MarkSupplySettingSchema,
     notes: optionalText(2000),
   })
   .refine(
