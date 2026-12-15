@@ -10,6 +10,11 @@ import {
   extractCrlDistributionUrls,
   parseCrl,
 } from "./revocation.js";
+import {
+  trustListMatchOf,
+  type TrustListAnchor,
+  type TrustListMatch,
+} from "./trust-lists.js";
 
 type VerifyOverall =
   | "VALID"
@@ -43,6 +48,7 @@ export interface VerifyPdfResult {
   timestamp: VerifyPdfTimestamp | null;
   signer: VerifyPdfSigner;
   validationDataEmbedded?: boolean;
+  trustList?: TrustListMatch | null;
   overall: VerifyOverall;
   details: string[];
 }
@@ -50,6 +56,7 @@ export interface VerifyPdfResult {
 export interface VerifyPdfOptions {
   expectedSha256?: string | null;
   trustAnchors?: pkijs.Certificate[];
+  trustListAnchors?: readonly TrustListAnchor[];
   checkDate?: Date;
   fetchCrl?: (url: string) => Promise<Uint8Array | null>;
 }
@@ -280,6 +287,7 @@ export async function verifyPdf(
   let certificateRevoked: boolean | null = null;
   let revocationTime: string | null = null;
   let revocationOverride: "REVOKED" | null = null;
+  let trustList: TrustListMatch | null = null;
 
   try {
     const { document: extracted, timestampTokens } = extractSignatures(buffer);
@@ -364,6 +372,12 @@ export async function verifyPdf(
                 checkDate,
               });
               chainValid = chain.valid;
+              if (chain.valid && options.trustListAnchors) {
+                trustList = trustListMatchOf(
+                  options.trustListAnchors,
+                  chain.path ?? [],
+                );
+              }
               if (!chain.valid && chain.message) details.push(chain.message);
             } catch (chainError) {
               details.push(
@@ -463,6 +477,7 @@ export async function verifyPdf(
     signer,
     validationDataEmbedded:
       signaturePresent && (await hasDocumentSecurityStore(buffer)),
+    trustList,
     overall,
     details,
   };

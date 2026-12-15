@@ -13,7 +13,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint",
-    "trust-list:eu": "tsx scripts/update-eu-trust-list.ts && prettier --write src/eu-trust-list/snapshot.generated.ts"
+    "trust-list:eu": "tsx scripts/update-eu-trust-list.ts",
+    "trust-list:uk": "tsx scripts/update-uk-trust-list.ts"
   },
   "keywords": [
     "icp-brasil",

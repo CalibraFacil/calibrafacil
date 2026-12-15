@@ -58,7 +58,9 @@ const profileContract = await tsImport(
   import.meta.url,
 );
 
-const EU_LIST = { sequenceNumber: 399, builtAt: "2026-12-15T02:26:36.372Z" };
+const EU_LISTS = [
+  { list: "eu", sequenceNumber: 399, builtAt: "2026-12-15T02:26:36.372Z" },
+];
 
 const LABS = {
   FR: {
@@ -73,7 +75,7 @@ const LABS = {
       country: "FR",
       tsaUrl: "https://tsa.prestataire-qualifie.example/tsp",
       serverTsaConfigured: false,
-      euTrustList: EU_LIST,
+      trustLists: EU_LISTS,
     },
     certificates: [
       {
@@ -115,11 +117,15 @@ const LABS = {
       current: "named_release",
       stored: null,
       countryDefault: "named_release",
-      allowed: ["eu_seal_qualified_certificate", "pades_advanced", "named_release"],
+      allowed: [
+        "eu_seal_qualified_certificate",
+        "pades_advanced",
+        "named_release",
+      ],
       country: "DE",
       tsaUrl: null,
       serverTsaConfigured: false,
-      euTrustList: EU_LIST,
+      trustLists: EU_LISTS,
     },
     certificates: [],
   },
@@ -404,7 +410,9 @@ const APP_SHOTS = [
     lab: LABS.FR,
     height: 1500,
     region: async (page) => {
-      await page.getByTestId("signing-profile-eu_seal_qualified_certificate").waitFor();
+      await page
+        .getByTestId("signing-profile-eu_seal_qualified_certificate")
+        .waitFor();
       await page.getByTestId("signing-eu-trust-list").waitFor();
       await sleep(500);
       return page.locator("main").first();

@@ -20347,9 +20347,17 @@ msgstr "Ausgleich, Zinsen, Skonto und gezahlter Betrag."
 msgid "Lista"
 msgstr "Liste"
 
-#: apps/web/src/features/settings/signing-profile-section.tsx
+#: apps/web/src/features/settings/certificates-page.tsx
+msgid "Lista de confiança"
+msgstr "Vertrauensliste"
+
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Lista de confiança da UE"
 msgstr "EU-Vertrauensliste"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Lista de confiança do Reino Unido"
+msgstr "Vertrauensliste des Vereinigten Königreichs"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm."
@@ -25069,6 +25077,14 @@ msgstr "Das e-CNPJ des Labors aus dem ICP-Zertifikatsspeicher des Standorts, das
 msgid "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE."
 msgstr "Der Aussteller des Zertifikats steht nicht als qualifizierter Anbieter von Siegeln auf der EU-Vertrauensliste."
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança do Reino Unido nem na da UE."
+msgstr "Der Aussteller des Zertifikats steht weder auf der Vertrauensliste des Vereinigten Königreichs noch auf der EU-Vertrauensliste als qualifizierter Anbieter von Siegeln."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O emissor do selo é conferido na lista de confiança do Reino Unido nº {listNumber}, copiada em {listDate}."
+msgstr "Der Aussteller des Siegels wird in der Vertrauensliste des Vereinigten Königreichs Nr. {listNumber} geprüft, kopiert am {listDate}."
+
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "O emissor do selo é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
 msgstr "Der Aussteller des Siegels wird in der europäischen Liste der Vertrauenslisten Nr. {listNumber} geprüft, kopiert am {listDate}."
@@ -25782,6 +25798,10 @@ msgstr "Der lokale Datensatz bleibt auf diesem Computer, aber diese Änderung wi
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 msgstr "Der lokale Datensatz bleibt auf diesem Computer, aber diese Änderung wird aus der Warteschlange entfernt und nicht an die Cloud gesendet. Das Verwerfen wird auf diesem Computer protokolliert."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O Reino Unido reconhece os prestadores qualificados da UE: o emissor também é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
+msgstr "Das Vereinigte Königreich erkennt qualifizierte Anbieter aus der EU an: Der Aussteller wird auch in der europäischen Liste der Vertrauenslisten Nr. {listNumber} geprüft, kopiert am {listDate}."
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "O relatório de recolocação em serviço venceu em {due}"
@@ -30805,6 +30825,10 @@ msgstr "zurücksetzen"
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Reinício da sequência"
 msgstr "Zurücksetzen der Sequenz"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Reino Unido"
+msgstr "Vereinigtes Königreich"
 
 #: apps/web/src/features/reports/page.tsx
 #: apps/web/src/features/reports/trend-chart.tsx
@@ -36001,6 +36025,10 @@ msgstr "Stk."
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Un."
 msgstr "Einh."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "União Europeia"
+msgstr "Europäische Union"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Unid."

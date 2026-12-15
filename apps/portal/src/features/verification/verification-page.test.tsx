@@ -617,6 +617,48 @@ describe("VerificationPage", () => {
     expect(screen.queryByText("CPF/CNPJ")).toBeNull();
   });
 
+  it("names the UK trusted list when a UK laboratory's seal was found there", async () => {
+    stubFetch(
+      validPayload({
+        digitalSignature: {
+          signed: true,
+          signedAt: "2026-05-03T12:00:00.000Z",
+          signerName: "Example Calibration Ltd",
+          signerCpfCnpj: null,
+          certificateSerial: "0A1B2C",
+          pdfHash: "abc123",
+          ltvEnabled: true,
+        },
+        signing: {
+          profile: "eu_seal_qualified_certificate",
+          level: "B-LT",
+          releasedBy: null,
+          electronicSignature: null,
+        },
+      }),
+      signaturePayload({
+        profile: "eu_seal_qualified_certificate",
+        verdict: {
+          ...signaturePayload().verdict,
+          trustList: {
+            list: "uk",
+            territory: "GB",
+            tspName: "Fixture UK QTSP",
+            serviceName: "UK qualified seals",
+          },
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText("Lista de confiança do Reino Unido"),
+    ).toBeTruthy();
+    expect(screen.getByText("Fixture UK QTSP (GB)")).toBeTruthy();
+    expect(screen.queryByText("Lista de confiança da UE")).toBeNull();
+  });
+
   it("names the person and function that released a certificate without a signature", async () => {
     stubFetch(
       validPayload({

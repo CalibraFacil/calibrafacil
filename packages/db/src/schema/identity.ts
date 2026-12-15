@@ -768,6 +768,7 @@ export const organizationSigningCertificate = pgTable(
       "icp_brasil" | "eu_seal_qualified_certificate" | "pades_advanced"
     >(),
     qualifiedService: jsonb("qualified_service").$type<{
+      list?: "eu" | "uk";
       territory: string;
       tspName: string;
       serviceName: string;

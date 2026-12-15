@@ -250,6 +250,37 @@ describe("signing profiles", () => {
     ).toEqual([]);
   });
 
+  it("checks a UK lab's seal against the UK and the EU trusted lists, and names both when it refuses", async () => {
+    const gb = await seedLab("lab-gb-seal", "GB");
+    const chosen = await request("PATCH", "/profile", gb.unitId, {
+      profile: "eu_seal_qualified_certificate",
+      tsaUrl: "https://tsa.example.uk/tsp",
+    });
+    expect(chosen.status).toBe(200);
+    const state = signingCertificateEndpoints.setProfile.response.parse(
+      await chosen.json(),
+    ).profile;
+    expect(state.trustLists.map((entry) => entry.list)).toEqual(["uk", "eu"]);
+
+    const p12 = makeFixtureSigner(ca, {
+      password: "senha",
+      commonName: "Example Calibration Ltd",
+      organizationIdentifier: "VATGB-123456789",
+      qcTypes: ["eseal"],
+    }).p12;
+    const refused = await upload(gb, p12);
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toMatchObject({
+      details: {
+        reason: "NOT_ON_TRUSTED_LIST",
+        profile: "eu_seal_qualified_certificate",
+      },
+    });
+
+    const fr = await seedLab("lab-fr-lists", "FR");
+    expect((await profileOf(fr)).trustLists).toMatchObject([{ list: "eu" }]);
+  });
+
   it("refuses an upload under a profile that uses no certificate", async () => {
     const us = await seedLab("lab-us", "US");
     const p12 = makeFixtureSigner(ca, { password: "senha" }).p12;

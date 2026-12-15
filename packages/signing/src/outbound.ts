@@ -4,7 +4,7 @@ import {
 } from "@calibra-facil/shared/outbound-policy";
 import { safeOutboundFetch } from "@calibra-facil/shared/safe-outbound-fetch";
 
-import type { TrustListFetcher } from "./eu-trust-list/snapshot.js";
+import type { TrustListFetcher } from "./eu-trust-list/fetch.js";
 
 export interface TimestampTransport {
   post(
@@ -24,6 +24,7 @@ const OCSP_TIMEOUT_MS = 6_000;
 const OCSP_MAX_BYTES = 256 * 1024;
 const TRUST_LIST_TIMEOUT_MS = 120_000;
 const TRUST_LIST_MAX_BYTES = 64 * 1024 * 1024;
+const TRUST_LIST_USER_AGENT = "Mozilla/5.0 (compatible; trust-list-reader)";
 
 function outboundPolicy() {
   return { ...readOutboundPolicy(), allowInsecureHttp: true };
@@ -102,13 +103,16 @@ export function createHttpOcspTransport(): OcspTransport {
 
 export function createHttpsTrustListFetcher(): TrustListFetcher {
   return {
-    async fetchXml(url) {
+    async fetchXml(url, options = {}) {
       const response = await safeOutboundFetch(
         url,
-        { method: "GET", headers: { Accept: "*/*" } },
+        {
+          method: "GET",
+          headers: { Accept: "*/*", "User-Agent": TRUST_LIST_USER_AGENT },
+        },
         {
           policy: outboundPolicy(),
-          timeoutMs: TRUST_LIST_TIMEOUT_MS,
+          timeoutMs: options.timeoutMs ?? TRUST_LIST_TIMEOUT_MS,
           maxResponseBytes: TRUST_LIST_MAX_BYTES,
           maxRedirects: 3,
         },

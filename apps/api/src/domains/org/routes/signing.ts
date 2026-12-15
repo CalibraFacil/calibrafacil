@@ -30,7 +30,7 @@ import {
   checkTimestampAuthorityUrl,
   parsePkcs12,
   sealSigningCredential,
-  shippedEuTrustListInfo,
+  shippedTrustListInfo,
   signingKeyringFromEnv,
   validateCredentialForProfile,
   SigningError,
@@ -40,6 +40,7 @@ import {
   resolveSigningProfile,
   signingForCountry,
   SIGNING_PROFILE_TRAITS,
+  trustListsForCountry,
   type SigningProfile,
 } from "@calibra-facil/shared/signing-profile";
 import type { SigningProfileState } from "@calibra-facil/contracts";
@@ -77,7 +78,6 @@ async function loadSigningProfileState(
     .limit(1);
   const country = lab?.country?.trim().toUpperCase() || "BR";
   const signing = signingForCountry(country);
-  const euTrustList = shippedEuTrustListInfo();
   return {
     current: resolveSigningProfile({
       country,
@@ -89,10 +89,14 @@ async function loadSigningProfileState(
     country,
     tsaUrl: lab?.signingTsaUrl ?? null,
     serverTsaConfigured: Boolean(env?.SIGNING_TSA_URL?.trim()),
-    euTrustList: {
-      sequenceNumber: euTrustList.lotlSequenceNumber,
-      builtAt: euTrustList.builtAt,
-    },
+    trustLists: trustListsForCountry(country).lists.map((list) => {
+      const info = shippedTrustListInfo(list);
+      return {
+        list,
+        sequenceNumber: info.sequenceNumber,
+        builtAt: info.builtAt,
+      };
+    }),
   };
 }
 
@@ -602,6 +606,7 @@ mount(
     const verdict = await validateCredentialForProfile(certInfo, {
       profile,
       env,
+      country: profileState.country,
     });
     if (!verdict.ok) {
       throw unprocessable("unprocessable", verdict.message, {

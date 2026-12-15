@@ -35,6 +35,12 @@ export function chainLabel(data: VerificationData): string {
   return t`Cadeia ICP-Brasil`;
 }
 
+export function trustListLabel(list: "eu" | "uk"): string {
+  return list === "uk"
+    ? t`Lista de confiança do Reino Unido`
+    : t`Lista de confiança da UE`;
+}
+
 export type UnsignedMethod =
   | { kind: "named_release"; title: string; sentence: string }
   | { kind: "electronic_signature"; title: string; sentence: string }

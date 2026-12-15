@@ -35,6 +35,7 @@ import { settingsKeys } from '@/features/settings/keys'
 import {
   needsTimestampAuthority,
   signingProfileCopy,
+  trustListName,
   usesCertificate,
 } from '@/features/settings/signing-profile'
 import { parseTimestampAuthorityUrl } from '@/features/settings/signing-profile-form'
@@ -62,6 +63,20 @@ function RowIcon({
       <Icon aria-hidden className="size-5" />
     </span>
   )
+}
+
+function trustListSubtitle(
+  entry: SigningProfileState['trustLists'][number],
+  ukLab: boolean,
+): string {
+  const listNumber = entry.sequenceNumber ?? '—'
+  const listDate = formatInstant(entry.builtAt, 'date')
+  if (entry.list === 'uk') {
+    return t`O emissor do selo é conferido na lista de confiança do Reino Unido nº ${listNumber}, copiada em ${listDate}.`
+  }
+  return ukLab
+    ? t`O Reino Unido reconhece os prestadores qualificados da UE: o emissor também é conferido na lista europeia de listas de confiança nº ${listNumber}, copiada em ${listDate}.`
+    : t`O emissor do selo é conferido na lista europeia de listas de confiança nº ${listNumber}, copiada em ${listDate}.`
 }
 
 export function SigningProfileSection({
@@ -104,8 +119,7 @@ export function SigningProfileSection({
   const confirmingCopy = confirming ? signingProfileCopy(confirming) : null
   const confirmingName = confirmingCopy?.name ?? ''
   const tsa = tsaDraft === null ? null : parseTimestampAuthorityUrl(tsaDraft)
-  const listNumber = state.euTrustList.sequenceNumber ?? '—'
-  const listDate = formatInstant(state.euTrustList.builtAt, 'date')
+  const ukLab = state.trustLists.some((entry) => entry.list === 'uk')
 
   return (
     <SettingsSection
@@ -178,14 +192,17 @@ export function SigningProfileSection({
             }
           />
         ) : null}
-        {current === 'eu_seal_qualified_certificate' ? (
-          <SettingsRow
-            data-testid="signing-eu-trust-list"
-            media={<RowIcon icon={ListChecksIcon} />}
-            title={t`Lista de confiança da UE`}
-            subtitle={t`O emissor do selo é conferido na lista europeia de listas de confiança nº ${listNumber}, copiada em ${listDate}.`}
-          />
-        ) : null}
+        {current === 'eu_seal_qualified_certificate'
+          ? state.trustLists.map((entry) => (
+              <SettingsRow
+                key={entry.list}
+                data-testid={`signing-${entry.list}-trust-list`}
+                media={<RowIcon icon={ListChecksIcon} />}
+                title={trustListName(entry.list)}
+                subtitle={trustListSubtitle(entry, ukLab)}
+              />
+            ))
+          : null}
       </RowList>
 
       <ConfirmActionDialog

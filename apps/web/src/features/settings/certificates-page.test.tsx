@@ -63,6 +63,12 @@ function certificate(
     isDefault: boolean
     validUntil: string
     subjectIdentifier: { scheme: string; value: string; country: string | null }
+    qualifiedService: {
+      list?: 'eu' | 'uk'
+      territory: string
+      tspName: string
+      serviceName: string
+    }
   }> = {},
 ) {
   return {
@@ -124,7 +130,9 @@ function profileState(
     country: 'BR',
     tsaUrl: null,
     serverTsaConfigured: false,
-    euTrustList: { sequenceNumber: 399, builtAt: '2026-12-15T02:26:36.372Z' },
+    trustLists: [
+      { list: 'eu', sequenceNumber: 399, builtAt: '2026-12-15T02:26:36.372Z' },
+    ],
     ...overrides,
   }
 }
@@ -522,6 +530,50 @@ describe('CertificatesSettingsPage signing profiles', () => {
     expect(
       within(screen.getByTestId('signing-eu-trust-list')).getByText(/nº 399/),
     ).toBeTruthy()
+  })
+
+  it('a UK seal lab sees both lists it is checked against and which one named its provider', async () => {
+    useProfile('eu_seal_qualified_certificate', {
+      country: 'GB',
+      allowed: ['pades_advanced', 'eu_seal_qualified_certificate'],
+      trustLists: [
+        { list: 'uk', sequenceNumber: 36, builtAt: '2026-12-15T07:00:00.000Z' },
+        {
+          list: 'eu',
+          sequenceNumber: 399,
+          builtAt: '2026-12-15T07:00:00.000Z',
+        },
+      ],
+    })
+    load([
+      certificate({
+        isDefault: true,
+        qualifiedService: {
+          list: 'eu',
+          territory: 'IE',
+          tspName: 'Fixture QTSP',
+          serviceName: 'Qualified seals',
+        },
+      }),
+    ])
+    renderPage()
+
+    const uk = screen.getByTestId('signing-uk-trust-list')
+    expect(
+      within(uk).getByText('Lista de confiança do Reino Unido'),
+    ).toBeTruthy()
+    expect(within(uk).getByText(/Reino Unido nº 36/)).toBeTruthy()
+    expect(
+      within(screen.getByTestId('signing-eu-trust-list')).getByText(
+        /reconhece os prestadores qualificados da UE/,
+      ),
+    ).toBeTruthy()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Visualizar Certificado principal' }),
+    )
+    expect(
+      (await screen.findByTestId('qualified-service-list')).textContent,
+    ).toBe('União Europeia')
   })
 
   it('named release hides the wallet and the signing policy, and explains what prints instead', () => {

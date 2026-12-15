@@ -458,6 +458,12 @@ export const calibrationJob = pgTable(
         cpfCnpj: string | null;
         certificateSerial: string | null;
       };
+      trustList?: {
+        list: "eu" | "uk";
+        territory: string;
+        tspName: string;
+        serviceName: string;
+      } | null;
       overall: "VALID" | "ALTERED" | "UNSIGNED" | "REVOKED" | "UNVERIFIABLE";
       details: string[];
       computedAt: string;

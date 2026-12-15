@@ -185,6 +185,32 @@ export function signingForCountry(
   };
 }
 
+export const SIGNING_TRUST_LISTS = ["eu", "uk"] as const;
+
+export type SigningTrustList = (typeof SIGNING_TRUST_LISTS)[number];
+
+export function isSigningTrustList(value: unknown): value is SigningTrustList {
+  return SIGNING_TRUST_LISTS.some((list) => list === value);
+}
+
+export type CountryTrustLists = {
+  lists: readonly SigningTrustList[];
+  source: string;
+};
+
+export function trustListsForCountry(
+  country: string | null | undefined,
+): CountryTrustLists {
+  if (effectiveCountry(country) === "GB") {
+    return {
+      lists: ["uk", "eu"],
+      source:
+        "UK eIDAS Regulation Art. 24A (S.I. 2019/89): EU qualified status is treated as qualified in the UK",
+    };
+  }
+  return { lists: ["eu"], source: "international.md §b" };
+}
+
 export function isSigningProfileAllowed(
   country: string | null | undefined,
   profile: SigningProfile,
