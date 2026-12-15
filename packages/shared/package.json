@@ -24,6 +24,7 @@
     "./country": "./src/country/index.ts",
     "./country/identifier-schemes": "./src/country/identifier-schemes.ts",
     "./country/types": "./src/country/types.ts",
+    "./tax": "./src/tax/index.ts",
     "./mass-units": "./src/mass-units.ts",
     "./public-urls": "./src/public-urls.ts",
     "./audit-pack": "./src/audit-pack.ts",
