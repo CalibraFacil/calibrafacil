@@ -205,7 +205,7 @@ export const COUNTRY_PROFILES: Record<SupportedCountry, CountryProfile> = {
         "Pacific/Tahiti",
         "Pacific/Wallis",
       ],
-      uiLocale: null,
+      uiLocale: "fr-FR",
       uiLocaleTarget: "fr-FR",
       certificateLanguage: "en",
       paper: "A4",
@@ -261,7 +261,7 @@ export const COUNTRY_PROFILES: Record<SupportedCountry, CountryProfile> = {
     defaults: {
       currency: "EUR",
       timeZones: ["Europe/Berlin"],
-      uiLocale: null,
+      uiLocale: "de",
       uiLocaleTarget: "de-DE",
       certificateLanguage: "en",
       paper: "A4",
@@ -345,7 +345,7 @@ export const COUNTRY_PROFILES: Record<SupportedCountry, CountryProfile> = {
     defaults: {
       currency: "EUR",
       timeZones: ["Europe/Vienna"],
-      uiLocale: null,
+      uiLocale: "de",
       uiLocaleTarget: "de-AT",
       certificateLanguage: "en",
       paper: "A4",

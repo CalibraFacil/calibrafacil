@@ -2,15 +2,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
-import type { Locale } from "@calibra-facil/i18n/locales";
-
-import { pageLocale } from "@/i18n";
+import { pageLocale, type SiteLocale } from "@/i18n";
 
 type Variant = {
   name: string;
   width: number;
   height: number;
-  heights?: Partial<Record<Locale, number>>;
+  heights?: Partial<Record<SiteLocale, number>>;
   widths: readonly [number, number];
   sizes: string;
 };
@@ -31,7 +29,7 @@ const FOLDERS = {
   en: "/shots/en/",
   "fr-CA": "/shots/fr/",
   es: "/shots/es/",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 function folder(): string {
   return FOLDERS[pageLocale()];

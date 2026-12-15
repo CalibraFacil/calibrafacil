@@ -446,3 +446,28 @@ describe("parseMoneyToCents on hostile input", () => {
     });
   });
 });
+
+describe("parseMoneyToCents in de and fr-FR", () => {
+  it.each(["de", "fr-FR"])(
+    "round-trips what the formatters print in %s",
+    (locale) => {
+      setFormatLocale(locale);
+      try {
+        for (const value of sampleCents(200)) {
+          expect(
+            parseMoneyToCents(formatMoney(value, "EUR"), {
+              locale,
+              currency: "EUR",
+            }),
+          ).toEqual({ ok: true, cents: value });
+          expect(parseMoneyToCents(formatMoney(value), { locale })).toEqual({
+            ok: true,
+            cents: value,
+          });
+        }
+      } finally {
+        setFormatLocale("pt-BR");
+      }
+    },
+  );
+});

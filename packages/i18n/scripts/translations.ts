@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { FALLBACK_LOCALES, LOCALES, isLocale } from "../src/locales.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 
@@ -112,6 +113,7 @@ type ExportItem = {
   context?: string;
   source: string;
   en?: string;
+  reference?: { locale: string; text: string };
   notes?: string[];
   files: string[];
 };
@@ -121,6 +123,12 @@ function exportBatches(locale: string, outDir: string, size: number): void {
   fillCatalogs(locale, known);
 
   const english = knownTranslations("en");
+  const referenceLocale = isLocale(locale)
+    ? FALLBACK_LOCALES[locale].find((candidate) => candidate !== "en")
+    : undefined;
+  const reference = referenceLocale
+    ? knownTranslations(referenceLocale)
+    : new Map<string, string>();
   const pending = new Map<string, ExportItem>();
   for (const catalog of CATALOGS) {
     const target = new Map(
@@ -138,11 +146,15 @@ function exportBatches(locale: string, outDir: string, size: number): void {
         continue;
       }
       const en = english.get(key);
+      const referenceText = reference.get(key);
       pending.set(key, {
         key: `m${String(pending.size + 1).padStart(5, "0")}`,
         ...(entry.context ? { context: entry.context } : {}),
         source: entry.id,
         ...(en ? { en } : {}),
+        ...(referenceLocale && referenceText
+          ? { reference: { locale: referenceLocale, text: referenceText } }
+          : {}),
         ...(entry.notes.length > 0 ? { notes: entry.notes } : {}),
         files: [...entry.files],
       });
@@ -180,13 +192,23 @@ function isStringRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function frenchTypography(text: string): string {
-  return text
-    .replace(/[ \u00a0]+([;?!])/g, "$1")
+function frenchTypography(text: string, locale: string): string {
+  const beforeHighPunctuation =
+    locale === "fr-CA"
+      ? text.replace(/[ \u00a0\u202f]+([;?!])/g, "$1")
+      : text.replace(/[ \u00a0\u202f]+([;?!])/g, "\u202f$1");
+  return beforeHighPunctuation
     .replace(/ :/g, "\u00a0:")
+    .replace(/(\d) %/g, "$1\u00a0%")
     .replace(/« /g, "«\u00a0")
     .replace(/ »/g, "\u00a0»")
     .replace(/'/g, "\u2019");
+}
+
+function typography(text: string, locale: string): string {
+  if (locale.startsWith("fr")) return frenchTypography(text, locale);
+  if (locale === "de") return text.replace(/'/g, "\u2019");
+  return text;
 }
 
 function mergeBatches(locale: string, dir: string, indexFile: string): void {
@@ -214,7 +236,7 @@ function mergeBatches(locale: string, dir: string, indexFile: string): void {
       const context = typeof entry.context === "string" ? entry.context : null;
       translations.set(
         keyOf({ context, id: entry.source }),
-        locale.startsWith("fr") ? frenchTypography(translation) : translation,
+        typography(translation, locale),
       );
       read += 1;
     }
@@ -227,7 +249,7 @@ function mergeBatches(locale: string, dir: string, indexFile: string): void {
 }
 
 function status(): void {
-  const locales = ["pt-BR", "en", "fr-CA", "es"];
+  const locales = LOCALES;
   for (const catalog of CATALOGS) {
     const counts = locales.map((locale) => {
       const entries = readPo(catalogFile(catalog, locale));
