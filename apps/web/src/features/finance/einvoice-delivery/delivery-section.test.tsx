@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   sendCreditNote: vi.fn(),
   retryTransmission: vi.fn(),
   refreshTransmission: vi.fn(),
+  getLegalInvoiceFile: vi.fn(),
 }))
 
 const toasts = vi.hoisted(() => ({
@@ -209,5 +210,48 @@ describe('EInvoiceDeliverySection', () => {
       screen.getByText('Aprovada, em aberto · Abatida da fatura'),
     ).toBeTruthy()
     expect(screen.getByText(/Xero calculou .*39,99.* de imposto/)).toBeTruthy()
+  })
+
+  it('shows the legal invoice the issuer returned, and downloads its files', async () => {
+    mocks.getDocumentDelivery.mockResolvedValue({
+      data: deliveryFixture({
+        channels: [],
+        transmissions: [
+          transmissionFixture({
+            provider: 'fatture_in_cloud',
+            channel: 'fatture_in_cloud',
+            environment: 'production',
+            format: 'fatture-in-cloud-json',
+            providerReference: '9001',
+            providerStatus: 'sdi:sent',
+            providerStatusCode: 'RC',
+            legalNumber: '12/A',
+            legalStatus: 'delivered',
+            legalStatusCode: 'RC',
+            legalStatusAt: '2026-12-15T10:00:00.000Z',
+          }),
+        ],
+      }),
+    })
+    mocks.getLegalInvoiceFile.mockResolvedValue({
+      blob: new Blob(['<xml/>']),
+      fileName: '12_A.xml',
+    })
+    const createObjectURL = vi.fn(() => 'blob:legal')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL, revokeObjectURL }),
+    )
+    renderSection()
+    expect(await screen.findByText('12/A')).toBeTruthy()
+    expect(screen.getByText('Entregue ao cliente pelo SdI')).toBeTruthy()
+    expect(screen.getByText(/Entregue pelo SdI/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /XML FatturaPA/ }))
+    await waitFor(() =>
+      expect(mocks.getLegalInvoiceFile).toHaveBeenCalledWith(41, 'xml'),
+    )
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalled())
+    vi.unstubAllGlobals()
   })
 })

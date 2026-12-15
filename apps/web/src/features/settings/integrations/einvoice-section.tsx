@@ -25,6 +25,7 @@ import {
   type DatevChart,
   type EInvoiceDeliveryChannel,
   type EInvoiceDeliveryProvider,
+  isLegalInvoiceProvider,
   isOAuthEInvoiceDeliveryProvider,
 } from '@calibra-facil/shared/einvoice-delivery'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -76,6 +77,7 @@ import {
   AccountingMappingForm,
   startAccountingConnect,
 } from './accounting-section'
+import { LegalInvoiceMappingForm } from './legal-invoice-section'
 import { LiveDot, SectionTitle } from './shared'
 
 type Unit = EInvoiceDeliveryOverviewDto['units'][number]
@@ -107,6 +109,12 @@ function channelDescription(channel: EInvoiceDeliveryChannel): string {
       return t`Lança cada fatura e nota de crédito emitida no QuickBooks Online, com o cliente, os códigos de imposto e o PDF, e traz de volta o pagamento.`
     case 'xero':
       return t`Lança cada fatura e nota de crédito emitida no Xero, com o contato, as alíquotas de imposto e o PDF, e traz de volta o pagamento.`
+    case 'fatture_in_cloud':
+      return t`Na Itália a fatura legal sai de um emissor ligado ao SdI. O Fatture in Cloud emite cada fatura e nota de crédito como fatura eletrônica, transmite ao SdI e devolve o número, os recibos do SdI, o PDF e o XML.`
+    case 'moloni':
+      return t`Em Portugal a fatura legal sai de um programa certificado pela AT. O Moloni emite cada fatura e nota de crédito com a série, o ATCUD e o QR e devolve o número legal e o PDF.`
+    case 'holded':
+      return t`Na Espanha a fatura legal sai de um programa de faturação conforme. O Holded emite cada fatura e retificativa com a série, o registro VERI*FACTU ou TicketBAI e devolve o número legal e o PDF.`
   }
 }
 
@@ -116,6 +124,7 @@ function secretLabel(provider: EInvoiceDeliveryProvider): string {
       return t`Chave de API (ApiKey)`
     case 'storecove':
     case 'lexware_office':
+    case 'holded':
       return t`Chave de API`
     case 'pennylane':
       return t`Token de acesso`
@@ -124,6 +133,8 @@ function secretLabel(provider: EInvoiceDeliveryProvider): string {
     case 'datev':
     case 'quickbooks_online':
     case 'xero':
+    case 'fatture_in_cloud':
+    case 'moloni':
       return ''
   }
 }
@@ -140,9 +151,13 @@ function secretHelp(provider: EInvoiceDeliveryProvider): string {
       return t`Dado pela plataforma ao liberar o acesso à API de fluxos.`
     case 'lexware_office':
       return t`Gerada no Lexware Office, na área Public API, por quem administra a conta.`
+    case 'holded':
+      return t`Gerada no Holded, na área de desenvolvedores, com permissão para faturas, contatos, impostos, séries e webhooks.`
     case 'datev':
     case 'quickbooks_online':
     case 'xero':
+    case 'fatture_in_cloud':
+    case 'moloni':
       return ''
   }
 }
@@ -282,6 +297,9 @@ function ChannelCard({
       ? connection.provider
       : null)
   const connected = connection !== null && connection.status !== 'DISABLED'
+  const legal =
+    providers.some(isLegalInvoiceProvider) ||
+    (connection !== null && isLegalInvoiceProvider(connection.provider))
   const showConnect =
     !connection || connection.status === 'DISABLED' || replacing
 
@@ -354,7 +372,14 @@ function ChannelCard({
                 reconnect={connection !== null}
               />
             ) : null}
-            {connected && connection ? (
+            {connected && connection && legal ? (
+              <LegalInvoiceMappingForm
+                key={connection.id}
+                connection={connection}
+                onSaved={onRefresh}
+              />
+            ) : null}
+            {connected && connection && !legal ? (
               <AccountingMappingForm
                 key={connection.id}
                 connection={connection}
@@ -382,7 +407,14 @@ function ChannelCard({
             }}
           />
         ) : null}
-        {!oauthProvider && connected && connection && !replacing ? (
+        {!oauthProvider && connected && connection && !replacing && legal ? (
+          <LegalInvoiceMappingForm
+            key={connection.id}
+            connection={connection}
+            onSaved={onRefresh}
+          />
+        ) : null}
+        {!oauthProvider && connected && connection && !replacing && !legal ? (
           <ConfigForm connection={connection} onSaved={onRefresh} />
         ) : null}
         {connected &&

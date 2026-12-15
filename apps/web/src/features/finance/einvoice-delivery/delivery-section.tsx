@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { t } from '@lingui/core/macro'
 import {
   FileCodeIcon,
+  FileTextIcon,
   InfoIcon,
   RefreshCwIcon,
   RotateCcwIcon,
@@ -18,7 +19,10 @@ import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { isBookkeepingChannel } from '@calibra-facil/shared/einvoice-delivery'
+import {
+  isBookkeepingChannel,
+  isLegalInvoiceChannel,
+} from '@calibra-facil/shared/einvoice-delivery'
 import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 
 import { financeKeys } from '@/features/finance/keys'
@@ -29,6 +33,10 @@ import {
   blockText,
   channelName,
   deliveryErrorText,
+  legalDetailText,
+  legalIssuerLabel,
+  legalStatusLabel,
+  legalStatusTone,
   mappingProblems,
   problemTexts,
   providerStatusText,
@@ -116,6 +124,8 @@ export function EInvoiceDeliverySection({
         toast.warning(
           t`O provedor não respondeu agora. O CalibraFácil tenta de novo sozinho.`,
         )
+      } else if (isLegalInvoiceChannel(option.channel)) {
+        toast.success(t`Documento enviado ao ${channelName(option.channel)}`)
       } else if (isBookkeepingChannel(option.channel)) {
         toast.success(t`Documento lançado em ${channelName(option.channel)}`)
       } else {
@@ -239,9 +249,11 @@ export function EInvoiceDeliverySection({
         }}
         title={t`Enviar ${title} por ${confirmChannel}?`}
         description={
-          confirming && isBookkeepingChannel(confirming.channel)
-            ? t`O CalibraFácil lança o documento com o mesmo número em ${confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi.`
-            : t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`
+          confirming && isLegalInvoiceChannel(confirming.channel)
+            ? t`O ${confirmChannel} emite a fatura legal, com o número dele, a partir deste documento. O documento do CalibraFácil fica como demonstrativo, ligado à fatura legal. Uma fatura legal emitida não se apaga: se houver erro, emita uma nota de crédito.`
+            : confirming && isBookkeepingChannel(confirming.channel)
+              ? t`O CalibraFácil lança o documento com o mesmo número em ${confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi.`
+              : t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`
         }
         confirmLabel={confirming ? sendActionLabel(confirming.channel) : ''}
         pending={sendMutation.isPending}
@@ -438,6 +450,9 @@ function TransmissionRow({
           </dd>
         </div>
       </dl>
+      {isLegalInvoiceChannel(row.channel) ? (
+        <LegalInvoiceBlock row={row} />
+      ) : null}
       {taxDiffers ? (
         <Alert variant="warning">
           <AlertDescription>
@@ -471,6 +486,87 @@ function TransmissionRow({
             ) : null}
           </AlertDescription>
         </Alert>
+      ) : null}
+    </div>
+  )
+}
+
+function saveBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function LegalInvoiceBlock({ row }: { row: EInvoiceTransmissionDto }) {
+  const download = useMutation({
+    mutationFn: (file: 'pdf' | 'xml') =>
+      einvoiceDeliveryApi.getLegalInvoiceFile(row.id, file),
+    onSuccess: (result) => saveBlob(result.blob, result.fileName),
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+  const detail = legalDetailText(row.legalDetail)
+  const at = when(row.legalStatusAt)
+  const ready = row.providerReference !== null && row.legalNumber !== null
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-muted-foreground text-xs">
+            {legalIssuerLabel(row.channel)}
+          </span>
+          <span className="font-medium font-mono text-sm tabular-nums">
+            {row.legalNumber ?? t`Número ainda não atribuído`}
+          </span>
+        </div>
+        {row.legalStatus ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone={legalStatusTone(row.legalStatus)}>
+              {legalStatusLabel(row.legalStatus)}
+            </StatusBadge>
+            {row.legalStatusCode ? (
+              <span className="font-mono text-muted-foreground text-xs">
+                {row.legalStatusCode}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {detail || at ? (
+        <p className="text-pretty text-muted-foreground text-xs">
+          {[detail, at].filter(Boolean).join(' · ')}
+        </p>
+      ) : null}
+      <p className="text-pretty text-muted-foreground text-xs">
+        {t`Esta é a fatura com valor fiscal. O documento do CalibraFácil é um demonstrativo.`}
+      </p>
+      {ready ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={download.isPending}
+            onClick={() => download.mutate('pdf')}
+          >
+            <FileTextIcon />
+            {t`PDF do emissor`}
+          </Button>
+          {row.channel === 'fatture_in_cloud' ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={download.isPending}
+              onClick={() => download.mutate('xml')}
+            >
+              <FileCodeIcon />
+              {t`XML FatturaPA`}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

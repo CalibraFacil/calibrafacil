@@ -17,7 +17,10 @@ import { formatNumber } from '@calibra-facil/shared/format'
 import {
   EINVOICE_DELIVERY_ERROR_TEXT,
   isBookkeepingChannel,
+  isLegalInvoiceChannel,
   EINVOICE_TRANSMISSION_STATUS,
+  LEGAL_INVOICE_STATUS,
+  type LegalInvoiceStatus,
   einvoiceDeliveryProviderName,
   isEInvoiceDeliveryProvider,
   type EInvoiceDeliveryChannel,
@@ -39,6 +42,9 @@ export function channelName(channel: EInvoiceDeliveryChannel): string {
   if (channel === 'datev') return 'DATEV'
   if (channel === 'quickbooks_online') return 'QuickBooks Online'
   if (channel === 'xero') return 'Xero'
+  if (channel === 'fatture_in_cloud') return 'Fatture in Cloud'
+  if (channel === 'moloni') return 'Moloni'
+  if (channel === 'holded') return 'Holded'
   return i18n._(CHANNEL_NAMES[channel])
 }
 
@@ -61,6 +67,12 @@ export function sendActionLabel(channel: EInvoiceDeliveryChannel): string {
       return t`Lançar no QuickBooks Online`
     case 'xero':
       return t`Lançar no Xero`
+    case 'fatture_in_cloud':
+      return t`Emitir no Fatture in Cloud`
+    case 'moloni':
+      return t`Emitir no Moloni`
+    case 'holded':
+      return t`Emitir no Holded`
   }
 }
 
@@ -92,15 +104,21 @@ export function blockText(option: EInvoiceChannelOptionDto): string | null {
     case 'already_sent':
       return t`Já há um envio em andamento por este canal.`
     case 'recipient_missing':
-      return option.channel === 'fr_platform'
-        ? t`Informe o SIREN ou o SIRET do cliente no cadastro dele: é por ele que a plataforma encontra quem recebe a fatura.`
-        : t`O cliente não tem identificador Peppol. Informe o número de empresa, o número de IVA ou o endereço Peppol no cadastro do cliente.`
+      if (option.channel === 'fr_platform') {
+        return t`Informe o SIREN ou o SIRET do cliente no cadastro dele: é por ele que a plataforma encontra quem recebe a fatura.`
+      }
+      if (isLegalInvoiceChannel(option.channel)) {
+        return t`O cliente não tem número fiscal. Informe no cadastro dele o número de IVA ou o número fiscal do país, que a fatura legal exige.`
+      }
+      return t`O cliente não tem identificador Peppol. Informe o número de empresa, o número de IVA ou o endereço Peppol no cadastro do cliente.`
     case 'recipient_not_registered':
       return t`O cliente não está registrado na rede Peppol com este identificador.`
     case 'document_invalid':
       return t`A fatura eletrônica ainda não passa nas regras deste canal.`
     case 'currency_not_supported':
-      return t`O Lexware Office só recebe documentos em euro.`
+      return isLegalInvoiceChannel(option.channel)
+        ? t`O ${channel} só emite por aqui documentos em euro.`
+        : t`O Lexware Office só recebe documentos em euro.`
     case 'category_missing':
       return t`Escolha em Configurações → Integrações a categoria do Lexware Office para este tratamento fiscal (autoliquidação ou isenção).`
     case 'export_only':
@@ -115,6 +133,8 @@ export function mappingProblems(option: EInvoiceChannelOptionDto): string[] {
   return option.problems.map((problem) => {
     if (problem === 'item') return t`o item de serviço das linhas`
     if (problem === 'account') return t`a conta de receita das linhas`
+    if (problem === 'series') return t`a série de numeração`
+    if (problem === 'product') return t`o artigo de serviço`
     return t`o código de imposto de ${taxKeyLabel(problem)}`
   })
 }
@@ -123,6 +143,12 @@ export function transmissionStatusLabel(
   status: EInvoiceTransmissionDto['status'],
   channel?: EInvoiceDeliveryChannel,
 ): string {
+  if (channel && isLegalInvoiceChannel(channel)) {
+    if (status === 'SUBMITTED') return t`Em emissão`
+    if (status === 'DELIVERED') return t`Emitida`
+    if (status === 'REJECTED') return t`Recusada ou anulada`
+    if (status === 'FAILED') return t`Não emitida`
+  }
   if (channel && isBookkeepingChannel(channel)) {
     if (status === 'DELIVERED') {
       return t({ message: 'Lançada', context: 'accounting posting' })
@@ -152,6 +178,27 @@ const PROVIDER_STATUS_TOKENS: Record<string, MessageDescriptor> = {
   already_in_xero: msg`Já estava no Xero com este número`,
   allocated: msg`Abatida da fatura`,
   pdf_unavailable: msg`PDF não gerado`,
+  closed: msg`Fechada`,
+  draft: msg`Rascunho`,
+  approved: msg`Aprovada`,
+  cancelled: msg`Anulada`,
+}
+
+const SDI_STATUS_TOKENS: Record<string, MessageDescriptor> = {
+  not_sent: msg`Ainda não transmitida ao SdI`,
+  attempt: msg`Transmitindo ao SdI`,
+  pending: msg`Em verificação no SdI`,
+  processing: msg`O SdI está entregando ao cliente`,
+  missing: msg`Em verificação no SdI`,
+  sent: msg`Entregue pelo SdI`,
+  not_delivered: msg`O SdI não conseguiu entregar`,
+  discarded: msg`Descartada pelo SdI`,
+  error: msg`Erro na transmissão ao SdI`,
+  accepted: msg`Aceita pelo órgão público`,
+  manual_accepted: msg`Aceita pelo órgão público`,
+  rejected: msg`Recusada pelo órgão público`,
+  manual_rejected: msg`Recusada pelo órgão público`,
+  no_response: msg`Prazo de resposta encerrado`,
 }
 
 export function providerStatusText(status: string): string {
@@ -159,6 +206,10 @@ export function providerStatusText(status: string): string {
     .split(' · ')
     .map((part) => {
       const [token = '', code] = part.split(':')
+      if (token === 'sdi' && code) {
+        const sdi = SDI_STATUS_TOKENS[code]
+        return sdi ? i18n._(sdi) : code
+      }
       if (
         token === 'created_pdf_not_attached' ||
         token === 'pdf_not_attached'
@@ -215,6 +266,36 @@ export function taxKeyLabel(key: string): string {
   return parts.map(taxPartLabel).join(' + ')
 }
 
+export function legalStatusLabel(status: LegalInvoiceStatus): string {
+  return LEGAL_INVOICE_STATUS.label(status)
+}
+
+export function legalStatusTone(status: LegalInvoiceStatus): SignalTone {
+  return LEGAL_INVOICE_STATUS.tone(status)
+}
+
+export function legalDetailText(detail: string | null): string | null {
+  if (!detail) return null
+  if (detail === 'verifactu') return t`Série com registro VERI*FACTU no Holded`
+  if (detail === 'verifactu_excluded') {
+    return t`Série fora do VERI*FACTU no Holded`
+  }
+  return detail
+}
+
+export function legalIssuerLabel(channel: EInvoiceDeliveryChannel): string {
+  switch (channel) {
+    case 'fatture_in_cloud':
+      return t`Fatura eletrônica pelo SdI`
+    case 'moloni':
+      return t`Fatura de programa certificado pela AT`
+    case 'holded':
+      return t`Fatura de programa de faturação conforme`
+    default:
+      return channelName(channel)
+  }
+}
+
 export function transmissionStatusTone(
   status: EInvoiceTransmissionDto['status'],
 ): SignalTone {
@@ -253,6 +334,19 @@ const AUDIT_EVENT_LABELS: Record<string, MessageDescriptor> = {
   requeued: msg`Fatura eletrônica enviada de novo`,
 }
 
+const LEGAL_EVENT_LABELS: Record<string, MessageDescriptor> = {
+  queued: msg`Emissão da fatura legal na fila`,
+  submitted: msg`Documento enviado ao emissor`,
+  delivered: msg`Fatura legal emitida`,
+  accepted: msg`Fatura legal aceita pelo órgão público`,
+  rejected: msg`Fatura legal recusada ou anulada`,
+  paid: msg`Pagamento registrado no emissor`,
+  failed: msg`Emissão da fatura legal falhou`,
+  retry_scheduled: msg`Nova tentativa de emissão agendada`,
+  requeued: msg`Emissão da fatura legal refeita`,
+  legal_updated: msg`Situação da fatura legal atualizada`,
+}
+
 const ACCOUNTING_EVENT_LABELS: Record<string, MessageDescriptor> = {
   queued: msg`Lançamento contábil na fila`,
   submitted: msg`Enviado à contabilidade`,
@@ -264,10 +358,18 @@ const ACCOUNTING_EVENT_LABELS: Record<string, MessageDescriptor> = {
   requeued: msg`Lançamento contábil refeito`,
 }
 
+type AuditFamily = 'einvoice' | 'accounting' | 'legal_invoice'
+
+const AUDIT_FAMILIES: readonly AuditFamily[] = [
+  'legal_invoice',
+  'einvoice',
+  'accounting',
+]
+
 function auditEvent(
   action: string,
-): { event: string; family: 'einvoice' | 'accounting' } | null {
-  for (const family of ['einvoice', 'accounting'] as const) {
+): { event: string; family: AuditFamily } | null {
+  for (const family of AUDIT_FAMILIES) {
     const marker = `.${family}_`
     const index = action.indexOf(marker)
     if (index >= 0) {
@@ -281,7 +383,11 @@ export function deliveryAuditLabel(action: string): string | null {
   const found = auditEvent(action)
   if (!found) return null
   const labels =
-    found.family === 'accounting' ? ACCOUNTING_EVENT_LABELS : AUDIT_EVENT_LABELS
+    found.family === 'accounting'
+      ? ACCOUNTING_EVENT_LABELS
+      : found.family === 'legal_invoice'
+        ? LEGAL_EVENT_LABELS
+        : AUDIT_EVENT_LABELS
   const label = labels[found.event]
   return label ? i18n._(label) : null
 }
@@ -303,9 +409,13 @@ export function deliveryAuditMeta(changes: unknown): string | null {
   const code: unknown =
     Reflect.get(changes, 'providerStatusCode') ??
     Reflect.get(changes, 'providerCode')
+  const legalNumber: unknown = Reflect.get(changes, 'legalNumber')
   const name = isEInvoiceDeliveryProvider(provider)
     ? providerName(provider)
     : null
   if (!name) return null
-  return typeof code === 'string' && code ? `${name} · ${code}` : name
+  const parts = [name]
+  if (typeof legalNumber === 'string' && legalNumber) parts.push(legalNumber)
+  if (typeof code === 'string' && code) parts.push(code)
+  return parts.join(' · ')
 }
