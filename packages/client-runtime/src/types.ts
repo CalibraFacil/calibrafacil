@@ -34,6 +34,7 @@ import type { MethodsApi } from "./modules/methods";
 import type { ServiceOrdersApi } from "./modules/service-orders";
 import type { SignaturesApi } from "./modules/signatures";
 import type { StandardsApi } from "./modules/standards";
+import type { MarksApi } from "./modules/marks";
 import type { UnitsApi } from "./modules/units";
 
 export type AdjustMaterialStockInput = z.input<
@@ -310,10 +311,13 @@ export type {
 
 export type { LabSetupApi, LabSetupMetadata };
 
+export type { MarksApi };
+
 type ClientModules = {
   customers: CustomersApi;
   finance: FinanceApi;
   creditNotes: CreditNotesApi;
+  marks: MarksApi;
   units: UnitsApi;
   jobs: JobsApi;
   environmentalLimits: EnvironmentalLimitsApi;

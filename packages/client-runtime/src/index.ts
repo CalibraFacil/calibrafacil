@@ -27,6 +27,7 @@ import { createProfileMediaApi } from "./modules/profile-media";
 import { createServiceOrdersApi } from "./modules/service-orders";
 import { createSignaturesApi } from "./modules/signatures";
 import { createStandardsApi } from "./modules/standards";
+import { createMarksApi } from "./modules/marks";
 import { createUnitsApi } from "./modules/units";
 
 export type { CreateCloudApiClientOptions } from "./transport/cloud";
@@ -47,6 +48,7 @@ export function createCloudApiClient(
     customers: createCustomersApi(transport, options),
     finance: createFinanceApi(transport, options),
     creditNotes: createCreditNotesApi(transport, options),
+    marks: createMarksApi(transport, options),
     units: createUnitsApi(transport, options),
     jobs: createJobsApi(transport, options),
     environmentalLimits: createEnvironmentalLimitsApi(transport, options),
