@@ -152,6 +152,11 @@ function streetLine(
   return NUMBER_FIRST_COUNTRIES.has(country) ? `${n} ${s}` : `${s} ${n}`;
 }
 
+function tradingNameOf(party: BillingPartySnapshot): string | null {
+  const other = text(party.legalName);
+  return other && other !== text(party.name) ? other : null;
+}
+
 function partyCountry(party: BillingPartySnapshot): string | null {
   return text(party.address.country) ?? text(party.country);
 }
@@ -568,12 +573,8 @@ export function buildEInvoice(
   }
 
   const seller: EInvoiceParty = {
-    name: text(source.seller.legalName) ?? source.seller.name,
-    tradingName:
-      text(source.seller.legalName) &&
-      source.seller.legalName !== source.seller.name
-        ? source.seller.name
-        : null,
+    name: source.seller.name,
+    tradingName: tradingNameOf(source.seller),
     identifiers: partyIdentifiersOf(source.seller.identifiers),
     legalRegistration: sellerLegal,
     vatId: outsideScope ? null : sellerVat,
@@ -583,12 +584,8 @@ export function buildEInvoice(
     contact: sellerContact,
   };
   const buyer: EInvoiceParty = {
-    name: text(source.buyer.legalName) ?? source.buyer.name,
-    tradingName:
-      text(source.buyer.legalName) &&
-      source.buyer.legalName !== source.buyer.name
-        ? source.buyer.name
-        : null,
+    name: source.buyer.name,
+    tradingName: tradingNameOf(source.buyer),
     identifiers: partyIdentifiersOf(source.buyer.identifiers),
     legalRegistration: buyerLegal,
     vatId: outsideScope ? null : buyerVat,
