@@ -21,6 +21,8 @@ export const integrationsGroup = defineGroup({
     "with Intuit and Xero. The redirect URLs default to API_URL +",
     "/api/einvoice-delivery/oauth/quickbooks_online/callback and .../oauth/xero/callback;",
     "the webhook URLs are API_URL + /api/einvoice-delivery/webhooks/quickbooks and .../xero.",
+    "Fatture in Cloud and Moloni: one application per server as well; the redirect URLs default to",
+    "API_URL + /api/einvoice-delivery/oauth/fatture_in_cloud/callback and .../oauth/moloni/callback.",
   ],
   vars: {
     masterKey: text({
@@ -104,6 +106,39 @@ export const integrationsGroup = defineGroup({
     xeroOauthRedirectUri: url({
       env: "XERO_OAUTH_REDIRECT_URI",
       description: "Overrides the Xero OAuth redirect URL.",
+      example: example.commented(""),
+    }),
+    fattureInCloudClientId: text({
+      env: "FATTURE_IN_CLOUD_CLIENT_ID",
+      description: "Fatture in Cloud application: client id.",
+      example: example.commented(""),
+    }),
+    fattureInCloudClientSecret: text({
+      env: "FATTURE_IN_CLOUD_CLIENT_SECRET",
+      description: "Fatture in Cloud application: client secret.",
+      secret: true,
+      example: example.commented(""),
+    }),
+    fattureInCloudOauthRedirectUri: url({
+      env: "FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI",
+      description: "Overrides the Fatture in Cloud OAuth redirect URL.",
+      example: example.commented(""),
+    }),
+    moloniClientId: text({
+      env: "MOLONI_CLIENT_ID",
+      description: "Moloni application: the developer id.",
+      example: example.commented(""),
+    }),
+    moloniClientSecret: text({
+      env: "MOLONI_CLIENT_SECRET",
+      description: "Moloni application: the client secret.",
+      secret: true,
+      example: example.commented(""),
+    }),
+    moloniOauthRedirectUri: url({
+      env: "MOLONI_OAUTH_REDIRECT_URI",
+      description:
+        "Overrides the Moloni OAuth redirect URL; it must equal the redirect URI registered with the developer id.",
       example: example.commented(""),
     }),
     xeroWebhookKey: text({

@@ -14,6 +14,12 @@ export type WorkerRuntimeEnv = Env & {
   XERO_CLIENT_ID?: string;
   XERO_CLIENT_SECRET?: string;
   XERO_OAUTH_REDIRECT_URI?: string;
+  FATTURE_IN_CLOUD_CLIENT_ID?: string;
+  FATTURE_IN_CLOUD_CLIENT_SECRET?: string;
+  FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI?: string;
+  MOLONI_CLIENT_ID?: string;
+  MOLONI_CLIENT_SECRET?: string;
+  MOLONI_OAUTH_REDIRECT_URI?: string;
   QUOTE_APPROVAL_CODE_PEPPER?: string;
 };
 
@@ -35,6 +41,14 @@ export function createWorkerRuntimeEnv(): WorkerRuntimeEnv {
     XERO_CLIENT_ID: config.integrations.xeroClientId,
     XERO_CLIENT_SECRET: config.integrations.xeroClientSecret,
     XERO_OAUTH_REDIRECT_URI: config.integrations.xeroOauthRedirectUri,
+    FATTURE_IN_CLOUD_CLIENT_ID: config.integrations.fattureInCloudClientId,
+    FATTURE_IN_CLOUD_CLIENT_SECRET:
+      config.integrations.fattureInCloudClientSecret,
+    FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI:
+      config.integrations.fattureInCloudOauthRedirectUri,
+    MOLONI_CLIENT_ID: config.integrations.moloniClientId,
+    MOLONI_CLIENT_SECRET: config.integrations.moloniClientSecret,
+    MOLONI_OAUTH_REDIRECT_URI: config.integrations.moloniOauthRedirectUri,
     QUOTE_APPROVAL_CODE_PEPPER: readAuthConfig().quoteApprovalCodePepper,
   };
 }

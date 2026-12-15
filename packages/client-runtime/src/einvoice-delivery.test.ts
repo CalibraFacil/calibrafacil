@@ -59,4 +59,23 @@ describe("e-invoice delivery client", () => {
       "https://api.example.test/api/einvoice-delivery/connections/c-1/datev?from=2026-11-01&to=2026-11-30",
     );
   });
+
+  it("downloads the issuer's legal document with its file name", async () => {
+    const fetch = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        new Response("<xml/>", {
+          headers: { "content-disposition": 'attachment; filename="12_A.xml"' },
+        }),
+    );
+    const client = createEInvoiceDeliveryClient({
+      baseUrl: "https://api.example.test",
+      fetch,
+    });
+    const file = await client.getLegalInvoiceFile(41, "xml");
+    expect(file.fileName).toBe("12_A.xml");
+    const [url] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toBe(
+      "https://api.example.test/api/einvoice-delivery/transmissions/41/legal/xml",
+    );
+  });
 });

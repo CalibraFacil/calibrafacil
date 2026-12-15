@@ -14,4 +14,10 @@ export interface IntegrationsEnv {
   XERO_CLIENT_SECRET?: string;
   XERO_OAUTH_REDIRECT_URI?: string;
   XERO_WEBHOOK_KEY?: string;
+  FATTURE_IN_CLOUD_CLIENT_ID?: string;
+  FATTURE_IN_CLOUD_CLIENT_SECRET?: string;
+  FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI?: string;
+  MOLONI_CLIENT_ID?: string;
+  MOLONI_CLIENT_SECRET?: string;
+  MOLONI_OAUTH_REDIRECT_URI?: string;
 }

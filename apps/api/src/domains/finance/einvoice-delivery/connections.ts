@@ -19,6 +19,7 @@ import {
 } from "@calibra-facil/shared/safe-outbound-fetch";
 import {
   isDeliveryError,
+  serializeHoldedCredential,
   verifyConnection,
   type DeliveryContext,
   type DeliveryFetch,
@@ -29,6 +30,8 @@ import {
   einvoiceDeliveryChannelOf,
   einvoiceDeliveryProvidersForCountry,
   type EInvoiceConnectionConfig,
+  type FattureInCloudConnectionConfig,
+  type MoloniConnectionConfig,
   type QuickBooksConnectionConfig,
   type XeroConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
@@ -90,7 +93,10 @@ function iso(value: Date | null): string | null {
   return value ? value.toISOString() : null;
 }
 
-function webhookBase(env: Pick<IntegrationsEnv, "API_URL">, publicId: string) {
+export function webhookUrlOf(
+  env: Pick<IntegrationsEnv, "API_URL">,
+  publicId: string,
+) {
   const apiUrl = env.API_URL?.trim() || DEFAULT_API_URL;
   return `${apiUrl.replace(/\/+$/, "")}/api/einvoice-delivery/webhooks/${publicId}`;
 }
@@ -144,7 +150,7 @@ export async function connectionDtos(
         EINVOICE_DELIVERY_PROVIDER_SPECS[row.provider].webhooks &&
         !EINVOICE_DELIVERY_PROVIDER_SPECS[row.provider].oauth &&
         row.webhookTokenHash
-          ? webhookBase(env, row.publicId)
+          ? webhookUrlOf(env, row.publicId)
           : null,
       lastValidatedAt: iso(row.lastValidatedAt),
       lastValidationError: row.lastValidationError,
@@ -246,6 +252,12 @@ function secretToStore(input: ConnectEInvoiceDeliveryInput): string | null {
     return JSON.stringify({
       clientId: input.clientId,
       clientSecret: input.secret,
+    });
+  }
+  if (config.provider === "holded") {
+    return serializeHoldedCredential({
+      apiKey: input.secret,
+      webhookSecret: null,
     });
   }
   return input.secret;
@@ -421,7 +433,57 @@ function keptRemoteFields(
       : current.tenantId;
     return { ...next, tenantId, tenants: current.tenants };
   }
+  if (
+    next.provider === "fatture_in_cloud" &&
+    current.provider === next.provider
+  ) {
+    const companyId = current.companies.some(
+      (company) => company.id === next.companyId,
+    )
+      ? next.companyId
+      : current.companyId;
+    return {
+      ...next,
+      companyId,
+      companies: current.companies,
+      subscriptionId: current.subscriptionId,
+    };
+  }
+  if (next.provider === "moloni" && current.provider === next.provider) {
+    const companyId = current.companies.some(
+      (company) => company.id === next.companyId,
+    )
+      ? next.companyId
+      : current.companyId;
+    const sameProduct =
+      companyId === current.companyId &&
+      next.productReference === current.productReference;
+    return {
+      ...next,
+      companyId,
+      companies: current.companies,
+      productId: sameProduct ? current.productId : next.productId,
+    };
+  }
+  if (next.provider === "holded" && current.provider === next.provider) {
+    return { ...next, webhookId: current.webhookId };
+  }
   return next;
+}
+
+export type OAuthConnectionConfig =
+  | QuickBooksConnectionConfig
+  | XeroConnectionConfig
+  | FattureInCloudConnectionConfig
+  | MoloniConnectionConfig;
+
+function remoteAccountOf(config: EInvoiceConnectionConfig) {
+  if (config.provider === "xero") return config.tenantId;
+  if (config.provider === "quickbooks_online") return config.realmId;
+  if (config.provider === "fatture_in_cloud" || config.provider === "moloni") {
+    return config.companyId;
+  }
+  return null;
 }
 
 export async function saveOAuthConnection(
@@ -434,7 +496,7 @@ export async function saveOAuthConnection(
     environment: ConnectionRow["environment"];
     remoteAccountId: string;
     accountName: string | null;
-    config: QuickBooksConnectionConfig | XeroConnectionConfig;
+    config: OAuthConnectionConfig;
     tokens: {
       encryptedSecret: string;
       secretIv: string;
@@ -549,8 +611,8 @@ export async function saveOAuthConnection(
 
 function keptMappings(
   existing: EInvoiceConnectionConfig,
-  next: QuickBooksConnectionConfig | XeroConnectionConfig,
-): QuickBooksConnectionConfig | XeroConnectionConfig {
+  next: OAuthConnectionConfig,
+): OAuthConnectionConfig {
   if (
     next.provider === "quickbooks_online" &&
     existing.provider === "quickbooks_online"
@@ -563,6 +625,23 @@ function keptMappings(
   }
   if (next.provider === "xero" && existing.provider === "xero") {
     return { ...existing, tenantId: next.tenantId, tenants: next.tenants };
+  }
+  if (
+    next.provider === "fatture_in_cloud" &&
+    existing.provider === "fatture_in_cloud"
+  ) {
+    return {
+      ...existing,
+      companyId: next.companyId,
+      companies: next.companies,
+    };
+  }
+  if (next.provider === "moloni" && existing.provider === "moloni") {
+    return {
+      ...existing,
+      companyId: next.companyId,
+      companies: next.companies,
+    };
   }
   return next;
 }
@@ -585,13 +664,21 @@ export async function updateConnection(
     );
   }
   const oauth = EINVOICE_DELIVERY_PROVIDER_SPECS[config.provider].oauth;
+  const remoteAccountId = remoteAccountOf(config);
+  if (
+    remoteAccountId !== null &&
+    input.row.remoteAccountId !== null &&
+    remoteAccountId !== input.row.remoteAccountId
+  ) {
+    await o
+      .delete(accountingContactLink)
+      .where(eq(accountingContactLink.connectionId, input.row.id));
+  }
   const [row] = await o
     .update(einvoiceConnection)
     .set({
       config,
-      ...(config.provider === "xero"
-        ? { remoteAccountId: config.tenantId }
-        : {}),
+      ...(oauth && remoteAccountId !== null ? { remoteAccountId } : {}),
       environment: oauth ? input.row.environment : input.environment,
       updatedBy: input.userId,
       updatedAt: new Date(),
