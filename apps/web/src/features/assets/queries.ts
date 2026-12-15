@@ -110,7 +110,7 @@ export function assetDetailQueryOptions(id: string) {
   })
 }
 
-export function assetAuditLogQueryOptions(id: string) {
+function assetAuditLogQueryOptions(id: string) {
   return queryOptions({
     queryKey: assetKeys.auditLog(id),
     queryFn: async (): Promise<AssetAuditLogData> => {
@@ -186,7 +186,7 @@ export function useLegalMetrologyRegulationsData(enabled = true) {
   return useQuery({ ...legalMetrologyRegulationsQueryOptions(), enabled })
 }
 
-export function assetModelApprovalsQueryOptions(assetId: number) {
+function assetModelApprovalsQueryOptions(assetId: number) {
   return queryOptions({
     queryKey: assetKeys.modelApprovals(assetId),
     queryFn: async () => {
@@ -208,7 +208,7 @@ export function useAssetModelApprovalsData(
   })
 }
 
-export function newAssetCustomersQueryOptions(search = '') {
+function newAssetCustomersQueryOptions(search = '') {
   return customerPickerQueryOptions(search)
 }
 
