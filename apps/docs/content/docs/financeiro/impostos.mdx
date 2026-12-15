@@ -1,0 +1,135 @@
+---
+title: "Impostos nos documentos de cobrança"
+description: "Como o documento de cobrança calcula IVA, GST/HST/PST/QST, IVA mexicano e imposto sobre vendas dos EUA fora do Brasil, o que fica congelado na emissão e o que vai no PDF."
+---
+
+Fora do Brasil, o documento de cobrança leva **linhas de imposto**. O imposto padrão de cada
+documento sai do país do laboratório, do país e da região do cliente e do tipo de cliente; você
+pode trocar o imposto de cada item enquanto o documento é rascunho. Na emissão, os
+identificadores fiscais, os endereços e as menções legais ficam congelados no documento.
+
+<Callout type="info">
+  **Laboratórios no Brasil não mudam nada.** O ISS e o IBS/CBS continuam na
+  [NFS-e](./nfse.mdx); o documento de cobrança não leva linhas de imposto e a
+  página **Configurações → Impostos** não aparece.
+</Callout>
+
+O CalibraFácil não emite nota fiscal eletrônica fora do Brasil. O documento de cobrança é a
+fonte comercial; a nota legal de cada país sai do seu sistema contábil ou da plataforma que o
+país exige.
+
+## O imposto padrão por país
+
+| Laboratório em                                                                                 | Cliente no mesmo país                                                                                     | Cliente empresa em outro país                                                                                                                        |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| França, Alemanha, Áustria, Bélgica, Países Baixos, Itália, Portugal, Espanha, Irlanda, Polônia | IVA do país (por exemplo 20% na França, 19% na Alemanha)                                                  | Na UE, com número de IVA do cliente: **autoliquidação** (0%, com a menção legal). Sem o número: IVA do laboratório. Fora da UE: fora do campo do IVA |
+| Reino Unido                                                                                    | VAT 20%                                                                                                   | Fora do campo do VAT britânico                                                                                                                       |
+| Canadá                                                                                         | GST ou HST pela província do cliente; QST ou PST somadas quando o laboratório tem o registro              | GST com alíquota zero (instrumento que entrou só para o serviço)                                                                                     |
+| México                                                                                         | IVA 16% (8% na região fronteiriça norte e 0% à escolha)                                                   | IVA 0% de exportação                                                                                                                                 |
+| Estados Unidos                                                                                 | Imposto sobre vendas só nos estados onde o laboratório se registrou e marcou a calibração como tributável | Sem imposto                                                                                                                                          |
+
+- O cliente **pessoa física** paga o imposto do laboratório mesmo em outro país.
+- O GST e a QST (ou a PST) incidem sobre o mesmo preço; um imposto nunca incide sobre o outro.
+- Os arredondamentos são feitos por alíquota, sobre a soma dos itens, e os centavos são
+  distribuídos de volta aos itens; o total dos itens sempre bate com o total do documento.
+- Madeira, Açores e os departamentos ultramarinos franceses usam a alíquota da região da
+  unidade; Canárias, Ceuta e Melilla ficam fora do IVA espanhol.
+
+## No documento
+
+Num rascunho, a coluna **Imposto** mostra o imposto de cada item. Os totais por alíquota
+aparecem em **Detalhes**, com a base de cálculo.
+
+![Rascunho com GST e QST para um cliente do Quebec](./impostos-documento-rascunho.webp)
+
+Para trocar o imposto de um item, escolha outro na lista. A lista traz o imposto padrão, as
+outras alíquotas do país e as opções de isenção, alíquota zero ou autoliquidação. A mudança é
+salva na hora e os totais são recalculados.
+
+![Escolha do imposto de um item](./impostos-codigo-item.webp)
+
+No menu **⋯**, **Reaplicar impostos padrão** volta todos os itens ao imposto que as regras
+indicam; use depois de mudar o país, o endereço ou o tratamento fiscal do cliente.
+
+### Avisos antes de emitir
+
+Um aviso amarelo lista o que conferir: cliente sem país ou sem número de IVA, identificador
+fiscal que o país exige e falta, laboratório sem registro no estado do cliente, certificado de
+isenção vencido e outros. Só um deles impede a emissão: o câmbio do imposto, abaixo.
+
+### Total do imposto em outra moeda
+
+No Reino Unido, o total do VAT precisa constar em libras; na Irlanda, na Espanha e na Bélgica,
+em euros. Quando o documento está em outra moeda, o rascunho pede o **Câmbio** e a **Fonte do
+câmbio**. O total do imposto convertido aparece em **Detalhes** e no PDF. O documento não é
+convertido.
+
+![Câmbio para libras num documento em euros](./impostos-cambio.webp)
+
+### Depois da emissão
+
+O documento emitido guarda os identificadores fiscais do laboratório e do cliente, os
+endereços e as menções legais daquele momento. Mudar o cadastro do cliente depois não altera um
+documento já emitido.
+
+![Documento emitido com autoliquidação](./impostos-documento-emitido.webp)
+
+### PDF
+
+**Baixar PDF** gera o documento com os identificadores que o país pede, o imposto de cada
+item, os totais por alíquota, o total convertido quando houver e as menções legais. Onde o
+país exige software certificado ou uma plataforma do governo para a nota fiscal, o PDF se chama
+**Documento de cobrança** e diz que não é um documento fiscal.
+
+![PDF de uma fatura britânica em euros](./impostos-pdf.webp)
+
+## No cadastro do cliente
+
+Em **Informações do cliente**, a seção **Impostos** define:
+
+- **Tipo de cliente**: empresa (padrão), pessoa física ou órgão público.
+- **Tratamento fiscal**: **Automático** (as regras acima), **Sempre cobrar o imposto do
+  laboratório**, **Autoliquidação pelo cliente**, **Exportação, alíquota zero** ou **Isento**,
+  com o motivo da isenção, que sai no documento.
+
+![Seção Impostos do cliente](./impostos-cliente.webp)
+
+O número de IVA do cliente fica nos identificadores do cliente; é ele que decide a
+autoliquidação dentro da UE.
+
+### Certificados de isenção
+
+Para um cliente isento de imposto sobre vendas num estado ou numa província, guarde o
+certificado: número, validade e arquivo (PDF, PNG ou JPG). Enquanto o certificado vale, o
+documento usa a linha **Isento** com o número do certificado; vencido, o imposto volta e o
+documento avisa.
+
+![Certificados de isenção do cliente](./impostos-isencoes.webp)
+
+## Configurações → Impostos
+
+A página **Impostos** fica em **Configurações → Portal e integrações**.
+
+- **Registros fiscais**: onde o laboratório cobra imposto. Para cada país e, quando for o caso,
+  estado ou província: o imposto, o número do registro (sai no PDF), a alíquota (obrigatória
+  para o imposto sobre vendas dos EUA; em branco usa a alíquota padrão) e **Calibração é
+  tributável aqui?**.
+- **Menções legais**: os textos que o país exige no documento, como a menção de autoliquidação
+  ou, na França, a multa por atraso. Em branco vale o texto padrão; cada documento emitido
+  congela o texto da emissão.
+
+![Configurações de impostos de um laboratório no Quebec](./impostos-configuracoes.webp)
+
+<Callout type="warn">
+  **Estados Unidos:** não há cálculo automático do imposto sobre vendas por
+  endereço. Informe a alíquota de cada estado onde o laboratório está
+  registrado. A integração com um serviço de cálculo de impostos é uma etapa
+  futura.
+</Callout>
+
+## O que ainda não existe
+
+- Nota fiscal eletrônica fora do Brasil (Factur-X, XRechnung, Peppol, CFDI, KSeF, SdI): o
+  documento já guarda os dados que esses formatos pedem, mas a geração vem numa próxima etapa.
+- Cálculo automático do imposto sobre vendas dos EUA por endereço.
+- Câmbio automático: a taxa é informada no documento.

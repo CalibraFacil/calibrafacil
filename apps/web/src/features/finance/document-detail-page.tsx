@@ -477,7 +477,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                         />
                       </TableCell>
                       {showTaxes ? (
-                        <TableCell>
+                        <TableCell wrap>
                           <ItemTaxCell
                             document={document}
                             item={item}
