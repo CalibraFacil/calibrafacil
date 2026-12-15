@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { readCdarLifecycle } from "./cdar";
 import { fakeFetch } from "./fake-fetch.testing";
-import { pollLifecycle, remoteStatus, sendDocument, verifyConnection } from "./index";
+import {
+  pollLifecycle,
+  remoteStatus,
+  sendDocument,
+  verifyConnection,
+} from "./index";
 import type { OutgoingDocument } from "./types";
 
 const pennylane = { provider: "pennylane" } as const;
@@ -46,16 +51,34 @@ const cdar = `<?xml version="1.0" encoding="UTF-8"?>
 
 describe("approved platform (AFNOR XP Z12-013 flow API)", () => {
   it("submits the invoice as a multipart flow with its checksum and processing rule", async () => {
-    const fake = fakeFetch([{ status: 202, json: { flowId: "flow-1", submittedAt: "2026-12-04T10:00:00Z" } }]);
+    const fake = fakeFetch([
+      {
+        status: 202,
+        json: { flowId: "flow-1", submittedAt: "2026-12-04T10:00:00Z" },
+      },
+    ]);
     const result = await sendDocument(
-      { fetch: fake.fetch, environment: "production", config: pennylane, secret: "pl-token" },
+      {
+        fetch: fake.fetch,
+        environment: "production",
+        config: pennylane,
+        secret: "pl-token",
+      },
       document,
     );
-    expect(result).toEqual({ reference: "flow-1", status: "SUBMITTED", providerStatus: "Pending" });
+    expect(result).toEqual({
+      reference: "flow-1",
+      status: "SUBMITTED",
+      providerStatus: "Pending",
+    });
     const [call] = fake.calls;
-    expect(call?.url).toBe("https://app.pennylane.com/api/external/flow/v1/flows");
+    expect(call?.url).toBe(
+      "https://app.pennylane.com/api/external/flow/v1/flows",
+    );
     expect(call?.headers.get("authorization")).toBe("Bearer pl-token");
-    expect(call?.headers.get("content-type")).toMatch(/^multipart\/form-data; boundary=/);
+    expect(call?.headers.get("content-type")).toMatch(
+      /^multipart\/form-data; boundary=/,
+    );
     expect(call?.body).toContain('name="flowInfo"');
     expect(call?.body).toContain('"flowSyntax":"CII"');
     expect(call?.body).toContain('"processingRule":"B2B"');
@@ -79,17 +102,44 @@ describe("approved platform (AFNOR XP Z12-013 flow API)", () => {
       }),
     ).resolves.toEqual({ accountName: "Plateforme X" });
     expect(fake.calls[0]?.url).toBe("https://pa.example.test/oauth/token");
-    expect(fake.calls[0]?.body).toBe("grant_type=client_credentials&client_id=cid&client_secret=cs");
-    expect(fake.calls[1]?.url).toBe("https://pa.example.test/flow/v1/flows/search");
+    expect(fake.calls[0]?.body).toBe(
+      "grant_type=client_credentials&client_id=cid&client_secret=cs",
+    );
+    expect(fake.calls[1]?.url).toBe(
+      "https://pa.example.test/flow/v1/flows/search",
+    );
     expect(fake.calls[1]?.headers.get("authorization")).toBe("Bearer tok-9");
   });
 
   it("maps the acknowledgement: Ok is deposited, Error keeps the reason", async () => {
-    const ok = fakeFetch([{ json: { flowId: "flow-1", updatedAt: "2026-12-04T10:05:00Z", acknowledgement: { status: "Ok" } } }]);
+    const ok = fakeFetch([
+      {
+        json: {
+          flowId: "flow-1",
+          updatedAt: "2026-12-04T10:05:00Z",
+          acknowledgement: { status: "Ok" },
+        },
+      },
+    ]);
     await expect(
-      remoteStatus({ fetch: ok.fetch, environment: "production", config: pennylane, secret: "t" }, "flow-1", "invoice"),
-    ).resolves.toMatchObject({ status: "DELIVERED", providerStatus: "Déposée", providerStatusCode: "200" });
-    expect(ok.calls[0]?.url).toBe("https://app.pennylane.com/api/external/flow/v1/flows/flow-1?docType=Metadata");
+      remoteStatus(
+        {
+          fetch: ok.fetch,
+          environment: "production",
+          config: pennylane,
+          secret: "t",
+        },
+        "flow-1",
+        "invoice",
+      ),
+    ).resolves.toMatchObject({
+      status: "DELIVERED",
+      providerStatus: "Déposée",
+      providerStatusCode: "200",
+    });
+    expect(ok.calls[0]?.url).toBe(
+      "https://app.pennylane.com/api/external/flow/v1/flows/flow-1?docType=Metadata",
+    );
 
     const error = fakeFetch([
       {
@@ -97,26 +147,77 @@ describe("approved platform (AFNOR XP Z12-013 flow API)", () => {
           flowId: "flow-1",
           acknowledgement: {
             status: "Error",
-            details: [{ level: "Error", item: "BT-46", reasonCode: "InvalidSchema", reasonMessage: "SIREN du client absent" }],
+            details: [
+              {
+                level: "Error",
+                item: "BT-46",
+                reasonCode: "InvalidSchema",
+                reasonMessage: "SIREN du client absent",
+              },
+            ],
           },
         },
       },
     ]);
     await expect(
-      remoteStatus({ fetch: error.fetch, environment: "production", config: pennylane, secret: "t" }, "flow-1", "invoice"),
-    ).resolves.toMatchObject({ status: "FAILED", providerStatusCode: "InvalidSchema", reason: "SIREN du client absent" });
+      remoteStatus(
+        {
+          fetch: error.fetch,
+          environment: "production",
+          config: pennylane,
+          secret: "t",
+        },
+        "flow-1",
+        "invoice",
+      ),
+    ).resolves.toMatchObject({
+      status: "FAILED",
+      providerStatusCode: "InvalidSchema",
+      reason: "SIREN du client absent",
+    });
 
-    const pending = fakeFetch([{ json: { flowId: "flow-1", acknowledgement: { status: "Pending" } } }]);
+    const pending = fakeFetch([
+      { json: { flowId: "flow-1", acknowledgement: { status: "Pending" } } },
+    ]);
     await expect(
-      remoteStatus({ fetch: pending.fetch, environment: "production", config: pennylane, secret: "t" }, "flow-1", "invoice"),
+      remoteStatus(
+        {
+          fetch: pending.fetch,
+          environment: "production",
+          config: pennylane,
+          secret: "t",
+        },
+        "flow-1",
+        "invoice",
+      ),
     ).resolves.toMatchObject({ status: null, providerStatus: "Pending" });
   });
 
   it("reports the platform's error code", async () => {
-    const fake = fakeFetch([{ status: 422, json: { errorCode: "UNPROCESSABLE_ENTITY", errorMessage: "flowSyntax mismatch" } }]);
+    const fake = fakeFetch([
+      {
+        status: 422,
+        json: {
+          errorCode: "UNPROCESSABLE_ENTITY",
+          errorMessage: "flowSyntax mismatch",
+        },
+      },
+    ]);
     await expect(
-      sendDocument({ fetch: fake.fetch, environment: "production", config: pennylane, secret: "t" }, document),
-    ).rejects.toMatchObject({ code: "document_rejected", providerCode: "UNPROCESSABLE_ENTITY", message: "flowSyntax mismatch" });
+      sendDocument(
+        {
+          fetch: fake.fetch,
+          environment: "production",
+          config: pennylane,
+          secret: "t",
+        },
+        document,
+      ),
+    ).rejects.toMatchObject({
+      code: "document_rejected",
+      providerCode: "UNPROCESSABLE_ENTITY",
+      message: "flowSyntax mismatch",
+    });
   });
 
   it("reads the buyer's lifecycle statuses from incoming CDAR flows and advances the cursor", async () => {
@@ -125,13 +226,25 @@ describe("approved platform (AFNOR XP Z12-013 flow API)", () => {
         json: {
           limit: 100,
           filters: {},
-          results: [{ flowId: "lc-1", updatedAt: "2026-12-05T14:30:01Z", flowType: "CustomerInvoiceLC", flowDirection: "In" }],
+          results: [
+            {
+              flowId: "lc-1",
+              updatedAt: "2026-12-05T14:30:01Z",
+              flowType: "CustomerInvoiceLC",
+              flowDirection: "In",
+            },
+          ],
         },
       },
       { text: cdar, headers: { "content-type": "application/xml" } },
     ]);
     const page = await pollLifecycle(
-      { fetch: fake.fetch, environment: "production", config: pennylane, secret: "t" },
+      {
+        fetch: fake.fetch,
+        environment: "production",
+        config: pennylane,
+        secret: "t",
+      },
       "2026-12-01T00:00:00Z",
     );
     expect(page).toEqual({
@@ -148,17 +261,28 @@ describe("approved platform (AFNOR XP Z12-013 flow API)", () => {
       ],
     });
     expect(JSON.parse(fake.calls[0]?.body ?? "{}")).toEqual({
-      where: { flowType: ["CustomerInvoiceLC"], flowDirection: ["In"], updatedAfter: "2026-12-01T00:00:00Z" },
+      where: {
+        flowType: ["CustomerInvoiceLC"],
+        flowDirection: ["In"],
+        updatedAfter: "2026-12-01T00:00:00Z",
+      },
       limit: 100,
     });
-    expect(fake.calls[1]?.url).toBe("https://app.pennylane.com/api/external/flow/v1/flows/lc-1?docType=Original");
+    expect(fake.calls[1]?.url).toBe(
+      "https://app.pennylane.com/api/external/flow/v1/flows/lc-1?docType=Original",
+    );
   });
 });
 
 describe("CDAR lifecycle reader", () => {
   it("maps every status of the reform", () => {
     const code = (value: string) =>
-      readCdarLifecycle(cdar.replace("<ram:ProcessConditionCode>210", `<ram:ProcessConditionCode>${value}`))[0]?.status;
+      readCdarLifecycle(
+        cdar.replace(
+          "<ram:ProcessConditionCode>210",
+          `<ram:ProcessConditionCode>${value}`,
+        ),
+      )[0]?.status;
     expect(code("200")).toBe("DELIVERED");
     expect(code("204")).toBe("IN_REVIEW");
     expect(code("205")).toBe("ACCEPTED");

@@ -17,6 +17,7 @@ import { createCustomersApi } from "./modules/customers";
 import { createEntityLabelsApi } from "./modules/entity-labels";
 import { createFinanceApi } from "./modules/finance";
 import { createCreditNotesApi } from "./modules/credit-notes";
+import { createEInvoiceDeliveryApi } from "./modules/einvoice-delivery";
 import { createEnvironmentalLimitsApi } from "./modules/environmental-limits";
 import { createJobsApi } from "./modules/jobs";
 import { createLabSetupApi } from "./modules/lab-setup";
@@ -49,6 +50,7 @@ export function createCloudApiClient(
     finance: createFinanceApi(transport, options),
     creditNotes: createCreditNotesApi(transport, options),
     marks: createMarksApi(transport, options),
+    einvoiceDelivery: createEInvoiceDeliveryApi(transport, options),
     units: createUnitsApi(transport, options),
     jobs: createJobsApi(transport, options),
     environmentalLimits: createEnvironmentalLimitsApi(transport, options),

@@ -7,6 +7,10 @@ import { financeContractsRouter } from "./contracts";
 import { financeDocumentsRouter } from "./documents";
 import { financeEInvoiceRouter } from "./einvoice";
 import {
+  financeCreditNoteDeliveryRouter,
+  financeDocumentDeliveryRouter,
+} from "./einvoice-delivery";
+import {
   financeCreditNotesRouter,
   financeDocumentCreditRouter,
 } from "./credit-notes";
@@ -32,8 +36,10 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/overview", financeOverviewRouter)
   .route("/contracts", financeContractsRouter)
   .route("/documents", financeEInvoiceRouter)
+  .route("/documents", financeDocumentDeliveryRouter)
   .route("/documents", financeDocumentCreditRouter)
   .route("/documents", financeDocumentsRouter)
+  .route("/credit-notes", financeCreditNoteDeliveryRouter)
   .route("/credit-notes", financeCreditNotesRouter)
   .route("/installments", financeInstallmentsRouter)
   .route("/receipts", financeReceiptsRouter)
@@ -55,3 +61,7 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
 
 export { integrationsRouter } from "./integrations";
 export { omieIntegrationsRouter } from "./integrations-omie";
+export {
+  einvoiceDeliveryRouter,
+  einvoiceDeliveryWebhookRouter,
+} from "./einvoice-delivery";

@@ -310,6 +310,22 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "cron-queue",
+    file: "apps/api/src/domains/finance/einvoice-delivery/poll.ts",
+    tables: ["einvoice_transmission", "einvoice_connection"],
+    kinds: ["select"],
+    reason:
+      "System path: the e-invoice delivery cron has no request, so it lists the sends that are due a retry or a status poll and the active French platform connections across laboratories (ids, status and the non-secret config); every claim, status change and audit row after it runs in orgDb(row.organizationId).transaction.",
+  },
+  {
+    category: "public-token",
+    file: "apps/api/src/domains/finance/einvoice-delivery/webhook.ts",
+    tables: ["einvoice_connection"],
+    kinds: ["select"],
+    reason:
+      "System path: a provider's webhook carries only the connection's opaque public id and a token in its URL, so the connection is found by public id (systemDb) and the token compared with its stored SHA-256 in constant time; nothing else is read before the match, and the status work after it runs in orgDb(connection.organizationId).transaction.",
+  },
+  {
+    category: "cron-queue",
     file: "apps/api/src/domains/finance/integrations/active-connections.ts",
     tables: ["organization_integration", "integration_connection"],
     kinds: ["select"],

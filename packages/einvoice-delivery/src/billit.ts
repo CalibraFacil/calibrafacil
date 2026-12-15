@@ -99,15 +99,22 @@ export function billitReference(json: unknown, text: string): string | null {
 }
 
 function incomingResponse(messages: unknown[]): RemoteStatus | null {
-  const incoming = messages
-    .filter((message) => stringField(message, "MessageDirection") === "Incoming")
+  const latest = messages
+    .filter(
+      (message) => stringField(message, "MessageDirection") === "Incoming",
+    )
     .map((message) => ({
       description: stringField(message, "Description") ?? "",
       at: dateField(message, "CreationDate"),
     }))
     .filter((message) => message.description.length > 0)
-    .toSorted((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
-  const latest = incoming.at(-1);
+    .reduce<{ description: string; at: Date | null } | null>(
+      (newest, message) =>
+        !newest || (message.at?.getTime() ?? 0) >= (newest.at?.getTime() ?? 0)
+          ? message
+          : newest,
+      null,
+    );
   if (!latest) return null;
   const separator = latest.description.indexOf(":");
   const code =
@@ -143,7 +150,8 @@ export function readBillitOrderStatus(json: unknown): RemoteStatus {
   if (deliveryStatus === "Delivered") {
     return {
       status: "DELIVERED",
-      providerStatus: stringField(details, "DocumentDeliveryInfo") ?? "Delivered",
+      providerStatus:
+        stringField(details, "DocumentDeliveryInfo") ?? "Delivered",
       providerStatusCode: "Delivered",
       reason: null,
       at: dateField(details, "DocumentDeliveryDate"),
@@ -182,9 +190,10 @@ export const billitAdapter: DeliveryAdapter<BillitConnectionConfig> = {
       context,
       `/v1/peppol/participantInformation/${encodeURIComponent(`${recipient.scheme}:${recipient.identifier}`)}`,
     );
-    const registered = response.json !== null && isRecord(response.json)
-      ? response.json.Registered === true
-      : false;
+    const registered =
+      response.json !== null && isRecord(response.json)
+        ? response.json.Registered === true
+        : false;
     const types = arrayField(response.json, "DocumentTypes").filter(
       (entry): entry is string => typeof entry === "string",
     );

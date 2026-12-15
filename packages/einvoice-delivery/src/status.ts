@@ -63,6 +63,7 @@ export function laterStatus(
     return false;
   }
   if (current === "ACCEPTED") return next === "IN_REVIEW" || next === "PAID";
-  if (next === "QUEUED" || next === "FAILED") return false;
+  if (next === "FAILED") return current === "SUBMITTED";
+  if (next === "QUEUED") return false;
   return RANK[next] > RANK[current];
 }

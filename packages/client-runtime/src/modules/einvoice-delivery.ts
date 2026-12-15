@@ -1,0 +1,65 @@
+import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts";
+
+import type { CreateCloudApiClientOptions } from "../transport/cloud";
+import { createCloudHeaders } from "../transport/cloud";
+import {
+  endpointClient,
+  type EndpointClient,
+  type EndpointTransport,
+} from "../transport/endpoint-client";
+import { CalibraApiError, networkSafeFetch } from "../transport/errors";
+import { readApiError } from "../transport/response";
+
+export type DatevExportDownload = { blob: Blob; fileName: string };
+
+export type EInvoiceDeliveryApi = Omit<
+  EndpointClient<typeof einvoiceDeliveryEndpoints>,
+  "getDatevExport"
+> & {
+  getDatevExport(
+    connectionId: string,
+    range: { from: string; to: string },
+  ): Promise<DatevExportDownload>;
+};
+
+function fileNameFrom(response: Response, fallback: string): string {
+  const disposition = response.headers.get("content-disposition") ?? "";
+  return /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallback;
+}
+
+export function createEInvoiceDeliveryApi(
+  transport: EndpointTransport,
+  options: CreateCloudApiClientOptions,
+): EInvoiceDeliveryApi {
+  const client = endpointClient(einvoiceDeliveryEndpoints, transport, options);
+  return {
+    ...client,
+    async getDatevExport(connectionId, range) {
+      const url = new URL(
+        `/api/einvoice-delivery/connections/${encodeURIComponent(connectionId)}/datev`,
+        options.baseUrl,
+      );
+      url.searchParams.set("from", range.from);
+      url.searchParams.set("to", range.to);
+      const response = await networkSafeFetch(options.fetch ?? fetch)(url, {
+        method: "GET",
+        credentials: "include",
+        headers: createCloudHeaders(options.activeUnitProvider),
+      });
+      if (!response.ok) {
+        throw new CalibraApiError(
+          await readApiError(
+            response,
+            einvoiceDeliveryEndpoints.getDatevExport.failure,
+          ),
+          response.status,
+          null,
+        );
+      }
+      return {
+        blob: await response.blob(),
+        fileName: fileNameFrom(response, `datev-${range.from}-${range.to}.zip`),
+      };
+    },
+  };
+}

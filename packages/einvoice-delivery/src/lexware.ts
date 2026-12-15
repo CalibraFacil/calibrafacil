@@ -135,11 +135,15 @@ export const lexwareAdapter: DeliveryAdapter<LexwareConnectionConfig> = {
         ],
         `----einvoice${reference.replace(/[^A-Za-z0-9]/g, "").slice(0, 32)}`,
       );
-      await call(context, `/v1/vouchers/${encodeURIComponent(reference)}/files`, {
-        method: "POST",
-        headers: { "content-type": multipart.contentType },
-        body: multipart.body,
-      });
+      await call(
+        context,
+        `/v1/vouchers/${encodeURIComponent(reference)}/files`,
+        {
+          method: "POST",
+          headers: { "content-type": multipart.contentType },
+          body: multipart.body,
+        },
+      );
     }
     return { reference, status: "DELIVERED", providerStatus: "open" };
   },

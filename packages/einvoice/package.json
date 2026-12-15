@@ -8,7 +8,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./codes": "./src/codes.ts"
+    "./codes": "./src/codes.ts",
+    "./testing": "./src/scenarios.testing.ts"
   },
   "scripts": {
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",

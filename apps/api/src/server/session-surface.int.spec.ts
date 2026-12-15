@@ -51,6 +51,7 @@ const PUBLIC_ROUTES = new Set([
   "GET /api/integrations/conta-azul/oauth/callback",
   "GET /api/organization-media/logo/:key",
   "POST /api/webhooks/resend",
+  "POST /api/einvoice-delivery/webhooks/:publicId/:token",
   "GET /api/public/oot-ack/:token",
   "POST /api/public/oot-ack/:token",
   "POST /api/public/service-order-access/redeem-code",
