@@ -50,6 +50,7 @@ const ALLOWED: Record<string, readonly Role[]> = {
   submit_local_execution: FIELD,
   create_local_service_order_intake: ["owner", "admin", "operator", "member"],
   create_local_attachment: FIELD,
+  record_local_mark_entries: ROLES,
 };
 
 async function seedWorld(role: Role) {
@@ -93,6 +94,7 @@ const ENTITY_TYPES: Record<string, string> = {
   submit_local_execution: "calibration_job",
   create_local_service_order_intake: "service_order",
   create_local_attachment: "attachment",
+  record_local_mark_entries: "mark_entry",
 };
 
 function payloadFor(world: World, operation: string): Record<string, unknown> {
