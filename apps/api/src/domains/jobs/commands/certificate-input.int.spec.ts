@@ -885,6 +885,48 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
     });
   });
 
+  it("freezes the lab's signing profile, and for an ESIGN lab who signed, when and the intent shown", async () => {
+    const fixture = await seedFixture();
+    const brazilian = await seedReviewJob(fixture);
+    expect((await approve(brazilian)).status).toBe(200);
+    const [icp] = await frozenRows(brazilian);
+    expect(field(icp?.input, "signing")).toEqual({ profile: "icp_brasil" });
+
+    await db
+      .update(organization)
+      .set({ country: "US" })
+      .where(eq(organization.id, ORG));
+    const american = await seedReviewJob(fixture);
+    expect((await approve(american)).status).toBe(200);
+    const [esign] = await frozenRows(american);
+    const signing = field(esign?.input, "signing");
+    expect(signing).toMatchObject({
+      profile: "esign_simple",
+      electronicSignature: {
+        signerUserId: CHECKER,
+        intent: "approve_and_sign_v1",
+      },
+    });
+    expect(field(field(signing, "electronicSignature"), "signerName")).toEqual(
+      expect.any(String),
+    );
+
+    await db
+      .update(organization)
+      .set({ country: "DE", signingProfile: "eu_qualified_seal" })
+      .where(eq(organization.id, ORG));
+    const german = await seedReviewJob(fixture);
+    expect((await approve(german)).status).toBe(200);
+    const [seal] = await frozenRows(german);
+    expect(field(seal?.input, "signing")).toEqual({
+      profile: "eu_qualified_seal",
+    });
+    const [stillEsign] = await frozenRows(american);
+    expect(field(stillEsign?.input, "signing")).toMatchObject({
+      profile: "esign_simple",
+    });
+  });
+
   it("every new input is frozen under the layout that carries these rules", async () => {
     const fixture = await seedFixture();
     const jobId = await seedReviewJob(fixture);
