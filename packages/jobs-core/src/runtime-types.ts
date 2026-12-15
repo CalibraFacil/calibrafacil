@@ -25,6 +25,7 @@ export interface Env {
   SIGNING_TSA_AUTH?: string;
   SIGNING_TSA_ICP_CONFORMANT?: string;
   SIGNING_TSA_TIMEOUT_MS?: string;
+  SIGNING_TRUST_STORE_FILE?: string;
   INTEGRATIONS_MASTER_KEY?: string;
   PUBLIC_API_MASTER_KEY?: string;
   RESEND_API_KEY?: string;

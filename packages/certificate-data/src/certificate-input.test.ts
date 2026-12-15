@@ -14,6 +14,9 @@ import {
   renderedLayoutVersionFor,
   imageDataUrl,
   isCertificateInput,
+  ESIGN_INTENT_STATEMENT,
+  freezeSigning,
+  frozenSigningOf,
   type CertificateJobSource,
 } from "./index";
 
@@ -530,5 +533,63 @@ describe("the country and identifiers in the frozen input", () => {
     expect(certificateInputSha256(stored)).toBe(
       certificateInputSha256(frozen()),
     );
+  });
+});
+
+describe("frozen signing profile", () => {
+  it("freezes the profile alone for a cryptographic or named-release profile", () => {
+    for (const profile of [
+      "icp_brasil",
+      "eu_qualified_seal",
+      "pades_advanced",
+      "named_release",
+    ] as const) {
+      expect(
+        freezeSigning({
+          profile,
+          approvedBy: "user-1",
+          approverName: "Ana",
+          approvedAt: "2026-12-14T10:00:00.000Z",
+        }),
+      ).toEqual({ profile });
+    }
+  });
+
+  it("freezes the ESIGN record: who signed, when, and the intent shown at approval", () => {
+    expect(
+      freezeSigning({
+        profile: "esign_simple",
+        approvedBy: "user-1",
+        approverName: "Jane Doe",
+        approvedAt: new Date("2026-12-14T10:00:00.000Z"),
+      }),
+    ).toEqual({
+      profile: "esign_simple",
+      electronicSignature: {
+        signerUserId: "user-1",
+        signerName: "Jane Doe",
+        signedAt: "2026-12-14T10:00:00.000Z",
+        intent: ESIGN_INTENT_STATEMENT,
+      },
+    });
+  });
+
+  it("refuses an ESIGN record without the approving person", () => {
+    expect(() =>
+      freezeSigning({
+        profile: "esign_simple",
+        approvedBy: null,
+        approverName: null,
+        approvedAt: "2026-12-14T10:00:00.000Z",
+      }),
+    ).toThrow(/approving person/);
+  });
+
+  it("reads the frozen profile back and rejects an unknown one", () => {
+    expect(frozenSigningOf({ signing: { profile: "named_release" } })).toEqual({
+      profile: "named_release",
+    });
+    expect(frozenSigningOf({ signing: { profile: "qes_cloud" } })).toBeNull();
+    expect(frozenSigningOf({})).toBeNull();
   });
 });

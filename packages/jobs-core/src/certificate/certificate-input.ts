@@ -4,6 +4,7 @@ import {
   certificateInputSha256,
   freezeIdentifiers,
   freezeSignatory,
+  freezeSigning,
   imageDataUrl,
   pickSignatoryRecord,
   postalAddressOf,
@@ -11,12 +12,14 @@ import {
   type CertificateInput,
   type CertificateJobSource,
   type FrozenIdentifier,
+  type FrozenSigning,
 } from "@calibra-facil/certificate-data";
 import { resolveCertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { resolvePaperSize } from "@calibra-facil/shared/country";
+import { resolveSigningProfile } from "@calibra-facil/shared/signing-profile";
 import {
   applicableAccreditations,
   freezeAccreditation,
@@ -346,6 +349,7 @@ async function loadCertificateJobSource(
   source: CertificateJobSource;
   language: CertificateLanguage;
   paper: ReturnType<typeof resolvePaperSize>;
+  signing: FrozenSigning;
 }> {
   const organizationId = job.organizationId;
 
@@ -662,6 +666,15 @@ async function loadCertificateJobSource(
     source,
     language,
     paper: resolvePaperSize({ paperSize: lab.paperSize, country: lab.country }),
+    signing: freezeSigning({
+      profile: resolveSigningProfile({
+        country: lab.country,
+        signingProfile: lab.signingProfile,
+      }),
+      approvedBy: job.approvedBy,
+      approverName: approver?.name ?? null,
+      approvedAt: job.approvedAt,
+    }),
   };
 }
 
@@ -674,7 +687,7 @@ export async function freezeCertificateInput(
     matchedScopeLineIds?: readonly number[] | null;
   } = {},
 ): Promise<{ sha256: string; input: CertificateInput }> {
-  const { source, language, paper } = await loadCertificateJobSource(
+  const { source, language, paper, signing } = await loadCertificateJobSource(
     tx,
     job,
     images,
@@ -691,7 +704,7 @@ export async function freezeCertificateInput(
             : {}),
         }
       : null,
-    { language, paper },
+    { language, paper, signing },
   );
   const sha256 = certificateInputSha256(input);
 

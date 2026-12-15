@@ -12,15 +12,25 @@ import {
 } from "@calibra-facil/schemas/job-transitions";
 import {
   signAndTimestampPdf,
+  signPades,
   verifyPdf,
-  getIcpBrasilTrustAnchors,
   openSigningCredential,
   signingKeyringFromEnv,
+  trustAnchorsFor,
+  createHttpTimestampTransport,
+  createLiveRevocationSource,
+  checkTimestampAuthorityUrl,
   type StoredSigningCredential,
   type SignatureMetadata,
   type VerifyPdfResult,
   createCrlFetcher,
 } from "@calibra-facil/signing";
+import type { FrozenSigning } from "@calibra-facil/certificate-data";
+import {
+  resolveSigningProfile,
+  SIGNING_PROFILE_TRAITS,
+  type SigningProfile,
+} from "@calibra-facil/shared/signing-profile";
 import { resolveTsaConfig } from "./tsa-config.js";
 import { resolveSigningPolicy, SigningPolicyError } from "./signing-policy.js";
 import { notify } from "@calibra-facil/notifications";
@@ -154,10 +164,33 @@ async function fetchSigningCertificateHistory(
   };
 }
 
+async function fetchLabSigning(
+  client: Client,
+  organizationId: string,
+): Promise<{ profile: SigningProfile; tsaUrl: string | null }> {
+  const result = await client.query<{
+    country: string | null;
+    signing_profile: string | null;
+    signing_tsa_url: string | null;
+  }>(
+    `SELECT country, signing_profile, signing_tsa_url FROM organization WHERE id = $1 LIMIT 1`,
+    [organizationId],
+  );
+  const row = result.rows[0];
+  return {
+    profile: resolveSigningProfile({
+      country: row?.country ?? null,
+      signingProfile: row?.signing_profile ?? null,
+    }),
+    tsaUrl: row?.signing_tsa_url?.trim() || null,
+  };
+}
+
 async function fetchSigningCertificate(
   client: Client,
   organizationId: string,
   unitId: number,
+  profile: SigningProfile,
 ): Promise<SigningCertificateData | null> {
   const result = await client.query(
     `
@@ -170,9 +203,10 @@ async function fetchSigningCertificate(
           AND is_active = true
           AND is_default = true
           AND valid_until > NOW()
+          AND (signing_profile = $3 OR (signing_profile IS NULL AND $3 = 'icp_brasil'))
         LIMIT 1
         `,
-    [organizationId, unitId],
+    [organizationId, unitId, profile],
   );
 
   if (result.rows.length === 0) return null;
@@ -523,12 +557,46 @@ export async function notifyCertificateIssued(jobId: number): Promise<void> {
   }
 }
 
+export const NAMED_RELEASE_UNSIGNED_REASON =
+  "Liberação nominal sem assinatura digital: o certificado nomeia a pessoa que o liberou e a sua função (perfil de assinatura do laboratório)";
+
+export function electronicSignatureUnsignedReason(
+  signing: FrozenSigning | null | undefined,
+): string {
+  const record = signing?.electronicSignature;
+  return record
+    ? `Assinatura eletrônica (ESIGN) registrada na aprovação por ${record.signerName} em ${record.signedAt}`
+    : "Assinatura eletrônica (ESIGN) registrada na aprovação";
+}
+
+function timestampAuthorityFor(
+  env: Env,
+  labTsaUrl: string | null,
+): { url: string; headers?: Record<string, string> } | null {
+  if (labTsaUrl) {
+    const check = checkTimestampAuthorityUrl(labTsaUrl);
+    if (!check.ok) {
+      throw new SigningPolicyError(
+        `A autoridade de carimbo do tempo configurada no laboratório não é aceita: ${check.reason}`,
+      );
+    }
+    return { url: labTsaUrl };
+  }
+  const server = resolveTsaConfig(env);
+  if (!server) return null;
+  return {
+    url: server.tsaUrl,
+    ...(server.headers ? { headers: server.headers } : {}),
+  };
+}
+
 export async function signPdfWithUnitCertificate(
   env: Env,
   jobId: number,
   organizationId: string | null | undefined,
   unitId: number | null | undefined,
   pdfBuffer: Buffer,
+  options: { signing?: FrozenSigning | null } = {},
 ): Promise<{
   pdfBuffer: Buffer;
   signatureMetadata?: SignatureMetadata;
@@ -543,6 +611,27 @@ export async function signPdfWithUnitCertificate(
     log.warn(`[JOB ${jobId}] Missing unit_id for signing`);
   }
 
+  const labSigning = organizationId
+    ? await withOrgDbClient(env, organizationId, (client) =>
+        fetchLabSigning(client, organizationId),
+      )
+    : null;
+  const profile: SigningProfile =
+    options.signing?.profile ?? labSigning?.profile ?? "icp_brasil";
+  if (profile === "named_release") {
+    log.warn(
+      `[JOB ${jobId}] Named release: emitting without a digital signature`,
+    );
+    return { pdfBuffer, unsignedByPolicy: NAMED_RELEASE_UNSIGNED_REASON };
+  }
+  if (profile === "esign_simple") {
+    log.warn(`[JOB ${jobId}] ESIGN record: emitting without a PAdES signature`);
+    return {
+      pdfBuffer,
+      unsignedByPolicy: electronicSignatureUnsignedReason(options.signing),
+    };
+  }
+
   const { requireSignature, unsignedIssuanceReason } =
     organizationId && unitId
       ? await withOrgDbClient(env, organizationId, (client) =>
@@ -553,7 +642,7 @@ export async function signPdfWithUnitCertificate(
   const signingCert =
     env.SIGNING_MASTER_KEY && organizationId && unitId
       ? await withOrgDbClient(env, organizationId, (client) =>
-          fetchSigningCertificate(client, organizationId, unitId),
+          fetchSigningCertificate(client, organizationId, unitId, profile),
         )
       : null;
 
@@ -571,6 +660,7 @@ export async function signPdfWithUnitCertificate(
     ...(history.lapse ? { lapse: history.lapse } : {}),
     unsignedIssuanceReason,
     requireSignature,
+    profile,
   });
   if (policy.action === "FAIL") {
     if (policy.code === "SIGNING_CERTIFICATE_LAPSED") {
@@ -618,14 +708,40 @@ export async function signPdfWithUnitCertificate(
       },
       keyring,
     );
-    const result = await signAndTimestampPdf(pdfBuffer, {
-      p12Buffer,
-      password,
-      reason: "Certificado de Calibracao - CalibraFacil",
-      location: "Brasil",
-      enableLtv: false,
-      timestamp: resolveTsaConfig(env),
-    });
+    const traits = SIGNING_PROFILE_TRAITS[profile];
+    let result: { signedPdf: Uint8Array; metadata: SignatureMetadata };
+    if (profile === "icp_brasil") {
+      result = await signAndTimestampPdf(pdfBuffer, {
+        p12Buffer,
+        password,
+        reason: "Certificado de Calibracao - CalibraFacil",
+        location: "Brasil",
+        enableLtv: false,
+        timestamp: resolveTsaConfig(env),
+      });
+    } else {
+      const authority = timestampAuthorityFor(env, labSigning?.tsaUrl ?? null);
+      if (!authority) {
+        throw new SigningPolicyError(
+          "O perfil de assinatura do laboratório exige carimbo do tempo: configure a autoridade de carimbo do tempo (TSA) em Configurações > Assinatura",
+        );
+      }
+      result = await signPades(pdfBuffer, {
+        p12Buffer,
+        password,
+        profile,
+        level: traits.level === "B-LT" ? "B-LT" : "B-T",
+        timestamp: authority,
+        timestampTransport: createHttpTimestampTransport(),
+        ...(traits.level === "B-LT"
+          ? {
+              revocation: createLiveRevocationSource(),
+              knownIssuers: trustAnchorsFor("eu_trusted_list", env),
+            }
+          : {}),
+        reason: "Calibration certificate",
+      });
+    }
 
     console.log(
       `[JOB ${jobId}] signPdf: ${Math.round(performance.now() - signStart)}ms (signed by ${signingCert.subjectCn})`,
@@ -635,7 +751,10 @@ export async function signPdfWithUnitCertificate(
     try {
       const verdict = await verifyPdf(result.signedPdf, {
         expectedSha256: result.metadata.pdfHash,
-        trustAnchors: getIcpBrasilTrustAnchors(),
+        trustAnchors: trustAnchorsFor(
+          traits.trustFramework ?? "icp_brasil",
+          env,
+        ),
         fetchCrl: createCrlFetcher(),
         checkDate: new Date(result.metadata.signedAt),
       });

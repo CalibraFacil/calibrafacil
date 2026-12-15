@@ -11,6 +11,10 @@ import {
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { isPaperSize, type PaperSize } from "@calibra-facil/shared/paper-size";
 import {
+  isSigningProfile,
+  type SigningProfile,
+} from "@calibra-facil/shared/signing-profile";
+import {
   evaluateTraceability,
   type FrozenAccreditation,
   type FrozenCalibratingBody,
@@ -131,6 +135,70 @@ export type FrozenScopeEvaluation = {
   pointsTotal?: number | null;
 };
 
+export const ESIGN_INTENT_STATEMENT = "approve_and_sign_v1";
+
+export type FrozenElectronicSignature = {
+  signerUserId: string;
+  signerName: string;
+  signedAt: string;
+  intent: typeof ESIGN_INTENT_STATEMENT;
+};
+
+export type FrozenSigning = {
+  profile: SigningProfile;
+  electronicSignature?: FrozenElectronicSignature;
+};
+
+function isFrozenElectronicSignature(
+  value: unknown,
+): value is FrozenElectronicSignature {
+  return (
+    isRecord(value) &&
+    typeof value.signerUserId === "string" &&
+    typeof value.signerName === "string" &&
+    typeof value.signedAt === "string" &&
+    value.intent === ESIGN_INTENT_STATEMENT
+  );
+}
+
+export function isFrozenSigning(value: unknown): value is FrozenSigning {
+  return (
+    isRecord(value) &&
+    isSigningProfile(value.profile) &&
+    (value.electronicSignature === undefined ||
+      isFrozenElectronicSignature(value.electronicSignature))
+  );
+}
+
+export function frozenSigningOf(input: unknown): FrozenSigning | null {
+  if (!isRecord(input)) return null;
+  return isFrozenSigning(input.signing) ? input.signing : null;
+}
+
+export function freezeSigning(params: {
+  profile: SigningProfile;
+  approvedBy: string | null;
+  approverName: string | null;
+  approvedAt: Date | string | null;
+}): FrozenSigning {
+  if (params.profile !== "esign_simple") return { profile: params.profile };
+  const signedAt = toInstant(params.approvedAt);
+  if (!params.approvedBy || !params.approverName || !signedAt) {
+    throw new Error(
+      "An ESIGN electronic signature needs the approving person and the approval instant",
+    );
+  }
+  return {
+    profile: params.profile,
+    electronicSignature: {
+      signerUserId: params.approvedBy,
+      signerName: params.approverName,
+      signedAt: signedAt.toISOString(),
+      intent: ESIGN_INTENT_STATEMENT,
+    },
+  };
+}
+
 export type CertificateInput = {
   schemaVersion: typeof CERTIFICATE_INPUT_SCHEMA_VERSION;
   layout: { key: string; version: string };
@@ -138,6 +206,7 @@ export type CertificateInput = {
   verificationUrl: string;
   language?: CertificateLanguage;
   paper?: PaperSize;
+  signing?: FrozenSigning;
   seal: {
     accredited: boolean;
     evaluatedAt: string;
@@ -348,6 +417,7 @@ export function buildCertificateInput(
   options: {
     language?: CertificateLanguage;
     paper?: PaperSize;
+    signing?: FrozenSigning;
   } = {},
 ): CertificateInput {
   const approvedAt = toInstant(job.approvedAt);
@@ -381,6 +451,7 @@ export function buildCertificateInput(
     verificationUrl: certificateVerificationUrl(job.verificationToken),
     ...(options.language ? { language: options.language } : {}),
     ...(options.paper ? { paper: options.paper } : {}),
+    ...(options.signing ? { signing: options.signing } : {}),
     seal: {
       accredited: seal.accredited,
       evaluatedAt: approvedAt.toISOString(),
@@ -411,6 +482,7 @@ export function isCertificateInput(value: unknown): value is CertificateInput {
       (isCertificateLanguage(value.language) &&
         certificateLanguageAllowedIn(value.language, layout.version))) &&
     (value.paper === undefined || isPaperSize(value.paper)) &&
+    (value.signing === undefined || isFrozenSigning(value.signing)) &&
     typeof value.verificationUrl === "string" &&
     isRecord(seal) &&
     typeof seal.accredited === "boolean" &&
