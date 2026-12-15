@@ -416,6 +416,10 @@ msgid "CNPJ inválido"
 msgstr "Invalid CNPJ"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Cobrança em duplicidade"
+msgstr "Billed twice"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Código deve ter no máximo 64 caracteres"
 msgstr "The code must have at most 64 characters"
 
@@ -470,6 +474,10 @@ msgstr "Commercial"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
 msgstr "Length"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concessão comercial"
+msgstr "Commercial concession"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Concluída"
@@ -542,6 +550,10 @@ msgstr "Converted"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Convite não encontrado ou expirado."
 msgstr "Invitation not found or expired."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção de preço"
+msgstr "Price correction"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Correção tomada deve ter pelo menos 10 caracteres"
@@ -812,6 +824,11 @@ msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "Invalid email or password. Check your details and try again."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "credit note status"
+msgid "Emitida"
+msgstr "Issued"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
 msgstr "Issued"
 
@@ -890,6 +907,10 @@ msgstr "Could not add the instrument to the visit"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao ajustar estoque do material"
 msgstr "Could not adjust the material stock"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular a nota de crédito"
+msgstr "Error voiding the credit note"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao anular documento"
@@ -1024,6 +1045,10 @@ msgid "Erro ao carregar a moeda do laboratório"
 msgstr "Could not load the laboratory currency"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a nota de crédito"
+msgstr "Error loading the credit note"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Could not load finance access"
 
@@ -1042,6 +1067,10 @@ msgstr "Could not load the tax settings"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Could not load the document's NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as notas de crédito"
+msgstr "Error loading the credit notes"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1086,6 +1115,10 @@ msgstr "Could not load the SO"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os códigos fiscais dos serviços"
 msgstr "Could not load the services' tax codes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os créditos do documento"
+msgstr "Error loading the document's credits"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS elegíveis"
@@ -1146,6 +1179,10 @@ msgstr "Could not confirm the visit"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao converter"
 msgstr "Could not convert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar a nota de crédito"
+msgstr "Error creating the credit note"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao criar CAPA"
@@ -1252,6 +1289,10 @@ msgid "Erro ao desvincular cliente do grupo"
 msgstr "Could not remove the customer from the group"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir a nota de crédito"
+msgstr "Error issuing the credit note"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir documento"
 msgstr "Could not issue the document"
 
@@ -1308,6 +1349,10 @@ msgid "Erro ao gerar a fatura eletrônica"
 msgstr "Error generating the e-invoice"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a nota de crédito eletrônica"
+msgstr "Error generating the electronic credit note"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Could not generate the receipt"
 
@@ -1322,6 +1367,10 @@ msgstr "Could not generate the label"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o DANFSe"
 msgstr "Could not generate the DANFSe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF da nota de crédito"
+msgstr "Error generating the credit note PDF"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o PDF do documento"
@@ -1546,6 +1595,10 @@ msgstr "Could not check whether the NFS-e can be issued"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a fatura eletrônica"
 msgstr "Error checking the e-invoice"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a nota de crédito eletrônica"
+msgstr "Error checking the electronic credit note"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -3484,6 +3537,10 @@ msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "A warranty SO must reference the original SO"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Outro motivo"
+msgstr "Other reason"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Outros"
 msgstr "Other"
 
@@ -3832,6 +3889,10 @@ msgid "serviceId deve ser inteiro positivo"
 msgstr "serviceId must be a positive integer"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço cancelado pelo cliente"
+msgstr "Service cancelled by the customer"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Servico e obrigatorio"
 msgstr "Service is required"
 
@@ -3842,6 +3903,10 @@ msgstr "Service is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço não prestado"
 msgstr "Service not rendered"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não realizado"
+msgstr "Service not performed"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço sem preço ou mapeamento"

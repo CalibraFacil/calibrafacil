@@ -416,6 +416,10 @@ msgid "CNPJ inválido"
 msgstr "Nieprawidłowy CNPJ"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Cobrança em duplicidade"
+msgstr "Podwójne obciążenie"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Código deve ter no máximo 64 caracteres"
 msgstr "Kod może mieć najwyżej 64 znaki"
 
@@ -470,6 +474,10 @@ msgstr "Handlowe"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
 msgstr "Długość"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concessão comercial"
+msgstr "Rabat handlowy"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Concluída"
@@ -542,6 +550,10 @@ msgstr "Przekształcone"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Convite não encontrado ou expirado."
 msgstr "Nie znaleziono zaproszenia lub wygasło."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção de preço"
+msgstr "Korekta ceny"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Correção tomada deve ter pelo menos 10 caracteres"
@@ -812,6 +824,11 @@ msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "Nieprawidłowy adres e-mail lub hasło. Sprawdź dane i spróbuj ponownie."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "credit note status"
+msgid "Emitida"
+msgstr "Wystawiona"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
 msgstr "Wystawione"
 
@@ -890,6 +907,10 @@ msgstr "Nie udało się dodać przyrządu do wizyty"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao ajustar estoque do material"
 msgstr "Nie udało się skorygować stanu magazynowego materiału"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular a nota de crédito"
+msgstr "Błąd podczas unieważniania faktury korygującej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao anular documento"
@@ -1024,6 +1045,10 @@ msgid "Erro ao carregar a moeda do laboratório"
 msgstr "Nie udało się wczytać waluty laboratorium"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a nota de crédito"
+msgstr "Błąd podczas wczytywania faktury korygującej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Nie udało się wczytać dostępu do finansów"
 
@@ -1042,6 +1067,10 @@ msgstr "Nie udało się wczytać ustawień podatków"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Nie udało się wczytać NFS-e dokumentu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as notas de crédito"
+msgstr "Błąd podczas wczytywania faktur korygujących"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1086,6 +1115,10 @@ msgstr "Nie udało się wczytać ZL"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os códigos fiscais dos serviços"
 msgstr "Nie udało się wczytać kodów podatkowych usług"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os créditos do documento"
+msgstr "Błąd podczas wczytywania korekt dokumentu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS elegíveis"
@@ -1146,6 +1179,10 @@ msgstr "Nie udało się potwierdzić wizyty"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao converter"
 msgstr "Nie udało się przekształcić"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar a nota de crédito"
+msgstr "Błąd podczas tworzenia faktury korygującej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao criar CAPA"
@@ -1252,6 +1289,10 @@ msgid "Erro ao desvincular cliente do grupo"
 msgstr "Nie udało się usunąć klienta z grupy"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir a nota de crédito"
+msgstr "Błąd podczas wystawiania faktury korygującej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir documento"
 msgstr "Nie udało się wystawić dokumentu"
 
@@ -1308,6 +1349,10 @@ msgid "Erro ao gerar a fatura eletrônica"
 msgstr "Błąd podczas tworzenia faktury elektronicznej"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a nota de crédito eletrônica"
+msgstr "Błąd podczas generowania elektronicznej faktury korygującej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Nie udało się wygenerować potwierdzenia"
 
@@ -1322,6 +1367,10 @@ msgstr "Nie udało się wygenerować etykiety"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o DANFSe"
 msgstr "Nie udało się wygenerować DANFSe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF da nota de crédito"
+msgstr "Błąd podczas generowania PDF faktury korygującej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o PDF do documento"
@@ -1546,6 +1595,10 @@ msgstr "Nie udało się sprawdzić wystawienia NFS-e"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a fatura eletrônica"
 msgstr "Błąd podczas sprawdzania faktury elektronicznej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a nota de crédito eletrônica"
+msgstr "Błąd podczas sprawdzania elektronicznej faktury korygującej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -3484,6 +3537,10 @@ msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "ZL gwarancyjne musi odwoływać się do ZL źródłowego"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Outro motivo"
+msgstr "Inny powód"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Outros"
 msgstr "Inne"
 
@@ -3832,6 +3889,10 @@ msgid "serviceId deve ser inteiro positivo"
 msgstr "serviceId musi być dodatnią liczbą całkowitą"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço cancelado pelo cliente"
+msgstr "Usługa anulowana przez klienta"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Servico e obrigatorio"
 msgstr "Usługa jest wymagana"
 
@@ -3841,6 +3902,10 @@ msgstr "Usługa jest wymagana"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço não prestado"
+msgstr "Usługa niewykonana"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não realizado"
 msgstr "Usługa niewykonana"
 
 #: packages/i18n/src/ui-text.generated.ts

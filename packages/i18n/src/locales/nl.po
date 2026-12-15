@@ -416,6 +416,10 @@ msgid "CNPJ inválido"
 msgstr "Ongeldig CNPJ"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Cobrança em duplicidade"
+msgstr "Dubbel gefactureerd"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Código deve ter no máximo 64 caracteres"
 msgstr "Code mag maximaal 64 tekens bevatten"
 
@@ -470,6 +474,10 @@ msgstr "Commercieel"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
 msgstr "Lengte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concessão comercial"
+msgstr "Commerciële tegemoetkoming"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Concluída"
@@ -542,6 +550,10 @@ msgstr "Omgezet"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Convite não encontrado ou expirado."
 msgstr "Uitnodiging niet gevonden of verlopen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção de preço"
+msgstr "Prijscorrectie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Correção tomada deve ter pelo menos 10 caracteres"
@@ -812,6 +824,11 @@ msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "Ongeldig e-mailadres of wachtwoord. Controleer de gegevens en probeer het opnieuw."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "credit note status"
+msgid "Emitida"
+msgstr "Uitgegeven"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
 msgstr "Uitgegeven"
 
@@ -890,6 +907,10 @@ msgstr "Fout bij het toevoegen van het meetinstrument aan het bezoek"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao ajustar estoque do material"
 msgstr "Fout bij het aanpassen van de voorraad van het materiaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular a nota de crédito"
+msgstr "Fout bij het ongeldig verklaren van de creditnota"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao anular documento"
@@ -1024,6 +1045,10 @@ msgid "Erro ao carregar a moeda do laboratório"
 msgstr "Fout bij het laden van de valuta van het laboratorium"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a nota de crédito"
+msgstr "Fout bij het laden van de creditnota"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Fout bij het laden van de financiële toegang"
 
@@ -1042,6 +1067,10 @@ msgstr "Fout bij het laden van de belastinginstellingen"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Fout bij het laden van de NFS-e’s van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as notas de crédito"
+msgstr "Fout bij het laden van de creditnota’s"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1086,6 +1115,10 @@ msgstr "Fout bij het laden van de WO"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os códigos fiscais dos serviços"
 msgstr "Fout bij het laden van de fiscale codes van de diensten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os créditos do documento"
+msgstr "Fout bij het laden van de crediteringen van het document"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS elegíveis"
@@ -1146,6 +1179,10 @@ msgstr "Fout bij het bevestigen van het bezoek"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao converter"
 msgstr "Fout bij het omzetten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar a nota de crédito"
+msgstr "Fout bij het aanmaken van de creditnota"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao criar CAPA"
@@ -1252,6 +1289,10 @@ msgid "Erro ao desvincular cliente do grupo"
 msgstr "Fout bij het loskoppelen van de klant van de groep"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir a nota de crédito"
+msgstr "Fout bij het uitgeven van de creditnota"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir documento"
 msgstr "Fout bij het uitgeven van het document"
 
@@ -1308,6 +1349,10 @@ msgid "Erro ao gerar a fatura eletrônica"
 msgstr "Fout bij het maken van de e-factuur"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a nota de crédito eletrônica"
+msgstr "Fout bij het maken van de elektronische creditnota"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Fout bij het genereren van het bewijs"
 
@@ -1322,6 +1367,10 @@ msgstr "Fout bij het genereren van het etiket"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o DANFSe"
 msgstr "Fout bij het genereren van de DANFSe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF da nota de crédito"
+msgstr "Fout bij het maken van de pdf van de creditnota"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o PDF do documento"
@@ -1546,6 +1595,10 @@ msgstr "Fout bij het controleren van de uitgifte van de NFS-e"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a fatura eletrônica"
 msgstr "Fout bij het controleren van de e-factuur"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a nota de crédito eletrônica"
+msgstr "Fout bij het controleren van de elektronische creditnota"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -3484,6 +3537,10 @@ msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "Een garantie-WO moet naar de oorspronkelijke WO verwijzen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Outro motivo"
+msgstr "Andere reden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Outros"
 msgstr "Overig"
 
@@ -3832,6 +3889,10 @@ msgid "serviceId deve ser inteiro positivo"
 msgstr "serviceId moet een positief geheel getal zijn"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço cancelado pelo cliente"
+msgstr "Dienst geannuleerd door de klant"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Servico e obrigatorio"
 msgstr "Dienst is verplicht"
 
@@ -3842,6 +3903,10 @@ msgstr "Dienst is verplicht"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço não prestado"
 msgstr "Dienst niet verleend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não realizado"
+msgstr "Dienst niet uitgevoerd"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço sem preço ou mapeamento"
