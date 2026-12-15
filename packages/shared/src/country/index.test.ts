@@ -115,7 +115,7 @@ describe("COUNTRY_PROFILES", () => {
     }
   });
 
-  it("uses today's UI locales and never fr-CA for France", () => {
+  it("uses today's UI locales: fr-FR for France, de for Germany and Austria", () => {
     const locales = Object.fromEntries(
       SUPPORTED_COUNTRIES.map((country) => [
         country,
@@ -127,12 +127,12 @@ describe("COUNTRY_PROFILES", () => {
       MX: "es",
       CA: "en",
       US: "en",
-      FR: null,
+      FR: "fr-FR",
       GB: "en",
-      DE: null,
+      DE: "de",
       ES: "es",
       BE: null,
-      AT: null,
+      AT: "de",
       NL: null,
       IT: null,
       PT: null,

@@ -1,16 +1,27 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { findClauseCitation } from "@calibra-facil/shared/clause-citations";
+import { LOCALES, SOURCE_LOCALE } from "../src/locales";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 
-export const SOURCE_CATALOGS = [
-  "packages/i18n/src/locales/pt-BR.po",
-  "packages/ui/src/locales/pt-BR.po",
-  "apps/web/src/locales/pt-BR.po",
-  "apps/portal/src/locales/pt-BR.po",
-  "apps/site/src/locales/pt-BR.po",
+const CATALOG_DIRS = [
+  "packages/i18n/src/locales",
+  "packages/ui/src/locales",
+  "apps/web/src/locales",
+  "apps/portal/src/locales",
+  "apps/site/src/locales",
 ];
+
+export const SOURCE_CATALOGS = CATALOG_DIRS.map(
+  (dir) => `${dir}/${SOURCE_LOCALE}.po`,
+);
+
+export const TRANSLATED_CATALOGS = CATALOG_DIRS.flatMap((dir) =>
+  LOCALES.filter((locale) => locale !== SOURCE_LOCALE).map(
+    (locale) => `${dir}/${locale}.po`,
+  ),
+);
 
 const EMAIL_TEMPLATES = "packages/email/emails";
 
@@ -18,7 +29,7 @@ const REFERENCE_REGISTRY_FILES = new Set([
   "packages/shared/src/standard-references.ts",
 ]);
 
-type SourceMessage = { id: string; files: string[] };
+type SourceMessage = { id: string; files: string[]; translation: string };
 
 function unquote(line: string): string {
   const value: unknown = JSON.parse(line.trim());
@@ -29,7 +40,8 @@ function readSourceMessages(file: string): SourceMessage[] {
   const messages: SourceMessage[] = [];
   for (const block of readFileSync(file, "utf8").split(/\n\s*\n/)) {
     let id: string | null = null;
-    let inId = false;
+    let translation = "";
+    let field: "id" | "str" | null = null;
     const files: string[] = [];
     for (const line of block.split("\n")) {
       if (line.startsWith("#: ")) {
@@ -41,14 +53,19 @@ function readSourceMessages(file: string): SourceMessage[] {
         );
       } else if (line.startsWith("msgid ")) {
         id = unquote(line.slice(6));
-        inId = true;
-      } else if (line.startsWith('"') && inId) {
+        field = "id";
+      } else if (line.startsWith("msgstr ")) {
+        translation = unquote(line.slice(7));
+        field = "str";
+      } else if (line.startsWith('"') && field === "id") {
         id = `${id ?? ""}${unquote(line)}`;
+      } else if (line.startsWith('"') && field === "str") {
+        translation = `${translation}${unquote(line)}`;
       } else {
-        inId = false;
+        field = null;
       }
     }
-    if (id) messages.push({ id, files });
+    if (id) messages.push({ id, files, translation });
   }
   return messages;
 }
@@ -66,6 +83,15 @@ export function catalogCitations(catalog: string): string[] {
     .flatMap(({ id }) => {
       const citation = findClauseCitation(id);
       return citation ? [`${catalog}: “${citation}” in “${id}”`] : [];
+    });
+}
+
+export function translatedCatalogCitations(catalog: string): string[] {
+  return readSourceMessages(path.join(ROOT, catalog))
+    .filter((message) => !isRegistryMessage(message))
+    .flatMap(({ translation }) => {
+      const citation = findClauseCitation(translation);
+      return citation ? [`${catalog}: “${citation}” in “${translation}”`] : [];
     });
 }
 

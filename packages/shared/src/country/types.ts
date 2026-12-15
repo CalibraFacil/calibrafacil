@@ -214,7 +214,7 @@ export type PaperSize = "A4" | "Letter";
 export type CountryDefaults = {
   currency: string;
   timeZones: readonly string[];
-  uiLocale: "pt-BR" | "en" | "fr-CA" | "es" | null;
+  uiLocale: "pt-BR" | "en" | "fr-CA" | "es" | "de" | "fr-FR" | null;
   uiLocaleTarget: string;
   certificateLanguage: CertificateLanguage;
   paper: PaperSize;

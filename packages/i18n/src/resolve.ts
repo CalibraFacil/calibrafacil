@@ -1,4 +1,10 @@
-import { LOCALES, SOURCE_LOCALE, isLocale, type Locale } from "./locales";
+import {
+  LANGUAGE_DEFAULTS,
+  LOCALES,
+  SOURCE_LOCALE,
+  isLocale,
+  type Locale,
+} from "./locales";
 
 export type LocaleSignals = {
   stored?: string | null;
@@ -19,11 +25,8 @@ function matchLanguageTag(tag: string): Locale | null {
   if (!normalized) return null;
   const exact = LOCALES.find((locale) => locale.toLowerCase() === normalized);
   if (exact) return exact;
-  const language = normalized.split("-")[0];
-  return (
-    LOCALES.find((locale) => locale.toLowerCase().split("-")[0] === language) ??
-    null
-  );
+  const language = normalized.split("-")[0] ?? "";
+  return LANGUAGE_DEFAULTS[language] ?? null;
 }
 
 export const DEFAULT_SPANISH_FORMAT = "es-419";

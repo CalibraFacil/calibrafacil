@@ -9,6 +9,8 @@ const portalCatalogs = {
   en: () => import("../locales/en.po"),
   "fr-CA": () => import("../locales/fr-CA.po"),
   es: () => import("../locales/es.po"),
+  de: () => import("../locales/de.po"),
+  "fr-FR": () => import("../locales/fr-FR.po"),
 } satisfies Record<Locale, unknown>;
 
 export const catalogLoaders: readonly CatalogLoader[] = [

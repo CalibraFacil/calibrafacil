@@ -261,6 +261,8 @@ describe("numberConvention", () => {
     ["es-MX", "point-comma"],
     ["fr-CA", "comma-space"],
     ["fr", "comma-space"],
+    ["fr-FR", "comma-space"],
+    ["de", "comma-point"],
   ])("%s writes %s", (locale, convention) => {
     expect(numberConvention(locale)).toBe(convention);
   });
@@ -435,5 +437,23 @@ describe("formatNumberInput in fr-CA and Spanish", () => {
     expect(formatNumberInput(1234.5, "fr-CA")).toBe("1234,5");
     expect(formatNumberInput(1234.5, "es-CO")).toBe("1234,5");
     expect(formatNumberInput(1234.5, "es-MX")).toBe("1234.5");
+  });
+});
+
+describe("readNumberInput in de and fr-FR", () => {
+  it("reads German as pt-BR: points group, the comma is the decimal", () => {
+    expect(readNumberInput("12,5", { locale: "de" })).toEqual(ok(12.5));
+    expect(
+      readNumberInput("1.234,5", { locale: "de", grouping: true }),
+    ).toEqual(ok(1234.5));
+    expect(formatNumberInput(1234.5, "de")).toBe("1234,5");
+  });
+
+  it("reads French of France as fr-CA: narrow no-break spaces group", () => {
+    expect(readNumberInput("12,5", { locale: "fr-FR" })).toEqual(ok(12.5));
+    expect(
+      readNumberInput(`1${NNBSP}234,5`, { locale: "fr-FR", grouping: true }),
+    ).toEqual(ok(1234.5));
+    expect(formatNumberInput(1234.5, "fr-FR")).toBe("1234,5");
   });
 });

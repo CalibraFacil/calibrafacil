@@ -4,26 +4,26 @@ import {
   ACCREDITATION_BODIES,
   ACCREDITATION_BODY_CODES,
 } from "@calibra-facil/shared/accreditation";
-import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
+import { SITE_LOCALES, type SiteLocale } from "./i18n";
 
 import { NAMED_BODIES } from "./components/landing/lab-section";
 import { render } from "./entry-server";
 
-const BRAZIL: Record<Locale, string> = {
+const BRAZIL: Record<SiteLocale, string> = {
   "pt-BR": "No Brasil",
   en: "In Brazil",
   "fr-CA": "Au Brésil",
   es: "En Brasil",
 };
 
-const PAGES: Record<Locale, string> = {
+const PAGES: Record<SiteLocale, string> = {
   "pt-BR": await render("home", "pt-BR"),
   en: await render("home", "en"),
   "fr-CA": await render("home", "fr-CA"),
   es: await render("home", "es"),
 };
 
-function page(locale: Locale): string {
+function page(locale: SiteLocale): string {
   return PAGES[locale];
 }
 
@@ -63,7 +63,7 @@ function headings(html: string): string[] {
 
 describe("the section for labs in Brazil and abroad", () => {
   it("sits between the portal and the install close in every language", () => {
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       const html = page(locale);
       const portal = html.indexOf('<section id="portal"');
       const lab = html.indexOf('<section id="laboratorio"');
@@ -77,7 +77,7 @@ describe("the section for labs in Brazil and abroad", () => {
   it("is translated: no item reads as the pt-BR one", () => {
     const source = headings(section(page("pt-BR"), "laboratorio"));
     expect(source.length).toBeGreaterThan(0);
-    for (const locale of LOCALES.filter((other) => other !== "pt-BR")) {
+    for (const locale of SITE_LOCALES.filter((other) => other !== "pt-BR")) {
       const translated = headings(section(page(locale), "laboratorio"));
       expect(translated).toHaveLength(source.length);
       translated.forEach((heading, index) => {
@@ -90,7 +90,7 @@ describe("the section for labs in Brazil and abroad", () => {
     for (const code of NAMED_BODIES) {
       expect(ACCREDITATION_BODY_CODES).toContain(code);
     }
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       const visible = text(item(page(locale), "accreditation"));
       for (const code of NAMED_BODIES) {
         const body = ACCREDITATION_BODIES.find((entry) => entry.code === code);
@@ -100,7 +100,7 @@ describe("the section for labs in Brazil and abroad", () => {
   });
 
   it("says Brazil wherever a feature is Brazil's alone", () => {
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       const html = page(locale);
       expect(text(item(html, "erp"))).toContain(BRAZIL[locale]);
       expect(text(item(html, "nfse"))).toContain(BRAZIL[locale]);
@@ -111,26 +111,26 @@ describe("the section for labs in Brazil and abroad", () => {
   });
 
   it("says the scheduled e-mails go out at the lab's local hour", () => {
-    const localHour: Record<Locale, string> = {
+    const localHour: Record<SiteLocale, string> = {
       "pt-BR": "os e-mails agendados saem na hora local do laboratório",
       en: "scheduled e-mails go out at the lab's local hour",
       "fr-CA":
         "les courriels programmés partent à l’heure locale du laboratoire",
       es: "los correos electrónicos programados salen a la hora local del laboratorio",
     };
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       expect(text(item(page(locale), "currency"))).toContain(localHour[locale]);
     }
   });
 
   it("disclaims any tie to an accrediting body, now that it names them", () => {
-    const disclaimers: Record<Locale, string> = {
+    const disclaimers: Record<SiteLocale, string> = {
       "pt-BR": "qualquer organismo de acreditação",
       en: "any accreditation body",
       "fr-CA": "aucun organisme d’accréditation",
       es: "ningún organismo de acreditación",
     };
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       expect(text(page(locale))).toContain(disclaimers[locale]);
     }
   });
