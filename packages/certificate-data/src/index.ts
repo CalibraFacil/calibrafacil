@@ -19,6 +19,7 @@ export {
   CERTIFICATE_LAYOUT_VERSION,
   certificateAccreditationRulesFor,
   certificateContentRulesFor,
+  certificateLanguageAllowedIn,
   certificateMarkRulesFor,
   certificateTypographyFor,
   renderedLayoutVersionFor,

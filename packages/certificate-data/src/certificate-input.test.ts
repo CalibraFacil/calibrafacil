@@ -6,6 +6,7 @@ import {
   CERTIFICATE_INPUT_SCHEMA_VERSION,
   CERTIFICATE_LAYOUT_KEY,
   CERTIFICATE_LAYOUT_VERSION,
+  certificateLanguageAllowedIn,
   certificateMarkRulesFor,
   certificateInputSha256,
   certificateAccreditationRulesFor,
@@ -392,15 +393,31 @@ describe("the certificate language is frozen with the input", () => {
   it("a language this build does not know is refused, never read as pt-BR", () => {
     const input: unknown = {
       ...buildCertificateInput(job(), null, { language: "en" }),
-      language: "de",
+      language: "it",
     };
     expect(isCertificateInput(input)).toBe(false);
+  });
+
+  it("a German or French-of-France input frozen under a layout before 1.5.0 is refused as corrupt", () => {
+    for (const language of ["de", "de+en", "fr-FR", "fr-FR+en"] as const) {
+      const input = buildCertificateInput(job(), null, { language });
+      expect(isCertificateInput(JSON.parse(JSON.stringify(input)))).toBe(true);
+      const older: unknown = {
+        ...input,
+        layout: { ...input.layout, version: "1.4.0" },
+      };
+      expect(isCertificateInput(older)).toBe(false);
+    }
+    expect(certificateLanguageAllowedIn("fr-CA+en", "1.4.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("de", "1.5.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("de", "2.0.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("de", null)).toBe(false);
   });
 });
 
 describe("layout 1.2.0: the degree sign, never on a re-render of an older input", () => {
-  it("new inputs are frozen under 1.4.0", () => {
-    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.4.0");
+  it("new inputs are frozen under 1.5.0", () => {
+    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.5.0");
   });
 
   it("only inputs frozen from 1.4.0 print the marks and legends of each accreditation", () => {
@@ -431,6 +448,8 @@ describe("layout 1.2.0: the degree sign, never on a re-render of an older input"
   it("records the revision whose bytes the render produced", () => {
     const at = (frozenLayoutVersion: string | null, firstIssuance: boolean) =>
       renderedLayoutVersionFor({ frozenLayoutVersion, firstIssuance });
+    expect(at("1.5.0", true)).toBe("1.5.0");
+    expect(at("1.5.0", false)).toBe("1.5.0");
     expect(at("1.4.0", true)).toBe("1.4.0");
     expect(at("1.4.0", false)).toBe("1.4.0");
     expect(at("1.3.0", true)).toBe("1.3.0");

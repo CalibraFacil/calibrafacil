@@ -1,8 +1,8 @@
 # Certificate languages
 
 A calibration certificate can be issued in **Brazilian Portuguese (pt-BR, the default), English
-(en), Canadian French (fr-CA), Spanish (es), Mexican Spanish (es-MX) or bilingual French/English
-(fr-CA+en)**. The certificate is regulated output (ISO/IEC
+(en), Canadian French (fr-CA), Spanish (es), Mexican Spanish (es-MX), German (de), the French of
+France (fr-FR), or bilingual French/English (fr-CA+en, fr-FR+en) and German/English (de+en)**. The certificate is regulated output (ISO/IEC
 17025 §7.8): its language is decided once, frozen with the rest of the certificate input, and
 never re-decided. This page records the decisions; the code paths are named at the end.
 
@@ -47,10 +47,13 @@ set it on the jobs it creates.
   changed.
 - `render_metadata.certificateInput.language` records the language of every issued snapshot.
 
-## The bilingual certificate (fr-CA+en)
+## The bilingual certificates (fr-CA+en, fr-FR+en, de+en)
 
 Many Canadian labs issue bilingual certificates. `fr-CA+en` ("Français / English (Canada)") is a
-certificate language of its own, chosen and frozen like the others.
+certificate language of its own, chosen and frozen like the others. `de+en` ("Deutsch / English",
+the DAkkS sample certificate is bilingual) and `fr-FR+en` ("Français / English (France)") use the
+same layout, the first language on top and English under it, with the first language's number and
+date format in both.
 
 - **French first.** Quebec's Charter of the French Language wants French at least as prominent
   as any other language; French first is accepted everywhere in Canada (federal documents and the
@@ -98,6 +101,10 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
 | es       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
 | es-MX    | `1,013.3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
 | fr-CA+en | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026` |
+| de       | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026`                                |
+| fr-FR    | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026`                              |
+| de+en    | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026` / `Canoas/RS, June 26, 2026`   |
+| fr-FR+en | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026` |
 
 - **en**: decimal point; dates in ISO 8601 (the `en-CA` numeric date) so no reader takes 06/07
   for the wrong month, whatever English-speaking country they are in.
@@ -133,8 +140,8 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
 The certificate renders in the worker under Bun, with no Lingui macro transform. We use **typed
 dictionaries per language**, not Lingui's runtime:
 
-- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es}.ts`: one object per text
-  language (es-MX reads es; the bilingual certificate reads fr-CA and en),
+- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es,de,fr-FR}.ts`: one object per
+  text language (es-MX reads es; a bilingual certificate reads its two languages),
   keyed by meaning (`coverageStudentDof`, `fieldConditionOnReceipt`, …). pt-BR is the source and
   is exactly what certificates printed before languages existed.
 - A translation is typed `Record<CertificateMessageKey, string>`: a missing key does not compile.
@@ -195,35 +202,37 @@ like the rest (`runningHeaderAccreditedBody`, `accreditationMarkNumberLabel`,
 `declarationNotCoveredBody`); a bilingual certificate prints the French, then the English. The
 body's name and the number print as stored.
 
-## German and French-of-France certificates
+## German and French-of-France certificates (layout 1.5.0)
 
-The UI speaks `de` and `fr-FR`; the certificate does not yet. Adding `de`, `de+en`, `fr-FR` and
-`fr-FR+en` (the offer per country in the international spec: Germany and Austria `de`/`de+en`,
-France `fr-FR`/`fr-FR+en`) takes:
+`de`, `de+en`, `fr-FR` and `fr-FR+en` arrived with **layout 1.5.0**. A certificate frozen under an
+earlier layout cannot name them: `isCertificateInput` refuses such an input as corrupt
+(`certificateLanguageAllowedIn`). Layout 1.5.0 changes nothing else, so an input frozen under 1.4.0
+re-renders the bytes it was issued with, and a pt-BR, en, fr-CA, es, es-MX or fr-CA+en certificate
+frozen under 1.5.0 prints what 1.4.0 printed (the 1.3.0 and 1.4.0 goldens still match; only the
+version string in the frozen input differs).
 
-1. **Languages**: add them to `CERTIFICATE_LANGUAGES`, `CERTIFICATE_LANGUAGE_PARTS`,
-   `CERTIFICATE_LANGUAGE_NAMES` and `CERTIFICATE_FORMAT_LOCALES` (`de-DE`, `fr-FR`) in
-   `packages/shared/src/certificate-language.ts`, and to the zod schema in
-   `packages/schemas/src/certificate-language.ts`.
-2. **Database**: a migration that widens the three `*_certificate_language_known` CHECK
-   constraints (organization, customer, calibration_job), mirrored in
-   `packages/db/sql/schema-extras.sql`.
-3. **Text**: `messages/de.ts` and `messages/fr-FR.ts` (about 140 keys each; fr-FR can start from
-   fr-CA and change the France-specific wording), reviewed by a native metrologist against the
-   DAkkS and Cofrac terms (Kalibrierschein, erweiterte Messunsicherheit, Erweiterungsfaktor;
-   certificat d'étalonnage, incertitude élargie). `messages.spec.ts` then requires them complete.
-4. **Bilingual layout**: `de+en` and `fr-FR+en` reuse the fr-CA+en layout (French or German
-   first, English under it); a golden file per language and per bilingual pair in
-   `packages/jobs-core/src/certificate/__golden__/`.
-5. **Typography**: the French of France puts a narrow no-break space before `; ? !`, which the
-   fr-CA certificate does not (`certificateTypographyFor`), and German dates print `14.12.2026`.
-6. **Accreditation**: Cgcre's two prescribed sentences print in pt-BR with a German or French
-   translation line ("Übersetzung:", "Traduction :"), as for the other languages; the
-   accreditation-per-body work (DAkkS, Cofrac marks and their own prescribed wording) is its own
-   phase.
-7. **Screens**: the language pickers (customer, laboratory, job amendment) list them from
-   `CERTIFICATE_LANGUAGES`; country defaults (`certificateLanguage` in
-   `packages/shared/src/country/profiles.ts`) move DE/AT to `de+en` and FR to `fr-FR`.
+- **Text** (`messages/de.ts`, `messages/fr-FR.ts`): German follows the DAkkS and PTB vocabulary
+  (Kalibrierschein, Kalibriergegenstand, Auftraggeber, erweiterte Messunsicherheit,
+  Erweiterungsfaktor, Überdeckungswahrscheinlichkeit, Rückführung, Justierung, Akkreditierungsumfang)
+  and never says Eichung for the calibration: the only "Eichung" is the sentence that says a
+  Kalibrierschein does not replace one. The French of France starts from the Canadian text (the VIM
+  and GUM terms are the same) with France's typography (the apostrophe ’, a no-break space before
+  `:` and `%`), "Page 1 sur 2", "annule et remplace" and "Désignation", and the Cofrac vocabulary
+  (portée d’accréditation, "Accréditation n°").
+- **Formats**: `de` writes `de-DE` (`1.013,3`, `26.06.2026`); `fr-FR` writes `fr-FR` (`1 013,3`
+  with a narrow no-break space, `26/06/2026`).
+- **Cgcre's prescribed sentences** print in pt-BR, then "Übersetzung:" or "Traduction :" (and the
+  English one on a bilingual certificate), as in every other language.
+- **Accreditation marks**: the Cofrac scope line prints on fr-FR certificates as on fr-CA ones (the
+  body's rule names the language `fr`); DAkkS prescribes no wording of its own here, so its symbol
+  and number print with the generic label ("Akkreditierungs-Nr.").
+- **Country defaults** (`packages/shared/src/country/profiles.ts`): Germany and Austria default to
+  `de+en`, France to `fr-FR`.
+- **Golden files**: `__golden__/<language>@1.5.0/` for each new language and pair (the current
+  scenarios and the scope scenarios), `__golden__/intl@1.5.0/` for a DAkkS mark on `de+en` and a
+  Cofrac mark on `fr-FR`.
+- **Native review**: the German and French wording is listed for a metrologist in the review lists
+  of this change before release.
 
 ## Code
 
@@ -238,7 +247,7 @@ France `fr-FR`/`fr-FR+en`) takes:
 | Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)                      |
 | Layout in a language         | `buildCertificateLayoutData(job, { language })`                                      |
 | Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)                        |
-| Columns                      | migration `0151_certificate_language.sql`                                            |
+| Columns                      | migrations `0151_certificate_language.sql`, `0171_certificate_languages_de_fr.sql`   |
 | Lab default endpoint         | `GET/PUT /api/certificate-language`                                                  |
 | Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                       |
 | Shown on                     | job record and approval screen, customer form, portal, verification page             |

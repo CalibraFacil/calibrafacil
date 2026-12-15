@@ -5,9 +5,11 @@ import {
   type CertificateTextLanguage,
 } from "@calibra-facil/shared/certificate-language";
 
+import { de } from "./de.js";
 import { en } from "./en.js";
 import { es } from "./es.js";
 import { frCA } from "./fr-CA.js";
+import { frFR } from "./fr-FR.js";
 import { ptBR, type CertificateMessages } from "./pt-BR.js";
 
 export type { CertificateMessageKey, CertificateMessages } from "./pt-BR.js";
@@ -21,6 +23,8 @@ export const CERTIFICATE_MESSAGES: Record<
   "fr-CA": frCA,
   es,
   "es-MX": es,
+  de,
+  "fr-FR": frFR,
 };
 
 export function certificateMessages(

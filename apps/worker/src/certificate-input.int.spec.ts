@@ -869,7 +869,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     const result = await db.execute(
       sql`SELECT layout_version FROM issued_certificate_snapshot WHERE job_id = ${job.jobId}`,
     );
-    expect(field(toRows(result)[0], "layout_version")).toBe("1.4.0");
+    expect(field(toRows(result)[0], "layout_version")).toBe("1.5.0");
   });
 });
 
@@ -1013,7 +1013,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       fromLegacy,
     );
 
-    expect(input.layout.version).toBe("1.4.0");
+    expect(input.layout.version).toBe("1.5.0");
     expect(certificateContentRulesFor(input.layout.version)).toBe("current");
     const fromFrozenCurrent = buildCertificateLayoutData(input.job, {
       qrCodeDataUrl: null,

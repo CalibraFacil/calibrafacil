@@ -112,7 +112,7 @@ describe("certificate catalogs", () => {
       "positionFallback",
       "columnIndication",
     ]);
-    const others: CertificateLanguage[] = ["en", "fr-CA", "es"];
+    const others: CertificateLanguage[] = ["en", "fr-CA", "es", "de", "fr-FR"];
     for (const language of others) {
       const m = certificateMessages(language);
       const copied = Object.entries(ptBR)
@@ -124,6 +124,44 @@ describe("certificate catalogs", () => {
         .map(([key]) => key);
       expect({ language, copied }).toEqual({ language, copied: [] });
     }
+  });
+
+  it("the German and French-of-France pairs read their language first, English second", () => {
+    expect(certificateMessages("de+en")).toBe(CERTIFICATE_MESSAGES.de);
+    expect(secondaryCertificateMessages("de+en")).toBe(CERTIFICATE_MESSAGES.en);
+    expect(certificateMessages("fr-FR+en")).toBe(CERTIFICATE_MESSAGES["fr-FR"]);
+    expect(secondaryCertificateMessages("fr-FR+en")).toBe(
+      CERTIFICATE_MESSAGES.en,
+    );
+  });
+
+  it("German says Kalibrierschein and never Eichung for the calibration itself", () => {
+    const m = certificateMessages("de");
+    expect(m.documentTitle).toBe("Kalibrierschein");
+    expect(m.coverageNormal).toContain("erweiterte Messunsicherheit");
+    expect(m.coverageNormal).toContain("Erweiterungsfaktor k = {k}");
+    expect(m.coverageProbabilityApproximate).toContain(
+      "Überdeckungswahrscheinlichkeit",
+    );
+    const eichung = Object.entries(m)
+      .filter(
+        ([key, text]) =>
+          key !== "declarationLegalMetrology" && /Eich/.test(text),
+      )
+      .map(([key]) => key);
+    expect(eichung).toEqual([]);
+  });
+
+  it("the French of France writes its typography: a no-break space before : and %, none missing before ; ? !", () => {
+    const texts = Object.values(certificateMessages("fr-FR"));
+    expect(texts.filter((text) => / [:%]/.test(text))).toEqual([]);
+    expect(
+      texts.filter((text) => /(?:^|[^\u202f])[;?!](?:$|\s)/.test(text)),
+    ).toEqual([]);
+    expect(texts.filter((text) => text.includes("'"))).toEqual([]);
+    expect(certificateMessages("fr-FR").prescribedTranslation).toBe(
+      "Traduction\u00a0: {text}",
+    );
   });
 
   it("pt-BR is the default", () => {

@@ -247,6 +247,77 @@ const UKAS_LAB: Partial<CertificateJobData["lab"]> = {
   ],
 };
 
+const DAKKS_LAB: Partial<CertificateJobData["lab"]> = {
+  name: "Kalibrierlabor Stuttgart GmbH",
+  street: "Messstraße",
+  number: "7",
+  city: "Stuttgart",
+  state: null,
+  cep: "70173",
+  address: {
+    country: "DE",
+    street: "Messstraße",
+    number: "7",
+    city: "Stuttgart",
+    postalCode: "70173",
+  },
+  accreditationNumber: "D-K-12345-01-00",
+  accreditationBodyCode: "dakks",
+  accreditationBody: null,
+  country: "DE",
+  accreditations: [
+    accreditation({
+      id: 41,
+      bodyCode: "dakks",
+      number: "D-K-12345-01-00",
+      markImage: BODY_MARK,
+    }),
+  ],
+};
+
+describe("layout 1.5.0: the marks on German and French-of-France certificates", () => {
+  it("DAkkS on a German/English certificate: the uploaded symbol and its number, both labels", async () => {
+    const { html, data, header } = render(job(DAKKS_LAB), {
+      layoutVersion: "1.5.0",
+      language: "de+en",
+    });
+    expect(data.accreditationBlock).toMatchObject({
+      markImageDataUrl: BODY_MARK,
+    });
+    expect(header).toContain("D-K-12345-01-00");
+    expect(html).toContain(
+      'lang="de" data-pdf-layout="certificate" data-bilingual=""',
+    );
+    await expect(html).toMatchFileSnapshot(
+      "./__golden__/intl@1.5.0/dakks-mark-de+en.html",
+    );
+  });
+
+  it("Cofrac on a French-of-France certificate: the scope line in French, as on fr-CA", async () => {
+    const { html, data } = render(job(COFRAC_LAB), {
+      layoutVersion: "1.5.0",
+      language: "fr-FR",
+    });
+    expect(data.accreditationBlock?.legend).toEqual([
+      { text: "Accréditation n° 2-5904" },
+      { lang: "fr", text: "Portée disponible sur www.cofrac.fr" },
+    ]);
+    await expect(html).toMatchFileSnapshot(
+      "./__golden__/intl@1.5.0/cofrac-marks-fr-FR.html",
+    );
+  });
+
+  it("an input frozen under 1.4.0 renders what 1.4.0 rendered", () => {
+    for (const lab of [COFRAC_LAB, UKAS_LAB, EMA_LAB]) {
+      expect(
+        render(job(lab), { layoutVersion: "1.5.0", language: "fr-CA" }).html,
+      ).toBe(
+        render(job(lab), { layoutVersion: "1.4.0", language: "fr-CA" }).html,
+      );
+    }
+  });
+});
+
 describe("layout 1.4.0: the marks and legends of each accreditation", () => {
   it("a Cgcre lab with one accreditation and no uploaded mark prints the 1.3.0 bytes", () => {
     const cgcre = job({ accreditations: [accreditation()] });
