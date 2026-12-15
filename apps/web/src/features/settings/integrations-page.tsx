@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -37,6 +37,12 @@ import {
 import { integrationKeys } from '@/features/settings/keys'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
+
+const EInvoiceDeliverySettings = lazy(() =>
+  import('./integrations/einvoice-section').then((module) => ({
+    default: module.EInvoiceDeliverySettings,
+  })),
+)
 
 const PAGE_TITLE = msg`Integrações`
 const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro (Conta Azul, Omie ou um conector HTTP) para sincronizar pessoas, catálogo, faturamento e fiscal.`
@@ -217,6 +223,10 @@ export function IntegrationsSettingsPage({
         }
         onRefresh={refreshIntegrations}
       />
+
+      <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+        <EInvoiceDeliverySettings />
+      </Suspense>
     </SettingsPage>
   )
 }

@@ -6,6 +6,11 @@ import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 import { formatFinanceDate } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import type { BillingDocumentDetails } from '@/features/finance/types'
+import {
+  deliveryAuditLabel,
+  deliveryAuditMeta,
+  deliveryAuditTone,
+} from '@/features/finance/einvoice-delivery/display'
 
 const AUDIT_ACTION_LABELS: Record<string, MessageDescriptor> = {
   'document.create': msg`Documento criado`,
@@ -28,10 +33,12 @@ const AUDIT_ACTION_LABELS: Record<string, MessageDescriptor> = {
 
 function auditLabel(action: string): string {
   const label = AUDIT_ACTION_LABELS[action]
-  return label ? i18n._(label) : action
+  return label ? i18n._(label) : (deliveryAuditLabel(action) ?? action)
 }
 
 function auditTone(action: string): SignalTone {
+  const delivery = deliveryAuditTone(action)
+  if (delivery) return delivery
   if (action.endsWith('void') || action === 'voided') return 'critical'
   if (action.endsWith('receive') || action === 'received') return 'ok'
   if (
@@ -70,6 +77,7 @@ export function documentActivityEntries({
         timeLabel: dateOnlyLabel(entry.performedAt),
         tone: auditTone(entry.action),
         quote: entry.reason,
+        meta: deliveryAuditMeta(entry.changes) ?? undefined,
       }),
     ),
     ...receipts.map(

@@ -1,6 +1,8 @@
 import type { CreditNoteDetails } from '@calibra-facil/contracts'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 
+import { deliveryAuditMeta } from '@/features/finance/einvoice-delivery/display'
+
 import {
   creditNoteAuditLabel,
   creditNoteAuditTone,
@@ -16,5 +18,6 @@ export function creditNoteActivityEntries(
     at: entry.performedAt,
     tone: creditNoteAuditTone(entry.action),
     quote: entry.reason,
+    meta: deliveryAuditMeta(entry.changes) ?? undefined,
   }))
 }
