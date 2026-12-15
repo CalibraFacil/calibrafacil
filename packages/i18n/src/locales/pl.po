@@ -1304,6 +1304,10 @@ msgid "Erro ao fechar CAPA"
 msgstr "Nie udało się zamknąć CAPA"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a fatura eletrônica"
+msgstr "Błąd podczas tworzenia faktury elektronicznej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Nie udało się wygenerować potwierdzenia"
 
@@ -1520,6 +1524,10 @@ msgid "Erro ao salvar os códigos fiscais do serviço"
 msgstr "Nie udało się zapisać kodów podatkowych usługi"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os dados da fatura eletrônica"
+msgstr "Błąd podczas zapisywania danych faktury elektronicznej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao solicitar aprovação"
 msgstr "Nie udało się poprosić o zatwierdzenie"
 
@@ -1534,6 +1542,10 @@ msgstr "Nie udało się sprawdzić"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a emissão da NFS-e"
 msgstr "Nie udało się sprawdzić wystawienia NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a fatura eletrônica"
+msgstr "Błąd podczas sprawdzania faktury elektronicznej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -2812,6 +2824,10 @@ msgid "Informe o código IBGE do município, com 7 dígitos"
 msgstr "Podaj kod IBGE gminy, 7 cyfr"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789"
+msgstr "Wpisz identyfikator Peppol jako schemat:identyfikator, na przykład 0208:0123456789"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Podaj powód odrzucenia tej zmiany."
 
@@ -2854,6 +2870,14 @@ msgstr "Podaj wartości nowego świadectwa (niepewność, wartości certyfikowan
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe se os clientes afetados foram notificados"
 msgstr "Wskaż, czy dotknięci klienci zostali powiadomieni"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um BIC com 8 ou 11 caracteres"
+msgstr "Wpisz BIC składający się z 8 lub 11 znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um IBAN válido"
+msgstr "Wpisz prawidłowy IBAN"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe um valor"
