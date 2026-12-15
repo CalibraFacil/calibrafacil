@@ -22,6 +22,7 @@ import {
   accreditationMarkRules,
 } from '@calibra-facil/shared/accreditation-marks'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -754,7 +755,9 @@ function AccreditationForm({
             />
           </label>
           {rules?.sizeHint ? (
-            <p className="text-muted-foreground text-sm">{rules.sizeHint}</p>
+            <p className="text-muted-foreground text-sm">
+              {translateUiText(rules.sizeHint)}
+            </p>
           ) : null}
         </div>
 
