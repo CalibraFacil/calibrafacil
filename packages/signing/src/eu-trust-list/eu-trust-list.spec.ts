@@ -3,10 +3,19 @@ import { SignedXml } from "xml-crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { makeFixtureCa, type FixtureCa } from "../testing.js";
-import { shippedEuTrustAnchors, shippedEuTrustListInfo } from "./anchors.js";
+import {
+  shippedTrustListAnchors,
+  shippedTrustListInfo,
+} from "../trust-lists.js";
+import { fetchTrustList, type TrustListFetcher } from "./fetch.js";
 import { LOTL_URL, parseTrustedList } from "./parse.js";
 import { EU_TRUST_LIST_SNAPSHOT } from "./snapshot.generated.js";
-import { buildEuTrustListSnapshot, type TrustListFetcher } from "./snapshot.js";
+import {
+  buildEuTrustListSnapshot,
+  commissionMirrorUrl,
+  describeEuTrustListSnapshot,
+  EU_EEA_TRUST_LIST_TERRITORIES,
+} from "./snapshot.js";
 import {
   certificateSha256,
   LOTL_SIGNER_SHA256,
@@ -192,8 +201,16 @@ describe("parseTrustedList", () => {
   });
 });
 
+const FAST = {
+  attempts: 3,
+  timeoutMs: 200,
+  backoffMs: 100,
+  sleep: async () => {},
+};
+
 describe("buildEuTrustListSnapshot", () => {
   const acceptAll: TrustListSignatureVerifier = { verify: () => true };
+  const lotlPin = () => [certificateSha256(der(lotlSigner))];
 
   it("keeps only the services that may issue seal certificates", async () => {
     const snapshot = await buildEuTrustListSnapshot(
@@ -207,7 +224,9 @@ describe("buildEuTrustListSnapshot", () => {
       }),
       {
         verifier: acceptAll,
-        lotlSignerSha256: [certificateSha256(der(lotlSigner))],
+        lotlSignerSha256: lotlPin(),
+        targets: ["FR", "GR"],
+        fetchPolicy: FAST,
         now: new Date("2026-12-14T00:00:00Z"),
       },
     );
@@ -217,7 +236,85 @@ describe("buildEuTrustListSnapshot", () => {
       "Seals",
     ]);
     expect(snapshot.failures).toEqual([]);
+    expect(snapshot.missing).toEqual([]);
     expect(snapshot.builtAt).toBe("2026-12-14T00:00:00.000Z");
+  });
+
+  it("names the member states it could not get and ignores lists outside the EU and EEA", async () => {
+    const snapshot = await buildEuTrustListSnapshot(
+      fetcherOf({
+        [LOTL_URL]: trustedList({
+          territory: "EU",
+          sequence: 401,
+          pointers: [
+            pointer("EU", LOTL_URL, der(lotlSigner)),
+            pointer("FR", "https://fr.example/tl.xml", der(frSigner)),
+            pointer("UK", "https://uk.example/tl.xml", der(frSigner)),
+          ],
+        }),
+        "https://fr.example/tl.xml": frList(),
+      }),
+      {
+        verifier: acceptAll,
+        lotlSignerSha256: lotlPin(),
+        targets: ["FR", "BG", "DK"],
+        fetchPolicy: FAST,
+        mirror: null,
+      },
+    );
+    expect(snapshot.lists.map((list) => list.territory)).toEqual(["FR"]);
+    expect(snapshot.missing).toEqual(["BG", "DK"]);
+    expect(snapshot.ignored).toEqual(["GB"]);
+    const report = describeEuTrustListSnapshot(snapshot);
+    expect(report.at(-1)).toBe("Missing member states: BG, DK");
+    expect(report).toContain("Ignored (not an EU/EEA list): GB");
+  });
+
+  it("falls back to the Commission's copy when the national server does not answer, and still checks its signature", async () => {
+    const fetched: string[] = [];
+    const fetcher: TrustListFetcher = {
+      async fetchXml(url) {
+        fetched.push(url);
+        if (url === LOTL_URL) return lotl();
+        if (url === commissionMirrorUrl("FR")) return frList();
+        if (url === commissionMirrorUrl("GR"))
+          return trustedList({ territory: "EL", sequence: 3 });
+        throw new Error("connect timeout");
+      },
+    };
+    const snapshot = await buildEuTrustListSnapshot(fetcher, {
+      verifier: acceptAll,
+      lotlSignerSha256: lotlPin(),
+      targets: ["FR", "GR"],
+      fetchPolicy: FAST,
+    });
+    expect(snapshot.lists).toMatchObject([
+      {
+        territory: "FR",
+        url: "https://fr.example/tl.xml",
+        fetchedFrom: commissionMirrorUrl("FR"),
+      },
+      { territory: "GR", fetchedFrom: commissionMirrorUrl("GR") },
+    ]);
+    expect(commissionMirrorUrl("GR")).toMatch(/\/EL$/);
+    expect(
+      fetched.filter((url) => url === "https://fr.example/tl.xml"),
+    ).toHaveLength(3);
+
+    const refusing = await buildEuTrustListSnapshot(fetcher, {
+      verifier: { verify: (xml) => !xml.includes("<TSLSequenceNumber>77") },
+      lotlSignerSha256: lotlPin(),
+      targets: ["FR", "GR"],
+      fetchPolicy: FAST,
+    });
+    expect(refusing.failures).toEqual([
+      {
+        territory: "FR",
+        url: commissionMirrorUrl("FR"),
+        reason: "the list is not signed by a certificate the LOTL names",
+      },
+    ]);
+    expect(refusing.missing).toEqual(["FR"]);
   });
 
   it("refuses a LOTL that no pinned Commission certificate signed", async () => {
@@ -225,6 +322,7 @@ describe("buildEuTrustListSnapshot", () => {
       buildEuTrustListSnapshot(fetcherOf({ [LOTL_URL]: lotl() }), {
         verifier: acceptAll,
         lotlSignerSha256: ["00"],
+        fetchPolicy: FAST,
       }),
     ).rejects.toThrow(/pinned/);
   });
@@ -238,7 +336,13 @@ describe("buildEuTrustListSnapshot", () => {
         [LOTL_URL]: lotl(),
         "https://fr.example/tl.xml": frList(),
       }),
-      { verifier, lotlSignerSha256: [certificateSha256(der(lotlSigner))] },
+      {
+        verifier,
+        lotlSignerSha256: lotlPin(),
+        targets: ["FR", "GR"],
+        fetchPolicy: FAST,
+        mirror: null,
+      },
     );
     expect(snapshot.services).toEqual([]);
     expect(snapshot.failures.map((failure) => failure.territory)).toEqual([
@@ -246,6 +350,50 @@ describe("buildEuTrustListSnapshot", () => {
       "GR",
     ]);
     expect(snapshot.failures[0]?.reason).toMatch(/not signed/);
+    expect(snapshot.failures[1]?.reason).toMatch(/after 3 attempts/);
+  });
+});
+
+describe("fetchTrustList", () => {
+  it("retries with a growing pause and gives up after the last attempt", async () => {
+    const pauses: number[] = [];
+    let calls = 0;
+    const flaky: TrustListFetcher = {
+      async fetchXml() {
+        calls += 1;
+        if (calls < 3) throw new Error("reset");
+        return "<ok/>";
+      },
+    };
+    const policy = {
+      attempts: 3,
+      timeoutMs: 1_000,
+      backoffMs: 100,
+      sleep: async (ms: number) => {
+        pauses.push(ms);
+      },
+    };
+    await expect(
+      fetchTrustList(flaky, "https://x.example", policy),
+    ).resolves.toBe("<ok/>");
+    expect(pauses).toEqual([100, 200]);
+    calls = -10;
+    await expect(
+      fetchTrustList(flaky, "https://x.example", { ...policy, attempts: 2 }),
+    ).rejects.toThrow("reset (after 2 attempts)");
+  });
+
+  it("stops waiting for a list that never answers", async () => {
+    const silent: TrustListFetcher = {
+      fetchXml: () => new Promise<string>(() => {}),
+    };
+    await expect(
+      fetchTrustList(silent, "https://x.example", {
+        ...FAST,
+        attempts: 1,
+        timeoutMs: 20,
+      }),
+    ).rejects.toThrow(/timed out/);
   });
 });
 
@@ -267,21 +415,11 @@ describe("xmlDsigVerifier", () => {
 describe("the shipped snapshot", { timeout: 30_000 }, () => {
   it("was built from a LOTL signed by a pinned certificate and covers the target member states", () => {
     expect(LOTL_SIGNER_SHA256.length).toBeGreaterThan(0);
-    const territories = shippedEuTrustListInfo().territories;
-    for (const country of [
-      "AT",
-      "BE",
-      "DE",
-      "ES",
-      "FR",
-      "IE",
-      "IT",
-      "NL",
-      "PL",
-      "PT",
-    ]) {
-      expect(territories).toContain(country);
-    }
+    const territories = shippedTrustListInfo("eu").territories;
+    expect(territories).toEqual(expect.arrayContaining(["BG", "DK"]));
+    expect(territories).toEqual([...EU_EEA_TRUST_LIST_TERRITORIES]);
+    expect(EU_TRUST_LIST_SNAPSHOT.missing).toEqual([]);
+    expect(EU_TRUST_LIST_SNAPSHOT.failures).toEqual([]);
     expect(
       EU_TRUST_LIST_SNAPSHOT.lists.every((list) => list.sha256.length === 64),
     ).toBe(true);
@@ -293,6 +431,9 @@ describe("the shipped snapshot", { timeout: 30_000 }, () => {
         true,
       );
     }
-    expect(shippedEuTrustAnchors().length).toBeGreaterThan(100);
+    expect(shippedTrustListAnchors(["eu"]).length).toBeGreaterThan(100);
+    expect(
+      shippedTrustListAnchors(["eu"]).every((anchor) => anchor.list === "eu"),
+    ).toBe(true);
   });
 });

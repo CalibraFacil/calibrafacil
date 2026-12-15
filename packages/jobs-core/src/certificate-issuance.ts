@@ -17,6 +17,7 @@ import {
   openSigningCredential,
   signingKeyringFromEnv,
   trustAnchorsFor,
+  trustListAnchorsFor,
   createHttpTimestampTransport,
   createLiveRevocationSource,
   checkTimestampAuthorityUrl,
@@ -167,7 +168,11 @@ async function fetchSigningCertificateHistory(
 async function fetchLabSigning(
   client: Client,
   organizationId: string,
-): Promise<{ profile: SigningProfile; tsaUrl: string | null }> {
+): Promise<{
+  profile: SigningProfile;
+  tsaUrl: string | null;
+  country: string | null;
+}> {
   const result = await client.query<{
     country: string | null;
     signing_profile: string | null;
@@ -183,6 +188,7 @@ async function fetchLabSigning(
       signingProfile: row?.signing_profile ?? null,
     }),
     tsaUrl: row?.signing_tsa_url?.trim() || null,
+    country: row?.country ?? null,
   };
 }
 
@@ -709,6 +715,7 @@ export async function signPdfWithUnitCertificate(
       keyring,
     );
     const traits = SIGNING_PROFILE_TRAITS[profile];
+    const trustScope = { country: labSigning?.country ?? null };
     let result: { signedPdf: Uint8Array; metadata: SignatureMetadata };
     if (profile === "icp_brasil") {
       result = await signAndTimestampPdf(pdfBuffer, {
@@ -736,7 +743,7 @@ export async function signPdfWithUnitCertificate(
         ...(traits.level === "B-LT"
           ? {
               revocation: createLiveRevocationSource(),
-              knownIssuers: trustAnchorsFor("eu_trusted_list", env),
+              knownIssuers: trustAnchorsFor("eu_trusted_list", env, trustScope),
             }
           : {}),
         reason: "Calibration certificate",
@@ -754,6 +761,11 @@ export async function signPdfWithUnitCertificate(
         trustAnchors: trustAnchorsFor(
           traits.trustFramework ?? "icp_brasil",
           env,
+          trustScope,
+        ),
+        trustListAnchors: trustListAnchorsFor(
+          traits.trustFramework ?? "icp_brasil",
+          trustScope,
         ),
         fetchCrl: createCrlFetcher(),
         checkDate: new Date(result.metadata.signedAt),

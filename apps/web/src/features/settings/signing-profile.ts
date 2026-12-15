@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro'
-import type { SigningProfile } from '@calibra-facil/shared/signing-profile'
+import type {
+  SigningProfile,
+  SigningTrustList,
+} from '@calibra-facil/shared/signing-profile'
 import { SIGNING_PROFILE_TRAITS } from '@calibra-facil/shared/signing-profile'
 
 export type SigningProfileCopy = {
@@ -37,6 +40,16 @@ export function signingProfileCopy(
         summary: t`Quem aprova assina eletronicamente ao aprovar: o registro guarda quem assinou, a declaração de intenção, o instante e a trilha de auditoria. O PDF não leva assinatura digital.`,
       }
   }
+}
+
+export function trustListName(list: SigningTrustList): string {
+  return list === 'uk'
+    ? t`Lista de confiança do Reino Unido`
+    : t`Lista de confiança da UE`
+}
+
+export function trustListRegion(list: SigningTrustList): string {
+  return list === 'uk' ? t`Reino Unido` : t`União Europeia`
 }
 
 export function usesCertificate(profile: SigningProfile): boolean {
@@ -105,6 +118,7 @@ const REJECTION_CODES = [
   'NOT_A_SEAL',
   'MISSING_ORGANIZATION_IDENTIFIER',
   'NOT_ON_EU_TRUSTED_LIST',
+  'NOT_ON_TRUSTED_LIST',
 ] as const
 
 type RejectionCode = (typeof REJECTION_CODES)[number]
@@ -128,6 +142,8 @@ function rejectionText(code: RejectionCode): string | null {
       return t`O certificado não traz o identificador da organização (por exemplo, o número de IVA).`
     case 'NOT_ON_EU_TRUSTED_LIST':
       return t`O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE.`
+    case 'NOT_ON_TRUSTED_LIST':
+      return t`O emissor do certificado não consta como prestador qualificado de selos na lista de confiança do Reino Unido nem na da UE.`
     case 'INVALID_CHAIN':
       return t`O certificado não encadeia a uma autoridade certificadora reconhecida por este perfil de assinatura.`
     default:

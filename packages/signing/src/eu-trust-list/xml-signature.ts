@@ -141,6 +141,27 @@ function envelopedSignature(xml: string) {
   return null;
 }
 
+export function embeddedSignerCertificates(xml: string): string[] {
+  const signature = envelopedSignature(xml);
+  if (!signature) return [];
+  const certificates: string[] = [];
+  const nodes = signature.node.getElementsByTagNameNS(
+    XMLDSIG_NS,
+    "X509Certificate",
+  );
+  for (let index = 0; index < nodes.length; index += 1) {
+    const value = nodes.item(index)?.textContent?.replace(/\s+/g, "");
+    if (value) certificates.push(value);
+  }
+  return certificates;
+}
+
+export function certificateSha1(base64Der: string): string {
+  return createHash("sha1")
+    .update(Buffer.from(base64Der, "base64"))
+    .digest("hex");
+}
+
 function coversWholeList(signed: SignedXml, rootId: string | null): boolean {
   return signed
     .getReferences()

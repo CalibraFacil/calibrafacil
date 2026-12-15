@@ -1,4 +1,5 @@
 import { formatInstant } from "@calibra-facil/shared/format";
+import { trustListsForCountry } from "@calibra-facil/shared/signing-profile";
 import type * as pkijs from "pkijs";
 
 import { validateCertificateChain } from "./chain-validation.js";
@@ -7,11 +8,6 @@ import {
   type TrustStoreEnv,
 } from "./credential-validation.js";
 import {
-  serviceForAnchor,
-  shippedEuTrustAnchors,
-  type EuTrustAnchor,
-} from "./eu-trust-list/anchors.js";
-import {
   keyUsageAllowsSigning,
   readQcStatements,
 } from "./qualified-certificate.js";
@@ -19,6 +15,12 @@ import {
   extractSubjectIdentifier,
   type SubjectIdentifier,
 } from "./subject-identifier.js";
+import {
+  shippedTrustListAnchors,
+  trustListMatchOf,
+  type TrustListAnchor,
+  type TrustListMatch,
+} from "./trust-lists.js";
 import { trustAnchorsFor } from "./trust-profiles.js";
 import type { CertificateInfo } from "./types.js";
 
@@ -36,13 +38,10 @@ export type ProfileRejectionCode =
   | "NOT_QUALIFIED"
   | "NOT_A_SEAL"
   | "MISSING_ORGANIZATION_IDENTIFIER"
-  | "NOT_ON_EU_TRUSTED_LIST";
+  | "NOT_ON_EU_TRUSTED_LIST"
+  | "NOT_ON_TRUSTED_LIST";
 
-export interface QualifiedServiceMatch {
-  territory: string;
-  tspName: string;
-  serviceName: string;
-}
+export type QualifiedServiceMatch = TrustListMatch;
 
 export type ProfileValidationResult =
   | {
@@ -56,8 +55,9 @@ export interface ProfileValidationOptions {
   profile: CredentialProfile;
   env?: TrustStoreEnv;
   now?: Date;
+  country?: string | null;
   trustAnchors?: pkijs.Certificate[];
-  euAnchors?: EuTrustAnchor[];
+  trustListAnchors?: TrustListAnchor[];
 }
 
 function day(value: Date): string {
@@ -96,7 +96,8 @@ function validity(
 async function validateQualifiedSealCertificate(
   info: CertificateInfo,
   now: Date,
-  euAnchors: EuTrustAnchor[],
+  anchors: TrustListAnchor[],
+  withUk: boolean,
 ): Promise<ProfileValidationResult> {
   const qc = readQcStatements(info.certificate);
   if (!qc.compliance) {
@@ -125,39 +126,39 @@ async function validateQualifiedSealCertificate(
         "O certificado não traz o identificador da organização (organizationIdentifier, como VATFR-… ou NTRDE-…)",
     };
   }
-  if (euAnchors.length === 0) {
+  if (anchors.length === 0) {
     return {
       ok: false,
       code: "TRUST_STORE_UNAVAILABLE",
-      message:
-        "A lista de confiança da UE não está disponível neste servidor; o certificado não pode ser validado",
+      message: withUk
+        ? "As listas de confiança do Reino Unido e da UE não estão disponíveis neste servidor; o certificado não pode ser validado"
+        : "A lista de confiança da UE não está disponível neste servidor; o certificado não pode ser validado",
     };
   }
   const chain = await validateCertificateChain(info.certificate, {
-    trustAnchors: euAnchors.map((anchor) => anchor.certificate),
+    trustAnchors: anchors.map((anchor) => anchor.certificate),
     intermediates: info.chain,
     checkDate: now,
   });
-  const service = (chain.path ?? [])
-    .map((certificate) => serviceForAnchor(euAnchors, certificate))
-    .find((match) => match !== null);
-  if (!chain.valid || !service) {
-    return {
-      ok: false,
-      code: "NOT_ON_EU_TRUSTED_LIST",
-      message:
-        "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE",
-    };
+  const match = chain.valid
+    ? trustListMatchOf(anchors, chain.path ?? [])
+    : null;
+  if (!match) {
+    return withUk
+      ? {
+          ok: false,
+          code: "NOT_ON_TRUSTED_LIST",
+          message:
+            "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança do Reino Unido nem na da UE",
+        }
+      : {
+          ok: false,
+          code: "NOT_ON_EU_TRUSTED_LIST",
+          message:
+            "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE",
+        };
   }
-  return {
-    ok: true,
-    subjectIdentifier: identifier,
-    qualifiedService: {
-      territory: service.territory,
-      tspName: service.tspName,
-      serviceName: service.serviceName,
-    },
-  };
+  return { ok: true, subjectIdentifier: identifier, qualifiedService: match };
 }
 
 export async function validateCredentialForProfile(
@@ -183,15 +184,21 @@ export async function validateCredentialForProfile(
   const rejected = validity(info, now);
   if (rejected) return rejected;
 
+  const lists = trustListsForCountry(options.country).lists;
+  const listed = options.trustListAnchors ?? shippedTrustListAnchors(lists);
+
   if (options.profile === "eu_seal_qualified_certificate") {
     return validateQualifiedSealCertificate(
       info,
       now,
-      options.euAnchors ?? shippedEuTrustAnchors(),
+      listed,
+      lists.includes("uk"),
     );
   }
 
-  const anchors = options.trustAnchors ?? trustAnchorsFor("public_roots", env);
+  const anchors =
+    options.trustAnchors ??
+    trustAnchorsFor("public_roots", env, { country: options.country });
   const chain = await validateCertificateChain(info.certificate, {
     trustAnchors: anchors,
     intermediates: info.chain,
@@ -208,6 +215,6 @@ export async function validateCredentialForProfile(
   return {
     ok: true,
     subjectIdentifier: extractSubjectIdentifier(info.certificate),
-    qualifiedService: null,
+    qualifiedService: trustListMatchOf(listed, chain.path ?? []),
   };
 }

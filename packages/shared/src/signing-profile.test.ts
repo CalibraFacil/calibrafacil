@@ -7,6 +7,7 @@ import {
   isSigningProfileAllowed,
   resolveSigningProfile,
   signingForCountry,
+  trustListsForCountry,
 } from "./signing-profile";
 import { SUPPORTED_COUNTRIES } from "./country/types";
 
@@ -114,5 +115,19 @@ describe("SIGNING_PROFILE_TRAITS", () => {
       "B-LT",
     );
     expect(SIGNING_PROFILE_TRAITS.pades_advanced.level).toBe("B-T");
+  });
+});
+
+describe("trustListsForCountry", () => {
+  it("checks a UK laboratory against the UK list first, then the EU list", () => {
+    expect(trustListsForCountry("GB").lists).toEqual(["uk", "eu"]);
+    expect(trustListsForCountry("uk").lists).toEqual(["uk", "eu"]);
+    expect(trustListsForCountry("GB").source).toMatch(/24A/);
+  });
+
+  it("keeps everyone else on the EU list alone", () => {
+    for (const country of ["FR", "DE", "IE", "BR", "US", null]) {
+      expect(trustListsForCountry(country).lists).toEqual(["eu"]);
+    }
   });
 });

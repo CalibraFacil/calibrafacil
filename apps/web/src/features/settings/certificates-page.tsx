@@ -72,6 +72,7 @@ import {
   signingProfileCopy,
   subjectIdentifierLabel,
   subjectIdentifierText,
+  trustListRegion,
   uploadRejectionMessage,
   usesCertificate,
   walletCopy,
@@ -1005,6 +1006,13 @@ function CertificateDetailDialog({
           {certificate.qualifiedService ? (
             <DetailsItem label={t`Prestador qualificado`}>
               {`${certificate.qualifiedService.tspName} (${certificate.qualifiedService.territory})`}
+            </DetailsItem>
+          ) : null}
+          {certificate.qualifiedService ? (
+            <DetailsItem label={t`Lista de confiança`}>
+              <span data-testid="qualified-service-list">
+                {trustListRegion(certificate.qualifiedService.list ?? 'eu')}
+              </span>
             </DetailsItem>
           ) : null}
           <DetailsItem label={t`Emissor`}>{certificate.issuerCn}</DetailsItem>

@@ -6,7 +6,10 @@ import {
   RedeemServiceOrderAccessCodeResponseSchema,
 } from "@calibra-facil/schemas/service-orders";
 
-import { SIGNING_PROFILES } from "@calibra-facil/shared/signing-profile";
+import {
+  SIGNING_PROFILES,
+  SIGNING_TRUST_LISTS,
+} from "@calibra-facil/shared/signing-profile";
 
 import { nullableString, scopeVerdictSchema } from "./common";
 
@@ -97,6 +100,15 @@ const signatureVerdictSchema = z.object({
   revocationTime: nullableString.optional(),
   signer: verdictSignerSchema,
   validationDataEmbedded: z.boolean().optional(),
+  trustList: z
+    .object({
+      list: z.enum(SIGNING_TRUST_LISTS),
+      territory: z.string(),
+      tspName: z.string(),
+      serviceName: z.string(),
+    })
+    .nullable()
+    .optional(),
   overall: z.enum(["VALID", "ALTERED", "UNSIGNED", "REVOKED", "UNVERIFIABLE"]),
   details: z.array(z.string()),
 });

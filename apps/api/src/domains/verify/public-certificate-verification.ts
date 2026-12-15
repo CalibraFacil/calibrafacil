@@ -98,8 +98,10 @@ export async function findCertificateSignatureByToken(token: string) {
       signatureMetadata: calibrationJob.signatureMetadata,
       signatureVerdict: calibrationJob.signatureVerdict,
       certificateUrl: calibrationJob.certificateUrl,
+      labCountry: organization.country,
     })
     .from(calibrationJob)
+    .innerJoin(organization, eq(calibrationJob.organizationId, organization.id))
     .where(
       and(
         eq(calibrationJob.verificationToken, token),
@@ -115,8 +117,10 @@ export async function findCertificateIntegrityByToken(token: string) {
     .select({
       pdfSha256: issuedCertificateSnapshot.pdfSha256,
       signatureMetadata: calibrationJob.signatureMetadata,
+      labCountry: organization.country,
     })
     .from(calibrationJob)
+    .innerJoin(organization, eq(calibrationJob.organizationId, organization.id))
     .leftJoin(
       issuedCertificateSnapshot,
       eq(issuedCertificateSnapshot.jobId, calibrationJob.id),

@@ -5,11 +5,12 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
   lotlSequenceNumber: 399,
   lotlSha256:
     "4104941e4c26f04d66b1381ed27b9b24abb7617502e365cd321a44f8decc6663",
-  builtAt: "2026-12-15T02:26:36.372Z",
+  builtAt: "2026-12-15T10:22:00.604Z",
   lists: [
     {
       territory: "AT",
       url: "https://www.signatur.rtr.at/vertrauensliste.xml",
+      fetchedFrom: "https://www.signatur.rtr.at/vertrauensliste.xml",
       sequenceNumber: 76,
       issuedAt: "2026-12-10T07:20:48Z",
       nextUpdate: "2027-06-10T06:20:48Z",
@@ -19,6 +20,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "BE",
       url: "https://tsl.belgium.be/tsl-be.xml",
+      fetchedFrom: "https://tsl.belgium.be/tsl-be.xml",
       sequenceNumber: 84,
       issuedAt: "2026-10-20T15:00:00Z",
       nextUpdate: "2027-04-20T15:00:00Z",
@@ -26,8 +28,20 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
         "671927a2e4482d6a52a47bce0d21d0e002cfa0e9febead323fb60dba57735ff9",
     },
     {
+      territory: "BG",
+      url: "https://crc.bg/files/_en/TSL_BG.xml",
+      fetchedFrom: "https://crc.bg/files/_en/TSL_BG.xml",
+      sequenceNumber: 65,
+      issuedAt: "2026-11-16T08:18:52Z",
+      nextUpdate: "2027-05-16T07:18:52Z",
+      sha256:
+        "ee564dfb70b15f6c94422a2faae46dcd7e6c1cdcf8bcc500033ec535d413bcac",
+    },
+    {
       territory: "CY",
       url: "https://dec.dmrid.gov.cy/dmrid/dec/ws_dec.nsf/all/5064247FF4FC3DCCC2258506002EEA17/$file/TSL-CY-sign.xml",
+      fetchedFrom:
+        "https://dec.dmrid.gov.cy/dmrid/dec/ws_dec.nsf/all/5064247FF4FC3DCCC2258506002EEA17/$file/TSL-CY-sign.xml",
       sequenceNumber: 54,
       issuedAt: "2026-09-16T08:29:00Z",
       nextUpdate: "2027-03-16T09:29:00Z",
@@ -37,6 +51,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "CZ",
       url: "https://tsl.gov.cz/publ/TSL_CZ.xtsl",
+      fetchedFrom: "https://tsl.gov.cz/publ/TSL_CZ.xtsl",
       sequenceNumber: 185,
       issuedAt: "2026-12-14T13:30:00Z",
       nextUpdate: "2027-06-12T10:30:00Z",
@@ -46,6 +61,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "DE",
       url: "https://tl.bundesnetzagentur.de/TL-DE.xml",
+      fetchedFrom: "https://tl.bundesnetzagentur.de/TL-DE.xml",
       sequenceNumber: 163,
       issuedAt: "2026-11-24T08:30:00Z",
       nextUpdate: "2027-05-24T07:30:00Z",
@@ -53,8 +69,20 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
         "d6ce9e51b0150a0b04215794283313a09e2c48eeabd5849425c62229f317bb09",
     },
     {
+      territory: "DK",
+      url: "https://www.digst.dk/TSLDK_v6xml",
+      fetchedFrom:
+        "https://eidas.ec.europa.eu/efda/api/v2/browse/eidas/tl/download/DK",
+      sequenceNumber: 46,
+      issuedAt: "2026-11-12T12:21:57Z",
+      nextUpdate: "2027-05-12T11:21:57Z",
+      sha256:
+        "a1c911bb9651191961fbdb342b7baef12fa71e8c4b05d85f2bf366d16f9f812f",
+    },
+    {
       territory: "EE",
       url: "https://sr.riik.ee/tsl/estonian-tsl.xml",
+      fetchedFrom: "https://sr.riik.ee/tsl/estonian-tsl.xml",
       sequenceNumber: 75,
       issuedAt: "2026-12-03T22:00:00Z",
       nextUpdate: "2027-06-03T21:00:00Z",
@@ -64,6 +92,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "ES",
       url: "https://tsl.digital.gob.es/TSL.xml",
+      fetchedFrom: "https://tsl.digital.gob.es/TSL.xml",
       sequenceNumber: 191,
       issuedAt: "2026-12-01T03:00:00Z",
       nextUpdate: "2027-05-26T02:00:00Z",
@@ -73,6 +102,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "FI",
       url: "https://dp.trustedlist.fi/fi-tl-v6.xml",
+      fetchedFrom: "https://dp.trustedlist.fi/fi-tl-v6.xml",
       sequenceNumber: 55,
       issuedAt: "2026-08-21T06:00:00Z",
       nextUpdate: "2027-02-21T07:00:00Z",
@@ -82,6 +112,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "FR",
       url: "https://messervices.cyber.gouv.fr/visas/tl-fr_v6.xml",
+      fetchedFrom: "https://messervices.cyber.gouv.fr/visas/tl-fr_v6.xml",
       sequenceNumber: 185,
       issuedAt: "2026-12-03T17:59:21Z",
       nextUpdate: "2027-06-03T16:59:21Z",
@@ -89,17 +120,9 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
         "3d8b0c9b85657114a9e741fc389f632b1e65cc011bf9efa82074fea59ab6562b",
     },
     {
-      territory: "GB",
-      url: "https://ec.europa.eu/tools/lotl/Final_EU_TSL-UKsigned.xml",
-      sequenceNumber: 25,
-      issuedAt: "2020-12-31T22:59:59Z",
-      nextUpdate: null,
-      sha256:
-        "c6185978315d1470b023b59af02ab1a200e6e6bec8c60f949e9151f61b2583e5",
-    },
-    {
       territory: "GR",
       url: "https://www.eett.gr/tsl/tl-el.xml",
+      fetchedFrom: "https://www.eett.gr/tsl/tl-el.xml",
       sequenceNumber: 88,
       issuedAt: "2026-12-04T09:00:00Z",
       nextUpdate: "2027-06-04T08:00:00Z",
@@ -109,6 +132,8 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "HR",
       url: "https://gov.hr/UserDocsImages/Usluge%20povjerenja/Pouzdani_popis_RH.xml",
+      fetchedFrom:
+        "https://gov.hr/UserDocsImages/Usluge%20povjerenja/Pouzdani_popis_RH.xml",
       sequenceNumber: 70,
       issuedAt: "2026-11-27T13:10:00Z",
       nextUpdate: "2027-05-27T12:10:00Z",
@@ -118,6 +143,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "HU",
       url: "https://www.nmhh.hu/tl/pub/HU_TL.xml",
+      fetchedFrom: "https://www.nmhh.hu/tl/pub/HU_TL.xml",
       sequenceNumber: 100,
       issuedAt: "2026-10-19T11:00:00Z",
       nextUpdate: "2027-04-16T14:00:00Z",
@@ -127,6 +153,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "IE",
       url: "https://eidas.gov.ie/Irelandtslsignedv6.xml",
+      fetchedFrom: "https://eidas.gov.ie/Irelandtslsignedv6.xml",
       sequenceNumber: 41,
       issuedAt: "2026-08-13T11:49:01Z",
       nextUpdate: "2027-02-13T12:49:01Z",
@@ -136,6 +163,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "IS",
       url: "https://tsl.fjarskiptastofa.is/library/skrar/tsl/tsl.xml",
+      fetchedFrom: "https://tsl.fjarskiptastofa.is/library/skrar/tsl/tsl.xml",
       sequenceNumber: 41,
       issuedAt: "2026-09-03T10:07:09Z",
       nextUpdate: "2027-03-03T11:07:09Z",
@@ -145,6 +173,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "IT",
       url: "https://eidas.agid.gov.it/TL/TSL-IT.xml",
+      fetchedFrom: "https://eidas.agid.gov.it/TL/TSL-IT.xml",
       sequenceNumber: 226,
       issuedAt: "2026-12-02T11:42:49Z",
       nextUpdate: "2027-06-02T10:42:49Z",
@@ -154,6 +183,8 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "LI",
       url: "https://www.llv.li/serviceportal2/amtsstellen/amt-fuer-kommunikation/trustedlist-li.xml",
+      fetchedFrom:
+        "https://www.llv.li/serviceportal2/amtsstellen/amt-fuer-kommunikation/trustedlist-li.xml",
       sequenceNumber: 50,
       issuedAt: "2026-12-10T07:45:34Z",
       nextUpdate: "2027-06-10T06:45:34Z",
@@ -163,6 +194,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "LT",
       url: "https://rrt.lt/static/files/LT-TSL.xml",
+      fetchedFrom: "https://rrt.lt/static/files/LT-TSL.xml",
       sequenceNumber: 93,
       issuedAt: "2026-11-16T11:57:11Z",
       nextUpdate: "2027-05-16T10:57:11Z",
@@ -172,6 +204,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "LU",
       url: "https://trusted-list.lu/tsl.xml",
+      fetchedFrom: "https://trusted-list.lu/tsl.xml",
       sequenceNumber: 67,
       issuedAt: "2026-11-10T06:35:14Z",
       nextUpdate: "2027-05-10T05:35:14Z",
@@ -181,6 +214,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "LV",
       url: "https://trustlist.gov.lv/tsl/latvian-tsl.xml",
+      fetchedFrom: "https://trustlist.gov.lv/tsl/latvian-tsl.xml",
       sequenceNumber: 54,
       issuedAt: "2026-11-06T06:41:58Z",
       nextUpdate: "2027-05-06T05:41:58Z",
@@ -190,6 +224,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "MT",
       url: "https://tsl.mca.org.mt/MT_TSL.xml",
+      fetchedFrom: "https://tsl.mca.org.mt/MT_TSL.xml",
       sequenceNumber: 56,
       issuedAt: "2026-10-12T09:12:37Z",
       nextUpdate: "2027-04-12T09:12:37Z",
@@ -199,6 +234,8 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "NL",
       url: "https://www.rdi.nl/site/binaries/content/assets/site-content/bestanden/current-tsl.xml",
+      fetchedFrom:
+        "https://www.rdi.nl/site/binaries/content/assets/site-content/bestanden/current-tsl.xml",
       sequenceNumber: 80,
       issuedAt: "2026-11-26T15:45:00Z",
       nextUpdate: "2027-05-26T14:45:00Z",
@@ -208,6 +245,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "NO",
       url: "https://nkom.no/files/TL/NO_TL.xml",
+      fetchedFrom: "https://nkom.no/files/TL/NO_TL.xml",
       sequenceNumber: 91,
       issuedAt: "2026-11-09T14:29:48Z",
       nextUpdate: "2027-05-09T13:29:48Z",
@@ -217,6 +255,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "PL",
       url: "https://www.nccert.pl/tsl/PL_TSL.xml",
+      fetchedFrom: "https://www.nccert.pl/tsl/PL_TSL.xml",
       sequenceNumber: 163,
       issuedAt: "2026-10-23T11:45:38Z",
       nextUpdate: "2027-01-20T12:45:38Z",
@@ -226,6 +265,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "PT",
       url: "https://www.gns.gov.pt/media/TSLPT.xml",
+      fetchedFrom: "https://www.gns.gov.pt/media/TSLPT.xml",
       sequenceNumber: 122,
       issuedAt: "2026-10-27T16:06:35Z",
       nextUpdate: "2027-04-27T15:06:35Z",
@@ -235,6 +275,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "RO",
       url: "https://trustedlist.adr.gov.ro/trustedlist.xml",
+      fetchedFrom: "https://trustedlist.adr.gov.ro/trustedlist.xml",
       sequenceNumber: 86,
       issuedAt: "2026-09-28T08:13:20Z",
       nextUpdate: "2027-03-28T08:13:20Z",
@@ -244,6 +285,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "SE",
       url: "https://trustedlist.pts.se/tlv6/SE-TL.xml",
+      fetchedFrom: "https://trustedlist.pts.se/tlv6/SE-TL.xml",
       sequenceNumber: 63,
       issuedAt: "2026-10-07T11:27:43Z",
       nextUpdate: "2027-04-07T11:27:43Z",
@@ -253,6 +295,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "SI",
       url: "https://www.tl.gov.si/SI_TL.xml",
+      fetchedFrom: "https://www.tl.gov.si/SI_TL.xml",
       sequenceNumber: 87,
       issuedAt: "2026-12-09T10:56:36Z",
       nextUpdate: "2027-06-09T09:56:36Z",
@@ -262,6 +305,7 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
     {
       territory: "SK",
       url: "http://tl.nbu.gov.sk/kca/tsl/tsl.xml",
+      fetchedFrom: "http://tl.nbu.gov.sk/kca/tsl/tsl.xml",
       sequenceNumber: 147,
       issuedAt: "2026-11-26T12:00:00Z",
       nextUpdate: "2027-05-03T12:00:00Z",
@@ -269,18 +313,9 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
         "008ec31e4b1dbd799b90ae1341fe5cf307a900906d67d25bff6ab7190481a398",
     },
   ],
-  failures: [
-    {
-      territory: "BG",
-      url: "https://crc.bg/files/_en/TSL_BG.xml",
-      reason: "Tempo esgotado ao conectar com o destino",
-    },
-    {
-      territory: "DK",
-      url: "https://www.digst.dk/TSLDK_v6xml",
-      reason: "Tempo esgotado ao conectar com o destino",
-    },
-  ],
+  failures: [],
+  missing: [],
+  ignored: ["GB"],
   services: [
     {
       territory: "AT",
@@ -542,6 +577,106 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
       certificates: [
         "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "BORICA AD",
+      serviceName: "B-Trust Operational Advanced CA",
+      statusStartingTime: "2019-08-06T01:00:00Z",
+      uses: ["ForeSignatures", "ForeSeals", "ForWebSiteAuthentication"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "BORICA AD",
+      serviceName: "B-Trust Operational Qualified CA",
+      statusStartingTime: "2019-04-01T01:00:00Z",
+      uses: ["ForeSignatures", "ForeSeals"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "eDocs Bulgaria EOOD",
+      serviceName: "eDocs Operational Qualified CA",
+      statusStartingTime: "2024-10-31T22:00:00Z",
+      uses: ["ForeSignatures", "ForeSeals"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "eDocs Bulgaria EOOD",
+      serviceName: "eDocs Services Qualified CA",
+      statusStartingTime: "2024-10-31T22:00:00Z",
+      uses: ["ForeSeals"],
+      certificates: [
+        "MIIG+TCCBOGgAwIBAgIUTrO+JLq2t0rh/ubYm2ygtmJ+skkwDQYJKoZIhvcNAQELBQAwdjELMAkGA1UEBhMCQkcxHDAaBgNVBAoTE2VEb2NzIEJ1bGdhcmlhIEVPT0QxGDAWBgNVBGETD05UUkJHLTIwMjk3MDgyODENMAsGA1UECxMEUVRTUDEgMB4GA1UEAxMXZURvY3MgUm9vdCBRdWFsaWZpZWQgQ0EwHhcNMjQwOTI1MTUwNDUwWhcNMzQwOTI1MTUwNDUwWjB6MQswCQYDVQQGEwJCRzEcMBoGA1UEChMTZURvY3MgQnVsZ2FyaWEgRU9PRDEYMBYGA1UEYRMPTlRSQkctMjAyOTcwODI4MQ0wCwYDVQQLEwRRVFNQMSQwIgYDVQQDExtlRG9jcyBTZXJ2aWNlcyBRdWFsaWZpZWQgQ0EwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCo1RIa96IbXBUscoHJ4NnPGDsRpinrhJgFKEcvOoeRfZXg5P5/bbJa6Ebo7ILMmldiaHU95lYAH/joDBEa+kw6vx9Ti0dNp70JJYVUCu0tJ1cyfZzMSbJuZF0fzVSsBKvspjMSP+Didew/BQnS6X9ok4YDI/tVBJWVUfVSgO0q7UQPOJr5eD3rSJB5E4PN8idBgvpiRIpm6GBXcIoeX7dgti5PUtG5PQCSCFABr3OSbtjxVNRsIuWQc2GSBkYW1D+dC1LmnKgBJhqE3IYLmT6VRxpmV88x95vxwkQOS4AgRPtyx40MEf0lT1w2o5V45VGJ39CGTRnX/SLGZ3oxucAti84zyXZTViG+N8cnFzDk+30waOL7XA7K4+OiFGd3H34rSRUN+P0xrX83OJmRimw4j/iYgFhkVFojcvNZGm312zT7Tpob8Ud70murcurR5Z08/4gtd2sosq9bEJJjqfBkP+RjCNtT25oSVY+pxDoxO1o86x/4Y8wXs8ERkhBfzpdd/vYjf6u3dboVvr7r9T8+pqoZdZ7pIzlJUnP4P+urbLSMu1I3MYGjRE6j/rWqbxh6qZH77VtpbRXufJ1m7EMDnTsnANnc0SnKni/kpHMPxQjJlYPrKOElqSQiT5DmmaW+w3fCEDxVwIjJmPGFA4ad86KUpLLugsL6SX69STiVwwIDAQABo4IBeTCCAXUwHQYDVR0OBBYEFAGZTLz0GdDZsqZKCuMDroxwJaRLMB8GA1UdIwQYMBaAFAEAWnfUrVCdG3uLaLoEnUhSDysUMBIGA1UdEwEB/wQIMAYBAf8CAQEwDgYDVR0PAQH/BAQDAgEGMIGFBggrBgEFBQcBAQR5MHcwPAYIKwYBBQUHMAKGMGh0dHA6Ly9zaWduLmVkb2NzLmJnL2NhL2NlcnRzL2Vkb2NzLXJvb3QtcWNhLmRlcjA3BggrBgEFBQcwAYYraHR0cDovL3NpZ24uZWRvY3MuYmcvY2Evb2NzcC9lZG9jcy1yb290LXFjYTA7BgNVHR8ENDAyMDCgLqAshipodHRwOi8vc2lnbi5lZG9jcy5iZy9jYS9jcmwvZWRvY3Mtcm9vdC1xY2EwSgYDVR0gBEMwQTA/BgsrBgEEAYPeKwEBBjAwMC4GCCsGAQUFBwIBFiJodHRwOi8vc2lnbi5lZG9jcy5iZy9kb2N1bWVudHMvY3BzMA0GCSqGSIb3DQEBCwUAA4ICAQAp8vMKFeG8X+g4tqTprw5dJ+hi2af7DeCrGwx/hkb5o2bcTVngsh/Hy3HHuOgXFvYoJ6tigPtiUcDuOATEnYK7reajYair++9siADjQj0D2Ngiwmnysgzk0BdagCLQ/HwWuDe1qYklAsamTODw/OHENNUsUQFszWMHPC7DHZlIvuIdxCiMDVL6inUIhwpmTCrIQA9+C7PGwVzPVOZPo2F9/3DDx2a89BCd+vWRcB64Gtcl3lmYS+FGAvofpQljU1BzaLW/+qwoE9lfaD7VwITv/Toby2ZAZ3Jm7JfU4wnohybRrtvHEbgywy7GVzGrI50cbw9iQOLJUmgMIIYksgn4E1dhRbCukfprheqPnXRGsRlA06jqYT0cTy2xIQvPvuCTWspcs53yQuv54dDZ5LsP0BS6KSJnOR+u0s5un+644kRR7q9QErzLNal0npTbdVo9TXhdmR33jCH5E0PI1xctv2h3ZnRnGrCkxIBq9MgmM//c8+M+gytK5xu96PveSDqck7ojU6k8prKSAr0MlI6NRfkyimzL+7D5wbTns+uhJJz2AcGTHt2wwuwIBIbv/QJJADXZjvP+eUsjNREiF1Hg0hiCMN62lV7upSEoVygSSf+BncMYyrbcWkeuNmVPB0XBHne7xL5fmyFI68o9xJnSK7xwooKypT92uxBoR9V1ig==",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "Evrotrust Technologies JSC",
+      serviceName: "Evrotrust RSA QOperational CA 2024",
+      statusStartingTime: "2025-03-13T13:00:00Z",
+      uses: ["ForeSignatures", "ForeSeals", "ForWebSiteAuthentication"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "Evrotrust Technologies JSC",
+      serviceName: "Evrotrust Services CA",
+      statusStartingTime: "2024-02-02T08:29:25Z",
+      uses: ["ForeSeals"],
+      certificates: [
+        "MIIHOjCCBSKgAwIBAgITOAAAAAdY9nIrhz1FDQAAAAAABzANBgkqhkiG9w0BAQsFADCBmTELMAkGA1UEBhMCQkcxGDAWBgNVBGETD05UUkJHLTIwMzM5NzM1NjEjMCEGA1UEChMaRXZyb3RydXN0IFRlY2hub2xvZ2llcyBKU0MxKzApBgNVBAsTIkV2cm90cnVzdCBRdWFsaWZpZWQgUm9vdCBBdXRob3JpdHkxHjAcBgNVBAMTFUV2cm90cnVzdCBSU0EgUm9vdCBDQTAeFw0xOTA3MTAxMjUwNTlaFw0yOTA3MTAxMzAwNTlaMGwxCzAJBgNVBAYTAkJHMSMwIQYDVQQKDBpFdnJvdHJ1c3QgVGVjaG5vbG9naWVzIEpTQzEYMBYGA1UEYQwPTlRSQkctMjAzMzk3MzU2MR4wHAYDVQQDDBVFdnJvdHJ1c3QgU2VydmljZXMgQ0EwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCvhS+m4z+HAYNx5H3b65o/jYpTHGpvsT43Vd6WYrai9EXYJtYdDG82UPdKmW4QtAaAZd6N/JNr5zOUd9OVF2OevO5OaWta82iN1+uJL0e8XN25NTKrZpRi6lCHAdv2zXuygoQWEZF/QhYmmMpknXQigXyZdQqnbQH8gyGz5EmECYBQu+DbfEfllpFxYK6iBr5EBikkRhVWP2DX7ChxoCB0RsU9G7K7MWnFaGkMwFSKliuZ9w/tY8eLGj/qs/fTSmwDY18GaydYR4xQLJB/cxpCPxP9URxvL3DToUMrnTwIeCVBCIUOPHDhJbdTionQUHneNczUFH1bw2GLNkmNTk43xTNbTScAd4RtB+gKWxEHQ2hcKYRi+U5YKloq0reB4SW+olI41yPv/pVqv12qgcyZLI6hxGreC4sCtWOnT6GMaBfdnl9rOBXASCPJaT8ltCutCdv27fzzGR/2bNzS5idKYMi8f4LYsLUvuZyfszkaHZLvUNg5Q8I9NPzBzYTU/5n9QXVekTWxKBhq2swQMTZvWSX+8ypiKsmlsccr6ZKxaol4YiqLQ2UhfPA5bzmE0LXp2gG3ArkqtkhGxIh1mUsEBlif+bL8muzsekgpfP+pnzM1X1oYh8SpKDyYCpmgPoH9roKdckLBdLfZ+VYdqNAX+hlpGrVU1nFBtFSyR17ZhwIDAQABo4IBpTCCAaEwHQYDVR0OBBYEFBs6nm0xkaFbRhmE/pyYYCwJ0zMuMD0GA1UdIAQ2MDQwMgYEVR0gADAqMCgGCCsGAQUFBwIBFhxodHRwOi8vd3d3LmV2cm90cnVzdC5jb20vY3BzMEMGA1UdHwQ8MDowOKA2oDSGMmh0dHA6Ly9jYS5ldnJvdHJ1c3QuY29tL2NybC9FdnJvdHJ1c3RSU0FSb290Q0EuY3JsMHgGCCsGAQUFBwEBBGwwajA+BggrBgEFBQcwAoYyaHR0cDovL2NhLmV2cm90cnVzdC5jb20vYWlhL0V2cm90cnVzdFJTQVJvb3RDQS5jcnQwKAYIKwYBBQUHMAGGHGh0dHA6Ly9jYS5ldnJvdHJ1c3QuY29tL29jc3AwDgYDVR0PAQH/BAQDAgGGMBIGA1UdEwEB/wQIMAYBAf8CAQAwPQYDVR0RBDYwNIEYc2VydmljZXNjYUBldnJvdHJ1c3QuY29thhhodHRwOi8vd3d3LmV2cm90cnVzdC5jb20wHwYDVR0jBBgwFoAUdFyhQHMuH+b5O7yroKSnVER0T3AwDQYJKoZIhvcNAQELBQADggIBAF4cmPpvsfm/YYWO1E+FuH3pLHT/Op9MTmjKNM3DjoD0PuKIKJN1eyoFWql4E79wATcsfl57ZIAxgtVJVLTD/IgXRoXDCcZcRFdyKmklYK6lt72EF5PxOeOFnkED9mHgfBdEL61aQ0IHRdZQGYYfRuTEe6BbcNDZ1yGmOyygJsdmh8+G5nYT+34/FK+/Fl8G4zPV0tae43hujNs0joBR+auxv1yXm6L8DQmK1bpbaaQwqBVN1TsddWgxbofo+wOlnhNPnFe4aUhfKkuEW5JNKulOr4Qju48LPQ1l3r+9pEKF6a85CmAF9Iw6bzxWxaktz5mzjNSwak01DeLqiNGBxRaMd77pqvliH1Oq8G6LVReC0zH4DkCzeo4wxniRgI5t8I3GQCb4gUUydnZ+XuiMD0IfaEgH1k0JR3V+K1hsZegxiYg5F78Mpq2WU0d/aW7W1/E638bQ/ncpmSvY3PGTXZZpXvnxj1rXNT/yeOAtI9RBT/pDSfv/NZpwDE2h8QxtdF79oAlyIiKoFcIq+xPuURokXy4DC56EOPisGNYyETg5uj5JASdAxxFsj+c3M0iRePpg3/E/UjfG4cn22Fc4oApKKGb5Ku69vKAFfqdL7sFQQsytXvJNKExpOgGyutIr+etaUTU/B4Wj8TgssbqSaNdjhD5Rc1YTCHnqlKB1xJw5",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "InfoNotary PLC",
+      serviceName: "InfoNotary Advanced Legal Person Seal CA",
+      statusStartingTime: "2019-11-15T15:00:00Z",
+      uses: ["ForeSeals"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "InfoNotary PLC",
+      serviceName: "InfoNotary Qualified Legal Person Seal CA",
+      statusStartingTime: "2025-11-28T22:00:00Z",
+      uses: ["ForeSeals"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "InfoNotary PLC",
+      serviceName: "InfoNotary Qualified Legal Person Seal CA G3",
+      statusStartingTime: "2025-11-28T22:00:00Z",
+      uses: ["ForeSeals"],
+      certificates: [
+        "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",
+      ],
+    },
+    {
+      territory: "BG",
+      tspName: "Information Services Plc.",
+      serviceName: "StampIT Global Qualified CA",
+      statusStartingTime: "2017-09-29T22:00:00Z",
+      uses: ["ForeSignatures", "ForeSeals", "ForWebSiteAuthentication"],
+      certificates: [
+        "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",
       ],
     },
     {
@@ -1012,6 +1147,16 @@ export const EU_TRUST_LIST_SNAPSHOT: EuTrustListSnapshot = {
       uses: ["ForeSeals"],
       certificates: [
         "MIIGPzCCBCegAwIBAgIUYp16RIDc0RNJLjJRf0agAPZYJi0wDQYJKoZIhvcNAQENBQAwgYoxCzAJBgNVBAYTAkRFMRAwDgYDVQQIDAdCYXZhcmlhMRMwEQYDVQQKDApTSUdOOCBHbWJIMRQwEgYDVQRhDAtERTM0OTk3Nzg4MjEeMBwGA1UECwwVU0lHTjggR21iSCBST09UIENBIDAxMR4wHAYDVQQDDBVTSUdOOCBHbWJIIFJPT1QgQ0EgMDEwHhcNMjQwNzAyMTU1MzQ4WhcNMzkwNjI5MTU1MzQ4WjB9MQswCQYDVQQGEwJERTETMBEGA1UECgwKU0lHTjggR21iSDEXMBUGA1UECwwOVHJ1c3QgU2VydmljZXMxITAfBgNVBGEMGE5UUkRFLURFRDI2MDFWLkhSQjI3MTU3MzEdMBsGA1UEAwwUU0lHTjggUUVTIFNFQUwgQ0EgMDQwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCpb2aeDwZSCjTKNB9NUBhRIsDwO+OcLIhmgf1Ya9/tHogBeu6d8oCYapISAeRNyxITEzZZwBr6BJL14Yu2ct49fmUcEnRx5h2qHyE2V8Tw0x49EoCeYAGvfLPlogZdFmE77P3cl4oBByV5qJLXLvij0W0DiKff2tJ25YJTspjiNJvLm796z7+Peza3hGKFrYxe9RUTsd328hNDo6mBnGjFNT5GuKcyl8fpUixmsLcCgwEJlS868kInyqctupGHRfgScgvgejiGQfa9MxYR0xZl5mXERTIgiwQA6TYhKk2M894vjmS83GsdkHN6clDixxMJNL3kX93Edu7EmhqSqvt5MDRJoa7qXBBRomf3aq4uLVfk8KJdQLQwf1/lShrgEyMlv6deNGpAlGwCpb7zprWVhveCEu/M1ve7R+vo0IdvHd4ng0JMcn+pVKZd/JLSifFjKC3ygymzHh9bEYV+iRHvW4NrWBQ1dK449YEGoEyVlMAJZMfHZW5soJ7U3LkuPI/IVPgzKg7sB/RM1GaQFFqKRz4n0TnI/1EPtgaIigSsbMjrwpbTrO0G6jzxkqs331w0KkiOwbHLQtz13LCUauOJQCJeY8L54cW69BIudxTeWOZLYhj/d8QdoU4ycewi5J9iC5ehYdl7948mH+34gxHI9SJd+JlL5tmskFgIchLFIwIDAQABo4GoMIGlMB0GA1UdDgQWBBTP1mZztPLxNhlMkZ2X9kfP+YuZjzAfBgNVHSMEGDAWgBRj8HsMC7cnQeiHcVF27j1i4P2dlDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBhjA/BgNVHSAEODA2MDQGCysGAQQBg8ZVAQQAMCUwIwYIKwYBBQUHAgEWF2h0dHBzOi8vc2lnbjguZXUvdHJ1c3QvMA0GCSqGSIb3DQEBDQUAA4ICAQAq2i59Di7V0CkIe3HGuBwHjrWYYOLGjs6lWTr/uAUy2r3H8kaEA76jxpZ3gS0FgzBDdehdGK2VI57+mALTmQv6sp1ERKWvFboJZBQfUG6Ei+eiJV84/tqWeGJtrZq7Nusm+/x7RivpwVi+4nsla7G2vLl+OPb9w3WUZdfxIf5J+N4NwEw66zCLfM2xcKo+1V+cUNrJqalvKh/zZYWB45mTeyMEPl85IOBpOzNTi2vgLXkbrzDv57SLX7lSg0ss4nTO2fo1KUFitzvlcThT/2sUTMWQ+G0zk/mGLVNbzHUFs/1bd6dYNIg5+Q7OIeS9wr1tjYxVYlJh8LHFq7CleHePGqEG/mM1q/q6iWTyL+UOopJu8IAZ+rLKJ1KsUV96ZktZH6udujIoQ2398t12jHknQQ39zwIrOZY4YqWAp4RDhOMQx24B6cJSeO14kTRAQscXMXVUhk+0LSQEEQ+Yr3EtPHtb/PyAGtpnJ1/mKY7JpviYhGNyMlfLIrN0/c4mY0PHRLoKfDnIZOdWJsL6nQ0why9nFFMgMoUx7zCuH2FmnF51al53b2BoWaTa/XI6AbgqEckP258EdeXI6Loe4Sqd7ACbjXtOEohpGpTTiRKsLXyCDbELCQXcpa0Qv3HsAeTR8Tib5kN3wQd94jahdqpXOYDql4j6OYODzou9dxC8dQ==",
+      ],
+    },
+    {
+      territory: "DK",
+      tspName: "Penneo A/S",
+      serviceName: "Penneo A/S",
+      statusStartingTime: "2023-01-19T14:42:56Z",
+      uses: ["ForeSignatures", "ForeSeals"],
+      certificates: [
+        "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",
       ],
     },
     {

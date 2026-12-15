@@ -20347,9 +20347,17 @@ msgstr "Vereffening, rente, korting en betaald bedrag."
 msgid "Lista"
 msgstr "Lijst"
 
-#: apps/web/src/features/settings/signing-profile-section.tsx
+#: apps/web/src/features/settings/certificates-page.tsx
+msgid "Lista de confiança"
+msgstr "Vertrouwenslijst"
+
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Lista de confiança da UE"
 msgstr "EU-vertrouwenslijst"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Lista de confiança do Reino Unido"
+msgstr "Vertrouwenslijst van het Verenigd Koninkrijk"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm."
@@ -25069,6 +25077,14 @@ msgstr "Het e-CNPJ van het laboratorium, uit de portefeuille van ICP-certificate
 msgid "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE."
 msgstr "De uitgever van het certificaat staat niet als gekwalificeerde verlener van zegels op de EU-vertrouwenslijst."
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança do Reino Unido nem na da UE."
+msgstr "De uitgever van het certificaat staat niet als gekwalificeerde verlener van zegels op de vertrouwenslijst van het Verenigd Koninkrijk en ook niet op de EU-vertrouwenslijst."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O emissor do selo é conferido na lista de confiança do Reino Unido nº {listNumber}, copiada em {listDate}."
+msgstr "De uitgever van het zegel wordt gecontroleerd in de vertrouwenslijst van het Verenigd Koninkrijk nr. {listNumber}, gekopieerd op {listDate}."
+
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "O emissor do selo é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
 msgstr "De uitgever van het zegel wordt gecontroleerd in de Europese lijst van vertrouwenslijsten nr. {listNumber}, gekopieerd op {listDate}."
@@ -25782,6 +25798,10 @@ msgstr "Het lokale record blijft op deze computer, maar deze wijziging verdwijnt
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 msgstr "Het lokale record blijft op deze computer, maar deze wijziging verdwijnt uit de wachtrij en wordt niet naar de cloud verzonden. De verwerping wordt op deze computer vastgelegd."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O Reino Unido reconhece os prestadores qualificados da UE: o emissor também é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
+msgstr "Het Verenigd Koninkrijk erkent gekwalificeerde verleners uit de EU: de uitgever wordt ook gecontroleerd in de Europese lijst van vertrouwenslijsten nr. {listNumber}, gekopieerd op {listDate}."
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "O relatório de recolocação em serviço venceu em {due}"
@@ -30805,6 +30825,10 @@ msgstr "herstarten"
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Reinício da sequência"
 msgstr "Herstart van de reeks"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Reino Unido"
+msgstr "Verenigd Koninkrijk"
 
 #: apps/web/src/features/reports/page.tsx
 #: apps/web/src/features/reports/trend-chart.tsx
@@ -36001,6 +36025,10 @@ msgstr "st."
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Un."
 msgstr "Eenh."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "União Europeia"
+msgstr "Europese Unie"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Unid."

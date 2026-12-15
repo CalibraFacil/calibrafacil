@@ -85,6 +85,14 @@ describe('uploadRejectionMessage', () => {
     ).toMatch(/lista de confiança da UE/)
   })
 
+  it('names both lists when a UK laboratory is refused', () => {
+    expect(
+      uploadRejectionMessage(
+        refused('NOT_ON_TRUSTED_LIST', 'eu_seal_qualified_certificate'),
+      ),
+    ).toMatch(/Reino Unido nem na da UE/)
+  })
+
   it('keeps the server message for ICP-Brasil and for unknown reasons', () => {
     expect(uploadRejectionMessage(refused('INVALID_CHAIN', 'icp_brasil'))).toBe(
       'mensagem do servidor',

@@ -2557,6 +2557,10 @@ msgstr "Elenco UE"
 msgid "Lista de confiança da UE"
 msgstr "Elenco di fiducia dell’UE"
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Lista de confiança do Reino Unido"
+msgstr "Elenco di fiducia del Regno Unito"
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Local"
 msgstr "Luogo"

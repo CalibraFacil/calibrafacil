@@ -60,8 +60,8 @@ export type {
   QualifiedServiceMatch,
 } from "./profile-validation.js";
 
-export { trustAnchorsFor } from "./trust-profiles.js";
-export type { TrustFramework } from "./trust-profiles.js";
+export { trustAnchorsFor, trustListAnchorsFor } from "./trust-profiles.js";
+export type { TrustFramework, TrustScope } from "./trust-profiles.js";
 
 export { signPades } from "./pades.js";
 export type {
@@ -79,7 +79,5 @@ export type { TimestampTransport } from "./outbound.js";
 export { createLiveRevocationSource } from "./validation-data.js";
 export type { RevocationSource } from "./validation-data.js";
 
-export {
-  shippedEuTrustAnchors,
-  shippedEuTrustListInfo,
-} from "./eu-trust-list/anchors.js";
+export { shippedTrustListInfo } from "./trust-lists.js";
+export type { TrustListInfo, TrustListMatch } from "./trust-lists.js";

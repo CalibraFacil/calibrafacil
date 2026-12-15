@@ -49,6 +49,7 @@ import { describeHero, type HeroSignature } from "./hero-state";
 import {
   chainLabel,
   signedMethodSentence,
+  trustListLabel,
   signingProfileOf,
   unsignedMethod,
 } from "./signing-method";
@@ -316,9 +317,16 @@ function SignatureIntegrity({
           state={verdict.signatureCryptographicallyValid}
         />
         <VerdictCheck
-          label={chain}
+          label={
+            verdict.trustList ? trustListLabel(verdict.trustList.list) : chain
+          }
           state={verdict.signerChainsToIcpRoot}
           falseTone="warning"
+          hint={
+            verdict.trustList
+              ? `${verdict.trustList.tspName} (${verdict.trustList.territory})`
+              : undefined
+          }
         />
         <VerdictCheck
           label={t`Validade`}

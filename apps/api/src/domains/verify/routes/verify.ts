@@ -12,6 +12,7 @@ import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import {
   verifyPdf,
   trustAnchorsFor,
+  trustListAnchorsFor,
   type VerifyPdfResult,
   createCrlFetcher,
 } from "@calibra-facil/signing";
@@ -55,12 +56,16 @@ function signatureProfileOf(metadata: unknown) {
   return isSigningProfile(profile) ? profile : "icp_brasil";
 }
 
-function trustAnchorsForSignature(metadata: unknown) {
+function trustForSignature(metadata: unknown, country: string | null) {
   const profile = isRecord(metadata) ? metadata.profile : undefined;
-  const framework = isSigningProfile(profile)
-    ? SIGNING_PROFILE_TRAITS[profile].trustFramework
-    : null;
-  return trustAnchorsFor(framework ?? "icp_brasil");
+  const framework =
+    (isSigningProfile(profile)
+      ? SIGNING_PROFILE_TRAITS[profile].trustFramework
+      : null) ?? "icp_brasil";
+  return {
+    trustAnchors: trustAnchorsFor(framework, {}, { country }),
+    trustListAnchors: trustListAnchorsFor(framework, { country }),
+  };
 }
 
 export const verifyRouter = createRouter<{ Bindings: R2Env }>()
@@ -241,7 +246,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       const bytes = await downloadFromR2(client, env.R2_BUCKET_NAME, key);
       const verdict = await verifyPdf(bytes, {
         expectedSha256: pdfHash,
-        trustAnchors: trustAnchorsForSignature(job.signatureMetadata),
+        ...trustForSignature(job.signatureMetadata, job.labCountry),
         checkDate: new Date(),
         fetchCrl: crlFetcher,
       });
@@ -344,7 +349,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
 
     const uploadedVerdict = await verifyPdf(bytes, {
       expectedSha256,
-      trustAnchors: trustAnchorsForSignature(job.signatureMetadata),
+      ...trustForSignature(job.signatureMetadata, job.labCountry),
       checkDate: new Date(),
       fetchCrl: crlFetcher,
     });

@@ -1,7 +1,10 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { UnsignedIssuanceSettingSchema } from "@calibra-facil/schemas";
-import { SIGNING_PROFILES } from "@calibra-facil/shared/signing-profile";
+import {
+  SIGNING_PROFILES,
+  SIGNING_TRUST_LISTS,
+} from "@calibra-facil/shared/signing-profile";
 
 import { nullableString, unitContextSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
@@ -38,6 +41,7 @@ const subjectIdentifierSchema = z.object({
 });
 
 const qualifiedServiceSchema = z.object({
+  list: z.enum(SIGNING_TRUST_LISTS).optional(),
   territory: z.string(),
   tspName: z.string(),
   serviceName: z.string(),
@@ -51,10 +55,13 @@ const signingProfileStateSchema = z.object({
   country: z.string(),
   tsaUrl: nullableString,
   serverTsaConfigured: z.boolean(),
-  euTrustList: z.object({
-    sequenceNumber: z.number().nullable(),
-    builtAt: z.string(),
-  }),
+  trustLists: z.array(
+    z.object({
+      list: z.enum(SIGNING_TRUST_LISTS),
+      sequenceNumber: z.number().nullable(),
+      builtAt: z.string(),
+    }),
+  ),
 });
 export type SigningProfileState = z.infer<typeof signingProfileStateSchema>;
 
