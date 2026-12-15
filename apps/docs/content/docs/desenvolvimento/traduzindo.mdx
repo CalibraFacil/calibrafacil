@@ -14,12 +14,15 @@ traduzir um idioma novo) e a quem escreve código com texto de interface. A refe
   português; o Lingui o extrai como mensagem. Uma mensagem que um idioma ainda não traduziu
   aparece em português, nunca como um código.
 - **Idiomas:** `pt-BR`, `en`, `fr-CA` (francês do Canadá), `es` (espanhol da América
-  Latina), `de` (alemão) e `fr-FR` (francês da França) (`packages/i18n/src/locales.ts`).
+  Latina), `de` (alemão), `fr-FR` (francês da França), `it` (italiano), `nl` (neerlandês),
+  `pl` (polonês) e `pt-PT` (português de Portugal, um catálogo completo, não um retoque do
+  pt-BR) (`packages/i18n/src/locales.ts`).
 - **A escolha do idioma.** A pessoa escolhe em **Idioma** (no menu da conta e na tela de
   entrada). A escolha fica guardada no navegador e a página recarrega no idioma novo. Sem
   escolha, vale o primeiro idioma do navegador que o app oferece (`en-US` e `en-CA` contam
   como `en`, `fr-CA` como `fr-CA` e qualquer outro francês como `fr-FR`, qualquer alemão como
-  `de`, qualquer espanhol como `es`); sem nenhum,
+  `de`, qualquer espanhol como `es`, qualquer italiano, neerlandês ou polonês como `it`, `nl`
+  ou `pl`, `pt-PT` e os países que escrevem como Portugal como `pt-PT`); sem nenhum,
   português. Veja
   [Idioma e preferências](../primeiros-passos/idioma-e-preferencias.mdx).
 - **Datas e números** seguem o idioma: `1.234,5` em português, `1,234.5` em inglês,
@@ -183,8 +186,9 @@ strings at once").
   na mensagem de commit).
 - O `packages/i18n/scripts/catalogs.test.ts` falha quando um catálogo traduzido está velho ou
   falta mensagem, quando uma tradução está vazia, não é ICU válido ou muda os marcadores, e
-  quando um plural em português não tem a forma exata de 0 e quando um plural em francês,
-  espanhol ou alemão a perde.
+  quando um plural em português não tem a forma exata de 0, quando um plural traduzido a perde,
+  quando um plural em polonês não tem as formas `few` e `many` e quando o pt-PT usa uma palavra
+  do Brasil (usuário, arquivo, tela, cadastro…) fora de um nome brasileiro.
 - Um teste falha quando o `ui-text.generated.ts` está velho.
 - O lint `calibra/no-raw-locale-formatting` recusa `toLocale*String` e `Intl.*Format` fora do
   módulo de formatação.

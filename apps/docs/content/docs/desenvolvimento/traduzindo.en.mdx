@@ -14,12 +14,15 @@ translating a new language) and for developers who write UI text. The technical 
   Portuguese text, and Lingui extracts it as the message. A message a language has not
   translated yet shows in Portuguese, never as an ID.
 - **Languages:** `pt-BR`, `en`, `fr-CA` (Canadian French), `es` (Latin American Spanish),
-  `de` (German) and `fr-FR` (the French of France) (`packages/i18n/src/locales.ts`).
+  `de` (German), `fr-FR` (the French of France), `it` (Italian), `nl` (Dutch), `pl` (Polish) and
+  `pt-PT` (the Portuguese of Portugal, a full catalog, not a touch-up of pt-BR)
+  (`packages/i18n/src/locales.ts`).
 - **Choosing a language.** People pick one under **Language** (in the account menu and on the
   sign-in page). The choice is stored in the browser and the page reloads in the new
   language. With no choice stored, the first browser language the app offers wins (`en-US`
   and `en-CA` count as `en`, `fr-CA` as `fr-CA` and any other French as `fr-FR`, any German
-  as `de`, any Spanish as `es`); with none,
+  as `de`, any Spanish as `es`, any Italian, Dutch or Polish as `it`, `nl` or `pl`, `pt-PT` and
+  the countries that write as Portugal does as `pt-PT`); with none,
   Portuguese. See
   [Language and preferences](../primeiros-passos/idioma-e-preferencias.mdx).
 - **Dates and numbers** follow the language: `1,234.5` in English, `1.234,5` in Portuguese,
@@ -182,7 +185,9 @@ translated batches back (see `docs/architecture/i18n.md`, "Topping up many strin
   (the reason goes in the commit message).
 - `packages/i18n/scripts/catalogs.test.ts` fails when a translated catalog is stale or misses
   a message, when a translation is empty, is not valid ICU or changes the placeholders, when
-  a Portuguese plural lacks its exact 0 form, and when a French, Spanish or German plural drops it.
+  a Portuguese plural lacks its exact 0 form, when a translated plural drops it, when a Polish
+  plural lacks its `few` and `many` forms, and when pt-PT uses a Brazilian word (usuário,
+  arquivo, tela, cadastro…) outside a Brazilian name.
 - A test fails when `ui-text.generated.ts` is stale.
 - The `calibra/no-raw-locale-formatting` lint rule refuses `toLocale*String` and
   `Intl.*Format` outside the formatting module.

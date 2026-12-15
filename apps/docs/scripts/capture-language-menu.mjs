@@ -56,7 +56,7 @@ async function capture(browser, shot) {
   await trigger.first().click();
   const popup = page.getByRole("menu");
   await popup.waitFor();
-  await page.getByRole("menuitemradio", { name: "Deutsch" }).waitFor();
+  await page.getByRole("menuitemradio", { name: "Polski" }).waitFor();
   await page.waitForTimeout(400);
   const boxes = [
     await trigger.first().boundingBox(),
