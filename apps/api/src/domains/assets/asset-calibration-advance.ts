@@ -15,6 +15,7 @@ export type AssetCalibrationAdvanceInput = {
     calibrationIntervalMonths: number | null;
     regulatedInterval: unknown;
     installedAt: Date | null;
+    nextLegalVerificationDate?: Date | null;
   };
 };
 
@@ -57,6 +58,7 @@ export function decideAssetCalibrationAdvance(
         lastVerificationDate: calibrationDate,
         firstVerificationDate: calibrationDate,
         installDate: input.asset.installedAt,
+        previousDueDate: input.asset.nextLegalVerificationDate ?? null,
       },
     ).date;
   }

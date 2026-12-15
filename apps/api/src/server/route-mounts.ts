@@ -20,6 +20,7 @@ import {
   organizationProfileRouter,
   accreditationsRouter,
   certificateLanguageRouter,
+  legalMetrologyAuthorizationsRouter,
   organizationMediaRouter,
   emailDomainsRouter,
   portalDomainsRouter,
@@ -36,6 +37,7 @@ import {
   assetsRouter,
   instrumentCatalogRouter,
   legalMetrologyRegulationsRouter,
+  assetModelApprovalsRouter,
 } from "../domains/assets/routes";
 import {
   calibrationRequestsRouter,
@@ -144,6 +146,7 @@ export function mountApiRoutes(
     .route("/api/portal/requests", portalRequestsRouter)
     .route("/api/portal/visits", portalVisitsRouter)
     .route("/api/portal/service-orders", portalServiceOrdersRouter)
+    .route("/api/assets", assetModelApprovalsRouter)
     .route("/api/assets", assetsRouter)
     .route("/api/asset-types", assetTypesRouter)
     .route("/api/legal-metrology-regulations", legalMetrologyRegulationsRouter)
@@ -186,6 +189,10 @@ export function mountApiRoutes(
     .route("/api/email-domains", emailDomainsRouter)
     .route("/api/certificate-numbering", certificateNumberingRouter)
     .route("/api/certificate-language", certificateLanguageRouter)
+    .route(
+      "/api/legal-metrology/authorizations",
+      legalMetrologyAuthorizationsRouter,
+    )
     .route("/api/units", unitsRouter)
     .route("/api/integrations", integrationsRouter)
     .route("/api/integrations", omieIntegrationsRouter)
