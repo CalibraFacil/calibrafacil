@@ -36,6 +36,10 @@ msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
 msgstr "Klasyfikacja podatkowa ma 6 cyfr (np. 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A comunicar"
+msgstr "Do zgłoszenia"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A conta de um cliente só recebe acesso ao portal."
 msgstr "Konto klienta otrzymuje dostęp tylko do portalu."
 
@@ -70,6 +74,10 @@ msgstr "Niepewność nie może być ujemna"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A inscrição municipal tem até 15 caracteres"
 msgstr "Inscrição municipal ma do 15 znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A lançar"
+msgstr "Do zgłoszenia w systemie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A OS já pode seguir para faturamento."
@@ -184,6 +192,10 @@ msgid "Aceito"
 msgstr "Zaakceptowane"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Adesivo de exame"
+msgstr "Naklejka badania"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Admin. da unidade"
 msgstr "Admin oddziału"
 
@@ -244,6 +256,10 @@ msgid "Anulado"
 msgstr "Unieważniony"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Aposta"
+msgstr "Naniesiona"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Aprovada"
 msgstr "Zatwierdzone"
 
@@ -282,6 +298,10 @@ msgstr "Aktywny"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Ato cooperado (cooperativa)"
 msgstr "Ato cooperado (czynność spółdzielcza)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ausente"
+msgstr "Brak"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Autorizada"
@@ -344,6 +364,11 @@ msgid "Cancelada"
 msgstr "Anulowane"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "mark status"
+msgid "Cancelada"
+msgstr "Anulowany"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Anulowany"
 
@@ -354,6 +379,10 @@ msgstr "Nie znaleziono CAPA"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Carta de controle não encontrada"
 msgstr "Nie znaleziono karty kontrolnej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cartela"
+msgstr "Arkusz"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CBS dentro do Simples Nacional e IBS fora dele (sublimite ultrapassado)"
@@ -468,12 +497,24 @@ msgid "Com a ema, um informe de calibração acreditado só pode conter calibra�
 msgstr "W przypadku ema akredytowany raport z wzorcowania może zawierać tylko wzorcowania w obrębie akredytowanych wielkości, zakresów i niepewności."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Com o técnico"
+msgstr "U technika"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Comercial"
 msgstr "Handlowe"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
 msgstr "Długość"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comunicação ao órgão"
+msgstr "Zawiadomienie organu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comunicada"
+msgstr "Zgłoszona"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Concessão comercial"
@@ -592,6 +633,10 @@ msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
 msgstr "Dane lokalne zsynchronizowane dla aktywnego oddziału na tym urządzeniu."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Danificada"
+msgstr "Uszkodzony"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Data alvo inválida"
 msgstr "Nieprawidłowa data docelowa"
 
@@ -660,6 +705,14 @@ msgid "Data prevista invalida"
 msgstr "Nieprawidłowa planowana data"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "De fornecedor habilitado"
+msgstr "Od uprawnionego dostawcy"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Defeito de fabricação"
+msgstr "Wada fabryczna"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Defina pelo menos um campo de entrada"
 msgstr "Zdefiniuj co najmniej jedno pole wejściowe"
 
@@ -696,6 +749,10 @@ msgid "Descreva o item/medição afetada"
 msgstr "Opisz dotknięty element lub pomiar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva o ponto"
+msgstr "Opisz miejsce"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Descrição deve ter pelo menos 10 caracteres"
 msgstr "Opis musi mieć co najmniej 10 znaków"
 
@@ -708,8 +765,29 @@ msgid "Devolvida"
 msgstr "Zwrócona"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Dispensada"
+msgstr "Zwolniona"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "mark status"
+msgid "Disponível"
+msgstr "Dostępny"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente."
 msgstr "Dostępne tylko online. Ta czynność wymaga API chmury: sprawdź połączenie i spróbuj ponownie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Do organismo de acreditação"
+msgstr "Od jednostki akredytującej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Do órgão, com GRU"
+msgstr "Od organu, z GRU"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Do órgão, sem custo"
+msgstr "Od organu, bezpłatnie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Documento de entrega"
@@ -893,6 +971,10 @@ msgid "Envio da execução para aprovação"
 msgstr "Przesłanie wykonania do zatwierdzenia"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao abrir o arquivo"
+msgstr "Błąd podczas otwierania pliku"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao abrir o arquivo da NFS-e"
 msgstr "Nie udało się otworzyć pliku NFS-e"
 
@@ -915,6 +997,10 @@ msgstr "Błąd podczas unieważniania faktury korygującej"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao anular documento"
 msgstr "Nie udało się unieważnić dokumentu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao apor"
+msgstr "Błąd podczas zakładania"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao aprovar"
@@ -1037,6 +1123,10 @@ msgid "Erro ao cancelar visita"
 msgstr "Nie udało się anulować wizyty"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a cartela"
+msgstr "Błąd podczas wczytywania arkusza"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar a configuração inicial"
 msgstr "Nie udało się wczytać konfiguracji początkowej"
 
@@ -1049,6 +1139,10 @@ msgid "Erro ao carregar a nota de crédito"
 msgstr "Błąd podczas wczytywania faktury korygującej"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a prestação de contas"
+msgstr "Błąd podczas wczytywania zgłoszenia"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Nie udało się wczytać dostępu do finansów"
 
@@ -1057,12 +1151,28 @@ msgid "Erro ao carregar alertas de receita"
 msgstr "Nie udało się wczytać alertów dotyczących przychodów"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as cartelas e os pacotes"
+msgstr "Błąd podczas wczytywania arkuszy i paczek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as comunicações ao órgão"
+msgstr "Błąd podczas wczytywania zawiadomień organu"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as configurações da NFS-e"
 msgstr "Nie udało się wczytać ustawień NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as configurações de impostos"
 msgstr "Nie udało się wczytać ustawień podatków"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as marcas"
+msgstr "Błąd podczas wczytywania znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as marcas do serviço"
+msgstr "Błąd podczas wczytywania znaków usługi"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
@@ -1103,6 +1213,10 @@ msgstr "Nie udało się wczytać kolejki ERP"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar linha do tempo financeira"
 msgstr "Nie udało się wczytać osi czasu finansowej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar o serviço"
+msgstr "Błąd podczas wczytywania usługi"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar ordens de serviço"
@@ -1285,8 +1399,24 @@ msgid "Erro ao desativar serviço"
 msgstr "Nie udało się dezaktywować usługi"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao descartar a comunicação"
+msgstr "Błąd podczas odrzucania zawiadomienia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desfazer a marca aposta"
+msgstr "Błąd podczas cofania założonego znaku"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao desvincular cliente do grupo"
 msgstr "Nie udało się usunąć klienta z grupy"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao dispensar o lançamento"
+msgstr "Błąd podczas zwalniania zgłoszenia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao distribuir as marcas"
+msgstr "Błąd podczas wydawania znaków"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir a nota de crédito"
@@ -1313,6 +1443,10 @@ msgid "Erro ao enviar certificado do padrão"
 msgstr "Nie udało się przesłać świadectwa wzorca"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar o arquivo"
+msgstr "Błąd podczas wysyłania pliku"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar para o financeiro"
 msgstr "Nie udało się przekazać do finansów"
 
@@ -1335,6 +1469,10 @@ msgstr "Nie udało się usunąć okresu rozliczeniowego"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao executar preview do método"
 msgstr "Nie udało się uruchomić podglądu metody"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao exportar a prestação de contas"
+msgstr "Błąd podczas eksportu zgłoszenia"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao exportar documento"
@@ -1389,6 +1527,10 @@ msgid "Erro ao liberar certificado com exceção"
 msgstr "Nie udało się zwolnić świadectwa z wyjątkiem"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao marcar como lançada"
+msgstr "Błąd podczas oznaczania jako zgłoszona"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
 msgstr "Nie udało się przygotować NFS-e"
 
@@ -1397,12 +1539,28 @@ msgid "Erro ao publicar método"
 msgstr "Nie udało się opublikować metody"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reabrir o lançamento"
+msgstr "Błąd podczas ponownego otwierania zgłoszenia"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao reagendar visita"
 msgstr "Nie udało się zmienić terminu wizyty"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reativar as marcas"
+msgstr "Błąd podczas przywracania znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao recalcular carta"
 msgstr "Nie udało się przeliczyć karty"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao receber as marcas"
+msgstr "Błąd podczas przyjmowania znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao recolher as marcas"
+msgstr "Błąd podczas odbierania znaków"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao recusar o reagendamento"
@@ -1421,8 +1579,20 @@ msgid "Erro ao registrar a aprovação do orçamento"
 msgstr "Nie udało się zapisać zatwierdzenia oferty"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a comunicação"
+msgstr "Błąd podczas zapisywania zgłoszenia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a indisponibilidade"
+msgstr "Błąd podczas zapisywania niedostępności"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao registrar a recusa do orçamento"
 msgstr "Nie udało się zapisać odrzucenia oferty"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar as marcas"
+msgstr "Błąd podczas zapisywania znaków"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao registrar confirmação de recebimento"
@@ -1541,6 +1711,10 @@ msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Nie udało się zapisać ustawień NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as marcas"
+msgstr "Błąd podczas zapisywania znaków"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar as menções legais"
 msgstr "Nie udało się zapisać adnotacji prawnych"
 
@@ -1577,6 +1751,10 @@ msgid "Erro ao salvar os dados da fatura eletrônica"
 msgstr "Błąd podczas zapisywania danych faktury elektronicznej"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os pontos de selagem"
+msgstr "Błąd podczas zapisywania miejsc plombowania"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao solicitar aprovação"
 msgstr "Nie udało się poprosić o zatwierdzenie"
 
@@ -1599,6 +1777,10 @@ msgstr "Błąd podczas sprawdzania faktury elektronicznej"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a nota de crédito eletrônica"
 msgstr "Błąd podczas sprawdzania elektronicznej faktury korygującej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar as marcas da entrega"
+msgstr "Błąd podczas sprawdzania znaków przy wydaniu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -1627,6 +1809,10 @@ msgstr "Błąd odnowienia"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
 msgstr "Wybór dokonany z księgowym, aby klient mógł wykorzystać pełny kredyt. Od 2027 r. IBS i CBS są doliczane do sumy dokumentu, która staje się wyższa niż pobierana kwota."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha o técnico"
+msgstr "Wybierz technika"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escreva o comentário"
@@ -1733,6 +1919,34 @@ msgid "Estimativa"
 msgstr "Oszacowanie"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta adesiva azul"
+msgstr "Niebieska etykieta samoprzylepna"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta da unidade de verificação"
+msgstr "Naklejka jednostki weryfikującej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta de inabilitação"
+msgstr "Etykieta wyłączenia z użytku"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta de instrumento reprovado"
+msgstr "Etykieta przyrządu odrzuconego"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta de reprovação"
+msgstr "Etykieta odrzucenia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta de uso proibido no comércio"
+msgstr "Etykieta zakazu użycia w handlu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Etiqueta de verificação"
+msgstr "Etykieta weryfikacji"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Evidencia de implementação deve ter pelo menos 10 caracteres"
 msgstr "Dowód wdrożenia musi mieć co najmniej 10 znaków"
 
@@ -1771,6 +1985,10 @@ msgstr "Wyrażenie jest wymagane"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Expressão esquerda é obrigatória"
 msgstr "Wyrażenie lewe jest wymagane"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Extraviada"
+msgstr "Zgubiony"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
@@ -2889,6 +3107,14 @@ msgid "Há recebimentos parciais registrados."
 msgstr "Zapisano częściowe wpływy."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Holograma de instrumento verificado"
+msgstr "Hologram przyrządu sprawdzonego"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Hologramas e lacres"
+msgstr "Hologramy i plomby"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "IBS e CBS pagos dentro do Simples Nacional"
 msgstr "IBS i CBS płacone w ramach Simples Nacional"
 
@@ -2899,6 +3125,10 @@ msgstr "IBS i CBS płacone poza Simples Nacional"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Ignorado (versão anterior)"
 msgstr "Pominięte (poprzednia wersja)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ilegível"
+msgstr "Nieczytelny"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Implementação"
@@ -2925,6 +3155,14 @@ msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "Niepewność wartości przypisanej jest wymagana dla z′"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Indício de irregularidade"
+msgstr "Oznaka nieprawidłowości"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Indique o serviço"
+msgstr "Wskaż usługę"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
 msgstr "Podaj stawkę z maksymalnie 4 miejscami po przecinku, od 0 do 100"
 
@@ -2941,6 +3179,10 @@ msgid "Informe a frequência em meses"
 msgstr "Podaj częstotliwość w miesiącach"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a quantidade"
+msgstr "Podaj ilość"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a situação tributária e a classificação tributária juntas"
 msgstr "Podaj razem sytuację podatkową i klasyfikację podatkową"
 
@@ -2955,6 +3197,18 @@ msgstr "Podaj co najmniej jedną pozycję do przekształcenia"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um ponto de medição"
 msgstr "Podaj co najmniej jeden punkt pomiarowy"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe como a marca foi encontrada"
+msgstr "Podaj, w jakim stanie zastano znak"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe como foi comunicado"
+msgstr "Podaj, jak zgłoszono"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe do destino de hologramas e lacres"
+msgstr "Sprawozdanie z wykorzystania hologramów i plomb"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe jobId ou commands"
@@ -2985,6 +3239,10 @@ msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0
 msgstr "Wpisz identyfikator Peppol jako schemat:identyfikator, na przykład 0208:0123456789"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o motivo"
+msgstr "Podaj powód"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Podaj powód odrzucenia tej zmiany."
 
@@ -3013,8 +3271,16 @@ msgid "Informe o número da autorização"
 msgstr "Podaj numer upoważnienia"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da marca aposta"
+msgstr "Podaj numer założonego znaku"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
 msgstr "Podaj numer akredytacji laboratorium, które wzorcowało wzorzec"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número ou por que ele falta"
+msgstr "Podaj numer albo powód jego braku"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o regime de apuração do Simples Nacional (ME/EPP)"
@@ -3057,12 +3323,20 @@ msgid "Instrumento inválido"
 msgstr "Nieprawidłowy przyrząd"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Íntegra"
+msgstr "Nienaruszony"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Integração financeira desconectada"
 msgstr "Integracja finansowa rozłączona"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Integração financeira não configurada"
 msgstr "Integracja finansowa nieskonfigurowana"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Inutilizada"
+msgstr "Unieważniony"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Issuer invalido"
@@ -3079,6 +3353,38 @@ msgstr "Uzasadnienie co najmniej 10 znaków jest wymagane dla sposobu postępowa
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Justificativa é obrigatória"
 msgstr "Uzasadnienie jest wymagane"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacre"
+msgstr "Plomba"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacre azul"
+msgstr "Niebieska plomba"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacre com o número da empresa"
+msgstr "Plomba z numerem firmy"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacre de segurança"
+msgstr "Plomba zabezpieczająca"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacre numerado"
+msgstr "Plomba numerowana"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacres e adesivos"
+msgstr "Plomby i naklejki"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lacres e etiquetas"
+msgstr "Plomby i etykiety"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Lançada"
+msgstr "Zgłoszona"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Liberado"
@@ -3107,6 +3413,78 @@ msgstr "Miejsce wzorcowania jest wymagane"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Mantida a alteração local"
 msgstr "Zachowano zmianę lokalną"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de identificação"
+msgstr "Znak identyfikacyjny"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de inspeção inicial"
+msgstr "Znak legalizacji pierwotnej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de reparo"
+msgstr "Znak naprawy"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de reparo de outra oficina"
+msgstr "Znak naprawy innego warsztatu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de reprovação"
+msgstr "Znak odrzucenia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de reprovação no instrumento"
+msgstr "Znak odrzucenia na przyrządzie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de segurança"
+msgstr "Znak zabezpieczający"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de selagem amarela (do órgão)"
+msgstr "Żółta plomba (organu)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de selagem de outra oficina"
+msgstr "Plomba innego warsztatu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca de verificação"
+msgstr "Cecha legalizacyjna"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca do reparador"
+msgstr "Znak naprawiającego"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca não estava íntegra"
+msgstr "Znak nie był nienaruszony"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marca sem numeração"
+msgstr "Znak bez numeracji"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marcas de reparo e de selagem"
+msgstr "Znaki naprawy i plomby"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marcas do reparador e de segurança"
+msgstr "Znaki naprawiającego i zabezpieczające"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marcas e lacres"
+msgstr "Znaki i plomby"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marcas e vinhetas"
+msgstr "Znaki i winiety"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marcas retiradas e apostas"
+msgstr "Znaki zdjęte i założone"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Marque o que a autorização permite"
@@ -3345,6 +3723,10 @@ msgid "Número do certificado é obrigatório"
 msgstr "Numer świadectwa jest wymagany"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Número ilegível"
+msgstr "Nieczytelny numer"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O cache local ainda não está pronto para esta tela. Conecte-se à internet e sincronize antes de depender do modo offline."
 msgstr "Lokalna pamięć podręczna nie jest jeszcze gotowa dla tego ekranu. Połącz się z internetem i zsynchronizuj, zanim zaczniesz polegać na trybie offline."
 
@@ -3545,6 +3927,10 @@ msgid "Outros"
 msgstr "Inne"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Pacote"
+msgstr "Paczka"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Paga"
 msgstr "Opłacona"
 
@@ -3653,6 +4039,10 @@ msgid "Pressão"
 msgstr "Ciśnienie"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Prestação de contas"
+msgstr "Zgłoszenie do organu"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"
 msgstr "Produkcja"
 
@@ -3675,6 +4065,10 @@ msgstr "Gotowe do zafakturowania"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Proposta"
 msgstr "Propozycja"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Própria da oficina"
+msgstr "Własny warsztatu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Proprietário"
@@ -3761,6 +4155,10 @@ msgid "Rejeitado"
 msgstr "Odrzucony"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Relatório de recolocação em serviço"
+msgstr "Raport o ponownym wprowadzeniu do użytku"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Reparo em andamento"
 msgstr "Naprawa w toku"
 
@@ -3801,6 +4199,10 @@ msgid "Retificada"
 msgstr "Skorygowana"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Retirada"
+msgstr "Zdjęty"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Retirado"
 msgstr "Wycofane"
 
@@ -3821,8 +4223,16 @@ msgid "Rodada é obrigatória"
 msgstr "Runda jest wymagana"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Rompida"
+msgstr "Zastany zerwany"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Rótulo é obrigatório"
 msgstr "Etykieta jest wymagana"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Roubada"
+msgstr "Skradziony"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Satisfatório"
@@ -3835,6 +4245,10 @@ msgstr "Wybierz co najmniej jedno świadectwo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Selecione ao menos um conteúdo para o pacote"
 msgstr "Wybierz co najmniej jedną zawartość pakietu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos uma marca"
+msgstr "Wybierz co najmniej jeden znak"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Selecione ao menos uma notificação"
@@ -3879,6 +4293,10 @@ msgstr "Brak powiązanego dokumentu podatkowego"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sem integração financeira ativa. O acompanhamento usa apenas dados locais."
 msgstr "Brak aktywnej integracji finansowej. Śledzenie korzysta tylko z danych lokalnych."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem marca no ponto"
+msgstr "Brak znaku w miejscu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Senha inválida. Verifique os dados e tente novamente."
@@ -4077,6 +4495,10 @@ msgid "Tributos federais pelo Simples Nacional e ISS pela NFS-e (sublimite)"
 msgstr "Podatki federalne przez Simples Nacional, a ISS przez NFS-e (podlimit)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Uma faixa tem no máximo 5.000 números"
+msgstr "Zakres obejmuje najwyżej 5000 numerów"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Umidade"
 msgstr "Wilgotność"
 
@@ -4171,6 +4593,18 @@ msgstr "Weryfikacja"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Vigente"
 msgstr "Obowiązujące"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vinheta de recusa"
+msgstr "Winieta odrzucenia"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vinheta de verificação"
+msgstr "Winieta weryfikacji"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vinheta provisória"
+msgstr "Winieta tymczasowa"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Você não tem permissão para atualizar esta organização."

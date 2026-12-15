@@ -68,6 +68,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
       tone: 'critical',
       icon: AlarmClockIcon,
       title: plural(count, {
+        0: '0 serviços com prestação de contas atrasada',
         one: '# serviço com prestação de contas atrasada',
         other: '# serviços com prestação de contas atrasada',
       }),
@@ -89,6 +90,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
       tone: 'warning',
       icon: AlarmClockIcon,
       title: plural(count, {
+        0: '0 serviços vencem nos próximos 5 dias',
         one: '# serviço vence nos próximos 5 dias',
         other: '# serviços vencem nos próximos 5 dias',
       }),
@@ -111,6 +113,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
       tone: 'warning',
       icon: TriangleAlertIcon,
       title: plural(count, {
+        0: '0 marcas encontradas rompidas, para comunicar ao órgão',
         one: '# marca encontrada rompida, para comunicar ao órgão',
         other: '# marcas encontradas rompidas, para comunicar ao órgão',
       }),
@@ -129,6 +132,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
       tone: 'neutral',
       icon: ArchiveIcon,
       title: plural(count, {
+        0: '0 marcas inutilizadas para encaminhar ao órgão',
         one: '# marca inutilizada para encaminhar ao órgão',
         other: '# marcas inutilizadas para encaminhar ao órgão',
       }),
@@ -150,6 +154,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
       tone: 'neutral',
       icon: ListChecksIcon,
       title: plural(count, {
+        0: '0 séries informadas antes, para conferir',
         one: '# série informada antes, para conferir',
         other: '# séries informadas antes, para conferir',
       }),

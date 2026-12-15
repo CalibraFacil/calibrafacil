@@ -39,6 +39,7 @@ export function MarkSupplyFields({
         .
         {legacySeries > 0
           ? ` ${plural(legacySeries, {
+              0: '0 séries informadas antes aguardam conferência lá.',
               one: '# série informada antes aguarda conferência lá.',
               other: '# séries informadas antes aguardam conferência lá.',
             })}`
