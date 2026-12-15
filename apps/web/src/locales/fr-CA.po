@@ -6928,7 +6928,7 @@ msgid "Cadastrar o primeiro cliente"
 msgstr "Enregistrer le premier client"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Cadastre a autorização que o laboratório tem em {countryName} para verificar, reparar ou selar instrumentos regulamentados."
+msgid "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
 msgstr "Enregistrez l’autorisation que le laboratoire détient au pays ({countryName}) pour vérifier, réparer ou sceller des instruments réglementés."
 
 #: apps/web/src/features/materials/list-page.tsx
@@ -27028,7 +27028,7 @@ msgid "Periodicidade legal"
 msgstr "Périodicité légale"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Periodicidade legal em {countryName}"
+msgid "Periodicidade legal: {countryName}"
 msgstr "Périodicité légale : {countryName}"
 
 #: apps/web/src/features/reports/page.tsx
@@ -29742,10 +29742,6 @@ msgstr "règle"
 msgid "Regra atualizada"
 msgstr "Règle mise à jour"
 
-#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
-msgid "Regra de {countryName} em uso"
-msgstr "Règle de {countryName} appliquée"
-
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Regra de decisão"
 msgstr "Règle de décision"
@@ -29757,6 +29753,10 @@ msgstr "Règle de décision et critères"
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "Regra de decisão:"
 msgstr "Règle de décision :"
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Regra em uso: {countryName}"
+msgstr "Règle appliquée : {countryName}"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Regra padrão da organização"
@@ -29771,8 +29771,8 @@ msgid "Regra padrão definida"
 msgstr "Règle par défaut définie"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
-msgid "Regra sugerida para {countryName}"
-msgstr "Règle suggérée pour {countryName}"
+msgid "Regra sugerida: {countryName}"
+msgstr "Règle suggérée : {countryName}"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Regras de controle"

@@ -561,7 +561,7 @@ export function LegalMetrologySettingsPage() {
           ) : rows.length === 0 ? (
             <SettingsEmpty
               title={t`Nenhuma autorização`}
-              description={t`Cadastre a autorização que o laboratório tem em ${countryName} para verificar, reparar ou selar instrumentos regulamentados.`}
+              description={t`Cadastre a autorização que o laboratório tem no país (${countryName}) para verificar, reparar ou selar instrumentos regulamentados.`}
               actions={addButton}
             />
           ) : (
@@ -630,7 +630,7 @@ export function LegalMetrologySettingsPage() {
 
         <SettingsSection
           id="periodicidade"
-          title={t`Periodicidade legal em ${countryName}`}
+          title={t`Periodicidade legal: ${countryName}`}
           description={t`O instrumento recebe a regra como sugestão, com a fonte; a data só muda quando alguém a aplica. Regras marcadas pedem confirmação com a autoridade.`}
         >
           <IntervalRules country={country} />

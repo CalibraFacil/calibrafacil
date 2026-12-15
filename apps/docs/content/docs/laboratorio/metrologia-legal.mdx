@@ -1,0 +1,71 @@
+---
+title: "Metrologia legal"
+description: "As autorizações do laboratório para verificar, reparar ou selar instrumentos regulamentados, as regras de periodicidade de cada país e onde consultar aprovações de modelo."
+---
+
+Fora do Brasil, a metrologia legal muda de país para país: quem pode verificar uma balança, quem
+pode repará-la, de quanto em quanto tempo ela volta a ser verificada e como esse prazo é contado. A
+página **Configurações → Metrologia legal** reúne o que vale para o país do laboratório.
+
+**Quem usa.** O administrador e o gestor da qualidade. No Brasil a permissionária continua nos
+dados do laboratório, como antes, e também aparece nesta lista.
+
+## Autorizações
+
+Cada autorização registra:
+
+- o **tipo**, entre os do país do laboratório (por exemplo, permissionária no Brasil, Unidad de
+  Verificación no México, Authorized Service Provider no Canadá, Registered Service Agency nos
+  Estados Unidos, Instandsetzer na Alemanha, Eichstelle na Áustria, Organisme agréé na França,
+  OAVM na Espanha) ou **Outra autorização**;
+- o **número** e **quem emitiu**;
+- a **região**, quando a autorização vale por estado ou região (o estado americano de uma
+  Registered Service Agency, por exemplo);
+- **o que a autorização permite**: verificar, reparar, selar;
+- o **início** e o **fim da validade**. Quando o tipo tem prazo de renovação, a lista mostra
+  **Renovar até** a partir do dia em que é preciso pedir a renovação (30 dias antes do fim na
+  permissionária e na Registered Service Agency), e **Vencida** depois do fim;
+- o **escopo** (tipos de instrumento e capacidades, um por linha), os **selos**, hologramas,
+  etiquetas ou punções em uso, e observações.
+
+![A página Metrologia legal de um laboratório na Alemanha, com a autorização de Instandsetzer e as regras de periodicidade, cada uma com a sua fonte](./metrologia-legal-autorizacoes.webp)
+
+![A edição de uma Registered Service Agency na Califórnia: número, órgão emissor, região, o que permite, validade, escopo e selos](./metrologia-legal-dialogo.webp)
+
+As autorizações alimentam os lembretes depois de um reparo (veja
+[Instrumentos](../cadastros/instrumentos.mdx#metrologia-legal-fora-do-brasil)). Remover uma
+autorização a tira dos lembretes; o histórico do laboratório guarda o registro.
+
+## Periodicidade legal
+
+A seção lista as regras de periodicidade do país do laboratório para balanças e pesos, cada uma com
+a fonte (o regulamento, com o link para o texto oficial). O instrumento recebe a regra como
+**sugestão**: a data da próxima verificação só muda quando alguém aplica a regra no cadastro do
+instrumento. Os instrumentos que já têm periodicidade guardam as suas datas.
+
+Como cada país conta o prazo:
+
+| Forma de contar | Países | Exemplo |
+|---|---|---|
+| Anos depois do ano da verificação, até 31 de dezembro | Brasil, Áustria | verificada em março de 2025, com 2 anos: vale até 31/12/2027 |
+| O prazo termina em 31 de dezembro do ano em que vence | Alemanha | verificada em 10/02/2026, com 2 anos: vale até 31/12/2028; uma verificação atrasada (até um ano) continua o período anterior |
+| Janela no ano | México | modelo aprovado e até 10 anos: de 1º de janeiro a 31 de maio; demais balanças: de janeiro a março e de julho a setembro |
+| Meses a partir da última verificação | Canadá (por setor), França, Bélgica, Espanha, Portugal, Itália, Polônia | Espanha: 2 anos, pedir com 1 mês de antecedência |
+| Sem periodicidade legal | Países Baixos, Reino Unido, Irlanda, Estados Unidos (cada estado decide) | nenhuma data é calculada |
+
+As datas seguem o fuso horário do laboratório: uma verificação feita às 23h30 de 31 de dezembro na
+Cidade do México conta como feita naquele ano.
+
+**Confirme com a autoridade.** Algumas regras vêm de fontes que a pesquisa não pôde confirmar no
+texto oficial (Áustria, Polônia, Portugal, os países sem periodicidade e a prática americana de 1
+ano). Elas aparecem marcadas e pedem confirmação com a autoridade de metrologia legal antes de
+servirem de prazo.
+
+## Aprovação de modelo
+
+Fora do Brasil, nenhum registro de aprovação de modelo pode ser lido automaticamente. A seção
+mostra onde consultar cada tipo de certificado do país (NTEP nos Estados Unidos, os Notices of
+Approval da Measurement Canada, PTBCert e MI-CERT para os certificados europeus, OIML-CS, o
+registro do GUM na Polônia). No instrumento, anote o número e o link do certificado. No Brasil o
+catálogo de fabricantes e modelos continua como está (veja
+[Fabricantes e modelos](./fabricantes-e-modelos.mdx)).

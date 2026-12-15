@@ -144,8 +144,8 @@ export function LegalIntervalSuggestion({
       <ScaleIcon aria-hidden />
       <AlertTitle>
         {inUse
-          ? t`Regra de ${countryName} em uso`
-          : t`Regra sugerida para ${countryName}`}
+          ? t`Regra em uso: ${countryName}`
+          : t`Regra sugerida: ${countryName}`}
       </AlertTitle>
       <AlertDescription className="space-y-3">
         <p className="font-medium text-foreground">{legalPresetLabel(shown.id)}</p>
