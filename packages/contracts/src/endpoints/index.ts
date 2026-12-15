@@ -1,6 +1,7 @@
 import { profileMediaEndpoints } from "./profile-media";
 import { organizationMediaEndpoints } from "./organization-media";
 import { organizationProfileEndpoints } from "./organization-profile";
+import { accreditationEndpoints } from "./accreditations";
 import { organizationLifecycleEndpoints } from "./organization-lifecycle";
 import { accreditedScopeEndpoints } from "./accredited-scope";
 import { publicInvitationEndpoints } from "./public-invitations";
@@ -61,6 +62,7 @@ export * from "./request";
 export * from "./profile-media";
 export * from "./organization-media";
 export * from "./organization-profile";
+export * from "./accreditations";
 export * from "./organization-lifecycle";
 export * from "./assets";
 export * from "./asset-types";
@@ -141,6 +143,7 @@ export type EndpointGroups = {
   readonly organizationLifecycle: typeof organizationLifecycleEndpoints;
   readonly organizationProfile: typeof organizationProfileEndpoints;
   readonly organizationMedia: typeof organizationMediaEndpoints;
+  readonly accreditations: typeof accreditationEndpoints;
   readonly profileMedia: typeof profileMediaEndpoints;
   readonly onboarding: typeof onboardingEndpoints;
   readonly access: typeof accessEndpoints;
@@ -192,6 +195,7 @@ export const ENDPOINT_GROUPS: EndpointGroups = {
   organizationLifecycle: organizationLifecycleEndpoints,
   organizationProfile: organizationProfileEndpoints,
   organizationMedia: organizationMediaEndpoints,
+  accreditations: accreditationEndpoints,
   profileMedia: profileMediaEndpoints,
   onboarding: onboardingEndpoints,
   access: accessEndpoints,

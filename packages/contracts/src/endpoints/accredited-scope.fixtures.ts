@@ -23,6 +23,7 @@ export function buildAccreditedScopeLine(
     validUntil: null,
     assetTypeId: null,
     methodRootIds: null,
+    accreditationId: null,
     createdAt: "2026-01-10T12:00:00.000Z",
     updatedAt: "2026-01-10T12:00:00.000Z",
     ...overrides,
@@ -34,6 +35,7 @@ export function buildAccreditedScopeResponse(
 ): AccreditedScopeResponse {
   return {
     lines: [buildAccreditedScopeLine()],
+    accreditations: [],
     unit: { unitId: 1, unitName: "Matriz" },
     assetTypes: [{ id: 1, name: "Balança" }],
     methods: [{ rootId: 10, name: "Calibração de balanças", version: 2 }],
