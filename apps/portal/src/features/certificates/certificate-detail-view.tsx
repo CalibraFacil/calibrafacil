@@ -221,10 +221,22 @@ function SignatureStrip({ token }: { token: string }) {
             hint={t`A assinatura digital é válida e foi conferida criptograficamente.`}
           />
           <CheckItem
-            label={t`ICP-Brasil`}
+            label={
+              data.profile === "eu_qualified_seal"
+                ? t`Lista da UE`
+                : data.profile === "pades_advanced"
+                  ? t`Cadeia`
+                  : t`ICP-Brasil`
+            }
             state={verdict.signerChainsToIcpRoot}
             falseTone="warning"
-            hint={t`Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil.`}
+            hint={
+              data.profile === "eu_qualified_seal"
+                ? t`O emissor do selo consta na lista de confiança da UE como prestador qualificado.`
+                : data.profile === "pades_advanced"
+                  ? t`O certificado de assinatura encadeia a uma autoridade certificadora reconhecida.`
+                  : t`Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil.`
+            }
           />
           <CheckItem
             label={t`Validade`}

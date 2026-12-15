@@ -32,6 +32,7 @@ import { ScopeAssessmentPanel } from './scope-assessment'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
 import { useLabAccreditationBodyCode } from '@/features/settings/lab-accreditation'
+import { useLabSigningProfile } from '@/features/settings/lab-signing'
 import { approveCommandLabel } from '../approve-command'
 import type { JobDetailData } from '../job-detail-types'
 
@@ -148,6 +149,7 @@ export function ApproveJobDialog({
   finalFocus: FinalFocus
 }) {
   const bodyCode = useLabAccreditationBodyCode()
+  const signsElectronically = useLabSigningProfile() === 'esign_simple'
   const assessment = job.scopeAssessment ?? null
   const confirmationNeeded =
     scopeViolationBlocked || needsOutsideScopeConfirmation(assessment?.verdict)
@@ -177,8 +179,25 @@ export function ApproveJobDialog({
         </Button>
       }
     >
-      {environmentOut || assessment || scopeViolationBlocked ? (
+      {signsElectronically ||
+      environmentOut ||
+      assessment ||
+      scopeViolationBlocked ? (
         <>
+          {signsElectronically ? (
+            <Alert variant="info" data-testid="esign-intent">
+              <AlertTitle>
+                <Trans>Assinatura eletrônica</Trans>
+              </AlertTitle>
+              <AlertDescription>
+                <Trans>
+                  Ao aprovar, você assina este certificado eletronicamente, em
+                  seu nome. O registro guarda quem assinou, esta declaração e o
+                  instante, e aparece na verificação pública.
+                </Trans>
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {environmentOut && job.environmentalSnapshot ? (
             <div className="flex flex-col gap-3">
               <Alert variant="warning">

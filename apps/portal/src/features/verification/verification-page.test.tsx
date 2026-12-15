@@ -577,4 +577,87 @@ describe("VerificationPage", () => {
       }),
     ).toBeTruthy();
   });
+
+  it("says in plain words that an EU certificate was sealed at B-LT, and names the EU list, not ICP-Brasil", async () => {
+    stubFetch(
+      validPayload({
+        digitalSignature: {
+          signed: true,
+          signedAt: "2026-05-03T12:00:00.000Z",
+          signerName: "Laboratoire Exemple",
+          signerCpfCnpj: null,
+          certificateSerial: "0A1B2C",
+          pdfHash: "abc123",
+          ltvEnabled: true,
+        },
+        signing: {
+          profile: "eu_qualified_seal",
+          level: "B-LT",
+          releasedBy: null,
+          electronicSignature: null,
+        },
+      }),
+      signaturePayload({
+        profile: "eu_qualified_seal",
+        verdict: {
+          ...signaturePayload().verdict,
+          validationDataEmbedded: true,
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect((await screen.findByTestId("signing-method")).textContent).toMatch(
+      /selo eletrônico qualificado da UE.*PAdES B-LT/,
+    );
+    expect(await screen.findByText("Lista de confiança da UE")).toBeTruthy();
+    expect(screen.getByText("Dados de validação")).toBeTruthy();
+    expect(screen.queryByText("Cadeia ICP-Brasil")).toBeNull();
+    expect(screen.queryByText("CPF/CNPJ")).toBeNull();
+  });
+
+  it("names the person and function that released a certificate without a signature", async () => {
+    stubFetch(
+      validPayload({
+        digitalSignature: { signed: false },
+        signing: {
+          profile: "named_release",
+          level: null,
+          releasedBy: { name: "Dr. Hanna Weber", role: "Laborleiterin" },
+          electronicSignature: null,
+        },
+      }),
+    );
+
+    renderPage();
+
+    const method = await screen.findByTestId("signing-method");
+    expect(method.textContent).toMatch(
+      /Liberado por Dr\. Hanna Weber \(Laborleiterin\), sem assinatura digital/,
+    );
+  });
+
+  it("shows who signed electronically and when, for an ESIGN record", async () => {
+    stubFetch(
+      validPayload({
+        digitalSignature: { signed: false },
+        signing: {
+          profile: "esign_simple",
+          level: null,
+          releasedBy: null,
+          electronicSignature: {
+            signerName: "Jane Doe",
+            signedAt: "2026-05-03T12:00:00.000Z",
+          },
+        },
+      }),
+    );
+
+    renderPage();
+
+    const method = await screen.findByTestId("signing-method");
+    expect(method.textContent).toMatch(/Assinado eletronicamente por Jane Doe/);
+    expect(method.textContent).toMatch(/declaração de intenção/);
+  });
 });

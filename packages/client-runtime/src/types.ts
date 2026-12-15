@@ -61,6 +61,7 @@ import type {
   PortalDomainResponse,
   SigningCertificate,
   SigningCertificatesListResponse,
+  SigningProfileState,
   SsoSettingsResponse,
   SsoVerificationRecord,
   UnsignedIssuanceSetting,
@@ -302,6 +303,7 @@ export type { AccreditationsApi, OrganizationMediaApi, ProfileMediaApi };
 export type {
   SigningCertificate,
   SigningCertificatesListResponse,
+  SigningProfileState,
   UnsignedIssuanceSetting,
 };
 

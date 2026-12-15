@@ -46,6 +46,12 @@ import {
   type VerificationData,
 } from "./queries";
 import { describeHero, type HeroSignature } from "./hero-state";
+import {
+  chainLabel,
+  signedMethodSentence,
+  signingProfileOf,
+  unsignedMethod,
+} from "./signing-method";
 import { formatInstant } from "@calibra-facil/shared/format";
 import type { CertificateLifecycleStatus } from "@calibra-facil/schemas";
 
@@ -261,7 +267,13 @@ function VerdictCheck({
   );
 }
 
-function SignatureIntegrity({ token }: { token: string }) {
+function SignatureIntegrity({
+  token,
+  chain,
+}: {
+  token: string;
+  chain: string;
+}) {
   const query = useSignatureVerdict(token, true);
 
   if (query.isPending) {
@@ -304,7 +316,7 @@ function SignatureIntegrity({ token }: { token: string }) {
           state={verdict.signatureCryptographicallyValid}
         />
         <VerdictCheck
-          label={t`Cadeia ICP-Brasil`}
+          label={chain}
           state={verdict.signerChainsToIcpRoot}
           falseTone="warning"
         />
@@ -323,6 +335,9 @@ function SignatureIntegrity({ token }: { token: string }) {
                 : undefined
             }
           />
+        ) : null}
+        {verdict.validationDataEmbedded ? (
+          <VerdictCheck label={t`Dados de validação`} state={true} />
         ) : null}
         {verdict.revocationChecked ? (
           <VerdictCheck
@@ -459,6 +474,10 @@ export function VerificationPage({ token }: { token: string }) {
 
   const data = query.data;
   const signature = data.digitalSignature;
+  const unsigned = unsignedMethod(data);
+  const showsCpfCnpj =
+    signingProfileOf(data) === "icp_brasil" ||
+    Boolean(signature.signed && signature.signerCpfCnpj);
 
   return (
     <PublicShell
@@ -590,9 +609,11 @@ export function VerificationPage({ token }: { token: string }) {
                 <DetailsItem label={t`Signatário`}>
                   {signature.signerName ?? null}
                 </DetailsItem>
-                <DetailsItem label="CPF/CNPJ" mono>
-                  {signature.signerCpfCnpj ?? null}
-                </DetailsItem>
+                {showsCpfCnpj ? (
+                  <DetailsItem label="CPF/CNPJ" mono>
+                    {signature.signerCpfCnpj ?? null}
+                  </DetailsItem>
+                ) : null}
                 <DetailsItem label={t`Assinado em`}>
                   <span className="tabular-nums">
                     {formatInstant(signature.signedAt, "date")}
@@ -606,11 +627,28 @@ export function VerificationPage({ token }: { token: string }) {
                   ) : null}
                 </DetailsItem>
               </DetailsList>
-              <p className="px-0.5 text-xs text-muted-foreground">{t`Assinatura digital com certificado A1 (PAdES/PKCS#7).`}</p>
-              <SignatureIntegrity token={token} />
+              <p
+                className="px-0.5 text-xs text-muted-foreground"
+                data-testid="signing-method"
+              >
+                {signedMethodSentence(data)}
+              </p>
+              <SignatureIntegrity token={token} chain={chainLabel(data)} />
             </div>
+          ) : unsigned.kind === "none" ? (
+            <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-xs/5">
+              {unsigned.sentence}
+            </p>
           ) : (
-            <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-xs/5">{t`Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem.`}</p>
+            <div
+              className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-sm shadow-xs/5"
+              data-testid="signing-method"
+            >
+              <p className="font-medium">{unsigned.title}</p>
+              <p className="text-muted-foreground text-pretty">
+                {unsigned.sentence}
+              </p>
+            </div>
           )}
         </section>
       </div>

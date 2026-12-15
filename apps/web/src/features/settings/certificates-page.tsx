@@ -62,7 +62,20 @@ import {
 } from '@calibra-facil/ui/alert-dialog'
 import { Switch } from '@calibra-facil/ui/switch'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { useSigningCertificatesData } from '@/features/settings/queries'
+import {
+  useSigningCertificatesData,
+  useSigningProfileData,
+} from '@/features/settings/queries'
+import type { SigningProfile } from '@calibra-facil/shared/signing-profile'
+import { SigningProfileSection } from '@/features/settings/signing-profile-section'
+import {
+  signingProfileCopy,
+  subjectIdentifierLabel,
+  subjectIdentifierText,
+  uploadRejectionMessage,
+  usesCertificate,
+  walletCopy,
+} from '@/features/settings/signing-profile'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { focusSettingsHeadingAfterRender, settingsFocusTarget } from './focus'
 import { buildUnsignedIssuancePayload } from '@/features/settings/unsigned-issuance-form'
@@ -126,9 +139,15 @@ export function CertificatesSettingsPage({
   const { isCheckingAccess, isConsolidated, selectedUnit } = useDashboardUnits()
   const unitName = selectedUnit?.name ?? ''
 
+  const profileQuery = useSigningProfileData()
+  const profileState = profileQuery.data?.profile ?? null
+  const profile: SigningProfile = profileState?.current ?? 'icp_brasil'
+  const copy = walletCopy(profile)
+  const withCertificate = usesCertificate(profile)
+
   const { data, isLoading, error, refetch } = useSigningCertificatesData({
     unitId: typeof selectedUnit?.id === 'number' ? selectedUnit.id : null,
-    enabled: Boolean(selectedUnit),
+    enabled: Boolean(selectedUnit) && withCertificate,
   })
 
   const certificates = data?.certificates ?? []
@@ -213,16 +232,41 @@ export function CertificatesSettingsPage({
     },
   })
 
-  if (isCheckingAccess || (selectedUnit && isLoading)) {
+  if (
+    isCheckingAccess ||
+    profileQuery.isLoading ||
+    (selectedUnit && withCertificate && isLoading)
+  ) {
     return <CertificatesSkeleton />
+  }
+
+  const profileSection = profileState ? (
+    <SigningProfileSection state={profileState} />
+  ) : null
+
+  if (!withCertificate) {
+    return (
+      <SettingsPage title={copy.pageTitle} description={copy.pageDescription}>
+        <OnboardingStepHint
+          step={onboardingStep}
+          expected="signingCertificate"
+        />
+        <Alert variant="info" data-testid="signing-without-certificate">
+          <AlertTitle>{signingProfileCopy(profile).name}</AlertTitle>
+          <AlertDescription>
+            {profile === 'named_release'
+              ? t`Os certificados de calibração saem sem assinatura digital. Cada um nomeia, por escrito, quem o liberou e a sua função: a pessoa que aprova, com o cargo do seu registro de signatário autorizado.`
+              : t`Ao aprovar, a pessoa assina eletronicamente: o sistema registra quem assinou, a declaração de intenção mostrada na aprovação, o instante e a trilha de auditoria. A página de verificação pública mostra esse registro.`}
+          </AlertDescription>
+        </Alert>
+        <div className="flex flex-col">{profileSection}</div>
+      </SettingsPage>
+    )
   }
 
   if (error) {
     return (
-      <SettingsPage
-        title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
-      >
+      <SettingsPage title={copy.pageTitle} description={copy.pageDescription}>
         <SettingsLoadError
           error={error}
           what={t`os certificados desta unidade`}
@@ -234,10 +278,7 @@ export function CertificatesSettingsPage({
 
   if (isConsolidated || !selectedUnit) {
     return (
-      <SettingsPage
-        title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
-      >
+      <SettingsPage title={copy.pageTitle} description={copy.pageDescription}>
         <OnboardingStepHint
           step={onboardingStep}
           expected="signingCertificate"
@@ -254,6 +295,7 @@ export function CertificatesSettingsPage({
               : t`Esta organização ainda não tem uma unidade ativa para configurar.`
           }
         />
+        <div className="flex flex-col">{profileSection}</div>
       </SettingsPage>
     )
   }
@@ -297,9 +339,9 @@ export function CertificatesSettingsPage({
 
   return (
     <SettingsPage
-      title={i18n._(PAGE_TITLE)}
+      title={copy.pageTitle}
       titleAdornment={<Badge variant="outline">{selectedUnit.name}</Badge>}
-      description={i18n._(PAGE_DESCRIPTION)}
+      description={copy.pageDescription}
       primaryAction={
         <Button
           data-tour="signing-certificate-add"
@@ -395,15 +437,16 @@ export function CertificatesSettingsPage({
       ) : null}
 
       <div className="flex flex-col">
+        {profileSection}
         <SettingsSection
           id="carteira"
           title={t`Carteira`}
-          description={t`Certificados A1 desta unidade. O padrão assina os certificados de calibração.`}
+          description={copy.walletDescription}
         >
           {certificates.length === 0 ? (
             <SettingsEmpty
               title={t`Nenhum certificado cadastrado`}
-              description={t`Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade.`}
+              description={copy.emptyDescription}
               actions={
                 <Button variant="outline" onClick={() => setIsUploadOpen(true)}>
                   {t`Adicionar certificado`}
@@ -525,6 +568,7 @@ export function CertificatesSettingsPage({
         }}
       >
         <UploadCertificateDialog
+          profile={profile}
           onPendingChange={setUploadPending}
           onSuccess={() => {
             setIsUploadOpen(false)
@@ -693,6 +737,12 @@ function CertificateRow({
       subtitle={
         <span className="flex flex-col gap-0.5">
           <span className="truncate">{certificate.subjectCn}</span>
+          {certificate.subjectIdentifier &&
+          !certificate.subjectIdentifier.scheme.startsWith('BR_') ? (
+            <span className="truncate" data-testid="subject-identifier">
+              {subjectIdentifierText(certificate.subjectIdentifier)}
+            </span>
+          ) : null}
           <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
             <span className="inline-flex items-center gap-1">
               <Building2Icon aria-hidden className="size-3" />
@@ -750,15 +800,18 @@ function CertificateRow({
 }
 
 function UploadCertificateDialog({
+  profile,
   onSuccess,
   onPendingChange,
 }: {
+  profile: SigningProfile
   onSuccess: () => void
   onPendingChange: (pending: boolean) => void
 }) {
   return (
     <DialogContent className="sm:max-w-md">
       <UploadCertificateForm
+        profile={profile}
         onSuccess={onSuccess}
         onPendingChange={onPendingChange}
       />
@@ -767,12 +820,15 @@ function UploadCertificateDialog({
 }
 
 function UploadCertificateForm({
+  profile,
   onSuccess,
   onPendingChange,
 }: {
+  profile: SigningProfile
   onSuccess: () => void
   onPendingChange: (pending: boolean) => void
 }) {
+  const copy = walletCopy(profile)
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -811,7 +867,7 @@ function UploadCertificateForm({
       onSuccess()
     },
     onError: (err) => {
-      setError(err.message)
+      setError(uploadRejectionMessage(err))
     },
     onSettled: () => onPendingChange(false),
   })
@@ -819,10 +875,8 @@ function UploadCertificateForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t`Adicionar certificado ICP-Brasil`}</DialogTitle>
-        <DialogDescription>
-          {t`Envie um certificado digital A1 (arquivo .p12 ou .pfx) para assinar seus certificados de calibração.`}
-        </DialogDescription>
+        <DialogTitle>{copy.uploadTitle}</DialogTitle>
+        <DialogDescription>{copy.uploadDescription}</DialogDescription>
       </DialogHeader>
 
       <form
@@ -928,9 +982,31 @@ function CertificateDetailDialog({
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </DetailsItem>
           <DetailsItem label={t`Titular`}>{certificate.subjectCn}</DetailsItem>
-          <DetailsItem label="CPF/CNPJ" mono>
-            {certificate.subjectCpfCnpj || t`Não informado`}
-          </DetailsItem>
+          {certificate.subjectIdentifier &&
+          !certificate.subjectIdentifier.scheme.startsWith('BR_') ? (
+            <DetailsItem
+              label={subjectIdentifierLabel(
+                certificate.subjectIdentifier.scheme,
+              )}
+              mono
+            >
+              {certificate.subjectIdentifier.value}
+            </DetailsItem>
+          ) : (
+            <DetailsItem label="CPF/CNPJ" mono>
+              {certificate.subjectCpfCnpj || t`Não informado`}
+            </DetailsItem>
+          )}
+          {certificate.signingProfile ? (
+            <DetailsItem label={t`Perfil de assinatura`}>
+              {signingProfileCopy(certificate.signingProfile).name}
+            </DetailsItem>
+          ) : null}
+          {certificate.qualifiedService ? (
+            <DetailsItem label={t`Prestador qualificado`}>
+              {`${certificate.qualifiedService.tspName} (${certificate.qualifiedService.territory})`}
+            </DetailsItem>
+          ) : null}
           <DetailsItem label={t`Emissor`}>{certificate.issuerCn}</DetailsItem>
           <DetailsItem label={t`Número de série`} mono>
             <span className="break-all">{certificate.serialNumber}</span>

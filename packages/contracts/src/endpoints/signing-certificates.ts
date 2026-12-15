@@ -174,6 +174,15 @@ export const signingCertificateEndpoints = {
     desktopLabel: "Política de assinatura",
     desktopFlavor: "cloud-sync",
   }),
+  getProfile: endpoint({
+    method: "get",
+    path: "/api/signing/profile",
+    response: z.object({ profile: signingProfileStateSchema }),
+    failure: uiText("Falha ao carregar o perfil de assinatura"),
+    policy: "cloud-only",
+    desktopLabel: "Perfil de assinatura",
+    desktopFlavor: "cloud-sync",
+  }),
   setProfile: endpoint({
     method: "patch",
     path: "/api/signing/profile",

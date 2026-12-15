@@ -216,6 +216,19 @@ mount(
 mount(
   signingRouter,
   PREFIX,
+  signingCertificateEndpoints.getProfile,
+  [...requireLabProtected, requireOrgType("LAB")],
+  async (c) => {
+    const organizationId = c.get("member").organizationId;
+    return orgDb(organizationId).transaction(async (o) => ({
+      profile: await loadSigningProfileState(o, organizationId, c.env),
+    }));
+  },
+);
+
+mount(
+  signingRouter,
+  PREFIX,
   signingCertificateEndpoints.setProfile,
   [
     ...requireLabProtected,

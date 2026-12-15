@@ -19,11 +19,18 @@ export type ActivationStep = {
     help?: MessageDescriptor
     pointer?: MessageDescriptor
   }
+  withoutCertificate?: Record<
+    SigningWithoutCertificate,
+    { label: MessageDescriptor; help: MessageDescriptor }
+  >
 }
+
+export type SigningWithoutCertificate = 'named_release' | 'esign_simple'
 
 export type ChecklistCountry = {
   brazilianLab: boolean
   icpBrasil: boolean
+  signingWithoutCertificate?: SigningWithoutCertificate | null
 }
 
 export const BRAZILIAN_CHECKLIST: ChecklistCountry = {
@@ -45,6 +52,16 @@ export function activationStepCopy(
   step: ActivationStep,
   country: ChecklistCountry = BRAZILIAN_CHECKLIST,
 ): { label: string; help: string; pointer: string | null } {
+  const withoutCertificate = country.signingWithoutCertificate
+    ? step.withoutCertificate?.[country.signingWithoutCertificate]
+    : undefined
+  if (withoutCertificate) {
+    return {
+      label: i18n._(withoutCertificate.label),
+      help: i18n._(withoutCertificate.help),
+      pointer: null,
+    }
+  }
   const outside = usesOutsideBrazilCopy(step, country)
     ? step.outsideBrazil
     : undefined
@@ -103,6 +120,16 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
     outsideBrazil: {
       when: 'icpBrasil',
       label: msg`Adicionar um certificado de assinatura`,
+    },
+    withoutCertificate: {
+      named_release: {
+        label: msg`Liberar certificados pelo nome de quem aprova`,
+        help: msg`O perfil de assinatura do laboratório dispensa certificado digital: cada certificado nomeia quem o liberou e a sua função.`,
+      },
+      esign_simple: {
+        label: msg`Assinar eletronicamente ao aprovar`,
+        help: msg`O perfil de assinatura do laboratório dispensa certificado digital: quem aprova assina eletronicamente, e o registro fica na trilha de auditoria.`,
+      },
     },
   },
   {
