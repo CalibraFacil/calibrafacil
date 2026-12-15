@@ -6236,8 +6236,8 @@ msgid "Autoliquidação pelo cliente (outro país da UE)"
 msgstr "Inversión del sujeto pasivo (otro país de la UE)"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
-msgid "Automático pelo país e pelo número de IVA"
-msgstr "Automático según el país y el número de IVA"
+msgid "Automático"
+msgstr "Automático"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
@@ -15321,7 +15321,6 @@ msgstr "Esta visita no tiene calibraciones vinculadas."
 msgid "estado"
 msgstr "estado"
 
-#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "Estado"
@@ -15346,6 +15345,7 @@ msgstr "Estado en la nube"
 msgid "Estado operacional do padrão no laboratório."
 msgstr "Estado operativo del patrón en el laboratorio."
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Estado ou província"
 msgstr "Estado o provincia"

@@ -428,6 +428,23 @@ export function BillingDocumentHtml({
   );
 }
 
+const ENGLISH_LOCALE_BY_COUNTRY: Partial<Record<string, string>> = {
+  GB: "en-GB",
+  IE: "en-IE",
+  CA: "en-CA",
+};
+
+export function formatLocaleFor(
+  language: BillingDocumentLanguage,
+  sellerCountry: string | null | undefined,
+): string {
+  const country = effectiveTaxCountry(sellerCountry);
+  if (language === "en") return ENGLISH_LOCALE_BY_COUNTRY[country] ?? LOCALE.en;
+  if (language === "fr") return country === "CA" ? "fr-CA" : "fr-FR";
+  if (language === "es") return country === "ES" ? "es-ES" : LOCALE.es;
+  return LOCALE[language];
+}
+
 export function renderBillingDocumentHtml(
   data: BillingDocumentPrintInput,
 ): string {
@@ -435,7 +452,7 @@ export function renderBillingDocumentHtml(
     data.seller.country,
     data.buyer.address.subdivision,
   );
-  return withFormatLocale(LOCALE[language], () =>
+  return withFormatLocale(formatLocaleFor(language, data.seller.country), () =>
     renderToStaticMarkup(
       <BillingDocumentHtml data={data} language={language} />,
     ),

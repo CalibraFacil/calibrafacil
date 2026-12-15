@@ -1,0 +1,133 @@
+---
+title: "Taxes on billing documents"
+description: "How the billing document computes VAT, GST/HST/PST/QST, Mexican IVA and US sales tax outside Brazil, what is frozen at issue and what goes on the PDF."
+---
+
+Outside Brazil, the billing document carries **tax lines**. Each document's default tax comes
+from the laboratory's country, the customer's country and region and the customer type; you can
+change the tax of each item while the document is a draft. At issue, the tax identifiers, the
+addresses and the legal mentions are frozen on the document.
+
+<Callout type="info">
+  **Laboratories in Brazil see no change.** ISS and IBS/CBS stay on the
+  [NFS-e](./nfse.mdx); the billing document carries no tax lines and the
+  **Settings → Taxes** page does not appear.
+</Callout>
+
+CalibraFácil does not issue electronic invoices outside Brazil. The billing document is the
+commercial record; each country's legal invoice comes from your accounting system or the
+platform the country requires.
+
+## The default tax by country
+
+| Laboratory in                                                                           | Customer in the same country                                                                   | Business customer in another country                                                                                                                                   |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| France, Germany, Austria, Belgium, Netherlands, Italy, Portugal, Spain, Ireland, Poland | The country's VAT (for example 20% in France, 19% in Germany)                                  | In the EU, with the customer's VAT number: **reverse charge** (0%, with the legal mention). Without it: the laboratory's VAT. Outside the EU: outside the scope of VAT |
+| United Kingdom                                                                          | VAT 20%                                                                                        | Outside the scope of UK VAT                                                                                                                                            |
+| Canada                                                                                  | GST or HST by the customer's province; QST or PST added where the laboratory is registered     | GST zero-rated (instrument brought in only for the service)                                                                                                            |
+| Mexico                                                                                  | IVA 16% (8% in the northern border region and 0% available)                                    | IVA 0% export                                                                                                                                                          |
+| United States                                                                           | Sales tax only in the states where the laboratory registered and marked calibration as taxable | No tax                                                                                                                                                                 |
+
+- An **individual** customer pays the laboratory's tax even in another country.
+- GST and QST (or PST) apply to the same price; one tax is never charged on the other.
+- Rounding is per rate, on the sum of the items, and the cents are spread back to the items; the
+  item totals always match the document total.
+- Madeira, the Azores and the French overseas departments use the rate of the branch's region;
+  the Canary Islands, Ceuta and Melilla are outside Spanish VAT.
+
+## On the document
+
+On a draft, the **Tax** column shows each item's tax. The totals per rate appear under
+**Details**, with their base.
+
+![Draft with GST and QST for a Quebec customer](./impostos-documento-rascunho.en.webp)
+
+To change an item's tax, pick another from the list. It offers the default tax, the country's
+other rates and the exempt, zero-rated or reverse-charge options. The change saves at once and
+the totals are recomputed.
+
+![Choosing an item's tax](./impostos-codigo-item.en.webp)
+
+In the **⋯** menu, **Apply the default taxes again** resets every item to the tax the rules
+give; use it after changing the customer's country, address or tax treatment.
+
+### Warnings before issuing
+
+A yellow notice lists what to check: a customer with no country or VAT number, a tax identifier
+the country requires that is missing, no laboratory registration in the customer's state, an
+expired exemption certificate and so on. Only one of them blocks issuing: the tax exchange rate,
+below.
+
+### Tax total in another currency
+
+In the United Kingdom the VAT total must appear in pounds; in Ireland, Spain and Belgium, in
+euros. When the document is in another currency, the draft asks for the **Exchange rate** and
+its **Source**. The converted tax total appears under **Details** and on the PDF. The document
+itself is not converted.
+
+![Exchange rate to pounds on a document in euros](./impostos-cambio.en.webp)
+
+### After issue
+
+The issued document keeps the laboratory's and the customer's tax identifiers, the addresses and
+the legal mentions as they were at that moment. Editing the customer later does not change an
+issued document.
+
+![Issued document under reverse charge](./impostos-documento-emitido.en.webp)
+
+### PDF
+
+**Download PDF** produces the document with the identifiers the country asks for, each item's
+tax, the totals per rate, the converted total when there is one and the legal mentions. Where
+the country requires certified software or a government platform for the invoice, the PDF is
+titled **Billing statement** and says it is not a tax invoice.
+
+![PDF of a UK invoice in euros](./impostos-pdf.webp)
+
+## On the customer record
+
+Under **Customer information**, the **Taxes** section sets:
+
+- **Customer type**: company (default), individual or public body.
+- **Tax treatment**: **Automatic** (the rules above), **Always charge the laboratory's tax**,
+  **Reverse charge**, **Export, zero-rated** or **Exempt**, with the exemption reason, which is
+  printed on the document.
+
+![The customer's Taxes section](./impostos-cliente.en.webp)
+
+The customer's VAT number lives in the customer's identifiers; it decides the reverse charge
+within the EU.
+
+### Exemption certificates
+
+For a customer exempt from sales tax in a state or province, keep the certificate: number,
+validity and file (PDF, PNG or JPG). While it is valid, the document uses an **Exempt** line with
+the certificate number; once it expires, the tax comes back and the document warns you.
+
+![The customer's exemption certificates](./impostos-isencoes.en.webp)
+
+## Settings → Taxes
+
+The **Taxes** page is under **Settings → Portal and integrations**.
+
+- **Tax registrations**: where the laboratory charges tax. For each country and, where relevant,
+  state or province: the tax, the registration number (printed on the PDF), the rate (required for
+  US sales tax; blank uses the default rate) and **Is calibration taxable here?**.
+- **Legal mentions**: the texts the country requires on the document, such as the reverse-charge
+  mention or, in France, the late-payment penalty. Blank uses the default text; each issued
+  document freezes the text in force at issue.
+
+![Tax settings of a laboratory in Quebec](./impostos-configuracoes.en.webp)
+
+<Callout type="warn">
+  **United States:** sales tax is not calculated automatically by address. Enter
+  the rate of each state where the laboratory is registered. Connecting a tax
+  calculation service is a later step.
+</Callout>
+
+## Not there yet
+
+- Electronic invoices outside Brazil (Factur-X, XRechnung, Peppol, CFDI, KSeF, SdI): the
+  document already keeps the data these formats need; generating them comes in a later step.
+- Automatic US sales tax by address.
+- Automatic exchange rates: the rate is entered on the document.

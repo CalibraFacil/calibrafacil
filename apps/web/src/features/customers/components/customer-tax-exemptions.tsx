@@ -215,7 +215,7 @@ function NewExemptionForm({
       }}
     >
       <Field>
-        <FieldLabel htmlFor="exemption-jurisdiction">{t`Estado`}</FieldLabel>
+        <FieldLabel htmlFor="exemption-jurisdiction">{t`Estado ou província`}</FieldLabel>
         <Select
           value={jurisdiction}
           onValueChange={(value) =>
