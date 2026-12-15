@@ -41,6 +41,7 @@ import {
 import { isMassAssetTypeDefinition } from '@calibra-facil/shared'
 import type { UpdateAssetInput } from '@calibra-facil/schemas'
 import { assetKeys } from '@/features/assets/keys'
+import { useAssetModelApprovalsData } from '@/features/assets/queries'
 import type { CatalogOption } from '@calibra-facil/contracts'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { useInstrumentCatalogModel } from '@/features/assets/queries'
@@ -120,6 +121,13 @@ export function AssetEditForm({
     CatalogOption | null | undefined
   >(undefined)
   const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const modelApprovals = useAssetModelApprovalsData(
+    asset.id,
+    !inmetroEnabled && formData.metrologyRegime === 'LEGAL',
+  )
+  const hasMexicanModelApproval = (modelApprovals.data ?? []).some(
+    (approval) => approval.kind === 'MX_DGN_APROBACION',
+  )
   const catalogAvailable =
     useOperationAvailability('instrumentCatalog', 'search').available &&
     inmetroEnabled
@@ -420,6 +428,9 @@ export function AssetEditForm({
           disabled={isSaving}
           errors={errors}
           assetTypeSlug={asset.assetTypeSlug}
+          lastVerificationDate={formData.lastCalibrationDate ?? null}
+          installedAt={formData.installedAt ?? null}
+          hasModelApproval={hasMexicanModelApproval}
         />
       </VariantSection>
 

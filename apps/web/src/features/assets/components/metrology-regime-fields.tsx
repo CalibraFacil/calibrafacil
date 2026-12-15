@@ -38,7 +38,55 @@ import {
   type MetrologyRegimeFormValues,
 } from '@/features/assets/forms'
 import { useLegalMetrologyRegulationsData } from '@/features/assets/queries'
-import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
+import { useLabCountry } from '@/hooks/use-lab-country'
+import { confirmWithAuthorityText } from '@/shared/legal-metrology/labels'
+import {
+  MX_ANNUAL_WINDOWS,
+  MX_SEMIANNUAL_WINDOWS,
+} from '@calibra-facil/shared/country/legal-metrology'
+import type { VerificationWindow } from '@calibra-facil/shared/legal-due-date'
+
+import {
+  LegalDuePreview,
+  LegalIntervalSuggestion,
+} from './legal-interval-suggestion'
+
+const WINDOW_PRESETS = {
+  annual: MX_ANNUAL_WINDOWS,
+  semiannual: MX_SEMIANNUAL_WINDOWS,
+} as const
+
+function sameWindows(
+  a: readonly VerificationWindow[],
+  b: readonly VerificationWindow[],
+): boolean {
+  return (
+    a.length === b.length &&
+    a.every((window, index) => {
+      const other = b[index]
+      return other !== undefined && window.from === other.from && window.to === other.to
+    })
+  )
+}
+
+function windowPresetOf(
+  windows: readonly VerificationWindow[],
+): keyof typeof WINDOW_PRESETS | '' {
+  if (sameWindows(windows, WINDOW_PRESETS.annual)) return 'annual'
+  if (sameWindows(windows, WINDOW_PRESETS.semiannual)) return 'semiannual'
+  return ''
+}
+
+function windowPresetLabel(preset: keyof typeof WINDOW_PRESETS | ''): string {
+  switch (preset) {
+    case 'annual':
+      return t`Uma janela: de 1º de janeiro a 31 de maio`
+    case 'semiannual':
+      return t`Duas janelas: janeiro a março e julho a setembro`
+    case '':
+      return t`Escolha as janelas`
+  }
+}
 
 function technologyOption(technology: string, months: number) {
   return t`${technology} — ${plural(months, { 0: '0 meses', one: '# mês', other: '# meses' })}`
@@ -50,17 +98,25 @@ export function MetrologyRegimeFields({
   disabled,
   errors,
   assetTypeSlug,
+  lastVerificationDate,
+  installedAt,
+  hasModelApproval,
 }: {
   values: MetrologyRegimeFormValues
   onChange: (patch: Partial<MetrologyRegimeFormValues>) => void
   disabled?: boolean
   assetTypeSlug?: string | null
+  lastVerificationDate?: Date | null
+  installedAt?: Date | null
+  hasModelApproval?: boolean
   errors?: Partial<
     Record<
       | 'regulationReference'
       | 'regulatedValueMonths'
       | 'regulatedTechnology'
-      | 'regulatedAnchor',
+      | 'regulatedAnchor'
+      | 'regulatedValueYears'
+      | 'regulatedWindows',
       string
     >
   >
@@ -74,7 +130,8 @@ export function MetrologyRegimeFields({
         : null
 
   const isLegal = values.metrologyRegime === 'LEGAL'
-  const inmetroEnabled = useCountryModuleEnabled('inmetro')
+  const labCountry = useLabCountry()
+  const inmetroEnabled = labCountry.isModuleEnabled('inmetro')
   const catalogQuery = useLegalMetrologyRegulationsData(
     isLegal && inmetroEnabled,
   )
@@ -120,12 +177,25 @@ export function MetrologyRegimeFields({
           aria-labelledby="metrologyRegime-label"
         />
         <FieldDescription>
-          {t`${regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS.`}
+          {inmetroEnabled
+            ? t`${regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS.`
+            : t`Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” segue a periodicidade de verificação do país.`}
         </FieldDescription>
       </Field>
 
       {values.metrologyRegime === 'LEGAL' ? (
         <div className="space-y-4 rounded-xl border p-4">
+          {inmetroEnabled ? null : (
+            <LegalIntervalSuggestion
+              country={labCountry.country}
+              assetTypeSlug={assetTypeSlug}
+              values={values}
+              onChange={onChange}
+              disabled={disabled}
+              installedAt={installedAt}
+              hasModelApproval={hasModelApproval}
+            />
+          )}
           {catalog.length > 0 ? (
             <Field>
               <FieldLabel htmlFor="regulationCatalog">
@@ -257,7 +327,77 @@ export function MetrologyRegimeFields({
             ) : null}
           </Field>
 
-          {regulatedKind !== 'not_nationally_fixed' ? (
+          {values.regulatedConfirmWithAuthority ? (
+            <p className="text-sm text-warning-foreground">
+              {confirmWithAuthorityText()}
+            </p>
+          ) : null}
+
+          {regulatedKind === 'years_after_calendar_year' ? (
+            <Field>
+              <FieldLabel htmlFor="regulatedValueYears">
+                {t`Periodicidade (anos)`}
+              </FieldLabel>
+              <Input
+                id="regulatedValueYears"
+                type="number"
+                min={1}
+                max={50}
+                value={values.regulatedValueYears}
+                onChange={(e) =>
+                  onChange({ regulatedValueYears: e.target.value })
+                }
+                disabled={disabled}
+              />
+              <FieldDescription>
+                {t`Conta a partir de 1º de janeiro do ano seguinte ao da verificação e vence em 31 de dezembro.`}
+              </FieldDescription>
+              {errors?.regulatedValueYears ? (
+                <FieldError>{errors.regulatedValueYears}</FieldError>
+              ) : null}
+            </Field>
+          ) : null}
+
+          {regulatedKind === 'window' ? (
+            <Field>
+              <FieldLabel htmlFor="regulatedWindows">
+                {t`Janelas de verificação`}
+              </FieldLabel>
+              <Select
+                value={windowPresetOf(values.regulatedWindows)}
+                onValueChange={(value) => {
+                  if (value === 'annual' || value === 'semiannual') {
+                    onChange({ regulatedWindows: WINDOW_PRESETS[value] })
+                  }
+                }}
+                disabled={disabled}
+              >
+                <SelectTrigger id="regulatedWindows">
+                  <span>
+                    {windowPresetLabel(windowPresetOf(values.regulatedWindows))}
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="annual">
+                    {windowPresetLabel('annual')}
+                  </SelectItem>
+                  <SelectItem value="semiannual">
+                    {windowPresetLabel('semiannual')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {t`A próxima verificação cai na primeira janela que começa depois da última.`}
+              </FieldDescription>
+              {errors?.regulatedWindows ? (
+                <FieldError>{errors.regulatedWindows}</FieldError>
+              ) : null}
+            </Field>
+          ) : null}
+
+          {regulatedKind !== 'not_nationally_fixed' &&
+          regulatedKind !== 'years_after_calendar_year' &&
+          regulatedKind !== 'window' ? (
             <Field>
               <FieldLabel htmlFor="regulatedValueMonths">
                 {t`Periodicidade (meses)`}
@@ -311,6 +451,27 @@ export function MetrologyRegimeFields({
             </Field>
           ) : null}
 
+          {regulatedKind === 'ends_on_december_31' ? (
+            <label className="flex items-start gap-3 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={values.regulatedContinueLatePeriod}
+                onCheckedChange={(checked) =>
+                  onChange({ regulatedContinueLatePeriod: Boolean(checked) })
+                }
+                disabled={disabled}
+              />
+              <span>
+                <span className="font-medium">
+                  {t`Verificação atrasada continua o período anterior`}
+                </span>
+                <span className="text-muted-foreground block">
+                  {t`Feita até um ano depois do vencimento, a nova verificação conta a partir do vencimento anterior.`}
+                </span>
+              </span>
+            </label>
+          ) : null}
+
           {regulatedKind === 'per_technology' ? (
             <Field>
               <FieldLabel htmlFor="regulatedTechnology">
@@ -346,6 +507,13 @@ export function MetrologyRegimeFields({
             </Field>
           ) : null}
 
+          <LegalDuePreview
+            values={values}
+            lastVerificationDate={lastVerificationDate}
+            installedAt={installedAt}
+          />
+
+          {inmetroEnabled ? (
           <label className="flex items-start gap-3 text-sm">
             <Checkbox
               className="mt-0.5"
@@ -366,6 +534,7 @@ export function MetrologyRegimeFields({
               </span>
             </span>
           </label>
+          ) : null}
         </div>
       ) : null}
     </div>

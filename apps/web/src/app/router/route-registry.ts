@@ -1180,6 +1180,11 @@ export const dashboardRoutes = {
     settingsNav: { group: 'laboratory' },
     countryModule: 'inmetro',
   },
+  '/dashboard/settings/legal-metrology': {
+    title: msg`Metrologia legal`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
 
   '/dashboard/settings/certificate-numbering': {
     title: msg`Numeração de certificados`,

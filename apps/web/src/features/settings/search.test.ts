@@ -28,6 +28,7 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   environment: ['environment-page.tsx'],
   'accredited-scope': ['accredited-scope-page.tsx'],
   'instrument-catalog': ['instrument-catalog-page.tsx'],
+  'legal-metrology': ['legal-metrology-page.tsx'],
   'certificate-numbering': ['certificate-numbering-page.tsx'],
   signature: ['signature-page.tsx'],
   certificates: ['certificates-page.tsx'],
