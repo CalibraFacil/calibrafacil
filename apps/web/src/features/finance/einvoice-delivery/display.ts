@@ -74,7 +74,7 @@ export function blockText(option: EInvoiceChannelOptionDto): string | null {
     case 'not_issued':
       return t`Emita o documento para enviá-lo.`
     case 'not_connected':
-      return t`A unidade deste documento não tem ${channel} conectado. Conecte em Configurações → Integrações.`
+      return t`A unidade deste documento ainda não conectou este canal (${channel}). Conecte em Configurações → Integrações.`
     case 'connection_inactive':
       return t`A integração com ${channel} está desativada ou pede uma nova chave. Veja em Configurações → Integrações.`
     case 'already_sent':
