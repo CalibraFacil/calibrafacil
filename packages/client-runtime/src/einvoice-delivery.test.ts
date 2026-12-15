@@ -2,21 +2,33 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createEInvoiceDeliveryClient } from "./einvoice-delivery";
 
+const OVERVIEW = {
+  data: [],
+  oauthApps: [
+    {
+      provider: "xero",
+      configured: true,
+      redirectUri:
+        "https://api.example.test/api/einvoice-delivery/oauth/xero/callback",
+      webhookUrl:
+        "https://api.example.test/api/einvoice-delivery/webhooks/xero",
+    },
+  ],
+  units: [],
+};
+
 describe("e-invoice delivery client", () => {
   it("calls the endpoint the contract describes, with the cloud headers", async () => {
     const fetch = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        Response.json({ data: [], units: [] }),
+        Response.json(OVERVIEW),
     );
     const client = createEInvoiceDeliveryClient({
       baseUrl: "https://api.example.test",
       fetch,
       activeUnitProvider: () => "3",
     });
-    await expect(client.listConnections()).resolves.toEqual({
-      data: [],
-      units: [],
-    });
+    await expect(client.listConnections()).resolves.toEqual(OVERVIEW);
     const [url] = fetch.mock.calls[0] ?? [];
     expect(String(url)).toBe(
       "https://api.example.test/api/einvoice-delivery/connections",
