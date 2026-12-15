@@ -25,12 +25,13 @@ Each authorization records:
 - the **valid from** and **valid until** dates. When the type has a renewal lead, the list shows
   **Renew by** from the day the renewal must be requested (30 days before the end for the
   permissionária and the Registered Service Agency), and **Expired** after the end;
-- the **scope** (instrument types and capacities, one per line), the **seals**, holograms,
-  stickers or stamps in use, and notes.
+- the **scope** (instrument types and capacities, one per line), **how the shop obtains each
+  mark** (from the authority against a GRU, from an approved supplier and so on) and notes. The
+  marks themselves are in [Repair and sealing marks](./marcas.mdx).
 
 ![The Legal metrology page of a laboratory in Germany, with the Instandsetzer authorization and the interval rules, each with its source](./metrologia-legal-autorizacoes.en.webp)
 
-![Editing a Registered Service Agency in California: number, issuer, region, what it allows, validity, scope and seals](./metrologia-legal-dialogo.en.webp)
+![Editing a Registered Service Agency in California: number, issuer, region, what it allows, validity and scope](./metrologia-legal-dialogo.en.webp)
 
 The authorizations drive the reminders after a repair (see
 [Instruments](../cadastros/instrumentos.mdx#legal-metrology-outside-brazil)). Removing an
@@ -45,13 +46,13 @@ the instrument. Instruments that already have an interval keep their dates.
 
 How each country counts the term:
 
-| How it is counted | Countries | Example |
-|---|---|---|
-| Years after the year of the verification, to 31 December | Brazil, Austria | verified in March 2025, 2 years: valid to 31/12/2027 |
-| The term ends on 31 December of the year it runs out | Germany | verified on 10/02/2026, 2 years: valid to 31/12/2028; a late verification (up to one year) continues the previous period |
-| A window in the year | Mexico | approved model up to 10 years old: 1 January to 31 May; other scales: January to March and July to September |
-| Months from the last verification | Canada (by sector), France, Belgium, Spain, Portugal, Italy, Poland | Spain: 2 years, request 1 month ahead |
-| No legal interval | Netherlands, United Kingdom, Ireland, United States (each state decides) | no date is worked out |
+| How it is counted                                        | Countries                                                                | Example                                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Years after the year of the verification, to 31 December | Brazil, Austria                                                          | verified in March 2025, 2 years: valid to 31/12/2027                                                                     |
+| The term ends on 31 December of the year it runs out     | Germany                                                                  | verified on 10/02/2026, 2 years: valid to 31/12/2028; a late verification (up to one year) continues the previous period |
+| A window in the year                                     | Mexico                                                                   | approved model up to 10 years old: 1 January to 31 May; other scales: January to March and July to September             |
+| Months from the last verification                        | Canada (by sector), France, Belgium, Spain, Portugal, Italy, Poland      | Spain: 2 years, request 1 month ahead                                                                                    |
+| No legal interval                                        | Netherlands, United Kingdom, Ireland, United States (each state decides) | no date is worked out                                                                                                    |
 
 Dates follow the laboratory's time zone: a verification done at 23:30 on 31 December in Mexico City
 counts as done in that year.

@@ -1,0 +1,114 @@
+---
+title: "Marcas de reparo e de selagem"
+description: "Receber cartelas e pacotes, distribuir aos técnicos, registrar as marcas retiradas e apostas em cada serviço, comunicar ao órgão o que estava rompido e fazer a prestação de contas."
+---
+
+A permissionária trabalha com dois tipos de marca oficial: a **marca de reparo**, uma por serviço,
+e as **marcas de selagem**, uma por ponto de selagem que o serviço abriu. As duas são numeradas e
+cada número precisa ter um destino conhecido. A página **Laboratório → Marcas de reparo e de
+selagem** guarda isso: o que chegou, o que está com cada técnico, o que foi aposto em qual
+instrumento e o que ainda falta lançar no sistema do órgão.
+
+Fora do Brasil a página leva o nome do país (no México, hologramas e lacres; no Canadá e nos
+Estados Unidos, lacres e adesivos) e mostra os tipos de marca da autorização do laboratório.
+
+**Quem usa.** O gestor recebe, distribui, recolhe e faz a prestação de contas. O técnico vê o que
+está com ele e registra as marcas no serviço. Só o gestor marca um serviço como **lançado**.
+
+## Pendências
+
+A página abre pelo que precisa de você: serviços com a prestação de contas atrasada ou vencendo,
+marcas encontradas rompidas para comunicar ao órgão, marcas inutilizadas para encaminhar e as
+séries que estavam no cadastro da autorização e ainda não foram conferidas. Depois vêm o estoque de
+cada tipo de marca, com a previsão de quanto tempo dura, e o que está com cada técnico.
+
+![As pendências: uma prestação de contas atrasada, três vencendo, uma marca rompida a comunicar, uma inutilizada e duas séries para conferir; depois o estoque e os técnicos](./marcas-pendencias.webp)
+
+As séries que estavam no campo de texto da autorização **não viram estoque sozinhas**. Use
+**Conferir e receber** em cada uma: o formulário de recebimento abre com a série ao lado, e ao
+receber a linha sai da lista.
+
+## Receber marcas
+
+Em **Receber marcas**, escolha o tipo de marca e informe o primeiro número, o último e a
+quantidade. O formulário mostra quantos números a faixa tem e confere o dígito verificador de cada
+ponta: um número com o dígito errado é recusado, e uma faixa que não tem a quantidade informada
+também.
+
+A origem já vem marcada conforme o tipo de marca: a **marca de reparo** vem do órgão, com GRU; as
+**marcas de selagem** vêm de fornecedor habilitado, com o pedido de numeração e a nota fiscal. Se
+um lote veio de outro jeito, troque a origem só para ele, ou marque **Usar sempre esta origem para
+este tipo de marca**. A mesma escolha fica em **Configurações → Metrologia legal**, em **Como a
+oficina obtém cada marca**.
+
+![O recebimento de uma cartela de marcas de reparo: a faixa com os dígitos conferidos e os campos da GRU e da retirada no órgão](./marcas-receber.webp)
+
+## A cartela e o pacote
+
+Cada número é uma célula com a sua situação: disponível, com o técnico, aposta, retirada,
+rompida, inutilizada, extraviada, roubada, devolvida ou cancelada. Clique em um número e, com
+Shift, em outro para selecionar a faixa entre eles, ou use **Próximas 10 disponíveis**.
+
+- **Distribuir** entrega a seleção a um técnico. Uma marca só pode ser aposta depois de
+  distribuída; numa oficina de uma pessoa, **Distribuir a mim** resolve em um clique.
+- **Recolher** devolve à oficina o que estava com o técnico.
+- **Inutilizar**, **Registrar extravio**, **Registrar roubo**, **Devolver ao órgão** e
+  **Cancelar numeração** fecham os números com o motivo, a data e, quando cabe, o boletim de
+  ocorrência. Uma declaração com os números fica pronta para imprimir.
+
+![Uma cartela de 70 marcas de reparo com dez disponíveis selecionadas, as situações com a contagem de cada uma e de onde veio a cartela](./marcas-cartela.webp)
+
+O histórico da cartela mostra quem recebeu, distribuiu e inutilizou cada número.
+
+## No serviço
+
+Na ordem de serviço de um instrumento sob metrologia legal, a seção **Marcas de reparo e de
+selagem** fica abaixo das etapas. Numa calibração de verificação (México, Canadá, França, Espanha)
+a mesma seção aparece no trabalho, com a marca de verificação no lugar da marca de reparo.
+
+- **Marca de reparo**: o campo já sugere o menor número que está com você e confere o dígito.
+  Se o serviço não pôde ser realizado, marque a opção: a numeração de controle vai no instrumento
+  e a marca, na via da oficina.
+- **Marcas de selagem**: uma linha por ponto de selagem do modelo. À esquerda, a marca
+  **retirada** (o tipo, o número ou por que ele falta, e como foi encontrada); à direita, a marca
+  **aposta**. Quando o número retirado é de uma marca da própria oficina, ela passa a
+  **Retirada**; se estava rompida ou ausente, a **Rompida**.
+- **Nenhuma marca de selagem foi retirada** é a declaração para quando o serviço não abriu nada.
+
+Os pontos de selagem vêm do plano de selagem do modelo quando o catálogo o tem; a oficina confirma
+uma vez por modelo e eles valem para os próximos serviços. Sem plano, use **Outro ponto**.
+
+![A seção de marcas de uma ordem de serviço: a marca de reparo sugerida, dois pontos de selagem do modelo e a marca encontrada rompida, com o aviso de comunicação ao órgão](./marcas-ordem-de-servico.webp)
+
+Uma marca encontrada rompida, ilegível ou ausente, ou com indício de irregularidade, prepara a
+comunicação ao órgão: o texto, com o número e o serviço, fica em **Pendências**, e o gestor
+registra quando e como enviou. O sistema não envia nada sozinho.
+
+Sem internet, no aplicativo de desktop, o técnico registra as marcas do serviço atribuído a ele
+com o que tinha em mãos quando abriu o serviço pela última vez. Ao sincronizar, se um número já
+não estava com ele, o registro é guardado e aparece um conflito para o gestor resolver.
+
+## Entrega
+
+A entrega nunca é bloqueada. Se faltar a marca de reparo aposta, ou as marcas retiradas (ou a
+declaração de que nenhuma foi retirada), a confirmação avisa e diz quando vence a prestação de
+contas; a entrega fica registrada com o aviso.
+
+![A confirmação da entrega com o que falta registrar e o prazo da prestação de contas](./marcas-entrega.webp)
+
+## Prestação de contas
+
+Cada serviço que usou ou retirou marcas entra na fila com o prazo do país (no Brasil, dia 15 do
+mês seguinte para balanças e 20 dias para os demais instrumentos). A tela mostra um serviço por vez,
+com os campos na ordem do sistema do órgão e um botão de copiar em cada valor; ao lado de cada
+marca aparece a palavra que o sistema do órgão usa (Afixado, Rompido).
+
+- **Lançada, ir para a próxima** registra quem lançou e quando, com a referência opcional.
+- **O sistema do órgão está fora do ar** guarda o registro da indisponibilidade e mantém o serviço
+  a lançar.
+- **Exportar planilha** gera um período, com os serviços e, à parte, as marcas fechadas.
+
+![A prestação de contas: a fila por prazo e o serviço atrasado com os campos na ordem do sistema do órgão](./marcas-prestacao-de-contas.webp)
+
+Enquanto o serviço não foi lançado, uma marca aposta por engano pode ser desfeita no próprio
+serviço; depois de lançada, o gestor precisa reabrir o lançamento.
