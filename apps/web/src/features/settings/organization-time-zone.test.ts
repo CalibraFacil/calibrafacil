@@ -10,7 +10,6 @@ import { applyLabTimeZone } from '@/features/dashboard/lab-time-zone'
 import {
   buildOrganizationIsoPayload,
   createOrganizationIsoDraft,
-  dateInputToIso,
   timeZoneChanged,
   timeZoneOptions,
 } from './organization-model'
@@ -81,9 +80,6 @@ describe('the laboratory time zone setting', () => {
     )
     expect(labTimeZone()).toBe('America/Toronto')
     expect(formatInstant(instant, 'date-time')).toBe('02/10/2026, 21:30')
-    expect(dateInputToIso('2027-03-01', 'start')).toBe(
-      '2027-03-01T05:00:00.000Z',
-    )
 
     expect(applyLabTimeZone({ timeZone: 'not/a-zone' })).toBe(
       'America/Sao_Paulo',
