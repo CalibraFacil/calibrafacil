@@ -23,7 +23,6 @@ import {
   prewarmNewFinanceContract,
   prewarmNewFinanceDocument,
   prewarmFinanceOverview,
-  prewarmFinanceReceipts,
 } from '@/features/finance/queries'
 import {
   prewarmJobDetail,
@@ -151,8 +150,6 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmFinanceDocuments(queryClient),
   '/dashboard/finance/contracts': ({ queryClient }) =>
     prewarmFinanceContracts(queryClient),
-  '/dashboard/finance/receipts': ({ queryClient }) =>
-    prewarmFinanceReceipts(queryClient),
   '/dashboard/finance/erp': ({ queryClient }) => prewarmFinanceErp(queryClient),
   '/dashboard/jobs/new': ({ queryClient }) => prewarmNewJob(queryClient),
   '/dashboard/service-orders/new': ({ queryClient }) =>

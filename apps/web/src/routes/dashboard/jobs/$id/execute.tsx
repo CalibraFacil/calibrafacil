@@ -5,18 +5,8 @@ import { useExecutionDraftOwner } from '@/features/jobs/use-execution-draft-owne
 import { TanStackUnsavedChangesGate } from '@/lib/unsaved-changes-gate'
 import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
 import { routeHead } from '@/app/router/route-registry'
-import { redirectLegacyRecordRef } from '@/app/router/legacy-record-ref'
 
 export const Route = createFileRoute('/dashboard/jobs/$id/execute')({
-  beforeLoad: ({ params, location }) =>
-    redirectLegacyRecordRef({
-      ref: params.id,
-      load: (ref) =>
-        import('@/features/jobs/queries').then((module) =>
-          module.loadJobRef(ref),
-        ),
-      location,
-    }),
   staticData: { focus: true },
   validateSearch: parseSyncConflictReturnSearch,
   head: () => routeHead('/dashboard/jobs/$id/execute'),

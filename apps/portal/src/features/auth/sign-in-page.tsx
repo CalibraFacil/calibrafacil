@@ -10,7 +10,6 @@ import { Label } from "@calibra-facil/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import { useIsLargeScreen } from "@/hooks/use-large-screen";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
-import { hasLegacyPortalSelection } from "@/lib/portal-access-storage";
 import { LanguageSelect } from "./language-select";
 
 const SignInShaderPanel = lazy(() =>
@@ -32,10 +31,8 @@ export function SignInPage({
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [signedOutByUpdate] = useState(hasLegacyPortalSelection);
   const safeRedirect = sanitizePortalRedirect(redirect);
   const showLinkNotice = Boolean(magicLinkError) && !error && !sentTo;
-  const showUpdateNotice = signedOutByUpdate && !showLinkNotice && !sentTo;
 
   function getCallbackURL() {
     if (typeof window === "undefined") return safeRedirect;
@@ -98,15 +95,6 @@ export function SignInPage({
                 <AlertTitle>{t`Este link expirou ou já foi usado`}</AlertTitle>
                 <AlertDescription>
                   {t`Informe seu e-mail abaixo para receber um novo link de acesso.`}
-                </AlertDescription>
-              </Alert>
-            ) : null}
-
-            {showUpdateNotice ? (
-              <Alert variant="info">
-                <AlertTitle>{t`Atualizamos o acesso ao portal`}</AlertTitle>
-                <AlertDescription>
-                  {t`Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos.`}
                 </AlertDescription>
               </Alert>
             ) : null}

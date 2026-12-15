@@ -400,7 +400,7 @@ export const visitRecipes = {
         ? `${visit.labName} não pôde reagendar a visita de ${visitDate}: ${reason}`
         : `${visit.labName} não pôde reagendar a visita de ${visitDate}. A data original está mantida.`,
       relatedEntity: { entityType: "visit", entityId: visitId },
-      actionUrl: "/portal/calendar",
+      actionUrl: "/portal/assets?view=calendar",
       emailBrand: await getLabEmailBrand(visit.organizationId),
       emailContext: {
         type: "visit",

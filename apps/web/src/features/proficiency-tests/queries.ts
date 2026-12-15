@@ -266,7 +266,3 @@ export function useRemovePtPlanItem() {
     },
   })
 }
-
-export function loadProficiencyTestRef(id: string) {
-  return calibraApi.proficiencyTests.get({ params: { id } })
-}

@@ -19,13 +19,7 @@ describe('dashboard route registry', () => {
       expect(getDashboardRouteTitle('/dashboard/jobs/$id')).toBe('Calibração')
     })
 
-    it('has no crumb for a route that only redirects, or one it does not know', () => {
-      expect(getDashboardRouteTitle('/dashboard/settings/branding')).toBe(
-        undefined,
-      )
-      expect(getDashboardRouteTitle('/dashboard/finance/receipts')).toBe(
-        undefined,
-      )
+    it('has no crumb for a route it does not know', () => {
       expect(getDashboardRouteTitle('/dashboard/not-a-page')).toBe(undefined)
     })
 
@@ -76,30 +70,10 @@ describe('dashboard route registry', () => {
   })
 
   describe('redirects', () => {
-    it('names where a legacy route sends the user', () => {
-      expect(getDashboardRedirectTarget('/dashboard/settings/branding')).toBe(
-        '/dashboard/settings/portal-domain',
-      )
-      expect(getDashboardRedirectTarget('/dashboard/finance/receipts')).toBe(
-        '/dashboard/finance/receivables',
-      )
+    it('sends the finance documents parent to Recebíveis', () => {
       expect(getDashboardRedirectTarget('/dashboard/finance/documents')).toBe(
         '/dashboard/finance/receivables',
       )
-      expect(getDashboardRedirectTarget('/dashboard/finance/automation')).toBe(
-        '/dashboard/settings/certificate-release',
-      )
-      for (const analysis of [
-        '/dashboard/finance/cash-forecast',
-        '/dashboard/finance/margin-dashboards',
-        '/dashboard/finance/operations-to-cash',
-        '/dashboard/finance/revenue-leakage',
-      ] as const) {
-        expect(getDashboardRedirectTarget(analysis)).toBe(
-          '/dashboard/finance/analytics',
-        )
-        expect(getDashboardRouteTitle(analysis)).toBe(undefined)
-      }
     })
 
     it('never sends the user to another redirect', () => {

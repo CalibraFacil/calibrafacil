@@ -34,7 +34,7 @@ export function NotificationItem({
     if (target.kind === "external") {
       window.open(target.href, "_blank", "noopener,noreferrer");
     } else {
-      void navigate({ to: target.to });
+      void navigate({ href: target.to });
     }
   }
 

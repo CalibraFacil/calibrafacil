@@ -231,7 +231,3 @@ export function useAssignableTrainingRecordsData({
     enabled,
   })
 }
-
-export function loadCompetenceRef(id: string) {
-  return calibraApi.competences.get({ params: { id } })
-}

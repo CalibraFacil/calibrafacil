@@ -258,7 +258,3 @@ export async function loadMethodTemplatesData(queryClient: QueryClient) {
 export function useMethodTemplatesData() {
   return useQuery(methodTemplatesQueryOptions())
 }
-
-export function loadMethodRef(id: string) {
-  return calibraApi.methods.get({ params: { id } })
-}

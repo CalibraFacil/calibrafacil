@@ -129,10 +129,6 @@ export function calibrationRequestDetailQueryOptions(
   })
 }
 
-export function loadCalibrationRequestRef(id: string) {
-  return calibraApi.calibrationRequests.get({ params: { id } })
-}
-
 export function requestConversionServicesQueryOptions(organizationId: string) {
   return queryOptions({
     queryKey: serviceKeys.requestConversion(organizationId),

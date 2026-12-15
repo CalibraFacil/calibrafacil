@@ -25,11 +25,9 @@ import { Route as AuthenticatedAssetsRouteRouteImport } from './routes/_authenti
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedServiceOrdersIndexRouteImport } from './routes/_authenticated/service-orders/index'
 import { Route as AuthenticatedRequestsIndexRouteImport } from './routes/_authenticated/requests/index'
-import { Route as AuthenticatedReliabilityIndexRouteImport } from './routes/_authenticated/reliability/index'
 import { Route as AuthenticatedOutOfToleranceIndexRouteImport } from './routes/_authenticated/out-of-tolerance/index'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedCertificatesIndexRouteImport } from './routes/_authenticated/certificates/index'
-import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar/index'
 import { Route as AuthenticatedAssetsIndexRouteImport } from './routes/_authenticated/assets/index'
 import { Route as AuthenticatedSettingsProfileRouteImport } from './routes/_authenticated/settings/profile'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
@@ -127,12 +125,6 @@ const AuthenticatedRequestsIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedRequestsRouteRoute,
   } as any)
-const AuthenticatedReliabilityIndexRoute =
-  AuthenticatedReliabilityIndexRouteImport.update({
-    id: '/reliability/',
-    path: '/reliability/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedOutOfToleranceIndexRoute =
   AuthenticatedOutOfToleranceIndexRouteImport.update({
     id: '/out-of-tolerance/',
@@ -149,12 +141,6 @@ const AuthenticatedCertificatesIndexRoute =
   AuthenticatedCertificatesIndexRouteImport.update({
     id: '/certificates/',
     path: '/certificates/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCalendarIndexRoute =
-  AuthenticatedCalendarIndexRouteImport.update({
-    id: '/calendar/',
-    path: '/calendar/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAssetsIndexRoute =
@@ -238,11 +224,9 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/assets/': typeof AuthenticatedAssetsIndexRoute
-  '/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/certificates/': typeof AuthenticatedCertificatesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/out-of-tolerance/': typeof AuthenticatedOutOfToleranceIndexRoute
-  '/reliability/': typeof AuthenticatedReliabilityIndexRoute
   '/requests/': typeof AuthenticatedRequestsIndexRoute
   '/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -266,11 +250,9 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/assets': typeof AuthenticatedAssetsIndexRoute
-  '/calendar': typeof AuthenticatedCalendarIndexRoute
   '/certificates': typeof AuthenticatedCertificatesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/out-of-tolerance': typeof AuthenticatedOutOfToleranceIndexRoute
-  '/reliability': typeof AuthenticatedReliabilityIndexRoute
   '/requests': typeof AuthenticatedRequestsIndexRoute
   '/service-orders': typeof AuthenticatedServiceOrdersIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -300,11 +282,9 @@ export interface FileRoutesById {
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/_authenticated/assets/': typeof AuthenticatedAssetsIndexRoute
-  '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/_authenticated/certificates/': typeof AuthenticatedCertificatesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/out-of-tolerance/': typeof AuthenticatedOutOfToleranceIndexRoute
-  '/_authenticated/reliability/': typeof AuthenticatedReliabilityIndexRoute
   '/_authenticated/requests/': typeof AuthenticatedRequestsIndexRoute
   '/_authenticated/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -334,11 +314,9 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/profile'
     | '/assets/'
-    | '/calendar/'
     | '/certificates/'
     | '/notifications/'
     | '/out-of-tolerance/'
-    | '/reliability/'
     | '/requests/'
     | '/service-orders/'
     | '/settings/'
@@ -362,11 +340,9 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/profile'
     | '/assets'
-    | '/calendar'
     | '/certificates'
     | '/notifications'
     | '/out-of-tolerance'
-    | '/reliability'
     | '/requests'
     | '/service-orders'
     | '/settings'
@@ -395,11 +371,9 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/profile'
     | '/_authenticated/assets/'
-    | '/_authenticated/calendar/'
     | '/_authenticated/certificates/'
     | '/_authenticated/notifications/'
     | '/_authenticated/out-of-tolerance/'
-    | '/_authenticated/reliability/'
     | '/_authenticated/requests/'
     | '/_authenticated/service-orders/'
     | '/_authenticated/settings/'
@@ -531,13 +505,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRequestsIndexRouteImport
       parentRoute: typeof AuthenticatedRequestsRouteRoute
     }
-    '/_authenticated/reliability/': {
-      id: '/_authenticated/reliability/'
-      path: '/reliability'
-      fullPath: '/reliability/'
-      preLoaderRoute: typeof AuthenticatedReliabilityIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/out-of-tolerance/': {
       id: '/_authenticated/out-of-tolerance/'
       path: '/out-of-tolerance'
@@ -557,13 +524,6 @@ declare module '@tanstack/react-router' {
       path: '/certificates'
       fullPath: '/certificates/'
       preLoaderRoute: typeof AuthenticatedCertificatesIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/calendar/': {
-      id: '/_authenticated/calendar/'
-      path: '/calendar'
-      fullPath: '/calendar/'
-      preLoaderRoute: typeof AuthenticatedCalendarIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assets/': {
@@ -720,11 +680,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedCertificatesIdRoute: typeof AuthenticatedCertificatesIdRoute
-  AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
   AuthenticatedCertificatesIndexRoute: typeof AuthenticatedCertificatesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedOutOfToleranceIndexRoute: typeof AuthenticatedOutOfToleranceIndexRoute
-  AuthenticatedReliabilityIndexRoute: typeof AuthenticatedReliabilityIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -735,11 +693,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedCertificatesIdRoute: AuthenticatedCertificatesIdRoute,
-  AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
   AuthenticatedCertificatesIndexRoute: AuthenticatedCertificatesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,
   AuthenticatedOutOfToleranceIndexRoute: AuthenticatedOutOfToleranceIndexRoute,
-  AuthenticatedReliabilityIndexRoute: AuthenticatedReliabilityIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

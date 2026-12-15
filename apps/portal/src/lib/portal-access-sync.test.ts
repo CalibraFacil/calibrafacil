@@ -64,7 +64,7 @@ describe("watchOtherTabAccess", () => {
     );
   });
 
-  it("ignores unrelated keys, removals and legacy organization ids", async () => {
+  it("ignores unrelated keys, removals and unreadable values", async () => {
     otherTabWrites("theme", "dark");
     otherTabWrites(PORTAL_ORG_KEY, null);
     otherTabWrites(PORTAL_ORG_KEY, "org-b");

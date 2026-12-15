@@ -23,7 +23,7 @@ describe("sanitizePortalRedirect", () => {
     }
   });
 
-  it.each(["/calendar", "/reliability", "/out-of-tolerance", "/notifications"])(
+  it.each(["/out-of-tolerance", "/notifications"])(
     "keeps %s (a session that expires there signs back in there)",
     (path) => {
       expect(sanitizePortalRedirect(path)).toBe(path);

@@ -833,10 +833,6 @@ type RouteDef = {
   withoutModule?: { module: CountryModule; navTitle: MessageDescriptor }
 }
 
-type RedirectOnlyRouteDef = { redirectTo: DashboardRouteId }
-
-type DashboardRouteDef = RouteDef | RedirectOnlyRouteDef
-
 export const dashboardRoutes = {
   '/dashboard': {
     title: msg`Meu trabalho`,
@@ -1093,9 +1089,6 @@ export const dashboardRoutes = {
     title: msg`Análises financeiras`,
     navTitle: msg`Análises`,
   },
-  '/dashboard/finance/automation': {
-    redirectTo: '/dashboard/settings/certificate-release',
-  },
   '/dashboard/finance/erp': {
     title: msg`ERP financeiro`,
     navTitle: msg`ERP`,
@@ -1110,21 +1103,6 @@ export const dashboardRoutes = {
   '/dashboard/finance/documents/$id': { title: msg`Documento financeiro` },
   '/dashboard/finance/credit-notes': { title: msg`Notas de crédito` },
   '/dashboard/finance/credit-notes/$id': { title: msg`Nota de crédito` },
-  '/dashboard/finance/receipts': {
-    redirectTo: '/dashboard/finance/receivables',
-  },
-  '/dashboard/finance/cash-forecast': {
-    redirectTo: '/dashboard/finance/analytics',
-  },
-  '/dashboard/finance/margin-dashboards': {
-    redirectTo: '/dashboard/finance/analytics',
-  },
-  '/dashboard/finance/operations-to-cash': {
-    redirectTo: '/dashboard/finance/analytics',
-  },
-  '/dashboard/finance/revenue-leakage': {
-    redirectTo: '/dashboard/finance/analytics',
-  },
   '/dashboard/reports': {
     title: msg`Relatórios`,
     documentTitle: msg`Relatórios consolidados`,
@@ -1296,12 +1274,9 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'advanced' },
   },
-  '/dashboard/settings/branding': {
-    redirectTo: '/dashboard/settings/portal-domain',
-  },
 
   '/dashboard/sync/conflicts': { title: msg`Conflitos de sincronização` },
-} as const satisfies Record<DashboardRouteId, DashboardRouteDef>
+} as const satisfies Record<DashboardRouteId, RouteDef>
 
 type Registry = typeof dashboardRoutes
 
@@ -1340,9 +1315,9 @@ export function listDashboardRouteIds(): DashboardRouteId[] {
 }
 
 const titledRoutes: ReadonlyArray<readonly [DashboardRouteId, RouteDef]> =
-  listDashboardRouteIds().flatMap((to) => {
-    const def: DashboardRouteDef = dashboardRoutes[to]
-    return 'title' in def ? [[to, def] as const] : []
+  listDashboardRouteIds().map((to) => {
+    const def: RouteDef = dashboardRoutes[to]
+    return [to, def] as const
   })
 
 const titledRoutesById = new Map<string, RouteDef>(titledRoutes)

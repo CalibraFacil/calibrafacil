@@ -84,7 +84,6 @@ import { Route as DashboardSettingsCertificatesRouteImport } from './routes/dash
 import { Route as DashboardSettingsCertificateReleaseRouteImport } from './routes/dashboard/settings/certificate-release'
 import { Route as DashboardSettingsCertificateNumberingRouteImport } from './routes/dashboard/settings/certificate-numbering'
 import { Route as DashboardSettingsCertificateLanguageRouteImport } from './routes/dashboard/settings/certificate-language'
-import { Route as DashboardSettingsBrandingRouteImport } from './routes/dashboard/settings/branding'
 import { Route as DashboardSettingsAutomaticSendRouteImport } from './routes/dashboard/settings/automatic-send'
 import { Route as DashboardSettingsAuthenticationRouteImport } from './routes/dashboard/settings/authentication'
 import { Route as DashboardSettingsAppearanceRouteImport } from './routes/dashboard/settings/appearance'
@@ -102,14 +101,8 @@ import { Route as DashboardMaterialsNewRouteImport } from './routes/dashboard/ma
 import { Route as DashboardMarksReceiveRouteImport } from './routes/dashboard/marks/receive'
 import { Route as DashboardMarksSectionRouteImport } from './routes/dashboard/marks/$section'
 import { Route as DashboardJobsNewRouteImport } from './routes/dashboard/jobs/new'
-import { Route as DashboardFinanceRevenueLeakageRouteImport } from './routes/dashboard/finance/revenue-leakage'
-import { Route as DashboardFinanceReceiptsRouteImport } from './routes/dashboard/finance/receipts'
-import { Route as DashboardFinanceOperationsToCashRouteImport } from './routes/dashboard/finance/operations-to-cash'
-import { Route as DashboardFinanceMarginDashboardsRouteImport } from './routes/dashboard/finance/margin-dashboards'
 import { Route as DashboardFinanceErpRouteImport } from './routes/dashboard/finance/erp'
-import { Route as DashboardFinanceCashForecastRouteImport } from './routes/dashboard/finance/cash-forecast'
 import { Route as DashboardFinanceBillingReadinessRouteImport } from './routes/dashboard/finance/billing-readiness'
-import { Route as DashboardFinanceAutomationRouteImport } from './routes/dashboard/finance/automation'
 import { Route as DashboardFinanceAnalyticsRouteImport } from './routes/dashboard/finance/analytics'
 import { Route as DashboardClientsNewRouteImport } from './routes/dashboard/clients/new'
 import { Route as DashboardCertificatesIdRouteImport } from './routes/dashboard/certificates/$id'
@@ -570,12 +563,6 @@ const DashboardSettingsCertificateLanguageRoute =
     path: '/certificate-language',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
-const DashboardSettingsBrandingRoute =
-  DashboardSettingsBrandingRouteImport.update({
-    id: '/branding',
-    path: '/branding',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
 const DashboardSettingsAutomaticSendRoute =
   DashboardSettingsAutomaticSendRouteImport.update({
     id: '/automatic-send',
@@ -670,51 +657,15 @@ const DashboardJobsNewRoute = DashboardJobsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => DashboardJobsRouteRoute,
 } as any)
-const DashboardFinanceRevenueLeakageRoute =
-  DashboardFinanceRevenueLeakageRouteImport.update({
-    id: '/revenue-leakage',
-    path: '/revenue-leakage',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
-const DashboardFinanceReceiptsRoute =
-  DashboardFinanceReceiptsRouteImport.update({
-    id: '/receipts',
-    path: '/receipts',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
-const DashboardFinanceOperationsToCashRoute =
-  DashboardFinanceOperationsToCashRouteImport.update({
-    id: '/operations-to-cash',
-    path: '/operations-to-cash',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
-const DashboardFinanceMarginDashboardsRoute =
-  DashboardFinanceMarginDashboardsRouteImport.update({
-    id: '/margin-dashboards',
-    path: '/margin-dashboards',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
 const DashboardFinanceErpRoute = DashboardFinanceErpRouteImport.update({
   id: '/erp',
   path: '/erp',
   getParentRoute: () => DashboardFinanceRouteRoute,
 } as any)
-const DashboardFinanceCashForecastRoute =
-  DashboardFinanceCashForecastRouteImport.update({
-    id: '/cash-forecast',
-    path: '/cash-forecast',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
 const DashboardFinanceBillingReadinessRoute =
   DashboardFinanceBillingReadinessRouteImport.update({
     id: '/billing-readiness',
     path: '/billing-readiness',
-    getParentRoute: () => DashboardFinanceRouteRoute,
-  } as any)
-const DashboardFinanceAutomationRoute =
-  DashboardFinanceAutomationRouteImport.update({
-    id: '/automation',
-    path: '/automation',
     getParentRoute: () => DashboardFinanceRouteRoute,
   } as any)
 const DashboardFinanceAnalyticsRoute =
@@ -1094,14 +1045,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
-  '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
   '/dashboard/finance/billing-readiness': typeof DashboardFinanceBillingReadinessRoute
-  '/dashboard/finance/cash-forecast': typeof DashboardFinanceCashForecastRoute
   '/dashboard/finance/erp': typeof DashboardFinanceErpRoute
-  '/dashboard/finance/margin-dashboards': typeof DashboardFinanceMarginDashboardsRoute
-  '/dashboard/finance/operations-to-cash': typeof DashboardFinanceOperationsToCashRoute
-  '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
-  '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
   '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
   '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
@@ -1119,7 +1064,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
-  '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
@@ -1232,14 +1176,8 @@ export interface FileRoutesByTo {
   '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
-  '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
   '/dashboard/finance/billing-readiness': typeof DashboardFinanceBillingReadinessRoute
-  '/dashboard/finance/cash-forecast': typeof DashboardFinanceCashForecastRoute
   '/dashboard/finance/erp': typeof DashboardFinanceErpRoute
-  '/dashboard/finance/margin-dashboards': typeof DashboardFinanceMarginDashboardsRoute
-  '/dashboard/finance/operations-to-cash': typeof DashboardFinanceOperationsToCashRoute
-  '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
-  '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
   '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
   '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
@@ -1257,7 +1195,6 @@ export interface FileRoutesByTo {
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
-  '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
@@ -1394,14 +1331,8 @@ export interface FileRoutesById {
   '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
-  '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
   '/dashboard/finance/billing-readiness': typeof DashboardFinanceBillingReadinessRoute
-  '/dashboard/finance/cash-forecast': typeof DashboardFinanceCashForecastRoute
   '/dashboard/finance/erp': typeof DashboardFinanceErpRoute
-  '/dashboard/finance/margin-dashboards': typeof DashboardFinanceMarginDashboardsRoute
-  '/dashboard/finance/operations-to-cash': typeof DashboardFinanceOperationsToCashRoute
-  '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
-  '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
   '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
   '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
@@ -1419,7 +1350,6 @@ export interface FileRoutesById {
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
-  '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
@@ -1558,14 +1488,8 @@ export interface FileRouteTypes {
     | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
-    | '/dashboard/finance/automation'
     | '/dashboard/finance/billing-readiness'
-    | '/dashboard/finance/cash-forecast'
     | '/dashboard/finance/erp'
-    | '/dashboard/finance/margin-dashboards'
-    | '/dashboard/finance/operations-to-cash'
-    | '/dashboard/finance/receipts'
-    | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
     | '/dashboard/marks/$section'
     | '/dashboard/marks/receive'
@@ -1583,7 +1507,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/appearance'
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
-    | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
@@ -1696,14 +1619,8 @@ export interface FileRouteTypes {
     | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
-    | '/dashboard/finance/automation'
     | '/dashboard/finance/billing-readiness'
-    | '/dashboard/finance/cash-forecast'
     | '/dashboard/finance/erp'
-    | '/dashboard/finance/margin-dashboards'
-    | '/dashboard/finance/operations-to-cash'
-    | '/dashboard/finance/receipts'
-    | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
     | '/dashboard/marks/$section'
     | '/dashboard/marks/receive'
@@ -1721,7 +1638,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/appearance'
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
-    | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
@@ -1857,14 +1773,8 @@ export interface FileRouteTypes {
     | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
-    | '/dashboard/finance/automation'
     | '/dashboard/finance/billing-readiness'
-    | '/dashboard/finance/cash-forecast'
     | '/dashboard/finance/erp'
-    | '/dashboard/finance/margin-dashboards'
-    | '/dashboard/finance/operations-to-cash'
-    | '/dashboard/finance/receipts'
-    | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
     | '/dashboard/marks/$section'
     | '/dashboard/marks/receive'
@@ -1882,7 +1792,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/appearance'
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
-    | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
@@ -2514,13 +2423,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsCertificateLanguageRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
-    '/dashboard/settings/branding': {
-      id: '/dashboard/settings/branding'
-      path: '/branding'
-      fullPath: '/dashboard/settings/branding'
-      preLoaderRoute: typeof DashboardSettingsBrandingRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
     '/dashboard/settings/automatic-send': {
       id: '/dashboard/settings/automatic-send'
       path: '/automatic-send'
@@ -2640,34 +2542,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardJobsNewRouteImport
       parentRoute: typeof DashboardJobsRouteRoute
     }
-    '/dashboard/finance/revenue-leakage': {
-      id: '/dashboard/finance/revenue-leakage'
-      path: '/revenue-leakage'
-      fullPath: '/dashboard/finance/revenue-leakage'
-      preLoaderRoute: typeof DashboardFinanceRevenueLeakageRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
-    '/dashboard/finance/receipts': {
-      id: '/dashboard/finance/receipts'
-      path: '/receipts'
-      fullPath: '/dashboard/finance/receipts'
-      preLoaderRoute: typeof DashboardFinanceReceiptsRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
-    '/dashboard/finance/operations-to-cash': {
-      id: '/dashboard/finance/operations-to-cash'
-      path: '/operations-to-cash'
-      fullPath: '/dashboard/finance/operations-to-cash'
-      preLoaderRoute: typeof DashboardFinanceOperationsToCashRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
-    '/dashboard/finance/margin-dashboards': {
-      id: '/dashboard/finance/margin-dashboards'
-      path: '/margin-dashboards'
-      fullPath: '/dashboard/finance/margin-dashboards'
-      preLoaderRoute: typeof DashboardFinanceMarginDashboardsRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
     '/dashboard/finance/erp': {
       id: '/dashboard/finance/erp'
       path: '/erp'
@@ -2675,25 +2549,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFinanceErpRouteImport
       parentRoute: typeof DashboardFinanceRouteRoute
     }
-    '/dashboard/finance/cash-forecast': {
-      id: '/dashboard/finance/cash-forecast'
-      path: '/cash-forecast'
-      fullPath: '/dashboard/finance/cash-forecast'
-      preLoaderRoute: typeof DashboardFinanceCashForecastRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
     '/dashboard/finance/billing-readiness': {
       id: '/dashboard/finance/billing-readiness'
       path: '/billing-readiness'
       fullPath: '/dashboard/finance/billing-readiness'
       preLoaderRoute: typeof DashboardFinanceBillingReadinessRouteImport
-      parentRoute: typeof DashboardFinanceRouteRoute
-    }
-    '/dashboard/finance/automation': {
-      id: '/dashboard/finance/automation'
-      path: '/automation'
-      fullPath: '/dashboard/finance/automation'
-      preLoaderRoute: typeof DashboardFinanceAutomationRouteImport
       parentRoute: typeof DashboardFinanceRouteRoute
     }
     '/dashboard/finance/analytics': {
@@ -3292,14 +3152,8 @@ interface DashboardFinanceRouteRouteChildren {
   DashboardFinanceCreditNotesRouteRoute: typeof DashboardFinanceCreditNotesRouteRouteWithChildren
   DashboardFinanceDocumentsRouteRoute: typeof DashboardFinanceDocumentsRouteRouteWithChildren
   DashboardFinanceAnalyticsRoute: typeof DashboardFinanceAnalyticsRoute
-  DashboardFinanceAutomationRoute: typeof DashboardFinanceAutomationRoute
   DashboardFinanceBillingReadinessRoute: typeof DashboardFinanceBillingReadinessRoute
-  DashboardFinanceCashForecastRoute: typeof DashboardFinanceCashForecastRoute
   DashboardFinanceErpRoute: typeof DashboardFinanceErpRoute
-  DashboardFinanceMarginDashboardsRoute: typeof DashboardFinanceMarginDashboardsRoute
-  DashboardFinanceOperationsToCashRoute: typeof DashboardFinanceOperationsToCashRoute
-  DashboardFinanceReceiptsRoute: typeof DashboardFinanceReceiptsRoute
-  DashboardFinanceRevenueLeakageRoute: typeof DashboardFinanceRevenueLeakageRoute
   DashboardFinanceIndexRoute: typeof DashboardFinanceIndexRoute
   DashboardFinanceReceivablesIndexRoute: typeof DashboardFinanceReceivablesIndexRoute
 }
@@ -3312,14 +3166,8 @@ const DashboardFinanceRouteRouteChildren: DashboardFinanceRouteRouteChildren = {
   DashboardFinanceDocumentsRouteRoute:
     DashboardFinanceDocumentsRouteRouteWithChildren,
   DashboardFinanceAnalyticsRoute: DashboardFinanceAnalyticsRoute,
-  DashboardFinanceAutomationRoute: DashboardFinanceAutomationRoute,
   DashboardFinanceBillingReadinessRoute: DashboardFinanceBillingReadinessRoute,
-  DashboardFinanceCashForecastRoute: DashboardFinanceCashForecastRoute,
   DashboardFinanceErpRoute: DashboardFinanceErpRoute,
-  DashboardFinanceMarginDashboardsRoute: DashboardFinanceMarginDashboardsRoute,
-  DashboardFinanceOperationsToCashRoute: DashboardFinanceOperationsToCashRoute,
-  DashboardFinanceReceiptsRoute: DashboardFinanceReceiptsRoute,
-  DashboardFinanceRevenueLeakageRoute: DashboardFinanceRevenueLeakageRoute,
   DashboardFinanceIndexRoute: DashboardFinanceIndexRoute,
   DashboardFinanceReceivablesIndexRoute: DashboardFinanceReceivablesIndexRoute,
 }
@@ -3535,7 +3383,6 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsAppearanceRoute: typeof DashboardSettingsAppearanceRoute
   DashboardSettingsAuthenticationRoute: typeof DashboardSettingsAuthenticationRoute
   DashboardSettingsAutomaticSendRoute: typeof DashboardSettingsAutomaticSendRoute
-  DashboardSettingsBrandingRoute: typeof DashboardSettingsBrandingRoute
   DashboardSettingsCertificateLanguageRoute: typeof DashboardSettingsCertificateLanguageRoute
   DashboardSettingsCertificateNumberingRoute: typeof DashboardSettingsCertificateNumberingRoute
   DashboardSettingsCertificateReleaseRoute: typeof DashboardSettingsCertificateReleaseRoute
@@ -3571,7 +3418,6 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsAppearanceRoute: DashboardSettingsAppearanceRoute,
     DashboardSettingsAuthenticationRoute: DashboardSettingsAuthenticationRoute,
     DashboardSettingsAutomaticSendRoute: DashboardSettingsAutomaticSendRoute,
-    DashboardSettingsBrandingRoute: DashboardSettingsBrandingRoute,
     DashboardSettingsCertificateLanguageRoute:
       DashboardSettingsCertificateLanguageRoute,
     DashboardSettingsCertificateNumberingRoute:

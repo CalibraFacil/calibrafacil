@@ -186,7 +186,7 @@ describe("portal startup", () => {
     expect(startup.status === "ready" && startup.accessId).toBe(12);
   });
 
-  it("REQ-PORTAL-START-009: a legacy organization id or an access the person no longer has is ignored", async () => {
+  it("REQ-PORTAL-START-009: an unreadable stored value or an access the person no longer has is ignored", async () => {
     const legacy = memoryStorage({ "portal-active-org": "org-legacy" });
     const first = start(legacy);
     accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));

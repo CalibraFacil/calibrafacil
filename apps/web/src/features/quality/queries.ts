@@ -416,11 +416,3 @@ export function useCapaResponsibleMembersData({
     enabled,
   })
 }
-
-export function loadNonConformanceRef(id: string) {
-  return calibraApi.nonConformances.get({ params: { id } })
-}
-
-export function loadCapaRef(id: string) {
-  return calibraApi.capas.get({ params: { id } })
-}

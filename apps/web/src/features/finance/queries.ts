@@ -252,8 +252,3 @@ export function useFinanceContractCustomerOptionsData() {
 export function useFinanceContractServiceOptionsData() {
   return useQuery(financeContractServiceOptionsQueryOptions())
 }
-
-export async function loadContractRef(id: string) {
-  const { data } = await calibraApi.finance.getContract({ params: { id } })
-  return data
-}

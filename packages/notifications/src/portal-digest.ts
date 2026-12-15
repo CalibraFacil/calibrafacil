@@ -276,7 +276,7 @@ export async function sendPortalDueDigests(
       const portalUrl =
         overdueCount > 0
           ? `${portalBaseUrl}/assets?dueStatus=overdue`
-          : `${portalBaseUrl}/calendar`;
+          : `${portalBaseUrl}/assets?view=calendar`;
       const unsubscribeUrl = `${portalBaseUrl}/settings/notifications`;
 
       const emailElement = PortalDueDigestEmail({
