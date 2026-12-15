@@ -224,6 +224,12 @@ export function AccreditedScopeSettingsPage() {
   }
 
   const assetTypes = scopeData?.assetTypes ?? []
+  const accreditationOptions = scopeData?.accreditations ?? []
+  const accreditationLabel = (id: number | null) =>
+    (id === null
+      ? accreditationOptions[0]
+      : accreditationOptions.find((option) => option.id === id)
+    )?.label ?? null
   const methods = scopeData?.methods ?? []
   const assetTypeName = (id: number | null) =>
     id === null
@@ -370,6 +376,11 @@ export function AccreditedScopeSettingsPage() {
                         </span>
                         <span>CMC {formatCmcExpression(line)}</span>
                         <span>k={formatNumber(line.coverageFactor)}</span>
+                        {accreditationOptions.length > 1 ? (
+                          <span className="font-sans">
+                            {accreditationLabel(line.accreditationId)}
+                          </span>
+                        ) : null}
                         <span className="font-sans">
                           {typeName ?? t`Qualquer tipo de instrumento`}
                         </span>
@@ -473,6 +484,46 @@ export function AccreditedScopeSettingsPage() {
                   />
                 </Field>
               </FormRow>
+
+              {accreditationOptions.length > 1 ? (
+                <Field
+                  label={t`Acreditação`}
+                  description={t`O número que o certificado imprime quando o resultado cai nesta linha.`}
+                >
+                  <Select
+                    value={
+                      form.accreditationId === null
+                        ? 'primary'
+                        : String(form.accreditationId)
+                    }
+                    onValueChange={(value) =>
+                      setForm((f) => ({
+                        ...f,
+                        accreditationId:
+                          value === 'primary' || value === null
+                            ? null
+                            : Number(value),
+                      }))
+                    }
+                  >
+                    <SelectTrigger>
+                      {form.accreditationId === null
+                        ? t`A principal (${accreditationLabel(null) ?? ''})`
+                        : accreditationLabel(form.accreditationId)}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="primary">
+                        {t`A principal (${accreditationLabel(null) ?? ''})`}
+                      </SelectItem>
+                      {accreditationOptions.map((option) => (
+                        <SelectItem key={option.id} value={String(option.id)}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              ) : null}
 
               <FormRow>
                 <Field label={t`Tipo de instrumento`}>

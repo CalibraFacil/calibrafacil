@@ -1,20 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { format, isValid, parse } from 'date-fns'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Building2Icon, CloudUploadIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
-import {
-  ACCREDITATION_BODIES,
-  ACCREDITATION_BODY_NAME_MAX_LENGTH,
-  ACCREDITATION_NUMBER_MAX_LENGTH,
-  ACCREDITATION_NUMBER_PREFIX,
-  accreditationUsesSeal,
-  normalizeAccreditationNumber,
-} from '@calibra-facil/shared'
 import type { OrganizationProfileResponse } from '@calibra-facil/contracts'
 import { subdivisionFromBrazilianState } from '@calibra-facil/shared/country'
 import { calibraApi } from '@/utils/api'
@@ -44,19 +35,14 @@ import {
 import { RegionSection } from '@/features/settings/organization/region-section'
 import type { GovernanceViewer } from '@/features/settings/types'
 import {
-  accreditationMissing,
-  accreditationNumberError,
   createOrganizationIdentityDraft,
   createOrganizationIsoDraft,
-  accreditationStatusBadge,
-  getAccreditationPreviewStatus,
-  withAccreditationBody,
   timeZoneChanged,
   timeZoneOptions,
   type OrganizationIsoDraft,
 } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
-import { AccreditationSealPreview } from '@/features/settings/accreditation-seal-preview'
+import { AccreditationsSection } from '@/features/settings/organization/accreditations-section'
 import {
   NoUnsavedChangesGate,
   type UnsavedChangesGate,
@@ -65,29 +51,12 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { formValuesEqual } from '@/shared/forms/form-equality'
 import { PropertiesList, Property } from '@/components/record/properties-list'
 import { Field } from '@calibra-facil/ui/field'
-import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@calibra-facil/ui/input'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from '@calibra-facil/ui/input-group'
 import { MaskedInput } from '@/components/ui/masked-input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@calibra-facil/ui/select'
-import { Switch } from '@calibra-facil/ui/switch'
-import { Fieldset } from '@calibra-facil/ui/fieldset'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { brazilPhoneMask } from '@/lib/input-masks'
-import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import {
   describeOrganizationSaveFailure,
@@ -102,39 +71,6 @@ import {
   SettingsFormRow,
   SettingsSection,
 } from '../settings-page'
-
-function draftToDate(value: string): Date | undefined {
-  if (!value) return undefined
-  const parsed = parse(value, 'yyyy-MM-dd', new Date())
-  return isValid(parsed) ? parsed : undefined
-}
-
-function dateToDraft(date: Date | undefined): string {
-  return date && isValid(date) ? format(date, 'yyyy-MM-dd') : ''
-}
-
-function incompleteBadge(missing: ReturnType<typeof accreditationMissing>): {
-  label: string
-  tone: SignalTone
-} {
-  switch (missing) {
-    case 'body':
-      return { label: t`Falta o organismo`, tone: 'warning' }
-    case 'body_name':
-      return { label: t`Falta o nome do organismo`, tone: 'warning' }
-    case 'number':
-    case null:
-      return { label: t`Falta o número`, tone: 'warning' }
-  }
-}
-
-function accreditationBodyLabel(
-  code: OrganizationIsoDraft['accreditationBodyCode'],
-) {
-  if (!code) return t`Escolha o organismo`
-  if (code === 'other') return t`Outro organismo`
-  return ACCREDITATION_BODIES.find((body) => body.code === code)?.name ?? code
-}
 
 function pluralUnits(count: number) {
   return plural(count, {
@@ -400,7 +336,6 @@ function OrganizationForms({
       setNameError(t`Nome é obrigatório`)
       return
     }
-    if (isoDirty && accreditationNumberError(iso)) return
     const labPayload = buildLabIdentityPayload(lab, baseline.lab)
     if (!labPayload.ok) {
       setBlockedIdentifiers(true)
@@ -481,14 +416,6 @@ function OrganizationForms({
     if (!file) return
     logoUploadMutation.mutate(file)
   }
-
-  const sealStatus = getAccreditationPreviewStatus(iso)
-  const sealBadge =
-    sealStatus === 'incomplete'
-      ? incompleteBadge(accreditationMissing(iso))
-      : accreditationStatusBadge(
-          accreditationUsesSeal(iso.accreditationBodyCode || null),
-        )[sealStatus]
 
   return (
     <>
@@ -592,6 +519,8 @@ function OrganizationForms({
           onTimeZoneChange={(zone) => setField('timeZone', zone)}
           zoneOptions={zoneOptions}
           zoneChanging={zoneChanging}
+          paperSize={iso.paperSize}
+          onPaperSizeChange={(paper) => setField('paperSize', paper)}
         />
 
         <SettingsSection
@@ -635,169 +564,11 @@ function OrganizationForms({
           </SettingsFormCard>
         </SettingsSection>
 
-        <SettingsSection
-          id="acreditacao"
-          title={t`Acreditação`}
-          description={t`O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação.`}
-        >
-          <SettingsFormCard>
-            <div className="flex flex-col gap-6 @xl:flex-row">
-              <div className="flex min-w-0 flex-1 flex-col gap-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label
-                    htmlFor="org-accreditation-active"
-                    className="flex min-w-0 cursor-pointer flex-col gap-0.5"
-                  >
-                    <span className="font-medium text-sm">
-                      {t`Acreditação ativa`}
-                    </span>
-                    <span className="text-muted-foreground text-sm">
-                      {iso.accreditationActive
-                        ? t`Os certificados saem com a acreditação durante a vigência.`
-                        : t`Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados.`}
-                    </span>
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <StatusBadge tone={sealBadge.tone}>
-                      {sealBadge.label}
-                    </StatusBadge>
-                    <Switch
-                      id="org-accreditation-active"
-                      checked={iso.accreditationActive}
-                      onCheckedChange={(checked) =>
-                        setField('accreditationActive', checked)
-                      }
-                    />
-                  </div>
-                </div>
-                <Fieldset
-                  disabled={!iso.accreditationActive}
-                  render={<fieldset disabled={!iso.accreditationActive} />}
-                  aria-label={t`Dados da acreditação`}
-                  className="flex min-w-0 flex-col gap-5 border-t pt-5 transition-opacity disabled:opacity-64 motion-reduce:transition-none"
-                >
-                  <SettingsFormRow>
-                    <Field
-                      label={t`Organismo de acreditação`}
-                      description={
-                        iso.accreditationBodyCode &&
-                        iso.accreditationBodyCode !== 'cgcre'
-                          ? t`Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto.`
-                          : t`O selo da Cgcre (RBC) é o único símbolo implementado.`
-                      }
-                    >
-                      <Select
-                        value={iso.accreditationBodyCode || null}
-                        onValueChange={(value) => {
-                          if (typeof value === 'string') {
-                            setIso((current) =>
-                              withAccreditationBody(current, value),
-                            )
-                          }
-                        }}
-                      >
-                        <SelectTrigger aria-label={t`Organismo de acreditação`}>
-                          <SelectValue>
-                            {accreditationBodyLabel(iso.accreditationBodyCode)}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ACCREDITATION_BODIES.map((body) => (
-                            <SelectItem key={body.code} value={body.code}>
-                              {`${body.name} — ${body.fullName}`}
-                            </SelectItem>
-                          ))}
-                          <SelectItem value="other">{t`Outro organismo`}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                    {iso.accreditationBodyCode === 'other' ? (
-                      <Field label={t`Nome do organismo`}>
-                        <Input
-                          value={iso.accreditationBody}
-                          maxLength={ACCREDITATION_BODY_NAME_MAX_LENGTH}
-                          onChange={(e) =>
-                            setField('accreditationBody', e.target.value)
-                          }
-                          placeholder={t`Como aparece no certificado de acreditação`}
-                        />
-                      </Field>
-                    ) : null}
-                  </SettingsFormRow>
-                  {iso.accreditationBodyCode === 'cgcre' ? (
-                    <Field
-                      label={t`Número de acreditação`}
-                      description={t`Só o número; o prefixo CAL é fixo no selo.`}
-                    >
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <InputGroupText className="font-semibold">
-                            {ACCREDITATION_NUMBER_PREFIX}
-                          </InputGroupText>
-                        </InputGroupAddon>
-                        <InputGroupInput
-                          inputMode="numeric"
-                          className="font-mono tabular-nums"
-                          value={iso.accreditationNumber}
-                          onChange={(e) =>
-                            setField(
-                              'accreditationNumber',
-                              normalizeAccreditationNumber(e.target.value),
-                            )
-                          }
-                          placeholder="0123"
-                        />
-                      </InputGroup>
-                    </Field>
-                  ) : (
-                    <Field
-                      label={t`Número de acreditação`}
-                      description={t`Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01).`}
-                      error={accreditationNumberError(iso)}
-                    >
-                      <Input
-                        className="font-mono"
-                        value={iso.accreditationNumber}
-                        maxLength={ACCREDITATION_NUMBER_MAX_LENGTH}
-                        onChange={(e) =>
-                          setField('accreditationNumber', e.target.value)
-                        }
-                        placeholder="7486.01"
-                      />
-                    </Field>
-                  )}
-                  <SettingsFormRow>
-                    <Field label={t`Início da vigência`}>
-                      <DateInput
-                        value={draftToDate(iso.accreditationValidFrom)}
-                        onChange={(date) =>
-                          setField('accreditationValidFrom', dateToDraft(date))
-                        }
-                      />
-                    </Field>
-                    <Field
-                      label={t`Fim da vigência`}
-                      description={t`Vazio = sem controle de vigência.`}
-                    >
-                      <DateInput
-                        value={draftToDate(iso.accreditationValidUntil)}
-                        onChange={(date) =>
-                          setField('accreditationValidUntil', dateToDraft(date))
-                        }
-                      />
-                    </Field>
-                  </SettingsFormRow>
-                </Fieldset>
-              </div>
-              <AccreditationSealPreview
-                status={sealStatus}
-                accreditationNumber={iso.accreditationNumber}
-                bodyCode={iso.accreditationBodyCode}
-                bodyName={iso.accreditationBody}
-              />
-            </div>
-          </SettingsFormCard>
-        </SettingsSection>
+        <AccreditationsSection
+          organizationId={activeOrg.id}
+          country={lab.country}
+          canManage
+        />
 
         {inmetroEnabled ? (
           <SettingsSection

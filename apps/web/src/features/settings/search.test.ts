@@ -20,6 +20,7 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   organization: [
     'organization/profile-section.tsx',
     'organization/region-section.tsx',
+    'organization/accreditations-section.tsx',
     'organization/currency-section.tsx',
   ],
   modules: ['modules/modules-page.tsx'],

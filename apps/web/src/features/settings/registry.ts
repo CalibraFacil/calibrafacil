@@ -218,6 +218,12 @@ export const SETTINGS_PAGES: Record<
         regulated: true,
       },
       {
+        anchor: 'papel',
+        label: msg({ message: 'Papel', context: 'paper size' }),
+        keywords: ['A4', 'Letter', msg`carta`, msg`tamanho da folha`],
+        save: 'save',
+      },
+      {
         anchor: 'pais-e-regiao',
         label: msg`País e região`,
         keywords: [
@@ -248,12 +254,19 @@ export const SETTINGS_PAGES: Record<
       },
       {
         anchor: 'acreditacao',
-        label: msg`Acreditação e selo`,
+        label: msg`Acreditações e símbolos`,
         keywords: [
           'cgcre',
+          'ukas',
+          'cofrac',
+          'ema',
+          'dakks',
           'iso 17025',
           msg`número da acreditação`,
           msg`selo`,
+          msg`símbolo`,
+          'global aci',
+          'ilac',
           msg`organismo acreditador`,
         ],
         save: 'save',

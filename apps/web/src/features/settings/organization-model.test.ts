@@ -8,10 +8,6 @@ import type {
   OrganizationUnit,
 } from '@/features/settings/types'
 import {
-  accreditationStatusBadge,
-  accreditationMissing,
-  accreditationNumberError,
-  withAccreditationBody,
   buildOrganizationIdentityPayload,
   buildOrganizationIsoPayload,
   buildDraftAssignmentsForMember,
@@ -20,14 +16,12 @@ import {
   createOrganizationIdentityDraft,
   createOrganizationIsoDraft,
   createUnitNameDrafts,
-  dateInputToIso,
   describeInvitationCounts,
   describeRoleChange,
   roleChangeNeedsConfirmation,
   formatInvitationTimeRemaining,
   getGovernanceActivityDescription,
   getGovernanceActivityLabel,
-  getAccreditationPreviewStatus,
   getInviterName,
   getOrganizationRoleLabel,
   getPersistedAssignmentsForMember,
@@ -182,15 +176,14 @@ describe('organization-model', () => {
 
     const isoDraft = createOrganizationIsoDraft({
       cnpj: '123',
-      accreditationNumber: null,
       city: 'Curitiba',
       technicalManagerName: 'Ana',
     })
     expect(isoDraft).toMatchObject({
       cnpj: '123',
-      accreditationNumber: '',
       city: 'Curitiba',
       technicalManagerName: 'Ana',
+      paperSize: '',
     })
     expect(
       buildOrganizationIsoPayload({
@@ -202,22 +195,24 @@ describe('organization-model', () => {
       cnpj: '123',
       city: undefined,
       technicalManagerName: 'Ana',
+      paperSize: null,
     })
+  })
 
+  it('sends the paper size the lab chose, and null to follow the country', () => {
+    const letter = createOrganizationIsoDraft({ paperSize: 'Letter' })
+    expect(letter.paperSize).toBe('Letter')
+    expect(buildOrganizationIsoPayload(letter).paperSize).toBe('Letter')
     expect(
-      buildOrganizationIsoPayload({
-        ...isoDraft,
-        accreditationValidFrom: '2027-03-01',
-        accreditationValidUntil: '2027-03-05',
-      }),
-    ).toMatchObject({
-      accreditationValidFrom: '2027-03-01',
-      accreditationValidUntil: '2027-03-05',
-    })
-    expect(buildOrganizationIsoPayload(isoDraft)).toMatchObject({
-      accreditationValidFrom: '',
-      accreditationValidUntil: '',
-    })
+      buildOrganizationIsoPayload({ ...letter, paperSize: '' }).paperSize,
+    ).toBeNull()
+  })
+
+  it('no longer sends the accreditation fields, which the accreditation list owns', () => {
+    const payload = buildOrganizationIsoPayload(createOrganizationIsoDraft({}))
+    for (const key of Object.keys(payload)) {
+      expect(key).not.toMatch(/^accreditation/)
+    }
   })
 
   it('REQ-RET-3: only the owner can delete the organization', () => {
@@ -296,75 +291,6 @@ describe('organization-model', () => {
   })
 })
 
-describe('accreditation window as laboratory calendar days', () => {
-  it('hydrates the date fields from new and legacy stored bounds', () => {
-    expect(
-      createOrganizationIsoDraft({
-        accreditationValidFrom: '2027-03-01T03:00:00.000Z',
-        accreditationValidUntil: '2027-03-06T02:59:59.999Z',
-      }),
-    ).toMatchObject({
-      accreditationValidFrom: '2027-03-01',
-      accreditationValidUntil: '2027-03-05',
-    })
-    expect(
-      createOrganizationIsoDraft({
-        accreditationValidFrom: new Date('2027-03-01T00:00:00.000Z'),
-        accreditationValidUntil: new Date('2027-03-05T23:59:59.999Z'),
-      }),
-    ).toMatchObject({
-      accreditationValidFrom: '2027-03-01',
-      accreditationValidUntil: '2027-03-05',
-    })
-  })
-
-  it('round-trips a typed day through the payload and back', () => {
-    const draft = createOrganizationIsoDraft({
-      accreditationValidFrom: '2027-03-01T03:00:00.000Z',
-      accreditationValidUntil: '2027-03-06T02:59:59.999Z',
-    })
-    const payload = buildOrganizationIsoPayload(draft)
-    expect(
-      createOrganizationIsoDraft({
-        accreditationValidFrom: payload.accreditationValidFrom,
-        accreditationValidUntil: payload.accreditationValidUntil,
-      }),
-    ).toMatchObject({
-      accreditationValidFrom: '2027-03-01',
-      accreditationValidUntil: '2027-03-05',
-    })
-  })
-
-  it('rejects days that are not on the calendar', () => {
-    expect(dateInputToIso('2027-02-30', 'end')).toBe('')
-    expect(dateInputToIso('01/03/2027', 'start')).toBe('')
-    expect(dateInputToIso('  ', 'start')).toBe('')
-  })
-
-  it('previews the seal as active at 23:30 -03:00 on the last day and expired after', () => {
-    const draft = {
-      accreditationActive: true,
-      accreditationNumber: '0123',
-      accreditationBodyCode: 'cgcre' as const,
-      accreditationBody: '',
-      accreditationValidFrom: '2027-03-01',
-      accreditationValidUntil: '2027-03-05',
-    }
-    expect(
-      getAccreditationPreviewStatus(
-        draft,
-        new Date('2027-03-05T23:30:00-03:00'),
-      ),
-    ).toBe('active')
-    expect(
-      getAccreditationPreviewStatus(
-        draft,
-        new Date('2027-03-06T00:30:00-03:00'),
-      ),
-    ).toBe('expired')
-  })
-})
-
 describe('describeInvitationCounts', () => {
   it('uses the real singular and plural for pending and sent', () => {
     expect(describeInvitationCounts(1, 1)).toBe('1 convite pendente')
@@ -400,114 +326,5 @@ describe('role changes', () => {
     expect(describeRoleChange('Ana', 'admin', 'member')).toContain(
       'perde o acesso administrativo',
     )
-  })
-})
-
-describe('accrediting body in the settings form', () => {
-  const a2la = createOrganizationIsoDraft({
-    accreditationActive: true,
-    accreditationBodyCode: 'a2la',
-    accreditationNumber: '7486.01',
-  })
-
-  it('REGRESSION #416: an A2LA number loads and saves as 7486.01, never 748601', () => {
-    expect(a2la.accreditationNumber).toBe('7486.01')
-    expect(a2la.accreditationBodyCode).toBe('a2la')
-    expect(buildOrganizationIsoPayload(a2la)).toMatchObject({
-      accreditationBodyCode: 'a2la',
-      accreditationNumber: '7486.01',
-    })
-  })
-
-  it('keeps a Cgcre number as digits, as before', () => {
-    const cgcre = createOrganizationIsoDraft({
-      accreditationBodyCode: 'cgcre',
-      accreditationNumber: 'RBC 0123',
-    })
-    expect(cgcre.accreditationNumber).toBe('0123')
-    expect(buildOrganizationIsoPayload(cgcre)).toMatchObject({
-      accreditationBodyCode: 'cgcre',
-      accreditationNumber: '0123',
-    })
-  })
-
-  it('sends the free-text name only for another body', () => {
-    expect(
-      buildOrganizationIsoPayload({
-        ...a2la,
-        accreditationBody: 'stale',
-      }).accreditationBody,
-    ).toBeUndefined()
-    expect(
-      buildOrganizationIsoPayload({
-        ...a2la,
-        accreditationBodyCode: 'other',
-        accreditationBody: ' Organismo Exemplo ',
-      }).accreditationBody,
-    ).toBe('Organismo Exemplo')
-    const unchosen = createOrganizationIsoDraft({})
-    expect(unchosen.accreditationBodyCode).toBe('')
-    expect(buildOrganizationIsoPayload(unchosen).accreditationBodyCode).toBe(
-      undefined,
-    )
-  })
-
-  it('moving to Cgcre keeps only the digits; moving away keeps the number as typed', () => {
-    expect(withAccreditationBody(a2la, 'cgcre').accreditationNumber).toBe(
-      '748601',
-    )
-    expect(withAccreditationBody(a2la, 'ukas').accreditationNumber).toBe(
-      '7486.01',
-    )
-    expect(withAccreditationBody(a2la, 'inmetro')).toBe(a2la)
-  })
-
-  it('says what is missing, and validates only length and characters', () => {
-    expect(accreditationMissing(createOrganizationIsoDraft({}))).toBe('body')
-    expect(
-      accreditationMissing({ ...a2la, accreditationBodyCode: 'other' }),
-    ).toBe('body_name')
-    expect(accreditationMissing({ ...a2la, accreditationNumber: ' ' })).toBe(
-      'number',
-    )
-    expect(accreditationMissing(a2la)).toBeNull()
-
-    expect(accreditationNumberError(a2la)).toBeNull()
-    expect(
-      accreditationNumberError({ ...a2la, accreditationNumber: '<b>1</b>' }),
-    ).not.toBeNull()
-    expect(
-      accreditationNumberError({
-        ...a2la,
-        accreditationNumber: '1'.repeat(65),
-      }),
-    ).not.toBeNull()
-  })
-
-  it('previews an A2LA accreditation as active, and one without a body as incomplete', () => {
-    expect(getAccreditationPreviewStatus(a2la)).toBe('active')
-    expect(
-      getAccreditationPreviewStatus({ ...a2la, accreditationBodyCode: '' }),
-    ).toBe('incomplete')
-  })
-})
-
-describe('accreditation status badge per body', () => {
-  it('Cgcre (and a lab that has not chosen) keeps the seal', () => {
-    const badge = accreditationStatusBadge(true)
-    expect(badge.active.label).toBe('Selo ativo')
-    expect(badge.inactive.label).toBe('Selo desativado')
-  })
-
-  it('any other body reads of the accreditation, never of a seal', () => {
-    const badge = accreditationStatusBadge(false)
-    expect(badge.active).toEqual({ label: 'Acreditação em vigor', tone: 'ok' })
-    expect(badge.inactive).toEqual({
-      label: 'Acreditação desativada',
-      tone: 'neutral',
-    })
-    for (const state of Object.values(badge)) {
-      expect(state.label).not.toMatch(/Selo/)
-    }
   })
 })

@@ -51,6 +51,8 @@ export function RegionSection({
   onTimeZoneChange,
   zoneOptions,
   zoneChanging,
+  paperSize,
+  onPaperSizeChange,
 }: {
   country: string | null
   savedCountry: string | null
@@ -61,6 +63,8 @@ export function RegionSection({
   onTimeZoneChange: (timeZone: string) => void
   zoneOptions: TimeZoneOption[]
   zoneChanging: boolean
+  paperSize: '' | 'A4' | 'Letter'
+  onPaperSizeChange: (paper: '' | 'A4' | 'Letter') => void
 }) {
   const effective = country ?? 'BR'
   const countryName = countryDisplayName(effective)
@@ -72,6 +76,7 @@ export function RegionSection({
   const suggestedZone = defaults.timeZone
   const hiddenNames = hidden.map(countryModuleTitle).join(', ')
   const defaultCurrency = defaults.currency
+  const defaultPaper = defaults.paper
 
   return (
     <SettingsSection
@@ -109,14 +114,37 @@ export function RegionSection({
               </DefaultHint>
             )}
           </RegionRow>
-          <RegionRow label={t({ message: 'Papel', context: 'paper size' })}>
-            {defaults.paper}
-            <DefaultHint>{defaultHint}</DefaultHint>
-          </RegionRow>
+
           <RegionRow label={t`Idioma dos certificados`}>
             {certificateLanguageName(defaults.certificateLanguage)}
             <DefaultHint>{defaultHint}</DefaultHint>
           </RegionRow>
+        </div>
+        <div id="papel" className="scroll-mt-24">
+          <Field
+            label={t({ message: 'Papel', context: 'paper size' })}
+            description={t`O tamanho da folha dos certificados, orçamentos e ordens de serviço. ${defaultHint}: ${defaultPaper}.`}
+          >
+            <NativeSelect
+              value={paperSize}
+              onChange={(event) => {
+                const next = event.target.value
+                onPaperSizeChange(
+                  next === 'A4' || next === 'Letter' ? next : '',
+                )
+              }}
+              className="w-full @lg:max-w-md"
+              aria-label={t({ message: 'Papel', context: 'paper size' })}
+            >
+              <NativeSelectOption value="">
+                {t`Padrão do país (${defaultPaper})`}
+              </NativeSelectOption>
+              <NativeSelectOption value="A4">A4</NativeSelectOption>
+              <NativeSelectOption value="Letter">
+                {t({ message: 'Carta (Letter)', context: 'paper size' })}
+              </NativeSelectOption>
+            </NativeSelect>
+          </Field>
         </div>
         <div id="fuso-horario" className="scroll-mt-24">
           <Field
