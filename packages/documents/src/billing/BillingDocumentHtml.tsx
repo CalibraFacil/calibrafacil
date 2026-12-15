@@ -5,6 +5,7 @@ import {
   formatMoney,
   withFormatLocale,
 } from "@calibra-facil/shared/format";
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import {
   effectiveTaxCountry,
   type BillingPartySnapshot,
@@ -72,6 +73,7 @@ export type BillingDocumentPrintInput = {
   taxCurrencyTaxCents: number | null;
   legalMentions: Array<{ key: string; text: string }>;
   notes: string | null;
+  paper?: PaperSize;
 };
 
 const LOCALE: Record<BillingDocumentLanguage, string> = {
@@ -227,6 +229,12 @@ const styles = `
   .notice { margin-top: 4mm; font-size: 8pt; color: #555; }
 `;
 
+function stylesFor(paper: PaperSize | null | undefined): string {
+  return paper === "Letter"
+    ? styles.replace("size: A4;", "size: letter;")
+    : styles;
+}
+
 export function BillingDocumentHtml({
   data,
   language,
@@ -245,7 +253,7 @@ export function BillingDocumentHtml({
       <head>
         <meta charSet="utf-8" />
         <title>{`${title} ${data.documentNumber ?? ""}`.trim()}</title>
-        <style>{styles}</style>
+        <style>{stylesFor(data.paper)}</style>
       </head>
       <body>
         <div className="head">

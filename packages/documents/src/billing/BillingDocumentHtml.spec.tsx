@@ -334,4 +334,13 @@ describe("billing document PDF", () => {
       "Brouillon",
     );
   });
+
+  it("prints on the lab's sheet: A4 unless the lab chose Letter", () => {
+    const a4 = render(data({}));
+    expect(a4).toContain("size: A4;");
+    const letter = render(data({ paper: "Letter" }));
+    expect(letter).toContain("size: letter;");
+    expect(letter).not.toContain("size: A4;");
+    expect(render(data({ paper: "A4" }))).toBe(a4);
+  });
 });
