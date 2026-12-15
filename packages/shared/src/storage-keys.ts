@@ -12,6 +12,7 @@ export type StorageCategory =
   | "SERVICE_ORDER_DOC"
   | "JOB_LABEL"
   | "STANDARD_DOC"
+  | "CUSTOMER_TAX_DOC"
   | "SYNC_ATTACHMENT"
   | "PORTAL_EXPORT"
   | "OOT_NOTIFICATION"
@@ -32,6 +33,7 @@ export function bucketFor(category: StorageCategory): StorageBucket {
     case "SERVICE_ORDER_DOC":
     case "JOB_LABEL":
     case "STANDARD_DOC":
+    case "CUSTOMER_TAX_DOC":
     case "SYNC_ATTACHMENT":
     case "PORTAL_EXPORT":
     case "OOT_NOTIFICATION":
@@ -283,6 +285,23 @@ export function standardCertificateKey(
   return {
     bucket: bucketFor("STANDARD_DOC"),
     key: `org/${part}/standards/${params.standardId}/certificates/${params.documentId}-${params.fileName}`,
+  };
+}
+
+export interface CustomerTaxExemptionKeyParams {
+  org: OrgRef;
+  customerId: number;
+  exemptionId: number;
+  fileName: string;
+}
+
+export function customerTaxExemptionKey(
+  params: CustomerTaxExemptionKeyParams,
+): StorageObject {
+  const part = orgPartition(params.org);
+  return {
+    bucket: bucketFor("CUSTOMER_TAX_DOC"),
+    key: `org/${part}/customers/${params.customerId}/tax-exemptions/${params.exemptionId}-${safeR2Segment(params.fileName)}`,
   };
 }
 

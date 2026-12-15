@@ -42,6 +42,17 @@ import {
 } from "../billing-document-access";
 import { settleNfseBeforeVoid } from "../nfse/guards";
 import {
+  applyDocumentTaxes,
+  freezeDocumentTaxes,
+  loadDocumentTaxContext,
+} from "../billing-taxes";
+import {
+  documentLegalMentions,
+  type TaxLineSpec,
+} from "@calibra-facil/shared/tax";
+import { renderBillingDocumentPdf } from "@calibra-facil/jobs-core/billing-document-pdf";
+import { createWorkerRuntimeEnv } from "../../../lib/runtime-env";
+import {
   assertJobsNotAmendments,
   assertJobsNotOfServiceOrders,
   jobHasNoLiveBillingItem,
@@ -112,6 +123,7 @@ mount(
           dueDate: billingDocument.dueDate,
           subtotalCents: billingDocument.subtotalCents,
           discountCents: billingDocument.discountCents,
+          taxCents: billingDocument.taxCents,
           totalCents: billingDocument.totalCents,
           currency: billingDocument.currency,
           exportStatus: billingDocument.exportStatus,
@@ -395,6 +407,11 @@ mount(
           })),
         );
 
+        const applied = await applyDocumentTaxes(ctx.o, {
+          documentId: created.id,
+          mode: { kind: "defaults" },
+        });
+
         await ctx.audit("financialDocument", created.id, {
           action: "document.create",
           changes: {
@@ -402,11 +419,17 @@ mount(
             mode: input.mode,
             subtotalCents,
             discountCents,
-            totalCents,
+            taxCents: applied.totals.taxCents,
+            taxTreatment: applied.plan.treatment,
+            totalCents: applied.totals.totalCents,
           },
         });
 
-        return created;
+        return {
+          ...created,
+          taxCents: applied.totals.taxCents,
+          totalCents: applied.totals.totalCents,
+        };
       },
     );
 
@@ -432,6 +455,98 @@ mount(
     requireDocumentInUnitScope(member, document.unitId);
 
     return { data: document };
+  },
+);
+mount(
+  financeDocumentsRouter,
+  PREFIX,
+  financeEndpoints.getDocumentPdf,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const print = await orgDb(member.organizationId).transaction(async (o) => {
+      const document = await getDocumentById(
+        o,
+        member.organizationId,
+        params.id,
+      );
+      if (!document) {
+        throw notFound(
+          "billing_document_not_found",
+          "Documento nao encontrado",
+        );
+      }
+      requireDocumentInUnitScope(member, document.unitId);
+      const live =
+        document.sellerSnapshot && document.buyerSnapshot
+          ? null
+          : await loadDocumentTaxContext(o, {
+              organizationId: member.organizationId,
+              customerId: document.customerId,
+              unitId: document.unitId,
+            });
+      const seller = document.sellerSnapshot ?? live?.sellerSnapshot;
+      const buyer = document.buyerSnapshot ?? live?.buyerSnapshot;
+      if (!seller || !buyer) {
+        throw notFound(
+          "billing_document_not_found",
+          "Documento nao encontrado",
+        );
+      }
+      const mentions =
+        document.status === "DRAFT" && live
+          ? documentLegalMentions({
+              sellerCountry: live.sellerCountry,
+              categories: document.taxSummary.map((row) => row.category),
+              exemptionTexts: document.items.flatMap((item) =>
+                item.taxes.flatMap((tax) =>
+                  tax.exemptionText ? [tax.exemptionText] : [],
+                ),
+              ),
+              overrides: live.mentionOverrides,
+            })
+          : document.legalMentions;
+      return {
+        status: document.status,
+        documentNumber: document.documentNumber,
+        issueDate: document.issueDate
+          ? document.issueDate.toISOString().slice(0, 10)
+          : null,
+        dueDate: document.dueDate.toISOString().slice(0, 10),
+        currency: document.currency,
+        seller,
+        buyer,
+        items: document.items.map((item) => ({
+          description: item.description,
+          quantity: item.quantity,
+          unitPriceCents: item.unitPriceCents,
+          totalCents: item.totalCents,
+          taxes: item.taxes,
+        })),
+        subtotalCents: document.subtotalCents,
+        discountCents: document.discountCents,
+        taxCents: document.taxCents,
+        totalCents: document.totalCents,
+        taxSummary: document.taxSummary,
+        taxCurrency: document.taxCurrency,
+        taxCurrencyRate: document.taxCurrencyRate,
+        taxCurrencyRateSource: document.taxCurrencyRateSource,
+        taxCurrencyTaxCents: document.taxCurrencyTaxCents,
+        legalMentions: mentions,
+        notes: document.notes,
+      };
+    });
+    const pdf = await renderBillingDocumentPdf(createWorkerRuntimeEnv(), print);
+    const fileName = `${print.documentNumber ?? `draft-${params.id}`}.pdf`;
+    return new Response(
+      new Blob([new Uint8Array(pdf)], { type: "application/pdf" }),
+      {
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition": `inline; filename="${fileName.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
+          "cache-control": "private, no-store",
+        },
+      },
+    );
   },
 );
 mount(
@@ -529,6 +644,30 @@ mount(
             .where(eq(billingDocumentItem.id, item.id));
         }
 
+        const itemTaxes = new Map<number, TaxLineSpec[]>();
+        for (const incoming of input.items ?? []) {
+          if (
+            incoming.taxes &&
+            existing.items.some((item) => item.id === incoming.id)
+          ) {
+            itemTaxes.set(incoming.id, incoming.taxes);
+          }
+        }
+        const applied = await applyDocumentTaxes(ctx.o, {
+          documentId: id,
+          mode: input.resetTaxes
+            ? { kind: "defaults" }
+            : { kind: "keep", itemTaxes },
+          ...(input.taxCurrencyRate === undefined
+            ? {}
+            : {
+                taxCurrencyRate: {
+                  rate: input.taxCurrencyRate || null,
+                  source: input.taxCurrencyRateSource?.trim() || null,
+                },
+              }),
+        });
+
         await ctx.audit("financialDocument", id, {
           action: "document.update",
           changes: {
@@ -536,7 +675,21 @@ mount(
             dueDate: input.dueDate ?? existing.dueDate.toISOString(),
             discountCents,
             subtotalCents,
-            totalCents,
+            taxCents: applied.totals.taxCents,
+            totalCents: applied.totals.totalCents,
+            ...(itemTaxes.size > 0 || input.resetTaxes
+              ? {
+                  taxes: applied.totals.summary.map((row) => ({
+                    taxType: row.taxType,
+                    category: row.category,
+                    ratePercent: row.ratePercent,
+                    taxCents: row.taxCents,
+                  })),
+                }
+              : {}),
+            ...(input.taxCurrencyRate === undefined
+              ? {}
+              : { taxCurrencyRate: applied.taxCurrencyRate }),
           },
           reason: input.reason?.trim() || null,
         });
@@ -580,6 +733,11 @@ mount(
           );
         }
 
+        const frozen = await freezeDocumentTaxes(ctx.o, {
+          documentId: id,
+          enforceBlockingWarnings: true,
+        });
+
         const documentNumber = await generateBillingDocumentNumber(
           member.organizationId,
           ctx.tx,
@@ -621,7 +779,7 @@ mount(
             installmentNumber: 1,
             status: "OPEN",
             dueDate: effectiveDueDate,
-            amountCents: existing.totalCents,
+            amountCents: frozen.totals.totalCents,
             currency: existing.currency,
           });
         }
@@ -632,6 +790,9 @@ mount(
             documentNumber,
             issueDate: issueDate.toISOString(),
             dueDate: effectiveDueDate.toISOString(),
+            taxCents: frozen.totals.taxCents,
+            totalCents: frozen.totals.totalCents,
+            taxTreatment: frozen.plan.treatment,
           },
         });
 

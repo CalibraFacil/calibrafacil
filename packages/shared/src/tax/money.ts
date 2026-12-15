@@ -4,9 +4,27 @@ export const EXCHANGE_RATE_DECIMALS = 10;
 const RATE_SCALE = 10n ** BigInt(RATE_DECIMALS);
 const PERCENT_RATE_DIVISOR = 100n * RATE_SCALE;
 
+export const TAX_MATH_ERROR_CODES = [
+  "tax_rate_invalid",
+  "tax_math_divisor",
+  "tax_amount_overflow",
+  "tax_amount_not_cents",
+  "tax_amount_negative",
+  "tax_allocation_empty",
+  "exchange_rate_invalid",
+  "tax_type_invalid",
+  "tax_category_invalid",
+  "tax_rate_category_mismatch",
+  "tax_type_not_allowed",
+  "tax_type_duplicated",
+  "tax_combination_invalid",
+] as const;
+
+export type TaxMathErrorCode = (typeof TAX_MATH_ERROR_CODES)[number];
+
 export class TaxMathError extends Error {
-  readonly code: string;
-  constructor(code: string, message: string) {
+  readonly code: TaxMathErrorCode;
+  constructor(code: TaxMathErrorCode, message: string) {
     super(message);
     this.name = "TaxMathError";
     this.code = code;

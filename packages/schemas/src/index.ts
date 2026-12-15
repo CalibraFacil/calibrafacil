@@ -1,3 +1,7 @@
+import {
+  CUSTOMER_TAX_TREATMENTS,
+  PARTY_KINDS,
+} from "@calibra-facil/shared/tax";
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
@@ -130,6 +134,9 @@ export const CreateCustomerSchema = z.object({
   identifiers: PartyIdentifiersInputSchema.optional(),
   groupId: z.number().int().positive().nullable().optional(),
   certificateLanguage: CertificateLanguageSchema.nullable().optional(),
+  partyKind: z.enum(PARTY_KINDS).nullable().optional(),
+  taxTreatment: z.enum(CUSTOMER_TAX_TREATMENTS).optional(),
+  taxExemptionReason: z.string().trim().max(300).nullable().optional(),
 });
 
 export const CreateCustomerGroupSchema = z.object({

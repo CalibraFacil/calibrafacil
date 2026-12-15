@@ -15,6 +15,7 @@ import { createCloudAttachmentsApi } from "./modules/attachments";
 import { createCloudSyncApi } from "./modules/sync";
 import { createCustomersApi } from "./modules/customers";
 import { createEntityLabelsApi } from "./modules/entity-labels";
+import { createFinanceApi } from "./modules/finance";
 import { createEnvironmentalLimitsApi } from "./modules/environmental-limits";
 import { createJobsApi } from "./modules/jobs";
 import { createLabSetupApi } from "./modules/lab-setup";
@@ -42,6 +43,7 @@ export function createCloudApiClient(
   return {
     ...endpointClients(ENDPOINT_GROUPS, transport, options),
     customers: createCustomersApi(transport, options),
+    finance: createFinanceApi(transport, options),
     units: createUnitsApi(transport, options),
     jobs: createJobsApi(transport, options),
     environmentalLimits: createEnvironmentalLimitsApi(transport, options),

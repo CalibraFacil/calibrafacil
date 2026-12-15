@@ -50,6 +50,7 @@ import {
 import {
   customerGroupsRouter,
   customersRouter,
+  customerTaxExemptionsRouter,
 } from "../domains/customers/routes";
 import { dashboardRouter, reportsRouter } from "../domains/reports/routes";
 import {
@@ -133,6 +134,7 @@ export function mountApiRoutes(
         "Content-Type": "text/plain; version=0.0.4",
       });
     })
+    .route("/api/customers", customerTaxExemptionsRouter)
     .route("/api/customers", customersRouter)
     .route("/api/customer-groups", customerGroupsRouter)
     .route("/api/invitations", invitationsRouter)
