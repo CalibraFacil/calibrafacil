@@ -3,9 +3,6 @@ import {
   ASSET_MACHINE,
   ASSET_OOT_EVENT_MACHINE,
   BILLING_CREDIT_NOTE_MACHINE,
-  MARK_ACCOUNTABILITY_MACHINE,
-  MARK_MACHINE,
-  MARK_NOTICE_MACHINE,
   BILLING_DOCUMENT_MACHINE,
   BILLING_EXPORT_MACHINE,
   CALIBRATION_REQUEST_MACHINE,
@@ -45,6 +42,11 @@ import {
   LEGAL_HOLD_MACHINE,
   DATA_SUBJECT_REQUEST_MACHINE,
 } from "@calibra-facil/schemas/machines";
+import {
+  MARK_ACCOUNTABILITY_MACHINE,
+  MARK_MACHINE,
+  MARK_NOTICE_MACHINE,
+} from "@calibra-facil/schemas/machines/marks";
 import type { GuardedColumn } from "./status-guard-sql";
 
 export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [

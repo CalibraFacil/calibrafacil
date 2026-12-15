@@ -19,7 +19,7 @@ import {
 import {
   MARK_ACCOUNTABILITY_MACHINE,
   MARK_NOTICE_MACHINE,
-} from "@calibra-facil/schemas/machines";
+} from "@calibra-facil/schemas/machines/marks";
 import { isLegalMetrologyAuthorizationKind } from "@calibra-facil/shared/country/legal-metrology";
 import {
   MARK_TYPE_REGISTRY,
@@ -155,7 +155,7 @@ async function requireItem(o: Reader, where: ReturnType<typeof eq>) {
   );
   if (!row) {
     throw notFound(
-      "mark_accountability_not_found",
+      "not_found",
       "Serviço não encontrado na prestação de contas",
     );
   }
@@ -408,7 +408,7 @@ export async function moveAccountability(
     .for("update");
   if (!current) {
     throw notFound(
-      "mark_accountability_not_found",
+      "not_found",
       "Serviço não encontrado na prestação de contas",
     );
   }
@@ -475,7 +475,7 @@ export async function noteAuthorityUnavailable(
     .returning({ id: markAccountability.id });
   if (updated.length !== 1) {
     throw notFound(
-      "mark_accountability_not_found",
+      "not_found",
       "Serviço não encontrado na prestação de contas",
     );
   }
@@ -586,8 +586,7 @@ export async function moveNotice(
     .where(and(eq(markNotice.id, id), eq(markNotice.organizationId, ctx.org)))
     .limit(1)
     .for("update");
-  if (!current)
-    throw notFound("mark_notice_not_found", "Comunicação não encontrada");
+  if (!current) throw notFound("not_found", "Comunicação não encontrada");
   const to = MARK_NOTICE_MACHINE.targetOf(current.status, command);
   if (to === null) {
     throw conflict(
@@ -623,8 +622,7 @@ export async function moveNotice(
       and(eq(markNotice.organizationId, ctx.org), eq(markNotice.id, id)),
     ),
   );
-  if (!notice)
-    throw notFound("mark_notice_not_found", "Comunicação não encontrada");
+  if (!notice) throw notFound("not_found", "Comunicação não encontrada");
   return notice;
 }
 

@@ -30,8 +30,9 @@ import {
   MARK_ACCOUNTABILITY_MACHINE,
   MARK_MACHINE,
   MARK_NOTICE_MACHINE,
-} from "@calibra-facil/schemas/machines";
+} from "@calibra-facil/schemas/machines/marks";
 import {
+  isLegalMetrologyAuthorizationKind,
   legalInstrumentCategoryForAssetType,
   type LegalMetrologyCapability,
 } from "@calibra-facil/shared/country/legal-metrology";
@@ -1096,7 +1097,7 @@ export async function revertEntry(
     .limit(1)
     .for("update");
   if (!entry || entry.action !== "applied" || entry.revertedAt !== null) {
-    throw notFound("mark_entry_not_found", "Marca aposta não encontrada");
+    throw notFound("not_found", "Marca aposta não encontrada");
   }
   const ref = jobRefOf(entry);
   await resolveJob(ctx.o, memberData, ref);
@@ -1283,4 +1284,51 @@ export async function jobCustomerName(
     )
     .limit(1);
   return row?.name ?? null;
+}
+
+export async function recordIntakeRemovedMark(
+  tx: Pick<OrgDb, "insert" | "select">,
+  input: {
+    organizationId: string;
+    serviceOrderId: number;
+    assetId: number;
+    numberText: string | null | undefined;
+    userId: string;
+  },
+): Promise<void> {
+  const numberText = input.numberText?.trim();
+  if (!numberText) return;
+  const [authorization] = await tx
+    .select({ kind: legalMetrologyAuthorization.kind })
+    .from(legalMetrologyAuthorization)
+    .where(eq(legalMetrologyAuthorization.organizationId, input.organizationId))
+    .orderBy(asc(legalMetrologyAuthorization.id))
+    .limit(1);
+  if (!authorization) return;
+  const kind = authorization.kind;
+  const types = markTypesOfKind(kind);
+  const markType =
+    types.find((id) => MARK_TYPE_REGISTRY[id].role === "sealing") ?? null;
+  if (!markType) return;
+  await tx
+    .insert(markEntry)
+    .values({
+      organizationId: input.organizationId,
+      clientEntryId: `intake:service_order:${input.serviceOrderId}`,
+      assetId: input.assetId,
+      serviceOrderId: input.serviceOrderId,
+      action: "removed",
+      origin: "other",
+      markType,
+      numberText,
+      performedByUserId: input.userId,
+      source: "cloud",
+    })
+    .onConflictDoNothing();
+}
+
+function markTypesOfKind(kind: string): MarkTypeId[] {
+  return isLegalMetrologyAuthorizationKind(kind)
+    ? [...marksForAuthorizationKind(kind).types]
+    : [];
 }

@@ -14,4 +14,3 @@ export * from "./webhooks";
 export * from "./tenancy";
 export * from "./background";
 export * from "./privacy";
-export * from "./marks";

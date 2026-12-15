@@ -462,7 +462,7 @@ mount(
       .limit(1);
     const org = await organizationRef(member.organizationId);
     if (!row || !markEvidenceKeyBelongsTo(row.r2Key, org)) {
-      throw notFound("mark_attachment_not_found", "Arquivo não encontrado");
+      throw notFound("not_found", "Arquivo não encontrado");
     }
     const client = createR2Client(c.env);
     const bucket = await resolveReadBucketName(

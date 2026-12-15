@@ -2,6 +2,7 @@ import { z } from "zod";
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { isCalendarDayKey } from "@calibra-facil/shared/calendar-date";
 import {
+  MARK_CLOSE_COMMANDS,
   MARK_CONTROL_STUB_PLACES,
   MARK_ENTRY_ACTIONS,
   MARK_FOUND_CONDITIONS,
@@ -11,8 +12,7 @@ import {
   MAX_MARK_LOT_SIZE,
   SUPPLY_MODELS,
 } from "@calibra-facil/shared/marks";
-import { MARK_TYPE_IDS } from "@calibra-facil/shared/country/marks";
-import { MARK_CLOSE_COMMANDS } from "./machines/marks";
+import { MARK_TYPE_IDS } from "@calibra-facil/shared/country/mark-ids";
 
 const optionalText = (max: number) =>
   z
@@ -50,11 +50,8 @@ const optionalCents = z
 
 export const MarkTypeIdSchema = z.enum(MARK_TYPE_IDS);
 export const SupplyModelSchema = z.enum(SUPPLY_MODELS);
+export { MarkSupplySettingSchema } from "./legal-metrology";
 export const MarkCloseCommandSchema = z.enum(MARK_CLOSE_COMMANDS);
-
-export const MarkSupplySettingSchema = z
-  .record(z.string(), SupplyModelSchema)
-  .default({});
 
 export const ReceiveMarkLotInputSchema = z.object({
   authorizationId: z.number().int().positive(),

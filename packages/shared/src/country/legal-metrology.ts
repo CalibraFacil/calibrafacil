@@ -5,13 +5,11 @@ import {
   type SupportedCountry,
 } from "./types";
 
-export const LEGAL_METROLOGY_CAPABILITIES = [
-  "verify",
-  "repair",
-  "seal",
-] as const;
-export type LegalMetrologyCapability =
-  (typeof LEGAL_METROLOGY_CAPABILITIES)[number];
+export {
+  LEGAL_METROLOGY_CAPABILITIES,
+  type LegalMetrologyCapability,
+} from "./legal-metrology-ids";
+import type { LegalMetrologyCapability } from "./legal-metrology-ids";
 
 export type ResearchConfidence = "high" | "medium" | "low";
 
@@ -770,22 +768,14 @@ export function suggestLegalInterval(
   };
 }
 
-export const MODEL_APPROVAL_KINDS = [
-  "US_NTEP_CC",
-  "CA_NOA",
-  "MX_DGN_APROBACION",
-  "EU_TYPE_EXAMINATION",
-  "UK_TYPE_EXAMINATION",
-  "OIML_CS",
-  "FR_EXAMEN_DE_TYPE",
-  "AT_ZULASSUNG",
-  "PL_ZATWIERDZENIE_TYPU",
-  "PT_APROVACAO_MODELO",
-  "IT_APPROVAZIONE_MODELLO",
-  "OTHER",
-] as const;
-
-export type ModelApprovalKind = (typeof MODEL_APPROVAL_KINDS)[number];
+export {
+  MODEL_APPROVAL_KINDS,
+  type ModelApprovalKind,
+} from "./legal-metrology-ids";
+import {
+  MODEL_APPROVAL_KINDS,
+  type ModelApprovalKind,
+} from "./legal-metrology-ids";
 
 export type ModelApprovalJurisdiction = SupportedCountry | "EU" | "INT" | null;
 
