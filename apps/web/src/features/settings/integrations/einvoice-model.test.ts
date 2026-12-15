@@ -135,4 +135,97 @@ describe('e-invoice connection drafts', () => {
       },
     })
   })
+
+  it('builds a KSeF connection from the NIP and the taxpayer size', () => {
+    const parsed = parseConnectionDraft(
+      {
+        ...emptyDraft('ksef'),
+        nip: '223-456-78-95',
+        taxpayerSize: 'small',
+        secret: 'ksef-token-abcdef',
+      },
+      3,
+      { requireSecret: true },
+    )
+    expect(parsed).toMatchObject({
+      ok: true,
+      value: {
+        environment: 'sandbox',
+        config: { provider: 'ksef', nip: '2234567895', taxpayerSize: 'small' },
+      },
+    })
+    expect(
+      parseConnectionDraft(
+        { ...emptyDraft('ksef'), nip: '123', secret: 'ksef-token-abcdef' },
+        3,
+        { requireSecret: true },
+      ),
+    ).toMatchObject({ ok: false, field: 'nip' })
+  })
+
+  it('a new CFDI connection needs the CSD, and a user and password store the user apart', () => {
+    const draft = {
+      ...emptyDraft('sw_sapien'),
+      rfc: 'eku9003173c9',
+      issuerName: 'ESCUELA KEMPER URGATE',
+      expeditionPostalCode: '42501',
+      productCode: '81141504',
+      cfdiAuthMode: 'user_password' as const,
+      clientId: 'pac-user',
+      secret: 'pac-password',
+    }
+    expect(
+      parseConnectionDraft(draft, 3, { requireSecret: true, requireCsd: true }),
+    ).toMatchObject({ ok: false, field: 'csd' })
+    const parsed = parseConnectionDraft(
+      {
+        ...draft,
+        csd: {
+          certificateBase64: 'MIIB',
+          certificateFileName: 'a.cer',
+          keyBase64: 'MIIE',
+          keyFileName: 'a.key',
+          password: '12345678a',
+        },
+      },
+      3,
+      { requireSecret: true, requireCsd: true },
+    )
+    expect(parsed).toMatchObject({
+      ok: true,
+      value: {
+        config: {
+          provider: 'sw_sapien',
+          rfc: 'EKU9003173C9',
+          authMode: 'user_password',
+          unitCode: 'E48',
+          series: null,
+        },
+        clientId: 'pac-user',
+        secret: 'pac-password',
+        csd: {
+          certificateBase64: 'MIIB',
+          keyBase64: 'MIIE',
+          password: '12345678a',
+        },
+      },
+    })
+    const loaded = draftFromConnection({
+      provider: 'sw_sapien',
+      environment: 'production',
+      config: {
+        provider: 'sw_sapien',
+        authMode: 'token',
+        rfc: 'EKU9003173C9',
+        issuerName: 'ESCUELA KEMPER URGATE',
+        taxRegime: '601',
+        expeditionPostalCode: '42501',
+        productCode: '81141504',
+        unitCode: 'E48',
+        series: 'CF',
+        timeZone: 'America/Tijuana',
+      },
+    })
+    expect(loaded).toMatchObject({ series: 'CF', timeZone: 'America/Tijuana' })
+  })
 })

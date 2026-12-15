@@ -9,6 +9,8 @@ export function transmissionFixture(
   return {
     id: 41,
     publicId: '1b0c5d2e-41aa-4c55-9b7e-2f6d8c0a1e41',
+    subject: 'invoice',
+    paymentReceiptId: null,
     provider: 'billit',
     channel: 'peppol',
     environment: 'sandbox',
@@ -40,6 +42,15 @@ export function transmissionFixture(
     respondedAt: null,
     paidAt: null,
     failedAt: null,
+    sendOptions: null,
+    clearanceNumber: null,
+    clearanceAt: null,
+    verificationUrl: null,
+    hasReceipt: false,
+    cancelReason: null,
+    cancelReplacement: null,
+    cancelRequestedAt: null,
+    cancelledAt: null,
     createdAt: '2026-12-14T09:11:58.000Z',
     updatedAt: '2026-12-14T09:14:00.000Z',
     ...overrides,
@@ -69,6 +80,8 @@ export function deliveryFixture(
       },
     ],
     transmissions: [],
+    cfdiDefaults: null,
+    payments: [],
     ...overrides,
   }
 }

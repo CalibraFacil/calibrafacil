@@ -11,8 +11,10 @@ import {
 } from 'lucide-react'
 import type {
   EInvoiceChannelOptionDto,
+  EInvoicePaymentDto,
   EInvoiceTransmissionDto,
 } from '@calibra-facil/contracts/einvoice-delivery'
+import type { CfdiSendOptions } from '@calibra-facil/shared/clearance'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -29,6 +31,12 @@ import { financeKeys } from '@/features/finance/keys'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { einvoiceDeliveryApi } from '@/utils/einvoice-delivery-api'
 
+import {
+  CancelCfdiDialog,
+  CfdiSendDialog,
+  ClearanceDetails,
+  PaymentComplements,
+} from './clearance-parts'
 import {
   blockText,
   channelName,
@@ -56,7 +64,10 @@ const POLL_MS = 8000
 
 function needsPolling(transmissions: readonly EInvoiceTransmissionDto[]) {
   return transmissions.some(
-    (row) => row.status === 'QUEUED' || row.status === 'SUBMITTED',
+    (row) =>
+      row.status === 'QUEUED' ||
+      row.status === 'SUBMITTED' ||
+      row.status === 'CANCEL_REQUESTED',
   )
 }
 
@@ -77,6 +88,9 @@ export function EInvoiceDeliverySection({
 }) {
   const queryClient = useQueryClient()
   const [confirming, setConfirming] = useState<EInvoiceChannelOptionDto | null>(
+    null,
+  )
+  const [cancelling, setCancelling] = useState<EInvoiceTransmissionDto | null>(
     null,
   )
   const delivery = useQuery({
@@ -102,17 +116,23 @@ export function EInvoiceDeliverySection({
   }
 
   const sendMutation = useMutation({
-    mutationFn: (option: EInvoiceChannelOptionDto) =>
+    mutationFn: ({
+      option,
+      options,
+    }: {
+      option: EInvoiceChannelOptionDto
+      options: CfdiSendOptions | null
+    }) =>
       target.kind === 'document'
         ? einvoiceDeliveryApi.sendDocument({
             params: { id: target.id },
-            body: { channel: option.channel },
+            body: { channel: option.channel, ...(options ? { options } : {}) },
           })
         : einvoiceDeliveryApi.sendCreditNote({
             params: { id: target.id },
-            body: { channel: option.channel },
+            body: { channel: option.channel, ...(options ? { options } : {}) },
           }),
-    onSuccess: async (result, option) => {
+    onSuccess: async (result, { option }) => {
       setConfirming(null)
       await refresh()
       const latest = result.data.transmissions.find(
@@ -126,11 +146,38 @@ export function EInvoiceDeliverySection({
         )
       } else if (isLegalInvoiceChannel(option.channel)) {
         toast.success(t`Documento enviado ao ${channelName(option.channel)}`)
+      } else if (latest?.status === 'CLEARED') {
+        toast.success(
+          option.channel === 'ksef'
+            ? t`Fatura registrada no KSeF`
+            : t`CFDI timbrado`,
+        )
       } else if (isBookkeepingChannel(option.channel)) {
         toast.success(t`Documento lançado em ${channelName(option.channel)}`)
       } else {
         toast.success(t`Fatura eletrônica enviada`)
       }
+    },
+    onError: (error) => {
+      toast.error(error.message)
+    },
+  })
+
+  const complementMutation = useMutation({
+    mutationFn: ({
+      payment,
+      paymentForm,
+    }: {
+      payment: EInvoicePaymentDto
+      paymentForm: string
+    }) =>
+      einvoiceDeliveryApi.sendPaymentComplement({
+        params: { id: target.id, receiptId: payment.receiptId },
+        body: { paymentForm },
+      }),
+    onSuccess: async () => {
+      await refresh()
+      toast.success(t`Complemento de pagamento emitido`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -238,12 +285,46 @@ export function EInvoiceDeliverySection({
             documentTax={{ cents: data.taxCents, currency: data.currency }}
             onRetry={() => retryMutation.mutate(row.id)}
             onRefresh={() => refreshMutation.mutate(row.id)}
+            onCancel={() => setCancelling(row)}
           />
         ))}
+        {target.kind === 'document' ? (
+          <PaymentComplements
+            payments={data.payments}
+            currency="MXN"
+            canSend={canSend}
+            pending={complementMutation.isPending}
+            onIssue={(payment, paymentForm) =>
+              complementMutation.mutate({ payment, paymentForm })
+            }
+          />
+        ) : null}
       </div>
 
+      {confirming?.channel === 'cfdi' ? (
+        <CfdiSendDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirming(null)
+          }}
+          title={t`Timbrar ${title} como CFDI?`}
+          credit={target.kind === 'creditNote'}
+          defaults={data.cfdiDefaults}
+          pending={sendMutation.isPending}
+          onSend={(options) => {
+            if (confirming) sendMutation.mutate({ option: confirming, options })
+          }}
+        />
+      ) : null}
+      <CancelCfdiDialog
+        row={cancelling}
+        onOpenChange={(open) => {
+          if (!open) setCancelling(null)
+        }}
+        onDone={refresh}
+      />
       <ConfirmActionDialog
-        open={confirming !== null}
+        open={confirming !== null && confirming.channel !== 'cfdi'}
         onOpenChange={(open) => {
           if (!open) setConfirming(null)
         }}
@@ -251,14 +332,18 @@ export function EInvoiceDeliverySection({
         description={
           confirming && isLegalInvoiceChannel(confirming.channel)
             ? t`O ${confirmChannel} emite a fatura legal, com o número dele, a partir deste documento. O documento do CalibraFácil fica como demonstrativo, ligado à fatura legal. Uma fatura legal emitida não se apaga: se houver erro, emita uma nota de crédito.`
-            : confirming && isBookkeepingChannel(confirming.channel)
-              ? t`O CalibraFácil lança o documento com o mesmo número em ${confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi.`
-              : t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`
+            : confirming?.channel === 'ksef'
+              ? t`O CalibraFácil gera o FA(3), envia ao KSeF e guarda o número KSeF e o recibo oficial (UPO). No KSeF a fatura não se cancela: um erro se corrige com uma nota de crédito, que vai como faktura korygująca.`
+              : confirming && isBookkeepingChannel(confirming.channel)
+                ? t`O CalibraFácil lança o documento com o mesmo número em ${confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi.`
+                : t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`
         }
         confirmLabel={confirming ? sendActionLabel(confirming.channel) : ''}
         pending={sendMutation.isPending}
         onConfirm={() => {
-          if (confirming) sendMutation.mutate(confirming)
+          if (confirming) {
+            sendMutation.mutate({ option: confirming, options: null })
+          }
         }}
       />
     </section>
@@ -352,6 +437,7 @@ function TransmissionRow({
   documentTax,
   onRetry,
   onRefresh,
+  onCancel,
 }: {
   row: EInvoiceTransmissionDto
   canSend: boolean
@@ -359,6 +445,7 @@ function TransmissionRow({
   documentTax: { cents: number; currency: string }
   onRetry: () => void
   onRefresh: () => void
+  onCancel: () => void
 }) {
   const taxDiffers =
     row.providerTaxCents !== null &&
@@ -375,7 +462,9 @@ function TransmissionRow({
     row.status === 'SUBMITTED' ||
     row.status === 'DELIVERED' ||
     row.status === 'IN_REVIEW' ||
-    row.status === 'ACCEPTED'
+    row.status === 'ACCEPTED' ||
+    row.status === 'CANCEL_REQUESTED' ||
+    (row.status === 'CLEARED' && row.channel === 'cfdi')
   return (
     <div className="flex flex-col gap-2 px-4 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -453,6 +542,7 @@ function TransmissionRow({
       {isLegalInvoiceChannel(row.channel) ? (
         <LegalInvoiceBlock row={row} />
       ) : null}
+      <ClearanceDetails row={row} canSend={canSend} onCancel={onCancel} />
       {taxDiffers ? (
         <Alert variant="warning">
           <AlertDescription>
