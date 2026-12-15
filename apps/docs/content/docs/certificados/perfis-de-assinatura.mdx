@@ -67,11 +67,13 @@ o certificado, o sistema o recusa, com o motivo, se:
 - for um certificado qualificado **de assinatura de pessoa física**, e não de selo;
 - não trouxer o **identificador da organização** (o número de IVA, o registro comercial ou um LEI,
   escritos como `VATFR-…`, `NTRDE-…` ou `LEIXG-…`);
-- o emissor não constar na **lista de confiança da UE** como prestador qualificado de selos;
+- o emissor não constar na **lista de confiança da UE** como prestador qualificado de selos (num
+  laboratório do Reino Unido: nem na **lista de confiança do Reino Unido** nem na da UE);
 - estiver expirado, ainda não for válido ou não puder assinar.
 
 A carteira mostra o identificador lido do certificado (**Número de IVA intracomunitário FR40303265045**), e
-os detalhes do certificado nomeiam o **Prestador qualificado** encontrado na lista.
+os detalhes do certificado nomeiam o **Prestador qualificado** encontrado e a **Lista de confiança** em que
+ele consta (**União Europeia** ou **Reino Unido**).
 
 O certificado é **qualificado**, mas o selo que o sistema produz é um **selo eletrônico avançado**: pelo
 regulamento europeu, um selo só é qualificado quando a chave fica num dispositivo qualificado de criação
@@ -79,8 +81,22 @@ de selos, e a chave de um arquivo .p12 ou .pfx não fica num. Por isso o perfil 
 dizem **selo eletrônico avançado com certificado qualificado**.
 
 O sistema confere o emissor numa cópia da **lista europeia de listas de confiança** que vem com a
-instalação; a linha **Lista de confiança da UE** mostra o número e a data dela. Quem administra a instalação
-a atualiza (veja [Segurança](../auto-hospedagem/seguranca.mdx)).
+instalação, com a lista de cada país da UE e do Espaço Econômico Europeu; a linha **Lista de confiança da
+UE** mostra o número e a data dela. Quem administra a instalação a atualiza (veja
+[Segurança](../auto-hospedagem/seguranca.mdx)).
+
+### Laboratórios do Reino Unido
+
+Depois da saída da UE, o Reino Unido mantém a sua própria lista de confiança, publicada pelo órgão que
+supervisiona os prestadores britânicos. Um laboratório do Reino Unido tem o emissor conferido primeiro
+nessa lista e depois na lista europeia, porque a regra britânica trata como qualificado o que é qualificado
+na UE. A seção mostra as duas linhas, **Lista de confiança do Reino Unido** e **Lista de confiança da UE**,
+cada uma com o número e a data da cópia, e os detalhes do certificado dizem em qual das duas o prestador
+foi encontrado.
+
+Na cópia que vem com esta versão, nenhum prestador britânico tem um serviço de selos qualificados ativo,
+então hoje o certificado de selo de um laboratório do Reino Unido vem de um prestador da lista europeia.
+A assinatura avançada de um laboratório do Reino Unido também aceita emissores das duas listas.
 
 Cada certificado é selado em **PAdES B-LT**: a assinatura leva o carimbo do tempo e os certificados e a
 situação de revogação (OCSP ou LCR) necessários para conferi-la depois, e continua verificável por anos
@@ -127,10 +143,11 @@ assinado:
 
 - **ICP-Brasil**: como antes, com a conferência **Cadeia ICP-Brasil**.
 - **Selo da UE com certificado qualificado**: selado com selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo e os dados
-  de validação embutidos; a conferência da cadeia se chama **Lista de confiança da UE**, e aparece
-  **Dados de validação**.
+  de validação embutidos; a conferência da cadeia leva o nome da lista em que o emissor foi encontrado,
+  **Lista de confiança da UE** ou **Lista de confiança do Reino Unido**, com o prestador e o país ao lado,
+  e aparece **Dados de validação**.
 - **Avançada**: assinado com certificado avançado e carimbo do tempo; a conferência é **Cadeia de
-  certificação**.
+  certificação**, ou o nome da lista de confiança quando o emissor consta numa.
 - **Liberação nominal**: quem liberou e a função, sem assinatura digital.
 - **ESIGN**: quem assinou eletronicamente e quando.
 

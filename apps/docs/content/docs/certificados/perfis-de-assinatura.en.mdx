@@ -68,11 +68,13 @@ system refuses it, with the reason, if:
 - it is a qualified certificate **for a person's signature**, not a seal;
 - it does not carry the **organization identifier** (the VAT number, the trade register number or an
   LEI, written as `VATFR-…`, `NTRDE-…` or `LEIXG-…`);
-- its issuer is not on the **EU trusted list** as a qualified provider of seals;
+- its issuer is not on the **EU trusted list** as a qualified provider of seals (for a laboratory in the
+  United Kingdom: on neither the **UK trusted list** nor the EU one);
 - it is expired, not yet valid, or may not sign.
 
 The wallet shows the identifier read from the certificate (**EU VAT number FR40303265045**), and the
-certificate's details name the **Qualified provider** that matched on the list.
+certificate's details name the **Qualified provider** that matched and the **Trusted list** it is on
+(**European Union** or **United Kingdom**).
 
 The certificate is **qualified**, but the seal the system makes is an **advanced electronic seal**: under
 the European regulation a seal is qualified only when its key is held in a qualified seal creation
@@ -80,8 +82,21 @@ device, and the key in a .p12 or .pfx file is not. That is why the profile and t
 **EU advanced electronic seal with a qualified certificate**.
 
 The system checks the issuer against a copy of the European **list of trusted lists** that ships with the
-installation; the **EU trusted list** row shows its number and date. Whoever runs the installation updates
-it (see [Security](../auto-hospedagem/seguranca.mdx)).
+installation, with the list of every EU and European Economic Area country; the **EU trusted list** row
+shows its number and date. Whoever runs the installation updates it (see
+[Security](../auto-hospedagem/seguranca.mdx)).
+
+### Laboratories in the United Kingdom
+
+Since leaving the EU, the United Kingdom keeps its own trusted list, published by the body that supervises
+UK trust service providers. A laboratory in the United Kingdom has its issuer checked against that list
+first and then against the European one, because the UK rules treat what is qualified in the EU as
+qualified. The section shows both rows, **UK trusted list** and **EU trusted list**, each with the number
+and date of its copy, and the certificate's details say on which of the two the provider was found.
+
+In the copy that ships with this version, no UK provider has an active qualified seal service, so today a
+UK laboratory's seal certificate comes from a provider on the European list. The advanced signature of a
+UK laboratory also accepts issuers from both lists.
 
 Each certificate is sealed at **PAdES B-LT**: the signature carries a timestamp and the certificates and
 revocation status (OCSP or CRL) needed to check it later, so it stays verifiable for years after the seal
@@ -128,8 +143,10 @@ signed:
 
 - **ICP-Brasil**: as before, with the **ICP-Brasil chain** check.
 - **EU seal with a qualified certificate**: sealed with an EU advanced electronic seal with a qualified certificate, with a timestamp and the validation
-  data embedded; the chain check is called **EU trusted list**, and **Validation data** appears.
-- **Advanced**: signed with an advanced certificate and a timestamp; the check is **Certification chain**.
+  data embedded; the chain check is named after the list the issuer was found on, **EU trusted list** or
+  **UK trusted list**, with the provider and its country next to it, and **Validation data** appears.
+- **Advanced**: signed with an advanced certificate and a timestamp; the check is **Certification chain**,
+  or the trusted list's name when the issuer is on one.
 - **Named release**: who released it and their function, without a digital signature.
 - **ESIGN**: who signed electronically and when.
 
