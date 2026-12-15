@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-161 tables: 136 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 120 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+162 tables: 137 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 121 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -177,6 +177,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `accredited_scope_line`                   | `organization_id`     | CASCADE            |
 | `accredited_scope_line_audit_log`         | `organization_id`     | none               |
 | `asset`                                   | `lab_organization_id` | CASCADE            |
+| `asset_model_approval`                    | `organization_id`     | CASCADE            |
 | `asset_oot_event`                         | `lab_organization_id` | RESTRICT           |
 | `authorized_signatory`                    | `organization_id`     | RESTRICT           |
 | `automatic_send_audit_log`                | `organization_id`     | none               |
@@ -296,8 +297,9 @@ Parents that expose 17 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-42 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+43 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
+- `asset_model_approval`.`asset_id` → `asset` (`id`, `lab_organization_id`): CASCADE
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE
 - `automatic_send_open_order`.`service_order_id` → `service_order` (`id`, `organization_id`): CASCADE
 - `billing_document_item`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE

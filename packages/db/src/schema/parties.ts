@@ -113,7 +113,13 @@ export const legalMetrologyAuthorization = pgTable(
       .$type<string[]>()
       .default([])
       .notNull(),
+    validFrom: calendarDate("valid_from"),
     validUntil: calendarDate("valid_until"),
+    capabilities: jsonb("capabilities").$type<string[]>().default([]).notNull(),
+    sealIdentifiers: jsonb("seal_identifiers")
+      .$type<string[]>()
+      .default([])
+      .notNull(),
     notes: text("notes"),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
