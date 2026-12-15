@@ -178,8 +178,10 @@ const GOLDEN = {
     "266cbee706903c30344f8fdd56553b7bfd22368841ace4001ba8cbac2101c91e",
   inputSha256Layout130:
     "76b591477956ba7e6df571cd3bc520194de3877cfe0623e2073e119f77ee1e2d",
-  inputSha256:
+  inputSha256Layout140:
     "c69babc64b0488f35ca6bfe4be5449773562aaa78a03f75338ef37c93f09caf9",
+  inputSha256:
+    "7b26e5b73d46c0deb1f4f8c18d4005e0aa97f9e2d6d20605d24aeeb2c1cbe916",
   accreditedHtml:
     "1c1e4a5dbb5a9098f934f57eb0f0bfa67df3a61f9cef93dd18bf0a8a261485ab",
   accreditedHeader:
@@ -201,9 +203,19 @@ describe("a Cgcre certificate renders byte-identically (golden)", () => {
     );
   });
 
-  it("layout 1.4.0 freezes the input of 1.3.0 for a Brazilian lab with no accreditation rows, but for its version and the A4 sheet", () => {
+  it("layout 1.5.0 freezes the input of 1.4.0 for a pt-BR certificate, but for its version", () => {
     const input = freeze(goldenJob());
-    expect(input.layout.version).toBe("1.4.0");
+    expect(
+      certificateInputSha256({
+        ...input,
+        layout: { ...input.layout, version: "1.4.0" },
+      }),
+    ).toBe(GOLDEN.inputSha256Layout140);
+  });
+
+  it("layout 1.4.0 and later freeze the input of 1.3.0 for a Brazilian lab with no accreditation rows, but for its version and the A4 sheet", () => {
+    const input = freeze(goldenJob());
+    expect(input.layout.version).toBe("1.5.0");
     const { paper, ...rest } = asLayout130(input);
     expect(paper).toBeUndefined();
     expect(certificateInputSha256(rest)).toBe(GOLDEN.inputSha256Layout130);
@@ -211,7 +223,7 @@ describe("a Cgcre certificate renders byte-identically (golden)", () => {
 
   it("layout 1.3.0 and later add only the scope verdict to the input frozen under 1.2.0, which adds only its version to 1.1.0", () => {
     const input = freeze(goldenJob());
-    expect(input.layout.version).toBe("1.4.0");
+    expect(input.layout.version).toBe("1.5.0");
     expect(input.seal.verdict).toBe("inside");
     expect(input.seal.outsidePointsMarked).toBe(false);
     const layout120 = asLayout120(input);
@@ -362,7 +374,7 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("is what approving the same job freezes today, but for the layout version", () => {
     const today = freeze({ ...goldenJob(), signatory: stored.job.signatory });
     expect(stored.layout.version).toBe("1.1.0");
-    expect(today.layout.version).toBe("1.4.0");
+    expect(today.layout.version).toBe("1.5.0");
     const layout120 = asLayout120(today);
     expect(
       certificateInputSha256({

@@ -5,11 +5,18 @@ export const CERTIFICATE_LANGUAGES = [
   "es",
   "es-MX",
   "fr-CA+en",
+  "de",
+  "de+en",
+  "fr-FR",
+  "fr-FR+en",
 ] as const;
 
 export type CertificateLanguage = (typeof CERTIFICATE_LANGUAGES)[number];
 
-export type CertificateTextLanguage = Exclude<CertificateLanguage, "fr-CA+en">;
+export type CertificateTextLanguage = Exclude<
+  CertificateLanguage,
+  `${string}+${string}`
+>;
 
 const CERTIFICATE_LANGUAGE_PARTS: Record<
   CertificateLanguage,
@@ -22,6 +29,10 @@ const CERTIFICATE_LANGUAGE_PARTS: Record<
   es: ["es"],
   "es-MX": ["es-MX"],
   "fr-CA+en": ["fr-CA", "en"],
+  de: ["de"],
+  "de+en": ["de", "en"],
+  "fr-FR": ["fr-FR"],
+  "fr-FR+en": ["fr-FR", "en"],
 };
 
 export function certificateLanguageParts(language: CertificateLanguage): {
@@ -57,6 +68,10 @@ export const CERTIFICATE_LANGUAGE_NAMES: Record<CertificateLanguage, string> = {
   es: "Español",
   "es-MX": "Español (México)",
   "fr-CA+en": "Français / English (Canada)",
+  de: "Deutsch",
+  "de+en": "Deutsch / English",
+  "fr-FR": "Français (France)",
+  "fr-FR+en": "Français / English (France)",
 };
 
 export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
@@ -66,6 +81,10 @@ export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
   es: "es",
   "es-MX": "es-MX",
   "fr-CA+en": "fr-CA",
+  de: "de-DE",
+  "de+en": "de-DE",
+  "fr-FR": "fr-FR",
+  "fr-FR+en": "fr-FR",
 };
 
 export type CertificateLanguageSource = "job" | "customer" | "laboratory";

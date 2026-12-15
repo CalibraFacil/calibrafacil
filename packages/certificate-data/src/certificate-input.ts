@@ -30,7 +30,7 @@ import type {
 import { isRecord } from "@calibra-facil/shared/record";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.4.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.5.0";
 
 function layoutRevision(
   layoutVersion: string | null | undefined,
@@ -61,15 +61,33 @@ export function renderedLayoutVersionFor(params: {
   frozenLayoutVersion: string | null | undefined;
   firstIssuance: boolean;
 }): string {
-  if (revisionAtLeast(params.frozenLayoutVersion, 1, 4)) {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 5)) {
     return CERTIFICATE_LAYOUT_VERSION;
   }
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 4)) return "1.4.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) return "1.3.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) return "1.2.0";
   if (certificateContentRulesFor(params.frozenLayoutVersion) === "current") {
     return "1.1.0";
   }
   return params.firstIssuance ? "1.1.0" : "1.0.0";
+}
+
+const LANGUAGES_FROM_LAYOUT_1_5: ReadonlySet<CertificateLanguage> = new Set([
+  "de",
+  "de+en",
+  "fr-FR",
+  "fr-FR+en",
+]);
+
+export function certificateLanguageAllowedIn(
+  language: CertificateLanguage,
+  layoutVersion: string | null | undefined,
+): boolean {
+  return (
+    !LANGUAGES_FROM_LAYOUT_1_5.has(language) ||
+    revisionAtLeast(layoutVersion, 1, 5)
+  );
 }
 
 export type CertificateAccreditationRules = "legacy" | "scope";
@@ -386,11 +404,13 @@ export function isCertificateInput(value: unknown): value is CertificateInput {
   if (value.schemaVersion !== CERTIFICATE_INPUT_SCHEMA_VERSION) return false;
   const { layout, seal, job } = value;
   return (
-    (value.language === undefined || isCertificateLanguage(value.language)) &&
-    (value.paper === undefined || isPaperSize(value.paper)) &&
     isRecord(layout) &&
     typeof layout.key === "string" &&
     typeof layout.version === "string" &&
+    (value.language === undefined ||
+      (isCertificateLanguage(value.language) &&
+        certificateLanguageAllowedIn(value.language, layout.version))) &&
+    (value.paper === undefined || isPaperSize(value.paper)) &&
     typeof value.verificationUrl === "string" &&
     isRecord(seal) &&
     typeof seal.accredited === "boolean" &&
