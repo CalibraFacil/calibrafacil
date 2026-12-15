@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-186 tables: 161 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 145 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+185 tables: 160 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 144 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -244,7 +244,6 @@ The value was backfilled from the parent along the path shown (parents first).
 | `material`                                | `organization_id`     | CASCADE            |
 | `member`                                  | `organization_id`     | CASCADE            |
 | `member_unit_assignment`                  | `organization_id`     | CASCADE            |
-| `member_visual_signature`                 | `organization_id`     | CASCADE            |
 | `nfse_document`                           | `organization_id`     | RESTRICT           |
 | `nfse_document_line`                      | `organization_id`     | RESTRICT           |
 | `nfse_fiscal_profile`                     | `organization_id`     | RESTRICT           |

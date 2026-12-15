@@ -836,33 +836,3 @@ export const organizationComplianceAuditLog = pgTable(
     ),
   ],
 );
-
-export const memberVisualSignature = pgTable(
-  "member_visual_signature",
-  {
-    id: serial("id").primaryKey(),
-    memberId: text("member_id")
-      .notNull()
-      .references(() => member.id, { onDelete: "cascade" }),
-    organizationId: text("organization_id")
-      .notNull()
-      .references(() => organization.id, { onDelete: "cascade" }),
-    r2Key: text("r2_key").notNull(),
-    contentType: text("content_type").notNull(),
-    width: integer("width").notNull(),
-    height: integer("height").notNull(),
-    fileSize: integer("file_size").notNull(),
-    uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => /* @__PURE__ */ new Date())
-      .notNull(),
-  },
-  (table) => [
-    index("member_visual_sig_org_id_idx").on(table.organizationId),
-    uniqueIndex("member_visual_sig_unique_idx").on(
-      table.memberId,
-      table.organizationId,
-    ),
-  ],
-);
