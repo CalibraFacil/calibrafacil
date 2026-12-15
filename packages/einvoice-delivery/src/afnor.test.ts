@@ -31,6 +31,8 @@ const document: OutgoingDocument = {
   recipient: null,
   processingRule: "B2B",
   voucher: null,
+  accounting: null,
+  pdf: null,
 };
 
 const cdar = `<?xml version="1.0" encoding="UTF-8"?>

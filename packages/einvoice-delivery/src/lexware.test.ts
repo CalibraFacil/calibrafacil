@@ -56,6 +56,8 @@ const document: OutgoingDocument = {
   recipient: null,
   processingRule: null,
   voucher,
+  accounting: null,
+  pdf: null,
 };
 
 describe("Lexware Office", () => {

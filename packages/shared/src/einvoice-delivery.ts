@@ -8,6 +8,8 @@ export const EINVOICE_DELIVERY_PROVIDERS = [
   "afnor_pa",
   "lexware_office",
   "datev",
+  "quickbooks_online",
+  "xero",
 ] as const;
 export type EInvoiceDeliveryProvider =
   (typeof EINVOICE_DELIVERY_PROVIDERS)[number];
@@ -17,6 +19,8 @@ export const EINVOICE_DELIVERY_CHANNELS = [
   "fr_platform",
   "lexware_office",
   "datev",
+  "quickbooks_online",
+  "xero",
 ] as const;
 export type EInvoiceDeliveryChannel =
   (typeof EINVOICE_DELIVERY_CHANNELS)[number];
@@ -58,6 +62,10 @@ const EU_COUNTRIES = [
   "SK",
 ] as const;
 
+const QUICKBOOKS_COUNTRIES = ["US", "CA", "GB", "IE"] as const;
+
+const XERO_COUNTRIES = ["GB", "IE", "CA", "US", ...EU_COUNTRIES] as const;
+
 export type EInvoiceDeliveryProviderSpec = {
   provider: EInvoiceDeliveryProvider;
   channel: EInvoiceDeliveryChannel;
@@ -67,6 +75,8 @@ export type EInvoiceDeliveryProviderSpec = {
   hasSecret: boolean;
   hasSandbox: boolean;
   webhooks: boolean;
+  oauth: boolean;
+  bookkeeping: boolean;
 };
 
 export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
@@ -81,6 +91,8 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: true,
     hasSandbox: true,
     webhooks: true,
+    oauth: false,
+    bookkeeping: false,
   },
   storecove: {
     provider: "storecove",
@@ -91,6 +103,8 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: true,
     hasSandbox: true,
     webhooks: true,
+    oauth: false,
+    bookkeeping: false,
   },
   pennylane: {
     provider: "pennylane",
@@ -101,6 +115,8 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: true,
     hasSandbox: false,
     webhooks: false,
+    oauth: false,
+    bookkeeping: false,
   },
   afnor_pa: {
     provider: "afnor_pa",
@@ -111,6 +127,8 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: true,
     hasSandbox: true,
     webhooks: false,
+    oauth: false,
+    bookkeeping: false,
   },
   lexware_office: {
     provider: "lexware_office",
@@ -121,6 +139,8 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: true,
     hasSandbox: false,
     webhooks: false,
+    oauth: false,
+    bookkeeping: true,
   },
   datev: {
     provider: "datev",
@@ -131,8 +151,59 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     hasSecret: false,
     hasSandbox: false,
     webhooks: false,
+    oauth: false,
+    bookkeeping: true,
+  },
+  quickbooks_online: {
+    provider: "quickbooks_online",
+    channel: "quickbooks_online",
+    name: "QuickBooks Online",
+    countries: QUICKBOOKS_COUNTRIES,
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: true,
+    oauth: true,
+    bookkeeping: true,
+  },
+  xero: {
+    provider: "xero",
+    channel: "xero",
+    name: "Xero",
+    countries: XERO_COUNTRIES,
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: true,
+    oauth: true,
+    bookkeeping: true,
   },
 };
+
+export const OAUTH_EINVOICE_DELIVERY_PROVIDERS = [
+  "quickbooks_online",
+  "xero",
+] as const satisfies readonly EInvoiceDeliveryProvider[];
+export type OAuthEInvoiceDeliveryProvider =
+  (typeof OAUTH_EINVOICE_DELIVERY_PROVIDERS)[number];
+
+export function isOAuthEInvoiceDeliveryProvider(
+  value: unknown,
+): value is OAuthEInvoiceDeliveryProvider {
+  return OAUTH_EINVOICE_DELIVERY_PROVIDERS.some(
+    (provider) => provider === value,
+  );
+}
+
+export function isBookkeepingChannel(
+  channel: EInvoiceDeliveryChannel,
+): boolean {
+  return EINVOICE_DELIVERY_PROVIDERS.some(
+    (provider) =>
+      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel === channel &&
+      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].oauth,
+  );
+}
 
 export function isEInvoiceDeliveryProvider(
   value: unknown,
@@ -363,13 +434,45 @@ export type DatevConnectionConfig = {
   includeEInvoices: boolean;
 };
 
+export const QUICKBOOKS_SALES_TAX_MODES = ["automated", "codes"] as const;
+export type QuickBooksSalesTaxMode =
+  (typeof QUICKBOOKS_SALES_TAX_MODES)[number];
+
+export type QuickBooksConnectionConfig = {
+  provider: "quickbooks_online";
+  realmId: string;
+  companyCountry: string | null;
+  itemId: string | null;
+  salesTax: QuickBooksSalesTaxMode;
+  taxCodes: Record<string, string>;
+  attachPdf: boolean;
+};
+
+export const XERO_INVOICE_STATUSES = ["AUTHORISED", "DRAFT"] as const;
+export type XeroInvoiceStatus = (typeof XERO_INVOICE_STATUSES)[number];
+
+export type XeroTenant = { id: string; name: string };
+
+export type XeroConnectionConfig = {
+  provider: "xero";
+  tenantId: string;
+  tenants: XeroTenant[];
+  accountCode: string | null;
+  taxTypes: Record<string, string>;
+  invoiceStatus: XeroInvoiceStatus;
+  attachPdf: boolean;
+  allocateCreditNotes: boolean;
+};
+
 export type EInvoiceConnectionConfig =
   | BillitConnectionConfig
   | StorecoveConnectionConfig
   | PennylaneConnectionConfig
   | AfnorPaConnectionConfig
   | LexwareConnectionConfig
-  | DatevConnectionConfig;
+  | DatevConnectionConfig
+  | QuickBooksConnectionConfig
+  | XeroConnectionConfig;
 
 export const LEXWARE_DEFAULT_CATEGORIES: LexwareCategoryConfig = {
   domestic: "8f8664a0-fd86-11e1-a21f-0800200c9a66",
