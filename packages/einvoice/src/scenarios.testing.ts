@@ -2,6 +2,8 @@ import {
   BILLING_PARTY_SNAPSHOT_VERSION,
   computeBillingTotals,
   documentLegalMentions,
+  planCreditNote,
+  type CreditRequest,
   type BillingPartyIdentifierSnapshot,
   type BillingPartySnapshot,
   type PartyKind,
@@ -403,7 +405,7 @@ export type Scenario = {
   source: EInvoiceSource;
 };
 
-export const SCENARIOS: readonly Scenario[] = [
+const BASE_SCENARIOS: readonly Scenario[] = [
   {
     name: "de-domestic",
     formats: ["xrechnung-ubl", "xrechnung-cii", "factur-x", "peppol-bis"],
@@ -594,6 +596,114 @@ export const SCENARIOS: readonly Scenario[] = [
       precedingInvoice: { number: "RE-2026-0142", issueDate: "2026-12-14" },
     }),
   },
+];
+
+function baseSource(name: string): EInvoiceSource {
+  const found = BASE_SCENARIOS.find((entry) => entry.name === name);
+  if (!found) throw new Error(`Unknown scenario ${name}`);
+  return found.source;
+}
+
+function creditNoteOf(
+  invoiceName: string,
+  input: { number: string; request: CreditRequest; reason: string },
+): EInvoiceSource {
+  const invoice = baseSource(invoiceName);
+  const items = invoice.items.map((item, index) => ({
+    id: index + 1,
+    description: item.description,
+    quantity: item.quantity,
+    unitPriceCents: item.unitPriceCents,
+    totalCents: item.totalCents,
+    taxes: item.taxes.map((tax) => ({ ...tax, jurisdiction: null })),
+  }));
+  const taxCents = items.reduce(
+    (total, item) =>
+      total + item.taxes.reduce((sum, tax) => sum + tax.taxCents, 0),
+    0,
+  );
+  const subtotalCents = items.reduce(
+    (total, item) => total + item.totalCents,
+    0,
+  );
+  const plan = planCreditNote(
+    {
+      subtotalCents,
+      discountCents: invoice.discountCents,
+      taxCents,
+      totalCents: invoice.totalCents,
+      items,
+    },
+    [],
+    input.request,
+  );
+  return {
+    ...invoice,
+    kind: "credit_note",
+    number: input.number,
+    precedingInvoice: { number: invoice.number, issueDate: invoice.issueDate },
+    dueDate: invoice.issueDate,
+    items: plan.items.map((item) => ({
+      description: item.description,
+      quantity: item.quantity,
+      unitPriceCents: item.unitPriceCents,
+      totalCents: item.totalCents,
+      taxes: item.taxes,
+    })),
+    discountCents: plan.discountCents,
+    totalCents: plan.totalCents,
+    notes: input.reason,
+  };
+}
+
+const CREDIT_NOTE_SCENARIOS: readonly Scenario[] = [
+  {
+    name: "fr-credit-note-partial",
+    formats: ["factur-x", "en16931-cii", "en16931-ubl"],
+    source: creditNoteOf("fr-domestic", {
+      number: "AV-2026-0001",
+      request: {
+        scope: "partial",
+        lines: [
+          { itemId: 1, quantity: 1 },
+          { itemId: 3, amountCents: 2_000 },
+        ],
+      },
+      reason: "Un pied à coulisse facturé en trop et remise sur le déplacement",
+    }),
+  },
+  {
+    name: "fr-credit-note-full",
+    formats: ["factur-x", "en16931-ubl"],
+    source: creditNoteOf("fr-domestic", {
+      number: "AV-2026-0002",
+      request: { scope: "full" },
+      reason: "Facture émise en double",
+    }),
+  },
+  {
+    name: "de-at-reverse-charge-credit-note",
+    formats: ["xrechnung-cii", "xrechnung-ubl", "factur-x"],
+    source: creditNoteOf("de-at-reverse-charge", {
+      number: "RK-2026-0001",
+      request: { scope: "full" },
+      reason: "Leistung nicht erbracht",
+    }),
+  },
+  {
+    name: "gb-credit-note-partial",
+    formats: ["peppol-bis"],
+    source: creditNoteOf("gb-domestic", {
+      number: "CN-2026-0001",
+      request: { scope: "partial", lines: [{ itemId: 2, quantity: 1 }] },
+      reason: "Pressure gauge returned uncalibrated",
+    }),
+  },
+];
+
+export const SCENARIOS: readonly Scenario[] = [
+  ...BASE_SCENARIOS,
+  ...CREDIT_NOTE_SCENARIOS,
 ];
 
 export function scenario(name: string): Scenario {

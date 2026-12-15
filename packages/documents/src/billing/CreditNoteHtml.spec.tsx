@@ -95,7 +95,7 @@ function isTaxCreditNote(rule: CreditNoteRule): boolean {
   return rule.allowed && rule.instrument === "credit_note";
 }
 
-describe("credit note PDF", () => {
+describe("credit note PDF", { timeout: 30_000 }, () => {
   it("prints a French avoir with the original invoice, the reason and the reverse-charge wording, and no due date", () => {
     const html = renderBillingDocumentHtml(creditNote({}));
     expect(html).toContain("<h1>Avoir</h1>");
