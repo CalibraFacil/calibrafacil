@@ -15,7 +15,7 @@
       <udt:DateTimeString format="102">20261214</udt:DateTimeString>
     </ram:IssueDateTime>
     <ram:IncludedNote>
-      <ram:Content>VAT not applicable: services supplied to a business established outside the EU</ram:Content>
+      <ram:Content>Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU</ram:Content>
       <ram:SubjectCode>TXD</ram:SubjectCode>
     </ram:IncludedNote>
   </rsm:ExchangedDocument>
@@ -119,7 +119,7 @@
       <ram:ApplicableTradeTax>
         <ram:CalculatedAmount>0.00</ram:CalculatedAmount>
         <ram:TypeCode>VAT</ram:TypeCode>
-        <ram:ExemptionReason>VAT not applicable: services supplied to a business established outside the EU</ram:ExemptionReason>
+        <ram:ExemptionReason>Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU</ram:ExemptionReason>
         <ram:BasisAmount>145.50</ram:BasisAmount>
         <ram:CategoryCode>O</ram:CategoryCode>
         <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>
