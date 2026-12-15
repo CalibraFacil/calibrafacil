@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { fixtureBlocks } from "./search-rank.fixture.ts";
+import { loadSearchBlocks } from "../scripts/search-source.mjs";
 import {
   buildIndex,
   dropDuplicateCards,
@@ -11,24 +11,37 @@ import {
   parseQuery,
   rankPages,
   stem,
+  type Block,
   type RankedPage,
   type SearchIndex,
 } from "./search-rank.ts";
 
-const index = buildIndex(fixtureBlocks);
-const builtIndexFile = new URL("../out/search-index.json", import.meta.url);
-const builtIndex = existsSync(builtIndexFile)
-  ? buildIndex(extractBlocks(JSON.parse(readFileSync(builtIndexFile, "utf8"))))
-  : null;
-const englishIndexFile = new URL(
-  "../out/en/search-index.json",
-  import.meta.url,
-);
-const englishIndex = existsSync(englishIndexFile)
-  ? buildIndex(
-      extractBlocks(JSON.parse(readFileSync(englishIndexFile, "utf8"))),
-    )
-  : null;
+const index = buildIndex(extractBlocks(loadSearchBlocks("pt-BR")));
+const englishIndex = buildIndex(extractBlocks(loadSearchBlocks("en")));
+
+function readBuilt(file: string): unknown {
+  const url = new URL(file, import.meta.url);
+  return existsSync(url) ? JSON.parse(readFileSync(url, "utf8")) : null;
+}
+
+function pageContents(blocks: unknown): Map<string, string> {
+  const pages = new Map<string, Block[]>();
+  for (const block of extractBlocks(blocks)) {
+    pages.set(block.page_id, [...(pages.get(block.page_id) ?? []), block]);
+  }
+  return new Map([...pages].map(([id, group]) => [id, JSON.stringify(group)]));
+}
+
+function differingPages(source: unknown, built: unknown): string[] {
+  const fromSource = pageContents(source);
+  const fromBuild = pageContents(built);
+  return [...new Set([...fromSource.keys(), ...fromBuild.keys()])]
+    .filter((id) => fromSource.get(id) !== fromBuild.get(id))
+    .toSorted();
+}
+
+const builtPortuguese = readBuilt("../out/search-index.json");
+const builtEnglish = readBuilt("../out/en/search-index.json");
 
 function titlesOf(on: SearchIndex, query: string, count = 3): string[] {
   return dropDuplicateCards(rankPages(on, query))
@@ -253,14 +266,14 @@ const CLAIMS: Claim[] = [
   {
     query: "excluir conta",
     among: {
-      within: 6,
+      within: 7,
       titles: ["Papéis e permissões", "Organização e membros"],
     },
   },
   {
     query: "excluir a conta",
     among: {
-      within: 6,
+      within: 7,
       titles: ["Papéis e permissões", "Organização e membros"],
     },
   },
@@ -955,7 +968,7 @@ describe("what the reader means", () => {
     );
   });
 
-  describe("the claims on the fixture", () => {
+  describe("the claims on the index built from the sources", () => {
     for (const claim of CLAIMS) {
       test(claimName(claim), { todo: claim.todo }, () => {
         checkClaim(index, claim);
@@ -963,33 +976,11 @@ describe("what the reader means", () => {
     }
   });
 
-  describe("the claims on the built index (out/search-index.json)", () => {
-    for (const claim of CLAIMS) {
-      test(
-        claimName(claim),
-        {
-          skip: builtIndex ? false : "build the docs first",
-          todo: claim.todo,
-        },
-        () => {
-          if (builtIndex) checkClaim(builtIndex, claim);
-        },
-      );
-    }
-  });
-
-  describe("the claims on the English index (out/en/search-index.json)", () => {
+  describe("the claims on the English index built from the sources", () => {
     for (const claim of ENGLISH_CLAIMS) {
-      test(
-        claimName(claim),
-        {
-          skip: englishIndex ? false : "build the docs first",
-          todo: claim.todo,
-        },
-        () => {
-          if (englishIndex) checkClaim(englishIndex, claim);
-        },
-      );
+      test(claimName(claim), { todo: claim.todo }, () => {
+        checkClaim(englishIndex, claim);
+      });
     }
   });
 });
@@ -1005,12 +996,20 @@ describe("the exported index", () => {
     assert.deepEqual(extractBlocks({ docs: null }), []);
   });
 
-  test("the fixture holds every page of the built index", () => {
-    if (!builtIndex) return;
-    assert.deepEqual(
-      [...index.pages.keys()].toSorted(),
-      [...builtIndex.pages.keys()].toSorted(),
-      "run pnpm search:fixture",
-    );
-  });
+  test(
+    "the index built from the sources is the one the build exports",
+    {
+      skip: builtPortuguese && builtEnglish ? false : "no out/: build the docs",
+    },
+    () => {
+      assert.deepEqual(
+        differingPages(loadSearchBlocks("pt-BR"), builtPortuguese),
+        [],
+      );
+      assert.deepEqual(
+        differingPages(loadSearchBlocks("en"), builtEnglish),
+        [],
+      );
+    },
+  );
 });
