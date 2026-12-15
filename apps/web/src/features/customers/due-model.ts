@@ -168,13 +168,3 @@ export function summarizeAssetDue(
 export function dueCountValue(count: number, summary: AssetDueSummary): string {
   return summary.complete ? String(count) : `${count}+`
 }
-
-export function dueCountPhrase(
-  count: number,
-  summary: AssetDueSummary,
-  singular: string,
-  pluralNoun: string,
-): string {
-  const noun = count === 1 ? singular : pluralNoun
-  return summary.complete ? t`${count} ${noun}` : t`ao menos ${count} ${noun}`
-}

@@ -16,7 +16,23 @@ const CATALOGS = [
   "apps/site/src/locales",
 ];
 const TRANSLATED_LOCALES = LOCALES.filter((locale) => locale !== SOURCE_LOCALE);
-const EXACT_BRANCH_LOCALES = new Set(["fr-CA", "es", "de", "fr-FR"]);
+const EXACT_BRANCH_LOCALES = new Set([
+  "fr-CA",
+  "es",
+  "de",
+  "fr-FR",
+  "it",
+  "nl",
+  "pl",
+  "pt-PT",
+]);
+const POLISH_PLURAL_CATEGORIES = ["one", "few", "many", "other"];
+const BRAZILIAN_ONLY_WORDS =
+  /(?:^|[^\p{L}])(usuári[oa]s?|arquivos?|telas?|salvar|baixar|cadastr\p{L}*|registros?|equipes?|celular\p{L}*|contatos?|senhas?|planilhas?|treinamentos?|gerenciar|faturamento|nota fiscal|notas fiscais|você|vocês|econômic\p{L}*|eletrônic\p{L}*|recepção)(?![\p{L}])/iu;
+const BRAZILIAN_PROPER_NAMES =
+  /Cadastro de Pessoas Físicas|Cadastro Nacional da Pessoa Jurídica/gu;
+const NAMES_A_BRAZILIAN_THING =
+  /Inmetro|Cgcre|RBC|NF-?e|NFS-?e|CNPJ|CPF|Receita|Portaria|Brasil|ICP|Simples|Ipem|prefeitura|munic|SEFAZ|Sefaz|Lei /u;
 const QUEBEC_ONLY_WORDS =
   /\b(?:courriels?|téléverse\w*|téléversement\w*|bons? de travail|cellulaire|fin de semaine)\b/iu;
 
@@ -79,6 +95,24 @@ function exactBranches(message: CompiledMessage, found = new Set<string>()) {
         found.add(`${name}:${key.replace("=", "")}`);
       }
       exactBranches(branch, found);
+    }
+  }
+  return found;
+}
+
+function pluralCategories(
+  message: CompiledMessage,
+  found: string[][] = [],
+): string[][] {
+  for (const token of message) {
+    if (typeof token === "string") continue;
+    const [, type, format] = token;
+    if (!format || typeof format !== "object") continue;
+    if (type === "plural") found.push(Object.keys(format));
+    for (const [key, branch] of Object.entries(format)) {
+      if (key !== "offset" && Array.isArray(branch)) {
+        pluralCategories(branch, found);
+      }
     }
   }
   return found;
@@ -183,6 +217,45 @@ describe.each(CATALOGS)("%s", (catalog) => {
       );
       expect(quebec.map(({ translation }) => translation)).toEqual([]);
     });
+
+    it.runIf(locale === "pl")(
+      "gives every Polish plural its one, few and many forms",
+      () => {
+        const incomplete: string[] = [];
+        for (const { id, translation } of entries) {
+          try {
+            for (const keys of pluralCategories(
+              compileMessageOrThrow(translation),
+            )) {
+              if (
+                POLISH_PLURAL_CATEGORIES.some(
+                  (category) => !keys.includes(category),
+                )
+              ) {
+                incomplete.push(`${id} → ${translation}`);
+              }
+            }
+          } catch {}
+        }
+        expect(incomplete).toEqual([]);
+      },
+    );
+
+    it.runIf(locale === "pt-PT")(
+      "uses Portugal's words, not Brazil's, outside Brazilian names",
+      () => {
+        const brazilian = entries.filter(({ id, translation }) => {
+          const word = BRAZILIAN_ONLY_WORDS.exec(
+            translation.replace(BRAZILIAN_PROPER_NAMES, ""),
+          )?.[1];
+          return (
+            word !== undefined &&
+            !(id.includes(word) && NAMES_A_BRAZILIAN_THING.test(id))
+          );
+        });
+        expect(brazilian.map(({ translation }) => translation)).toEqual([]);
+      },
+    );
 
     it.runIf(EXACT_BRANCH_LOCALES.has(locale))(
       "keeps every exact plural branch of the source (=0)",

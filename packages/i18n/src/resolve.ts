@@ -1,6 +1,7 @@
 import {
   LANGUAGE_DEFAULTS,
   LOCALES,
+  REGION_DEFAULTS,
   SOURCE_LOCALE,
   isLocale,
   type Locale,
@@ -25,7 +26,11 @@ function matchLanguageTag(tag: string): Locale | null {
   if (!normalized) return null;
   const exact = LOCALES.find((locale) => locale.toLowerCase() === normalized);
   if (exact) return exact;
-  const language = normalized.split("-")[0] ?? "";
+  const [language = "", region] = normalized.split("-");
+  if (region) {
+    const regional = REGION_DEFAULTS[`${language}-${region}`];
+    if (regional) return regional;
+  }
   return LANGUAGE_DEFAULTS[language] ?? null;
 }
 

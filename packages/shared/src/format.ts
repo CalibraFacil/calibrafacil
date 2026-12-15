@@ -304,7 +304,7 @@ function currencyFormat(
   return created;
 }
 
-const FALLBACK_CURRENCY = "BRL";
+export const FALLBACK_CURRENCY = "BRL";
 
 export function formatMoney(
   cents: number | null | undefined,

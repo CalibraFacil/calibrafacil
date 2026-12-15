@@ -454,7 +454,12 @@ export function EmailDomainSettingsPage() {
                   {domain.apiKeyMasked}
                 </DetailsItem>
               ) : null}
-              <DetailsItem label={t`Última verificação`}>
+              <DetailsItem
+                label={t({
+                  message: 'Última verificação',
+                  context: 'DNS check',
+                })}
+              >
                 {formatInstant(domain.lastVerifiedAt ?? null, 'date-time')}
               </DetailsItem>
               <DetailsItem label={t`Verificado em`}>

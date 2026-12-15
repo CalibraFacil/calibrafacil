@@ -156,7 +156,7 @@ export const REGULATED_KIND_LABELS: Record<RegulatedInterval['kind'], string> =
 
 export const REGULATED_ANCHOR_LABELS: Record<string, string> = {
   get last_verification() {
-    return t`Última verificação`
+    return t({ message: 'Última verificação', context: 'legal metrology' })
   },
   get calendar_year() {
     return t`Ano-calendário (até o fim do ano seguinte)`

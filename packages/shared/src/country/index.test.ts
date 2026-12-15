@@ -115,7 +115,7 @@ describe("COUNTRY_PROFILES", () => {
     }
   });
 
-  it("uses today's UI locales: fr-FR for France, de for Germany and Austria", () => {
+  it("uses today's UI locales: fr-FR for France, de for Germany and Austria, nl for the Netherlands and Belgium, it, pl and pt-PT", () => {
     const locales = Object.fromEntries(
       SUPPORTED_COUNTRIES.map((country) => [
         country,
@@ -131,13 +131,13 @@ describe("COUNTRY_PROFILES", () => {
       GB: "en",
       DE: "de",
       ES: "es",
-      BE: null,
+      BE: "nl",
       AT: "de",
-      NL: null,
-      IT: null,
-      PT: null,
+      NL: "nl",
+      IT: "it",
+      PT: "pt-PT",
       IE: "en",
-      PL: null,
+      PL: "pl",
     });
     expect(COUNTRY_PROFILES.FR.defaults.uiLocaleTarget).toBe("fr-FR");
     expect(COUNTRY_PROFILES.PT.defaults.uiLocaleTarget).toBe("pt-PT");
@@ -152,7 +152,9 @@ describe("COUNTRY_PROFILES", () => {
     expect(COUNTRY_PROFILES.BR.defaults.certificateLanguage).toBe("pt-BR");
     expect(COUNTRY_PROFILES.MX.defaults.certificateLanguage).toBe("es-MX");
     expect(COUNTRY_PROFILES.ES.defaults.certificateLanguage).toBe("es");
-    expect(COUNTRY_PROFILES.FR.defaults.certificateLanguage).toBe("en");
+    expect(COUNTRY_PROFILES.FR.defaults.certificateLanguage).toBe("fr-FR");
+    expect(COUNTRY_PROFILES.DE.defaults.certificateLanguage).toBe("de+en");
+    expect(COUNTRY_PROFILES.AT.defaults.certificateLanguage).toBe("de+en");
   });
 
   it("uses valid IANA time zones with the expected default first", () => {

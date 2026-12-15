@@ -205,9 +205,13 @@ function frenchTypography(text: string, locale: string): string {
     .replace(/'/g, "\u2019");
 }
 
+const TYPOGRAPHIC_APOSTROPHE_LOCALES = new Set(["de", "it", "nl", "pl", "pt-PT"]);
+
 function typography(text: string, locale: string): string {
   if (locale.startsWith("fr")) return frenchTypography(text, locale);
-  if (locale === "de") return text.replace(/'/g, "\u2019");
+  if (TYPOGRAPHIC_APOSTROPHE_LOCALES.has(locale)) {
+    return text.replace(/'/g, "\u2019");
+  }
   return text;
 }
 

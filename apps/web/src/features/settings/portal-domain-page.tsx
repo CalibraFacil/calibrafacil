@@ -400,7 +400,9 @@ export function PortalDomainSettingsPage() {
             <DetailsItem label={t`Domínio configurado`} mono>
               {domain?.hostname}
             </DetailsItem>
-            <DetailsItem label={t`Última verificação`}>
+            <DetailsItem
+              label={t({ message: 'Última verificação', context: 'DNS check' })}
+            >
               {formatInstant(domain?.lastVerifiedAt ?? null, 'date-time')}
             </DetailsItem>
             <DetailsItem label={t`Verificado em`}>
