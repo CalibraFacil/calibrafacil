@@ -4271,11 +4271,33 @@ ALTER TABLE einvoice_connection
     OR (provider = 'datev' AND channel = 'datev')
     OR (provider = 'quickbooks_online' AND channel = 'quickbooks_online')
     OR (provider = 'xero' AND channel = 'xero')
+    OR (provider = 'fatture_in_cloud' AND channel = 'fatture_in_cloud')
+    OR (provider = 'moloni' AND channel = 'moloni')
+    OR (provider = 'holded' AND channel = 'holded')
   );
 ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_remote_account_present;
 ALTER TABLE einvoice_connection
   ADD CONSTRAINT einvoice_connection_remote_account_present CHECK (
-    provider NOT IN ('quickbooks_online', 'xero') OR remote_account_id IS NOT NULL
+    provider NOT IN ('quickbooks_online', 'xero', 'fatture_in_cloud', 'moloni')
+    OR remote_account_id IS NOT NULL
+  );
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_legal_status_known;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_legal_status_known CHECK (
+    legal_status IS NULL
+    OR legal_status IN (
+      'draft',
+      'issued',
+      'pending',
+      'delivered',
+      'not_delivered',
+      'discarded',
+      'accepted',
+      'refused',
+      'deemed_accepted',
+      'error',
+      'cancelled'
+    )
   );
 ALTER TABLE accounting_contact_link DROP CONSTRAINT IF EXISTS accounting_contact_link_remote_id_present;
 ALTER TABLE accounting_contact_link
