@@ -19,7 +19,7 @@ export function brazilianIntakeFixture(): ServiceOrderDocumentData {
     intakeType: "carrier",
     isExternalService: true,
     serviceStartedAt: null,
-    requestedServices: ["Orçamento", "Manutenção corretiva"],
+    requestedServices: ["quote", "corrective_maintenance"],
     previousServiceOrderNumber: "OS-2025-0917",
     previousTechnicianName: "Ana Souza",
     lab: {
@@ -83,7 +83,7 @@ export function foreignIntakeFixture(): ServiceOrderDocumentData {
     intakeType: "counter",
     isExternalService: false,
     serviceStartedAt: "2026-06-21T12:30:00.000Z",
-    requestedServices: ["Garantia"],
+    requestedServices: ["warranty"],
     previousServiceOrderNumber: null,
     previousTechnicianName: null,
     lab: {

@@ -985,8 +985,8 @@ export function buildServiceOrderIntakeHtml(
         openedAt: order.openedAt,
         requestedServices:
           order.priority === 'warranty'
-            ? ['Garantia']
-            : ['Orçamento', 'Manutenção corretiva'],
+            ? ['warranty']
+            : ['quote', 'corrective_maintenance'],
         lab: {
           name: order.organizationName ?? 'Laboratório',
           email: order.organizationEmail ?? null,

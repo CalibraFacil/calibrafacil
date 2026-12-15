@@ -20,6 +20,16 @@ export {
   type ServiceOrderTagData,
 } from "./ServiceOrderHtml.js";
 export {
+  renderLabelHtml,
+  renderServiceOrderDeliveryReceiptHtml,
+  renderServiceOrderIntakeDocumentHtml,
+  renderServiceOrderQuoteHtml,
+  renderServiceOrderTagHtml,
+  type ServiceOrderDocumentRenderOptions,
+} from "./service-order/render.js";
+export { serviceOrderDocumentMessages } from "./service-order/messages/index.js";
+export type { RequestedService } from "./service-order/messages/types.js";
+export {
   OotNotificationHtml,
   type OotNotificationDocumentData,
 } from "./OotNotificationHtml.js";

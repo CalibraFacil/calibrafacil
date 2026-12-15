@@ -1,0 +1,149 @@
+<html lang="es"><head><meta charSet="UTF-8"/><title>Cotización - OS-2026-0042/ORC v2</title><style>
+  @page { size: A4; margin: 6mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 8pt; line-height: 1.1; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .copy-tag { margin-bottom: 0.45mm; font-size: 7.2pt; font-weight: 700; text-transform: uppercase; }
+  .header { width: 100%; border-collapse: collapse; margin-bottom: 0.7mm; }
+  .header td { border: 1px solid #000; padding: 0.75mm 1mm; vertical-align: top; }
+  .title { margin: 0; font-size: 11pt; line-height: 1; font-weight: 700; }
+  .meta-title { font-size: 6.2pt; font-weight: 700; text-transform: uppercase; margin-bottom: 0.25mm; }
+  .os-number { font-size: 10.5pt; font-weight: 700; font-family: "Courier New", monospace; margin-bottom: 0.25mm; }
+  .meta-line { margin: 0; font-size: 6.9pt; }
+  .header-info { margin-top: 0.35mm; font-size: 6.8pt; line-height: 1.08; }
+  .header-info-line { margin: 0.05mm 0; }
+  .header-brand { display: flex; align-items: center; gap: 2mm; }
+  .lab-logo { max-height: 13mm; max-width: 42mm; object-fit: contain; flex: 0 0 auto; }
+  .lab-copy .lab-logo { max-height: 10mm; max-width: 34mm; }
+  .section-title { margin: 0.7mm 0 0.35mm; padding: 0.35mm 0.7mm; border: 1px solid #000; font-size: 7.1pt; font-weight: 700; text-transform: uppercase; background: #f2f2f2; }
+  table.form-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 0.7mm; }
+  .form-table td, .form-table th { border: 1px solid #000; padding: 0.55mm 0.85mm; vertical-align: top; }
+  .form-table th { text-align: left; font-size: 6.8pt; font-weight: 700; text-transform: uppercase; background: #f2f2f2; }
+  .cell-label { display: block; font-size: 6.1pt; font-weight: 700; text-transform: uppercase; margin-bottom: 0.15mm; }
+  .cell-value { display: block; min-height: 1.8mm; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cell-value-tall { min-height: 6.5mm; }
+  /* Handwriting slot: same rule everywhere a field is completed by pen, so blank
+     fields read as "fill me" while absent data reads as an em dash. */
+  .fill-line { display: inline-block; min-width: 20mm; height: 2.7mm; border-bottom: 0.25mm solid #000; }
+  .mono-id { font-family: "Courier New", monospace; font-variant-numeric: tabular-nums; }
+  .notes-box { border: 1px solid #000; min-height: 6mm; padding: 0.65mm 0.85mm; white-space: pre-wrap; margin-bottom: 0.55mm; }
+  .writing-box { border: 1px solid #000; height: 12mm; padding: 0; margin-bottom: 0.6mm; background: repeating-linear-gradient(to bottom, #fff 0, #fff 4.6mm, #000 4.6mm, #000 4.72mm); }
+  .writing-box.compact { height: 7mm; }
+  .writing-box.observations { height: 9mm; }
+  .parts-table td { height: 4.2mm; }
+  .signature-table td { height: 5.5mm; }
+  .fine-print { font-size: 7.5pt; }
+  .compact-list { margin: 0; padding-left: 3.5mm; }
+  .compact-list li { margin: 0.65mm 0; }
+  .checkbox-line { display: inline-block; margin-right: 1.8mm; white-space: nowrap; }
+  .checkbox { display: inline-block; width: 2.35mm; height: 2.35mm; border: 1px solid #000; margin-right: 0.55mm; vertical-align: -0.45mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 2.2mm; overflow: hidden; }
+  /* The lab via carries every working field plus roomy ruled handwriting areas. With the
+     intake-method/address/service-start fields it runs slightly past one A4, so scale the via
+     down uniformly to fit while filling the page (matches the approved preview proportions). */
+  .lab-copy { font-size: 7.45pt; zoom: 0.9; }
+  .lab-copy .header td { padding: 0.55mm 0.8mm; }
+  .lab-copy .title { font-size: 10.2pt; }
+  .lab-copy .os-number { font-size: 9.6pt; }
+  .lab-copy .section-title { margin-top: 0.45mm; }
+  .lab-copy table.form-table { margin-bottom: 0.45mm; }
+  .lab-copy .form-table td, .lab-copy .form-table th { padding: 0.45mm 0.7mm; }
+  .lab-copy .cell-label { font-size: 5.8pt; }
+  .lab-copy .cell-value { min-height: 1.45mm; }
+  .lab-copy .cell-value-tall { min-height: 6.5mm; }
+  .lab-copy .notes-box { min-height: 5mm; }
+  /* Lab-copy handwriting areas: 6mm rule spacing × 4 lines = 24mm. */
+  .lab-copy .writing-box { height: 18mm; background: repeating-linear-gradient(to bottom, #fff 0, #fff 6mm, #000 6mm, #000 6.12mm); }
+  .lab-copy .writing-box.compact { height: 24mm; }
+  .lab-copy .writing-box.observations { height: 18mm; }
+  .lab-copy .parts-table td { height: 7mm; }
+  .lab-copy .signature-table td { height: 4mm; }
+  .qr { width: 82px; height: 82px; object-fit: contain; }
+  /* Brand block centers in the header cell instead of floating at the top of the
+     taller QR column; the QR sits BESIDE the OS metadata (not stacked under it), so
+     the header no longer dictates ~14mm of dead space — that spill was what pushed
+     the lab via past one A4 on instruments with a full spec blueprint. */
+  .header .header-brand-cell { vertical-align: middle; }
+  .header-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.6mm; }
+  .qr-cell { flex: 0 0 auto; text-align: center; }
+  .qr-url { font-size: 5.4pt; line-height: 1.15; overflow-wrap: anywhere; margin-top: 0.5mm; }
+  .field { margin: 2px 0; }
+  .label { font-weight: 700; }
+  table.quote-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .quote-table th, .quote-table td { border-bottom: 1px solid #e5e7eb; padding: 5px; text-align: left; }
+  .quote-table th { background: #f3f4f6; font-weight: 700; }
+  .num { text-align: right; }
+  .total { font-size: 15px; font-weight: 700; }
+  .item-code { color: #6b7280; font-size: 8pt; }
+  .optional-tag { color: #6b7280; font-style: italic; }
+  .optional-note { color: #6b7280; font-size: 8pt; margin-top: 2px; }
+  tr.left-out td { color: #9ca3af; }
+  tr.left-out .line-total { text-decoration: line-through; }
+  .tag { width: 90mm; min-height: 42mm; border: 1px solid #111827; padding: 6mm; display: grid; grid-template-columns: 1fr 24mm; gap: 5mm; }
+  .tag-title { font-size: 18px; font-weight: 700; }
+  .tag .qr { width: 24mm; height: 24mm; }
+  .receipt-page { font-size: 8.2pt; }
+  .receipt-page .section-title { margin-top: 1mm; }
+  .receipt-total { font-size: 11pt; font-weight: 700; }
+  .seal-box { border: 1px dashed #000; min-height: 26mm; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 7pt; font-weight: 700; text-transform: uppercase; }
+  .signature-img { display: block; max-width: 60mm; max-height: 12mm; object-fit: contain; margin: 0 auto 1mm; }
+  .signature-line { border-top: 1px solid #000; padding-top: 1mm; text-align: center; min-height: 8mm; }
+  /* Delivery receipt: flex header (avoids the whitespace of an equal-height
+     table) + flex-column page so the open signature lines anchor to the sheet
+     foot and the body fills it; degrades gracefully when the items table grows. */
+  .receipt-page { font-size: 8.2pt; display: flex; flex-direction: column; min-height: 270mm; }
+  .receipt-page .section-title { margin-top: 0.7mm; }
+  .receipt-page .form-table td, .receipt-page .form-table th { padding: 0.42mm 0.72mm; }
+  .receipt-head { display: flex; align-items: stretch; gap: 2.6mm; border: 1px solid #000; padding: 1.2mm 2.2mm; margin-bottom: 1mm; }
+  .receipt-brand { display: flex; align-items: center; gap: 2.6mm; flex: 1 1 auto; }
+  .receipt-head .lab-logo { max-height: 12.5mm; max-width: 40mm; object-fit: contain; }
+  .receipt-brand-text { display: flex; flex-direction: column; justify-content: center; gap: 0.3mm; }
+  .receipt-lab-name { font-size: 10pt; font-weight: 700; line-height: 1.05; }
+  .receipt-lab-line { font-size: 6.9pt; line-height: 1.18; }
+  .receipt-meta { flex: 0 0 49mm; border-left: 1px solid #000; padding-left: 2.4mm; display: flex; flex-direction: column; justify-content: center; gap: 0.2mm; }
+  .receipt-doc-title { font-size: 8.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .receipt-doc-sub { font-size: 5.6pt; line-height: 1.1; color: #333; margin: 0.2mm 0 0.3mm; }
+  .receipt-meta .os-number { font-size: 11pt; margin: 0; }
+  .receipt-meta-row { font-size: 6.7pt; line-height: 1.15; }
+  .receipt-qr-wrap { display: flex; align-items: center; gap: 1.8mm; margin-top: 0.7mm; }
+  /* 46px (~12mm) put the QR modules under the ~0.4mm reliable laser-print floor for
+     a 60+ char URL; 64px (~17mm) keeps error-margin for the portal link. */
+  .receipt-qr-wrap .qr { width: 64px; height: 64px; flex: 0 0 auto; }
+  .receipt-qr-cap { font-size: 5.9pt; line-height: 1.18; max-width: 29mm; }
+  .exec-notes { min-height: 12mm; }
+  .exec-note + .exec-note { margin-top: 1mm; }
+  .num, .receipt-total, .os-number { font-variant-numeric: tabular-nums; }
+  .total-strong { background: #f2f2f2; border: 1.4pt solid #000 !important; text-align: right; }
+  .total-strong .receipt-total { font-size: 12pt; }
+  /* Marca de Reparo paste target: crop-mark corners (not a full box) sized to the
+     ~40x7mm label + ~1mm tolerance, so it's an unmistakable placement target and
+     not an oversized field people write inside. */
+  .seal-cell { text-align: center; vertical-align: middle; width: 50mm; }
+  .seal-cap { font-size: 6.4pt; font-weight: 700; line-height: 1.1; }
+  .seal-target { position: relative; width: 42mm; height: 8mm; margin: 0.8mm auto; }
+  .seal-cm { position: absolute; width: 2.3mm; height: 2.3mm; }
+  .seal-cm-tl { top: 0; left: 0; border-top: 0.3mm solid #000; border-left: 0.3mm solid #000; }
+  .seal-cm-tr { top: 0; right: 0; border-top: 0.3mm solid #000; border-right: 0.3mm solid #000; }
+  .seal-cm-bl { bottom: 0; left: 0; border-bottom: 0.3mm solid #000; border-left: 0.3mm solid #000; }
+  .seal-cm-br { bottom: 0; right: 0; border-bottom: 0.3mm solid #000; border-right: 0.3mm solid #000; }
+  .seal-dim { font-size: 6pt; color: #555; }
+  .seal-note { display: block; font-size: 6.4pt; font-weight: 400; text-transform: none; margin-top: 0.9mm; }
+  .seal-section { break-inside: avoid; }
+  .ack-line { border: 1px solid #000; padding: 0.8mm 1.2mm; font-size: 7pt; line-height: 1.22; margin: 0.5mm 0; }
+  .sign-area { margin-top: auto; display: flex; gap: 18mm; padding-top: 3.5mm; break-inside: avoid; }
+  .sign-slot { flex: 1 1 0; min-width: 0; }
+  .sign-caption { font-size: 6.7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1mm; text-align: center; }
+  .sign-space { height: 10mm; }
+  .sign-img { display: block; max-height: 10mm; max-width: 68mm; object-fit: contain; margin: 0 auto; }
+  .sign-rule { width: 100%; border-top: 1px solid #000; }
+  .sign-name { font-size: 8.6pt; font-weight: 700; margin-top: 1.2mm; text-align: center; }
+  .sign-role { font-size: 7.2pt; line-height: 1.22; text-align: center; }
+  .sign-sub { font-size: 6.8pt; text-align: center; }
+  .sign-id { margin-top: 3mm; }
+  .sign-field { display: flex; align-items: flex-end; gap: 1.6mm; margin-top: 3mm; }
+  .sign-field-label { font-size: 7pt; white-space: nowrap; }
+  .sign-blank { flex: 1 1 auto; border-bottom: 1px solid #000; height: 3.2mm; }
+  .sign-date { display: flex; align-items: flex-end; gap: 1.6mm; font-size: 8pt; margin-top: 3.2mm; letter-spacing: 0.3px; }
+  .sign-date-cells { white-space: nowrap; }
+</style></head><body><main class="doc"><div class="header"><div><h1 class="title">Cotización de Orden de Servicio</h1><div class="field"><span class="label">OS<!-- -->: </span><span>OS-2026-0042</span></div><div class="field"><span class="label">Cotización<!-- -->: </span><span>OS-2026-0042/ORC v2</span></div><div class="field"><span class="label">Vigencia<!-- -->: </span><span>05/07/2026, 20:00</span></div></div><div><img class="qr" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=" alt="QR Code"/></div></div><div class="grid"><div><div class="section-title">Cliente</div><div class="field"><span class="label">Nombre<!-- -->: </span><span>Coxilha Branca Indústria de Alimentos Ltda</span></div><div class="field"><span class="label">Identificación fiscal<!-- -->: </span><span>44.555.666/0001-77</span></div></div><div><div class="section-title">Instrumento</div><div class="field"><span class="label">Instrumento<!-- -->: </span><span>Balança comercial</span></div><div class="field"><span class="label">N.º de serie<!-- -->: </span><span>TL-998877</span></div></div></div><div class="section"><div class="section-title">Diagnóstico</div><div>Não zera e oscila com o prato vazio.</div></div><table class="quote-table"><thead><tr><th>Descripción</th><th class="num">Cant.</th><th>Ud.</th><th class="num">Precio unitario</th><th class="num">Total</th></tr></thead><tbody><tr><td>Reparo da célula de carga</td><td class="num">1</td><td>un</td><td class="num">300 COP</td><td class="num line-total">300 COP</td></tr><tr><td>Célula de carga<div class="item-code">Código <!-- -->CEL-220</div></td><td class="num">1</td><td>un</td><td class="num">12.345,67 COP</td><td class="num line-total">12.345,67 COP</td></tr><tr><td>Capa protetora<span class="optional-tag"> (opcional)</span><div class="optional-note">Opcional aceptado</div></td><td class="num">2</td><td>un</td><td class="num">40 COP</td><td class="num line-total">80 COP</td></tr><tr class="left-out"><td>Limpeza interna<span class="optional-tag"> (opcional)</span><div class="optional-note">Opcional excluido</div></td><td class="num">1</td><td>un</td><td class="num">50 COP</td><td class="num line-total">50 COP</td></tr></tbody></table><div class="section grid"><div><div class="field"><span class="label">Condiciones de pago<!-- -->: </span><span>28 dias</span></div><div class="field"><span class="label">Plazo de entrega<!-- -->: </span><span>10 dias úteis</span></div><div class="field"><span class="label">Garantía<!-- -->: </span><span>90 dias</span></div></div><div><div class="field"><span class="label">Servicios<!-- -->: </span><span>300 COP</span></div><div class="field"><span class="label">Repuestos<!-- -->: </span><span>12.345,67 COP</span></div><div class="field"><span class="label">Flete<!-- -->: </span><span>25 COP</span></div><div class="field"><span class="label">Descuentos<!-- -->: </span><span>15 COP</span></div><div class="total">Total sin opcionales: <!-- -->12.655,67 COP</div><div class="field"><span class="label">Opcionales, fuera del total<!-- -->: </span><span>130 COP</span></div><div class="total">Aprobado, con los opcionales aceptados:<!-- --> <!-- -->12.735,67 COP</div></div></div></main></body></html>
