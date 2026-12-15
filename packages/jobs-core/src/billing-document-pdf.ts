@@ -9,5 +9,7 @@ export async function renderBillingDocumentPdf(
   env: Env,
   data: BillingDocumentPrintInput,
 ): Promise<Uint8Array> {
-  return generatePdfFromHtml(env, renderBillingDocumentHtml(data));
+  return generatePdfFromHtml(env, renderBillingDocumentHtml(data), {
+    paper: data.paper,
+  });
 }

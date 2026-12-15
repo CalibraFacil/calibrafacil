@@ -16,6 +16,7 @@ import {
   billingDocumentItem,
   calibrationJob,
   customer,
+  organization,
   organizationUnit,
   receivableInstallment,
   service,
@@ -52,6 +53,7 @@ import {
   type TaxLineSpec,
 } from "@calibra-facil/shared/tax";
 import { renderBillingDocumentPdf } from "@calibra-facil/jobs-core/billing-document-pdf";
+import { resolvePaperSize } from "@calibra-facil/shared/country";
 import { createWorkerRuntimeEnv } from "../../../lib/runtime-env";
 import {
   assertJobsNotAmendments,
@@ -477,6 +479,14 @@ mount(
         );
       }
       requireDocumentInUnitScope(member, document.unitId);
+      const [lab] = await o
+        .select({
+          paperSize: organization.paperSize,
+          country: organization.country,
+        })
+        .from(organization)
+        .where(eq(organization.id, member.organizationId))
+        .limit(1);
       const live =
         document.sellerSnapshot && document.buyerSnapshot
           ? null
@@ -538,6 +548,10 @@ mount(
         taxCurrencyTaxCents: document.taxCurrencyTaxCents,
         legalMentions: mentions,
         notes: document.notes,
+        paper: resolvePaperSize({
+          paperSize: lab?.paperSize,
+          country: lab?.country,
+        }),
       };
     });
     const pdf = await renderBillingDocumentPdf(createWorkerRuntimeEnv(), print);
