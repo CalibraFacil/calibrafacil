@@ -785,6 +785,10 @@ msgstr "{count, plural, =0 {0 lecture vide dans « {sectionTitle} », hors de 
 msgid "{count, plural, =0 {0 não conformes} one {# não conforme} other {# não conformes}}"
 msgstr "{count, plural, =0 {0 non conforme} one {# non conforme} other {# non conformes}}"
 
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "{count, plural, =0 {0 notas de crédito} one {# nota de crédito} other {# notas de crédito}}"
+msgstr "{count, plural, =0 {0 avoir} one {# avoir} other {# avoirs}}"
+
 #: apps/web/src/features/finance/mutations.ts
 msgid "{count, plural, =0 {0 ordens enviadas} one {# ordem enviada} other {# ordens enviadas}}"
 msgstr "{count, plural, =0 {0 ordre de travail envoyé} one {# ordre de travail envoyé} other {# ordres de travail envoyés}}"
@@ -954,6 +958,10 @@ msgstr "{countLabel} OT · total {totalAmount}"
 msgid "{createdJobs, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
 msgstr "{createdJobs, plural, =0 {0 étalonnage} one {# étalonnage} other {# étalonnages}}"
 
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
+msgid "{credited} creditados de {total}; resta {remaining}."
+msgstr "{credited} crédités sur {total} ; il reste {remaining}."
+
 #: apps/web/src/features/onboarding/tour.ts
 msgid "{current} de {total}"
 msgstr "{current} sur {total}"
@@ -1079,6 +1087,10 @@ msgstr "{done} sur {total} lectures obligatoires"
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "{draftCount, plural, =0 {0 rascunhos} one {# rascunho} other {# rascunhos}}"
 msgstr "{draftCount, plural, =0 {0 brouillon} one {# brouillon} other {# brouillons}}"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "{drafts, plural, =0 {0 rascunhos} one {# rascunho a emitir} other {# rascunhos a emitir}}"
+msgstr "{drafts, plural, =0 {0 brouillon} one {# brouillon à émettre} other {# brouillons à émettre}}"
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "{due, plural, =0 {0 vencidos antes de {dueBefore}} one {# vencido antes de {dueBefore}} other {# vencidos antes de {dueBefore}}}"
@@ -3092,6 +3104,10 @@ msgstr "La note n’a pas encore été vérifiée dans le système national."
 msgid "A nota aparece aqui quando for emitida ou vinculada."
 msgstr "La note apparaît ici lorsqu’elle est émise ou liée."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "A nota de crédito passa a anulada e o valor volta a ser devido no documento de origem. O número continua usado na série e o motivo fica no histórico."
+msgstr "L’avoir devient annulé et le montant redevient dû sur le document d’origine. Le numéro reste utilisé dans la série et le motif est consigné dans l’historique."
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "A nota de teste foi autorizada no ambiente de testes e não tem valor fiscal."
 msgstr "La note d’essai a été autorisée dans l’environnement d’essai et n’a pas de valeur fiscale."
@@ -3260,6 +3276,10 @@ msgstr "La prochaine vérification tombe dans la première période qui commence
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
 msgstr "La qualification s’arrête et la compétence reste dans l’historique comme « Annulée ». Elle ne peut pas être reprise : pour qualifier de nouveau le technicien, ouvrez une nouvelle demande."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "A quantidade passa do que ainda resta na linha."
+msgstr "La quantité dépasse ce qui reste sur la ligne."
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "a receber"
@@ -3536,6 +3556,10 @@ msgstr "Ouvrez une CAPA pour traiter la cause d’un problème et vérifier l’
 msgid "Abra uma OS no recebimento do instrumento para acompanhar avaliação, orçamento, execução e entrega."
 msgstr "Ouvrez un OT à la réception de l’instrument pour suivre l’évaluation, le devis, l’exécution et la livraison."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Abrangência"
+msgstr "Portée"
+
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 msgid "Abre a OS na etapa, com o formulário dela."
 msgstr "Ouvre l’OT à cette étape, avec son formulaire."
@@ -3782,6 +3806,10 @@ msgstr "Ouvrir le PDF"
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Abrir quadro"
 msgstr "Ouvrir le tableau"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Abrir recebíveis"
+msgstr "Ouvrir les comptes clients"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Abrir referência"
@@ -5055,6 +5083,7 @@ msgstr "Avant et après"
 msgid "Antes e depois do ajuste"
 msgstr "Avant et après l’ajustage"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Anular {title}?"
 msgstr "Annuler {title} ?"
@@ -5062,6 +5091,10 @@ msgstr "Annuler {title} ?"
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Anular documento"
 msgstr "Annuler le document"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Anular nota de crédito"
+msgstr "Annuler l’avoir"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Ao aceitar, o laboratório aparece na sua conta com a função abaixo."
@@ -5813,6 +5846,10 @@ msgstr "Les lignes de la portée publiée par la Cgcre : grandeur, étendue, ty
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa, tipo de instrumento, métodos e a menor incerteza que o laboratório pode declarar. Elas decidem, ponto a ponto, se cada calibração sai com a acreditação."
 msgstr "Les lignes de la portée publiée par l’organisme d’accréditation : grandeur, étendue, type d’instrument, méthodes et la plus petite incertitude que le laboratoire peut déclarer. Elles décident, point par point, si chaque étalonnage est émis avec l’accréditation."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "As linhas e os impostos abaixo seguem {originalNumber}. Ao emitir, a nota recebe o número da série {series} e passa a valer como crédito ao cliente."
+msgstr "Les lignes et les taxes ci-dessous suivent {originalNumber}. À l’émission, l’avoir reçoit le prochain numéro de la série {series} et devient un crédit au client."
 
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
@@ -6762,6 +6799,12 @@ msgstr "Télécharger l’étiquette QR"
 msgid "Baixar fatura eletrônica"
 msgstr "Télécharger la facture électronique"
 
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Baixar nota de crédito eletrônica"
+msgstr "Télécharger l’avoir électronique"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Baixar PDF"
@@ -7195,6 +7238,10 @@ msgstr "Rechercher par numéro, client, instrument ou n° de série"
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "Buscar por número, cliente, instrumento ou nº de série…"
 msgstr "Rechercher par numéro, client, instrument ou n° de série…"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Buscar por número, documento ou cliente…"
+msgstr "Rechercher par numéro, document ou client…"
 
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
@@ -7994,6 +8041,7 @@ msgstr "Annulation, suppression et désactivation à distance."
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
@@ -9086,6 +9134,7 @@ msgstr "client"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
@@ -9732,6 +9781,10 @@ msgstr "Mode d’approbation"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como consta no certificado de acreditação emitido pelo organismo."
 msgstr "Tel qu’il figure sur l’attestation d’accréditation délivrée par l’organisme."
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Como creditar cada linha"
+msgstr "Comment créditer chaque ligne"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -11358,6 +11411,32 @@ msgstr "CPF, RG ou document interne"
 msgid "Credenciais aceitas pelo Omie"
 msgstr "Identifiants acceptés par Omie"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Credita {documentTitle} ao cliente. As linhas levam os mesmos impostos da fatura de origem, inclusive a autoliquidação. Resta creditar {remaining}."
+msgstr "Crédite {documentTitle} au client. Les lignes portent les mêmes taxes que la facture d’origine, autoliquidation comprise. Il reste {remaining} à créditer."
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Crédito"
+msgstr "Crédit"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Crédito antes dos impostos: {estimate}. Os impostos são calculados ao criar o rascunho."
+msgstr "Crédit HT : {estimate}. Les taxes sont calculées à la création du brouillon."
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Crédito parcial"
+msgstr "Avoir partiel"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Crédito total"
+msgstr "Avoir total"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Créditos ao cliente sobre documentos já emitidos, total ou parcial."
+msgstr "Avoirs au client sur des documents déjà émis, en tout ou en partie."
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Criação"
 msgstr "Création"
@@ -11540,6 +11619,7 @@ msgstr "Créer une clé d’accès et se connecter"
 msgid "Criar perfil"
 msgstr "Créer le profil"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Criar rascunho"
@@ -12493,6 +12573,10 @@ msgstr "Mis au rebut. La classification peut être annulée."
 msgid "Descartar"
 msgstr "Abandonner"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Descartar {title}?"
+msgstr "Supprimer {title} ?"
+
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "Descartar alteração"
 msgstr "Abandonner la modification"
@@ -12523,6 +12607,7 @@ msgstr "Abandonner quand même"
 msgid "Descartar minha alteração"
 msgstr "Abandonner ma modification"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Descartar rascunho"
 msgstr "Abandonner le brouillon"
@@ -12598,6 +12683,8 @@ msgstr "Décrivez en détail le problème constaté, y compris les preuves et l�
 msgid "Descreva medidas para prevenir que o problema ocorra novamente..."
 msgstr "Décrivez les mesures pour éviter que le problème se reproduise..."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Descreva o motivo (mínimo de 3 caracteres)."
 msgstr "Décrivez le motif (3 caractères minimum)."
@@ -12630,6 +12717,8 @@ msgstr "Décrivez ce qui a été fait."
 msgid "Descreva o reparo, ajuste ou procedimento realizado."
 msgstr "Décrivez la réparation, l’ajustage ou la procédure effectuée."
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/materials/new-page.tsx
 #: apps/web/src/features/methods/builder/diagnostics.ts
@@ -12675,6 +12764,10 @@ msgstr "Description de l’article {position}"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Descrição do item/medição"
 msgstr "Description de l’élément/de la mesure"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Descrição do motivo"
+msgstr "Motif en détail"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
@@ -12795,6 +12888,7 @@ msgstr "Détail technique"
 
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -13377,9 +13471,18 @@ msgstr "Document du transporteur"
 msgid "Documento de cobrança criado para {createdCustomer}"
 msgstr "Document de facturation créé pour {createdCustomer}"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Documento de crédito"
+msgstr "Relevé d’avoir"
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Documento de entrega"
 msgstr "Document de livraison"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Documento de origem"
+msgstr "Document d’origine"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "Documento do certificado"
@@ -13759,6 +13862,10 @@ msgstr "Efficace"
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Ela deixa de aparecer nos lembretes do laboratório. O histórico guarda o registro."
 msgstr "Elle n’apparaît plus dans les rappels du laboratoire. L’historique en conserve la trace."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Ela pode ter sido removida ou o link está incorreto."
+msgstr "Il a peut-être été supprimé, ou le lien est erroné."
 
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
@@ -14142,6 +14249,8 @@ msgstr "E-mail non disponible"
 msgid "email@exemplo.com"
 msgstr "nom@exemple.com"
 
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/peek-model.ts
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
@@ -14256,6 +14365,16 @@ msgstr "Émettre de nouveau"
 msgid "Emitir documento"
 msgstr "Émettre le document"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Emitir documento de crédito"
+msgstr "Émettre un relevé d’avoir"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Emitir documento de crédito de {total}?"
+msgstr "Émettre un relevé d’avoir de {total} ?"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Emitir documentos"
 msgstr "Émettre les documents"
@@ -14272,6 +14391,16 @@ msgstr "Émettre des NFS-e en production ?"
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Emitir nota de {amount}"
 msgstr "Émettre la note de {amount}"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Emitir nota de crédito"
+msgstr "Émettre un avoir"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Emitir nota de crédito de {total}?"
+msgstr "Émettre un avoir de {total} ?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Emitir o orçamento v{draftVersion}"
@@ -15420,6 +15549,10 @@ msgstr "Choisissez la situation à l’égard du Simples Nacional"
 msgid "Escolha ainda não aplicada"
 msgstr "Choix pas encore appliqué"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Escolha ao menos uma linha e quanto creditar nela."
+msgstr "Choisissez au moins une ligne et combien créditer."
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Escolha as janelas"
 msgstr "Choisissez les périodes"
@@ -15449,6 +15582,10 @@ msgstr "Choisissez la taxe"
 msgid "Escolha o imposto."
 msgstr "Choisissez la taxe."
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Escolha o motivo"
+msgstr "Choisissez le motif"
+
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
 msgid "Escolha o motivo do cancelamento"
@@ -15457,6 +15594,10 @@ msgstr "Choisissez le motif de l’annulation"
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Escolha o motivo e descreva o que corrigir."
 msgstr "Choisissez le motif et décrivez ce qu’il faut corriger."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Escolha o motivo."
+msgstr "Choisissez le motif."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Escolha o organismo"
@@ -15960,6 +16101,10 @@ msgstr "Cette invitation n’est plus disponible. Demandez une nouvelle invitati
 msgid "Este dispositivo"
 msgstr "Cet appareil"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Este documento já tem crédito: credite o restante por quantidade ou por valor."
+msgstr "Ce document a déjà un avoir : créditez le reste par quantité ou par montant."
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Este documento não tem itens."
 msgstr "Ce document n’a aucun article."
@@ -16418,6 +16563,10 @@ msgstr "Ex. : Balances classe II"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Ex.: BRL"
 msgstr "Ex. : BRL"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Ex.: calibração cobrada em duplicidade"
+msgstr "Ex. : étalonnage facturé en double"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Ex.: Calibração de balança"
@@ -17039,6 +17188,10 @@ msgstr "Échec"
 msgid "Falha ao adicionar"
 msgstr "Échec de l’ajout"
 
+#: apps/web/src/features/finance/credit-notes/mutations.ts
+msgid "Falha ao anular a nota de crédito"
+msgstr "Échec de l’annulation de l’avoir"
+
 #: apps/web/src/features/finance/mutations.ts
 msgid "Falha ao anular documento"
 msgstr "Échec de l’annulation du document"
@@ -17187,6 +17340,10 @@ msgstr "Impossible de consulter les protocoles de Conta Azul"
 msgid "Falha ao consultar recebimentos do Omie"
 msgstr "Échec de la consultation des encaissements dans Omie"
 
+#: apps/web/src/features/finance/credit-notes/mutations.ts
+msgid "Falha ao criar a nota de crédito"
+msgstr "Échec de la création de l’avoir"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Falha ao criar API key"
 msgstr "Impossible de créer la clé d’API"
@@ -17218,6 +17375,10 @@ msgstr "Échec de la déconnexion d’Omie"
 #: apps/web/src/features/printing/local-printer-client.ts
 msgid "Falha ao detectar impressoras USB/serial"
 msgstr "Échec de la détection des imprimantes USB/série"
+
+#: apps/web/src/features/finance/credit-notes/mutations.ts
+msgid "Falha ao emitir a nota de crédito"
+msgstr "Échec de l’émission de l’avoir"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "Falha ao emitir documento"
@@ -17280,6 +17441,11 @@ msgstr "Échec de l’exportation vers l’ERP"
 msgid "Falha ao gerar a fatura eletrônica"
 msgstr "Impossible de générer la facture électronique"
 
+#: apps/web/src/features/finance/credit-notes/mutations.ts
+msgid "Falha ao gerar a nota de crédito eletrônica"
+msgstr "Échec de la génération de l’avoir électronique"
+
+#: apps/web/src/features/finance/credit-notes/mutations.ts
 #: apps/web/src/features/finance/mutations.ts
 msgid "Falha ao gerar o PDF"
 msgstr "Impossible de générer le PDF"
@@ -17826,6 +17992,10 @@ msgstr "Filtrer les méthodes par statut"
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Filtrar nesta página…"
 msgstr "Filtrer cette page…"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Filtrar notas de crédito por status"
+msgstr "Filtrer les avoirs par statut"
 
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
@@ -18716,6 +18886,10 @@ msgstr "Historique"
 msgid "Histórico da calibração"
 msgstr "Historique de l’étalonnage"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Histórico da nota de crédito"
+msgstr "Historique de l’avoir"
+
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 msgid "Histórico da OS"
 msgstr "Historique de l’OT"
@@ -19094,6 +19268,7 @@ msgstr "Importation"
 msgid "imposto"
 msgstr "taxe"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Imposto"
@@ -19126,6 +19301,7 @@ msgstr "Taxe sur les ventes (États-Unis)"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Impostos"
 msgstr "Taxes"
@@ -20737,6 +20913,14 @@ msgstr "Chronologie financière"
 msgid "Linha do tempo financeira indisponível no momento."
 msgstr "Chronologie financière non disponible pour le moment."
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Linhas a creditar"
+msgstr "Lignes à créditer"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Linhas creditadas"
+msgstr "Lignes créditées"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "Linhas de CMC que decidem o símbolo de acreditação"
 msgstr "Lignes de CMC qui décident du symbole d’accréditation"
@@ -21346,6 +21530,7 @@ msgstr "Membres et invitations"
 msgid "Menção do registro de comércio"
 msgstr "Mention du registre du commerce"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Menções legais"
@@ -21904,6 +22089,8 @@ msgid "Mostrar todas as {count} leituras"
 msgstr "Afficher les {count} lectures"
 
 #: apps/web/src/features/finance/certificate-release.tsx
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
@@ -21925,6 +22112,7 @@ msgstr "Motif (facultatif)"
 msgid "Motivo da alteração"
 msgstr "Motif de la modification"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Motivo da anulação"
 msgstr "Motif de l’annulation"
@@ -22004,6 +22192,10 @@ msgstr "Motif de l’annulation"
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Motivo do cancelamento:"
 msgstr "Motif de l’annulation :"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Motivo do descarte"
+msgstr "Motif de la suppression"
 
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "Motivo do descarte (obrigatório)"
@@ -22585,6 +22777,10 @@ msgstr "Impossible de charger la file : {message}"
 msgid "Não foi possível carregar a não conformidade"
 msgstr "Impossible de charger la non-conformité"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Não foi possível carregar a nota de crédito"
+msgstr "Impossible de charger l’avoir"
+
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 msgid "Não foi possível carregar a OS"
 msgstr "Impossible de charger l’OT"
@@ -22638,6 +22834,10 @@ msgstr "Impossible de charger les compétences"
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Não foi possível carregar as não conformidades"
 msgstr "Impossible de charger les non-conformités"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Não foi possível carregar as notas de crédito."
+msgstr "Impossible de charger les avoirs."
 
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
@@ -24076,6 +24276,10 @@ msgstr "Aucune non-conformité ne correspond à la recherche et aux filtres appl
 msgid "Nenhuma NFS-e para este documento"
 msgstr "Aucune NFS-e pour ce document"
 
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Nenhuma nota de crédito ainda"
+msgstr "Aucun avoir pour l’instant"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Nenhuma nota foi criada. As linhas do documento estão livres para uma nova declaração."
 msgstr "Aucune note n’a été créée. Les lignes du document sont libres pour une nouvelle déclaration."
@@ -24297,6 +24501,14 @@ msgstr "Sur cet appareil"
 msgid "Neste país o endereço não pede estado nem região."
 msgstr "Dans ce pays, l’adresse ne demande ni État ni région."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Neste país, o PDF de cobrança do laboratório não é a fatura fiscal, e o documento de crédito também não é: ele registra o crédito no app e no PDF. O crédito fiscal sai do sistema que emite as suas faturas fiscais."
+msgstr "Dans ce pays, le PDF de facturation du laboratoire n’est pas la facture fiscale, et le relevé d’avoir ne l’est pas non plus : il consigne le crédit dans l’application et sur le PDF. L’avoir fiscal provient du système qui émet vos factures."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Neste país, uma nota de crédito emitida não é anulada. Para desfazê-la, emita uma nova cobrança ao cliente."
+msgstr "Dans ce pays, un avoir émis ne s’annule pas. Pour le défaire, émettez une nouvelle facture au client."
+
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "NF de remessa"
@@ -24397,6 +24609,10 @@ msgstr "En mode automatique, un client entreprise d’un autre pays de l’UE di
 msgid "No Brasil, os impostos vão na NFS-e"
 msgstr "Au Brésil, les taxes figurent sur la NFS-e"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "No Brasil, uma NFS-e não se corrige com nota de crédito: ela é cancelada, ou substituída por uma nova NFS-e com os valores certos. Faça isso na seção NFS-e deste documento."
+msgstr "Au Brésil, une NFS-e ne se corrige pas par un avoir : elle est annulée, ou remplacée par une nouvelle NFS-e aux bons montants. Faites-le dans la section NFS-e de ce document."
+
 #: apps/web/src/features/services/detail-page.tsx
 msgid "No catálogo"
 msgstr "Au catalogue"
@@ -24468,6 +24684,10 @@ msgstr "au laboratoire · {number}"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "No local do cliente"
 msgstr "Chez le client"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "No México, o crédito ao cliente é um CFDI de egreso, certificado por um PAC. O CalibraFácil ainda não emite CFDI: emita o egreso no seu ERP ou no portal do PAC, citando esta cobrança."
+msgstr "Au Mexique, un crédit au client est un CFDI de egreso, certifié par un PAC. CalibraFácil n’émet pas encore de CFDI : émettez l’egreso dans votre ERP ou sur le portail du PAC, en citant cette facturation."
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "No México, o laboratório precisa disponibilizar o aviso de privacidade aos titulares. Ele aparece no portal do cliente."
@@ -24675,6 +24895,41 @@ msgstr "Note {index} sur {total}"
 msgid "Nota da confirmação"
 msgstr "Note de confirmation"
 
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "nota de crédito"
+msgstr "avoir"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Nota de crédito"
+msgstr "Avoir"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+#: apps/web/src/features/finance/document-activity.tsx
+msgid "Nota de crédito anulada"
+msgstr "Avoir annulé"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+#: apps/web/src/features/finance/document-activity.tsx
+msgid "Nota de crédito criada"
+msgstr "Avoir créé"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+#: apps/web/src/features/finance/document-activity.tsx
+msgid "Nota de crédito emitida"
+msgstr "Avoir émis"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Nota de crédito não encontrada"
+msgstr "Avoir introuvable"
+
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
+msgid "Nota de crédito não se aplica a este documento"
+msgstr "Un avoir ne s’applique pas à ce document"
+
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Nota de teste removida"
 msgstr "Note d’essai retirée"
@@ -24711,6 +24966,21 @@ msgstr "Notes de vérification"
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 msgid "Notas de conformidade"
 msgstr "Notes de conformité"
+
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "notas de crédito"
+msgstr "avoirs"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
+msgid "Notas de crédito"
+msgstr "Avoirs"
+
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
+msgid "Notas de crédito do documento"
+msgstr "Avoirs du document"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Notas e documentos remotos vinculados."
@@ -25095,6 +25365,7 @@ msgid "número"
 msgstr "numéro"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
@@ -25604,6 +25875,14 @@ msgstr "Le document est envoyé à l’intégration financière et est marqué c
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "O documento já consta como enviado. Reenviar o envia de novo à integração financeira."
 msgstr "Le document est déjà marqué comme envoyé. Le renvoyer l’envoie de nouveau à l’intégration financière."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "O documento já foi creditado por inteiro."
+msgstr "Le document a été entièrement crédité."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "O documento já tem crédito: credite o restante por linha ou por valor."
+msgstr "Le document a déjà un avoir : créditez le reste par ligne ou par montant."
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "O documento passa a anulado e não pode ser reativado. Todas as parcelas são anuladas, inclusive as já recebidas ({paidAmount} já recebidos serão anulados). As OS ficam liberadas para um novo faturamento e o motivo é registrado na auditoria."
@@ -26223,6 +26502,10 @@ msgstr "Ce qui s’est passé et d’où cela vient."
 msgid "O que avisa você, no app e por email"
 msgstr "Ce qui vous prévient, dans l’appli et par e-mail"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "O que creditar"
+msgstr "Quoi créditer"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "O que decide o símbolo"
@@ -26330,6 +26613,10 @@ msgstr "Ce qui s’applique à tous les événements ci-dessous."
 #: apps/web/src/features/search/search-page.tsx
 msgid "O que você procura?"
 msgstr "Que cherchez-vous ?"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "O rascunho deixa de contar no saldo do documento de origem e não pode ser recuperado. O motivo fica no histórico."
+msgstr "Le brouillon cesse de compter dans le solde du document d’origine et ne peut pas être récupéré. Le motif est consigné dans l’historique."
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "O rascunho do método está incompleto ou fora do formato esperado. Revise os campos e compile de novo."
@@ -26543,6 +26830,14 @@ msgstr "la valeur de l’enregistrement {recordType} ({recordName})"
 msgid "O valor do serviço na nota é diferente do total deste documento."
 msgstr "Le montant du service sur la note diffère du total de ce document."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
+msgstr "Le montant entier est déjà sur un avoir, dont un encore en brouillon. Émettez ou supprimez le brouillon."
+
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "O valor passa do que ainda resta na linha."
+msgstr "Le montant dépasse ce qui reste sur la ligne."
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "O XML da NFS-e tem no máximo 512 KB"
 msgstr "Le XML de la NFS-e fait au plus 512 Ko"
@@ -26584,6 +26879,10 @@ msgstr "Obligatoire"
 msgid "Obrigatório: fica registrado na auditoria do documento."
 msgstr "Obligatoire : consigné dans l’audit du document."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Obrigatório: fica registrado no histórico."
+msgstr "Obligatoire : il est consigné dans l’historique."
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Obrigatório. Fica registrado no histórico."
@@ -26614,6 +26913,8 @@ msgstr "Remarque visible par le client"
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
@@ -28147,6 +28448,10 @@ msgstr "Pour une CMC en pourcentage de la lecture, utilisez a = 0 et b égal à 
 msgid "Para conectar depois, será preciso cadastrar um aplicativo de novo."
 msgstr "Pour vous connecter plus tard, il faudra enregistrer une application de nouveau."
 
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+msgid "Para creditar um cliente, abra um documento emitido em Recebíveis e use Emitir nota de crédito."
+msgstr "Pour créditer un client, ouvrez un document émis dans Comptes clients et utilisez Émettre un avoir."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "Para ERPs com middleware HTTP próprio."
 msgstr "Pour les ERP avec leur propre intergiciel HTTP."
@@ -29114,6 +29419,10 @@ msgstr "Par défaut, le site suit le pays du laboratoire ({labCountryName})."
 msgid "Por projeto"
 msgstr "Par projet"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Por quantidade"
+msgstr "Par quantité"
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Por quanto tempo o laboratório guarda cada tipo de registro, o que pode ser anonimizado ou apagado quando o prazo vence e as retenções legais que impedem a eliminação."
 msgstr "Combien de temps le laboratoire conserve chaque type de dossier, ce qui peut être anonymisé ou supprimé à la fin de la durée et les gels juridiques qui empêchent l’effacement."
@@ -29157,6 +29466,10 @@ msgstr "Par téléphone"
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Por unidade"
 msgstr "Par site"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Por valor"
+msgstr "Par montant"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Porta"
@@ -30157,6 +30470,7 @@ msgstr "Aller au contenu"
 msgid "Punções"
 msgstr "Poinçons"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -30464,9 +30778,17 @@ msgstr "Combien de lectures initiales définissent les limites (4 à 200)."
 msgid "Quantas unidades de {taxCurrency} vale 1 unidade da moeda do documento. O total do imposto também sai nessa moeda."
 msgstr "Combien d’unités de {taxCurrency} vaut une unité de la devise du document. Le total des taxes figure aussi dans cette devise."
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Quantidade"
+msgstr "Quantité"
+
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Quantidade {quantity} excede a disponibilidade do perfil {profile} ({available})."
 msgstr "La quantité {quantity} dépasse la disponibilité du profil {profile} ({available})."
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Quantidade a creditar em {description}"
+msgstr "Quantité à créditer sur {description}"
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Quantidade do item {position}"
@@ -30580,10 +30902,24 @@ msgstr "Brouillon créé à partir du modèle — en attente de revue"
 msgid "Rascunho da análise (ainda não registrada)."
 msgstr "Brouillon de l’analyse (pas encore consignée)."
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Rascunho da nota de crédito criado"
+msgstr "Brouillon d’avoir créé"
+
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Rascunho de cobrança criado"
 msgstr "Brouillon de facturation créé"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Rascunho de nota de crédito #{id}"
+msgstr "Brouillon d’avoir n° {id}"
+
+#: apps/web/src/features/finance/document-activity.tsx
+msgid "Rascunho de nota de crédito descartado"
+msgstr "Brouillon d’avoir supprimé"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Rascunho descartado"
 msgstr "Brouillon supprimé"
@@ -30599,6 +30935,10 @@ msgstr "Brouillon supprimé"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Rascunho salvo"
 msgstr "Brouillon enregistré"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Rascunho: revise e emita"
+msgstr "Brouillon : vérifiez et émettez"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
@@ -30724,6 +31064,10 @@ msgstr "Rappel envoyé : <0>{totalCount}</0> {notificationsLabel}, <1>{acknowle
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Recarregar catálogos"
 msgstr "Recharger les catalogues"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Recebe o próximo número da série {series} e não pode mais ser editada. O cliente passa a ter {total} de crédito sobre {originalNumber}."
+msgstr "Il reçoit le prochain numéro de la série {series} et ne peut plus être modifié. Le client obtient {total} de crédit sur {originalNumber}."
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Recebe um convite para acessar o portal consolidado do grupo."
@@ -32369,6 +32713,10 @@ msgstr "Réponses du système national"
 msgid "Respostas vão para"
 msgstr "Les réponses vont à"
 
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Resta"
+msgstr "Reste"
+
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
 msgid "Restaurar"
 msgstr "Restaurer"
@@ -32957,6 +33305,10 @@ msgstr "paraphe"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "S/N {serialNumber}"
 msgstr "S/N {serialNumber}"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Sai impressa na nota de crédito."
+msgstr "Imprimé sur l’avoir."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Sai na cobrança"
@@ -34007,6 +34359,7 @@ msgstr "Aucun modèle GUM. Ajoutez-en un pour déclarer le mesurande, les source
 msgid "sem modo"
 msgstr "sans mode"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Sem motivo registrado."
@@ -35104,6 +35457,10 @@ msgstr "Seul un approbateur peut ouvrir la modification."
 msgid "Só um documento emitido gera fatura eletrônica."
 msgstr "Seul un document émis produit une facture électronique."
 
+#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
+msgid "Só um documento emitido recebe nota de crédito. Um rascunho se corrige editando; um documento anulado não tem mais o que creditar."
+msgstr "Seul un document émis reçoit un avoir. Un brouillon se corrige en le modifiant ; un document annulé n’a plus rien à créditer."
+
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um gerente técnico escala uma NC para CAPA."
 msgstr "Seul un responsable technique peut escalader une NC en CAPA."
@@ -35425,6 +35782,8 @@ msgstr "SSO d’entreprise"
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
@@ -35563,6 +35922,7 @@ msgstr "Remplacer le PDF"
 msgid "Substituir PDF · {fileSize}"
 msgstr "Remplacer le PDF · {fileSize}"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Subtotal"
 msgstr "Sous-total"
@@ -35968,6 +36328,7 @@ msgstr "Réessayer l’émission"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
@@ -36088,6 +36449,7 @@ msgstr "Textes et blocs qui accompagnent les certificats générés."
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -36463,6 +36825,7 @@ msgstr "Couple"
 msgid "Totais da previsão"
 msgstr "Totaux de la prévision"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
@@ -36476,6 +36839,10 @@ msgstr "Total / payé"
 #: apps/web/src/features/service-orders/components/quote-optionals-text.ts
 msgid "Total aprovado: {total} ({optionals})"
 msgstr "Total approuvé : {total} ({optionals})"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Total creditado"
+msgstr "Total crédité"
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Total previsto"
@@ -36555,6 +36922,7 @@ msgid "tratada sem CAPA"
 msgstr "traitée sans CAPA"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Tratamento fiscal"
 msgstr "Traitement fiscal"
@@ -37228,6 +37596,7 @@ msgstr "Sites et qui en répond"
 msgid "Unidades vinculadas"
 msgstr "Sites liés"
 
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Unitário"
 msgstr "Prix unitaire"
@@ -37618,6 +37987,9 @@ msgstr "valides"
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/finance/credit-notes/credit-notes-list-page.tsx
+#: apps/web/src/features/finance/credit-notes/document-credit-section.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
@@ -37661,6 +38033,10 @@ msgstr "Valeur {position}"
 #: apps/web/src/features/standards/forms.ts
 msgid "Valor {position}: preencha nominal, valor, incerteza e unidade"
 msgstr "Valeur {position} : remplissez le nominal, la valeur, l’incertitude et l’unité"
+
+#: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+msgid "Valor a creditar em {description}"
+msgstr "Montant à créditer sur {description}"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Valor calculado automaticamente"
@@ -38848,6 +39224,10 @@ msgstr "Retour aux résultats"
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Voltar às calibrações"
 msgstr "Retour aux étalonnages"
+
+#: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+msgid "Voltar às notas de crédito"
+msgstr "Retour aux avoirs"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Voltar para {step}"

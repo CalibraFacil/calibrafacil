@@ -416,6 +416,10 @@ msgid "CNPJ inválido"
 msgstr "Ungültiger CNPJ"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Cobrança em duplicidade"
+msgstr "Doppelt berechnet"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Código deve ter no máximo 64 caracteres"
 msgstr "Der Code darf höchstens 64 Zeichen haben"
 
@@ -470,6 +474,10 @@ msgstr "Vertrieb"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
 msgstr "Länge"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concessão comercial"
+msgstr "Kulanz"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Concluída"
@@ -542,6 +550,10 @@ msgstr "Umgewandelt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Convite não encontrado ou expirado."
 msgstr "Einladung nicht gefunden oder abgelaufen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção de preço"
+msgstr "Preiskorrektur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Correção tomada deve ter pelo menos 10 caracteres"
@@ -812,6 +824,11 @@ msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "E-Mail-Adresse oder Passwort ungültig. Prüfen Sie Ihre Angaben und versuchen Sie es erneut."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "credit note status"
+msgid "Emitida"
+msgstr "Ausgestellt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
 msgstr "Ausgestellt"
 
@@ -890,6 +907,10 @@ msgstr "Das Messgerät konnte nicht zum Vor-Ort-Einsatz hinzugefügt werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao ajustar estoque do material"
 msgstr "Der Materialbestand konnte nicht angepasst werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular a nota de crédito"
+msgstr "Fehler beim Stornieren der Rechnungskorrektur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao anular documento"
@@ -1024,6 +1045,10 @@ msgid "Erro ao carregar a moeda do laboratório"
 msgstr "Die Währung des Labors konnte nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a nota de crédito"
+msgstr "Fehler beim Laden der Rechnungskorrektur"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Der Finanzzugriff konnte nicht geladen werden"
 
@@ -1042,6 +1067,10 @@ msgstr "Die Steuereinstellungen konnten nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Die NFS-e des Belegs konnten nicht geladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as notas de crédito"
+msgstr "Fehler beim Laden der Rechnungskorrekturen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1086,6 +1115,10 @@ msgstr "Der SA konnte nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os códigos fiscais dos serviços"
 msgstr "Die Steuercodes der Leistungen konnten nicht geladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os créditos do documento"
+msgstr "Fehler beim Laden der Korrekturen des Belegs"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS elegíveis"
@@ -1146,6 +1179,10 @@ msgstr "Der Vor-Ort-Einsatz konnte nicht bestätigt werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao converter"
 msgstr "Umwandlung fehlgeschlagen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar a nota de crédito"
+msgstr "Fehler beim Anlegen der Rechnungskorrektur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao criar CAPA"
@@ -1252,6 +1289,10 @@ msgid "Erro ao desvincular cliente do grupo"
 msgstr "Der Kunde konnte nicht aus der Gruppe entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir a nota de crédito"
+msgstr "Fehler beim Ausstellen der Rechnungskorrektur"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir documento"
 msgstr "Der Beleg konnte nicht ausgestellt werden"
 
@@ -1308,6 +1349,10 @@ msgid "Erro ao gerar a fatura eletrônica"
 msgstr "Fehler beim Erzeugen der E-Rechnung"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a nota de crédito eletrônica"
+msgstr "Fehler beim Erzeugen der elektronischen Rechnungskorrektur"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Der Beleg konnte nicht erstellt werden"
 
@@ -1322,6 +1367,10 @@ msgstr "Fehler beim Erstellen des Etiketts"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o DANFSe"
 msgstr "DANFSe konnte nicht erstellt werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF da nota de crédito"
+msgstr "Fehler beim Erzeugen des PDF der Rechnungskorrektur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o PDF do documento"
@@ -1546,6 +1595,10 @@ msgstr "Ausstellbarkeit der NFS-e konnte nicht geprüft werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a fatura eletrônica"
 msgstr "Fehler beim Prüfen der E-Rechnung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a nota de crédito eletrônica"
+msgstr "Fehler beim Prüfen der elektronischen Rechnungskorrektur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -3484,6 +3537,10 @@ msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "Ein Garantie-SA muss auf den ursprünglichen SA verweisen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Outro motivo"
+msgstr "Anderer Grund"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Outros"
 msgstr "Sonstiges"
 
@@ -3832,6 +3889,10 @@ msgid "serviceId deve ser inteiro positivo"
 msgstr "serviceId muss eine positive ganze Zahl sein"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço cancelado pelo cliente"
+msgstr "Leistung vom Kunden storniert"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Servico e obrigatorio"
 msgstr "Leistung ist erforderlich"
 
@@ -3841,6 +3902,10 @@ msgstr "Leistung ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço não prestado"
+msgstr "Leistung nicht erbracht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não realizado"
 msgstr "Leistung nicht erbracht"
 
 #: packages/i18n/src/ui-text.generated.ts
