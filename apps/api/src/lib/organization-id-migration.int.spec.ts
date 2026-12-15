@@ -94,7 +94,7 @@ function mustPsql(database: string, input: string): string {
 
 function revertToMain(): string {
   const later = [
-    `DROP TABLE IF EXISTS ${CREATED_AFTER_0118.join(", ")};`,
+    `DROP TABLE IF EXISTS ${CREATED_AFTER_0118.join(", ")} CASCADE;`,
     ...listTenancy().flatMap((table) =>
       table.compositeKeys
         .filter((key) => key.name in COMPOSITE_KEYS_ADDED_AFTER_0118)

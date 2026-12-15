@@ -417,6 +417,16 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   legal_metrology_authorization: { kind: "'BR_PERMISSIONARIA'" },
   asset_model_approval: { kind: "'CA_NOA'" },
   party_identifier: { scheme: "'BR_CNPJ'", validation_state: "'valid'" },
+  laboratory_accreditation: { body_code: "'other'", number: "'ACC-1'" },
+  billing_document_tax_line: {
+    tax_type: "'VAT'",
+    category: "'standard'",
+    rate_percent: "20",
+  },
+  customer_tax_exemption: {
+    jurisdiction: "'US-TX'",
+    certificate_number: "'EX-1'",
+  },
 };
 
 const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {
@@ -475,6 +485,7 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
 
         await tx.execute(sql`set local session_replication_role = replica`);
         const parentRow = await fillerRow(key.parent, {
+          ...CHECKED_FILLERS[key.parent],
           [key.parentOrgColumn]: "'org-xt-a'",
         });
         const [parent] = executeRows(
