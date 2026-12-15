@@ -16,7 +16,7 @@ import {
 import type {
   EInvoiceConnectionDto,
   EInvoiceDeliveryOverviewDto,
-} from '@calibra-facil/contracts'
+} from '@calibra-facil/contracts/einvoice-delivery'
 import { INTEGRATION_STATUS } from '@calibra-facil/shared'
 import {
   DATEV_CHARTS,
@@ -55,7 +55,7 @@ import {
   providerName,
 } from '@/features/finance/einvoice-delivery/display'
 import { einvoiceDeliveryKeys } from '@/features/finance/einvoice-delivery/queries'
-import { calibraApi } from '@/utils/api'
+import { einvoiceDeliveryApi } from '@/utils/einvoice-delivery-api'
 
 import {
   channelsOf,
@@ -149,7 +149,7 @@ export function EInvoiceDeliverySettings() {
   const queryClient = useQueryClient()
   const overview = useQuery({
     queryKey: einvoiceDeliveryKeys.connections,
-    queryFn: () => calibraApi.einvoiceDelivery.listConnections(),
+    queryFn: () => einvoiceDeliveryApi.listConnections(),
   })
   const refresh = async () => {
     await queryClient.invalidateQueries({
@@ -363,7 +363,7 @@ function ConnectionMenu({
             onClick={() =>
               act(
                 () =>
-                  calibraApi.einvoiceDelivery.testConnection({
+                  einvoiceDeliveryApi.testConnection({
                     params: { id: connection.id },
                   }),
                 t`Conexão testada`,
@@ -379,7 +379,7 @@ function ConnectionMenu({
           onClick={() =>
             act(
               () =>
-                calibraApi.einvoiceDelivery.setConnectionEnabled({
+                einvoiceDeliveryApi.setConnectionEnabled({
                   params: { id: connection.id },
                   body: { enabled: !active },
                 }),
@@ -403,7 +403,7 @@ function ConnectionMenu({
           onClick={() =>
             act(
               () =>
-                calibraApi.einvoiceDelivery.disconnect({
+                einvoiceDeliveryApi.disconnect({
                   params: { id: connection.id },
                 }),
               t`Integração desconectada`,
@@ -834,9 +834,8 @@ function ConnectForm({
     null,
   )
   const connect = useMutation({
-    mutationFn: (
-      input: Parameters<typeof calibraApi.einvoiceDelivery.connect>[0],
-    ) => calibraApi.einvoiceDelivery.connect(input),
+    mutationFn: (input: Parameters<typeof einvoiceDeliveryApi.connect>[0]) =>
+      einvoiceDeliveryApi.connect(input),
     onSuccess: async (result) => {
       toast.success(t`Integração conectada`)
       await onConnected(result.webhookToken)
@@ -923,7 +922,7 @@ function ConfigForm({
   const categories = useQuery({
     queryKey: einvoiceDeliveryKeys.lexwareCategories(connection.id),
     queryFn: () =>
-      calibraApi.einvoiceDelivery.listLexwareCategories({
+      einvoiceDeliveryApi.listLexwareCategories({
         params: { id: connection.id },
       }),
     enabled: lexware && connection.status === 'ACTIVE',
@@ -931,8 +930,8 @@ function ConfigForm({
   })
   const save = useMutation({
     mutationFn: (
-      input: Parameters<typeof calibraApi.einvoiceDelivery.updateConnection>[0],
-    ) => calibraApi.einvoiceDelivery.updateConnection(input),
+      input: Parameters<typeof einvoiceDeliveryApi.updateConnection>[0],
+    ) => einvoiceDeliveryApi.updateConnection(input),
     onSuccess: async () => {
       toast.success(t`Integração salva`)
       await onSaved()
@@ -1076,8 +1075,7 @@ function DatevExport({ connectionId }: { connectionId: string }) {
   const today = calendarDateKey(new Date())
   const [range, setRange] = useState({ from: firstOfMonth(today), to: today })
   const download = useMutation({
-    mutationFn: () =>
-      calibraApi.einvoiceDelivery.getDatevExport(connectionId, range),
+    mutationFn: () => einvoiceDeliveryApi.getDatevExport(connectionId, range),
     onSuccess: ({ blob, fileName }) => {
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')

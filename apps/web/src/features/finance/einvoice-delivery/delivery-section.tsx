@@ -11,7 +11,7 @@ import {
 import type {
   EInvoiceChannelOptionDto,
   EInvoiceTransmissionDto,
-} from '@calibra-facil/contracts'
+} from '@calibra-facil/contracts/einvoice-delivery'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -22,7 +22,7 @@ import { formatInstant } from '@calibra-facil/shared/format'
 
 import { financeKeys } from '@/features/finance/keys'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
-import { calibraApi } from '@/utils/api'
+import { einvoiceDeliveryApi } from '@/utils/einvoice-delivery-api'
 
 import {
   blockText,
@@ -93,11 +93,11 @@ export function EInvoiceDeliverySection({
   const sendMutation = useMutation({
     mutationFn: (option: EInvoiceChannelOptionDto) =>
       target.kind === 'document'
-        ? calibraApi.einvoiceDelivery.sendDocument({
+        ? einvoiceDeliveryApi.sendDocument({
             params: { id: target.id },
             body: { channel: option.channel },
           })
-        : calibraApi.einvoiceDelivery.sendCreditNote({
+        : einvoiceDeliveryApi.sendCreditNote({
             params: { id: target.id },
             body: { channel: option.channel },
           }),
@@ -124,7 +124,7 @@ export function EInvoiceDeliverySection({
 
   const retryMutation = useMutation({
     mutationFn: (id: number) =>
-      calibraApi.einvoiceDelivery.retryTransmission({ params: { id } }),
+      einvoiceDeliveryApi.retryTransmission({ params: { id } }),
     onSuccess: async () => {
       await refresh()
       toast.success(t`Envio refeito`)
@@ -136,7 +136,7 @@ export function EInvoiceDeliverySection({
 
   const refreshMutation = useMutation({
     mutationFn: (id: number) =>
-      calibraApi.einvoiceDelivery.refreshTransmission({ params: { id } }),
+      einvoiceDeliveryApi.refreshTransmission({ params: { id } }),
     onSuccess: async () => {
       await refresh()
     },

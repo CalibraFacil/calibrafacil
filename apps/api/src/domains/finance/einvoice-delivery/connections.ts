@@ -4,7 +4,7 @@ import type {
   ConnectEInvoiceDeliveryInput,
   EInvoiceConnectionConfigInput,
   EInvoiceConnectionDto,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/einvoice-delivery";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   einvoiceConnection,
@@ -29,7 +29,7 @@ import {
   einvoiceDeliveryProvidersForCountry,
   type EInvoiceConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   conflict,
   invalid,
@@ -50,7 +50,7 @@ type MasterKeyEnv = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY">;
 
 let outboundFetch: DeliveryFetch | null = null;
 
-export function deliveryFetch(): DeliveryFetch {
+function deliveryFetch(): DeliveryFetch {
   outboundFetch ??= createOutboundFetch(REMOTE_API_OUTBOUND_OPTIONS);
   return outboundFetch;
 }
@@ -246,12 +246,6 @@ function secretToStore(input: ConnectEInvoiceDeliveryInput): string | null {
   return input.secret;
 }
 
-export function normalizeConfig(
-  config: EInvoiceConnectionConfigInput,
-): EInvoiceConnectionConfig {
-  return config;
-}
-
 export async function checkCredentials(
   config: EInvoiceConnectionConfig,
   environment: ConnectionRow["environment"],
@@ -275,7 +269,7 @@ export async function checkCredentials(
   }
 }
 
-export function newWebhookToken(): { token: string; hash: string } {
+function newWebhookToken(): { token: string; hash: string } {
   const token = randomBytes(24).toString("hex");
   return { token, hash: hashWebhookToken(token) };
 }
@@ -296,7 +290,7 @@ export async function saveConnection(
   },
 ): Promise<{ row: ConnectionRow; webhookToken: string | null }> {
   const { body } = input;
-  const config = normalizeConfig(body.config);
+  const config = body.config;
   const provider = config.provider;
   const channel = einvoiceDeliveryChannelOf(provider);
   const units = await listUnitsWithProviders(o, input.organizationId);
@@ -404,7 +398,7 @@ export async function updateConnection(
     config: EInvoiceConnectionConfigInput;
   },
 ): Promise<ConnectionRow> {
-  const config = normalizeConfig(input.config);
+  const config = input.config;
   if (config.provider !== input.row.provider) {
     throw invalid(
       "einvoice_provider_mismatch",
@@ -584,17 +578,4 @@ export async function disconnect(
     o,
   );
   return updated;
-}
-
-export async function countOpenTransmissions(o: OrgDb, connectionId: string) {
-  const [row] = await o
-    .select({ value: count() })
-    .from(einvoiceTransmission)
-    .where(
-      and(
-        eq(einvoiceTransmission.connectionId, connectionId),
-        inArray(einvoiceTransmission.status, ["QUEUED", "SUBMITTED"]),
-      ),
-    );
-  return row?.value ?? 0;
 }

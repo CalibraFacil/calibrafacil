@@ -32,7 +32,7 @@ function tagName(inner: string): string {
   return inner.slice(0, end);
 }
 
-export function parseXmlTree(xml: string): Element | null {
+function parseXmlTree(xml: string): Element | null {
   const root: Element = { name: "#root", text: "", children: [] };
   const stack: Element[] = [root];
   let index = 0;

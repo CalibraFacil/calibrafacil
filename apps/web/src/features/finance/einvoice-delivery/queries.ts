@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import { calibraApi } from '@/utils/api'
+import { einvoiceDeliveryApi } from '@/utils/einvoice-delivery-api'
 
 export type DeliveryTarget =
   | { kind: 'document'; id: number }
@@ -20,10 +20,10 @@ export function deliveryQueryOptions(target: DeliveryTarget) {
     queryKey: einvoiceDeliveryKeys.target(target),
     queryFn: () =>
       target.kind === 'document'
-        ? calibraApi.einvoiceDelivery.getDocumentDelivery({
+        ? einvoiceDeliveryApi.getDocumentDelivery({
             params: { id: target.id },
           })
-        : calibraApi.einvoiceDelivery.getCreditNoteDelivery({
+        : einvoiceDeliveryApi.getCreditNoteDelivery({
             params: { id: target.id },
           }),
   })

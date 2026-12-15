@@ -2,10 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { unzipSync, strFromU8 } from "fflate";
-import {
-  einvoiceDeliveryEndpoints,
-  financeEndpoints,
-} from "@calibra-facil/contracts";
+import { financeEndpoints } from "@calibra-facil/contracts";
+import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts/einvoice-delivery";
 import { db } from "@calibra-facil/db";
 import {
   billingDocument,

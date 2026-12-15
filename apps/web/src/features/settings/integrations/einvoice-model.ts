@@ -4,7 +4,7 @@ import {
   type ConnectEInvoiceDeliveryInput,
   type EInvoiceConnectionConfigInput,
   type EInvoiceConnectionDto,
-} from '@calibra-facil/contracts'
+} from '@calibra-facil/contracts/einvoice-delivery'
 import {
   DATEV_DEFAULT_DEBTOR_ACCOUNT,
   DATEV_DEFAULT_REVENUE_ACCOUNTS,
@@ -177,9 +177,7 @@ function optional(value: string): string | null {
   return trimmed ? trimmed : null
 }
 
-export function configOfDraft(
-  draft: ConnectionDraft,
-): EInvoiceConnectionConfigInput {
+function configOfDraft(draft: ConnectionDraft): EInvoiceConnectionConfigInput {
   switch (draft.provider) {
     case 'billit':
       return { provider: 'billit', partyId: draft.partyId.trim() }

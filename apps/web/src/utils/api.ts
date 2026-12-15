@@ -30,7 +30,7 @@ export function getLocalApiBaseURL(): string {
   return getCloudApiBaseUrl()
 }
 
-function getCloudApiBaseUrl(): string {
+export function getCloudApiBaseUrl(): string {
   if (isDesktopRuntime()) {
     return import.meta.env.VITE_DESKTOP_AUTH_API_URL || getDefaultCloudApiUrl()
   }
@@ -74,7 +74,7 @@ export async function getDesktopLocalApiToken() {
   return (await localApiEndpointResolver.resolve()).token
 }
 
-const RESPONSE_VALIDATION =
+export const RESPONSE_VALIDATION =
   import.meta.env.PROD || import.meta.env.VITE_RESPONSE_VALIDATION === 'warn'
     ? 'warn'
     : 'strict'
@@ -102,7 +102,10 @@ const calibraClient = isDesktopRuntime()
 
 export const calibraApi = calibraClient
 
-async function desktopCloudFetch(input: RequestInfo | URL, init?: RequestInit) {
+export async function desktopCloudFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) {
   if (!isDesktopRuntime() || !window.calibraBridge?.authFetch) {
     return fetch(input, init)
   }

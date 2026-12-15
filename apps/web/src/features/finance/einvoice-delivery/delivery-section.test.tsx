@@ -26,8 +26,8 @@ const toasts = vi.hoisted(() => ({
 }))
 
 vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toasts }))
-vi.mock('@/utils/api', () => ({
-  calibraApi: { einvoiceDelivery: mocks },
+vi.mock('@/utils/einvoice-delivery-api', () => ({
+  einvoiceDeliveryApi: mocks,
 }))
 
 import { EInvoiceDeliverySection } from './delivery-section'

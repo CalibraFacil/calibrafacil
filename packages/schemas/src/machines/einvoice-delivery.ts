@@ -1,4 +1,4 @@
-import { EINVOICE_TRANSMISSION_STATUSES } from "@calibra-facil/shared/einvoice-delivery";
+import { EINVOICE_TRANSMISSION_STATUSES } from "@calibra-facil/shared/einvoice-transmission-statuses";
 import { defineStateMachine } from "../state-machine";
 
 export const EINVOICE_TRANSMISSION_MACHINE = defineStateMachine({

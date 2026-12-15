@@ -1,7 +1,7 @@
 import type {
   EInvoiceDocumentDeliveryDto,
   EInvoiceTransmissionDto,
-} from '@calibra-facil/contracts'
+} from '@calibra-facil/contracts/einvoice-delivery'
 
 export function transmissionFixture(
   overrides: Partial<EInvoiceTransmissionDto> = {},

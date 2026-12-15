@@ -226,7 +226,7 @@ export function fiscalYearStart(config: DatevConnectionConfig, from: string) {
   return `${startYear}${String(startMonth).padStart(2, "0")}01`;
 }
 
-export function datevHeader(input: DatevBatchInput): string {
+function datevHeader(input: DatevBatchInput): string {
   const fields: string[] = [
     '"EXTF"',
     "700",
@@ -263,14 +263,11 @@ export function datevHeader(input: DatevBatchInput): string {
   return fields.join(";");
 }
 
-export function datevAccount(
-  input: DatevConnectionConfig,
-  kind: DatevRevenueKind,
-) {
+function datevAccount(input: DatevConnectionConfig, kind: DatevRevenueKind) {
   return input.revenueAccounts[kind];
 }
 
-export function datevBookingRow(
+function datevBookingRow(
   config: DatevConnectionConfig,
   line: DatevBookingLine,
 ): string {

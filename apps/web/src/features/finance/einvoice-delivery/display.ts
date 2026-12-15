@@ -4,7 +4,7 @@ import type {
   EInvoiceChannelBlock,
   EInvoiceChannelOptionDto,
   EInvoiceTransmissionDto,
-} from '@calibra-facil/contracts'
+} from '@calibra-facil/contracts/einvoice-delivery'
 import {
   EINVOICE_PROBLEM_CODES,
   type EInvoiceProblem,

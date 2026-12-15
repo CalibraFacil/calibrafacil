@@ -18,11 +18,11 @@ import {
   type OutgoingDocument,
 } from "./types";
 
-export const LEXWARE_BASE_URL = "https://api.lexware.io";
+const LEXWARE_BASE_URL = "https://api.lexware.io";
 
 type Context = DeliveryContext<LexwareConnectionConfig>;
 
-export function readLexwareError(json: unknown): ProviderErrorReading {
+function readLexwareError(json: unknown): ProviderErrorReading {
   const [issue] = arrayField(json, "IssueList");
   if (issue) {
     const source = stringField(issue, "source");

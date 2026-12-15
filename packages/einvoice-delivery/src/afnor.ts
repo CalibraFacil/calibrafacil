@@ -30,7 +30,7 @@ import {
 type AfnorConfig = AfnorPaConnectionConfig | PennylaneConnectionConfig;
 type Context = DeliveryContext<AfnorConfig>;
 
-export function readAfnorError(json: unknown): ProviderErrorReading {
+function readAfnorError(json: unknown): ProviderErrorReading {
   return {
     providerCode: stringField(json, "errorCode"),
     message: stringField(json, "errorMessage") ?? stringField(json, "details"),
@@ -45,7 +45,7 @@ function baseUrlOf(config: AfnorConfig): string {
 
 type ClientCredentials = { clientId: string; clientSecret: string };
 
-export function parseClientCredentials(secret: string): ClientCredentials {
+function parseClientCredentials(secret: string): ClientCredentials {
   let parsed: unknown = null;
   try {
     parsed = JSON.parse(secret);
@@ -121,7 +121,7 @@ async function call(
   );
 }
 
-export function afnorFlowSyntax(
+function afnorFlowSyntax(
   document: Pick<OutgoingDocument, "syntax">,
 ): "UBL" | "CII" | "Factur-X" {
   if (document.syntax === "ubl") return "UBL";

@@ -5,9 +5,7 @@ export type ResponseCodeMeaning = {
   label: string;
 };
 
-export const PEPPOL_RESPONSE_CODES: Readonly<
-  Record<string, ResponseCodeMeaning>
-> = {
+const PEPPOL_RESPONSE_CODES: Readonly<Record<string, ResponseCodeMeaning>> = {
   AB: { status: "DELIVERED", label: "Message acknowledged" },
   IP: { status: "IN_REVIEW", label: "In process" },
   UQ: { status: "IN_REVIEW", label: "Under query" },
@@ -21,23 +19,22 @@ export function peppolResponse(code: string): ResponseCodeMeaning | null {
   return PEPPOL_RESPONSE_CODES[code.trim().toUpperCase()] ?? null;
 }
 
-export const FR_LIFECYCLE_CODES: Readonly<Record<string, ResponseCodeMeaning>> =
-  {
-    "200": { status: "DELIVERED", label: "Déposée" },
-    "201": { status: "DELIVERED", label: "Émise par la plateforme" },
-    "202": { status: "DELIVERED", label: "Reçue par la plateforme" },
-    "203": { status: "DELIVERED", label: "Mise à disposition" },
-    "204": { status: "IN_REVIEW", label: "Prise en charge" },
-    "205": { status: "ACCEPTED", label: "Approuvée" },
-    "206": { status: "ACCEPTED", label: "Approuvée partiellement" },
-    "207": { status: "IN_REVIEW", label: "En litige" },
-    "208": { status: "IN_REVIEW", label: "Suspendue" },
-    "209": { status: "IN_REVIEW", label: "Complétée" },
-    "210": { status: "REJECTED", label: "Refusée" },
-    "211": { status: "PAID", label: "Paiement transmis" },
-    "212": { status: "PAID", label: "Encaissée" },
-    "213": { status: "REJECTED", label: "Rejetée" },
-  };
+const FR_LIFECYCLE_CODES: Readonly<Record<string, ResponseCodeMeaning>> = {
+  "200": { status: "DELIVERED", label: "Déposée" },
+  "201": { status: "DELIVERED", label: "Émise par la plateforme" },
+  "202": { status: "DELIVERED", label: "Reçue par la plateforme" },
+  "203": { status: "DELIVERED", label: "Mise à disposition" },
+  "204": { status: "IN_REVIEW", label: "Prise en charge" },
+  "205": { status: "ACCEPTED", label: "Approuvée" },
+  "206": { status: "ACCEPTED", label: "Approuvée partiellement" },
+  "207": { status: "IN_REVIEW", label: "En litige" },
+  "208": { status: "IN_REVIEW", label: "Suspendue" },
+  "209": { status: "IN_REVIEW", label: "Complétée" },
+  "210": { status: "REJECTED", label: "Refusée" },
+  "211": { status: "PAID", label: "Paiement transmis" },
+  "212": { status: "PAID", label: "Encaissée" },
+  "213": { status: "REJECTED", label: "Rejetée" },
+};
 
 export function frLifecycle(code: string): ResponseCodeMeaning | null {
   return FR_LIFECYCLE_CODES[code.trim()] ?? null;
