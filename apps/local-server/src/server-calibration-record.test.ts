@@ -109,6 +109,7 @@ describe("local server: the calibration record on execute and submit", () => {
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
       error: "Local da calibração é obrigatório",
+      code: "invalid_request",
     });
     const job = await app.request("/api/jobs/123");
     await expect(job.json()).resolves.toMatchObject({ status: "IN_PROGRESS" });
@@ -124,12 +125,15 @@ describe("local server: the calibration record on execute and submit", () => {
     });
     expect(blank.status).toBe(400);
     await expect(blank.json()).resolves.toMatchObject({
-      issues: [
-        {
-          message: "Local da calibração é obrigatório",
-          path: ["calibrationLocation", "addressText"],
-        },
-      ],
+      code: "invalid_request",
+      details: {
+        issues: [
+          {
+            message: "Local da calibração é obrigatório",
+            path: "calibrationLocation.addressText",
+          },
+        ],
+      },
     });
 
     const noReason = await post(app, "submit", {
@@ -141,6 +145,7 @@ describe("local server: the calibration record on execute and submit", () => {
     expect(noReason.status).toBe(400);
     await expect(noReason.json()).resolves.toEqual({
       error: "Informe o motivo para não executar o bloco ensaio_b",
+      code: "invalid_request",
     });
     expect(listPendingOutboxEvents(database, 50)).toEqual([]);
     database.close();

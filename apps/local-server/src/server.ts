@@ -95,6 +95,7 @@ import { registerMarkRoutes } from "./marks";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 import { SYNC_CONFLICT_STATUS } from "@calibra-facil/schemas/sync-status";
+import { errorBody, invalidBody } from "./error-body";
 
 export type LocalServerInstance = {
   app: ReturnType<typeof createLocalServer>;
@@ -203,7 +204,10 @@ export function createLocalServerRuntime(
       bearerToken !== config.bootstrapToken &&
       localToken !== config.bootstrapToken
     ) {
-      return c.json({ error: "Unauthorized local API request" }, 401);
+      return c.json(
+        errorBody("unauthenticated", "Unauthorized local API request"),
+        401,
+      );
     }
 
     await next();
@@ -319,13 +323,19 @@ export function createLocalServerRuntime(
       );
     } catch (error) {
       if (error instanceof SyncConflictReasonRequiredError) {
-        return c.json({ error: error.message, code: "REASON_REQUIRED" }, 422);
+        return c.json(
+          errorBody("sync_conflict_reason_required", error.message),
+          422,
+        );
       }
       throw error;
     }
 
     if (!conflict) {
-      return c.json({ error: "Conflito de sincronizacao nao encontrado" }, 404);
+      return c.json(
+        errorBody("not_found", "Conflito de sincronizacao nao encontrado"),
+        404,
+      );
     }
 
     if (conflict.status === "resolved") nudgeScheduler("local-mutation");
@@ -375,7 +385,10 @@ export function createLocalServerRuntime(
     });
 
     if (!discarded) {
-      return c.json({ error: "Evento recusado nao encontrado" }, 404);
+      return c.json(
+        errorBody("not_found", "Evento recusado nao encontrado"),
+        404,
+      );
     }
 
     return c.json({
@@ -388,7 +401,10 @@ export function createLocalServerRuntime(
     const eventId = c.req.param("eventId");
 
     if (!requeueDeadOutboxEvent(database, eventId)) {
-      return c.json({ error: "Evento recusado nao encontrado" }, 404);
+      return c.json(
+        errorBody("not_found", "Evento recusado nao encontrado"),
+        404,
+      );
     }
 
     nudgeScheduler("local-mutation");
@@ -426,7 +442,7 @@ export function createLocalServerRuntime(
   app.get("/api/methods/:id", (c) => {
     const method = getLocalMethodDetail(database, c.req.param("id"));
     if (!method) {
-      return c.json({ error: "Metodo nao encontrado" }, 404);
+      return c.json(errorBody("not_found", "Metodo nao encontrado"), 404);
     }
 
     return c.json(method);
@@ -435,7 +451,7 @@ export function createLocalServerRuntime(
   app.get("/api/jobs/:id", (c) => {
     const job = getLocalJobDetail(database, c.req.param("id"));
     if (!job) {
-      return c.json({ error: "Job nao encontrado" }, 404);
+      return c.json(errorBody("not_found", "Job nao encontrado"), 404);
     }
 
     return c.json(job);
@@ -473,7 +489,10 @@ export function createLocalServerRuntime(
     const customer = getLocalCustomerDetail(database, c.req.param("id"));
 
     if (!customer) {
-      return c.json({ error: "Cliente local nao encontrado" }, 404);
+      return c.json(
+        errorBody("not_found", "Cliente local nao encontrado"),
+        404,
+      );
     }
 
     return c.json(customer);
@@ -494,10 +513,7 @@ export function createLocalServerRuntime(
     const parsed = CreateServiceOrderSchema.safeParse(await c.req.json());
     if (!parsed.success) {
       return c.json(
-        {
-          error: "Dados invalidos para OS local",
-          issues: parsed.error.issues,
-        },
+        invalidBody("Dados invalidos para OS local", parsed.error.issues),
         400,
       );
     }
@@ -520,7 +536,10 @@ export function createLocalServerRuntime(
       c.req.param("id"),
     );
     if (!serviceOrder) {
-      return c.json({ error: "Ordem de servico nao encontrada" }, 404);
+      return c.json(
+        errorBody("not_found", "Ordem de servico nao encontrada"),
+        404,
+      );
     }
 
     return c.json({ data: serviceOrder });
@@ -544,7 +563,7 @@ export function createLocalServerRuntime(
   app.get("/api/standards/:id", (c) => {
     const standard = getLocalStandardDetail(database, c.req.param("id"));
     if (!standard) {
-      return c.json({ error: "Padrao nao encontrado" }, 404);
+      return c.json(errorBody("not_found", "Padrao nao encontrado"), 404);
     }
 
     return c.json(standard);
@@ -618,7 +637,7 @@ export function createLocalServerRuntime(
     const asset = getLocalAssetDetail(database, c.req.param("id"));
 
     if (!asset) {
-      return c.json({ error: "Ativo local nao encontrado" }, 404);
+      return c.json(errorBody("not_found", "Ativo local nao encontrado"), 404);
     }
 
     return c.json(asset);
@@ -648,7 +667,10 @@ export function createLocalServerRuntime(
 
     if (!entityType || !entityId || !file) {
       return c.json(
-        { error: "Tipo, entidade e arquivo sao obrigatorios" },
+        errorBody(
+          "invalid_request",
+          "Tipo, entidade e arquivo sao obrigatorios",
+        ),
         400,
       );
     }
@@ -691,7 +713,7 @@ export function createLocalServerRuntime(
   app.get("/api/attachments/:id", async (c) => {
     const attachment = getLocalAttachment(database, c.req.param("id"));
     if (!attachment) {
-      return c.json({ error: "Anexo local nao encontrado" }, 404);
+      return c.json(errorBody("not_found", "Anexo local nao encontrado"), 404);
     }
 
     const absolutePath = resolveLocalStoragePath(

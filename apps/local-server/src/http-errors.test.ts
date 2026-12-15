@@ -28,6 +28,7 @@ describe("handleLocalServerError", () => {
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
       error: "Tag ja esta em uso",
+      code: "invalid_request",
     });
   });
 
@@ -46,7 +47,8 @@ describe("handleLocalServerError", () => {
     expect(withDiagnostics.status).toBe(422);
     await expect(withDiagnostics.json()).resolves.toEqual({
       error: "Execucao falhou",
-      diagnostics: [{ severity: "error" }],
+      code: "unprocessable",
+      details: { diagnostics: [{ severity: "error" }] },
     });
 
     const plain = await appThatThrows(
@@ -57,6 +59,7 @@ describe("handleLocalServerError", () => {
     expect(plain.status).toBe(422);
     await expect(plain.json()).resolves.toEqual({
       error: "Padrao Massa A esta com certificado vencido",
+      code: "unprocessable",
     });
   });
 
