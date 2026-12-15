@@ -58,6 +58,18 @@ describe("TSPL renderer", () => {
     expect(out.match(/^PRINT 1$/gm)).toHaveLength(1);
   });
 
+  it("prints the accreditation line only when given one", () => {
+    const out = renderLabel(
+      { ...input, accreditationText: "UKAS 0123" },
+      options203,
+    );
+    expect(out).toContain("TEXT 12,164,");
+    expect(out).toContain('"UKAS 0123"');
+    expect(renderLabel({ ...input, accreditationText: "" }, options203)).toBe(
+      renderLabel(input, options203),
+    );
+  });
+
   it("renders a bordered test label", () => {
     const out = renderTestLabel(options203);
     expect(out).toContain("BOX 2,2,398,238,2");

@@ -59,6 +59,17 @@ export const zplRenderer: LabelRenderer = {
         fontWidth: at(22),
         text: `DATA: ${formatLabelDate(input.calibrationDate)}`,
       }),
+      ...(input.accreditationText
+        ? [
+            textField({
+              x: at(12),
+              y: at(164),
+              fontHeight: at(18),
+              fontWidth: at(18),
+              text: input.accreditationText,
+            }),
+          ]
+        : []),
       textField({
         x: at(12),
         y: at(200),

@@ -51,6 +51,9 @@ export const tsplRenderer: LabelRenderer = {
         at(22),
         `DATA: ${formatLabelDate(input.calibrationDate)}`,
       ),
+      ...(input.accreditationText
+        ? [tsplText(at(12), at(164), at(18), input.accreditationText)]
+        : []),
       tsplText(at(12), at(200), at(18), input.certNumber),
       `QRCODE ${at(236)},${at(44)},M,${cellWidth},A,0,"${escapeTsplText(input.verifyUrl)}"`,
       "PRINT 1",
