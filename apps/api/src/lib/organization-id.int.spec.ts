@@ -461,12 +461,17 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   },
   einvoice_transmission: {
     payload_sha256: `'${"0".repeat(64)}'`,
+    channel: "'cfdi'",
   },
 };
 
 const ONE_PARENT_OF: Record<string, readonly string[]> = {
   mark_entry: ["service_order_id", "calibration_job_id"],
-  einvoice_transmission: ["billing_document_id", "credit_note_id"],
+  einvoice_transmission: [
+    "billing_document_id",
+    "credit_note_id",
+    "payment_receipt_id",
+  ],
 };
 
 const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {
