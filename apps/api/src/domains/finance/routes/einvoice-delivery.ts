@@ -1,4 +1,4 @@
-import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts";
+import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts/einvoice-delivery";
 import { einvoiceConnection } from "@calibra-facil/db/schema";
 import {
   isDeliveryError,

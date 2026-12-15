@@ -25,7 +25,7 @@ function parseJson(text: string): unknown {
   }
 }
 
-export function codeForStatus(status: number): EInvoiceDeliveryErrorCode {
+function codeForStatus(status: number): EInvoiceDeliveryErrorCode {
   if (status === 401 || status === 403) return "credentials_rejected";
   if (status === 404) return "not_found";
   if (status === 429) return "rate_limited";

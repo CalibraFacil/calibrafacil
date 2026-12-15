@@ -19,7 +19,7 @@ import {
   type RemoteStatus,
 } from "./types";
 
-export const STORECOVE_BASE_URL = "https://api.storecove.com/api/v2";
+const STORECOVE_BASE_URL = "https://api.storecove.com/api/v2";
 
 const STORECOVE_SCHEMES: Readonly<Record<string, string>> = {
   "0002": "FR:SIRENE",
@@ -53,7 +53,7 @@ export function storecoveScheme(icd: string): string | null {
 
 type Context = DeliveryContext<StorecoveConnectionConfig>;
 
-export function readStorecoveError(json: unknown): ProviderErrorReading {
+function readStorecoveError(json: unknown): ProviderErrorReading {
   const entries = Array.isArray(json) ? json : arrayField(json, "errors");
   const [first] = entries;
   if (first) {

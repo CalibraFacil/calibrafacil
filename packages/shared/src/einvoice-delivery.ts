@@ -21,7 +21,10 @@ export const EINVOICE_DELIVERY_CHANNELS = [
 export type EInvoiceDeliveryChannel =
   (typeof EINVOICE_DELIVERY_CHANNELS)[number];
 
-export const EINVOICE_DELIVERY_ENVIRONMENTS = ["sandbox", "production"] as const;
+export const EINVOICE_DELIVERY_ENVIRONMENTS = [
+  "sandbox",
+  "production",
+] as const;
 export type EInvoiceDeliveryEnvironment =
   (typeof EINVOICE_DELIVERY_ENVIRONMENTS)[number];
 
@@ -158,18 +161,12 @@ export function einvoiceDeliveryProviderName(
   return EINVOICE_DELIVERY_PROVIDER_SPECS[provider].name;
 }
 
-export const EINVOICE_TRANSMISSION_STATUSES = [
-  "QUEUED",
-  "SUBMITTED",
-  "DELIVERED",
-  "IN_REVIEW",
-  "ACCEPTED",
-  "REJECTED",
-  "PAID",
-  "FAILED",
-] as const;
-export type EInvoiceTransmissionStatus =
-  (typeof EINVOICE_TRANSMISSION_STATUSES)[number];
+import {
+  EINVOICE_TRANSMISSION_STATUSES,
+  type EInvoiceTransmissionStatus,
+} from "./einvoice-transmission-statuses";
+
+export { EINVOICE_TRANSMISSION_STATUSES, type EInvoiceTransmissionStatus };
 
 export const EINVOICE_TRANSMISSION_STATUS = defineStatusVocabulary(
   EINVOICE_TRANSMISSION_STATUSES,
@@ -293,7 +290,9 @@ export function isRetryableEInvoiceDeliveryError(
   code: EInvoiceDeliveryErrorCode,
 ): boolean {
   return (
-    code === "provider_unavailable" || code === "rate_limited" || code === "network"
+    code === "provider_unavailable" ||
+    code === "rate_limited" ||
+    code === "network"
   );
 }
 
@@ -398,11 +397,12 @@ export const DATEV_DEFAULT_REVENUE_ACCOUNTS: Readonly<
   },
 };
 
-export const DATEV_DEFAULT_DEBTOR_ACCOUNT: Readonly<Record<DatevChart, string>> =
-  {
-    SKR03: "10000",
-    SKR04: "10000",
-  };
+export const DATEV_DEFAULT_DEBTOR_ACCOUNT: Readonly<
+  Record<DatevChart, string>
+> = {
+  SKR03: "10000",
+  SKR04: "10000",
+};
 
 export const PENNYLANE_FLOW_BASE_URL =
   "https://app.pennylane.com/api/external/flow/v1";

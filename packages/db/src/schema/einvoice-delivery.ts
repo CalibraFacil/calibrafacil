@@ -179,7 +179,10 @@ export const einvoiceTransmission = pgTable(
     ),
     foreignKey({
       columns: [table.connectionId, table.organizationId],
-      foreignColumns: [einvoiceConnection.id, einvoiceConnection.organizationId],
+      foreignColumns: [
+        einvoiceConnection.id,
+        einvoiceConnection.organizationId,
+      ],
       name: "einvoice_transmission_connection_id_tenant_fk",
     }).onDelete("restrict"),
     foreignKey({

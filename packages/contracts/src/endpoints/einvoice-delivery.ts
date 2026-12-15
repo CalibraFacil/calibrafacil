@@ -22,6 +22,12 @@ const uuidLike = z
   .string()
   .trim()
   .regex(/^[0-9a-fA-F-]{8,64}$/);
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .regex(/^https:\/\/[^\s/?#]+(\/[^\s]*)?$/);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const accountNumber = z
   .string()
   .trim()
@@ -47,7 +53,7 @@ const pennylaneConfigSchema = z.object({
 const afnorConfigSchema = z.object({
   provider: z.literal("afnor_pa"),
   platformName: z.string().trim().min(2).max(120),
-  baseUrl: z.url({ protocol: /^https$/ }).max(500),
+  baseUrl: httpsUrl,
   tokenUrl: z
     .url({ protocol: /^https$/ })
     .max(500)
@@ -244,8 +250,8 @@ export const SendEInvoiceSchema = z.object({
 });
 
 export const DatevExportQuerySchema = z.object({
-  from: z.iso.date(),
-  to: z.iso.date(),
+  from: isoDate,
+  to: isoDate,
 });
 
 export const lexwareCategorySchema = z.object({

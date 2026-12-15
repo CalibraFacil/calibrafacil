@@ -26,7 +26,7 @@ import { loadEInvoiceSource } from "../einvoice-source";
 
 const MAX_DOCUMENTS = 5000;
 
-export function fiscalYearOf(
+function fiscalYearOf(
   config: Pick<DatevConnectionConfig, "fiscalYearStartMonth">,
   date: string,
 ): number {
@@ -46,7 +46,7 @@ function attachmentFormat(country: string | null): EInvoiceFormat {
   return country === "DE" ? "xrechnung-ubl" : "en16931-ubl";
 }
 
-export function datevLines(
+function datevLines(
   source: EInvoiceSource,
   invoice: EInvoice,
   kind: "invoice" | "credit_note",

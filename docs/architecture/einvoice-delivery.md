@@ -34,6 +34,11 @@ document over; it never becomes an access point or an approved platform itself.
   open ones and reads the French lifecycle flows. The public webhook
   (`POST /api/einvoice-delivery/webhooks/:publicId/:token`) only triggers a poll, except a
   Storecove payload with a response code, which is applied directly once the token matches.
+- **Client** — the endpoint group is `@calibra-facil/contracts/einvoice-delivery` and its client
+  `@calibra-facil/client-runtime/einvoice-delivery`, created in
+  `apps/web/src/utils/einvoice-delivery-api.ts`; only the lazy feature chunks import it, so the lab
+  app's first load does not carry it (the group is not in `ENDPOINT_GROUPS`; the API's route test
+  lists it explicitly). The transmission machine is `@calibra-facil/schemas/machines/einvoice-delivery`.
 - **Web** — Settings → Integrações, "Fatura eletrônica e contabilidade" (lazy chunk), and the
   "Envio eletrônico" section on the billing document and credit note pages.
 

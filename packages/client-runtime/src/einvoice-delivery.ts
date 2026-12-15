@@ -1,16 +1,16 @@
-import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts";
+import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts/einvoice-delivery";
 
-import type { CreateCloudApiClientOptions } from "../transport/cloud";
-import { createCloudHeaders } from "../transport/cloud";
+import type { CreateCloudApiClientOptions } from "./transport/cloud";
+import { createCloudHeaders } from "./transport/cloud";
 import {
+  createCloudEndpointTransport,
   endpointClient,
   type EndpointClient,
-  type EndpointTransport,
-} from "../transport/endpoint-client";
-import { CalibraApiError, networkSafeFetch } from "../transport/errors";
-import { readApiError } from "../transport/response";
+} from "./transport/endpoint-client";
+import { CalibraApiError, networkSafeFetch } from "./transport/errors";
+import { readApiError } from "./transport/response";
 
-export type DatevExportDownload = { blob: Blob; fileName: string };
+type DatevExportDownload = { blob: Blob; fileName: string };
 
 export type EInvoiceDeliveryApi = Omit<
   EndpointClient<typeof einvoiceDeliveryEndpoints>,
@@ -27,11 +27,14 @@ function fileNameFrom(response: Response, fallback: string): string {
   return /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallback;
 }
 
-export function createEInvoiceDeliveryApi(
-  transport: EndpointTransport,
+export function createEInvoiceDeliveryClient(
   options: CreateCloudApiClientOptions,
 ): EInvoiceDeliveryApi {
-  const client = endpointClient(einvoiceDeliveryEndpoints, transport, options);
+  const client = endpointClient(
+    einvoiceDeliveryEndpoints,
+    createCloudEndpointTransport(options),
+    options,
+  );
   return {
     ...client,
     async getDatevExport(connectionId, range) {

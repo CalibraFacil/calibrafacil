@@ -18,7 +18,7 @@ import {
   type RemoteStatus,
 } from "./types";
 
-export const BILLIT_BASE_URLS = {
+const BILLIT_BASE_URLS = {
   sandbox: "https://api.sandbox.billit.be",
   production: "https://api.billit.be",
 } as const;
@@ -34,7 +34,7 @@ function errorEntries(json: unknown): unknown[] {
   return isRecord(json) ? [json] : [];
 }
 
-export function readBillitError(json: unknown): ProviderErrorReading {
+function readBillitError(json: unknown): ProviderErrorReading {
   const [first] = errorEntries(json);
   return {
     providerCode: stringField(first, "Code") ?? stringField(first, "code"),
@@ -88,7 +88,7 @@ async function call(
   }
 }
 
-export function billitReference(json: unknown, text: string): string | null {
+function billitReference(json: unknown, text: string): string | null {
   if (typeof json === "number" && Number.isFinite(json)) return String(json);
   for (const key of ["OrderID", "InboxItemID", "MessageID", "ID", "Id"]) {
     const value = stringField(json, key);

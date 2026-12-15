@@ -5,7 +5,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./einvoice-delivery": "./src/einvoice-delivery.ts"
   },
   "scripts": {
     "build": "node ../../scripts/typecheck.mjs --noEmit",

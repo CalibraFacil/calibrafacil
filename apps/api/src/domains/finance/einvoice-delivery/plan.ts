@@ -1,7 +1,7 @@
 import type {
   EInvoiceChannelBlock,
   EInvoiceChannelOptionDto,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/einvoice-delivery";
 import {
   EMAIL_ENDPOINT_SCHEME,
   buildEInvoice,
@@ -218,7 +218,7 @@ function lexwareCategory(
     : config.categories.export;
 }
 
-export function lexwareVoucher(
+function lexwareVoucher(
   subject: Pick<
     DeliverySubject,
     "source" | "dueDate" | "customerName" | "number"

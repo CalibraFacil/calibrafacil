@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   EInvoiceDocumentDeliveryDto,
   EInvoiceTransmissionDto,
-} from "@calibra-facil/contracts";
+} from "@calibra-facil/contracts/einvoice-delivery";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   einvoiceConnection,
@@ -20,10 +20,8 @@ import {
   type OutgoingDocument,
   type RemoteStatus,
 } from "@calibra-facil/einvoice-delivery";
-import {
-  EINVOICE_TRANSMISSION_MACHINE,
-  INTEGRATION_MACHINE,
-} from "@calibra-facil/schemas/machines";
+import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
+import { EINVOICE_TRANSMISSION_MACHINE } from "@calibra-facil/schemas/machines/einvoice-delivery";
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
 import {
   EINVOICE_DELIVERY_MAX_ATTEMPTS,
@@ -66,7 +64,7 @@ const PAYMENT_POLL_MS = 24 * 60 * 60_000;
 const STOP_POLLING_AFTER_MS = 90 * 24 * 60 * 60_000;
 const LEASE_MS = 10 * 60_000;
 
-export const LEXWARE_ENVELOPE_FORMAT = "lexware-voucher";
+const LEXWARE_ENVELOPE_FORMAT = "lexware-voucher";
 
 function iso(value: Date | null): string | null {
   return value ? value.toISOString() : null;
@@ -452,7 +450,7 @@ function syntaxOf(format: string): OutgoingDocument["syntax"] {
   return "ubl";
 }
 
-export function outgoingDocument(row: TransmissionRow): OutgoingDocument {
+function outgoingDocument(row: TransmissionRow): OutgoingDocument {
   const base = {
     kind: kindOf(row),
     number: row.documentNumber,
