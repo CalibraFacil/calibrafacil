@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { customer, organization } from "@calibra-facil/db/schema";
+import {
+  customer,
+  organization,
+  serviceOrderIntakeDocument,
+} from "@calibra-facil/db/schema";
 import type { Env } from "@calibra-facil/jobs-core";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
@@ -489,5 +493,53 @@ describe("service-order documents in the customer's or the laboratory's language
     expect(htmlBodies[0]).toContain('<html lang="de">');
     expect(htmlBodies[0]).toContain("Kunde");
     expect(htmlBodies[0]).not.toContain("Cliente");
+  });
+
+  it("stores a re-issued intake document under its own version, leaving the first PDF as issued", async () => {
+    const { env, putKeys } = makeRecordingEnv();
+    installFetchRecorder();
+    const org = await seedOrg({ orgId: "org-1", userId: "user-org-1" });
+    const so = await seedServiceOrder({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      userId: org.userId,
+      serviceOrderNumber: "OS-2026-0103",
+      customerName: "Cliente Reemissão",
+      assetName: "Balança",
+    });
+    const first = await seedIntakeDocument({
+      serviceOrderId: so.serviceOrderId,
+      serviceOrderNumber: so.serviceOrderNumber,
+    });
+    const [second] = await db
+      .insert(serviceOrderIntakeDocument)
+      .values({
+        organizationId: org.orgId,
+        serviceOrderId: so.serviceOrderId,
+        documentNumber: `${so.serviceOrderNumber}/REC`,
+        version: 2,
+        type: "combined",
+      })
+      .returning();
+    if (!second) throw new Error("second intake document was not seeded");
+
+    for (const documentId of [first.documentId, second.id]) {
+      await processBackgroundJob(env, {
+        type: "SERVICE_ORDER_INTAKE_DOCUMENT",
+        serviceOrderId: so.serviceOrderId,
+        documentId,
+        userId: org.userId,
+      });
+    }
+
+    expect(putKeys).toHaveLength(2);
+    expect(putKeys[0]).toMatch(/intake-v1\.pdf$/);
+    expect(putKeys[1]).toMatch(/intake-v2\.pdf$/);
+    expect(asString((await intakeDocRow(first.documentId)).pdf_r2_key)).toBe(
+      putKeys[0],
+    );
+    expect(asString((await intakeDocRow(second.id)).pdf_r2_key)).toBe(
+      putKeys[1],
+    );
   });
 });
