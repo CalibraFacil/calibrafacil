@@ -276,6 +276,11 @@ export const API_ERROR_CODES = [
   "lab_setup_token_invalid",
   "lab_setup_delivery_failed",
   "signing_not_configured",
+  "signing_profile_not_allowed",
+  "signing_profile_without_certificate",
+  "signing_profile_without_signature",
+  "signature_required_in_unit",
+  "invalid_tsa_url",
 
   "portal_customer_not_linked",
   "certificate_payment_pending",

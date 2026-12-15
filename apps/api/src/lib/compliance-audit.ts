@@ -8,6 +8,7 @@ type ComplianceAuditAction =
   | "signing_credential.rewrapped"
   | "signing_policy.unsigned_issuance_changed"
   | "signing_policy.require_signature_changed"
+  | "signing_policy.profile_changed"
   | "accreditation.profile_changed"
   | "accreditation.list_changed";
 
