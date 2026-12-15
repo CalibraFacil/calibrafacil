@@ -14,6 +14,7 @@ import {
   portalInvitation,
   portalUser,
   serviceOrder,
+  user,
 } from "@calibra-facil/db/schema";
 import type {
   DataSubject,
@@ -33,6 +34,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  like,
   ne,
   or,
 } from "drizzle-orm";
@@ -482,6 +484,15 @@ export async function executeErasure(
     .where(eq(portalInvitation.email, subject.user.email.toLowerCase()));
   if (plan.erase.some((item) => item.record === "portal_account")) {
     await ctx.o.delete(portalUser).where(eq(portalUser.id, subject.user.id));
+    await ctx.o
+      .update(user)
+      .set({ name: "Portal", image: null })
+      .where(
+        and(
+          eq(user.id, subject.user.id),
+          like(user.email, "%@portal-actor.invalid"),
+        ),
+      );
   }
   return { erased: plan.erase };
 }

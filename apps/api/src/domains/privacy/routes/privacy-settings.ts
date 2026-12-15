@@ -8,6 +8,7 @@ import {
 import { sweepOrganizationInTransaction } from "@calibra-facil/jobs-core/retention-sweep";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import {
+  canSweepAlter,
   checkRetentionOverride,
   getPrivacyProfile,
   marketingDecision,
@@ -168,11 +169,13 @@ mount(
           `O prazo mínimo para este tipo de registro é de ${check.minimumYears} anos.`,
         );
       }
+      const sweepEnabled =
+        body.sweepEnabled && canSweepAlter(params.recordClass);
       const values = {
         organizationId: ctx.org,
         recordClass: params.recordClass,
         years: body.years,
-        sweepEnabled: body.sweepEnabled,
+        sweepEnabled,
         updatedByUserId: ctx.actor.userId,
       };
       await ctx.o
@@ -182,7 +185,7 @@ mount(
           target: [retentionPolicy.organizationId, retentionPolicy.recordClass],
           set: {
             years: body.years,
-            sweepEnabled: body.sweepEnabled,
+            sweepEnabled,
             updatedByUserId: ctx.actor.userId,
             updatedAt: new Date(),
           },
@@ -198,7 +201,7 @@ mount(
           details: {
             recordClass: params.recordClass,
             years: body.years,
-            sweepEnabled: body.sweepEnabled,
+            sweepEnabled,
           },
         },
         ctx.o,
