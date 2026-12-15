@@ -1,0 +1,113 @@
+---
+title: "Repair and sealing marks"
+description: "Receive cards and packs, hand them out to technicians, record the marks removed and applied on each service, report what was found broken and file the report to the authority."
+---
+
+A Brazilian permissionária works with two kinds of official mark: the **repair mark**, one per
+service, and the **sealing marks**, one per sealing point the service opened. Both are numbered,
+and every number needs a known fate. The page **Laboratory → Repair and sealing marks** keeps it:
+what arrived, what each technician holds, what was applied on which instrument and what is still
+to be filed in the authority's system.
+
+Outside Brazil the page takes the country's name (holograms and seals in Mexico; seals and stickers
+in Canada and the United States) and shows the mark types of the laboratory's authorisation.
+
+**Who uses it.** The manager receives, hands out, collects and files the report. The technician
+sees what they hold and records the marks on the service. Only a manager marks a service as
+**filed**.
+
+## To do
+
+The page opens on what needs you: services whose report is overdue or due soon, marks found broken
+to report to the authority, spoiled marks to send, and the series that were in the authorisation's
+free-text field and have not been checked yet. Then come the stock of each mark type, with an
+estimate of how long it lasts, and what each technician holds.
+
+![To do: one overdue report, three due soon, a broken mark to report, a spoiled one and two series to check; then the stock and the technicians](./marcas-pendencias.en.webp)
+
+Series that were in the authorisation's text field **never become stock on their own**. Use
+**Check and receive** on each: the receive form opens with the series beside it, and receiving
+takes the line off the list.
+
+## Receive marks
+
+In **Receive marks**, choose the mark type and enter the first number, the last one and the
+quantity. The form shows how many numbers the range holds and checks the check digit of both ends:
+a number with a wrong digit is refused, and so is a range that does not hold the quantity.
+
+The origin is preselected by mark type: the **repair mark** comes from the authority against a
+GRU; the **sealing marks** come from an approved supplier, with the numbering request and the
+invoice. If a lot came another way, change the origin for that lot only, or tick **Always use this
+origin for this mark type**. The same choice is in **Settings → Legal metrology**, under **How the
+shop obtains each mark**.
+
+![Receiving a card of repair marks: the range with its check digits verified and the GRU and pick-up fields](./marcas-receber.en.webp)
+
+## The card and the pack
+
+Each number is a cell with its situation: available, with the technician, applied, removed, found
+broken, spoiled, lost, stolen, returned or cancelled. Click one number and Shift-click another to
+select the range between them, or use **Next 10 available**.
+
+- **Hand out** gives the selection to a technician. A mark can only be applied after it is handed
+  out; in a one-person shop, **Hand out to me** does it in one click.
+- **Collect** takes back what a technician held.
+- **Spoil**, **Record loss**, **Record theft**, **Return to the authority** and **Cancel
+  numbering** close the numbers with the reason, the date and, where it applies, the police
+  report. A declaration with the numbers is ready to print.
+
+![A card of 70 repair marks with ten available ones selected, the count per situation and where the card came from](./marcas-cartela.en.webp)
+
+The card's history shows who received, handed out and spoiled each number.
+
+## On the service
+
+On the service order of an instrument under legal metrology, the section **Repair and sealing
+marks** sits below the stages. On a verification calibration job (Mexico, Canada, France, Spain)
+the same section appears on the job, with the verification mark in place of the repair mark.
+
+- **Repair mark**: the field suggests the lowest number you hold and checks the digit. If the
+  service could not be performed, tick the option: the control number goes on the instrument and
+  the mark on the shop's copy.
+- **Sealing marks**: one row per sealing point of the model. On the left, the mark **removed**
+  (its type, its number or why it is missing, and how it was found); on the right, the mark
+  **applied**. When the removed number is one of the shop's own marks, it becomes **Removed**; if
+  it was broken or absent, **Found broken**.
+- **No sealing mark was removed** is the declaration for a service that opened nothing.
+
+Sealing points come from the model's sealing plan when the catalog has it; the shop confirms them
+once per model and they apply to the next services. Without a plan, use **Another point**.
+
+![The marks section of a service order: the suggested repair mark, two sealing points of the model and the mark found broken, with the notice to the authority](./marcas-ordem-de-servico.en.webp)
+
+A mark found broken, illegible or absent, or with a sign of irregularity, prepares the notice to
+the authority: the text, with the number and the service, waits in **To do**, and the manager
+records when and how it was sent. Nothing is sent by the product.
+
+Offline, in the desktop app, the technician records the marks of the service assigned to them
+with what they held the last time they opened the service. On sync, if a number was no longer in
+their hands, the entry is kept and a conflict appears for the manager.
+
+## Delivery
+
+Delivery is never blocked. If the applied repair mark is missing, or the removed marks (or the
+declaration that none was removed), the confirmation warns and says when the report is due; the
+delivery is recorded with the warning.
+
+![The delivery confirmation listing what is missing and the report's due date](./marcas-entrega.en.webp)
+
+## Report to the authority
+
+Each service that used or removed marks joins the queue with the country's deadline (in Brazil,
+the 15th of the next month for scales and 20 days for other instruments). The screen shows one
+service at a time, with the fields in the order of the authority's system and a copy button on each
+value; next to each mark is the word the authority's system uses (Afixado, Rompido).
+
+- **Filed, go to the next** records who filed it and when, with an optional reference.
+- **The authority's system is down** keeps a record of the outage and leaves the service to file.
+- **Export spreadsheet** produces a period, with the services and, separately, the closed marks.
+
+![The report: the queue by deadline and the overdue service with its fields in the authority's order](./marcas-prestacao-de-contas.en.webp)
+
+While a service is not filed, a mark applied by mistake can be undone on the service itself; after
+filing, a manager has to reopen it.
