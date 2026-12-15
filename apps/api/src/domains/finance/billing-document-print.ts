@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
 import type { getDocumentById } from "./billing-document-access";
 import { loadDocumentTaxContext, printedIdentifiers } from "./billing-taxes";
+import { loadClearancePrint } from "./einvoice-delivery/clearance-print";
 
 export type BillingDocumentRecord = NonNullable<
   Awaited<ReturnType<typeof getDocumentById>>
@@ -83,6 +84,9 @@ export async function billingDocumentPrintInput(
     taxCurrencyTaxCents: document.taxCurrencyTaxCents,
     legalMentions: mentions,
     notes: document.notes,
+    clearance: await loadClearancePrint(o, organizationId, {
+      billingDocumentId: document.id,
+    }),
     paper: resolvePaperSize({
       paperSize: lab?.paperSize,
       country: lab?.country,

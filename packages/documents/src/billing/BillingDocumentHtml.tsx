@@ -38,8 +38,18 @@ export type CreditedDocumentReference = {
   reason: string;
 };
 
+export type ClearancePrint = {
+  title: string;
+  legend: string;
+  rows: Array<{ label: string; value: string; long?: boolean }>;
+  verificationUrl: string | null;
+  qrLabel: string | null;
+  qrCodeDataUrl?: string | null;
+};
+
 export type BillingDocumentPrintInput = {
   kind?: "invoice" | "credit_note";
+  clearance?: ClearancePrint | null;
   credited?: CreditedDocumentReference | null;
   printedIdentifiers: {
     seller: PrintedIdentifier[];
@@ -240,10 +250,52 @@ const styles = `
   .notice { margin-top: 4mm; font-size: 8pt; color: #555; }
 `;
 
-function stylesFor(paper: PaperSize | null | undefined): string {
-  return paper === "Letter"
-    ? styles.replace("size: A4;", "size: letter;")
-    : styles;
+function ClearanceBlock({ clearance }: { clearance: ClearancePrint }) {
+  return (
+    <div className="clearance">
+      {clearance.qrCodeDataUrl ? (
+        <div className="qr">
+          <img src={clearance.qrCodeDataUrl} alt="" />
+          {clearance.qrLabel ? <div>{clearance.qrLabel}</div> : null}
+        </div>
+      ) : null}
+      <div className="data">
+        <div className="label">{clearance.title}</div>
+        <table>
+          <tbody>
+            {clearance.rows.map((row) => (
+              <tr key={row.label}>
+                <td className="key">{row.label}</td>
+                <td className={row.long ? "long" : undefined}>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="legend">{clearance.legend}</div>
+      </div>
+    </div>
+  );
+}
+
+const clearanceStyles = `
+  .clearance { margin-top: 6mm; border: 1px solid #bbb; padding: 3mm; display: flex; gap: 4mm; break-inside: avoid; }
+  .clearance .qr { flex: none; width: 32mm; text-align: center; font-size: 7pt; word-break: break-all; }
+  .clearance .qr img { width: 32mm; height: 32mm; display: block; }
+  .clearance .data { flex: 1; min-width: 0; font-size: 7.5pt; }
+  .clearance .data table { border-collapse: collapse; width: 100%; }
+  .clearance .data td { padding: 0.3mm 1mm 0.3mm 0; vertical-align: top; }
+  .clearance .data td.key { color: #555; white-space: nowrap; width: 1%; }
+  .clearance .long { font-family: "Courier New", monospace; font-size: 6pt; word-break: break-all; }
+  .clearance .legend { margin-top: 1.5mm; font-weight: 700; }
+`;
+
+function stylesFor(
+  paper: PaperSize | null | undefined,
+  clearance: boolean,
+): string {
+  const sheet =
+    paper === "Letter" ? styles.replace("size: A4;", "size: letter;") : styles;
+  return clearance ? `${sheet}${clearanceStyles}` : sheet;
 }
 
 export function BillingDocumentHtml({
@@ -280,7 +332,7 @@ export function BillingDocumentHtml({
       <head>
         <meta charSet="utf-8" />
         <title>{`${title} ${data.documentNumber ?? ""}`.trim()}</title>
-        <style>{stylesFor(data.paper)}</style>
+        <style>{stylesFor(data.paper, Boolean(data.clearance))}</style>
       </head>
       <body>
         <div className="head">
@@ -480,7 +532,9 @@ export function BillingDocumentHtml({
           </div>
         ) : null}
 
-        {isInvoice ? null : (
+        {data.clearance ? (
+          <ClearanceBlock clearance={data.clearance} />
+        ) : isInvoice ? null : (
           <div className="notice">
             {isCredit
               ? messages.creditStatementNotice
