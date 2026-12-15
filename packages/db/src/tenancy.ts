@@ -70,6 +70,8 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "customer_contact_consent",
   "customer_tax_exemption",
   "data_subject_request",
+  "einvoice_connection",
+  "einvoice_transmission",
   "issued_certificate_status_event",
   "laboratory_accreditation",
   "legal_hold",

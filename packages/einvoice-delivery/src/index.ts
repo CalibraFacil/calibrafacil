@@ -1,0 +1,136 @@
+import type { EInvoiceConnectionConfig } from "@calibra-facil/shared/einvoice-delivery";
+import { afnorFlowAdapter } from "./afnor";
+import { billitAdapter } from "./billit";
+import { lexwareAdapter } from "./lexware";
+import { storecoveAdapter } from "./storecove";
+import {
+  DeliveryError,
+  type DeliveryContext,
+  type DocumentKind,
+  type LifecyclePage,
+  type LookupResult,
+  type OutgoingDocument,
+  type RecipientIdentifier,
+  type RemoteStatus,
+  type SendResult,
+  type VerifyResult,
+} from "./types";
+
+export * from "./types";
+export { DELIVERY_USER_AGENT } from "./http";
+export { laterStatus, peppolResponse, frLifecycle } from "./status";
+export { readCdarLifecycle } from "./cdar";
+export { readStorecoveWebhook, storecoveScheme } from "./storecove";
+export { listLexwareCategories } from "./lexware";
+export {
+  buildDatevArchive,
+  buildDatevBuchungsstapel,
+  datevFileName,
+  type DatevAttachment,
+  type DatevBatchInput,
+  type DatevBookingLine,
+  type DatevRevenueKind,
+} from "./datev";
+
+function noTransport(): never {
+  throw new DeliveryError({
+    code: "configuration",
+    message: "DATEV is an export: nothing is sent over the network.",
+  });
+}
+
+export function verifyConnection(
+  context: DeliveryContext,
+): Promise<VerifyResult> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "billit":
+      return billitAdapter.verify({ ...context, config });
+    case "storecove":
+      return storecoveAdapter.verify({ ...context, config });
+    case "pennylane":
+    case "afnor_pa":
+      return afnorFlowAdapter.verify({ ...context, config });
+    case "lexware_office":
+      return lexwareAdapter.verify({ ...context, config });
+    case "datev":
+      return Promise.resolve({ accountName: null });
+  }
+}
+
+export function lookupRecipient(
+  context: DeliveryContext,
+  recipient: RecipientIdentifier,
+  kind: DocumentKind,
+): Promise<LookupResult | null> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "billit":
+      return billitAdapter.lookup({ ...context, config }, recipient, kind);
+    case "storecove":
+      return storecoveAdapter.lookup({ ...context, config }, recipient, kind);
+    case "pennylane":
+    case "afnor_pa":
+    case "lexware_office":
+    case "datev":
+      return Promise.resolve(null);
+  }
+}
+
+export function sendDocument(
+  context: DeliveryContext,
+  document: OutgoingDocument,
+): Promise<SendResult> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "billit":
+      return billitAdapter.send({ ...context, config }, document);
+    case "storecove":
+      return storecoveAdapter.send({ ...context, config }, document);
+    case "pennylane":
+    case "afnor_pa":
+      return afnorFlowAdapter.send({ ...context, config }, document);
+    case "lexware_office":
+      return lexwareAdapter.send({ ...context, config }, document);
+    case "datev":
+      return noTransport();
+  }
+}
+
+export function remoteStatus(
+  context: DeliveryContext,
+  reference: string,
+  kind: DocumentKind,
+): Promise<RemoteStatus> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "billit":
+      return billitAdapter.status({ ...context, config }, reference, kind);
+    case "storecove":
+      return storecoveAdapter.status({ ...context, config }, reference, kind);
+    case "pennylane":
+    case "afnor_pa":
+      return afnorFlowAdapter.status({ ...context, config }, reference, kind);
+    case "lexware_office":
+      return lexwareAdapter.status({ ...context, config }, reference, kind);
+    case "datev":
+      return noTransport();
+  }
+}
+
+export function pollLifecycle(
+  context: DeliveryContext,
+  cursor: string | null,
+): Promise<LifecyclePage | null> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "pennylane":
+    case "afnor_pa":
+      return afnorFlowAdapter.lifecycle({ ...context, config }, cursor);
+    case "billit":
+    case "storecove":
+    case "lexware_office":
+    case "datev":
+      return Promise.resolve(null);
+  }
+}
