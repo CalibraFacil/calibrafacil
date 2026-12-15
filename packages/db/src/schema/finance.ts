@@ -621,6 +621,8 @@ export const billingDocument = pgTable(
       .$type<BillingLegalMentionSnapshot[]>()
       .default([])
       .notNull(),
+    buyerReference: text("buyer_reference"),
+    purchaseOrderReference: text("purchase_order_reference"),
     notes: text("notes"),
     issuedBy: text("issued_by").references(() => user.id, {
       onDelete: "set null",

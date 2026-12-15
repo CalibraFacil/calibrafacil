@@ -54,6 +54,8 @@ const customerSchema = z.object({
   partyKind: z.enum(PARTY_KINDS).nullable().optional(),
   taxTreatment: z.enum(CUSTOMER_TAX_TREATMENTS).optional(),
   taxExemptionReason: nullableString.optional(),
+  buyerReference: nullableString.optional(),
+  einvoiceEndpoint: nullableString.optional(),
   compliance: customerComplianceSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),

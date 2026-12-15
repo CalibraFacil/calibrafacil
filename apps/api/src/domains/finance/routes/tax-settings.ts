@@ -21,6 +21,10 @@ import { orgDb } from "../../../lib/org-db";
 import type { AuthVariables } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
 import { loadLabTaxRegistrations } from "../billing-taxes";
+import {
+  einvoiceFormatsForCountry,
+  isValidIban,
+} from "@calibra-facil/einvoice";
 
 const PREFIX = "/api/finance/tax-settings";
 
@@ -33,6 +37,10 @@ async function readTaxSettings(o: OrgDb, organizationId: string) {
     .select({
       country: organization.country,
       billingMentions: organization.billingMentions,
+      paymentIban: organization.paymentIban,
+      paymentBic: organization.paymentBic,
+      paymentAccountName: organization.paymentAccountName,
+      einvoiceEndpoint: organization.einvoiceEndpoint,
     })
     .from(organization)
     .where(eq(organization.id, organizationId))
@@ -57,6 +65,13 @@ async function readTaxSettings(o: OrgDb, organizationId: string) {
       defaultText: defaultLegalMention(key, country)?.text ?? "",
       text: overrides[key]?.trim() || null,
     })),
+    einvoice: {
+      formats: [...einvoiceFormatsForCountry(lab.country)],
+      paymentIban: lab.paymentIban,
+      paymentBic: lab.paymentBic,
+      paymentAccountName: lab.paymentAccountName,
+      einvoiceEndpoint: lab.einvoiceEndpoint,
+    },
   };
 }
 
@@ -175,6 +190,62 @@ mount(
             entityType: "organization",
             entityId: member.organizationId,
             details: { from: lab?.billingMentions ?? {}, to: next },
+          },
+          ctx.o,
+        );
+        return readTaxSettings(ctx.o, member.organizationId);
+      },
+    );
+    return { data };
+  },
+);
+
+mount(
+  financeTaxSettingsRouter,
+  PREFIX,
+  financeEndpoints.updateEInvoiceSettings,
+  async (c, { body }) => {
+    const member = c.get("member");
+    const paymentIban = body.paymentIban || null;
+    if (paymentIban && !isValidIban(paymentIban)) {
+      throw invalid(
+        "einvoice_iban_invalid",
+        "O IBAN não confere: verifique os dígitos",
+      );
+    }
+    const next = {
+      paymentIban,
+      paymentBic: body.paymentBic || null,
+      paymentAccountName: body.paymentAccountName?.trim() || null,
+      einvoiceEndpoint: body.einvoiceEndpoint?.trim() || null,
+    };
+    const data = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) => {
+        const [lab] = await ctx.o
+          .select({
+            paymentIban: organization.paymentIban,
+            paymentBic: organization.paymentBic,
+            paymentAccountName: organization.paymentAccountName,
+            einvoiceEndpoint: organization.einvoiceEndpoint,
+          })
+          .from(organization)
+          .where(eq(organization.id, member.organizationId))
+          .limit(1);
+        await ctx.o
+          .update(organization)
+          .set(next)
+          .where(eq(organization.id, member.organizationId));
+        await writeOrganizationAuditEvent(
+          {
+            organizationId: member.organizationId,
+            actorUserId: ctx.actor.userId,
+            actorMemberId: member.id,
+            action: "organization.einvoice_settings.updated",
+            entityType: "organization",
+            entityId: member.organizationId,
+            details: { from: lab ?? null, to: next },
           },
           ctx.o,
         );

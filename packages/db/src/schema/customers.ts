@@ -82,6 +82,8 @@ export const customer = pgTable(
       .default("auto")
       .notNull(),
     taxExemptionReason: text("tax_exemption_reason"),
+    buyerReference: text("buyer_reference"),
+    einvoiceEndpoint: text("einvoice_endpoint"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

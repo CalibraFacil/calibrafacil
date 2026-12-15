@@ -33,6 +33,11 @@ import {
   isValidRatePercent,
 } from "@calibra-facil/shared/tax";
 
+import {
+  EINVOICE_FORMATS,
+  EINVOICE_PROBLEM_CODES,
+  parseEndpoint,
+} from "@calibra-facil/einvoice/codes";
 import { nullableNumber, nullableString } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
@@ -123,7 +128,65 @@ export const UpdateDocumentSchema = z.object({
     .nullable()
     .optional(),
   taxCurrencyRateSource: z.string().trim().max(200).nullable().optional(),
+  buyerReference: z.string().trim().max(200).nullable().optional(),
+  purchaseOrderReference: z.string().trim().max(200).nullable().optional(),
 });
+
+export const einvoiceEndpointInputSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || parseEndpoint(value) !== null, {
+    message: uiText(
+      "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789",
+    ),
+  });
+
+const ibanInputSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/\s+/g, "").toUpperCase())
+  .refine(
+    (value) => value === "" || /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(value),
+    {
+      message: uiText("Informe um IBAN válido"),
+    },
+  );
+
+export const EInvoiceSettingsInputSchema = z.object({
+  paymentIban: ibanInputSchema.nullable(),
+  paymentBic: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/\s+/g, "").toUpperCase())
+    .refine(
+      (value) => value === "" || /^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(value),
+      {
+        message: uiText("Informe um BIC com 8 ou 11 caracteres"),
+      },
+    )
+    .nullable(),
+  paymentAccountName: z.string().trim().max(140).nullable(),
+  einvoiceEndpoint: einvoiceEndpointInputSchema.nullable(),
+});
+
+export const einvoiceFormatSchema = z.enum(EINVOICE_FORMATS);
+
+export const einvoiceProblemSchema = z.object({
+  code: z.enum(EINVOICE_PROBLEM_CODES),
+  line: nullableNumber,
+});
+export type EInvoiceProblemDto = z.infer<typeof einvoiceProblemSchema>;
+
+export const einvoiceOptionsSchema = z.object({
+  sellerCountry: z.string(),
+  formats: z.array(
+    z.object({
+      format: einvoiceFormatSchema,
+      problems: z.array(einvoiceProblemSchema),
+    }),
+  ),
+});
+export type EInvoiceOptionsDto = z.infer<typeof einvoiceOptionsSchema>;
 
 export const TaxRegistrationInputSchema = z.object({
   country: z
@@ -385,6 +448,8 @@ export const documentDetailSchema = z.object({
   sellerSnapshot: partySnapshotSchema.nullable(),
   buyerSnapshot: partySnapshotSchema.nullable(),
   legalMentions: z.array(z.object({ key: z.string(), text: z.string() })),
+  buyerReference: nullableString,
+  purchaseOrderReference: nullableString,
   taxSummary: z.array(
     z.object({
       taxType: taxTypeSchema,
@@ -468,6 +533,13 @@ const taxSettingsSchema = z.object({
       text: nullableString,
     }),
   ),
+  einvoice: z.object({
+    formats: z.array(einvoiceFormatSchema),
+    paymentIban: nullableString,
+    paymentBic: nullableString,
+    paymentAccountName: nullableString,
+    einvoiceEndpoint: nullableString,
+  }),
 });
 export type TaxSettingsDto = z.infer<typeof taxSettingsSchema>;
 
@@ -1041,6 +1113,26 @@ export const financeEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
+  getDocumentEInvoiceOptions: endpoint({
+    method: "get",
+    path: "/api/finance/documents/:id/einvoice",
+    params: z.object({ id: routeId }),
+    response: dataSchema(einvoiceOptionsSchema),
+    failure: uiText("Erro ao verificar a fatura eletrônica"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["read"] },
+  }),
+  getDocumentEInvoice: endpoint({
+    method: "get",
+    path: "/api/finance/documents/:id/einvoice/:format",
+    params: z.object({ id: routeId, format: einvoiceFormatSchema }),
+    response: z.unknown(),
+    failure: uiText("Erro ao gerar a fatura eletrônica"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["read"] },
+  }),
   getTaxSettings: endpoint({
     method: "get",
     path: "/api/finance/tax-settings",
@@ -1056,6 +1148,16 @@ export const financeEndpoints = {
     body: BillingMentionsInputSchema,
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao salvar as menções legais"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { settings: ["update"] },
+  }),
+  updateEInvoiceSettings: endpoint({
+    method: "put",
+    path: "/api/finance/tax-settings/einvoice",
+    body: EInvoiceSettingsInputSchema,
+    response: dataSchema(taxSettingsSchema),
+    failure: uiText("Erro ao salvar os dados da fatura eletrônica"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },

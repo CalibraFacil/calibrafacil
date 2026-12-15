@@ -1205,6 +1205,13 @@
       "when": 1797400000000,
       "tag": "0172_signing_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1797500000000,
+      "tag": "0173_einvoice_references",
+      "breakpoints": true
     }
   ]
 }

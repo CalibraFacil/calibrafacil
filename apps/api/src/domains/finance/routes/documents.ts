@@ -16,7 +16,6 @@ import {
   billingDocumentItem,
   calibrationJob,
   customer,
-  organization,
   organizationUnit,
   receivableInstallment,
   service,
@@ -42,18 +41,10 @@ import {
   requireLabDocument,
 } from "../billing-document-access";
 import { settleNfseBeforeVoid } from "../nfse/guards";
-import {
-  applyDocumentTaxes,
-  freezeDocumentTaxes,
-  loadDocumentTaxContext,
-  printedIdentifiers,
-} from "../billing-taxes";
-import {
-  documentLegalMentions,
-  type TaxLineSpec,
-} from "@calibra-facil/shared/tax";
+import { applyDocumentTaxes, freezeDocumentTaxes } from "../billing-taxes";
+import { type TaxLineSpec } from "@calibra-facil/shared/tax";
 import { renderBillingDocumentPdf } from "@calibra-facil/jobs-core/billing-document-pdf";
-import { resolvePaperSize } from "@calibra-facil/shared/country";
+import { billingDocumentPrintInput } from "../billing-document-print";
 import { createWorkerRuntimeEnv } from "../../../lib/runtime-env";
 import {
   assertJobsNotAmendments,
@@ -479,80 +470,7 @@ mount(
         );
       }
       requireDocumentInUnitScope(member, document.unitId);
-      const [lab] = await o
-        .select({
-          paperSize: organization.paperSize,
-          country: organization.country,
-        })
-        .from(organization)
-        .where(eq(organization.id, member.organizationId))
-        .limit(1);
-      const live =
-        document.sellerSnapshot && document.buyerSnapshot
-          ? null
-          : await loadDocumentTaxContext(o, {
-              organizationId: member.organizationId,
-              customerId: document.customerId,
-              unitId: document.unitId,
-            });
-      const seller = document.sellerSnapshot ?? live?.sellerSnapshot;
-      const buyer = document.buyerSnapshot ?? live?.buyerSnapshot;
-      if (!seller || !buyer) {
-        throw notFound(
-          "billing_document_not_found",
-          "Documento nao encontrado",
-        );
-      }
-      const mentions =
-        document.status === "DRAFT" && live
-          ? documentLegalMentions({
-              sellerCountry: live.sellerCountry,
-              categories: document.taxSummary.map((row) => row.category),
-              exemptionTexts: document.items.flatMap((item) =>
-                item.taxes.flatMap((tax) =>
-                  tax.exemptionText ? [tax.exemptionText] : [],
-                ),
-              ),
-              overrides: live.mentionOverrides,
-            })
-          : document.legalMentions;
-      return {
-        status: document.status,
-        documentNumber: document.documentNumber,
-        issueDate: document.issueDate
-          ? document.issueDate.toISOString().slice(0, 10)
-          : null,
-        dueDate: document.dueDate.toISOString().slice(0, 10),
-        currency: document.currency,
-        seller,
-        buyer,
-        printedIdentifiers: {
-          seller: printedIdentifiers(seller),
-          buyer: printedIdentifiers(buyer),
-        },
-        items: document.items.map((item) => ({
-          description: item.description,
-          quantity: item.quantity,
-          unitPriceCents: item.unitPriceCents,
-          totalCents: item.totalCents,
-          taxes: item.taxes,
-        })),
-        subtotalCents: document.subtotalCents,
-        discountCents: document.discountCents,
-        taxCents: document.taxCents,
-        totalCents: document.totalCents,
-        taxSummary: document.taxSummary,
-        taxCurrency: document.taxCurrency,
-        taxCurrencyRate: document.taxCurrencyRate,
-        taxCurrencyRateSource: document.taxCurrencyRateSource,
-        taxCurrencyTaxCents: document.taxCurrencyTaxCents,
-        legalMentions: mentions,
-        notes: document.notes,
-        paper: resolvePaperSize({
-          paperSize: lab?.paperSize,
-          country: lab?.country,
-        }),
-      };
+      return billingDocumentPrintInput(o, member.organizationId, document);
     });
     const pdf = await renderBillingDocumentPdf(createWorkerRuntimeEnv(), print);
     const fileName = `${print.documentNumber ?? `draft-${params.id}`}.pdf`;
@@ -642,6 +560,14 @@ mount(
               input.notes === undefined
                 ? existing.notes
                 : input.notes.trim() || null,
+            buyerReference:
+              input.buyerReference === undefined
+                ? existing.buyerReference
+                : input.buyerReference?.trim() || null,
+            purchaseOrderReference:
+              input.purchaseOrderReference === undefined
+                ? existing.purchaseOrderReference
+                : input.purchaseOrderReference?.trim() || null,
             discountCents,
             subtotalCents,
             totalCents,
@@ -709,6 +635,15 @@ mount(
             ...(input.taxCurrencyRate === undefined
               ? {}
               : { taxCurrencyRate: applied.taxCurrencyRate }),
+            ...(input.buyerReference === undefined
+              ? {}
+              : { buyerReference: input.buyerReference?.trim() || null }),
+            ...(input.purchaseOrderReference === undefined
+              ? {}
+              : {
+                  purchaseOrderReference:
+                    input.purchaseOrderReference?.trim() || null,
+                }),
           },
           reason: input.reason?.trim() || null,
         });

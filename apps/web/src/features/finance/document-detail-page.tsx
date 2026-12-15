@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import {
   CalendarDaysIcon,
   CloudIcon,
+  FileCodeIcon,
   FileDownIcon,
   ReceiptTextIcon,
   TriangleAlertIcon,
@@ -12,6 +13,7 @@ import { plural, t } from '@lingui/core/macro'
 import { RECEIVABLE_INSTALLMENT_STATUS } from '@calibra-facil/shared'
 import { dateOnlyToInputValue } from '@calibra-facil/shared/calendar-date'
 import { formatNumber } from '@calibra-facil/shared/format'
+import { einvoiceFormatsForCountry } from '@calibra-facil/einvoice/codes'
 
 import { useFinanceAccess } from '@/hooks/use-finance-access'
 import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
@@ -70,6 +72,7 @@ import { hasTaxSystem, taxTreatmentLabel } from '@/features/finance/tax-display'
 import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { documentActivityEntries } from '@/features/finance/document-activity'
 import { NfseSection } from '@/features/nfse/nfse-section'
+import { EInvoiceDialog } from '@/features/finance/components/einvoice-dialog'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import type { BillingDocumentDetails } from '@/features/finance/types'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -109,6 +112,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
   const [dialog, setDialog] = useState<DialogKind | null>(null)
   const [voidReason, setVoidReason] = useState('')
   const [voidTouched, setVoidTouched] = useState(false)
+  const [einvoiceOpen, setEInvoiceOpen] = useState(false)
 
   const documentQuery = useFinanceDocumentDetailData(id)
   const document = documentQuery.data?.data
@@ -217,8 +221,19 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     icon: FileDownIcon,
     onClick: () => pdfMutation.mutate(document.id),
   }
+  const offersEInvoice =
+    einvoiceFormatsForCountry(document.sellerCountry).length > 0
+  const einvoiceAction: PageAction | null =
+    offersEInvoice && ['ISSUED', 'PAID', 'OVERDUE'].includes(document.status)
+      ? {
+          label: t`Baixar fatura eletrônica`,
+          icon: FileCodeIcon,
+          onClick: () => setEInvoiceOpen(true),
+        }
+      : null
   const actions: PageAction[] = [
     pdfAction,
+    ...(einvoiceAction ? [einvoiceAction] : []),
     ...(exportAction && (isDraft || exported) ? [exportAction] : []),
   ]
   const showTaxes = hasTaxSystem(document)
@@ -408,8 +423,9 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-6">
           {isDraft ? (
             <DraftAdjustments
-              key={`${document.id}:${document.dueDate}:${document.discountCents}:${document.notes ?? ''}:${document.taxCurrencyRate ?? ''}`}
+              key={`${document.id}:${document.dueDate}:${document.discountCents}:${document.notes ?? ''}:${document.taxCurrencyRate ?? ''}:${document.buyerReference ?? ''}:${document.purchaseOrderReference ?? ''}`}
               document={document}
+              showReferences={offersEInvoice}
               isSaving={updateMutation.isPending}
               onSave={(draft) =>
                 updateMutation.mutate(
@@ -418,6 +434,13 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     dueDate: draft.dueDate || undefined,
                     notes: draft.notes,
                     discountCents: draft.discountCents,
+                    ...(offersEInvoice
+                      ? {
+                          buyerReference: draft.buyerReference.trim() || null,
+                          purchaseOrderReference:
+                            draft.purchaseOrderReference.trim() || null,
+                        }
+                      : {}),
                     ...(document.taxCurrency
                       ? {
                           taxCurrencyRate: draft.taxCurrencyRate.trim() || null,
@@ -673,6 +696,18 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 </DetailsItem>
               ) : null}
               <TaxTotalsItems document={document} />
+              {document.buyerReference ? (
+                <DetailsItem label={t`Referência do comprador`}>
+                  <span className="font-mono">{document.buyerReference}</span>
+                </DetailsItem>
+              ) : null}
+              {document.purchaseOrderReference ? (
+                <DetailsItem label={t`Pedido de compra`}>
+                  <span className="font-mono">
+                    {document.purchaseOrderReference}
+                  </span>
+                </DetailsItem>
+              ) : null}
               <DetailsItem
                 label={t`Total`}
                 className="font-medium tabular-nums"
@@ -703,6 +738,14 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
           />
         </aside>
       </div>
+
+      {einvoiceOpen ? (
+        <EInvoiceDialog
+          documentId={document.id}
+          title={title}
+          onClose={() => setEInvoiceOpen(false)}
+        />
+      ) : null}
 
       <ConfirmActionDialog
         open={dialog !== null}
@@ -743,10 +786,12 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
 
 function DraftAdjustments({
   document,
+  showReferences,
   isSaving,
   onSave,
 }: {
   document: BillingDocumentDetails
+  showReferences: boolean
   isSaving: boolean
   onSave: (draft: {
     dueDate: string
@@ -754,6 +799,8 @@ function DraftAdjustments({
     notes: string
     taxCurrencyRate: string
     taxCurrencyRateSource: string
+    buyerReference: string
+    purchaseOrderReference: string
   }) => void
 }) {
   const initialDueDate = dateOnlyToInputValue(document.dueDate)
@@ -767,8 +814,16 @@ function DraftAdjustments({
   const [taxCurrencyRateSource, setTaxCurrencyRateSource] = useState(
     document.taxCurrencyRateSource ?? '',
   )
+  const [buyerReference, setBuyerReference] = useState(
+    document.buyerReference ?? '',
+  )
+  const [purchaseOrderReference, setPurchaseOrderReference] = useState(
+    document.purchaseOrderReference ?? '',
+  )
   const taxCurrency = document.taxCurrency
   const dirty =
+    buyerReference.trim() !== (document.buyerReference ?? '') ||
+    purchaseOrderReference.trim() !== (document.purchaseOrderReference ?? '') ||
     dueDate !== initialDueDate ||
     discountCents !== document.discountCents ||
     notes.trim() !== (document.notes ?? '').trim() ||
@@ -787,6 +842,8 @@ function DraftAdjustments({
           notes,
           taxCurrencyRate,
           taxCurrencyRateSource,
+          buyerReference,
+          purchaseOrderReference,
         })
       }}
     >
@@ -837,6 +894,27 @@ function DraftAdjustments({
                 placeholder={t`Ex.: taxa publicada pelo fisco no período`}
                 onChange={(event) =>
                   setTaxCurrencyRateSource(event.target.value)
+                }
+              />
+            </Field>
+          </div>
+        ) : null}
+        {showReferences ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label={t`Referência do comprador`}
+              description={t`A referência que o cliente pediu para constar. Vazio usa a do cadastro do cliente.`}
+            >
+              <Input
+                value={buyerReference}
+                onChange={(event) => setBuyerReference(event.target.value)}
+              />
+            </Field>
+            <Field label={t`Pedido de compra`}>
+              <Input
+                value={purchaseOrderReference}
+                onChange={(event) =>
+                  setPurchaseOrderReference(event.target.value)
                 }
               />
             </Field>
