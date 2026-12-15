@@ -1,8 +1,11 @@
 import { createRouter } from "../../../server/router";
 import { organizationMediaEndpoints } from "@calibra-facil/contracts";
 import { randomUUID } from "node:crypto";
-import { organization } from "@calibra-facil/db/schema";
-import { eq } from "drizzle-orm";
+import {
+  laboratoryAccreditation,
+  organization,
+} from "@calibra-facil/db/schema";
+import { and, eq, or } from "drizzle-orm";
 import {
   createR2Client,
   deleteFromR2,
@@ -253,6 +256,25 @@ organizationMediaRouter.get(
     const decodedKey = decodeAccreditationMarkAssetKey(c.req.param("key"));
     if (!decodedKey) {
       throw invalid("invalid_request", "Asset inválido");
+    }
+    const member = c.get("member");
+    const [owned] = await orgDb(member.organizationId).transaction((tx) =>
+      tx
+        .select({ id: laboratoryAccreditation.id })
+        .from(laboratoryAccreditation)
+        .where(
+          and(
+            eq(laboratoryAccreditation.organizationId, member.organizationId),
+            or(
+              eq(laboratoryAccreditation.markImageKey, decodedKey),
+              eq(laboratoryAccreditation.combinedMarkImageKey, decodedKey),
+            ),
+          ),
+        )
+        .limit(1),
+    );
+    if (!owned) {
+      throw notFound("not_found", "Símbolo não encontrado");
     }
     try {
       const r2Client = createR2Client(env);
