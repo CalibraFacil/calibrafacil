@@ -14,7 +14,7 @@ import {
   RETENTION_KEPT_REASONS,
   RETENTION_RECORD_CLASSES,
   RETENTION_SWEEP_ACTIONS,
-} from "@calibra-facil/shared/country/privacy";
+} from "@calibra-facil/shared/country/privacy-vocabulary";
 import {
   CustomerContactInputSchema,
   DataSubjectRequestInputSchema,

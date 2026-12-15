@@ -121,7 +121,7 @@ export function retentionSetting(
   };
 }
 
-export function documentLanguagesFor(
+function documentLanguagesFor(
   country: string | null,
 ): PrivacyDocumentLanguage[] {
   const languages: PrivacyDocumentLanguage[] = ["pt-BR", "en"];
@@ -145,7 +145,7 @@ export async function loadRetentionPolicies(
     .from(retentionPolicy);
 }
 
-export function sweepRunDto(row: {
+function sweepRunDto(row: {
   mode: "report" | "apply";
   startedAt: Date;
   finishedAt: Date;

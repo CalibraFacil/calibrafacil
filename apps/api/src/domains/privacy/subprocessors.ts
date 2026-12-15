@@ -39,7 +39,7 @@ const ERP_PROVIDERS: Record<string, string> = {
   omie: "Omie",
 };
 
-export function isPrivateHost(host: string): boolean {
+function isPrivateHost(host: string): boolean {
   const name = host.toLowerCase();
   if (!name.includes(".")) return true;
   if (/^(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(name)) return true;
@@ -64,7 +64,7 @@ function providerFor(
   return rules.find((rule) => rule.match.test(host))?.provider ?? fallback;
 }
 
-export function configuredSubprocessors(
+function configuredSubprocessors(
   env?: Record<string, string | undefined>,
 ): Subprocessor[] {
   const rows: Subprocessor[] = [];

@@ -38,7 +38,8 @@ describe("privacy profiles", () => {
         expect(entry.source.title.length, label).toBeGreaterThan(0);
         expect(entry.source.note.length, label).toBeGreaterThan(0);
         expect(entry.source.title, label).not.toMatch(CLAUSE_NUMBER);
-        if (entry.source.url) expect(entry.source.url, label).toMatch(/^https:\/\//);
+        if (entry.source.url)
+          expect(entry.source.url, label).toMatch(/^https:\/\//);
         if (entry.legalMinimumYears !== null) {
           expect(entry.years, label).toBeGreaterThanOrEqual(
             entry.legalMinimumYears,
@@ -133,9 +134,9 @@ describe("lab overrides", () => {
         PRIVACY_PROFILES.BR.retention.calibration_records,
       ),
     ).toEqual({ years: PRODUCT_MINIMUM_REGULATED_YEARS, kind: "product" });
-    expect(checkRetentionOverride("BR", "calibration_records", 4)).toMatchObject(
-      { ok: false, minimumYears: 5 },
-    );
+    expect(
+      checkRetentionOverride("BR", "calibration_records", 4),
+    ).toMatchObject({ ok: false, minimumYears: 5 });
     expect(
       retentionMinimum(
         "billing_documents",
@@ -152,9 +153,9 @@ describe("lab overrides", () => {
       ok: false,
       reason: "out_of_range",
     });
-    expect(checkRetentionOverride("FR", "customer_contacts", 2.5)).toMatchObject(
-      { ok: false, reason: "out_of_range" },
-    );
+    expect(
+      checkRetentionOverride("FR", "customer_contacts", 2.5),
+    ).toMatchObject({ ok: false, reason: "out_of_range" });
   });
 
   it("the effective period never drops below the minimum, even from a stale override", () => {

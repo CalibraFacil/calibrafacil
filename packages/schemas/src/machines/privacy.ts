@@ -1,7 +1,7 @@
 import {
   DATA_SUBJECT_REQUEST_STATUSES,
   LEGAL_HOLD_STATUSES,
-} from "@calibra-facil/shared/country/privacy";
+} from "@calibra-facil/shared/country/privacy-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
 export const LEGAL_HOLD_MACHINE = defineStateMachine({

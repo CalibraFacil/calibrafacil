@@ -211,7 +211,7 @@ export async function searchSubjects(
   ];
 }
 
-export async function activeHoldsFor(
+async function activeHoldsFor(
   o: Pick<OrgDb, "select">,
   subject: LoadedSubject,
 ): Promise<LegalHold[]> {
@@ -318,7 +318,7 @@ async function auditTrailCount(
   );
 }
 
-export async function portalUserHasOtherLaboratories(
+async function portalUserHasOtherLaboratories(
   portalUserId: string,
   organizationId: string,
 ): Promise<boolean> {
