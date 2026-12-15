@@ -49,9 +49,11 @@ export {
 export {
   BillingDocumentHtml,
   billingDocumentLanguage,
+  renderBillingDocumentHtml,
   taxLineLabel,
   IN_APP_INVOICE_COUNTRIES,
   type BillingDocumentPrintInput,
+  type PrintedIdentifier,
 } from "./billing/BillingDocumentHtml.js";
 export {
   BILLING_DOCUMENT_MESSAGES,

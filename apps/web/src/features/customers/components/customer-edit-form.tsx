@@ -42,6 +42,7 @@ import {
   type CustomerPartyDraft,
 } from '@/features/customers/party-model'
 import { mergeCnpjIntoParty } from '@/features/customers/cnpj-fill'
+import { CustomerTaxFields } from '@/features/customers/components/customer-tax-fields'
 import {
   CustomerAddressFields,
   CustomerCountryFields,
@@ -70,6 +71,11 @@ function formDataFrom(
     phone: customer.phone || '',
     certificateLanguage: customer.certificateLanguage ?? null,
     party: createCustomerPartyDraft(customer, labCountry),
+    tax: {
+      partyKind: customer.partyKind ?? null,
+      taxTreatment: customer.taxTreatment ?? 'auto',
+      taxExemptionReason: customer.taxExemptionReason ?? '',
+    },
   }
 }
 
@@ -92,6 +98,7 @@ export function CustomerEditForm({
 }) {
   const queryClient = useQueryClient()
   const { country: labCountry } = useLabCountry()
+  const showTaxFields = (labCountry ?? 'BR') !== 'BR'
   const [initial] = useState(() => ({
     form: formDataFrom(customer, labCountry),
     groupId: customer.group?.id ?? customer.groupId ?? null,
@@ -139,7 +146,10 @@ export function CustomerEditForm({
       return
     }
 
-    const parsed = parseCustomerForm(formData, { hadIdentifiers })
+    const parsed = parseCustomerForm(formData, {
+      hadIdentifiers,
+      includeTax: showTaxFields,
+    })
     if (!parsed.success) {
       const identifiers = parsed.fieldErrors.find(
         (error) => error.field === 'identifiers',
@@ -323,6 +333,21 @@ export function CustomerEditForm({
           </Field>
         </div>
       </VariantSection>
+
+      {showTaxFields ? (
+        <VariantSection
+          variant={variant}
+          disabled={isSaving}
+          title={t`Impostos`}
+          description={t`Decide o imposto padrão dos documentos de cobrança deste cliente.`}
+        >
+          <CustomerTaxFields
+            value={formData.tax}
+            onChange={(tax) => setFormData((prev) => ({ ...prev, tax }))}
+            disabled={isSaving}
+          />
+        </VariantSection>
+      ) : null}
 
       {showGroupField ? (
         <VariantSection

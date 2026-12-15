@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 
 import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
+import type { CustomerTaxTreatment, PartyKind } from '@calibra-facil/shared/tax'
 import {
   CreateCustomerSchema,
   type CreateCustomerInput,
@@ -23,10 +24,23 @@ export type CustomerFormData = {
   phone: string
   certificateLanguage: CertificateLanguage | null
   party: CustomerPartyDraft
+  tax: CustomerTaxDraft
+}
+
+export type CustomerTaxDraft = {
+  partyKind: PartyKind | null
+  taxTreatment: CustomerTaxTreatment
+  taxExemptionReason: string
+}
+
+export const DEFAULT_CUSTOMER_TAX: CustomerTaxDraft = {
+  partyKind: null,
+  taxTreatment: 'auto',
+  taxExemptionReason: '',
 }
 
 export type CustomerFormField =
-  | Exclude<keyof CustomerFormData, 'party'>
+  | Exclude<keyof CustomerFormData, 'party' | 'tax'>
   | 'taxId'
   | 'identifiers'
   | 'address'
@@ -34,7 +48,7 @@ export type CustomerFormField =
 
 export function parseCustomerForm(
   data: CustomerFormData,
-  options: { hadIdentifiers?: boolean } = {},
+  options: { hadIdentifiers?: boolean; includeTax?: boolean } = {},
 ): FeatureFormValidationResult<CreateCustomerInput, CustomerFormField> {
   const fieldErrors: Array<{ field: CustomerFormField; message: string }> = []
   const name = data.name.trim()
@@ -72,6 +86,16 @@ export function parseCustomerForm(
     ...(partyPayload.address ? { address: partyPayload.address } : {}),
     ...(data.certificateLanguage
       ? { certificateLanguage: data.certificateLanguage }
+      : {}),
+    ...(options.includeTax
+      ? {
+          partyKind: data.tax.partyKind,
+          taxTreatment: data.tax.taxTreatment,
+          taxExemptionReason:
+            data.tax.taxTreatment === 'exempt'
+              ? (optionalText(data.tax.taxExemptionReason) ?? null)
+              : null,
+        }
       : {}),
   })
 

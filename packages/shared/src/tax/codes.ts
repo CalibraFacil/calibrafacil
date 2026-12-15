@@ -1,21 +1,21 @@
-import { normalizeRatePercent } from "./money";
+import { normalizeRatePercent } from "./money.js";
 import {
   CANADIAN_PROVINCE_TAX,
   countryTaxProfile,
   effectiveTaxCountry,
-} from "./rates";
+} from "./rates.js";
 import {
   VATEX_EXEMPT,
   VATEX_OUTSIDE_SCOPE,
   VATEX_REVERSE_CHARGE,
-} from "./rules";
+} from "./rules.js";
 import type {
   SellerTaxContext,
   TaxCategory,
   TaxLineSpec,
   TaxPlan,
   TaxType,
-} from "./types";
+} from "./types.js";
 
 export type TaxCode = { id: string; lines: TaxLineSpec[] };
 

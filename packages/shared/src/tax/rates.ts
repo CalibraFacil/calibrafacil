@@ -1,4 +1,4 @@
-import type { TaxType } from "./types";
+import type { TaxType } from "./types.js";
 
 export type TaxSystem = "none" | "vat" | "ca" | "us" | "mx";
 

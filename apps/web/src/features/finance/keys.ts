@@ -19,6 +19,7 @@ export const financeKeys = {
     'certificate-release-policies',
   ] as const,
   receipts: ['finance', 'receipts'] as const,
+  taxSettings: ['finance', 'tax-settings'] as const,
   erp: ['finance', 'erp'] as const,
   billingReadiness: ['finance', 'billing-readiness'] as const,
   billingReadinessFor: (status: string | null | undefined) =>

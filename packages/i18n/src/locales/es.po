@@ -1036,6 +1036,10 @@ msgid "Erro ao carregar as configurações da NFS-e"
 msgstr "Error al cargar la configuración de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações de impostos"
+msgstr "Error al cargar la configuración de impuestos"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Error al cargar las NFS-e del documento"
 
@@ -1316,6 +1320,10 @@ msgid "Erro ao gerar o DANFSe"
 msgstr "Error al generar el DANFSe"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF do documento"
+msgstr "Error al generar el PDF del documento"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao implementar"
 msgstr "Error al implementar"
 
@@ -1428,6 +1436,14 @@ msgid "Erro ao remover leitura"
 msgstr "Error al eliminar la lectura"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o certificado de isenção"
+msgstr "Error al eliminar el certificado de exención"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o registro fiscal"
+msgstr "Error al eliminar el registro fiscal"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover os códigos fiscais do serviço"
 msgstr "Error al quitar los códigos fiscales del servicio"
 
@@ -1472,6 +1488,10 @@ msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Error al guardar la configuración de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as menções legais"
+msgstr "Error al guardar las menciones legales"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar avaliação"
 msgstr "Error al guardar la evaluación"
 
@@ -1482,6 +1502,14 @@ msgstr "Error al guardar la evaluación de impacto"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar execução"
 msgstr "Error al guardar la ejecución"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o certificado de isenção"
+msgstr "Error al guardar el certificado de exención"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o registro fiscal"
+msgstr "Error al guardar el registro fiscal"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar orçamento"
@@ -1678,6 +1706,10 @@ msgstr "La expresión izquierda es obligatoria"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Intervalo de medida no válido: el límite superior debe ser mayor que el inferior"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir o certificado de isenção"
+msgstr "Error al abrir el certificado de exención"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
@@ -2126,6 +2158,10 @@ msgstr "No se pudieron cargar sus accesos"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "No se pudieron cargar los certificados"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados de isenção"
+msgstr "Error al cargar los certificados de exención"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os comentários"
@@ -2716,6 +2752,10 @@ msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "La incertidumbre del valor asignado es obligatoria para z′"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
+msgstr "Ingrese la tasa con hasta 4 decimales, entre 0 y 100"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Indique la clave de acceso o envíe el XML de la NFS-e"
 
@@ -2726,6 +2766,10 @@ msgstr "Ingrese la frecuencia en meses"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a situação tributária e a classificação tributária juntas"
 msgstr "Indique la situación tributaria y la clasificación tributaria juntas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a taxa de câmbio como um número positivo"
+msgstr "Ingrese el tipo de cambio como un número positivo"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um item para conversao"

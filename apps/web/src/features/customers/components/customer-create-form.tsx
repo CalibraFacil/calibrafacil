@@ -6,6 +6,7 @@ import type { CreateCustomerInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
 import {
+  DEFAULT_CUSTOMER_TAX,
   parseCustomerForm,
   type CustomerFormData,
   type CustomerFormField,
@@ -58,6 +59,7 @@ function initialFormData(labCountry: string | null): CustomerFormData {
     email: '',
     phone: '',
     certificateLanguage: null,
+    tax: DEFAULT_CUSTOMER_TAX,
     party: createCustomerPartyDraft(null, labCountry),
   }
 }
@@ -114,7 +116,7 @@ export function CustomerCreateForm({
   }
 
   const updateField = (
-    field: Exclude<keyof CustomerFormData, 'party'>,
+    field: Exclude<keyof CustomerFormData, 'party' | 'tax'>,
     value: string,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }))

@@ -25,6 +25,8 @@ export const customerKeys = {
     ['customers', 'service-order-open', search] as const,
   label: (id: string | number) => ['customers', id, 'label'] as const,
   detail: (id: string | number) => ['customer', id] as const,
+  taxExemptions: (id: string | number) =>
+    ['customer', id, 'tax-exemptions'] as const,
   financialTimeline: (id: string | number) =>
     ['customer', id, 'financial-timeline'] as const,
   auditLog: (id: string | number) => ['customer-audit-log', id] as const,
