@@ -188,6 +188,10 @@ msgid "Aceita pelo cliente"
 msgstr "Vom Kunden angenommen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Aceita pelo órgão público"
+msgstr "Von der öffentlichen Stelle angenommen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
 msgstr "Akzeptanz mit Schutzband w = U (ILAC-G8, binär)"
 
@@ -258,6 +262,10 @@ msgstr "Lokale Anhänge sind nur in der Desktop-App verfügbar"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Anulada"
 msgstr "Annulliert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulada no emissor"
+msgstr "Beim Aussteller storniert"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Anulado"
@@ -733,6 +741,10 @@ msgid "Descartada"
 msgstr "Verworfen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Descartada pelo SdI"
+msgstr "Vom SdI verworfen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Descartado"
 msgstr "Verworfen"
 
@@ -894,6 +906,10 @@ msgid "Em revisão"
 msgstr "In Prüfung"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Em transmissão"
+msgstr "In Übermittlung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Em treinamento"
 msgstr "In Schulung"
 
@@ -917,6 +933,10 @@ msgstr "E-Mail-Adresse oder Passwort ungültig. Prüfen Sie Ihre Angaben und ver
 msgctxt "credit note status"
 msgid "Emitida"
 msgstr "Ausgestellt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Emitida pelo emissor"
+msgstr "Vom Aussteller ausgestellt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
@@ -970,6 +990,10 @@ msgstr "Zugestellt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Entregue ao cliente"
 msgstr "An den Kunden ausgeliefert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entregue ao cliente pelo SdI"
+msgstr "Vom SdI dem Kunden zugestellt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Enviada"
@@ -1125,6 +1149,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Der Standort konnte nicht aktualisiert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o documento do emissor"
+msgstr "Dokument des Ausstellers konnte nicht heruntergeladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao cancelar"
 msgstr "Stornierung fehlgeschlagen"
 
@@ -1215,6 +1243,10 @@ msgstr "Die NFS-e des Belegs konnten nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as notas de crédito"
 msgstr "Fehler beim Laden der Rechnungskorrekturen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as séries e os impostos do emissor"
+msgstr "Serien und Steuern des Ausstellers konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1863,6 +1895,10 @@ msgstr "Vorgang fehlgeschlagen"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro na renovação"
 msgstr "Erneuerung fehlgeschlagen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro no emissor"
+msgstr "Fehler beim Aussteller"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
@@ -3658,6 +3694,10 @@ msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar 
 msgstr "Das letzte Mitglied, das Kalibrierungen freigeben darf, kann weder entfernt noch herabgestuft werden."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não entregue pelo SdI, disponível na área fiscal do cliente"
+msgstr "Vom SdI nicht zugestellt, im Steuerbereich des Kunden abrufbar"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "e-invoice transmission"
 msgid "Não enviada"
 msgstr "Nicht gesendet"
@@ -4148,6 +4188,10 @@ msgid "Porta serial é obrigatória"
 msgstr "Serielle Schnittstelle ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo de resposta encerrado sem recusa"
+msgstr "Antwortfrist ohne Ablehnung abgelaufen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Prazo deve ser pelo menos 1 dia"
 msgstr "Die Bearbeitungszeit muss mindestens 1 Tag betragen"
 
@@ -4248,6 +4292,10 @@ msgid "Rascunho de certificado"
 msgstr "Entwurf des Kalibrierscheins"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho no emissor"
+msgstr "Entwurf beim Aussteller"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Recebido"
 msgstr "Eingegangen"
 
@@ -4271,6 +4319,10 @@ msgstr "Abgelehnt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusada pela nuvem"
 msgstr "Von der Cloud abgelehnt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada pelo órgão público"
+msgstr "Von der öffentlichen Stelle abgelehnt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"

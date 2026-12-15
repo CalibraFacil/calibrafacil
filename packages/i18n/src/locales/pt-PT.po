@@ -188,6 +188,10 @@ msgid "Aceita pelo cliente"
 msgstr "Aceite pelo cliente"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Aceita pelo órgão público"
+msgstr "Aceite pelo organismo público"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
 msgstr "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
 
@@ -258,6 +262,10 @@ msgstr "Os anexos locais estão disponíveis apenas no desktop"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Anulada"
 msgstr "Anulada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulada no emissor"
+msgstr "Anulada no emissor"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Anulado"
@@ -733,6 +741,10 @@ msgid "Descartada"
 msgstr "Descartada"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Descartada pelo SdI"
+msgstr "Rejeitada pelo SdI"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Descartado"
 msgstr "Descartado"
 
@@ -894,6 +906,10 @@ msgid "Em revisão"
 msgstr "Em revisão"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Em transmissão"
+msgstr "Em transmissão"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Em treinamento"
 msgstr "Em formação"
 
@@ -917,6 +933,10 @@ msgstr "E-mail ou palavra-passe inválidos. Verifique os dados e tente novamente
 msgctxt "credit note status"
 msgid "Emitida"
 msgstr "Emitida"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Emitida pelo emissor"
+msgstr "Emitida pelo emissor"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
@@ -970,6 +990,10 @@ msgstr "Entregue"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Entregue ao cliente"
 msgstr "Entregue ao cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entregue ao cliente pelo SdI"
+msgstr "Entregue ao cliente pelo SdI"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Enviada"
@@ -1125,6 +1149,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Erro ao atualizar a unidade"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o documento do emissor"
+msgstr "Erro ao descarregar o documento do emissor"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao cancelar"
 msgstr "Erro ao cancelar"
 
@@ -1215,6 +1243,10 @@ msgstr "Erro ao carregar as NFS-e do documento"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as notas de crédito"
 msgstr "Erro ao carregar as notas de crédito"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as séries e os impostos do emissor"
+msgstr "Erro ao carregar as séries e os impostos do emissor"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1863,6 +1895,10 @@ msgstr "Erro na operação"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro na renovação"
 msgstr "Erro na renovação"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro no emissor"
+msgstr "Erro no emissor"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
@@ -3658,6 +3694,10 @@ msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar 
 msgstr "Não é possível remover nem despromover o último membro capaz de aprovar calibrações."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não entregue pelo SdI, disponível na área fiscal do cliente"
+msgstr "Não entregue pelo SdI, disponível na área fiscal do cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "e-invoice transmission"
 msgid "Não enviada"
 msgstr "Não enviada"
@@ -4148,6 +4188,10 @@ msgid "Porta serial é obrigatória"
 msgstr "A porta série é obrigatória"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo de resposta encerrado sem recusa"
+msgstr "Prazo de resposta terminado sem recusa"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Prazo deve ser pelo menos 1 dia"
 msgstr "O prazo deve ser de pelo menos 1 dia"
 
@@ -4248,6 +4292,10 @@ msgid "Rascunho de certificado"
 msgstr "Rascunho de certificado"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho no emissor"
+msgstr "Rascunho no emissor"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Recebido"
 msgstr "Recebido"
 
@@ -4271,6 +4319,10 @@ msgstr "Recusada"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusada pela nuvem"
 msgstr "Recusada pela nuvem"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada pelo órgão público"
+msgstr "Recusada pelo organismo público"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
