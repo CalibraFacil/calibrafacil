@@ -1,0 +1,118 @@
+---
+title: "Notas de crédito"
+description: "Como creditar um cliente sobre um documento já emitido, total ou parcialmente, em que países a nota de crédito existe e o que ela leva da fatura de origem."
+---
+
+Uma **nota de crédito** devolve ao cliente parte ou todo o valor de um documento já emitido: um
+serviço que não foi feito, uma cobrança em duplicidade, um desconto concedido depois. A fatura de
+origem não muda; a nota de crédito fica ligada a ela, com número próprio, e o documento passa a
+mostrar quanto já foi creditado.
+
+<Callout type="info">
+  **No Brasil e no México não há nota de crédito.** Uma NFS-e se corrige
+  cancelando-a ou substituindo-a por outra (seção NFS-e do documento). No México
+  o crédito é um CFDI de egreso, emitido pelo ERP ou pelo PAC; o CalibraFácil
+  ainda não emite CFDI. Nesses países o documento explica isso no lugar do
+  botão.
+</Callout>
+
+## Em que países
+
+| Laboratório em                              | O que o app emite                                        | Série              | Anular depois de emitida |
+| ------------------------------------------- | -------------------------------------------------------- | ------------------ | ------------------------ |
+| França                                      | Avoir                                                    | AV                 | Não                      |
+| Alemanha, Áustria                           | Rechnungskorrektur                                       | RK                 | Não                      |
+| Reino Unido, Irlanda, Países Baixos         | Credit note / creditnota                                 | CN                 | Não                      |
+| Canadá                                      | Credit note / note de crédit                             | CN                 | Sim                      |
+| Estados Unidos                              | Credit note                                              | CM                 | Sim                      |
+| Bélgica, Espanha, Itália, Portugal, Polônia | Documento de crédito (registro no app, sem valor fiscal) | CN, R, NC, NC, KOR | Sim                      |
+| Brasil                                      | Nada: a NFS-e é cancelada ou substituída                 | —                  | —                        |
+| México                                      | Nada: o crédito é um CFDI de egreso, fora do app         | —                  | —                        |
+
+Nos países em que o PDF de cobrança do laboratório não é a fatura fiscal (porque a fatura fiscal
+sai de um sistema nacional ou do ERP), o crédito também não é fiscal: o app registra o crédito e
+imprime um **documento de crédito**, e a nota de crédito fiscal sai do mesmo sistema que emite as
+suas faturas.
+
+Cada série é numerada por ano: `AV-2026-0001`, `AV-2026-0002`… sem buracos e separada da
+numeração das faturas.
+
+## Emitir uma nota de crédito
+
+Num documento **emitido**, use **Emitir nota de crédito**. O botão só aparece para quem pode
+emitir cobranças, e só enquanto resta algo a creditar.
+
+![Documento com uma nota de crédito emitida e o saldo creditado](./notas-de-credito-documento.webp)
+
+Escolha o que creditar:
+
+- **Crédito total**: o documento inteiro, com o mesmo desconto, os mesmos impostos e os mesmos
+  totais. Só está disponível enquanto o documento não tem nenhuma nota de crédito.
+- **Crédito parcial**, linha a linha:
+  - **por quantidade**: quantas unidades de cada linha voltam ao cliente, pelo preço líquido da
+    linha (já com a parte do desconto do documento);
+  - **por valor**: quanto creditar em cada linha, até o que ainda resta nela.
+
+![Crédito parcial por quantidade, com o motivo](./notas-de-credito-emitir.webp)
+
+Escolha também o **motivo** e descreva-o: a descrição sai impressa na nota de crédito. O app cria
+um **rascunho**; nada é numerado ainda.
+
+## O que a nota de crédito leva da fatura
+
+- As **mesmas alíquotas e categorias** de imposto de cada linha, inclusive a autoliquidação e a
+  isenção, com o código e o texto de isenção da fatura.
+- Os **dados do laboratório e do cliente congelados** na emissão da fatura: nome, endereço,
+  identificadores e registros fiscais.
+- As **menções legais de imposto e da operação** da fatura (a menção da autoliquidação, por
+  exemplo). As condições de pagamento da fatura (multa por atraso, desconto por pagamento
+  antecipado) não se repetem.
+- O **câmbio** do imposto, quando a fatura mostra o imposto também em outra moeda.
+
+O imposto é calculado como na fatura: por alíquota, sobre a soma das bases. Créditos parciais
+nunca somam mais imposto do que a fatura teve, e o último crédito de cada alíquota fecha o valor
+exato.
+
+## Revisar e emitir
+
+O rascunho abre na sua própria página. Confira as linhas e o motivo e use **Emitir nota de
+crédito**: ela recebe o próximo número da série e não pode mais ser editada.
+
+![Rascunho de nota de crédito](./notas-de-credito-rascunho.webp)
+
+Um rascunho que não deve seguir se **descarta** (menu ⋯): deixa de contar no saldo do documento.
+
+![Nota de crédito emitida](./notas-de-credito-emitida.webp)
+
+Uma nota de crédito emitida baixa em **PDF**, no idioma das faturas do laboratório, e, nos países
+europeus, também como **nota de crédito eletrônica** (UBL CreditNote, CII 381, Factur-X ou
+XRechnung, conforme o país), citando a fatura de origem. Veja
+[Fatura eletrônica](./fatura-eletronica).
+
+![PDF de um avoir francês](./notas-de-credito-pdf.webp)
+
+## Anular
+
+Onde a tabela acima diz **Não**, uma nota de crédito emitida não se anula: para desfazê-la, emita
+uma nova cobrança ao cliente. Onde diz **Sim**, use **Anular nota de crédito** no menu ⋯ e informe
+o motivo; o número continua usado na série e o valor volta a contar no documento de origem.
+
+Um documento com nota de crédito (emitida ou em rascunho) não pode mais ser anulado: anule ou
+descarte a nota antes.
+
+## Lista e histórico
+
+**Financeiro → Notas de crédito** lista todas, com o documento de origem, o cliente, o status e o
+valor.
+
+![Lista de notas de crédito](./notas-de-credito-lista.webp)
+
+Cada passo (criação, emissão, descarte, anulação, com o motivo) fica no histórico da nota de
+crédito e também no histórico do documento de origem.
+
+## No Brasil
+
+![Documento brasileiro: a nota de crédito não se aplica](./notas-de-credito-brasil.webp)
+
+Para corrigir um valor faturado no Brasil, cancele a NFS-e (dentro do prazo do município) ou emita
+uma NFS-e substituta. Veja [NFS-e](./nfse).
