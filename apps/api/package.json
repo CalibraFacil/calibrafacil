@@ -17,6 +17,7 @@
     "verify-audit-chain": "bun src/cli/verify-audit-chain.ts",
     "portal-identity:report": "bun src/cli/portal-identity-report.ts",
     "reencrypt-signing-credentials": "bun src/cli/reencrypt-signing-credentials.ts",
+    "purge-signature-images": "bun src/cli/purge-signature-images.ts",
     "seed:demo": "bun src/cli/seed-demo.ts",
     "test": "vitest",
     "test:run": "vitest run",
