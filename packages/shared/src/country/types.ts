@@ -209,7 +209,9 @@ export type PostalAddress = {
   addressLanguage?: "nl" | "fr" | "de";
 };
 
-export type PaperSize = "A4" | "Letter";
+import type { PaperSize } from "../paper-size";
+
+export type { PaperSize };
 
 export type CountryDefaults = {
   currency: string;

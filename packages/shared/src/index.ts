@@ -20,6 +20,8 @@ export * from "./format-specifications";
 export * from "./portal-digest";
 export * from "./accreditation";
 export * from "./accreditation-rules";
+export * from "./accreditation-marks";
+export * from "./paper-size";
 export * from "./scope-compliance";
 export * from "./legal-metrology";
 export * from "./calendar-date";

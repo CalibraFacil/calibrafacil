@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./accreditation": "./src/accreditation.ts",
+    "./accreditation-marks": "./src/accreditation-marks.ts",
+    "./paper-size": "./src/paper-size.ts",
     "./scope-verdict": "./src/scope-verdict.ts",
     "./certificate-language": "./src/certificate-language.ts",
     "./decision-rule": "./src/decision-rule.ts",

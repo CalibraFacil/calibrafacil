@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateScopeCompliance,
+  evaluateScopeComplianceWithLines,
   extractScopeEvaluationPoints,
   roundToSignificantDigits,
   type AccreditedScopeLineLike,
@@ -953,5 +954,45 @@ describe("evaluateScopeCompliance — instrument type and method of a scope line
         { assetTypeId: 3, methodRootId: 9 },
       ).status,
     ).toBe("OUT_OF_SCOPE");
+  });
+});
+
+describe("evaluateScopeComplianceWithLines", () => {
+  it("names the scope lines that covered a passing point, once each and sorted", () => {
+    const temperatureLine: AccreditedScopeLineLike = {
+      ...massLine,
+      id: 7,
+      quantityKind: "temperature",
+      rangeMin: 0,
+      rangeMax: 100,
+      rangeUnit: "°C",
+      cmcUnit: "°C",
+      cmcA: 0.1,
+    };
+    const { result, matchedScopeLineIds } = evaluateScopeComplianceWithLines({
+      scopeLines: [temperatureLine, massLine],
+      points: [
+        point({ expandedUncertainty: 0.02 }),
+        point({ value: 200, expandedUncertainty: 0.02 }),
+        point({
+          value: 20,
+          unit: "°C",
+          expandedUncertainty: 0.2,
+          uncertaintyUnit: "°C",
+        }),
+      ],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("PASS");
+    expect(matchedScopeLineIds).toEqual([1, 7]);
+  });
+
+  it("names no line for a point outside the scope or under the CMC", () => {
+    const { matchedScopeLineIds } = evaluateScopeComplianceWithLines({
+      scopeLines: [massLine],
+      points: [point({ value: 900 }), point({ expandedUncertainty: 0.001 })],
+      atDate: AT_DATE,
+    });
+    expect(matchedScopeLineIds).toEqual([]);
   });
 });

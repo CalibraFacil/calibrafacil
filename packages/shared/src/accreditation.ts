@@ -47,6 +47,12 @@ export const ACCREDITATION_BODIES = [
     country: "CA",
   },
   {
+    code: "cala",
+    name: "CALA",
+    fullName: "Canadian Association for Laboratory Accreditation",
+    country: "CA",
+  },
+  {
     code: "ema",
     name: "EMA",
     fullName: "Entidad Mexicana de Acreditación",
