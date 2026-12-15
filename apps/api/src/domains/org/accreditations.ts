@@ -34,13 +34,13 @@ export async function readAccreditationRows(
     );
 }
 
-export function primaryAccreditation(
+function primaryAccreditation(
   rows: readonly LaboratoryAccreditationRow[],
 ): LaboratoryAccreditationRow | null {
   return rows.find((row) => row.active) ?? rows[0] ?? null;
 }
 
-export function accreditationProfileOf(
+function accreditationProfileOf(
   row: Pick<
     LaboratoryAccreditationRow,
     "bodyCode" | "bodyName" | "number" | "active" | "validFrom" | "validUntil"

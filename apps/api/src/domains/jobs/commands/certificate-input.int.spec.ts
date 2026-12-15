@@ -9,6 +9,7 @@ import {
   certificateInput,
   customer,
   jobAuditLog,
+  laboratoryAccreditation,
   member,
   memberVisualSignature,
   organization,
@@ -809,13 +810,88 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
     ).toBe(false);
   });
 
+  it("freezes the lab's accreditation row with its uploaded mark, the combined mark only once authorized, and the lab's paper", async () => {
+    const fixture = await seedFixture();
+    const markKey = "accreditation-marks/org-a/1/mark-1-a";
+    const combinedKey = "accreditation-marks/org-a/1/combined-1-b";
+    const markBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 4, 4, 4]);
+    const combinedBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 5, 5, 5]);
+    const previous = mocks.readImage.getMockImplementation();
+    mocks.readImage.mockImplementation(async (key: string) =>
+      key === markKey
+        ? markBytes
+        : key === combinedKey
+          ? combinedBytes
+          : previous?.(key),
+    );
+    const [row] = await db
+      .insert(laboratoryAccreditation)
+      .values({
+        organizationId: ORG,
+        bodyCode: "cgcre",
+        number: "0123",
+        active: true,
+        grantedAt: new Date("2019-03-14T00:00:00.000Z"),
+        validFrom: new Date("2025-01-01T00:00:00.000Z"),
+        validUntil: new Date("2099-12-31T00:00:00.000Z"),
+        markImageKey: markKey,
+        markImageContentType: "image/png",
+        combinedMarkImageKey: combinedKey,
+        combinedMarkImageContentType: "image/png",
+        combinedMarkAuthorized: false,
+        markOnLabels: true,
+      })
+      .returning({ id: laboratoryAccreditation.id });
+    await db
+      .update(organization)
+      .set({ paperSize: "Letter" })
+      .where(eq(organization.id, ORG));
+
+    const jobId = await seedReviewJob(fixture);
+    expect((await approve(jobId)).status).toBe(200);
+    const [frozen] = await frozenRows(jobId);
+    expect(field(frozen?.input, "paper")).toBe("Letter");
+    const lab = field(field(frozen?.input, "job"), "lab");
+    expect(field(lab, "accreditationNumber")).toBe("0123");
+    expect(field(lab, "accreditations")).toEqual([
+      {
+        id: row?.id,
+        bodyCode: "cgcre",
+        bodyName: null,
+        number: "0123",
+        scopeLabel: null,
+        grantedAt: "2019-03-14",
+        validFrom: "2025-01-01",
+        validUntil: "2099-12-31",
+        markImage: dataUrl(markBytes, "image/png"),
+        combinedMarkImage: null,
+        markOnLabels: true,
+      },
+    ]);
+
+    await db
+      .update(laboratoryAccreditation)
+      .set({ combinedMarkAuthorized: true })
+      .where(eq(laboratoryAccreditation.organizationId, ORG));
+    const second = await seedReviewJob(fixture);
+    expect((await approve(second)).status).toBe(200);
+    const [again] = await frozenRows(second);
+    const accreditations = field(
+      field(field(again?.input, "job"), "lab"),
+      "accreditations",
+    );
+    expect(Array.isArray(accreditations) && accreditations[0]).toMatchObject({
+      combinedMarkImage: dataUrl(combinedBytes, "image/png"),
+    });
+  });
+
   it("every new input is frozen under the layout that carries these rules", async () => {
     const fixture = await seedFixture();
     const jobId = await seedReviewJob(fixture);
     expect((await approve(jobId)).status).toBe(200);
     const [row] = await frozenRows(jobId);
-    expect(row?.layoutVersion).toBe("1.3.0");
-    expect(field(field(row?.input, "layout"), "version")).toBe("1.3.0");
+    expect(row?.layoutVersion).toBe("1.4.0");
+    expect(field(field(row?.input, "layout"), "version")).toBe("1.4.0");
   });
 });
 
