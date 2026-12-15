@@ -6,6 +6,8 @@ import {
   RedeemServiceOrderAccessCodeResponseSchema,
 } from "@calibra-facil/schemas/service-orders";
 
+import { SIGNING_PROFILES } from "@calibra-facil/shared/signing-profile";
+
 import { nullableString, scopeVerdictSchema } from "./common";
 
 const verificationLinkSchema = z.object({
@@ -26,6 +28,16 @@ const digitalSignatureSchema = z.discriminatedUnion("signed", [
   }),
   z.object({ signed: z.literal(false) }),
 ]);
+
+const issuedSigningSchema = z.object({
+  profile: z.enum(SIGNING_PROFILES).nullable(),
+  level: z.enum(["B-B", "B-T", "B-LT"]).nullable(),
+  releasedBy: z.object({ name: z.string(), role: nullableString }).nullable(),
+  electronicSignature: z
+    .object({ signerName: z.string(), signedAt: z.string() })
+    .nullable(),
+});
+export type IssuedSigningResponse = z.infer<typeof issuedSigningSchema>;
 
 export const verificationResponseSchema = z.object({
   valid: z.boolean(),
@@ -51,6 +63,7 @@ export const verificationResponseSchema = z.object({
   performedAt: nullableString,
   approvedAt: nullableString,
   digitalSignature: digitalSignatureSchema,
+  signing: issuedSigningSchema.optional(),
   isSuperseded: z.boolean(),
   isAmendment: z.boolean(),
   amendmentNumber: z.number().nullable(),
@@ -83,6 +96,7 @@ const signatureVerdictSchema = z.object({
   certificateRevoked: z.boolean().nullable().optional(),
   revocationTime: nullableString.optional(),
   signer: verdictSignerSchema,
+  validationDataEmbedded: z.boolean().optional(),
   overall: z.enum(["VALID", "ALTERED", "UNSIGNED", "REVOKED", "UNVERIFIABLE"]),
   details: z.array(z.string()),
 });

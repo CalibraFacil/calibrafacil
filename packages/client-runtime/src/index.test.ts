@@ -3234,15 +3234,15 @@ describe("signing certificates runtime adapter", () => {
           setAsDefault: true,
         },
       }),
-    ).rejects.toThrow("Certificado ICP-Brasil requer sincronização");
+    ).rejects.toThrow("Certificado de assinatura requer sincronização");
     await expect(
       client.signingCertificates.setDefault({ params: { id: 1 } }),
-    ).rejects.toThrow("Certificado ICP-Brasil requer sincronização");
+    ).rejects.toThrow("Certificado de assinatura requer sincronização");
     await expect(
       client.signingCertificates.revoke({
         params: { id: 1 },
         body: { reason: "Rotacao" },
       }),
-    ).rejects.toThrow("Certificado ICP-Brasil requer sincronização");
+    ).rejects.toThrow("Certificado de assinatura requer sincronização");
   });
 });

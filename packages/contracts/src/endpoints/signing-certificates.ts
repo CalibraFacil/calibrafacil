@@ -1,6 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { UnsignedIssuanceSettingSchema } from "@calibra-facil/schemas";
+import { SIGNING_PROFILES } from "@calibra-facil/shared/signing-profile";
 
 import { nullableString, unitContextSchema } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
@@ -18,6 +19,45 @@ export const RevokeSigningCertificateSchema = z.object({
 
 export const SigningPolicySchema = z.object({ requireSignature: z.boolean() });
 
+export const SigningProfileSchema = z.enum(SIGNING_PROFILES);
+
+export const SetSigningProfileSchema = z.object({
+  profile: SigningProfileSchema.nullable(),
+  tsaUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^https?:\/\/\S+$/)
+    .nullable(),
+});
+
+const subjectIdentifierSchema = z.object({
+  scheme: z.string(),
+  value: z.string(),
+  country: nullableString.optional(),
+});
+
+const qualifiedServiceSchema = z.object({
+  territory: z.string(),
+  tspName: z.string(),
+  serviceName: z.string(),
+});
+
+const signingProfileStateSchema = z.object({
+  current: SigningProfileSchema,
+  stored: SigningProfileSchema.nullable(),
+  countryDefault: SigningProfileSchema,
+  allowed: z.array(SigningProfileSchema),
+  country: z.string(),
+  tsaUrl: nullableString,
+  serverTsaConfigured: z.boolean(),
+  euTrustList: z.object({
+    sequenceNumber: z.number().nullable(),
+    builtAt: z.string(),
+  }),
+});
+export type SigningProfileState = z.infer<typeof signingProfileStateSchema>;
+
 const certificateIdParams = z.object({ id: routeId });
 
 const signingCertificateSchema = z.object({
@@ -28,6 +68,9 @@ const signingCertificateSchema = z.object({
   issuerCn: z.string(),
   subjectCn: z.string(),
   subjectCpfCnpj: nullableString.optional(),
+  subjectIdentifier: subjectIdentifierSchema.nullable().optional(),
+  signingProfile: SigningProfileSchema.nullable().optional(),
+  qualifiedService: qualifiedServiceSchema.nullable().optional(),
   validFrom: z.string(),
   validUntil: z.string(),
   isActive: z.boolean(),
@@ -52,6 +95,7 @@ export const signingCertificatesListResponseSchema = z.object({
   unit: unitContextSchema,
   requireSignature: z.boolean(),
   unsignedIssuance: unsignedIssuanceSchema,
+  profile: signingProfileStateSchema.optional(),
 });
 export type SigningCertificatesListResponse = z.infer<
   typeof signingCertificatesListResponseSchema
@@ -61,7 +105,7 @@ export type SigningCertificate =
 
 const messageResponseSchema = z.object({ message: z.string() });
 
-const DESKTOP_LABEL = "Certificado ICP-Brasil";
+const DESKTOP_LABEL = "Certificado de assinatura";
 
 export const signingCertificateEndpoints = {
   list: endpoint({
@@ -86,6 +130,9 @@ export const signingCertificateEndpoints = {
         serialNumber: z.string(),
         issuerCn: z.string(),
         subjectCn: z.string(),
+        subjectIdentifier: subjectIdentifierSchema.nullable().optional(),
+        signingProfile: SigningProfileSchema.nullable().optional(),
+        qualifiedService: qualifiedServiceSchema.nullable().optional(),
         validFrom: z.string(),
         validUntil: z.string(),
         isDefault: z.boolean(),
@@ -125,6 +172,16 @@ export const signingCertificateEndpoints = {
     failure: uiText("Falha ao atualizar a política de assinatura"),
     policy: "cloud-only",
     desktopLabel: "Política de assinatura",
+    desktopFlavor: "cloud-sync",
+  }),
+  setProfile: endpoint({
+    method: "patch",
+    path: "/api/signing/profile",
+    body: SetSigningProfileSchema,
+    response: z.object({ profile: signingProfileStateSchema }),
+    failure: uiText("Falha ao atualizar o perfil de assinatura"),
+    policy: "cloud-only",
+    desktopLabel: "Perfil de assinatura",
     desktopFlavor: "cloud-sync",
   }),
   setUnsignedIssuance: endpoint({

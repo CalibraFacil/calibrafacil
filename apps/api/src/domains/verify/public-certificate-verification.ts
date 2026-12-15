@@ -10,7 +10,11 @@ import {
   service,
 } from "@calibra-facil/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
-import { loadFrozenSeal, loadIssuedCertificateLanguage } from "../jobs";
+import {
+  loadFrozenSeal,
+  loadIssuedCertificateLanguage,
+  loadIssuedSigning,
+} from "../jobs";
 import { orgDb } from "../../lib/org-db";
 
 export async function findCertificateByVerificationToken(token: string) {
@@ -61,6 +65,7 @@ export async function findCertificateByVerificationToken(token: string) {
     ...job,
     ...(await loadFrozenSeal(systemDb, job)),
     certificateLanguage: await loadIssuedCertificateLanguage(systemDb, job),
+    issuedSigning: await loadIssuedSigning(systemDb, job),
   };
 }
 

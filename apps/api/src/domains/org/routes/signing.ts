@@ -1,6 +1,7 @@
 import { createRouter } from "../../../server/router";
 import { signingCertificateEndpoints } from "@calibra-facil/contracts";
 import {
+  organization,
   organizationSigningCertificate,
   organizationUnit,
   user,
@@ -26,13 +27,22 @@ import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { requestActor } from "../../../middleware/request-actor";
 import {
+  checkTimestampAuthorityUrl,
   parsePkcs12,
-  resolveSigningTrustAnchors,
   sealSigningCredential,
+  shippedEuTrustListInfo,
   signingKeyringFromEnv,
-  validateSigningCredential,
+  validateCredentialForProfile,
   SigningError,
 } from "@calibra-facil/signing";
+import {
+  isSigningProfileAllowed,
+  resolveSigningProfile,
+  signingForCountry,
+  SIGNING_PROFILE_TRAITS,
+  type SigningProfile,
+} from "@calibra-facil/shared/signing-profile";
+import type { SigningProfileState } from "@calibra-facil/contracts";
 import {
   requireUnitOperationalSettingsManager,
   resolveAccessibleUnitContext,
@@ -46,6 +56,48 @@ interface SigningEnv {
   SIGNING_MASTER_KEY_ID?: string;
   SIGNING_MASTER_KEY_PREVIOUS?: string;
   SIGNING_TRUST_STORE_FILE?: string;
+  SIGNING_TSA_URL?: string;
+}
+
+type OrgReader = Pick<ReturnType<typeof orgDb>, "select">;
+
+async function loadSigningProfileState(
+  o: OrgReader,
+  organizationId: string,
+  env: Pick<SigningEnv, "SIGNING_TSA_URL">,
+): Promise<SigningProfileState> {
+  const [lab] = await o
+    .select({
+      country: organization.country,
+      signingProfile: organization.signingProfile,
+      signingTsaUrl: organization.signingTsaUrl,
+    })
+    .from(organization)
+    .where(eq(organization.id, organizationId))
+    .limit(1);
+  const country = lab?.country?.trim().toUpperCase() || "BR";
+  const signing = signingForCountry(country);
+  const euTrustList = shippedEuTrustListInfo();
+  return {
+    current: resolveSigningProfile({
+      country,
+      signingProfile: lab?.signingProfile ?? null,
+    }),
+    stored: lab?.signingProfile ?? null,
+    countryDefault: signing.default,
+    allowed: [...signing.allowed],
+    country,
+    tsaUrl: lab?.signingTsaUrl ?? null,
+    serverTsaConfigured: Boolean(env.SIGNING_TSA_URL?.trim()),
+    euTrustList: {
+      sequenceNumber: euTrustList.lotlSequenceNumber,
+      builtAt: euTrustList.builtAt,
+    },
+  };
+}
+
+function isCryptographic(profile: SigningProfile): boolean {
+  return SIGNING_PROFILE_TRAITS[profile].cryptographic;
 }
 
 function signingNotConfigured() {
@@ -87,6 +139,9 @@ mount(
           issuerCn: organizationSigningCertificate.issuerCn,
           subjectCn: organizationSigningCertificate.subjectCn,
           subjectCpfCnpj: organizationSigningCertificate.subjectCpfCnpj,
+          subjectIdentifier: organizationSigningCertificate.subjectIdentifier,
+          signingProfile: organizationSigningCertificate.signingProfile,
+          qualifiedService: organizationSigningCertificate.qualifiedService,
           validFrom: organizationSigningCertificate.validFrom,
           validUntil: organizationSigningCertificate.validUntil,
           isActive: organizationSigningCertificate.isActive,
@@ -141,6 +196,11 @@ mount(
       return {
         certificates: certificatesWithStatus,
         unit,
+        profile: await loadSigningProfileState(
+          o,
+          memberData.organizationId,
+          c.env,
+        ),
         requireSignature: policyRow[0]?.requireSignature ?? false,
         unsignedIssuance: {
           enabled: Boolean(policyRow[0]?.unsignedIssuanceReason),
@@ -149,6 +209,123 @@ mount(
           setByName: policyRow[0]?.unsignedIssuanceSetByName ?? null,
         },
       };
+    });
+  },
+);
+
+mount(
+  signingRouter,
+  PREFIX,
+  signingCertificateEndpoints.setProfile,
+  [
+    ...requireLabProtected,
+    requireFreshSession,
+    requireOrgType("LAB"),
+    requirePermission({ settings: ["update"] }),
+  ],
+  async (c, { body }) => {
+    const memberData = c.get("member");
+    const tsaUrl = body.tsaUrl?.trim() || null;
+    if (tsaUrl) {
+      const check = checkTimestampAuthorityUrl(tsaUrl);
+      if (!check.ok) {
+        throw invalid(
+          "invalid_tsa_url",
+          `Endereço da autoridade de carimbo do tempo não aceito: ${check.reason}`,
+        );
+      }
+    }
+
+    return withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
+      const before = await loadSigningProfileState(
+        ctx.o,
+        memberData.organizationId,
+        c.env,
+      );
+      if (
+        body.profile &&
+        !isSigningProfileAllowed(before.country, body.profile)
+      ) {
+        throw invalid(
+          "signing_profile_not_allowed",
+          "Este perfil de assinatura não está disponível para o país do laboratório",
+        );
+      }
+      const next = body.profile ?? before.countryDefault;
+      if (!isCryptographic(next)) {
+        const [unitRequiring] = await ctx.o
+          .select({ id: organizationUnit.id })
+          .from(organizationUnit)
+          .where(
+            and(
+              eq(organizationUnit.organizationId, memberData.organizationId),
+              eq(organizationUnit.requireSignature, true),
+            ),
+          )
+          .limit(1);
+        if (unitRequiring) {
+          throw conflict(
+            "signature_required_in_unit",
+            "Uma unidade exige assinatura digital: desative essa exigência antes de escolher um perfil sem assinatura",
+          );
+        }
+      }
+
+      await ctx.o
+        .update(organization)
+        .set({ signingProfile: body.profile, signingTsaUrl: tsaUrl })
+        .where(eq(organization.id, memberData.organizationId));
+
+      const after = await loadSigningProfileState(
+        ctx.o,
+        memberData.organizationId,
+        c.env,
+      );
+      if (before.stored !== after.stored || before.tsaUrl !== after.tsaUrl) {
+        await writeComplianceAuditEvent(
+          {
+            organizationId: memberData.organizationId,
+            unitId: null,
+            action: "signing_policy.profile_changed",
+            entityType: "organization",
+            entityId: memberData.organizationId,
+            changes: {
+              before: {
+                profile: before.stored,
+                effective: before.current,
+                tsaUrl: before.tsaUrl,
+              },
+              after: {
+                profile: after.stored,
+                effective: after.current,
+                tsaUrl: after.tsaUrl,
+              },
+            },
+            performedBy: ctx.actor.userId,
+            ipAddress: c.req.header("x-forwarded-for") ?? null,
+          },
+          ctx.o,
+        );
+        await writeOrganizationAuditEvent(
+          {
+            organizationId: memberData.organizationId,
+            unitId: null,
+            actorUserId: ctx.actor.userId,
+            actorMemberId: memberData.id,
+            action: "signing.profile_changed",
+            entityType: "organization",
+            entityId: memberData.organizationId,
+            details: {
+              before: before.current,
+              after: after.current,
+              tsaUrlChanged: before.tsaUrl !== after.tsaUrl,
+              ipAddress: ctx.actor.ipAddress,
+            },
+          },
+          ctx.o,
+        );
+      }
+      return { profile: after };
     });
   },
 );
@@ -302,6 +479,19 @@ mount(
           "Esta unidade emite sem assinatura digital: desative essa opção antes de tornar a assinatura obrigatória",
         );
       }
+      if (requireSignature) {
+        const state = await loadSigningProfileState(
+          ctx.o,
+          memberData.organizationId,
+          c.env,
+        );
+        if (!isCryptographic(state.current)) {
+          throw conflict(
+            "signing_profile_without_signature",
+            "O perfil de assinatura do laboratório não usa assinatura digital: a assinatura não pode ser obrigatória",
+          );
+        }
+      }
 
       const updated = await ctx.o
         .update(organizationUnit)
@@ -380,12 +570,29 @@ mount(
       throw error;
     }
 
-    const verdict = await validateSigningCredential(certInfo, {
-      trustAnchors: resolveSigningTrustAnchors(env),
+    const profileState = await loadSigningProfileState(
+      orgDb(memberData.organizationId),
+      memberData.organizationId,
+      env,
+    );
+    const profile = profileState.current;
+    if (
+      profile !== "icp_brasil" &&
+      profile !== "eu_qualified_seal" &&
+      profile !== "pades_advanced"
+    ) {
+      throw conflict(
+        "signing_profile_without_certificate",
+        "O perfil de assinatura do laboratório não usa certificado digital",
+      );
+    }
+    const verdict = await validateCredentialForProfile(certInfo, {
+      profile,
+      env,
     });
     if (!verdict.ok) {
       throw unprocessable("unprocessable", verdict.message, {
-        details: { reason: verdict.code },
+        details: { reason: verdict.code, profile },
       });
     }
 
@@ -473,6 +680,9 @@ mount(
             issuerCn: certInfo.issuerCn,
             subjectCn: certInfo.subjectCn,
             subjectCpfCnpj: certInfo.subjectCpfCnpj,
+            subjectIdentifier: verdict.subjectIdentifier,
+            signingProfile: profile,
+            qualifiedService: verdict.qualifiedService,
             validFrom: certInfo.validFrom,
             validUntil: certInfo.validUntil,
             encryptedP12: sealed.encryptedP12,
@@ -507,6 +717,9 @@ mount(
                   validFrom: inserted.validFrom.toISOString(),
                   validUntil: inserted.validUntil.toISOString(),
                   isDefault: inserted.isDefault,
+                  signingProfile: profile,
+                  subjectIdentifier: verdict.subjectIdentifier,
+                  qualifiedService: verdict.qualifiedService,
                   kekId: sealed.kekId,
                   custodyFormatVersion: sealed.formatVersion,
                 },
@@ -555,6 +768,9 @@ mount(
         serialNumber: newCert.serialNumber,
         issuerCn: newCert.issuerCn,
         subjectCn: newCert.subjectCn,
+        subjectIdentifier: newCert.subjectIdentifier,
+        signingProfile: newCert.signingProfile,
+        qualifiedService: newCert.qualifiedService,
         validFrom: newCert.validFrom,
         validUntil: newCert.validUntil,
         isDefault: newCert.isDefault,

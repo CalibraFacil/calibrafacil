@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import {
   issuedSealOf,
   publicAccreditationOf,
+  publicSigningOf,
   loadCertificateLifecycles,
   withdrawalOf,
 } from "../../jobs";
@@ -10,10 +11,15 @@ import { orgDb } from "../../../lib/org-db";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import {
   verifyPdf,
-  getIcpBrasilTrustAnchors,
+  trustAnchorsFor,
   type VerifyPdfResult,
   createCrlFetcher,
 } from "@calibra-facil/signing";
+import {
+  isSigningProfile,
+  SIGNING_PROFILE_TRAITS,
+} from "@calibra-facil/shared/signing-profile";
+import { isRecord } from "@calibra-facil/shared/record";
 import {
   createR2Client,
   generatePresignedUrl,
@@ -42,6 +48,14 @@ const liveVerdictCache = new Map<
 >();
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+function trustAnchorsForSignature(metadata: unknown) {
+  const profile = isRecord(metadata) ? metadata.profile : undefined;
+  const framework = isSigningProfile(profile)
+    ? SIGNING_PROFILE_TRAITS[profile].trustFramework
+    : null;
+  return trustAnchorsFor(framework ?? "icp_brasil");
+}
 
 export const verifyRouter = createRouter<{ Bindings: R2Env }>()
   .get("/:token", async (c) => {
@@ -152,6 +166,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
             ltvEnabled: job.signatureMetadata.ltvEnabled,
           }
         : { signed: false },
+      signing: publicSigningOf(job.issuedSigning, job.signatureMetadata),
       isSuperseded: !!job.supersededById || certificateStatus === "SUPERSEDED",
       isAmendment: !!job.supersedesId,
       amendmentNumber: job.amendmentNumber,
@@ -218,7 +233,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       const bytes = await downloadFromR2(client, env.R2_BUCKET_NAME, key);
       const verdict = await verifyPdf(bytes, {
         expectedSha256: pdfHash,
-        trustAnchors: getIcpBrasilTrustAnchors(),
+        trustAnchors: trustAnchorsForSignature(job.signatureMetadata),
         checkDate: new Date(),
         fetchCrl: crlFetcher,
       });
@@ -318,7 +333,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
 
     const uploadedVerdict = await verifyPdf(bytes, {
       expectedSha256,
-      trustAnchors: getIcpBrasilTrustAnchors(),
+      trustAnchors: trustAnchorsForSignature(job.signatureMetadata),
       checkDate: new Date(),
       fetchCrl: crlFetcher,
     });
