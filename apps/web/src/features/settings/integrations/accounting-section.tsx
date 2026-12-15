@@ -8,6 +8,7 @@ import type {
   OAuthAppStateDto,
 } from '@calibra-facil/contracts/einvoice-delivery'
 import {
+  isLegalInvoiceProvider,
   XERO_INVOICE_STATUSES,
   type OAuthEInvoiceDeliveryProvider,
   type QuickBooksSalesTaxMode,
@@ -91,7 +92,9 @@ export function AccountingConnect({
       <p className="max-w-xl text-pretty text-muted-foreground text-sm">
         {reconnect
           ? t`Autorize de novo na conta do ${name}. Os mapeamentos ficam se a empresa for a mesma.`
-          : t`Você entra na conta do ${name}, escolhe a empresa e autoriza o CalibraFácil a lançar faturas e notas de crédito e a ler os pagamentos.`}
+          : isLegalInvoiceProvider(provider)
+            ? t`Você entra na conta do ${name}, escolhe a empresa e autoriza o CalibraFácil a emitir nela as faturas e notas de crédito e a ler o número legal, a situação e os arquivos.`
+            : t`Você entra na conta do ${name}, escolhe a empresa e autoriza o CalibraFácil a lançar faturas e notas de crédito e a ler os pagamentos.`}
       </p>
       <Button
         loading={pending}
@@ -138,7 +141,11 @@ export function AccountingDetails({
         </div>
       ) : null}
       <div>
-        <dt className="text-muted-foreground text-xs">{t`Lançamentos`}</dt>
+        <dt className="text-muted-foreground text-xs">
+          {isLegalInvoiceProvider(connection.provider)
+            ? t`Emissões`
+            : t`Lançamentos`}
+        </dt>
         <dd>{t`${open} em andamento, ${failed} com falha`}</dd>
       </div>
     </dl>

@@ -14,9 +14,12 @@ import {
   type EInvoiceDeliveryChannel,
   type EInvoiceDeliveryEnvironment,
   type EInvoiceDeliveryProvider,
+  type LegalInvoiceConnectionConfig,
   type QuickBooksConnectionConfig,
   type XeroConnectionConfig,
 } from '@calibra-facil/shared/einvoice-delivery'
+
+import { newHoldedConfig } from './legal-invoice-model'
 
 export type ConnectionDraft = {
   provider: EInvoiceDeliveryProvider
@@ -47,6 +50,7 @@ export type ConnectionDraft = {
   revenueExempt: string
   includeEInvoices: boolean
   accounting: QuickBooksConnectionConfig | XeroConnectionConfig | null
+  legal: LegalInvoiceConnectionConfig | null
 }
 
 export function providersForChannel(
@@ -106,6 +110,7 @@ export function emptyDraft(
     revenueExempt: accounts.exempt,
     includeEInvoices: true,
     accounting: null,
+    legal: null,
   }
 }
 
@@ -163,6 +168,10 @@ export function draftFromConnection(
     case 'quickbooks_online':
     case 'xero':
       return { ...draft, accounting: config }
+    case 'fatture_in_cloud':
+    case 'moloni':
+    case 'holded':
+      return { ...draft, legal: config }
   }
 }
 
@@ -260,6 +269,14 @@ function configOfDraft(draft: ConnectionDraft): EInvoiceConnectionConfigInput {
             attachPdf: true,
             allocateCreditNotes: true,
           }
+    case 'holded':
+      return draft.legal?.provider === 'holded'
+        ? draft.legal
+        : newHoldedConfig()
+    case 'fatture_in_cloud':
+    case 'moloni':
+      if (draft.legal?.provider === draft.provider) return draft.legal
+      return newHoldedConfig()
   }
 }
 
