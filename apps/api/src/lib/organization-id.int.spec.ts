@@ -423,6 +423,18 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
     category: "'standard'",
     rate_percent: "20",
   },
+  billing_credit_note: {
+    series: "'CN'",
+    instrument: "'credit_note'",
+    scope: "'full'",
+    reason_code: "'other'",
+    reason: "'Credited'",
+  },
+  billing_credit_note_tax_line: {
+    tax_type: "'VAT'",
+    category: "'standard'",
+    rate_percent: "20",
+  },
   customer_tax_exemption: {
     jurisdiction: "'US-TX'",
     certificate_number: "'EX-1'",
