@@ -3,6 +3,7 @@ import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { appendJobEvent } from "@calibra-facil/db/job-events";
 import { renderToString } from "react-dom/server";
 import { LabelHtml, type LabelData } from "@calibra-facil/documents";
+import { labelAccreditationMark } from "@calibra-facil/certificate-data";
 import React from "react";
 import QRCode from "qrcode";
 import { getYear, jobLabelKey } from "@calibra-facil/shared/storage-keys";
@@ -48,7 +49,8 @@ async function fetchLabelData(
       CASE
         WHEN ci.id IS NOT NULL THEN ci.input->'job'->'lab'->>'timeZone'
         ELSE o.time_zone
-      END as lab_time_zone
+      END as lab_time_zone,
+      ci.input as certificate_input
     FROM calibration_job cj
     LEFT JOIN organization o ON cj.organization_id = o.id
     LEFT JOIN asset a ON cj.asset_id = a.id
@@ -71,6 +73,7 @@ async function fetchLabelData(
       calibrationDate: row.performed_at,
       qrCodeDataUrl: "",
       timeZone: resolveLabTimeZone(row.lab_time_zone),
+      accreditationMark: labelAccreditationMark(row.certificate_input),
     },
     verificationToken: row.verification_token,
     organizationId: row.organization_id,

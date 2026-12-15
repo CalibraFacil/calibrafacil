@@ -219,7 +219,9 @@ export async function processServiceOrderQuote(
     const html = renderToString(
       React.createElement(ServiceOrderQuoteHtml, { data }),
     );
-    const pdfBuffer = await generatePdfFromHtml(env, html);
+    const pdfBuffer = await generatePdfFromHtml(env, html, {
+      paper: data.paper,
+    });
     const { year, month } = getYearMonth(base.openedAt, "openedAt");
     const { bucket, key } = serviceOrderDocKey({
       org,
@@ -381,7 +383,9 @@ export async function processServiceOrderDeliveryReceipt(
     const html = renderToString(
       React.createElement(ServiceOrderDeliveryReceiptHtml, { data }),
     );
-    const pdfBuffer = await generatePdfFromHtml(env, html);
+    const pdfBuffer = await generatePdfFromHtml(env, html, {
+      paper: data.paper,
+    });
     const { year, month } = getYearMonth(base.openedAt, "openedAt");
     const { org } = loaded;
     const { bucket, key } = serviceOrderDocKey({

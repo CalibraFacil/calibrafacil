@@ -49,6 +49,15 @@ describe("resolvePdfRenderRequest", () => {
     expect(extraFiles["footer.html"]).toContain("pageNumber");
   });
 
+  it("gives Gotenberg a Letter sheet when the lab prints on Letter, and A4 otherwise", () => {
+    expect(
+      resolvePdfRenderRequest(PLAIN, { paper: "Letter" }).properties,
+    ).toMatchObject({ paperWidth: "8.5", paperHeight: "11" });
+    expect(resolvePdfRenderRequest(PLAIN, { paper: "A4" }).properties).toEqual(
+      resolvePdfRenderRequest(PLAIN).properties,
+    );
+  });
+
   it("ignores header and footer markup outside the certificate branch", () => {
     const { extraFiles } = resolvePdfRenderRequest(PLAIN, {
       headerHtml: "<div>header</div>",

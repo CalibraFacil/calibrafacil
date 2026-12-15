@@ -14,6 +14,7 @@ import {
   CERTIFICATE_LAYOUT_KEY,
   certificateAccreditationRulesFor,
   certificateContentRulesFor,
+  certificateMarkRulesFor,
   certificateTypographyFor,
   renderedLayoutVersionFor,
   type CertificateJobData,
@@ -296,6 +297,10 @@ export async function processJob(
       accreditationRules: certificateAccreditationRulesFor(frozenLayoutVersion),
       firstIssuance,
       typography: certificateTypographyFor(frozenLayoutVersion),
+      markRules: certificateMarkRulesFor(frozenLayoutVersion),
+      ...(source.status === "ok" && source.input.paper
+        ? { paper: source.input.paper }
+        : {}),
       language,
       qrCodeDataUrl,
       ...(source.status === "ok"

@@ -4,6 +4,8 @@ import {
   resolveAccreditationScheme,
 } from "@calibra-facil/shared/accreditation";
 
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
+
 import type { CalibrationCertificateData } from "./types.js";
 
 const INK = "#111111";
@@ -285,6 +287,14 @@ export const CERTIFICATE_PAGE_STYLES = `
 
   .page-break { break-before: page; }
 `;
+
+export function certificatePageStylesFor(
+  paper: PaperSize | null | undefined,
+): string {
+  return paper === "Letter"
+    ? CERTIFICATE_PAGE_STYLES.replace("size: A4;", "size: letter;")
+    : CERTIFICATE_PAGE_STYLES;
+}
 
 export const CERTIFICATE_LANGUAGE_STYLES = `
   .prescribed-translation {

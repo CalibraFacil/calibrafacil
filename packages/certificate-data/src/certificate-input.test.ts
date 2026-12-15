@@ -6,6 +6,7 @@ import {
   CERTIFICATE_INPUT_SCHEMA_VERSION,
   CERTIFICATE_LAYOUT_KEY,
   CERTIFICATE_LAYOUT_VERSION,
+  certificateMarkRulesFor,
   certificateInputSha256,
   certificateAccreditationRulesFor,
   certificateTypographyFor,
@@ -398,8 +399,15 @@ describe("the certificate language is frozen with the input", () => {
 });
 
 describe("layout 1.2.0: the degree sign, never on a re-render of an older input", () => {
-  it("new inputs are frozen under 1.3.0", () => {
-    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.3.0");
+  it("new inputs are frozen under 1.4.0", () => {
+    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.4.0");
+  });
+
+  it("only inputs frozen from 1.4.0 print the marks and legends of each accreditation", () => {
+    expect(certificateMarkRulesFor("1.4.0")).toBe("body_marks");
+    expect(certificateMarkRulesFor("2.0.0")).toBe("body_marks");
+    expect(certificateMarkRulesFor("1.3.0")).toBe("legacy");
+    expect(certificateMarkRulesFor(null)).toBe("legacy");
   });
 
   it("only inputs frozen from 1.3.0 take the scope's accreditation rules", () => {
@@ -423,6 +431,8 @@ describe("layout 1.2.0: the degree sign, never on a re-render of an older input"
   it("records the revision whose bytes the render produced", () => {
     const at = (frozenLayoutVersion: string | null, firstIssuance: boolean) =>
       renderedLayoutVersionFor({ frozenLayoutVersion, firstIssuance });
+    expect(at("1.4.0", true)).toBe("1.4.0");
+    expect(at("1.4.0", false)).toBe("1.4.0");
     expect(at("1.3.0", true)).toBe("1.3.0");
     expect(at("1.3.0", false)).toBe("1.3.0");
     expect(at("1.2.0", true)).toBe("1.2.0");
