@@ -46,7 +46,7 @@ const PROFILE_ICONS: Record<
   LucideIcon | typeof DigitalSignatureIcon
 > = {
   icp_brasil: DigitalSignatureIcon,
-  eu_qualified_seal: StampIcon,
+  eu_seal_qualified_certificate: StampIcon,
   pades_advanced: KeyRoundIcon,
   named_release: UserCheckIcon,
   esign_simple: SignatureIcon,
@@ -178,7 +178,7 @@ export function SigningProfileSection({
             }
           />
         ) : null}
-        {current === 'eu_qualified_seal' ? (
+        {current === 'eu_seal_qualified_certificate' ? (
           <SettingsRow
             data-testid="signing-eu-trust-list"
             media={<RowIcon icon={ListChecksIcon} />}

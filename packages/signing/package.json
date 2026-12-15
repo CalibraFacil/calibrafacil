@@ -2,7 +2,7 @@
   "name": "@calibra-facil/signing",
   "type": "module",
   "version": "1.0.0",
-  "description": "Digital signature for PDF certificates: ICP-Brasil, EU qualified seals (PAdES B-LT) and advanced PAdES",
+  "description": "Digital signature for PDF certificates: ICP-Brasil, EU advanced seals with a qualified certificate (PAdES B-LT) and advanced PAdES",
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts"

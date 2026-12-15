@@ -171,17 +171,19 @@ describe("signPdfWithUnitCertificate per signing profile", () => {
     expect(signing.signPades).not.toHaveBeenCalled();
   });
 
-  it("signs a qualified seal at B-LT with the lab's TSA and the certificate validated for that profile", async () => {
+  it("signs a seal with a qualified certificate at B-LT with the lab's TSA and the certificate validated for that profile", async () => {
     lab.row = {
       country: "FR",
-      signing_profile: "eu_qualified_seal",
+      signing_profile: "eu_seal_qualified_certificate",
       signing_tsa_url: "https://tsa.example.eu/tsp",
     };
-    const result = await sign({ signing: { profile: "eu_qualified_seal" } });
+    const result = await sign({
+      signing: { profile: "eu_seal_qualified_certificate" },
+    });
     expect(result.signatureMetadata).toEqual(METADATA);
     const call = signing.signPades.mock.calls[0]?.[1];
     expect(call).toMatchObject({
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
       level: "B-LT",
       timestamp: { url: "https://tsa.example.eu/tsp" },
     });
@@ -189,7 +191,11 @@ describe("signPdfWithUnitCertificate per signing profile", () => {
     const certificateQuery = queries.calls.find((entry) =>
       entry.sql.includes("is_default = true"),
     );
-    expect(certificateQuery?.params).toEqual(["org-1", 7, "eu_qualified_seal"]);
+    expect(certificateQuery?.params).toEqual([
+      "org-1",
+      7,
+      "eu_seal_qualified_certificate",
+    ]);
   });
 
   it("signs advanced PAdES at B-T with the server's TSA when the lab names none", async () => {
@@ -238,10 +244,10 @@ describe("signPdfWithUnitCertificate per signing profile", () => {
       "org-1",
       7,
       Buffer.from("pdf"),
-      { signing: { profile: "eu_qualified_seal" } },
+      { signing: { profile: "eu_seal_qualified_certificate" } },
     );
     expect(signing.signPades.mock.calls[0]?.[1]).toMatchObject({
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
     });
   });
 });

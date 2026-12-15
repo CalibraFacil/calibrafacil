@@ -4117,6 +4117,10 @@ msgstr "Agregar certificado de firma"
 msgid "Adicionar certificado ICP-Brasil"
 msgstr "Agregar certificado ICP-Brasil"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar certificado qualificado de selo eletrônico"
+msgstr "Agregar certificado cualificado de sello electrónico"
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Adicionar certificados"
 msgstr "Agregar certificados"
@@ -4194,10 +4198,6 @@ msgstr "Agregar registro"
 msgid "Adicionar seção"
 msgstr "Agregar sección"
 
-#: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicionar selo eletrônico qualificado"
-msgstr "Agregar sello electrónico cualificado"
-
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Agregar servicio"
@@ -4235,12 +4235,12 @@ msgid "Adicione um certificado de assinatura de uma autoridade certificadora rec
 msgstr "Agregue un certificado de firma de una autoridad de certificación reconocida para firmar los certificados de calibración de esta sucursal."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE."
-msgstr "Agregue el certificado de sello electrónico cualificado de la organización, emitido por un prestador de la lista de confianza de la UE."
-
-#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
 msgstr "Agregue un certificado ICP-Brasil A1 para firmar digitalmente los certificados de calibración de esta sucursal."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado qualificado de selo eletrônico da organização, emitido por um prestador da lista de confiança da UE."
+msgstr "Agregue el certificado cualificado de sello electrónico de la organización, emitido por un prestador de la lista de confianza de la UE."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Adições, desvios ou exclusões em relação ao método, se houver"
@@ -7138,8 +7138,8 @@ msgid "Cada unidade mantém os seus certificados de assinatura (.p12/.pfx) e esc
 msgstr "Cada sucursal mantiene sus certificados de firma (.p12/.pfx) y elige el predeterminado que firma los certificados de calibración."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
-msgstr "Cada sucursal mantiene sus certificados de sello cualificado (.p12/.pfx) y elige el predeterminado que sella los certificados de calibración."
+msgid "Cada unidade mantém os seus certificados qualificados de selo eletrônico (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
+msgstr "Cada sucursal mantiene sus certificados cualificados de sello electrónico (.p12/.pfx) y elige el predeterminado que sella los certificados de calibración."
 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Cada unidade precisa de um certificado válido para este perfil antes de emitir."
@@ -25172,8 +25172,8 @@ msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este
 msgstr "El laboratorio no tiene registro de QST; solo se aplicó el GST a este cliente de Quebec."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
-msgstr "El laboratorio sella cada certificado con un certificado de sello cualificado de un prestador de la lista de confianza de la UE. La firma lleva sello de tiempo y los datos de validación, para poder verificarse durante años sin depender del emisor (PAdES B-LT)."
+msgid "O laboratório sela cada certificado com um selo eletrônico avançado, baseado em um certificado qualificado de selo eletrônico de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
+msgstr "El laboratorio sella cada certificado con un sello electrónico avanzado basado en un certificado cualificado de sello electrónico de un prestador de la lista de confianza de la UE. La firma lleva sello de tiempo y los datos de validación, para poder verificarse durante años sin depender del emisor (PAdES B-LT)."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -32517,8 +32517,8 @@ msgid "Selo combinado de reconhecimento mútuo"
 msgstr "Sello combinado de reconocimiento mutuo"
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Selo eletrônico qualificado (UE)"
-msgstr "Sello electrónico cualificado (UE)"
+msgid "Selo eletrônico avançado com certificado qualificado (UE)"
+msgstr "Sello electrónico avanzado basado en un certificado cualificado (UE)"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"

@@ -4117,6 +4117,10 @@ msgstr "Dodaj certyfikat podpisu"
 msgid "Adicionar certificado ICP-Brasil"
 msgstr "Dodaj certyfikat ICP-Brasil"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar certificado qualificado de selo eletrônico"
+msgstr "Dodaj kwalifikowany certyfikat pieczęci elektronicznej"
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Adicionar certificados"
 msgstr "Dodaj świadectwa"
@@ -4194,10 +4198,6 @@ msgstr "Dodaj rejestrację"
 msgid "Adicionar seção"
 msgstr "Dodaj sekcję"
 
-#: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicionar selo eletrônico qualificado"
-msgstr "Dodaj kwalifikowaną pieczęć elektroniczną"
-
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Dodaj usługę"
@@ -4235,12 +4235,12 @@ msgid "Adicione um certificado de assinatura de uma autoridade certificadora rec
 msgstr "Dodaj certyfikat podpisu uznanego urzędu certyfikacji, aby podpisywać świadectwa wzorcowania tego oddziału."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE."
-msgstr "Dodaj certyfikat kwalifikowanej pieczęci elektronicznej organizacji, wydany przez dostawcę z unijnej listy zaufanych podmiotów."
-
-#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
 msgstr "Dodaj certyfikat ICP-Brasil A1, aby podpisywać elektronicznie świadectwa wzorcowania tego oddziału."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado qualificado de selo eletrônico da organização, emitido por um prestador da lista de confiança da UE."
+msgstr "Dodaj kwalifikowany certyfikat pieczęci elektronicznej organizacji, wydany przez dostawcę z unijnej listy zaufanych podmiotów."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Adições, desvios ou exclusões em relação ao método, se houver"
@@ -7138,8 +7138,8 @@ msgid "Cada unidade mantém os seus certificados de assinatura (.p12/.pfx) e esc
 msgstr "Każdy oddział przechowuje własne certyfikaty podpisu (.p12/.pfx) i wybiera domyślny, który podpisuje świadectwa wzorcowania."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
-msgstr "Każdy oddział przechowuje własne certyfikaty pieczęci kwalifikowanej (.p12/.pfx) i wybiera domyślny, który pieczętuje świadectwa wzorcowania."
+msgid "Cada unidade mantém os seus certificados qualificados de selo eletrônico (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
+msgstr "Każdy oddział przechowuje własne kwalifikowane certyfikaty pieczęci elektronicznej (.p12/.pfx) i wybiera domyślny, który pieczętuje świadectwa wzorcowania."
 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Cada unidade precisa de um certificado válido para este perfil antes de emitir."
@@ -25172,8 +25172,8 @@ msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este
 msgstr "Laboratorium nie ma rejestracji QST; dla tego klienta z Quebecu naliczono tylko GST."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
-msgstr "Laboratorium pieczętuje każde świadectwo certyfikatem kwalifikowanej pieczęci dostawcy z unijnej listy zaufanych podmiotów. Podpis zawiera znacznik czasu i dane walidacyjne, dzięki czemu można go sprawdzać latami bez udziału wystawcy (PAdES B-LT)."
+msgid "O laboratório sela cada certificado com um selo eletrônico avançado, baseado em um certificado qualificado de selo eletrônico de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
+msgstr "Laboratorium pieczętuje każde świadectwo zaawansowaną pieczęcią elektroniczną opartą na kwalifikowanym certyfikacie pieczęci elektronicznej dostawcy z unijnej listy zaufanych podmiotów. Podpis zawiera znacznik czasu i dane walidacyjne, dzięki czemu można go sprawdzać latami bez udziału wystawcy (PAdES B-LT)."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -32517,8 +32517,8 @@ msgid "Selo combinado de reconhecimento mútuo"
 msgstr "Łączony symbol wzajemnego uznawania"
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Selo eletrônico qualificado (UE)"
-msgstr "Kwalifikowana pieczęć elektroniczna (UE)"
+msgid "Selo eletrônico avançado com certificado qualificado (UE)"
+msgstr "Zaawansowana pieczęć elektroniczna oparta na kwalifikowanym certyfikacie (UE)"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"

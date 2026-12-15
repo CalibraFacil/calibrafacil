@@ -1,6 +1,6 @@
 export const SIGNING_PROFILES = [
   "icp_brasil",
-  "eu_qualified_seal",
+  "eu_seal_qualified_certificate",
   "pades_advanced",
   "named_release",
   "esign_simple",
@@ -25,7 +25,11 @@ export type SigningProfileTraits = {
   level: PadesLevel | null;
   requiresTimestamp: boolean;
   trustFramework: SigningTrustFramework | null;
-  certificateKind: "icp_brasil" | "qualified_seal" | "advanced" | null;
+  certificateKind:
+    | "icp_brasil"
+    | "qualified_seal_certificate"
+    | "advanced"
+    | null;
   source: string;
 };
 
@@ -42,13 +46,13 @@ export const SIGNING_PROFILE_TRAITS: Record<
     certificateKind: "icp_brasil",
     source: "br.md §5, §6; SPEC §5",
   },
-  eu_qualified_seal: {
+  eu_seal_qualified_certificate: {
     cryptographic: true,
     needsCertificate: true,
     level: "B-LT",
     requiresTimestamp: true,
     trustFramework: "eu_trusted_list",
-    certificateKind: "qualified_seal",
+    certificateKind: "qualified_seal_certificate",
     source: "international.md §b; SPEC §5",
   },
   pades_advanced: {
@@ -151,10 +155,10 @@ export function signingForCountry(
     return {
       default: inList(NAMED_RELEASE_DEFAULT_COUNTRIES, code)
         ? "named_release"
-        : "eu_qualified_seal",
+        : "eu_seal_qualified_certificate",
       allowed: namedRelease
-        ? ["eu_qualified_seal", "pades_advanced", "named_release"]
-        : ["eu_qualified_seal", "pades_advanced"],
+        ? ["eu_seal_qualified_certificate", "pades_advanced", "named_release"]
+        : ["eu_seal_qualified_certificate", "pades_advanced"],
       source: namedRelease
         ? "international.md §b; de.md §5; nl.md §5; at.md §5 (AT by analogy, unconfirmed)"
         : "international.md §b",
@@ -163,7 +167,7 @@ export function signingForCountry(
   if (code === "GB") {
     return {
       default: "pades_advanced",
-      allowed: ["pades_advanced", "eu_qualified_seal"],
+      allowed: ["pades_advanced", "eu_seal_qualified_certificate"],
       source: "gb.md §6; international.md §b",
     };
   }

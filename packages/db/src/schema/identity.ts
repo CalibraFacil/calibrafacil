@@ -200,7 +200,7 @@ export const organization = pgTable(
     paperSize: text("paper_size").$type<"A4" | "Letter">(),
     signingProfile: text("signing_profile").$type<
       | "icp_brasil"
-      | "eu_qualified_seal"
+      | "eu_seal_qualified_certificate"
       | "pades_advanced"
       | "named_release"
       | "esign_simple"
@@ -761,7 +761,7 @@ export const organizationSigningCertificate = pgTable(
       country?: string | null;
     }>(),
     signingProfile: text("signing_profile").$type<
-      "icp_brasil" | "eu_qualified_seal" | "pades_advanced"
+      "icp_brasil" | "eu_seal_qualified_certificate" | "pades_advanced"
     >(),
     qualifiedService: jsonb("qualified_service").$type<{
       territory: string;

@@ -4261,12 +4261,12 @@ msgid "Seg"
 msgstr "Lun"
 
 #: apps/portal/src/features/verification/signing-method.ts
-msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT)."
-msgstr "Sigillato con un sigillo elettronico qualificato dell’UE, con marca temporale e dati di validazione incorporati, per poter essere verificato per anni (PAdES B-LT)."
+msgid "Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT)."
+msgstr "Sigillato con un sigillo elettronico avanzato basato su un certificato qualificato (UE), con marca temporale e dati di validazione incorporati, per poter essere verificato per anni (PAdES B-LT)."
 
 #: apps/portal/src/features/verification/signing-method.ts
-msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo."
-msgstr "Sigillato con un sigillo elettronico qualificato dell’UE, con marca temporale."
+msgid "Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo."
+msgstr "Sigillato con un sigillo elettronico avanzato basato su un certificato qualificato (UE), con marca temporale."
 
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "selecionado"

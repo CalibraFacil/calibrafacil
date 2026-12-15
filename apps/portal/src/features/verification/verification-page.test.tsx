@@ -591,14 +591,14 @@ describe("VerificationPage", () => {
           ltvEnabled: true,
         },
         signing: {
-          profile: "eu_qualified_seal",
+          profile: "eu_seal_qualified_certificate",
           level: "B-LT",
           releasedBy: null,
           electronicSignature: null,
         },
       }),
       signaturePayload({
-        profile: "eu_qualified_seal",
+        profile: "eu_seal_qualified_certificate",
         verdict: {
           ...signaturePayload().verdict,
           validationDataEmbedded: true,
@@ -609,7 +609,7 @@ describe("VerificationPage", () => {
     renderPage();
 
     expect((await screen.findByTestId("signing-method")).textContent).toMatch(
-      /selo eletrônico qualificado da UE.*PAdES B-LT/,
+      /selo eletrônico avançado com certificado qualificado \(UE\).*PAdES B-LT/,
     );
     expect(await screen.findByText("Lista de confiança da UE")).toBeTruthy();
     expect(screen.getByText("Dados de validação")).toBeTruthy();

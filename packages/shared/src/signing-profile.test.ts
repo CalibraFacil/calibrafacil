@@ -17,10 +17,16 @@ describe("signingForCountry", () => {
     expect(signingForCountry("").default).toBe("icp_brasil");
   });
 
-  it("defaults the EU to a qualified seal and DE/NL to named release", () => {
-    expect(signingForCountry("FR").default).toBe("eu_qualified_seal");
-    expect(signingForCountry("ES").default).toBe("eu_qualified_seal");
-    expect(signingForCountry("AT").default).toBe("eu_qualified_seal");
+  it("defaults the EU to a seal with a qualified certificate and DE/NL to named release", () => {
+    expect(signingForCountry("FR").default).toBe(
+      "eu_seal_qualified_certificate",
+    );
+    expect(signingForCountry("ES").default).toBe(
+      "eu_seal_qualified_certificate",
+    );
+    expect(signingForCountry("AT").default).toBe(
+      "eu_seal_qualified_certificate",
+    );
     expect(signingForCountry("DE").default).toBe("named_release");
     expect(signingForCountry("NL").default).toBe("named_release");
   });
@@ -42,9 +48,11 @@ describe("signingForCountry", () => {
     }
   });
 
-  it("offers GB advanced PAdES first, with an EU qualified seal as the option", () => {
+  it("offers GB advanced PAdES first, with an EU seal based on a qualified certificate as the option", () => {
     expect(signingForCountry("GB").default).toBe("pades_advanced");
-    expect(signingForCountry("UK").allowed).toContain("eu_qualified_seal");
+    expect(signingForCountry("UK").allowed).toContain(
+      "eu_seal_qualified_certificate",
+    );
   });
 
   it("puts the default inside the allowed list for every country", () => {
@@ -61,15 +69,15 @@ describe("resolveSigningProfile", () => {
     expect(
       resolveSigningProfile({
         country: "DE",
-        signingProfile: "eu_qualified_seal",
+        signingProfile: "eu_seal_qualified_certificate",
       }),
-    ).toBe("eu_qualified_seal");
+    ).toBe("eu_seal_qualified_certificate");
   });
 
   it("falls back to the country default for an unknown or disallowed profile", () => {
     expect(
       resolveSigningProfile({ country: "FR", signingProfile: "named_release" }),
-    ).toBe("eu_qualified_seal");
+    ).toBe("eu_seal_qualified_certificate");
     expect(
       resolveSigningProfile({ country: "BR", signingProfile: "bogus" }),
     ).toBe("icp_brasil");
@@ -82,7 +90,9 @@ describe("resolveSigningProfile", () => {
 describe("certificateMatchesProfile", () => {
   it("treats a certificate stored before profiles existed as ICP-Brasil", () => {
     expect(certificateMatchesProfile(null, "icp_brasil")).toBe(true);
-    expect(certificateMatchesProfile(null, "eu_qualified_seal")).toBe(false);
+    expect(
+      certificateMatchesProfile(null, "eu_seal_qualified_certificate"),
+    ).toBe(false);
     expect(certificateMatchesProfile("pades_advanced", "pades_advanced")).toBe(
       true,
     );
@@ -100,7 +110,9 @@ describe("SIGNING_PROFILE_TRAITS", () => {
       expect(traits.level !== null).toBe(traits.cryptographic);
       expect(traits.needsCertificate).toBe(traits.cryptographic);
     }
-    expect(SIGNING_PROFILE_TRAITS.eu_qualified_seal.level).toBe("B-LT");
+    expect(SIGNING_PROFILE_TRAITS.eu_seal_qualified_certificate.level).toBe(
+      "B-LT",
+    );
     expect(SIGNING_PROFILE_TRAITS.pades_advanced.level).toBe("B-T");
   });
 });

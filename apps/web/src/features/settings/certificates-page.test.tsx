@@ -107,7 +107,7 @@ function load(
 
 type ProfileName =
   | 'icp_brasil'
-  | 'eu_qualified_seal'
+  | 'eu_seal_qualified_certificate'
   | 'pades_advanced'
   | 'named_release'
   | 'esign_simple'
@@ -495,9 +495,9 @@ describe('CertificatesSettingsPage signing profiles', () => {
   })
 
   it('an EU seal lab sees the seal wallet, the TSA it needs and the trusted list it is checked against', () => {
-    useProfile('eu_qualified_seal', {
+    useProfile('eu_seal_qualified_certificate', {
       country: 'FR',
-      allowed: ['eu_qualified_seal', 'pades_advanced'],
+      allowed: ['eu_seal_qualified_certificate', 'pades_advanced'],
     })
     load([
       certificate({
@@ -527,7 +527,11 @@ describe('CertificatesSettingsPage signing profiles', () => {
   it('named release hides the wallet and the signing policy, and explains what prints instead', () => {
     useProfile('named_release', {
       country: 'DE',
-      allowed: ['eu_qualified_seal', 'pades_advanced', 'named_release'],
+      allowed: [
+        'eu_seal_qualified_certificate',
+        'pades_advanced',
+        'named_release',
+      ],
     })
     load([])
     renderPage()
@@ -569,12 +573,15 @@ describe('CertificatesSettingsPage signing profiles', () => {
   })
 
   it('an upload refused for an EU seal shows why in the UI language', async () => {
-    useProfile('eu_qualified_seal', { country: 'FR' })
+    useProfile('eu_seal_qualified_certificate', { country: 'FR' })
     const refusal = Object.assign(
       new Error('O certificado não é qualificado'),
       {
         payload: {
-          details: { reason: 'NOT_A_SEAL', profile: 'eu_qualified_seal' },
+          details: {
+            reason: 'NOT_A_SEAL',
+            profile: 'eu_seal_qualified_certificate',
+          },
         },
       },
     )
@@ -587,7 +594,9 @@ describe('CertificatesSettingsPage signing profiles', () => {
     )
     const dialog = await screen.findByRole('dialog')
     expect(
-      within(dialog).getByText('Adicionar selo eletrônico qualificado'),
+      within(dialog).getByText(
+        'Adicionar certificado qualificado de selo eletrônico',
+      ),
     ).toBeTruthy()
     fireEvent.change(within(dialog).getByLabelText('Nome do certificado'), {
       target: { value: 'Selo' },

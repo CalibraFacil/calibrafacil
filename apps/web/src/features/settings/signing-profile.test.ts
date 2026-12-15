@@ -37,7 +37,7 @@ describe('signing profile copy', () => {
   it('names every profile and keeps clause numbers out of the copy', () => {
     for (const profile of [
       'icp_brasil',
-      'eu_qualified_seal',
+      'eu_seal_qualified_certificate',
       'pades_advanced',
       'named_release',
       'esign_simple',
@@ -53,7 +53,7 @@ describe('signing profile copy', () => {
   it('keeps the ICP-Brasil wallet wording for a Brazilian lab', () => {
     expect(walletCopy('icp_brasil').pageTitle).toBe('Certificados ICP-Brasil')
     expect(usesCertificate('named_release')).toBe(false)
-    expect(usesCertificate('eu_qualified_seal')).toBe(true)
+    expect(usesCertificate('eu_seal_qualified_certificate')).toBe(true)
   })
 
   it('writes a subject identifier with its label', () => {
@@ -80,7 +80,7 @@ describe('uploadRejectionMessage', () => {
   it('explains an EU refusal in the UI language', () => {
     expect(
       uploadRejectionMessage(
-        refused('NOT_ON_EU_TRUSTED_LIST', 'eu_qualified_seal'),
+        refused('NOT_ON_EU_TRUSTED_LIST', 'eu_seal_qualified_certificate'),
       ),
     ).toMatch(/lista de confiança da UE/)
   })

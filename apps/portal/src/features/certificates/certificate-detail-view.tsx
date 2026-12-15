@@ -222,7 +222,7 @@ function SignatureStrip({ token }: { token: string }) {
           />
           <CheckItem
             label={
-              data.profile === "eu_qualified_seal"
+              data.profile === "eu_seal_qualified_certificate"
                 ? t`Lista da UE`
                 : data.profile === "pades_advanced"
                   ? t`Cadeia`
@@ -231,7 +231,7 @@ function SignatureStrip({ token }: { token: string }) {
             state={verdict.signerChainsToIcpRoot}
             falseTone="warning"
             hint={
-              data.profile === "eu_qualified_seal"
+              data.profile === "eu_seal_qualified_certificate"
                 ? t`O emissor do selo consta na lista de confiança da UE como prestador qualificado.`
                 : data.profile === "pades_advanced"
                   ? t`O certificado de assinatura encadeia a uma autoridade certificadora reconhecida.`

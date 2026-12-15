@@ -80,9 +80,12 @@ describe("publicSigningOf", () => {
   it("reports the PAdES level the signer recorded", () => {
     expect(
       publicSigningOf(
-        { ...NO_SOURCE, frozen: { profile: "eu_qualified_seal" } },
-        { profile: "eu_qualified_seal", level: "B-LT" },
+        { ...NO_SOURCE, frozen: { profile: "eu_seal_qualified_certificate" } },
+        { profile: "eu_seal_qualified_certificate", level: "B-LT" },
       ),
-    ).toMatchObject({ profile: "eu_qualified_seal", level: "B-LT" });
+    ).toMatchObject({
+      profile: "eu_seal_qualified_certificate",
+      level: "B-LT",
+    });
   });
 });

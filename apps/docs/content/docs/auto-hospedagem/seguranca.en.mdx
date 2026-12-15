@@ -228,15 +228,14 @@ Without a stamp the certificate is not issued: no PDF is stored and no email goe
 retries the job, and on the last attempt the calibration moves to **Issuance failed**. See
 [Digital signature](../certificados/assinatura-digital.mdx).
 
-
-The EU qualified seal and the advanced PAdES profiles always need a time-stamp: a laboratory may enter
+The EU seal with a qualified certificate and the advanced PAdES profiles always need a time-stamp: a laboratory may enter
 its own authority's address in **Settings → Signing certificates**, else the server's `SIGNING_TSA_URL`
 is used (with `SIGNING_TSA_AUTH` only for the server's). A laboratory's address goes through the same
 outbound checks as the URLs below. See [Signing profiles](../certificados/perfis-de-assinatura.mdx).
 
 ### The EU trusted list
 
-The qualified seal profile checks the seal's issuer against a copy of the EU list of trusted lists
+The EU seal profile checks the seal certificate's issuer against a copy of the EU list of trusted lists
 that ships in `packages/signing/src/eu-trust-list/snapshot.generated.ts`. Refresh it with:
 
 ```bash
