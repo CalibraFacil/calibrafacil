@@ -41,7 +41,7 @@ function numericId(value: string): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-export async function subjectLabelOf(
+async function subjectLabelOf(
   o: Pick<OrgDb, "select">,
   kind: LegalHoldSubjectKind,
   subjectId: string,

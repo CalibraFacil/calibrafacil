@@ -21,7 +21,7 @@ import type {
   MarketingConsentSource,
   MarketingConsentStatus,
   RetentionRecordClass,
-} from "@calibra-facil/shared/country/privacy";
+} from "@calibra-facil/shared/country/privacy-vocabulary";
 import { organization, user } from "./identity";
 import { customer } from "./customers";
 
@@ -114,10 +114,7 @@ export const legalHold = pgTable(
     subjectKind: text("subject_kind").$type<LegalHoldSubjectKind>().notNull(),
     subjectId: text("subject_id").notNull(),
     reason: text("reason").notNull(),
-    status: text("status")
-      .$type<LegalHoldStatus>()
-      .default("active")
-      .notNull(),
+    status: text("status").$type<LegalHoldStatus>().default("active").notNull(),
     placedByUserId: text("placed_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),

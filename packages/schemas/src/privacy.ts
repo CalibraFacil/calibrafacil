@@ -9,7 +9,7 @@ import {
   MARKETING_CONSENT_STATUSES,
   MAXIMUM_RETENTION_YEARS,
   RETENTION_RECORD_CLASSES,
-} from "@calibra-facil/shared/country/privacy";
+} from "@calibra-facil/shared/country/privacy-vocabulary";
 
 const optionalText = (max: number) =>
   z
