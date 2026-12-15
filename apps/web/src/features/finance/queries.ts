@@ -82,7 +82,7 @@ function financeBillingReadinessQueryOptions(input: { status?: string } = {}) {
   })
 }
 
-export function financeRevenueLeakageQueryOptions() {
+function financeRevenueLeakageQueryOptions() {
   return queryOptions<RevenueLeakageEnvelope>({
     queryKey: financeKeys.revenueLeakage,
     queryFn: () => calibraApi.finance.getRevenueLeakage(),
@@ -172,7 +172,6 @@ const financeReceiptsRouteData = routeData(() => [
   financeReceiptsQueryOptions(),
 ])
 export const loadFinanceReceiptsData = financeReceiptsRouteData.load
-export const prewarmFinanceReceipts = financeReceiptsRouteData.prewarm
 
 const financeErpRouteData = routeData(() => [financeErpQueryOptions()])
 export const loadFinanceErpData = financeErpRouteData.load
