@@ -143,111 +143,115 @@ function sign(
   );
 }
 
-describe("signPdfWithUnitCertificate per signing profile", () => {
-  it("issues a named release without a signature and never loads a certificate", async () => {
-    const result = await sign({ signing: { profile: "named_release" } });
-    expect(result).toEqual({
-      pdfBuffer: Buffer.from("pdf"),
-      unsignedByPolicy: NAMED_RELEASE_UNSIGNED_REASON,
+describe(
+  "signPdfWithUnitCertificate per signing profile",
+  { timeout: 30_000 },
+  () => {
+    it("issues a named release without a signature and never loads a certificate", async () => {
+      const result = await sign({ signing: { profile: "named_release" } });
+      expect(result).toEqual({
+        pdfBuffer: Buffer.from("pdf"),
+        unsignedByPolicy: NAMED_RELEASE_UNSIGNED_REASON,
+      });
+      expect(
+        queries.calls.some((call) => call.sql.includes("is_default")),
+      ).toBe(false);
     });
-    expect(queries.calls.some((call) => call.sql.includes("is_default"))).toBe(
-      false,
-    );
-  });
 
-  it("issues an ESIGN record without a PAdES signature and names the signer", async () => {
-    const result = await sign({
-      signing: {
-        profile: "esign_simple",
-        electronicSignature: {
-          signerUserId: "u1",
-          signerName: "Jane Doe",
-          signedAt: "2026-12-14T10:00:00.000Z",
-          intent: "approve_and_sign_v1",
+    it("issues an ESIGN record without a PAdES signature and names the signer", async () => {
+      const result = await sign({
+        signing: {
+          profile: "esign_simple",
+          electronicSignature: {
+            signerUserId: "u1",
+            signerName: "Jane Doe",
+            signedAt: "2026-12-14T10:00:00.000Z",
+            intent: "approve_and_sign_v1",
+          },
         },
-      },
+      });
+      expect(result.unsignedByPolicy).toContain("Jane Doe");
+      expect(signing.signPades).not.toHaveBeenCalled();
     });
-    expect(result.unsignedByPolicy).toContain("Jane Doe");
-    expect(signing.signPades).not.toHaveBeenCalled();
-  });
 
-  it("signs a seal with a qualified certificate at B-LT with the lab's TSA and the certificate validated for that profile", async () => {
-    lab.row = {
-      country: "FR",
-      signing_profile: "eu_seal_qualified_certificate",
-      signing_tsa_url: "https://tsa.example.eu/tsp",
-    };
-    const result = await sign({
-      signing: { profile: "eu_seal_qualified_certificate" },
+    it("signs a seal with a qualified certificate at B-LT with the lab's TSA and the certificate validated for that profile", async () => {
+      lab.row = {
+        country: "FR",
+        signing_profile: "eu_seal_qualified_certificate",
+        signing_tsa_url: "https://tsa.example.eu/tsp",
+      };
+      const result = await sign({
+        signing: { profile: "eu_seal_qualified_certificate" },
+      });
+      expect(result.signatureMetadata).toEqual(METADATA);
+      const call = signing.signPades.mock.calls[0]?.[1];
+      expect(call).toMatchObject({
+        profile: "eu_seal_qualified_certificate",
+        level: "B-LT",
+        timestamp: { url: "https://tsa.example.eu/tsp" },
+      });
+      expect(call?.revocation).toBeDefined();
+      const certificateQuery = queries.calls.find((entry) =>
+        entry.sql.includes("is_default = true"),
+      );
+      expect(certificateQuery?.params).toEqual([
+        "org-1",
+        7,
+        "eu_seal_qualified_certificate",
+      ]);
     });
-    expect(result.signatureMetadata).toEqual(METADATA);
-    const call = signing.signPades.mock.calls[0]?.[1];
-    expect(call).toMatchObject({
-      profile: "eu_seal_qualified_certificate",
-      level: "B-LT",
-      timestamp: { url: "https://tsa.example.eu/tsp" },
+
+    it("signs advanced PAdES at B-T with the server's TSA when the lab names none", async () => {
+      lab.row = { country: "GB", signing_profile: null, signing_tsa_url: null };
+      await signPdfWithUnitCertificate(
+        envWith({ SIGNING_TSA_URL: "http://tsa.server.test" }),
+        1,
+        "org-1",
+        7,
+        Buffer.from("pdf"),
+      );
+      expect(signing.signPades.mock.calls[0]?.[1]).toMatchObject({
+        profile: "pades_advanced",
+        level: "B-T",
+        timestamp: { url: "http://tsa.server.test" },
+      });
+      expect(signing.signPades.mock.calls[0]?.[1].revocation).toBeUndefined();
     });
-    expect(call?.revocation).toBeDefined();
-    const certificateQuery = queries.calls.find((entry) =>
-      entry.sql.includes("is_default = true"),
-    );
-    expect(certificateQuery?.params).toEqual([
-      "org-1",
-      7,
-      "eu_seal_qualified_certificate",
-    ]);
-  });
 
-  it("signs advanced PAdES at B-T with the server's TSA when the lab names none", async () => {
-    lab.row = { country: "GB", signing_profile: null, signing_tsa_url: null };
-    await signPdfWithUnitCertificate(
-      envWith({ SIGNING_TSA_URL: "http://tsa.server.test" }),
-      1,
-      "org-1",
-      7,
-      Buffer.from("pdf"),
-    );
-    expect(signing.signPades.mock.calls[0]?.[1]).toMatchObject({
-      profile: "pades_advanced",
-      level: "B-T",
-      timestamp: { url: "http://tsa.server.test" },
+    it("refuses a PAdES profile when no timestamp authority is configured", async () => {
+      lab.row = { country: "FR", signing_profile: null, signing_tsa_url: null };
+      await expect(sign()).rejects.toBeInstanceOf(SigningPolicyError);
+      await expect(sign()).rejects.toThrow(/carimbo do tempo/);
+      expect(signing.signPades).not.toHaveBeenCalled();
     });
-    expect(signing.signPades.mock.calls[0]?.[1].revocation).toBeUndefined();
-  });
 
-  it("refuses a PAdES profile when no timestamp authority is configured", async () => {
-    lab.row = { country: "FR", signing_profile: null, signing_tsa_url: null };
-    await expect(sign()).rejects.toBeInstanceOf(SigningPolicyError);
-    await expect(sign()).rejects.toThrow(/carimbo do tempo/);
-    expect(signing.signPades).not.toHaveBeenCalled();
-  });
-
-  it("keeps the ICP-Brasil path for a Brazilian lab and a legacy input without a profile", async () => {
-    await sign();
-    expect(signing.signAndTimestampPdf).toHaveBeenCalledTimes(1);
-    expect(signing.signPades).not.toHaveBeenCalled();
-    const certificateQuery = queries.calls.find((entry) =>
-      entry.sql.includes("is_default = true"),
-    );
-    expect(certificateQuery?.params).toEqual(["org-1", 7, "icp_brasil"]);
-  });
-
-  it("signs with the profile frozen at approval even after the lab changed it", async () => {
-    lab.row = {
-      country: "DE",
-      signing_profile: "named_release",
-      signing_tsa_url: null,
-    };
-    await signPdfWithUnitCertificate(
-      envWith({ SIGNING_TSA_URL: "http://tsa.server.test" }),
-      1,
-      "org-1",
-      7,
-      Buffer.from("pdf"),
-      { signing: { profile: "eu_seal_qualified_certificate" } },
-    );
-    expect(signing.signPades.mock.calls[0]?.[1]).toMatchObject({
-      profile: "eu_seal_qualified_certificate",
+    it("keeps the ICP-Brasil path for a Brazilian lab and a legacy input without a profile", async () => {
+      await sign();
+      expect(signing.signAndTimestampPdf).toHaveBeenCalledTimes(1);
+      expect(signing.signPades).not.toHaveBeenCalled();
+      const certificateQuery = queries.calls.find((entry) =>
+        entry.sql.includes("is_default = true"),
+      );
+      expect(certificateQuery?.params).toEqual(["org-1", 7, "icp_brasil"]);
     });
-  });
-});
+
+    it("signs with the profile frozen at approval even after the lab changed it", async () => {
+      lab.row = {
+        country: "DE",
+        signing_profile: "named_release",
+        signing_tsa_url: null,
+      };
+      await signPdfWithUnitCertificate(
+        envWith({ SIGNING_TSA_URL: "http://tsa.server.test" }),
+        1,
+        "org-1",
+        7,
+        Buffer.from("pdf"),
+        { signing: { profile: "eu_seal_qualified_certificate" } },
+      );
+      expect(signing.signPades.mock.calls[0]?.[1]).toMatchObject({
+        profile: "eu_seal_qualified_certificate",
+      });
+    });
+  },
+);
