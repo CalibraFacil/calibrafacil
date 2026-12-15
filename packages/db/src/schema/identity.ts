@@ -253,6 +253,12 @@ export const organization = pgTable(
     retentionYears: integer("retention_years").default(10).notNull(),
     legalHold: boolean("legal_hold").default(false).notNull(),
     legalHoldReason: text("legal_hold_reason"),
+    privacyOfficerName: text("privacy_officer_name"),
+    privacyOfficerTitle: text("privacy_officer_title"),
+    privacyOfficerEmail: text("privacy_officer_email"),
+    privacyOfficerPhone: text("privacy_officer_phone"),
+    privacyNotice: text("privacy_notice"),
+    privacyNoticeUpdatedAt: timestamp("privacy_notice_updated_at"),
   },
   (table) => [uniqueIndex("organization_slug_uidx").on(table.slug)],
 );

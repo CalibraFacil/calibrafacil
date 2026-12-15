@@ -38,6 +38,8 @@ import {
   WEBHOOK_SUBSCRIPTION_MACHINE,
   VISIT_MACHINE,
   VISIT_RESCHEDULE_REQUEST_MACHINE,
+  LEGAL_HOLD_MACHINE,
+  DATA_SUBJECT_REQUEST_MACHINE,
 } from "@calibra-facil/schemas/machines";
 import type { GuardedColumn } from "./status-guard-sql";
 
@@ -197,5 +199,11 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     column: "last_status",
     machine: CRON_RUN_MACHINE,
     nullable: true,
+  },
+  { table: "legal_hold", column: "status", machine: LEGAL_HOLD_MACHINE },
+  {
+    table: "data_subject_request",
+    column: "status",
+    machine: DATA_SUBJECT_REQUEST_MACHINE,
   },
 ];

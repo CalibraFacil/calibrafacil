@@ -1212,6 +1212,13 @@
       "when": 1797500000000,
       "tag": "0173_einvoice_references",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0174_privacy_retention",
+      "breakpoints": true
     }
   ]
 }

@@ -41,6 +41,7 @@ export * from "./schema/record-comments";
 export * from "./schema/sync";
 export * from "./schema/public-api";
 export * from "./schema/customers";
+export * from "./schema/privacy";
 export * from "./schema/assets";
 export * from "./schema/methods";
 export * from "./schema/catalog";
