@@ -16,7 +16,10 @@ export {
   publicAccreditationOf,
 } from "./certificates/frozen-seal";
 export { loadIssuedCertificateLanguage } from "./certificates/issued-language";
-export { loadIssuedSigning, publicSigningOf } from "./certificates/issued-signing";
+export {
+  loadIssuedSigning,
+  publicSigningOf,
+} from "./certificates/issued-signing";
 export { approveJob } from "./commands/approve-job";
 export { cancelJob } from "./commands/cancel-job";
 export { editJob } from "./commands/edit-job";
