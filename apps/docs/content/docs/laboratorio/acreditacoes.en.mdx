@@ -1,0 +1,114 @@
+---
+title: "Accreditations and marks"
+description: "Enter each of the laboratory's accreditations (body, number, validity), upload the body's mark and the combined mark, decide the mark on labels and choose the paper of the documents."
+---
+
+A laboratory can hold more than one accreditation: ema, in Mexico, gives **one number per quantity**
+(for example M-245 for mass and T-171 for temperature), each with its own date; other laboratories
+hold accreditations per address, or from two bodies. Each accreditation is a line of its own, and the
+certificate prints exactly the accreditations its results fall under.
+
+Open **Settings → General** (the **Organization** page) and scroll to **Accreditations**. Only
+Administrators and Owners change the accreditations.
+
+![The Accreditations section with three ema accreditations: M-245 (Masa) in force and marked Main, T-171 (Temperatura) in force and P-186 (Presión) outside validity, each with its validity, its scope lines and the Make primary, Edit and Remove buttons](./accreditations-list.en.webp)
+
+Each line shows the body and the number as the certificate prints them, the quantity (when the body
+gives one number per quantity), the validity, how many scope lines are linked to it and its state:
+
+| State | When |
+| :--- | :--- |
+| **In force** | Active, with a body and a number, and today is within the validity period. |
+| **Outside validity** | The validity has not started yet or has ended: certificates are issued without this accreditation. |
+| **Incomplete** | The body or the number is missing. |
+| **Off** | **Accreditation active** is off. The details are kept. |
+
+The **principal** accreditation, marked **Main**, is the first active one in the list. It applies to
+scope lines that do not say which accreditation they belong to, and it is the one older versions of
+the app read. **Make primary** moves another accreditation to the top.
+
+## Add or edit an accreditation
+
+<Steps>
+
+1. Click **Add accreditation** (or **Edit** on a line).
+2. Choose the **Accreditation body**. The list starts with the bodies of the laboratory's country; for
+   a body that is not on it, choose **Other body** and type the **Body name**.
+3. In **Quantity or scope**, say which quantity the number covers when the body gives one number per
+   quantity (Mass, Temperature…). Leave it empty if the accreditation covers the whole scope.
+4. Type the **Accreditation number** exactly as the body issued it. With Cgcre, digits only: the CAL
+   prefix is fixed on the seal.
+5. If the laboratory has more than one unit, choose in **Applies to** whether the accreditation applies
+   to every unit or to one (an accreditation for a single address).
+6. Enter the **Accreditation date**, the **Start of validity** and the **End of validity** (empty means
+   no validity control). ema asks for the accreditation date next to each number.
+7. Optionally paste into **Published scope address** the body's page with the laboratory's scope.
+8. Click **Add accreditation** (or **Save accreditation**). A new accreditation stays open so you can
+   upload its marks.
+
+</Steps>
+
+The number is checked against the body's usual format (for example `2-NNNN` for Cofrac,
+`D-K-NNNNN-NN-NN` for DAkkS, `NN/LC10.NNN` for ENAC). A different number only shows a warning and
+never blocks saving: the number is printed as you type it. It accepts letters, digits, spaces and the
+separators `. , - / ( ) # :`, up to 64 characters.
+
+![The dialog of a Cofrac 2-5904 accreditation: body, number, dates, published scope address, the images of the body's mark and the combined mark with Change and Remove, the switch The body authorized the combined mark and the switch Mark on calibration labels](./accreditation-dialog.en.webp)
+
+## Marks
+
+Marks are images the body supplies to the laboratory. Upload each one as PNG, JPG or WebP, up to
+2 MB, in the accreditation dialog:
+
+- **Body's mark**: printed at the top of the first page, with the accreditation number next to it.
+  Without it, the certificate prints the body's name and the number in a text block. With Cgcre the app
+  draws the RBC seal and the image is not used.
+- **Combined mutual recognition mark**: the international arrangement's mark the body authorizes the
+  laboratory to use next to its own. It is printed on certificates only after you turn on **The body
+  authorized the combined mark**, and never on labels.
+
+The mutual recognition mark is changing: ILAC and IAF now form Global ACI, and the new Global ACI mark
+is due to launch on 2027-05-01. The old marks stay valid until your body announces the switch. When it
+sends you the new file, click **Change** on the combined mark: certificates issued from then on carry
+the new mark, and those already issued do not change.
+
+Where the body publishes a size or usage rule, the dialog shows it under the marks (for example: the
+Cofrac mark stays smaller than the laboratory's logo and is never translated).
+
+## Mark on labels
+
+Turn on **Mark on calibration labels** for the label to carry the body and the accreditation number
+(and, on the PDF label, the body's mark). The label carries the accreditation only when that
+calibration's certificate was issued with it.
+
+Some bodies forbid the mark on labels: for them the switch is off and locked. For bodies whose rule we
+did not find, the dialog asks you to check with the body before turning it on.
+
+![The Mark on calibration labels switch off and locked, with the notice This body does not allow the accreditation mark on calibration labels](./accreditation-labels-forbidden.en.webp)
+
+## Scope lines of each accreditation
+
+With more than one accreditation, each line of the [scope of accreditation](./escopo-acreditado.mdx)
+says which accreditation it belongs to, in the **Accreditation** field. A line with no accreditation
+chosen belongs to the principal one. At approval, the certificate keeps the accreditations of the
+lines that covered its results and prints only their numbers.
+
+![The New scope line dialog with the Accreditation field: The principal one (EMA M-245 · Masa)](./scope-line-accreditation.en.webp)
+
+## Paper
+
+In **Settings → General**, in the **Country and region** section, the **Paper** field chooses the sheet
+of certificates, quotes, service orders, delivery receipts and out-of-tolerance notices: **A4** or
+**Letter**. **Country default** uses the sheet of the laboratory's country: Letter in the United
+States, Canada and Mexico, A4 elsewhere.
+
+![The Country and region section of a United States laboratory: the Paper field on Country default (Letter)](./paper-size.en.webp)
+
+Each certificate keeps the sheet of its approval: changing the paper does not alter certificates
+already issued.
+
+## What the certificate prints
+
+See [Layout and numbering](../certificados/layout-e-numeracao.mdx#the-accreditation-mark) for the top
+of the first page with each body. Certificates already issued never change: each keeps the
+accreditations, marks and sheet of its approval.

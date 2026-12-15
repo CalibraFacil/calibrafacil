@@ -1,0 +1,117 @@
+---
+title: "Acreditações e símbolos"
+description: "Cadastrar cada acreditação do laboratório (organismo, número, vigência), enviar o símbolo do organismo e o selo combinado, decidir o símbolo nas etiquetas e escolher o papel dos documentos."
+---
+
+Um laboratório pode ter mais de uma acreditação: a ema, no México, dá **um número por grandeza**
+(por exemplo M-245 para massa e T-171 para temperatura), cada um com a sua data; outros
+laboratórios têm acreditações por endereço, ou de dois organismos. Cada acreditação é uma linha
+própria, e o certificado imprime exatamente as acreditações em que os seus resultados se encaixam.
+
+Abra **Configurações → Geral** (a página **Organização**) e desça até **Acreditações**. Só o
+Administrador e o Proprietário alteram as acreditações.
+
+![Seção Acreditações com três acreditações da ema: M-245 (Masa) em vigência e principal, T-171 (Temperatura) em vigência e P-186 (Presión) fora da vigência, cada uma com a vigência, as linhas de escopo e os botões Tornar principal, Editar e Remover](./accreditations-list.webp)
+
+Cada linha mostra o organismo e o número como o certificado os imprime, a grandeza (quando o
+organismo dá um número por grandeza), a vigência, quantas linhas de escopo estão ligadas a ela e a
+situação:
+
+| Situação | Quando |
+| :--- | :--- |
+| **Em vigência** | Ativa, com organismo e número, e a data de hoje está dentro da vigência. |
+| **Fora da vigência** | A vigência ainda não começou ou já terminou: os certificados saem sem esta acreditação. |
+| **Incompleta** | Falta o organismo ou o número. |
+| **Desligada** | **Acreditação ativa** está desligada. Os dados ficam guardados. |
+
+A **principal** é a primeira acreditação ativa da lista. Ela vale para as linhas de escopo que não
+dizem a que acreditação pertencem e é a que versões antigas do aplicativo leem. **Tornar principal**
+põe outra acreditação no topo.
+
+## Adicionar ou editar uma acreditação
+
+<Steps>
+
+1. Clique em **Adicionar acreditação** (ou em **Editar** numa linha).
+2. Escolha o **Organismo de acreditação**. A lista começa pelos organismos do país do laboratório;
+   para um organismo que não está nela, escolha **Outro organismo** e digite o **Nome do organismo**.
+3. Em **Grandeza ou escopo**, diga a que grandeza o número se refere, quando o organismo dá um
+   número por grandeza (Massa, Temperatura…). Deixe vazio se a acreditação cobre todo o escopo.
+4. Digite o **Número de acreditação** exatamente como o organismo o emitiu. Com a Cgcre, só os
+   dígitos: o prefixo CAL é fixo no selo.
+5. Se o laboratório tem mais de uma unidade, escolha em **Vale para** se a acreditação vale para
+   todas as unidades ou só para uma (uma acreditação de um só endereço).
+6. Informe a **Data da acreditação**, o **Início da vigência** e o **Fim da vigência** (vazio, sem
+   controle de vigência). A ema pede a data da acreditação ao lado de cada número.
+7. Se quiser, cole em **Endereço do escopo publicado** a página do organismo com o escopo do
+   laboratório.
+8. Clique em **Adicionar acreditação** (ou **Salvar acreditação**). Uma acreditação nova continua
+   aberta para você enviar os símbolos.
+
+</Steps>
+
+O número é conferido com o formato usual do organismo (por exemplo `2-NNNN` na Cofrac,
+`D-K-NNNNN-NN-NN` na DAkkS, `NN/LC10.NNN` na ENAC). Um número diferente só gera um aviso, nunca
+impede de salvar: o número sai no certificado como você digitou. O número aceita letras, números,
+espaços e os separadores `. , - / ( ) # :`, até 64 caracteres.
+
+![Janela de uma acreditação Cofrac 2-5904: organismo, número, datas, endereço do escopo publicado, as imagens do símbolo do organismo e do selo combinado com Trocar e Remover, a chave O organismo autorizou o selo combinado e a chave Símbolo nas etiquetas de calibração](./accreditation-dialog.webp)
+
+## Símbolos
+
+Os símbolos são imagens que o organismo fornece ao laboratório. Envie cada uma em PNG, JPG ou WebP,
+até 2 MB, na janela da acreditação:
+
+- **Símbolo do organismo**: sai no topo da primeira página, com o número da acreditação ao lado.
+  Sem ele, o certificado imprime o nome do organismo e o número num bloco de texto. Com a Cgcre o
+  aplicativo desenha o selo RBC e a imagem não é usada.
+- **Selo combinado de reconhecimento mútuo**: o selo do acordo internacional que o organismo
+  autoriza o laboratório a usar ao lado do símbolo dele. Ele só sai nos certificados depois que você
+  ligar **O organismo autorizou o selo combinado**, e nunca sai nas etiquetas.
+
+O selo de reconhecimento mútuo está mudando: a ILAC e a IAF formam hoje a Global ACI, e o novo selo
+Global ACI tem lançamento previsto para 2027-05-01. Os selos antigos continuam válidos até o seu
+organismo avisar a troca. Quando ele mandar o arquivo novo, clique em **Trocar** no selo combinado:
+os certificados emitidos dali em diante saem com o novo selo, e os já emitidos não mudam.
+
+Onde o organismo publica uma regra de tamanho ou de uso, a janela a mostra embaixo dos símbolos (por
+exemplo: o símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido).
+
+## Símbolo nas etiquetas
+
+Ligue **Símbolo nas etiquetas de calibração** para que a etiqueta traga o organismo e o número da
+acreditação (e, na etiqueta em PDF, o símbolo do organismo). A etiqueta só traz a acreditação quando
+o certificado daquela calibração saiu com ela.
+
+Alguns organismos proíbem o símbolo nas etiquetas: com eles a chave fica desligada e travada. Para
+os organismos cuja regra não encontramos, a janela pede que você confirme com o organismo antes de
+ligar.
+
+![Chave Símbolo nas etiquetas de calibração desligada e travada, com o aviso Este organismo não permite o símbolo de acreditação nas etiquetas de calibração](./accreditation-labels-forbidden.webp)
+
+## Linhas de escopo de cada acreditação
+
+Com mais de uma acreditação, cada linha do
+[escopo da acreditação](./escopo-acreditado.mdx) diz a que acreditação pertence, no campo
+**Acreditação**. Uma linha sem acreditação escolhida pertence à principal. Na aprovação, o
+certificado guarda as acreditações das linhas que cobriram os resultados, e imprime só os números
+delas.
+
+![Janela Nova linha de escopo com o campo Acreditação: A principal (EMA M-245 · Masa)](./scope-line-accreditation.webp)
+
+## Papel
+
+Em **Configurações → Geral**, na seção **País e região**, o campo **Papel** escolhe a folha dos
+certificados, orçamentos, ordens de serviço, comprovantes de entrega e notificações de fora de
+tolerância: **A4** ou **Carta (Letter)**. **Padrão do país** usa a folha do país do laboratório:
+Carta nos Estados Unidos, no Canadá e no México, A4 nos demais.
+
+![Seção País e região de um laboratório dos Estados Unidos: o campo Papel em Padrão do país (Letter)](./paper-size.webp)
+
+A folha de cada certificado é a da aprovação: mudar o papel não altera certificados já emitidos.
+
+## O que o certificado imprime
+
+Veja [Layout e numeração](../certificados/layout-e-numeracao.mdx#o-selo-de-acreditação) para o topo
+da primeira página com cada organismo. Certificados já emitidos nunca mudam: cada um guarda as
+acreditações, os símbolos e a folha da sua aprovação.

@@ -17,7 +17,7 @@ sections, what each one holds and the closing statements are in
   a Portuguese certificate.
 </Aside>
 
-The PDF is generated in **A4**, titled **Certificado de Calibração**, with a running header carrying the
+The PDF is generated on **A4** or **Letter**, as the laboratory chose, titled **Certificado de Calibração**, with a running header carrying the
 certificate number and a **Página X de Y** footer.
 
 ### Where each part comes from
@@ -63,29 +63,32 @@ the **CNPJ** (**Tax data**), the **Address** and the **Contact** details (**Phon
 
 ### The accreditation mark
 
-The **Accreditation** section of the same page holds **Accreditation active**, the **Accreditation
-body**, the **Accreditation number**, **Start of validity** and **End of validity** (empty means no
-validity control). A preview shows what the certificate prints and the state: **Mark active**,
-**Mark disabled**, **Body missing**, **Number missing** or **Validity expired** (with a body other
-than Cgcre, **Accreditation in force** and **Accreditation off** instead of the first two).
+Accreditations live in the **Accreditations** section of the same page: one line per accreditation,
+with the body, the number, the validity, the body's mark and the combined mutual recognition mark it
+authorized. See [Accreditations and marks](../laboratorio/acreditacoes.mdx).
 
-![The Accreditation section with Cgcre chosen: the number with the fixed CAL prefix (CAL 0123), the validity period and the RBC seal preview with ABNT NBR ISO/IEC 17025 and CAL 0123](./accreditation-settings-cgcre.en.webp)
-
-The **Accreditation body** is Cgcre (RBC) or one of the ILAC MRA signatories a laboratory is likely to
-hold: A2LA, ANAB, IAS and NVLAP (USA), SCC (Canada), EMA (Mexico), OAA (Argentina), UKAS (United
-Kingdom), DAkkS (Germany), COFRAC (France), ENAC (Spain) and ACCREDIA (Italy). For any other, choose
-**Other body** and type the **Body name**. The certificate stays in Portuguese with every body.
-
-![The Accreditation section with Other body: the name Organismo Exemplo de Acreditação, the number OEA-17025/12 and the preview of the text block with the name and the number](./accreditation-settings-other.en.webp)
-
-| Body | Number | What the certificate prints |
+| Body | Number | What the top of the first page prints |
 | :--- | :--- | :--- |
-| Cgcre (RBC) | Digits only; the CAL prefix is fixed on the seal (**0123** prints as **CAL 0123**) | The RBC seal (NIE-Cgcre-009 rev. 27) and "ABNT NBR ISO/IEC 17025" |
-| Any other | Exactly as the body issued it, with dots, letters and dashes (**7486.01** prints **7486.01**) | No symbol: a text block with "ISO/IEC 17025", the body's name and "Acreditação nº" with the number |
+| Cgcre (RBC) | Digits only; the CAL prefix is fixed on the seal (**0123** prints as **CAL 0123**) | The RBC seal and "ABNT NBR ISO/IEC 17025", with the combined mark next to it when authorized |
+| Any other, with its mark uploaded | Exactly as the body issued it (**7486.01** prints **7486.01**) | The body's mark, the combined mark when authorized, and the number next to them |
+| Any other, with no mark | Exactly as the body issued it | A text block with "ISO/IEC 17025", the body's name and the number |
 
-The Cgcre seal is the only mark implemented. Each body has its own rules for using its symbol, and
-until they are implemented the certificate prints no artwork for another body: only its name and the
-number, as text, where the seal would sit. The number is never shortened or converted; it accepts
+Next to the mark come the statements the body prescribes with the number, where the research found
+them word for word: ema asks for one line per accreditation, with the number and the accreditation
+date as year-month-day; Cofrac asks for the reference to the published scope, in French ("Portée
+disponible sur www.cofrac.fr") or, on certificates in another language, in English. For other bodies
+only the number with the accreditation label is printed. With several accreditations, the running
+header carries every number.
+
+![Top of the first page of a Spanish certificate from an ema laboratory, on Letter paper: the ema block and the two lines Número de acreditación N° M-245 Fecha de Acreditación 2019-03-14 and T-171 from 2021-08-02](./accreditation-header-ema.webp)
+
+![Top of the first page of a French certificate from a Cofrac laboratory: the uploaded body's mark and combined mark (sample images here), the number 2-5904 and Portée disponible sur www.cofrac.fr](./accreditation-header-cofrac.webp)
+
+![Top of the first page of an English certificate from a UKAS laboratory: the uploaded mark (a sample image) with Accreditation No. 0123 under it](./accreditation-header-ukas.webp)
+
+The certificate is printed on the sheet chosen under **Country and region** (A4 or Letter), kept at
+approval. Certificates approved before layout 1.4.0 keep printing as they were issued: no uploaded
+mark, none of the new statements, and A4. The number is never shortened or converted; it accepts
 letters, digits, spaces and the separators `. , - / ( ) # :`, up to 64 characters.
 
 A certificate carries the accreditation mark only when the calibration is **inside the scope of
