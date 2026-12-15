@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   BILLING_PARTY_SNAPSHOT_VERSION,
   type BillingPartySnapshot,
-  type CurrentBillingPartySnapshot,
 } from "@calibra-facil/shared/tax";
 import {
   renderBillingDocumentHtml,
@@ -35,7 +34,7 @@ const ADDRESS_FR: BillingPartySnapshot["address"] = {
   country: "FR",
 };
 
-const LEGACY_BR_SELLER: BillingPartySnapshot = {
+const BR_SELLER_PARTY = {
   name: "Laboratório Metrológico Pampa Ltda",
   legalName: "Laboratório Metrológico Pampa Ltda",
   kind: "company",
@@ -50,9 +49,9 @@ const LEGACY_BR_SELLER: BillingPartySnapshot = {
     },
   ],
   taxRegistrations: [],
-};
+} satisfies Omit<BillingPartySnapshot, "version" | "tradeName">;
 
-const LEGACY_BR_BUYER: BillingPartySnapshot = {
+const BR_BUYER_PARTY = {
   name: "Coxilha Branca Indústria de Alimentos Ltda",
   legalName: "Coxilha Branca",
   kind: "company",
@@ -67,9 +66,9 @@ const LEGACY_BR_BUYER: BillingPartySnapshot = {
     },
   ],
   taxRegistrations: [],
-};
+} satisfies Omit<BillingPartySnapshot, "version" | "tradeName">;
 
-const LEGACY_FR_SELLER: BillingPartySnapshot = {
+const FR_SELLER_PARTY = {
   name: "Métrologie Exemple SAS",
   legalName: "Métrologie Exemple SAS",
   kind: "company",
@@ -90,9 +89,9 @@ const LEGACY_FR_SELLER: BillingPartySnapshot = {
     },
   ],
   taxRegistrations: [],
-};
+} satisfies Omit<BillingPartySnapshot, "version" | "tradeName">;
 
-const LEGACY_FR_BUYER: BillingPartySnapshot = {
+const FR_BUYER_PARTY = {
   name: "Aéro Composants SA",
   legalName: "Aéro Composants",
   kind: "company",
@@ -107,31 +106,31 @@ const LEGACY_FR_BUYER: BillingPartySnapshot = {
     },
   ],
   taxRegistrations: [],
-};
+} satisfies Omit<BillingPartySnapshot, "version" | "tradeName">;
 
-const CURRENT_BR_SELLER: CurrentBillingPartySnapshot = {
-  ...LEGACY_BR_SELLER,
+const CURRENT_BR_SELLER: BillingPartySnapshot = {
+  ...BR_SELLER_PARTY,
   version: BILLING_PARTY_SNAPSHOT_VERSION,
   legalName: "Laboratório Metrológico Pampa Ltda",
   tradeName: null,
 };
 
-const CURRENT_BR_BUYER: CurrentBillingPartySnapshot = {
-  ...LEGACY_BR_BUYER,
+const CURRENT_BR_BUYER: BillingPartySnapshot = {
+  ...BR_BUYER_PARTY,
   version: BILLING_PARTY_SNAPSHOT_VERSION,
   legalName: "Coxilha Branca Indústria de Alimentos Ltda",
   tradeName: "Coxilha Branca",
 };
 
-const CURRENT_FR_SELLER: CurrentBillingPartySnapshot = {
-  ...LEGACY_FR_SELLER,
+const CURRENT_FR_SELLER: BillingPartySnapshot = {
+  ...FR_SELLER_PARTY,
   version: BILLING_PARTY_SNAPSHOT_VERSION,
   legalName: "Métrologie Exemple SAS",
   tradeName: null,
 };
 
-const CURRENT_FR_BUYER: CurrentBillingPartySnapshot = {
-  ...LEGACY_FR_BUYER,
+const CURRENT_FR_BUYER: BillingPartySnapshot = {
+  ...FR_BUYER_PARTY,
   version: BILLING_PARTY_SNAPSHOT_VERSION,
   legalName: "Aéro Composants SA",
   tradeName: "Aéro Composants",
@@ -240,20 +239,6 @@ function french(
 }
 
 describe("billing document golden HTML", () => {
-  it("renders a Brazilian document issued before snapshot version 2 byte for byte as it did", async () => {
-    await matchesGolden(
-      "legacy-br-statement",
-      renderBillingDocumentHtml(brazilian(LEGACY_BR_SELLER, LEGACY_BR_BUYER)),
-    );
-  });
-
-  it("renders a French invoice issued before snapshot version 2 byte for byte as it did", async () => {
-    await matchesGolden(
-      "legacy-fr-invoice",
-      renderBillingDocumentHtml(french(LEGACY_FR_SELLER, LEGACY_FR_BUYER)),
-    );
-  });
-
   it("prints the legal name of a version 2 Brazilian buyer and leaves its trade name off", async () => {
     const html = renderBillingDocumentHtml(
       brazilian(CURRENT_BR_SELLER, CURRENT_BR_BUYER),
@@ -272,19 +257,6 @@ describe("billing document golden HTML", () => {
     await matchesGolden("current-fr-invoice", html);
     expect(html).toContain('<div class="party-name">Aéro Composants SA</div>');
     expect(html).not.toContain('<div class="party-name">Aéro Composants</div>');
-  });
-
-  it("prints the same page for the same parties whichever snapshot version froze them", () => {
-    expect(
-      renderBillingDocumentHtml(brazilian(CURRENT_BR_SELLER, CURRENT_BR_BUYER)),
-    ).toBe(
-      renderBillingDocumentHtml(brazilian(LEGACY_BR_SELLER, LEGACY_BR_BUYER)),
-    );
-    expect(
-      renderBillingDocumentHtml(french(CURRENT_FR_SELLER, CURRENT_FR_BUYER)),
-    ).toBe(
-      renderBillingDocumentHtml(french(LEGACY_FR_SELLER, LEGACY_FR_BUYER)),
-    );
   });
 
   it("prints a version 2 party under its legal name, not its display name", () => {

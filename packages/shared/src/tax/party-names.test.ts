@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { billingPartyNames } from "./party-names.js";
 import {
   BILLING_PARTY_SNAPSHOT_VERSION,
-  type CurrentBillingPartySnapshot,
-  type LegacyBillingPartySnapshot,
+  type BillingPartySnapshot,
 } from "./types.js";
 
 const BASE = {
@@ -21,11 +20,14 @@ const BASE = {
   },
   identifiers: [],
   taxRegistrations: [],
-} satisfies Omit<LegacyBillingPartySnapshot, "name" | "legalName">;
+} satisfies Omit<
+  BillingPartySnapshot,
+  "name" | "legalName" | "tradeName" | "version"
+>;
 
 describe("billingPartyNames", () => {
   it("reads a version 2 party's legal and trade names from their own fields", () => {
-    const party: CurrentBillingPartySnapshot = {
+    const party: BillingPartySnapshot = {
       ...BASE,
       version: BILLING_PARTY_SNAPSHOT_VERSION,
       name: "Coxilha Branca Indústria de Alimentos Ltda",
@@ -39,7 +41,7 @@ describe("billingPartyNames", () => {
   });
 
   it("falls back to the name when a version 2 party has no legal name", () => {
-    const party: CurrentBillingPartySnapshot = {
+    const party: BillingPartySnapshot = {
       ...BASE,
       version: BILLING_PARTY_SNAPSHOT_VERSION,
       name: "Laboratório Pampa",
@@ -53,7 +55,7 @@ describe("billingPartyNames", () => {
   });
 
   it("drops a trade name that is blank or repeats the legal name", () => {
-    const party: CurrentBillingPartySnapshot = {
+    const party: BillingPartySnapshot = {
       ...BASE,
       version: BILLING_PARTY_SNAPSHOT_VERSION,
       name: "Aéro Composants SA",
@@ -64,29 +66,5 @@ describe("billingPartyNames", () => {
     expect(
       billingPartyNames({ ...party, tradeName: "  " }).tradeName,
     ).toBeNull();
-  });
-
-  it("reads a party frozen before version 2 the way it was written, with the trade name in legalName", () => {
-    const party: LegacyBillingPartySnapshot = {
-      ...BASE,
-      name: "Coxilha Branca Indústria de Alimentos Ltda",
-      legalName: "Coxilha Branca",
-    };
-    expect(billingPartyNames(party)).toEqual({
-      legalName: "Coxilha Branca Indústria de Alimentos Ltda",
-      tradeName: "Coxilha Branca",
-    });
-  });
-
-  it("reads a seller frozen before version 2, whose legalName repeats its name, with no trade name", () => {
-    const party: LegacyBillingPartySnapshot = {
-      ...BASE,
-      name: "Laboratório Metrológico Pampa Ltda",
-      legalName: "Laboratório Metrológico Pampa Ltda",
-    };
-    expect(billingPartyNames(party)).toEqual({
-      legalName: "Laboratório Metrológico Pampa Ltda",
-      tradeName: null,
-    });
   });
 });

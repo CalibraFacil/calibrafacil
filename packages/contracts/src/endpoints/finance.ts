@@ -387,10 +387,10 @@ const computedTaxLineSchema = taxLineSchema.extend({
 });
 
 const partySnapshotSchema = z.object({
-  version: z.literal(2).optional(),
+  version: z.literal(2),
   name: z.string(),
   legalName: nullableString,
-  tradeName: nullableString.optional(),
+  tradeName: nullableString,
   kind: z.enum(PARTY_KINDS).nullable(),
   country: nullableString,
   address: z.object({
