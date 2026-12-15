@@ -1,4 +1,5 @@
 import { readAuthConfig, readRuntimeConfig } from "@calibra-facil/config";
+import { recordIntakeRemovedMark } from "../marks";
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import {
   asset,
@@ -462,6 +463,14 @@ export async function createInitialServiceOrderRecords(
     .returning();
 
   if (!created) throw new Error("Falha ao criar OS");
+
+  await recordIntakeRemovedMark(tx, {
+    organizationId: params.organizationId,
+    serviceOrderId: created.id,
+    assetId: params.assetId,
+    numberText: created.removedSealingMarkNumber,
+    userId: params.userId,
+  });
 
   await tx.insert(serviceOrderAssetSnapshot).values({
     organizationId: params.organizationId,

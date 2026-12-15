@@ -51,6 +51,7 @@ import { Route as DashboardPersonnelIndexRouteImport } from './routes/dashboard/
 import { Route as DashboardNcIndexRouteImport } from './routes/dashboard/nc/index'
 import { Route as DashboardMethodsIndexRouteImport } from './routes/dashboard/methods/index'
 import { Route as DashboardMaterialsIndexRouteImport } from './routes/dashboard/materials/index'
+import { Route as DashboardMarksIndexRouteImport } from './routes/dashboard/marks/index'
 import { Route as DashboardJobsIndexRouteImport } from './routes/dashboard/jobs/index'
 import { Route as DashboardFinanceIndexRouteImport } from './routes/dashboard/finance/index'
 import { Route as DashboardClientsIndexRouteImport } from './routes/dashboard/clients/index'
@@ -99,6 +100,8 @@ import { Route as DashboardNcNewRouteImport } from './routes/dashboard/nc/new'
 import { Route as DashboardMethodsNewRouteImport } from './routes/dashboard/methods/new'
 import { Route as DashboardMethodsFromTemplateRouteImport } from './routes/dashboard/methods/from-template'
 import { Route as DashboardMaterialsNewRouteImport } from './routes/dashboard/materials/new'
+import { Route as DashboardMarksReceiveRouteImport } from './routes/dashboard/marks/receive'
+import { Route as DashboardMarksSectionRouteImport } from './routes/dashboard/marks/$section'
 import { Route as DashboardJobsNewRouteImport } from './routes/dashboard/jobs/new'
 import { Route as DashboardFinanceRevenueLeakageRouteImport } from './routes/dashboard/finance/revenue-leakage'
 import { Route as DashboardFinanceReceiptsRouteImport } from './routes/dashboard/finance/receipts'
@@ -146,6 +149,7 @@ import { Route as DashboardPersonnelIdTrainingRouteImport } from './routes/dashb
 import { Route as DashboardPersonnelIdAuditRouteImport } from './routes/dashboard/personnel/$id/audit'
 import { Route as DashboardMethodsIdEditRouteImport } from './routes/dashboard/methods/$id/edit'
 import { Route as DashboardMaterialsIdEditRouteImport } from './routes/dashboard/materials/$id/edit'
+import { Route as DashboardMarksLotsLotIdRouteImport } from './routes/dashboard/marks/lots/$lotId'
 import { Route as DashboardJobsIdExecuteRouteImport } from './routes/dashboard/jobs/$id/execute'
 import { Route as DashboardFinanceDocumentsNewRouteImport } from './routes/dashboard/finance/documents/new'
 import { Route as DashboardFinanceDocumentsIdRouteImport } from './routes/dashboard/finance/documents/$id'
@@ -380,6 +384,11 @@ const DashboardMaterialsIndexRoute = DashboardMaterialsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardMaterialsRouteRoute,
+} as any)
+const DashboardMarksIndexRoute = DashboardMarksIndexRouteImport.update({
+  id: '/marks/',
+  path: '/marks/',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardJobsIndexRoute = DashboardJobsIndexRouteImport.update({
   id: '/',
@@ -653,6 +662,16 @@ const DashboardMaterialsNewRoute = DashboardMaterialsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => DashboardMaterialsRouteRoute,
 } as any)
+const DashboardMarksReceiveRoute = DashboardMarksReceiveRouteImport.update({
+  id: '/marks/receive',
+  path: '/marks/receive',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardMarksSectionRoute = DashboardMarksSectionRouteImport.update({
+  id: '/marks/$section',
+  path: '/marks/$section',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardJobsNewRoute = DashboardJobsNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -917,6 +936,11 @@ const DashboardMaterialsIdEditRoute =
     path: '/$id/edit',
     getParentRoute: () => DashboardMaterialsRouteRoute,
   } as any)
+const DashboardMarksLotsLotIdRoute = DashboardMarksLotsLotIdRouteImport.update({
+  id: '/marks/lots/$lotId',
+  path: '/marks/lots/$lotId',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardJobsIdExecuteRoute = DashboardJobsIdExecuteRouteImport.update({
   id: '/$id/execute',
   path: '/$id/execute',
@@ -1086,6 +1110,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
   '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
+  '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
+  '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
   '/dashboard/materials/new': typeof DashboardMaterialsNewRoute
   '/dashboard/methods/from-template': typeof DashboardMethodsFromTemplateRoute
   '/dashboard/methods/new': typeof DashboardMethodsNewRoute
@@ -1134,6 +1160,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
   '/dashboard/finance/': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
+  '/dashboard/marks/': typeof DashboardMarksIndexRoute
   '/dashboard/materials/': typeof DashboardMaterialsIndexRoute
   '/dashboard/methods/': typeof DashboardMethodsIndexRoute
   '/dashboard/nc/': typeof DashboardNcIndexRoute
@@ -1162,6 +1189,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
+  '/dashboard/marks/lots/$lotId': typeof DashboardMarksLotsLotIdRoute
   '/dashboard/materials/$id/edit': typeof DashboardMaterialsIdEditRoute
   '/dashboard/methods/$id/edit': typeof DashboardMethodsIdEditRoute
   '/dashboard/personnel/$id/audit': typeof DashboardPersonnelIdAuditRoute
@@ -1221,6 +1249,8 @@ export interface FileRoutesByTo {
   '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
   '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
+  '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
+  '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
   '/dashboard/materials/new': typeof DashboardMaterialsNewRoute
   '/dashboard/methods/from-template': typeof DashboardMethodsFromTemplateRoute
   '/dashboard/methods/new': typeof DashboardMethodsNewRoute
@@ -1269,6 +1299,7 @@ export interface FileRoutesByTo {
   '/dashboard/clients': typeof DashboardClientsIndexRoute
   '/dashboard/finance': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs': typeof DashboardJobsIndexRoute
+  '/dashboard/marks': typeof DashboardMarksIndexRoute
   '/dashboard/materials': typeof DashboardMaterialsIndexRoute
   '/dashboard/methods': typeof DashboardMethodsIndexRoute
   '/dashboard/nc': typeof DashboardNcIndexRoute
@@ -1296,6 +1327,7 @@ export interface FileRoutesByTo {
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
+  '/dashboard/marks/lots/$lotId': typeof DashboardMarksLotsLotIdRoute
   '/dashboard/materials/$id/edit': typeof DashboardMaterialsIdEditRoute
   '/dashboard/methods/$id/edit': typeof DashboardMethodsIdEditRoute
   '/dashboard/personnel/$id/audit': typeof DashboardPersonnelIdAuditRoute
@@ -1380,6 +1412,8 @@ export interface FileRoutesById {
   '/dashboard/finance/receipts': typeof DashboardFinanceReceiptsRoute
   '/dashboard/finance/revenue-leakage': typeof DashboardFinanceRevenueLeakageRoute
   '/dashboard/jobs/new': typeof DashboardJobsNewRoute
+  '/dashboard/marks/$section': typeof DashboardMarksSectionRoute
+  '/dashboard/marks/receive': typeof DashboardMarksReceiveRoute
   '/dashboard/materials/new': typeof DashboardMaterialsNewRoute
   '/dashboard/methods/from-template': typeof DashboardMethodsFromTemplateRoute
   '/dashboard/methods/new': typeof DashboardMethodsNewRoute
@@ -1428,6 +1462,7 @@ export interface FileRoutesById {
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
   '/dashboard/finance/': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
+  '/dashboard/marks/': typeof DashboardMarksIndexRoute
   '/dashboard/materials/': typeof DashboardMaterialsIndexRoute
   '/dashboard/methods/': typeof DashboardMethodsIndexRoute
   '/dashboard/nc/': typeof DashboardNcIndexRoute
@@ -1456,6 +1491,7 @@ export interface FileRoutesById {
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
+  '/dashboard/marks/lots/$lotId': typeof DashboardMarksLotsLotIdRoute
   '/dashboard/materials/$id/edit': typeof DashboardMaterialsIdEditRoute
   '/dashboard/methods/$id/edit': typeof DashboardMethodsIdEditRoute
   '/dashboard/personnel/$id/audit': typeof DashboardPersonnelIdAuditRoute
@@ -1541,6 +1577,8 @@ export interface FileRouteTypes {
     | '/dashboard/finance/receipts'
     | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
+    | '/dashboard/marks/$section'
+    | '/dashboard/marks/receive'
     | '/dashboard/materials/new'
     | '/dashboard/methods/from-template'
     | '/dashboard/methods/new'
@@ -1589,6 +1627,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/'
     | '/dashboard/finance/'
     | '/dashboard/jobs/'
+    | '/dashboard/marks/'
     | '/dashboard/materials/'
     | '/dashboard/methods/'
     | '/dashboard/nc/'
@@ -1617,6 +1656,7 @@ export interface FileRouteTypes {
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
+    | '/dashboard/marks/lots/$lotId'
     | '/dashboard/materials/$id/edit'
     | '/dashboard/methods/$id/edit'
     | '/dashboard/personnel/$id/audit'
@@ -1676,6 +1716,8 @@ export interface FileRouteTypes {
     | '/dashboard/finance/receipts'
     | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
+    | '/dashboard/marks/$section'
+    | '/dashboard/marks/receive'
     | '/dashboard/materials/new'
     | '/dashboard/methods/from-template'
     | '/dashboard/methods/new'
@@ -1724,6 +1766,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients'
     | '/dashboard/finance'
     | '/dashboard/jobs'
+    | '/dashboard/marks'
     | '/dashboard/materials'
     | '/dashboard/methods'
     | '/dashboard/nc'
@@ -1751,6 +1794,7 @@ export interface FileRouteTypes {
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
+    | '/dashboard/marks/lots/$lotId'
     | '/dashboard/materials/$id/edit'
     | '/dashboard/methods/$id/edit'
     | '/dashboard/personnel/$id/audit'
@@ -1834,6 +1878,8 @@ export interface FileRouteTypes {
     | '/dashboard/finance/receipts'
     | '/dashboard/finance/revenue-leakage'
     | '/dashboard/jobs/new'
+    | '/dashboard/marks/$section'
+    | '/dashboard/marks/receive'
     | '/dashboard/materials/new'
     | '/dashboard/methods/from-template'
     | '/dashboard/methods/new'
@@ -1882,6 +1928,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/'
     | '/dashboard/finance/'
     | '/dashboard/jobs/'
+    | '/dashboard/marks/'
     | '/dashboard/materials/'
     | '/dashboard/methods/'
     | '/dashboard/nc/'
@@ -1910,6 +1957,7 @@ export interface FileRouteTypes {
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
+    | '/dashboard/marks/lots/$lotId'
     | '/dashboard/materials/$id/edit'
     | '/dashboard/methods/$id/edit'
     | '/dashboard/personnel/$id/audit'
@@ -2248,6 +2296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardMaterialsIndexRouteImport
       parentRoute: typeof DashboardMaterialsRouteRoute
     }
+    '/dashboard/marks/': {
+      id: '/dashboard/marks/'
+      path: '/marks'
+      fullPath: '/dashboard/marks/'
+      preLoaderRoute: typeof DashboardMarksIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/jobs/': {
       id: '/dashboard/jobs/'
       path: '/'
@@ -2584,6 +2639,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardMaterialsNewRouteImport
       parentRoute: typeof DashboardMaterialsRouteRoute
     }
+    '/dashboard/marks/receive': {
+      id: '/dashboard/marks/receive'
+      path: '/marks/receive'
+      fullPath: '/dashboard/marks/receive'
+      preLoaderRoute: typeof DashboardMarksReceiveRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/marks/$section': {
+      id: '/dashboard/marks/$section'
+      path: '/marks/$section'
+      fullPath: '/dashboard/marks/$section'
+      preLoaderRoute: typeof DashboardMarksSectionRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/jobs/new': {
       id: '/dashboard/jobs/new'
       path: '/new'
@@ -2912,6 +2981,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/materials/$id/edit'
       preLoaderRoute: typeof DashboardMaterialsIdEditRouteImport
       parentRoute: typeof DashboardMaterialsRouteRoute
+    }
+    '/dashboard/marks/lots/$lotId': {
+      id: '/dashboard/marks/lots/$lotId'
+      path: '/marks/lots/$lotId'
+      fullPath: '/dashboard/marks/lots/$lotId'
+      preLoaderRoute: typeof DashboardMarksLotsLotIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/jobs/$id/execute': {
       id: '/dashboard/jobs/$id/execute'
@@ -3615,9 +3691,13 @@ interface DashboardRouteRouteChildren {
   DashboardSearchRoute: typeof DashboardSearchRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCertificatesIdRoute: typeof DashboardCertificatesIdRoute
+  DashboardMarksSectionRoute: typeof DashboardMarksSectionRoute
+  DashboardMarksReceiveRoute: typeof DashboardMarksReceiveRoute
   DashboardSyncConflictsRoute: typeof DashboardSyncConflictsRoute
   DashboardCertificatesIndexRoute: typeof DashboardCertificatesIndexRoute
+  DashboardMarksIndexRoute: typeof DashboardMarksIndexRoute
   DashboardVisitsIndexRoute: typeof DashboardVisitsIndexRoute
+  DashboardMarksLotsLotIdRoute: typeof DashboardMarksLotsLotIdRoute
   DashboardVisitsIdIndexRoute: typeof DashboardVisitsIdIndexRoute
 }
 
@@ -3648,9 +3728,13 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardSearchRoute: DashboardSearchRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCertificatesIdRoute: DashboardCertificatesIdRoute,
+  DashboardMarksSectionRoute: DashboardMarksSectionRoute,
+  DashboardMarksReceiveRoute: DashboardMarksReceiveRoute,
   DashboardSyncConflictsRoute: DashboardSyncConflictsRoute,
   DashboardCertificatesIndexRoute: DashboardCertificatesIndexRoute,
+  DashboardMarksIndexRoute: DashboardMarksIndexRoute,
   DashboardVisitsIndexRoute: DashboardVisitsIndexRoute,
+  DashboardMarksLotsLotIdRoute: DashboardMarksLotsLotIdRoute,
   DashboardVisitsIdIndexRoute: DashboardVisitsIdIndexRoute,
 }
 

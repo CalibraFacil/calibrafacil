@@ -65,6 +65,7 @@ describe('authorization form', () => {
         validFrom: '2026-07-01',
         validUntil: '2027-06-30',
         sealIdentifiers: ['S-100', 'S-101'],
+        markSupply: {},
         notes: null,
       },
     })
@@ -99,6 +100,7 @@ describe('authorization form', () => {
       validFrom: null,
       validUntil: '2027-03-01',
       sealIdentifiers: [],
+      markSupply: { BR_REPAIR_MARK: 'approved_supplier' },
       notes: null,
       updatedAt: '2026-12-14T00:00:00.000Z',
     })
@@ -107,6 +109,7 @@ describe('authorization form', () => {
       region: 'BR-RS',
       capabilities: ['repair', 'seal'],
       validUntil: '2027-03-01',
+      markSupply: { BR_REPAIR_MARK: 'approved_supplier' },
     })
   })
 })

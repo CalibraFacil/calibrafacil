@@ -23,6 +23,7 @@ export type AuthorizationFormState = {
   validFrom: string
   validUntil: string
   sealIdentifiers: string
+  markSupply: Record<string, string>
   notes: string
 }
 
@@ -48,6 +49,7 @@ export function emptyAuthorizationForm(
     validFrom: '',
     validUntil: '',
     sealIdentifiers: '',
+    markSupply: {},
     notes: '',
   }
 }
@@ -71,6 +73,7 @@ export function authorizationFormFrom(
     validFrom: row.validFrom ?? '',
     validUntil: row.validUntil ?? '',
     sealIdentifiers: row.sealIdentifiers.join('\n'),
+    markSupply: { ...row.markSupply },
     notes: row.notes ?? '',
   }
 }
@@ -90,6 +93,7 @@ export function changeAuthorizationKind(
         : form.authority,
     capabilities: [...info.capabilities],
     region: info.region === null ? '' : form.region,
+    markSupply: {},
   }
 }
 
@@ -131,6 +135,7 @@ export function parseAuthorizationForm(
     validFrom: form.validFrom || null,
     validUntil: form.validUntil || null,
     sealIdentifiers: splitList(form.sealIdentifiers),
+    markSupply: form.markSupply,
     notes: form.notes,
   })
   if (parsed.success) return { ok: true, payload: parsed.data }

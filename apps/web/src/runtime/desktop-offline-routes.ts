@@ -72,11 +72,20 @@ export const desktopOfflineRoutes = [
   },
   {
     to: '/dashboard/service-orders/$publicId',
-    renders: reads('serviceOrders', 'getByPublicId'),
+    renders: [
+      ...reads('serviceOrders', 'getByPublicId'),
+      ...reads('marks', 'listForJob', 'recordEntries'),
+    ],
   },
 
   { to: '/dashboard/jobs', renders: reads('jobs', 'list') },
-  { to: '/dashboard/jobs/$id', renders: reads('jobs', 'get') },
+  {
+    to: '/dashboard/jobs/$id',
+    renders: [
+      ...reads('jobs', 'get'),
+      ...reads('marks', 'listForJob', 'recordEntries'),
+    ],
+  },
   {
     to: '/dashboard/jobs/$id/execute',
     renders: [
