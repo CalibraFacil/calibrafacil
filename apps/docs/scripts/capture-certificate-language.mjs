@@ -297,6 +297,74 @@ const CERTIFICATE_TEXT = {
     standard: "Juego de pesas patrón clase F1",
     signatoryTitle: "Signataria autorizada",
   },
+  de: {
+    customer: {
+      name: "Präzisionswerk Schwaben GmbH",
+      taxId: "USt-IdNr. DE000000000",
+      address: {
+        street: "Industriestraße",
+        number: "12",
+        city: "Stuttgart",
+        state: "BW",
+        cep: "70565",
+      },
+    },
+    item: "Präzisionswaage",
+    method: "Masse — nichtselbsttätige Waage",
+    standard: "Gewichtssatz, Klasse F1",
+    signatoryTitle: "Zeichnungsberechtigte Person",
+  },
+  "de+en": {
+    customer: {
+      name: "Präzisionswerk Schwaben GmbH",
+      taxId: "USt-IdNr. DE000000000",
+      address: {
+        street: "Industriestraße",
+        number: "12",
+        city: "Stuttgart",
+        state: "BW",
+        cep: "70565",
+      },
+    },
+    item: "Präzisionswaage / Precision balance",
+    method: "Masse — NSW / Mass — NAWI",
+    standard: "Gewichtssatz F1 / Weight set, class F1",
+    signatoryTitle: "Zeichnungsberechtigte Person / Authorized signatory",
+  },
+  "fr-FR": {
+    customer: {
+      name: "Instruments de Mesure du Rhône SAS",
+      taxId: "TVA FR00000000000",
+      address: {
+        street: "rue de la République",
+        number: "24",
+        city: "Lyon",
+        state: null,
+        cep: "69002",
+      },
+    },
+    item: "Balance de précision",
+    method: "Masse — instrument de pesage à fonctionnement non automatique",
+    standard: "Jeu de masses étalons de classe F1",
+    signatoryTitle: "Signataire autorisée",
+  },
+  "fr-FR+en": {
+    customer: {
+      name: "Instruments de Mesure du Rhône SAS",
+      taxId: "TVA FR00000000000",
+      address: {
+        street: "rue de la République",
+        number: "24",
+        city: "Lyon",
+        state: null,
+        cep: "69002",
+      },
+    },
+    item: "Balance de précision / Precision balance",
+    method: "Masse — IPFNA / Mass — NAWI",
+    standard: "Jeu de masses étalons F1 / Weight set, class F1",
+    signatoryTitle: "Signataire autorisée / Authorized signatory",
+  },
   "fr-CA+en": {
     customer: {
       name: "Instruments Laurentides inc.",
@@ -340,6 +408,7 @@ async function captureCertificates() {
   const work = await mkdtemp(join(tmpdir(), "certificate-language-"));
 
   for (const language of Object.keys(CERTIFICATE_TEXT)) {
+    if (ONLY && !ONLY.has(language)) continue;
     const layout = buildCertificateLayoutData(
       certificateJob(CERTIFICATE_TEXT[language]),
       {

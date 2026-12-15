@@ -1,11 +1,11 @@
 ---
 title: "Idioma do certificado"
-description: Em que idioma o certificado é emitido (português, inglês, francês canadense, espanhol, espanhol do México ou francês e inglês juntos), onde escolher, quando o idioma é decidido e o que fica igual em todos.
+description: Em que idioma o certificado é emitido (português, inglês, francês canadense, espanhol, espanhol do México, alemão, francês da França, ou francês ou alemão junto com o inglês), onde escolher, quando o idioma é decidido e o que fica igual em todos.
 ---
 
 O certificado de calibração pode ser emitido em **português do Brasil**, **inglês**, **francês
-canadense**, **espanhol**, **espanhol do México** ou em **francês e inglês** no mesmo certificado
-(bilíngue, para o Canadá). O português continua sendo o padrão: um laboratório que não escolhe nada
+canadense**, **espanhol**, **espanhol do México**, **alemão**, **francês da França** ou em dois
+idiomas no mesmo certificado: **francês e inglês** (Canadá ou França) ou **alemão e inglês**. O português continua sendo o padrão: um laboratório que não escolhe nada
 emite o mesmo certificado de sempre.
 
 ## Onde escolher
@@ -61,6 +61,10 @@ histórico da calibração.
 | Español | `1.013,3` | `26/06/2026` |
 | Español (México) | `1,013.3` | `26/06/2026` |
 | Français / English (Canada) | `1 013,3` | `2026-06-26` |
+| Deutsch | `1.013,3` | `26.06.2026` |
+| Deutsch / English | `1.013,3` | `26.06.2026` |
+| Français (France) | `1 013,3` | `26/06/2026` |
+| Français / English (France) | `1 013,3` | `26/06/2026` |
 
 Em inglês e em francês canadense a data sai no formato ISO (ano-mês-dia), que ninguém lê com o mês
 trocado. O espanhol usa a vírgula decimal, como o VIM em espanhol e os institutos de metrologia da
@@ -74,7 +78,7 @@ Num certificado com o símbolo da Cgcre, duas frases têm a redação dada pela 
 cabeçalho das páginas de continuação ("Laboratório de Calibração acreditado pela Cgcre…") e a do Acordo
 de Reconhecimento Mútuo da ILAC. Em qualquer outro idioma, elas saem **em português, como no
 certificado em português**, e logo abaixo a tradução, em itálico e marcada como tradução
-(**Translation:**, **Traduction :**, **Traducción:**). As demais frases saem só traduzidas.
+(**Translation:**, **Traduction :**, **Traducción:**, **Übersetzung:**). As demais frases saem só traduzidas.
 
 Um laboratório acreditado por outro organismo (A2LA, por exemplo) não tem frase prescrita pela Cgcre:
 o cabeçalho, o bloco de acreditação e a frase de resultados fora da acreditação saem traduzidos, com o
@@ -96,6 +100,10 @@ do método são os que o laboratório digitou.
 
 ![Primeira página do certificado em espanhol do México: o mesmo texto do espanhol, com ponto decimal (200.0120, 1,012.4 hPa) e k = 2.00](./certificate-es-MX.webp)
 
+![Primeira página do certificado em alemão: Kalibrierschein, seções como 1. Auftraggeber e 2. Kalibriergegenstand, datas 25.06.2026, resultados com vírgula decimal (200,0120), 1.012,4 hPa e k = 2,00](./certificate-de.webp)
+
+![Primeira página do certificado em francês da França: Certificat d’étalonnage, datas 25/06/2026, resultados com vírgula decimal e espaço fino nos milhares, k = 2,00 e o rodapé Page 1 sur 2](./certificate-fr-FR.webp)
+
 ## O que não muda
 
 - **Os números.** O arredondamento é o mesmo em todos os idiomas: a incerteza expandida com no máximo
@@ -113,12 +121,14 @@ do método são os que o laboratório digitou.
 <Aside type="note">
   Os termos de metrologia seguem as versões oficiais do VIM e do GUM em cada idioma: em inglês,
   *expanded uncertainty* e *coverage factor*; em francês, *incertitude élargie* e *facteur
-  d'élargissement*; em espanhol, *incertidumbre expandida* e *factor de cobertura*.
+  d'élargissement*; em espanhol, *incertidumbre expandida* e *factor de cobertura*; em alemão, as
+  palavras da DAkkS e do PTB, *Kalibrierschein*, *erweiterte Messunsicherheit* e *Erweiterungsfaktor*
+  (a calibração nunca é chamada de *Eichung*, que é a verificação legal).
 </Aside>
 
 Os e-mails que avisam o cliente continuam em português.
 
-## Certificado bilíngue (francês e inglês)
+## Certificados bilíngues (francês ou alemão com inglês)
 
 **Français / English (Canada)** emite um só certificado nas duas línguas, para laboratórios e clientes
 do Canadá. O francês vem primeiro, como pede a Carta da Língua Francesa do Quebec, e é aceito assim em
@@ -135,5 +145,13 @@ todo o Canadá.
   ("Balance de précision / Precision balance").
 - Com os rótulos dobrados, a página de identificação ocupa a primeira página inteira; um certificado
   com todas as seções preenchidas continua na segunda.
+
+**Français / English (France)** e **Deutsch / English** (o modelo de certificado da DAkkS é
+bilíngue) funcionam do mesmo jeito, com o francês da França ou o alemão primeiro e os números e datas
+desse idioma.
+
+![Primeira página do certificado alemão/inglês: Kalibrierschein com Calibration Certificate abaixo, cada rótulo em alemão com o inglês embaixo, seções como 1. Auftraggeber / Customer, datas 25.06.2026, números com vírgula decimal e o cabeçalho com a frase da Cgcre em português e as traduções em alemão e inglês](./certificate-de-en.webp)
+
+![Primeira página do certificado bilíngue da França: Certificat d’étalonnage com Calibration Certificate abaixo, cada rótulo em francês com o inglês embaixo, datas 25/06/2026](./certificate-fr-FR-en.webp)
 
 ![Primeira página do certificado bilíngue: Certificat d'étalonnage com Calibration Certificate abaixo, cada rótulo em francês com o inglês embaixo, seções como 1. Client / Customer, números com vírgula decimal e o cabeçalho com a frase da Cgcre em português e as traduções em francês e inglês](./certificate-fr-CA-en.webp)
