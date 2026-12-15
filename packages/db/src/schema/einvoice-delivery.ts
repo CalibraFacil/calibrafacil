@@ -23,6 +23,7 @@ import type {
 import { organization, organizationUnit, user } from "./identity";
 import { billingDocument } from "./finance";
 import { billingCreditNote } from "./credit-notes";
+import { customer } from "./customers";
 
 export const einvoiceConnection = pgTable(
   "einvoice_connection",
@@ -53,6 +54,8 @@ export const einvoiceConnection = pgTable(
     secretIv: text("secret_iv"),
     secretHint: text("secret_hint"),
     webhookTokenHash: text("webhook_token_hash"),
+    remoteAccountId: text("remote_account_id"),
+    authorizationExpiresAt: timestamp("authorization_expires_at"),
     accountName: text("account_name"),
     lastValidatedAt: timestamp("last_validated_at"),
     lastValidationError: text("last_validation_error"),
@@ -74,6 +77,10 @@ export const einvoiceConnection = pgTable(
   (table) => [
     index("einvoice_connection_org_idx").on(table.organizationId),
     index("einvoice_connection_unit_idx").on(table.unitId),
+    index("einvoice_connection_remote_account_idx").on(
+      table.provider,
+      table.remoteAccountId,
+    ),
     unique("einvoice_connection_id_org_uidx").on(
       table.id,
       table.organizationId,
@@ -138,6 +145,7 @@ export const einvoiceTransmission = pgTable(
     providerStatus: text("provider_status"),
     providerStatusCode: text("provider_status_code"),
     responseReason: text("response_reason"),
+    providerTaxCents: integer("provider_tax_cents"),
     attempts: integer("attempts").default(0).notNull(),
     nextAttemptAt: timestamp("next_attempt_at"),
     lastAttemptAt: timestamp("last_attempt_at"),
@@ -200,5 +208,52 @@ export const einvoiceTransmission = pgTable(
       foreignColumns: [billingCreditNote.id, billingCreditNote.organizationId],
       name: "einvoice_transmission_credit_note_id_tenant_fk",
     }).onDelete("restrict"),
+  ],
+);
+
+export const accountingContactLink = pgTable(
+  "accounting_contact_link",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => einvoiceConnection.id, { onDelete: "cascade" }),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customer.id, { onDelete: "cascade" }),
+    remoteId: text("remote_id").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("accounting_contact_link_org_idx").on(table.organizationId),
+    index("accounting_contact_link_customer_idx").on(table.customerId),
+    unique("accounting_contact_link_id_org_uidx").on(
+      table.id,
+      table.organizationId,
+    ),
+    uniqueIndex("accounting_contact_link_connection_customer_uidx").on(
+      table.connectionId,
+      table.customerId,
+    ),
+    foreignKey({
+      columns: [table.connectionId, table.organizationId],
+      foreignColumns: [
+        einvoiceConnection.id,
+        einvoiceConnection.organizationId,
+      ],
+      name: "accounting_contact_link_connection_id_tenant_fk",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.customerId, table.organizationId],
+      foreignColumns: [customer.id, customer.labOrganizationId],
+      name: "accounting_contact_link_customer_id_tenant_fk",
+    }).onDelete("cascade"),
   ],
 );
