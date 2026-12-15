@@ -10,7 +10,7 @@ métodos. O laboratório não escolhe nem edita modelos: ele controla a **identi
 documento e o **número** de cada certificado. O conteúdo vem da calibração aprovada. As seções, o que
 cada uma traz e as declarações finais estão em [Certificados de calibração](./visao-geral.mdx).
 
-O PDF é gerado em **A4**, com o título **Certificado de Calibração**, cabeçalho corrido com o número do
+O PDF é gerado em **A4** ou **Carta**, conforme o papel do laboratório, com o título **Certificado de Calibração**, cabeçalho corrido com o número do
 certificado e rodapé **Página X de Y**, no idioma do certificado: português do Brasil, inglês, francês
 canadense, espanhol (também o do México) ou francês e inglês juntos (veja [Idioma do certificado](./idioma.mdx)).
 
@@ -56,31 +56,33 @@ até 2 MB), o **CNPJ** (**Dados fiscais**), o **Endereço** e o **Contato** (**T
 
 ### O selo de acreditação
 
-Na seção **Acreditação** da mesma página ficam **Acreditação ativa**, o **Organismo de acreditação**,
-o **Número de acreditação**, **Início da vigência** e **Fim da vigência** (vazio, sem controle de
-vigência). Uma prévia mostra o que o certificado imprime e a situação: **Selo ativo**, **Selo
-desativado**, **Falta o organismo**, **Falta o número** ou **Vigência expirada** (com um organismo
-que não é a Cgcre, **Acreditação em vigor** e **Acreditação desativada** no lugar dos dois primeiros).
+As acreditações ficam na seção **Acreditações** da mesma página: uma linha por acreditação, com o
+organismo, o número, a vigência, o símbolo do organismo e o selo combinado de reconhecimento mútuo
+que ele autorizou. Veja [Acreditações e símbolos](../laboratorio/acreditacoes.mdx).
 
-![Seção Acreditação com a Cgcre escolhida: o número com o prefixo CAL fixo (CAL 0123), a vigência e a prévia do selo RBC com ABNT NBR ISO/IEC 17025 e CAL 0123](./accreditation-settings-cgcre.webp)
-
-O **Organismo de acreditação** é a Cgcre (RBC) ou um dos organismos signatários do acordo da ILAC
-que um laboratório costuma ter: A2LA, ANAB, IAS e NVLAP (EUA), SCC (Canadá), EMA (México), OAA
-(Argentina), UKAS (Reino Unido), DAkkS (Alemanha), COFRAC (França), ENAC (Espanha) e ACCREDIA
-(Itália). Para outro, escolha **Outro organismo** e digite o **Nome do organismo**. O certificado
-continua em português com qualquer organismo.
-
-![Seção Acreditação com Outro organismo: o nome Organismo Exemplo de Acreditação, o número OEA-17025/12 e a prévia do bloco de texto com o nome e o número](./accreditation-settings-other.webp)
-
-| Organismo | Número | O que o certificado imprime |
+| Organismo | Número | O que o topo da primeira página imprime |
 | :--- | :--- | :--- |
-| Cgcre (RBC) | Só os dígitos; o prefixo CAL é fixo no selo (**0123** sai como **CAL 0123**) | O selo RBC (NIE-Cgcre-009 rev. 27) e "ABNT NBR ISO/IEC 17025" |
-| Qualquer outro | Exatamente como o organismo emitiu, com pontos, letras e traços (**7486.01** sai **7486.01**) | Nenhum símbolo: um bloco de texto com "ISO/IEC 17025", o nome do organismo e "Acreditação nº" com o número |
+| Cgcre (RBC) | Só os dígitos; o prefixo CAL é fixo no selo (**0123** sai como **CAL 0123**) | O selo RBC e "ABNT NBR ISO/IEC 17025", e o selo combinado ao lado quando autorizado |
+| Qualquer outro, com o símbolo enviado | Exatamente como o organismo emitiu (**7486.01** sai **7486.01**) | O símbolo do organismo, o selo combinado quando autorizado, e o número ao lado |
+| Qualquer outro, sem símbolo | Exatamente como o organismo emitiu | Um bloco de texto com "ISO/IEC 17025", o nome do organismo e o número |
 
-O selo da Cgcre é o único símbolo implementado. Cada organismo tem as suas regras de uso do símbolo, e
-enquanto elas não estão implementadas o certificado não imprime arte nenhuma de outro organismo: só o
-nome e o número, como texto, no lugar onde ficaria o selo. O número nunca é encurtado nem convertido;
-aceita letras, números, espaços e os separadores `. , - / ( ) # :`, até 64 caracteres.
+Ao lado do símbolo saem as frases que o organismo prescreve com o número, quando a pesquisa as
+encontrou palavra por palavra: a ema pede uma linha por acreditação, com o número e a data da
+acreditação no formato ano-mês-dia; a Cofrac pede a referência ao escopo publicado, em francês
+("Portée disponible sur www.cofrac.fr") ou, nos certificados em outra língua, em inglês. Para os
+demais organismos sai só o número com o rótulo da acreditação. Com várias acreditações, o cabeçalho
+corrido traz todos os números.
+
+![Topo da primeira página de um certificado em espanhol de um laboratório da ema, em papel Carta: o bloco da ema e as duas linhas Número de acreditación N° M-245 Fecha de Acreditación 2019-03-14 e T-171 de 2021-08-02](./accreditation-header-ema.webp)
+
+![Topo da primeira página de um certificado em francês de um laboratório Cofrac: o símbolo do organismo e o selo combinado enviados (aqui, imagens de exemplo), o número 2-5904 e Portée disponible sur www.cofrac.fr](./accreditation-header-cofrac.webp)
+
+![Topo da primeira página de um certificado em inglês de um laboratório UKAS: o símbolo enviado (imagem de exemplo) com Accreditation No. 0123 embaixo](./accreditation-header-ukas.webp)
+
+O certificado sai na folha escolhida em **País e região** (A4 ou Carta), guardada na aprovação. Os
+certificados aprovados antes do layout 1.4.0 continuam saindo como foram emitidos: sem o símbolo
+enviado, sem as frases novas e em A4. O número nunca é encurtado nem convertido; aceita letras,
+números, espaços e os separadores `. , - / ( ) # :`, até 64 caracteres.
 
 O certificado leva o símbolo de acreditação só quando a calibração está **dentro do escopo da
 acreditação** na aprovação: a acreditação do laboratório está ativa, com organismo e número, a data

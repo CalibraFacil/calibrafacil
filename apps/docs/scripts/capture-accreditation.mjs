@@ -260,116 +260,27 @@ async function labSession(browser) {
   return state;
 }
 
-function union(...locators) {
-  return {
-    async boundingBox() {
-      const boxes = await Promise.all(
-        locators.map((locator) => locator.boundingBox()),
-      );
-      if (boxes.some((rect) => !rect)) return null;
-      const left = Math.min(...boxes.map((rect) => rect.x));
-      const top = Math.min(...boxes.map((rect) => rect.y));
-      const right = Math.max(...boxes.map((rect) => rect.x + rect.width));
-      const bottom = Math.max(...boxes.map((rect) => rect.y + rect.height));
-      return { x: left, y: top, width: right - left, height: bottom - top };
-    },
-    scrollIntoViewIfNeeded: () => locators[0].scrollIntoViewIfNeeded(),
-  };
-}
-
-const SETTINGS = "/dashboard/settings/organization";
-const SECTION = "#acreditacao";
-const BODY_SELECT = /^(Organismo de acreditação|Accreditation body)$/;
-
-async function accreditationSection(page) {
-  const section = page.locator(SECTION);
-  await section.waitFor();
-  await section.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  return section;
-}
-
-const SHOTS = [
-  {
-    name: "settings-bodies",
-    dir: LAB_DIR,
-    app: "web",
-    url: SETTINGS,
-    accreditation: ACCREDITATION.a2la,
-    region: async (page) => {
-      const section = await accreditationSection(page);
-      await section.evaluate((element) =>
-        window.scrollTo(
-          0,
-          element.getBoundingClientRect().top + window.scrollY - 24,
-        ),
-      );
-      await section.getByRole("combobox", { name: BODY_SELECT }).click();
-      const list = page.getByRole("listbox").first();
-      await list.waitFor();
-      await page.waitForTimeout(400);
-      return union(section, list);
-    },
-    padBottom: 1,
+const SHOTS = ["a2la", "cgcre"].map((state) => ({
+  name: `verify-${state}`,
+  dir: CERT_DIR,
+  app: "portal",
+  url: `/v/${VERIFY_TOKEN}`,
+  fixtures: [
+    [new RegExp(`^/api/verify/${VERIFY_TOKEN}$`), VERIFY[state]],
+    [new RegExp(`^/api/verify/${VERIFY_TOKEN}/signature$`), SIGNATURE],
+  ],
+  region: async (page) => {
+    const section = page.locator(
+      "section[aria-labelledby='identification-title']",
+    );
+    await section.waitFor();
+    await section
+      .getByText(/escopo acreditado|accredited scope/)
+      .first()
+      .waitFor();
+    return section;
   },
-  {
-    name: "settings-a2la",
-    dir: LAB_DIR,
-    app: "web",
-    url: SETTINGS,
-    accreditation: ACCREDITATION.a2la,
-    region: async (page) => {
-      const section = await accreditationSection(page);
-      await section.locator('[data-accreditation-mark="text"]').waitFor();
-      return section;
-    },
-  },
-  {
-    name: "settings-cgcre",
-    dir: CERT_DIR,
-    app: "web",
-    url: SETTINGS,
-    accreditation: ACCREDITATION.cgcre,
-    region: async (page) => {
-      const section = await accreditationSection(page);
-      await section.getByRole("img", { name: /CAL 0123/ }).waitFor();
-      return section;
-    },
-  },
-  {
-    name: "settings-other",
-    dir: CERT_DIR,
-    app: "web",
-    url: SETTINGS,
-    accreditation: ACCREDITATION.other,
-    region: async (page) => {
-      const section = await accreditationSection(page);
-      await section.locator('[data-accreditation-mark="text"]').waitFor();
-      return section;
-    },
-  },
-  ...["a2la", "cgcre"].map((state) => ({
-    name: `verify-${state}`,
-    dir: CERT_DIR,
-    app: "portal",
-    url: `/v/${VERIFY_TOKEN}`,
-    fixtures: [
-      [new RegExp(`^/api/verify/${VERIFY_TOKEN}$`), VERIFY[state]],
-      [new RegExp(`^/api/verify/${VERIFY_TOKEN}/signature$`), SIGNATURE],
-    ],
-    region: async (page) => {
-      const section = page.locator(
-        "section[aria-labelledby='identification-title']",
-      );
-      await section.waitFor();
-      await section
-        .getByText(/escopo acreditado|accredited scope/)
-        .first()
-        .waitFor();
-      return section;
-    },
-  })),
-];
+}));
 
 async function capture(browser, storageState, locale, shot) {
   const context = await newContext(browser, {
