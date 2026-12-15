@@ -1,0 +1,68 @@
+---
+title: "Retenção de registros"
+description: "Por quanto tempo o laboratório guarda cada tipo de registro, com os padrões do país, o que a rotina semanal anonimiza ou apaga quando o prazo vence e as retenções legais que impedem a eliminação."
+---
+
+**Configurações → Retenção** define por quanto tempo o laboratório guarda cada tipo de registro e o
+que acontece quando o prazo vence. Os padrões vêm do país do laboratório; o laboratório pode
+aumentar um prazo, nunca reduzir um mínimo legal.
+
+**Quem usa.** O administrador e o gestor da qualidade. Consultar pede a permissão de ler
+configurações; alterar, a de editar.
+
+Os prazos padrão vêm de uma pesquisa por país e não são aconselhamento jurídico: confirme-os com o
+contador e o advogado do laboratório.
+
+## Prazos por tipo de registro
+
+| Tipo de registro                       | Padrão                                                      | O que a rotina pode fazer                                   |
+| :------------------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------- |
+| Registros de calibração e certificados | 10 anos, ou o prazo fiscal se for maior                     | Só contar                                                   |
+| Dados brutos                           | o mesmo dos registros de calibração                         | Só contar                                                   |
+| Documentos de cobrança e fiscais       | o prazo fiscal do país (5 anos no Brasil, 8 na Alemanha...) | Só contar                                                   |
+| Orçamentos                             | 5 anos (6 na Alemanha, prazo legal)                         | Apagar o nome e a evidência de quem aprovou                 |
+| Ordens de serviço                      | o mesmo dos registros de calibração                         | Apagar o contato copiado em ordens encerradas ou canceladas |
+| Contatos dos clientes                  | 5 anos sem atividade                                        | Anonimizar o contato                                        |
+| Trilha de auditoria                    | o mesmo dos registros de calibração                         | Só contar                                                   |
+| Contas do portal                       | 2 anos sem uso                                              | Remover o acesso e convites antigos                         |
+| E-mails e notificações                 | 3 anos                                                      | Apagar notificações e o registro de e-mails enviados        |
+
+Cada linha mostra o prazo em vigor, a base (prazo legal, acreditação, política do laboratório ou
+limitação da guarda), o mínimo, quando há, e se o prazo é o padrão do país ou personalizado.
+
+![A página Retenção de registros de um laboratório na Alemanha: os prazos por tipo de registro, o último relatório e uma retenção legal ativa](./retencao-prazos.webp)
+
+**Editar** abre o prazo do tipo de registro. Deixe vazio para usar o padrão do país. Um prazo menor
+que o mínimo é recusado: o mínimo legal do país (por exemplo, 8 anos para documentos fiscais na
+Alemanha, 10 na França) ou, nos registros regulados, 5 anos.
+
+![A edição do prazo dos contatos dos clientes, com a anonimização automática ligada](./retencao-dialogo.webp)
+
+Nos tipos que a rotina pode alterar, a chave **Anonimizar quando o prazo vencer** (ou **Apagar
+quando o prazo vencer**) liga a ação. Ela vem desligada: sem ela, a rotina só conta.
+
+Certificados, dados brutos, documentos fiscais emitidos e a trilha de auditoria **nunca** são
+alterados nem apagados pela rotina, em nenhum país: o relatório mostra quantos já passaram do prazo
+para o laboratório decidir, fora do sistema, o que fazer com o arquivo.
+
+## Relatório de retenção
+
+Toda semana (domingo, 05:30 UTC) a rotina percorre o laboratório, conta o que passou do prazo em
+cada tipo e, só nos tipos com a ação ligada, anonimiza ou apaga o que não está sob retenção legal.
+**Gerar relatório agora** conta sem alterar nada. Cada execução fica registrada com os números por
+tipo (vencidos, sob retenção legal, anonimizados, apagados) e na trilha de auditoria.
+
+Quem opera a instalação encontra o agendamento em [Implantação → Tarefas agendadas](../auto-hospedagem/implantacao.mdx#tarefas-agendadas).
+
+## Retenções legais
+
+Uma retenção legal impede a eliminação e a anonimização de um registro, por pedido do titular ou
+pela rotina, enquanto estiver ativa. Use quando houver processo judicial, auditoria ou reclamação
+que exija guardar os dados.
+
+- Na página do cliente, **Retenção legal** cobre o cliente inteiro: os contatos, os acessos ao
+  portal e as ordens de serviço dele.
+- Num pedido de titular, **Colocar retenção legal** cobre o contato ou o usuário do portal.
+
+Toda retenção pede um motivo. A lista em **Configurações → Retenção** mostra quem colocou, quando e
+por quê; **Liberar** pede outro motivo. Colocar e liberar ficam na trilha de auditoria.

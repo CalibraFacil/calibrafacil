@@ -1,0 +1,71 @@
+---
+title: "Record retention"
+description: "How long the laboratory keeps each record class, with the country's defaults, what the weekly routine anonymises or deletes when the period ends, and the legal holds that block erasure."
+---
+
+**Settings → Retention** sets how long the laboratory keeps each record class and what happens when
+the period ends. The defaults come from the laboratory's country; the laboratory can lengthen a
+period, never shorten a legal minimum.
+
+**Who uses it.** The administrator and the quality manager. Viewing needs the permission to read
+settings; changing needs the one to edit.
+
+The default periods come from per-country research and are not legal advice: confirm them with the
+laboratory's accountant and lawyer.
+
+## Periods per record class
+
+| Record class                         | Default                                                       | What the routine may do                                  |
+| :----------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------- |
+| Calibration records and certificates | 10 years, or the tax period if longer                         | Only count                                               |
+| Raw data                             | the same as calibration records                               | Only count                                               |
+| Billing and tax documents            | the country's tax period (5 years in Brazil, 8 in Germany...) | Only count                                               |
+| Quotes                               | 5 years (6 in Germany, a legal period)                        | Delete the approver's name and evidence                  |
+| Service orders                       | the same as calibration records                               | Delete the contact copied onto closed or canceled orders |
+| Customer contacts                    | 5 years without activity                                      | Anonymize the contact                                    |
+| Audit trail                          | the same as calibration records                               | Only count                                               |
+| Portal accounts                      | 2 years unused                                                | Remove the access and old invitations                    |
+| Email and notifications              | 3 years                                                       | Delete notifications and the log of sent email           |
+
+Each row shows the period in force, the basis (legal period, accreditation, laboratory policy or
+storage limitation), the minimum, when there is one, and whether the period is the country's default
+or custom.
+
+![The Record retention page of a laboratory in Germany: the periods per record class, the latest report and an active legal hold](./retencao-prazos.en.webp)
+
+**Edit** opens the record class's period. Leave it empty to use the country's default. A period
+shorter than the minimum is refused: the country's legal minimum (for example 8 years for tax
+documents in Germany, 10 in France) or, for regulated records, 5 years.
+
+![Editing the period of customer contacts, with automatic anonymization switched on](./retencao-dialogo.en.webp)
+
+For the classes the routine may alter, the **Anonymize when the period ends** (or **Delete when the
+period ends**) switch turns the action on. It starts off: without it, the routine only counts.
+
+Certificates, raw data, issued tax documents and the audit trail are **never** altered or deleted by
+the routine, in any country: the report shows how many are past their period so the laboratory can
+decide, outside the system, what to do with its archive.
+
+## Retention report
+
+Every week (Sunday, 05:30 UTC) the routine goes through the laboratory, counts what is past its
+period in each class and, only for the classes with the action switched on, anonymizes or deletes
+what no legal hold covers. **Run report now** counts without changing anything. Each run is recorded
+with the numbers per class (past their period, under legal hold, anonymized, deleted) and in the
+audit trail.
+
+Whoever runs the installation finds the schedule in
+[Deployment → Scheduled jobs](../auto-hospedagem/implantacao.mdx#scheduled-jobs).
+
+## Legal holds
+
+A legal hold blocks erasure and anonymization of a record, by a data-subject request or by the
+routine, for as long as it is active. Use one when a lawsuit, an audit or a complaint requires
+keeping the data.
+
+- On the customer page, **Legal hold** covers the whole customer: its contacts, portal access and
+  service orders.
+- On a data-subject request, **Place legal hold** covers the contact or the portal user.
+
+Every hold asks for a reason. The list in **Settings → Retention** shows who placed it, when and
+why; **Release** asks for another reason. Placing and releasing are recorded in the audit trail.
