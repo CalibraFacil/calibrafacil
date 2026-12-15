@@ -1,11 +1,12 @@
 import { Client, type QueryResultRow } from "pg";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
-import { renderToString } from "react-dom/server";
 import {
-  ServiceOrderIntakeDocumentHtml,
+  renderServiceOrderIntakeDocumentHtml,
+  serviceOrderDocumentMessages,
   type ServiceOrderDocumentData,
 } from "@calibra-facil/documents";
-import React from "react";
+import type { DocumentLanguage } from "@calibra-facil/shared/document-language";
+import { resolveDocumentLanguage } from "@calibra-facil/shared/document-language-resolution";
 import QRCode from "qrcode";
 import { formatSpecificationsForDisplay } from "@calibra-facil/shared";
 import {
@@ -163,6 +164,7 @@ async function readServiceOrderDocumentRow(
       o.time_zone as lab_time_zone,
       o.cnpj as lab_cnpj,
       o.country as lab_country,
+      o.certificate_language as lab_certificate_language,
       o.paper_size as lab_paper_size,
       o.phone as lab_phone,
       o.email as lab_email,
@@ -176,6 +178,7 @@ async function readServiceOrderDocumentRow(
       c.email as customer_email,
       c.address as customer_address,
       c.country as customer_country,
+      c.certificate_language as customer_certificate_language,
       snap.asset_name,
       snap.asset_type,
       snap.manufacturer,
@@ -212,11 +215,29 @@ async function readServiceOrderDocumentRow(
   return { row, identifierRows: identifiers.rows };
 }
 
+export function serviceOrderDocumentLanguage(row: QueryResultRow): {
+  language: DocumentLanguage;
+  labCountry: string | null;
+} {
+  const labCountry =
+    typeof row.lab_country === "string" ? row.lab_country : null;
+  return {
+    language: resolveDocumentLanguage({
+      customerCertificateLanguage: row.customer_certificate_language,
+      labCertificateLanguage: row.lab_certificate_language,
+      labCountry,
+    }),
+    labCountry,
+  };
+}
+
 async function buildServiceOrderDocumentData(
   env: Env,
   { row, identifierRows }: ServiceOrderDocumentRow,
   serviceOrderId: number,
+  language: DocumentLanguage,
 ): Promise<ServiceOrderDocumentData> {
+  const fallback = serviceOrderDocumentMessages(language).fallback;
   const brazilianLab = printsAsBrazil(row.lab_country);
   const labIdentifiers = identifiersOwnedBy(identifierRows, "organization");
   const customerIdentifiers = identifiersOwnedBy(identifierRows, "customer");
@@ -261,12 +282,12 @@ async function buildServiceOrderDocumentData(
     serviceStartedAt: row.service_started_at,
     requestedServices:
       row.priority === "warranty"
-        ? ["Garantia"]
-        : ["Orçamento", "Manutenção corretiva"],
+        ? ["warranty"]
+        : ["quote", "corrective_maintenance"],
     previousServiceOrderNumber: row.previous_so_number,
     previousTechnicianName: row.previous_technician_name,
     lab: {
-      name: row.lab_name ?? "Laboratório",
+      name: row.lab_name ?? fallback.laboratory,
       cnpj: row.lab_cnpj,
       ...(brazilianLab
         ? {}
@@ -284,7 +305,7 @@ async function buildServiceOrderDocumentData(
     },
     unit: { name: row.unit_name },
     customer: {
-      name: row.customer_name ?? "Cliente",
+      name: row.customer_name ?? fallback.customer,
       taxId: brazilianLab
         ? row.customer_tax_id
         : (customerIdentifiers[0]?.display ?? row.customer_tax_id),
@@ -294,7 +315,7 @@ async function buildServiceOrderDocumentData(
       address: formatCustomerAddress(row),
     },
     asset: {
-      name: row.asset_name ?? "Instrumento",
+      name: row.asset_name ?? fallback.instrument,
       type: row.asset_type,
       manufacturer: row.manufacturer,
       model: row.model,
@@ -328,20 +349,31 @@ export async function loadServiceOrderDocumentBase(
   env: Env,
   organizationId: string,
   serviceOrderId: number,
-): Promise<{ data: ServiceOrderDocumentData; org: OrgRef } | null> {
+): Promise<{
+  data: ServiceOrderDocumentData;
+  org: OrgRef;
+  language: DocumentLanguage;
+  labCountry: string | null;
+} | null> {
   const read = await withOrgDbClient(env, organizationId, async (client) => {
     const document = await readServiceOrderDocumentRow(client, serviceOrderId);
     if (!document) return null;
     return { document, org: await fetchOrgRefById(client, organizationId) };
   });
   if (!read) return null;
+  const { language, labCountry } = serviceOrderDocumentLanguage(
+    read.document.row,
+  );
   return {
     data: await buildServiceOrderDocumentData(
       env,
       read.document,
       serviceOrderId,
+      language,
     ),
     org: read.org,
+    language,
+    labCountry,
   };
 }
 
@@ -362,10 +394,11 @@ export async function processServiceOrderIntakeDocument(
     if (!organizationId || !base) {
       return { success: false, error: "Service order not found" };
     }
-    const { data, org } = base;
-    const html = renderToString(
-      React.createElement(ServiceOrderIntakeDocumentHtml, { data }),
-    );
+    const { data, org, language, labCountry } = base;
+    const html = renderServiceOrderIntakeDocumentHtml(data, {
+      language,
+      labCountry,
+    });
     const pdfBuffer = await generatePdfFromHtml(env, html, {
       paper: data.paper,
     });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { organization } from "@calibra-facil/db/schema";
+import { customer, organization } from "@calibra-facil/db/schema";
 import type { Env } from "@calibra-facil/jobs-core";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
@@ -408,5 +408,86 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     expect(afterB.pdf_r2_key).toBeNull();
     expect(afterB.issued_at).toBeNull();
     expect(afterB.issued_by_user_id).toBeNull();
+  });
+});
+
+describe("service-order documents in the customer's or the laboratory's language", () => {
+  it("prints a quote in the customer's certificate language and a Brazilian lab's in pt-BR", async () => {
+    const env = makeTestEnv({ GOTENBERG_URL: "http://gotenberg.test" });
+    const { htmlBodies } = installFetchRecorder();
+    const org = await seedOrg({ orgId: "org-1", userId: "user-org-1" });
+    const english = await seedServiceOrder({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      userId: org.userId,
+      serviceOrderNumber: "OS-2026-0101",
+      customerName: "Customer English",
+      assetName: "Balance",
+    });
+    await db
+      .update(customer)
+      .set({ certificateLanguage: "fr-CA+en" })
+      .where(eq(customer.id, english.customerId));
+    const brazilian = await seedServiceOrder({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      userId: org.userId,
+      serviceOrderNumber: "OS-2026-0102",
+      customerName: "Cliente Brasil",
+      assetName: "Balança",
+    });
+    for (const so of [english, brazilian]) {
+      const quote = await seedQuote({
+        serviceOrderId: so.serviceOrderId,
+        serviceOrderNumber: so.serviceOrderNumber,
+        userId: org.userId,
+      });
+      await processBackgroundJob(env, {
+        type: "SERVICE_ORDER_QUOTE",
+        serviceOrderId: so.serviceOrderId,
+        quoteId: quote.quoteId,
+        userId: org.userId,
+      });
+    }
+
+    expect(htmlBodies).toHaveLength(2);
+    expect(htmlBodies[0]).toContain('<html lang="fr-CA">');
+    expect(htmlBodies[0]).toContain("Soumission de bon de travail");
+    expect(htmlBodies[1]).toContain('<html lang="pt-BR">');
+    expect(htmlBodies[1]).toContain("Orçamento de Ordem de Serviço");
+  });
+
+  it("prints a German laboratory's tag in German when the customer chose no language", async () => {
+    const env = makeTestEnv({ GOTENBERG_URL: "http://gotenberg.test" });
+    const { htmlBodies } = installFetchRecorder();
+    const org = await seedOrg({ orgId: "org-de", userId: "user-org-de" });
+    await db
+      .update(organization)
+      .set({ country: "DE" })
+      .where(eq(organization.id, org.orgId));
+    const so = await seedServiceOrder({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      userId: org.userId,
+      serviceOrderNumber: "SA-2026-0001",
+      customerName: "Musterwerk GmbH",
+      assetName: "Waage",
+    });
+    const tag = await seedTag({
+      serviceOrderId: so.serviceOrderId,
+      serviceOrderNumber: so.serviceOrderNumber,
+    });
+
+    await processBackgroundJob(env, {
+      type: "SERVICE_ORDER_TAG",
+      serviceOrderId: so.serviceOrderId,
+      tagId: tag.tagId,
+      userId: org.userId,
+    });
+
+    expect(htmlBodies).toHaveLength(1);
+    expect(htmlBodies[0]).toContain('<html lang="de">');
+    expect(htmlBodies[0]).toContain("Kunde");
+    expect(htmlBodies[0]).not.toContain("Cliente");
   });
 });

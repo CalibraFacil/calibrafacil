@@ -1,10 +1,18 @@
 import { Client } from "pg";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { appendJobEvent } from "@calibra-facil/db/job-events";
-import { renderToString } from "react-dom/server";
-import { LabelHtml, type LabelData } from "@calibra-facil/documents";
+import {
+  renderLabelHtml,
+  serviceOrderDocumentMessages,
+  type LabelData,
+} from "@calibra-facil/documents";
 import { labelAccreditationMark } from "@calibra-facil/certificate-data";
-import React from "react";
+import {
+  certificateLanguageOrDefault,
+  resolveCertificateLanguage,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
+import { documentLanguageOfCertificate } from "@calibra-facil/shared/document-language";
 import QRCode from "qrcode";
 import { getYear, jobLabelKey } from "@calibra-facil/shared/storage-keys";
 import {
@@ -27,11 +35,32 @@ import { bucketBinding, fetchOrgRefById } from "./storage-helpers.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { log } from "./log";
 
+export function labelCertificateLanguage(row: {
+  certificate_input_id?: unknown;
+  frozen_language?: unknown;
+  job_certificate_language?: unknown;
+  customer_certificate_language?: unknown;
+  lab_certificate_language?: unknown;
+}): CertificateLanguage {
+  if (
+    row.certificate_input_id !== null &&
+    row.certificate_input_id !== undefined
+  ) {
+    return certificateLanguageOrDefault(row.frozen_language);
+  }
+  return resolveCertificateLanguage({
+    job: row.job_certificate_language,
+    customer: row.customer_certificate_language,
+    laboratory: row.lab_certificate_language,
+  });
+}
+
 async function fetchLabelData(
   client: Client,
   jobId: number,
 ): Promise<{
   label: LabelData;
+  certificateLanguage: CertificateLanguage;
   verificationToken: string;
   organizationId: string | null;
   approvedAt: Date | string | null;
@@ -50,9 +79,15 @@ async function fetchLabelData(
         WHEN ci.id IS NOT NULL THEN ci.input->'job'->'lab'->>'timeZone'
         ELSE o.time_zone
       END as lab_time_zone,
-      ci.input as certificate_input
+      ci.input as certificate_input,
+      ci.id as certificate_input_id,
+      ci.input->>'language' as frozen_language,
+      cj.certificate_language as job_certificate_language,
+      c.certificate_language as customer_certificate_language,
+      o.certificate_language as lab_certificate_language
     FROM calibration_job cj
     LEFT JOIN organization o ON cj.organization_id = o.id
+    LEFT JOIN customer c ON cj.customer_id = c.id
     LEFT JOIN asset a ON cj.asset_id = a.id
     LEFT JOIN certificate_input ci
       ON ci.job_id = cj.id AND ci.organization_id = cj.organization_id
@@ -64,11 +99,16 @@ async function fetchLabelData(
   if (result.rows.length === 0) return null;
 
   const row = result.rows[0];
+  const certificateLanguage = labelCertificateLanguage(row);
+  const fallback = serviceOrderDocumentMessages(
+    documentLanguageOfCertificate(certificateLanguage),
+  ).fallback;
 
   return {
+    certificateLanguage,
     label: {
       jobId: row.job_id,
-      labName: row.lab_name || "Laboratório",
+      labName: row.lab_name || fallback.laboratory,
       assetTag: row.asset_tag || "-",
       calibrationDate: row.performed_at,
       qrCodeDataUrl: "",
@@ -165,9 +205,7 @@ export async function processLabelJob(
       ...data.label,
       qrCodeDataUrl,
     };
-    const html = renderToString(
-      React.createElement(LabelHtml, { label: labelData }),
-    );
+    const html = renderLabelHtml(labelData, data.certificateLanguage);
     console.log(
       `[LABEL ${jobId}] renderToString: ${Math.round(performance.now() - renderStart)}ms`,
     );
