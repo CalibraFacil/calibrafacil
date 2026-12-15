@@ -97,7 +97,12 @@ function RetentionDialog({
     onError: (failure) => toast.error(failure.message),
   })
   const defaultYears = yearsLabel(setting.defaultYears)
-  const minimum = minimumLabel(setting)
+  const minimumYears = setting.minimum ? yearsLabel(setting.minimum.years) : ''
+  const minimumSentence = !setting.minimum
+    ? null
+    : setting.minimum.kind === 'legal'
+      ? t`O mínimo legal é de ${minimumYears}: o prazo só pode ser aumentado.`
+      : t`Registros regulados são guardados por no mínimo ${minimumYears}: o prazo só pode ser aumentado.`
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent>
@@ -119,9 +124,7 @@ function RetentionDialog({
             <DialogTitle>{recordClassLabel(setting.recordClass)}</DialogTitle>
             <DialogDescription>
               {t`Padrão para ${countryName}: ${defaultYears}.`}
-              {minimum
-                ? ` ${t`Este prazo tem ${minimum} e só pode ser aumentado.`}`
-                : null}
+              {minimumSentence ? ` ${minimumSentence}` : null}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-5 py-4">
@@ -295,11 +298,37 @@ function SweepReport({ run }: { run: RetentionSweepRun | null }) {
       <RowList aria-label={t`Relatório de retenção`}>
         {run.classes.map((entry) => {
           const dueBefore = formatCalendarDate(entry.dueBefore.slice(0, 10))
+          const due = entry.due
+          const held = entry.held
+          const anonymised = entry.anonymised
+          const deleted = entry.deleted
           const parts = [
-            t`${entry.due} vencidos (antes de ${dueBefore})`,
-            entry.held > 0 ? t`${entry.held} sob retenção legal` : null,
-            entry.anonymised > 0 ? t`${entry.anonymised} anonimizados` : null,
-            entry.deleted > 0 ? t`${entry.deleted} apagados` : null,
+            plural(due, {
+              0: `0 vencidos antes de ${dueBefore}`,
+              one: `# vencido antes de ${dueBefore}`,
+              other: `# vencidos antes de ${dueBefore}`,
+            }),
+            held > 0
+              ? plural(held, {
+                  0: '0 sob retenção legal',
+                  one: '# sob retenção legal',
+                  other: '# sob retenção legal',
+                })
+              : null,
+            anonymised > 0
+              ? plural(anonymised, {
+                  0: '0 anonimizados',
+                  one: '# anonimizado',
+                  other: '# anonimizados',
+                })
+              : null,
+            deleted > 0
+              ? plural(deleted, {
+                  0: '0 apagados',
+                  one: '# apagado',
+                  other: '# apagados',
+                })
+              : null,
           ].filter((item): item is string => item !== null)
           return (
             <SettingsRow

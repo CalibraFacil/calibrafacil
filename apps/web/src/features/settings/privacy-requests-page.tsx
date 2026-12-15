@@ -65,6 +65,17 @@ const PAGE_DESCRIPTION = msg`Pedidos de acesso, portabilidade e eliminação de 
 const CHANNELS = ['email', 'portal', 'phone', 'letter', 'in_person'] as const
 type Channel = (typeof CHANNELS)[number]
 
+function requestTitle(kind: DataSubjectRequestKind): string {
+  switch (kind) {
+    case 'access':
+      return t`Pedido de acesso`
+    case 'export':
+      return t`Pedido de portabilidade`
+    case 'erasure':
+      return t`Pedido de eliminação`
+  }
+}
+
 function subjectName(subject: DataSubject): string {
   if (subject.anonymised && !subject.name) return t`Titular anonimizado`
   const name = subject.name ?? subject.email ?? `#${subject.subjectId}`
@@ -392,9 +403,7 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {data
-              ? t`Pedido de ${requestKindLabel(data.kind).toLowerCase()}`
-              : t`Pedido`}
+            {data ? requestTitle(data.kind) : t`Pedido`}
           </DialogTitle>
           <DialogDescription>
             {data

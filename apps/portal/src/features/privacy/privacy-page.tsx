@@ -29,6 +29,7 @@ export function PrivacyPage() {
     ? formatInstant(new Date(data.noticeUpdatedAt), "date")
     : null;
   const officer = data?.officer ?? null;
+  const labName = data?.labName ?? null;
   const officerLines = officer
     ? [officer.name, officer.title, officer.email, officer.phone].filter(
         (line): line is string => Boolean(line),
@@ -52,7 +53,7 @@ export function PrivacyPage() {
       ) : (
         <div className="flex w-full flex-col gap-6">
           <h1 className="font-heading font-semibold text-xl tracking-tight">
-            {data.labName ? t`Privacidade em ${data.labName}` : t`Privacidade`}
+            {labName ? t`Privacidade em ${labName}` : t`Privacidade`}
           </h1>
           {officer ? (
             <Card>

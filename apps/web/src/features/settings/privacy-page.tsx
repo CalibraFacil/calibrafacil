@@ -59,7 +59,8 @@ function languageName(language: PrivacyDocumentLanguage): string {
 
 function CountryRules({ settings }: { settings: PrivacySettings }) {
   const countryName = countryDisplayName(settings.country ?? '')
-  const days = plural(settings.requestResponseDays, {
+  const responseDays = settings.requestResponseDays
+  const days = plural(responseDays, {
     0: '0 dias',
     one: '# dia',
     other: '# dias',
