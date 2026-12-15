@@ -76,6 +76,10 @@ msgid "A inscrição municipal tem até 15 caracteres"
 msgstr "L’inscription municipale a au plus 15 caractères"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A integração está incompleta. Revise-a em Configurações → Integrações."
+msgstr "L’intégration est incomplète. Vérifiez-la dans Paramètres → Intégrations."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A lançar"
 msgstr "À saisir"
 
@@ -178,6 +182,10 @@ msgstr "Ouvert"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Abertura de calibração"
 msgstr "Ouverture d’étalonnage"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceita pelo cliente"
+msgstr "Approuvée par le client"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
@@ -846,6 +854,10 @@ msgid "Em análise"
 msgstr "En analyse"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Em análise pelo cliente"
+msgstr "Prise en charge par le client"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Em andamento"
 msgstr "En cours"
 
@@ -951,12 +963,22 @@ msgid "Entre novamente para confirmar esta ação."
 msgstr "Reconnectez-vous pour confirmer cette action."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Entregue"
+msgstr "Déposée"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Entregue ao cliente"
 msgstr "Livré au client"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Enviada"
 msgstr "Envoyée"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Enviada"
+msgstr "Transmise"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Enviado"
@@ -1155,6 +1177,10 @@ msgid "Erro ao carregar as cartelas e os pacotes"
 msgstr "Erreur lors du chargement des cartes et des paquets"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as categorias do Lexware Office"
+msgstr "Erreur lors du chargement des catégories Lexware Office"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as comunicações ao órgão"
 msgstr "Erreur lors du chargement des avis à l’autorité"
 
@@ -1165,6 +1191,10 @@ msgstr "Erreur au chargement des paramètres de la NFS-e"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as configurações de impostos"
 msgstr "Impossible de charger les paramètres des taxes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as integrações de fatura eletrônica"
+msgstr "Erreur lors du chargement des intégrations de facturation électronique"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as marcas"
@@ -1239,6 +1269,14 @@ msgid "Erro ao carregar OS elegíveis"
 msgstr "Impossible de charger les OT admissibles"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os envios da fatura eletrônica"
+msgstr "Erreur lors du chargement des envois de la facture électronique"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os envios da nota de crédito"
+msgstr "Erreur lors du chargement des envois de l’avoir"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar painel de margens"
 msgstr "Impossible de charger le tableau de bord des marges"
 
@@ -1289,6 +1327,10 @@ msgstr "Erreur à la vérification de la NFS-e dans le système national"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao confirmar visita"
 msgstr "Impossible de confirmer la visite"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao consultar o provedor"
+msgstr "Erreur lors de la consultation du prestataire"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao converter"
@@ -1435,8 +1477,16 @@ msgid "Erro ao encerrar o registro da NFS-e"
 msgstr "Erreur à la fermeture de l’enregistrement de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar a fatura eletrônica"
+msgstr "Erreur lors de l’envoi de la facture électronique"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar a NFS-e"
 msgstr "Erreur à l’envoi de la NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar a nota de crédito eletrônica"
+msgstr "Erreur lors de l’envoi de l’avoir électronique"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar certificado do padrão"
@@ -1481,6 +1531,10 @@ msgstr "Impossible d’exporter le document"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao fechar CAPA"
 msgstr "Impossible de clore la CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a exportação DATEV"
+msgstr "Erreur lors de la génération de l’export DATEV"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar a fatura eletrônica"
@@ -1569,6 +1623,10 @@ msgstr "Impossible de refuser la replanification"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao reemitir o certificado"
 msgstr "Impossible de réémettre le certificat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reenviar"
+msgstr "Erreur lors du renvoi"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao reenviar a NFS-e"
@@ -2017,6 +2075,10 @@ msgstr "Impossible d’activer le domaine"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao ativar domínio de e-mail"
 msgstr "Impossible d’activer le domaine e-mail"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao ativar ou desativar a integração"
+msgstr "Échec de l’activation ou de la désactivation de l’intégration"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao atualizar a emissão sem assinatura"
@@ -2603,6 +2665,10 @@ msgid "Falha ao concluir o pedido"
 msgstr "Impossible de terminer la demande"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao conectar a integração"
+msgstr "Échec de la connexion de l’intégration"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao conectar o Omie"
 msgstr "Échec de la connexion à Omie"
 
@@ -2649,6 +2715,10 @@ msgstr "Impossible de définir le certificat par défaut"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao descartar o evento recusado"
 msgstr "Impossible d’écarter l’événement refusé"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar a integração"
+msgstr "Échec de la déconnexion de l’intégration"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao desconectar Conta Azul"
@@ -2919,6 +2989,10 @@ msgid "Falha ao salvar a autorização"
 msgstr "Impossible d’enregistrer l’autorisation"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a integração"
+msgstr "Échec de l’enregistrement de l’intégration"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a moeda do laboratório"
 msgstr "Échec de l’enregistrement de la devise du laboratoire"
 
@@ -2981,6 +3055,10 @@ msgstr "Impossible d’enregistrer les préférences."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao solicitar o pacote."
 msgstr "Impossible de demander le dossier."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao testar a integração"
+msgstr "Échec du test de l’intégration"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao trocar de cliente"
@@ -3563,8 +3641,18 @@ msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo ta
 msgstr "Chez Akkreditierung Austria, la marque de reconnaissance mutuelle a la même taille que le symbole de l’organisme (±10 %)."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Na fila"
+msgstr "En file d’attente"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
 msgstr "Le dernier membre pouvant approuver les étalonnages ne peut être ni retiré ni rétrogradé."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Não enviada"
+msgstr "Non envoyée"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não exportado"
@@ -3597,6 +3685,10 @@ msgstr "Impossible de confirmer la réception."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível excluir a visão"
 msgstr "Impossible de supprimer la vue"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível falar com o provedor. O CalibraFácil tenta de novo sozinho."
+msgstr "Impossible de joindre le prestataire. CalibraFácil réessaiera de lui-même."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível marcar como lida."
@@ -3751,6 +3843,14 @@ msgid "O Client Secret tem no máximo 500 caracteres."
 msgstr "Le Client Secret comporte au plus 500 caractères."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cliente não recebe faturas eletrônicas por este canal com o identificador informado."
+msgstr "Le client ne reçoit pas de factures électroniques par ce canal avec l’identifiant indiqué."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O cliente não tem um identificador que este canal aceite. Informe o número de IVA, o número de empresa ou o endereço eletrônico no cadastro do cliente."
+msgstr "Le client n’a pas d’identifiant accepté par ce canal. Indiquez le numéro de TVA, le numéro d’entreprise ou l’adresse électronique dans la fiche du client."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O CNPJ do laboratório (ou da unidade) está em branco ou é inválido."
 msgstr "Le CNPJ du laboratoire (ou du site) est vide ou invalide."
 
@@ -3829,6 +3929,30 @@ msgstr "Le devis doit avoir au moins un élément qui n’est pas en option."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O PDF do DANFSe tem no máximo 2 MB"
 msgstr "Le PDF du DANFSe fait au plus 2 Mo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor está fora do ar. O CalibraFácil tenta de novo sozinho."
+msgstr "Le prestataire est indisponible. CalibraFácil réessaiera de lui-même."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor não encontrou este envio."
+msgstr "Le prestataire n’a pas trouvé cet envoi."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor pediu para esperar. O CalibraFácil tenta de novo sozinho."
+msgstr "Le prestataire a demandé d’attendre. CalibraFácil réessaiera de lui-même."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor recusou as credenciais. Troque a chave em Configurações → Integrações."
+msgstr "Le prestataire a refusé les identifiants. Changez la clé dans Paramètres → Intégrations."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor recusou o documento. Corrija o que ele aponta e envie de novo."
+msgstr "Le prestataire a refusé le document. Corrigez ce qu’il signale et renvoyez-le."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O provedor respondeu de um jeito inesperado."
+msgstr "Le prestataire a répondu de façon inattendue."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O regime de apuração do Simples Nacional só se aplica a ME/EPP"
@@ -3929,6 +4053,11 @@ msgstr "Paquet"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Paga"
 msgstr "Payée"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Paga"
+msgstr "Encaissée"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pagamento confirmado."
@@ -4123,6 +4252,11 @@ msgid "Reconexão necessária"
 msgstr "Reconnexion requise"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada"
+msgstr "Refusée"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
 msgid "Recusada"
 msgstr "Refusée"
 
