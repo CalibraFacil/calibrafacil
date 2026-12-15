@@ -161,13 +161,25 @@ function pointLocation(point: ScopeEvaluationPoint): {
     : {};
 }
 
-export function evaluateScopeCompliance(input: {
+type ScopeComplianceInput = {
   scopeLines: readonly AccreditedScopeLineLike[];
   points: readonly ScopeEvaluationPoint[];
   atDate?: Date;
   timeZone?: string;
   service?: ScopeService | null;
-}): ScopeComplianceResult {
+};
+
+export function evaluateScopeCompliance(
+  input: ScopeComplianceInput,
+): ScopeComplianceResult {
+  return evaluateScopeComplianceWithLines(input).result;
+}
+
+export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
+  result: ScopeComplianceResult;
+  matchedScopeLineIds: number[];
+} {
+  const matchedScopeLineIds = new Set<number>();
   const atDate = input.atDate ?? /* @__PURE__ */ new Date();
   const activeLines = input.scopeLines.filter(
     (line) =>
@@ -259,6 +271,7 @@ export function evaluateScopeCompliance(input: {
       }
       if (reportedU >= cmc - Math.abs(cmc) * REL_EPSILON) {
         passed = true;
+        if (line.id != null) matchedScopeLineIds.add(line.id);
         break;
       }
     }
@@ -309,10 +322,13 @@ export function evaluateScopeCompliance(input: {
           : "PASS";
 
   return {
-    status,
-    findings,
-    pointsEvaluated,
-    pointsTotal: input.points.length,
+    result: {
+      status,
+      findings,
+      pointsEvaluated,
+      pointsTotal: input.points.length,
+    },
+    matchedScopeLineIds: [...matchedScopeLineIds].sort((a, b) => a - b),
   };
 }
 

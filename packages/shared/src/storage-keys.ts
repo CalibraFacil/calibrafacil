@@ -399,3 +399,40 @@ export function getLogoKeyFromUrl(
     return null;
   }
 }
+
+export interface AccreditationMarkKeyParams {
+  org: OrgRef;
+  accreditationId: number;
+  slot: "mark" | "combined";
+  timestamp: number;
+  uniqueId: string;
+}
+
+const ACCREDITATION_MARK_KEY_PREFIX = "accreditation-marks/";
+const ACCREDITATION_MARK_URL_MARKER =
+  "/api/organization-media/accreditation-mark/";
+
+export function accreditationMarkKey(
+  params: AccreditationMarkKeyParams,
+): StorageObject {
+  const part = orgPartition(params.org);
+  return {
+    bucket: bucketFor("ORG_LOGO"),
+    key: `${ACCREDITATION_MARK_KEY_PREFIX}${part}/${params.accreditationId}/${params.slot}-${params.timestamp}-${params.uniqueId}`,
+  };
+}
+
+export function decodeAccreditationMarkAssetKey(
+  encoded: string,
+): string | null {
+  try {
+    const decoded = Buffer.from(encoded, "base64url").toString("utf8");
+    return decoded.startsWith(ACCREDITATION_MARK_KEY_PREFIX) ? decoded : null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildAccreditationMarkUrl(key: string, origin: string): string {
+  return `${origin}${ACCREDITATION_MARK_URL_MARKER}${Buffer.from(key, "utf8").toString("base64url")}`;
+}

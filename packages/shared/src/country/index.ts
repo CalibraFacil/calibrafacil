@@ -1,3 +1,4 @@
+import { isPaperSize, type PaperSize } from "../paper-size";
 import { COUNTRY_PROFILES, genericProfile } from "./profiles";
 import {
   SUPPORTED_COUNTRIES,
@@ -60,4 +61,19 @@ export function primaryIdentifierScheme(
   kind: PartyKind,
 ): IdentifierSchemeKey | null {
   return identifierSchemesForParty(country, kind)[0] ?? null;
+}
+
+export function defaultPaperSizeFor(
+  country: string | null | undefined,
+): PaperSize {
+  return getCountryProfile(country).defaults.paper;
+}
+
+export function resolvePaperSize(params: {
+  paperSize: string | null | undefined;
+  country: string | null | undefined;
+}): PaperSize {
+  return isPaperSize(params.paperSize)
+    ? params.paperSize
+    : defaultPaperSizeFor(params.country);
 }

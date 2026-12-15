@@ -835,6 +835,7 @@ describe("accrediting body", () => {
       "ias",
       "nvlap",
       "scc",
+      "cala",
       "ema",
       "oaa",
       "ukas",
