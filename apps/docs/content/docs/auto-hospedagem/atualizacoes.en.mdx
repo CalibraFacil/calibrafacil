@@ -221,6 +221,22 @@ After the upgrade:
   service account (`PORTAL_SERVICE_USER_ID`) stay in the database, unused, until a later release
   removes them. Keep `PORTAL_SERVICE_USER_ID` set until then.
 
+#### No signature image (0181)
+
+Approvers no longer upload a signature image, and the certificate shows the signatory's name and
+title under the line, with no image. Migration 0181 drops the `member_visual_signature` table. Then
+`init` deletes every object under `signatures/` in both buckets and says how many it deleted; a
+second run finds none. Nothing else is stored under that prefix. Without `init`, or if it says it
+could not delete them, run the command by hand (`--dry-run` only counts):
+
+```bash
+pnpm --dir apps/api purge-signature-images
+docker compose exec api bun src/cli/purge-signature-images.ts
+```
+
+Issued PDFs do not change. A certificate approved before the upgrade and generated after it (or
+generated again with the superseded watermark) goes out without the image.
+
 ### From 0.3.x to 0.4.0
 
 `init` applies migrations 0125 to 0139 by itself. They are short, except 0138, which converts the

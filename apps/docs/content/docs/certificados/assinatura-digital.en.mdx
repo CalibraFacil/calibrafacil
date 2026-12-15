@@ -1,6 +1,6 @@
 ---
 title: "Digital signature"
-description: Each unit's wallet of ICP-Brasil A1 certificates, the signing policy, time-stamping, the handwritten signature image, and how to check the signature on a certificate.
+description: Each unit's wallet of ICP-Brasil A1 certificates, the signing policy, time-stamping, and how to check the signature on a certificate.
 ---
 
 <Aside type="note" title="Outside Brazil">
@@ -9,20 +9,11 @@ description: Each unit's wallet of ICP-Brasil A1 certificates, the signing polic
   signature at approval: see [Signing profiles](./perfis-de-assinatura.mdx).
 </Aside>
 
-A calibration certificate can carry two kinds of signature, and they are not the same thing:
-
-| | Digital signature (ICP-Brasil) | Handwritten signature image |
-| :--- | :--- | :--- |
-| What it is | A cryptographic signature on the PDF file, in the PAdES standard, made with an A1 certificate | A PNG image of your signature, printed above the signatory's line |
-| Whose it is | The **unit** that issues | **Each person** who approves |
-| Where you set it up | **Settings → ICP certificates** | **Settings → Digital signature** |
-| Who sets it up | Unit admins, admins and owners | Each person, their own |
-
-<Aside type="note">
-  The menu name is misleading: **Settings → Digital signature** is the page for the handwritten image.
-  The cryptographic signature is under **Settings → ICP certificates**. Both are in the **Certificates**
-  group of the Settings sidebar.
-</Aside>
+A calibration certificate's digital signature is a cryptographic signature on the PDF file, in the PAdES
+standard, made with the A1 certificate of the **unit** that issues. You set it up in **Settings → ICP
+certificates**, in the **Certificates** group of the Settings sidebar. The printed certificate shows,
+under the signatory's line, the name and title of the person who approved it; it carries no signature
+image.
 
 <Aside type="note" title="Portuguese in notifications">
   The e-mails and the notifications the server sends are in Brazilian Portuguese; the certificate PDF is
@@ -124,23 +115,6 @@ A time-stamp carries ICP-Brasil legal weight only if it comes from an accredited
 authority; the system records whether the configured authority was declared conformant. The setting
 belongs to the operator: see [Security](../auto-hospedagem/seguranca.mdx) and the *Certificate time-stamping*
 section of [DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
-
-## The handwritten signature image
-
-In **Settings → Digital signature** you upload an image of your signature, printed on the certificates
-**you approve**. The page shows **Configured** or **Not configured**.
-
-- **File:** a PNG with a transparent background, up to 500 KB. The recommended size is 400 × 150 pixels.
-- **How to prepare it:** sign on white paper with a black or dark blue pen, scan or photograph it in good
-  light, remove the background in an image editor and save as PNG.
-- **Upload signature** or **Change image** uploads the image; **Remove signature** takes it away. The page
-  previews the image on white paper, as it appears on the certificate.
-
-Removing or changing the image applies to certificates approved from then on: those already issued do not
-change. With no image, the certificate goes out with the signatory's name and title under the line, and
-is still valid.
-
-The image is only the visible signature. What signs the file is the unit's ICP certificate.
 
 ## Checking a signature
 

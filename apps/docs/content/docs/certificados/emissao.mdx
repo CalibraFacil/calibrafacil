@@ -14,7 +14,7 @@ Ao aprovar, o sistema, numa única transação:
 1. **congela a entrada do certificado**: a identidade do laboratório, o signatário (do cadastro de
    pessoal, não de quem está com a sessão aberta), o cliente, o instrumento, o método, os padrões, as
    condições ambientais, os resultados e a decisão sobre o selo de acreditação. O logotipo do laboratório
-   e a imagem da assinatura de quem aprovou entram no congelamento como imagens;
+   entra no congelamento como imagem;
 2. passa a calibração a **Gerando PDF**;
 3. registra a aprovação na trilha de auditoria, com um resumo criptográfico (SHA-256) do que foi congelado;
 4. enfileira a geração do PDF.
@@ -108,7 +108,7 @@ que falharam ficam no grupo **Falha na emissão**.
 Depois da emissão:
 
 - O **conteúdo** do certificado vem só da entrada congelada na aprovação. Mudar o cadastro do cliente,
-  do instrumento, do padrão ou do laboratório, trocar o logotipo ou a imagem da assinatura, ou editar o
+  do instrumento, do padrão ou do laboratório, trocar o logotipo ou editar o
   método **não altera** um certificado já emitido, nem o PDF que uma nova tentativa produziria.
 - O **PDF** emitido fica guardado com o seu SHA-256. A página de
   [verificação pública](./verificacao-publica.mdx) usa esse resumo para dizer se um arquivo é idêntico

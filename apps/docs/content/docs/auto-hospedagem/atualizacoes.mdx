@@ -216,6 +216,22 @@ Depois da atualização:
   de serviço do portal (`PORTAL_SERVICE_USER_ID`) ficam no banco, sem uso, até uma versão futura
   removê-los. Mantenha a `PORTAL_SERVICE_USER_ID` definida até lá.
 
+#### Sem imagem de assinatura (0181)
+
+Quem aprova não envia mais a imagem da assinatura, e o certificado traz o nome e o cargo do signatário
+sob a linha, sem imagem. A migração 0181 apaga a tabela `member_visual_signature`. Em seguida o
+`init` apaga todos os objetos sob `signatures/` nos dois buckets e diz quantos apagou; numa segunda
+vez não encontra nenhum. Nada mais é guardado sob esse prefixo. Sem o `init`, ou se ele avisar que
+não conseguiu apagar, rode o comando à mão (`--dry-run` só conta):
+
+```bash
+pnpm --dir apps/api purge-signature-images
+docker compose exec api bun src/cli/purge-signature-images.ts
+```
+
+Os PDFs já emitidos não mudam. Um certificado aprovado antes da atualização e gerado depois dela (ou
+gerado de novo com a marca d'água de substituído) sai sem a imagem.
+
 ### De 0.3.x para 0.4.0
 
 O `init` aplica sozinho as migrações 0125 a 0139. São curtas, exceto a 0138, que converte as
