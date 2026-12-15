@@ -218,7 +218,9 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t`Serviço`}</TableHead>
-                  <TableHead>{t`Unidade`}</TableHead>
+                  <TableHead>
+                    {t({ message: 'Unidade', context: 'organization unit' })}
+                  </TableHead>
                   <TableHead numeric>{t`Prazo de entrega (dias)`}</TableHead>
                   <TableHead numeric>{t`Preço negociado`}</TableHead>
                 </TableRow>

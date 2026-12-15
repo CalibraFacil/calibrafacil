@@ -107,7 +107,7 @@ export function FormulaEditor({
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </Field>
-        <Field label={t`Unidade`}>
+        <Field label={t({ message: 'Unidade', context: 'unit of measure' })}>
           <Input
             value={formula.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}

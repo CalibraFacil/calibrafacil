@@ -187,7 +187,10 @@ export function MaterialFormFields({
             />
           </Field>
 
-          <Field label={t`Unidade`} description={t`Em branco = "un".`}>
+          <Field
+            label={t({ message: 'Unidade', context: 'unit of measure' })}
+            description={t`Em branco = "un".`}
+          >
             <Input
               id="unit"
               name="unit"

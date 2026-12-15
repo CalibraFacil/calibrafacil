@@ -263,7 +263,9 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                       <TableHead>{t`Ponto`}</TableHead>
                       <TableHead numeric>{t`Laboratório`}</TableHead>
                       <TableHead numeric>{t`Referência`}</TableHead>
-                      <TableHead>{t`Unidade`}</TableHead>
+                      <TableHead>
+                        {t({ message: 'Unidade', context: 'unit of measure' })}
+                      </TableHead>
                       <TableHead>{t`Tipo`}</TableHead>
                       <TableHead numeric>{t`Escore`}</TableHead>
                       <TableHead>{t`Veredito`}</TableHead>

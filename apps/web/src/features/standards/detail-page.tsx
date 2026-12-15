@@ -689,7 +689,9 @@ function CertifiedValuesTable({
               />
             </TableHead>
             {unit === undefined ? (
-              <TableHead className="align-bottom">{t`Unidade`}</TableHead>
+              <TableHead className="align-bottom">
+                {t({ message: 'Unidade', context: 'unit of measure' })}
+              </TableHead>
             ) : null}
             {show.maxError ? (
               <TableHead numeric className="align-bottom">
@@ -791,7 +793,9 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
             <TableRow>
               <TableHead>{t`Canal`}</TableHead>
               <TableHead>{t`Chave`}</TableHead>
-              <TableHead>{t`Unidade`}</TableHead>
+              <TableHead>
+                {t({ message: 'Unidade', context: 'unit of measure' })}
+              </TableHead>
               {show.value ? (
                 <TableHead numeric>
                   {t({ message: 'Valor', context: 'measured value' })}
@@ -941,7 +945,9 @@ function ChannelPointsTable({
               </TableHead>
             ) : null}
             {unit === undefined ? (
-              <TableHead className="align-bottom">{t`Unidade`}</TableHead>
+              <TableHead className="align-bottom">
+                {t({ message: 'Unidade', context: 'unit of measure' })}
+              </TableHead>
             ) : null}
             {show.k ? (
               <TableHead numeric className="align-bottom">

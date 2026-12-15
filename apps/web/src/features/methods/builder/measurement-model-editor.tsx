@@ -491,7 +491,7 @@ function MeasurementQuantityEditor({
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        <Field label={t`Unidade`}>
+        <Field label={t({ message: 'Unidade', context: 'unit of measure' })}>
           <Input
             value={quantity.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}

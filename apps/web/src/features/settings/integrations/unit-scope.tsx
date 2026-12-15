@@ -88,7 +88,7 @@ export function ConnectUnitField({
     <div className="flex flex-col gap-2 @md:flex-row @md:items-center @md:justify-between">
       <div className="space-y-0.5">
         <p id={labelId} className="font-medium text-sm">
-          {t`Unidade`}
+          {t({ message: 'Unidade', context: 'organization unit' })}
         </p>
         <p className="text-pretty text-muted-foreground text-xs">
           {t`As cobranças desta unidade vão para esta conta. Use Todas as unidades só quando todas emitem pelo mesmo CNPJ.`}
@@ -148,7 +148,7 @@ export function IntegrationScopeBar({
         <div className="flex flex-col gap-2 @md:flex-row @md:items-center @md:justify-between">
           <div className="space-y-0.5">
             <p id={labelId} className="font-medium text-sm">
-              {t`Unidade`}
+              {t({ message: 'Unidade', context: 'organization unit' })}
             </p>
             <p className="text-pretty text-muted-foreground text-xs">
               {integration.unitId === null

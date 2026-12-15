@@ -445,7 +445,7 @@ export function StandardFormSections({
             />
             <TextField
               id="standard-uncertainty-unit"
-              label={t`Unidade`}
+              label={t({ message: 'Unidade', context: 'unit of measure' })}
               value={formData.uncertaintyUnit}
               onChange={(value) => updateField('uncertaintyUnit', value)}
               error={errors.uncertaintyUnit}
