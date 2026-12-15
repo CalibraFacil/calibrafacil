@@ -1,4 +1,5 @@
 import { i18n } from '@lingui/core'
+import { MarkSupplyFields } from '@/features/marks/components/mark-supply-fields'
 import { msg, plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -52,7 +53,6 @@ import {
   capabilityLabel,
   legalPresetLabel,
   modelApprovalKindName,
-  sealIdentifiersLabel,
 } from '@/shared/legal-metrology/labels'
 import { calibraApi } from '@/utils/api'
 
@@ -62,6 +62,7 @@ import {
   changeAuthorizationKind,
   emptyAuthorizationForm,
   parseAuthorizationForm,
+  splitList,
   type AuthorizationFormField,
   type AuthorizationFormState,
 } from './legal-metrology-form'
@@ -372,21 +373,14 @@ function AuthorizationDialog({
               />
             </Field>
 
-            <Field
-              label={sealIdentifiersLabel(info.sealIdentifiers)}
-              description={t`Números ou séries em uso, um por linha.`}
-            >
-              <Textarea
-                className="min-h-20 font-mono"
-                value={form.sealIdentifiers}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    sealIdentifiers: event.target.value,
-                  }))
-                }
-              />
-            </Field>
+            <MarkSupplyFields
+              kind={form.kind}
+              value={form.markSupply}
+              legacySeries={splitList(form.sealIdentifiers).length}
+              onChange={(markSupply) =>
+                setForm((current) => ({ ...current, markSupply }))
+              }
+            />
 
             <Field label={t`Observações`}>
               <Textarea

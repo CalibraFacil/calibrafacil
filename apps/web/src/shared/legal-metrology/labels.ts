@@ -3,7 +3,6 @@ import type {
   LegalMetrologyCapability,
   LegalIntervalSuggestionReason,
   ModelApprovalKind,
-  SealIdentifierKind,
 } from '@calibra-facil/shared/country/legal-metrology'
 import type { LegalMetrologyAuthorizationKind } from '@calibra-facil/shared/country/types'
 import type { LegalDueStatus } from '@calibra-facil/shared/legal-due-date'
@@ -16,22 +15,6 @@ export function capabilityLabel(capability: LegalMetrologyCapability): string {
       return t`Reparar`
     case 'seal':
       return t`Selar`
-  }
-}
-
-export function sealIdentifiersLabel(kind: SealIdentifierKind | null): string {
-  switch (kind) {
-    case 'hologram':
-      return t`Hologramas`
-    case 'sticker':
-      return t`Etiquetas de verificação`
-    case 'stamp':
-      return t`Punções`
-    case 'repair_mark':
-      return t`Marcas de reparo`
-    case 'seal':
-    case null:
-      return t`Selos`
   }
 }
 

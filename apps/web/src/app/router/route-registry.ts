@@ -157,6 +157,7 @@ export const dashboardModulePrefixes = [
   ['/dashboard/materials', 'registers'],
   ['/dashboard/methods', 'laboratory'],
   ['/dashboard/standards', 'laboratory'],
+  ['/dashboard/marks', 'laboratory'],
   ['/dashboard/personnel', 'laboratory'],
   ['/dashboard/quality', 'quality'],
   ['/dashboard/nc', 'quality'],
@@ -645,6 +646,14 @@ export const dashboardNavViews = [
     icon: 'methods',
   },
   {
+    id: 'lab-marks',
+    module: 'laboratory',
+    kind: 'register',
+    to: '/dashboard/marks',
+    icon: 'clipboard',
+    audience: ['manager', 'technician'],
+  },
+  {
     id: 'lab-personnel',
     module: 'laboratory',
     kind: 'register',
@@ -989,6 +998,10 @@ export const dashboardRoutes = {
     documentTitle: msg`Padrões de referência`,
   },
   '/dashboard/standards/new': { title: msg`Novo padrão` },
+  '/dashboard/marks': { title: msg`Marcas de reparo e de selagem` },
+  '/dashboard/marks/$section': { title: msg`Marcas de reparo e de selagem` },
+  '/dashboard/marks/lots/$lotId': { title: msg`Cartela ou pacote` },
+  '/dashboard/marks/receive': { title: msg`Receber marcas` },
   '/dashboard/standards/composition-profiles': {
     title: msg`Perfis de composição`,
   },

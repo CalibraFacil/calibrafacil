@@ -1,4 +1,6 @@
 import { acceptedQuoteItems } from '@calibra-facil/shared/quote-optionals'
+import { JobMarksSection } from '@/features/marks/components/job-marks-section'
+import { useDeliveryMarkCheck } from '@/features/marks/components/delivery-mark-check'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -489,11 +491,6 @@ function ServiceOrderDetailContent({
     'getTagPdf',
     documentReadTarget,
   )
-  const repairMarkAvailability = useOperationAvailability(
-    'serviceOrders',
-    'updateRepairMark',
-    orderTarget,
-  )
   const deliverAvailability = useOperationAvailability(
     'serviceOrders',
     'deliver',
@@ -573,15 +570,6 @@ function ServiceOrderDetailContent({
     order.deliveredToDocument ?? '',
   )
   const [deliveryNotes, setDeliveryNotes] = useState(order.deliveryNotes ?? '')
-  const [repairMarkNumber, setRepairMarkNumber] = useState(
-    order.inmetroRepairMarkNumber ?? '',
-  )
-  const [repairMarkNotes, setRepairMarkNotes] = useState(
-    order.inmetroRepairMarkNotes ?? '',
-  )
-  const [repairMarkApplied, setRepairMarkApplied] = useState(
-    Boolean(order.inmetroRepairMarkAppliedAt),
-  )
   const [serviceStart, setServiceStart] = useState<ServiceStartDraft>(() =>
     serviceStartDraftFromIso(order.serviceStartedAt),
   )
@@ -881,31 +869,6 @@ function ServiceOrderDetailContent({
     },
   })
 
-  const updateRepairMark = useMutation({
-    mutationFn: async () => {
-      await calibraApi.serviceOrders.updateRepairMark({
-        params: { id },
-        body: {
-          inmetroRepairMarkNumber: repairMarkNumber || null,
-          inmetroRepairMarkIssuedAt: repairMarkNumber
-            ? new Date().toISOString()
-            : null,
-          inmetroRepairMarkAppliedAt: repairMarkApplied
-            ? new Date().toISOString()
-            : null,
-          inmetroRepairMarkNotes: repairMarkNotes || null,
-        },
-      })
-    },
-    onSuccess: async () => {
-      await settleCloudCommand(t`Marca de Reparo atualizada`)
-      returnToSyncConflicts()
-    },
-    onError: (error) => {
-      reportActionError(error, t`Erro ao salvar a Marca de Reparo`)
-    },
-  })
-
   const updateServiceStart = useMutation({
     mutationFn: async () => {
       await calibraApi.serviceOrders.update({
@@ -933,7 +896,6 @@ function ServiceOrderDetailContent({
           deliveredToName: order.customerName,
           deliveredToDocument: deliveredToDocument || null,
           deliveryNotes: deliveryNotes || null,
-          inmetroRepairMarkNumber: repairMarkNumber || null,
         },
       })
     },
@@ -944,6 +906,12 @@ function ServiceOrderDetailContent({
     onError: (error) => {
       reportActionError(error, t`Erro ao registrar entrega`)
     },
+  })
+
+  const deliveryMarkCheck = useDeliveryMarkCheck({
+    serviceOrderId: order.id,
+    enabled: isSubjectToLegalMetrology,
+    deliver: () => deliverOrder.mutate(),
   })
 
   const issueDeliveryDocument = useMutation({
@@ -1142,7 +1110,7 @@ function ServiceOrderDetailContent({
                     : t`A OS não está pronta para retirada.`)
                 }
                 pending={deliverOrder.isPending}
-                onClick={() => deliverOrder.mutate()}
+                onClick={() => void deliveryMarkCheck.requestDelivery()}
               >
                 {primaryAction.label}
               </RailCommand>
@@ -1981,69 +1949,7 @@ function ServiceOrderDetailContent({
                     />
                   </div>
 
-                  {isSubjectToLegalMetrology ? (
-                    <fieldset className="flex min-w-0 flex-col gap-4 border-t pt-4">
-                      <legend className="sr-only">
-                        {t`Marca de Reparo (Inmetro)`}
-                      </legend>
-                      <p aria-hidden className="font-medium text-sm">
-                        {t`Marca de Reparo (Inmetro)`}
-                      </p>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label htmlFor="repair-mark-number">
-                            {t`Nº da Marca de Reparo`}
-                          </Label>
-                          <Input
-                            id="repair-mark-number"
-                            className="tabular-nums"
-                            value={repairMarkNumber}
-                            onChange={(event) =>
-                              setRepairMarkNumber(event.target.value)
-                            }
-                            placeholder={t`Número digitado que irá na via do cliente`}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="repair-mark-notes">
-                            {t`Observações da Marca de Reparo`}
-                          </Label>
-                          <Input
-                            id="repair-mark-notes"
-                            value={repairMarkNotes}
-                            onChange={(event) =>
-                              setRepairMarkNotes(event.target.value)
-                            }
-                            placeholder={t`Ex.: colada na via do laboratório após conferência.`}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <label className="flex min-h-10 items-center gap-3 text-sm">
-                          <Checkbox
-                            checked={repairMarkApplied}
-                            onCheckedChange={(checked) =>
-                              setRepairMarkApplied(Boolean(checked))
-                            }
-                          />
-                          {t`Marca física aposta na via do laboratório`}
-                        </label>
-                        <ActionAvailabilityGate
-                          availability={repairMarkAvailability}
-                        >
-                          {({ disabled }) => (
-                            <Button
-                              variant="outline"
-                              onClick={() => updateRepairMark.mutate()}
-                              disabled={disabled || updateRepairMark.isPending}
-                            >
-                              {t`Salvar Marca de Reparo`}
-                            </Button>
-                          )}
-                        </ActionAvailabilityGate>
-                      </div>
-                    </fieldset>
-                  ) : hasRepairMarkRecord ? (
+                  {!isSubjectToLegalMetrology && hasRepairMarkRecord ? (
                     <div className="flex flex-col gap-3 border-t pt-4">
                       <div>
                         <p className="font-medium text-sm">
@@ -2095,7 +2001,9 @@ function ServiceOrderDetailContent({
                         >
                           {({ disabled }) => (
                             <Button
-                              onClick={() => deliverOrder.mutate()}
+                              onClick={() =>
+                                void deliveryMarkCheck.requestDelivery()
+                              }
                               disabled={disabled || deliverOrder.isPending}
                             >
                               {t`Registrar entrega`}
@@ -2141,6 +2049,10 @@ function ServiceOrderDetailContent({
             ),
           }}
         />
+        {isSubjectToLegalMetrology ? (
+          <JobMarksSection jobRef={{ kind: 'service_order', id: order.id }} />
+        ) : null}
+        {deliveryMarkCheck.dialog}
 
         <ServiceOrderCalibrations order={order} />
 

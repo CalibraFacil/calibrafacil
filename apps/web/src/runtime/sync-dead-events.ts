@@ -57,6 +57,7 @@ const ENTITY_LABELS: Record<
   asset: msg`Instrumento`,
   attachment: msg`Anexo`,
   calibration_job: msg`Calibração`,
+  mark_entry: msg`Marcas retiradas e apostas`,
   customer: msg`Cliente`,
   non_conformance: msg`Não conformidade`,
   service_order: msg`Ordem de serviço`,

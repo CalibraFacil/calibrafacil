@@ -1,4 +1,5 @@
 import { focusPageHeaderAfterRender } from '@/shared/page-header-focus'
+import { JobMarksSection } from '@/features/marks/components/job-marks-section'
 import { jobEventQueryKeys } from './query-effects'
 import { useJobDialogs } from './job-dialog-state'
 import {
@@ -598,6 +599,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
             ) : null,
           }}
         />
+        <JobMarksSection jobRef={{ kind: 'calibration_job', id: job.id }} />
         <JobActivity job={job} apiJobId={apiJobId} />
       </RecordLayout>
 
