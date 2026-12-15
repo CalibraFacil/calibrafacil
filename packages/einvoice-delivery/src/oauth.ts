@@ -3,7 +3,9 @@ import {
   XERO_OAUTH_SCOPES,
 } from "@calibra-facil/shared/accounting-sync";
 import type { OAuthEInvoiceDeliveryProvider } from "@calibra-facil/shared/einvoice-delivery";
+import { FATTURE_IN_CLOUD_SCOPES } from "./fatture-in-cloud";
 import { providerRequest, stringField } from "./http";
+import { MOLONI_AUTHORIZE_URL, MOLONI_GRANT_URL } from "./moloni";
 import { DeliveryError, type DeliveryFetch } from "./types";
 
 export type OAuthApp = {
@@ -19,12 +21,15 @@ export type OAuthTokenBundle = {
   refreshTokenExpiresAt: string | null;
 };
 
+type TokenStyle = "basic-form" | "json-body" | "get-query";
+
 type Endpoints = {
   authorize: string;
   token: string;
-  revoke: string;
+  revoke: string | null;
   scopes: readonly string[];
   refreshTokenDays: number | null;
+  style: TokenStyle;
 };
 
 const ENDPOINTS: Readonly<Record<OAuthEInvoiceDeliveryProvider, Endpoints>> = {
@@ -34,6 +39,7 @@ const ENDPOINTS: Readonly<Record<OAuthEInvoiceDeliveryProvider, Endpoints>> = {
     revoke: "https://developer.api.intuit.com/v2/oauth2/tokens/revoke",
     scopes: QUICKBOOKS_OAUTH_SCOPES,
     refreshTokenDays: null,
+    style: "basic-form",
   },
   xero: {
     authorize: "https://login.xero.com/identity/connect/authorize",
@@ -41,6 +47,23 @@ const ENDPOINTS: Readonly<Record<OAuthEInvoiceDeliveryProvider, Endpoints>> = {
     revoke: "https://identity.xero.com/connect/revocation",
     scopes: XERO_OAUTH_SCOPES,
     refreshTokenDays: 60,
+    style: "basic-form",
+  },
+  fatture_in_cloud: {
+    authorize: "https://api-v2.fattureincloud.it/oauth/authorize",
+    token: "https://api-v2.fattureincloud.it/oauth/token",
+    revoke: null,
+    scopes: FATTURE_IN_CLOUD_SCOPES,
+    refreshTokenDays: 365,
+    style: "json-body",
+  },
+  moloni: {
+    authorize: MOLONI_AUTHORIZE_URL,
+    token: MOLONI_GRANT_URL,
+    revoke: null,
+    scopes: [],
+    refreshTokenDays: 14,
+    style: "get-query",
   },
 };
 
@@ -56,7 +79,9 @@ export function oauthAuthorizationUrl(
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", app.clientId);
   url.searchParams.set("redirect_uri", app.redirectUri);
-  url.searchParams.set("scope", endpoints.scopes.join(" "));
+  if (endpoints.scopes.length > 0) {
+    url.searchParams.set("scope", endpoints.scopes.join(" "));
+  }
   url.searchParams.set("state", state);
   return url.toString();
 }
@@ -111,6 +136,46 @@ function bundleOf(
   };
 }
 
+function tokenInit(
+  provider: OAuthEInvoiceDeliveryProvider,
+  app: OAuthApp,
+  body: URLSearchParams,
+): { url: string; init: RequestInit } {
+  const endpoints = ENDPOINTS[provider];
+  if (endpoints.style === "json-body") {
+    return {
+      url: endpoints.token,
+      init: {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...Object.fromEntries(body),
+          client_id: app.clientId,
+          client_secret: app.clientSecret,
+        }),
+      },
+    };
+  }
+  if (endpoints.style === "get-query") {
+    const url = new URL(endpoints.token);
+    for (const [key, value] of body) url.searchParams.set(key, value);
+    url.searchParams.set("client_id", app.clientId);
+    url.searchParams.set("client_secret", app.clientSecret);
+    return { url: url.toString(), init: { method: "GET" } };
+  }
+  return {
+    url: endpoints.token,
+    init: {
+      method: "POST",
+      headers: {
+        authorization: basic(app),
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+    },
+  };
+}
+
 async function tokenRequest(
   provider: OAuthEInvoiceDeliveryProvider,
   fetcher: DeliveryFetch,
@@ -119,19 +184,8 @@ async function tokenRequest(
   now: Date,
 ): Promise<OAuthTokenBundle> {
   try {
-    const response = await providerRequest(
-      fetcher,
-      ENDPOINTS[provider].token,
-      {
-        method: "POST",
-        headers: {
-          authorization: basic(app),
-          "content-type": "application/x-www-form-urlencoded",
-        },
-        body: body.toString(),
-      },
-      readOAuthError,
-    );
+    const { url, init } = tokenInit(provider, app, body);
+    const response = await providerRequest(fetcher, url, init, readOAuthError);
     return bundleOf(provider, response.json, now);
   } catch (error) {
     if (
@@ -184,11 +238,13 @@ export async function revokeToken(
   app: OAuthApp,
   refreshToken: string,
 ): Promise<void> {
+  const revoke = ENDPOINTS[provider].revoke;
+  if (!revoke) return;
   const headers = { authorization: basic(app) };
   if (provider === "quickbooks_online") {
     await providerRequest(
       fetcher,
-      ENDPOINTS[provider].revoke,
+      revoke,
       {
         method: "POST",
         headers: { ...headers, "content-type": "application/json" },
@@ -202,7 +258,7 @@ export async function revokeToken(
   body.set("token", refreshToken);
   await providerRequest(
     fetcher,
-    ENDPOINTS[provider].revoke,
+    revoke,
     {
       method: "POST",
       headers: {

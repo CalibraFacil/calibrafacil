@@ -220,3 +220,88 @@ describe("accounting webhooks", () => {
     ]);
   });
 });
+
+describe("OAuth 2.0 for Fatture in Cloud and Moloni", () => {
+  it("asks Fatture in Cloud for the client, invoice, credit-note and settings scopes", () => {
+    const url = new URL(oauthAuthorizationUrl("fatture_in_cloud", app, "s"));
+    expect(url.origin + url.pathname).toBe(
+      "https://api-v2.fattureincloud.it/oauth/authorize",
+    );
+    expect(url.searchParams.get("scope")).toBe(
+      "entity.clients:a issued_documents.invoices:a issued_documents.credit_notes:a settings:r",
+    );
+    const moloni = new URL(oauthAuthorizationUrl("moloni", app, "s"));
+    expect(moloni.origin + moloni.pathname).toBe(
+      "https://www.moloni.pt/ac/root/oauth/",
+    );
+    expect(moloni.searchParams.has("scope")).toBe(false);
+    expect(moloni.searchParams.get("state")).toBe("s");
+  });
+
+  it("sends the Fatture in Cloud code as JSON with the client credentials in the body", async () => {
+    const { fetch, calls } = fakeFetch([
+      {
+        json: {
+          access_token: "at",
+          refresh_token: "rt",
+          expires_in: 86400,
+          token_type: "bearer",
+        },
+      },
+    ]);
+    const bundle = await exchangeAuthorizationCode(
+      "fatture_in_cloud",
+      fetch,
+      app,
+      "code-1",
+      now,
+    );
+    expect(calls[0]?.method).toBe("POST");
+    expect(calls[0]?.headers.get("authorization")).toBeNull();
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({
+      grant_type: "authorization_code",
+      code: "code-1",
+      redirect_uri: app.redirectUri,
+      client_id: "client-id",
+      client_secret: "client-secret",
+    });
+    expect(bundle.accessTokenExpiresAt).toBe("2026-12-16T12:00:00.000Z");
+    expect(bundle.refreshTokenExpiresAt).toBe("2027-12-15T12:00:00.000Z");
+  });
+
+  it("refreshes Moloni tokens with a GET carrying the developer credentials", async () => {
+    const { fetch, calls } = fakeFetch([
+      { json: { access_token: "at2", refresh_token: "rt2", expires_in: 3600 } },
+    ]);
+    const bundle = await refreshAccessToken("moloni", fetch, app, "rt", now);
+    const url = new URL(calls[0]?.url ?? "");
+    expect(calls[0]?.method).toBe("GET");
+    expect(url.origin + url.pathname).toBe("https://api.moloni.pt/v1/grant/");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      grant_type: "refresh_token",
+      refresh_token: "rt",
+      client_id: "client-id",
+      client_secret: "client-secret",
+    });
+    expect(bundle.refreshTokenExpiresAt).toBe("2026-12-29T12:00:00.000Z");
+  });
+
+  it("treats a refused Moloni refresh as refused credentials and revokes nothing", async () => {
+    const { fetch } = fakeFetch([
+      {
+        status: 400,
+        json: {
+          error: "invalid_grant",
+          error_description: "Token is no longer valid",
+        },
+      },
+    ]);
+    await expect(
+      refreshAccessToken("moloni", fetch, app, "old", now),
+    ).rejects.toMatchObject({ code: "credentials_rejected" });
+    const quiet = fakeFetch([]);
+    await revokeToken("moloni", quiet.fetch, app, "rt");
+    await revokeToken("fatture_in_cloud", quiet.fetch, app, "rt");
+    expect(quiet.calls).toHaveLength(0);
+  });
+});
