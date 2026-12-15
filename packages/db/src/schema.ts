@@ -53,6 +53,7 @@ export * from "./schema/visits";
 export * from "./schema/service-orders";
 export * from "./schema/jobs";
 export * from "./schema/job-links";
+export * from "./schema/marks";
 export * from "./schema/tax";
 export * from "./schema/credit-notes";
 export * from "./schema/quality";

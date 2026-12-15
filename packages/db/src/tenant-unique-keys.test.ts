@@ -21,6 +21,12 @@ const GLOBAL_UNIQUE_KEYS: Readonly<Record<string, string>> = {
     "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
   "billing_document(public_id)":
     "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
+  "mark_accountability(public_id)":
+    "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
+  "mark_lot(public_id)":
+    "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
+  "mark_notice(public_id)":
+    "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
   "nfse_document(public_id)":
     "Opaque gen_random_uuid() used in client and portal URLs; never derived from a per-lab sequence.",
   "service_order(public_id)":

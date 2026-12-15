@@ -124,6 +124,16 @@ export const instrumentModel = pgTable(
   ],
 );
 
+export type InmetroSealingPlanPoint = { code: string | null; label: string };
+
+export type InmetroSealingPlan = {
+  annexLabel: string;
+  title: string;
+  pdfPage: number | null;
+  modelNames: string[];
+  points: InmetroSealingPlanPoint[];
+};
+
 export const inmetroTypeApproval = pgTable(
   "inmetro_type_approval",
   {
@@ -145,6 +155,10 @@ export const inmetroTypeApproval = pgTable(
     requerenteCnpj: text("requerente_cnpj"),
     fabricante: text("fabricante"),
     country: text("country"),
+    sealingPlans: jsonb("sealing_plans")
+      .$type<InmetroSealingPlan[]>()
+      .default([])
+      .notNull(),
     parseConfidence: numeric("parse_confidence", {
       precision: 2,
       scale: 1,

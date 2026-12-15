@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-80 evidence tables out of 175; 510 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
+87 evidence tables out of 183; 560 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -317,7 +317,7 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `competence_id` to `personnel_competence`: SET NULL. pointer column: the row stays, the pointer is cleared.
   - `created_by` to `user`: NO ACTION. blocks the delete of the parent.
 
-### Service orders, requests and visits (17)
+### Service orders, requests and visits (24)
 
 - `calibration_request`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
@@ -344,6 +344,60 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `confirmed_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
   - `cancelled_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
   - `customer_confirmed_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `mark`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `lot_id` to `mark_lot`: RESTRICT. blocks the delete of the parent.
+  - `holder_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `applied_entry_id` to `mark_entry`: SET NULL. pointer column: the row stays, the pointer is cleared.
+  - `removed_entry_id` to `mark_entry`: SET NULL. pointer column: the row stays, the pointer is cleared.
+  - `closed_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `evidence_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+- `mark_accountability`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `authorization_id` to `legal_metrology_authorization`: RESTRICT. blocks the delete of the parent.
+  - `service_order_id` to `service_order`: RESTRICT. blocks the delete of the parent.
+  - `calibration_job_id` to `calibration_job`: RESTRICT. blocks the delete of the parent.
+  - `asset_id` to `asset`: RESTRICT. blocks the delete of the parent.
+  - `reported_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `evidence_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `unavailable_evidence_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+- `mark_attachment`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `uploaded_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `mark_entry`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `asset_id` to `asset`: RESTRICT. blocks the delete of the parent.
+  - `service_order_id` to `service_order`: RESTRICT. blocks the delete of the parent.
+  - `calibration_job_id` to `calibration_job`: RESTRICT. blocks the delete of the parent.
+  - `mark_id` to `mark`: RESTRICT. blocks the delete of the parent.
+  - `lot_id` to `mark_lot`: RESTRICT. blocks the delete of the parent.
+  - `sealing_point_id` to `asset_model_sealing_point`: SET NULL. pointer column: the row stays, the pointer is cleared.
+  - `performed_by_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `photo_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `reverted_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `mark_event`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `mark_id` to `mark`: RESTRICT. blocks the delete of the parent.
+  - `lot_id` to `mark_lot`: RESTRICT. blocks the delete of the parent.
+  - `accountability_id` to `mark_accountability`: RESTRICT. blocks the delete of the parent.
+  - `notice_id` to `mark_notice`: RESTRICT. blocks the delete of the parent.
+  - `actor_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `mark_lot`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
+  - `authorization_id` to `legal_metrology_authorization`: RESTRICT. blocks the delete of the parent.
+  - `fee_proof_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `handover_receipt_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `invoice_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `conformity_report_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
+  - `received_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+- `mark_notice`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `service_order_id` to `service_order`: RESTRICT. blocks the delete of the parent.
+  - `calibration_job_id` to `calibration_job`: RESTRICT. blocks the delete of the parent.
+  - `entry_id` to `mark_entry`: RESTRICT. blocks the delete of the parent.
+  - `communicated_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `proof_attachment_id` to `mark_attachment`: RESTRICT. blocks the delete of the parent.
 - `service_order`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
@@ -493,7 +547,7 @@ Rows Postgres deletes along with it (65 tables by CASCADE): `accredited_scope_li
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **104**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **116**.
 
 Nulled:
 
@@ -566,6 +620,18 @@ Refused by:
 - `organization` → `service` (`organization_id`) ⇒ `job_commercial_snapshot.service_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `job_commercial_snapshot.unit_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` ⇒ `job_standard.organization_id` RESTRICT (`job_standard`)
+- `organization` ⇒ `mark.organization_id` RESTRICT (`mark`)
+- `organization` → `asset` (`lab_organization_id`) ⇒ `mark_accountability.asset_id` RESTRICT (`mark_accountability`)
+- `organization` → `legal_metrology_authorization` (`organization_id`) ⇒ `mark_accountability.authorization_id` RESTRICT (`mark_accountability`)
+- `organization` ⇒ `mark_accountability.organization_id` RESTRICT (`mark_accountability`)
+- `organization` ⇒ `mark_attachment.organization_id` RESTRICT (`mark_attachment`)
+- `organization` → `asset` (`lab_organization_id`) ⇒ `mark_entry.asset_id` RESTRICT (`mark_entry`)
+- `organization` ⇒ `mark_entry.organization_id` RESTRICT (`mark_entry`)
+- `organization` ⇒ `mark_event.organization_id` RESTRICT (`mark_event`)
+- `organization` → `legal_metrology_authorization` (`organization_id`) ⇒ `mark_lot.authorization_id` RESTRICT (`mark_lot`)
+- `organization` ⇒ `mark_lot.organization_id` RESTRICT (`mark_lot`)
+- `organization` → `organization_unit` (`organization_id`) ⇒ `mark_lot.unit_id` RESTRICT (`mark_lot`)
+- `organization` ⇒ `mark_notice.organization_id` RESTRICT (`mark_notice`)
 - `organization` ⇒ `method_audit_log.organization_id` RESTRICT (`method_audit_log`)
 - `organization` ⇒ `nfse_document.organization_id` RESTRICT (`nfse_document`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `nfse_document.unit_id` RESTRICT (`nfse_document`)
@@ -621,7 +687,7 @@ Rows Postgres deletes along with it (10 tables by CASCADE): `asset`, `asset_mode
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **3**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **16**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **18**.
 
 Nulled:
 
@@ -643,6 +709,8 @@ Refused by:
 - `customer` ⇒ `calibration_visit.customer_id` RESTRICT (`calibration_visit`)
 - `customer` ⇒ `commercial_agreement.customer_id` RESTRICT (`commercial_agreement`)
 - `customer` ⇒ `job_commercial_snapshot.customer_id` RESTRICT (`job_commercial_snapshot`)
+- `customer` → `asset` (`customer_id`) ⇒ `mark_accountability.asset_id` RESTRICT (`mark_accountability`)
+- `customer` → `asset` (`customer_id`) ⇒ `mark_entry.asset_id` RESTRICT (`mark_entry`)
 - `customer` → `asset` (`customer_id`) ⇒ `service_order.asset_id` RESTRICT (`service_order`)
 - `customer` ⇒ `service_order.customer_id` RESTRICT (`service_order`)
 - `customer` → `asset` (`customer_id`) ⇒ `service_order_asset_snapshot.asset_id` RESTRICT (`service_order_asset_snapshot`)
@@ -654,13 +722,15 @@ Rows Postgres deletes along with it (1 tables by CASCADE): `asset_model_approval
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **0**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **5**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **7**.
 
 Refused by:
 
 - `asset` ⇒ `asset_oot_event.asset_id` RESTRICT (`asset_oot_event`)
 - `asset` ⇒ `calibration_job.asset_id` RESTRICT (`calibration_job`)
 - `asset` ⇒ `calibration_request_item.asset_id` RESTRICT (`calibration_request_item`)
+- `asset` ⇒ `mark_accountability.asset_id` RESTRICT (`mark_accountability`)
+- `asset` ⇒ `mark_entry.asset_id` RESTRICT (`mark_entry`)
 - `asset` ⇒ `service_order.asset_id` RESTRICT (`service_order`)
 - `asset` ⇒ `service_order_asset_snapshot.asset_id` RESTRICT (`service_order_asset_snapshot`)
 
@@ -669,7 +739,7 @@ Refused by:
 Rows Postgres deletes along with it (13 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `list_view`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `session`, `sso_provider`.
 
 - Evidence deleted by CASCADE: **0**.
-- Evidence columns nulled by SET NULL: **47**.
+- Evidence columns nulled by SET NULL: **56**.
 - Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **60**.
 
 Nulled:
@@ -698,6 +768,15 @@ Nulled:
 - `user` ⇒ `issued_certificate_snapshot.issued_by` (`issued_certificate_snapshot`)
 - `user` ⇒ `issued_certificate_snapshot.voided_by` (`issued_certificate_snapshot`)
 - `user` ⇒ `issued_certificate_status_event.actor_user_id` (`issued_certificate_status_event`)
+- `user` ⇒ `mark.closed_by` (`mark`)
+- `user` ⇒ `mark.holder_user_id` (`mark`)
+- `user` ⇒ `mark_accountability.reported_by` (`mark_accountability`)
+- `user` ⇒ `mark_attachment.uploaded_by` (`mark_attachment`)
+- `user` ⇒ `mark_entry.performed_by_user_id` (`mark_entry`)
+- `user` ⇒ `mark_entry.reverted_by` (`mark_entry`)
+- `user` ⇒ `mark_event.actor_user_id` (`mark_event`)
+- `user` ⇒ `mark_lot.received_by` (`mark_lot`)
+- `user` ⇒ `mark_notice.communicated_by` (`mark_notice`)
 - `user` ⇒ `nfse_document.canceled_by` (`nfse_document`)
 - `user` ⇒ `nfse_document.sent_by` (`nfse_document`)
 - `user` ⇒ `organization_api_key_audit_log.performed_by` (`organization_api_key_audit_log`)

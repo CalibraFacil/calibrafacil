@@ -3,6 +3,9 @@ import {
   ASSET_MACHINE,
   ASSET_OOT_EVENT_MACHINE,
   BILLING_CREDIT_NOTE_MACHINE,
+  MARK_ACCOUNTABILITY_MACHINE,
+  MARK_MACHINE,
+  MARK_NOTICE_MACHINE,
   BILLING_DOCUMENT_MACHINE,
   BILLING_EXPORT_MACHINE,
   CALIBRATION_REQUEST_MACHINE,
@@ -212,4 +215,11 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     column: "status",
     machine: BILLING_CREDIT_NOTE_MACHINE,
   },
+  { table: "mark", column: "status", machine: MARK_MACHINE },
+  {
+    table: "mark_accountability",
+    column: "status",
+    machine: MARK_ACCOUNTABILITY_MACHINE,
+  },
+  { table: "mark_notice", column: "status", machine: MARK_NOTICE_MACHINE },
 ];

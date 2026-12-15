@@ -121,6 +121,10 @@ export const legalMetrologyAuthorization = pgTable(
       .$type<string[]>()
       .default([])
       .notNull(),
+    markSupply: jsonb("mark_supply")
+      .$type<Partial<Record<string, string>>>()
+      .default({})
+      .notNull(),
     notes: text("notes"),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
@@ -134,6 +138,10 @@ export const legalMetrologyAuthorization = pgTable(
   (table) => [
     index("legal_metrology_authorization_org_idx").on(table.organizationId),
     index("legal_metrology_authorization_unit_idx").on(table.unitId),
+    unique("legal_metrology_authorization_id_org_uidx").on(
+      table.id,
+      table.organizationId,
+    ),
     foreignKey({
       columns: [table.unitId, table.organizationId],
       foreignColumns: [organizationUnit.id, organizationUnit.organizationId],
