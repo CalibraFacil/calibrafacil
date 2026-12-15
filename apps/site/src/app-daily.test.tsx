@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
+import { SITE_LOCALES, type SiteLocale } from "./i18n";
 
 import { render } from "./entry-server";
 
-const PAGES: Record<Locale, string> = {
+const PAGES: Record<SiteLocale, string> = {
   "pt-BR": await render("home", "pt-BR"),
   en: await render("home", "en"),
   "fr-CA": await render("home", "fr-CA"),
   es: await render("home", "es"),
 };
 
-function page(locale: Locale): string {
+function page(locale: SiteLocale): string {
   return PAGES[locale];
 }
 
@@ -29,7 +29,7 @@ function headings(html: string): string[] {
 
 describe("the section on everyday work", () => {
   it("follows the section for labs abroad and closes before install, in every language", () => {
-    for (const locale of LOCALES) {
+    for (const locale of SITE_LOCALES) {
       const html = page(locale);
       const lab = html.indexOf('<section id="laboratorio"');
       const daily = html.indexOf('<section id="dia-a-dia"');
@@ -43,7 +43,7 @@ describe("the section on everyday work", () => {
   it("is translated: no item reads as the pt-BR one", () => {
     const source = headings(section(page("pt-BR"), "dia-a-dia"));
     expect(source.length).toBeGreaterThan(0);
-    for (const locale of LOCALES.filter((other) => other !== "pt-BR")) {
+    for (const locale of SITE_LOCALES.filter((other) => other !== "pt-BR")) {
       const translated = headings(section(page(locale), "dia-a-dia"));
       expect(translated).toHaveLength(source.length);
       translated.forEach((heading, index) => {

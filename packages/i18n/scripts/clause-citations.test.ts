@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   SOURCE_CATALOGS,
+  TRANSLATED_CATALOGS,
   catalogCitations,
+  translatedCatalogCitations,
   emailTemplateCitations,
   isRegistryMessage,
 } from "./clause-citations";
@@ -12,6 +14,7 @@ describe("the reference registry allowlist", () => {
       isRegistryMessage({
         id: "Trabalho não conforme (7.10)",
         files: ["packages/shared/src/standard-references.ts"],
+        translation: "",
       }),
     ).toBe(true);
   });
@@ -24,10 +27,15 @@ describe("the reference registry allowlist", () => {
           "packages/shared/src/standard-references.ts",
           "apps/web/src/features/quality/nc-list-page.tsx",
         ],
+        translation: "",
       }),
     ).toBe(false);
     expect(
-      isRegistryMessage({ id: "Trabalho não conforme (7.10)", files: [] }),
+      isRegistryMessage({
+        id: "Trabalho não conforme (7.10)",
+        files: [],
+        translation: "",
+      }),
     ).toBe(false);
   });
 });
@@ -35,6 +43,10 @@ describe("the reference registry allowlist", () => {
 describe("UI text cites no clause numbers or editions of a standard", () => {
   it.each(SOURCE_CATALOGS)("%s", (catalog) => {
     expect(catalogCitations(catalog)).toEqual([]);
+  });
+
+  it.each(TRANSLATED_CATALOGS)("%s (translations)", (catalog) => {
+    expect(translatedCatalogCitations(catalog)).toEqual([]);
   });
 
   it("packages/email templates", () => {

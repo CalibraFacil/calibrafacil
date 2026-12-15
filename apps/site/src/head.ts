@@ -1,8 +1,6 @@
 import { t } from "@lingui/core/macro";
 
-import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
-
-import { HOME_PATHS, HREFLANGS } from "@/i18n";
+import { HOME_PATHS, HREFLANGS, SITE_LOCALES, type SiteLocale } from "@/i18n";
 import { REPOSITORY_URL } from "@/lib/site";
 
 const OG_LOCALES = {
@@ -10,7 +8,7 @@ const OG_LOCALES = {
   en: "en_US",
   "fr-CA": "fr_CA",
   es: "es_LA",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const ENTITIES: Record<string, string> = {
   "&": "&amp;",
@@ -31,7 +29,7 @@ export type HeadPage = "home" | "not-found";
 
 export function headTags(
   page: HeadPage,
-  locale: Locale,
+  locale: SiteLocale,
   siteUrl: string,
 ): string {
   const url = `${siteUrl}${HOME_PATHS[locale]}`;
@@ -51,7 +49,7 @@ export function headTags(
     tags.push(meta("name", "robots", "noindex"));
   } else {
     tags.push(`<link rel="canonical" href="${url}" />`);
-    for (const alternate of LOCALES) {
+    for (const alternate of SITE_LOCALES) {
       tags.push(
         `<link rel="alternate" hreflang="${HREFLANGS[alternate]}" href="${siteUrl}${HOME_PATHS[alternate]}" />`,
       );
@@ -62,7 +60,7 @@ export function headTags(
     tags.push(meta("property", "og:url", url));
   }
   tags.push(meta("property", "og:locale", OG_LOCALES[locale]));
-  for (const alternate of LOCALES) {
+  for (const alternate of SITE_LOCALES) {
     if (alternate !== locale) {
       tags.push(meta("property", "og:locale:alternate", OG_LOCALES[alternate]));
     }

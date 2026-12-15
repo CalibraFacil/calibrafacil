@@ -46,6 +46,14 @@ describe("findClauseCitation", () => {
     ["UKAS LAB 14 ed.8 §4.2.2", "§4.2.2"],
     ["IATF 16949, 7.1.5.2.1", "IATF 16949, 7.1.5.2.1"],
     ["ISO 9001 §8", "ISO 9001 §8"],
+    [
+      "Gemäß DIN EN ISO/IEC 17025, Abschnitt 7.8",
+      "ISO/IEC 17025, Abschnitt 7.8",
+    ],
+    ["siehe Anforderung 6.4.1", "Anforderung 6.4.1"],
+    ["NK 7.10 erfassen", "NK 7.10"],
+    ["selon l’exigence 7.8.6 de la norme", "’exigence 7.8.6"],
+    ["Voir le chapitre 6.2", "chapitre 6.2"],
   ])("finds the citation in “%s”", (text, citation) => {
     expect(findClauseCitation(text)).toBe(citation);
   });
@@ -93,6 +101,11 @@ describe("findClauseCitation", () => {
     "ISO 4787 / cg-19 Eq. 5",
     "WMO No. 8 Anexo 4.B",
     "Fator de abrangência k para p = 95,45 %: Tabela G.2 do GUM e motor 1.2.0",
+    "Akkreditiert nach DIN EN ISO/IEC 17025",
+    "Kapitel des Handbuchs",
+    "Version 4.2.1 der Anwendung",
+    "Fällig am 14.12.2026",
+    "Exigences générales (ISO/IEC 17025)",
   ])("leaves “%s” alone", (text) => {
     expect(findClauseCitation(text)).toBeNull();
   });

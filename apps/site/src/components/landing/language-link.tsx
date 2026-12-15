@@ -1,10 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { ChevronDownIcon, LanguagesIcon } from "lucide-react";
 
-import { LOCALES, type Locale } from "@calibra-facil/i18n/locales";
 import { cn } from "@calibra-facil/ui/utils";
 
-import { HOME_PATHS, HREFLANGS, pageLocale } from "@/i18n";
+import {
+  HOME_PATHS,
+  HREFLANGS,
+  SITE_LOCALES,
+  pageLocale,
+  type SiteLocale,
+} from "@/i18n";
 
 const NAMES = {
   // oxlint-disable-next-line calibra/no-unlocalized-strings
@@ -14,13 +19,13 @@ const NAMES = {
   "fr-CA": "Français",
   // oxlint-disable-next-line calibra/no-unlocalized-strings
   es: "Español",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
-type Language = { locale: Locale; href: string; name: string };
+type Language = { locale: SiteLocale; href: string; name: string };
 
 function otherLanguages(): Language[] {
   const current = pageLocale();
-  return LOCALES.filter((locale) => locale !== current).map((locale) => ({
+  return SITE_LOCALES.filter((locale) => locale !== current).map((locale) => ({
     locale,
     href: HOME_PATHS[locale],
     name: NAMES[locale],

@@ -5,6 +5,8 @@ const catalogs = {
   en: () => import("./en.po"),
   "fr-CA": () => import("./fr-CA.po"),
   es: () => import("./es.po"),
+  de: () => import("./de.po"),
+  "fr-FR": () => import("./fr-FR.po"),
 } satisfies Record<Locale, unknown>;
 
 export function loadVocabularyCatalog(locale: Locale) {

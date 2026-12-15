@@ -5,6 +5,7 @@ import {
   type CompiledMessage,
 } from "@lingui/message-utils/compileMessage";
 import { describe, expect, it } from "vitest";
+import { LOCALES, SOURCE_LOCALE } from "../src/locales";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const CATALOGS = [
@@ -14,8 +15,10 @@ const CATALOGS = [
   "apps/portal/src/locales",
   "apps/site/src/locales",
 ];
-const TRANSLATED_LOCALES = ["en", "fr-CA", "es"];
-const EXACT_BRANCH_LOCALES = new Set(["fr-CA", "es"]);
+const TRANSLATED_LOCALES = LOCALES.filter((locale) => locale !== SOURCE_LOCALE);
+const EXACT_BRANCH_LOCALES = new Set(["fr-CA", "es", "de", "fr-FR"]);
+const QUEBEC_ONLY_WORDS =
+  /\b(?:courriels?|téléverse\w*|téléversement\w*|bons? de travail|cellulaire|fin de semaine)\b/iu;
 
 type Entry = { context: string | null; id: string; translation: string };
 
@@ -159,6 +162,26 @@ describe.each(CATALOGS)("%s", (catalog) => {
         }
       }
       expect(mismatched).toEqual([]);
+    });
+
+    it.runIf(locale.startsWith("fr"))(
+      "writes the French typography of its country",
+      () => {
+        const wrong = entries.filter(({ translation }) =>
+          locale === "fr-CA"
+            ? /[ \u00a0\u202f][;?!]/.test(translation)
+            : /(?:^|[^\u202f])[;?!](?:$|[\s"”»)<}])/.test(translation) ||
+              / :/.test(translation),
+        );
+        expect(wrong.map(({ translation }) => translation)).toEqual([]);
+      },
+    );
+
+    it.runIf(locale === "fr-FR")("uses France's words, not Quebec's", () => {
+      const quebec = entries.filter(({ translation }) =>
+        QUEBEC_ONLY_WORDS.test(translation),
+      );
+      expect(quebec.map(({ translation }) => translation)).toEqual([]);
     });
 
     it.runIf(EXACT_BRANCH_LOCALES.has(locale))(

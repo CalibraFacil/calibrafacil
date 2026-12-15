@@ -1,12 +1,24 @@
 import { defineConfig } from "@lingui/cli";
 import { formatter } from "@lingui/format-po";
+import {
+  FALLBACK_LOCALES,
+  LOCALES,
+  SOURCE_LOCALE,
+} from "./packages/i18n/src/locales";
 
 const tests = ["**/*.test.*", "**/*.spec.*", "**/*.e2e.*", "**/*.stack.*"];
 
 export default defineConfig({
-  sourceLocale: "pt-BR",
-  locales: ["pt-BR", "en", "fr-CA", "es"],
-  fallbackLocales: { default: "pt-BR" },
+  sourceLocale: SOURCE_LOCALE,
+  locales: [...LOCALES],
+  fallbackLocales: {
+    ...Object.fromEntries(
+      Object.entries(FALLBACK_LOCALES)
+        .filter(([, chain]) => chain.length > 0)
+        .map(([locale, chain]) => [locale, [...chain]]),
+    ),
+    default: SOURCE_LOCALE,
+  },
   orderBy: "message",
   runtimeConfigModule: {
     Trans: ["@calibra-facil/i18n/trans", "Trans"],
