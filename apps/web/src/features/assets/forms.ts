@@ -15,6 +15,12 @@ import {
   METROLOGY_REGIMES,
   REGULATED_INTERVAL_KINDS,
 } from '@calibra-facil/shared'
+import type { LegalIntervalPreset } from '@calibra-facil/shared/country/legal-metrology'
+import {
+  isValidWindowSet,
+  type LegalIntervalRule,
+  type VerificationWindow,
+} from '@calibra-facil/shared/legal-due-date'
 import { isRecord } from '@calibra-facil/shared/record'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
@@ -58,6 +64,12 @@ export type AssetFormData = {
   regulatedOperationalizedByDelegate: boolean
   regulatedTechnology: string
   regulatedNote: string
+  regulatedValueYears: string
+  regulatedContinueLatePeriod: boolean
+  regulatedWindows: readonly VerificationWindow[]
+  regulatedPresetId: string
+  regulatedSourceUrl: string
+  regulatedConfirmWithAuthority: boolean
   specifications: Record<string, unknown>
 }
 
@@ -69,6 +81,21 @@ export type AssetEditFormData = Omit<
 export type AssetFormField = keyof AssetFormData | `spec_${string}`
 export type AssetEditFormField = keyof AssetEditFormData | `spec_${string}`
 
+type RegulatedFormKey =
+  | 'regulatedKind'
+  | 'regulatedValueMonths'
+  | 'regulatedAnchor'
+  | 'regulationReference'
+  | 'regulatedOperationalizedByDelegate'
+  | 'regulatedTechnology'
+  | 'regulatedNote'
+  | 'regulatedValueYears'
+  | 'regulatedContinueLatePeriod'
+  | 'regulatedWindows'
+  | 'regulatedPresetId'
+  | 'regulatedSourceUrl'
+  | 'regulatedConfirmWithAuthority'
+
 export const DEFAULT_REGULATED_FORM_FIELDS = {
   regulatedKind: 'fixed_months',
   regulatedValueMonths: '',
@@ -77,27 +104,17 @@ export const DEFAULT_REGULATED_FORM_FIELDS = {
   regulatedOperationalizedByDelegate: false,
   regulatedTechnology: '',
   regulatedNote: '',
-} satisfies Pick<
-  AssetFormData,
-  | 'regulatedKind'
-  | 'regulatedValueMonths'
-  | 'regulatedAnchor'
-  | 'regulationReference'
-  | 'regulatedOperationalizedByDelegate'
-  | 'regulatedTechnology'
-  | 'regulatedNote'
->
+  regulatedValueYears: '',
+  regulatedContinueLatePeriod: true,
+  regulatedWindows: [],
+  regulatedPresetId: '',
+  regulatedSourceUrl: '',
+  regulatedConfirmWithAuthority: false,
+} satisfies Pick<AssetFormData, RegulatedFormKey>
 
 export type MetrologyRegimeFormValues = Pick<
   AssetFormData,
-  | 'metrologyRegime'
-  | 'regulatedKind'
-  | 'regulatedValueMonths'
-  | 'regulatedAnchor'
-  | 'regulationReference'
-  | 'regulatedOperationalizedByDelegate'
-  | 'regulatedTechnology'
-  | 'regulatedNote'
+  'metrologyRegime' | RegulatedFormKey
 >
 
 export const METROLOGY_REGIME_LABELS: Record<MetrologyRegime, string> = {
@@ -125,6 +142,15 @@ export const REGULATED_KIND_LABELS: Record<RegulatedInterval['kind'], string> =
     },
     get not_nationally_fixed() {
       return t`Sem periodicidade nacional fixa`
+    },
+    get years_after_calendar_year() {
+      return t`Anos contados após o ano da verificação`
+    },
+    get ends_on_december_31() {
+      return t`Período que termina em 31 de dezembro`
+    },
+    get window() {
+      return t`Janela anual de verificação`
     },
   }
 
@@ -230,11 +256,120 @@ export function regulationTechnologyPatch(
   }
 }
 
+export function legalPresetToRegimePatch(
+  preset: LegalIntervalPreset,
+): Partial<MetrologyRegimeFormValues> {
+  const base: Partial<MetrologyRegimeFormValues> = {
+    ...DEFAULT_REGULATED_FORM_FIELDS,
+    metrologyRegime: 'LEGAL',
+    regulatedKind: preset.rule.kind,
+    regulationReference: preset.source.title,
+    regulatedPresetId: preset.id,
+    regulatedSourceUrl: preset.source.url ?? '',
+    regulatedConfirmWithAuthority: preset.confidence !== 'high',
+  }
+  const rule = preset.rule
+  switch (rule.kind) {
+    case 'fixed_months':
+      return {
+        ...base,
+        regulatedValueMonths: String(rule.valueMonths),
+        regulatedAnchor: rule.anchor,
+      }
+    case 'max_months_from_install':
+      return {
+        ...base,
+        regulatedValueMonths: String(rule.valueMonths),
+        regulatedAnchor: 'install_year',
+      }
+    case 'per_technology':
+      return {
+        ...base,
+        regulatedValueMonths: String(rule.valueMonths),
+        regulatedAnchor: rule.anchor,
+      }
+    case 'not_nationally_fixed':
+      return base
+    case 'years_after_calendar_year':
+      return { ...base, regulatedValueYears: String(rule.valueYears) }
+    case 'ends_on_december_31':
+      return {
+        ...base,
+        regulatedValueMonths: String(rule.valueMonths),
+        regulatedContinueLatePeriod: rule.continueLatePeriod,
+      }
+    case 'window':
+      return { ...base, regulatedWindows: rule.windows }
+  }
+}
+
+function positiveInteger(value: string): number | null {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+}
+
+export function legalRuleFromForm(
+  data: MetrologyRegimeFormValues,
+): LegalIntervalRule | null {
+  if (data.metrologyRegime !== 'LEGAL') return null
+  const months = positiveInteger(data.regulatedValueMonths)
+  switch (data.regulatedKind) {
+    case 'not_nationally_fixed':
+      return { kind: 'not_nationally_fixed' }
+    case 'fixed_months':
+      return months === null
+        ? null
+        : {
+            kind: 'fixed_months',
+            valueMonths: months,
+            anchor:
+              data.regulatedAnchor === 'calendar_year'
+                ? 'calendar_year'
+                : 'last_verification',
+          }
+    case 'max_months_from_install':
+      return months === null
+        ? null
+        : { kind: 'max_months_from_install', valueMonths: months }
+    case 'per_technology':
+      return months === null
+        ? null
+        : {
+            kind: 'per_technology',
+            valueMonths: months,
+            anchor:
+              data.regulatedAnchor === 'first_verification'
+                ? 'first_verification'
+                : 'last_verification',
+          }
+    case 'years_after_calendar_year': {
+      const years = positiveInteger(data.regulatedValueYears)
+      return years === null
+        ? null
+        : { kind: 'years_after_calendar_year', valueYears: years }
+    }
+    case 'ends_on_december_31':
+      return months === null
+        ? null
+        : {
+            kind: 'ends_on_december_31',
+            valueMonths: months,
+            continueLatePeriod: data.regulatedContinueLatePeriod,
+          }
+    case 'window':
+      return isValidWindowSet(data.regulatedWindows)
+        ? { kind: 'window', windows: data.regulatedWindows }
+        : null
+  }
+}
+
 type RegulatedFormFieldKey =
   | 'regulationReference'
   | 'regulatedValueMonths'
   | 'regulatedTechnology'
   | 'regulatedAnchor'
+  | 'regulatedValueYears'
+  | 'regulatedWindows'
 
 export function buildRegulatedIntervalFromForm(
   data: MetrologyRegimeFormValues,
@@ -243,6 +378,14 @@ export function buildRegulatedIntervalFromForm(
   const regulationReference = data.regulationReference.trim()
   const operationalizedByDelegate = data.regulatedOperationalizedByDelegate
   const valueMonths = Number(data.regulatedValueMonths)
+  const sourceUrl = data.regulatedSourceUrl.trim()
+  const provenance = {
+    ...(data.regulatedPresetId ? { presetId: data.regulatedPresetId } : {}),
+    ...(sourceUrl ? { sourceUrl } : {}),
+    ...(data.regulatedConfirmWithAuthority
+      ? { confirmWithAuthority: true }
+      : {}),
+  }
   switch (data.regulatedKind) {
     case 'fixed_months':
       return {
@@ -254,6 +397,32 @@ export function buildRegulatedIntervalFromForm(
             : 'last_verification',
         regulationReference,
         operationalizedByDelegate,
+        ...provenance,
+      }
+    case 'years_after_calendar_year':
+      return {
+        kind: 'years_after_calendar_year',
+        valueYears: Number(data.regulatedValueYears),
+        regulationReference,
+        operationalizedByDelegate,
+        ...provenance,
+      }
+    case 'ends_on_december_31':
+      return {
+        kind: 'ends_on_december_31',
+        valueMonths,
+        continueLatePeriod: data.regulatedContinueLatePeriod,
+        regulationReference,
+        operationalizedByDelegate,
+        ...provenance,
+      }
+    case 'window':
+      return {
+        kind: 'window',
+        windows: data.regulatedWindows.map((window) => ({ ...window })),
+        regulationReference,
+        operationalizedByDelegate,
+        ...provenance,
       }
     case 'max_months_from_install':
       return {
@@ -262,6 +431,7 @@ export function buildRegulatedIntervalFromForm(
         anchor: 'install_year',
         regulationReference,
         operationalizedByDelegate,
+        ...provenance,
       }
     case 'per_technology':
       return {
@@ -274,12 +444,14 @@ export function buildRegulatedIntervalFromForm(
         technology: data.regulatedTechnology.trim(),
         regulationReference,
         operationalizedByDelegate,
+        ...provenance,
       }
     case 'not_nationally_fixed':
       return {
         kind: 'not_nationally_fixed',
         regulationReference,
         operationalizedByDelegate,
+        ...provenance,
         ...(data.regulatedNote.trim()
           ? { note: data.regulatedNote.trim() }
           : {}),
@@ -297,6 +469,10 @@ function regulatedFieldFor(
       return 'regulatedTechnology'
     case 'anchor':
       return 'regulatedAnchor'
+    case 'valueYears':
+      return 'regulatedValueYears'
+    case 'windows':
+      return 'regulatedWindows'
     default:
       return 'regulationReference'
   }
@@ -305,11 +481,30 @@ function regulatedFieldFor(
 export type StoredRegulatedInterval = {
   kind: RegulatedInterval['kind']
   valueMonths?: number
+  valueYears?: number
   anchor?: string
   technology?: string
+  continueLatePeriod?: boolean
+  windows?: VerificationWindow[]
+  presetId?: string
+  sourceUrl?: string
+  confirmWithAuthority?: boolean
   regulationReference: string
   operationalizedByDelegate: boolean
   note?: string
+}
+
+function readWindows(value: unknown): VerificationWindow[] | null {
+  if (!Array.isArray(value)) return null
+  const windows: VerificationWindow[] = []
+  for (const item of value) {
+    if (!isRecord(item)) return null
+    if (typeof item.from !== 'string' || typeof item.to !== 'string') {
+      return null
+    }
+    windows.push({ from: item.from, to: item.to })
+  }
+  return windows
 }
 
 export function readStoredRegulatedInterval(
@@ -337,6 +532,24 @@ export function readStoredRegulatedInterval(
       ? { technology: value.technology }
       : {}),
     ...(typeof value.note === 'string' ? { note: value.note } : {}),
+    ...(typeof value.valueYears === 'number'
+      ? { valueYears: value.valueYears }
+      : {}),
+    ...(typeof value.continueLatePeriod === 'boolean'
+      ? { continueLatePeriod: value.continueLatePeriod }
+      : {}),
+    ...(readWindows(value.windows) !== null
+      ? { windows: readWindows(value.windows) ?? [] }
+      : {}),
+    ...(typeof value.presetId === 'string'
+      ? { presetId: value.presetId }
+      : {}),
+    ...(typeof value.sourceUrl === 'string'
+      ? { sourceUrl: value.sourceUrl }
+      : {}),
+    ...(value.confirmWithAuthority === true
+      ? { confirmWithAuthority: true }
+      : {}),
   }
 }
 
@@ -358,6 +571,12 @@ export function regulatedFormFieldsFromAsset(asset: {
     regulatedOperationalizedByDelegate: r.operationalizedByDelegate,
     regulatedTechnology: r.technology ?? '',
     regulatedNote: r.note ?? '',
+    regulatedValueYears: r.valueYears != null ? String(r.valueYears) : '',
+    regulatedContinueLatePeriod: r.continueLatePeriod ?? true,
+    regulatedWindows: r.windows ?? [],
+    regulatedPresetId: r.presetId ?? '',
+    regulatedSourceUrl: r.sourceUrl ?? '',
+    regulatedConfirmWithAuthority: r.confirmWithAuthority ?? false,
   }
 }
 

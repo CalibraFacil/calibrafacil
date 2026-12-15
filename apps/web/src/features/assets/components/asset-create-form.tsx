@@ -663,6 +663,8 @@ export function AssetCreateForm({
           disabled={isSaving}
           errors={errors}
           assetTypeSlug={selectedAssetType?.slug}
+          lastVerificationDate={formData.lastCalibrationDate ?? null}
+          installedAt={formData.installedAt ?? null}
         />
       </VariantSection>
 

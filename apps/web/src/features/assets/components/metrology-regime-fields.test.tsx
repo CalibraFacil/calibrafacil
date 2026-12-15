@@ -97,6 +97,12 @@ const INITIAL: MetrologyRegimeFormValues = {
   regulatedOperationalizedByDelegate: false,
   regulatedTechnology: '',
   regulatedNote: '',
+  regulatedValueYears: '',
+  regulatedContinueLatePeriod: true,
+  regulatedWindows: [],
+  regulatedPresetId: '',
+  regulatedSourceUrl: '',
+  regulatedConfirmWithAuthority: false,
 }
 
 function Harness({
