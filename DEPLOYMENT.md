@@ -328,6 +328,21 @@ Take a backup first. The API's start-up applies migrations 0143 to 0166 and the
   old customer organizations, their memberships and the portal service account stay in the
   database, unused, until a later release removes them: keep `PORTAL_SERVICE_USER_ID` set.
 
+- **Handwritten signature image removed (0181).** Approvers no longer upload a signature image, and
+  certificates print the signatory's name and role under the rule without one. The migration drops
+  `member_visual_signature`. `init` then deletes every object under `signatures/` in both buckets
+  (the images lived in the media bucket, older ones possibly in the documents bucket; nothing else
+  is stored under that prefix) and prints how many it deleted; a second run finds none. Where `init`
+  does not run, or it printed that it could not delete them, run it by hand (`--dry-run` only counts):
+
+  ```bash
+  pnpm --dir apps/api purge-signature-images
+  docker compose exec api bun src/cli/purge-signature-images.ts
+  ```
+
+  Issued PDFs are untouched. A certificate approved before the upgrade and rendered after it (or
+  re-rendered with the SUPERSEDED watermark) prints without the image its input froze.
+
 ### From 0.3.x to 0.4.0
 
 Take a backup first (`docs/operations/backup-restore.md`). The API's start-up (`init` with Docker

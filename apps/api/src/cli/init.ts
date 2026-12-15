@@ -11,6 +11,10 @@ import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
 import { resolveS3EndpointConfigFromProcess } from "@calibra-facil/shared/storage-endpoint";
 
 import { ensurePortalServiceUser } from "../domains/customers";
+import {
+  purgeSignatureImages,
+  s3SignatureImageStore,
+} from "../lib/signature-images-purge";
 
 const bootstrapScript = fileURLToPath(
   new URL("../../../../packages/db/scripts/bootstrap.mjs", import.meta.url),
@@ -83,6 +87,18 @@ async function main() {
   ]) {
     // oxlint-disable-next-line eslint/no-await-in-loop
     await ensureBucket(s3, bucket);
+  }
+  try {
+    const removed = await purgeSignatureImages(
+      s3SignatureImageStore(s3),
+      [requiredEnv("R2_MEDIA_BUCKET_NAME"), requiredEnv("R2_BUCKET_NAME")],
+      { log: (line) => console.log(line) },
+    );
+    if (removed === 0) console.log("  signature images: none left");
+  } catch (error) {
+    console.warn(
+      `  signature images: could not delete them (${error instanceof Error ? error.message : String(error)}); run purge-signature-images`,
+    );
   }
 
   console.log("Portal service account");
