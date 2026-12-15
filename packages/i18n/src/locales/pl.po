@@ -1193,6 +1193,10 @@ msgid "Erro ao carregar as configurações de impostos"
 msgstr "Nie udało się wczytać ustawień podatków"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as contas e os impostos do provedor"
+msgstr "Błąd podczas wczytywania kont i podatków dostawcy"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as integrações de fatura eletrônica"
 msgstr "Błąd wczytywania integracji faktur elektronicznych"
 
@@ -2047,6 +2051,10 @@ msgstr "Zgubiony"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Nieprawidłowy zakres: górny limit musi być większy od dolnego"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir a autorização do provedor"
+msgstr "Nie udało się otworzyć autoryzacji dostawcy"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir o certificado de isenção"
