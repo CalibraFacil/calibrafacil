@@ -251,3 +251,35 @@ version string in the frozen input differs).
 | Lab default endpoint         | `GET/PUT /api/certificate-language`                                                  |
 | Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                       |
 | Shown on                     | job record and approval screen, customer form, portal, verification page             |
+
+## Quotes, service-order documents and labels
+
+The quote, the intake receipt, the delivery receipt, the service-order tag and the calibration label
+use the same idea with a wider language list: pt-BR, en, es, es-MX, fr-CA, fr-FR, de, it, nl, pl and
+pt-PT (`DOCUMENT_LANGUAGES`, `packages/shared/src/document-language.ts`).
+
+- **Text.** One typed table per text language (`packages/documents/src/service-order/messages/`,
+  `ServiceOrderDocumentMessages`, a section per document); es-MX reads es. pt-BR is the source and
+  holds exactly the strings the templates printed before, split into the same text nodes, so the
+  pt-BR HTML is byte-identical (`service-order-documents.golden.spec.tsx`, goldens under
+  `__golden__/pt-BR/` captured before the change; one golden per language and document beside
+  them). `messages.spec.ts` checks completeness, the clause-citation guard, no Brazilian body names
+  outside pt-BR, European Portuguese words and the French colon. pt-BR keeps printing quantities
+  raw (`1.5`), as before; the other languages format them.
+- **Language.** The calibration label prints its certificate's language: the frozen
+  `certificate_input` language after approval (none = pt-BR), before approval the one
+  `resolveCertificateLanguage` would pick. The other documents call `resolveDocumentLanguage`
+  (`packages/shared/src/document-language-resolution.ts`) on rows the worker already reads: the
+  customer's certificate language (first language of a pair), else the lab's certificate language
+  when it differs from both the column default (pt-BR) and the country's default certificate
+  language, else the country's UI language from the registry (`uiLocaleTarget` when it is a
+  document language, so Mexico gets es-MX). A Brazilian lab with no choices prints pt-BR, as before.
+- **Format.** `documentFormatLocale(language, labCountry)`: en-US/en-GB/en-IE/en-CA by the lab's
+  country, es-ES in Spain, de-AT in Austria, nl-BE in Belgium; the label uses the certificate's
+  `CERTIFICATE_FORMAT_LOCALES`. The render functions (`renderServiceOrderQuoteHtml` and the others in
+  `packages/documents/src/service-order/render.ts`) wrap `renderToString` in `withFormatLocale`.
+- **Freezing.** No column: these documents are rendered once per issue (each issue inserts its own
+  row, quote version or tag) and the PDF is stored under that row's key; nothing re-renders a stored
+  document later except a retry of the same job. The intake receipt used to be stored under
+  `intake-v1` for every version, so a re-issue overwrote the first PDF; it is now stored under its own
+  row's version.
