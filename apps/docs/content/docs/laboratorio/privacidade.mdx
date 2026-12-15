@@ -1,0 +1,106 @@
+---
+title: "Privacidade"
+description: "O responsável pela privacidade, o aviso que os clientes leem no portal, os modelos de acordo de tratamento com os suboperadores da instalação e os pedidos de acesso, portabilidade e eliminação de dados pessoais."
+---
+
+O laboratório é o controlador dos dados pessoais dos seus clientes: os contatos, os usuários do
+portal e os nomes que aparecem nos registros. A página **Configurações → Privacidade** reúne o que
+a lei do país pede para esses dados, e **Configurações → Pedidos de titulares** registra cada pedido
+que uma pessoa faz sobre os próprios dados.
+
+**Quem usa.** O administrador do laboratório e quem responde pela privacidade. Consultar pede a
+permissão de ler configurações; alterar, registrar pedidos e concluí-los pede a de editar.
+
+Nada nestas telas é aconselhamento jurídico. Os padrões vêm de uma pesquisa por país e os
+documentos são modelos: revise-os com um advogado antes de usar.
+
+## Regras do país
+
+O topo da página mostra o que vale para o país do laboratório: a **autoridade de proteção de
+dados**, a regra para **comunicações comerciais** (só com consentimento, consentimento ou cliente
+atual com opção de sair, ou permitido até a pessoa se opor) e o **prazo para responder a um
+titular** (15 dias no Brasil, 20 no México, 30 na União Europeia, no Reino Unido e no Canadá, 45 nos
+Estados Unidos). O prazo de cada pedido é contado a partir desse número.
+
+![A página Privacidade de um laboratório em Quebec: as regras do país, o responsável publicado, o aviso de privacidade, os suboperadores da instalação e os modelos em português, inglês e francês do Canadá](./privacidade-pagina.webp)
+
+## Responsável pela privacidade
+
+Nome, cargo, e-mail e telefone de quem responde aos titulares. Aparecem no portal do cliente (na
+página **Privacidade**, ligada no login e no menu da conta), nos documentos de privacidade e nas
+exportações de dados.
+
+- No **Brasil** a lei pede um encarregado, e no **México** e no **Canadá** uma pessoa responsável:
+  a página pede ao menos um nome ou cargo e um e-mail ou telefone.
+- Em **Quebec** o cargo e o contato precisam estar publicados: a página avisa, e o portal mostra o
+  bloco para qualquer visitante, antes de entrar.
+- Nos outros países o bloco é opcional e, quando preenchido, aparece do mesmo jeito.
+
+## Aviso de privacidade
+
+O texto que os clientes leem no portal sobre como o laboratório trata dados pessoais. **Preencher
+com o modelo** escreve um aviso no idioma escolhido com o nome, o endereço e o contato do
+laboratório, a autoridade e a lei do país. No **México** o aviso de privacidade é obrigatório e o
+modelo traz as finalidades necessárias e a voluntária (comunicações comerciais) e os direitos de
+acesso, retificação, cancelamento e oposição. O modelo é um ponto de partida: edite-o e revise com
+um advogado antes de salvar. A data da última alteração aparece no portal.
+
+## Acordo de tratamento e suboperadores
+
+A lista mostra os serviços que tratam dados pessoais nesta instalação, lidos da configuração do
+servidor e das integrações ativas do laboratório:
+
+- o **armazenamento de arquivos** (Cloudflare R2, Amazon S3 ou um armazenamento S3 próprio);
+- o **envio de e-mails** (o servidor SMTP configurado, com o fornecedor reconhecido pelo endereço,
+  ou a Resend);
+- a **geração de PDFs** (o Gotenberg);
+- as **integrações com ERP** ativas (Conta Azul, Omie ou HTTP).
+
+Um serviço num endereço da rede interna aparece como **Própria**: nenhum terceiro recebe os dados.
+O provedor que hospeda o servidor e o banco de dados não aparece na configuração; os documentos
+pedem para acrescentá-lo.
+
+Os botões baixam o **acordo de tratamento de dados** (as partes, o objeto, os tipos de dados, os
+titulares, as obrigações de quem trata os dados, os suboperadores e os prazos de guarda do
+laboratório, com espaço para as assinaturas) e a **lista de suboperadores**, em português, em inglês
+e no idioma do laboratório. Os dois são HTML para abrir no navegador e imprimir em PDF, marcados
+como modelo. Cada geração fica na trilha de auditoria.
+
+Quando o laboratório roda a própria instalação, ele é o controlador e quem trata os dados ao mesmo
+tempo: o acordo serve para o provedor de hospedagem e para cada suboperador da lista.
+
+## Pedidos de titulares
+
+Um contato de cliente ou um usuário do portal pode pedir **acesso** aos seus dados,
+**portabilidade** (uma cópia para levar) ou **eliminação**. Registre o pedido quando ele chega: em
+**Configurações → Pedidos de titulares → Novo pedido**, escolha o tipo, busque o titular pelo nome
+ou e-mail e diga por onde o pedido chegou. O prazo de resposta do país começa a contar nessa hora, e
+a lista marca **Prazo vencido** quando ele passa.
+
+O pedido aberto mostra o que acontece com cada registro:
+
+- **Será anonimizado ou removido**: os dados do contato (nome, e-mail, telefone, cargo e o
+  consentimento) e a cópia do contato nas ordens de serviço; num usuário do portal, os acessos e os
+  convites deste laboratório e, se nenhum outro laboratório usa a conta, a própria conta.
+- **Será mantido**, com o motivo: certificados emitidos e documentos de cobrança emitidos (têm
+  prazo legal e não são alterados), as ordens de serviço (fazem parte do registro técnico), os
+  registros de consentimento e a trilha de auditoria (não são alterados; o consentimento fica sem o
+  texto livre).
+
+![Um pedido de eliminação de um contato: o que será anonimizado, o que será mantido e por quê, e as ações do pedido](./pedido-eliminacao.webp)
+
+**Exportar JSON** e **Exportar HTML** baixam os dados do titular neste laboratório, legíveis por
+máquina e por pessoas, com a lista do que é mantido. Envie a exportação ao titular antes de concluir
+um pedido de acesso ou portabilidade.
+
+**Anonimizar e concluir** executa a eliminação e não tem volta. **Recusar** pede um motivo, que fica
+no pedido. Se houver uma **retenção legal** sobre o titular ou o cliente dele, o pedido mostra o
+motivo e a eliminação fica bloqueada até a retenção ser liberada (veja
+[Retenção de registros](./retencao.mdx#retencoes-legais)). Cada passo (registro, exportação,
+conclusão, recusa) fica na trilha de auditoria, sem os dados pessoais do titular.
+
+## Contatos e comunicações comerciais
+
+Os contatos de cada cliente e o consentimento de cada um para comunicações comerciais ficam na
+página do cliente (veja [Clientes](../cadastros/clientes.mdx#contatos)). Os e-mails de serviço
+(ordem recebida, certificado pronto, vencimento) não dependem desse consentimento.

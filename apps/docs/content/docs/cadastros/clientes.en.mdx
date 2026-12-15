@@ -81,16 +81,16 @@ strip with **Email**, **Phone**, the **Instruments** total, the **Qualification*
 **Certificates**, open or overdue **Billing** and the **Portal**, which reads **no portal access**
 when no user has been invited) and the **Customer sections**, tabs that each lead to a page:
 
-| Tab | What it shows |
-| :-- | :-- |
-| **Overview** | The **Open work** (calibrations, service orders and requests), the **Instruments that need attention** (calibration overdue or coming due) and the customer's **Activity**: record changes, invitations, qualification changes, approved calibrations, orders opened. |
-| **Data** | The customer's information and the financial timeline (documents, open and overdue balance). See [Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx). This is also where you **edit** the record and link the customer to a group. |
-| **Users** | Who has portal access, and pending invitations. |
-| **Instruments** | The customer's instruments, with each one's next calibration. |
-| **Calibrations** | The customer's calibration history, searchable by number and filterable by status. |
-| **Compliance** | The customer's qualification and its change history. |
-| **Orders** | The requests sent through the portal and the customer's service orders. |
-| **Certificates** | The issued certificates, with a **Download** for the PDF. |
+| Tab              | What it shows                                                                                                                                                                                                                                                         |
+| :--------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overview**     | The **Open work** (calibrations, service orders and requests), the **Instruments that need attention** (calibration overdue or coming due) and the customer's **Activity**: record changes, invitations, qualification changes, approved calibrations, orders opened. |
+| **Data**         | The customer's information and the financial timeline (documents, open and overdue balance). See [Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx). This is also where you **edit** the record and link the customer to a group.          |
+| **Users**        | Who has portal access, and pending invitations.                                                                                                                                                                                                                       |
+| **Instruments**  | The customer's instruments, with each one's next calibration.                                                                                                                                                                                                         |
+| **Calibrations** | The customer's calibration history, searchable by number and filterable by status.                                                                                                                                                                                    |
+| **Compliance**   | The customer's qualification and its change history.                                                                                                                                                                                                                  |
+| **Orders**       | The requests sent through the portal and the customer's service orders.                                                                                                                                                                                               |
+| **Certificates** | The issued certificates, with a **Download** for the PDF.                                                                                                                                                                                                             |
 
 The header actions depend on your role: **New service order**, **New instrument**, **New
 calibration**, **Edit details**, **Manage portal access** and **Copy CNPJ**. An action your role
@@ -120,10 +120,35 @@ Every change to this data asks for the **Reason for the change**, and the **Chan
 change, invitation, removal, deletion.
 
 <Aside type="caution">
-  A **Suspended** customer gets no new calibrations: the **New calibration** form warns
-  (**Customer suspended. Reactivate the qualification in Compliance before creating new service
-  orders.**) and will not create one. The other statuses do not block the form.
+  A **Suspended** customer gets no new calibrations: the **New calibration**
+  form warns (**Customer suspended. Reactivate the qualification in Compliance
+  before creating new service orders.**) and will not create one. The other
+  statuses do not block the form.
 </Aside>
+
+## Contacts
+
+On the customer page, **Contacts** lists the people the laboratory talks to: name, email, phone,
+job title and which one is the **primary contact** (one per customer). Contacts live in the cloud;
+the desktop app does not show them.
+
+Each contact has its own **consent to marketing messages**, kept apart from service email (order
+received, certificate ready, due date), which never depends on it. **Consent** records the decision
+(**Accepted**, **Withdrew** or **Refused**), the basis (consent, existing customer, legitimate
+interest or, in Canada, implied consent from a recent purchase or inquiry), the source (form,
+portal, email reply, phone, in person, unsubscribe link, import) and a detail. Every record stays in
+the history, with who recorded it and when.
+
+The badge next to the name says whether the contact **accepts marketing messages** under the rule of
+the laboratory's country: where the law asks for consent (Brazil, Poland, Canada...), without an
+**Accepted** record the answer is no; where not objecting is enough (France for businesses, the
+United States), the answer is yes until the person withdraws. In Canada implied consent lapses 2
+years after a purchase or 6 months after an inquiry.
+
+A contact with no consent history can be removed. A contact with history is anonymized through an
+erasure request (see [Privacy](../laboratorio/privacidade.mdx#data-subject-requests)), so the proof of
+consent remains. **Legal hold**, at the top of the section, blocks erasure of the customer's data while
+it is active (see [Record retention](../laboratorio/retencao.mdx#legal-holds)).
 
 ## Portal users
 
@@ -152,11 +177,11 @@ Open **Customer groups** from the customer list (or from the **Groups** view in 
 module). **New group** asks for the **Group name** and, optionally, the **Manager email**, which
 receives the invitation to the group's portal. Each group has three tabs:
 
-| Tab | What it does |
-| :-- | :-- |
-| **Overview** | The **Group metrology program**: **Branches**, **Active instruments**, **Overdue** and **Due in 30 days**, and the **Status by branch** (instruments, overdue and coming due for each one). |
+| Tab          | What it does                                                                                                                                                                                                                                                                                                        |
+| :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Overview** | The **Group metrology program**: **Branches**, **Active instruments**, **Overdue** and **Due in 30 days**, and the **Status by branch** (instruments, overdue and coming due for each one).                                                                                                                         |
 | **Branches** | The customers that make up the network. **Link branch** searches the lab's customers by name, CNPJ or email. A customer belongs to only one group at a time. **Unlink branch** takes the customer out of the group (the customer and its instruments are not deleted) and it disappears from the consolidated view. |
-| **Manager** | The group's consolidated access: **Invite manager**, **Active managers**, the invitations sent with resend and **Cancel invitation**, and **Remove**. |
+| **Manager**  | The group's consolidated access: **Invite manager**, **Active managers**, the invitations sent with resend and **Cancel invitation**, and **Remove**.                                                                                                                                                               |
 
 You can also link a customer to a group in the customer's **Edit details** form (the **Group**
 field; **No group** removes the link).

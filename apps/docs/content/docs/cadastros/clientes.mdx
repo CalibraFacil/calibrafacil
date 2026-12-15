@@ -82,16 +82,16 @@ faixa com **E-mail**, **Telefone**, o total de **Instrumentos**, a **Qualificaç
 portal** quando nenhum usuário foi convidado) e as **Seções do cliente**, abas que levam a uma
 página cada:
 
-| Aba | O que mostra |
-| :-- | :-- |
-| **Visão geral** | O **Trabalho em aberto** (calibrações, ordens de serviço e solicitações), os **Instrumentos que precisam de atenção** (vencidos ou a vencer) e a **Atividade** do cliente: alterações do cadastro, convites, mudanças de qualificação, calibrações aprovadas, ordens abertas. |
-| **Dados** | As informações do cliente e a linha do tempo financeira (documentos, saldo em aberto e vencido). Veja [Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx). Aqui também se **edita** o cadastro e se vincula o cliente a um grupo. |
-| **Usuários** | Quem acessa o portal e os convites pendentes. |
-| **Instrumentos** | Os instrumentos do cliente, com a próxima calibração de cada um. |
-| **Calibrações** | O histórico de calibrações do cliente, com busca por número e filtro de estado. |
-| **Conformidade** | A qualificação do cliente e o histórico de alterações. |
-| **Pedidos** | As solicitações enviadas pelo portal e as ordens de serviço do cliente. |
-| **Certificados** | Os certificados emitidos, com **Baixar** o PDF. |
+| Aba              | O que mostra                                                                                                                                                                                                                                                                  |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Visão geral**  | O **Trabalho em aberto** (calibrações, ordens de serviço e solicitações), os **Instrumentos que precisam de atenção** (vencidos ou a vencer) e a **Atividade** do cliente: alterações do cadastro, convites, mudanças de qualificação, calibrações aprovadas, ordens abertas. |
+| **Dados**        | As informações do cliente e a linha do tempo financeira (documentos, saldo em aberto e vencido). Veja [Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx). Aqui também se **edita** o cadastro e se vincula o cliente a um grupo.                              |
+| **Usuários**     | Quem acessa o portal e os convites pendentes.                                                                                                                                                                                                                                 |
+| **Instrumentos** | Os instrumentos do cliente, com a próxima calibração de cada um.                                                                                                                                                                                                              |
+| **Calibrações**  | O histórico de calibrações do cliente, com busca por número e filtro de estado.                                                                                                                                                                                               |
+| **Conformidade** | A qualificação do cliente e o histórico de alterações.                                                                                                                                                                                                                        |
+| **Pedidos**      | As solicitações enviadas pelo portal e as ordens de serviço do cliente.                                                                                                                                                                                                       |
+| **Certificados** | Os certificados emitidos, com **Baixar** o PDF.                                                                                                                                                                                                                               |
 
 As ações do cabeçalho dependem do seu papel: **Nova OS**, **Novo instrumento**, **Nova calibração**,
 **Editar dados**, **Gerenciar acesso ao portal** e **Copiar CNPJ**. Uma ação que o seu papel não
@@ -121,10 +121,36 @@ de alterações de conformidade**) lista data, usuário, ação e motivo: criaç
 de conformidade, convite, remoção, exclusão.
 
 <Aside type="caution">
-  Um cliente **Suspenso** não recebe calibrações novas: o formulário **Nova calibração** avisa
-  (**Cliente suspenso. Reative a qualificação em Conformidade antes de criar novas ordens de
-  serviço.**) e não deixa criar. Os outros estados não bloqueiam o formulário.
+  Um cliente **Suspenso** não recebe calibrações novas: o formulário **Nova
+  calibração** avisa (**Cliente suspenso. Reative a qualificação em Conformidade
+  antes de criar novas ordens de serviço.**) e não deixa criar. Os outros
+  estados não bloqueiam o formulário.
 </Aside>
+
+## Contatos
+
+Na página do cliente, **Contatos** lista as pessoas com quem o laboratório fala: nome, e-mail,
+telefone, cargo e qual é o **contato principal** (só um por cliente). Os contatos ficam na nuvem; o
+aplicativo desktop não os mostra.
+
+Cada contato tem o seu **consentimento para comunicações comerciais**, separado dos e-mails de
+serviço (ordem recebida, certificado pronto, vencimento), que não dependem dele. **Consentimento**
+registra a decisão (**Aceitou**, **Retirou** ou **Recusou**), a base (consentimento, cliente atual,
+interesse legítimo ou, no Canadá, consentimento implícito por compra ou consulta recente), a origem
+(formulário, portal, e-mail, telefone, pessoalmente, link de descadastro, importação) e um detalhe.
+Cada registro fica no histórico, com quem registrou e quando.
+
+O selo ao lado do nome diz se o contato **aceita comunicações comerciais** pela regra do país do
+laboratório: onde a lei pede consentimento (Brasil, Polônia, Canadá...), sem um registro de
+**Aceitou** a resposta é não; onde basta não se opor (França para empresas, Estados Unidos), a
+resposta é sim até a pessoa retirar. No Canadá o consentimento implícito vence depois de 2 anos de
+uma compra ou 6 meses de uma consulta.
+
+Um contato sem histórico de consentimento pode ser removido. Um contato com histórico é anonimizado
+por um pedido de eliminação (veja [Privacidade](../laboratorio/privacidade.mdx#pedidos-de-titulares)),
+para que a prova do consentimento continue. **Retenção legal**, no alto da seção, impede a eliminação
+dos dados do cliente enquanto estiver ativa (veja
+[Retenção de registros](../laboratorio/retencao.mdx#retencoes-legais)).
 
 ## Usuários do portal
 
@@ -153,11 +179,11 @@ Abra **Grupos de clientes** pela lista de clientes (ou pela visão **Grupos** do
 **Novo grupo** pede o **Nome do grupo** e, opcionalmente, o **E-mail do gestor**, que recebe o
 convite para o portal do grupo. Cada grupo tem três abas:
 
-| Aba | O que faz |
-| :-- | :-- |
-| **Visão geral** | O **Programa metrológico do grupo**: **Unidades**, **Instrumentos ativos**, **Vencidos** e **A vencer em 30 dias**, e a **Situação por unidade** (instrumentos, vencidos e a vencer de cada uma). |
-| **Unidades** | Os clientes que compõem a rede. **Vincular unidade** busca um cliente do laboratório pelo nome, CNPJ ou e-mail. Um cliente só pertence a um grupo por vez. **Desvincular unidade** tira o cliente do grupo (ele e seus instrumentos não são excluídos) e some da visão consolidada. |
-| **Gestor** | O acesso consolidado do grupo: **Convidar gestor**, **Gestores ativos**, os convites enviados com **Reenviar convite** e **Cancelar convite**, e **Remover**. |
+| Aba             | O que faz                                                                                                                                                                                                                                                                           |
+| :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Visão geral** | O **Programa metrológico do grupo**: **Unidades**, **Instrumentos ativos**, **Vencidos** e **A vencer em 30 dias**, e a **Situação por unidade** (instrumentos, vencidos e a vencer de cada uma).                                                                                   |
+| **Unidades**    | Os clientes que compõem a rede. **Vincular unidade** busca um cliente do laboratório pelo nome, CNPJ ou e-mail. Um cliente só pertence a um grupo por vez. **Desvincular unidade** tira o cliente do grupo (ele e seus instrumentos não são excluídos) e some da visão consolidada. |
+| **Gestor**      | O acesso consolidado do grupo: **Convidar gestor**, **Gestores ativos**, os convites enviados com **Reenviar convite** e **Cancelar convite**, e **Remover**.                                                                                                                       |
 
 Também se vincula um cliente a um grupo no formulário **Editar dados** do cliente (campo **Grupo**;
 **Sem grupo** desfaz o vínculo).

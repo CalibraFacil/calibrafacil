@@ -175,6 +175,7 @@ A API serve suas tarefas agendadas em `/api/cron/<tarefa>`, protegidas por
 | `audit-chain-verify`         | `45 4 * * *`   | Verifica as cadeias de hash das trilhas de auditoria                                             |
 | `auth-maintenance`           | `30 4 * * 1`   | Manutenção da autenticação                                                                       |
 | `records-purge`              | `0 5 * * 0`    | Expurgo de laboratórios excluídos (desligado por padrão)                                         |
+| `retention-sweep`            | `30 5 * * 0`   | Retenção por tipo de registro: relatório e, nos tipos ligados, anonimiza ou apaga                |
 | `certificate-drift`          | `0 6 * * *`    | Aponta PDFs cujo conteúdo difere do que foi emitido                                              |
 | `scheduled-emails`           | `0 * * * *`    | Lembretes de vencimento e resumo do portal, na hora local de cada laboratório                    |
 
@@ -192,6 +193,10 @@ saem em uma versão futura.
 `records-purge` só apaga com `RECORDS_PURGE_ENABLED=true` e `RECORDS_PURGE_MODE=execute`; leia
 antes o
 [runbook de retenção](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md).
+
+`retention-sweep` enfileira uma tarefa que conta, em cada laboratório, o que passou do prazo de guarda
+de cada tipo de registro e, só nos tipos que o laboratório ligou, anonimiza ou apaga o que não está
+sob retenção legal (veja [Retenção de registros](../laboratorio/retencao.mdx)).
 
 ## Imagens Docker avulsas
 

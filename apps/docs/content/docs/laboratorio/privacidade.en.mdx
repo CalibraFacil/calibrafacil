@@ -1,0 +1,108 @@
+---
+title: "Privacy"
+description: "The person in charge of privacy, the notice customers read in the portal, the processing agreement templates with the installation's sub-processors, and requests to access, port or erase personal data."
+---
+
+The laboratory is the controller of its customers' personal data: the contacts, the portal users
+and the names that appear in records. **Settings → Privacy** gathers what the country's law asks
+for that data, and **Settings → Data-subject requests** records each request a person makes about
+their own data.
+
+**Who uses it.** The laboratory administrator and whoever answers for privacy. Viewing needs the
+permission to read settings; changing, recording requests and completing them needs the one to
+edit.
+
+Nothing on these screens is legal advice. The defaults come from per-country research and the
+documents are templates: have a lawyer review them before you use them.
+
+## Country rules
+
+The top of the page shows what applies in the laboratory's country: the **data protection
+authority**, the rule for **marketing messages** (only with consent, consent or existing customers
+with a way to opt out, or allowed until the person objects) and the **time to answer a data
+subject** (15 days in Brazil, 20 in Mexico, 30 in the European Union, the United Kingdom and Canada,
+45 in the United States). Each request's due date is counted from that number.
+
+![The Privacy page of a laboratory in Quebec: the country rules, the published person in charge, the privacy notice, the installation's sub-processors and the templates in Portuguese, English and Canadian French](./privacidade-pagina.en.webp)
+
+## Person in charge of privacy
+
+Name, title, email and phone of the person who answers data subjects. They appear in the customer
+portal (on the **Privacy** page, linked from sign-in and the account menu), in the privacy documents
+and in data exports.
+
+- In **Brazil** the law asks for a data protection officer (encarregado), and in **Mexico** and
+  **Canada** for a person in charge: the page asks for at least a name or title and an email or
+  phone.
+- In **Quebec** the title and contact must be published: the page says so, and the portal shows the
+  block to any visitor, before sign-in.
+- Elsewhere the block is optional and, when filled in, appears the same way.
+
+## Privacy notice
+
+The text customers read in the portal about how the laboratory handles personal data. **Fill in
+from the template** writes a notice in the chosen language with the laboratory's name, address and
+contact, the authority and the country's law. In **Mexico** the privacy notice (aviso de
+privacidad) is mandatory, and the template lists the necessary purposes, the voluntary one
+(marketing messages) and the rights of access, rectification, cancellation and objection. The
+template is a starting point: edit it and have a lawyer review it before you save. The date of the
+last change appears in the portal.
+
+## Processing agreement and sub-processors
+
+The list shows the services that process personal data in this installation, read from the
+server's configuration and the laboratory's active integrations:
+
+- **file storage** (Cloudflare R2, Amazon S3 or a self-hosted S3 store);
+- **sending email** (the configured SMTP server, with the provider recognised from its address, or
+  Resend);
+- **PDF generation** (Gotenberg);
+- the active **ERP integrations** (Conta Azul, Omie or HTTP).
+
+A service at an internal network address shows as **Self-hosted**: no third party receives the
+data. The provider hosting the server and the database is not visible in the configuration; the
+documents ask you to add it.
+
+The buttons download the **data processing agreement** (the parties, the subject matter, the types
+of data, the data subjects, the processor's obligations, the sub-processors and the laboratory's
+retention periods, with room for signatures) and the **sub-processor list**, in Portuguese, English
+and the laboratory's language. Both are HTML to open in the browser and print to PDF, marked as a
+template. Each generation is recorded in the audit trail.
+
+When the laboratory runs its own installation, it is both controller and processor: the agreement
+is for its hosting provider and each sub-processor on the list.
+
+## Data-subject requests
+
+A customer contact or a portal user may ask for **access** to their data, **portability** (a copy
+to take away) or **erasure**. Record the request when it arrives: in **Settings → Data-subject
+requests → New request**, choose the type, find the data subject by name or email and say how the
+request came in. The country's response time starts then, and the list marks **Overdue** once it
+passes.
+
+The open request shows what happens to each record:
+
+- **Will be anonymized or removed**: the contact's details (name, email, phone, job title and the
+  consent) and the copy of the contact on service orders; for a portal user, this laboratory's
+  portal access and invitations and, if no other laboratory uses the account, the account itself.
+- **Will be kept**, with the reason: issued certificates and issued billing documents (they have a
+  legal period and are never altered), service orders (part of the technical record), consent
+  records and the audit trail (never altered; the consent loses its free-text detail).
+
+![An erasure request for a contact: what will be anonymized, what will be kept and why, and the request's actions](./pedido-eliminacao.en.webp)
+
+**Export JSON** and **Export HTML** download the data subject's data in this laboratory, readable by
+machines and by people, with the list of what is kept. Send the export to the data subject before
+you complete an access or portability request.
+
+**Anonymize and complete** carries out the erasure and cannot be undone. **Refuse** asks for a
+reason, which stays on the request. If a **legal hold** covers the data subject or their customer,
+the request shows the reason and erasure is blocked until the hold is released (see
+[Record retention](./retencao.mdx#legal-holds)). Every step (recording, export, completion,
+refusal) is recorded in the audit trail, without the data subject's personal data.
+
+## Contacts and marketing messages
+
+Each customer's contacts and each one's consent to marketing messages live on the customer page
+(see [Customers](../cadastros/clientes.mdx#contacts)). Service email (order received,
+certificate ready, due date) does not depend on that consent.

@@ -176,6 +176,7 @@ them:
 | `audit-chain-verify`         | `45 4 * * *`   | Verifies the audit trails' hash chains                                                            |
 | `auth-maintenance`           | `30 4 * * 1`   | Authentication housekeeping                                                                       |
 | `records-purge`              | `0 5 * * 0`    | Purges deleted labs (off by default)                                                              |
+| `retention-sweep`            | `30 5 * * 0`   | Retention per record class: report and, for enabled classes, anonymise or delete                  |
 | `certificate-drift`          | `0 6 * * *`    | Flags PDFs whose bytes differ from what was issued                                                |
 | `scheduled-emails`           | `0 * * * *`    | Due reminders and the portal digest, at each lab's local hour                                     |
 
@@ -194,6 +195,10 @@ release.
 read the
 [retention runbook](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
 first.
+
+`retention-sweep` queues a job that counts, in each laboratory, what is past the retention period of
+each record class and, only for the classes the laboratory switched on, anonymises or deletes what
+no legal hold covers (see [Record retention](../laboratorio/retencao.mdx)).
 
 ## Individual Docker images
 
