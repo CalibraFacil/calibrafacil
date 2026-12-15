@@ -6,7 +6,7 @@
   <cbc:IssueDate>2026-12-14</cbc:IssueDate>
   <cbc:DueDate>2027-01-13</cbc:DueDate>
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
-  <cbc:Note>VAT not applicable: services supplied to a business established outside the EU</cbc:Note>
+  <cbc:Note>Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU</cbc:Note>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
   <cbc:BuyerReference>PO 2026-118</cbc:BuyerReference>
   <cac:AccountingSupplierParty>
@@ -85,7 +85,7 @@
         <cbc:ID>O</cbc:ID>
         <cbc:Percent>0</cbc:Percent>
         <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>
-        <cbc:TaxExemptionReason>VAT not applicable: services supplied to a business established outside the EU</cbc:TaxExemptionReason>
+        <cbc:TaxExemptionReason>Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU</cbc:TaxExemptionReason>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>
