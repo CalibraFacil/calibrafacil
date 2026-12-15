@@ -6136,8 +6136,8 @@ msgid "Autoliquidação pelo cliente (outro país da UE)"
 msgstr "Autoliquidation (autre pays de l’UE)"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
-msgid "Automático pelo país e pelo número de IVA"
-msgstr "Automatique selon le pays et le numéro de TVA"
+msgid "Automático"
+msgstr "Automatique"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -15033,7 +15033,6 @@ msgstr "Cette visite n’a aucun étalonnage lié."
 msgid "estado"
 msgstr "État"
 
-#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "État"
@@ -15058,6 +15057,7 @@ msgstr "État dans le nuage"
 msgid "Estado operacional do padrão no laboratório."
 msgstr "État opérationnel de l’étalon au laboratoire."
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Estado ou província"
 msgstr "Province ou État"

@@ -4,11 +4,7 @@ import { TriangleAlertIcon } from 'lucide-react'
 import { IDENTIFIER_SCHEMES } from '@calibra-facil/shared/country'
 import { taxCodeId } from '@calibra-facil/shared/tax'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
-import {
-  DetailsItem,
-  DetailsList,
-  DetailsSection,
-} from '@calibra-facil/ui/details-list'
+import { DetailsItem, DetailsSection } from '@calibra-facil/ui/details-list'
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import {
   Select,
@@ -157,43 +153,37 @@ export function FrozenTaxDetails({
   const seller = document.sellerSnapshot
   const buyer = document.buyerSnapshot
   if (!seller && !buyer && document.legalMentions.length === 0) return null
+  const rows = [
+    ...(seller?.identifiers ?? []).map((identifier) => ({
+      key: `seller-${identifier.scheme}-${identifier.value}`,
+      label: t`Laboratório · ${identifierLabel(identifier.scheme)}`,
+      value: identifier.display,
+    })),
+    ...(seller?.taxRegistrations ?? []).map((registration) => ({
+      key: `registration-${registration.taxType}-${registration.subdivision ?? ''}`,
+      label: t`Laboratório · registro ${registration.taxType}`,
+      value: registration.registrationNumber,
+    })),
+    ...(buyer?.identifiers ?? []).map((identifier) => ({
+      key: `buyer-${identifier.scheme}-${identifier.value}`,
+      label: t`Cliente · ${identifierLabel(identifier.scheme)}`,
+      value: identifier.display,
+    })),
+  ]
   return (
     <DetailsSection title={t`Dados fiscais na emissão`}>
-      <DetailsList>
-        {seller
-          ? seller.identifiers.map((identifier) => (
-              <DetailsItem
-                key={`seller-${identifier.scheme}-${identifier.value}`}
-                label={t`Laboratório · ${identifierLabel(identifier.scheme)}`}
-                className="font-mono"
-              >
-                {identifier.display}
-              </DetailsItem>
-            ))
-          : null}
-        {seller
-          ? seller.taxRegistrations.map((registration) => (
-              <DetailsItem
-                key={`registration-${registration.taxType}-${registration.subdivision ?? ''}`}
-                label={t`Laboratório · registro ${registration.taxType}`}
-                className="font-mono"
-              >
-                {registration.registrationNumber}
-              </DetailsItem>
-            ))
-          : null}
-        {buyer
-          ? buyer.identifiers.map((identifier) => (
-              <DetailsItem
-                key={`buyer-${identifier.scheme}-${identifier.value}`}
-                label={t`Cliente · ${identifierLabel(identifier.scheme)}`}
-                className="font-mono"
-              >
-                {identifier.display}
-              </DetailsItem>
-            ))
-          : null}
-      </DetailsList>
+      {rows.length > 0 ? (
+        <Panel className="flex flex-col divide-y p-0">
+          {rows.map((row) => (
+            <div key={row.key} className="flex flex-col gap-0.5 px-3.5 py-2.5">
+              <span className="text-pretty text-muted-foreground text-xs">
+                {row.label}
+              </span>
+              <span className="break-all font-mono text-sm">{row.value}</span>
+            </div>
+          ))}
+        </Panel>
+      ) : null}
       {document.legalMentions.length > 0 ? (
         <Panel className="mt-3 flex flex-col gap-1.5 p-3.5 text-pretty text-sm">
           {document.legalMentions.map((mention) => (

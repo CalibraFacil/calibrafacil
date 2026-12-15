@@ -6129,15 +6129,15 @@ msgstr "reverse charge"
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Autoliquidação pelo cliente"
-msgstr "Reverse charge (customer accounts for the tax)"
+msgstr "Reverse charge"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Autoliquidação pelo cliente (outro país da UE)"
 msgstr "Reverse charge (another EU country)"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
-msgid "Automático pelo país e pelo número de IVA"
-msgstr "Automatic, from the country and the VAT number"
+msgid "Automático"
+msgstr "Automatic"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -15033,7 +15033,6 @@ msgstr "This visit has no linked calibrations."
 msgid "estado"
 msgstr "state"
 
-#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "State"
@@ -15058,6 +15057,7 @@ msgstr "Cloud state"
 msgid "Estado operacional do padrão no laboratório."
 msgstr "The standard's operating status in the laboratory."
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Estado ou província"
 msgstr "State or province"

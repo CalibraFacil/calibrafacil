@@ -37,7 +37,7 @@ export function customerTaxTreatmentLabel(
 ): string {
   switch (treatment) {
     case 'auto':
-      return t`Automático pelo país e pelo número de IVA`
+      return t`Automático`
     case 'standard':
       return t`Sempre cobrar o imposto do laboratório`
     case 'reverse_charge':

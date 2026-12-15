@@ -416,16 +416,18 @@ function NewRegistrationForm({
             />
           </Field>
           <Field label={t`Calibração é tributável aqui?`}>
-            <Switch
-              aria-label={t`Calibração é tributável aqui?`}
-              checked={form.appliesToCalibration}
-              onCheckedChange={(checked) =>
-                setForm((current) => ({
-                  ...current,
-                  appliesToCalibration: checked,
-                }))
-              }
-            />
+            <div className="flex min-h-9 items-center">
+              <Switch
+                aria-label={t`Calibração é tributável aqui?`}
+                checked={form.appliesToCalibration}
+                onCheckedChange={(checked) =>
+                  setForm((current) => ({
+                    ...current,
+                    appliesToCalibration: checked,
+                  }))
+                }
+              />
+            </div>
           </Field>
         </SettingsFormRow>
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
