@@ -1,9 +1,8 @@
 import { labelAccreditationMark } from "@calibra-facil/certificate-data";
 import { createRouter } from "../../../server/router";
-import { jobEndpoints } from "@calibra-facil/contracts";
+import { jobEndpoints, toApiErrorJson } from "@calibra-facil/contracts";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
 import { zValidator } from "@hono/zod-validator";
-import { toApiErrorJson } from "../api-error-json";
 import { DomainError, invalid } from "../../../lib/domain-errors";
 import {
   renderLabel,
@@ -163,9 +162,8 @@ async function jobExecutionRefusal(
         code: result.error.code,
         status: result.error.status,
         message: result.error.message,
-        details: result.error.details,
-        legacyBody: {
-          ...result.error.legacyBody,
+        details: {
+          ...result.error.details,
           diagnostics: toApiErrorJson(result.failure.diagnostics),
         },
       });

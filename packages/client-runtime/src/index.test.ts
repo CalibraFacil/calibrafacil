@@ -448,16 +448,13 @@ describe("lab setup runtime adapter", () => {
     expect(fetchCalls[0]?.[1]?.method).toBe("GET");
   });
 
-  it("preserves rejected setup-token status payloads for the claim UI", async () => {
+  it("reads a refused setup-token status as the token state for the claim UI", async () => {
     const fetchMock: typeof fetch = async () =>
-      Response.json(
-        {
-          status: "expired",
-          passkeyPreferred: true,
-          fallbackMethods: ["magic_link", "email_otp"],
-        },
-        { status: 410 },
-      );
+      Response.json({
+        status: "expired",
+        passkeyPreferred: true,
+        fallbackMethods: ["magic_link", "email_otp"],
+      });
     const client = createCloudApiClient({
       baseUrl: "https://api.example.test",
       fetch: fetchMock,
@@ -851,20 +848,17 @@ describe("methods runtime adapter", () => {
     });
   });
 
-  it("returns method diagnostics responses from validation failures", async () => {
+  it("returns a draft that does not compile as an ok:false builder response", async () => {
     const client = createCloudApiClient({
       baseUrl: "https://api.example.test",
       fetch: async () =>
-        Response.json(
-          {
-            ok: false,
-            diagnostics: [{ message: "Fórmula inválida" }],
-            fingerprint: null,
-            normalizedFormulas: [],
-            compiledMethod: null,
-          },
-          { status: 422 },
-        ),
+        Response.json({
+          ok: false,
+          diagnostics: [{ message: "Fórmula inválida" }],
+          fingerprint: null,
+          normalizedFormulas: [],
+          compiledMethod: null,
+        }),
     });
 
     await expect(
@@ -880,7 +874,11 @@ describe("methods runtime adapter", () => {
       baseUrl: "https://api.example.test",
       fetch: async () =>
         Response.json(
-          { diagnostics: [{ message: "Amostra inválida" }] },
+          {
+            error: "Amostra inválida",
+            code: "method_compile_failed",
+            details: { diagnostics: [{ message: "Amostra inválida" }] },
+          },
           { status: 422 },
         ),
     });
@@ -895,7 +893,9 @@ describe("methods runtime adapter", () => {
       }),
     ).rejects.toMatchObject({
       status: 422,
-      payload: { diagnostics: [{ message: "Amostra inválida" }] },
+      code: "method_compile_failed",
+      message: "Amostra inválida",
+      payload: { details: { diagnostics: [{ message: "Amostra inválida" }] } },
     });
     await expect(
       client.methods.requestApproval({
@@ -904,7 +904,9 @@ describe("methods runtime adapter", () => {
       }),
     ).rejects.toMatchObject({
       status: 422,
-      payload: { diagnostics: [{ message: "Amostra inválida" }] },
+      code: "method_compile_failed",
+      message: "Amostra inválida",
+      payload: { details: { diagnostics: [{ message: "Amostra inválida" }] } },
     });
   });
 });
@@ -2045,7 +2047,7 @@ describe("integrations runtime adapter", () => {
         return Response.json(
           {
             error: "O Conta Azul recusou este Client ID e Client Secret.",
-            check: "rejected",
+            code: "conta_azul_app_rejected",
           },
           { status: 422 },
         );

@@ -669,11 +669,11 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("DIMENSIONAL_ERROR");
-    expect(Array.isArray(body.diagnostics)).toBe(true);
-    expect(body.diagnostics.length).toBeGreaterThan(0);
-    expect(body.diagnostics[0].formulaId).toBe("erro");
-    expect(typeof body.diagnostics[0].message).toBe("string");
-    expect(body.diagnostics[0].message).toContain("M·L^2·T^-3·I^-1");
+    expect(Array.isArray(body.details.diagnostics)).toBe(true);
+    expect(body.details.diagnostics.length).toBeGreaterThan(0);
+    expect(body.details.diagnostics[0].formulaId).toBe("erro");
+    expect(typeof body.details.diagnostics[0].message).toBe("string");
+    expect(body.details.diagnostics[0].message).toContain("M·L^2·T^-3·I^-1");
 
     const rows = await db
       .select()
@@ -764,7 +764,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       }),
     });
 
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.ok).toBe(false);
     const dimensional = body.diagnostics.filter(
@@ -801,7 +801,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("DIMENSIONAL_ERROR");
-    expect(body.diagnostics[0].formulaId).toBe("erro");
+    expect(body.details.diagnostics[0].formulaId).toBe("erro");
 
     const [row] = await db
       .select({
@@ -842,7 +842,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("DIMENSIONAL_ERROR");
-    expect(body.diagnostics[0].formulaId).toBe("erro");
+    expect(body.details.diagnostics[0].formulaId).toBe("erro");
 
     const [row] = await db
       .select({ status: calibrationMethod.status })
@@ -886,7 +886,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("DIMENSIONAL_ERROR");
-    expect(body.diagnostics[0].formulaId).toBe("erro");
+    expect(body.details.diagnostics[0].formulaId).toBe("erro");
 
     const [row] = await db
       .select({ status: calibrationMethod.status })
@@ -930,8 +930,8 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("DIMENSIONAL_ERROR");
-    expect(body.diagnostics[0].formulaId).toBe("erro");
-    expect(body.diagnostics[0].message).toContain("M·L^2·T^-3·I^-1");
+    expect(body.details.diagnostics[0].formulaId).toBe("erro");
+    expect(body.details.diagnostics[0].message).toContain("M·L^2·T^-3·I^-1");
 
     const [row] = await db
       .select({

@@ -113,6 +113,7 @@ describe("cron dispatch: the gate", () => {
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({
       error: "Unknown cron job: bogus",
+      code: "not_found",
     });
   });
 
@@ -126,6 +127,7 @@ describe("cron dispatch: the gate", () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({
       error: "CRON_SECRET não configurado",
+      code: "internal_error",
     });
     expect(await surviving()).toEqual(before);
     expect(await db.select().from(cronRun)).toEqual([]);
@@ -147,7 +149,10 @@ describe("cron dispatch: the gate", () => {
       );
       expect(response.status).toBe(401);
       // oxlint-disable-next-line eslint/no-await-in-loop
-      await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+      await expect(response.json()).resolves.toEqual({
+        error: "Unauthorized",
+        code: "unauthenticated",
+      });
     }
 
     expect(await surviving()).toEqual(before);

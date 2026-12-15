@@ -2,7 +2,6 @@ import type {
   ApiErrorBody,
   ApiErrorCode,
   ApiErrorDetails,
-  ApiErrorJsonValue,
   ApiErrorStatus,
 } from "@calibra-facil/contracts";
 import type { Context } from "hono";
@@ -21,19 +20,14 @@ export type DomainErrorInit = {
   status: DomainErrorStatus;
   message: string;
   details?: ApiErrorDetails;
-  legacyBody?: { [key: string]: ApiErrorJsonValue };
 };
 
-export type DomainErrorOptions = Pick<
-  DomainErrorInit,
-  "details" | "legacyBody"
->;
+export type DomainErrorOptions = Pick<DomainErrorInit, "details">;
 
 export class DomainError extends Error {
   readonly code: ApiErrorCode;
   readonly status: DomainErrorStatus;
   readonly details: ApiErrorDetails | undefined;
-  readonly legacyBody: { [key: string]: ApiErrorJsonValue } | undefined;
 
   constructor(init: DomainErrorInit) {
     super(init.message);
@@ -41,7 +35,6 @@ export class DomainError extends Error {
     this.code = init.code;
     this.status = init.status;
     this.details = init.details;
-    this.legacyBody = init.legacyBody;
   }
 }
 
@@ -175,11 +168,8 @@ export function tooManyRequests(
   return new DomainError({ code, status: 429, message, ...options });
 }
 
-export function domainErrorBody(
-  error: DomainError,
-): ApiErrorBody & { [key: string]: ApiErrorJsonValue | undefined } {
+export function domainErrorBody(error: DomainError): ApiErrorBody {
   return {
-    ...error.legacyBody,
     error: error.message,
     code: error.code,
     ...(error.details ? { details: error.details } : {}),

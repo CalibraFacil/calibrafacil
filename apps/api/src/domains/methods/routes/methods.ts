@@ -331,7 +331,7 @@ function assertDimensionallyCoherent(shape: {
   if (diagnostics.length === 0) return;
   const payload = dimensionalErrorPayload(diagnostics);
   throw unprocessable(payload.code, payload.error, {
-    legacyBody: { diagnostics: payload.diagnostics },
+    details: { diagnostics: payload.diagnostics },
   });
 }
 
@@ -340,7 +340,7 @@ function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
     "method_compile_failed",
     diagnosticsMessage(diagnostics),
     {
-      legacyBody: { diagnostics },
+      details: { diagnostics },
     },
   );
 }
@@ -539,40 +539,33 @@ mount(methodsRouter, PREFIX, methodEndpoints.compileDraft, async (c) => {
   const body = toRecord(await c.req.json().catch(() => ({})));
   const draftResult = tryCoerceMethodDraft(body.draft ?? body.method ?? body);
   if (!draftResult.ok) {
-    return c.json(
-      {
-        ok: false,
-        diagnostics: draftResult.diagnostics,
-        fingerprint: null,
-        normalizedFormulas: [],
-        compiledMethod: null,
-      },
-      422,
-    );
+    return {
+      ok: false,
+      diagnostics: draftResult.diagnostics,
+      fingerprint: null,
+      normalizedFormulas: [],
+      compiledMethod: null,
+    };
   }
   const result = compileDraftWithEngine(draftResult.draft);
 
-  const response = augmentCompileResponseWithDimensions(
+  return augmentCompileResponseWithDimensions(
     methodCompileResponse(result),
     draftResult.draft,
   );
-  return response.ok ? response : c.json(response, 422);
 });
 
 mount(methodsRouter, PREFIX, methodEndpoints.previewDraft, async (c) => {
   const body = toRecord(await c.req.json().catch(() => ({})));
   const draftResult = tryCoerceMethodDraft(body.draft ?? body.method ?? body);
   if (!draftResult.ok) {
-    return c.json(
-      {
-        ok: false,
-        diagnostics: draftResult.diagnostics,
-        fingerprint: null,
-        normalizedFormulas: [],
-        compiledMethod: null,
-      },
-      422,
-    );
+    return {
+      ok: false,
+      diagnostics: draftResult.diagnostics,
+      fingerprint: null,
+      normalizedFormulas: [],
+      compiledMethod: null,
+    };
   }
   const result = compileDraftWithEngine(draftResult.draft, {
     previewScenarios: [
@@ -589,12 +582,9 @@ mount(methodsRouter, PREFIX, methodEndpoints.previewDraft, async (c) => {
   });
 
   if (!result.ok) {
-    return c.json(
-      augmentCompileResponseWithDimensions(
-        methodCompileResponse(result),
-        draftResult.draft,
-      ),
-      422,
+    return augmentCompileResponseWithDimensions(
+      methodCompileResponse(result),
+      draftResult.draft,
     );
   }
 
@@ -874,7 +864,7 @@ mount(
       throw invalid(
         "template_acknowledgements_missing",
         "Reconhecimentos pendentes para itens [VERIFICAR] de ação do modelo",
-        { legacyBody: { missing: missingRefs } },
+        { details: { missing: missingRefs } },
       );
     }
 
@@ -1775,7 +1765,7 @@ mount(
           throw invalid(
             "method_draft_exists",
             "Ja existe um rascunho para este método. Edite o rascunho existente ou exclua-o antes de criar uma nova versão.",
-            { legacyBody: { existingDraftId: existingDraft.id } },
+            { details: { existingDraftId: existingDraft.id } },
           );
         }
 

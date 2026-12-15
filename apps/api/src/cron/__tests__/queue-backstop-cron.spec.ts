@@ -93,7 +93,10 @@ describe("queue-backstop cron (REQ-REL-PDF-001)", () => {
     );
 
     expect(response.status).toBe(401);
-    await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+    await expect(response.json()).resolves.toEqual({
+      error: "Unauthorized",
+      code: "unauthenticated",
+    });
     expect(mocks.runStaleJobBackstop).not.toHaveBeenCalled();
   });
 
@@ -105,6 +108,7 @@ describe("queue-backstop cron (REQ-REL-PDF-001)", () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({
       error: "CRON_SECRET não configurado",
+      code: "internal_error",
     });
     expect(mocks.runStaleJobBackstop).not.toHaveBeenCalled();
   });

@@ -509,22 +509,12 @@ describe("VerificationPage", () => {
   it("renders a clear not-found state for an unknown token", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse(
-        { valid: false, error: "Certificado nao encontrado" },
+        { error: "Certificado nao encontrado", code: "certificate_not_found" },
         {
           status: 404,
         },
       ),
     );
-
-    renderPage();
-
-    expect(
-      await screen.findByRole("heading", { name: "Certificado inválido" }),
-    ).toBeTruthy();
-  });
-
-  it("calls the certificate invalid for an explicit valid: false", async () => {
-    vi.mocked(fetch).mockResolvedValue(jsonResponse({ valid: false }));
 
     renderPage();
 

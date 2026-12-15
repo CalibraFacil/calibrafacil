@@ -62,9 +62,13 @@ export const API_ERROR_CODES = [
   "customer_not_in_group",
   "cnpj_invalid",
   "cnpj_not_found",
+  "cnpj_lookup_unavailable",
   "portal_invitation_failed",
   "portal_invitation_not_found",
   "portal_invitation_not_pending",
+  "portal_invitation_already_pending",
+  "portal_user_already_member",
+  "portal_service_user_not_configured",
   "portal_member_not_found",
   "portal_member_not_removable",
   "asset_not_found",
@@ -341,6 +345,7 @@ export const API_ERROR_CODES = [
   "email_domain_not_verified",
   "email_domain_provider_failed",
   "email_domain_server_config",
+  "email_domain_in_use",
   "sso_provider_not_found",
   "sso_provider_reload_failed",
   "sso_domain_not_verified",
@@ -429,6 +434,11 @@ export const API_ERROR_CODES = [
   "nfse_ibscbs_on_top_not_accepted",
   "nfse_ibscbs_classification_invalid",
   "nfse_simples_activity_mismatch",
+  "internal_error",
+  "sync_conflict_reason_required",
+  "auth_route_not_found",
+  "RATE_LIMITED",
+  "CROSS_SITE_REQUEST_BLOCKED",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
@@ -456,3 +466,13 @@ export type ApiErrorBody = {
   code: ApiErrorCode;
   details?: ApiErrorDetails;
 };
+
+export const API_ERROR_BODY_KEYS = [
+  "error",
+  "code",
+  "details",
+] as const satisfies readonly (keyof ApiErrorBody)[];
+
+export function toApiErrorJson(value: unknown): ApiErrorJsonValue {
+  return JSON.parse(JSON.stringify(value ?? null));
+}

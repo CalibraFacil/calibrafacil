@@ -37,6 +37,14 @@ function tokenStatusHttpCode(status: string) {
   return 400;
 }
 
+function setupTokenRefused(status: string) {
+  return new DomainError({
+    code: "lab_setup_token_invalid",
+    status: tokenStatusHttpCode(status),
+    message: "Link de configuração inválido ou expirado",
+  });
+}
+
 function setupDeliveryFailed(message: string) {
   return new DomainError({
     code: "lab_setup_delivery_failed",
@@ -101,14 +109,11 @@ mount(
     const validation = await validateLabAccountSetupToken(rawToken);
 
     if (!validation.ok) {
-      return c.json(
-        {
-          status: validation.status,
-          passkeyPreferred: true,
-          fallbackMethods: ["magic_link", "email_otp"],
-        },
-        tokenStatusHttpCode(validation.status),
-      );
+      return {
+        status: validation.status,
+        passkeyPreferred: true as const,
+        fallbackMethods: [...CLAIM_FALLBACK_METHODS],
+      };
     }
 
     return {
@@ -138,10 +143,7 @@ mount(
         action: "lab_account.magic_link_request_failed",
         details: { reason: validation.status },
       });
-      return c.json(
-        { magicLinkRequested: true },
-        tokenStatusHttpCode(validation.status),
-      );
+      throw setupTokenRefused(validation.status);
     }
 
     const appUrl = resolveTrustedAppUrl();
@@ -192,10 +194,7 @@ mount(
         action: "lab_account.otp_request_failed",
         details: { reason: validation.status },
       });
-      return c.json(
-        { otpRequested: true },
-        tokenStatusHttpCode(validation.status),
-      );
+      throw setupTokenRefused(validation.status);
     }
 
     const auth = createLabAuth();
@@ -239,11 +238,7 @@ mount(
         action: "lab_account.claim_failed",
         details: { reason: validation.status },
       });
-      throw new DomainError({
-        code: "lab_setup_token_invalid",
-        status: tokenStatusHttpCode(validation.status),
-        message: "Link de configuração inválido ou expirado",
-      });
+      throw setupTokenRefused(validation.status);
     }
 
     const auth = createLabAuth();

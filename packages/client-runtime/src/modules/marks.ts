@@ -11,9 +11,9 @@ import {
   type EndpointClient,
   type EndpointTransport,
 } from "../transport/endpoint-client";
-import { CalibraApiError, networkSafeFetch } from "../transport/errors";
+import { networkSafeFetch } from "../transport/errors";
 import { appendNamedBlob } from "../transport/form-data";
-import { createValidatedReader, readApiError } from "../transport/response";
+import { createValidatedReader, apiError } from "../transport/response";
 
 type MarkAccountabilityExport = { blob: Blob; fileName: string };
 
@@ -78,13 +78,9 @@ export function createMarksApi(
         headers: createCloudHeaders(options.activeUnitProvider),
       });
       if (!response.ok) {
-        throw new CalibraApiError(
-          await readApiError(
-            response,
-            markEndpoints.exportAccountability.failure,
-          ),
-          response.status,
-          null,
+        throw await apiError(
+          response,
+          markEndpoints.exportAccountability.failure,
         );
       }
       const disposition = response.headers.get("content-disposition") ?? "";

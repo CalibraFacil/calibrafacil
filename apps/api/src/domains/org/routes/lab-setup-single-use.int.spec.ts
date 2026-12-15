@@ -122,7 +122,7 @@ describe("account setup links are single-use for passkey creation", () => {
     const page = await labSetupRouter.request(`/${first.token}`, {
       headers: JSON_HEADERS,
     });
-    expect(page.status).toBe(410);
+    expect(page.status).toBe(200);
     expect((await page.json()).status).toBe("superseded");
   });
 

@@ -1,7 +1,7 @@
 import { readAuthConfig } from "@calibra-facil/config";
 import { db } from "@calibra-facil/db";
 import { user } from "@calibra-facil/db/schema";
-import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
+import { DomainError } from "../../lib/domain-errors";
 
 export async function ensurePortalServiceUser(): Promise<{
   id: string;
@@ -25,11 +25,11 @@ export async function ensurePortalServiceUser(): Promise<{
 function getPortalServiceUserId(): string {
   const userId = readAuthConfig().portalServiceUserId;
   if (!userId) {
-    throw new PortalServiceAccountError(
-      "PORTAL_SERVICE_USER_ID nao configurado",
-      500,
-      "PORTAL_SERVICE_USER_NOT_CONFIGURED",
-    );
+    throw new DomainError({
+      code: "portal_service_user_not_configured",
+      status: 500,
+      message: "PORTAL_SERVICE_USER_ID nao configurado",
+    });
   }
   return userId;
 }

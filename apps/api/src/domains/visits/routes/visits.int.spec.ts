@@ -625,7 +625,7 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({
       code: "job_status_conflict",
-      currentStatus: "IN_PROGRESS",
+      details: { currentStatus: "IN_PROGRESS" },
     });
     const [job] = await db
       .select({ status: calibrationJob.status })
@@ -639,7 +639,7 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
     expect(auditRows).toHaveLength(0);
   });
 
-  it("REQ-DE-3: the lost visit-job removal keeps its 409 + pt-BR error text and legacy code/currentStatus, gaining details", async () => {
+  it("REQ-DE-3: the lost visit-job removal keeps its 409 + pt-BR error text, the current status only in details", async () => {
     const fx = await seedVisitJobFixture({
       orgId: "org-vjc-de3",
       userId: "user-vjc-de3",
@@ -668,7 +668,6 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
       error:
         "O status do job mudou durante a operacao. Recarregue e tente novamente.",
       code: "job_status_conflict",
-      currentStatus: "IN_PROGRESS",
       details: { currentStatus: "IN_PROGRESS" },
     });
     const [job] = await db

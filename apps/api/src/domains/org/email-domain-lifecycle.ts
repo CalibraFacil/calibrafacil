@@ -10,8 +10,9 @@ import {
   deleteResendDomain,
   type ResendFailureClass,
 } from "@calibra-facil/email-sender";
+import type { ApiErrorCode } from "@calibra-facil/contracts";
 import { eq } from "drizzle-orm";
-import { HTTPException } from "hono/http-exception";
+import { DomainError } from "../../lib/domain-errors";
 import {
   buildFromAddress,
   otherOrganizationHoldsHostname,
@@ -21,28 +22,30 @@ import { log } from "../../lib/logger";
 type Actor = { organizationId: string; userId: string; memberId: string };
 
 function emailDomainError(
+  code: ApiErrorCode,
   message: string,
   status: 400 | 409 | 500 | 502,
 ): never {
-  throw new HTTPException(status, {
-    res: Response.json({ error: message }, { status }),
-  });
+  throw new DomainError({ code, status, message });
 }
 
 function emailProviderError(failureClass: ResendFailureClass): never {
   if (failureClass === "invalid_key") {
     return emailDomainError(
+      "email_domain_provider_failed",
       "O serviço de envio precisa de uma atualização de acesso. Avise quem administra o servidor.",
       502,
     );
   }
   if (failureClass === "sender_config") {
     return emailDomainError(
+      "email_domain_provider_failed",
       "Não foi possível configurar este domínio. Confira o nome; se ele já estiver cadastrado em outro serviço de envio, avise quem administra o servidor.",
       400,
     );
   }
   return emailDomainError(
+    "email_domain_provider_failed",
     "Não foi possível concluir a operação no serviço de envio. Aguarde alguns instantes e tente novamente.",
     502,
   );
@@ -52,6 +55,7 @@ function platformKey(): string {
   return (
     readEmailConfig().resendApiKey ||
     emailDomainError(
+      "email_domain_server_config",
       "O serviço de envio ainda não está configurado. Avise quem administra o servidor.",
       500,
     )
@@ -87,6 +91,7 @@ export async function saveManagedEmailDomain(
           existing.hostname !== input.hostname
         ) {
           return emailDomainError(
+            "conflict",
             "Remova a configuração atual antes de configurar outro domínio.",
             409,
           );
@@ -120,6 +125,7 @@ export async function saveManagedEmailDomain(
       }
       if (hostnameHeldElsewhere)
         return emailDomainError(
+          "email_domain_in_use",
           "Este domínio já está em uso por outra organização",
           409,
         );

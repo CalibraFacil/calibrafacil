@@ -236,7 +236,10 @@ describe("materialsRouter — real DB + real RBAC middleware", () => {
 
     expect(res.status).toBe(500);
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ error: "Erro interno do servidor" });
+    expect(JSON.parse(text)).toEqual({
+      error: "Erro interno do servidor",
+      code: "internal_error",
+    });
     expect(text).not.toContain("Failed query");
     expect(text).not.toContain("organization_integration");
     expect(text).not.toContain(org.orgId);

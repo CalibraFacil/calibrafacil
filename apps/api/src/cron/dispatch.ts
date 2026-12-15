@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@calibra-facil/contracts";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { timingSafeEqual } from "node:crypto";
 import {
@@ -85,7 +86,8 @@ function cronAuthFailureResponse() {
   return Response.json(
     {
       error: secretConfigured ? "Unauthorized" : "CRON_SECRET não configurado",
-    },
+      code: secretConfigured ? "unauthenticated" : "internal_error",
+    } satisfies ApiErrorBody,
     { status: secretConfigured ? 401 : 503 },
   );
 }
@@ -240,7 +242,10 @@ export async function GET(request: Request) {
   const job = resolveJob(request);
   if (!isCronJobName(job)) {
     return Response.json(
-      { error: `Unknown cron job: ${job}` },
+      {
+        error: `Unknown cron job: ${job}`,
+        code: "not_found",
+      } satisfies ApiErrorBody,
       { status: 404 },
     );
   }

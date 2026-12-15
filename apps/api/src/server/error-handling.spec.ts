@@ -42,6 +42,7 @@ describe("applyErrorHandling", () => {
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({
       error: "Erro interno do servidor",
+      code: "internal_error",
     });
     expect(deps.report).toHaveBeenCalledTimes(1);
     const [error, context] = vi.mocked(deps.report).mock.calls[0] ?? [];

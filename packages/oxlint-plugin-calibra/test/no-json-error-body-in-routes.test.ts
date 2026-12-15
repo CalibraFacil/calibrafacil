@@ -1,12 +1,10 @@
 import { describe, it } from "vitest";
-import { LEGACY_BASELINE } from "../src/rules/no-json-error-body-in-routes.ts";
 import { expectClean, expectViolation } from "./harness.ts";
-import { ratchetSuite } from "./ratchet.ts";
 
 const RULE = "no-json-error-body-in-routes";
 
 describe("calibra/no-json-error-body-in-routes (real oxlint)", () => {
-  it("REQ-DE-5: reports a hand-built c.json({ error }) in an unlisted route file", async () => {
+  it("REQ-DE-5: reports a hand-built c.json({ error }) in any route file", async () => {
     await expectViolation(RULE, {
       "apps/api/src/domains/example/routes/brand-new.ts":
         'export const h = (c: any) => c.json({ error: "Nao encontrado" }, 404);\n',
@@ -44,15 +42,4 @@ describe("calibra/no-json-error-body-in-routes (real oxlint)", () => {
         'export const h = (c: any) => c.json({ error: "x" }, 400);\n',
     });
   });
-});
-
-ratchetSuite({
-  rule: RULE,
-  baseline: LEGACY_BASELINE,
-  source: (count) =>
-    Array.from(
-      { length: count },
-      (_, i) =>
-        `export const h${i} = (c: any) => c.json({ error: "x" }, 400);\n`,
-    ).join(""),
 });

@@ -1,9 +1,6 @@
 import {
-  createRatchet,
-  staleBaselineVisitor,
   isTestFile,
   normalizedFilename,
-  type Baseline,
   type RuleContext,
   type RuleModule,
   toRecord,
@@ -11,12 +8,6 @@ import {
 } from "../lib/rule-support.ts";
 
 const ROUTES_PATTERN = /(^|\/)apps\/api\/src\/domains\/[^/]+\/routes\//;
-
-export const LEGACY_BASELINE: Baseline = new Map<string, number>([
-  ["apps/api/src/domains/customers/routes/customers.ts", 1],
-  ["apps/api/src/domains/finance/routes/erp.ts", 1],
-  ["apps/api/src/domains/org/routes/sso.ts", 1],
-]);
 
 const MESSAGE =
   'Do not build a domain failure by hand with c.json({ error }, status). Throw a DomainError (notFound/invalid/conflict/... from apps/api/src/lib/domain-errors.ts) with a code from @calibra-facil/contracts so clients get a stable "code". See docs/architecture/api-client-contract.md.';
@@ -63,16 +54,9 @@ const rule: RuleModule = {
     const filename = normalizedFilename(context);
     if (!ROUTES_PATTERN.test(filename) || isTestFile(filename)) return {};
 
-    const ratchet = createRatchet(LEGACY_BASELINE, filename);
     return {
-      "Program:exit": staleBaselineVisitor(
-        context,
-        ratchet,
-        "no-json-error-body-in-routes LEGACY_BASELINE",
-      ),
       CallExpression(node: unknown) {
         if (!isJsonErrorBodyCall(node)) return;
-        if (!ratchet.exceeds()) return;
         context.report({ node, message: MESSAGE });
       },
     };

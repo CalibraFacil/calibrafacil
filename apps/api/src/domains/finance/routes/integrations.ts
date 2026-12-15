@@ -742,7 +742,6 @@ mount(
       throw unprocessable(
         "conta_azul_app_rejected",
         "O Conta Azul recusou este Client ID e Client Secret. Copie os dois de novo do seu aplicativo no Portal do Desenvolvedor.",
-        { legacyBody: { check } },
       );
     }
 
@@ -1912,8 +1911,7 @@ mount(
         preview.warnings[0]?.message ??
           "A integração ainda não está pronta para este alvo",
         {
-          legacyBody: {
-            blocked: true,
+          details: {
             warnings: preview.warnings.map((warning) => ({ ...warning })),
             coverage: { ...preview.coverage },
           },
@@ -1936,7 +1934,7 @@ mount(
       throw conflict(
         "integration_sync_in_progress",
         "Já existe uma sincronização em andamento para este alvo",
-        { legacyBody: { runId: activeRun.id } },
+        { details: { runId: activeRun.id } },
       );
     }
 
@@ -2392,7 +2390,7 @@ mount(
       throw conflict(
         "integration_sync_in_progress",
         "Já existe uma sincronização em andamento para este alvo",
-        { legacyBody: { runId: activeRun.id } },
+        { details: { runId: activeRun.id } },
       );
     }
 
@@ -2440,8 +2438,7 @@ mount(
       );
 
       throw conflict("integration_sync_blocked", message, {
-        legacyBody: {
-          blocked: true,
+        details: {
           warnings: preview.warnings.map((warning) => ({ ...warning })),
           runId: retryRunId,
         },

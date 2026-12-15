@@ -1,9 +1,8 @@
-import type { ApiErrorCode } from "@calibra-facil/contracts";
+import type { ApiErrorBody, ApiErrorCode } from "@calibra-facil/contracts";
 import { IllegalTransitionError } from "@calibra-facil/schemas/state-machine";
 import type { Env as HonoEnv, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { extractPgErrorCode } from "../lib/db-errors";
-import { PortalServiceAccountError } from "../lib/portal-service-account-error";
 import { DomainError, domainErrorBody } from "../lib/domain-errors";
 import { flushErrorReporter, reportServerError } from "../lib/observability";
 
@@ -13,7 +12,9 @@ const STATUS_CODES: Partial<Record<number, ApiErrorCode>> = {
   403: "forbidden",
   404: "not_found",
   409: "conflict",
+  413: "payload_too_large",
   422: "unprocessable",
+  429: "RATE_LIMITED",
 };
 
 const STATUS_MESSAGES: Partial<Record<number, string>> = {
@@ -25,14 +26,19 @@ const STATUS_MESSAGES: Partial<Record<number, string>> = {
   422: "Não foi possível processar",
 };
 
-function httpExceptionBody(error: HTTPException): {
-  error: string;
-  code?: ApiErrorCode;
-} {
-  const message =
-    error.message || STATUS_MESSAGES[error.status] || "Erro na requisição";
-  const code = STATUS_CODES[error.status];
-  return code ? { error: message, code } : { error: message };
+const INTERNAL_ERROR: ApiErrorBody = {
+  error: "Erro interno do servidor",
+  code: "internal_error",
+};
+
+function httpExceptionBody(error: HTTPException): ApiErrorBody {
+  return {
+    error:
+      error.message || STATUS_MESSAGES[error.status] || "Erro na requisição",
+    code:
+      STATUS_CODES[error.status] ??
+      (error.status >= 500 ? "internal_error" : "invalid_request"),
+  };
 }
 
 export type ErrorHandlingDeps = {
@@ -70,19 +76,12 @@ export function applyErrorHandling<E extends HonoEnv>(
       return c.json(domainErrorBody(error), error.status);
     }
 
-    if (error instanceof PortalServiceAccountError) {
-      return c.json(
-        { error: error.message, code: error.code },
-        portalServiceStatus(error.status),
-      );
-    }
-
     if (error instanceof IllegalTransitionError) {
       return c.json(
         {
           error: `Operação não permitida na situação atual (${error.from ?? "nova"}).`,
           code: "status_transition_conflict",
-        },
+        } satisfies ApiErrorBody,
         409,
       );
     }
@@ -95,7 +94,7 @@ export function applyErrorHandling<E extends HonoEnv>(
         {
           error: "Registro emitido ou de auditoria não pode ser alterado",
           code: "record_immutable",
-        },
+        } satisfies ApiErrorBody,
         409,
       );
     }
@@ -106,24 +105,12 @@ export function applyErrorHandling<E extends HonoEnv>(
           error:
             "O registro mudou de situação durante a operação. Recarregue e tente novamente.",
           code: "status_transition_conflict",
-        },
+        } satisfies ApiErrorBody,
         409,
       );
     }
 
-    return c.json({ error: "Erro interno do servidor" }, 500);
+    return c.json(INTERNAL_ERROR, 500);
   });
   return app;
-}
-
-function portalServiceStatus(
-  status: number,
-): 400 | 401 | 403 | 404 | 409 | 500 {
-  return status === 400 ||
-    status === 401 ||
-    status === 403 ||
-    status === 404 ||
-    status === 409
-    ? status
-    : 500;
 }

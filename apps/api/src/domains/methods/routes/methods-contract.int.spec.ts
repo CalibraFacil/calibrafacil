@@ -87,7 +87,7 @@ describe("methods endpoints: real responses honor the definitions' response sche
     expect(audit.data.length).toBeGreaterThan(0);
   });
 
-  it("compileDraft answers 422 with the diagnostics (same body shape) for a draft that does not compile", async () => {
+  it("compileDraft answers 200 ok:false with the diagnostics for a draft that does not compile", async () => {
     const org = await seedOrg({ orgId: "org-methods-contract", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
@@ -124,7 +124,6 @@ describe("methods endpoints: real responses honor the definitions' response sche
         }),
       }),
       methodEndpoints.compileDraft.response,
-      422,
     );
     expect(failed.ok).toBe(false);
     expect(failed.diagnostics.length).toBeGreaterThan(0);

@@ -9,8 +9,7 @@ import {
 import { and, desc, eq, inArray, lt, or, type SQL } from "drizzle-orm";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../lib/org-db";
-import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
-import { invalid, notFound } from "../../lib/domain-errors";
+import { conflict, invalid, notFound } from "../../lib/domain-errors";
 import { sendPortalInvitation } from "./portal-invitation-mail";
 
 const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7;
@@ -175,10 +174,9 @@ export async function invitePortalUser(params: {
         )
         .limit(1);
       if (existingAccess) {
-        throw new PortalServiceAccountError(
+        throw conflict(
+          "portal_user_already_member",
           "Usuario ja e membro do portal",
-          409,
-          "PORTAL_USER_ALREADY_MEMBER",
         );
       }
 
@@ -208,10 +206,9 @@ export async function invitePortalUser(params: {
         )
         .limit(1);
       if (pending) {
-        throw new PortalServiceAccountError(
+        throw conflict(
+          "portal_invitation_already_pending",
           "Ja existe um convite pendente para este email",
-          409,
-          "INVITATION_ALREADY_PENDING",
         );
       }
 

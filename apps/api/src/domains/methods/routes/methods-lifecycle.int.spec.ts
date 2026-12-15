@@ -237,7 +237,7 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      expect(body.missing.length).toBeGreaterThan(0);
+      expect(body.details.missing.length).toBeGreaterThan(0);
       expect(await methodCount()).toBe(0);
     });
 

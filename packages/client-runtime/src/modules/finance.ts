@@ -7,8 +7,8 @@ import {
   type EndpointClient,
   type EndpointTransport,
 } from "../transport/endpoint-client";
-import { CalibraApiError, networkSafeFetch } from "../transport/errors";
-import { readApiError } from "../transport/response";
+import { networkSafeFetch } from "../transport/errors";
+import { apiError } from "../transport/response";
 
 export type EInvoiceFormatKey = Parameters<
   EndpointClient<typeof financeEndpoints>["getDocumentEInvoice"]
@@ -53,11 +53,7 @@ export function createFinanceApi(
         },
       );
       if (!response.ok) {
-        throw new CalibraApiError(
-          await readApiError(response, financeEndpoints.getDocumentPdf.failure),
-          response.status,
-          null,
-        );
+        throw await apiError(response, financeEndpoints.getDocumentPdf.failure);
       }
       return response.blob();
     },
@@ -74,13 +70,9 @@ export function createFinanceApi(
         },
       );
       if (!response.ok) {
-        throw new CalibraApiError(
-          await readApiError(
-            response,
-            financeEndpoints.getDocumentEInvoice.failure,
-          ),
-          response.status,
-          null,
+        throw await apiError(
+          response,
+          financeEndpoints.getDocumentEInvoice.failure,
         );
       }
       return {

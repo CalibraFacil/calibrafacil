@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { useQuery } from "@tanstack/react-query";
-import { z } from "zod";
 import {
   signatureVerificationResponseSchema,
   verificationDownloadResponseSchema,
@@ -28,8 +27,6 @@ export function isCertificateNotFound(error: unknown): boolean {
   return error instanceof CertificateNotFoundError;
 }
 
-const explicitlyInvalidSchema = z.object({ valid: z.literal(false) });
-
 async function fetchVerification(token: string): Promise<VerificationData> {
   const response = await fetchPortalResponse(`/api/verify/${token}`, {
     credentials: "omit",
@@ -43,15 +40,10 @@ async function fetchVerification(token: string): Promise<VerificationData> {
   }
 
   const parsed = await readPortalJsonResult(
-    response.clone(),
+    response,
     verificationResponseSchema,
   );
   if (!parsed.success) {
-    const explicit = await readPortalJsonResult(
-      response,
-      explicitlyInvalidSchema,
-    );
-    if (explicit.success) throw new CertificateNotFoundError();
     throw new Error(t`Resposta de verificação inesperada.`);
   }
 

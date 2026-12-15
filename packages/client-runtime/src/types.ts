@@ -21,7 +21,6 @@ import type {
 import type { OrganizationMediaApi } from "./modules/organization-media";
 import type { AccreditationsApi } from "./modules/accreditations";
 import type { ProfileMediaApi } from "./modules/profile-media";
-import type { LabSetupApi } from "./modules/lab-setup";
 import type { EndpointGroups } from "@calibra-facil/contracts";
 import type { EndpointClient } from "./transport/endpoint-client";
 import type { CustomersApi } from "./modules/customers";
@@ -30,7 +29,6 @@ import type { CreditNotesApi } from "./modules/credit-notes";
 import type { EntityLabelsApi } from "./modules/entity-labels";
 import type { JobsApi } from "./modules/jobs";
 import type { EnvironmentalLimitsApi } from "./modules/environmental-limits";
-import type { MethodsApi } from "./modules/methods";
 import type { ServiceOrdersApi } from "./modules/service-orders";
 import type { StandardsApi } from "./modules/standards";
 import type { MarksApi } from "./modules/marks";
@@ -203,7 +201,6 @@ export type MethodsListData = MethodsListResponse;
 export type MethodDetailData = MethodDetail;
 export type { MethodGovernance, MethodTemplateCatalogEntry };
 export type MethodFromTemplateInput = z.input<typeof FromTemplateSchema>;
-export type { MethodsApi };
 
 export type StandardStatus = ReferenceStandardStatus;
 
@@ -304,7 +301,7 @@ export type {
   UnsignedIssuanceSetting,
 };
 
-export type { LabSetupApi, LabSetupMetadata };
+export type { LabSetupMetadata };
 
 export type { MarksApi };
 
@@ -317,8 +314,6 @@ type ClientModules = {
   jobs: JobsApi;
   environmentalLimits: EnvironmentalLimitsApi;
   entityLabels: EntityLabelsApi;
-  labSetup: LabSetupApi;
-  methods: MethodsApi;
   serviceOrders: ServiceOrdersApi;
   profileMedia: ProfileMediaApi;
   organizationMedia: OrganizationMediaApi;

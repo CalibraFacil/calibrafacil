@@ -94,13 +94,9 @@ describe("labSetupRouter", () => {
     );
   });
 
-  it.each([
-    ["invalid", 404],
-    ["expired", 410],
-    ["consumed", 410],
-  ])(
-    "returns %s token status metadata for rejected setup links",
-    async (status, httpStatus) => {
+  it.each([["invalid"], ["expired"], ["consumed"]])(
+    "returns the %s token state as metadata for a rejected setup link",
+    async (status) => {
       mocks.validateLabAccountSetupToken.mockResolvedValue({
         ok: false,
         status,
@@ -108,13 +104,38 @@ describe("labSetupRouter", () => {
 
       const response = await createApp().request(`/${status}-token`);
 
-      expect(response.status).toBe(httpStatus);
+      expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
         status,
         passkeyPreferred: true,
         fallbackMethods: ["magic_link", "email_otp"],
       });
       expect(mocks.dbInsert).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["request-magic-link", "expired", 410],
+    ["request-otp", "invalid", 404],
+  ])(
+    "refuses %s on a %s token with lab_setup_token_invalid and sends nothing",
+    async (action, status, httpStatus) => {
+      mocks.validateLabAccountSetupToken.mockResolvedValue({
+        ok: false,
+        status,
+      });
+
+      const response = await createApp().request(`/${status}-token/${action}`, {
+        method: "POST",
+      });
+
+      expect(response.status).toBe(httpStatus);
+      await expect(response.json()).resolves.toEqual({
+        error: "Link de configuração inválido ou expirado",
+        code: "lab_setup_token_invalid",
+      });
+      expect(mocks.signInMagicLink).not.toHaveBeenCalled();
+      expect(mocks.sendVerificationOTP).not.toHaveBeenCalled();
     },
   );
 

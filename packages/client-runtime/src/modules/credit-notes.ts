@@ -7,8 +7,8 @@ import {
   type EndpointClient,
   type EndpointTransport,
 } from "../transport/endpoint-client";
-import { CalibraApiError, networkSafeFetch } from "../transport/errors";
-import { readApiError } from "../transport/response";
+import { networkSafeFetch } from "../transport/errors";
+import { apiError } from "../transport/response";
 import type { EInvoiceDownload, EInvoiceFormatKey } from "./finance";
 
 export type CreditNotesApi = Omit<
@@ -43,11 +43,7 @@ export function createCreditNotesApi(
       },
     );
     if (!response.ok) {
-      throw new CalibraApiError(
-        await readApiError(response, failure),
-        response.status,
-        null,
-      );
+      throw await apiError(response, failure);
     }
     return response;
   }

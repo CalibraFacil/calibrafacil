@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@calibra-facil/contracts";
 import { readRuntimeConfig } from "@calibra-facil/config";
 import type { Context, Hono } from "hono";
 import { clientIp } from "../lib/client-ip";
@@ -18,7 +19,7 @@ export function applyRateLimit(app: Hono<{ Bindings: Env }>) {
           error:
             "Muitas requisições em pouco tempo. Aguarde um instante e tente de novo.",
           code: "RATE_LIMITED",
-        },
+        } satisfies ApiErrorBody,
         429,
       );
     }

@@ -319,7 +319,7 @@ mount(
         "portal_domain_txt_not_found",
         "Registro TXT ainda não propagado ou token incorreto",
         {
-          legacyBody: {
+          details: {
             verification: {
               host: buildPortalDomainVerificationHost(record.hostname),
               value: record.verificationToken,
