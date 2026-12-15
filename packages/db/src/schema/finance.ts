@@ -11,6 +11,7 @@ import {
   serial,
   jsonb,
   integer,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
 import type {
@@ -36,6 +37,11 @@ import type {
   SupplierKind,
   BillingGroupStatus,
 } from "@calibra-facil/shared";
+import type {
+  BillingLegalMentionSnapshot,
+  BillingPartySnapshot,
+  TaxTreatment,
+} from "@calibra-facil/shared/tax";
 import { organization, organizationUnit, user } from "./identity";
 import { customer } from "./customers";
 import { service } from "./catalog";
@@ -598,7 +604,23 @@ export const billingDocument = pgTable(
     currency: text("currency").default("BRL").notNull(),
     subtotalCents: integer("subtotal_cents").notNull(),
     discountCents: integer("discount_cents").default(0).notNull(),
+    taxCents: integer("tax_cents").default(0).notNull(),
     totalCents: integer("total_cents").notNull(),
+    taxTreatment: text("tax_treatment")
+      .$type<TaxTreatment>()
+      .default("none")
+      .notNull(),
+    taxJurisdiction: text("tax_jurisdiction"),
+    taxCurrency: text("tax_currency"),
+    taxCurrencyRate: numeric("tax_currency_rate", { precision: 24, scale: 10 }),
+    taxCurrencyRateSource: text("tax_currency_rate_source"),
+    taxCurrencyTaxCents: integer("tax_currency_tax_cents"),
+    sellerSnapshot: jsonb("seller_snapshot").$type<BillingPartySnapshot>(),
+    buyerSnapshot: jsonb("buyer_snapshot").$type<BillingPartySnapshot>(),
+    legalMentions: jsonb("legal_mentions")
+      .$type<BillingLegalMentionSnapshot[]>()
+      .default([])
+      .notNull(),
     notes: text("notes"),
     issuedBy: text("issued_by").references(() => user.id, {
       onDelete: "set null",

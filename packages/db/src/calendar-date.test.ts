@@ -114,6 +114,8 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
   }
 
   const CREATED_AS_DATE_AFTER_0116 = [
+    "customer_tax_exemption.valid_from",
+    "customer_tax_exemption.valid_until",
     "inmetro_type_approval.issued_on",
     "legal_metrology_authorization.valid_until",
     "nfse_document.competence_date",

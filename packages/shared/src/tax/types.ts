@@ -133,3 +133,40 @@ export type TaxPlan = {
   lines: TaxLineSpec[];
   warnings: TaxWarning[];
 };
+
+export type BillingPartyIdentifierSnapshot = {
+  scheme: string;
+  value: string;
+  display: string;
+  issuingCountry: string | null;
+};
+
+export type BillingPartyAddressSnapshot = {
+  street: string | null;
+  number: string | null;
+  complement: string | null;
+  locality: string | null;
+  city: string | null;
+  subdivision: string | null;
+  postalCode: string | null;
+  country: string | null;
+};
+
+export type BillingTaxRegistrationSnapshot = {
+  country: string;
+  subdivision: string | null;
+  taxType: TaxType;
+  registrationNumber: string;
+};
+
+export type BillingPartySnapshot = {
+  name: string;
+  legalName: string | null;
+  kind: PartyKind | null;
+  country: string | null;
+  address: BillingPartyAddressSnapshot;
+  identifiers: BillingPartyIdentifierSnapshot[];
+  taxRegistrations: BillingTaxRegistrationSnapshot[];
+};
+
+export type BillingLegalMentionSnapshot = { key: string; text: string };
