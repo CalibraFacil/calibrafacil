@@ -373,6 +373,23 @@ export const requireLabAuth = createMiddleware<{ Variables: AuthVariables }>(
   },
 );
 
+export async function optionalPortalLabOrganizationId(c: {
+  get: (key: string) => unknown;
+  set: (key: string, value: unknown) => void;
+  req: { raw: { headers: Headers } };
+}): Promise<string | null> {
+  const session: unknown = await getRequestPortalAuth(c).api.getSession({
+    headers: c.req.raw.headers,
+  });
+  if (!isSessionData(session)) return null;
+  const access = await resolveActivePortalAccess({
+    portalUserId: session.user.id,
+    preferredAccessId: session.session.activeAccessId ?? null,
+    labScope: null,
+  });
+  return access?.labOrganizationId ?? null;
+}
+
 export const requirePortalAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
     const portalAuth = getRequestPortalAuth(c);

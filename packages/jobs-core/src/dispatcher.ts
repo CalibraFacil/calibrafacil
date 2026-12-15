@@ -2,6 +2,7 @@ import { flushWorkerErrorReporter, reportWorkerError } from "./observability";
 import { processSpcRecompute } from "./spc-recompute";
 import { processEmailDomainHealth } from "./email-domain-health";
 import { processInstrumentCatalogSync } from "./instrument-catalog-sync";
+import { processRetentionSweep } from "./retention-sweep";
 import { processIntegrationSync } from "./integrations.js";
 import {
   backgroundJobType,
@@ -58,6 +59,8 @@ async function processBackgroundJobUnreported(
       return processEmailDomainHealth();
     case "INSTRUMENT_CATALOG_SYNC":
       return processInstrumentCatalogSync();
+    case "RETENTION_SWEEP":
+      return processRetentionSweep();
     case undefined:
     case "CERTIFICATE":
     case "LABEL":

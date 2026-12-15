@@ -1,38 +1,19 @@
-import type { ResearchConfidence } from "./legal-metrology";
-import { SUPPORTED_COUNTRIES, type SupportedCountry } from "./types";
+import type { ResearchConfidence } from "./legal-metrology.js";
+import { SUPPORTED_COUNTRIES, type SupportedCountry } from "./types.js";
+import {
+  type RetentionRecordClass,
+  type RetentionSweepAction,
+  type RetentionClock,
+  type RetentionBasis,
+  type RetentionMinimumKind,
+  MAXIMUM_RETENTION_YEARS,
+  type PrivacyRegime,
+  type MarketingBasis,
+  type MarketingConsentStatus,
+  type MarketingConsentBasis,
+} from "./privacy-vocabulary.js";
 
-export const RETENTION_RECORD_CLASSES = [
-  "calibration_records",
-  "raw_data",
-  "billing_documents",
-  "quotes",
-  "service_orders",
-  "customer_contacts",
-  "audit_trail",
-  "portal_accounts",
-  "communications",
-] as const;
-
-export type RetentionRecordClass = (typeof RETENTION_RECORD_CLASSES)[number];
-
-export function isRetentionRecordClass(
-  value: unknown,
-): value is RetentionRecordClass {
-  return RETENTION_RECORD_CLASSES.some((candidate) => candidate === value);
-}
-
-export const RETENTION_SWEEP_ACTIONS = ["report", "anonymise", "delete"] as const;
-export type RetentionSweepAction = (typeof RETENTION_SWEEP_ACTIONS)[number];
-
-export type RetentionClock = "record_date" | "end_of_year" | "last_activity";
-
-export type RetentionBasis =
-  | "legal_minimum"
-  | "accreditation"
-  | "lab_policy"
-  | "storage_limitation";
-
-export type RetentionMinimumKind = "legal" | "product";
+export * from "./privacy-vocabulary.js";
 
 export type RecordClassInfo = {
   recordClass: RetentionRecordClass;
@@ -100,7 +81,6 @@ export const RECORD_CLASS_INFO: Record<RetentionRecordClass, RecordClassInfo> =
   };
 
 export const PRODUCT_MINIMUM_REGULATED_YEARS = 5;
-export const MAXIMUM_RETENTION_YEARS = 100;
 
 export type PrivacySource = {
   title: string;
@@ -115,19 +95,6 @@ export type RetentionDefault = {
   source: PrivacySource;
   confidence: ResearchConfidence;
 };
-
-export const PRIVACY_REGIMES = [
-  "LGPD",
-  "LFPDPPP",
-  "PIPEDA",
-  "US_STATE",
-  "GDPR",
-  "UK_GDPR",
-] as const;
-export type PrivacyRegime = (typeof PRIVACY_REGIMES)[number];
-
-export const MARKETING_BASES = ["consent", "soft_opt_in", "opt_out"] as const;
-export type MarketingBasis = (typeof MARKETING_BASES)[number];
 
 export type PrivacyOfficerRule =
   | { kind: "required" }
@@ -312,7 +279,8 @@ export const PRIVACY_PROFILES: Record<SupportedCountry, PrivacyProfile> = {
         years: 5,
         legalMinimumYears: 5,
         source: {
-          title: "Código Tributário Nacional, prazo decadencial e prescricional",
+          title:
+            "Código Tributário Nacional, prazo decadencial e prescricional",
           url: null,
           note: "br.md §3: 5 years from the taxable event (L, confirm)",
         },
@@ -381,8 +349,7 @@ export const PRIVACY_PROFILES: Record<SupportedCountry, PrivacyProfile> = {
         years: 7,
         legalMinimumYears: 3,
         source: {
-          title:
-            "IRS record-keeping guidance and state sales-tax record rules",
+          title: "IRS record-keeping guidance and state sales-tax record rules",
           url: "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
           note: "us.md §3: 3 years generally, 7 for some claims; states 3-4 years (general knowledge, L)",
         },
@@ -481,7 +448,8 @@ export const PRIVACY_PROFILES: Record<SupportedCountry, PrivacyProfile> = {
       technical: {
         years: 10,
         source: {
-          title: "DAkkS: records kept for the current and the previous accreditation cycle",
+          title:
+            "DAkkS: records kept for the current and the previous accreditation cycle",
           url: null,
           note: "de.md §4: two accreditation cycles (M)",
         },
@@ -513,7 +481,8 @@ export const PRIVACY_PROFILES: Record<SupportedCountry, PrivacyProfile> = {
     },
   }),
   BE: profile("BE", "GDPR", {
-    authority: "Autorité de protection des données / Gegevensbeschermingsautoriteit",
+    authority:
+      "Autorité de protection des données / Gegevensbeschermingsautoriteit",
     marketingBasis: "consent",
     impliedConsentMonths: null,
     privacyOfficer: { kind: "recommended" },
@@ -807,34 +776,6 @@ export function privacyOfficerRequired(
   };
 }
 
-export const MARKETING_CONSENT_STATUSES = [
-  "granted",
-  "withdrawn",
-  "refused",
-] as const;
-export type MarketingConsentStatus =
-  (typeof MARKETING_CONSENT_STATUSES)[number];
-
-export const MARKETING_CONSENT_BASES = [
-  "consent",
-  "existing_customer",
-  "legitimate_interest",
-  "implied_purchase",
-  "implied_inquiry",
-] as const;
-export type MarketingConsentBasis = (typeof MARKETING_CONSENT_BASES)[number];
-
-export const MARKETING_CONSENT_SOURCES = [
-  "form",
-  "portal",
-  "email_reply",
-  "phone",
-  "in_person",
-  "unsubscribe_link",
-  "import",
-] as const;
-export type MarketingConsentSource = (typeof MARKETING_CONSENT_SOURCES)[number];
-
 export type MarketingState = {
   status: MarketingConsentStatus | null;
   basis: MarketingConsentBasis | null;
@@ -897,35 +838,6 @@ export function marketingDecision(
     : { allowed: false, reason: "no_consent" };
 }
 
-export const LEGAL_HOLD_SUBJECT_KINDS = [
-  "customer",
-  "customer_contact",
-  "portal_user",
-  "service_order",
-] as const;
-export type LegalHoldSubjectKind = (typeof LEGAL_HOLD_SUBJECT_KINDS)[number];
-
-export const DATA_SUBJECT_REQUEST_KINDS = [
-  "access",
-  "export",
-  "erasure",
-] as const;
-export type DataSubjectRequestKind =
-  (typeof DATA_SUBJECT_REQUEST_KINDS)[number];
-
-export const DATA_SUBJECT_KINDS = ["customer_contact", "portal_user"] as const;
-export type DataSubjectKind = (typeof DATA_SUBJECT_KINDS)[number];
-
-export const RETENTION_KEPT_REASONS = [
-  "legal_hold",
-  "issued_certificates",
-  "issued_billing_documents",
-  "audit_trail",
-  "service_order_record",
-  "other_laboratories",
-] as const;
-export type RetentionKeptReason = (typeof RETENTION_KEPT_REASONS)[number];
-
 export function requestDueAt(
   country: string | null | undefined,
   receivedAt: Date,
@@ -934,13 +846,27 @@ export function requestDueAt(
   return new Date(receivedAt.getTime() + days * 86_400_000);
 }
 
-export const LEGAL_HOLD_STATUSES = ["active", "released"] as const;
-export type LegalHoldStatus = (typeof LEGAL_HOLD_STATUSES)[number];
+const PRIVACY_LAW_NAMES: Record<PrivacyRegime, string> = {
+  LGPD: "a Lei Geral de Proteção de Dados Pessoais (LGPD)",
+  LFPDPPP:
+    "la Ley Federal de Protección de Datos Personales en Posesión de los Particulares",
+  PIPEDA:
+    "the Personal Information Protection and Electronic Documents Act (PIPEDA)",
+  US_STATE: "the applicable state privacy laws",
+  GDPR: "Regulation (EU) 2016/679 (GDPR)",
+  UK_GDPR: "the UK GDPR and the Data Protection Act 2018",
+};
 
-export const DATA_SUBJECT_REQUEST_STATUSES = [
-  "received",
-  "completed",
-  "rejected",
-] as const;
-export type DataSubjectRequestStatus =
-  (typeof DATA_SUBJECT_REQUEST_STATUSES)[number];
+export function privacyLawName(
+  country: string | null | undefined,
+  subdivision: string | null | undefined,
+): string {
+  const regime = getPrivacyProfile(country).regime;
+  if (
+    regime === "PIPEDA" &&
+    privacyOfficerRequired(country, subdivision).published
+  ) {
+    return "the Act respecting the protection of personal information in the private sector (Québec) and PIPEDA";
+  }
+  return PRIVACY_LAW_NAMES[regime];
+}

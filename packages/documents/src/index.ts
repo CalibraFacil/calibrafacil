@@ -59,3 +59,24 @@ export {
   BILLING_DOCUMENT_MESSAGES,
   type BillingDocumentLanguage,
 } from "./billing/messages.js";
+export {
+  renderDataSubjectExportHtml,
+  renderDpaHtml,
+  renderPrivacyNoticeTemplate,
+  renderSubprocessorsHtml,
+  type DataExportInput,
+  type DataExportSection,
+  type DataExportValue,
+  type PrivacyDocumentInput,
+  type PrivacyLabParty,
+  type PrivacyOfficerData,
+  type RetentionRow,
+  type SubprocessorRow,
+} from "./privacy/PrivacyDocumentsHtml.js";
+export {
+  PRIVACY_DOCUMENT_LANGUAGES,
+  PRIVACY_DOCUMENT_MESSAGES,
+  type PrivacyDocumentLanguage,
+  type PrivacyDocumentMessages,
+  type SubprocessorPurpose,
+} from "./privacy/messages/index.js";

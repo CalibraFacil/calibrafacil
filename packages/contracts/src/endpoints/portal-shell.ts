@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   portalAccessesResponseSchema,
   portalBrandingResponseSchema,
+  portalPrivacyResponseSchema,
   portalSetActiveAccessRequestSchema,
 } from "../portal-shell";
 import { endpoint, type EndpointGroup } from "./define";
@@ -16,6 +17,14 @@ export const portalShellEndpoints = {
     path: "/api/portal/branding",
     response: portalBrandingResponseSchema,
     failure: uiText("Falha ao carregar a identidade do laboratório."),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+  privacy: endpoint({
+    method: "get",
+    path: "/api/portal/privacy",
+    response: portalPrivacyResponseSchema,
+    failure: uiText("Falha ao carregar o aviso de privacidade."),
     policy: "cloud-only",
     desktopLabel: PORTAL_DESKTOP_LABEL,
   }),

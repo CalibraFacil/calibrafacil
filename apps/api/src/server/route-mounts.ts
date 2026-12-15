@@ -51,10 +51,16 @@ import {
   ootAckRouter,
 } from "../domains/jobs/routes";
 import {
+  customerContactsRouter,
   customerGroupsRouter,
   customersRouter,
   customerTaxExemptionsRouter,
 } from "../domains/customers/routes";
+import {
+  dataSubjectRequestsRouter,
+  legalHoldsRouter,
+  privacySettingsRouter,
+} from "../domains/privacy/routes";
 import { dashboardRouter, reportsRouter } from "../domains/reports/routes";
 import {
   financeRouter,
@@ -137,6 +143,7 @@ export function mountApiRoutes(
         "Content-Type": "text/plain; version=0.0.4",
       });
     })
+    .route("/api/customers", customerContactsRouter)
     .route("/api/customers", customerTaxExemptionsRouter)
     .route("/api/customers", customersRouter)
     .route("/api/customer-groups", customerGroupsRouter)
@@ -195,6 +202,9 @@ export function mountApiRoutes(
       "/api/legal-metrology/authorizations",
       legalMetrologyAuthorizationsRouter,
     )
+    .route("/api/privacy", privacySettingsRouter)
+    .route("/api/privacy", legalHoldsRouter)
+    .route("/api/privacy", dataSubjectRequestsRouter)
     .route("/api/units", unitsRouter)
     .route("/api/integrations", integrationsRouter)
     .route("/api/integrations", omieIntegrationsRouter)

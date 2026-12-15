@@ -10,6 +10,21 @@ export type PortalBrandingResponse = z.infer<
   typeof portalBrandingResponseSchema
 >;
 
+export const portalPrivacyResponseSchema = z.object({
+  labName: nullableString,
+  officer: z
+    .object({
+      name: nullableString,
+      title: nullableString,
+      email: nullableString,
+      phone: nullableString,
+    })
+    .nullable(),
+  notice: nullableString,
+  noticeUpdatedAt: nullableString,
+});
+export type PortalPrivacyResponse = z.infer<typeof portalPrivacyResponseSchema>;
+
 export const portalAccessesResponseSchema = z.array(
   z.object({
     id: z.number(),

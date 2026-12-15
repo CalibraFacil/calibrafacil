@@ -196,6 +196,9 @@ const CRON_TASKS = {
       return { enabled: true };
     },
   },
+  "retention-sweep": {
+    run: () => enqueueBackgroundJob({ type: "RETENTION_SWEEP" }),
+  },
   "certificate-drift": { run: runCertificateDrift },
   "records-purge": { run: runRecordsPurge },
   "sync-change-log-purge": { run: purgeSyncChangeLog },

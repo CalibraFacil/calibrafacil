@@ -185,6 +185,7 @@ export const readOriginsConfig = defineReader(originsGroup);
 export const readAuthConfig = defineReader(authGroup);
 export const readEmailConfig = defineReader(emailGroup);
 export const readStorageConfig = defineReader(storageGroup);
+export const readRenderingConfig = defineReader(renderingGroup);
 export const readJobsConfig = defineReader(jobsGroup);
 export const readInstrumentCatalogConfig = defineReader(instrumentCatalogGroup);
 export const readSyncConfig = defineReader(syncGroup);

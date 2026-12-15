@@ -63,6 +63,7 @@ import { ReferenceStandardKindSchema } from "./reference-standard-kind";
 export * from "./background-jobs";
 export * from "./calendar-day";
 export * from "./legal-metrology";
+export * from "./privacy";
 export * from "./notification-types";
 export * from "./calibration-record";
 export * from "./execution-performed-at";

@@ -50,6 +50,7 @@ export {
   signingIssues,
   readSyncConfig,
   readStorageConfig,
+  readRenderingConfig,
 } from "./runtimes";
 export {
   localServerEnvNames,

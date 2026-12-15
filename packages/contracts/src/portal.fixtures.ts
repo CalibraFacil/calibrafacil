@@ -41,6 +41,7 @@ import type {
 import type {
   PortalAccessesResponse,
   PortalBrandingResponse,
+  PortalPrivacyResponse,
 } from "./portal-shell";
 import type {
   PortalDriftSeriesResponse,
@@ -55,6 +56,23 @@ export function buildPortalBranding(
   overrides: Partial<PortalBrandingResponse> = {},
 ): PortalBrandingResponse {
   return { name: "Laboratório Exemplo", logo: null, ...overrides };
+}
+
+export function buildPortalPrivacy(
+  overrides: Partial<PortalPrivacyResponse> = {},
+): PortalPrivacyResponse {
+  return {
+    labName: "Laboratório Exemplo",
+    officer: {
+      name: "Ana Souza",
+      title: "Encarregada de dados",
+      email: "privacidade@laboratorio.test",
+      phone: null,
+    },
+    notice: "Aviso de privacidade do Laboratório Exemplo",
+    noticeUpdatedAt: "2026-12-01T12:00:00.000Z",
+    ...overrides,
+  };
 }
 
 export function buildPortalAccesses(): PortalAccessesResponse {
