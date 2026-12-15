@@ -16,6 +16,7 @@ import {
 import type {
   EInvoiceConnectionDto,
   EInvoiceDeliveryOverviewDto,
+  OAuthAppStateDto,
 } from '@calibra-facil/contracts/einvoice-delivery'
 import { INTEGRATION_STATUS } from '@calibra-facil/shared'
 import {
@@ -24,6 +25,7 @@ import {
   type DatevChart,
   type EInvoiceDeliveryChannel,
   type EInvoiceDeliveryProvider,
+  isOAuthEInvoiceDeliveryProvider,
 } from '@calibra-facil/shared/einvoice-delivery'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { calendarDateKey } from '@calibra-facil/shared/calendar-date'
@@ -66,6 +68,14 @@ import {
   withChart,
   type ConnectionDraft,
 } from './einvoice-model'
+import { accountingOAuthMessage } from './accounting-model'
+import type { AccountingOAuthOutcome } from './search'
+import {
+  AccountingConnect,
+  AccountingDetails,
+  AccountingMappingForm,
+  startAccountingConnect,
+} from './accounting-section'
 import { LiveDot, SectionTitle } from './shared'
 
 type Unit = EInvoiceDeliveryOverviewDto['units'][number]
@@ -93,6 +103,10 @@ function channelDescription(channel: EInvoiceDeliveryChannel): string {
       return t`Lança cada fatura e nota de crédito emitida como lançamento de venda no Lexware Office, com a XRechnung anexada, e traz de volta o pagamento.`
     case 'datev':
       return t`Exporta as faturas e notas de crédito de um período no formato DATEV (Buchungsstapel), com as faturas eletrônicas, para o escritório de contabilidade.`
+    case 'quickbooks_online':
+      return t`Lança cada fatura e nota de crédito emitida no QuickBooks Online, com o cliente, os códigos de imposto e o PDF, e traz de volta o pagamento.`
+    case 'xero':
+      return t`Lança cada fatura e nota de crédito emitida no Xero, com o contato, as alíquotas de imposto e o PDF, e traz de volta o pagamento.`
   }
 }
 
@@ -108,6 +122,8 @@ function secretLabel(provider: EInvoiceDeliveryProvider): string {
     case 'afnor_pa':
       return t`Token ou client secret`
     case 'datev':
+    case 'quickbooks_online':
+    case 'xero':
       return ''
   }
 }
@@ -125,6 +141,8 @@ function secretHelp(provider: EInvoiceDeliveryProvider): string {
     case 'lexware_office':
       return t`Gerada no Lexware Office, na área Public API, por quem administra a conta.`
     case 'datev':
+    case 'quickbooks_online':
+    case 'xero':
       return ''
   }
 }
@@ -145,7 +163,11 @@ function useConnectionMutations(onDone: () => Promise<void>) {
   return { run }
 }
 
-export function EInvoiceDeliverySettings() {
+export function EInvoiceDeliverySettings({
+  oauthOutcome = null,
+}: {
+  oauthOutcome?: AccountingOAuthOutcome | null
+}) {
   const queryClient = useQueryClient()
   const overview = useQuery({
     queryKey: einvoiceDeliveryKeys.connections,
@@ -165,7 +187,7 @@ export function EInvoiceDeliverySettings() {
       </Alert>
     )
   }
-  const { data: connections, units } = overview.data
+  const { data: connections, units, oauthApps } = overview.data
   const offering = units.filter(
     (unit) =>
       unit.providers.length > 0 ||
@@ -191,6 +213,15 @@ export function EInvoiceDeliverySettings() {
           {t`Cada unidade conecta os canais do país dela. As chaves ficam cifradas e só administradores as trocam.`}
         </p>
       </div>
+      {oauthOutcome ? (
+        <Alert
+          variant={oauthOutcome.result === 'connected' ? 'success' : 'error'}
+        >
+          <AlertDescription>
+            {accountingOAuthMessage(oauthOutcome, providerName)}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {offering.map((unit) => {
         const unitConnections = connections.filter(
           (connection) => connection.unitId === unit.id,
@@ -213,6 +244,7 @@ export function EInvoiceDeliverySettings() {
                 key={`${unit.id}-${channel}`}
                 unit={unit}
                 channel={channel}
+                oauthApps={oauthApps}
                 connection={
                   unitConnections.find(
                     (connection) => connection.channel === channel,
@@ -232,16 +264,23 @@ function ChannelCard({
   unit,
   channel,
   connection,
+  oauthApps,
   onRefresh,
 }: {
   unit: Unit
   channel: EInvoiceDeliveryChannel
   connection: EInvoiceConnectionDto | null
+  oauthApps: readonly OAuthAppStateDto[]
   onRefresh: () => Promise<void>
 }) {
   const [replacing, setReplacing] = useState(false)
   const [webhookToken, setWebhookToken] = useState<string | null>(null)
   const providers = providersForChannel(unit.providers, channel)
+  const oauthProvider =
+    providers.find(isOAuthEInvoiceDeliveryProvider) ??
+    (connection && isOAuthEInvoiceDeliveryProvider(connection.provider)
+      ? connection.provider
+      : null)
   const connected = connection !== null && connection.status !== 'DISABLED'
   const showConnect =
     !connection || connection.status === 'DISABLED' || replacing
@@ -272,7 +311,20 @@ function ChannelCard({
               </StatusBadge>
               <ConnectionMenu
                 connection={connection}
-                onReplace={() => setReplacing((open) => !open)}
+                onReplace={() => {
+                  if (oauthProvider) {
+                    startAccountingConnect(oauthProvider, unit.id).catch(
+                      (error: unknown) =>
+                        toast.error(
+                          error instanceof Error
+                            ? error.message
+                            : String(error),
+                        ),
+                    )
+                  } else {
+                    setReplacing((open) => !open)
+                  }
+                }}
                 onRefresh={onRefresh}
               />
             </>
@@ -289,13 +341,35 @@ function ChannelCard({
             </AlertDescription>
           </Alert>
         ) : null}
-        {connected && connection ? (
+        {oauthProvider ? (
+          <>
+            {connected && connection ? (
+              <AccountingDetails connection={connection} />
+            ) : null}
+            {!connected || connection?.status === 'ACTION_REQUIRED' ? (
+              <AccountingConnect
+                provider={oauthProvider}
+                unitId={unit.id}
+                app={oauthApps.find((app) => app.provider === oauthProvider)}
+                reconnect={connection !== null}
+              />
+            ) : null}
+            {connected && connection ? (
+              <AccountingMappingForm
+                key={connection.id}
+                connection={connection}
+                onSaved={onRefresh}
+              />
+            ) : null}
+          </>
+        ) : null}
+        {!oauthProvider && connected && connection ? (
           <ConnectionDetails
             connection={connection}
             webhookToken={webhookToken}
           />
         ) : null}
-        {showConnect ? (
+        {!oauthProvider && showConnect ? (
           <ConnectForm
             unit={unit}
             providers={providers}
@@ -308,7 +382,7 @@ function ChannelCard({
             }}
           />
         ) : null}
-        {connected && connection && !replacing ? (
+        {!oauthProvider && connected && connection && !replacing ? (
           <ConfigForm connection={connection} onSaved={onRefresh} />
         ) : null}
         {connected &&
@@ -393,7 +467,9 @@ function ConnectionMenu({
         {hasSecret ? (
           <MenuItem onClick={onReplace}>
             <KeyRoundIcon />
-            {t`Trocar chave`}
+            {EINVOICE_DELIVERY_PROVIDER_SPECS[connection.provider].oauth
+              ? t`Reconectar`
+              : t`Trocar chave`}
           </MenuItem>
         ) : null}
         <MenuSeparator />

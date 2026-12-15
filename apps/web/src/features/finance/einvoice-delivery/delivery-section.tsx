@@ -18,7 +18,8 @@ import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { isBookkeepingChannel } from '@calibra-facil/shared/einvoice-delivery'
+import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 
 import { financeKeys } from '@/features/finance/keys'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -28,7 +29,9 @@ import {
   blockText,
   channelName,
   deliveryErrorText,
+  mappingProblems,
   problemTexts,
+  providerStatusText,
   processingRuleLabel,
   providerName,
   sendActionLabel,
@@ -113,6 +116,8 @@ export function EInvoiceDeliverySection({
         toast.warning(
           t`O provedor não respondeu agora. O CalibraFácil tenta de novo sozinho.`,
         )
+      } else if (isBookkeepingChannel(option.channel)) {
+        toast.success(t`Documento lançado em ${channelName(option.channel)}`)
       } else {
         toast.success(t`Fatura eletrônica enviada`)
       }
@@ -220,6 +225,7 @@ export function EInvoiceDeliverySection({
             row={row}
             canSend={canSend}
             busy={retryMutation.isPending || refreshMutation.isPending}
+            documentTax={{ cents: data.taxCents, currency: data.currency }}
             onRetry={() => retryMutation.mutate(row.id)}
             onRefresh={() => refreshMutation.mutate(row.id)}
           />
@@ -232,7 +238,11 @@ export function EInvoiceDeliverySection({
           if (!open) setConfirming(null)
         }}
         title={t`Enviar ${title} por ${confirmChannel}?`}
-        description={t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`}
+        description={
+          confirming && isBookkeepingChannel(confirming.channel)
+            ? t`O CalibraFácil lança o documento com o mesmo número em ${confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi.`
+            : t`O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito.`
+        }
         confirmLabel={confirming ? sendActionLabel(confirming.channel) : ''}
         pending={sendMutation.isPending}
         onConfirm={() => {
@@ -255,7 +265,10 @@ function ChannelRow({
   onSend: () => void
 }) {
   const blocked = blockText(option)
-  const problems = problemTexts(option.problems)
+  const problems = [
+    ...problemTexts(option.problems),
+    ...mappingProblems(option),
+  ]
   const rule = processingRuleLabel(option.processingRule)
   const showSend = option.channel !== 'datev' && option.block !== 'already_sent'
   return (
@@ -276,7 +289,7 @@ function ChannelRow({
           ) : null}
           {latest ? (
             <StatusBadge tone={transmissionStatusTone(latest.status)}>
-              {transmissionStatusLabel(latest.status)}
+              {transmissionStatusLabel(latest.status, latest.channel)}
             </StatusBadge>
           ) : null}
         </div>
@@ -324,15 +337,24 @@ function TransmissionRow({
   row,
   canSend,
   busy,
+  documentTax,
   onRetry,
   onRefresh,
 }: {
   row: EInvoiceTransmissionDto
   canSend: boolean
   busy: boolean
+  documentTax: { cents: number; currency: string }
   onRetry: () => void
   onRefresh: () => void
 }) {
+  const taxDiffers =
+    row.providerTaxCents !== null &&
+    row.providerTaxCents !== documentTax.cents &&
+    row.status !== 'FAILED' &&
+    row.status !== 'REJECTED'
+  const providerTax = formatMoney(row.providerTaxCents, documentTax.currency)
+  const ourTax = formatMoney(documentTax.cents, documentTax.currency)
   const sentAt = when(row.submittedAt ?? row.createdAt)
   const nextAttempt = when(row.nextAttemptAt)
   const attempts = row.attempts
@@ -347,7 +369,7 @@ function TransmissionRow({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <StatusBadge tone={transmissionStatusTone(row.status)}>
-            {transmissionStatusLabel(row.status)}
+            {transmissionStatusLabel(row.status, row.channel)}
           </StatusBadge>
           <span>{channelName(row.channel)}</span>
           {providerName(row.provider) !== channelName(row.channel) ? (
@@ -397,7 +419,7 @@ function TransmissionRow({
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">{t`Situação no provedor`}</dt>
             <dd>
-              {row.providerStatus}
+              {providerStatusText(row.providerStatus)}
               {row.providerStatusCode &&
               row.providerStatusCode !== row.providerStatus
                 ? ` (${row.providerStatusCode})`
@@ -416,7 +438,16 @@ function TransmissionRow({
           </dd>
         </div>
       </dl>
-      {row.responseReason && row.status !== 'FAILED' ? (
+      {taxDiffers ? (
+        <Alert variant="warning">
+          <AlertDescription>
+            {t`${channelName(row.channel)} calculou ${providerTax} de imposto; o documento mostra ${ourTax}. Confira os códigos de imposto da integração ou o endereço do cliente.`}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {row.responseReason &&
+      row.status !== 'FAILED' &&
+      !isBookkeepingChannel(row.channel) ? (
         <p className="text-pretty text-sm">
           <span className="text-muted-foreground">{t`Resposta do cliente:`}</span>{' '}
           {row.responseReason}

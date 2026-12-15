@@ -11,6 +11,8 @@ export const einvoiceDeliveryKeys = {
   connections: ['einvoice-delivery', 'connections'] as const,
   lexwareCategories: (connectionId: string) =>
     ['einvoice-delivery', 'connections', connectionId, 'lexware'] as const,
+  accountingOptions: (connectionId: string) =>
+    ['einvoice-delivery', 'connections', connectionId, 'accounting'] as const,
   target: (target: DeliveryTarget) =>
     ['einvoice-delivery', target.kind, target.id] as const,
 }

@@ -10,7 +10,13 @@ import {
   type EInvoiceProblem,
 } from '@calibra-facil/einvoice/codes'
 import {
+  parseAccountingTaxKey,
+  type AccountingTaxKeyPart,
+} from '@calibra-facil/shared/accounting-sync'
+import { formatNumber } from '@calibra-facil/shared/format'
+import {
   EINVOICE_DELIVERY_ERROR_TEXT,
+  isBookkeepingChannel,
   EINVOICE_TRANSMISSION_STATUS,
   einvoiceDeliveryProviderName,
   isEInvoiceDeliveryProvider,
@@ -31,6 +37,8 @@ const CHANNEL_NAMES: Record<'peppol' | 'fr_platform', MessageDescriptor> = {
 export function channelName(channel: EInvoiceDeliveryChannel): string {
   if (channel === 'lexware_office') return 'Lexware Office'
   if (channel === 'datev') return 'DATEV'
+  if (channel === 'quickbooks_online') return 'QuickBooks Online'
+  if (channel === 'xero') return 'Xero'
   return i18n._(CHANNEL_NAMES[channel])
 }
 
@@ -49,6 +57,10 @@ export function sendActionLabel(channel: EInvoiceDeliveryChannel): string {
       return t`Enviar ao Lexware Office`
     case 'datev':
       return t`Exportar para o DATEV`
+    case 'quickbooks_online':
+      return t`Lançar no QuickBooks Online`
+    case 'xero':
+      return t`Lançar no Xero`
   }
 }
 
@@ -93,13 +105,112 @@ export function blockText(option: EInvoiceChannelOptionDto): string | null {
       return t`Escolha em Configurações → Integrações a categoria do Lexware Office para este tratamento fiscal (autoliquidação ou isenção).`
     case 'export_only':
       return t`O DATEV recebe uma exportação por período, em Configurações → Integrações.`
+    case 'mapping_missing':
+      return t`Em Configurações → Integrações, escolha no ${channel} o que falta para este documento:`
   }
+}
+
+export function mappingProblems(option: EInvoiceChannelOptionDto): string[] {
+  if (option.block !== 'mapping_missing') return []
+  return option.problems.map((problem) => {
+    if (problem === 'item') return t`o item de serviço das linhas`
+    if (problem === 'account') return t`a conta de receita das linhas`
+    return t`o código de imposto de ${taxKeyLabel(problem)}`
+  })
 }
 
 export function transmissionStatusLabel(
   status: EInvoiceTransmissionDto['status'],
+  channel?: EInvoiceDeliveryChannel,
 ): string {
+  if (channel && isBookkeepingChannel(channel)) {
+    if (status === 'DELIVERED') return t`Lançada`
+    if (status === 'REJECTED') return t`Anulada no provedor`
+  }
   return EINVOICE_TRANSMISSION_STATUS.label(status)
+}
+
+const PROVIDER_STATUS_TOKENS: Record<string, MessageDescriptor> = {
+  created: msg`Lançada`,
+  open: msg`Em aberto`,
+  OPEN: msg`Em aberto`,
+  AUTHORISED: msg`Aprovada, em aberto`,
+  DRAFT: msg`Rascunho`,
+  SUBMITTED: msg`Aguardando aprovação`,
+  PAID: msg`Paga`,
+  paid: msg`Paga`,
+  applied: msg`Crédito usado por inteiro`,
+  partially_paid: msg`Paga em parte`,
+  PARTIALLY_PAID: msg`Paga em parte`,
+  VOIDED: msg`Anulada`,
+  voided: msg`Anulada`,
+  DELETED: msg`Excluída`,
+  deleted: msg`Excluída`,
+  already_in_quickbooks: msg`Já estava no QuickBooks com este número`,
+  already_in_xero: msg`Já estava no Xero com este número`,
+  allocated: msg`Abatida da fatura`,
+  pdf_unavailable: msg`PDF não gerado`,
+}
+
+export function providerStatusText(status: string): string {
+  return status
+    .split(' · ')
+    .map((part) => {
+      const [token = '', code] = part.split(':')
+      if (
+        token === 'created_pdf_not_attached' ||
+        token === 'pdf_not_attached'
+      ) {
+        return code ? t`PDF não anexado (${code})` : t`PDF não anexado`
+      }
+      if (token === 'not_allocated') {
+        return code
+          ? t`Não abatida da fatura (${code})`
+          : t`Não abatida da fatura`
+      }
+      const known = PROVIDER_STATUS_TOKENS[token]
+      return known ? i18n._(known) : part
+    })
+    .join(' · ')
+}
+
+const TAX_TYPE_NAMES: Record<string, string> = {
+  VAT: 'VAT',
+  GST: 'GST',
+  HST: 'HST',
+  PST: 'PST',
+  QST: 'QST',
+  IVA: 'IVA',
+}
+
+function taxPartLabel(part: AccountingTaxKeyPart): string {
+  const rate = `${formatNumber(Number(part.ratePercent))}%`
+  const region = part.jurisdiction ? ` (${part.jurisdiction})` : ''
+  if (part.taxType === 'US_SALES_TAX') {
+    return part.category === 'standard'
+      ? t`Imposto sobre vendas ${rate}${region}`
+      : t`Isento de imposto sobre vendas${region}`
+  }
+  const name = TAX_TYPE_NAMES[part.taxType] ?? part.taxType
+  switch (part.category) {
+    case 'standard':
+      return `${name} ${rate}${region}`
+    case 'zero_rated':
+      return t`${name} alíquota zero`
+    case 'exempt':
+      return t`${name} isento`
+    case 'reverse_charge':
+      return t`${name} autoliquidação`
+    case 'outside_scope':
+      return t`${name} fora do campo de incidência`
+  }
+}
+
+export function taxKeyLabel(key: string): string {
+  const parts = parseAccountingTaxKey(key)
+  if (parts === null) return key
+  if (parts.length === 0) return t`Sem imposto`
+  return parts.map(taxPartLabel).join(' + ')
 }
 
 export function transmissionStatusTone(
@@ -140,20 +251,41 @@ const AUDIT_EVENT_LABELS: Record<string, MessageDescriptor> = {
   requeued: msg`Fatura eletrônica enviada de novo`,
 }
 
-function auditEvent(action: string): string | null {
-  const marker = '.einvoice_'
-  const index = action.indexOf(marker)
-  return index < 0 ? null : action.slice(index + marker.length)
+const ACCOUNTING_EVENT_LABELS: Record<string, MessageDescriptor> = {
+  queued: msg`Lançamento contábil na fila`,
+  submitted: msg`Enviado à contabilidade`,
+  delivered: msg`Lançado na contabilidade`,
+  rejected: msg`Lançamento anulado na contabilidade`,
+  paid: msg`Pagamento registrado na contabilidade`,
+  failed: msg`Lançamento na contabilidade falhou`,
+  retry_scheduled: msg`Nova tentativa de lançamento agendada`,
+  requeued: msg`Lançamento contábil refeito`,
+}
+
+function auditEvent(
+  action: string,
+): { event: string; family: 'einvoice' | 'accounting' } | null {
+  for (const family of ['einvoice', 'accounting'] as const) {
+    const marker = `.${family}_`
+    const index = action.indexOf(marker)
+    if (index >= 0) {
+      return { event: action.slice(index + marker.length), family }
+    }
+  }
+  return null
 }
 
 export function deliveryAuditLabel(action: string): string | null {
-  const event = auditEvent(action)
-  const label = event ? AUDIT_EVENT_LABELS[event] : undefined
+  const found = auditEvent(action)
+  if (!found) return null
+  const labels =
+    found.family === 'accounting' ? ACCOUNTING_EVENT_LABELS : AUDIT_EVENT_LABELS
+  const label = labels[found.event]
   return label ? i18n._(label) : null
 }
 
 export function deliveryAuditTone(action: string): SignalTone | null {
-  const event = auditEvent(action)
+  const event = auditEvent(action)?.event
   if (!event) return null
   if (event === 'failed' || event === 'rejected') return 'critical'
   if (event === 'retry_scheduled' || event === 'in_review') return 'warning'
