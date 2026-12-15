@@ -250,7 +250,6 @@ describe("SyncCommand union (REQ-SP-1)", () => {
           results: null,
           status: "REVIEW",
           performedAt: null,
-          executionPayloadVersion: 2,
           standardsSnapshot: [{ id: 1 }],
           calibrationLocationSnapshot: { type: "lab" },
         },

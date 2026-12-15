@@ -1,4 +1,7 @@
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -97,10 +100,7 @@ async function push(
             status:
               operation === "submit_local_execution" ? "REVIEW" : "IN_PROGRESS",
             data: { indication: "10", reference: "9", marcador: eventId },
-            calibrationLocationSnapshot: {
-              type: "lab",
-              addressText: "Laboratório",
-            },
+            calibrationLocationSnapshot: desktopLocationSnapshot(actor.userId),
           },
           occurredAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
           actorUserId: actor.userId,

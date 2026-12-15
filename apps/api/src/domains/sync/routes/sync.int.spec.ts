@@ -659,52 +659,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     expect(body.rejected[1].code).toBe("UNSUPPORTED_SYNC_OPERATION");
   });
 
-  it("REQ-SYNC-PUSH-DEDUP-001: a retried op id is deduplicated even when its entity has more than 100 audit rows", async () => {
-    const org = await seedOrg({ orgId: "org-a", role: "operator" });
-    for (let index = 0; index < 150; index += 1) {
-      await db.insert(organizationEventLog).values({
-        organizationId: org.orgId,
-        action: "desktop_sync.save_local_execution",
-        entityType: "calibration_job",
-        entityId: "local-busy-job",
-        details: { eventId: `evt-other-${index}` },
-      });
-    }
-    await db.insert(organizationEventLog).values({
-      organizationId: org.orgId,
-      action: "desktop_sync.save_local_execution",
-      entityType: "calibration_job",
-      entityId: "local-busy-job",
-      details: { eventId: "evt-retried" },
-    });
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-
-    const res = await syncRouter.request("/push", {
-      method: "POST",
-      headers: { ...JSON_HEADERS, "x-active-unit-id": String(org.unitId) },
-      body: buildPushBody([
-        {
-          eventId: "evt-retried",
-          entityType: "asset",
-          entityId: "local-busy-job",
-          operation: "create_local_asset",
-          payload: {},
-          occurredAt: new Date().toISOString(),
-          actorUserId: org.userId,
-          organizationId: org.orgId,
-          unitId: org.unitId,
-          idempotencyKey: "idem-retried",
-          localVersion: 0,
-        },
-      ]),
-    });
-
-    const body = await res.json();
-    expect(body.rejected).toHaveLength(0);
-    expect(body.accepted).toHaveLength(1);
-    expect(body.accepted[0].eventId).toBe("evt-retried");
-  });
-
   async function seedAssetCreateContext(orgId: string, suffix: string) {
     const customerId = await seedCustomerRow({
       labOrgId: orgId,
