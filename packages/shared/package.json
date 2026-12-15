@@ -36,6 +36,7 @@
     "./country/types": "./src/country/types.ts",
     "./tax": "./src/tax/index.ts",
     "./einvoice-delivery": "./src/einvoice-delivery.ts",
+    "./accounting-sync": "./src/accounting-sync.ts",
     "./einvoice-transmission-statuses": "./src/einvoice-transmission-statuses.ts",
     "./mass-units": "./src/mass-units.ts",
     "./public-urls": "./src/public-urls.ts",

@@ -34,6 +34,8 @@ const document: OutgoingDocument = {
   recipient,
   processingRule: null,
   voucher: null,
+  accounting: null,
+  pdf: null,
 };
 
 describe("Storecove", () => {

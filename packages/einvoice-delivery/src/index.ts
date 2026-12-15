@@ -2,6 +2,8 @@ import type { EInvoiceConnectionConfig } from "@calibra-facil/shared/einvoice-de
 import { afnorFlowAdapter } from "./afnor";
 import { billitAdapter } from "./billit";
 import { lexwareAdapter } from "./lexware";
+import { quickbooksAdapter } from "./quickbooks";
+import { xeroAdapter } from "./xero";
 import { storecoveAdapter } from "./storecove";
 import {
   DeliveryError,
@@ -22,6 +24,33 @@ export { laterStatus, peppolResponse, frLifecycle } from "./status";
 export { readCdarLifecycle } from "./cdar";
 export { readStorecoveWebhook, storecoveScheme } from "./storecove";
 export { listLexwareCategories } from "./lexware";
+export {
+  listQuickBooksItems,
+  listQuickBooksTaxCodes,
+  quickbooksCompany,
+  quickbooksPaymentTargets,
+  type AccountingOption,
+} from "./quickbooks";
+export { listXeroAccounts, listXeroTaxRates, xeroOrganisation } from "./xero";
+export {
+  connectionsOfThisAuthorization,
+  deleteXeroConnection,
+  exchangeAuthorizationCode,
+  listXeroConnections,
+  oauthAuthorizationUrl,
+  refreshAccessToken,
+  revokeToken,
+  type OAuthApp,
+  type OAuthTokenBundle,
+  type XeroConnection,
+} from "./oauth";
+export {
+  readQuickBooksWebhook,
+  readXeroWebhook,
+  verifyIntuitSignature,
+  verifyXeroSignature,
+  type AccountingChange,
+} from "./webhooks";
 export {
   buildDatevArchive,
   buildDatevBuchungsstapel,
@@ -55,6 +84,10 @@ export function verifyConnection(
       return lexwareAdapter.verify({ ...context, config });
     case "datev":
       return Promise.resolve({ accountName: null });
+    case "quickbooks_online":
+      return quickbooksAdapter.verify({ ...context, config });
+    case "xero":
+      return xeroAdapter.verify({ ...context, config });
   }
 }
 
@@ -73,6 +106,8 @@ export function lookupRecipient(
     case "afnor_pa":
     case "lexware_office":
     case "datev":
+    case "quickbooks_online":
+    case "xero":
       return Promise.resolve(null);
   }
 }
@@ -92,6 +127,10 @@ export function sendDocument(
       return afnorFlowAdapter.send({ ...context, config }, document);
     case "lexware_office":
       return lexwareAdapter.send({ ...context, config }, document);
+    case "quickbooks_online":
+      return quickbooksAdapter.send({ ...context, config }, document);
+    case "xero":
+      return xeroAdapter.send({ ...context, config }, document);
     case "datev":
       return noTransport();
   }
@@ -113,6 +152,10 @@ export function remoteStatus(
       return afnorFlowAdapter.status({ ...context, config }, reference, kind);
     case "lexware_office":
       return lexwareAdapter.status({ ...context, config }, reference, kind);
+    case "quickbooks_online":
+      return quickbooksAdapter.status({ ...context, config }, reference, kind);
+    case "xero":
+      return xeroAdapter.status({ ...context, config }, reference, kind);
     case "datev":
       return noTransport();
   }
@@ -131,6 +174,8 @@ export function pollLifecycle(
     case "storecove":
     case "lexware_office":
     case "datev":
+    case "quickbooks_online":
+    case "xero":
       return Promise.resolve(null);
   }
 }

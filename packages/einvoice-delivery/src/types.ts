@@ -42,6 +42,53 @@ export type LexwareVoucherInput = {
   remark: string;
 };
 
+export type AccountingAddress = {
+  lines: string[];
+  city: string | null;
+  region: string | null;
+  postalCode: string | null;
+  country: string | null;
+};
+
+export type AccountingCustomer = {
+  key: string;
+  name: string;
+  email: string | null;
+  taxNumber: string | null;
+  address: AccountingAddress;
+};
+
+export type AccountingLine = {
+  description: string;
+  quantity: number;
+  unitPriceCents: number;
+  amountCents: number;
+  discountCents: number;
+  taxCents: number;
+  taxKey: string;
+  taxable: boolean;
+  providerTaxCode: string | null;
+};
+
+export type AccountingDocumentInput = {
+  customer: AccountingCustomer;
+  contactId: string | null;
+  currency: string;
+  dueDate: string | null;
+  reference: string | null;
+  memo: string | null;
+  lines: AccountingLine[];
+  discountCents: number;
+  taxCents: number;
+  totalCents: number;
+  originalInvoiceId: string | null;
+};
+
+export type AttachedPdf = {
+  fileName: string;
+  bytes: Uint8Array;
+};
+
 export type OutgoingDocument = {
   kind: DocumentKind;
   number: string;
@@ -54,16 +101,22 @@ export type OutgoingDocument = {
   recipient: RecipientIdentifier | null;
   processingRule: string | null;
   voucher: LexwareVoucherInput | null;
+  accounting: AccountingDocumentInput | null;
+  pdf: AttachedPdf | null;
 };
 
 export type SendResult = {
   reference: string;
   status: Extract<EInvoiceTransmissionStatus, "SUBMITTED" | "DELIVERED">;
   providerStatus: string | null;
+  contactId?: string;
+  providerTaxCents?: number | null;
+  warnings?: string[];
 };
 
 export type RemoteStatus = {
   status: EInvoiceTransmissionStatus | null;
+  providerTaxCents?: number | null;
   providerStatus: string | null;
   providerStatusCode: string | null;
   reason: string | null;
