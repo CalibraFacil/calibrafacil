@@ -183,7 +183,3 @@ export function useMaterialsStatusCounts({
     inactive: countOf(2),
   }
 }
-
-export function loadMaterialRef(id: string) {
-  return calibraApi.materials.get({ params: { id } })
-}

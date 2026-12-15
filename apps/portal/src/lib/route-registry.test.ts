@@ -35,7 +35,7 @@ describe("portal route registry", () => {
   });
 
   it("titles a page by its route", () => {
-    expect(routeTitle("/reliability")).toBe("Confiabilidade");
+    expect(routeTitle("/out-of-tolerance")).toBe("Fora de tolerância");
     expect(routeTitle("/service-orders/abc")).toBe("Ordem de serviço");
     expect(routeTitle("/sign-in")).toBe("Entrar");
   });
@@ -50,10 +50,6 @@ describe("portal route registry", () => {
     expect(
       routeCrumbs("/settings/profile").map((crumb) => crumb.title),
     ).toEqual(["Início", "Configurações", "Perfil"]);
-    expect(routeCrumbs("/calendar").map((crumb) => crumb.title)).toEqual([
-      "Início",
-      "Calendário",
-    ]);
   });
 
   it("lays the sidebar out as Início · Instrumentos · Pedidos · Documentos", () => {
@@ -84,7 +80,6 @@ describe("portal route registry", () => {
     expect(activeFor("/service-orders/abc/quote")).toEqual(["/requests"]);
     expect(activeFor("/requests/new")).toEqual(["/requests"]);
     expect(activeFor("/out-of-tolerance")).toEqual(["/assets"]);
-    expect(activeFor("/reliability")).toEqual(["/assets"]);
     expect(activeFor("/assets-x")).toEqual([]);
   });
 
@@ -127,8 +122,6 @@ describe("portal route registry", () => {
         expect.arrayContaining([
           "/",
           "/assets",
-          "/calendar",
-          "/reliability",
           "/out-of-tolerance",
           "/notifications",
           "/settings",

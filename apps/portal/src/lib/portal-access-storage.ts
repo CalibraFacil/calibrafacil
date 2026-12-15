@@ -42,10 +42,3 @@ export function storeActiveAccessId(
     storage.setItem(PORTAL_ORG_KEY, String(accessId));
   } catch {}
 }
-
-export function hasLegacyPortalSelection(
-  storage: AccessStorage | null = browserAccessStorage(),
-): boolean {
-  const value = readSelection(storage);
-  return value !== null && value !== "" && !ACCESS_ID_PATTERN.test(value);
-}

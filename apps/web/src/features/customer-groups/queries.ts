@@ -204,7 +204,3 @@ export function useRemoveGroupMemberMutation(groupId: string) {
     },
   })
 }
-
-export function loadCustomerGroupRef(id: string) {
-  return calibraApi.customerGroups.get({ params: { id } })
-}

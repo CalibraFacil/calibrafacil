@@ -152,7 +152,3 @@ export function useVisitsListData({
     enabled: Boolean(activeOrganizationId) && enabled,
   })
 }
-
-export function loadVisitRef(id: string) {
-  return calibraApi.visits.get({ params: { id } })
-}

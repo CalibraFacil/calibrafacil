@@ -7,7 +7,6 @@ export const ANALYTICS_TABS = {
 
 export type AnalyticsSearch = {
   tab?: string
-  view?: string
   class?: string
 }
 
@@ -27,30 +26,6 @@ export function validateAnalyticsSearch(
 ): AnalyticsSearch {
   return {
     tab: tabValue(input.tab),
-    view: text(input.view),
     class: text(input.class),
   }
-}
-
-export function canonicalAnalyticsSearch(
-  search: AnalyticsSearch,
-): AnalyticsSearch | undefined {
-  if (search.view === undefined) return undefined
-  return { tab: search.tab ?? tabValue(search.view), class: search.class }
-}
-
-export function automationRedirectTarget(
-  view: string | undefined,
-):
-  | '/dashboard/settings/automatic-send'
-  | '/dashboard/settings/certificate-release' {
-  return view === 'envio'
-    ? '/dashboard/settings/automatic-send'
-    : '/dashboard/settings/certificate-release'
-}
-
-export function validateAutomationSearch(input: Record<string, unknown>): {
-  view?: string
-} {
-  return { view: text(input.view) }
 }

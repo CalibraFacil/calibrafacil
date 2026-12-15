@@ -1371,7 +1371,7 @@ const CASES: readonly {
         title: "Reagendamento não foi possível",
         message: "Lab Acme não pôde reagendar a visita de 30/06/2026: motivo",
         relatedEntity: { entityType: "visit", entityId: 1 },
-        actionUrl: "/portal/calendar",
+        actionUrl: "/portal/assets?view=calendar",
       },
     ],
   },
@@ -1389,7 +1389,7 @@ const CASES: readonly {
         message:
           "Lab Acme não pôde reagendar a visita de 30/06/2026. A data original está mantida.",
         relatedEntity: { entityType: "visit", entityId: 1 },
-        actionUrl: "/portal/calendar",
+        actionUrl: "/portal/assets?view=calendar",
       },
     ],
   },
