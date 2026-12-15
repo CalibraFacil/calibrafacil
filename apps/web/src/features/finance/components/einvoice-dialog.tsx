@@ -24,25 +24,51 @@ import {
 } from '@/features/finance/einvoice-display'
 import { financeKeys } from '@/features/finance/keys'
 import { useDocumentEInvoiceMutation } from '@/features/finance/mutations'
+import { useCreditNoteEInvoiceMutation } from '@/features/finance/credit-notes/mutations'
 import { calibraApi } from '@/utils/api'
 
+export type EInvoiceTarget =
+  | { kind: 'document'; id: number }
+  | { kind: 'creditNote'; id: number }
+
+function useEInvoiceOptions(target: EInvoiceTarget) {
+  return useQuery({
+    queryKey:
+      target.kind === 'document'
+        ? financeKeys.documentEInvoice(target.id)
+        : financeKeys.creditNoteEInvoice(target.id),
+    queryFn: () =>
+      target.kind === 'document'
+        ? calibraApi.finance.getDocumentEInvoiceOptions({
+            params: { id: target.id },
+          })
+        : calibraApi.creditNotes.getCreditNoteEInvoiceOptions({
+            params: { id: target.id },
+          }),
+  })
+}
+
 export function EInvoiceDialog({
-  documentId,
+  target,
   title,
   onClose,
 }: {
-  documentId: number
+  target: EInvoiceTarget
   title: string
   onClose: () => void
 }) {
-  const query = useQuery({
-    queryKey: financeKeys.documentEInvoice(documentId),
-    queryFn: () =>
-      calibraApi.finance.getDocumentEInvoiceOptions({
-        params: { id: documentId },
-      }),
-  })
-  const download = useDocumentEInvoiceMutation()
+  const query = useEInvoiceOptions(target)
+  const documentDownload = useDocumentEInvoiceMutation()
+  const creditNoteDownload = useCreditNoteEInvoiceMutation()
+  const download =
+    target.kind === 'document' ? documentDownload : creditNoteDownload
+  function startDownload(format: EInvoiceFormat) {
+    if (target.kind === 'document') {
+      documentDownload.mutate({ id: target.id, format })
+    } else {
+      creditNoteDownload.mutate({ id: target.id, format })
+    }
+  }
   const pendingFormat: EInvoiceFormat | null = download.isPending
     ? (download.variables?.format ?? null)
     : null
@@ -57,7 +83,11 @@ export function EInvoiceDialog({
     >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t`Baixar fatura eletrônica`}</DialogTitle>
+          <DialogTitle>
+            {target.kind === 'document'
+              ? t`Baixar fatura eletrônica`
+              : t`Baixar nota de crédito eletrônica`}
+          </DialogTitle>
           <DialogDescription>
             {t`Os formatos aceitos no país do laboratório para ${title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta.`}
           </DialogDescription>
@@ -121,9 +151,7 @@ export function EInvoiceDialog({
                     }
                     loading={pendingFormat === option.format}
                     aria-label={t`Baixar ${name}`}
-                    onClick={() =>
-                      download.mutate({ id: documentId, format: option.format })
-                    }
+                    onClick={() => startDownload(option.format)}
                   >
                     <FileDownIcon />
                     {einvoiceFileKind(option.format)}

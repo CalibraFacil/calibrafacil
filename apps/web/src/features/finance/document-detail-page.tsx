@@ -5,6 +5,7 @@ import {
   CloudIcon,
   FileCodeIcon,
   FileDownIcon,
+  FileMinusIcon,
   ReceiptTextIcon,
   TriangleAlertIcon,
   UserIcon,
@@ -73,6 +74,9 @@ import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { documentActivityEntries } from '@/features/finance/document-activity'
 import { NfseSection } from '@/features/nfse/nfse-section'
 import { EInvoiceDialog } from '@/features/finance/components/einvoice-dialog'
+import { CreateCreditNoteDialog } from '@/features/finance/credit-notes/create-credit-note-dialog'
+import { DocumentCreditSection } from '@/features/finance/credit-notes/document-credit-section'
+import { useDocumentCredit } from '@/features/finance/credit-notes/queries'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import type { BillingDocumentDetails } from '@/features/finance/types'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -113,9 +117,15 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
   const [voidReason, setVoidReason] = useState('')
   const [voidTouched, setVoidTouched] = useState(false)
   const [einvoiceOpen, setEInvoiceOpen] = useState(false)
+  const [creditOpen, setCreditOpen] = useState(false)
 
   const documentQuery = useFinanceDocumentDetailData(id)
   const document = documentQuery.data?.data
+  const creditQuery = useDocumentCredit(
+    document?.id ?? 0,
+    Boolean(document) && document?.status !== 'DRAFT',
+  )
+  const credit = creditQuery.data?.data
 
   const issueMutation = useIssueDocumentMutation()
   const exportMutation = useExportErpDocumentMutation()
@@ -231,9 +241,21 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
           onClick: () => setEInvoiceOpen(true),
         }
       : null
+  const creditAction: PageAction | null =
+    credit?.creditable && financeAccess.data?.canManageFinancial
+      ? {
+          label:
+            credit.rule.allowed && credit.rule.instrument === 'credit_statement'
+              ? t`Emitir documento de crédito`
+              : t`Emitir nota de crédito`,
+          icon: FileMinusIcon,
+          onClick: () => setCreditOpen(true),
+        }
+      : null
   const actions: PageAction[] = [
     pdfAction,
     ...(einvoiceAction ? [einvoiceAction] : []),
+    ...(creditAction ? [creditAction] : []),
     ...(exportAction && (isDraft || exported) ? [exportAction] : []),
   ]
   const showTaxes = hasTaxSystem(document)
@@ -641,6 +663,10 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             </section>
           )}
 
+          {credit && !isDraft ? (
+            <DocumentCreditSection credit={credit} />
+          ) : null}
+
           {isDraft || isVoid || !nfseEnabled ? null : (
             <NfseSection
               billingDocumentId={document.id}
@@ -741,9 +767,17 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
 
       {einvoiceOpen ? (
         <EInvoiceDialog
-          documentId={document.id}
+          target={{ kind: 'document', id: document.id }}
           title={title}
           onClose={() => setEInvoiceOpen(false)}
+        />
+      ) : null}
+
+      {creditOpen && credit ? (
+        <CreateCreditNoteDialog
+          credit={credit}
+          documentTitle={title}
+          onClose={() => setCreditOpen(false)}
         />
       ) : null}
 

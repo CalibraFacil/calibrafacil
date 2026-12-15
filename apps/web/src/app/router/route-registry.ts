@@ -765,6 +765,13 @@ export const dashboardNavViews = [
     icon: 'creditCard',
   },
   {
+    id: 'fin-credit-notes',
+    module: 'finance',
+    kind: 'register',
+    to: '/dashboard/finance/credit-notes',
+    icon: 'file',
+  },
+  {
     id: 'fin-contracts',
     module: 'finance',
     kind: 'register',
@@ -1088,6 +1095,8 @@ export const dashboardRoutes = {
   },
   '/dashboard/finance/documents/new': { title: msg`Nova cobrança` },
   '/dashboard/finance/documents/$id': { title: msg`Documento financeiro` },
+  '/dashboard/finance/credit-notes': { title: msg`Notas de crédito` },
+  '/dashboard/finance/credit-notes/$id': { title: msg`Nota de crédito` },
   '/dashboard/finance/receipts': {
     redirectTo: '/dashboard/finance/receivables',
   },

@@ -1,4 +1,5 @@
 import {
+  BILLING_CREDIT_NOTE_STATUS,
   BILLING_DOCUMENT_EXPORT_STATUS,
   BILLING_DOCUMENT_STATUS,
   COMMERCIAL_AGREEMENT_STATUS,
@@ -60,6 +61,19 @@ export function ExportStatusBadge({
   return (
     <VocabularyStatusBadge
       vocabulary={BILLING_DOCUMENT_EXPORT_STATUS}
+      status={status}
+    />
+  )
+}
+
+export function CreditNoteStatusBadge({
+  status,
+}: {
+  status: string | null | undefined
+}) {
+  return (
+    <VocabularyStatusBadge
+      vocabulary={BILLING_CREDIT_NOTE_STATUS}
       status={status}
     />
   )
