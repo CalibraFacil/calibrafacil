@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { systemDb as ownerDb } from "@calibra-facil/db";
+import { withoutDroppedTenantTables } from "@calibra-facil/db/rls-sql";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -35,7 +36,9 @@ function readJournal(): JournalEntry[] {
 }
 
 function statementsOf(entry: JournalEntry): string[] {
-  return readFileSync(new URL(`${entry.tag}.sql`, MIGRATIONS), "utf8")
+  return withoutDroppedTenantTables(
+    readFileSync(new URL(`${entry.tag}.sql`, MIGRATIONS), "utf8"),
+  )
     .split("--> statement-breakpoint")
     .map((part) => part.trim())
     .filter((part) => part.length > 0);

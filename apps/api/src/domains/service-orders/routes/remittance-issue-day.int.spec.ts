@@ -12,7 +12,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { loginAs, loginAsPortal } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
-import { replayableMigration } from "../../../../test/integration/replayed-migration";
+import { withoutDroppedTenantTables } from "@calibra-facil/db/rls-sql";
 import { seedOrg, seedPortalContext } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { portalRequestsRouter } from "../../portal/routes/portal-requests";
@@ -287,7 +287,9 @@ describe("the remittance NF's issue date is a picked day", () => {
       requestIds.push(request.id);
     }
 
-    const statements = replayableMigration(readFileSync(MIGRATION, "utf8"))
+    const statements = withoutDroppedTenantTables(
+      readFileSync(MIGRATION, "utf8"),
+    )
       .split("--> statement-breakpoint")
       .map((part) => part.trim())
       .filter((part) => part.length > 0);

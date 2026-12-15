@@ -72,6 +72,16 @@ CREATE POLICY ${POLICY_NAME} ON ${table} AS PERMISSIVE FOR ALL TO ${APP_ROLE}
   WITH CHECK (${predicate});`;
 }
 
+const TENANT_ISOLATION_STATEMENT =
+  /^(?:ALTER TABLE |DROP POLICY IF EXISTS tenant_isolation ON |CREATE POLICY tenant_isolation ON )public\."([a-z0-9_]+)"[\s\S]*?;$\n?/gm;
+
+export function withoutDroppedTenantTables(migration: string): string {
+  const current = new Set(rlsTables().map((entry) => entry.table));
+  return migration.replace(TENANT_ISOLATION_STATEMENT, (statement, table) =>
+    typeof table === "string" && current.has(table) ? statement : "",
+  );
+}
+
 export function rlsSqlBlock(): string {
   const statements = rlsTables().map(rlsTableStatements).join("\n");
   return `${RLS_SQL_BEGIN}\n${statements}\n${RLS_SQL_END}`;

@@ -11,6 +11,7 @@ import {
   RLS_SQL_END,
   rlsSqlBlock,
   rlsTables,
+  withoutDroppedTenantTables,
 } from "./rls-sql";
 
 function read(path: string): string {
@@ -202,5 +203,32 @@ describe("row-level security SQL, generated from the tenancy classification", ()
     expect(RLS_ROLE_SQL).toContain("WHEN insufficient_privilege THEN");
     expect(RLS_ROLE_SQL).toContain("CREATE ROLE calibra_app NOLOGIN; once");
     expect(RLS_ROLE_SQL).toContain("IF NOT EXISTS (SELECT 1 FROM pg_roles");
+  });
+});
+
+describe("replaying an old migration on today's schema", () => {
+  it("drops the tenant isolation of tables dropped since and keeps every other statement", () => {
+    const current = new Set(rlsTables().map((entry) => entry.table));
+    for (const name of [MIGRATION, "0155_lab_time_zone_followups.sql"]) {
+      const original = readFileSync(new URL(name, MIGRATIONS_DIR), "utf8");
+      const replayed = withoutDroppedTenantTables(original);
+      const gone = policiedTables(original).filter(
+        (table) => !current.has(table),
+      );
+      expect(gone.length).toBeGreaterThan(0);
+      expect(policiedTables(replayed)).toEqual(
+        policiedTables(original).filter((table) => current.has(table)),
+      );
+      expect(enabledTables(replayed)).toEqual(
+        enabledTables(original).filter((table) => current.has(table)),
+      );
+      for (const table of gone) {
+        expect(replayed).not.toContain(`public."${table}"`);
+      }
+      expect(replayed.replace(/\s+/g, "").length).toBeLessThan(
+        original.replace(/\s+/g, "").length,
+      );
+      expect(withoutDroppedTenantTables(replayed)).toBe(replayed);
+    }
   });
 });
