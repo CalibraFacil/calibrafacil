@@ -283,7 +283,6 @@ export type CertificateJobSource = {
   };
   approver: {
     name: string | null;
-    signatureDataUrl: string | null;
   };
   signatory?: FrozenSignatory | null;
   calibratingBody?: FrozenCalibratingBody;
@@ -391,7 +390,6 @@ export function assembleCertificateJobData(
     data: source.data,
     results: source.results,
     approverName: source.approver.name,
-    approverSignatureUrl: source.approver.signatureDataUrl,
     ...(source.signatory !== undefined ? { signatory: source.signatory } : {}),
     ...(source.calibratingBody
       ? { calibratingBody: source.calibratingBody }

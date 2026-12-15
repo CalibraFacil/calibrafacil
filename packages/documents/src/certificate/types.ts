@@ -133,7 +133,6 @@ type CertificateSignatory = {
   name: string;
   role?: string | null;
   placeAndDateText?: string | null;
-  signatureImageDataUrl?: string | null;
 };
 
 export type CalibrationCertificateData = {

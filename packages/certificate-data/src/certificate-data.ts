@@ -101,7 +101,6 @@ export type CertificateJobData = {
   calibratingBody?: FrozenCalibratingBody | null;
   traceability?: FrozenTraceability | null;
   certificateTemplateSnapshot?: Record<string, unknown> | null;
-  approverSignatureUrl?: string | null;
   supersedesId?: number | null;
   supersededById?: number | null;
   amendmentNumber?: number | null;
@@ -900,7 +899,6 @@ export function buildCertificateData(
       approvedBy: {
         name: job.approverName,
       },
-      signatureUrl: job.approverSignatureUrl,
     },
     results: job.results,
     resultsDisplay: normalizeMethodResultsDisplay(job),

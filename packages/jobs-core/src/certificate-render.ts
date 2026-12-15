@@ -54,9 +54,7 @@ import {
   updateJobWithCertificate,
 } from "./certificate-issuance.js";
 import {
-  arrayBufferToBase64,
   bucketBinding,
-  getStoredObject,
   resolveOrganizationLogoDataUrl,
   sha256Hex,
 } from "./storage-helpers.js";
@@ -195,12 +193,6 @@ export async function processJob(
     const legacyDeps: FetchJobDataDeps = {
       resolveLogoDataUrl: (logo) =>
         resolveOrganizationLogoDataUrl(env, logo, jobId),
-      resolveSignatureDataUrl: async (r2Key, contentType) => {
-        const object = await getStoredObject(env, "media", r2Key);
-        if (!object) return null;
-        const base64 = arrayBufferToBase64(await object.arrayBuffer());
-        return `data:${contentType};base64,${base64}`;
-      },
     };
     const read = organizationId
       ? await withOrgDbClient(env, organizationId, async (client) => ({
@@ -226,7 +218,7 @@ export async function processJob(
         ? ({
             status: "legacy",
             job: loaded.job
-              ? await resolveCertificateJobData(loaded.job, jobId, legacyDeps)
+              ? await resolveCertificateJobData(loaded.job, legacyDeps)
               : null,
           } as const)
         : loaded;
