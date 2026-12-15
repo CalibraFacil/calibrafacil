@@ -787,6 +787,12 @@ this section says nothing, the [Canadian French](#français-canadien-pt-br--fr-c
 | Verificação metrológica | Vérification (métrologie légale) | Vérification (primitive / périodique)        |
 | Aprovação de modelo     | Approbation de modèle            | Examen de type (certificat d'examen de type) |
 
+Also France's usage, everywhere in the catalog: **cloud** (not "nuage" or "infonuagique"),
+**réclamation** for a customer complaint (the French text of ISO/IEC 17025; fr-CA says
+"plainte"), **responsable technique**, **informer** (not "aviser"), **contactez** (not
+"communiquez avec"), **n°** in French labels (a Brazilian statute keeps its "nº"), **non réglé**
+for an open instalment, **QR code**, **remise** (not "rabais"), **espèces** (cash).
+
 ## Certificate terms
 
 The words of the issued certificate in its text languages (pt-BR, en, fr-CA, es; es-MX and the
