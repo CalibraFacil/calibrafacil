@@ -228,6 +228,28 @@ Without a stamp the certificate is not issued: no PDF is stored and no email goe
 retries the job, and on the last attempt the calibration moves to **Issuance failed**. See
 [Digital signature](../certificados/assinatura-digital.mdx).
 
+
+The EU qualified seal and the advanced PAdES profiles always need a time-stamp: a laboratory may enter
+its own authority's address in **Settings → Signing certificates**, else the server's `SIGNING_TSA_URL`
+is used (with `SIGNING_TSA_AUTH` only for the server's). A laboratory's address goes through the same
+outbound checks as the URLs below. See [Signing profiles](../certificados/perfis-de-assinatura.mdx).
+
+### The EU trusted list
+
+The qualified seal profile checks the seal's issuer against a copy of the EU list of trusted lists
+that ships in `packages/signing/src/eu-trust-list/snapshot.generated.ts`. Refresh it with:
+
+```bash
+pnpm --filter @calibra-facil/signing trust-list:eu
+```
+
+The command downloads the list of trusted lists from the European Commission, refuses it unless it is
+signed by one of the Commission certificates pinned in `packages/signing/src/eu-trust-list/xml-signature.ts`,
+then downloads every member state's list and keeps only those signed by a certificate the Commission's
+list names. It prints the lists it could not reach or verify and keeps the rest. When the Commission
+announces new signing certificates in the Official Journal, add their SHA-256 fingerprints to the pinned
+set first. The copy only changes with a new version; nothing is fetched while issuing.
+
 ## Requests to lab-configured URLs
 
 Public-API webhooks and the generic HTTP ERP connector call URLs a lab types in. The server treats
