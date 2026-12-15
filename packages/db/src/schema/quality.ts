@@ -22,6 +22,7 @@ import {
   integer,
   real,
   doublePrecision,
+  foreignKey,
 } from "drizzle-orm/pg-core";
 import type {
   CmcExpressionType,
@@ -32,6 +33,7 @@ import { organization, organizationUnit, user } from "./identity";
 import { assetType } from "./assets";
 import { referenceStandard } from "./standards";
 import { calibrationJob } from "./jobs";
+import { laboratoryAccreditation } from "./parties";
 
 export const environmentalLimits = pgTable(
   "environmental_limits",
@@ -93,6 +95,10 @@ export const accreditedScopeLine = pgTable(
     description: text("description"),
     assetTypeId: integer("asset_type_id").references(() => assetType.id),
     methodRootIds: integer("method_root_ids").array(),
+    accreditationId: integer("accreditation_id").references(
+      () => laboratoryAccreditation.id,
+      { onDelete: "set null" },
+    ),
     validFrom: calendarDate("valid_from"),
     validUntil: calendarDate("valid_until"),
     updatedBy: text("updated_by").references(() => user.id),
@@ -105,6 +111,15 @@ export const accreditedScopeLine = pgTable(
   (table) => [
     index("accredited_scope_line_organization_id_idx").on(table.organizationId),
     index("accredited_scope_line_unit_id_idx").on(table.unitId),
+    index("accredited_scope_line_accreditation_idx").on(table.accreditationId),
+    foreignKey({
+      columns: [table.accreditationId, table.organizationId],
+      foreignColumns: [
+        laboratoryAccreditation.id,
+        laboratoryAccreditation.organizationId,
+      ],
+      name: "accredited_scope_line_accreditation_tenant_fk",
+    }),
   ],
 );
 

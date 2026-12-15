@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-161 tables: 136 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 120 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+162 tables: 137 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 121 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -216,6 +216,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `issued_certificate_status_event`         | `organization_id`     | RESTRICT           |
 | `job_commercial_snapshot`                 | `organization_id`     | RESTRICT           |
 | `lab_account_setup_token`                 | `organization_id`     | CASCADE            |
+| `laboratory_accreditation`                | `organization_id`     | CASCADE            |
 | `legal_metrology_authorization`           | `organization_id`     | CASCADE            |
 | `list_view`                               | `organization_id`     | CASCADE            |
 | `mass_composition_profile`                | `organization_id`     | CASCADE            |
@@ -276,7 +277,7 @@ The value was backfilled from the parent along the path shown (parents first).
 
 ## Composite keys
 
-Parents that expose 17 `UNIQUE (id, organization)` targets:
+Parents that expose 18 `UNIQUE (id, organization)` targets:
 
 - `asset`: `asset_id_org_uidx` on (`id`, `lab_organization_id`)
 - `asset_oot_event`: `asset_oot_event_id_org_uidx` on (`id`, `lab_organization_id`)
@@ -286,6 +287,7 @@ Parents that expose 17 `UNIQUE (id, organization)` targets:
 - `calibration_request`: `calibration_request_id_org_uidx` on (`id`, `organization_id`)
 - `commercial_agreement`: `commercial_agreement_id_org_uidx` on (`id`, `organization_id`)
 - `customer`: `customer_id_lab_org_uidx` on (`id`, `lab_organization_id`)
+- `laboratory_accreditation`: `laboratory_accreditation_id_org_uidx` on (`id`, `organization_id`)
 - `nfse_document`: `nfse_document_id_org_uidx` on (`id`, `organization_id`)
 - `organization_unit`: `organization_unit_id_org_uidx` on (`id`, `organization_id`)
 - `receivable_installment`: `receivable_installment_id_org_uidx` on (`id`, `organization_id`)
@@ -296,8 +298,9 @@ Parents that expose 17 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-42 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+44 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
+- `accredited_scope_line`.`accreditation_id` → `laboratory_accreditation` (`id`, `organization_id`): NO ACTION
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE
 - `automatic_send_open_order`.`service_order_id` → `service_order` (`id`, `organization_id`): CASCADE
 - `billing_document_item`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
@@ -314,6 +317,7 @@ Parents that expose 17 `UNIQUE (id, organization)` targets:
 - `issued_certificate_status_event`.`job_id` → `calibration_job` (`id`, `organization_id`): RESTRICT
 - `job_standard`.`job_id` → `calibration_job` (`id`, `organization_id`): CASCADE
 - `job_standard`.`standard_id` → `reference_standard` (`id`, `organization_id`): RESTRICT
+- `laboratory_accreditation`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
 - `legal_metrology_authorization`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
 - `nfse_document`.`billing_document_id` → `billing_document` (`id`, `organization_id`): RESTRICT
 - `nfse_document`.`unit_id` → `organization_unit` (`id`, `organization_id`): RESTRICT

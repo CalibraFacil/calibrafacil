@@ -1170,6 +1170,13 @@
       "when": 1797000000000,
       "tag": "0167_portal_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1797001000000,
+      "tag": "0168_laboratory_accreditation",
+      "breakpoints": true
     }
   ]
 }

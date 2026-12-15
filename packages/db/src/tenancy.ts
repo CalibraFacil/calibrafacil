@@ -61,6 +61,7 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "automatic_send_open_order",
   "certificate_input",
   "issued_certificate_status_event",
+  "laboratory_accreditation",
   "legal_metrology_authorization",
   "nfse_document",
   "nfse_document_line",
@@ -73,6 +74,8 @@ export const CREATED_AFTER_0118: readonly string[] = [
 export const COMPOSITE_KEYS_ADDED_AFTER_0118: Readonly<Record<string, string>> =
   {
     organization_integration_unit_id_tenant_fk: "0161_integration_unit_scope",
+    accredited_scope_line_accreditation_tenant_fk:
+      "0168_laboratory_accreditation",
   };
 
 export const ORG_ID_UNIQUES_ADDED_AFTER_0118: readonly string[] = [
