@@ -19,7 +19,7 @@ const PACKAGE_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const VALIDATION = `${PACKAGE_ROOT}validation/`;
 const CACHE = `${PACKAGE_ROOT}node_modules/.cache/einvoice-validation/`;
 
-export const RULE_SETS = {
+const RULE_SETS = {
   "en16931-ubl": {
     file: "en16931-1.3.17/EN16931-UBL-validation.xslt",
     schematron: false,
@@ -61,7 +61,7 @@ function sefPathFor(name: string, source: string): string {
   return `${CACHE}${name}-${digest(source)}.sef.json`;
 }
 
-export function ruleSetSef(ruleSet: RuleSet): string {
+function ruleSetSef(ruleSet: RuleSet): string {
   return sefPathFor(ruleSet, `${VALIDATION}${RULE_SETS[ruleSet].file}`);
 }
 
@@ -123,7 +123,7 @@ function attribute(attributes: string, name: string): string {
   return new RegExp(`\\b${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
 }
 
-export function failedAssertions(svrl: string): RuleFailure[] {
+function failedAssertions(svrl: string): RuleFailure[] {
   const failures: RuleFailure[] = [];
   const pattern =
     /<svrl:failed-assert\b([^>]*)>([\s\S]*?)<\/svrl:failed-assert>/g;
