@@ -13,7 +13,7 @@ export type JobMarksRef =
   | { kind: 'service_order'; id: number }
   | { kind: 'calibration_job'; id: number }
 
-export function jobQuery(ref: JobMarksRef) {
+function jobQuery(ref: JobMarksRef) {
   return ref.kind === 'service_order'
     ? { serviceOrderId: ref.id }
     : { calibrationJobId: ref.id }
