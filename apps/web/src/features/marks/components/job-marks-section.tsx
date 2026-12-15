@@ -226,7 +226,7 @@ function SealingRowEditor({
     : null
   const suggestionNumber = suggestion?.displayNumber ?? ''
   return (
-    <div className="grid gap-3 border-t p-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)]">
+    <div className="grid gap-3 border-t p-3 first:border-t-0 md:grid-cols-[10rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)]">
       <div className="min-w-0">
         {row.key.startsWith('n') ? (
           <Input
@@ -247,10 +247,10 @@ function SealingRowEditor({
           <span className="text-muted-foreground text-sm">{t`Nenhuma retirada`}</span>
         ) : (
           <>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               <NativeSelect
                 aria-label={t`Marca retirada`}
-                className="w-40 shrink-0"
+                className="w-36 shrink-0"
                 value={row.removedType}
                 onChange={(event) => {
                   const next = sealTypes.find((id) => id === event.target.value)
@@ -265,7 +265,7 @@ function SealingRowEditor({
               </NativeSelect>
               <Input
                 aria-label={t`Número da marca retirada`}
-                className="min-w-0 font-mono"
+                className="min-w-36 flex-1 font-mono"
                 value={row.removedNumber}
                 onChange={(event) =>
                   onChange({ ...row, removedNumber: event.target.value })
@@ -335,10 +335,10 @@ function SealingRowEditor({
         className="hidden size-4 self-center text-muted-foreground md:block"
       />
       <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <NativeSelect
             aria-label={t`Marca aposta`}
-            className="w-40 shrink-0"
+            className="w-36 shrink-0"
             value={row.appliedType}
             onChange={(event) => {
               const next = stockedTypes.find((id) => id === event.target.value)
@@ -353,7 +353,7 @@ function SealingRowEditor({
           </NativeSelect>
           <Input
             aria-label={t`Número da marca aposta`}
-            className="min-w-0 font-mono"
+            className="min-w-36 flex-1 font-mono"
             disabled={row.pendingSupply}
             placeholder={suggestionNumber}
             value={row.appliedNumber}

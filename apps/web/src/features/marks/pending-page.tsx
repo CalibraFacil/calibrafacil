@@ -562,7 +562,7 @@ export function MarksPendingPage() {
                         {holder.counts
                           .map(
                             (entry) =>
-                              `${entry.count} · ${markTypeLabel(entry.markType)}`,
+                              `${markTypeLabel(entry.markType)}: ${entry.count}`,
                           )
                           .join(' · ')}
                       </span>
