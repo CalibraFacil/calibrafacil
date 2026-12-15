@@ -280,17 +280,3 @@ export function connectionsOfThisAuthorization(
     : [];
   return own.length > 0 ? own : [...connections];
 }
-
-export async function deleteXeroConnection(
-  fetcher: DeliveryFetch,
-  accessToken: string,
-  connectionId: string,
-): Promise<void> {
-  await providerRequest(
-    fetcher,
-    `${XERO_CONNECTIONS_URL}/${encodeURIComponent(connectionId)}`,
-    { method: "DELETE", headers: { authorization: `Bearer ${accessToken}` } },
-    () => ({ providerCode: null, message: null }),
-    { allow: [404] },
-  );
-}

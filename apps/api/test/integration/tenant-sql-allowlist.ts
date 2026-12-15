@@ -322,7 +322,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["einvoice_connection"],
     kinds: ["select"],
     reason:
-      "System path: a provider's webhook carries only the connection's opaque public id and a token in its URL, so the connection is found by public id (systemDb) and the token compared with its stored SHA-256 in constant time; nothing else is read before the match, and the status work after it runs in orgDb(connection.organizationId).transaction.",
+      "System path: a provider's webhook carries only the connection's opaque public id and a token in its URL, so the connection is found by public id (systemDb) and the token compared with its stored SHA-256 in constant time; nothing else is read before the match, and the status work after it runs in orgDb(connection.organizationId).transaction. A QuickBooks or Xero webhook is signed with the server's app-level secret (HMAC checked in constant time before any read) and names the company only by its realm or tenant id, so the active connections of that provider and account are listed across laboratories; the poll scheduling after it also runs in orgDb(connection.organizationId).transaction.",
   },
   {
     category: "cron-queue",

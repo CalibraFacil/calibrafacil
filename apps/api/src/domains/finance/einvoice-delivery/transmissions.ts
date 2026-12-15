@@ -16,6 +16,7 @@ import {
   lookupRecipient,
   remoteStatus,
   sendDocument,
+  type AccountingDocumentInput,
   type LexwareVoucherInput,
   type OutgoingDocument,
   type RemoteStatus,
@@ -25,6 +26,8 @@ import { EINVOICE_TRANSMISSION_MACHINE } from "@calibra-facil/schemas/machines/e
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
 import {
   EINVOICE_DELIVERY_MAX_ATTEMPTS,
+  EINVOICE_DELIVERY_PROVIDER_SPECS,
+  isBookkeepingChannel,
   OPEN_EINVOICE_TRANSMISSION_STATUSES,
   einvoiceRetryDelayMs,
   isRetryableEInvoiceDeliveryError,
@@ -43,7 +46,14 @@ import { loadCreditNoteEInvoiceSource } from "../credit-note-documents";
 import { requireLabCreditNote } from "../credit-notes";
 import { loadEInvoiceSource } from "../einvoice-source";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
-import { deliveryContext, type ConnectionRow } from "./connections";
+import { resolveDeliveryContext } from "./accounting-auth";
+import { accountingInputSchema } from "./accounting-plan";
+import {
+  accountingFacts,
+  prepareAccountingDocument,
+  rememberContact,
+} from "./accounting-send";
+import type { ConnectionRow } from "./connections";
 import { deliveryErrorText } from "./errors";
 import {
   isPublicBuyer,
@@ -56,7 +66,7 @@ import {
 } from "./plan";
 
 export type TransmissionRow = typeof einvoiceTransmission.$inferSelect;
-type MasterKeyEnv = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY">;
+type MasterKeyEnv = IntegrationsEnv;
 
 const SUBMITTED_POLL_MS = 10 * 60_000;
 const RESPONSE_POLL_MS = 6 * 60 * 60_000;
@@ -90,6 +100,7 @@ export async function loadSubject(
       document,
       timeZone,
     });
+    const facts = await accountingFacts(o, kind, document.id);
     return {
       kind,
       id: document.id,
@@ -105,6 +116,9 @@ export async function loadSubject(
       source,
       sellerCountry,
       customerName: source.buyer.name,
+      customerKey: facts.customerKey,
+      taxJurisdiction: facts.taxJurisdiction,
+      taxCents: facts.taxCents,
     };
   }
   const creditNote = await requireLabCreditNote(o, member, id);
@@ -113,6 +127,7 @@ export async function loadSubject(
     creditNote,
     timeZone,
   });
+  const facts = await accountingFacts(o, kind, creditNote.id);
   return {
     kind,
     id: creditNote.id,
@@ -126,6 +141,9 @@ export async function loadSubject(
     source,
     sellerCountry,
     customerName: source.buyer.name,
+    customerKey: facts.customerKey,
+    taxJurisdiction: facts.taxJurisdiction,
+    taxCents: facts.taxCents,
   };
 }
 
@@ -159,6 +177,7 @@ export function toTransmissionDto(
     providerStatus: row.providerStatus,
     providerStatusCode: row.providerStatusCode,
     responseReason: row.responseReason,
+    providerTaxCents: row.providerTaxCents,
     attempts: row.attempts,
     nextAttemptAt: iso(row.nextAttemptAt),
     lastErrorCode: row.lastErrorCode,
@@ -236,6 +255,8 @@ export async function subjectDelivery(
   );
   return {
     sellerCountry: subject.sellerCountry ?? "",
+    currency: subject.currency,
+    taxCents: subject.taxCents,
     channels,
     transmissions: transmissions.map(toTransmissionDto),
     publicBuyer: isPublicBuyer(subject),
@@ -263,11 +284,12 @@ async function audit(
 ) {
   const invoice = kindOf(row) === "invoice";
   const subjectId = row.billingDocumentId ?? row.creditNoteId;
+  const family = isBookkeepingChannel(row.channel) ? "accounting" : "einvoice";
   await o.insert(financialAuditLog).values({
     organizationId: row.organizationId,
     entityType: invoice ? "document" : "credit_note",
     entityId: String(subjectId),
-    action: `${invoice ? "document" : "credit_note"}.einvoice_${input.event}`,
+    action: `${invoice ? "document" : "credit_note"}.${family}_${input.event}`,
     changes: {
       transmissionId: row.id,
       provider: row.provider,
@@ -292,12 +314,17 @@ const BLOCK_TEXT: Readonly<Record<string, string>> = {
   category_missing:
     "Escolha a categoria do Lexware Office para este tratamento fiscal",
   export_only: "O DATEV recebe uma exportação, não um envio por documento",
+  mapping_missing:
+    "Escolha em Configurações → Integrações o item, a conta ou o código de imposto que falta",
 };
 
 function storedPayload(payload: PlannedPayload): {
   format: string;
   text: string;
 } {
+  if (payload.accounting) {
+    return { format: payload.format, text: JSON.stringify(payload.accounting) };
+  }
   if (!payload.voucher)
     return { format: payload.format, text: payload.payload };
   return {
@@ -444,6 +471,26 @@ function voucherOf(value: unknown): LexwareVoucherInput | null {
   };
 }
 
+const ACCOUNTING_FORMAT_NAMES: ReadonlySet<string> = new Set([
+  "quickbooks-json",
+  "xero-json",
+]);
+
+function isAccountingFormat(format: string): boolean {
+  return ACCOUNTING_FORMAT_NAMES.has(format);
+}
+
+function accountingInputOf(payload: string): AccountingDocumentInput | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+  const result = accountingInputSchema.safeParse(parsed);
+  return result.success ? result.data : null;
+}
+
 function syntaxOf(format: string): OutgoingDocument["syntax"] {
   if (format === "factur-x") return "factur-x";
   if (format.endsWith("cii")) return "cii";
@@ -463,6 +510,17 @@ function outgoingDocument(row: TransmissionRow): OutgoingDocument {
         : null,
     processingRule: row.processingRule,
   };
+  if (isAccountingFormat(row.format)) {
+    return {
+      ...base,
+      issueDate: "",
+      payload: row.payload,
+      syntax: "json",
+      voucher: null,
+      accounting: accountingInputOf(row.payload),
+      pdf: null,
+    };
+  }
   if (row.format !== LEXWARE_ENVELOPE_FORMAT) {
     return {
       ...base,
@@ -470,6 +528,8 @@ function outgoingDocument(row: TransmissionRow): OutgoingDocument {
       payload: row.payload,
       syntax: syntaxOf(row.format),
       voucher: null,
+      accounting: null,
+      pdf: null,
     };
   }
   let envelope: unknown = null;
@@ -492,6 +552,8 @@ function outgoingDocument(row: TransmissionRow): OutgoingDocument {
     syntax:
       attachment && attachmentFormat ? syntaxOf(attachmentFormat) : "json",
     voucher: voucherOf(record.voucher),
+    accounting: null,
+    pdf: null,
   };
 }
 
@@ -549,8 +611,9 @@ function nextPollAt(
     status === "IN_REVIEW" ||
     status === "ACCEPTED"
   ) {
-    const delay =
-      provider === "lexware_office" ? PAYMENT_POLL_MS : RESPONSE_POLL_MS;
+    const delay = EINVOICE_DELIVERY_PROVIDER_SPECS[provider].bookkeeping
+      ? PAYMENT_POLL_MS
+      : RESPONSE_POLL_MS;
     return new Date(now.getTime() + delay);
   }
   return null;
@@ -690,9 +753,22 @@ export async function attemptTransmission(
     return;
   }
   let result: Awaited<ReturnType<typeof sendDocument>>;
+  let customerId: number | null = null;
+  let pdfFailed = false;
   try {
-    const context = deliveryContext(connection, env);
-    const document = outgoingDocument(row);
+    const context = await resolveDeliveryContext(connection, env, now);
+    let document = outgoingDocument(row);
+    if (document.accounting) {
+      const prepared = await prepareAccountingDocument(
+        organizationId,
+        row,
+        connection,
+        document,
+      );
+      document = prepared.document;
+      customerId = prepared.customerId;
+      pdfFailed = prepared.pdfFailed;
+    }
     if (document.recipient) {
       const lookup = await lookupRecipient(
         context,
@@ -725,7 +801,12 @@ export async function attemptTransmission(
       .set({
         status,
         providerReference: result.reference,
-        providerStatus: result.providerStatus,
+        providerStatus: pdfFailed
+          ? [result.providerStatus, "pdf_unavailable"]
+              .filter(Boolean)
+              .join(" · ")
+          : result.providerStatus,
+        providerTaxCents: result.providerTaxCents ?? null,
         submittedAt: now,
         deliveredAt: status === "DELIVERED" ? now : null,
         nextAttemptAt: null,
@@ -742,10 +823,26 @@ export async function attemptTransmission(
       )
       .returning();
     if (!updated) return;
+    if (result.contactId && customerId !== null) {
+      await rememberContact(o, {
+        organizationId,
+        connectionId: connection.id,
+        customerId,
+        remoteId: result.contactId,
+      });
+    }
     await audit(o, updated, {
       event: status === "DELIVERED" ? "delivered" : "submitted",
       userId: row.requestedBy,
-      changes: { attempts: updated.attempts },
+      changes: {
+        attempts: updated.attempts,
+        ...(result.providerTaxCents !== undefined
+          ? { providerTaxCents: result.providerTaxCents }
+          : {}),
+        ...(result.providerStatus
+          ? { providerStatus: result.providerStatus }
+          : {}),
+      },
     });
   });
 }
@@ -777,6 +874,7 @@ export async function applyRemoteStatus(
       .set({
         providerStatus: remote.providerStatus ?? row.providerStatus,
         providerStatusCode: remote.providerStatusCode ?? row.providerStatusCode,
+        providerTaxCents: remote.providerTaxCents ?? row.providerTaxCents,
         nextPollAt: nextPollAt(row.status, row.provider, row.createdAt, now),
       })
       .where(
@@ -807,6 +905,7 @@ export async function applyRemoteStatus(
       status,
       providerStatus: remote.providerStatus,
       providerStatusCode: remote.providerStatusCode,
+      providerTaxCents: remote.providerTaxCents ?? row.providerTaxCents,
       responseReason: remote.reason ?? row.responseReason,
       deliveredAt:
         row.deliveredAt ??
@@ -866,7 +965,7 @@ export async function refreshTransmission(
   let remote: RemoteStatus;
   try {
     remote = await remoteStatus(
-      deliveryContext(connection, env),
+      await resolveDeliveryContext(connection, env, now),
       row.providerReference,
       kindOf(row),
     );

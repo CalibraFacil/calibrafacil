@@ -1,4 +1,5 @@
 import {
+  choice,
   defineGroup,
   example,
   flag,
@@ -16,6 +17,10 @@ export const integrationsGroup = defineGroup({
     "Configurações → Integrações. Set CONTA_AZUL_* to supply one application to every",
     "laboratory on this server instead; the redirect URL defaults to",
     "API_URL + /api/integrations/conta-azul/oauth/callback.",
+    "QuickBooks Online and Xero: one application per server, registered by the operator",
+    "with Intuit and Xero. The redirect URLs default to API_URL +",
+    "/api/einvoice-delivery/oauth/quickbooks_online/callback and .../oauth/xero/callback;",
+    "the webhook URLs are API_URL + /api/einvoice-delivery/webhooks/quickbooks and .../xero.",
   ],
   vars: {
     masterKey: text({
@@ -52,6 +57,60 @@ export const integrationsGroup = defineGroup({
     contaAzulOauthRedirectUri: url({
       env: "CONTA_AZUL_OAUTH_REDIRECT_URI",
       description: "Overrides the Conta Azul OAuth redirect URL.",
+      example: example.commented(""),
+    }),
+    quickbooksClientId: text({
+      env: "QUICKBOOKS_CLIENT_ID",
+      description: "QuickBooks Online (Intuit) application: client id.",
+      example: example.commented(""),
+    }),
+    quickbooksClientSecret: text({
+      env: "QUICKBOOKS_CLIENT_SECRET",
+      description: "QuickBooks Online (Intuit) application: client secret.",
+      secret: true,
+      example: example.commented(""),
+    }),
+    quickbooksEnvironment: choice({
+      env: "QUICKBOOKS_ENVIRONMENT",
+      values: ["production", "sandbox"],
+      default: "production",
+      description:
+        "Which Intuit keys the QuickBooks application uses: development keys reach sandbox companies only.",
+      example: example.commented("production"),
+    }),
+    quickbooksOauthRedirectUri: url({
+      env: "QUICKBOOKS_OAUTH_REDIRECT_URI",
+      description: "Overrides the QuickBooks Online OAuth redirect URL.",
+      example: example.commented(""),
+    }),
+    quickbooksWebhookVerifierToken: text({
+      env: "QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN",
+      description:
+        "Verifier token of the QuickBooks application's webhooks; without it, payment status arrives by polling only.",
+      secret: true,
+      example: example.commented(""),
+    }),
+    xeroClientId: text({
+      env: "XERO_CLIENT_ID",
+      description: "Xero application: client id.",
+      example: example.commented(""),
+    }),
+    xeroClientSecret: text({
+      env: "XERO_CLIENT_SECRET",
+      description: "Xero application: client secret.",
+      secret: true,
+      example: example.commented(""),
+    }),
+    xeroOauthRedirectUri: url({
+      env: "XERO_OAUTH_REDIRECT_URI",
+      description: "Overrides the Xero OAuth redirect URL.",
+      example: example.commented(""),
+    }),
+    xeroWebhookKey: text({
+      env: "XERO_WEBHOOK_KEY",
+      description:
+        "Signing key of the Xero application's webhooks; without it, payment status arrives by polling only.",
+      secret: true,
       example: example.commented(""),
     }),
   },

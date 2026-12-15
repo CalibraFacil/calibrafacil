@@ -63,6 +63,7 @@ import {
 } from "../domains/privacy/routes";
 import { dashboardRouter, reportsRouter } from "../domains/reports/routes";
 import {
+  accountingOAuthCallbackRouter,
   einvoiceDeliveryRouter,
   einvoiceDeliveryWebhookRouter,
   financeRouter,
@@ -213,6 +214,7 @@ export function mountApiRoutes(
     .route("/api/integrations", integrationsRouter)
     .route("/api/integrations", omieIntegrationsRouter)
     .route("/api/einvoice-delivery/webhooks", einvoiceDeliveryWebhookRouter)
+    .route("/api/einvoice-delivery/oauth", accountingOAuthCallbackRouter)
     .route("/api/einvoice-delivery", einvoiceDeliveryRouter)
     .route("/api/sync", syncRouter)
     .route("/api/organization", organizationLifecycleRouter)

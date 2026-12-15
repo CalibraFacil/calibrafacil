@@ -30,6 +30,9 @@ function subject(
     source,
     sellerCountry: source.seller.country,
     customerName: source.buyer.name,
+    customerKey: "cust-1",
+    taxJurisdiction: null,
+    taxCents: 0,
     ...overrides,
   };
 }

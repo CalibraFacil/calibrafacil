@@ -62,6 +62,7 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
 export { integrationsRouter } from "./integrations";
 export { omieIntegrationsRouter } from "./integrations-omie";
 export {
+  accountingOAuthCallbackRouter,
   einvoiceDeliveryRouter,
   einvoiceDeliveryWebhookRouter,
 } from "./einvoice-delivery";
