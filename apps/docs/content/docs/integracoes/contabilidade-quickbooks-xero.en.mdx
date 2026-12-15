@@ -1,0 +1,111 @@
+---
+title: "QuickBooks Online and Xero"
+description: "How each branch connects QuickBooks Online or Xero, chooses the item or revenue account and the tax codes, posts issued invoices and credit notes with the PDF and follows the payment."
+---
+
+In the United States, Canada, the United Kingdom and Ireland there is no mandatory e-invoice
+between businesses: the invoice is the document the laboratory issues, and the books are kept in a
+program such as **QuickBooks Online** or **Xero**. CalibraFácil still issues and numbers the
+invoice; the integration **posts** it to the branch's books, with the customer, the taxes and the
+PDF, and brings the payment back.
+
+| Provider              | Branch countries                               | What goes in                                                                                                  |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **QuickBooks Online** | United States, Canada, United Kingdom, Ireland | invoice and credit memo, with the customer, the service item and the tax code of each line                    |
+| **Xero**              | United Kingdom, Ireland, Canada, United States | sales invoice (_ACCREC_) and credit note, with the contact, the revenue account and the tax rate of each line |
+
+## Before you start
+
+- **The application on the server.** QuickBooks Online and Xero only accept programs registered with
+  them. Whoever runs the server registers an application with each provider and sets its keys (see
+  [Configuration](../auto-hospedagem/configuracao.mdx#integrations-and-public-api)). Without it, the
+  provider's card says so and shows the redirect address that goes into the application's settings.
+- **An administrator** on both sides: only the laboratory's administrators and owners connect and
+  configure, and whoever authorizes must be allowed to connect applications to the provider's
+  company. People allowed to export finance post documents.
+- **The branch's taxes.** The taxes CalibraFácil calculates (see [Taxes](../financeiro/impostos.mdx))
+  are the ones you link to the provider's codes.
+
+## Connect
+
+In **Settings → Integrations**, under **E-invoicing and accounting**, each branch in a country these
+providers serve sees a card for QuickBooks Online and one for Xero.
+
+1. Click **Connect QuickBooks Online** (or **Connect Xero**).
+2. The provider opens in the same window. Sign in, choose the **company** and authorize.
+3. You come back to the integrations page with the result. The authorization only works for the
+   session that started it and expires after ten minutes.
+
+The authorization is kept encrypted on the server and renews on its own. The card shows the
+connected company and until when the authorization holds without use: Xero asks for a new
+authorization after 60 idle days, QuickBooks after about 100. If the provider refuses the renewal,
+the integration moves to **Reconnection needed**: use **Reconnect** in the **⋯** menu. The mappings
+stay when the company is the same. **Disconnect** revokes the authorization at the provider.
+
+## Choose how documents go in
+
+Once connected, the card lists what comes from the provider's company:
+
+- **QuickBooks Online:** the **service item** used on each line (it carries the revenue account) and
+  the **tax code** of each of the branch's tax treatments.
+- **Xero:** the lines' **revenue account**, the **tax rate** of each tax treatment, whether the
+  invoice goes in **approved** or as a **draft**, and whether a credit note is **allocated to the
+  open invoice**. If the authorization granted several organisations, choose one.
+
+![Xero connected to the Leeds branch: the company, how long the authorization holds and the UK VAT treatments linked to Xero tax rates](./contabilidade-xero-conexao.en.webp)
+
+Each tax CalibraFácil uses needs a code at the provider: VAT at 20% or 5%, reverse charge, outside
+the scope, exempt, zero-rated; in Canada, GST, HST and GST with each province's PST or QST. A
+document with a tax that has no code is not posted, and the document says what is missing.
+
+![QuickBooks Online connected to a branch in Quebec: the service item and the GST, HST and GST/QST codes](./contabilidade-quickbooks-conexao.en.webp)
+
+### US sales tax
+
+For US companies QuickBooks can compute sales tax on its own from the customer's address
+(**QuickBooks automated sales tax**). In that mode CalibraFácil only says whether each line is
+taxable, and QuickBooks computes the amount. If the company does not use automated sales tax, choose
+**Tax codes chosen here** and link each state's rate to its QuickBooks code. Check with your
+accountant in which states calibration is taxable.
+
+## Post a document
+
+On the page of an issued billing document (or an issued credit note), the **Electronic delivery**
+section shows the channel. Click **Post to QuickBooks Online** (or **Post to Xero**) and confirm.
+
+![A UK invoice posted to Xero and paid: the Xero reference, the provider status and the file sent](./contabilidade-documento.en.webp)
+
+What happens:
+
+1. CalibraFácil looks for the customer at the provider (in Xero by contact number, which is the
+   customer's code in CalibraFácil, then by name; in QuickBooks by name) and creates it if it does
+   not exist. Next time it reuses the same one without searching.
+2. Before creating, it looks for a document with the **same number**. If one exists, it uses it
+   instead of making a duplicate. Each send also carries a key the provider uses to avoid repeating
+   the same request.
+3. It posts the document with its lines, the discount, the tax codes and the due date, and attaches
+   the PDF. In Xero each line's tax amount goes too.
+4. Once a day, or right away when the provider sends a webhook, it reads the status: **paid**,
+   **paid in part**, **voided** or **deleted** at the provider.
+
+Everything goes into the document's **history**, with the provider and the code it returned. If the
+tax the provider computed differs from the document's, the section warns you: check the tax code or
+the customer's address.
+
+![A Canadian invoice in QuickBooks Online with the warning that the tax QuickBooks computed differs from the document](./contabilidade-imposto-diferente.en.webp)
+
+## Troubleshooting
+
+![An invoice that cannot be posted yet: the revenue account and the code for VAT at 20% are missing](./contabilidade-mapeamento-pendente.en.webp)
+
+| Message                                                    | What to do                                                                                                                        |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Choose … what this document still needs                    | In **Settings → Integrations**, choose the item, account or tax code the message lists.                                           |
+| The provider refused the credentials                       | The integration asks for reconnection. Use **Reconnect** in the **⋯** menu.                                                       |
+| The provider refused the document                          | Read the provider's code and message (for example a repeated customer name or an inactive code), fix it and click **Send again**. |
+| This server has no application for the provider yet        | Whoever runs the server registers the application and sets its keys.                                                              |
+| The authorization expired or was opened in another session | Connect again from the integrations page, in the same session.                                                                    |
+| The provider is down / asked to wait                       | Nothing to do: CalibraFácil tries again on its own.                                                                               |
+
+A posted document cannot be corrected from CalibraFácil: if something is wrong, issue a
+[credit note](../financeiro/notas-de-credito.mdx) and post it too.

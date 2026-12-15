@@ -1,0 +1,110 @@
+---
+title: "QuickBooks Online e Xero"
+description: "Como cada unidade conecta o QuickBooks Online ou o Xero, escolhe o item ou a conta de receita e os códigos de imposto, lança faturas e notas de crédito emitidas com o PDF e acompanha o pagamento."
+---
+
+Nos Estados Unidos, no Canadá, no Reino Unido e na Irlanda não há uma fatura eletrônica
+obrigatória entre empresas: a fatura é o documento que o laboratório emite, e a contabilidade fica
+num programa como o **QuickBooks Online** ou o **Xero**. O CalibraFácil continua emitindo e
+numerando a fatura; a integração a **lança** na contabilidade da unidade, com o cliente, os
+impostos e o PDF, e traz de volta o pagamento.
+
+| Provedor              | Países da unidade                            | O que entra                                                                                                                |
+| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **QuickBooks Online** | Estados Unidos, Canadá, Reino Unido, Irlanda | fatura (_Invoice_) e nota de crédito (_Credit Memo_), com o cliente, o item de serviço e o código de imposto de cada linha |
+| **Xero**              | Reino Unido, Irlanda, Canadá, Estados Unidos | fatura de venda (_ACCREC_) e nota de crédito, com o contato, a conta de receita e a alíquota de cada linha                 |
+
+## Antes de começar
+
+- **O aplicativo no servidor.** O QuickBooks Online e o Xero só aceitam programas registrados com
+  eles. Quem administra o servidor registra um aplicativo em cada provedor e informa as chaves (veja
+  [Configuração](../auto-hospedagem/configuracao.mdx#integrações-e-api-pública)). Sem isso, o cartão
+  do provedor avisa e mostra o endereço de retorno que vai no cadastro do aplicativo.
+- **Um administrador**, nas duas pontas: só administradores e proprietários do laboratório conectam
+  e configuram, e quem autoriza precisa poder conectar aplicativos na empresa do provedor. Quem tem
+  permissão de exportar o financeiro lança documentos.
+- **Os impostos da unidade.** Os impostos que o CalibraFácil calcula (veja
+  [Impostos](../financeiro/impostos.mdx)) são os que você liga aos códigos do provedor.
+
+## Conectar
+
+Em **Configurações → Integrações**, na seção **Fatura eletrônica e contabilidade**, cada unidade
+dos países atendidos vê um cartão para o QuickBooks Online e outro para o Xero.
+
+1. Clique em **Conectar QuickBooks Online** (ou **Conectar Xero**).
+2. O provedor abre na mesma janela. Entre na conta, escolha a **empresa** e autorize.
+3. Você volta para a página de integrações com o resultado. A autorização vale só para a sessão que
+   a começou e expira em dez minutos.
+
+A autorização fica cifrada no servidor e é renovada sozinha. O cartão mostra a empresa conectada e
+até quando a autorização vale sem uso: o Xero pede uma nova autorização depois de 60 dias parado; o
+QuickBooks, depois de cerca de 100 dias. Se o provedor recusar a renovação, a integração passa a
+**Reconexão necessária**: use **Reconectar** no menu **⋯**. Os mapeamentos ficam quando a empresa é a
+mesma. **Desconectar** revoga a autorização no provedor.
+
+## Escolher como os documentos entram
+
+Depois de conectar, o cartão lista o que vem da empresa no provedor:
+
+- **QuickBooks Online:** o **item de serviço** usado em cada linha (ele leva a conta de receita) e o
+  **código de imposto** de cada tratamento fiscal da unidade.
+- **Xero:** a **conta de receita** das linhas, a **alíquota** de cada tratamento fiscal, se a fatura
+  entra **aprovada** ou como **rascunho**, e se a nota de crédito é **abatida da fatura** em aberto.
+  Se a autorização trouxe mais de uma organização, escolha qual.
+
+![O Xero conectado à unidade Leeds: a empresa, a validade da autorização e os códigos de imposto do IVA britânico ligados às alíquotas do Xero](./contabilidade-xero-conexao.webp)
+
+Cada imposto que o CalibraFácil usa precisa de um código no provedor: IVA a 20% ou 5%,
+autoliquidação, fora do campo, isento, alíquota zero; no Canadá, GST, HST e GST com PST ou QST de
+cada província. Um documento com um imposto sem código não é lançado, e o documento diz o que falta.
+
+![O QuickBooks Online conectado a uma unidade em Quebec: o item de serviço e os códigos de GST, HST e GST/QST](./contabilidade-quickbooks-conexao.webp)
+
+### Imposto sobre vendas nos Estados Unidos
+
+Nas empresas americanas o QuickBooks pode calcular o imposto sobre vendas sozinho, pelo endereço do
+cliente (**imposto automático do QuickBooks**). Nesse modo o CalibraFácil só diz, em cada linha, se
+ela é tributável, e o QuickBooks calcula o valor. Se a empresa não usa o cálculo automático, escolha
+**Códigos de imposto escolhidos aqui** e ligue a alíquota de cada estado ao código do QuickBooks.
+Confira com o contador em que estados a calibração é tributável.
+
+## Lançar um documento
+
+Na página de uma cobrança emitida (ou de uma nota de crédito emitida), a seção **Envio eletrônico**
+mostra o canal. Clique em **Lançar no QuickBooks Online** (ou **Lançar no Xero**) e confirme.
+
+![Uma fatura britânica lançada no Xero e paga: o código do Xero, a situação no provedor e o arquivo enviado](./contabilidade-documento.webp)
+
+O que acontece:
+
+1. O CalibraFácil procura o cliente no provedor (no Xero pelo número de contato, que é o código do
+   cliente no CalibraFácil, depois pelo nome; no QuickBooks pelo nome) e o cria se não existir. Da
+   próxima vez, usa o mesmo, sem procurar.
+2. Antes de criar, procura um documento com o **mesmo número**. Se já existe, usa esse, sem
+   duplicar. Cada envio leva também uma chave que o provedor usa para não repetir o mesmo envio.
+3. Lança o documento com as linhas, o desconto, os códigos de imposto e a data de vencimento, e
+   anexa o PDF. No Xero vai também o valor do imposto de cada linha.
+4. Uma vez por dia, ou na hora quando o provedor avisa por webhook, lê a situação: **paga**, **paga
+   em parte**, **anulada** ou **apagada** no provedor.
+
+Tudo fica no **histórico** do documento, com o provedor e o código que ele devolveu. Se o imposto que
+o provedor calculou for diferente do documento, a seção avisa: confira o código de imposto ou o
+endereço do cliente.
+
+![Uma fatura canadense no QuickBooks Online com o aviso de que o imposto calculado pelo QuickBooks é diferente do documento](./contabilidade-imposto-diferente.webp)
+
+## Problemas comuns
+
+![Uma fatura que ainda não pode ser lançada: falta a conta de receita e o código de imposto do IVA a 20%](./contabilidade-mapeamento-pendente.webp)
+
+| Mensagem                                                         | O que fazer                                                                                                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Escolha … o que falta para este documento                        | Em **Configurações → Integrações**, escolha o item, a conta ou o código de imposto que a mensagem lista.                                        |
+| O provedor recusou as credenciais                                | A integração pede reconexão. Use **Reconectar** no menu **⋯**.                                                                                  |
+| O provedor recusou o documento                                   | Leia o código e a mensagem do provedor (por exemplo, um nome de cliente repetido ou um código inativo), corrija e clique em **Enviar de novo**. |
+| Este servidor ainda não tem o aplicativo do provedor configurado | Quem administra o servidor registra o aplicativo e informa as chaves.                                                                           |
+| A autorização expirou ou foi aberta em outra sessão              | Conecte de novo a partir da página de integrações, na mesma sessão.                                                                             |
+| O provedor está fora do ar / pediu para esperar                  | Nada a fazer: o CalibraFácil tenta de novo sozinho.                                                                                             |
+
+Um documento lançado não se corrige pelo CalibraFácil: se houver erro, emita uma
+[nota de crédito](../financeiro/notas-de-credito.mdx) e lance-a também.

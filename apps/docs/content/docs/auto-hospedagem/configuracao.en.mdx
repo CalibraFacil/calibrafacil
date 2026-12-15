@@ -247,6 +247,15 @@ search).
 | `CONTA_AZUL_CLIENT_ID` | string | — | API, worker | no | Conta Azul app supplied to every lab: client id. |
 | `CONTA_AZUL_CLIENT_SECRET` | string | — | API, worker | no | Conta Azul app supplied to every lab: client secret. |
 | `CONTA_AZUL_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Conta Azul OAuth redirect URL. |
+| `QUICKBOOKS_CLIENT_ID` | text | — | API, worker | no | QuickBooks Online (Intuit) application: client id. |
+| `QUICKBOOKS_CLIENT_SECRET` | text | — | API, worker | no | QuickBooks Online (Intuit) application: client secret. |
+| `QUICKBOOKS_ENVIRONMENT` | `production` \| `sandbox` | `production` | API, worker | no | Which Intuit keys the application uses: development keys reach sandbox companies only. |
+| `QUICKBOOKS_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the QuickBooks Online OAuth redirect URL. |
+| `QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN` | text | — | API | no | Verifier token of the QuickBooks application's webhooks; without it, payment status arrives by polling only. |
+| `XERO_CLIENT_ID` | text | — | API, worker | no | Xero application: client id. |
+| `XERO_CLIENT_SECRET` | text | — | API, worker | no | Xero application: client secret. |
+| `XERO_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Xero OAuth redirect URL. |
+| `XERO_WEBHOOK_KEY` | text | — | API | no | Signing key of the Xero application's webhooks; without it, payment status arrives by polling only. |
 
 ### Outbound requests to customer-configured URLs
 

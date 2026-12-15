@@ -246,6 +246,15 @@ saem só da busca).
 | `CONTA_AZUL_CLIENT_ID` | texto | — | API, worker | não | Aplicativo Conta Azul fornecido a todos os laboratórios: client id. |
 | `CONTA_AZUL_CLIENT_SECRET` | texto | — | API, worker | não | Aplicativo Conta Azul fornecido a todos os laboratórios: client secret. |
 | `CONTA_AZUL_OAUTH_REDIRECT_URI` | URL | — | API, worker | não | Substitui a URL de retorno OAuth da Conta Azul. |
+| `QUICKBOOKS_CLIENT_ID` | texto | — | API, worker | não | Aplicativo QuickBooks Online (Intuit): client id. |
+| `QUICKBOOKS_CLIENT_SECRET` | texto | — | API, worker | não | Aplicativo QuickBooks Online (Intuit): client secret. |
+| `QUICKBOOKS_ENVIRONMENT` | `production` \| `sandbox` | `production` | API, worker | não | Quais chaves da Intuit o aplicativo usa: as de desenvolvimento só alcançam empresas sandbox. |
+| `QUICKBOOKS_OAUTH_REDIRECT_URI` | URL | — | API, worker | não | Substitui a URL de retorno OAuth do QuickBooks Online. |
+| `QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN` | texto | — | API | não | Verifier token dos webhooks do aplicativo QuickBooks; sem ele, o pagamento chega só pela consulta periódica. |
+| `XERO_CLIENT_ID` | texto | — | API, worker | não | Aplicativo Xero: client id. |
+| `XERO_CLIENT_SECRET` | texto | — | API, worker | não | Aplicativo Xero: client secret. |
+| `XERO_OAUTH_REDIRECT_URI` | URL | — | API, worker | não | Substitui a URL de retorno OAuth do Xero. |
+| `XERO_WEBHOOK_KEY` | texto | — | API | não | Chave de assinatura dos webhooks do aplicativo Xero; sem ela, o pagamento chega só pela consulta periódica. |
 
 ### Requisições de saída para URLs configuradas
 
