@@ -6,6 +6,7 @@ import {
   listLexwareCategories,
   oauthAuthorizationUrl,
 } from "@calibra-facil/einvoice-delivery";
+import type { CfdiSendOptions } from "@calibra-facil/shared/clearance";
 import {
   einvoiceDeliveryProviderName,
   isLegalInvoiceProvider,
@@ -41,8 +42,10 @@ import {
   listConnectionRows,
   listUnitsWithProviders,
   recordValidation,
+  replaceCsd,
   requireConnection,
   saveConnection,
+  secretToStore,
   setEnabled,
   updateConnection,
 } from "../einvoice-delivery/connections";
@@ -80,19 +83,25 @@ import {
 } from "../einvoice-delivery/accounting-connect";
 import {
   attemptTransmission,
+  clearanceReceiptOf,
   loadSubject,
+  queuePaymentComplement,
   queueTransmission,
   refreshTransmission,
   reloadTransmission,
   requeueTransmission,
+  requestCancellation,
   requireTransmission,
   subjectDelivery,
   toTransmissionDto,
 } from "../einvoice-delivery/transmissions";
 import type { IntegrationsBindings } from "../integrations/conta-azul-route";
 import { writeOrganizationIntegrationEvent } from "../integrations/records";
+import type { NfseSigningEnv } from "../nfse/credential";
 
-type Bindings = { Variables: AuthVariables; Bindings: IntegrationsBindings };
+type DeliveryBindings = IntegrationsBindings & NfseSigningEnv;
+
+type Bindings = { Variables: AuthVariables; Bindings: DeliveryBindings };
 
 const DELIVERY = "/api/einvoice-delivery";
 const DOCUMENTS = "/api/finance/documents";
@@ -143,14 +152,7 @@ mount(
   async (c, { body }) => {
     const member = c.get("member");
     const session = c.get("session");
-    const secret =
-      body.config.provider === "afnor_pa" &&
-      body.config.authMode === "client_credentials"
-        ? JSON.stringify({
-            clientId: body.clientId ?? "",
-            clientSecret: body.secret ?? "",
-          })
-        : body.secret;
+    const secret = secretToStore(body);
     const verified = await checkCredentials(
       body.config,
       body.environment,
@@ -321,6 +323,28 @@ mount(
         row,
         userId: session.user.id,
         memberId: member.id,
+      });
+      return { data: onlyDto(await connectionDtos(o, [updated], c.env)) };
+    });
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.replaceCsd,
+  adminOnly,
+  async (c, { params, body }) => {
+    const member = c.get("member");
+    const session = c.get("session");
+    return orgDb(member.organizationId).transaction(async (o) => {
+      const row = await requireConnection(o, member.organizationId, params.id);
+      const updated = await replaceCsd(o, {
+        row,
+        csd: body,
+        userId: session.user.id,
+        memberId: member.id,
+        env: c.env,
       });
       return { data: onlyDto(await connectionDtos(o, [updated], c.env)) };
     });
@@ -647,12 +671,32 @@ async function deliveryOf(member: MemberData, kind: SubjectKind, id: number) {
   });
 }
 
+const KSEF_FIRST_POLL_MS = 2_000;
+
+let firstPollDelay = KSEF_FIRST_POLL_MS;
+
+export function setFirstPollDelayForTests(ms: number) {
+  firstPollDelay = ms;
+}
+
+async function followUp(
+  member: MemberData,
+  env: DeliveryBindings,
+  transmissionId: number,
+) {
+  const row = await reloadTransmission(member.organizationId, transmissionId);
+  if (!row || row.provider !== "ksef" || row.status !== "SUBMITTED") return;
+  await new Promise((resolve) => setTimeout(resolve, firstPollDelay));
+  await refreshTransmission(member.organizationId, row, env).catch(() => null);
+}
+
 async function send(
   member: MemberData,
-  env: IntegrationsBindings,
+  env: DeliveryBindings,
   kind: SubjectKind,
   id: number,
   channel: EInvoiceDeliveryChannel,
+  options: CfdiSendOptions | null,
 ) {
   const transmissionId = await queueTransmission({
     organizationId: member.organizationId,
@@ -661,8 +705,10 @@ async function send(
     id,
     channel,
     timeZone: memberTimeZone(member),
+    options,
   });
   await attemptTransmission(member.organizationId, transmissionId, env);
+  await followUp(member, env, transmissionId);
   return deliveryOf(member, kind, id);
 }
 
@@ -686,8 +732,28 @@ mount(
       "invoice",
       params.id,
       body.channel,
+      body.options ?? null,
     ),
   }),
+);
+
+mount(
+  financeDocumentDeliveryRouter,
+  DOCUMENTS,
+  einvoiceDeliveryEndpoints.sendPaymentComplement,
+  async (c, { params, body }) => {
+    const member = c.get("member");
+    const transmissionId = await queuePaymentComplement({
+      organizationId: member.organizationId,
+      member,
+      documentId: params.id,
+      receiptId: params.receiptId,
+      paymentForm: body.paymentForm,
+      timeZone: memberTimeZone(member),
+    });
+    await attemptTransmission(member.organizationId, transmissionId, c.env);
+    return { data: await deliveryOf(member, "invoice", params.id) };
+  },
 );
 
 mount(
@@ -710,6 +776,7 @@ mount(
       "credit_note",
       params.id,
       body.channel,
+      body.options ?? null,
     ),
   }),
 );
@@ -754,6 +821,57 @@ mount(
     } catch (error) {
       throw providerFailure(error, einvoiceDeliveryProviderName(row.provider));
     }
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.cancelTransmission,
+  async (c, { params, body }) => {
+    const member = c.get("member");
+    const row = await orgDb(member.organizationId).transaction((o) =>
+      requireTransmission(o, member, params.id),
+    );
+    try {
+      const updated = await requestCancellation({
+        organizationId: member.organizationId,
+        row,
+        reason: body.reason,
+        replacement: body.replacement,
+        userId: member.userId,
+        env: c.env,
+      });
+      return { data: toTransmissionDto(updated) };
+    } catch (error) {
+      throw providerFailure(error, einvoiceDeliveryProviderName(row.provider));
+    }
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.getTransmissionReceipt,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const row = await orgDb(member.organizationId).transaction((o) =>
+      requireTransmission(o, member, params.id),
+    );
+    const receipt = clearanceReceiptOf(row);
+    if (!receipt) {
+      throw notFound(
+        "einvoice_transmission_not_found",
+        "Este envio ainda não tem comprovante",
+      );
+    }
+    return new Response(receipt.xml, {
+      headers: {
+        "content-type": "application/xml; charset=utf-8",
+        "content-disposition": `attachment; filename="${receipt.fileName}"`,
+        "cache-control": "private, no-store",
+      },
+    });
   },
 );
 

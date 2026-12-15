@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { DEFAULT_API_URL } from "@calibra-facil/config/origin-defaults";
 import type {
   ConnectEInvoiceDeliveryInput,
+  CsdUploadInput,
   EInvoiceConnectionConfigInput,
   EInvoiceConnectionDto,
 } from "@calibra-facil/contracts/einvoice-delivery";
@@ -18,12 +19,22 @@ import {
   REMOTE_API_OUTBOUND_OPTIONS,
 } from "@calibra-facil/shared/safe-outbound-fetch";
 import {
+  CsdError,
+  DeliveryError,
+  csdSigner,
   isDeliveryError,
   serializeHoldedCredential,
+  openCsd,
   verifyConnection,
+  type CfdiSigner,
   type DeliveryContext,
   type DeliveryFetch,
 } from "@calibra-facil/einvoice-delivery";
+import {
+  openSigningCredential,
+  sealSigningCredential,
+  signingKeyringFromEnv,
+} from "@calibra-facil/signing";
 import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
 import {
   EINVOICE_DELIVERY_PROVIDER_SPECS,
@@ -48,11 +59,87 @@ import {
 } from "../integrations/credentials";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
 import { writeOrganizationIntegrationEvent } from "../integrations/records";
+import type { NfseSigningEnv } from "../nfse/credential";
 import { deliveryErrorText } from "./errors";
 
 export type ConnectionRow = typeof einvoiceConnection.$inferSelect;
 
-type MasterKeyEnv = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY">;
+export type DeliveryEnv = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY"> &
+  NfseSigningEnv;
+
+type MasterKeyEnv = DeliveryEnv;
+
+const CSD_PROBLEM_TEXT: Readonly<Record<CsdError["problem"], string>> = {
+  certificate_unreadable:
+    "O arquivo .cer não é um certificado legível. Envie o certificado de selo digital (CSD) emitido pelo SAT.",
+  key_unreadable:
+    "Não foi possível abrir o arquivo .key com essa senha. Confira a senha da chave privada do CSD.",
+  key_mismatch: "A chave privada (.key) não é a do certificado (.cer) enviado.",
+  expired: "O certificado de selo digital está vencido.",
+  not_yet_valid: "O certificado de selo digital ainda não está vigente.",
+  rfc_mismatch:
+    "O certificado de selo digital é de outro RFC, não do emissor configurado.",
+};
+
+function signingKeyring(env: NfseSigningEnv) {
+  const keyring = signingKeyringFromEnv(env);
+  if (!keyring) {
+    throw new DeliveryError({
+      code: "configuration",
+      message: "Signing is not configured on the server.",
+    });
+  }
+  return keyring;
+}
+
+function cfdiSignerOf(
+  row: Pick<
+    ConnectionRow,
+    | "organizationId"
+    | "unitId"
+    | "config"
+    | "csdCertificate"
+    | "csdCertificateNumber"
+    | "csdEncryptedKey"
+    | "csdEncryptedPassword"
+    | "csdPasswordIv"
+    | "csdKekId"
+    | "csdCustodyFormatVersion"
+  >,
+  env: NfseSigningEnv,
+): CfdiSigner | null {
+  if (
+    !row.csdCertificate ||
+    !row.csdCertificateNumber ||
+    !row.csdEncryptedKey ||
+    !row.csdEncryptedPassword ||
+    !row.csdPasswordIv ||
+    row.csdCustodyFormatVersion === null
+  ) {
+    return null;
+  }
+  const opened = openSigningCredential(
+    {
+      encryptedP12: row.csdEncryptedKey,
+      encryptedPassword: row.csdEncryptedPassword,
+      passwordIv: row.csdPasswordIv,
+      kekId: row.csdKekId,
+      formatVersion: row.csdCustodyFormatVersion,
+    },
+    {
+      organizationId: row.organizationId,
+      unitId: row.unitId,
+      serialNumber: row.csdCertificateNumber,
+    },
+    signingKeyring(env),
+  );
+  return csdSigner({
+    certificateBase64: row.csdCertificate,
+    keyBase64: Buffer.from(opened.p12).toString("base64"),
+    password: opened.password,
+    expectedRfc: row.config.provider === "sw_sapien" ? row.config.rfc : null,
+  });
+}
 
 let outboundFetch: DeliveryFetch | null = null;
 
@@ -71,11 +158,16 @@ export function currentDeliveryFetch(): DeliveryFetch {
   return fetchOverride ?? deliveryFetch();
 }
 
+let sleepOverride: ((ms: number) => Promise<void>) | null = null;
+
+export function setDeliverySleepForTests(
+  sleep: ((ms: number) => Promise<void>) | null,
+) {
+  sleepOverride = sleep;
+}
+
 export function deliveryContext(
-  row: Pick<
-    ConnectionRow,
-    "environment" | "config" | "encryptedSecret" | "secretIv"
-  >,
+  row: ConnectionRow,
   env: MasterKeyEnv,
 ): DeliveryContext {
   return {
@@ -86,8 +178,92 @@ export function deliveryContext(
       row.encryptedSecret && row.secretIv
         ? decryptIntegrationSecret(row.encryptedSecret, row.secretIv, env)
         : null,
+    signer: row.channel === "cfdi" ? cfdiSignerOf(row, env) : null,
+    ...(sleepOverride ? { sleep: sleepOverride } : {}),
   };
 }
+
+type SealedCsd = {
+  csdCertificate: string;
+  csdCertificateNumber: string;
+  csdValidFrom: Date;
+  csdValidUntil: Date;
+  csdEncryptedKey: string;
+  csdEncryptedPassword: string;
+  csdPasswordIv: string;
+  csdKekId: string | null;
+  csdCustodyFormatVersion: number;
+};
+
+function sealCsd(input: {
+  organizationId: string;
+  unitId: number;
+  rfc: string;
+  csd: CsdUploadInput;
+  env: NfseSigningEnv;
+}): SealedCsd {
+  let opened: ReturnType<typeof openCsd>;
+  try {
+    opened = openCsd({
+      certificateBase64: input.csd.certificateBase64.replace(/\s/g, ""),
+      keyBase64: input.csd.keyBase64.replace(/\s/g, ""),
+      password: input.csd.password,
+      expectedRfc: input.rfc,
+    });
+  } catch (error) {
+    if (error instanceof CsdError) {
+      throw unprocessable(
+        "einvoice_csd_invalid",
+        CSD_PROBLEM_TEXT[error.problem],
+      );
+    }
+    throw error;
+  }
+  let keyring: ReturnType<typeof signingKeyring>;
+  try {
+    keyring = signingKeyring(input.env);
+  } catch {
+    throw unprocessable(
+      "signing_not_configured",
+      "Assinatura digital não configurada no servidor",
+    );
+  }
+  const sealed = sealSigningCredential(
+    {
+      p12: Buffer.from(input.csd.keyBase64.replace(/\s/g, ""), "base64"),
+      password: input.csd.password,
+    },
+    {
+      organizationId: input.organizationId,
+      unitId: input.unitId,
+      serialNumber: opened.certificateNumber,
+    },
+    keyring,
+  );
+  return {
+    csdCertificate: opened.certificateBase64,
+    csdCertificateNumber: opened.certificateNumber,
+    csdValidFrom: opened.validFrom,
+    csdValidUntil: opened.validUntil,
+    csdEncryptedKey: sealed.encryptedP12,
+    csdEncryptedPassword: sealed.encryptedPassword,
+    csdPasswordIv: sealed.passwordIv,
+    csdKekId: sealed.kekId ?? null,
+    csdCustodyFormatVersion: sealed.formatVersion,
+  };
+}
+
+const NO_CSD = {
+  csdCertificate: null,
+  csdCertificateNumber: null,
+  csdValidFrom: null,
+  csdValidUntil: null,
+  csdEncryptedKey: null,
+  csdEncryptedPassword: null,
+  csdPasswordIv: null,
+  csdKekId: null,
+  csdCustodyFormatVersion: null,
+} as const;
 
 function iso(value: Date | null): string | null {
   return value ? value.toISOString() : null;
@@ -121,7 +297,7 @@ export async function connectionDtos(
     o
       .select({
         connectionId: einvoiceTransmission.connectionId,
-        open: sql<number>`count(*) filter (where ${einvoiceTransmission.status} in ('QUEUED','SUBMITTED','DELIVERED','IN_REVIEW'))`.mapWith(
+        open: sql<number>`count(*) filter (where ${einvoiceTransmission.status} in ('QUEUED','SUBMITTED','DELIVERED','IN_REVIEW','CANCEL_REQUESTED'))`.mapWith(
           Number,
         ),
         failed:
@@ -156,6 +332,14 @@ export async function connectionDtos(
       lastValidationError: row.lastValidationError,
       lastPolledAt: iso(row.lastPolledAt),
       authorizationExpiresAt: iso(row.authorizationExpiresAt),
+      csd:
+        row.csdCertificateNumber && row.csdValidFrom && row.csdValidUntil
+          ? {
+              certificateNumber: row.csdCertificateNumber,
+              validFrom: row.csdValidFrom.toISOString(),
+              validUntil: row.csdValidUntil.toISOString(),
+            }
+          : null,
       openTransmissions: tally?.open ?? 0,
       failedTransmissions: tally?.failed ?? 0,
       createdAt: row.createdAt.toISOString(),
@@ -233,7 +417,9 @@ function lastFour(value: string): string {
   return compact.slice(-4);
 }
 
-function secretToStore(input: ConnectEInvoiceDeliveryInput): string | null {
+export function secretToStore(
+  input: Pick<ConnectEInvoiceDeliveryInput, "config" | "secret" | "clientId">,
+): string | null {
   const config = input.config;
   if (!EINVOICE_DELIVERY_PROVIDER_SPECS[config.provider].hasSecret) return null;
   if (!input.secret) {
@@ -259,6 +445,15 @@ function secretToStore(input: ConnectEInvoiceDeliveryInput): string | null {
       apiKey: input.secret,
       webhookSecret: null,
     });
+  }
+  if (config.provider === "sw_sapien") {
+    if (config.authMode === "user_password") {
+      if (!input.clientId) {
+        throw invalid("einvoice_client_id_missing", "Informe o usuário do PAC");
+      }
+      return JSON.stringify({ user: input.clientId, password: input.secret });
+    }
+    return JSON.stringify({ token: input.secret });
   }
   return input.secret;
 }
@@ -329,6 +524,16 @@ export async function saveConnection(
   }
   const secret = secretToStore(body);
   const encrypted = secret ? encryptIntegrationSecret(secret, input.env) : null;
+  const csd =
+    config.provider === "sw_sapien" && body.csd
+      ? sealCsd({
+          organizationId: input.organizationId,
+          unitId: body.unitId,
+          rfc: config.rfc,
+          csd: body.csd,
+          env: input.env,
+        })
+      : null;
   const webhook = EINVOICE_DELIVERY_PROVIDER_SPECS[provider].webhooks
     ? newWebhookToken()
     : null;
@@ -354,6 +559,7 @@ export async function saveConnection(
     secretIv: encrypted?.secretIv ?? null,
     secretHint: secret && body.secret ? lastFour(body.secret) : null,
     webhookTokenHash: webhook?.hash ?? null,
+    ...(csd ?? (config.provider === "sw_sapien" ? {} : NO_CSD)),
     accountName: input.accountName,
     lastValidatedAt: now,
     lastValidationError: null,
@@ -389,6 +595,12 @@ export async function saveConnection(
       .returning();
   }
   if (!row) throw conflict("einvoice_connection_conflict", "Tente de novo");
+  if (config.provider === "sw_sapien" && !row.csdCertificate) {
+    throw invalid(
+      "einvoice_csd_invalid",
+      "Envie o certificado de selo digital (CSD): o arquivo .cer, o arquivo .key e a senha da chave",
+    );
+  }
   await writeOrganizationIntegrationEvent(
     {
       organizationId: input.organizationId,
@@ -404,6 +616,7 @@ export async function saveConnection(
         unitId: body.unitId,
         environment: body.environment,
         secretHint: row.secretHint,
+        csdCertificateNumber: csd?.csdCertificateNumber ?? null,
       },
     },
     o,
@@ -700,6 +913,55 @@ export async function updateConnection(
   return row;
 }
 
+export async function replaceCsd(
+  o: OrgDb,
+  input: {
+    row: ConnectionRow;
+    csd: CsdUploadInput;
+    userId: string;
+    memberId: string;
+    env: DeliveryEnv;
+  },
+): Promise<ConnectionRow> {
+  const config = input.row.config;
+  if (config.provider !== "sw_sapien") {
+    throw invalid(
+      "einvoice_csd_invalid",
+      "Só a integração de CFDI usa certificado de selo digital",
+    );
+  }
+  const sealed = sealCsd({
+    organizationId: input.row.organizationId,
+    unitId: input.row.unitId,
+    rfc: config.rfc,
+    csd: input.csd,
+    env: input.env,
+  });
+  const [row] = await o
+    .update(einvoiceConnection)
+    .set({ ...sealed, updatedBy: input.userId, updatedAt: new Date() })
+    .where(eq(einvoiceConnection.id, input.row.id))
+    .returning();
+  if (!row) throw conflict("einvoice_connection_conflict", "Tente de novo");
+  await writeOrganizationIntegrationEvent(
+    {
+      organizationId: row.organizationId,
+      actorUserId: input.userId,
+      actorMemberId: input.memberId,
+      action: "einvoice_delivery.csd_replaced",
+      entityId: row.id,
+      details: {
+        provider: row.provider,
+        previousCertificateNumber: input.row.csdCertificateNumber,
+        certificateNumber: sealed.csdCertificateNumber,
+        validUntil: sealed.csdValidUntil.toISOString(),
+      },
+    },
+    o,
+  );
+  return row;
+}
+
 export async function recordValidation(
   o: OrgDb,
   row: ConnectionRow,
@@ -819,6 +1081,7 @@ export async function disconnect(
       secretIv: null,
       secretHint: null,
       webhookTokenHash: null,
+      ...NO_CSD,
       disabledAt: new Date(),
       updatedBy: input.userId,
       updatedAt: new Date(),

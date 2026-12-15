@@ -6,6 +6,16 @@ import {
   type EInvoiceConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
 import {
+  CALIBRATIONS,
+  MX_CALIBRATIONS,
+  MX_CUSTOMER,
+  MX_LAB,
+  PL_CUSTOMER,
+  PL_LAB,
+  billingSource,
+  taxLine,
+} from "@calibra-facil/einvoice-delivery/testing";
+import {
   frenchProcessingRule,
   isPublicBuyer,
   offeredChannels,
@@ -33,6 +43,9 @@ function subject(
     customerKey: "cust-1",
     taxJurisdiction: null,
     taxCents: 0,
+    customerId: 3,
+    correctionReason: null,
+    originals: {},
     ...overrides,
   };
 }
@@ -48,7 +61,11 @@ function connection(
         ? "fr_platform"
         : config.provider === "lexware_office"
           ? "lexware_office"
-          : "datev";
+          : config.provider === "ksef"
+            ? "ksef"
+            : config.provider === "sw_sapien"
+              ? "cfdi"
+              : "datev";
   return {
     id: "c-1",
     provider: config.provider,
@@ -56,6 +73,7 @@ function connection(
     environment: "sandbox",
     status,
     config,
+    hasCertificate: config.provider === "sw_sapien",
   };
 }
 
@@ -217,6 +235,125 @@ describe("e-invoice delivery plan", () => {
     );
     expect(isPublicBuyer({ source: scenario("de-domestic").source })).toBe(
       false,
+    );
+  });
+
+  it("builds the FA(3) for KSeF, and a correction carries the original's KSeF number", () => {
+    const ksef = connection({
+      provider: "ksef",
+      nip: "2234567895",
+      taxpayerSize: "standard",
+    });
+    const invoice = planChannel(
+      subject(
+        billingSource({
+          number: "FV-1",
+          seller: PL_LAB,
+          buyer: PL_CUSTOMER,
+          currency: "PLN",
+          items: CALIBRATIONS,
+          tax: taxLine("standard", "23"),
+        }),
+      ),
+      "ksef",
+      ksef,
+      false,
+      { now: new Date("2026-12-14T10:00:00Z") },
+    );
+    expect(invoice.option.block).toBeNull();
+    expect(invoice.option.format).toBe("ksef-fa3");
+    expect(invoice.payload?.syntax).toBe("fa3");
+    expect(invoice.payload?.payload).toContain(
+      "<RodzajFaktury>VAT</RodzajFaktury>",
+    );
+    const credit = billingSource({
+      kind: "credit_note",
+      number: "KOR-1",
+      seller: PL_LAB,
+      buyer: PL_CUSTOMER,
+      currency: "PLN",
+      items: CALIBRATIONS,
+      tax: taxLine("standard", "23"),
+      precedingInvoice: { number: "FV-1", issueDate: "2026-12-01" },
+    });
+    const pending = planChannel(
+      subject(credit, { originals: { ksef: { number: null, open: true } } }),
+      "ksef",
+      ksef,
+      false,
+    );
+    expect(pending.option.block).toBe("original_not_cleared");
+    const cleared = planChannel(
+      subject(credit, {
+        originals: {
+          ksef: { number: "2234567895-20261201-0100001AF629-AF", open: true },
+        },
+      }),
+      "ksef",
+      ksef,
+      false,
+    );
+    expect(cleared.payload?.payload).toContain(
+      "<NrKSeFFaKorygowanej>2234567895-20261201-0100001AF629-AF</NrKSeFFaKorygowanej>",
+    );
+  });
+
+  it("drafts the CFDI for the PAC, needs the seal certificate, and an egreso needs the original's UUID", () => {
+    const sw = connection({
+      provider: "sw_sapien",
+      authMode: "token",
+      rfc: "EKU9003173C9",
+      issuerName: "ESCUELA KEMPER URGATE",
+      taxRegime: "601",
+      expeditionPostalCode: "42501",
+      productCode: "81141504",
+      unitCode: "E48",
+      series: null,
+      timeZone: "America/Mexico_City",
+    });
+    const source = billingSource({
+      number: "FAC-1",
+      seller: MX_LAB,
+      buyer: MX_CUSTOMER,
+      currency: "MXN",
+      items: MX_CALIBRATIONS,
+      tax: taxLine("standard", "16", "IVA"),
+    });
+    const plan = planChannel(subject(source), "cfdi", sw, false, {
+      options: {
+        kind: "cfdi",
+        receiverTaxRegime: "601",
+        use: "G03",
+        paymentMethod: "PPD",
+        paymentForm: "99",
+      },
+    });
+    expect(plan.option.block).toBeNull();
+    expect(plan.payload?.syntax).toBe("cfdi");
+    expect(JSON.parse(plan.payload?.payload ?? "{}")).toMatchObject({
+      kind: "I",
+      paymentMethod: "PPD",
+      receiver: { rfc: "URE180429TM6", regime: "601", use: "G03" },
+    });
+    expect(
+      planChannel(
+        subject(source),
+        "cfdi",
+        { ...sw, hasCertificate: false },
+        false,
+      ).option.block,
+    ).toBe("certificate_missing");
+    const credit = billingSource({
+      kind: "credit_note",
+      number: "NC-1",
+      seller: MX_LAB,
+      buyer: MX_CUSTOMER,
+      currency: "MXN",
+      items: MX_CALIBRATIONS,
+      tax: taxLine("standard", "16", "IVA"),
+    });
+    expect(planChannel(subject(credit), "cfdi", sw, false).option.block).toBe(
+      "original_not_cleared",
     );
   });
 });

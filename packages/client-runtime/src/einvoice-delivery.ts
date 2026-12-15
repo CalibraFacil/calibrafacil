@@ -14,7 +14,7 @@ type FileDownload = { blob: Blob; fileName: string };
 
 export type EInvoiceDeliveryApi = Omit<
   EndpointClient<typeof einvoiceDeliveryEndpoints>,
-  "getDatevExport" | "getLegalInvoiceFile"
+  "getDatevExport" | "getLegalInvoiceFile" | "getTransmissionReceipt"
 > & {
   getDatevExport(
     connectionId: string,
@@ -24,6 +24,7 @@ export type EInvoiceDeliveryApi = Omit<
     transmissionId: number,
     file: "pdf" | "xml",
   ): Promise<FileDownload>;
+  getTransmissionReceipt(transmissionId: number): Promise<FileDownload>;
 };
 
 function fileNameFrom(response: Response, fallback: string): string {
@@ -41,7 +42,7 @@ export function createEInvoiceDeliveryClient(
   );
   const download = async (
     url: URL,
-    failure: typeof einvoiceDeliveryEndpoints.getDatevExport.failure,
+    failure: string,
     fallback: string,
   ): Promise<FileDownload> => {
     const response = await networkSafeFetch(options.fetch ?? fetch)(url, {
@@ -73,32 +74,28 @@ export function createEInvoiceDeliveryClient(
         `document.${file}`,
       );
     },
-    async getDatevExport(connectionId, range) {
+    getTransmissionReceipt(transmissionId) {
+      return download(
+        new URL(
+          `/api/einvoice-delivery/transmissions/${encodeURIComponent(String(transmissionId))}/receipt`,
+          options.baseUrl,
+        ),
+        einvoiceDeliveryEndpoints.getTransmissionReceipt.failure,
+        `receipt-${transmissionId}.xml`,
+      );
+    },
+    getDatevExport(connectionId, range) {
       const url = new URL(
         `/api/einvoice-delivery/connections/${encodeURIComponent(connectionId)}/datev`,
         options.baseUrl,
       );
       url.searchParams.set("from", range.from);
       url.searchParams.set("to", range.to);
-      const response = await networkSafeFetch(options.fetch ?? fetch)(url, {
-        method: "GET",
-        credentials: "include",
-        headers: createCloudHeaders(options.activeUnitProvider),
-      });
-      if (!response.ok) {
-        throw new CalibraApiError(
-          await readApiError(
-            response,
-            einvoiceDeliveryEndpoints.getDatevExport.failure,
-          ),
-          response.status,
-          null,
-        );
-      }
-      return {
-        blob: await response.blob(),
-        fileName: fileNameFrom(response, `datev-${range.from}-${range.to}.zip`),
-      };
+      return download(
+        url,
+        einvoiceDeliveryEndpoints.getDatevExport.failure,
+        `datev-${range.from}-${range.to}.zip`,
+      );
     },
   };
 }

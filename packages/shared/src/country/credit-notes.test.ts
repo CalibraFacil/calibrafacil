@@ -13,14 +13,19 @@ describe("credit-note rules per country", () => {
     );
   });
 
-  it("refuses Brazil, where an NFS-e is cancelled or substituted, and Mexico, where a CFDI de egreso is the instrument", () => {
+  it("refuses Brazil, where an NFS-e is cancelled or substituted", () => {
     expect(creditNoteRuleFor("BR")).toEqual({
       allowed: false,
       refusal: "nfse_cancel_substitute",
     });
+  });
+
+  it("records a Mexican credit as a statement whose fiscal document is the CFDI de egreso sent through the PAC", () => {
     expect(creditNoteRuleFor("MX")).toEqual({
-      allowed: false,
-      refusal: "cfdi_egreso",
+      allowed: true,
+      instrument: "credit_statement",
+      series: "NC",
+      voidIssued: true,
     });
   });
 

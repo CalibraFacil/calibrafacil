@@ -2,7 +2,13 @@ import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { INTEGRATION_STATUSES } from "@calibra-facil/shared";
 import {
+  CFDI_CANCELLATION_REASONS,
+  CFDI_PAYMENT_METHODS,
+} from "@calibra-facil/shared/clearance";
+import {
+  CFDI_AUTH_MODES,
   DATEV_CHARTS,
+  KSEF_TAXPAYER_SIZES,
   EINVOICE_DELIVERY_CHANNELS,
   EINVOICE_DELIVERY_ENVIRONMENTS,
   EINVOICE_DELIVERY_ERROR_CODES,
@@ -176,6 +182,35 @@ const holdedConfigSchema = z.object({
   webhookId: nullableRemoteId,
 });
 
+const ksefConfigSchema = z.object({
+  provider: z.literal("ksef"),
+  nip: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{10}$/),
+  taxpayerSize: z.enum(KSEF_TAXPAYER_SIZES),
+});
+
+const swSapienConfigSchema = z.object({
+  provider: z.literal("sw_sapien"),
+  authMode: z.enum(CFDI_AUTH_MODES),
+  rfc: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$/),
+  issuerName: z.string().trim().min(1).max(254),
+  taxRegime: z.string().regex(/^[0-9]{3}$/),
+  expeditionPostalCode: z.string().regex(/^[0-9]{5}$/),
+  productCode: z.string().regex(/^[0-9]{8}$/),
+  unitCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Z0-9]{1,3}$/),
+  series: z.string().trim().min(1).max(25).nullable(),
+  timeZone: z.string().trim().min(3).max(64),
+});
+
 export const einvoiceConnectionConfigSchema = z.discriminatedUnion("provider", [
   fattureInCloudConfigSchema,
   moloniConfigSchema,
@@ -188,6 +223,8 @@ export const einvoiceConnectionConfigSchema = z.discriminatedUnion("provider", [
   datevConfigSchema,
   quickbooksConfigSchema,
   xeroConfigSchema,
+  ksefConfigSchema,
+  swSapienConfigSchema,
 ]);
 export type EInvoiceConnectionConfigInput = z.infer<
   typeof einvoiceConnectionConfigSchema
@@ -195,12 +232,26 @@ export type EInvoiceConnectionConfigInput = z.infer<
 
 const secretSchema = z.string().trim().min(8).max(4000);
 
+const base64 = z
+  .string()
+  .trim()
+  .max(20_000)
+  .regex(/^[A-Za-z0-9+/=\s]+$/);
+
+export const CsdUploadSchema = z.object({
+  certificateBase64: base64,
+  keyBase64: base64,
+  password: z.string().min(1).max(200),
+});
+export type CsdUploadInput = z.infer<typeof CsdUploadSchema>;
+
 export const ConnectEInvoiceDeliverySchema = z.object({
   unitId: z.number().int().positive(),
   environment: environmentSchema,
   config: einvoiceConnectionConfigSchema,
   secret: secretSchema.nullable(),
   clientId: z.string().trim().min(1).max(500).nullable().optional(),
+  csd: CsdUploadSchema.nullable().optional(),
 });
 export type ConnectEInvoiceDeliveryInput = z.infer<
   typeof ConnectEInvoiceDeliverySchema
@@ -231,6 +282,13 @@ export const einvoiceConnectionSchema = z.object({
   lastValidationError: nullableString,
   lastPolledAt: nullableString,
   authorizationExpiresAt: nullableString,
+  csd: z
+    .object({
+      certificateNumber: z.string(),
+      validFrom: z.string(),
+      validUntil: z.string(),
+    })
+    .nullable(),
   openTransmissions: z.number(),
   failedTransmissions: z.number(),
   createdAt: z.string(),
@@ -268,9 +326,25 @@ export const connectEInvoiceDeliveryResponseSchema = z.object({
   webhookToken: nullableString,
 });
 
+export const cfdiSendOptionsSchema = z.object({
+  kind: z.literal("cfdi"),
+  receiverTaxRegime: z.string().regex(/^[0-9]{3}$/),
+  use: z.string().regex(/^[A-Z0-9]{3,4}$/),
+  paymentMethod: z.enum(CFDI_PAYMENT_METHODS),
+  paymentForm: z.string().regex(/^[0-9]{2}$/),
+});
+
+export const EINVOICE_SUBJECT_KINDS = [
+  "invoice",
+  "credit_note",
+  "payment",
+] as const;
+
 export const einvoiceTransmissionSchema = z.object({
   id: z.number(),
   publicId: z.string(),
+  subject: z.enum(EINVOICE_SUBJECT_KINDS),
+  paymentReceiptId: z.number().nullable(),
   provider: providerSchema,
   channel: channelSchema,
   environment: environmentSchema,
@@ -301,6 +375,15 @@ export const einvoiceTransmissionSchema = z.object({
   respondedAt: nullableString,
   paidAt: nullableString,
   failedAt: nullableString,
+  sendOptions: cfdiSendOptionsSchema.nullable(),
+  clearanceNumber: nullableString,
+  clearanceAt: nullableString,
+  verificationUrl: nullableString,
+  hasReceipt: z.boolean(),
+  cancelReason: z.enum(CFDI_CANCELLATION_REASONS).nullable(),
+  cancelReplacement: nullableString,
+  cancelRequestedAt: nullableString,
+  cancelledAt: nullableString,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -320,6 +403,8 @@ export const EINVOICE_CHANNEL_BLOCKS = [
   "category_missing",
   "export_only",
   "mapping_missing",
+  "original_not_cleared",
+  "certificate_missing",
 ] as const;
 export type EInvoiceChannelBlock = (typeof EINVOICE_CHANNEL_BLOCKS)[number];
 
@@ -339,6 +424,16 @@ export type EInvoiceChannelOptionDto = z.infer<
   typeof einvoiceChannelOptionSchema
 >;
 
+export const einvoicePaymentSchema = z.object({
+  receiptId: z.number(),
+  receivedAt: z.string(),
+  amountCents: z.number(),
+  installmentNumber: z.number(),
+  method: z.string(),
+  transmissions: z.array(einvoiceTransmissionSchema),
+});
+export type EInvoicePaymentDto = z.infer<typeof einvoicePaymentSchema>;
+
 export const einvoiceDocumentDeliverySchema = z.object({
   sellerCountry: z.string(),
   currency: z.string(),
@@ -346,6 +441,8 @@ export const einvoiceDocumentDeliverySchema = z.object({
   channels: z.array(einvoiceChannelOptionSchema),
   transmissions: z.array(einvoiceTransmissionSchema),
   publicBuyer: z.boolean(),
+  cfdiDefaults: cfdiSendOptionsSchema.nullable(),
+  payments: z.array(einvoicePaymentSchema),
 });
 export type EInvoiceDocumentDeliveryDto = z.infer<
   typeof einvoiceDocumentDeliverySchema
@@ -353,7 +450,30 @@ export type EInvoiceDocumentDeliveryDto = z.infer<
 
 export const SendEInvoiceSchema = z.object({
   channel: channelSchema,
+  options: cfdiSendOptionsSchema.nullable().optional(),
 });
+
+export const SendPaymentComplementSchema = z.object({
+  paymentForm: z.string().regex(/^[0-9]{2}$/),
+});
+
+export const CancelClearanceSchema = z
+  .object({
+    reason: z.enum(CFDI_CANCELLATION_REASONS),
+    replacement: z
+      .string()
+      .trim()
+      .regex(
+        /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/,
+      )
+      .nullable(),
+  })
+  .refine((value) => (value.reason === "01") === (value.replacement !== null), {
+    path: ["replacement"],
+    message: uiText(
+      "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio",
+    ),
+  });
 
 export const DatevExportQuerySchema = z.object({
   from: isoDate,
@@ -461,6 +581,14 @@ export const einvoiceDeliveryEndpoints = {
     failure: uiText("Falha ao ativar ou desativar a integração"),
     ...cloudOnly,
   }),
+  replaceCsd: endpoint({
+    method: "post",
+    path: "/api/einvoice-delivery/connections/:id/csd",
+    body: CsdUploadSchema,
+    response: dataSchema(einvoiceConnectionSchema),
+    failure: uiText("Falha ao salvar o certificado de selo digital"),
+    ...cloudOnly,
+  }),
   disconnect: endpoint({
     method: "post",
     path: "/api/einvoice-delivery/connections/:id/disconnect",
@@ -562,6 +690,38 @@ export const einvoiceDeliveryEndpoints = {
     policy: "cloud-only",
     desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
+  }),
+  sendPaymentComplement: endpoint({
+    method: "post",
+    path: "/api/finance/documents/:id/einvoice-delivery/payments/:receiptId",
+    params: z.object({ id: routeId, receiptId: routeId }),
+    body: SendPaymentComplementSchema,
+    response: dataSchema(einvoiceDocumentDeliverySchema),
+    failure: uiText("Erro ao emitir o complemento de pagamento"),
+    policy: "cloud-only",
+    desktopLabel: DOCUMENT_LABEL,
+    permission: { financial: ["export"] },
+  }),
+  cancelTransmission: endpoint({
+    method: "post",
+    path: "/api/einvoice-delivery/transmissions/:id/cancel",
+    params: z.object({ id: routeId }),
+    body: CancelClearanceSchema,
+    response: dataSchema(einvoiceTransmissionSchema),
+    failure: uiText("Erro ao pedir o cancelamento"),
+    policy: "cloud-only",
+    desktopLabel: DOCUMENT_LABEL,
+    permission: { financial: ["export"] },
+  }),
+  getTransmissionReceipt: endpoint({
+    method: "get",
+    path: "/api/einvoice-delivery/transmissions/:id/receipt",
+    params: z.object({ id: routeId }),
+    response: z.unknown(),
+    failure: uiText("Erro ao baixar o comprovante"),
+    policy: "cloud-only",
+    desktopLabel: DOCUMENT_LABEL,
+    permission: { financial: ["read"] },
   }),
   retryTransmission: endpoint({
     method: "post",

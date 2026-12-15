@@ -13,7 +13,7 @@ import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
 import { resolveDeliveryContext } from "./accounting-auth";
-import { deliveryContext } from "./connections";
+import { deliveryContext, type DeliveryEnv } from "./connections";
 import {
   applyRemoteStatus,
   attemptTransmission,
@@ -22,7 +22,7 @@ import {
 
 const BATCH = 50;
 
-type Env = IntegrationsEnv;
+type Env = IntegrationsEnv & DeliveryEnv;
 
 async function retryDue(env: Env, now: Date) {
   const due = await systemDb

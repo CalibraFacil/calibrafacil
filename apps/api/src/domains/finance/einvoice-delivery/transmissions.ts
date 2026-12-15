@@ -1,18 +1,25 @@
 import { createHash } from "node:crypto";
 import type {
   EInvoiceDocumentDeliveryDto,
+  EInvoicePaymentDto,
   EInvoiceTransmissionDto,
 } from "@calibra-facil/contracts/einvoice-delivery";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
+  billingDocument,
   einvoiceConnection,
   einvoiceTransmission,
   financialAuditLog,
+  paymentReceipt,
+  receivableInstallment,
 } from "@calibra-facil/db/schema";
 import {
   DeliveryError,
+  buildPaymentDraft,
+  cancelClearance,
   isDeliveryError,
   laterStatus,
+  localTimestamp,
   lookupRecipient,
   remoteStatus,
   sendDocument,
@@ -23,6 +30,12 @@ import {
   type OutgoingDocument,
   type RemoteStatus,
 } from "@calibra-facil/einvoice-delivery";
+import {
+  cfdiOptionsProblems,
+  type CfdiCancellationReason,
+  type CfdiSendOptions,
+  type ClearanceSendOptions,
+} from "@calibra-facil/shared/clearance";
 import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
 import { EINVOICE_TRANSMISSION_MACHINE } from "@calibra-facil/schemas/machines/einvoice-delivery";
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
@@ -34,12 +47,24 @@ import {
   OPEN_EINVOICE_TRANSMISSION_STATUSES,
   einvoiceRetryDelayMs,
   isRetryableEInvoiceDeliveryError,
+  isClearanceChannel,
   type EInvoiceDeliveryChannel,
   type EInvoiceDeliveryErrorCode,
   type EInvoiceTransmissionStatus,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { isRecord } from "@calibra-facil/shared/record";
-import { and, desc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { orgDb } from "../../../lib/org-db";
@@ -57,22 +82,35 @@ import {
   prepareAccountingDocument,
   rememberContact,
 } from "./accounting-send";
-import type { ConnectionRow } from "./connections";
+import {
+  deliveryContext,
+  type ConnectionRow,
+  type DeliveryEnv,
+} from "./connections";
 import { deliveryErrorText } from "./errors";
 import {
   isPublicBuyer,
   offeredChannels,
   planChannel,
   type DeliverySubject,
+  type OriginalClearance,
   type PlannedConnection,
   type PlannedPayload,
   type SubjectKind,
 } from "./plan";
 
 export type TransmissionRow = typeof einvoiceTransmission.$inferSelect;
-type MasterKeyEnv = IntegrationsEnv;
+type MasterKeyEnv = IntegrationsEnv & DeliveryEnv;
+
+const LIVE_CLEARANCE: EInvoiceTransmissionStatus[] = [
+  "QUEUED",
+  "SUBMITTED",
+  "CLEARED",
+  "CANCEL_REQUESTED",
+];
 
 const SUBMITTED_POLL_MS = 10 * 60_000;
+const KSEF_POLL_MS = 60_000;
 const RESPONSE_POLL_MS = 6 * 60 * 60_000;
 const PAYMENT_POLL_MS = 24 * 60 * 60_000;
 const STOP_POLLING_AFTER_MS = 90 * 24 * 60 * 60_000;
@@ -88,6 +126,43 @@ function dateKey(value: Date | string | null): string | null {
   if (!value) return null;
   if (typeof value === "string") return value.slice(0, 10);
   return value.toISOString().slice(0, 10);
+}
+
+async function originalClearances(
+  o: OrgDb,
+  organizationId: string,
+  documentId: number,
+): Promise<DeliverySubject["originals"]> {
+  const rows = await o
+    .select({
+      channel: einvoiceTransmission.channel,
+      status: einvoiceTransmission.status,
+      clearanceNumber: einvoiceTransmission.clearanceNumber,
+    })
+    .from(einvoiceTransmission)
+    .where(
+      and(
+        eq(einvoiceTransmission.organizationId, organizationId),
+        eq(einvoiceTransmission.billingDocumentId, documentId),
+        inArray(einvoiceTransmission.channel, ["ksef", "cfdi"]),
+        inArray(einvoiceTransmission.status, LIVE_CLEARANCE),
+      ),
+    )
+    .orderBy(desc(einvoiceTransmission.id));
+  const of = (channel: "ksef" | "cfdi"): OriginalClearance | undefined => {
+    const row = rows.find((entry) => entry.channel === channel);
+    if (!row) return undefined;
+    return {
+      number:
+        row.status === "CLEARED" || row.status === "CANCEL_REQUESTED"
+          ? row.clearanceNumber
+          : null,
+      open: true,
+    };
+  };
+  const ksef = of("ksef");
+  const cfdi = of("cfdi");
+  return { ...(ksef ? { ksef } : {}), ...(cfdi ? { cfdi } : {}) };
 }
 
 export async function loadSubject(
@@ -123,9 +198,17 @@ export async function loadSubject(
       customerKey: facts.customerKey,
       taxJurisdiction: facts.taxJurisdiction,
       taxCents: facts.taxCents,
+      customerId: document.customerId,
+      correctionReason: null,
+      originals: {},
     };
   }
   const creditNote = await requireLabCreditNote(o, member, id);
+  const [original] = await o
+    .select({ customerId: billingDocument.customerId })
+    .from(billingDocument)
+    .where(eq(billingDocument.id, creditNote.documentId))
+    .limit(1);
   const { source, sellerCountry } = await loadCreditNoteEInvoiceSource(o, {
     organizationId: member.organizationId,
     creditNote,
@@ -148,6 +231,13 @@ export async function loadSubject(
     customerKey: facts.customerKey,
     taxJurisdiction: facts.taxJurisdiction,
     taxCents: facts.taxCents,
+    customerId: original?.customerId ?? null,
+    correctionReason: creditNote.reason,
+    originals: await originalClearances(
+      o,
+      member.organizationId,
+      creditNote.documentId,
+    ),
   };
 }
 
@@ -157,8 +247,28 @@ function subjectFilter(kind: SubjectKind, id: number) {
     : eq(einvoiceTransmission.creditNoteId, id);
 }
 
-function kindOf(row: Pick<TransmissionRow, "billingDocumentId">): SubjectKind {
+function kindOf(
+  row: Pick<TransmissionRow, "billingDocumentId" | "paymentReceiptId">,
+): SubjectKind {
+  return row.billingDocumentId !== null || row.paymentReceiptId !== null
+    ? "invoice"
+    : "credit_note";
+}
+
+function subjectOf(
+  row: Pick<
+    TransmissionRow,
+    "billingDocumentId" | "creditNoteId" | "paymentReceiptId"
+  >,
+): "invoice" | "credit_note" | "payment" {
+  if (row.paymentReceiptId !== null) return "payment";
   return row.billingDocumentId !== null ? "invoice" : "credit_note";
+}
+
+function cfdiOptionsOf(
+  value: ClearanceSendOptions | null,
+): CfdiSendOptions | null {
+  return value && value.kind === "cfdi" ? value : null;
 }
 
 export function toTransmissionDto(
@@ -167,6 +277,8 @@ export function toTransmissionDto(
   return {
     id: row.id,
     publicId: row.publicId,
+    subject: subjectOf(row),
+    paymentReceiptId: row.paymentReceiptId,
     provider: row.provider,
     channel: row.channel,
     environment: row.environment,
@@ -197,6 +309,21 @@ export function toTransmissionDto(
     respondedAt: iso(row.respondedAt),
     paidAt: iso(row.paidAt),
     failedAt: iso(row.failedAt),
+    sendOptions: cfdiOptionsOf(row.sendOptions),
+    clearanceNumber: row.clearanceNumber,
+    clearanceAt: iso(row.clearanceAt),
+    verificationUrl: row.verificationUrl,
+    hasReceipt: row.clearanceReceipt !== null || row.cancelReceipt !== null,
+    cancelReason:
+      row.cancelReason === "01" ||
+      row.cancelReason === "02" ||
+      row.cancelReason === "03" ||
+      row.cancelReason === "04"
+        ? row.cancelReason
+        : null,
+    cancelReplacement: row.cancelReplacement,
+    cancelRequestedAt: iso(row.cancelRequestedAt),
+    cancelledAt: iso(row.cancelledAt),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -215,6 +342,7 @@ async function unitConnections(
       environment: einvoiceConnection.environment,
       status: einvoiceConnection.status,
       config: einvoiceConnection.config,
+      hasCertificate: sql<boolean>`${einvoiceConnection.csdCertificate} is not null`,
     })
     .from(einvoiceConnection)
     .where(
@@ -262,6 +390,7 @@ export async function subjectDelivery(
         ),
       ).option,
   );
+  const cfdiOffered = channels.some((option) => option.channel === "cfdi");
   return {
     sellerCountry: subject.sellerCountry ?? "",
     currency: subject.currency,
@@ -269,7 +398,129 @@ export async function subjectDelivery(
     channels,
     transmissions: transmissions.map(toTransmissionDto),
     publicBuyer: isPublicBuyer(subject),
+    cfdiDefaults: cfdiOffered
+      ? await customerCfdiDefaults(o, organizationId, subject)
+      : null,
+    payments:
+      cfdiOffered && subject.kind === "invoice"
+        ? await documentPayments(o, organizationId, subject.id, transmissions)
+        : [],
   };
+}
+
+async function customerCfdiDefaults(
+  o: OrgDb,
+  organizationId: string,
+  subject: DeliverySubject,
+): Promise<CfdiSendOptions | null> {
+  if (subject.customerId === null) return null;
+  const [latest] = await o
+    .select({ sendOptions: einvoiceTransmission.sendOptions })
+    .from(einvoiceTransmission)
+    .innerJoin(
+      billingDocument,
+      eq(billingDocument.id, einvoiceTransmission.billingDocumentId),
+    )
+    .where(
+      and(
+        eq(einvoiceTransmission.organizationId, organizationId),
+        eq(einvoiceTransmission.channel, "cfdi"),
+        eq(billingDocument.customerId, subject.customerId),
+        isNotNull(einvoiceTransmission.sendOptions),
+      ),
+    )
+    .orderBy(desc(einvoiceTransmission.id))
+    .limit(1);
+  return cfdiOptionsOf(latest?.sendOptions ?? null);
+}
+
+function ppdInvoice(rows: readonly TransmissionRow[]): TransmissionRow | null {
+  return (
+    rows.find(
+      (row) =>
+        row.channel === "cfdi" &&
+        row.billingDocumentId !== null &&
+        (row.status === "CLEARED" || row.status === "CANCEL_REQUESTED") &&
+        cfdiOptionsOf(row.sendOptions)?.paymentMethod === "PPD",
+    ) ?? null
+  );
+}
+
+async function receiptsOf(
+  o: OrgDb,
+  organizationId: string,
+  documentId: number,
+) {
+  return o
+    .select({
+      id: paymentReceipt.id,
+      receivedAt: paymentReceipt.receivedAt,
+      amountCents: paymentReceipt.amountCents,
+      method: paymentReceipt.paymentMethod,
+      installmentNumber: receivableInstallment.installmentNumber,
+    })
+    .from(paymentReceipt)
+    .innerJoin(
+      receivableInstallment,
+      eq(receivableInstallment.id, paymentReceipt.installmentId),
+    )
+    .where(
+      and(
+        eq(paymentReceipt.organizationId, organizationId),
+        eq(receivableInstallment.documentId, documentId),
+      ),
+    )
+    .orderBy(asc(paymentReceipt.receivedAt), asc(paymentReceipt.id));
+}
+
+async function documentPayments(
+  o: OrgDb,
+  organizationId: string,
+  documentId: number,
+  transmissions: readonly TransmissionRow[],
+): Promise<EInvoicePaymentDto[]> {
+  if (!ppdInvoice(transmissions)) return [];
+  const receipts = await receiptsOf(o, organizationId, documentId);
+  if (receipts.length === 0) return [];
+  const complements = await o
+    .select()
+    .from(einvoiceTransmission)
+    .where(
+      and(
+        eq(einvoiceTransmission.organizationId, organizationId),
+        inArray(
+          einvoiceTransmission.paymentReceiptId,
+          receipts.map((receipt) => receipt.id),
+        ),
+      ),
+    )
+    .orderBy(desc(einvoiceTransmission.id));
+  return receipts.map((receipt) => ({
+    receiptId: receipt.id,
+    receivedAt: receipt.receivedAt.toISOString(),
+    amountCents: receipt.amountCents,
+    installmentNumber: receipt.installmentNumber,
+    method: receipt.method,
+    transmissions: complements
+      .filter((row) => row.paymentReceiptId === receipt.id)
+      .map(toTransmissionDto),
+  }));
+}
+
+async function documentOfReceipt(
+  o: OrgDb,
+  receiptId: number,
+): Promise<number | null> {
+  const [found] = await o
+    .select({ documentId: receivableInstallment.documentId })
+    .from(paymentReceipt)
+    .innerJoin(
+      receivableInstallment,
+      eq(receivableInstallment.id, paymentReceipt.installmentId),
+    )
+    .where(eq(paymentReceipt.id, receiptId))
+    .limit(1);
+  return found?.documentId ?? null;
 }
 
 async function audit(
@@ -280,6 +531,7 @@ async function audit(
     | "organizationId"
     | "billingDocumentId"
     | "creditNoteId"
+    | "paymentReceiptId"
     | "provider"
     | "channel"
     | "providerReference"
@@ -292,7 +544,12 @@ async function audit(
   },
 ) {
   const invoice = kindOf(row) === "invoice";
-  const subjectId = row.billingDocumentId ?? row.creditNoteId;
+  const subjectId =
+    row.billingDocumentId ??
+    row.creditNoteId ??
+    (row.paymentReceiptId === null
+      ? null
+      : await documentOfReceipt(o, row.paymentReceiptId));
   const family = isLegalInvoiceChannel(row.channel)
     ? "legal_invoice"
     : isBookkeepingChannel(row.channel)
@@ -308,6 +565,9 @@ async function audit(
       provider: row.provider,
       channel: row.channel,
       providerReference: row.providerReference,
+      ...(row.paymentReceiptId === null
+        ? {}
+        : { paymentReceiptId: row.paymentReceiptId }),
       ...input.changes,
     },
     performedBy: input.userId,
@@ -329,7 +589,42 @@ const BLOCK_TEXT: Readonly<Record<string, string>> = {
   export_only: "O DATEV recebe uma exportação, não um envio por documento",
   mapping_missing:
     "Escolha em Configurações → Integrações o item, a conta ou o código de imposto que falta",
+  original_not_cleared:
+    "O documento original ainda não foi registrado pelo fisco por este canal",
+  certificate_missing:
+    "Envie o certificado de selo digital (CSD) da unidade em Configurações → Integrações",
 };
+
+const CFDI_OPTION_TEXT: Readonly<Record<string, string>> = {
+  receiver_regime: "Escolha o regime fiscal do cliente",
+  use: "Escolha o uso do CFDI",
+  payment_method: "Escolha o método de pagamento",
+  payment_form: "Escolha a forma de pagamento",
+  ppd_form:
+    "Pagamento em parcelas ou a prazo (PPD) usa a forma 99 (Por definir)",
+};
+
+function requireCfdiOptions(
+  options: CfdiSendOptions | null | undefined,
+  kind: SubjectKind,
+): CfdiSendOptions {
+  if (!options) {
+    throw invalid(
+      "einvoice_options_invalid",
+      "Informe o regime fiscal do cliente, o uso do CFDI e a forma e o método de pagamento",
+    );
+  }
+  const problems = cfdiOptionsProblems(options, kind);
+  if (problems.length > 0) {
+    throw invalid(
+      "einvoice_options_invalid",
+      problems
+        .map((problem) => CFDI_OPTION_TEXT[problem] ?? problem)
+        .join(". "),
+    );
+  }
+  return options;
+}
 
 function storedPayload(payload: PlannedPayload): {
   format: string;
@@ -367,7 +662,12 @@ export async function queueTransmission(input: {
   id: number;
   channel: EInvoiceDeliveryChannel;
   timeZone: string;
+  options?: CfdiSendOptions | null;
 }): Promise<number> {
+  const options =
+    input.channel === "cfdi"
+      ? requireCfdiOptions(input.options, input.kind)
+      : null;
   try {
     return await orgDb(input.organizationId).transaction(async (o) => {
       const subject = await loadSubject(
@@ -401,6 +701,7 @@ export async function queueTransmission(input: {
         input.channel,
         connection,
         open.length > 0,
+        { options },
       );
       if (plan.option.block || !plan.payload || !connection) {
         const block = plan.option.block ?? "not_connected";
@@ -440,6 +741,7 @@ export async function queueTransmission(input: {
           payloadSha256: createHash("sha256").update(stored.text).digest("hex"),
           fileName: payload.fileName,
           mimeType: payload.mimeType,
+          sendOptions: options,
           requestedBy: input.member.userId,
         })
         .returning();
@@ -555,6 +857,8 @@ function legalReadingColumns(
 
 function syntaxOf(format: string): OutgoingDocument["syntax"] {
   if (format === "factur-x") return "factur-x";
+  if (format === "ksef-fa3") return "fa3";
+  if (format.startsWith("cfdi")) return "cfdi";
   if (format.endsWith("cii")) return "cii";
   return "ubl";
 }
@@ -673,6 +977,13 @@ function nextPollAt(
   now: Date,
 ): Date | null {
   if (now.getTime() - createdAt.getTime() > STOP_POLLING_AFTER_MS) return null;
+  if (status === "CANCEL_REQUESTED") {
+    return new Date(now.getTime() + SUBMITTED_POLL_MS);
+  }
+  if (status === "CLEARED" || status === "CANCELLED") return null;
+  if (provider === "ksef" && status === "SUBMITTED") {
+    return new Date(now.getTime() + KSEF_POLL_MS);
+  }
   if (
     (provider === "pennylane" || provider === "afnor_pa") &&
     status !== "SUBMITTED"
@@ -871,6 +1182,8 @@ export async function attemptTransmission(
       "submit",
       result.status,
     );
+    const sent = result.payloadAsSent ?? null;
+    const clearance = result.clearance ?? null;
     const [updated] = await o
       .update(einvoiceTransmission)
       .set({
@@ -890,6 +1203,20 @@ export async function attemptTransmission(
         lastErrorCode: null,
         lastErrorProviderCode: null,
         lastErrorMessage: null,
+        ...(sent && sent !== row.payload
+          ? {
+              payload: sent,
+              payloadSha256: createHash("sha256").update(sent).digest("hex"),
+            }
+          : {}),
+        ...(clearance
+          ? {
+              clearanceNumber: clearance.number,
+              clearanceAt: clearance.at,
+              clearanceReceipt: clearance.receipt,
+              verificationUrl: clearance.verificationUrl,
+            }
+          : {}),
       })
       .where(
         and(
@@ -908,7 +1235,7 @@ export async function attemptTransmission(
       });
     }
     await audit(o, updated, {
-      event: status === "DELIVERED" ? "delivered" : "submitted",
+      event: STATUS_EVENTS[status],
       userId: row.requestedBy,
       changes: {
         attempts: updated.attempts,
@@ -920,6 +1247,10 @@ export async function attemptTransmission(
           : {}),
         ...(result.legal?.number ? { legalNumber: result.legal.number } : {}),
         ...(result.legal?.status ? { legalStatus: result.legal.status } : {}),
+        ...(updated.clearanceNumber
+          ? { clearanceNumber: updated.clearanceNumber }
+          : {}),
+        payloadSha256: updated.payloadSha256,
       },
     });
   });
@@ -934,6 +1265,9 @@ const STATUS_EVENTS: Readonly<Record<EInvoiceTransmissionStatus, string>> = {
   REJECTED: "rejected",
   PAID: "paid",
   FAILED: "failed",
+  CLEARED: "cleared",
+  CANCEL_REQUESTED: "cancel_requested",
+  CANCELLED: "cancelled",
 };
 
 export async function applyRemoteStatus(
@@ -1012,6 +1346,10 @@ export async function applyRemoteStatus(
           : row.respondedAt,
       paidAt: status === "PAID" ? at : row.paidAt,
       failedAt: status === "FAILED" ? at : row.failedAt,
+      clearanceNumber: remote.clearance?.number ?? row.clearanceNumber,
+      clearanceAt: remote.clearance?.at ?? row.clearanceAt,
+      clearanceReceipt: remote.clearance?.receipt ?? row.clearanceReceipt,
+      cancelledAt: status === "CANCELLED" ? at : row.cancelledAt,
       lastErrorCode:
         status === "FAILED" ? "document_rejected" : row.lastErrorCode,
       lastErrorProviderCode:
@@ -1031,7 +1369,10 @@ export async function applyRemoteStatus(
     .returning();
   if (!updated) return row;
   await audit(o, updated, {
-    event: STATUS_EVENTS[status],
+    event:
+      row.status === "CANCEL_REQUESTED" && status === "CLEARED"
+        ? "cancel_refused"
+        : STATUS_EVENTS[status],
     userId: row.requestedBy,
     reason: remote.reason,
     changes: {
@@ -1039,6 +1380,9 @@ export async function applyRemoteStatus(
       providerStatusCode: remote.providerStatusCode,
       ...(remote.legal?.number ? { legalNumber: remote.legal.number } : {}),
       ...(remote.legal?.status ? { legalStatus: remote.legal.status } : {}),
+      ...(updated.clearanceNumber
+        ? { clearanceNumber: updated.clearanceNumber }
+        : {}),
     },
   });
   return updated;
@@ -1066,6 +1410,7 @@ export async function refreshTransmission(
       await resolveDeliveryContext(connection, env, now),
       row.providerReference,
       kindOf(row),
+      row.verificationUrl,
     );
   } catch (error) {
     const failure = failureOf(error);
@@ -1109,6 +1454,12 @@ export async function requireTransmission(
     await requireLabDocument(o, member, row.billingDocumentId);
   } else if (row.creditNoteId !== null) {
     await requireLabCreditNote(o, member, row.creditNoteId);
+  } else if (row.paymentReceiptId !== null) {
+    const documentId = await documentOfReceipt(o, row.paymentReceiptId);
+    if (documentId === null) {
+      throw notFound("einvoice_transmission_not_found", "Envio não encontrado");
+    }
+    await requireLabDocument(o, member, documentId);
   }
   return row;
 }
@@ -1131,7 +1482,9 @@ export async function requeueTransmission(
       and(
         row.billingDocumentId !== null
           ? eq(einvoiceTransmission.billingDocumentId, row.billingDocumentId)
-          : eq(einvoiceTransmission.creditNoteId, row.creditNoteId ?? 0),
+          : row.paymentReceiptId !== null
+            ? eq(einvoiceTransmission.paymentReceiptId, row.paymentReceiptId)
+            : eq(einvoiceTransmission.creditNoteId, row.creditNoteId ?? 0),
         eq(einvoiceTransmission.channel, row.channel),
         inArray(einvoiceTransmission.status, [
           ...OPEN_EINVOICE_TRANSMISSION_STATUSES,
@@ -1191,4 +1544,271 @@ export async function reloadTransmission(
       .limit(1);
     return row ?? null;
   });
+}
+
+export function clearanceReceiptOf(
+  row: TransmissionRow,
+): { fileName: string; xml: string } | null {
+  const base = row.documentNumber.replace(/[^0-9A-Za-z._-]/g, "_");
+  if (row.cancelReceipt && row.status === "CANCELLED") {
+    return {
+      fileName: `${base}-acuse-cancelacion.xml`,
+      xml: row.cancelReceipt,
+    };
+  }
+  if (!row.clearanceReceipt) return null;
+  return {
+    fileName: row.channel === "ksef" ? `UPO-${base}.xml` : `CFDI-${base}.xml`,
+    xml: row.clearanceReceipt,
+  };
+}
+
+export async function requestCancellation(input: {
+  organizationId: string;
+  row: TransmissionRow;
+  reason: CfdiCancellationReason;
+  replacement: string | null;
+  userId: string;
+  env: MasterKeyEnv;
+  now?: Date;
+}): Promise<TransmissionRow> {
+  const { row } = input;
+  const now = input.now ?? new Date();
+  if (!isClearanceChannel(row.channel) || row.channel !== "cfdi") {
+    throw conflict(
+      "einvoice_not_cancellable",
+      "Este canal não cancela documentos: emita uma nota de crédito",
+    );
+  }
+  if (row.status !== "CLEARED" || !row.clearanceNumber) {
+    throw conflict(
+      "einvoice_not_cancellable",
+      "Só um CFDI timbrado e vigente pode ter o cancelamento pedido",
+    );
+  }
+  if (
+    input.replacement &&
+    input.replacement.toUpperCase() === row.clearanceNumber.toUpperCase()
+  ) {
+    throw invalid(
+      "einvoice_not_cancellable",
+      "O CFDI que substitui não pode ser o próprio CFDI cancelado",
+    );
+  }
+  const connection = await orgDb(input.organizationId).transaction(
+    async (o) => {
+      const [found] = await o
+        .select()
+        .from(einvoiceConnection)
+        .where(eq(einvoiceConnection.id, row.connectionId))
+        .limit(1);
+      return found ?? null;
+    },
+  );
+  if (!connection || connection.status !== "ACTIVE") {
+    throw conflict(
+      "einvoice_connection_inactive",
+      BLOCK_TEXT.connection_inactive ?? "inactive",
+    );
+  }
+  let total = 0;
+  const query = row.verificationUrl?.split("?")[1];
+  if (query) {
+    total = Math.round(
+      Number(new URLSearchParams(query).get("tt") ?? "0") * 100,
+    );
+  }
+  const result = await cancelClearance(deliveryContext(connection, input.env), {
+    reason: input.reason,
+    replacement: input.replacement,
+    clearanceNumber: row.clearanceNumber,
+    receiverId: "",
+    totalCents: total,
+    seal: "",
+  });
+  return orgDb(input.organizationId).transaction(async (o) => {
+    const status = EINVOICE_TRANSMISSION_MACHINE.requireTransition(
+      row.status,
+      result.status === "CANCELLED" ? "cancel" : "request_cancel",
+      result.status,
+    );
+    const [updated] = await o
+      .update(einvoiceTransmission)
+      .set({
+        status,
+        cancelReason: input.reason,
+        cancelReplacement: input.replacement?.toUpperCase() ?? null,
+        cancelRequestedAt: now,
+        cancelledAt: status === "CANCELLED" ? now : null,
+        cancelReceipt: result.receipt,
+        providerStatus: result.providerStatus,
+        providerStatusCode: result.providerStatusCode,
+        nextPollAt: nextPollAt(status, row.provider, row.createdAt, now),
+      })
+      .where(
+        and(
+          eq(einvoiceTransmission.id, row.id),
+          eq(einvoiceTransmission.status, row.status),
+        ),
+      )
+      .returning();
+    if (!updated) {
+      throw conflict(
+        "status_transition_conflict",
+        "O envio mudou; tente de novo",
+      );
+    }
+    await audit(o, updated, {
+      event: STATUS_EVENTS[status],
+      userId: input.userId,
+      reason: input.reason,
+      changes: {
+        cancelReason: input.reason,
+        cancelReplacement: updated.cancelReplacement,
+        providerStatusCode: result.providerStatusCode,
+      },
+    });
+    return updated;
+  });
+}
+
+export async function queuePaymentComplement(input: {
+  organizationId: string;
+  member: MemberData;
+  documentId: number;
+  receiptId: number;
+  paymentForm: string;
+  timeZone: string;
+}): Promise<number> {
+  try {
+    return await orgDb(input.organizationId).transaction(async (o) => {
+      const subject = await loadSubject(
+        o,
+        input.member,
+        "invoice",
+        input.documentId,
+        input.timeZone,
+      );
+      const [connections, invoiceRows, receipts] = await Promise.all([
+        unitConnections(o, input.organizationId, subject.unitId),
+        o
+          .select()
+          .from(einvoiceTransmission)
+          .where(
+            and(
+              eq(einvoiceTransmission.organizationId, input.organizationId),
+              eq(einvoiceTransmission.billingDocumentId, subject.id),
+            ),
+          )
+          .orderBy(desc(einvoiceTransmission.id)),
+        receiptsOf(o, input.organizationId, subject.id),
+      ]);
+      const invoice = ppdInvoice(invoiceRows);
+      const invoiceOptions = cfdiOptionsOf(invoice?.sendOptions ?? null);
+      if (!invoice?.clearanceNumber || !invoiceOptions) {
+        throw conflict(
+          "einvoice_payment_not_ppd",
+          "O complemento de pagamento é para um CFDI timbrado com pagamento em parcelas ou a prazo (PPD)",
+        );
+      }
+      const index = receipts.findIndex(
+        (receipt) => receipt.id === input.receiptId,
+      );
+      const receipt = receipts[index];
+      if (!receipt) {
+        throw notFound("not_found", "Recebimento não encontrado");
+      }
+      const connection =
+        connections.find((entry) => entry.channel === "cfdi") ?? null;
+      if (!connection || connection.status !== "ACTIVE") {
+        throw invalid(
+          "einvoice_not_connected",
+          BLOCK_TEXT.not_connected ?? "not connected",
+        );
+      }
+      if (
+        !connection.hasCertificate ||
+        connection.config.provider !== "sw_sapien"
+      ) {
+        throw invalid(
+          "einvoice_certificate_missing",
+          BLOCK_TEXT.certificate_missing ?? "certificate missing",
+        );
+      }
+      const paidBefore = receipts
+        .slice(0, index)
+        .reduce((sum, entry) => sum + entry.amountCents, 0);
+      const number = `${subject.number}-P${index + 1}`;
+      const options: CfdiSendOptions = {
+        ...invoiceOptions,
+        use: "CP01",
+        paymentForm: input.paymentForm,
+      };
+      const built = buildPaymentDraft({
+        invoice: subject.source,
+        config: connection.config,
+        options,
+        invoiceUuid: invoice.clearanceNumber,
+        number,
+        paidAt: localTimestamp(receipt.receivedAt, connection.config.timeZone),
+        paymentForm: input.paymentForm,
+        paidCents: receipt.amountCents,
+        previousBalanceCents: subject.source.totalCents - paidBefore,
+        installment: index + 1,
+      });
+      if (!built.ok) {
+        throw invalid(
+          "einvoice_document_invalid",
+          `${BLOCK_TEXT.document_invalid}: ${built.problems.join(", ")}`,
+        );
+      }
+      const text = JSON.stringify(built.draft);
+      const [row] = await o
+        .insert(einvoiceTransmission)
+        .values({
+          organizationId: input.organizationId,
+          unitId: subject.unitId,
+          connectionId: connection.id,
+          provider: connection.provider,
+          channel: connection.channel,
+          environment: connection.environment,
+          paymentReceiptId: receipt.id,
+          documentNumber: number,
+          format: "cfdi-4.0-pagos-2.0",
+          status: EINVOICE_TRANSMISSION_MACHINE.requireTransition(
+            null,
+            "queue",
+            "QUEUED",
+          ),
+          payload: text,
+          payloadSha256: createHash("sha256").update(text).digest("hex"),
+          fileName: `${number}.xml`,
+          mimeType: "application/xml",
+          sendOptions: options,
+          requestedBy: input.member.userId,
+        })
+        .returning();
+      if (!row) throw conflict("einvoice_queue_failed", "Tente de novo");
+      await audit(o, row, {
+        event: "queued",
+        userId: input.member.userId,
+        changes: {
+          format: row.format,
+          invoiceClearanceNumber: invoice.clearanceNumber,
+          amountCents: receipt.amountCents,
+          installment: index + 1,
+          payloadSha256: row.payloadSha256,
+        },
+      });
+      return row.id;
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw conflict(
+        "einvoice_already_sent",
+        BLOCK_TEXT.already_sent ?? "already sent",
+      );
+    }
+    throw error;
+  }
 }

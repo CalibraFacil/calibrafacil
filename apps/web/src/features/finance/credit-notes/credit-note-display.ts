@@ -41,9 +41,7 @@ export function creditNoteTitle(
 
 function creditRefusalText(rule: CreditNoteRuleDto): string | null {
   if (rule.allowed) return null
-  return rule.refusal === 'nfse_cancel_substitute'
-    ? t`No Brasil, uma NFS-e não se corrige com nota de crédito: ela é cancelada, ou substituída por uma nova NFS-e com os valores certos. Faça isso na seção NFS-e deste documento.`
-    : t`No México, o crédito ao cliente é um CFDI de egreso, certificado por um PAC. O CalibraFácil ainda não emite CFDI: emita o egreso no seu ERP ou no portal do PAC, citando esta cobrança.`
+  return t`No Brasil, uma NFS-e não se corrige com nota de crédito: ela é cancelada, ou substituída por uma nova NFS-e com os valores certos. Faça isso na seção NFS-e deste documento.`
 }
 
 export function creditBlockText(credit: DocumentCreditDto): string | null {
