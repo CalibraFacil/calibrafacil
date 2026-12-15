@@ -7,9 +7,11 @@ import {
 } from "@calibra-facil/einvoice-delivery";
 import {
   einvoiceDeliveryProviderName,
+  isOAuthEInvoiceDeliveryProvider,
   type EInvoiceDeliveryChannel,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { eq } from "drizzle-orm";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import {
   conflict,
   DomainError,
@@ -51,9 +53,11 @@ import {
   receiveWebhook,
 } from "../einvoice-delivery/webhook";
 import {
+  OAUTH_NONCE_COOKIE,
   createOAuthState,
   oauthApp,
   oauthAppStates,
+  oauthNonceCookieOptions,
   oauthReturnUrl,
   resolveDeliveryContext,
 } from "../einvoice-delivery/accounting-auth";
@@ -338,12 +342,11 @@ mount(
     }
     const app = oauthApp(provider, c.env);
     if (!app) throw conflict("einvoice_oauth_app_missing", "Tente de novo");
-    const state = createOAuthState(
+    const { state, nonce } = createOAuthState(
       {
         provider,
         organizationId: member.organizationId,
         userId: session.user.id,
-        sessionId: session.session.id,
         unitId: unit.id,
         returnTo: body.returnTo,
       },
@@ -361,6 +364,12 @@ mount(
         },
         o,
       ),
+    );
+    setCookie(
+      c,
+      OAUTH_NONCE_COOKIE,
+      nonce,
+      oauthNonceCookieOptions(provider, c.env),
     );
     return { data: { url: oauthAuthorizationUrl(provider, app, state) } };
   },
@@ -397,13 +406,20 @@ export const accountingOAuthCallbackRouter = createRouter<{
   Variables: AuthVariables;
   Bindings: IntegrationsBindings;
 }>().get("/:provider/callback", async (c) => {
+  const provider = c.req.param("provider");
+  const cookieNonce = getCookie(c, OAUTH_NONCE_COOKIE) ?? null;
+  if (isOAuthEInvoiceDeliveryProvider(provider)) {
+    const { path, secure } = oauthNonceCookieOptions(provider, c.env);
+    deleteCookie(c, OAUTH_NONCE_COOKIE, { path, secure });
+  }
   const outcome = await completeOAuth(
     {
-      provider: c.req.param("provider"),
+      provider,
       code: c.req.query("code") ?? null,
       state: c.req.query("state") ?? null,
       realmId: c.req.query("realmId") ?? null,
       error: c.req.query("error") ?? null,
+      cookieNonce,
       session: await readLabSession(c),
     },
     c.env,

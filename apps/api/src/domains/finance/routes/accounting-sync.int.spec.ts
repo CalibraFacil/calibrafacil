@@ -95,6 +95,16 @@ async function parsedBody<TSchema extends z.ZodType>(
   return schema.parse(body);
 }
 
+async function parsedWithHeaders<TSchema extends z.ZodType>(
+  response: Response,
+  schema: TSchema,
+): Promise<{ data: z.output<TSchema>; headers: Headers }> {
+  return {
+    data: await parsedBody(response, schema),
+    headers: response.headers,
+  };
+}
+
 function request(
   router: typeof financeRouter | typeof einvoiceDeliveryRouter,
   method: "GET" | "POST" | "PUT",
@@ -192,7 +202,7 @@ async function startOAuth(
   provider: "xero" | "quickbooks_online",
   unitId: number,
 ) {
-  const started = await parsedBody(
+  const { data: started, headers } = await parsedWithHeaders(
     await request(einvoiceDeliveryRouter, "POST", `/oauth/${provider}/start`, {
       unitId,
       returnTo: "/dashboard/settings/integrations",
@@ -201,13 +211,20 @@ async function startOAuth(
   );
   const state = new URL(started.data.url).searchParams.get("state") ?? "";
   expect(state).not.toBe("");
-  return { url: new URL(started.data.url), state };
+  const setCookie = headers.get("set-cookie") ?? "";
+  const cookie = setCookie.split(";")[0] ?? "";
+  expect(cookie).toMatch(/^calibra_accounting_oauth=[\w-]{43}$/);
+  return { url: new URL(started.data.url), state, cookie, setCookie };
 }
 
-function callback(provider: string, query: Record<string, string>) {
+function callback(
+  provider: string,
+  query: Record<string, string>,
+  cookie?: string,
+) {
   return accountingOAuthCallbackRouter.request(
     `/${provider}/callback?${new URLSearchParams(query).toString()}`,
-    { method: "GET" },
+    { method: "GET", headers: cookie ? { cookie } : {} },
     ENV,
   );
 }
@@ -331,7 +348,18 @@ describe(
       ]);
       setDeliveryFetchForTests(provider.fetcher);
 
-      const { url, state } = await startOAuth("xero", lab.unitId);
+      const { url, state, cookie, setCookie } = await startOAuth(
+        "xero",
+        lab.unitId,
+      );
+      expect(setCookie).toContain(
+        "Path=/api/einvoice-delivery/oauth/xero/callback",
+      );
+      expect(setCookie).toContain("Max-Age=600");
+      expect(setCookie).toContain("HttpOnly");
+      expect(setCookie).toContain("Secure");
+      expect(setCookie).toContain("SameSite=Lax");
+      expect(state).not.toContain(cookie.split("=")[1] ?? "-");
       expect(url.origin + url.pathname).toBe(
         "https://login.xero.com/identity/connect/authorize",
       );
@@ -339,8 +367,11 @@ describe(
         "https://api.lab.test/api/einvoice-delivery/oauth/xero/callback",
       );
 
-      const back = await callback("xero", { code: "code-1", state });
+      const back = await callback("xero", { code: "code-1", state }, cookie);
       expect(back.status).toBe(302);
+      expect(back.headers.get("set-cookie")).toMatch(
+        /^calibra_accounting_oauth=; Max-Age=0; .*Path=\/api\/einvoice-delivery\/oauth\/xero\/callback/,
+      );
       expect(back.headers.get("location")).toBe(
         "https://app.lab.test/dashboard/settings/integrations?accountingOAuth=connected&provider=xero#einvoice-delivery",
       );
@@ -528,7 +559,7 @@ describe(
       );
     });
 
-    it("binds the QuickBooks callback to the session that started it, keeps the realm and refreshes the token only when it expires", async () => {
+    it("binds the QuickBooks callback to the browser and the session that started it, keeps the realm and refreshes the token only when it expires", async () => {
       const lab = await seedLab("qbo");
       loginAs({ userId: lab.userId, organizationId: lab.orgId });
       const provider = fakeProvider([
@@ -550,30 +581,50 @@ describe(
       ]);
       setDeliveryFetchForTests(provider.fetcher);
 
-      const { state } = await startOAuth("quickbooks_online", lab.unitId);
+      const { state, cookie } = await startOAuth(
+        "quickbooks_online",
+        lab.unitId,
+      );
+      const { cookie: otherCookie } = await startOAuth(
+        "quickbooks_online",
+        lab.unitId,
+      );
+      expect(otherCookie).not.toBe(cookie);
+      const query = { code: "code-1", state, realmId: REALM };
+
+      const withoutCookie = await callback("quickbooks_online", query);
+      expect(withoutCookie.headers.get("location")).toContain(
+        "accountingOAuth=error&reason=invalid_state",
+      );
+      const withOtherCookie = await callback(
+        "quickbooks_online",
+        query,
+        otherCookie,
+      );
+      expect(withOtherCookie.headers.get("location")).toContain(
+        "accountingOAuth=error&reason=invalid_state",
+      );
       loginAs({ userId: "someone-else", organizationId: lab.orgId });
-      const stranger = await callback("quickbooks_online", {
-        code: "code-1",
-        state,
-        realmId: REALM,
-      });
+      const stranger = await callback("quickbooks_online", query, cookie);
       expect(stranger.headers.get("location")).toContain(
+        "accountingOAuth=error&reason=invalid_state",
+      );
+      loginAs({ userId: lab.userId, organizationId: "org-accounting-other" });
+      const otherLab = await callback("quickbooks_online", query, cookie);
+      expect(otherLab.headers.get("location")).toContain(
         "accountingOAuth=error&reason=invalid_state",
       );
       expect(provider.calls).toHaveLength(0);
 
       loginAs({ userId: lab.userId, organizationId: lab.orgId });
-      const denied = await callback("quickbooks_online", {
-        error: "access_denied",
-        state,
-      });
+      const denied = await callback(
+        "quickbooks_online",
+        { error: "access_denied", state },
+        cookie,
+      );
       expect(denied.headers.get("location")).toContain("reason=denied");
 
-      const back = await callback("quickbooks_online", {
-        code: "code-1",
-        state,
-        realmId: REALM,
-      });
+      const back = await callback("quickbooks_online", query, cookie);
       expect(back.headers.get("location")).toContain(
         "accountingOAuth=connected",
       );

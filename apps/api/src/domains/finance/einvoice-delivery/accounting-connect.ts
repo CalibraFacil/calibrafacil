@@ -40,6 +40,7 @@ import type { IntegrationsEnv } from "../integrations/integrations-env";
 import {
   encryptedTokenColumns,
   oauthApp,
+  oauthCallbackBound,
   oauthEnvironment,
   readOAuthState,
   resolveDeliveryContext,
@@ -61,6 +62,7 @@ export type CallbackInput = {
   state: string | null;
   realmId: string | null;
   error: string | null;
+  cookieNonce: string | null;
   session: SessionData | null;
 };
 
@@ -178,11 +180,7 @@ export async function completeOAuth(
   const provider = input.provider;
   const state = input.state ? readOAuthState(input.state, provider, env) : null;
   if (!state) return failed("invalid_state", null);
-  if (
-    !input.session ||
-    input.session.session.id !== state.sessionId ||
-    input.session.user.id !== state.userId
-  ) {
+  if (!oauthCallbackBound(state, input.cookieNonce, input.session)) {
     return failed("invalid_state", state);
   }
   if (input.error || !input.code) return failed("denied", state);
