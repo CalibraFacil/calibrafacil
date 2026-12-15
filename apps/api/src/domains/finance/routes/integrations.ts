@@ -7,10 +7,8 @@ import {
   type ContaAzulCatalogKey,
 } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
-import { HTTPException } from "hono/http-exception";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
-import { and, desc, eq, gt, isNull, ne } from "drizzle-orm";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
 import { enqueueBackgroundJob } from "../../../lib/background-jobs";
 import {
@@ -50,8 +48,6 @@ import {
   integrationConnection,
   member as memberTable,
   organization as organizationTable,
-  session as sessionTable,
-  user as userTable,
 } from "@calibra-facil/db/schema";
 import {
   getProviderCapabilities,
@@ -123,14 +119,16 @@ import {
   checkContaAzulAppCredentials,
   ContaAzulOAuthError,
   exchangeContaAzulAuthorizationCode,
-  getContaAzulStateSecret,
   getServerContaAzulCredentials,
   parseContaAzulTokenBundle,
   refreshContaAzulAccessToken,
   resolveContaAzulRedirectUri,
   serializeContaAzulTokenBundle,
-  verifyContaAzulOAuthState,
+  CONTA_AZUL_OAUTH_NONCE_COOKIE,
+  contaAzulOAuthNonceCookieOptions,
+  readContaAzulOAuthState,
 } from "../integrations/conta-azul-oauth";
+import { oauthCallbackBound } from "../oauth-state";
 import {
   ContaAzulAppMissingError,
   deleteContaAzulAppCredentials,
@@ -148,16 +146,12 @@ import {
 } from "../integrations/conta-azul-route";
 import {
   type AuthVariables,
+  readLabSession,
   requireLabProtected,
   requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
-
-const OAuthCallbackQuerySchema = z.object({
-  code: z.string().trim().min(1),
-  state: z.string().trim().min(1),
-});
 
 function effectiveContaAzulClientId(
   app: Awaited<ReturnType<typeof getContaAzulAppSummary>>,
@@ -206,62 +200,34 @@ async function requireContaAzulReconnectAfterAppChange(params: {
   );
 }
 
-async function resolveContaAzulOAuthCallbackContext(state: {
+async function contaAzulOAuthCallbackMember(state: {
   organizationId: string;
   userId: string;
-  sessionId: string;
-}) {
+}): Promise<{ memberId: string } | null> {
   const [record] = await orgDb(state.organizationId).transaction((o) =>
     o
       .select({
         memberId: memberTable.id,
         memberRole: memberTable.role,
-        organizationId: organizationTable.id,
         organizationType: organizationTable.type,
-        userId: userTable.id,
-        sessionId: sessionTable.id,
       })
-      .from(sessionTable)
-      .innerJoin(userTable, eq(userTable.id, sessionTable.userId))
-      .innerJoin(
-        memberTable,
-        and(
-          eq(memberTable.organizationId, state.organizationId),
-          eq(memberTable.userId, state.userId),
-        ),
-      )
+      .from(memberTable)
       .innerJoin(
         organizationTable,
         eq(organizationTable.id, memberTable.organizationId),
       )
       .where(
         and(
-          eq(sessionTable.id, state.sessionId),
-          eq(sessionTable.userId, state.userId),
-          eq(sessionTable.activeOrganizationId, state.organizationId),
-          gt(sessionTable.expiresAt, new Date()),
+          eq(memberTable.organizationId, state.organizationId),
+          eq(memberTable.userId, state.userId),
         ),
       )
       .limit(1),
   );
-
-  if (!record) {
-    throw new HTTPException(401, { message: "Sessão OAuth inválida" });
-  }
-
-  if (record.organizationType !== "LAB") {
-    throw new HTTPException(403, {
-      message: "Conta Azul só pode ser conectada por organizações LAB",
-    });
-  }
-
-  if (record.memberRole !== "admin" && record.memberRole !== "owner") {
-    throw new HTTPException(403, {
-      message: "Apenas admin ou owner pode conectar a Conta Azul",
-    });
-  }
-
-  return record;
+  if (!record || record.organizationType !== "LAB") return null;
+  return record.memberRole === "admin" || record.memberRole === "owner"
+    ? { memberId: record.memberId }
+    : null;
 }
 
 async function buildListPayload(organizationId: string) {
@@ -892,20 +858,18 @@ mount(
       provider: "conta_azul",
     });
     let config: Awaited<ReturnType<typeof requireContaAzulOAuthConfig>>;
-    let authorization: Awaited<
-      ReturnType<typeof buildContaAzulAuthorizationUrl>
-    >;
+    let authorization: ReturnType<typeof buildContaAzulAuthorizationUrl>;
 
     try {
       config = await requireContaAzulOAuthConfig({
         organizationId: member.organizationId,
         env: c.env,
       });
-      authorization = await buildContaAzulAuthorizationUrl({
+      authorization = buildContaAzulAuthorizationUrl({
         config,
+        env: c.env,
         organizationId: member.organizationId,
         userId: session.user.id,
-        sessionId: session.session.id,
         returnTo: input.returnTo,
         unitId: input.unitId,
       });
@@ -939,6 +903,12 @@ mount(
       ),
     );
 
+    setCookie(
+      c,
+      CONTA_AZUL_OAUTH_NONCE_COOKIE,
+      authorization.nonce,
+      contaAzulOAuthNonceCookieOptions(c.env),
+    );
     return {
       authorizationUrl: authorization.url,
       expiresInSeconds: 600,
@@ -2573,110 +2543,118 @@ mount(
   },
 );
 
-integrationsRouter.get(
-  "/conta-azul/oauth/callback",
-  zValidator("query", OAuthCallbackQuerySchema),
-  async (c) => {
-    const input = c.req.valid("query");
-    const stateSecret = getContaAzulStateSecret(c.env);
+integrationsRouter.get("/conta-azul/oauth/callback", async (c) => {
+  const cookieNonce = getCookie(c, CONTA_AZUL_OAUTH_NONCE_COOKIE) ?? null;
+  const { path, secure } = contaAzulOAuthNonceCookieOptions(c.env);
+  deleteCookie(c, CONTA_AZUL_OAUTH_NONCE_COOKIE, { path, secure });
+  const rawState = c.req.query("state")?.trim();
+  const code = c.req.query("code")?.trim();
 
-    let state: Awaited<ReturnType<typeof verifyContaAzulOAuthState>>;
-    try {
-      state = await verifyContaAzulOAuthState({
-        state: input.state,
-        stateSecret,
-      });
-    } catch {
+  const state = rawState ? readContaAzulOAuthState(rawState, c.env) : null;
+  if (!state) {
+    return c.redirect(
+      buildContaAzulOAuthErrorUrl(c.env, null, "invalid_state"),
+    );
+  }
+  if (!oauthCallbackBound(state, cookieNonce, await readLabSession(c))) {
+    return c.redirect(
+      buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "invalid_state"),
+    );
+  }
+  if (!code) {
+    return c.redirect(
+      buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "denied"),
+    );
+  }
+  const callbackMember = await contaAzulOAuthCallbackMember(state);
+  if (!callbackMember) {
+    return c.redirect(
+      buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "invalid_state"),
+    );
+  }
+  const config = await resolveContaAzulOAuthConfig({
+    organizationId: state.organizationId,
+    env: c.env,
+  });
+  if (!config) {
+    return c.redirect(
+      buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "app_missing"),
+    );
+  }
+
+  let tokenBundle: Awaited<
+    ReturnType<typeof exchangeContaAzulAuthorizationCode>
+  >;
+  try {
+    tokenBundle = await exchangeContaAzulAuthorizationCode(config, {
+      code,
+    });
+  } catch (error) {
+    if (error instanceof ContaAzulOAuthError) {
       return c.redirect(
-        buildContaAzulOAuthErrorUrl(c.env, null, "invalid_state"),
+        buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "exchange_failed"),
       );
     }
-
-    const callbackContext = await resolveContaAzulOAuthCallbackContext(state);
-    const config = await resolveContaAzulOAuthConfig({
-      organizationId: callbackContext.organizationId,
+    throw error;
+  }
+  let connection: Awaited<ReturnType<typeof upsertContaAzulConnection>>;
+  try {
+    connection = await upsertContaAzulConnection({
+      organizationId: state.organizationId,
+      unitId: state.unitId,
+      actorUserId: state.userId,
+      tokenBundle,
       env: c.env,
     });
-    if (!config) {
+  } catch (error) {
+    if (
+      error instanceof DomainError &&
+      (error.code === "integration_erp_already_active" ||
+        error.code === "integration_unit_invalid")
+    ) {
       return c.redirect(
-        buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "app_missing"),
+        buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "scope_taken"),
       );
     }
+    throw error;
+  }
 
-    let tokenBundle: Awaited<
-      ReturnType<typeof exchangeContaAzulAuthorizationCode>
-    >;
-    try {
-      tokenBundle = await exchangeContaAzulAuthorizationCode(config, {
-        code: input.code,
-      });
-    } catch (error) {
-      if (error instanceof ContaAzulOAuthError) {
-        return c.redirect(
-          buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "exchange_failed"),
-        );
-      }
-      throw error;
-    }
-    let connection: Awaited<ReturnType<typeof upsertContaAzulConnection>>;
-    try {
-      connection = await upsertContaAzulConnection({
-        organizationId: callbackContext.organizationId,
-        unitId: state.unitId,
-        actorUserId: callbackContext.userId,
-        tokenBundle,
-        env: c.env,
-      });
-    } catch (error) {
-      if (
-        error instanceof DomainError &&
-        (error.code === "integration_erp_already_active" ||
-          error.code === "integration_unit_invalid")
-      ) {
-        return c.redirect(
-          buildContaAzulOAuthErrorUrl(c.env, state.returnTo, "scope_taken"),
-        );
-      }
-      throw error;
-    }
-
-    await orgDb(callbackContext.organizationId).transaction((o) =>
-      writeIntegrationEvent(
-        {
-          integrationId: connection.integrationId,
-          organizationId: callbackContext.organizationId,
-          level: "info",
-          event: "integration.conta_azul.connected",
-          message: "Conta Azul conectada via OAuth",
-          details: {
-            provider: "conta_azul",
-            accessTokenExpiresAt: connection.accessTokenExpiresAt,
-          },
+  await orgDb(state.organizationId).transaction((o) =>
+    writeIntegrationEvent(
+      {
+        integrationId: connection.integrationId,
+        organizationId: state.organizationId,
+        level: "info",
+        event: "integration.conta_azul.connected",
+        message: "Conta Azul conectada via OAuth",
+        details: {
+          provider: "conta_azul",
+          accessTokenExpiresAt: connection.accessTokenExpiresAt,
         },
-        o,
-      ),
-    );
+      },
+      o,
+    ),
+  );
 
-    await orgDb(callbackContext.organizationId).transaction((o) =>
-      writeOrganizationIntegrationEvent(
-        {
-          organizationId: callbackContext.organizationId,
-          actorUserId: callbackContext.userId,
-          actorMemberId: callbackContext.memberId,
-          action: "integration.conta_azul.connected",
-          entityId: connection.integrationId,
-          details: {
-            provider: "conta_azul",
-            accessTokenExpiresAt: connection.accessTokenExpiresAt,
-          },
+  await orgDb(state.organizationId).transaction((o) =>
+    writeOrganizationIntegrationEvent(
+      {
+        organizationId: state.organizationId,
+        actorUserId: state.userId,
+        actorMemberId: callbackMember.memberId,
+        action: "integration.conta_azul.connected",
+        entityId: connection.integrationId,
+        details: {
+          provider: "conta_azul",
+          accessTokenExpiresAt: connection.accessTokenExpiresAt,
         },
-        o,
-      ),
-    );
+      },
+      o,
+    ),
+  );
 
-    return c.redirect(buildContaAzulOAuthReturnUrl(c.env, state.returnTo));
-  },
-);
+  return c.redirect(buildContaAzulOAuthReturnUrl(c.env, state.returnTo));
+});
 
 integrationsRouter.get(
   "/:id/overview",

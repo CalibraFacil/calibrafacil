@@ -89,7 +89,6 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
           clientId: requireString(clientId, "CONTA_AZUL_CLIENT_ID"),
           clientSecret: requireString(clientSecret, "CONTA_AZUL_CLIENT_SECRET"),
           redirectUri: "https://unused.local/callback",
-          stateSecret: "unused",
         },
         {
           refreshToken: requireString(

@@ -5,8 +5,8 @@ import {
   integrationConnection,
   integrationOAuthApp,
   organizationEventLog,
+  member,
   organizationIntegration,
-  session,
 } from "@calibra-facil/db/schema";
 import { decryptPassword } from "@calibra-facil/signing";
 import { normalizeContaAzulConnectionConfig } from "@calibra-facil/shared";
@@ -24,8 +24,9 @@ const ENV = {
   API_URL: "https://lab.example.com",
   APP_URL: "https://lab.example.com",
 };
-const CALLBACK_URL =
-  "https://lab.example.com/api/integrations/conta-azul/oauth/callback";
+const CALLBACK_PATH = "/api/integrations/conta-azul/oauth/callback";
+const CALLBACK_URL = `https://lab.example.com${CALLBACK_PATH}`;
+const COOKIE_NAME = "calibra_conta_azul_oauth";
 const CREDENTIALS = {
   clientId: "lab-client-id",
   clientSecret: "lab-client-secret-9f3a",
@@ -67,6 +68,40 @@ async function saveApp(credentials = CREDENTIALS) {
   );
   vi.restoreAllMocks();
   return res;
+}
+
+async function startOAuth() {
+  const res = await integrationsRouter.request(
+    "/conta-azul/oauth/start",
+    {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ returnTo: "/dashboard/settings/integrations" }),
+    },
+    ENV,
+  );
+  expect(res.status).toBe(200);
+  const url = new URL((await res.json()).authorizationUrl);
+  const state = url.searchParams.get("state") ?? "";
+  expect(state).not.toBe("");
+  const setCookie = res.headers.get("set-cookie") ?? "";
+  const cookie = setCookie.split(";")[0] ?? "";
+  expect(cookie).toMatch(new RegExp(`^${COOKIE_NAME}=[\\w-]{43}$`));
+  return { url, state, cookie, setCookie };
+}
+
+function callback(query: Record<string, string>, cookie?: string) {
+  return integrationsRouter.request(
+    `/conta-azul/oauth/callback?${new URLSearchParams(query).toString()}`,
+    { headers: cookie ? { cookie } : {} },
+    ENV,
+  );
+}
+
+function expectCookieCleared(response: Response) {
+  expect(response.headers.get("set-cookie")).toMatch(
+    new RegExp(`^${COOKIE_NAME}=; Max-Age=0; .*Path=${CALLBACK_PATH}`),
+  );
 }
 
 async function seedContaAzulConnection(params: {
@@ -296,37 +331,23 @@ describe("Conta Azul application per laboratory — real DB", () => {
     expect(ownUrl.searchParams.get("client_id")).toBe("lab-client-id");
   });
 
-  it("REQ-CAZAPP-008: the code is redeemed with the laboratory's own credentials", async () => {
+  it("REQ-CAZAPP-008: the code is redeemed with the laboratory's own credentials, bound to the browser that started it", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
-    await db.insert(session).values({
-      id: `sess-${org.userId}`,
-      token: `token-${org.userId}`,
-      userId: org.userId,
-      activeOrganizationId: org.orgId,
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-    });
     expect((await saveApp()).status).toBe(200);
 
-    const start = await integrationsRouter.request(
-      "/conta-azul/oauth/start",
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ returnTo: "/dashboard/settings/integrations" }),
-      },
-      ENV,
-    );
-    expect(start.status).toBe(200);
-    const authorizationUrl = new URL((await start.json()).authorizationUrl);
-    expect(authorizationUrl.searchParams.get("client_id")).toBe(
-      "lab-client-id",
-    );
-    expect(authorizationUrl.searchParams.get("redirect_uri")).toBe(
-      CALLBACK_URL,
-    );
-    const state = authorizationUrl.searchParams.get("state");
-    if (!state) throw new Error("expected a signed state");
+    const { url, state, cookie, setCookie } = await startOAuth();
+    expect(url.searchParams.get("client_id")).toBe("lab-client-id");
+    expect(url.searchParams.get("redirect_uri")).toBe(CALLBACK_URL);
+    expect(setCookie).toContain(`Path=${CALLBACK_PATH}`);
+    expect(setCookie).toContain("Max-Age=600");
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie).toContain("SameSite=Lax");
+    expect(state).not.toContain(cookie.split("=")[1] ?? "-");
+    expect(
+      Buffer.from(state.split(".")[0] ?? "", "base64url").toString("utf8"),
+    ).not.toMatch(/sess|token/i);
 
     const requests = stubTokenEndpoint(200, {
       access_token: "access-1",
@@ -334,17 +355,13 @@ describe("Conta Azul application per laboratory — real DB", () => {
       token_type: "Bearer",
       expires_in: 3600,
     });
-    logout();
-    const callback = await integrationsRouter.request(
-      `/conta-azul/oauth/callback?code=code-1&state=${encodeURIComponent(state)}`,
-      {},
-      ENV,
-    );
+    const back = await callback({ code: "code-1", state }, cookie);
 
-    expect(callback.status).toBe(302);
-    expect(callback.headers.get("location")).toBe(
+    expect(back.status).toBe(302);
+    expect(back.headers.get("location")).toBe(
       "https://lab.example.com/dashboard/settings/integrations",
     );
+    expectCookieCleared(back);
     expect(requests).toHaveLength(1);
     expect(requests[0]?.authorization).toBe(
       `Basic ${btoa("lab-client-id:lab-client-secret-9f3a")}`,
@@ -364,6 +381,70 @@ describe("Conta Azul application per laboratory — real DB", () => {
       .where(eq(integrationConnection.organizationId, org.orgId));
     expect(connections).toHaveLength(1);
     expect(connections[0]?.credentialType).toBe("oauth2");
+  });
+
+  it("REQ-CAZAPP-011: a callback without the starting browser's cookie, user, lab, role or age is refused before Conta Azul is called", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    expect((await saveApp()).status).toBe(200);
+    const { state, cookie } = await startOAuth();
+    const { cookie: otherCookie } = await startOAuth();
+    expect(otherCookie).not.toBe(cookie);
+    const requests = stubTokenEndpoint(200, {
+      access_token: "access-1",
+      refresh_token: "refresh-1",
+      token_type: "Bearer",
+      expires_in: 3600,
+    });
+    const query = { code: "code-1", state };
+
+    async function refused(response: Response, reason = "invalid_state") {
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toContain(
+        `contaAzulOAuth=error&reason=${reason}`,
+      );
+      expectCookieCleared(response);
+    }
+
+    await refused(await callback(query));
+    await refused(await callback(query, `${COOKIE_NAME}=`));
+    await refused(await callback(query, otherCookie));
+    await refused(
+      await callback({ code: "code-1", state: `${state}x` }, cookie),
+    );
+    await refused(await callback({ code: "code-1" }, cookie));
+
+    loginAs({ userId: "someone-else", organizationId: org.orgId });
+    await refused(await callback(query, cookie));
+    loginAs({ userId: org.userId, organizationId: "org-b" });
+    await refused(await callback(query, cookie));
+    logout();
+    await refused(await callback(query, cookie));
+
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    await refused(
+      await callback({ error: "access_denied", state }, cookie),
+      "denied",
+    );
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 10 * 60_000 + 1_000);
+    await refused(await callback(query, cookie));
+    vi.useRealTimers();
+
+    await db
+      .update(member)
+      .set({ role: "member" })
+      .where(eq(member.userId, org.userId));
+    await refused(await callback(query, cookie));
+
+    expect(requests).toHaveLength(0);
+    expect(
+      await db
+        .select()
+        .from(organizationIntegration)
+        .where(eq(organizationIntegration.organizationId, org.orgId)),
+    ).toHaveLength(0);
   });
 
   it("REQ-CAZAPP-009: removing the application makes connecting ask for one again", async () => {

@@ -13,8 +13,11 @@ import {
   refreshContaAzulAccessToken,
   resolveContaAzulRedirectUri,
   serializeContaAzulTokenBundle,
-  verifyContaAzulOAuthState,
+  contaAzulOAuthNonceCookieOptions,
+  readContaAzulOAuthState,
 } from "../conta-azul-oauth";
+import { createOAuthState } from "../../einvoice-delivery/accounting-auth";
+import { oauthCallbackBound } from "../../oauth-state";
 import type { ContaAzulOAuthConfig } from "../conta-azul-oauth";
 
 const config: ContaAzulOAuthConfig = {
@@ -22,8 +25,10 @@ const config: ContaAzulOAuthConfig = {
   clientSecret: "client-secret",
   redirectUri:
     "https://api.example.com/api/integrations/conta-azul/oauth/callback",
-  stateSecret: "state-secret",
 };
+
+const env = { INTEGRATIONS_MASTER_KEY: "state-secret" };
+const now = new Date("2026-05-24T00:00:00.000Z");
 
 const invalidGrantFetch: typeof fetch = async () =>
   Response.json(
@@ -35,14 +40,14 @@ const invalidGrantFetch: typeof fetch = async () =>
   );
 
 describe("Conta Azul OAuth helpers", () => {
-  it("builds an authorization URL with signed state bound to org/user/session", async () => {
-    const now = new Date("2026-05-24T00:00:00.000Z");
-    const result = await buildContaAzulAuthorizationUrl({
+  it("builds an authorization URL whose signed state carries no session", () => {
+    const result = buildContaAzulAuthorizationUrl({
       config,
+      env,
       organizationId: "org-1",
       userId: "user-1",
-      sessionId: "session-1",
       returnTo: "/dashboard/settings/integrations",
+      unitId: 4,
       now,
     });
     const url = new URL(result.url);
@@ -54,80 +59,169 @@ describe("Conta Azul OAuth helpers", () => {
     expect(url.searchParams.get("scope")).toBe(
       "openid profile aws.cognito.signin.user.admin",
     );
+    expect(url.searchParams.get("state")).toBe(result.state);
+    expect(result.nonce).toMatch(/^[\w-]{43}$/);
 
-    await expect(
-      verifyContaAzulOAuthState({
-        state: result.state,
-        stateSecret: config.stateSecret,
-        now: new Date("2026-05-24T00:03:00.000Z"),
-      }),
-    ).resolves.toMatchObject({
+    const state = readContaAzulOAuthState(
+      result.state,
+      env,
+      new Date(now.getTime() + 3 * 60_000),
+    );
+    expect(state).toEqual({
       organizationId: "org-1",
       userId: "user-1",
-      sessionId: "session-1",
       returnTo: "/dashboard/settings/integrations",
+      unitId: 4,
+      issuedAt: now.getTime(),
+      nonce: result.nonce,
     });
-
-    await expect(
-      verifyContaAzulOAuthState({
-        state: result.state,
-        stateSecret: config.stateSecret,
-        expectedOrganizationId: "org-1",
-        expectedUserId: "user-1",
-        expectedSessionId: "session-1",
-        now: new Date("2026-05-24T00:03:00.000Z"),
-      }),
-    ).resolves.toMatchObject({
-      organizationId: "org-1",
-      userId: "user-1",
-      sessionId: "session-1",
-      returnTo: "/dashboard/settings/integrations",
-    });
+    const [payload] = result.state.split(".");
+    const decoded = Buffer.from(payload ?? "", "base64url").toString("utf8");
+    expect(Object.keys(JSON.parse(decoded)).toSorted()).toEqual([
+      "issuedAt",
+      "nonce",
+      "organizationId",
+      "returnTo",
+      "unitId",
+      "userId",
+    ]);
+    expect(decoded).not.toMatch(/sess|token/i);
   });
 
-  it("rejects tampered, mismatched, and expired state", async () => {
-    const state = (
-      await buildContaAzulAuthorizationUrl({
-        config,
+  it("refuses a tampered, foreign, expired or differently keyed state", () => {
+    const { state } = buildContaAzulAuthorizationUrl({
+      config,
+      env,
+      organizationId: "org-1",
+      userId: "user-1",
+      now,
+    });
+    const [payload, signature] = state.split(".");
+    const forged = Buffer.from(
+      JSON.stringify({
+        organizationId: "org-2",
+        userId: "user-1",
+        returnTo: null,
+        unitId: null,
+        issuedAt: now.getTime(),
+        nonce: "n",
+      }),
+    ).toString("base64url");
+
+    expect(readContaAzulOAuthState(state, env, now)).not.toBeNull();
+    expect(readContaAzulOAuthState(`${state}x`, env, now)).toBeNull();
+    expect(
+      readContaAzulOAuthState(`${forged}.${signature}`, env, now),
+    ).toBeNull();
+    expect(
+      readContaAzulOAuthState(`${payload}.${signature}.x`, env, now),
+    ).toBeNull();
+    expect(
+      readContaAzulOAuthState(
+        state,
+        env,
+        new Date(now.getTime() + 11 * 60_000),
+      ),
+    ).toBeNull();
+    expect(
+      readContaAzulOAuthState(state, env, new Date(now.getTime() - 1)),
+    ).toBeNull();
+    expect(
+      readContaAzulOAuthState(state, { INTEGRATIONS_MASTER_KEY: "other" }, now),
+    ).toBeNull();
+    const accounting = createOAuthState(
+      {
+        provider: "xero",
         organizationId: "org-1",
         userId: "user-1",
-        sessionId: "session-1",
-        now: new Date("2026-05-24T00:00:00.000Z"),
-      })
+        unitId: 1,
+        returnTo: null,
+      },
+      env,
+      now,
     ).state;
-
-    await expect(
-      verifyContaAzulOAuthState({
-        state: `${state}tampered`,
-        stateSecret: config.stateSecret,
-        expectedOrganizationId: "org-1",
-        expectedUserId: "user-1",
-        expectedSessionId: "session-1",
-        now: new Date("2026-05-24T00:01:00.000Z"),
+    expect(readContaAzulOAuthState(accounting, env, now)).toBeNull();
+    expect(() =>
+      buildContaAzulAuthorizationUrl({
+        config,
+        env: {},
+        organizationId: "org-1",
+        userId: "user-1",
       }),
-    ).rejects.toThrow("Estado OAuth inválido");
+    ).toThrow("INTEGRATIONS_MASTER_KEY");
+  });
 
-    await expect(
-      verifyContaAzulOAuthState({
-        state,
-        stateSecret: config.stateSecret,
-        expectedOrganizationId: "org-2",
-        expectedUserId: "user-1",
-        expectedSessionId: "session-1",
-        now: new Date("2026-05-24T00:01:00.000Z"),
-      }),
-    ).rejects.toThrow("Estado OAuth não corresponde à sessão atual");
+  it("binds the callback to the browser's nonce cookie and to the user and lab that started it", () => {
+    const started = buildContaAzulAuthorizationUrl({
+      config,
+      env,
+      organizationId: "org-1",
+      userId: "user-1",
+      now,
+    });
+    const state = readContaAzulOAuthState(started.state, env, now);
+    if (!state) throw new Error("state not read");
+    const session = {
+      user: { id: "user-1" },
+      session: { activeOrganizationId: "org-1" },
+    };
+    const other = buildContaAzulAuthorizationUrl({
+      config,
+      env,
+      organizationId: "org-1",
+      userId: "user-1",
+      now,
+    });
 
-    await expect(
-      verifyContaAzulOAuthState({
-        state,
-        stateSecret: config.stateSecret,
-        expectedOrganizationId: "org-1",
-        expectedUserId: "user-1",
-        expectedSessionId: "session-1",
-        now: new Date("2026-05-24T00:11:00.000Z"),
+    expect(oauthCallbackBound(state, started.nonce, session)).toBe(true);
+    expect(oauthCallbackBound(state, null, session)).toBe(false);
+    expect(oauthCallbackBound(state, "", session)).toBe(false);
+    expect(oauthCallbackBound(state, other.nonce, session)).toBe(false);
+    expect(oauthCallbackBound(state, `${started.nonce}x`, session)).toBe(false);
+    expect(oauthCallbackBound(state, started.nonce, null)).toBe(false);
+    expect(
+      oauthCallbackBound(state, started.nonce, {
+        ...session,
+        user: { id: "user-2" },
       }),
-    ).rejects.toThrow("Estado OAuth expirado");
+    ).toBe(false);
+    expect(
+      oauthCallbackBound(state, started.nonce, {
+        ...session,
+        session: { activeOrganizationId: "org-2" },
+      }),
+    ).toBe(false);
+    expect(
+      oauthCallbackBound(state, started.nonce, {
+        ...session,
+        session: { activeOrganizationId: null },
+      }),
+    ).toBe(false);
+    expect(
+      readContaAzulOAuthState(
+        started.state,
+        env,
+        new Date(now.getTime() + 10 * 60_000 + 1),
+      ),
+    ).toBeNull();
+  });
+
+  it("scopes the nonce cookie to the callback path for ten minutes, secure on https", () => {
+    expect(
+      contaAzulOAuthNonceCookieOptions({ API_URL: "https://api.lab.test/" }),
+    ).toEqual({
+      path: "/api/integrations/conta-azul/oauth/callback",
+      httpOnly: true,
+      secure: true,
+      sameSite: "Lax",
+      maxAge: 600,
+    });
+    expect(
+      contaAzulOAuthNonceCookieOptions({ API_URL: "http://localhost:3000" }),
+    ).toMatchObject({
+      path: "/api/integrations/conta-azul/oauth/callback",
+      secure: false,
+    });
   });
 
   it("exchanges authorization codes with the documented token request shape", async () => {

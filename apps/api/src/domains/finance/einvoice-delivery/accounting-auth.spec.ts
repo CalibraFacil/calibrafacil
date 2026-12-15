@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   createOAuthState,
   oauthApp,
-  oauthCallbackBound,
   oauthNonceCookieOptions,
   oauthAppStates,
   oauthEnvironment,
@@ -11,6 +10,7 @@ import {
   readOAuthState,
   serializeTokenBundle,
 } from "./accounting-auth";
+import { oauthCallbackBound } from "../oauth-state";
 
 const env = {
   API_URL: "https://api.lab.test/",
