@@ -16,6 +16,10 @@ import { notificationEndpoints } from "./notifications";
 import { calibrationRequestEndpoints } from "./calibration-requests";
 import { capaEndpoints } from "./capa";
 import { certificateLanguageEndpoints } from "./certificate-language";
+import {
+  assetModelApprovalEndpoints,
+  legalMetrologyAuthorizationEndpoints,
+} from "./legal-metrology";
 import { certificateNumberingEndpoints } from "./certificate-numbering";
 import { competenceEndpoints } from "./competences";
 import { customerGroupEndpoints } from "./customer-groups";
@@ -83,6 +87,7 @@ export * from "./reports";
 export * from "./standards";
 export * from "./services";
 export * from "./certificate-language";
+export * from "./legal-metrology";
 export * from "./certificate-numbering";
 export * from "./competences";
 export * from "./proficiency-tests";
@@ -119,6 +124,8 @@ export type EndpointGroups = {
   readonly standards: typeof standardEndpoints;
   readonly services: typeof serviceEndpoints;
   readonly certificateLanguage: typeof certificateLanguageEndpoints;
+  readonly legalMetrologyAuthorizations: typeof legalMetrologyAuthorizationEndpoints;
+  readonly assetModelApprovals: typeof assetModelApprovalEndpoints;
   readonly certificateNumbering: typeof certificateNumberingEndpoints;
   readonly competences: typeof competenceEndpoints;
   readonly trainingRecords: typeof trainingRecordEndpoints;
@@ -170,6 +177,8 @@ export const ENDPOINT_GROUPS: EndpointGroups = {
   standards: standardEndpoints,
   services: serviceEndpoints,
   certificateLanguage: certificateLanguageEndpoints,
+  legalMetrologyAuthorizations: legalMetrologyAuthorizationEndpoints,
+  assetModelApprovals: assetModelApprovalEndpoints,
   certificateNumbering: certificateNumberingEndpoints,
   competences: competenceEndpoints,
   trainingRecords: trainingRecordEndpoints,
