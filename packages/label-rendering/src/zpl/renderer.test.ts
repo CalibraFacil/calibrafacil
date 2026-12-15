@@ -51,6 +51,20 @@ describe("ZPL renderer", () => {
     expect(renderLabel(input, profile203)).toBe(expected);
   });
 
+  it("prints the accreditation line above the certificate number only when given one", () => {
+    const out = renderLabel(
+      { ...input, accreditationText: "RBC CAL 0123" },
+      profile203,
+    );
+    expect(out).toContain("^FO12,164^A0N,18,18^FH^FDRBC CAL 0123^FS");
+    expect(out.indexOf("RBC CAL 0123")).toBeLessThan(
+      out.indexOf("CAL-2026-0001"),
+    );
+    expect(renderLabel({ ...input, accreditationText: null }, profile203)).toBe(
+      renderLabel(input, profile203),
+    );
+  });
+
   it("scales coordinates + QR magnification for 300 dpi", () => {
     const out = renderLabel(input, profile300);
     expect(out).toContain("^PW591^LL354");

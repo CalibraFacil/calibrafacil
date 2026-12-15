@@ -8,6 +8,7 @@ export interface LabelInput {
   assetTag: string;
   calibrationDate: Date | string | null;
   verifyUrl: string;
+  accreditationText?: string | null;
 }
 
 export interface LabelRenderOptions {
