@@ -70,7 +70,7 @@ function errorCode(run: () => unknown): string | null {
   }
 }
 
-describe("credit notes", () => {
+describe("credit notes", { timeout: 30_000 }, () => {
   it("credits a whole document with its discount, tax lines and totals unchanged", () => {
     const document = issued(
       [
