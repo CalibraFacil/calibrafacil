@@ -7,7 +7,7 @@ import {
   type MethodSnapshot,
 } from "@calibra-facil/db/schema";
 import {
-  evaluateScopeCompliance,
+  evaluateScopeComplianceWithLines,
   extractScopeEvaluationPoints,
   getAccreditationStatus,
   scopeVerdictOf,
@@ -19,6 +19,7 @@ import { and, eq } from "drizzle-orm";
 export type JobScopeClassification = {
   compliance: ScopeComplianceResult | null;
   verdict: ScopeVerdict;
+  matchedScopeLineIds: number[];
 };
 
 const MAX_METHOD_LINEAGE_DEPTH = 200;
@@ -88,7 +89,11 @@ export async function classifyJobScopeCompliance(
     .limit(1);
 
   if (!lab || getAccreditationStatus(lab, input.atDate) !== "active") {
-    return { compliance: null, verdict: "not_accredited" };
+    return {
+      compliance: null,
+      verdict: "not_accredited",
+      matchedScopeLineIds: [],
+    };
   }
 
   const scopeLines = await executor
@@ -109,15 +114,18 @@ export async function classifyJobScopeCompliance(
     fallbackUnit: input.assetSnapshot?.baseMeasurementUnit ?? null,
   });
 
-  const compliance: ScopeComplianceResult =
+  const evaluated =
     scopeLines.length === 0
       ? {
-          status: "NO_SCOPE_LINES",
-          findings: [],
-          pointsEvaluated: 0,
-          pointsTotal: points.length,
+          result: {
+            status: "NO_SCOPE_LINES",
+            findings: [],
+            pointsEvaluated: 0,
+            pointsTotal: points.length,
+          } satisfies ScopeComplianceResult,
+          matchedScopeLineIds: [],
         }
-      : evaluateScopeCompliance({
+      : evaluateScopeComplianceWithLines({
           scopeLines,
           points,
           atDate: input.atDate,
@@ -132,8 +140,10 @@ export async function classifyJobScopeCompliance(
           },
         });
 
+  const compliance: ScopeComplianceResult = evaluated.result;
   return {
     compliance,
+    matchedScopeLineIds: evaluated.matchedScopeLineIds,
     verdict: scopeVerdictOf({
       lab,
       atDate: input.atDate,

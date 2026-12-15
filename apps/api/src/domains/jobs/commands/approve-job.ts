@@ -140,6 +140,7 @@ type ReleaseEvaluation =
         status: JobRow["scopeComplianceStatus"];
         findings: JobRow["scopeComplianceFindings"];
         pointsTotal: number | null;
+        matchedScopeLineIds: number[];
       };
       scopeVerdict: ScopeVerdict;
       outsideScopeConfirmed: boolean;
@@ -173,18 +174,19 @@ async function evaluateRelease(
     decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
-  const { compliance, verdict } = await classifyJobScopeCompliance(
-    {
-      organizationId: params.organizationId,
-      unitId: existing.unitId,
-      methodSnapshot: existing.methodSnapshot,
-      assetSnapshot: existing.assetSnapshot,
-      data: existing.data,
-      results: existing.results,
-      atDate: params.approvedAt,
-    },
-    o,
-  );
+  const { compliance, verdict, matchedScopeLineIds } =
+    await classifyJobScopeCompliance(
+      {
+        organizationId: params.organizationId,
+        unitId: existing.unitId,
+        methodSnapshot: existing.methodSnapshot,
+        assetSnapshot: existing.assetSnapshot,
+        data: existing.data,
+        results: existing.results,
+        atDate: params.approvedAt,
+      },
+      o,
+    );
 
   const scopeNote = values.scopeOverrideJustification?.trim() || null;
   const outsideScope = needsOutsideScopeConfirmation(verdict);
@@ -204,6 +206,7 @@ async function evaluateRelease(
       status: compliance?.status ?? null,
       findings: compliance?.findings ?? null,
       pointsTotal: compliance?.pointsTotal ?? null,
+      matchedScopeLineIds,
     },
     scopeVerdict: verdict,
     outsideScopeConfirmed: outsideScope,
@@ -446,6 +449,7 @@ export async function approveJob(
 
       const frozen = await freezeCertificateInput(tx, updated, images, {
         pointsTotal: evaluation.scopeCompliance.pointsTotal,
+        matchedScopeLineIds: evaluation.scopeCompliance.matchedScopeLineIds,
       });
 
       await appendJobEvent(tx, {

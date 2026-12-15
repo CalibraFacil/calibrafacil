@@ -18,6 +18,7 @@ import {
   labSetupRouter,
   organizationLifecycleRouter,
   organizationProfileRouter,
+  accreditationsRouter,
   certificateLanguageRouter,
   organizationMediaRouter,
   emailDomainsRouter,
@@ -191,6 +192,7 @@ export function mountApiRoutes(
     .route("/api/sync", syncRouter)
     .route("/api/organization", organizationLifecycleRouter)
     .route("/api/organization", organizationProfileRouter)
+    .route("/api/organization", accreditationsRouter)
     .route("/api/organization-media", organizationMediaRouter)
     .route("/api/profile-media", profileMediaRouter)
     .route("/api/public/oot-ack", ootAckRouter)
