@@ -448,4 +448,31 @@ describe("billing document PDF", () => {
     expect(letter).not.toContain("size: A4;");
     expect(render(data({ paper: "A4" }))).toBe(a4);
   });
+
+  it("a cleared document prints the authority's data and QR instead of the statement notice", () => {
+    const html = render(
+      data({
+        clearance: {
+          title: "CFDI 4.0",
+          legend: "Este documento es una representación impresa de un CFDI",
+          rows: [
+            {
+              label: "Folio fiscal",
+              value: "E710E588-269D-421E-81C3-2B77F58C31AA",
+            },
+            { label: "Sello digital del SAT", value: "abc+def==", long: true },
+          ],
+          verificationUrl:
+            "https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?id=E710",
+          qrLabel: null,
+          qrCodeDataUrl: "data:image/png;base64,AAAA",
+        },
+      }),
+    );
+    expect(html).toContain("Folio fiscal");
+    expect(html).toContain("E710E588-269D-421E-81C3-2B77F58C31AA");
+    expect(html).toContain('src="data:image/png;base64,AAAA"');
+    expect(html).toContain("representación impresa de un CFDI");
+    expect(html).not.toContain("Este documento não é um documento fiscal.");
+  });
 });

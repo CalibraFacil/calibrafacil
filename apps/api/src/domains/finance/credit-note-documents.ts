@@ -20,6 +20,7 @@ import { and, eq, inArray, isNotNull, max } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
 import { loadDocumentTaxContext, printedIdentifiers } from "./billing-taxes";
 import type { CreditNoteRecord } from "./credit-notes";
+import { loadClearancePrint } from "./einvoice-delivery/clearance-print";
 
 function dateKey(value: Date | null): string | null {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -96,6 +97,9 @@ export async function creditNotePrintInput(
     taxCurrencyTaxCents: creditNote.taxCurrencyTaxCents,
     legalMentions: creditNote.legalMentions,
     notes: creditNote.notes,
+    clearance: await loadClearancePrint(o, organizationId, {
+      creditNoteId: creditNote.id,
+    }),
     paper: resolvePaperSize({
       paperSize: lab?.paperSize,
       country: lab?.country,
