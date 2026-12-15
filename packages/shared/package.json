@@ -38,6 +38,7 @@
     "./einvoice-delivery": "./src/einvoice-delivery.ts",
     "./accounting-sync": "./src/accounting-sync.ts",
     "./einvoice-transmission-statuses": "./src/einvoice-transmission-statuses.ts",
+    "./clearance": "./src/clearance.ts",
     "./mass-units": "./src/mass-units.ts",
     "./public-urls": "./src/public-urls.ts",
     "./audit-pack": "./src/audit-pack.ts",

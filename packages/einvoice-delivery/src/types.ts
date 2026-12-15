@@ -13,6 +13,14 @@ export type DeliveryFetch = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+export type CfdiSigner = {
+  certificateNumber: string;
+  certificateBase64: string;
+  sign(data: string): string;
+  keyBase64: string;
+  keyPassword: string;
+};
+
 export type DeliveryContext<
   TConfig extends EInvoiceConnectionConfig = EInvoiceConnectionConfig,
 > = {
@@ -20,6 +28,16 @@ export type DeliveryContext<
   environment: EInvoiceDeliveryEnvironment;
   config: TConfig;
   secret: string | null;
+  signer?: CfdiSigner | null;
+  now?: () => Date;
+  sleep?: (ms: number) => Promise<void>;
+};
+
+export type Clearance = {
+  number: string | null;
+  at: Date | null;
+  receipt: string | null;
+  verificationUrl: string | null;
 };
 
 export type RecipientIdentifier = {
@@ -141,7 +159,7 @@ export type OutgoingDocument = {
   fileName: string;
   mimeType: string;
   payload: string;
-  syntax: "ubl" | "cii" | "factur-x" | "json";
+  syntax: "ubl" | "cii" | "factur-x" | "json" | "fa3" | "cfdi";
   recipient: RecipientIdentifier | null;
   processingRule: string | null;
   voucher: LexwareVoucherInput | null;
@@ -152,12 +170,17 @@ export type OutgoingDocument = {
 
 export type SendResult = {
   reference: string;
-  status: Extract<EInvoiceTransmissionStatus, "SUBMITTED" | "DELIVERED">;
+  status: Extract<
+    EInvoiceTransmissionStatus,
+    "SUBMITTED" | "DELIVERED" | "CLEARED"
+  >;
   providerStatus: string | null;
   contactId?: string;
   providerTaxCents?: number | null;
   warnings?: string[];
   legal?: LegalInvoiceReading;
+  payloadAsSent?: string | null;
+  clearance?: Clearance | null;
 };
 
 export type RemoteStatus = {
@@ -168,6 +191,23 @@ export type RemoteStatus = {
   providerStatusCode: string | null;
   reason: string | null;
   at: Date | null;
+  clearance?: Clearance | null;
+};
+
+export type CancellationRequest = {
+  reason: string;
+  replacement: string | null;
+  clearanceNumber: string;
+  receiverId: string;
+  totalCents: number;
+  seal: string;
+};
+
+export type CancellationResult = {
+  status: Extract<EInvoiceTransmissionStatus, "CANCEL_REQUESTED" | "CANCELLED">;
+  providerStatus: string | null;
+  providerStatusCode: string | null;
+  receipt: string | null;
 };
 
 export type LookupResult = {

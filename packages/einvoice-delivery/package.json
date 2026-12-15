@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "sideEffects": false,
-  "description": "Hand-offs of issued billing documents to outside networks, bookkeeping and national invoicing tools: Peppol access points (Billit, Storecove), French approved platforms through the AFNOR XP Z12-013 flow API (Pennylane or any platform that serves it), Lexware Office vouchers, the DATEV Buchungsstapel export, QuickBooks Online and Xero over OAuth 2.0, and the legal invoice issued by Fatture in Cloud (Italy, SdI), Moloni (Portugal, AT-certified) or Holded (Spain, VERI*FACTU / TicketBAI). No database access; every network call goes through an injected fetch.",
+  "description": "Hand-offs of issued billing documents to outside networks, bookkeeping and national invoicing tools: Peppol access points (Billit, Storecove), French approved platforms through the AFNOR XP Z12-013 flow API (Pennylane or any platform that serves it), Lexware Office vouchers, the DATEV Buchungsstapel export, QuickBooks Online and Xero over OAuth 2.0, and the legal invoice issued by Fatture in Cloud (Italy, SdI), Moloni (Portugal, AT-certified) or Holded (Spain, VERI*FACTU / TicketBAI), and the national clearance systems: Poland KSeF 2.0 (FA(3) invoices and corrections) and Mexico CFDI 4.0 through a PAC (SW Sapien), signed with the issuer CSD. No database access; every network call goes through an injected fetch.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -25,16 +25,24 @@
     "sdi",
     "moloni",
     "holded",
-    "verifactu"
+    "verifactu",
+    "ksef",
+    "cfdi"
   ],
   "license": "MIT",
   "dependencies": {
+    "@calibra-facil/einvoice": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "fflate": "^0.8.3"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
     "@types/node": "^24.13.0",
-    "vitest": "^4.1.12"
+    "@types/node-forge": "^1.3.11",
+    "node-forge": "^1.4.3",
+    "saxonjs-he": "3.0.0-beta2",
+    "vitest": "^4.1.12",
+    "xmllint-wasm": "5.3.0",
+    "xslt3-he": "3.0.0-beta2"
   }
 }

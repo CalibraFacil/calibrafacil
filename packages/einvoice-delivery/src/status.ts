@@ -49,13 +49,38 @@ const RANK: Readonly<Record<EInvoiceTransmissionStatus, number>> = {
   ACCEPTED: 4,
   REJECTED: 5,
   PAID: 6,
+  CLEARED: 1,
+  CANCEL_REQUESTED: 2,
+  CANCELLED: 3,
 };
+
+const CLEARANCE_MOVES: ReadonlyArray<
+  readonly [EInvoiceTransmissionStatus, EInvoiceTransmissionStatus]
+> = [
+  ["SUBMITTED", "CLEARED"],
+  ["CLEARED", "CANCELLED"],
+  ["CANCEL_REQUESTED", "CANCELLED"],
+  ["CANCEL_REQUESTED", "CLEARED"],
+];
 
 export function laterStatus(
   current: EInvoiceTransmissionStatus,
   next: EInvoiceTransmissionStatus,
 ): boolean {
   if (current === next) return false;
+  if (CLEARANCE_MOVES.some(([from, to]) => from === current && to === next)) {
+    return true;
+  }
+  if (
+    current === "CLEARED" ||
+    current === "CANCEL_REQUESTED" ||
+    current === "CANCELLED" ||
+    next === "CLEARED" ||
+    next === "CANCEL_REQUESTED" ||
+    next === "CANCELLED"
+  ) {
+    return false;
+  }
   if (current === "REJECTED" || current === "PAID" || current === "FAILED") {
     return false;
   }
