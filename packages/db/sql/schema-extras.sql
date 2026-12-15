@@ -967,6 +967,21 @@ DROP POLICY IF EXISTS tenant_isolation ON public."automatic_send_rule";
 CREATE POLICY tenant_isolation ON public."automatic_send_rule" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."billing_credit_note" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."billing_credit_note";
+CREATE POLICY tenant_isolation ON public."billing_credit_note" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."billing_credit_note_item" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."billing_credit_note_item";
+CREATE POLICY tenant_isolation ON public."billing_credit_note_item" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."billing_credit_note_tax_line" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."billing_credit_note_tax_line";
+CREATE POLICY tenant_isolation ON public."billing_credit_note_tax_line" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."billing_document" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."billing_document";
 CREATE POLICY tenant_isolation ON public."billing_document" AS PERMISSIVE FOR ALL TO calibra_app
@@ -4074,6 +4089,117 @@ DROP TRIGGER IF EXISTS data_subject_request_status_transition_guard ON public.da
 CREATE TRIGGER data_subject_request_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.data_subject_request
   FOR EACH ROW EXECUTE FUNCTION calibra_data_subject_request_status_guard();
+
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_instrument_known;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_instrument_known CHECK (instrument IN ('credit_note', 'credit_statement'));
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_scope_known;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_scope_known CHECK (scope IN ('full', 'partial'));
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_reason_code_known;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_reason_code_known CHECK (reason_code IN ('price_correction', 'service_not_performed', 'duplicate_billing', 'service_canceled', 'commercial_concession', 'other'));
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_reason_present;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_reason_present CHECK (length(btrim(reason)) >= 3);
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_series_shape;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_series_shape CHECK (series ~ '^[A-Z]{1,4}$');
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_number_when_issued;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_number_when_issued CHECK (
+    (status = 'DRAFT' AND credit_note_number IS NULL AND issue_date IS NULL)
+    OR status = 'VOID'
+    OR (status = 'ISSUED' AND credit_note_number IS NOT NULL AND issue_date IS NOT NULL)
+  );
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_void_reason_present;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_void_reason_present CHECK (status <> 'VOID' OR length(btrim(coalesce(void_reason, ''))) >= 3);
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_amounts_nonnegative;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_amounts_nonnegative CHECK (
+    subtotal_cents >= 0 AND discount_cents >= 0 AND tax_cents >= 0 AND total_cents >= 0
+  );
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_tax_treatment_known;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_tax_treatment_known CHECK (tax_treatment IN ('none', 'domestic', 'reverse_charge', 'export', 'exempt'));
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_tax_currency_shape;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_tax_currency_shape CHECK (
+    (tax_currency IS NULL AND tax_currency_rate IS NULL AND tax_currency_tax_cents IS NULL)
+    OR (tax_currency ~ '^[A-Z]{3}$' AND (tax_currency_rate IS NULL OR tax_currency_rate > 0))
+  );
+ALTER TABLE billing_credit_note DROP CONSTRAINT IF EXISTS billing_credit_note_legal_mentions_array;
+ALTER TABLE billing_credit_note
+  ADD CONSTRAINT billing_credit_note_legal_mentions_array CHECK (jsonb_typeof(legal_mentions) = 'array');
+ALTER TABLE billing_credit_note_item DROP CONSTRAINT IF EXISTS billing_credit_note_item_amounts_valid;
+ALTER TABLE billing_credit_note_item
+  ADD CONSTRAINT billing_credit_note_item_amounts_valid CHECK (
+    quantity > 0 AND unit_price_cents >= 0 AND total_cents >= 0 AND credited_quantity >= 0
+  );
+ALTER TABLE billing_credit_note_tax_line DROP CONSTRAINT IF EXISTS billing_credit_note_tax_line_type_known;
+ALTER TABLE billing_credit_note_tax_line
+  ADD CONSTRAINT billing_credit_note_tax_line_type_known CHECK (tax_type IN ('VAT', 'GST', 'HST', 'PST', 'QST', 'IVA', 'US_SALES_TAX'));
+ALTER TABLE billing_credit_note_tax_line DROP CONSTRAINT IF EXISTS billing_credit_note_tax_line_category_known;
+ALTER TABLE billing_credit_note_tax_line
+  ADD CONSTRAINT billing_credit_note_tax_line_category_known CHECK (category IN ('standard', 'zero_rated', 'exempt', 'reverse_charge', 'outside_scope'));
+ALTER TABLE billing_credit_note_tax_line DROP CONSTRAINT IF EXISTS billing_credit_note_tax_line_rate_bounds;
+ALTER TABLE billing_credit_note_tax_line
+  ADD CONSTRAINT billing_credit_note_tax_line_rate_bounds CHECK (
+    rate_percent >= 0 AND rate_percent <= 100 AND (category = 'standard' OR rate_percent = 0)
+  );
+ALTER TABLE billing_credit_note_tax_line DROP CONSTRAINT IF EXISTS billing_credit_note_tax_line_amounts_nonnegative;
+ALTER TABLE billing_credit_note_tax_line
+  ADD CONSTRAINT billing_credit_note_tax_line_amounts_nonnegative CHECK (base_cents >= 0 AND tax_cents >= 0);
+
+-- BEGIN generated: calibra_billing_credit_note_status_guard
+CREATE OR REPLACE FUNCTION calibra_billing_credit_note_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('DRAFT') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal billing credit note creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A billing credit note is created in DRAFT.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('DRAFT', 'ISSUED'),
+    ('DRAFT', 'VOID'),
+    ('ISSUED', 'VOID')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal billing credit note transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the billing credit note with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_billing_credit_note_status_guard
+
+DROP TRIGGER IF EXISTS billing_credit_note_status_transition_guard ON public.billing_credit_note;
+CREATE TRIGGER billing_credit_note_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.billing_credit_note
+  FOR EACH ROW EXECUTE FUNCTION calibra_billing_credit_note_status_guard();
 
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
 ALTER TABLE organization

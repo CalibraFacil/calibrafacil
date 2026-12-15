@@ -1,4 +1,5 @@
 import {
+  BILLING_CREDIT_NOTE_STATUSES,
   BILLING_DOCUMENT_EXPORT_STATUSES,
   BILLING_DOCUMENT_STATUSES,
   COMMERCIAL_AGREEMENT_STATUSES,
@@ -107,5 +108,17 @@ export const RECEIVABLE_INSTALLMENT_MACHINE = defineStateMachine({
       "sync_remote",
       RECEIVABLE_INSTALLMENT_STATUSES,
     ),
+  ],
+});
+
+export const BILLING_CREDIT_NOTE_MACHINE = defineStateMachine({
+  name: "billing credit note",
+  states: BILLING_CREDIT_NOTE_STATUSES,
+  commands: ["create", "issue", "void"],
+  transitions: [
+    { from: null, command: "create", to: "DRAFT" },
+    { from: "DRAFT", command: "issue", to: "ISSUED" },
+    { from: "DRAFT", command: "void", to: "VOID" },
+    { from: "ISSUED", command: "void", to: "VOID" },
   ],
 });

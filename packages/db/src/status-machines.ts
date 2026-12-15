@@ -2,6 +2,7 @@ import {
   APP_QUEUE_JOB_MACHINE,
   ASSET_MACHINE,
   ASSET_OOT_EVENT_MACHINE,
+  BILLING_CREDIT_NOTE_MACHINE,
   BILLING_DOCUMENT_MACHINE,
   BILLING_EXPORT_MACHINE,
   CALIBRATION_REQUEST_MACHINE,
@@ -205,5 +206,10 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     table: "data_subject_request",
     column: "status",
     machine: DATA_SUBJECT_REQUEST_MACHINE,
+  },
+  {
+    table: "billing_credit_note",
+    column: "status",
+    machine: BILLING_CREDIT_NOTE_MACHINE,
   },
 ];

@@ -68,6 +68,67 @@ export const BILLING_DOCUMENT_STATUS = defineStatusVocabulary(
   BILLING_DOCUMENT_PRESENTATION,
 );
 
+export const BILLING_CREDIT_NOTE_STATUSES = [
+  "DRAFT",
+  "ISSUED",
+  "VOID",
+] as const;
+export type BillingCreditNoteStatus =
+  (typeof BILLING_CREDIT_NOTE_STATUSES)[number];
+
+export const BILLING_CREDIT_NOTE_STATUS = defineStatusVocabulary(
+  BILLING_CREDIT_NOTE_STATUSES,
+  {
+    DRAFT: {
+      label: uiText("Rascunho"),
+      tone: "neutral",
+      glyph: "planned",
+    },
+    ISSUED: {
+      label: uiText("Emitida", "credit note status"),
+      labelContext: "credit note status",
+      tone: "info",
+      glyph: "done",
+    },
+    VOID: {
+      label: uiText("Anulada"),
+      tone: "neutral",
+      glyph: "canceled",
+    },
+  },
+);
+
+export const CREDITABLE_BILLING_DOCUMENT_STATUSES =
+  ISSUED_BILLING_DOCUMENT_STATUSES;
+
+export const CREDIT_NOTE_SCOPES = ["full", "partial"] as const;
+export type CreditNoteScope = (typeof CREDIT_NOTE_SCOPES)[number];
+
+export const CREDIT_NOTE_REASON_CODES = [
+  "price_correction",
+  "service_not_performed",
+  "duplicate_billing",
+  "service_canceled",
+  "commercial_concession",
+  "other",
+] as const;
+export type CreditNoteReasonCode = (typeof CREDIT_NOTE_REASON_CODES)[number];
+
+export const CREDIT_NOTE_REASON_LABELS: Record<CreditNoteReasonCode, string> = {
+  price_correction: uiText("Correção de preço"),
+  service_not_performed: uiText("Serviço não realizado"),
+  duplicate_billing: uiText("Cobrança em duplicidade"),
+  service_canceled: uiText("Serviço cancelado pelo cliente"),
+  commercial_concession: uiText("Concessão comercial"),
+  other: uiText("Outro motivo"),
+};
+
+export function isCreditNoteReasonCode(
+  value: unknown,
+): value is CreditNoteReasonCode {
+  return CREDIT_NOTE_REASON_CODES.some((code) => code === value);
+}
+
 export const BILLING_DOCUMENT_EXPORT_STATUSES = [
   "NOT_EXPORTED",
   "EXPORTED",
