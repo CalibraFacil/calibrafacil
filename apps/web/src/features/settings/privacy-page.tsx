@@ -245,7 +245,7 @@ function NoticeSection({ settings }: { settings: PrivacySettings }) {
         <div className="flex flex-wrap items-end gap-3">
           <Field className="min-w-48 flex-1">
             <FieldLabel htmlFor="notice-template-language">
-              {t`Modelo`}
+              {t({ message: 'Modelo', context: 'privacy notice template' })}
             </FieldLabel>
             <Select
               value={language}
