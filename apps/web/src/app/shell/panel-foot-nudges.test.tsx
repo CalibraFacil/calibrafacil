@@ -13,6 +13,9 @@ const checklist = vi.hoisted(
   }),
 )
 
+vi.mock('@/features/settings/lab-signing', () => ({
+  useLabSigningProfile: () => null,
+}))
 vi.mock('@/features/onboarding/queries', () => ({
   useActivationChecklist: () => ({ data: checklist.current }),
 }))
