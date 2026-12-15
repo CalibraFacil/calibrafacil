@@ -9,6 +9,7 @@ export { onboardingRouter } from "./onboarding";
 export { organizationLifecycleRouter } from "./organization-lifecycle";
 export { organizationMediaRouter } from "./organization-media";
 export { organizationProfileRouter } from "./organization-profile";
+export { accreditationsRouter } from "./accreditations";
 export { portalDomainsRouter } from "./portal-domains";
 export { profileMediaRouter } from "./profile-media";
 export { sessionsRouter } from "./sessions";

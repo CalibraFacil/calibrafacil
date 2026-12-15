@@ -38,6 +38,7 @@ import {
 } from "../../../middleware/permission";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { mount } from "../../../lib/endpoint-mount";
+import { syncPrimaryAccreditationFromProfile } from "../accreditations";
 
 const PROFILE_COLUMNS = {
   cnpj: organization.cnpj,
@@ -64,6 +65,7 @@ const PROFILE_COLUMNS = {
   technicalManagerName: organization.technicalManagerName,
   technicalManagerTitle: organization.technicalManagerTitle,
   timeZone: organization.timeZone,
+  paperSize: organization.paperSize,
   currency: organization.currency,
   country: organization.country,
   countryConfirmed: organization.countryConfirmed,
@@ -111,11 +113,21 @@ const CLAIM_FIELDS = [
   "permissionariaAuthorizationNumber",
   "permissionariaAuthorizationState",
   "timeZone",
+  "paperSize",
 ] as const satisfies readonly ProfileField[];
 
 const COMPLIANCE_CLAIM_FIELDS = CLAIM_FIELDS.filter(
-  (field) => field !== "timeZone",
+  (field) => field !== "timeZone" && field !== "paperSize",
 );
+
+const ACCREDITATION_FIELDS = [
+  "accreditationNumber",
+  "accreditationBodyCode",
+  "accreditationBody",
+  "accreditationActive",
+  "accreditationValidFrom",
+  "accreditationValidUntil",
+] as const satisfies readonly ProfileField[];
 
 const IDENTIFIERS_CLAIM = "identifiers";
 
@@ -317,6 +329,7 @@ mount(
       set.accreditationActive = input.accreditationActive;
     }
     if (input.timeZone !== undefined) set.timeZone = input.timeZone;
+    if (input.paperSize !== undefined) set.paperSize = input.paperSize ?? null;
     const boundZone = input.timeZone ?? memberTimeZone(member);
     if (input.accreditationValidFrom !== undefined) {
       set.accreditationValidFrom = calendarDateFromInput(
@@ -436,6 +449,15 @@ mount(
                   .returning(PROFILE_COLUMNS)
               )[0];
         if (!after) throw orgNotFound();
+
+        if (ACCREDITATION_FIELDS.some((field) => fields.includes(field))) {
+          await syncPrimaryAccreditationFromProfile(
+            ctx.o,
+            member.organizationId,
+            after,
+            ctx.actor.userId,
+          );
+        }
 
         if (
           fields.includes("permissionariaAuthorizationNumber") ||
