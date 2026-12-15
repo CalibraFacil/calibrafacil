@@ -1,0 +1,115 @@
+---
+title: "Fatura eletrônica (XRechnung, Factur-X, Peppol)"
+description: "Como baixar um documento de cobrança emitido como fatura eletrônica europeia, quais formatos cada país aceita e o que fazer quando um formato pede mais informação."
+---
+
+Na União Europeia e no Reino Unido, um documento de cobrança **emitido** pode ser baixado como
+**fatura eletrônica** no padrão europeu EN 16931: um XML que o sistema do cliente lê sozinho
+ou, no Factur-X, um PDF com esse XML embutido. O arquivo sai dos dados congelados na emissão:
+itens, impostos por alíquota, identificadores fiscais e endereços.
+
+<Callout type="info">
+  **O envio continua por sua conta.** O CalibraFácil gera o arquivo; mandá-lo à
+  rede Peppol, à plataforma de faturação francesa ou ao portal de um órgão
+  público é feito pelo seu provedor ou pelo cliente. Laboratórios no Brasil, no
+  México, no Canadá e nos Estados Unidos não veem esta opção.
+</Callout>
+
+## Formatos por país
+
+| Laboratório em                    | Formatos                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| Alemanha                          | XRechnung (UBL), XRechnung (CII), Factur-X / ZUGFeRD (PDF), Peppol BIS Billing 3.0       |
+| França                            | Factur-X (PDF), EN 16931 (CII), EN 16931 (UBL), os formatos das plataformas de faturação |
+| Outros países da UE e Reino Unido | Peppol BIS Billing 3.0                                                                   |
+
+- **XRechnung** é o padrão alemão; órgãos públicos alemães pedem faturas nele, e as
+  empresas na Alemanha passam a ter de emitir faturas eletrônicas a partir de 2027 e 2028.
+- **Factur-X / ZUGFeRD** é um PDF/A-3 com o XML dentro: quem lê vê o PDF de sempre, o sistema do
+  cliente lê o XML.
+- **Peppol BIS Billing 3.0** é o formato da rede Peppol, obrigatório entre empresas na Bélgica e
+  aceito por órgãos públicos em toda a Europa.
+
+O gerador é conferido, a cada mudança, contra os esquemas oficiais e as regras oficiais de
+validação: as do EN 16931, as da XRechnung e as da Peppol.
+
+## Baixar
+
+Num documento emitido, **Baixar fatura eletrônica** abre a lista de formatos do país do
+laboratório. Cada formato diz se está **Pronto** ou se **Falta informação**, e por quê.
+
+![Formatos de um documento alemão, com o IBAN ainda faltando](./fatura-eletronica-baixar.webp)
+
+Um formato com informação faltando não pode ser baixado: o arquivo seria recusado. Corrija o que
+a lista indica e abra a lista de novo. Num rascunho a opção não aparece; a fatura eletrônica
+sai só de um documento emitido.
+
+## O que cada formato pede
+
+Além dos itens e dos impostos, a fatura eletrônica precisa de alguns dados que o documento em
+PDF dispensa:
+
+| Dado                                                              | Onde                                                                  | Quem pede                                         |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------- |
+| Número de IVA do laboratório                                      | Identificadores do laboratório                                        | Todos, quando há IVA                              |
+| Número de IVA do cliente                                          | Identificadores do cliente                                            | Todos, na autoliquidação                          |
+| Endereço completo do laboratório e do cliente                     | Cadastro do laboratório e do cliente                                  | XRechnung; Peppol na Alemanha e nos Países Baixos |
+| Telefone e e-mail do laboratório                                  | Configurações → Laboratório                                           | XRechnung; Peppol entre empresas alemãs           |
+| IBAN do laboratório                                               | Configurações → Impostos → Fatura eletrônica                          | XRechnung; Peppol na Alemanha e nos Países Baixos |
+| Referência do comprador (a Leitweg-ID de um órgão público alemão) | Cadastro do cliente, ou o rascunho                                    | XRechnung                                         |
+| Referência do comprador ou pedido de compra                       | Cadastro do cliente, ou o rascunho                                    | Peppol                                            |
+| Endereço de fatura eletrônica                                     | Tirado do número de empresa ou de IVA; ou o endereço Peppol informado | XRechnung e Peppol                                |
+
+O **endereço de fatura eletrônica** (o identificador na rede Peppol) é montado sozinho: na
+Bélgica, o número de empresa (KBO/BCE); na França, o SIRET; nos Países Baixos, o número KvK; nos
+outros países, o número de IVA. Se o provedor Peppol do laboratório ou do cliente registrou
+outro identificador, informe-o no campo **Endereço Peppol**, no formato esquema:identificador
+(por exemplo `0208:0123456789`). Para um órgão público alemão, a Leitweg-ID informada como
+referência do comprador vira também o endereço.
+
+### Configurações → Impostos → Fatura eletrônica
+
+Os dados de pagamento e o endereço Peppol do laboratório. O IBAN é conferido ao salvar.
+
+![Dados da fatura eletrônica nas configurações](./fatura-eletronica-configuracoes.webp)
+
+### No cadastro do cliente
+
+Na seção **Impostos**, a **Referência do comprador** é o código que o cliente pede na fatura
+(o número de pedido interno dele ou, para um órgão público alemão, a Leitweg-ID). A emissão
+copia essa referência para o documento; um documento emitido não muda se o cadastro mudar
+depois.
+
+![Referência do comprador e endereço Peppol do cliente](./fatura-eletronica-cliente.webp)
+
+### No rascunho
+
+Para um documento específico, o rascunho aceita uma **Referência do comprador** própria e o
+**Pedido de compra**. Vazia, a referência vem do cadastro do cliente na emissão.
+
+![Referências no rascunho](./fatura-eletronica-rascunho.webp)
+
+O documento emitido mostra as duas referências em **Detalhes**.
+
+![Documento emitido com as referências](./fatura-eletronica-documento.webp)
+
+## Quando um formato não pode ser gerado
+
+A lista explica em palavras simples o que falta. Os casos que dependem do documento, e não do
+cadastro:
+
+- **Um item com mais de um imposto** (como GST e QST no Canadá) ou com um imposto que não é IVA:
+  a fatura eletrônica europeia só descreve um IVA por item.
+- **Itens fora do campo do IVA junto com itens tributados**: a regra europeia não aceita os dois
+  na mesma fatura. Emita documentos separados.
+- **Total do imposto em outra moeda sem o câmbio**: informe o câmbio no rascunho antes de
+  emitir.
+
+## O que ainda não existe
+
+- Envio pela rede Peppol ou a uma plataforma de faturação francesa: vem numa próxima etapa,
+  pelo provedor que o laboratório escolher.
+- Nota de crédito como documento próprio: o gerador já a escreve e valida, mas o CalibraFácil
+  ainda não tem nota de crédito; um documento anulado não gera fatura eletrônica.
+- Os formatos nacionais (CFDI, FatturaPA, KSeF, NFS-e, Portugal), que chegam pelas integrações
+  com sistemas de faturação.

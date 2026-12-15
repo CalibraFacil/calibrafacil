@@ -1,0 +1,113 @@
+---
+title: "E-invoice (XRechnung, Factur-X, Peppol)"
+description: "How to download an issued billing document as a European e-invoice, which formats each country accepts and what to do when a format needs more information."
+---
+
+In the European Union and the United Kingdom, an **issued** billing document can be downloaded
+as an **e-invoice** in the European standard EN 16931: an XML the customer's system reads on its
+own or, with Factur-X, a PDF with that XML inside. The file comes from the data frozen at issue:
+items, taxes per rate, tax identifiers and addresses.
+
+<Callout type="info">
+  **Sending it is still up to you.** CalibraFácil generates the file; delivering
+  it to the Peppol network, to a French invoicing platform or to a public body's
+  portal is done by your provider or by the customer. Laboratories in Brazil,
+  Mexico, Canada and the United States do not see this option.
+</Callout>
+
+## Formats per country
+
+| Laboratory in                 | Formats                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| Germany                       | XRechnung (UBL), XRechnung (CII), Factur-X / ZUGFeRD (PDF), Peppol BIS Billing 3.0 |
+| France                        | Factur-X (PDF), EN 16931 (CII), EN 16931 (UBL), the invoicing platforms' formats   |
+| Other EU countries and the UK | Peppol BIS Billing 3.0                                                             |
+
+- **XRechnung** is the German standard; German public bodies ask for invoices in it, and
+  businesses in Germany must issue e-invoices from 2027 and 2028.
+- **Factur-X / ZUGFeRD** is a PDF/A-3 with the XML inside: people see the usual PDF, the
+  customer's system reads the XML.
+- **Peppol BIS Billing 3.0** is the format of the Peppol network, required between businesses in
+  Belgium and accepted by public bodies across Europe.
+
+The generator is checked, on every change, against the official schemas and the official
+validation rules: those of EN 16931, XRechnung and Peppol.
+
+## Downloading
+
+On an issued document, **Download e-invoice** opens the list of the formats of the laboratory's
+country. Each format says whether it is **Ready** or whether **Information missing**, and why.
+
+![Formats of a German document, with the IBAN still missing](./fatura-eletronica-baixar.en.webp)
+
+A format with missing information cannot be downloaded: the file would be rejected. Fix what the
+list points out and open it again. A draft does not show the option; an e-invoice only comes from
+an issued document.
+
+## What each format needs
+
+Besides the items and the taxes, the e-invoice needs a few things the PDF does without:
+
+| Data                                                | Where                                                          | Needed by                                        |
+| --------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
+| Laboratory's VAT number                             | Laboratory identifiers                                         | All, when there is VAT                           |
+| Customer's VAT number                               | Customer identifiers                                           | All, under reverse charge                        |
+| Full address of the laboratory and the customer     | Laboratory and customer records                                | XRechnung; Peppol in Germany and the Netherlands |
+| Laboratory's phone and e-mail                       | Settings → Laboratory                                          | XRechnung; Peppol between German businesses      |
+| Laboratory's IBAN                                   | Settings → Taxes → E-invoice                                   | XRechnung; Peppol in Germany and the Netherlands |
+| Buyer reference (a German public body's Leitweg-ID) | Customer record, or the draft                                  | XRechnung                                        |
+| Buyer reference or purchase order                   | Customer record, or the draft                                  | Peppol                                           |
+| E-invoice address                                   | Taken from the company or VAT number; or the Peppol ID entered | XRechnung and Peppol                             |
+
+The **e-invoice address** (the identifier on the Peppol network) is built on its own: in Belgium
+the enterprise number (KBO/BCE), in France the SIRET, in the Netherlands the KvK number,
+elsewhere the VAT number. If the laboratory's or the customer's Peppol provider registered
+another identifier, enter it in **Peppol ID** as scheme:identifier (for example
+`0208:0123456789`). For a German public body, the Leitweg-ID entered as the buyer reference also
+becomes the address.
+
+### Settings → Taxes → E-invoice
+
+The laboratory's payment details and Peppol ID. The IBAN is checked when you save.
+
+![E-invoice details in the settings](./fatura-eletronica-configuracoes.en.webp)
+
+### In the customer record
+
+In the **Taxes** section, the **Buyer reference** is the code the customer asks for on the
+invoice (their internal order number or, for a German public body, the Leitweg-ID). Issuing
+copies it to the document; an issued document does not change if the record changes later.
+
+![The customer's buyer reference and Peppol ID](./fatura-eletronica-cliente.en.webp)
+
+### On the draft
+
+For one document, the draft takes its own **Buyer reference** and the **Purchase order**. Left
+empty, the reference comes from the customer record at issue.
+
+![References on the draft](./fatura-eletronica-rascunho.en.webp)
+
+The issued document shows both references under **Details**.
+
+![Issued document with the references](./fatura-eletronica-documento.en.webp)
+
+## When a format cannot be generated
+
+The list explains in plain words what is missing. The cases that depend on the document, not on
+the records:
+
+- **An item with more than one tax** (such as GST and QST in Canada) or with a tax that is not
+  VAT: the European e-invoice only describes one VAT per item.
+- **Items outside the scope of VAT together with taxed items**: the European rule does not accept
+  both on the same invoice. Issue separate documents.
+- **A tax total in another currency without the exchange rate**: enter the rate on the draft
+  before issuing.
+
+## Not there yet
+
+- Sending through the Peppol network or to a French invoicing platform: comes in a later step,
+  through the provider the laboratory chooses.
+- Credit notes as a document of their own: the generator already writes and validates them, but
+  CalibraFácil has no credit note yet; a voided document produces no e-invoice.
+- The national formats (CFDI, FatturaPA, KSeF, NFS-e, Portugal), which come through the
+  integrations with invoicing systems.
