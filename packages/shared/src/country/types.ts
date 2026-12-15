@@ -246,22 +246,26 @@ export const COUNTRY_MODULES = [
 
 export type CountryModule = (typeof COUNTRY_MODULES)[number];
 
+export const LEGAL_METROLOGY_AUTHORIZATION_KINDS = [
+  "BR_PERMISSIONARIA",
+  "MX_UNIDAD_VERIFICACION",
+  "CA_ASP",
+  "US_RSA",
+  "FR_ORGANISME_AGREE",
+  "BE_OIA",
+  "DE_INSTANDSETZER",
+  "AT_EICHSTELLE",
+  "NL_ERKENDE_KEURDER",
+  "GB_APPROVED_VERIFIER",
+  "IE_AUTHORISED_VERIFIER",
+  "ES_OAVM",
+  "PT_OVM",
+  "IT_ORGANISMO_VERIFICAZIONE",
+  "OTHER",
+] as const;
+
 export type LegalMetrologyAuthorizationKind =
-  | "BR_PERMISSIONARIA"
-  | "MX_UNIDAD_VERIFICACION"
-  | "CA_ASP"
-  | "US_RSA"
-  | "FR_ORGANISME_AGREE"
-  | "BE_OIA"
-  | "DE_INSTANDSETZER"
-  | "AT_EICHSTELLE"
-  | "NL_ERKENDE_KEURDER"
-  | "GB_APPROVED_VERIFIER"
-  | "IE_AUTHORISED_VERIFIER"
-  | "ES_OAVM"
-  | "PT_OVM"
-  | "IT_ORGANISMO_VERIFICAZIONE"
-  | "OTHER";
+  (typeof LEGAL_METROLOGY_AUTHORIZATION_KINDS)[number];
 
 export type CountryProfile = {
   code: CountryCode;

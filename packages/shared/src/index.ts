@@ -24,4 +24,5 @@ export * from "./accreditation-marks";
 export * from "./paper-size";
 export * from "./scope-compliance";
 export * from "./legal-metrology";
+export * from "./legal-due-date";
 export * from "./calendar-date";

@@ -1,5 +1,9 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
+import {
+  isValidWindowSet,
+  parseMonthDay,
+} from "@calibra-facil/shared/legal-due-date";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
@@ -54,6 +58,7 @@ import { JobStatusSchema } from "./job-status";
 import { ReferenceStandardKindSchema } from "./reference-standard-kind";
 export * from "./background-jobs";
 export * from "./calendar-day";
+export * from "./legal-metrology";
 export * from "./notification-types";
 export * from "./calibration-record";
 export * from "./execution-performed-at";
@@ -362,7 +367,24 @@ const regulatedIntervalBase = {
     .trim()
     .min(1, uiText("A referência do regulamento (Portaria) é obrigatória")),
   operationalizedByDelegate: z.boolean(),
+  presetId: z.string().trim().min(1).max(80).optional(),
+  sourceUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^https:\/\/\S+$/, uiText("Use um endereço https://"))
+    .optional(),
+  confirmWithAuthority: z.boolean().optional(),
 };
+
+const verificationWindowSchema = z.object({
+  from: z
+    .string()
+    .refine((value) => parseMonthDay(value) !== null, uiText("Use MM-DD")),
+  to: z
+    .string()
+    .refine((value) => parseMonthDay(value) !== null, uiText("Use MM-DD")),
+});
 
 export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -390,6 +412,33 @@ export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("not_nationally_fixed"),
     note: z.string().trim().optional(),
+    ...regulatedIntervalBase,
+  }),
+  z.object({
+    kind: z.literal("years_after_calendar_year"),
+    valueYears: z
+      .number()
+      .int(uiText("A periodicidade deve ser um número inteiro de anos"))
+      .min(1, uiText("A periodicidade deve ser de pelo menos 1 ano"))
+      .max(50, uiText("A periodicidade deve ser de no máximo 50 anos")),
+    ...regulatedIntervalBase,
+  }),
+  z.object({
+    kind: z.literal("ends_on_december_31"),
+    valueMonths: regulatedMonths(),
+    continueLatePeriod: z.boolean(),
+    ...regulatedIntervalBase,
+  }),
+  z.object({
+    kind: z.literal("window"),
+    windows: z
+      .array(verificationWindowSchema)
+      .min(1)
+      .max(12)
+      .refine(
+        (windows) => isValidWindowSet(windows),
+        uiText("As janelas devem estar em ordem e não podem se sobrepor"),
+      ),
     ...regulatedIntervalBase,
   }),
 ]);
