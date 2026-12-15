@@ -252,21 +252,31 @@ export const PDF_A3B_STAGES = JSON.stringify([
   { op: "remediate", profile: "PDF/A-3b" },
 ]);
 
+export type PdfRenderOptions = {
+  headerHtml?: string;
+  footerHtml?: string;
+  paper?: PaperSize;
+  archival?: "PDF/A-3b";
+};
+
+export function pdfRenderProperties(
+  html: string,
+  options: PdfRenderOptions = {},
+): { properties: Record<string, string>; extraFiles: Record<string, string> } {
+  const { properties, extraFiles } = resolvePdfRenderRequest(html, options);
+  return {
+    properties: options.archival
+      ? { ...properties, stages: PDF_A3B_STAGES }
+      : properties,
+    extraFiles,
+  };
+}
+
 export async function generatePdfFromHtml(
   env: Env,
   html: string,
-  options: {
-    headerHtml?: string;
-    footerHtml?: string;
-    paper?: PaperSize;
-    archival?: "PDF/A-3b";
-  } = {},
+  options: PdfRenderOptions = {},
 ): Promise<Uint8Array> {
-  const { properties, extraFiles } = resolvePdfRenderRequest(html, options);
-  return gotenbergHtmlToPdf(
-    env,
-    html,
-    options.archival ? { ...properties, stages: PDF_A3B_STAGES } : properties,
-    extraFiles,
-  );
+  const { properties, extraFiles } = pdfRenderProperties(html, options);
+  return gotenbergHtmlToPdf(env, html, properties, extraFiles);
 }
