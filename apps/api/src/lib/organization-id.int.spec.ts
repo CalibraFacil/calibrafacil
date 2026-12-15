@@ -441,6 +441,23 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   },
   customer_contact: { name: "'Contact'" },
   customer_contact_consent: { status: "'granted'", source: "'form'" },
+  mark_lot: {
+    tracking: "'count'",
+    quantity: "1",
+    remaining: "1",
+    supply_model: "'own'",
+  },
+  mark_entry: {
+    action: "'removed'",
+    origin: "'other'",
+    source: "'cloud'",
+    number_text: "'x'",
+  },
+  mark_notice: { kind: "'irregularity'" },
+};
+
+const ONE_PARENT_OF: Record<string, readonly string[]> = {
+  mark_entry: ["service_order_id", "calibration_job_id"],
 };
 
 const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {
@@ -457,6 +474,53 @@ function checkedFillers(key: { table: string; column: string }) {
   return {
     ...CHECKED_FILLERS[key.table],
     ...(ownerKind ? { owner_kind: ownerKind } : {}),
+  };
+}
+
+type ProbeTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function insertProbeParent(
+  tx: ProbeTransaction,
+  key: { parent: string; parentOrgColumn: string },
+  organization: string,
+): Promise<number> {
+  const parentRow = await fillerRow(
+    key.parent,
+    await withOneParent(tx, key.parent, {
+      ...CHECKED_FILLERS[key.parent],
+      [key.parentOrgColumn]: organization,
+    }),
+  );
+  const [parent] = executeRows(
+    await tx.execute(
+      sql.raw(
+        `insert into "${key.parent}" (${parentRow.columns}) values (${parentRow.values}) returning id`,
+      ),
+    ),
+    z.object({ id: z.number() }),
+  );
+  if (!parent) throw new Error(`probe ${key.parent} not stored`);
+  return parent.id;
+}
+
+async function withOneParent(
+  tx: ProbeTransaction,
+  table: string,
+  row: Record<string, string>,
+): Promise<Record<string, string>> {
+  const group = ONE_PARENT_OF[table];
+  if (!group || group.some((column) => row[column] !== undefined)) return row;
+  const [column] = group;
+  const sibling = COMPOSITE_KEYS.find(
+    (key) => key.table === table && key.column === column,
+  );
+  const organization = row.organization_id;
+  if (!column || !sibling || organization === undefined) {
+    throw new Error(`no sibling parent for ${table}`);
+  }
+  return {
+    ...row,
+    [column]: String(await insertProbeParent(tx, sibling, organization)),
   };
 }
 
@@ -498,24 +562,15 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
         if (!definition) throw new Error(`${key.name} does not exist`);
 
         await tx.execute(sql`set local session_replication_role = replica`);
-        const parentRow = await fillerRow(key.parent, {
-          ...CHECKED_FILLERS[key.parent],
-          [key.parentOrgColumn]: "'org-xt-a'",
-        });
-        const [parent] = executeRows(
-          await tx.execute(
-            sql.raw(
-              `insert into "${key.parent}" (${parentRow.columns}) values (${parentRow.values}) returning id`,
-            ),
-          ),
-          z.object({ id: z.number() }),
+        const parentId = await insertProbeParent(tx, key, "'org-xt-a'");
+        const childRow = await fillerRow(
+          key.table,
+          await withOneParent(tx, key.table, {
+            ...checkedFillers(key),
+            organization_id: `'${childOrganization}'`,
+            [key.column]: String(parentId),
+          }),
         );
-        if (!parent) throw new Error("probe parent not stored");
-        const childRow = await fillerRow(key.table, {
-          ...checkedFillers(key),
-          organization_id: `'${childOrganization}'`,
-          [key.column]: String(parent.id),
-        });
         await tx.execute(
           sql.raw(
             `insert into "${key.table}" (${childRow.columns}) values (${childRow.values})`,
