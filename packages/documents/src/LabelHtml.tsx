@@ -1,5 +1,10 @@
 /** @jsxImportSource react */
+import {
+  DEFAULT_DOCUMENT_LANGUAGE,
+  type DocumentLanguage,
+} from "@calibra-facil/shared/document-language";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
+import { serviceOrderDocumentMessages } from "./service-order/messages/index.js";
 
 export type LabelData = {
   jobId: string;
@@ -107,12 +112,19 @@ const labelStyles = `
   }
 `;
 
-export function LabelHtml({ label }: { label: LabelData }) {
+export function LabelHtml({
+  label,
+  language = DEFAULT_DOCUMENT_LANGUAGE,
+}: {
+  label: LabelData;
+  language?: DocumentLanguage;
+}) {
+  const m = serviceOrderDocumentMessages(language).label;
   return (
-    <html lang="pt-BR">
+    <html lang={language}>
       <head>
         <meta charSet="UTF-8" />
-        <title>{`Etiqueta - ${label.jobId}`}</title>
+        <title>{m.htmlTitle(label.jobId)}</title>
         <style dangerouslySetInnerHTML={{ __html: labelStyles }} />
       </head>
       <body>
@@ -121,7 +133,7 @@ export function LabelHtml({ label }: { label: LabelData }) {
             <img src={label.qrCodeDataUrl} alt="QR Code" />
           </div>
           <div className="info-section">
-            <div className="calibrado">Calibrado</div>
+            <div className="calibrado">{m.calibrated}</div>
             <div className="lab-name">{label.labName}</div>
             {label.accreditationMark ? (
               <div
@@ -150,11 +162,11 @@ export function LabelHtml({ label }: { label: LabelData }) {
             ) : null}
             <div className="details">
               <div className="field">
-                <span className="field-label">TAG:</span>
+                <span className="field-label">{m.tag}</span>
                 <span className="field-value">{label.assetTag || "-"}</span>
               </div>
               <div className="field">
-                <span className="field-label">DATA:</span>
+                <span className="field-label">{m.date}</span>
                 <span className="field-value">
                   {formatCalendarDate(label.calibrationDate, "date", {
                     empty: "-",

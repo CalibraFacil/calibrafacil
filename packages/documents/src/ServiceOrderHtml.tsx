@@ -1,5 +1,9 @@
 /** @jsxImportSource react */
 import type { PaperSize } from "@calibra-facil/shared/paper-size";
+import {
+  DEFAULT_DOCUMENT_LANGUAGE,
+  type DocumentLanguage,
+} from "@calibra-facil/shared/document-language";
 import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 import {
   approvedQuoteCents,
@@ -8,6 +12,12 @@ import {
   type QuoteItemDecision,
 } from "@calibra-facil/shared/quote-optionals";
 import type { ReactNode } from "react";
+import { serviceOrderDocumentMessages } from "./service-order/messages/index.js";
+import type {
+  IntakeType,
+  RequestedService,
+  ServiceOrderDocumentMessages,
+} from "./service-order/messages/types.js";
 
 type ServiceOrderDocumentItem = {
   description: string;
@@ -75,7 +85,7 @@ export type ServiceOrderDocumentData = {
     internalNotes?: string | null;
     terms?: string | null;
   };
-  requestedServices?: string[];
+  requestedServices?: RequestedService[];
   intakeType?: string | null;
   isExternalService?: boolean;
   serviceStartedAt?: Date | string | null;
@@ -324,23 +334,47 @@ function text(value: unknown, fallback = "—") {
   return String(value);
 }
 
-const INTAKE_TYPE_LABELS: Record<string, string> = {
-  counter: "Balcão (cliente trouxe)",
-  carrier: "Transportadora",
-  third_party: "Terceiro",
-  internal: "Interno",
-  warranty_return: "Retorno de garantia",
-};
-
-function intakeTypeLabel(value?: string | null) {
-  if (!value) return "—";
-  return INTAKE_TYPE_LABELS[value] ?? value;
+function isIntakeType(
+  value: string,
+  labels: Record<IntakeType, string>,
+): value is IntakeType {
+  return Object.hasOwn(labels, value);
 }
 
-function Field({ label, value }: { label: string; value?: unknown }) {
+function intakeTypeLabel(
+  m: ServiceOrderDocumentMessages,
+  value?: string | null,
+) {
+  if (!value) return "—";
+  return isIntakeType(value, m.intake.intakeTypes)
+    ? m.intake.intakeTypes[value]
+    : value;
+}
+
+function requestedServiceLabels(
+  m: ServiceOrderDocumentMessages,
+  services: readonly RequestedService[] | undefined,
+) {
+  return (services ?? ["quote"]).map(
+    (service) => m.common.requestedServices[service],
+  );
+}
+
+function Field({
+  m,
+  label,
+  value,
+}: {
+  m: ServiceOrderDocumentMessages;
+  label: string;
+  value?: unknown;
+}) {
   return (
     <div className="field">
-      <span className="label">{label}: </span>
+      <span className="label">
+        {label}
+        {m.colon}
+      </span>
       <span>{value ? String(value) : "—"}</span>
     </div>
   );
@@ -427,7 +461,13 @@ function formatPublicUrlHost(publicUrl?: string | null) {
   return match ? match[1] : publicUrl;
 }
 
-function Header({ data }: { data: ServiceOrderDocumentData }) {
+function Header({
+  data,
+  m,
+}: {
+  data: ServiceOrderDocumentData;
+  m: ServiceOrderDocumentMessages;
+}) {
   return (
     <table className="header">
       <tbody>
@@ -442,7 +482,7 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
                 />
               ) : null}
               <div>
-                <h1 className="title">ORDEM DE SERVIÇO</h1>
+                <h1 className="title">{m.intake.title}</h1>
                 <div className="header-info">
                   <div className="header-info-line">{data.lab.name}</div>
                   <div className="header-info-line">
@@ -456,12 +496,15 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
                         className="header-info-line"
                         key={`${identifier.label}-${identifier.display}`}
                       >
-                        {identifier.label}: {identifier.display}
+                        {identifier.label}
+                        {m.colon}
+                        {identifier.display}
                       </div>
                     ))
                   ) : (
                     <div className="header-info-line">
-                      CNPJ: {text(data.lab.cnpj)}
+                      {`CNPJ${m.colon}`}
+                      {text(data.lab.cnpj)}
                     </div>
                   )}
                   <div className="header-info-line">
@@ -474,22 +517,23 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
           <td style={{ width: "36%" }}>
             <div className="header-meta">
               <div>
-                <div className="meta-title">Número da OS</div>
+                <div className="meta-title">{m.common.serviceOrderNumber}</div>
                 <div className="os-number">{data.serviceOrderNumber}</div>
                 <div className="meta-line">
-                  Abertura:{" "}
+                  {m.intake.openedAtPrefix}{" "}
                   {formatInstant(data.openedAt, "date-time", {
                     timeZone: data.timeZone,
                   })}
                 </div>
                 <div className="meta-line">
-                  Entrada:{" "}
+                  {m.intake.receivedAtPrefix}{" "}
                   {formatInstant(data.openedAt, "date-time", {
                     timeZone: data.timeZone,
                   })}
                 </div>
                 <div className="meta-line">
-                  Previsão: <span className="fill-line" />
+                  {m.intake.estimatePrefix}
+                  <span className="fill-line" />
                 </div>
               </div>
               {data.qrCodeDataUrl ? (
@@ -508,10 +552,13 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
   );
 }
 
-const QR_CAPTION =
-  "Leia o QR Code para acompanhar a OS e validar a autenticidade no portal.";
-
-function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
+function ReceiptHeader({
+  data,
+  m,
+}: {
+  data: ServiceOrderDeliveryReceiptData;
+  m: ServiceOrderDocumentMessages;
+}) {
   const legalMetrology = data.asset.metrologyRegime === "LEGAL";
   const identityLines = data.lab.identifiers
     ? data.lab.identifiers.map(
@@ -521,7 +568,7 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
   const cnpjLine = [
     ...identityLines,
     data.lab.authorizationNumber
-      ? `Autorização RBMLQ-I nº ${data.lab.authorizationNumber}`
+      ? m.receipt.authorization(data.lab.authorizationNumber)
       : null,
   ]
     .filter(Boolean)
@@ -547,27 +594,27 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
         </div>
       </div>
       <div className="receipt-meta">
-        <div className="receipt-doc-title">Comprovante de Entrega</div>
+        <div className="receipt-doc-title">{m.receipt.title}</div>
         {legalMetrology ? (
           <div className="receipt-doc-sub">
-            Instrumento sujeito a controle metrológico legal — reparo por
-            oficina permissionária (Portaria Inmetro nº 65/2015).
+            {m.receipt.legalMetrologyNotice}
           </div>
         ) : null}
         <div className="os-number">{data.serviceOrderNumber}</div>
         <div className="receipt-meta-row">
-          Documento{" "}
-          <span className="mono-id">{data.delivery.documentNumber}</span> · v
+          {m.receipt.documentPrefix}{" "}
+          <span className="mono-id">{data.delivery.documentNumber}</span>
+          {m.receipt.versionPrefix}
           {data.delivery.version}
         </div>
         <div className="receipt-meta-row">
-          Emissão:{" "}
+          {m.receipt.issuedAtPrefix}{" "}
           {formatInstant(data.delivery.issuedAt, "date-time", {
             timeZone: data.timeZone,
           })}
         </div>
         <div className="receipt-meta-row">
-          Entrega:{" "}
+          {m.receipt.deliveredAtPrefix}{" "}
           {formatInstant(data.delivery.deliveredAt, "date-time", {
             timeZone: data.timeZone,
           })}
@@ -575,7 +622,7 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
         {data.qrCodeDataUrl ? (
           <div className="receipt-qr-wrap">
             <img className="qr" src={data.qrCodeDataUrl} alt="QR Code" />
-            <div className="receipt-qr-cap">{QR_CAPTION}</div>
+            <div className="receipt-qr-cap">{m.receipt.qrCaption}</div>
           </div>
         ) : null}
       </div>
@@ -584,16 +631,18 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
 }
 
 function SignatureSlot({
+  m,
   caption,
   role,
   sub,
   idFields,
   signature,
 }: {
+  m: ServiceOrderDocumentMessages;
   caption: string;
   role: string;
   sub?: string | null;
-  idFields?: string[];
+  idFields?: readonly string[];
   signature?: ServiceOrderSignatureBlock | null;
 }) {
   return (
@@ -619,7 +668,7 @@ function SignatureSlot({
         </div>
       ) : null}
       <div className="sign-date">
-        <span className="sign-field-label">Data</span>
+        <span className="sign-field-label">{m.receipt.date}</span>
         <span className="sign-date-cells">____ / ____ / ________</span>
       </div>
     </div>
@@ -628,9 +677,11 @@ function SignatureSlot({
 
 function DeliveryReceiptCopy({
   data,
+  m,
   copy,
 }: {
   data: ServiceOrderDeliveryReceiptData;
+  m: ServiceOrderDocumentMessages;
   copy: "client" | "lab";
 }) {
   const sealNumber =
@@ -640,58 +691,70 @@ function DeliveryReceiptCopy({
     [data.delivery.deliveredToName, data.delivery.deliveredToDocument]
       .filter(Boolean)
       .join("  ·  ") || null;
-  const requestedService = (data.requestedServices ?? []).join(", ") || null;
+  const requestedService =
+    requestedServiceLabels(m, data.requestedServices ?? []).join(", ") || null;
   const serviceLocation = data.isExternalService
-    ? (data.customer.address ?? "No cliente (in loco)")
-    : "No laboratório";
+    ? (data.customer.address ?? m.receipt.atCustomer)
+    : m.receipt.atLaboratory;
   return (
     <section className="page receipt-page">
       <div className="copy-tag">
-        {copy === "client" ? "Via do cliente" : "Via do laboratório"}
+        {copy === "client" ? m.common.clientCopy : m.common.labCopy}
       </div>
-      <ReceiptHeader data={data} />
+      <ReceiptHeader data={data} m={m} />
 
-      <div className="section-title">Cliente</div>
+      <div className="section-title">{m.common.customer}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Razão social / Nome" value={data.customer.name} />
+            <Cell label={m.receipt.customerName} value={data.customer.name} />
             <Cell
-              label={data.customer.taxIdLabel ?? "CNPJ / CPF"}
+              label={data.customer.taxIdLabel ?? m.receipt.customerTaxId}
               value={data.customer.taxId}
             />
           </tr>
           <tr>
-            <Cell label="Telefone" value={data.customer.phone} />
-            <Cell label="E-mail" value={data.customer.email} />
+            <Cell label={m.common.phone} value={data.customer.phone} />
+            <Cell label={m.common.email} value={data.customer.email} />
           </tr>
           <tr>
             <td colSpan={2}>
-              <span className="cell-label">Endereço</span>
+              <span className="cell-label">{m.receipt.address}</span>
               <span className="cell-value">{text(data.customer.address)}</span>
             </td>
           </tr>
         </tbody>
       </table>
 
-      <div className="section-title">Equipamento</div>
+      <div className="section-title">{m.common.equipment}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Equipamento" value={data.asset.name} />
-            <Cell label="Fabricante" value={data.asset.manufacturer} />
-            <Cell label="Modelo" value={data.asset.model} />
+            <Cell label={m.common.equipment} value={data.asset.name} />
+            <Cell
+              label={m.common.manufacturer}
+              value={data.asset.manufacturer}
+            />
+            <Cell label={m.common.model} value={data.asset.model} />
           </tr>
           <tr>
-            <Cell label="Número de série" value={data.asset.serialNumber} />
-            <Cell label="Patrimônio" value={data.asset.patrimonyNumber} />
-            <Cell label="Tag" value={data.asset.tag} />
+            <Cell
+              label={m.common.serialNumber}
+              value={data.asset.serialNumber}
+            />
+            <Cell
+              label={m.receipt.assetNumber}
+              value={data.asset.patrimonyNumber}
+            />
+            <Cell label={m.receipt.tag} value={data.asset.tag} />
           </tr>
           <AssetSpecRows specs={data.asset.specs} />
           {data.asset.observedIdentification ? (
             <tr>
               <td colSpan={3}>
-                <span className="cell-label">Identificação observada</span>
+                <span className="cell-label">
+                  {m.receipt.observedIdentification}
+                </span>
                 <span className="cell-value">
                   {data.asset.observedIdentification}
                 </span>
@@ -701,27 +764,27 @@ function DeliveryReceiptCopy({
         </tbody>
       </table>
 
-      <div className="section-title">Serviço executado</div>
+      <div className="section-title">{m.common.servicePerformed}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Serviço solicitado" value={requestedService} />
-            <Cell label="Resultado" value={data.execution.result} />
+            <Cell label={m.common.requestedService} value={requestedService} />
+            <Cell label={m.common.result} value={data.execution.result} />
             <Cell
-              label="Forma de entrega"
+              label={m.receipt.deliveryMethod}
               value={data.delivery.deliveryMethod}
             />
           </tr>
           <tr>
-            <Cell label="Local do serviço" value={serviceLocation} />
+            <Cell label={m.receipt.serviceLocation} value={serviceLocation} />
             <Cell
-              label="Concluído em"
+              label={m.receipt.finishedAt}
               value={formatInstant(data.execution.finishedAt, "date-time", {
                 timeZone: data.timeZone,
               })}
             />
             <Cell
-              label="Entregue em"
+              label={m.receipt.deliveredAt}
               value={formatInstant(data.delivery.deliveredAt, "date-time", {
                 timeZone: data.timeZone,
               })}
@@ -729,7 +792,7 @@ function DeliveryReceiptCopy({
           </tr>
           <tr>
             <td colSpan={3}>
-              <span className="cell-label">Recebido por</span>
+              <span className="cell-label">{m.receipt.receivedBy}</span>
               <span className="cell-value">{text(receivedBy)}</span>
             </td>
           </tr>
@@ -738,12 +801,12 @@ function DeliveryReceiptCopy({
       <div className="notes-box exec-notes">
         {[
           {
-            label: "Serviço executado",
+            label: m.common.servicePerformed,
             value: data.execution.servicePerformed,
           },
-          { label: "Peças utilizadas", value: data.execution.partsUsedSummary },
+          { label: m.common.partsUsed, value: data.execution.partsUsedSummary },
           {
-            label: "Observações técnicas",
+            label: m.receipt.technicalNotes,
             value: data.execution.technicalNotes,
           },
         ]
@@ -756,22 +819,22 @@ function DeliveryReceiptCopy({
           ))}
       </div>
 
-      <div className="section-title">Itens cobrados / peças utilizadas</div>
+      <div className="section-title">{m.receipt.chargedItems}</div>
       <table className="form-table parts-table">
         <thead>
           <tr>
-            <th style={{ width: "46%" }}>Descrição</th>
-            <th style={{ width: "10%" }}>Qtd.</th>
-            <th style={{ width: "10%" }}>Un.</th>
-            <th style={{ width: "17%" }}>Valor unit.</th>
-            <th style={{ width: "17%" }}>Valor total</th>
+            <th style={{ width: "46%" }}>{m.common.description}</th>
+            <th style={{ width: "10%" }}>{m.common.quantity}</th>
+            <th style={{ width: "10%" }}>{m.common.unit}</th>
+            <th style={{ width: "17%" }}>{m.common.unitValue}</th>
+            <th style={{ width: "17%" }}>{m.common.totalValue}</th>
           </tr>
         </thead>
         <tbody>
           {data.execution.items.map((item, index) => (
             <tr key={index}>
               <td>{item.description}</td>
-              <td className="num">{item.quantity}</td>
+              <td className="num">{m.formatQuantity(item.quantity)}</td>
               <td>{item.unit}</td>
               <td className="num">
                 {money(item.unitPriceCents, data.currency)}
@@ -783,7 +846,7 @@ function DeliveryReceiptCopy({
           ))}
           {data.execution.items.length === 0 ? (
             <tr>
-              <td colSpan={5}>Nenhum item financeiro registrado.</td>
+              <td colSpan={5}>{m.receipt.noItems}</td>
             </tr>
           ) : null}
         </tbody>
@@ -793,15 +856,15 @@ function DeliveryReceiptCopy({
         <tbody>
           <tr>
             <Cell
-              label="Serviços"
+              label={m.common.services}
               value={money(data.execution.subtotalServicesCents, data.currency)}
             />
             <Cell
-              label="Peças"
+              label={m.common.parts}
               value={money(data.execution.subtotalPartsCents, data.currency)}
             />
             <td className="total-strong">
-              <span className="cell-label">Total do reparo</span>
+              <span className="cell-label">{m.receipt.repairTotal}</span>
               <span className="cell-value receipt-total">
                 {money(data.execution.totalCents, data.currency)}
               </span>
@@ -812,15 +875,17 @@ function DeliveryReceiptCopy({
 
       {data.asset.metrologyRegime === "LEGAL" ? (
         <>
-          <div className="section-title">
-            Marcas de Reparo e de Selagem — Inmetro / RBMLQ-I
-          </div>
+          <div className="section-title">{m.receipt.marksSection}</div>
           <table className="form-table seal-section">
             <tbody>
               <tr>
-                <Cell label="Marca de Reparo (nº)" value={sealNumber} mono />
                 <Cell
-                  label="Emitida em"
+                  label={m.common.repairMarkNumber}
+                  value={sealNumber}
+                  mono
+                />
+                <Cell
+                  label={m.receipt.issuedAt}
                   value={formatInstant(
                     data.delivery.inmetroRepairMarkIssuedAt,
                     "date-time",
@@ -831,7 +896,7 @@ function DeliveryReceiptCopy({
                   {copy === "lab" ? (
                     <>
                       <div className="seal-cap">
-                        Cole aqui a Marca de Reparo
+                        {m.receipt.pasteRepairMark}
                       </div>
                       <div className="seal-target">
                         <span className="seal-cm seal-cm-tl" />
@@ -842,27 +907,26 @@ function DeliveryReceiptCopy({
                     </>
                   ) : (
                     <span className="seal-note">
-                      Marca de Reparo sujeita a verificação após o reparo pelo
-                      IPEM / RBMLQ-I.
+                      {m.receipt.repairMarkVerification}
                     </span>
                   )}
                 </td>
               </tr>
               <tr>
                 <Cell
-                  label="Marca de selagem retirada (nº)"
+                  label={m.common.removedSealNumber}
                   value={data.intake.removedSealingMarkNumber}
                   mono
                 />
                 <Cell
-                  label="Marca de selagem aposta (nº)"
+                  label={m.common.affixedSealNumber}
                   value={data.intake.affixedSealingMarkNumber}
                   mono
                 />
               </tr>
               <tr>
                 <td colSpan={2}>
-                  <span className="cell-label">Observações de entrega</span>
+                  <span className="cell-label">{m.receipt.deliveryNotes}</span>
                   <span className="cell-value">
                     {text(data.delivery.deliveryNotes)}
                   </span>
@@ -873,15 +937,15 @@ function DeliveryReceiptCopy({
         </>
       ) : (
         <>
-          <div className="section-title">Conclusão</div>
+          <div className="section-title">{m.receipt.conclusion}</div>
           <table className="form-table">
             <tbody>
               <tr>
                 <Cell
-                  label="Observações de entrega"
+                  label={m.receipt.deliveryNotes}
                   value={data.delivery.deliveryNotes}
                 />
-                <Cell label="Resultado" value={data.execution.result} />
+                <Cell label={m.common.result} value={data.execution.result} />
               </tr>
             </tbody>
           </table>
@@ -889,25 +953,23 @@ function DeliveryReceiptCopy({
       )}
 
       {copy === "client" ? (
-        <div className="ack-line">
-          Declaro ter recebido o equipamento nas condições descritas neste
-          comprovante, conferido o serviço executado e as marcas de selagem
-          apostas, e atesto sua conformidade no ato da entrega.
-        </div>
+        <div className="ack-line">{m.receipt.acknowledgement}</div>
       ) : null}
 
       <div className="sign-area">
         <SignatureSlot
-          caption="Assinatura do Técnico"
-          role="Responsável Técnico — executor cadastrado no IPEM"
-          idFields={["Documento"]}
+          m={m}
+          caption={m.receipt.technicianCaption}
+          role={m.receipt.technicianRole}
+          idFields={m.receipt.technicianIdFields}
           signature={data.delivery.technicianSignature}
         />
         <SignatureSlot
-          caption="Assinatura do Cliente / Recebedor"
-          role="Cliente / Recebedor"
+          m={m}
+          caption={m.receipt.customerCaption}
+          role={m.receipt.customerRole}
           sub={data.customer.name}
-          idFields={["Nome legível", "CPF / Documento"]}
+          idFields={m.receipt.customerIdFields}
           signature={data.delivery.clientSignature}
         />
       </div>
@@ -915,25 +977,34 @@ function DeliveryReceiptCopy({
   );
 }
 
-function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
+const EMPTY_PARTS_ROWS = [0, 1, 2, 3, 4, 5, 6];
+
+function LabCopy({
+  data,
+  m,
+}: {
+  data: ServiceOrderDocumentData;
+  m: ServiceOrderDocumentMessages;
+}) {
   const assetTag = data.asset.patrimonyNumber ?? data.asset.tag;
-  const requested = new Set(data.requestedServices ?? ["Orçamento"]);
+  const requested = new Set(data.requestedServices ?? ["quote"]);
+  const services = m.common.requestedServices;
   return (
     <section className="page lab-copy">
-      <div className="copy-tag">Via do laboratório</div>
-      <Header data={data} />
+      <div className="copy-tag">{m.common.labCopy}</div>
+      <Header data={data} m={m} />
 
-      <div className="section-title">Dados principais</div>
+      <div className="section-title">{m.intake.mainDetails}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Cliente" value={data.customer.name} />
+            <Cell label={m.common.customer} value={data.customer.name} />
             <Cell
-              label={data.customer.taxIdLabel ?? "Documento"}
+              label={data.customer.taxIdLabel ?? m.common.customerDocument}
               value={data.customer.taxId}
             />
             <Cell
-              label="Início da avaliação"
+              label={m.intake.evaluationStartedAt}
               value={
                 data.serviceStartedAt
                   ? formatInstant(data.serviceStartedAt, "date-time", {
@@ -946,16 +1017,16 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
           </tr>
           <tr>
             <Cell
-              label="Forma de entrada"
-              value={intakeTypeLabel(data.intakeType)}
+              label={m.intake.intakeMethod}
+              value={intakeTypeLabel(m, data.intakeType)}
             />
-            <Cell label="Telefone" value={data.customer.phone} />
-            <Cell label="E-mail" value={data.customer.email} />
+            <Cell label={m.common.phone} value={data.customer.phone} />
+            <Cell label={m.common.email} value={data.customer.email} />
           </tr>
           {data.isExternalService ? (
             <tr>
               <td colSpan={3}>
-                <span className="cell-label">Endereço de atendimento</span>
+                <span className="cell-label">{m.intake.serviceAddress}</span>
                 <span className="cell-value">
                   {text(data.customer.address)}
                 </span>
@@ -965,40 +1036,52 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
         </tbody>
       </table>
 
-      <div className="section-title">Equipamento</div>
+      <div className="section-title">{m.common.equipment}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Equipamento" value={data.asset.name} />
-            <Cell label="Tag / Patrimônio" value={assetTag} />
-            <Cell label="Número de série" value={data.asset.serialNumber} />
+            <Cell label={m.common.equipment} value={data.asset.name} />
+            <Cell label={m.intake.assetTag} value={assetTag} />
+            <Cell
+              label={m.common.serialNumber}
+              value={data.asset.serialNumber}
+            />
           </tr>
           <tr>
-            <Cell label="Fabricante" value={data.asset.manufacturer} />
-            <Cell label="Modelo" value={data.asset.model} />
-            <Cell label="Tipo" value={data.asset.type} />
+            <Cell
+              label={m.common.manufacturer}
+              value={data.asset.manufacturer}
+            />
+            <Cell label={m.common.model} value={data.asset.model} />
+            <Cell label={m.intake.assetType} value={data.asset.type} />
           </tr>
           <AssetSpecRows specs={data.asset.specs} />
         </tbody>
       </table>
 
-      <div className="section-title">Entrada</div>
+      <div className="section-title">{m.intake.intakeSection}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Condição visual" value={data.intake.intakeCondition} />
-            <Cell label="Acessórios" value={data.intake.accessories} />
+            <Cell
+              label={m.intake.visualCondition}
+              value={data.intake.intakeCondition}
+            />
+            <Cell
+              label={m.intake.accessories}
+              value={data.intake.accessories}
+            />
           </tr>
           <tr>
             {data.asset.metrologyRegime === "LEGAL" ? (
               <Cell
-                label="Marca de selagem retirada (nº)"
+                label={m.common.removedSealNumber}
                 value={data.intake.removedSealingMarkNumber}
                 mono
               />
             ) : null}
             <Cell
-              label="Documento / NF"
+              label={m.intake.remittanceDocument}
               value={
                 data.intake.invoiceRemittanceNumber ??
                 data.intake.invoiceRemittanceKey
@@ -1009,14 +1092,14 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
           {data.asset.metrologyRegime === "LEGAL" ? (
             <tr>
               <Cell
-                label="Marca de Reparo (nº)"
+                label={m.common.repairMarkNumber}
                 value={data.intake.inmetroRepairMarkNumber}
                 fallback=""
                 mono
                 tall
               />
               <Cell
-                label="Marca de selagem aposta (nº)"
+                label={m.common.affixedSealNumber}
                 value={data.intake.affixedSealingMarkNumber}
                 fallback=""
                 mono
@@ -1027,13 +1110,16 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
         </tbody>
       </table>
 
-      <div className="section-title">Histórico</div>
+      <div className="section-title">{m.intake.history}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="OS anterior" value={data.previousServiceOrderNumber} />
             <Cell
-              label="Técnico anterior"
+              label={m.intake.previousServiceOrder}
+              value={data.previousServiceOrderNumber}
+            />
+            <Cell
+              label={m.intake.previousTechnician}
               value={data.previousTechnicianName}
               colSpan={2}
             />
@@ -1042,42 +1128,43 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
       </table>
 
       <div className="section">
-        <div className="section-title">Serviço solicitado</div>
+        <div className="section-title">{m.common.requestedService}</div>
         <table className="form-table">
           <tbody>
             <tr>
               <td>
                 <CheckboxLine
-                  label="Calibração"
-                  checked={requested.has("Calibração")}
+                  label={services.calibration}
+                  checked={requested.has("calibration")}
                 />
                 <CheckboxLine
-                  label="Manutenção corretiva"
-                  checked={requested.has("Manutenção corretiva")}
+                  label={services.corrective_maintenance}
+                  checked={requested.has("corrective_maintenance")}
                 />
                 <CheckboxLine
-                  label="Manutenção preventiva"
-                  checked={requested.has("Manutenção preventiva")}
+                  label={services.preventive_maintenance}
+                  checked={requested.has("preventive_maintenance")}
                 />
                 <CheckboxLine
-                  label="Ajuste"
-                  checked={requested.has("Ajuste")}
+                  label={services.adjustment}
+                  checked={requested.has("adjustment")}
                 />
                 <CheckboxLine
-                  label="Orçamento"
-                  checked={requested.has("Orçamento")}
+                  label={services.quote}
+                  checked={requested.has("quote")}
                 />
                 <CheckboxLine
-                  label="Garantia"
-                  checked={requested.has("Garantia")}
+                  label={services.warranty}
+                  checked={requested.has("warranty")}
                 />
                 <CheckboxLine
                   label={
                     <>
-                      Outro: <span className="fill-line" />
+                      {m.intake.otherPrefix}
+                      <span className="fill-line" />
                     </>
                   }
-                  checked={requested.has("Outro")}
+                  checked={requested.has("other")}
                 />
               </td>
             </tr>
@@ -1085,86 +1172,52 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
         </table>
       </div>
 
-      <div className="section-title">Problema informado</div>
+      <div className="section-title">{m.intake.reportedProblem}</div>
       <div className="notes-box">{data.intake.claimedDefect}</div>
 
-      <div className="section-title">Diagnóstico</div>
+      <div className="section-title">{m.intake.diagnosis}</div>
       <div className="writing-box" />
 
-      <div className="section-title">Serviço executado</div>
+      <div className="section-title">{m.common.servicePerformed}</div>
       <div className="writing-box compact" />
 
-      <div className="section-title">Observações</div>
+      <div className="section-title">{m.intake.observations}</div>
       <div className="writing-box observations" />
 
-      <div className="section-title">Peças utilizadas</div>
+      <div className="section-title">{m.common.partsUsed}</div>
       <table className="form-table parts-table">
         <thead>
           <tr>
-            <th style={{ width: "46%" }}>Descrição</th>
-            <th style={{ width: "12%" }}>Qtd.</th>
-            <th style={{ width: "21%" }}>Valor unit.</th>
-            <th style={{ width: "21%" }}>Valor total</th>
+            <th style={{ width: "46%" }}>{m.common.description}</th>
+            <th style={{ width: "12%" }}>{m.common.quantity}</th>
+            <th style={{ width: "21%" }}>{m.common.unitValue}</th>
+            <th style={{ width: "21%" }}>{m.common.totalValue}</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
-          <tr>
-            <td />
-            <td />
-            <td />
-            <td />
-          </tr>
+          {EMPTY_PARTS_ROWS.map((row) => (
+            <tr key={row}>
+              <td />
+              <td />
+              <td />
+              <td />
+            </tr>
+          ))}
         </tbody>
       </table>
 
-      <div className="section-title">Orçamento e aprovação</div>
+      <div className="section-title">{m.intake.quoteAndApproval}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Valor dos serviços" value={null} />
-            <Cell label="Valor das peças" value={null} />
-            <Cell label="Valor total" value={null} />
+            <Cell label={m.intake.servicesValue} value={null} />
+            <Cell label={m.intake.partsValue} value={null} />
+            <Cell label={m.common.totalValue} value={null} />
           </tr>
           <tr>
-            <Cell label="Aprovação do cliente" value={null} />
-            <Cell label="Aprovado por" value={null} />
-            <Cell label="Data da aprovação" value={null} />
+            <Cell label={m.intake.customerApproval} value={null} />
+            <Cell label={m.intake.approvedBy} value={null} />
+            <Cell label={m.intake.approvalDate} value={null} />
           </tr>
         </tbody>
       </table>
@@ -1172,8 +1225,8 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
       <table className="form-table signature-table">
         <tbody>
           <tr>
-            <Cell label="Assinatura do técnico" value={null} />
-            <Cell label="Conferência / liberação" value={null} />
+            <Cell label={m.intake.technicianSignature} value={null} />
+            <Cell label={m.intake.releaseCheck} value={null} />
           </tr>
         </tbody>
       </table>
@@ -1181,89 +1234,91 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
   );
 }
 
-function ClientCopy({ data }: { data: ServiceOrderDocumentData }) {
+function ClientCopy({
+  data,
+  m,
+}: {
+  data: ServiceOrderDocumentData;
+  m: ServiceOrderDocumentMessages;
+}) {
   const assetTag = data.asset.patrimonyNumber ?? data.asset.tag;
-  const requestedService = (data.requestedServices ?? ["Orçamento"]).join(", ");
+  const requestedService = requestedServiceLabels(
+    m,
+    data.requestedServices,
+  ).join(", ");
   return (
     <section className="page">
-      <div className="copy-tag">Via do cliente</div>
-      <Header data={data} />
+      <div className="copy-tag">{m.common.clientCopy}</div>
+      <Header data={data} m={m} />
 
-      <div className="section-title">Comprovante de entrada</div>
+      <div className="section-title">{m.intake.intakeReceipt}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Número da OS" value={data.serviceOrderNumber} mono />
             <Cell
-              label="Recebido em"
+              label={m.common.serviceOrderNumber}
+              value={data.serviceOrderNumber}
+              mono
+            />
+            <Cell
+              label={m.intake.receivedAt}
               value={formatInstant(data.openedAt, "date-time", {
                 timeZone: data.timeZone,
               })}
             />
-            <Cell label="Previsão" value={null} fillIn />
+            <Cell label={m.intake.estimate} value={null} fillIn />
           </tr>
           <tr>
-            <Cell label="Cliente" value={data.customer.name} />
+            <Cell label={m.common.customer} value={data.customer.name} />
             <Cell
-              label={data.customer.taxIdLabel ?? "Documento"}
+              label={data.customer.taxIdLabel ?? m.common.customerDocument}
               value={data.customer.taxId}
             />
-            <Cell label="Serviço solicitado" value={requestedService} />
+            <Cell label={m.common.requestedService} value={requestedService} />
           </tr>
         </tbody>
       </table>
 
-      <div className="section-title">Equipamento recebido</div>
+      <div className="section-title">{m.intake.receivedEquipment}</div>
       <table className="form-table">
         <tbody>
           <tr>
-            <Cell label="Equipamento" value={data.asset.name} />
-            <Cell label="Tag / Patrimônio" value={assetTag} />
-            <Cell label="Número de série" value={data.asset.serialNumber} />
+            <Cell label={m.common.equipment} value={data.asset.name} />
+            <Cell label={m.intake.assetTag} value={assetTag} />
+            <Cell
+              label={m.common.serialNumber}
+              value={data.asset.serialNumber}
+            />
           </tr>
           <tr>
-            <Cell label="Fabricante" value={data.asset.manufacturer} />
-            <Cell label="Modelo" value={data.asset.model} />
-            <Cell label="Tipo" value={data.asset.type} />
+            <Cell
+              label={m.common.manufacturer}
+              value={data.asset.manufacturer}
+            />
+            <Cell label={m.common.model} value={data.asset.model} />
+            <Cell label={m.intake.assetType} value={data.asset.type} />
           </tr>
         </tbody>
       </table>
 
-      <div className="section-title">Problema informado / observações</div>
+      <div className="section-title">{m.intake.reportedProblemAndNotes}</div>
       <div className="notes-box">
         {[data.intake.claimedDefect, data.intake.clientVisibleNotes]
           .filter(Boolean)
           .join("\n")}
       </div>
 
-      <div className="section-title">Instruções</div>
+      <div className="section-title">{m.intake.instructions}</div>
       <table className="form-table">
         <tbody>
           <tr>
             <td className="fine-print">
               <ol className="compact-list">
-                <li>
-                  Guarde este comprovante e informe a OS{" "}
-                  {data.serviceOrderNumber} em qualquer contato com o
-                  laboratório.
-                </li>
-                <li>
-                  Este documento identifica o equipamento entregue e a abertura
-                  do atendimento.
-                </li>
-                <li>
-                  Reparos, substituição de peças, ajuste ou calibração poderão
-                  depender de aprovação de orçamento.
-                </li>
-                <li>
-                  Na devolução, confira equipamento, acessórios e eventuais
-                  peças registradas na OS.
-                </li>
-                <li>
-                  O prazo informado é uma previsão operacional e pode variar
-                  conforme aprovação, disponibilidade de peças e complexidade
-                  técnica.
-                </li>
+                <li>{m.intake.keepReceipt(data.serviceOrderNumber)}</li>
+                <li>{m.intake.instructionIdentifies}</li>
+                <li>{m.intake.instructionApproval}</li>
+                <li>{m.intake.instructionReturn}</li>
+                <li>{m.intake.instructionEstimate}</li>
               </ol>
             </td>
           </tr>
@@ -1274,13 +1329,13 @@ function ClientCopy({ data }: { data: ServiceOrderDocumentData }) {
         <tbody>
           <tr>
             <Cell
-              label="Responsável pela entrada no laboratório"
+              label={m.intake.receivedByLab}
               value={data.receiverName}
               fillIn
             />
             <Cell
-              label="Cliente / entregador"
-              value={data.signatureDataUrl ? "Assinado digitalmente" : null}
+              label={m.intake.deliveredBy}
+              value={data.signatureDataUrl ? m.intake.signedDigitally : null}
               fillIn
             />
           </tr>
@@ -1290,50 +1345,64 @@ function ClientCopy({ data }: { data: ServiceOrderDocumentData }) {
   );
 }
 
+export type DocumentLanguageProps = {
+  language?: DocumentLanguage;
+};
+
 export function ServiceOrderIntakeDocumentHtml({
   data,
+  language = DEFAULT_DOCUMENT_LANGUAGE,
 }: {
   data: ServiceOrderDocumentData;
-}) {
+} & DocumentLanguageProps) {
+  const m = serviceOrderDocumentMessages(language);
   return (
-    <html lang="pt-BR" data-pdf-layout="full-page">
+    <html lang={language} data-pdf-layout="full-page">
       <head>
         <meta charSet="UTF-8" />
-        <title>{`Comprovante de recebimento - ${data.serviceOrderNumber}`}</title>
+        <title>{m.intake.htmlTitle(data.serviceOrderNumber)}</title>
         <style
           dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
         />
       </head>
       <body>
         <main>
-          <LabCopy data={data} />
-          <ClientCopy data={data} />
+          <LabCopy data={data} m={m} />
+          <ClientCopy data={data} m={m} />
         </main>
       </body>
     </html>
   );
 }
 
-export function ServiceOrderTagHtml({ tag }: { tag: ServiceOrderTagData }) {
+export function ServiceOrderTagHtml({
+  tag,
+  language = DEFAULT_DOCUMENT_LANGUAGE,
+}: {
+  tag: ServiceOrderTagData;
+} & DocumentLanguageProps) {
+  const m = serviceOrderDocumentMessages(language);
   return (
-    <html lang="pt-BR">
+    <html lang={language}>
       <head>
         <meta charSet="UTF-8" />
-        <title>{`Etiqueta OS - ${tag.serviceOrderNumber}`}</title>
+        <title>{m.tag.htmlTitle(tag.serviceOrderNumber)}</title>
         <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
       </head>
       <body>
         <div className="tag">
           <div>
             <div className="tag-title">{tag.serviceOrderNumber}</div>
-            <Field label="Cliente" value={tag.customerName} />
-            <Field label="Instrumento" value={tag.assetName} />
+            <Field m={m} label={m.tag.customer} value={tag.customerName} />
+            <Field m={m} label={m.tag.instrument} value={tag.assetName} />
             <Field
-              label="Série/Patrimônio"
+              m={m}
+              label={m.tag.serialOrAssetNumber}
               value={tag.serialNumber ?? tag.patrimonyNumber}
             />
             <Field
-              label="Entrada"
+              m={m}
+              label={m.tag.receivedAt}
               value={formatInstant(tag.openedAt, "date-time", {
                 timeZone: tag.timeZone,
               })}
@@ -1350,11 +1419,6 @@ export function ServiceOrderTagHtml({ tag }: { tag: ServiceOrderTagData }) {
   );
 }
 
-const QUOTE_DECISION_NOTES: Record<"accepted" | "left_out", string> = {
-  accepted: "Opcional aceito",
-  left_out: "Opcional deixado de fora",
-};
-
 function quoteLineDecision(
   item: ServiceOrderQuoteDocumentItem,
   quote: ServiceOrderQuoteData["quote"],
@@ -1370,7 +1434,13 @@ function quoteLineDecision(
   );
 }
 
-function QuoteTotalsBlock({ data }: { data: ServiceOrderQuoteData }) {
+function QuoteTotalsBlock({
+  data,
+  m,
+}: {
+  data: ServiceOrderQuoteData;
+  m: ServiceOrderDocumentMessages;
+}) {
   const optionals = quoteTotals(
     data.quote.items.map((item) => ({
       type: "service",
@@ -1381,7 +1451,8 @@ function QuoteTotalsBlock({ data }: { data: ServiceOrderQuoteData }) {
   if (optionals.optionalCount === 0) {
     return (
       <div className="total">
-        Total: {money(data.quote.totalCents, data.currency)}
+        {m.quote.totalPrefix}
+        {money(data.quote.totalCents, data.currency)}
       </div>
     );
   }
@@ -1405,21 +1476,21 @@ function QuoteTotalsBlock({ data }: { data: ServiceOrderQuoteData }) {
   return (
     <>
       <div className="total">
-        Total sem opcionais: {money(data.quote.totalCents, data.currency)}
+        {m.quote.totalWithoutOptionalsPrefix}
+        {money(data.quote.totalCents, data.currency)}
       </div>
       <Field
-        label="Opcionais, fora do total"
+        m={m}
+        label={m.quote.optionalsOutsideTotal}
         value={money(optionals.optionalCents, data.currency)}
       />
       {approved ? (
         <div className="total">
-          Aprovado, com os opcionais aceitos:{" "}
+          {m.quote.approvedWithOptionalsPrefix}{" "}
           {money(approvedCents, data.currency)}
         </div>
       ) : (
-        <div className="optional-note">
-          O cliente aceita ou deixa de fora cada opcional ao aprovar.
-        </div>
+        <div className="optional-note">{m.quote.optionalsNote}</div>
       )}
     </>
   );
@@ -1427,14 +1498,18 @@ function QuoteTotalsBlock({ data }: { data: ServiceOrderQuoteData }) {
 
 export function ServiceOrderQuoteHtml({
   data,
+  language = DEFAULT_DOCUMENT_LANGUAGE,
 }: {
   data: ServiceOrderQuoteData;
-}) {
+} & DocumentLanguageProps) {
+  const m = serviceOrderDocumentMessages(language);
   return (
-    <html lang="pt-BR">
+    <html lang={language}>
       <head>
         <meta charSet="UTF-8" />
-        <title>{`Orçamento - ${data.quote.quoteNumber} v${data.quote.version}`}</title>
+        <title>
+          {m.quote.htmlTitle(data.quote.quoteNumber, data.quote.version)}
+        </title>
         <style
           dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
         />
@@ -1443,14 +1518,20 @@ export function ServiceOrderQuoteHtml({
         <main className="doc">
           <div className="header">
             <div>
-              <h1 className="title">Orçamento de Ordem de Serviço</h1>
-              <Field label="OS" value={data.serviceOrderNumber} />
+              <h1 className="title">{m.quote.title}</h1>
               <Field
-                label="Orçamento"
+                m={m}
+                label={m.quote.serviceOrder}
+                value={data.serviceOrderNumber}
+              />
+              <Field
+                m={m}
+                label={m.quote.quote}
                 value={`${data.quote.quoteNumber} v${data.quote.version}`}
               />
               <Field
-                label="Validade"
+                m={m}
+                label={m.quote.validUntil}
                 value={formatInstant(data.quote.validUntil, "date-time", {
                   timeZone: data.timeZone,
                 })}
@@ -1464,31 +1545,36 @@ export function ServiceOrderQuoteHtml({
           </div>
           <div className="grid">
             <div>
-              <div className="section-title">Cliente</div>
-              <Field label="Nome" value={data.customer.name} />
+              <div className="section-title">{m.quote.customerSection}</div>
+              <Field m={m} label={m.quote.name} value={data.customer.name} />
               <Field
-                label={data.customer.taxIdLabel ?? "Documento"}
+                m={m}
+                label={data.customer.taxIdLabel ?? m.common.customerDocument}
                 value={data.customer.taxId}
               />
             </div>
             <div>
-              <div className="section-title">Instrumento</div>
-              <Field label="Instrumento" value={data.asset.name} />
-              <Field label="Série" value={data.asset.serialNumber} />
+              <div className="section-title">{m.quote.instrumentSection}</div>
+              <Field m={m} label={m.quote.instrument} value={data.asset.name} />
+              <Field
+                m={m}
+                label={m.quote.serial}
+                value={data.asset.serialNumber}
+              />
             </div>
           </div>
           <div className="section">
-            <div className="section-title">Diagnóstico</div>
+            <div className="section-title">{m.quote.diagnosis}</div>
             <div>{data.quote.diagnosis || data.intake.claimedDefect}</div>
           </div>
           <table className="quote-table">
             <thead>
               <tr>
-                <th>Descrição</th>
-                <th className="num">Qtd.</th>
-                <th>Un.</th>
-                <th className="num">Unitário</th>
-                <th className="num">Total</th>
+                <th>{m.common.description}</th>
+                <th className="num">{m.common.quantity}</th>
+                <th>{m.common.unit}</th>
+                <th className="num">{m.quote.unitPrice}</th>
+                <th className="num">{m.quote.total}</th>
               </tr>
             </thead>
             <tbody>
@@ -1502,18 +1588,21 @@ export function ServiceOrderQuoteHtml({
                     <td>
                       {item.description}
                       {item.optional ? (
-                        <span className="optional-tag"> (opcional)</span>
+                        <span className="optional-tag">{m.quote.optional}</span>
                       ) : null}
                       {item.code ? (
-                        <div className="item-code">Código {item.code}</div>
-                      ) : null}
-                      {decision === "accepted" || decision === "left_out" ? (
-                        <div className="optional-note">
-                          {QUOTE_DECISION_NOTES[decision]}
+                        <div className="item-code">
+                          {m.quote.codePrefix}
+                          {item.code}
                         </div>
                       ) : null}
+                      {decision === "accepted" ? (
+                        <div className="optional-note">{m.quote.accepted}</div>
+                      ) : decision === "left_out" ? (
+                        <div className="optional-note">{m.quote.leftOut}</div>
+                      ) : null}
                     </td>
-                    <td className="num">{item.quantity}</td>
+                    <td className="num">{m.formatQuantity(item.quantity)}</td>
                     <td>{item.unit}</td>
                     <td className="num">
                       {money(item.unitPriceCents, data.currency)}
@@ -1529,33 +1618,43 @@ export function ServiceOrderQuoteHtml({
           <div className="section grid">
             <div>
               <Field
-                label="Condições de pagamento"
+                m={m}
+                label={m.quote.paymentTerms}
                 value={data.quote.paymentTerms}
               />
               <Field
-                label="Prazo de entrega"
+                m={m}
+                label={m.quote.deliveryEstimate}
                 value={data.quote.deliveryEstimate}
               />
-              <Field label="Garantia" value={data.quote.warrantyTerms} />
+              <Field
+                m={m}
+                label={m.quote.warranty}
+                value={data.quote.warrantyTerms}
+              />
             </div>
             <div>
               <Field
-                label="Serviços"
+                m={m}
+                label={m.common.services}
                 value={money(data.quote.subtotalServicesCents, data.currency)}
               />
               <Field
-                label="Peças"
+                m={m}
+                label={m.common.parts}
                 value={money(data.quote.subtotalPartsCents, data.currency)}
               />
               <Field
-                label="Frete"
+                m={m}
+                label={m.quote.freight}
                 value={money(data.quote.freightCents, data.currency)}
               />
               <Field
-                label="Descontos"
+                m={m}
+                label={m.quote.discounts}
                 value={money(data.quote.discountCents, data.currency)}
               />
-              <QuoteTotalsBlock data={data} />
+              <QuoteTotalsBlock data={data} m={m} />
             </div>
           </div>
         </main>
@@ -1566,22 +1665,24 @@ export function ServiceOrderQuoteHtml({
 
 export function ServiceOrderDeliveryReceiptHtml({
   data,
+  language = DEFAULT_DOCUMENT_LANGUAGE,
 }: {
   data: ServiceOrderDeliveryReceiptData;
-}) {
+} & DocumentLanguageProps) {
+  const m = serviceOrderDocumentMessages(language);
   return (
-    <html lang="pt-BR">
+    <html lang={language}>
       <head>
         <meta charSet="UTF-8" />
-        <title>{`Comprovante de entrega - ${data.serviceOrderNumber}`}</title>
+        <title>{m.receipt.htmlTitle(data.serviceOrderNumber)}</title>
         <style
           dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
         />
       </head>
       <body>
         <main>
-          <DeliveryReceiptCopy data={data} copy="client" />
-          <DeliveryReceiptCopy data={data} copy="lab" />
+          <DeliveryReceiptCopy data={data} m={m} copy="client" />
+          <DeliveryReceiptCopy data={data} m={m} copy="lab" />
         </main>
       </body>
     </html>
