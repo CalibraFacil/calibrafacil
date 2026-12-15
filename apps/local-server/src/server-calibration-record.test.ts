@@ -7,10 +7,7 @@ import {
   openLocalDatabase,
   upsertLocalJobProjection,
 } from "@calibra-facil/local-db";
-import {
-  DESKTOP_EXECUTION_PAYLOAD_VERSION,
-  METHOD_DEVIATIONS_MAX_LENGTH,
-} from "@calibra-facil/schemas";
+import { METHOD_DEVIATIONS_MAX_LENGTH } from "@calibra-facil/schemas";
 import { createLocalServer } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 
@@ -181,7 +178,6 @@ describe("local server: the calibration record on execute and submit", () => {
       calibrationPhaseSnapshot: {
         blocks: { ensaio_b: { reason: "Sem acesso" } },
       },
-      executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
     });
     database.close();
   });

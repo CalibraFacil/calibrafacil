@@ -53,19 +53,6 @@ export function validateCalibrationRecordForSubmit(record: {
   );
 }
 
-export const DESKTOP_EXECUTION_PAYLOAD_VERSION = 2;
-
-export function desktopEventCarriesCalibrationRecordRule(
-  payload: Record<string, unknown>,
-): boolean {
-  const version = payload.executionPayloadVersion;
-  return (
-    typeof version === "number" &&
-    Number.isInteger(version) &&
-    version >= DESKTOP_EXECUTION_PAYLOAD_VERSION
-  );
-}
-
 export const CalibrationLocationSnapshotSchema = z.object({
   type: z.enum(CALIBRATION_LOCATION_TYPES),
   addressText: z.string(),

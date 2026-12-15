@@ -2,12 +2,7 @@ import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-buil
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
-import {
-  calibrationJob,
-  jobAuditLog,
-  type JobStatus,
-} from "@calibra-facil/db/schema";
-import { DESKTOP_EXECUTION_PAYLOAD_VERSION } from "@calibra-facil/schemas";
+import { calibrationJob, type JobStatus } from "@calibra-facil/db/schema";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
@@ -59,16 +54,6 @@ async function seedWorld() {
 
 type World = Awaited<ReturnType<typeof seedWorld>>;
 
-async function recordCheckOfSubmit(world: World) {
-  const rows = await db
-    .select({ action: jobAuditLog.action, changes: jobAuditLog.changes })
-    .from(jobAuditLog)
-    .where(eq(jobAuditLog.jobId, world.jobId));
-  const submit = rows.find((row) => row.action === "submit");
-  if (!submit) throw new Error("no submit audit row");
-  return submit.changes?.calibrationRecordCheck;
-}
-
 async function pushSubmit(world: World, payload: Record<string, unknown>) {
   sequence += 1;
   const eventId = `evt-p112-${sequence}`;
@@ -115,18 +100,16 @@ async function pushSubmit(world: World, payload: Record<string, unknown>) {
   return body;
 }
 
-const STAMP = { executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION };
-
 describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => {
   beforeEach(async () => {
     await truncateAll();
   });
 
-  it("REQ-P112-3 [HIGH RISK]: a submit from a build that enforces the rule, with no location key, is rejected; the job is untouched", async () => {
+  it("REQ-P112-3 [HIGH RISK]: a submit with no location key, is rejected; the job is untouched", async () => {
     const world = await seedWorld();
     const before = await jobRow(world.jobId);
 
-    const body = await pushSubmit(world, { ...STAMP });
+    const body = await pushSubmit(world, {});
 
     expect(body.accepted).toEqual([]);
     expect(body.rejected).toEqual([
@@ -143,11 +126,10 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
     });
   });
 
-  it("REQ-P112-3 [HIGH RISK]: a stamped submit whose location is explicitly null or blank is rejected", async () => {
+  it("REQ-P112-3 [HIGH RISK]: a submit whose location is explicitly null or blank is rejected", async () => {
     const world = await seedWorld();
 
     const nullLocation = await pushSubmit(world, {
-      ...STAMP,
       calibrationLocationSnapshot: null,
     });
     expect(nullLocation.rejected).toEqual([
@@ -158,7 +140,6 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
     ]);
 
     const blankLocation = await pushSubmit(world, {
-      ...STAMP,
       calibrationLocationSnapshot: { ...LOCATION, addressText: "   " },
     });
     expect(blankLocation.rejected).toEqual([
@@ -170,11 +151,10 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
     expect((await jobRow(world.jobId)).status).toBe("IN_PROGRESS");
   });
 
-  it("REQ-P112-3 [HIGH RISK]: a stamped submit with a phase block not performed and no reason is rejected", async () => {
+  it("REQ-P112-3 [HIGH RISK]: a submit with a phase block not performed and no reason is rejected", async () => {
     const world = await seedWorld();
 
     const body = await pushSubmit(world, {
-      ...STAMP,
       calibrationLocationSnapshot: LOCATION,
       calibrationPhaseSnapshot: {
         blocks: { ensaio_b: { mode: "not_performed" } },
@@ -191,11 +171,10 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
     expect((await jobRow(world.jobId)).status).toBe("IN_PROGRESS");
   });
 
-  it("REQ-P112-3: control: a stamped submit with the location and a justified phase block is applied and freezes both", async () => {
+  it("REQ-P112-3: control: a submit with the location and a justified phase block is applied and freezes both", async () => {
     const world = await seedWorld();
 
     const body = await pushSubmit(world, {
-      ...STAMP,
       calibrationLocationSnapshot: LOCATION,
       calibrationPhaseSnapshot: {
         blocks: {
@@ -218,48 +197,21 @@ describe("desktop sync submit: the calibration record rule (REQ-P112-3)", () => 
         ensaio_b: { mode: "not_performed", reason: "Sem acesso ao ponto" },
       },
     });
-    expect(await recordCheckOfSubmit(world)).toBe("enforced");
   });
 
-  it("REQ-P112-3: a stamped submit with no location key on a cloud job that already holds one is applied and keeps it", async () => {
+  it("REQ-P112-3: a submit with no location key on a cloud job that already holds one is applied and keeps it", async () => {
     const world = await seedWorld();
     await db
       .update(calibrationJob)
       .set({ calibrationLocationSnapshot: LOCATION })
       .where(eq(calibrationJob.id, world.jobId));
 
-    const body = await pushSubmit(world, { ...STAMP });
+    const body = await pushSubmit(world, {});
 
     expect(body.rejected).toEqual([]);
     expect(body.accepted).toHaveLength(1);
     const after = await jobRow(world.jobId);
     expect(after.status).toBe("REVIEW");
     expect(after.calibrationLocationSnapshot).toEqual(LOCATION);
-    expect(await recordCheckOfSubmit(world)).toBe("enforced");
-  });
-
-  it("REQ-P112-3 [HIGH RISK]: a legacy event (no payload version, no location key at all) is still applied, not dead-lettered", async () => {
-    const world = await seedWorld();
-
-    const body = await pushSubmit(world, {});
-
-    expect(body.rejected).toEqual([]);
-    expect(body.accepted).toHaveLength(1);
-    expect((await jobRow(world.jobId)).status).toBe("REVIEW");
-    expect(await recordCheckOfSubmit(world)).toBe("legacy_exempt");
-  });
-
-  it("REQ-P112-3 [HIGH RISK]: a legacy event that carries an explicit null location is still applied too", async () => {
-    const world = await seedWorld();
-
-    const body = await pushSubmit(world, {
-      calibrationLocationSnapshot: null,
-      calibrationPhaseSnapshot: null,
-    });
-
-    expect(body.rejected).toEqual([]);
-    expect(body.accepted).toHaveLength(1);
-    expect((await jobRow(world.jobId)).status).toBe("REVIEW");
-    expect(await recordCheckOfSubmit(world)).toBe("legacy_exempt");
   });
 });

@@ -26,7 +26,6 @@ const META_KEYS = new Set([
   "officialExecution",
   "standardsJudgedAt",
   "standardsWarnings",
-  "calibrationRecordCheck",
   "desktopSubmittedResults",
   "clientSubmittedResults",
   "unitConversions",

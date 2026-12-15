@@ -340,7 +340,6 @@ export class LocalServerManager {
       deviceId: explicit.deviceId ?? installDeviceId(app.getPath("userData")),
       tenantId: explicit.tenantId ?? null,
       dataRoot: command.dataRoot,
-      legacyDbPath: command.dbPath,
       requirePartition: app.isPackaged,
       organizationId:
         options.partition?.organizationId ?? explicit.organizationId ?? null,

@@ -82,10 +82,6 @@ export type JobExecutionChanges = JobActorAuditFields & {
   };
 };
 
-type JobSubmitChanges = JobExecutionChanges & {
-  calibrationRecordCheck: "enforced" | "legacy_exempt";
-};
-
 type JobExecuteChanges = JobExecutionChanges & {
   standardsWarnings?: Array<{
     code: "standard_no_longer_valid";
@@ -120,7 +116,7 @@ export type SignatureAudit =
 export type JobEvent =
   | (JobEventBase & { action: "create"; changes: JobCreatedChanges })
   | (JobEventBase & { action: "update"; changes: JobUpdatedChanges })
-  | (JobEventBase & { action: "submit"; changes: JobSubmitChanges })
+  | (JobEventBase & { action: "submit"; changes: JobExecutionChanges })
   | (JobEventBase & { action: "execute"; changes: JobExecuteChanges })
   | (JobEventBase & { action: "approve"; changes: JobApprovedChanges })
   | (JobEventBase & {

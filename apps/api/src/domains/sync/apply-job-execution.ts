@@ -1,7 +1,6 @@
 import { orgDb } from "../../lib/org-db";
 import { memberTimeZone } from "../../middleware/permission";
 import { toRecord } from "@calibra-facil/shared/record";
-import { desktopEventCarriesCalibrationRecordRule } from "@calibra-facil/schemas";
 import {
   executeJob,
   submitJob,
@@ -130,9 +129,6 @@ export async function applyLocalJobExecution(
       ? getMethodDeviationsOrNull(payload, "methodDeviations")
       : undefined,
     frozen,
-    legacyUnvalidatedRecord:
-      input.minimumDesktopVersion === undefined &&
-      !desktopEventCarriesCalibrationRecordRule(payload),
     claimedStatus: getJobStatus(payload, "status"),
     requireUnchangedSinceRead: Number.isFinite(
       Date.parse(input.event.baseUpdatedAt ?? ""),

@@ -20,7 +20,6 @@ const syncExecutionPayloadSchema = z.looseObject({
   performedAt: z.string().nullable().optional(),
   backdateReason: z.string().nullable().optional(),
   methodDeviations: z.string().nullable().optional(),
-  executionPayloadVersion: z.number().int().positive().optional(),
 });
 
 const envelopeShape = syncEventSchema.shape;

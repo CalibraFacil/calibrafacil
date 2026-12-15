@@ -14,7 +14,6 @@ import {
   buildDesktopSyncConflictId,
   buildSyncPushCursor,
 } from "@calibra-facil/contracts";
-import { readSyncConfig } from "@calibra-facil/config";
 import { domainErrorResponse, invalid } from "../../../lib/domain-errors";
 import {
   requireLabProtected,
@@ -31,7 +30,6 @@ import {
   rejectedEventId,
 } from "../desktop-event-support";
 import {
-  findAppliedDesktopSyncEvent,
   getClaimedSyncActorUserId,
   isDesktopSyncEventApplied,
   validateSyncActorScope,
@@ -82,8 +80,6 @@ export const pushRoutes = createRouter<SyncRouterEnv>().post(
     ) {
       return c.json(buildSyncProtocolUnsupportedResponse(protocolVersion), 400);
     }
-
-    const configuredMinimumDesktopVersion = readSyncConfig().minDesktopVersion;
 
     const versionGate = evaluateDesktopVersionGate({
       minimumVersion: minimumDesktopVersion(),
@@ -257,8 +253,6 @@ export const pushRoutes = createRouter<SyncRouterEnv>().post(
           organizationId: memberData.organizationId,
           event,
           expectedVersion: event.expectedVersion,
-          findLegacyApplied: (o) =>
-            findAppliedDesktopSyncEvent(memberData.organizationId, event, o),
           apply: (o) =>
             applyDesktopSyncEvent({
               event: command,
@@ -267,7 +261,6 @@ export const pushRoutes = createRouter<SyncRouterEnv>().post(
               sessionUserId: session.user.id,
               deviceId: body.deviceId,
               clientBatchId: body.clientBatchId,
-              minimumDesktopVersion: configuredMinimumDesktopVersion,
               batch,
               prepared,
             }),

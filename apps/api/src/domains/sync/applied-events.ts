@@ -3,11 +3,6 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import { syncAppliedEvent } from "@calibra-facil/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
-export type LegacyAppliedEvent = {
-  remoteEntityId?: number | string;
-  remoteEntity?: unknown;
-};
-
 const SYNC_EVENT_CLAIM_LEASE_SECONDS = 300;
 
 export type DesktopSyncClaim =
@@ -24,7 +19,6 @@ export async function claimDesktopSyncEvent(
   o: OrgDb,
   organizationId: string,
   event: { eventId: string; entityType: string; entityId: string },
-  findLegacyApplied: () => Promise<LegacyAppliedEvent | null>,
 ): Promise<DesktopSyncClaim> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const [existing] = await o
@@ -59,9 +53,6 @@ export async function claimDesktopSyncEvent(
     }
 
     if (!existing) {
-      const legacy = await findLegacyApplied();
-      if (legacy) return { state: "applied", ...legacy };
-
       const [claimed] = await o
         .insert(syncAppliedEvent)
         .values({
@@ -88,14 +79,7 @@ export async function claimDesktopSyncEvent(
         ),
       )
       .returning();
-    if (takenOver) {
-      const legacy = await findLegacyApplied();
-      if (legacy) {
-        await completeDesktopSyncClaim(o, organizationId, takenOver.id, legacy);
-        return { state: "applied", ...legacy };
-      }
-      return { state: "claimed", claimId: takenOver.id };
-    }
+    if (takenOver) return { state: "claimed", claimId: takenOver.id };
 
     return { state: "in_progress" };
   }

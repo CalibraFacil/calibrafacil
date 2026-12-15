@@ -102,7 +102,6 @@ export type JobExecutionCommand = {
   calibrationLocation?: CalibrationLocationInput;
   calibrationPhases?: CalibrationPhaseInput;
   frozen?: FrozenExecutionSnapshots;
-  legacyUnvalidatedRecord?: boolean;
   claimedStatus?: JobStatus | null;
   requireUnchangedSinceRead?: boolean;
   precondition?: (
@@ -481,8 +480,7 @@ async function runJobExecutionIn(
         actor.userId,
       ) ?? null);
 
-  const recordCheckExempt = isDesktop && command.legacyUnvalidatedRecord;
-  if (isSubmit && !recordCheckExempt) {
+  if (isSubmit) {
     const incomplete = validateCalibrationRecordForSubmit({
       location: nextCalibrationLocationSnapshot,
       phases: nextCalibrationPhaseSnapshot,
@@ -740,12 +738,7 @@ async function runJobExecutionIn(
       await appendJobEvent(tx, {
         action: "submit",
         ...eventBase,
-        changes: {
-          ...executionChanges,
-          calibrationRecordCheck: recordCheckExempt
-            ? "legacy_exempt"
-            : "enforced",
-        },
+        changes: executionChanges,
       });
     } else {
       await appendJobEvent(tx, {

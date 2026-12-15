@@ -29,7 +29,6 @@ import {
   listLocalCompositionProfiles,
   listLocalServiceOrders,
   listLocalStandards,
-  adoptLegacyLocalDatabase,
   assertLocalDatabaseOwner,
   countBlockedOutbox,
   countDeadOutbox,
@@ -815,26 +814,6 @@ export function createLocalServerFromConfig(
   assertLocalServerPartitionConfigured(config);
 
   const dbPath = resolveLocalServerDbPath(config);
-
-  if (config.legacyDbPath && config.userId && config.organizationId) {
-    const result = adoptLegacyLocalDatabase({
-      legacyPath: config.legacyDbPath,
-      partitionPath: dbPath,
-      partition: {
-        userId: config.userId,
-        organizationId: config.organizationId,
-      },
-    });
-
-    if (
-      !result.adopted &&
-      result.reason === "legacy-belongs-to-another-account"
-    ) {
-      console.log(
-        "[local-server] legacy database belongs to another account; left in place",
-      );
-    }
-  }
 
   const database = openLocalDatabase({ filePath: dbPath });
 

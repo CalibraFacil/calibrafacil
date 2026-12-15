@@ -20,7 +20,6 @@ import {
   syncPullResponseSchema,
   syncPushResponseSchema,
 } from "@calibra-facil/contracts";
-import { DESKTOP_EXECUTION_PAYLOAD_VERSION } from "@calibra-facil/schemas";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
@@ -146,9 +145,7 @@ function createAssetEvent(
   });
 }
 
-const EXECUTION_STAMP = {
-  executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
-};
+const EXECUTION_STAMP = {};
 
 async function countRows(
   table:

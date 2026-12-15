@@ -105,8 +105,7 @@ export const apiRuntime = defineRuntime({
         : [
             {
               variable: "SYNC_MIN_DESKTOP_VERSION",
-              message:
-                "must be a version such as 1.4.0 (MAJOR.MINOR.PATCH): an unreadable minimum would leave the legacy calibration-record exemption open",
+              message: "must be a version such as 1.4.0 (MAJOR.MINOR.PATCH)",
             },
           ]),
       ...signingIssues(config.signing),

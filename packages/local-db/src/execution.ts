@@ -1,7 +1,6 @@
 import { SyncCommandOperation } from "@calibra-facil/contracts/sync-protocol";
 import { randomUUID } from "node:crypto";
 import {
-  DESKTOP_EXECUTION_PAYLOAD_VERSION,
   isCalendarDatePast,
   judgeDraftExecutionStandards,
   judgeExecutionStandards,
@@ -206,7 +205,6 @@ WHERE id = @id
           ? existing.method_deviations
           : input.methodDeviations?.trim() || null,
       status: nextStatus,
-      executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
     };
     if (existing.remote_id !== null) {
       payload.remoteId = existing.remote_id;
