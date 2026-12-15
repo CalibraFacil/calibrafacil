@@ -3500,8 +3500,8 @@ msgid "A unidade deixa de fazer parte do grupo e some da visão consolidada do g
 msgstr "De vestiging maakt geen deel meer uit van de groep en verdwijnt uit het geconsolideerde overzicht van de beheerder in het portaal. De klant en de bijbehorende meetinstrumenten worden niet verwijderd en u kunt de vestiging later opnieuw koppelen."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
-msgid "A unidade deste documento não tem {channel} conectado. Conecte em Configurações → Integrações."
-msgstr "De vestiging van dit document heeft {channel} niet gekoppeld. Koppel het in Instellingen → Integraties."
+msgid "A unidade deste documento ainda não conectou este canal ({channel}). Conecte em Configurações → Integrações."
+msgstr "De vestiging van dit document heeft dit kanaal ({channel}) nog niet gekoppeld. Koppel het in Instellingen → Integraties."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "A unidade fica fora do território do IVA espanhol (IGIC/IPSI); o imposto local não é calculado aqui."

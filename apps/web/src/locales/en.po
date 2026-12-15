@@ -3500,8 +3500,8 @@ msgid "A unidade deixa de fazer parte do grupo e some da visão consolidada do g
 msgstr "The branch is no longer part of the group and disappears from the manager's consolidated view in the portal. The customer and their instruments are not deleted, and you can link it again later."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
-msgid "A unidade deste documento não tem {channel} conectado. Conecte em Configurações → Integrações."
-msgstr "This document's branch has no {channel} connection. Connect it in Settings → Integrations."
+msgid "A unidade deste documento ainda não conectou este canal ({channel}). Conecte em Configurações → Integrações."
+msgstr "This document's branch has not connected this channel ({channel}) yet. Connect it in Settings → Integrations."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "A unidade fica fora do território do IVA espanhol (IGIC/IPSI); o imposto local não é calculado aqui."

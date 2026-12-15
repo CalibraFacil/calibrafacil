@@ -259,13 +259,14 @@ function ChannelRow({
   const rule = processingRuleLabel(option.processingRule)
   const showSend = option.channel !== 'datev' && option.block !== 'already_sent'
   return (
-    <div className="flex flex-col gap-2 px-4 py-3.5 @lg:flex-row @lg:items-start @lg:justify-between">
+    <div className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-sm">
             {channelName(option.channel)}
           </span>
-          {option.provider ? (
+          {option.provider &&
+          providerName(option.provider) !== channelName(option.channel) ? (
             <span className="text-muted-foreground text-xs">
               {providerName(option.provider)}
             </span>
@@ -309,7 +310,7 @@ function ChannelRow({
           variant={option.block ? 'outline' : 'default'}
           disabled={!canSend || option.block !== null}
           onClick={onSend}
-          className="shrink-0"
+          className="self-start shrink-0"
         >
           <SendIcon />
           {sendActionLabel(option.channel)}
@@ -349,9 +350,11 @@ function TransmissionRow({
             {transmissionStatusLabel(row.status)}
           </StatusBadge>
           <span>{channelName(row.channel)}</span>
-          <span className="text-muted-foreground text-xs">
-            {providerName(row.provider)}
-          </span>
+          {providerName(row.provider) !== channelName(row.channel) ? (
+            <span className="text-muted-foreground text-xs">
+              {providerName(row.provider)}
+            </span>
+          ) : null}
           {sentAt ? (
             <span className="text-muted-foreground text-xs tabular-nums">
               {sentAt}
@@ -383,7 +386,7 @@ function TransmissionRow({
           ) : null}
         </div>
       </div>
-      <dl className="grid gap-x-4 gap-y-1 text-xs @lg:grid-cols-2">
+      <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
         {row.providerReference ? (
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">{t`Código no provedor`}</dt>

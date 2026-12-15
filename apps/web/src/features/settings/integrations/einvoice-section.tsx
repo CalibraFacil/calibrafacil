@@ -533,6 +533,23 @@ function TextField({
   )
 }
 
+function SwitchRow({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label className="flex items-center gap-3 self-end py-2 font-medium text-sm">
+      <Switch checked={checked} onCheckedChange={onChange} />
+      {label}
+    </label>
+  )
+}
+
 function ProviderFields({
   draft,
   setDraft,
@@ -631,14 +648,13 @@ function ProviderFields({
         <DatevFields draft={draft} setDraft={setDraft} error={error} />
       ) : null}
       {provider === 'lexware_office' ? (
-        <Field label={t`Anexar a XRechnung ao lançamento`}>
-          <Switch
-            checked={draft.attachEInvoice}
-            onCheckedChange={(checked) =>
-              setDraft((current) => ({ ...current, attachEInvoice: checked }))
-            }
-          />
-        </Field>
+        <SwitchRow
+          label={t`Anexar a XRechnung ao lançamento`}
+          checked={draft.attachEInvoice}
+          onChange={(checked) =>
+            setDraft((current) => ({ ...current, attachEInvoice: checked }))
+          }
+        />
       ) : null}
       {spec.hasSandbox ? (
         <Field label={t`Ambiente`}>
@@ -787,14 +803,13 @@ function DatevFields({
         onChange={set('revenueExempt')}
         mono
       />
-      <Field label={t`Incluir as faturas eletrônicas no arquivo`}>
-        <Switch
-          checked={draft.includeEInvoices}
-          onCheckedChange={(checked) =>
-            setDraft((current) => ({ ...current, includeEInvoices: checked }))
-          }
-        />
-      </Field>
+      <SwitchRow
+        label={t`Incluir as faturas eletrônicas no arquivo`}
+        checked={draft.includeEInvoices}
+        onChange={(checked) =>
+          setDraft((current) => ({ ...current, includeEInvoices: checked }))
+        }
+      />
     </>
   )
 }
