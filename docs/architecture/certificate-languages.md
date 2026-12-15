@@ -195,6 +195,36 @@ like the rest (`runningHeaderAccreditedBody`, `accreditationMarkNumberLabel`,
 `declarationNotCoveredBody`); a bilingual certificate prints the French, then the English. The
 body's name and the number print as stored.
 
+## German and French-of-France certificates
+
+The UI speaks `de` and `fr-FR`; the certificate does not yet. Adding `de`, `de+en`, `fr-FR` and
+`fr-FR+en` (the offer per country in the international spec: Germany and Austria `de`/`de+en`,
+France `fr-FR`/`fr-FR+en`) takes:
+
+1. **Languages**: add them to `CERTIFICATE_LANGUAGES`, `CERTIFICATE_LANGUAGE_PARTS`,
+   `CERTIFICATE_LANGUAGE_NAMES` and `CERTIFICATE_FORMAT_LOCALES` (`de-DE`, `fr-FR`) in
+   `packages/shared/src/certificate-language.ts`, and to the zod schema in
+   `packages/schemas/src/certificate-language.ts`.
+2. **Database**: a migration that widens the three `*_certificate_language_known` CHECK
+   constraints (organization, customer, calibration_job), mirrored in
+   `packages/db/sql/schema-extras.sql`.
+3. **Text**: `messages/de.ts` and `messages/fr-FR.ts` (about 140 keys each; fr-FR can start from
+   fr-CA and change the France-specific wording), reviewed by a native metrologist against the
+   DAkkS and Cofrac terms (Kalibrierschein, erweiterte Messunsicherheit, Erweiterungsfaktor;
+   certificat d'étalonnage, incertitude élargie). `messages.spec.ts` then requires them complete.
+4. **Bilingual layout**: `de+en` and `fr-FR+en` reuse the fr-CA+en layout (French or German
+   first, English under it); a golden file per language and per bilingual pair in
+   `packages/jobs-core/src/certificate/__golden__/`.
+5. **Typography**: the French of France puts a narrow no-break space before `; ? !`, which the
+   fr-CA certificate does not (`certificateTypographyFor`), and German dates print `14.12.2026`.
+6. **Accreditation**: Cgcre's two prescribed sentences print in pt-BR with a German or French
+   translation line ("Übersetzung:", "Traduction :"), as for the other languages; the
+   accreditation-per-body work (DAkkS, Cofrac marks and their own prescribed wording) is its own
+   phase.
+7. **Screens**: the language pickers (customer, laboratory, job amendment) list them from
+   `CERTIFICATE_LANGUAGES`; country defaults (`certificateLanguage` in
+   `packages/shared/src/country/profiles.ts`) move DE/AT to `de+en` and FR to `fr-FR`.
+
 ## Code
 
 | What                         | Where                                                                                |

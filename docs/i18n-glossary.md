@@ -1,13 +1,15 @@
-# Translation glossary (pt-BR → en, fr-CA, es)
+# Translation glossary (pt-BR → en, fr-CA, es, de, fr-FR)
 
 The terms the translated catalogs use, so a word reads the same on every screen. The domain
 terms follow the international vocabulary of metrology (VIM, JCGM 200), the GUM
-(JCGM 100) and ISO/IEC 17025:2017, in their official translations for French and Spanish.
+(JCGM 100) and ISO/IEC 17025:2017, in their official translations for French, Spanish and German.
 How the catalogs work: [i18n.md](architecture/i18n.md).
 
 - [English](#english-glossary-pt-br--en)
 - [Français canadien](#français-canadien-pt-br--fr-ca)
 - [Español](#español-pt-br--es)
+- [Deutsch](#deutsch-pt-br--de)
+- [Français de France](#français-de-france-pt-br--fr-fr)
 
 ## English glossary (pt-BR → en)
 
@@ -546,6 +548,244 @@ America wins; prefer the word Mexico, Colombia and Chile share.
 | Aberta   | opened (age prefix) | Abierto(a)             | Abierto(a) (estado)  |
 | Enviada  | request submitted   | Enviada                | Enviado(a) (estado)  |
 | Aprovada | review stage        | Aprobada (la revisión) | Aprobado(a) (estado) |
+
+## Deutsch (pt-BR → de)
+
+German as written in Germany (de-DE; Austria reads the same catalog), for a calibration
+laboratory: the vocabulary of the German VIM (_Internationales Wörterbuch der Metrologie_,
+DIN/Beuth edition of JCGM 200), the German GUM (_Leitfaden zur Angabe der Unsicherheit beim
+Messen_) and DIN EN ISO/IEC 17025 (_Allgemeine Anforderungen an die Kompetenz von Prüf- und
+Kalibrierlaboratorien_), with the words the Deutsche Akkreditierungsstelle (DAkkS) and the
+Physikalisch-Technische Bundesanstalt (PTB) use. **Kalibrierung is never Eichung**: Eichung is
+the legal-metrology verification by a state verification authority, a different act.
+
+### Style
+
+- Address the person as **Sie** ("Geben Sie den Namen ein", "Speichern Sie die Änderungen").
+  Buttons and menu items are infinitives: **Speichern**, **Abbrechen**, **Löschen**,
+  **Bearbeiten**, **Hinzufügen**, **Suchen**, **Filtern**, **Schließen**, **Weiter**,
+  **Zurück**. **Anmelden** / **Abmelden**; **Passwort**; **Dashboard** (the start page:
+  **Startseite**); **Einstellungen**.
+- Nouns take a capital, as German writes them; otherwise sentence case ("Neuer Serviceauftrag",
+  never "Neuer ServiceAuftrag"). Compound nouns are one word or hyphenated, never split
+  ("Kalibrierschein", "E-Mail-Adresse").
+- Typography: German quotation marks „…“ where the source quotes with “ ”; no space before
+  `:` `;` `?` `!`; a decimal comma in numbers written in the text ("0,5 %"); the ellipsis "…".
+  The apostrophe is **’** (U+2019): a straight `'` before a placeholder starts an ICU quote
+  and hides it.
+- Plurals: German `one` is 1 only. Keep every `=0` branch of the source, translated
+  ("0 Messgeräte").
+- Prefer neutral wording for people where it reads naturally ("Ansprechperson",
+  "Mitarbeitende"); no gender asterisks or colons.
+- Keep as written: Calibra Fácil, ISO/IEC 17025, ABNT NBR, NIT-DICLA-021, Cgcre, RBC,
+  Inmetro, CNPJ, CPF, CEP, NF-e, NFS-e, ICP-Brasil, Conta Azul, Omie, units and symbols
+  (U, k, u_c, ν(eff)), placeholders (`{name}`, `#`), markup tags (`<0>…</0>`).
+
+### Laboratory and workflow
+
+| pt-BR                              | de                                              |
+| :--------------------------------- | :---------------------------------------------- |
+| Laboratório                        | Labor (Kalibrierlabor)                          |
+| Calibração / Calibrações           | Kalibrierung / Kalibrierungen (never "Eichung") |
+| Calibração avulsa                  | Einzelkalibrierung                              |
+| Instrumento                        | Messgerät                                       |
+| Tipo de instrumento                | Gerätetyp                                       |
+| Família                            | Familie                                         |
+| Padrão (de referência) / Padrões   | Normal (Bezugsnormal) / Normale                 |
+| Material de referência             | Referenzmaterial                                |
+| Cliente / Clientes                 | Kunde / Kunden                                  |
+| Grupo de clientes                  | Kundengruppe                                    |
+| Solicitação (de calibração)        | Anfrage (Kalibrieranfrage)                      |
+| Pedido (portal)                    | Anfrage                                         |
+| Ordem de serviço (OS)              | Serviceauftrag (SA)                             |
+| Entrada · triagem                  | Eingang · Sichtung                              |
+| Recebimento (do instrumento)       | Wareneingang                                    |
+| Coleta / Retirada (do instrumento) | Abholung                                        |
+| Devolução / Entrega                | Rücksendung / Auslieferung                      |
+| Visita (em campo)                  | Vor-Ort-Einsatz                                 |
+| Bancada                            | Messplatz                                       |
+| Execução / Executar                | Durchführung / Durchführen                      |
+| Em execução                        | In Bearbeitung                                  |
+| Revisão técnica                    | Technische Prüfung                              |
+| Em revisão                         | In Prüfung                                      |
+| Devolvida (para correção)          | Zurückgewiesen (zur Korrektur)                  |
+| Aprovação / Aprovar                | Freigabe / Freigeben                            |
+| Signatário                         | Unterzeichner                                   |
+| Responsável técnico                | Technische Leitung                              |
+| Técnico                            | Techniker                                       |
+| Proprietário                       | Eigentümer                                      |
+| Rascunho                           | Entwurf                                         |
+| Meu trabalho                       | Meine Arbeit                                    |
+| Filas                              | Warteschlangen                                  |
+| Início / Visão geral               | Startseite / Übersicht                          |
+| Cadastros                          | Stammdaten                                      |
+| Operação                           | Betrieb                                         |
+| Qualidade                          | Qualität                                        |
+| Financeiro                         | Finanzen                                        |
+| Relatórios                         | Berichte                                        |
+| Configurações                      | Einstellungen                                   |
+| Portal do cliente                  | Kundenportal                                    |
+| E-mail                             | E-Mail                                          |
+| Anexo / Enviar arquivo             | Anhang / Datei hochladen                        |
+
+### Certificates
+
+| pt-BR                                  | de                              |
+| :------------------------------------- | :------------------------------ |
+| Certificado de calibração              | Kalibrierschein                 |
+| Emitir / Emissão                       | Ausstellen / Ausstellung        |
+| Emitido                                | Ausgestellt                     |
+| Falha na emissão                       | Ausstellung fehlgeschlagen      |
+| Revisão (de certificado) / Retificação | Änderung / Berichtigung         |
+| Retirar (certificado) / Retirado       | Zurückziehen / Zurückgezogen    |
+| Liberação (ao cliente)                 | Bereitstellung (für den Kunden) |
+| Envio automático                       | Automatischer Versand           |
+| Assinatura digital                     | Elektronische Signatur          |
+| Carteira de certificados ICP           | ICP-Zertifikatsspeicher         |
+| Verificação (de autenticidade)         | Echtheitsprüfung                |
+| Selo de acreditação                    | Akkreditierungssymbol           |
+| Escopo acreditado                      | Akkreditierungsumfang           |
+| Acreditação                            | Akkreditierung                  |
+| Verificação metrológica (legal)        | Eichung                         |
+| Aprovação de modelo (Inmetro)          | Bauartzulassung                 |
+
+### Measurement and uncertainty (VIM, GUM)
+
+| pt-BR                                       | de                                                            |
+| :------------------------------------------ | :------------------------------------------------------------ |
+| Grandeza                                    | Größe                                                         |
+| Mensurando                                  | Messgröße                                                     |
+| Leitura / Indicação                         | Ablesung / Anzeige                                            |
+| Valor de referência                         | Referenzwert                                                  |
+| Valor nominal                               | Nennwert                                                      |
+| Ponto (de calibração)                       | Kalibrierpunkt (Messpunkt)                                    |
+| Faixa                                       | Messbereich; "Bereich" in a tight label                       |
+| Resolução                                   | Auflösung                                                     |
+| Erro / Tendência (de medição, de um padrão) | Messabweichung / systematische Messabweichung                 |
+| Tendência (carta de controle)               | Trend                                                         |
+| Correção                                    | Korrektion                                                    |
+| Repetibilidade                              | Wiederholpräzision                                            |
+| Incerteza de medição                        | Messunsicherheit                                              |
+| Incerteza expandida (U)                     | Erweiterte Messunsicherheit (U)                               |
+| Incerteza padrão / combinada (u_c)          | Standardunsicherheit / kombinierte Standardunsicherheit (u_c) |
+| Fator de abrangência (k)                    | Erweiterungsfaktor (k)                                        |
+| Graus de liberdade efetivos (ν(eff))        | Effektive Anzahl der Freiheitsgrade (ν(eff))                  |
+| Probabilidade de abrangência                | Überdeckungswahrscheinlichkeit                                |
+| Avaliação tipo A / tipo B                   | Ermittlung nach Typ A / Typ B                                 |
+| Orçamento de incerteza                      | Messunsicherheitsbudget                                       |
+| Fonte de incerteza                          | Unsicherheitsquelle                                           |
+| Coeficiente de sensibilidade                | Sensitivitätskoeffizient                                      |
+| Distribuição (normal, retangular)           | Verteilung (Normal-, Rechteckverteilung)                      |
+| Rastreabilidade (metrológica)               | (Metrologische) Rückführbarkeit                               |
+| Condições ambientais                        | Umgebungsbedingungen                                          |
+| Tolerância / Fora de tolerância             | Toleranz / Außerhalb der Toleranz                             |
+| Regra de decisão                            | Entscheidungsregel                                            |
+| Conforme / Não conforme                     | Konform / Nicht konform                                       |
+| Declaração de conformidade                  | Konformitätsaussage                                           |
+| Zona de guarda                              | Schutzband                                                    |
+| Ajuste                                      | Justierung (never "Kalibrierung")                             |
+| Intervalo de calibração                     | Kalibrierintervall                                            |
+| Vencimento / Vence em                       | Fälligkeit / Fällig am                                        |
+| Vencido / A vencer                          | Überfällig / Bald fällig                                      |
+| Verificação intermediária                   | Zwischenprüfung                                               |
+| Carta de controle (CEP)                     | Regelkarte (SPC)                                              |
+| Método / Procedimento                       | Methode / Verfahren                                           |
+
+### Quality
+
+| pt-BR                        | de                       |
+| :--------------------------- | :----------------------- |
+| Não conformidade (NC)        | Nichtkonformität (NK)    |
+| Ação corretiva (CAPA)        | Korrekturmaßnahme (CAPA) |
+| Disposição                   | Behandlung               |
+| Análise de causa             | Ursachenanalyse          |
+| Verificação de eficácia      | Wirksamkeitsprüfung      |
+| Ensaio de proficiência (EP)  | Eignungsprüfung (EP)     |
+| Comparação interlaboratorial | Ringvergleich            |
+| Pessoal / Competência        | Personal / Kompetenz     |
+| Autorização (de pessoal)     | Befugnis                 |
+| Treinamento                  | Schulung                 |
+| Reclamação                   | Beschwerde               |
+| Auditoria                    | Audit                    |
+
+### Finance
+
+| pt-BR                      | de                     |
+| :------------------------- | :--------------------- |
+| Orçamento                  | Angebot                |
+| Serviço / Tabela de preços | Leistung / Preisliste  |
+| Faturamento / Faturar      | Abrechnung / Abrechnen |
+| Fatura / Nota fiscal       | Rechnung               |
+| Pronto para faturar        | Abrechnungsbereit      |
+| Acordo comercial           | Rahmenvereinbarung     |
+| Sob consulta               | Auf Anfrage            |
+
+### One pt-BR word, two German labels
+
+| pt-BR    | context             | de                    | without a context    |
+| :------- | :------------------ | :-------------------- | :------------------- |
+| Unidade  | organization unit   | Standort              | Einheit (Maßeinheit) |
+| Valor    | measured value      | Wert                  | Betrag (Geld)        |
+| Valor    | DNS record value    | Wert                  | Betrag (Geld)        |
+| Envio    | bench step          | Einreichung           | Versand              |
+| Sair     | leave the bench     | Verlassen             | Abmelden             |
+| Padrão   | default item        | Standard              | Normal               |
+| Revisão  | revision number     | Revision              | Prüfung              |
+| Prazo    | payment term        | Zahlungsziel          | Frist                |
+| Prazo    | service turnaround  | Bearbeitungszeit      | Frist                |
+| Aberta   | opened (age prefix) | Geöffnet              | Offen (Status)       |
+| Enviada  | request submitted   | Eingereicht           | Gesendet (Status)    |
+| Aprovada | review stage        | Freigegeben (Prüfung) | Freigegeben (Status) |
+
+## Français de France (pt-BR → fr-FR)
+
+French as written in France (Belgium, Switzerland and Luxembourg read the same catalog). The
+catalog starts from the Canadian French one, whose metrology vocabulary (VIM, GUM and ISO/IEC
+17025 in their official French versions) is the same on both sides of the Atlantic, and changes
+what France writes differently: the words below and the typography. The terms of the
+accreditation body and the legal-metrology authority are those of the Comité français
+d'accréditation (Cofrac) and the Laboratoire national de métrologie et d'essais (LNE). Where
+this section says nothing, the [Canadian French](#français-canadien-pt-br--fr-ca) tables apply.
+
+### Style
+
+- Address the person as **vous**; sentence case, as in fr-CA.
+- France's words, not Quebec's:
+
+  | fr-CA                           | fr-FR                                      |
+  | :------------------------------ | :----------------------------------------- |
+  | courriel / adresse courriel     | e-mail / adresse e-mail                    |
+  | téléverser / téléversement      | importer / import (télécharger = download) |
+  | soumission (a quote: Orçamento) | devis                                      |
+  | bon de travail (BT)             | ordre de travail (OT)                      |
+  | entente (commerciale)           | accord (commercial)                        |
+  | liste de prix                   | grille tarifaire                           |
+  | succursale (organization unit)  | site                                       |
+  | cellulaire                      | portable                                   |
+  | fin de semaine                  | week-end                                   |
+
+  **Soumission** / **soumettre** stay where the source means submitting something (Envio,
+  Enviar, Enviada for review).
+
+- Typography (Imprimerie nationale): a narrow no-break space (U+202F) before `;` `?` `!`, a
+  no-break space (U+00A0) before `:` and inside « », and before `%`. The merge script
+  (`translations merge fr-FR`) applies it, so a translator types plain spaces.
+- The apostrophe is **’** (U+2019), as in fr-CA.
+- Plurals: French puts 0 and 1 in `one`. Keep every `=0` branch of the source.
+
+### Terms that differ from fr-CA
+
+| pt-BR                   | fr-CA                            | fr-FR                                        |
+| :---------------------- | :------------------------------- | :------------------------------------------- |
+| Ordem de serviço (OS)   | Bon de travail (BT)              | Ordre de travail (OT)                        |
+| Orçamento               | Soumission                       | Devis                                        |
+| Acordo comercial        | Entente commerciale              | Accord commercial                            |
+| Tabela de preços        | Liste de prix                    | Grille tarifaire                             |
+| Unidade (organization)  | Succursale                       | Site                                         |
+| E-mail                  | Courriel                         | E-mail                                       |
+| Enviar arquivo          | Téléverser un fichier            | Importer un fichier                          |
+| Verificação metrológica | Vérification (métrologie légale) | Vérification (primitive / périodique)        |
+| Aprovação de modelo     | Approbation de modèle            | Examen de type (certificat d'examen de type) |
 
 ## Certificate terms
 
