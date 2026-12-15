@@ -337,6 +337,7 @@ function AuthorizationDialog({
                     ? t`Peça a renovação ${renewLead} dias antes do fim.`
                     : maxMonths
                       ? plural(maxMonths, {
+                          0: 'Sem prazo máximo.',
                           one: 'Vale no máximo # mês.',
                           other: 'Vale no máximo # meses.',
                         })

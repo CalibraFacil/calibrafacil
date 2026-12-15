@@ -48,7 +48,7 @@ export function authorizationKindDescription(
     case 'US_RSA':
       return t`Agência registrada no estado para recolocar dispositivos em serviço. O registro vence a cada ano.`
     case 'FR_ORGANISME_AGREE':
-      return t`Organismo aprovado pela prefeitura para a verificação periódica.`
+      return t`Organismo aprovado pelo préfet do departamento para a verificação periódica.`
     case 'BE_OIA':
       return t`Organismo de inspeção aprovado para a verificação periódica de balanças.`
     case 'DE_INSTANDSETZER':

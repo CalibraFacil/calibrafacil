@@ -80,16 +80,32 @@ msgid "A passkey não foi usada. Se você fechou a janela, tente de novo."
 msgstr "La clé d’accès n’a pas été utilisée. Si vous avez fermé la fenêtre, réessayez."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A PCA pede o símbolo em 20 × 30 mm, com o número centralizado sob ele."
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 120 meses"
 msgstr "La périodicité doit être d’au plus 120 mois"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 50 anos"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 600 meses"
 msgstr "La périodicité doit être d’au plus 600 mois"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de pelo menos 1 ano"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de pelo menos 1 mês"
 msgstr "La périodicité doit être d’au moins 1 mois"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser um número inteiro de anos"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser um número inteiro de meses"
@@ -126,6 +142,10 @@ msgstr "La situation fiscale de l’IBS et de la CBS a 3 chiffres (ex. : 000)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A tecnologia do instrumento é obrigatória"
 msgstr "La technologie de l’instrument est obligatoire"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A UKAS pede o número centralizado sob o símbolo, que normalmente tem pelo menos 20 mm de altura."
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
@@ -242,6 +262,10 @@ msgstr "Les activités 12 et 13 du Simples sont celles de la construction (7.02 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "Les paramètres fiscaux de la NFS-e ne sont pas encore remplis pour ce site."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "As janelas devem estar em ordem e não podem se sobrepor"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "assetId deve ser inteiro positivo"
@@ -802,6 +826,10 @@ msgstr "L’adresse de l’hôte est obligatoire"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço do site inválido"
 msgstr "Adresse du site invalide"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço inválido"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço IP ou faixa CIDR inválido"
@@ -1580,6 +1608,10 @@ msgid "Este link já não cria passkeys. Entre com a sua passkey ou peça um lin
 msgstr "Ce lien ne permet plus de créer des clés d’accès. Connectez-vous avec votre clé d’accès ou demandez un lien de connexion par e-mail."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "Cette fonction dépend de l’environnement local de l’application de bureau. Redémarrez l’application si le service local n’est pas disponible."
 
@@ -1650,6 +1682,10 @@ msgstr "Étendue invalide : la limite supérieure doit être plus grande que la
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
 msgstr "Impossible d’accepter l’invitation"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao adicionar a acreditação"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
@@ -1766,6 +1802,18 @@ msgstr "Impossible de charger les pièces jointes locales"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar API keys"
 msgstr "Impossible de charger les clés d’API"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as acreditações"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as aprovações de modelo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as autorizações"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as calibrações que usam o padrão"
@@ -2252,6 +2300,10 @@ msgid "Falha ao enviar a assinatura"
 msgstr "Impossible d’importer la signature"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar a imagem do símbolo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar avatar"
 msgstr "Impossible d’importer l’avatar"
 
@@ -2364,6 +2416,22 @@ msgid "Falha ao remover"
 msgstr "Impossible de retirer"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a acreditação"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a aprovação de modelo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a autorização"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a imagem do símbolo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover avatar"
 msgstr "Impossible de retirer l’avatar"
 
@@ -2400,6 +2468,10 @@ msgid "Falha ao renovar token da Conta Azul"
 msgstr "Impossible de renouveler le jeton de Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reordenar as acreditações"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao reprocessar sync"
 msgstr "Impossible de retraiter la synchronisation"
 
@@ -2426,6 +2498,18 @@ msgstr "Impossible d’effectuer la rotation de la clé d’API"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar"
 msgstr "Impossible d’enregistrer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a acreditação"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a aprovação de modelo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a autorização"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a moeda do laboratório"
@@ -2680,8 +2764,24 @@ msgid "Informe o motivo para descartar esta alteração."
 msgstr "Indiquez le motif pour écarter cette modification."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o nome do organismo"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número"
 msgstr "Indiquez le numéro"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da acreditação"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da aprovação"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da autorização"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
@@ -2772,6 +2872,10 @@ msgid "Mantida a alteração local"
 msgstr "Modification locale conservée"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Marque o que a autorização permite"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Massa"
 msgstr "Masse"
 
@@ -2842,6 +2946,10 @@ msgstr "Un motif est obligatoire pour les modifications de conformité"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Muitas tentativas. Solicite um novo código e tente novamente."
 msgstr "Trop de tentatives. Demandez un nouveau code et réessayez."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
@@ -3056,6 +3164,10 @@ msgid "O escopo da acreditação não foi avaliado para esta calibração."
 msgstr "La portée d’accréditation n’a pas été évaluée pour cet étalonnage."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O fim da validade vem depois do início"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
 msgstr "L’IBS et la CBS entrent dans le bordereau unique du Simples. Le total de la note reste égal au montant facturé. C’est le cas de la plupart des petits laboratoires."
 
@@ -3114,6 +3226,10 @@ msgstr "Le service local de l’application de bureau n’est pas disponible. Re
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O servidor não conseguiu concluir o pedido. Tente de novo em instantes."
 msgstr "Le serveur n’a pas pu traiter la demande. Réessayez dans un instant."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido."
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O status financeiro não pôde ser confirmado recentemente."
@@ -3726,6 +3842,14 @@ msgstr "L’unité est obligatoire"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Unidade local"
 msgstr "Site local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use MM-DD"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use um endereço https://"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use um número inteiro de meses"

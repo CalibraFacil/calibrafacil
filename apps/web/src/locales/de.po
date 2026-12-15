@@ -304,6 +304,11 @@ msgstr "{0, plural, =0 {Keine ausgewählt} one {# ausgewählt} other {# ausgewä
 msgid "{0, plural, =0 {Nenhum serviço ativo} one {{ibsCbsComplete} de # serviço com IBS e CBS completos} other {{ibsCbsComplete} de # serviços com IBS e CBS completos}}"
 msgstr "{0, plural, =0 {Keine aktive Leistung} one {{ibsCbsComplete} von # Leistung mit vollständigen IBS- und CBS-Angaben} other {{ibsCbsComplete} von # Leistungen mit vollständigen IBS- und CBS-Angaben}}"
 
+#. placeholder {0}: accreditation.scopeLineCount
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "{0, plural, =0 {nenhuma linha de escopo} one {# linha de escopo} other {# linhas de escopo}}"
+msgstr ""
+
 #. placeholder {0}: selection.count
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
@@ -1479,6 +1484,10 @@ msgstr "{marginShare} des Umsatzes"
 #: apps/web/src/features/standards/components/columns.tsx
 msgid "{massCount, plural, =0 {0 valores} one {# valor} other {# valores}}"
 msgstr "{massCount, plural, =0 {0 Werte} one {# Wert} other {# Werte}}"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "{maxMonths, plural, =0 {Sem prazo máximo.} one {Vale no máximo # mês.} other {Vale no máximo # meses.}}"
+msgstr ""
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "{memberCount, plural, =0 {0 usuários ativos} one {# usuário ativo} other {# usuários ativos}}"
@@ -2676,6 +2685,10 @@ msgstr "Die Regelkarte wird ohne diese Ablesung neu bewertet: Grenzen, Regeln un
 msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
 msgstr "Der Zertifikatsspeicher dieses Standorts ist leer. Laden Sie das A1-e-CNPJ des Labors unter Einstellungen → ICP-Zertifikate hoch."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A Cgcre usa o selo desenhado pelo app; a imagem não é usada."
+msgstr ""
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar."
 msgstr "Der aktuelle Schlüssel funktioniert sofort nicht mehr, und ein neuer wird erzeugt und nur einmal angezeigt. Aktualisieren Sie das System, das ihn verwendet, bevor Sie schließen."
@@ -2826,6 +2839,10 @@ msgstr "Noch festzulegen"
 msgid "A determinar"
 msgstr "Noch festzulegen"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A ema pede esta data ao lado de cada número."
+msgstr ""
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/peek-model.ts
 msgid "A emissão do certificado falhou"
@@ -2871,6 +2888,10 @@ msgstr "Das Etikett wird noch erstellt. Aktualisieren Sie die Seite gleich, um e
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "A etiqueta está sendo gerada."
 msgstr "Das Etikett wird erstellt."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A etiqueta traz o organismo e o número quando o certificado sai com a acreditação."
+msgstr ""
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "A execução é o início do fluxo desta calibração."
@@ -2931,6 +2952,10 @@ msgstr "Das Bild Ihrer handschriftlichen Unterschrift, gedruckt auf den Kalibrie
 #: apps/web/src/features/settings/registry.ts
 msgid "A imagem da sua assinatura nos certificados"
 msgstr "Das Bild Ihrer Unterschrift auf den Kalibrierscheinen"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A imagem que o organismo forneceu. Sem ela, o certificado traz o nome do organismo e o número em texto."
+msgstr ""
 
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
@@ -3096,6 +3121,10 @@ msgstr "Der SA geht zur Endprüfung über, sobald die Kalibrierung abgeschlossen
 msgid "A OS segue para retirada quando a revisão final for concluída."
 msgstr "Der SA geht zur Abholung über, sobald die Endprüfung abgeschlossen ist."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A página do organismo com o escopo do laboratório, se houver."
+msgstr ""
+
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
 msgstr "Die Seite wird in der gewählten Sprache neu geladen. Kalibrierscheine und E-Mails an Kunden bleiben auf Portugiesisch."
@@ -3143,6 +3172,15 @@ msgstr "Der serielle Anschluss ist nicht zum Schreiben verfügbar."
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
 msgid "A Portaria Inmetro 457/2021 pede a portaria do modelo na OS de instrumento sob controle legal. Placa apagada? Confira pelo fabricante e pelo modelo."
 msgstr "Die Portaria Inmetro 457/2021 verlangt im Serviceauftrag eines Messgeräts unter gesetzlicher Kontrolle den Zulassungsbescheid des Modells. Typenschild unleserlich? Prüfen Sie über Hersteller und Modell."
+
+#. placeholder {0}: accreditationLabel(null) ?? ''
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A principal ({0})"
+msgstr ""
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "A próxima verificação cai na primeira janela que começa depois da última."
+msgstr ""
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
@@ -3920,7 +3958,7 @@ msgstr "Akkreditierung"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Acreditação"
 msgstr "Akkreditierung"
 
@@ -3928,8 +3966,12 @@ msgstr "Akkreditierung"
 msgid "Acreditação {accreditation}"
 msgstr "Akkreditierung {accreditation}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação adicionada"
+msgstr ""
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação ativa"
 msgstr "Akkreditierung aktiv"
 
@@ -3940,10 +3982,6 @@ msgstr "Akkreditierung aktiv. Das Akkreditierungssymbol erscheint auf Kalibriers
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
 msgstr "Akkreditierung aktiv. Kalibrierscheine von Methoden im Akkreditierungsumfang enthalten diesen Block, mit Akkreditierungsstelle und Nummer genau wie eingegeben."
-
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Acreditação desativada"
-msgstr "Akkreditierung deaktiviert"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
@@ -3957,13 +3995,25 @@ msgstr "Akkreditierung des Anbieters"
 msgid "Acreditação do provedor (opcional)"
 msgstr "Akkreditierung des Anbieters (optional)"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "Acreditação e selo"
-msgstr "Akkreditierung und Symbol"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação principal alterada"
+msgstr ""
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Acreditação em vigor"
-msgstr "Akkreditierung gültig"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação removida"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação salva"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditações"
+msgstr ""
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Acreditações e símbolos"
+msgstr ""
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)"
@@ -3987,9 +4037,17 @@ msgstr "Hinzugefügt von"
 msgid "Adicionar"
 msgstr "Hinzufügen"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Adicionar acreditação"
+msgstr ""
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Adicionar ao plano"
 msgstr "Zum Plan hinzufügen"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Adicionar autorização"
+msgstr ""
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Adicionar campo"
@@ -4148,6 +4206,10 @@ msgstr "Administratoren"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Übernehmen Sie eine Methode aus dem Katalog und klären Sie die mit [VERIFICAR] markierten Punkte vor dem Veröffentlichen."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Agência registrada no estado para recolocar dispositivos em serviço. O registro vence a cada ano."
+msgstr ""
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Agenda de hoje"
@@ -4729,6 +4791,14 @@ msgstr "Installationsjahr"
 msgid "Ano-calendário (até o fim do ano seguinte)"
 msgstr "Kalenderjahr (bis Ende des Folgejahres)"
 
+#: apps/web/src/features/assets/forms.ts
+msgid "Anos contados após o ano da verificação"
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Anote o número e o link do certificado. Nenhum registro de aprovação fora do Brasil é lido automaticamente."
+msgstr ""
+
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/onboarding/tour.ts
@@ -5016,12 +5086,22 @@ msgstr "Qualitätsfreigabe"
 msgid "aprovação de modelo"
 msgstr "Bauartzulassung"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Aprovação de modelo"
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Aprovação de modelo registrada"
+msgstr ""
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aprovação do cliente registrada"
 msgstr "Freigabe des Kunden erfasst"
 
 #: apps/web/src/features/assets/catalog-form.ts
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/assets/components/model-approval-property.tsx
 msgid "Aprovação do modelo"
 msgstr "Bauartzulassung"
@@ -5037,6 +5117,10 @@ msgstr "Eine Freigabe im Portal bringt den Serviceauftrag automatisch weiter."
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
 msgstr "Freigabe erfasst. Der Kalibrierschein wird erzeugt und signiert; dieser Hinweis ändert sich, sobald der Server bestätigt."
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Aprovação removida"
+msgstr ""
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Aprovação revertida pelo sistema"
@@ -5395,6 +5479,14 @@ msgstr "Die operativen Zuweisungen in diesem Bereich wurden entfernt."
 msgid "As atribuições por unidade não restringem proprietário nem administrador."
 msgstr "Zuweisungen je Standort schränken weder Eigentümer noch Administratoren ein."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "as autorizações"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "As autorizações do laboratório na metrologia legal, as regras de periodicidade do país e onde consultar aprovações de modelo."
+msgstr ""
+
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 msgid "As calibrações deste instrumento aparecem aqui, com o veredito e o certificado."
 msgstr "Die Kalibrierungen dieses Messgeräts erscheinen hier, mit Bewertung und Kalibrierschein."
@@ -5667,6 +5759,10 @@ msgstr "bis {agreementEnd}"
 msgid "até {defaultValidUntil}"
 msgstr "bis {defaultValidUntil}"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Até {dueText}"
+msgstr ""
+
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "até {high}"
 msgstr "bis {high}"
@@ -5678,6 +5774,10 @@ msgstr "bis {maxText} {unit}"
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "até {untilText}"
 msgstr "bis {untilText}"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Até 30 kg, em venda direta ao público: 2 anos"
+msgstr ""
 
 #: apps/web/src/features/jobs/components/review-render-helpers.tsx
 #: apps/web/src/features/reports/model.ts
@@ -6069,10 +6169,35 @@ msgstr "Authentifizierung"
 msgid "Autenticação do token"
 msgstr "Token-Authentifizierung"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "autorização"
+msgstr ""
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorização de reparo"
 msgstr "Reparaturzulassung"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Autorização removida"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Autorização salva"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Autorizações"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Autorizações de metrologia legal"
+msgstr ""
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Autorizações, periodicidade legal e aprovação de modelo"
+msgstr ""
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Autorizada"
@@ -6313,6 +6438,54 @@ msgstr "Zahlungsausgleiche und Verzüge in Omie aktualisieren die Raten hier."
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "baixas registradas"
 msgstr "erfasste Zahlungen"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças a partir de 3000 kg: 3 anos, até 31 de dezembro"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças com modelo aprovado e até 10 anos: todo ano, de 1º de janeiro a 31 de maio"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças não autoindicadoras, finas ou abaixo de 350 kg: 4 anos, até 31 de dezembro"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 1 ano"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 1 ano, até o fim do ano seguinte"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 1 ano, pedir com 30 dias de antecedência"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 2 anos depois do ano da verificação"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 2 anos, até 31 de dezembro"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 2 anos, pedir com 1 mês de antecedência"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 25 meses (a forma de contar ainda não está clara)"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 3 anos, pedir com 5 dias de antecedência"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Balanças: 4 anos"
+msgstr ""
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -6716,6 +6889,10 @@ msgstr "Cache nicht bereit"
 msgid "Cache offline"
 msgstr "Offline-Cache"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Cada acreditação do laboratório, com o organismo, o número e a vigência. Um organismo que dá um número por grandeza tem uma linha por número. Fora da vigência, os certificados saem sem a acreditação."
+msgstr ""
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Cada calibração passa por preparação, execução, revisão técnica e emissão do certificado assinado."
 msgstr "Jede Kalibrierung durchläuft Vorbereitung, Durchführung, technische Prüfung und die Ausstellung des signierten Kalibrierscheins."
@@ -6735,6 +6912,10 @@ msgstr "Jeder Beleg wird an die Finanzintegration gesendet und als gesendet mark
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Cada emissão gera uma nova versão; a mais recente aparece primeiro."
 msgstr "Jede Ausstellung erzeugt eine neue Version; die neueste steht oben."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Cada estado define: sem data legal nacional"
+msgstr ""
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
@@ -6795,6 +6976,10 @@ msgstr "Bezugsnormal anlegen"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Cadastrar o primeiro cliente"
 msgstr "Ersten Kunden anlegen"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Cadastre a autorização que o laboratório tem em {countryName} para verificar, reparar ou selar instrumentos regulamentados."
+msgstr ""
 
 #: apps/web/src/features/materials/list-page.tsx
 msgid "Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
@@ -7407,6 +7592,7 @@ msgid "Cancelamento, exclusão e inativação remotos."
 msgstr "Stornierung, Löschung und Deaktivierung im Remote-System."
 
 #: apps/web/src/components/list/saved-view-tabs.tsx
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
@@ -7436,7 +7622,9 @@ msgstr "Stornierung, Löschung und Deaktivierung im Remote-System."
 #: apps/web/src/features/settings/environment-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
@@ -7781,9 +7969,18 @@ msgstr "Wird geladen…"
 msgid "Carregando…"
 msgstr "Wird geladen…"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "carta"
+msgstr ""
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "Carta"
 msgstr "Regelkarte"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgctxt "paper size"
+msgid "Carta (Letter)"
+msgstr ""
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Carta de controle"
@@ -9050,7 +9247,11 @@ msgstr "Wie das Teil im Katalog und in den Positionen der Serviceaufträge ersch
 msgid "Como a unidade se identifica perante o município em cada nota."
 msgstr "Wie sich der Standort auf jeder Rechnung gegenüber der Gemeinde ausweist."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
+msgid "Como agência registrada, o laboratório envia o relatório ao órgão de pesos e medidas em até 24 horas depois de recolocar o instrumento em serviço, com a etiqueta de rejeição removida, e entrega uma cópia ao dono."
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como aparece no certificado de acreditação"
 msgstr "Wie auf der Akkreditierungsurkunde angegeben"
 
@@ -9061,6 +9262,10 @@ msgstr "So erscheint sie auf dem Kalibrierschein, auf weißem Papier"
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Como aprovou"
 msgstr "Art der Freigabe"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Como consta no certificado de acreditação emitido pelo organismo."
+msgstr ""
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -9787,6 +9992,14 @@ msgstr "Vor-Ort-Einsatz bestätigen"
 msgid "Confirme a retirada e gere o comprovante de entrega."
 msgstr "Bestätigen Sie die Abholung und erzeugen Sie den Auslieferungsbeleg."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Confirme com a autoridade"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Confirme com a autoridade de metrologia legal: a fonte desta regra não é definitiva."
+msgstr ""
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Confirme como o IBS e a CBS entram na nota"
 msgstr "Bestätigen Sie, wie IBS und CBS in die Rechnung eingehen"
@@ -9877,6 +10090,10 @@ msgstr "Konstante: {value}"
 msgid "Constante: 0"
 msgstr "Konstante: 0"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "consulta"
+msgstr ""
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Consulta"
 msgstr "Abfrage"
@@ -9937,6 +10154,10 @@ msgstr "Bereitstellung prüfen"
 msgid "Consultar agora"
 msgstr "Jetzt abfragen"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Consultar em"
+msgstr ""
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Consultas sob demanda quando não há webhooks ativos."
 msgstr "Abfragen bei Bedarf, wenn keine Webhooks aktiv sind."
@@ -9949,6 +10170,10 @@ msgstr "Konto"
 #: apps/web/src/features/command-palette/commands.ts
 msgid "Conta"
 msgstr "Konto"
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Conta a partir de 1º de janeiro do ano seguinte ao da verificação e vence em 31 de dezembro."
+msgstr ""
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Conta ainda sem laboratório"
@@ -10555,6 +10780,10 @@ msgstr "Korrigieren Sie das Kalibrierdatum."
 msgid "Corrija o identificador antes de continuar."
 msgstr "Korrigieren Sie die Kennung, bevor Sie fortfahren."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Corrija os campos marcados."
+msgstr ""
+
 #: apps/web/src/features/customers/forms.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
@@ -10964,10 +11193,6 @@ msgstr "Ergänzende Daten"
 msgid "Dados da ação corretiva"
 msgstr "Daten der Korrekturmaßnahme"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados da acreditação"
-msgstr "Angaben zur Akkreditierung"
-
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Dados da calibração"
@@ -11127,6 +11352,10 @@ msgstr "Datum"
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Data"
 msgstr "Datum"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Data da acreditação"
+msgstr ""
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Data da calibração"
@@ -11417,6 +11646,10 @@ msgstr "bei der Freigabe festgelegt"
 msgid "Definido no cadastro do instrumento; esta posição não é alterada durante a execução."
 msgstr "In den Stammdaten des Messgeräts festgelegt; diese Position wird während der Durchführung nicht geändert."
 
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” segue a periodicidade de verificação do país."
+msgstr ""
+
 #: apps/web/src/features/services/new-page.tsx
 msgid "definido pelo método"
 msgstr "durch die Methode festgelegt"
@@ -11501,6 +11734,10 @@ msgstr "Differenzen (ohne Nullpunktverschiebung umgerechnet)"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Deltas (incerteza, resolução, correção, tolerância) convertem sem o offset da escala entre °C, °F e K."
 msgstr "Differenzen (Messunsicherheit, Auflösung, Korrektion, Toleranz) werden zwischen °C, °F und K ohne die Nullpunktverschiebung der Skala umgerechnet."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Demais balanças: a cada semestre, de janeiro a março e de julho a setembro"
+msgstr ""
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "dentro da faixa"
@@ -11860,6 +12097,7 @@ msgid "Desfazer"
 msgstr "Rückgängig"
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Desligada"
 msgstr "Aus"
 
@@ -11867,9 +12105,9 @@ msgstr "Aus"
 msgid "Desligada nesta instalação. O catálogo usa a carga inicial que vem com o sistema."
 msgstr "In dieser Installation deaktiviert. Der Katalog verwendet den mit dem System ausgelieferten Erstbestand."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
-msgstr "Ausgeschaltet werden Kalibrierscheine ohne Akkreditierung ausgestellt. Die Angaben unten bleiben gespeichert."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Desligada, os certificados não trazem este número. Os dados ficam guardados."
+msgstr ""
 
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/target-list.tsx
@@ -12221,6 +12459,11 @@ msgstr "Unterschied"
 msgid "Diferente"
 msgstr "Abweichend"
 
+#. placeholder {0}: formatHint.example
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Diferente do formato usual deste organismo (ex.: {0}). Confira: o número sai como você digitar."
+msgstr ""
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Digitalize ou fotografe com boa iluminação."
 msgstr "Scannen oder fotografieren Sie sie bei guter Beleuchtung."
@@ -12404,6 +12647,10 @@ msgstr "Verteilung"
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Distribuição {distribution}"
 msgstr "Verteilung: {distribution}"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Distribuição de petróleo: 2 anos"
+msgstr ""
 
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Distrito"
@@ -12703,6 +12950,10 @@ msgstr "Ungültiger Drift"
 msgid "Drift remoto"
 msgstr "Remote-Drift"
 
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Duas janelas: janeiro a março e julho a setembro"
+msgstr ""
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "e {restNumbers}"
 msgstr "und {restNumbers}"
@@ -12764,7 +13015,9 @@ msgstr "Bearbeitung für einen lokalen Konflikt"
 #: apps/web/src/features/services/detail-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Editar"
@@ -12777,6 +13030,10 @@ msgstr "{profileKey} bearbeiten"
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Editar antes de tentar"
 msgstr "Vor dem Versuch bearbeiten"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Editar autorização"
+msgstr ""
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Editar cliente"
@@ -12866,6 +13123,10 @@ msgstr "Wirksamkeit geprüft; die Maßnahme muss noch abgeschlossen werden."
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "Eficaz"
 msgstr "Wirksam"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Ela deixa de aparecer nos lembretes do laboratório. O histórico guarda o registro."
+msgstr ""
 
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
@@ -13046,6 +13307,7 @@ msgstr "aktuell"
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
+#: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Em dia"
 msgstr "Aktuell"
 
@@ -13171,6 +13433,10 @@ msgstr "Beim Kunden in Verwendung."
 #: apps/web/src/features/review/review-model.ts
 msgid "Em verificação"
 msgstr "In Prüfung"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Em vigência"
+msgstr ""
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Em vigor"
@@ -13394,6 +13660,10 @@ msgstr "v{version} ausstellen"
 msgid "Empresa"
 msgstr "Unternehmen"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Empresa autorizada pelo BEV a verificar balanças e pesos."
+msgstr ""
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
@@ -13540,6 +13810,10 @@ msgstr "Basisadresse der HTTP-Middleware, mit https."
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "endereço com falha de entrega"
 msgstr "Adresse mit Zustellfehler"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Endereço do escopo publicado"
+msgstr ""
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Endereço do laboratório"
@@ -13969,6 +14243,7 @@ msgstr "Wird gesendet…"
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Enviar"
 msgstr "Senden"
 
@@ -14105,6 +14380,10 @@ msgstr "Laden Sie die .p12- oder .pfx-Datei mit ihrem Passwort hoch. Der Schlüs
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Envie o logotipo da organização para personalizar o portal."
 msgstr "Laden Sie das Logo der Organisation hoch, um das Portal anzupassen."
+
+#: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
+msgid "Envie o relatório de recolocação em serviço até {due}"
+msgstr ""
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Envie os e-mails de OS, orçamentos e portal a partir do domínio do laboratório. Você publica alguns registros de DNS e pronto, sem criar conta em outro serviço. Sem configuração, tudo sai do remetente padrão da plataforma."
@@ -14442,6 +14721,10 @@ msgstr "Zu CAPA eskalieren"
 msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Eskalieren Sie zu einer CAPA, wenn die Ursache eine Korrekturmaßnahme erfordert."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Escolha a região"
+msgstr ""
+
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Escolha a regra de retenção do ISS"
 msgstr "Wählen Sie die Regel für den ISS-Einbehalt"
@@ -14453,6 +14736,10 @@ msgstr "Wählen Sie den Status im Simples Nacional"
 #: apps/web/src/features/settings/staged-choice.tsx
 msgid "Escolha ainda não aplicada"
 msgstr "Auswahl noch nicht angewendet"
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Escolha as janelas"
+msgstr ""
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
@@ -14476,7 +14763,7 @@ msgstr "Wählen Sie den Grund für die Stornierung"
 msgid "Escolha o motivo e descreva o que corrigir."
 msgstr "Wählen Sie den Grund und beschreiben Sie, was korrigiert werden muss."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Escolha o organismo"
 msgstr "Wählen Sie die Akkreditierungsstelle"
 
@@ -14600,6 +14887,7 @@ msgstr "Umfang"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Escopo"
 msgstr "Geltungsbereich"
 
@@ -15037,6 +15325,10 @@ msgstr "Dieser Browser bietet in diesem Kontext keine Passkeys an. Verwenden Sie
 msgid "Este número não tem dígito verificador; só o formato é conferido."
 msgstr "Diese Nummer hat keine Prüfziffer; nur das Format wird geprüft."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+msgstr ""
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
 msgstr "Dieser Entwurf kann nicht mehr gesendet werden. Verwerfen Sie ihn und bereiten Sie die NFS-e erneut vor."
@@ -15209,6 +15501,10 @@ msgstr "Etikett erstellt"
 msgid "Etiqueta gerada com sucesso!"
 msgstr "Etikett erfolgreich erstellt!"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Etiquetas de verificação"
+msgstr ""
+
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Evento"
 msgstr "Ereignis"
@@ -15298,6 +15594,11 @@ msgstr "z. B. XPE205"
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Ex.: (11) 99999-9999…"
 msgstr "z. B. (11) 99999-9999…"
+
+#. placeholder {0}: info.numberExample
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Ex.: {0}"
+msgstr ""
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Ex.: {assetTypeName}…"
@@ -15596,9 +15897,9 @@ msgstr "Z. B. Interne Kalibrierschulung"
 msgid "Ex.: XPE205…"
 msgstr "z. B. XPE205…"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01)."
-msgstr "Genau so, wie die Akkreditierungsstelle sie vergeben hat, mit Punkten, Buchstaben und Bindestrichen (z. B. 7486.01)."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços."
+msgstr ""
 
 #: apps/web/src/features/settings/registry.ts
 msgid "exceção"
@@ -15925,6 +16226,10 @@ msgstr "Hersteller und Modell"
 msgid "Fabricante e modelo vieram do catálogo; o texto abaixo continua editável."
 msgstr "Hersteller und Modell stammen aus dem Katalog; der Text unten bleibt bearbeitbar."
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Fabricante, instalador ou reparador aprovado para verificar instrumentos."
+msgstr ""
+
 #: apps/web/src/features/settings/registry.ts
 msgid "fabricantes"
 msgstr "Hersteller"
@@ -16182,6 +16487,10 @@ msgstr "Sitzungen konnten nicht beendet werden"
 msgid "Falha ao enviar a etiqueta para o Browser Print"
 msgstr "Das Etikett konnte nicht an Browser Print gesendet werden"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao enviar a imagem do símbolo"
+msgstr ""
+
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao enviar avatar"
 msgstr "Profilbild konnte nicht hochgeladen werden"
@@ -16265,6 +16574,14 @@ msgstr "SSO-Anbieter konnte nicht registriert werden"
 msgid "Falha ao remover"
 msgstr "Entfernen fehlgeschlagen"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao remover a acreditação"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao remover a imagem do símbolo"
+msgstr ""
+
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao remover avatar"
 msgstr "Profilbild konnte nicht entfernt werden"
@@ -16301,6 +16618,10 @@ msgstr "SSO-Anbieter konnte nicht entfernt werden"
 msgid "Falha ao renovar token da Conta Azul"
 msgstr "Conta-Azul-Token konnte nicht erneuert werden"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao reordenar as acreditações"
+msgstr ""
+
 #: apps/web/src/features/settings/integrations/mutations.ts
 msgid "Falha ao reprocessar sync"
 msgstr "Synchronisierung konnte nicht erneut verarbeitet werden"
@@ -16325,6 +16646,10 @@ msgstr "Abmeldung von allen Geräten fehlgeschlagen"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Falha ao salvar"
 msgstr "Speichern fehlgeschlagen"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao salvar a acreditação"
+msgstr ""
 
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao salvar configuração da Conta Azul"
@@ -16466,19 +16791,6 @@ msgstr "Im Steuerregime ist noch festzulegen, wie IBS und CBS gezahlt werden."
 msgid "Falta o motivo da etapa"
 msgstr "Die Begründung für den Schritt fehlt"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o nome do organismo"
-msgstr "Name der Akkreditierungsstelle fehlt"
-
-#: apps/web/src/features/settings/organization-model.ts
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o número"
-msgstr "Nummer fehlt"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o organismo"
-msgstr "Akkreditierungsstelle fehlt"
-
 #. placeholder {0}: missing.join(', ')
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
@@ -16610,6 +16922,7 @@ msgstr "schließen"
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fechar"
 msgstr "Schließen"
 
@@ -16630,6 +16943,10 @@ msgstr "CAPA schließen"
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Fechar CAPA?"
 msgstr "CAPA schließen?"
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Feita até um ano depois do vencimento, a nova verificação conta a partir do vencimento anterior."
+msgstr ""
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Feita por um gerente técnico, independente de quem implementou."
@@ -16786,8 +17103,12 @@ msgstr "Ende der Durchführung"
 msgid "Fim da janela base"
 msgstr "Ende des Basisfensters"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Fim da validade"
+msgstr ""
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fim da vigência"
 msgstr "Ende der Laufzeit"
 
@@ -16898,6 +17219,10 @@ msgstr "Datenquelle: Cloud"
 msgid "Fonte, cabo, maleta, adaptadores"
 msgstr "Netzteil, Kabel, Koffer, Adapter"
 
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Fonte:"
+msgstr ""
+
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Fontes"
@@ -16910,6 +17235,10 @@ msgstr "Unsicherheitsquellen, die im Ergebnis kombiniert werden (GUM)."
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Fora da tolerância por menos de U (ILAC-G8)."
 msgstr "Um weniger als U außerhalb der Toleranz (ILAC-G8)."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Fora da vigência"
+msgstr ""
 
 #: apps/web/src/features/quality/overview-model.ts
 msgid "fora de controle"
@@ -17362,9 +17691,21 @@ msgstr "Größe (optional)"
 msgid "Grandeza elétrica"
 msgstr "Elektrische Größe"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Grandeza ou escopo"
+msgstr ""
+
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Grandezas elétricas como tensão, corrente e resistência."
 msgstr "Elektrische Größen wie Spannung, Stromstärke und Widerstand."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Grãos, armazém licenciado: 1 ano"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Grãos, outros estabelecimentos: 2 anos"
+msgstr ""
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Graus"
@@ -17586,6 +17927,10 @@ msgstr "heute"
 msgid "Hoje"
 msgstr "Heute"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Hologramas"
+msgstr ""
+
 #: apps/web/src/features/settings/registry.ts
 msgid "homologação"
 msgstr "Testumgebung"
@@ -17607,6 +17952,10 @@ msgstr "Stunden"
 msgid "Hostname"
 msgstr "Hostname"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "https://…"
+msgstr ""
+
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "https://erp.exemplo.com/api/calibrafacil"
 msgstr "https://erp.exemplo.com/api/calibrafacil"
@@ -17618,6 +17967,10 @@ msgstr "https://idp.empresa.com/realms/lab"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "https://lab.com.br"
 msgstr "https://labor.de"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "https://www.organismo.org/escopo"
+msgstr ""
 
 #: apps/web/src/features/spc/types.ts
 msgid "I-MR (individuais)"
@@ -17834,6 +18187,14 @@ msgstr "Unterschriftsbild"
 msgid "Imagem da assinatura"
 msgstr "Unterschriftsbild"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Imagem enviada"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Imagem removida"
+msgstr ""
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Impacto"
 msgstr "Auswirkung"
@@ -18028,6 +18389,10 @@ msgstr "In den Kalibrierschein aufnehmen"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Incluir no certificado (desmarque colunas de cálculo interno)"
 msgstr "In den Kalibrierschein aufnehmen (Spalten für interne Berechnungen abwählen)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Incompleta"
+msgstr ""
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Incompletas"
@@ -18227,6 +18592,10 @@ msgstr "Geben Sie die Begründung für die Ausstellung ohne elektronische Signat
 msgid "Informe a nova data da visita"
 msgstr "Geben Sie das neue Datum des Vor-Ort-Einsatzes ein"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Informe a periodicidade em cada instrumento, com a referência do regulamento."
+msgstr ""
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Informe a senha do certificado"
 msgstr "Geben Sie das Zertifikatspasswort ein"
@@ -18234,6 +18603,10 @@ msgstr "Geben Sie das Zertifikatspasswort ein"
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe a transportadora"
 msgstr "Geben Sie den Spediteur ein"
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Informe a última verificação para calcular a próxima."
+msgstr ""
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Informe ao menos um limite. Para voltar ao padrão da unidade, remova a exceção."
@@ -18300,6 +18673,10 @@ msgstr "Geben Sie den Grund für die als nicht durchgeführt markierten Blöcke 
 msgid "Informe o nome do grupo."
 msgstr "Geben Sie den Namen der Gruppe ein."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Informe o nome do organismo"
+msgstr ""
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Informe o nome e o endereço (IP) da impressora."
 msgstr "Geben Sie den Namen und die Adresse (IP) des Druckers ein."
@@ -18308,6 +18685,10 @@ msgstr "Geben Sie den Namen und die Adresse (IP) des Druckers ein."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome ou razão social do cliente."
 msgstr "Geben Sie den Namen oder Firmennamen des Kunden ein."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Informe o número da acreditação"
+msgstr ""
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Informe o organismo e o número de acreditação para concluir a ativação."
@@ -18448,8 +18829,12 @@ msgstr "Beginn der Bewertung aktualisiert"
 msgid "Início da execução"
 msgstr "Beginn der Durchführung"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Início da validade"
+msgstr ""
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Início da vigência"
 msgstr "Beginn der Laufzeit"
 
@@ -18485,6 +18870,10 @@ msgstr "Inscrição municipal"
 #: apps/web/src/features/methods/runtime/measurement-number-cell.tsx
 msgid "Inserir valor certificado"
 msgstr "Kalibrierten Wert einfügen"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Inspetor reconhecido para a reinspeção depois de reparo ou de selo rompido."
+msgstr ""
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/record-model.ts
@@ -18732,6 +19121,10 @@ msgstr "Intern"
 msgid "Interno"
 msgstr "Intern"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "intervalo"
+msgstr ""
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Investigação"
 msgstr "Untersuchung"
@@ -18875,6 +19268,14 @@ msgstr "bereits benachrichtigt"
 msgid "janela"
 msgstr "fenster"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Janela aberta"
+msgstr ""
+
+#: apps/web/src/features/assets/forms.ts
+msgid "Janela anual de verificação"
+msgstr ""
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Janela base"
 msgstr "Basisfenster"
@@ -18886,6 +19287,14 @@ msgstr "Basisfenster (optional)"
 #: apps/web/src/features/spc/forms.ts
 msgid "Janela base: {detail}"
 msgstr "Basisfenster: {detail}"
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Janela de {opens} a {closes}"
+msgstr ""
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Janelas de verificação"
+msgstr ""
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Janelas preferidas:"
@@ -18999,6 +19408,10 @@ msgstr "Rechte Seite"
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Lateral Esquerdo"
 msgstr "Linke Seite"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Laticínios: 2 anos"
+msgstr ""
 
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgctxt "control chart centre line"
@@ -19386,6 +19799,10 @@ msgstr "Zugangslink angefordert"
 msgid "Link de convite"
 msgstr "Einladungslink"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Link do certificado"
+msgstr ""
+
 #: apps/web/src/features/quality/nc-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "link do e-mail"
@@ -19741,6 +20158,10 @@ msgstr "Alle als gelesen markieren"
 #: apps/web/src/features/settings/registry.ts
 msgid "marcas"
 msgstr "Marken"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Marcas de reparo"
+msgstr ""
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -20105,7 +20526,9 @@ msgstr "Methoden zur Freigabe"
 msgid "Metrologia"
 msgstr "Metrologie"
 
+#: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/forms.ts
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Metrologia legal"
 msgstr "Gesetzliches Messwesen"
 
@@ -20129,6 +20552,10 @@ msgstr "Meine Arbeit - was im Labor auf Sie wartet"
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "Mín…"
 msgstr "Min…"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Mineração: 2 anos"
+msgstr ""
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Minhas"
@@ -20924,6 +21351,7 @@ msgid "Não conformidades, ações corretivas, ensaios de proficiência e cartas
 msgstr "Nichtkonformitäten, Korrekturmaßnahmen, Eignungsprüfungen und Regelkarten."
 
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/assets/components/model-approval-property.tsx
 msgid "Não consta"
 msgstr "Nicht angegeben"
@@ -20976,6 +21404,10 @@ msgstr "Nicht wirksam"
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Não elegível para cobrança"
 msgstr "Nicht abrechenbar"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Não encontramos a regra deste organismo para etiquetas. Confirme com ele antes de ligar."
+msgstr ""
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Não encontramos sessões abertas para esta conta."
@@ -21455,6 +21887,18 @@ msgstr "{code} konnte nicht erneut eingereicht werden"
 msgid "Não foi possível reenviar {id}"
 msgstr "{id} konnte nicht erneut eingereicht werden"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Não foi possível registrar a aprovação"
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Não foi possível remover a aprovação"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Não foi possível remover a autorização"
+msgstr ""
+
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/passkeys/queries.ts
 msgid "Não foi possível remover a passkey."
@@ -21464,6 +21908,10 @@ msgstr "Der Passkey konnte nicht entfernt werden."
 #: apps/web/src/features/passkeys/queries.ts
 msgid "Não foi possível renomear a passkey."
 msgstr "Der Passkey konnte nicht umbenannt werden."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Não foi possível salvar a autorização"
+msgstr ""
 
 #: apps/web/src/components/list/use-saved-views.ts
 msgid "Não foi possível salvar a visão"
@@ -21874,6 +22322,10 @@ msgstr "Keine Kriterien festgelegt"
 msgid "Nenhum critério definido."
 msgstr "Keine Kriterien definiert."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Nenhum desses registros pode ser lido automaticamente: anote no instrumento o número e o link do certificado."
+msgstr ""
+
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
 msgid "Nenhum diagnóstico retornado."
 msgstr "Keine Diagnosen zurückgegeben."
@@ -22271,6 +22723,10 @@ msgstr "Keine Korrekturmaßnahme entspricht der Suche und den angewendeten Filte
 msgid "Nenhuma ação encontrada."
 msgstr "Keine Aktionen gefunden."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Nenhuma acreditação cadastrada"
+msgstr ""
+
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Nenhuma aguarda triagem"
 msgstr "Keine wartet auf Sichtung"
@@ -22290,6 +22746,10 @@ msgstr "Keine API-Schlüssel"
 #: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Nenhuma atrasada"
 msgstr "Keine überfällig"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Nenhuma autorização"
+msgstr ""
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Nenhuma avaliação pendente"
@@ -22901,10 +23361,6 @@ msgstr "im Labor · {number}"
 msgid "No local do cliente"
 msgstr "Beim Kunden vor Ort"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "No máximo {ACCREDITATION_NUMBER_MAX_LENGTH} caracteres."
-msgstr "Höchstens {ACCREDITATION_NUMBER_MAX_LENGTH} Zeichen."
-
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
 msgstr "In Omie: developer.omie.com.br → Meine Apps → die App Ihres Unternehmens. Calibra Fácil prüft die Zugangsdaten vor dem Speichern."
@@ -23013,7 +23469,7 @@ msgstr "Name des Materials *"
 msgid "Nome do método"
 msgstr "Name der Methode"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Nome do organismo"
 msgstr "Name der Akkreditierungsstelle"
 
@@ -23221,6 +23677,14 @@ msgstr "Über eigene Aktionen benachrichtigen"
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Nova ação corretiva (CAPA)"
 msgstr "Neue Korrekturmaßnahme (CAPA)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Nova acreditação"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Nova autorização"
+msgstr ""
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/peek-model.ts
@@ -23496,9 +23960,11 @@ msgstr "Nummeriert und signiert: Serie {series}, Nummer {dpsNumber}"
 msgid "número"
 msgstr "nummer"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Número"
 msgstr "Nummer"
@@ -23523,7 +23989,7 @@ msgstr "Sozialversicherungsnummer"
 msgid "Número da unidade legal"
 msgstr "Nummer der rechtlichen Einheit"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Número de acreditação"
 msgstr "Akkreditierungsnummer"
 
@@ -23674,6 +24140,10 @@ msgstr "Persönliche Identifikationsnummer"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número pessoal do serviço público"
 msgstr "Persönliche Nummer für öffentliche Dienste"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Números ou séries em uso, um por linha."
+msgstr ""
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
@@ -24081,6 +24551,10 @@ msgstr "an der Sprache der Kalibrierscheine"
 msgid "O idioma em que os certificados saem"
 msgstr "Die Sprache, in der Kalibrierscheine ausgestellt werden"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O início da vigência não pode ser posterior ao fim"
+msgstr ""
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
 msgstr "das Messgerät"
@@ -24088,6 +24562,10 @@ msgstr "das Messgerät"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O instrumento desta calibração não foi encontrado na nuvem."
 msgstr "Das Messgerät dieser Kalibrierung wurde in der Cloud nicht gefunden."
+
+#: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
+msgid "O instrumento foi reparado em {since} sob a autorização de reparador. Ele só continua em uso se a nova verificação for pedida já e a autoridade for informada do reparo."
+msgstr ""
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "O instrumento não será convertido em calibração."
@@ -24100,6 +24578,10 @@ msgstr "Für das Messgerät fehlen die für diese Kalibrierung erforderlichen Sp
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "O instrumento não tem todas as especificações"
 msgstr "Dem Messgerät fehlen Spezifikationen"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "O instrumento recebe a regra como sugestão, com a fonte; a data só muda quando alguém a aplica. Regras marcadas pedem confirmação com a autoridade."
+msgstr ""
 
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "O instrumento veio até o laboratório."
@@ -24202,6 +24684,14 @@ msgstr "Die Methode wird wieder bearbeitbar und muss erneut die technische Prüf
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "Das Minimum darf nicht größer als das Maximum sein."
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "O modelo não tem aprovação registrada ou o instrumento tem mais de 10 anos."
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "O modelo tem aprovação e o instrumento tem até 10 anos."
+msgstr ""
+
 #: apps/web/src/features/finance/layout.tsx
 msgid "O módulo Financeiro é restrito a owners e admins. Técnicos recebem apenas contexto financeiro nas telas operacionais."
 msgstr "Das Modul Finanzen ist Eigentümern und Administratoren vorbehalten. Techniker sehen Finanzinformationen nur im Kontext der operativen Ansichten."
@@ -24246,6 +24736,10 @@ msgstr "Der Name und die Hauptkennung in {countryName}. Die weiteren Nummern fin
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
 msgstr "Name und Slug wurden gespeichert, die Labordaten aber nicht: {message}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr ""
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "O número desta declaração pertence a outra nota"
@@ -24254,6 +24748,14 @@ msgstr "Die Nummer dieser Erklärung gehört zu einer anderen Rechnung"
 #: apps/web/src/features/nfse/forms.ts
 msgid "O número pertence a outra nota"
 msgstr "Die Nummer gehört zu einer anderen Rechnung"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O número que o certificado imprime quando o resultado cai nesta linha."
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "O número, quem emitiu, até quando vale e o que o laboratório pode fazer: verificar, reparar ou selar."
+msgstr ""
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O orçamento desta OS já foi decidido pelo cliente."
@@ -24279,9 +24781,9 @@ msgstr "Das Angebot wurde freigegeben; die Leistung kann beginnen."
 msgid "O orçamento v{quoteVersion} foi enviado; a OS segue quando o cliente aprovar ou recusar."
 msgstr "Angebot v{quoteVersion} wurde gesendet; der SA geht weiter, sobald der Kunde es freigibt oder ablehnt."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação."
-msgstr "Die Akkreditierungsstelle, die das Labor akkreditiert hat, die Nummer und die Gültigkeit. Außerhalb der Gültigkeit werden Kalibrierscheine ohne Akkreditierung ausgestellt."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O organismo autorizou o selo combinado"
+msgstr ""
 
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
@@ -24409,6 +24911,10 @@ msgstr "Der Identitätsanbieter hat den Zugang verweigert"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "O quê"
 msgstr "Was"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "O que a autorização permite"
+msgstr ""
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O que acontece na emissão quando a unidade não tem certificado ativo."
@@ -24570,6 +25076,10 @@ msgstr "Der lokale Datensatz bleibt auf diesem Computer, aber diese Änderung wi
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 msgstr "Der lokale Datensatz bleibt auf diesem Computer, aber diese Änderung wird aus der Warteschlange entfernt und nicht an die Cloud gesendet. Das Verwerfen wird auf diesem Computer protokolliert."
 
+#: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
+msgid "O relatório de recolocação em serviço venceu em {due}"
+msgstr ""
+
 #: apps/web/src/features/settings/registry.ts
 msgid "O remetente dos emails aos clientes"
 msgstr "Der Absender der E-Mails an Kunden"
@@ -24586,9 +25096,9 @@ msgstr "Die prüfende Person hat mit Begründung zurückgewiesen. Der Techniker 
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "Das Tempo erscheint hier, sobald Kalibrierungen in der technischen Prüfung freigegeben oder zurückgewiesen werden."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "O selo da Cgcre (RBC) é o único símbolo implementado."
-msgstr "Das Symbol der Cgcre (RBC) ist das einzige implementierte Akkreditierungssymbol."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O selo ILAC MRA dá lugar ao selo Global ACI a partir de {GLOBAL_ACI_MARK_TARGET_DATE}, conforme o organismo avisar. Envie o arquivo que ele forneceu."
+msgstr ""
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "O separador decimal segue o idioma"
@@ -24653,6 +25163,10 @@ msgstr "SSO legt keine Konten an. Bitten Sie die Laboradministration um eine Ein
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O status informado por esta alteração não é o que a calibração assume na nuvem."
 msgstr "Der von dieser Änderung gemeldete Status entspricht nicht dem Status der Kalibrierung in der Cloud."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O tamanho da folha dos certificados, orçamentos e ordens de serviço. {defaultHint}: {defaultPaper}."
+msgstr ""
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "O tamanho não é de CNPJ nem de CPF."
@@ -24791,6 +25305,7 @@ msgstr "Für den Kunden sichtbare Bemerkung"
 #: apps/web/src/features/requests/components/request-peek.tsx
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Observações"
 msgstr "Bemerkungen"
@@ -24884,6 +25399,10 @@ msgstr "Wird für neue Kalibrierungen angeboten. Änderungen nur über eine neue
 msgid "Oficial"
 msgstr "Offiziell"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Oficina autorizada pela rede Inmetro/Ipem a reparar e selar instrumentos regulamentados."
+msgstr ""
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
 msgstr "Vom RBMLQ-I zugelassene Werkstatt (Port. Inmetro 65/2015) für das gesetzliche Messwesen. Getrennt von der RBC-Akkreditierung; erscheint auf den Reparaturdokumenten."
@@ -24923,6 +25442,10 @@ msgstr "Omie nicht verbunden"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Onde cada ordem concluída está entre o faturamento e o recebimento."
 msgstr "Wo jeder abgeschlossene Auftrag zwischen Abrechnung und Zahlungseingang steht."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Onde consultar aprovações de modelo"
+msgstr ""
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Onde e como o serviço começa."
@@ -25267,9 +25790,29 @@ msgstr "Serviceaufträge, Kalibrierscheine und Durchführungen dieses Kunden."
 msgid "organismo acreditador"
 msgstr "Akkreditierungsstelle"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Organismo aprovado pelo préfet do departamento para a verificação periódica."
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Organismo de acreditação"
 msgstr "Akkreditierungsstelle"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Organismo de inspeção aprovado para a verificação periódica de balanças."
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Organismo designado pela comunidade autônoma para verificar instrumentos."
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Organismo na lista da Unioncamere para a verificação periódica."
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Organismo qualificado por tipo de instrumento para a verificação metrológica."
+msgstr ""
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/organization-page.tsx
@@ -25409,6 +25952,10 @@ msgstr "Die Kalibrierscheine dieses Kunden werden in dieser Sprache ausgestellt.
 msgid "Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois."
 msgstr "Ab jetzt ausgestellte Kalibrierscheine und das Portal zeigen das Logo nicht mehr. Bereits ausgestellte Kalibrierscheine ändern sich nicht. Sie können später ein anderes Logo hochladen."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Os certificados emitidos daqui em diante deixam de trazer este número. Certificados já emitidos não mudam. As linhas de escopo ligadas a ela passam para a acreditação principal."
+msgstr ""
+
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Os certificados emitidos pelo laboratório, com as retificações."
 msgstr "Die vom Labor ausgestellten Kalibrierscheine mit ihren Berichtigungen."
@@ -25421,9 +25968,9 @@ msgstr "Kalibrierscheine, die Sie ab jetzt freigeben, werden ohne das Bild Ihrer
 msgid "Os certificados saem assinados com o padrão"
 msgstr "Kalibrierscheine werden mit dem Standardzertifikat signiert"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Os certificados saem com a acreditação durante a vigência."
-msgstr "Während der Gültigkeit werden Kalibrierscheine mit Akkreditierung ausgestellt."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Os certificados saem com esta acreditação durante a vigência."
+msgstr ""
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Os clientes afetados são notificados pelo recall do padrão, na página do padrão."
@@ -25638,6 +26185,18 @@ msgstr "Die dieser Kompetenz zugewiesenen Schulungen erscheinen hier."
 msgid "ou"
 msgstr "oder"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Outra aprovação"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Outra autorização"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Outra autorização de metrologia legal."
+msgstr ""
+
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Outra conta Conta Azul"
 msgstr "Anderes Conta-Azul-Konto"
@@ -25653,6 +26212,10 @@ msgstr "Eine andere aktive Integration übermittelt bereits die Forderungen dies
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Outras decisões"
 msgstr "Weitere Entscheidungen"
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Outras regras do país"
+msgstr ""
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Outras sessões encerradas"
@@ -25677,7 +26240,7 @@ msgstr "Anderer Ort"
 msgid "Outro motivo"
 msgstr "Anderer Grund"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Outro organismo"
 msgstr "Andere Akkreditierungsstelle"
 
@@ -25692,6 +26255,10 @@ msgstr "Anderes Land (allgemeines Profil)"
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Outro: preencher fabricante e modelo à mão"
 msgstr "Andere: Hersteller und Modell manuell eingeben"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Outros setores: frequência só recomendada, sem data legal"
+msgstr ""
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -25831,6 +26398,10 @@ msgstr "Standard des Labors"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Padrão do modelo: <0>{templateAssetType}</0>. Ajuste se este método se aplica a outro tipo."
 msgstr "Standard der Vorlage: <0>{templateAssetType}</0>. Ändern Sie ihn, wenn diese Methode für einen anderen Typ gilt."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão do país ({defaultPaper})"
+msgstr ""
 
 #: apps/web/src/features/jobs/standard-warnings.ts
 msgid "padrão excluído"
@@ -26133,6 +26704,7 @@ msgstr "Rolle"
 
 #: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/settings/organization/region-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgctxt "paper size"
 msgid "Papel"
 msgstr "Papierformat"
@@ -26412,9 +26984,17 @@ msgstr "PDFs/XML"
 msgid "Peça"
 msgstr "Teil"
 
+#: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
+msgid "Peça a nova verificação agora"
+msgstr ""
+
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
 msgstr "Beantragen Sie die Qualifizierung eines Technikers für einen Geltungsbereich der Kalibrierung: Schulung und Bewertung werden hier protokolliert."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Peça a renovação {renewLead} dias antes do fim."
+msgstr ""
 
 #: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "Peça a um administrador do laboratório para ativar ou desativar um módulo."
@@ -26427,6 +27007,10 @@ msgstr "Bitten Sie einen Eigentümer oder Administrator, Personen einzuladen ode
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Peça ao responsável pelo provisionamento para concluir a criação da organização e enviar o link de setup."
 msgstr "Bitten Sie die für die Bereitstellung zuständige Person, die Organisation fertig anzulegen und den Einrichtungslink zu senden."
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Peça até {requestText}"
+msgstr ""
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Peça utilizada"
@@ -26469,6 +27053,10 @@ msgstr "Kalibrieranfragen der Kunden über Portal, Telefon oder E-Mail, zum Sich
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Pedidos de calibração enviados pelo cliente, com a situação da análise."
 msgstr "Vom Kunden gesendete Kalibrieranfragen mit dem Stand ihrer Prüfung."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pedir a verificação agora"
+msgstr ""
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "pediu nova emissão"
@@ -26584,9 +27172,25 @@ msgstr "Gutachten, Berichte, technische Prüfungen und technische Analysen. NBS 
 msgid "Perícias, laudos, exames técnicos e análises técnicas. O NBS 1.1404.43.00 (análise e exames técnicos de sistemas elétricos e mecânicos) está na tabela de correlação do sistema nacional."
 msgstr "Gutachten, Berichte, technische Prüfungen und technische Analysen. Der NBS 1.1404.43.00 (technische Analysen und Prüfungen elektrischer und mechanischer Systeme) steht in der Korrelationstabelle des nationalen Systems."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "periodicidade"
+msgstr ""
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Periodicidade (anos)"
+msgstr ""
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Periodicidade (meses)"
 msgstr "Eichfrist (Monate)"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Periodicidade legal"
+msgstr ""
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Periodicidade legal em {countryName}"
+msgstr ""
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Período"
@@ -26620,9 +27224,17 @@ msgstr "Feste Frist (Monate)"
 msgid "Período notificado"
 msgstr "Benachrichtigter Zeitraum"
 
+#: apps/web/src/features/assets/forms.ts
+msgid "Período que termina em 31 de dezembro"
+msgstr ""
+
 #: apps/web/src/features/reports/model.ts
 msgid "Período selecionado"
 msgstr "Ausgewählter Zeitraum"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "permissionária"
+msgstr ""
 
 #: apps/web/src/features/settings/registry.ts
 msgid "permissões"
@@ -26632,6 +27244,10 @@ msgstr "Berechtigungen"
 msgid "Permitir override"
 msgstr "Überschreiben zulassen"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesca: 1 ano"
+msgstr ""
+
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Peso"
 msgstr "Gewichtsstück"
@@ -26640,9 +27256,25 @@ msgstr "Gewichtsstück"
 msgid "Peso individual"
 msgstr "Einzelnes Gewichtsstück"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesos E1, E2 e F1: 4 anos depois do ano da verificação"
+msgstr ""
+
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração."
 msgstr "Normalgewichtsstücke je Klasse (M1, F1, M2…), mit denen während der Kalibrierung die Referenzmasse zusammengestellt wird."
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesos: 2 anos depois do ano da verificação"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesos: 4 anos, até 31 de dezembro"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesos: 4 anos, pedir com 5 dias de antecedência"
+msgstr ""
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
@@ -27096,6 +27728,10 @@ msgstr "Position des Anzeigegeräts der Waage"
 msgid "Posição financeira"
 msgstr "Finanzlage"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Prática comum nos estados: 1 ano"
+msgstr ""
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "prazo"
 msgstr "Frist"
@@ -27394,6 +28030,10 @@ msgstr "Luftdruck: {reading} hPa (Grenzwert: {low}–{high} hPa)"
 msgid "Prestador"
 msgstr "Leistungserbringer"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Prestador registrado na Measurement Canada para examinar dispositivos de pesagem."
+msgstr ""
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
 msgid "Preventiva"
@@ -27456,6 +28096,7 @@ msgstr "Zum ersten Mal hier? Die Administration Ihres Labors sendet Ihnen die Ei
 msgid "Primeiros passos"
 msgstr "Erste Schritte"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Principal"
 msgstr "Primär"
@@ -27753,6 +28394,18 @@ msgstr "Nächste Woche"
 msgid "Próxima verificação legal"
 msgstr "Nächste Eichung"
 
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Próxima verificação legal até {dueText}; peça até {requestText}."
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Próxima verificação legal até {dueText}."
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Próxima verificação legal na janela de {opens} a {closes}."
+msgstr ""
+
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
 msgstr "Weiter"
@@ -27910,6 +28563,10 @@ msgstr "Veröffentlichen Sie sie bei dem Dienst, über den Sie das DNS des Labor
 #: apps/web/src/app/shell/app-shell.tsx
 msgid "Pular para o conteúdo"
 msgstr "Zum Inhalt springen"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Punções"
+msgstr ""
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
@@ -28093,6 +28750,10 @@ msgstr "Wenn das Labor mit der Bearbeitung einer Anfrage beginnt"
 msgid "Quando o laboratório confirma uma visita de calibração in loco"
 msgstr "Wenn das Labor einen Vor-Ort-Einsatz zur Kalibrierung bestätigt"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Quando o organismo dá um número por grandeza, diga qual: Massa, Temperatura…"
+msgstr ""
+
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Quando pronta"
 msgstr "Wenn bereit"
@@ -28266,6 +28927,11 @@ msgstr "Die Entscheidung trifft die Steuerberatung des Labors. Keine Option ist 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Quem é o proprietário e que tipo de instrumento está sendo cadastrado."
 msgstr "Wer der Eigentümer ist und welche Art von Messgerät angelegt wird."
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Quem emitiu"
+msgstr ""
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Quem executa esta calibração. A troca fica registrada no histórico."
@@ -28799,6 +29465,10 @@ msgstr "Standardreferenzen"
 msgid "Refine a busca para ver os outros."
 msgstr "Verfeinern Sie die Suche, um die anderen zu sehen."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Região"
+msgstr ""
+
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "Regime"
 msgstr "Einordnung"
@@ -28898,6 +29568,10 @@ msgstr "Erfasst von"
 msgid "Registrando..."
 msgstr "Wird erfasst…"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Registrar"
+msgstr ""
+
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Registrar ({modKey}+Enter)"
 msgstr "Erfassen ({modKey}+Enter)"
@@ -28914,9 +29588,14 @@ msgstr "Auslieferung erfassen"
 msgid "Registrar a revisão técnica de {methodName}?"
 msgstr "Technische Prüfung von {methodName} protokollieren?"
 
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Registrar aprovação"
 msgstr "Freigabe erfassen"
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Registrar aprovação de modelo"
+msgstr ""
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
@@ -29011,6 +29690,10 @@ msgstr "Umgebung erfassen"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar os resultados do ensaio?"
 msgstr "Ergebnisse der Eignungsprüfung protokollieren?"
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Registrar outra"
+msgstr ""
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar resultados"
@@ -29225,6 +29908,10 @@ msgstr "Regel"
 msgid "Regra atualizada"
 msgstr "Regel aktualisiert"
 
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Regra de {countryName} em uso"
+msgstr ""
+
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Regra de decisão"
 msgstr "Entscheidungsregel"
@@ -29249,6 +29936,10 @@ msgstr "Standardregel für den automatischen Versand"
 msgid "Regra padrão definida"
 msgstr "Standardregel festgelegt"
 
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Regra sugerida para {countryName}"
+msgstr ""
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Regras de controle"
 msgstr "Regelkartenregeln"
@@ -29256,6 +29947,10 @@ msgstr "Regelkartenregeln"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Regras de envio automático"
 msgstr "Regeln für den automatischen Versand"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Regras de periodicidade"
+msgstr ""
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Regulamento (catálogo)"
@@ -29370,7 +30065,9 @@ msgstr "entfernen"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
@@ -29382,7 +30079,9 @@ msgstr "Entfernen"
 msgid "Remover “{removingScope}” do plano?"
 msgstr "„{removingScope}“ aus dem Plan entfernen?"
 
+#. placeholder {0}: approval.number
 #. placeholder {0}: item.tag
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Remover {0}"
 msgstr "{0} entfernen"
@@ -29396,6 +30095,7 @@ msgid "Remover {domainName}?"
 msgstr "{domainName} entfernen?"
 
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Remover {name}"
 msgstr "{name} entfernen"
@@ -29434,6 +30134,10 @@ msgstr "{standardName} entfernen?"
 msgid "Remover {userName}"
 msgstr "{userName} entfernen"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Remover a autorização?"
+msgstr ""
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Remover a exceção de {deleteTargetName}?"
 msgstr "Ausnahme für {deleteTargetName} entfernen?"
@@ -29461,6 +30165,10 @@ msgstr "Zeile für {deleteQuantity} entfernen?"
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 msgid "Remover a passkey {displayName}"
 msgstr "Passkey {displayName} entfernen"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Remover acreditação"
+msgstr ""
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover aplicativo"
@@ -29509,6 +30217,10 @@ msgstr "Domain entfernen"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Remover entrada"
 msgstr "Eingabe entfernen"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Remover esta acreditação?"
+msgstr ""
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Remover esta nota de teste?"
@@ -29712,6 +30424,10 @@ msgstr "Wird erneuert…"
 msgid "Renovar"
 msgstr "Verlängern"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Renovar até {renewBy}"
+msgstr ""
+
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 #: apps/web/src/features/standards/edit-page.tsx
@@ -29731,6 +30447,18 @@ msgstr "Token erneuern"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Reparado"
 msgstr "Repariert"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Reparador autorizado a manter o instrumento em uso depois do reparo, desde que a verificação seja pedida logo."
+msgstr ""
+
+#: apps/web/src/features/settings/registry.ts
+msgid "reparar"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Reparar"
+msgstr ""
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Reparo"
@@ -30545,6 +31273,7 @@ msgstr "Wird gespeichert…"
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
+#: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Salvar"
 msgstr "Speichern"
@@ -30556,6 +31285,10 @@ msgstr "Speichern ({modKey}+Enter)"
 #: apps/web/src/features/dashboard/country-confirmation.tsx
 msgid "Salvar {chosenName}"
 msgstr "{chosenName} speichern"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Salvar acreditação"
+msgstr ""
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
@@ -30672,6 +31405,10 @@ msgstr "Standort speichern"
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Salvar visão"
 msgstr "Ansicht speichern"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Salve a acreditação para enviar as imagens dos símbolos."
+msgstr ""
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Salve como PNG para preservar a transparência."
@@ -30826,6 +31563,14 @@ msgstr "Zweiter Abschnitt der Fahrzeugwaagen-Plattform"
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Segurança"
 msgstr "Sicherheit"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "selar"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Selar"
+msgstr ""
 
 #: apps/web/src/features/settings/finance-scope-target-select.tsx
 msgid "Selecionar"
@@ -31077,21 +31822,33 @@ msgstr "Symbol"
 msgid "Selo"
 msgstr "Symbol"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Selo ativo"
-msgstr "Akkreditierungssymbol aktiv"
-
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Selo desativado"
-msgstr "Akkreditierungssymbol deaktiviert"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Selo combinado de reconhecimento mútuo"
+msgstr ""
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"
 msgstr "Symbol: {body}"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "selos"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Selos"
+msgstr ""
+
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Sem a acreditação"
 msgstr "Ohne Akkreditierung"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Sem a idade do instrumento comprovada, vale a regra semestral."
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Sem a última verificação"
+msgstr ""
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/settings/organization-model.ts
@@ -31121,6 +31878,10 @@ msgstr "Ohne Akkreditierung"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Sem acreditação ativa em Configurações → Geral, todo certificado sai sem o símbolo e sem menção à acreditação."
 msgstr "Ohne aktive Akkreditierung unter Einstellungen → Allgemein wird jeder Kalibrierschein ohne Symbol und ohne Hinweis auf die Akkreditierung ausgestellt."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Sem acreditação, os certificados saem sem símbolo de acreditação."
+msgstr ""
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem alertas"
@@ -31222,6 +31983,10 @@ msgstr "Kein Datum"
 msgid "Sem data de expiração"
 msgstr "Kein Ablaufdatum"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Sem data de fim"
+msgstr ""
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "sem data de validade"
 msgstr "ohne Gültigkeitsdatum"
@@ -31229,6 +31994,14 @@ msgstr "ohne Gültigkeitsdatum"
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "Sem data definida para a próxima calibração."
 msgstr "Kein Datum für die nächste Kalibrierung festgelegt."
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Sem data legal"
+msgstr ""
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Sem data legal: nenhum vencimento é calculado para este instrumento."
+msgstr ""
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Sem decisões"
@@ -31280,6 +32053,10 @@ msgstr "Ohne ERP"
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem erros"
 msgstr "keine Fehler"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Sem essa autorização por escrito, o selo combinado não sai nos certificados. Nunca sai nas etiquetas."
+msgstr ""
 
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
@@ -31456,6 +32233,10 @@ msgstr "Keine operative Rolle"
 msgid "Sem parcelas."
 msgstr "Keine Raten."
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Sem periodicidade legal: nenhuma data é calculada"
+msgstr ""
+
 #: apps/web/src/features/assets/forms.ts
 msgid "Sem periodicidade nacional fixa"
 msgstr "Keine feste nationale Eichfrist"
@@ -31529,6 +32310,10 @@ msgstr "Keine Standardregel"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Sem regra padrão, nada é enviado sozinho ao financeiro: alguém envia cada ordem. Exceções por cliente, contrato ou serviço continuam valendo."
 msgstr "Ohne Standardregel wird nichts automatisch an die Finanzabteilung übergeben: Jemand übergibt jeden Auftrag. Ausnahmen je Kunde, Vertrag oder Leistung gelten weiterhin."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Sem regras cadastradas para este país"
+msgstr ""
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Sem responsável"
@@ -31880,6 +32665,10 @@ msgstr "Sitzungen"
 msgid "Sessões ativas"
 msgstr "Aktive Sitzungen"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Setor florestal: 1 ano"
+msgstr ""
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Seu escopo"
 msgstr "Ihr Bereich"
@@ -32076,6 +32865,10 @@ msgstr "Unterzeichner"
 msgid "Sim"
 msgstr "Ja"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "símbolo"
+msgstr ""
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Símbolo"
 msgstr "Symbol"
@@ -32087,6 +32880,18 @@ msgstr "Symbol A"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Símbolo B"
 msgstr "Symbol B"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolo do organismo"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolo nas etiquetas de calibração"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolos"
+msgstr ""
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -32374,7 +33179,7 @@ msgstr "Nur Hersteller"
 msgid "Só o hostname, como portal.suaempresa.com.br."
 msgstr "Nur der Hostname, etwa portal.ihrefirma.de."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Só o número; o prefixo CAL é fixo no selo."
 msgstr "Nur die Nummer; das Präfix CAL ist im Symbol fest vorgegeben."
 
@@ -32385,10 +33190,6 @@ msgstr "Nur das Normal, das Ihre erste Kalibrierung verwendet. Die weiteren kön
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Só o proprietário do laboratório"
 msgstr "Nur der Eigentümer des Labors"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
-msgstr "Nur das Symbol der Cgcre (RBC) ist implementiert. Bei einer anderen Akkreditierungsstelle trägt der Kalibrierschein kein Symbol: Er druckt den Namen der Stelle und die Nummer als Text."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só os métodos escolhidos"
@@ -32973,6 +33774,10 @@ msgstr "Kennung kopiert"
 msgid "Tamanho"
 msgstr "Größe"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "tamanho da folha"
+msgstr ""
+
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Tamanho do subgrupo"
@@ -33378,6 +34183,7 @@ msgstr "Texte und Bausteine, die den erzeugten Kalibrierscheinen beigefügt werd
 
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -33407,6 +34213,10 @@ msgstr "CAPA-Art"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Tipo de atividade"
 msgstr "Art der Aktivität"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Tipo de autorização"
+msgstr ""
 
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/components/spc-chart-columns.tsx
@@ -33499,6 +34309,10 @@ msgstr "Verknüpfter Typ"
 msgid "Tipos de decisão"
 msgstr "Entscheidungsarten"
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Tipos de instrumento e capacidades cobertos, um por linha."
+msgstr ""
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Titular"
 msgstr "Inhaber"
@@ -33583,6 +34397,7 @@ msgstr "Alle Ihre aktiven Sitzungen werden beendet, auch diese, und Sie müssen 
 #: apps/web/src/features/reports/page.tsx
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Alle Standorte"
@@ -33705,6 +34520,7 @@ msgstr "Signatur an diesem Standort optional machen?"
 msgid "Tornar opcional"
 msgstr "Optional machen"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Tornar principal"
 msgstr "Als primär festlegen"
@@ -33888,6 +34704,7 @@ msgid "Trocando organização..."
 msgstr "Organisation wird gewechselt…"
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Trocar"
 msgstr "Ändern"
 
@@ -34149,6 +34966,10 @@ msgstr "Ein Gerätetyp, der einen eigenen Bereich benötigt, ersetzt den Standar
 msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
 msgstr "Ein Betrag sieht so aus: {sample}. Die Trennzeichen richten sich nach der Sprache der lesenden Person."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Uma acreditação de um só endereço vale só para a unidade daquele endereço."
+msgstr ""
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Uma alteração"
 msgstr "Eine Änderung"
@@ -34176,6 +34997,10 @@ msgstr "Eine Abrechnung je SA oder mehrere SA in einem einzigen Beleg zusammenge
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Uma imagem limpa fica nítida no PDF do certificado."
 msgstr "Ein sauberes Bild wird im PDF des Kalibrierscheins scharf dargestellt."
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Uma janela: de 1º de janeiro a 31 de maio"
+msgstr ""
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Uma leitura por verificação. A escolha padrão para monitorar um ponto."
@@ -34261,6 +35086,7 @@ msgstr "Standort"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -34289,6 +35115,10 @@ msgstr "Standort {name} erstellt"
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Unidade {unit} não suportada para composição de massa. Use mg, g ou kg."
 msgstr "Die Einheit {unit} wird für die Massezusammenstellung nicht unterstützt. Verwenden Sie mg, g oder kg."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "unidade {unitName}"
+msgstr ""
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Unidade #{unitId}"
@@ -34489,6 +35319,10 @@ msgstr "{subdomainSuggestion} verwenden"
 msgid "Usar {suggestedZone}"
 msgstr "{suggestedZone} verwenden"
 
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Usar esta regra"
+msgstr ""
+
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "Usar outro email"
 msgstr "Andere E-Mail-Adresse verwenden"
@@ -34512,10 +35346,6 @@ msgstr "USB: nicht verbunden"
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Use {token} para inserir o número gerado."
 msgstr "Verwenden Sie {token}, um die erzeugte Nummer einzufügen."
-
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Use letras, números, espaços e os separadores . , - / ( ) # :"
-msgstr "Verwenden Sie Buchstaben, Ziffern, Leerzeichen und die Trennzeichen . , - / ( ) # :"
 
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Use link mágico ou código por email para concluir o acesso."
@@ -34613,6 +35443,10 @@ msgstr "Portalbenutzer"
 msgid "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 msgstr "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Vale para"
+msgstr ""
+
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Vale para as OS de {target}"
 msgstr "Gilt für die SA von {target}"
@@ -34652,6 +35486,10 @@ msgstr "Gültig bis"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "válida até {date}"
 msgstr "gültig bis {date}"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Válida até {until}"
+msgstr ""
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "válida até <0>{validUntil}</0>"
@@ -34970,6 +35808,14 @@ msgstr "Beträge werden nie umgerechnet"
 msgid "Vamos pedir"
 msgstr "Abgefragt werden"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Varejo de alimentos: 5 anos"
+msgstr ""
+
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Varejo de combustíveis: 2 anos"
+msgstr ""
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Variáveis"
 msgstr "Variablen"
@@ -34987,7 +35833,7 @@ msgstr "Variable"
 msgid "Vazio"
 msgstr "Leer"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Vazio = sem controle de vigência."
 msgstr "Leer = keine Überwachung der Gültigkeit."
 
@@ -35115,8 +35961,13 @@ msgid "Venceu em <0>{nextDate}</0> <1>({validityLabel})</1>. Não pode ser usado
 msgstr "Abgelaufen am <0>{nextDate}</0> <1>({validityLabel})</1>. Es kann bis zur erneuten Kalibrierung nicht in neuen Kalibrierungen verwendet werden."
 
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
+#: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Vencida"
 msgstr "Überfällig"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Vencida em {until}"
+msgstr ""
 
 #: apps/web/src/features/assets/components/columns.tsx
 msgid "vencida há {daysOverdue, plural, =0 {0 dias} one {# dia} other {# dias}}"
@@ -35180,6 +36031,10 @@ msgstr "Überfällig"
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Vencidos e a vencer"
 msgstr "Überfällig und bald fällig"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "vencimento"
+msgstr ""
 
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx
@@ -35379,10 +36234,22 @@ msgstr "Konformitätsergebnis"
 msgid "Veredito por ponto"
 msgstr "Bewertung je Kalibrierpunkt"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Verifica instrumentos e emite o dictamen com holograma; não pode reparar."
+msgstr ""
+
+#: apps/web/src/features/settings/registry.ts
+msgid "verificação"
+msgstr ""
+
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Verificação"
 msgstr "Verifizierung"
+
+#: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+msgid "Verificação atrasada continua o período anterior"
+msgstr ""
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Verificação atualizada"
@@ -35419,6 +36286,10 @@ msgstr "Zwischenprüfungen"
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 msgid "Verificação interna do motor"
 msgstr "Interne Prüfung des Rechenkerns"
+
+#: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+msgid "Verificação legal"
+msgstr ""
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "Verificação legal até {legalVerificationDate}"
@@ -35468,6 +36339,10 @@ msgstr "Verifiziert am"
 msgid "Verificado, falta ativar"
 msgstr "Verifiziert, Aktivierung ausstehend"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Verificador autorizado pela NSAI."
+msgstr ""
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Verificando o convite…"
 msgstr "Einladung wird geprüft…"
@@ -35490,6 +36365,7 @@ msgid "Verificando…"
 msgstr "Wird geprüft…"
 
 #: apps/web/src/features/jobs/components/review-render-helpers.tsx
+#: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Verificar"
 msgstr "Prüfen"
 
@@ -35609,10 +36485,6 @@ msgstr "Gültig seit {effectiveFrom}"
 msgid "Vigência e pagamento"
 msgstr "Laufzeit und Zahlung"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Vigência expirada"
-msgstr "Gültigkeit abgelaufen"
-
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Vigência, prazo de pagamento e o preço negociado de cada serviço de um cliente."
 msgstr "Laufzeit, Zahlungsziel und der vereinbarte Preis jeder Leistung eines Kunden."
@@ -35621,9 +36493,21 @@ msgstr "Laufzeit, Zahlungsziel und der vereinbarte Preis jeder Leistung eines Ku
 msgid "Vigente até (opcional)"
 msgstr "Gültig bis (optional)"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente até {until}"
+msgstr ""
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Vigente de (opcional)"
 msgstr "Gültig ab (optional)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente de {from} a {until}"
+msgstr ""
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente desde {from}"
+msgstr ""
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "vinculado"
