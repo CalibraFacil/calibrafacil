@@ -1,4 +1,7 @@
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { setJobStatus } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -281,7 +284,12 @@ const sync: EntryPoint = {
                 ? { backdateReason: call.backdateReason }
                 : {}),
               ...(standardsSnapshot ? { standardsSnapshot } : {}),
-              ...(submit ? { calibrationLocationSnapshot: LOCATION } : {}),
+              ...(submit
+                ? {
+                    calibrationLocationSnapshot:
+                      desktopLocationSnapshot(TECHNICIAN),
+                  }
+                : {}),
             },
             occurredAt: new Date().toISOString(),
             actorUserId: TECHNICIAN,
@@ -765,7 +773,8 @@ describe("desktop sync: a job outside the session's unit scope is out of reach (
                   ? "REVIEW"
                   : "IN_PROGRESS",
               data: DATA,
-              calibrationLocationSnapshot: LOCATION,
+              calibrationLocationSnapshot:
+                desktopLocationSnapshot("user-sub-scoped"),
             },
             occurredAt: new Date().toISOString(),
             actorUserId: "user-sub-scoped",

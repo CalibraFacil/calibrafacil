@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
@@ -319,10 +322,7 @@ describe("REQ-ORG-5: desktop sync operations write the lab organization on tenan
             certifiedValues: null,
           },
         ],
-        calibrationLocationSnapshot: {
-          type: "lab",
-          addressText: "Laboratorio",
-        },
+        calibrationLocationSnapshot: desktopLocationSnapshot(world.org.userId),
       },
     });
     await expectOnlyLab("job_audit_log", sql`job_id = ${world.jobId}`);

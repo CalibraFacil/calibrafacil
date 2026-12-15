@@ -96,23 +96,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "System path (getSystemDb): when Better Auth's SSO callback creates the session, the provider id in its own path names the laboratory the session is confined to, before anyone is signed in. One row, by provider_id only.",
   },
   {
-    category: "provisioning",
-    file: "apps/api/src/domains/portal/portal-identity-dry-run.ts",
-    tables: [
-      "customer",
-      "customer_group",
-      "customer_portal_access",
-      "invitation",
-      "member",
-      "notification",
-      "portal_export_job",
-      "portal_invitation",
-    ],
-    kinds: ["select", "insert", "update"],
-    reason:
-      "Operator CLI only (portal-identity:report): runs the portal identity migration across every laboratory on the owner connection inside a transaction it always rolls back, to report the counts before an upgrade. No route reaches it.",
-  },
-  {
     category: "auth-session",
     file: "apps/api/src/domains/portal/portal-customer-scope.ts",
     tables: ["customer_portal_access", "customer", "customer_group"],

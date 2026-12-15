@@ -6,7 +6,6 @@ import {
   asset,
   assetAuditLog,
   calibrationJob,
-  jobAuditLog,
   organizationEventLog,
   syncAppliedEvent,
 } from "@calibra-facil/db/schema";
@@ -17,7 +16,6 @@ import {
   syncPushResponseSchema,
   syncUpdateRequiredResponseSchema,
 } from "@calibra-facil/contracts";
-import { DESKTOP_EXECUTION_PAYLOAD_VERSION } from "@calibra-facil/schemas";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
@@ -51,7 +49,6 @@ const LOCATION = {
   recordedAt: "2026-03-20T15:00:00.000Z",
   recordedBy: TECHNICIAN,
 };
-const STAMP = { executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION };
 
 type Org = Awaited<ReturnType<typeof seedOrg>>;
 
@@ -126,7 +123,6 @@ function executionEvent(
       status: submit ? "REVIEW" : "IN_PROGRESS",
       data: { ...DATA, marcador: eventId },
       results: null,
-      ...STAMP,
       calibrationLocationSnapshot: LOCATION,
       ...extra.payload,
     },
@@ -925,22 +921,14 @@ describe("REQ-SP-6: the minimum desktop version", () => {
     expect(above.accepted).toHaveLength(1);
   });
 
-  it("REQ-SP-6 [HIGH RISK]: with a minimum set, an unstamped (legacy) submit from a desktop at the minimum is held to the calibration record rule: refused, job untouched", async () => {
-    vi.stubEnv("SYNC_MIN_DESKTOP_VERSION", "1.4.0");
+  it("REQ-SP-6 [HIGH RISK]: with no minimum set, a submit without its calibration location is held to the calibration record rule: refused, job untouched", async () => {
     const world = await seedWorld();
 
-    const body = await push(
-      world,
-      [
-        executionEvent(world, "evt-sp6-legacy", "submit_local_execution", {
-          payload: {
-            executionPayloadVersion: undefined,
-            calibrationLocationSnapshot: null,
-          },
-        }),
-      ],
-      { protocolVersion: 3, desktopVersion: "1.4.0" },
-    );
+    const body = await push(world, [
+      executionEvent(world, "evt-sp6-no-location", "submit_local_execution", {
+        payload: { calibrationLocationSnapshot: null },
+      }),
+    ]);
 
     expect(body.accepted).toEqual([]);
     expect(body.rejected).toEqual([
@@ -949,34 +937,13 @@ describe("REQ-SP-6: the minimum desktop version", () => {
     expect((await jobRow(world.jobId)).status).toBe("IN_PROGRESS");
   });
 
-  it("REQ-SP-6: with no minimum the same unstamped submit is still applied under the exemption, and its audit row says so", async () => {
-    const world = await seedWorld();
-
-    const body = await push(world, [
-      executionEvent(world, "evt-sp6-exempt", "submit_local_execution", {
-        payload: {
-          executionPayloadVersion: undefined,
-          calibrationLocationSnapshot: null,
-        },
-      }),
-    ]);
-
-    expect(body.rejected).toEqual([]);
-    expect(body.accepted).toHaveLength(1);
-    const [row] = await db
-      .select({ changes: jobAuditLog.changes })
-      .from(jobAuditLog)
-      .where(eq(jobAuditLog.jobId, world.jobId));
-    expect(row?.changes?.calibrationRecordCheck).toBe("legacy_exempt");
-  });
-
-  it("REQ-SP-6: a stamped submit with its record is applied whatever the minimum", async () => {
+  it("REQ-SP-6: a submit with its record is applied whatever the minimum", async () => {
     vi.stubEnv("SYNC_MIN_DESKTOP_VERSION", "1.4.0");
     const world = await seedWorld();
 
     const body = await push(
       world,
-      [executionEvent(world, "evt-sp6-stamped", "submit_local_execution", {})],
+      [executionEvent(world, "evt-sp6-recorded", "submit_local_execution", {})],
       { protocolVersion: 3, desktopVersion: "1.4.0" },
     );
 

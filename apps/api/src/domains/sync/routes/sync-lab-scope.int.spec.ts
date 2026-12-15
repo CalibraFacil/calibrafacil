@@ -1,4 +1,7 @@
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -145,8 +148,6 @@ function createAssetEvent(
   });
 }
 
-const EXECUTION_STAMP = {};
-
 async function countRows(
   table:
     | "calibration_job"
@@ -226,7 +227,6 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
           status: "IN_PROGRESS",
           data: { indication: "10", reference: "9" },
           results: null,
-          ...EXECUTION_STAMP,
         },
       }),
       wireEvent(a, {
@@ -239,7 +239,7 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
           status: "REVIEW",
           data: { indication: "10", reference: "9" },
           results: null,
-          ...EXECUTION_STAMP,
+          calibrationLocationSnapshot: desktopLocationSnapshot(a.userId),
         },
       }),
       wireEvent(a, {

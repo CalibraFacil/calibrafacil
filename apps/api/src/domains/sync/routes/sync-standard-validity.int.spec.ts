@@ -1,4 +1,7 @@
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -182,10 +185,9 @@ async function pushSubmit(
             standardsSnapshot: options.duplicateStandard
               ? [standardEntry, standardEntry]
               : [standardEntry],
-            calibrationLocationSnapshot: {
-              type: "lab",
-              addressText: "Laboratório",
-            },
+            calibrationLocationSnapshot: desktopLocationSnapshot(
+              world.org.userId,
+            ),
           },
           occurredAt: options.occurredAt,
           actorUserId: world.org.userId,

@@ -1,4 +1,7 @@
-import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
+import {
+  CURRENT_DESKTOP_BUILD,
+  desktopLocationSnapshot,
+} from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -599,7 +602,12 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
               data: SECOND_READING,
               results: null,
               standardsSnapshot: standards,
-              ...(submit ? { calibrationLocationSnapshot: LOCATION } : {}),
+              ...(submit
+                ? {
+                    calibrationLocationSnapshot:
+                      desktopLocationSnapshot(TECHNICIAN),
+                  }
+                : {}),
             },
             occurredAt: new Date().toISOString(),
             actorUserId: TECHNICIAN,
