@@ -454,10 +454,19 @@ const CHECKED_FILLERS: Record<string, Record<string, string>> = {
     number_text: "'x'",
   },
   mark_notice: { kind: "'irregularity'" },
+  einvoice_connection: {
+    id: "'probe-einvoice-connection'",
+    provider: "'billit'",
+    channel: "'peppol'",
+  },
+  einvoice_transmission: {
+    payload_sha256: `'${"0".repeat(64)}'`,
+  },
 };
 
 const ONE_PARENT_OF: Record<string, readonly string[]> = {
   mark_entry: ["service_order_id", "calibration_job_id"],
+  einvoice_transmission: ["billing_document_id", "credit_note_id"],
 };
 
 const PARTY_IDENTIFIER_OWNER_KINDS: Record<string, string> = {
@@ -483,7 +492,7 @@ async function insertProbeParent(
   tx: ProbeTransaction,
   key: { parent: string; parentOrgColumn: string },
   organization: string,
-): Promise<number> {
+): Promise<string> {
   const parentRow = await fillerRow(
     key.parent,
     await withOneParent(tx, key.parent, {
@@ -497,10 +506,10 @@ async function insertProbeParent(
         `insert into "${key.parent}" (${parentRow.columns}) values (${parentRow.values}) returning id`,
       ),
     ),
-    z.object({ id: z.number() }),
+    z.object({ id: z.union([z.number(), z.string()]) }),
   );
   if (!parent) throw new Error(`probe ${key.parent} not stored`);
-  return parent.id;
+  return typeof parent.id === "number" ? String(parent.id) : `'${parent.id}'`;
 }
 
 async function withOneParent(
@@ -520,7 +529,7 @@ async function withOneParent(
   }
   return {
     ...row,
-    [column]: String(await insertProbeParent(tx, sibling, organization)),
+    [column]: await insertProbeParent(tx, sibling, organization),
   };
 }
 
@@ -562,13 +571,13 @@ describe("REQ-ORG-3: every composite tenant key refuses a cross-tenant child (al
         if (!definition) throw new Error(`${key.name} does not exist`);
 
         await tx.execute(sql`set local session_replication_role = replica`);
-        const parentId = await insertProbeParent(tx, key, "'org-xt-a'");
+        const parent = await insertProbeParent(tx, key, "'org-xt-a'");
         const childRow = await fillerRow(
           key.table,
           await withOneParent(tx, key.table, {
             ...checkedFillers(key),
             organization_id: `'${childOrganization}'`,
-            [key.column]: String(parentId),
+            [key.column]: parent,
           }),
         );
         await tx.execute(
