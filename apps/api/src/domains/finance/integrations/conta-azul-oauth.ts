@@ -1,6 +1,13 @@
 import { DEFAULT_API_URL } from "@calibra-facil/config/origin-defaults";
 import { DEFAULT_CONTA_AZUL_SCOPES } from "@calibra-facil/shared";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
+import {
+  oauthNonceCookieOptionsFor,
+  readSignedOAuthState,
+  signOAuthState,
+  type BoundOAuthState,
+  type OAuthNonceCookieOptions,
+} from "../oauth-state";
 
 const CONTA_AZUL_AUTHORIZATION_URL = "https://auth.contaazul.com/login";
 
@@ -26,18 +33,12 @@ export interface ContaAzulOAuthConfig {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
-  stateSecret: string;
 }
 
-export interface ContaAzulOAuthStatePayload {
-  organizationId: string;
-  userId: string;
-  sessionId: string;
-  issuedAt: number;
-  nonce: string;
+export type ContaAzulOAuthState = BoundOAuthState & {
   returnTo: string | null;
   unitId: number | null;
-}
+};
 
 export interface ContaAzulTokenBundle {
   accessToken: string;
@@ -176,9 +177,6 @@ export function buildContaAzulRefreshFailurePolicy(
   };
 }
 
-const STATE_VERSION = "v1";
-const STATE_TTL_MS = 10 * 60 * 1000;
-
 function requireEnvValue(
   name: keyof ContaAzulOAuthEnv,
   value: string | undefined,
@@ -201,13 +199,6 @@ export function resolveContaAzulRedirectUri(env: ContaAzulOAuthEnv): string {
   return `${apiUrl.replace(/\/+$/, "")}${CONTA_AZUL_OAUTH_CALLBACK_PATH}`;
 }
 
-export function getContaAzulStateSecret(env: ContaAzulOAuthEnv): string {
-  return requireEnvValue(
-    "INTEGRATIONS_MASTER_KEY",
-    env.INTEGRATIONS_MASTER_KEY,
-  );
-}
-
 export function getServerContaAzulCredentials(
   env: ContaAzulOAuthEnv,
 ): ContaAzulAppCredentials | null {
@@ -224,7 +215,6 @@ export function buildContaAzulOAuthConfig(
     clientId: credentials.clientId,
     clientSecret: credentials.clientSecret,
     redirectUri: resolveContaAzulRedirectUri(env),
-    stateSecret: getContaAzulStateSecret(env),
   };
 }
 
@@ -246,206 +236,64 @@ export function getContaAzulOAuthConfig(
   );
 }
 
-function base64UrlEncode(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
+export const CONTA_AZUL_OAUTH_NONCE_COOKIE = "calibra_conta_azul_oauth";
 
-  return btoa(binary)
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}
-
-function base64UrlDecode(value: string): Uint8Array<ArrayBuffer> {
-  const padded = value
-    .replaceAll("-", "+")
-    .replaceAll("_", "/")
-    .padEnd(Math.ceil(value.length / 4) * 4, "=");
-  const binary = atob(padded);
-  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
-
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return bytes;
-}
-
-function encodeJson(value: unknown): string {
-  return base64UrlEncode(new TextEncoder().encode(JSON.stringify(value)));
-}
-
-function decodeJson(value: string): unknown {
-  const decoded = new TextDecoder().decode(base64UrlDecode(value));
-  return JSON.parse(decoded);
-}
-
-async function importHmacKey(secret: string) {
-  return crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"],
+export function contaAzulOAuthNonceCookieOptions(
+  env: ContaAzulOAuthEnv,
+): OAuthNonceCookieOptions {
+  return oauthNonceCookieOptionsFor(
+    resolveContaAzulRedirectUri(env),
+    env.API_URL?.trim() || DEFAULT_API_URL,
   );
 }
 
-async function signStatePayload(
-  payload: string,
-  secret: string,
-): Promise<string> {
-  const key = await importHmacKey(secret);
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(payload),
-  );
-
-  return base64UrlEncode(new Uint8Array(signature));
-}
-
-async function verifyStateSignature(params: {
-  payload: string;
-  signature: string;
-  secret: string;
-}) {
-  const key = await importHmacKey(params.secret);
-  return crypto.subtle.verify(
-    "HMAC",
-    key,
-    base64UrlDecode(params.signature),
-    new TextEncoder().encode(params.payload),
-  );
-}
-
-function isStatePayload(value: unknown): value is ContaAzulOAuthStatePayload {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-
-  const record = toRecord(value);
+function isContaAzulOAuthState(value: unknown): value is ContaAzulOAuthState {
   return (
-    typeof record.organizationId === "string" &&
-    typeof record.userId === "string" &&
-    typeof record.sessionId === "string" &&
-    typeof record.issuedAt === "number" &&
-    typeof record.nonce === "string" &&
-    (record.returnTo === null || typeof record.returnTo === "string") &&
-    (record.unitId === undefined ||
-      record.unitId === null ||
-      (typeof record.unitId === "number" && Number.isInteger(record.unitId)))
+    isRecord(value) &&
+    typeof value.organizationId === "string" &&
+    typeof value.userId === "string" &&
+    typeof value.issuedAt === "number" &&
+    typeof value.nonce === "string" &&
+    (value.returnTo === null || typeof value.returnTo === "string") &&
+    (value.unitId === null ||
+      (typeof value.unitId === "number" && Number.isInteger(value.unitId)))
   );
 }
 
-function randomStateNonce() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return base64UrlEncode(bytes);
+export function readContaAzulOAuthState(
+  raw: string,
+  env: ContaAzulOAuthEnv,
+  now: Date = new Date(),
+): ContaAzulOAuthState | null {
+  return readSignedOAuthState(
+    raw,
+    "conta-azul",
+    env,
+    isContaAzulOAuthState,
+    now,
+  );
 }
 
-async function createContaAzulOAuthState(params: {
-  organizationId: string;
-  userId: string;
-  sessionId: string;
-  stateSecret: string;
-  returnTo?: string | null;
-  unitId?: number | null;
-  now?: Date;
-}): Promise<string> {
-  const payload: ContaAzulOAuthStatePayload = {
-    organizationId: params.organizationId,
-    userId: params.userId,
-    sessionId: params.sessionId,
-    issuedAt: (params.now ?? new Date()).getTime(),
-    nonce: randomStateNonce(),
-    returnTo: params.returnTo ?? null,
-    unitId: params.unitId ?? null,
-  };
-  const encodedPayload = encodeJson({
-    version: STATE_VERSION,
-    payload,
-  });
-  const signature = await signStatePayload(encodedPayload, params.stateSecret);
-
-  return `${encodedPayload}.${signature}`;
-}
-
-export async function verifyContaAzulOAuthState(params: {
-  state: string;
-  stateSecret: string;
-  expectedOrganizationId?: string;
-  expectedUserId?: string;
-  expectedSessionId?: string;
-  now?: Date;
-}): Promise<ContaAzulOAuthStatePayload> {
-  const [payloadPart, signaturePart] = params.state.split(".");
-  if (!payloadPart || !signaturePart) {
-    throw new Error("Estado OAuth inválido");
-  }
-
-  const signatureValid = await verifyStateSignature({
-    payload: payloadPart,
-    signature: signaturePart,
-    secret: params.stateSecret,
-  });
-  if (!signatureValid) {
-    throw new Error("Estado OAuth inválido");
-  }
-
-  const decoded = decodeJson(payloadPart);
-  if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) {
-    throw new Error("Estado OAuth inválido");
-  }
-
-  const envelope = toRecord(decoded);
-  if (envelope.version !== STATE_VERSION || !isStatePayload(envelope.payload)) {
-    throw new Error("Estado OAuth inválido");
-  }
-
-  const payload = {
-    ...envelope.payload,
-    unitId: envelope.payload.unitId ?? null,
-  };
-  if (
-    (params.expectedOrganizationId !== undefined &&
-      payload.organizationId !== params.expectedOrganizationId) ||
-    (params.expectedUserId !== undefined &&
-      payload.userId !== params.expectedUserId) ||
-    (params.expectedSessionId !== undefined &&
-      payload.sessionId !== params.expectedSessionId)
-  ) {
-    throw new Error("Estado OAuth não corresponde à sessão atual");
-  }
-
-  const now = params.now ?? new Date();
-  const ageMs = now.getTime() - payload.issuedAt;
-  if (ageMs < 0 || ageMs > STATE_TTL_MS) {
-    throw new Error("Estado OAuth expirado");
-  }
-
-  return payload;
-}
-
-export async function buildContaAzulAuthorizationUrl(params: {
+export function buildContaAzulAuthorizationUrl(params: {
   config: ContaAzulOAuthConfig;
+  env: ContaAzulOAuthEnv;
   organizationId: string;
   userId: string;
-  sessionId: string;
   returnTo?: string | null;
   unitId?: number | null;
   now?: Date;
-}) {
-  const state = await createContaAzulOAuthState({
-    organizationId: params.organizationId,
-    userId: params.userId,
-    sessionId: params.sessionId,
-    stateSecret: params.config.stateSecret,
-    returnTo: params.returnTo,
-    unitId: params.unitId,
-    now: params.now,
-  });
+}): { url: string; state: string; nonce: string } {
+  const { state, nonce } = signOAuthState<ContaAzulOAuthState>(
+    "conta-azul",
+    {
+      organizationId: params.organizationId,
+      userId: params.userId,
+      returnTo: params.returnTo ?? null,
+      unitId: params.unitId ?? null,
+    },
+    params.env,
+    params.now,
+  );
   const url = new URL(CONTA_AZUL_AUTHORIZATION_URL);
 
   url.searchParams.set("response_type", "code");
@@ -454,10 +302,7 @@ export async function buildContaAzulAuthorizationUrl(params: {
   url.searchParams.set("state", state);
   url.searchParams.set("scope", DEFAULT_CONTA_AZUL_SCOPES.join(" "));
 
-  return {
-    url: url.toString(),
-    state,
-  };
+  return { url: url.toString(), state, nonce };
 }
 
 function buildBasicAuthorizationHeader(credentials: ContaAzulAppCredentials) {

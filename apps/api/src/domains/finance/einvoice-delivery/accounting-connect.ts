@@ -31,10 +31,10 @@ import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
 import type { SessionData } from "../../../middleware/permission";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
+import { oauthCallbackBound } from "../oauth-state";
 import {
   encryptedTokenColumns,
   oauthApp,
-  oauthCallbackBound,
   oauthEnvironment,
   readOAuthState,
   resolveDeliveryContext,

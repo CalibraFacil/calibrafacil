@@ -68,7 +68,12 @@ export function buildContaAzulOAuthReturnUrl(
 export function buildContaAzulOAuthErrorUrl(
   env: IntegrationsBindings,
   returnTo: string | null,
-  reason: "invalid_state" | "exchange_failed" | "app_missing" | "scope_taken",
+  reason:
+    | "invalid_state"
+    | "denied"
+    | "exchange_failed"
+    | "app_missing"
+    | "scope_taken",
 ) {
   const appUrl = typeof env.APP_URL === "string" ? env.APP_URL.trim() : "";
   const baseUrl = appUrl || DEFAULT_APP_URL;
