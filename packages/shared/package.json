@@ -70,7 +70,9 @@
     "./client-error": "./src/client-error.ts",
     "./client-storage-keys": "./src/client-storage-keys.ts",
     "./lab-handoff": "./src/lab-handoff.ts",
-    "./runtime-env": "./src/runtime-env.ts"
+    "./runtime-env": "./src/runtime-env.ts",
+    "./marks": "./src/marks.ts",
+    "./country/marks": "./src/country/marks.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

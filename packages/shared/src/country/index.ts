@@ -16,6 +16,7 @@ export * from "./features";
 export * from "./inference";
 export * from "./legal-metrology";
 export * from "./credit-notes";
+export * from "./marks";
 export * from "../signing-profile";
 
 export type PartyKind = "lab" | "unit" | "customerCompany" | "customerPerson";
