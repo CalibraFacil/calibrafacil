@@ -9,8 +9,10 @@ export * from "./attachments";
 export * from "./sync-attachments";
 export * from "./diagnostics";
 export {
+  API_ERROR_BODY_KEYS,
   API_ERROR_CODES,
   isApiErrorCode,
+  toApiErrorJson,
   type ApiErrorBody,
   type ApiErrorCode,
   type ApiErrorDetails,

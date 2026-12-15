@@ -80,11 +80,10 @@ describe("onboarding, access, sessions and lab-setup endpoints: real responses h
     expect(revoked.status).toBe(true);
   });
 
-  it("a refused setup token answers 404 with the metadata body the SDK hands back", async () => {
+  it("a refused setup token answers 200 with the token state", async () => {
     const refused = await parsedBody(
       await labSetupRouter.request("/not-a-real-token"),
       labSetupEndpoints.get.response,
-      404,
     );
     expect(refused.status).toBe("invalid");
   });

@@ -648,11 +648,11 @@ describe("sync change sequence (protocol 3)", () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     const legacy = await pull(org, { cursor: "2026-01-01T00:00:00.000Z" });
     expect(legacy.status).toBe(409);
-    const legacyBody = syncResyncRequiredResponseSchema.parse(
+    const formatBody = syncResyncRequiredResponseSchema.parse(
       await legacy.json(),
     );
-    expect(legacyBody.code).toBe(SYNC_RESYNC_REQUIRED_CODE);
-    expect(legacyBody.reason).toBe("cursor_format");
+    expect(formatBody.code).toBe(SYNC_RESYNC_REQUIRED_CODE);
+    expect(formatBody.reason).toBe("cursor_format");
 
     const none = await pull(org, { cursor: null });
     expect(none.status).toBe(409);

@@ -81,9 +81,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     const job = await findCertificateByVerificationToken(token);
 
     if (!job) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado", {
-        legacyBody: { valid: false },
-      });
+      throw notFound("certificate_not_found", "Certificado nao encontrado");
     }
 
     const lifecycle = (

@@ -19,8 +19,6 @@ import { createFinanceApi } from "./modules/finance";
 import { createCreditNotesApi } from "./modules/credit-notes";
 import { createEnvironmentalLimitsApi } from "./modules/environmental-limits";
 import { createJobsApi } from "./modules/jobs";
-import { createLabSetupApi } from "./modules/lab-setup";
-import { createMethodsApi } from "./modules/methods";
 import { createOrganizationMediaApi } from "./modules/organization-media";
 import { createAccreditationsApi } from "./modules/accreditations";
 import { createProfileMediaApi } from "./modules/profile-media";
@@ -52,8 +50,6 @@ export function createCloudApiClient(
     jobs: createJobsApi(transport, options),
     environmentalLimits: createEnvironmentalLimitsApi(transport, options),
     entityLabels: createEntityLabelsApi(transport, options),
-    labSetup: createLabSetupApi(transport, options),
-    methods: createMethodsApi(transport, options),
     serviceOrders: createServiceOrdersApi(transport, options),
     profileMedia: createProfileMediaApi(transport, options),
     organizationMedia: createOrganizationMediaApi(transport, options),

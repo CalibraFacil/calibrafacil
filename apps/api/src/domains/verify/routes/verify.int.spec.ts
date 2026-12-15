@@ -302,7 +302,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(serializedB).not.toContain(certA.serviceName);
   });
 
-  it("REQ-VERIFY-002: unknown valid-UUID token → 404 { valid:false }, no leak", async () => {
+  it("REQ-VERIFY-002: unknown valid-UUID token → 404 certificate_not_found, no leak", async () => {
     const seeded = await seedVerifiableCert({
       orgId: "org-a",
       token: VALID_UUID_A,
@@ -315,8 +315,10 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(isRecord(body)).toBe(true);
     if (!isRecord(body)) throw new Error("unreachable");
 
-    expect(body.valid).toBe(false);
-    expect(body.jobId).toBeUndefined();
+    expect(body).toEqual({
+      error: "Certificado nao encontrado",
+      code: "certificate_not_found",
+    });
     const serialized = JSON.stringify(body);
     expect(serialized).not.toContain(seeded.jobId);
     expect(serialized).not.toContain(seeded.customerName);
@@ -334,7 +336,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     const res = await verifyRouter.request(`/${draft.token}`);
     expect(res.status).toBe(404);
     const body: unknown = await res.json();
-    expect(isRecord(body) && body.valid).toBe(false);
+    expect(isRecord(body) && body.code).toBe("certificate_not_found");
   });
 
   it("REQ-VERIFY-002c: malformed (non-UUID) token → 400 before lookup", async () => {

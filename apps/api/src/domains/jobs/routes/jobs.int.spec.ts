@@ -1064,8 +1064,8 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe("scope_violation");
-    expect(body.scopeCompliance.status).toBe("U_BELOW_CMC");
-    expect(body.scopeVerdict).toBe("outside");
+    expect(body.details.scopeCompliance.status).toBe("U_BELOW_CMC");
+    expect(body.details.scopeVerdict).toBe("outside");
     expect(await jobStatusOf(world.jobId)).toBe("REVIEW");
     expect(await frozenSealOf(world.jobId)).toBeUndefined();
   });
@@ -1175,7 +1175,7 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       world.jobId,
     );
     expect(refused.status).toBe(422);
-    expect((await refused.json()).scopeVerdict).toBe("partly_outside");
+    expect((await refused.json()).details.scopeVerdict).toBe("partly_outside");
 
     const res = await approveAs(
       "user-seal-partly",
@@ -1600,12 +1600,12 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     expect(res.status).toBe(409);
     const body = await res.json();
     expect(body.code).toBe("job_status_conflict");
-    expect(body.currentStatus).toBe("REJECTED");
+    expect(body.details.currentStatus).toBe("REJECTED");
     expect(await statusOf(id)).toBe("REJECTED");
     expect(await auditActions(id)).not.toContain("cancel");
   });
 
-  it("REQ-DE-3: a lost status compare-and-set keeps its 409 + pt-BR error text and gains details alongside the legacy code/currentStatus", async () => {
+  it("REQ-DE-3: a lost status compare-and-set keeps its 409 + pt-BR error text, the current status only in details", async () => {
     const { id } = await seedFixtureJob("REVIEW", "JOB-DE3-CAS-001");
     changeStatusBeforeNextTransaction(id, "REJECTED");
 
@@ -1616,7 +1616,6 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       error:
         "O status do job mudou durante a operacao. Recarregue e tente novamente.",
       code: "job_status_conflict",
-      currentStatus: "REJECTED",
       details: { currentStatus: "REJECTED" },
     });
   });

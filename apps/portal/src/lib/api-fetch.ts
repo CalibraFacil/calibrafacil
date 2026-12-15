@@ -70,13 +70,10 @@ async function readBody(response: Response): Promise<unknown> {
   return response.json().catch(() => null);
 }
 
-function serverMessage(body: unknown): string | null {
+export function portalErrorMessage(body: unknown): string | null {
   if (body === null || typeof body !== "object") return null;
-  for (const key of ["error", "message"]) {
-    const value = Reflect.get(body, key);
-    if (typeof value === "string" && value !== "") return value;
-  }
-  return null;
+  const value: unknown = Reflect.get(body, "error");
+  return typeof value === "string" && value !== "" ? value : null;
 }
 
 export function fetchPortalResponse(
@@ -120,7 +117,7 @@ async function throwPortalApiError(
 ): Promise<never> {
   const body = await readBody(response);
   const message =
-    (serverErrorMessage ? serverMessage(body) : null) ?? errorMessage;
+    (serverErrorMessage ? portalErrorMessage(body) : null) ?? errorMessage;
   throw new PortalApiError(message, response.status, body);
 }
 

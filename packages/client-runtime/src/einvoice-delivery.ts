@@ -7,8 +7,8 @@ import {
   endpointClient,
   type EndpointClient,
 } from "./transport/endpoint-client";
-import { CalibraApiError, networkSafeFetch } from "./transport/errors";
-import { readApiError } from "./transport/response";
+import { networkSafeFetch } from "./transport/errors";
+import { apiError } from "./transport/response";
 
 type FileDownload = { blob: Blob; fileName: string };
 
@@ -51,11 +51,7 @@ export function createEInvoiceDeliveryClient(
       headers: createCloudHeaders(options.activeUnitProvider),
     });
     if (!response.ok) {
-      throw new CalibraApiError(
-        await readApiError(response, failure),
-        response.status,
-        null,
-      );
+      throw await apiError(response, failure);
     }
     return {
       blob: await response.blob(),

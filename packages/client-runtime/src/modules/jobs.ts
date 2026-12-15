@@ -4,13 +4,12 @@ import {
   type ResponseValidationOptions,
 } from "@calibra-facil/contracts";
 
-import { CalibraApiError } from "../transport/errors";
 import {
   endpointClient,
   type EndpointClient,
   type EndpointTransport,
 } from "../transport/endpoint-client";
-import { readApiError } from "../transport/response";
+import { apiError } from "../transport/response";
 import { apiRouteParam } from "../transport/url";
 
 export type JobsApi = EndpointClient<typeof jobEndpoints> & {
@@ -66,13 +65,9 @@ export function createJobsApi(
         body: undefined,
       });
       if (!response.ok) {
-        throw new CalibraApiError(
-          await readApiError(
-            response,
-            uiText("Falha ao gerar comandos da etiqueta"),
-          ),
-          response.status,
-          null,
+        throw await apiError(
+          response,
+          uiText("Falha ao gerar comandos da etiqueta"),
         );
       }
       return response.text();

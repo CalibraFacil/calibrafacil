@@ -138,7 +138,7 @@ Os testes de outros pacotes montam corpos válidos com os fixtures do contrato
 
 3. **O cliente.** Nada a ligar: o grupo já é um namespace de `calibraApi`, com cliente,
    política e stub do desktop. Crie `client-runtime/src/modules/<domínio>.ts` só se o cliente
-   precisar de lógica que a definição não expressa (um 404 que é resultado, um upload
+   precisar de lógica que a definição não expressa (um download binário, um upload
    multipart).
 
 4. **O desktop.** Se o endpoint não é `cloud-only`, implemente-o no `apps/local-server` e no
@@ -154,8 +154,8 @@ Os testes de outros pacotes montam corpos válidos com os fixtures do contrato
 
 - `calibra/no-api-import-in-frontend` (oxlint, em `pnpm lint`) recusa qualquer import de
   `@calibra-facil/api` ou `apps/api/*` nos frontends.
-- `calibra/no-json-error-body-in-routes` recusa `c.json({ error })` nas rotas da API; os casos
-  antigos estão congelados por arquivo e nenhum arquivo pode ganhar um novo.
+- `calibra/no-json-error-body-in-routes` recusa `c.json({ error })` nas rotas da API, sem
+  exceções: toda falha sai como `{ error, code, details? }`.
 - `calibra/no-unparsed-portal-fetch` recusa `fetch(...)` e `.json()` no portal fora do módulo
   de transporte.
 - `api-app-routes.spec.ts` confere que toda definição é servida.

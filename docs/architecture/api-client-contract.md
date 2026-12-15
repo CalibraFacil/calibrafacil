@@ -53,7 +53,7 @@ When changing API/client boundaries:
 3. Declare the endpoint in `packages/contracts/src/endpoints/*` (see "Adding an
    endpoint"); add a domain module in `packages/client-runtime/src/modules/*`
    only for client logic the definition cannot express.
-4. Reuse `readJson`, `readApiError`, `ensureOk`, and form-data helpers from
+4. Reuse `readJson`, `apiError`, `ensureOk`, and form-data helpers from
    `packages/client-runtime/src/transport/*` for response/error handling.
 5. Run `pnpm --filter @calibra-facil/contracts check-types`.
 6. Run `pnpm check-types` before pushing.
@@ -205,19 +205,24 @@ every domain failure carries a stable `code`.
   unless the status is 5xx. Where a handler runs without the app-level error
   hook (a bare sub-router in a test) or must `return`, use
   `return domainErrorResponse(c, error)` — same body. `error` stays the pt-BR
-  text; structured context goes in `details` (JSON-safe). `legacyBody` exists
-  only to keep top-level fields of pre-registry responses (`currentStatus`).
+  text; structured context goes in `details` (JSON-safe). That is the only
+  error shape: no top-level key besides `error`, `code` and `details`
+  (`API_ERROR_BODY_KEYS`), and every error body carries a `code` (the handler
+  falls back to the status's generic code, `internal_error` for a 5xx). A
+  response that reports a state the client renders (a token that expired, a
+  draft that does not compile) is a 200 with that state, never an error status
+  with a result body. The desktop local server answers in the same shape.
 - **Public API v2** keeps its `{ error: { code, message, details } }` envelope;
   `buildPublicApiError` takes an `ApiErrorCode`, so v2 and the internal API
   share the registry.
 - **Client side:** `CalibraApiError.code` (`packages/client-runtime`) carries the
   code when the response body has a known one. Branch on `error.code`, not on
   `error.message`.
-- **Guard:** the `calibra/no-json-error-body-in-routes` oxlint rule flags
-  `c.json({ error ... })` in `apps/api/src/domains/*/routes`. Existing sites are
-  grandfathered as exact per-file counts in the rule's `LEGACY_BASELINE`; a file
-  can never gain one. When you migrate a site, lower that file's count in the
-  same change.
+- **Guards:** the `calibra/no-json-error-body-in-routes` oxlint rule flags
+  `c.json({ error ... })` in `apps/api/src/domains/*/routes`, with no exceptions.
+  `apps/api/src/server/error-body-keys.spec.ts` sends every kind of failure through
+  the error handler and fails on a body key outside `API_ERROR_BODY_KEYS` or a
+  missing `code`.
 
 ## Typed, validated responses (response contracts)
 

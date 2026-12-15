@@ -7,16 +7,16 @@ import type { z } from "zod";
 
 import { CalibraApiError } from "./errors";
 
-export async function readApiError(response: Response, fallback: string) {
-  const fallbackText = translateUiText(fallback);
-  const body = await response.text();
-  if (!body) return fallbackText;
-
-  try {
-    return apiErrorMessage(JSON.parse(body)) ?? fallbackText;
-  } catch {
-    return body;
-  }
+export async function apiError(
+  response: Response,
+  fallback: string,
+): Promise<CalibraApiError> {
+  const payload: unknown = await response.json().catch(() => null);
+  return new CalibraApiError(
+    apiErrorMessage(payload) ?? translateUiText(fallback),
+    response.status,
+    payload,
+  );
 }
 
 export async function readJsonResponse(
@@ -27,21 +27,7 @@ export async function readJsonResponse(
     const body: unknown = await response.json();
     return body;
   }
-
-  let payload: unknown = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  const fallbackText = translateUiText(fallback);
-  const message =
-    typeof payload === "object" && payload !== null
-      ? (apiErrorMessage(payload) ?? fallbackText)
-      : fallbackText;
-
-  throw new CalibraApiError(message, response.status, payload);
+  throw await apiError(response, fallback);
 }
 
 async function readValidatedJsonResponse<TSchema extends z.ZodType>(
@@ -68,14 +54,8 @@ export function createValidatedReader(options: ResponseValidationOptions) {
     });
 }
 
-function hasApiError(value: unknown): value is { error?: unknown } {
-  return typeof value === "object" && value !== null && "error" in value;
-}
-
-function apiErrorMessage(value: unknown) {
-  if (hasApiError(value) && typeof value.error === "string") {
-    return value.error;
-  }
-
-  return undefined;
+function apiErrorMessage(value: unknown): string | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const error: unknown = Reflect.get(value, "error");
+  return typeof error === "string" ? error : undefined;
 }

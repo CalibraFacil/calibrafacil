@@ -1,4 +1,4 @@
-import { toApiErrorJson } from "../api-error-json";
+import { toApiErrorJson } from "@calibra-facil/contracts";
 import {
   DomainError,
   conflict,
@@ -65,7 +65,7 @@ export function approvalRefusalError(
         "environmental_justification_required",
         "Condições ambientais fora dos limites. Forneça uma justificativa para aprovar.",
         {
-          legacyBody: {
+          details: {
             environmentalSnapshot: toApiErrorJson(result.environmentalSnapshot),
           },
         },
@@ -75,7 +75,7 @@ export function approvalRefusalError(
         "scope_violation",
         "O resultado não está inteiramente dentro do escopo da acreditação. Confira os pontos e confirme a emissão fora do escopo: o certificado sai sem o símbolo de acreditação.",
         {
-          legacyBody: {
+          details: {
             scopeCompliance: toApiErrorJson(result.scopeCompliance),
             scopeVerdict: result.scopeVerdict,
           },

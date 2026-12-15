@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { API_ERROR_CODES } from "@calibra-facil/contracts";
+import { API_ERROR_BODY_KEYS, API_ERROR_CODES } from "@calibra-facil/contracts";
 import {
   DomainError,
   conflict,
@@ -45,15 +45,19 @@ describe("DomainError (REQ-DE-1)", () => {
     });
   });
 
-  it("REQ-DE-1: legacy top-level fields are merged into the body for backwards compatibility", () => {
-    const error = conflict("job_status_conflict", "Status mudou", {
-      legacyBody: { currentStatus: "REJECTED" },
-    });
+  it("REQ-DE-1: the body carries only the contract keys, whatever the details hold", () => {
+    const body = domainErrorBody(
+      unprocessable("scope_violation", "Fora do escopo", {
+        details: { scopeVerdict: "outside", scopeCompliance: { ok: false } },
+      }),
+    );
 
-    expect(domainErrorBody(error)).toEqual({
-      error: "Status mudou",
-      code: "job_status_conflict",
-      currentStatus: "REJECTED",
+    expect(Object.keys(body).toSorted()).toEqual(
+      [...API_ERROR_BODY_KEYS].toSorted(),
+    );
+    expect(body.details).toEqual({
+      scopeVerdict: "outside",
+      scopeCompliance: { ok: false },
     });
   });
 
@@ -69,10 +73,12 @@ describe("DomainError (REQ-DE-1)", () => {
         "APPROVER_NOT_AUTHORIZED_SIGNATORY",
         "ASSESSMENT_SIGNED",
         "CONCLUSION_REQUIRED",
+        "CROSS_SITE_REQUEST_BLOCKED",
         "DIMENSIONAL_ERROR",
         "JOB_NOT_APPROVED",
         "LAST_CALIBRATION_APPROVER",
         "OOT_ALREADY_FLAGGED",
+        "RATE_LIMITED",
       ].sort(),
     );
     expect(new Set(API_ERROR_CODES).size).toBe(API_ERROR_CODES.length);

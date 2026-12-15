@@ -22,6 +22,6 @@ export async function jobStatusConflict(
   return conflict(
     "job_status_conflict",
     "O status do job mudou durante a operacao. Recarregue e tente novamente.",
-    { details: { currentStatus }, legacyBody: { currentStatus } },
+    { details: { currentStatus } },
   );
 }

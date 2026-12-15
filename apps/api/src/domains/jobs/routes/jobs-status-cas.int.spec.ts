@@ -96,7 +96,7 @@ describe("jobsRouter — POST /:id/assign is compare-and-set, org-scoped, audite
       expect(res.status).toBe(409);
       expect(await res.json()).toMatchObject({
         code: "job_status_conflict",
-        currentStatus: site.rival,
+        details: { currentStatus: site.rival },
       });
       const after = await jobRow(jobId);
       expect(after.status).toBe(site.rival);
@@ -130,7 +130,6 @@ describe("jobsRouter — POST /:id/assign is compare-and-set, org-scoped, audite
       expect(res.status).toBe(409);
       expect(await res.json()).toMatchObject({
         code: "job_status_conflict",
-        currentStatus: null,
         details: { currentStatus: null },
       });
     });
@@ -235,7 +234,7 @@ describe("jobsRouter — the asset snapshot frozen before execute/submit is a gu
       expect(res.status).toBe(409);
       expect(await res.json()).toMatchObject({
         code: "job_status_conflict",
-        currentStatus: "CANCELED",
+        details: { currentStatus: "CANCELED" },
       });
       const after = await jobRow(jobId);
       expect(after.status).toBe("CANCELED");

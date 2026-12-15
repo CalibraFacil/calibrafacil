@@ -120,7 +120,7 @@ export async function amendJob(
       error: invalid(
         "job_already_amended",
         "Este certificado ja foi retificado",
-        { legacyBody: { supersededBy: originalJob.supersededById } },
+        { details: { supersededById: originalJob.supersededById } },
       ),
     };
   }

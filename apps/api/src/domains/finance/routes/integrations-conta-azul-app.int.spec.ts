@@ -204,7 +204,9 @@ describe("Conta Azul application per laboratory — real DB", () => {
     );
 
     expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({ check: "rejected" });
+    expect(await res.json()).toMatchObject({
+      code: "conta_azul_app_rejected",
+    });
     expect(requests).toHaveLength(1);
     expect(requests[0]?.authorization).toBe(
       `Basic ${btoa("lab-client-id:lab-client-secret-9f3a")}`,

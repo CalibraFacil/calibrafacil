@@ -314,7 +314,7 @@ describe("body limit (roadmap 2 D1)", () => {
       body: JSON.stringify({ data: "x".repeat(100) }),
     });
     expect(over.status).toBe(413);
-    expect(await over.json()).toMatchObject({ code: "PAYLOAD_TOO_LARGE" });
+    expect(await over.json()).toMatchObject({ code: "payload_too_large" });
     expect(under.status).toBe(200);
   });
 });

@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { createRouter } from "../../../server/router";
-import { ssoEndpoints } from "@calibra-facil/contracts";
+import { ssoEndpoints, type ApiErrorCode } from "@calibra-facil/contracts";
 import { z } from "zod";
 import { ssoProvider } from "@calibra-facil/db/schema";
 import { createLabAuth } from "@calibra-facil/auth";
@@ -170,24 +170,38 @@ function normalizeDashboardRedirectPath(value: string | undefined) {
   }
 }
 
-async function forwardBetterAuthError(
-  c: {
-    json: (body: unknown, status?: number) => Response;
-  },
+const BETTER_AUTH_FAILURE_CODES = {
+  400: "invalid_request",
+  401: "unauthenticated",
+  403: "forbidden",
+  404: "sso_provider_not_found",
+  409: "conflict",
+  422: "unprocessable",
+} as const satisfies Record<number, ApiErrorCode>;
+
+function isBetterAuthFailureStatus(
+  status: number,
+): status is keyof typeof BETTER_AUTH_FAILURE_CODES {
+  return status in BETTER_AUTH_FAILURE_CODES;
+}
+
+async function betterAuthFailure(
   response: Response,
   fallbackMessage: string,
-) {
+): Promise<DomainError> {
   const contentType = response.headers.get("content-type") ?? "";
-
-  if (contentType.includes("application/json")) {
-    const data = await response
-      .json()
-      .catch(() => ({ error: fallbackMessage }));
-    return c.json(data, response.status);
+  const text = contentType.includes("application/json")
+    ? ""
+    : await response.text().catch(() => "");
+  const message = text || fallbackMessage;
+  if (isBetterAuthFailureStatus(response.status)) {
+    return new DomainError({
+      code: BETTER_AUTH_FAILURE_CODES[response.status],
+      status: response.status,
+      message,
+    });
   }
-
-  const text = await response.text().catch(() => "");
-  return c.json({ error: text || fallbackMessage }, response.status);
+  return new DomainError({ code: "sso_unavailable", status: 502, message });
 }
 
 function forwardSetCookies(c: Context, response: Response) {
@@ -371,8 +385,7 @@ mount(
     });
 
     if (!response.ok) {
-      return forwardBetterAuthError(
-        c,
+      throw await betterAuthFailure(
         response,
         "Falha ao registrar provedor SSO",
       );
@@ -437,8 +450,7 @@ mount(
     });
 
     if (!response.ok) {
-      return forwardBetterAuthError(
-        c,
+      throw await betterAuthFailure(
         response,
         "Falha ao gerar novo token de verificacao",
       );
@@ -495,7 +507,7 @@ mount(
     });
 
     if (!response.ok && response.status !== 204) {
-      return forwardBetterAuthError(c, response, "Falha ao verificar dominio");
+      throw await betterAuthFailure(response, "Falha ao verificar dominio");
     }
 
     const refreshedProvider = await getOrganizationProvider(
@@ -552,11 +564,7 @@ mount(
     });
 
     if (!response.ok) {
-      return forwardBetterAuthError(
-        c,
-        response,
-        "Falha ao remover provedor SSO",
-      );
+      throw await betterAuthFailure(response, "Falha ao remover provedor SSO");
     }
 
     await writeSsoAuditEvent(requestActor(c), {
@@ -614,11 +622,7 @@ mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
   });
 
   if (!response.ok) {
-    return forwardBetterAuthError(
-      c,
-      response,
-      "Falha ao iniciar login via SSO",
-    );
+    throw await betterAuthFailure(response, "Falha ao iniciar login via SSO");
   }
 
   const payload = ssoStartResponseSchema.parse(await response.json());

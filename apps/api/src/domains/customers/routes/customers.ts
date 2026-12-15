@@ -21,6 +21,7 @@ import {
 } from "../../../middleware/permission";
 import { requireLabCustomer, requireLabCustomerId } from "../customer-access";
 import {
+  DomainError,
   conflict,
   invalid,
   notFound,
@@ -174,12 +175,11 @@ mount(
           "CNPJ nao encontrado na Receita Federal",
         );
       case "error":
-        return c.json(
-          {
-            error: "Nao foi possivel consultar o CNPJ agora. Tente novamente.",
-          },
-          502,
-        );
+        throw new DomainError({
+          code: "cnpj_lookup_unavailable",
+          status: 502,
+          message: "Nao foi possivel consultar o CNPJ agora. Tente novamente.",
+        });
     }
   },
 );

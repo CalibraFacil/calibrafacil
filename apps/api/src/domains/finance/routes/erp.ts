@@ -12,7 +12,7 @@ import {
 } from "../finance";
 import type { IntegrationsEnv } from "../integrations";
 import { type AuthVariables } from "../../../middleware/permission";
-import { forbidden, invalid, notFound } from "../../../lib/domain-errors";
+import { DomainError, forbidden, notFound } from "../../../lib/domain-errors";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
@@ -89,12 +89,11 @@ mount(
       return { data: exported };
     } catch (error) {
       if (isDatabaseError(error)) throw error;
-      return c.json(
-        {
-          error: errorMessage(error),
-        },
-        502,
-      );
+      throw new DomainError({
+        code: "integration_request_failed",
+        status: 502,
+        message: errorMessage(error),
+      });
     }
   },
 );

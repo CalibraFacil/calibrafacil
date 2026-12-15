@@ -1,4 +1,5 @@
 import { readRuntimeConfig } from "@calibra-facil/config";
+import type { ApiErrorBody } from "@calibra-facil/contracts";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Env } from "./env";
@@ -12,8 +13,8 @@ export function applyBodyLimit(app: Hono<{ Bindings: Env }>) {
         c.json(
           {
             error: "O conteúdo enviado é maior do que o permitido.",
-            code: "PAYLOAD_TOO_LARGE",
-          },
+            code: "payload_too_large",
+          } satisfies ApiErrorBody,
           413,
         ),
     }),

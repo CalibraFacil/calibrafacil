@@ -12,7 +12,7 @@ import {
 } from "@calibra-facil/schemas/machines/calibration-request";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 
-import { PortalApiError } from "@/lib/api-fetch";
+import { PortalApiError, portalErrorMessage } from "@/lib/api-fetch";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
 import { portalAssetsApi } from "@/lib/portal-clients/assets";
@@ -34,24 +34,6 @@ export type RequestsFilters = {
   search: string;
   statusFilter: CalibrationRequestStatus | "";
 };
-
-function apiErrorMessage(payload: unknown) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return null;
-  }
-
-  const errorBody = Object.fromEntries(Object.entries(payload));
-  if (typeof errorBody.error === "string") return errorBody.error;
-  if (!Array.isArray(errorBody.errors)) return null;
-
-  return errorBody.errors
-    .flatMap((item) => {
-      if (!item || typeof item !== "object" || Array.isArray(item)) return [];
-      const message = Object.fromEntries(Object.entries(item)).message;
-      return typeof message === "string" ? [message] : [];
-    })
-    .join(", ");
-}
 
 export class RequestsRefusedError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -84,7 +66,7 @@ function useRequests(
           failure.status >= 400 &&
           failure.status < 500
         ) {
-          const apiMessage = apiErrorMessage(failure.body);
+          const apiMessage = portalErrorMessage(failure.body);
           if (apiMessage) {
             throw new RequestsRefusedError(apiMessage, { cause: failure });
           }

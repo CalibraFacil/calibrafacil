@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@calibra-facil/contracts";
 import type { Context, Hono } from "hono";
 import { getCorsOrigin } from "./cors";
 import type { Env } from "./env";
@@ -9,7 +10,7 @@ export function applyOriginGuard(app: Hono<{ Bindings: Env }>) {
         {
           error: "Esta requisição não veio de uma página do Calibra Fácil.",
           code: "CROSS_SITE_REQUEST_BLOCKED",
-        },
+        } satisfies ApiErrorBody,
         403,
       );
     }
