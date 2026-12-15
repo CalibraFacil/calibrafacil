@@ -1,0 +1,117 @@
+---
+title: "Credit notes"
+description: "How to credit a customer on an issued document, in full or in part, in which countries a credit note exists and what it takes from the original invoice."
+---
+
+A **credit note** gives back to the customer part or all of an issued document: a service that was
+not performed, a document billed twice, a discount granted afterwards. The original invoice does not
+change; the credit note is linked to it, with its own number, and the document shows how much has
+been credited.
+
+<Callout type="info">
+  **Brazil and Mexico have no credit note.** An NFS-e is corrected by cancelling
+  it or replacing it with another (the document's NFS-e section). In Mexico the
+  credit is a CFDI de egreso, issued by the ERP or the PAC; CalibraFácil does
+  not issue CFDI yet. In those countries the document explains this instead of
+  showing the button.
+</Callout>
+
+## Which countries
+
+| Laboratory in                           | What the app issues                                        | Series             | Void once issued |
+| --------------------------------------- | ---------------------------------------------------------- | ------------------ | ---------------- |
+| France                                  | Avoir                                                      | AV                 | No               |
+| Germany, Austria                        | Rechnungskorrektur                                         | RK                 | No               |
+| United Kingdom, Ireland, Netherlands    | Credit note / creditnota                                   | CN                 | No               |
+| Canada                                  | Credit note / note de crédit                               | CN                 | Yes              |
+| United States                           | Credit note                                                | CM                 | Yes              |
+| Belgium, Spain, Italy, Portugal, Poland | Credit statement (recorded in the app, not a tax document) | CN, R, NC, NC, KOR | Yes              |
+| Brazil                                  | Nothing: the NFS-e is cancelled or replaced                | —                  | —                |
+| Mexico                                  | Nothing: the credit is a CFDI de egreso, outside the app   | —                  | —                |
+
+In the countries where the laboratory's billing PDF is not the tax invoice (because the tax invoice
+comes from a national system or the ERP), the credit is not a tax document either: the app records
+the credit and prints a **credit statement**, and the tax credit note comes from the same system
+that issues your invoices.
+
+Each series is numbered per year: `AV-2026-0001`, `AV-2026-0002`… with no gaps and apart from the
+invoice numbers.
+
+## Issuing a credit note
+
+On an **issued** document, use **Issue credit note**. The button is shown only to people who can
+issue billing documents, and only while something is left to credit.
+
+![A document with an issued credit note and the credited balance](./notas-de-credito-documento.en.webp)
+
+Choose what to credit:
+
+- **Full credit**: the whole document, with the same discount, the same taxes and the same totals.
+  It is available only while the document has no credit note.
+- **Partial credit**, line by line:
+  - **by quantity**: how many units of each line go back to the customer, at the line's net price
+    (with its share of the document discount);
+  - **by amount**: how much to credit on each line, up to what is left on it.
+
+![Partial credit by quantity, with the reason](./notas-de-credito-emitir.en.webp)
+
+Also choose the **reason** and describe it: the description is printed on the credit note. The app
+creates a **draft**; nothing is numbered yet.
+
+## What the credit note takes from the invoice
+
+- The **same tax rates and categories** on each line, reverse charge and exemptions included, with
+  the invoice's exemption code and text.
+- The **laboratory's and customer's details frozen** when the invoice was issued: name, address,
+  identifiers and tax registrations.
+- The invoice's **tax and operation mentions** (the reverse-charge mention, for example). The
+  invoice's payment terms (late-payment penalty, early-payment discount) are not repeated.
+- The tax **exchange rate**, when the invoice also shows the tax in another currency.
+
+Tax is computed as on the invoice: per rate, on the sum of the bases. Partial credits never add up to
+more tax than the invoice carried, and the last credit at each rate closes the exact amount.
+
+## Reviewing and issuing
+
+The draft opens on its own page. Check the lines and the reason and use **Issue credit note**: it
+takes the next number of the series and can no longer be edited.
+
+![A credit note draft](./notas-de-credito-rascunho.en.webp)
+
+A draft that should not go ahead is **discarded** (⋯ menu): it stops counting against the
+document's balance.
+
+![An issued credit note](./notas-de-credito-emitida.en.webp)
+
+An issued credit note downloads as a **PDF**, in the language of the laboratory's invoices, and, in
+the European countries, also as an **electronic credit note** (UBL CreditNote, CII 381, Factur-X or
+XRechnung, depending on the country) that cites the original invoice. See
+[E-invoice](./fatura-eletronica).
+
+![The PDF of a French avoir](./notas-de-credito-pdf.webp)
+
+## Voiding
+
+Where the table above says **No**, an issued credit note is not voided: to undo it, issue a new
+charge to the customer. Where it says **Yes**, use **Void credit note** in the ⋯ menu and give the
+reason; the number stays used in the series and the amount counts again on the original document.
+
+A document with a credit note (issued or draft) can no longer be voided: void or discard the credit
+note first.
+
+## List and history
+
+**Finance → Credit notes** lists them all, with the original document, the customer, the status and
+the amount.
+
+![The list of credit notes](./notas-de-credito-lista.en.webp)
+
+Each step (creation, issue, discard, void, with the reason) is kept in the credit note's history and
+in the original document's history too.
+
+## In Brazil
+
+![A Brazilian document: a credit note does not apply](./notas-de-credito-brasil.en.webp)
+
+To correct an amount billed in Brazil, cancel the NFS-e (within the municipality's deadline) or
+issue a replacement NFS-e. See [NFS-e](./nfse).

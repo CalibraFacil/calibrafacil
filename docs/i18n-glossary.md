@@ -150,15 +150,16 @@ How the catalogs work: [i18n.md](architecture/i18n.md).
 
 ### Finance
 
-| pt-BR                      | en                   |
-| :------------------------- | :------------------- |
-| Orçamento                  | Quote                |
-| Serviço / Tabela de preços | Service / Price list |
-| Faturamento / Faturar      | Billing / Bill       |
-| Fatura / Nota fiscal       | Invoice              |
-| Pronto para faturar        | Ready to bill        |
-| Acordo comercial           | Commercial agreement |
-| Sob consulta               | On request           |
+| pt-BR                                  | en                             |
+| :------------------------------------- | :----------------------------- |
+| Orçamento                              | Quote                          |
+| Serviço / Tabela de preços             | Service / Price list           |
+| Faturamento / Faturar                  | Billing / Bill                 |
+| Fatura / Nota fiscal                   | Invoice                        |
+| Nota de crédito / Documento de crédito | Credit note / Credit statement |
+| Pronto para faturar                    | Ready to bill                  |
+| Acordo comercial                       | Commercial agreement           |
+| Sob consulta                           | On request                     |
 
 ### One pt-BR word, two English labels
 
@@ -343,15 +344,16 @@ the Office québécois de la langue française (OQLF).
 
 ### Finance
 
-| pt-BR                      | fr-CA                   |
-| :------------------------- | :---------------------- |
-| Orçamento                  | Soumission              |
-| Serviço / Tabela de preços | Service / Liste de prix |
-| Faturamento / Faturar      | Facturation / Facturer  |
-| Fatura / Nota fiscal       | Facture                 |
-| Pronto para faturar        | Prêt à facturer         |
-| Acordo comercial           | Entente commerciale     |
-| Sob consulta               | Sur demande             |
+| pt-BR                                  | fr-CA                             |
+| :------------------------------------- | :-------------------------------- |
+| Orçamento                              | Soumission                        |
+| Serviço / Tabela de preços             | Service / Liste de prix           |
+| Faturamento / Faturar                  | Facturation / Facturer            |
+| Fatura / Nota fiscal                   | Facture                           |
+| Nota de crédito / Documento de crédito | Note de crédit / Relevé de crédit |
+| Pronto para faturar                    | Prêt à facturer                   |
+| Acordo comercial                       | Entente commerciale               |
+| Sob consulta                           | Sur demande                       |
 
 ### One pt-BR word, two French labels
 
@@ -526,15 +528,16 @@ America wins; prefer the word Mexico, Colombia and Chile share.
 
 ### Finance
 
-| pt-BR                      | es                          |
-| :------------------------- | :-------------------------- |
-| Orçamento                  | Cotización                  |
-| Serviço / Tabela de preços | Servicio / Lista de precios |
-| Faturamento / Faturar      | Facturación / Facturar      |
-| Fatura / Nota fiscal       | Factura                     |
-| Pronto para faturar        | Listo para facturar         |
-| Acordo comercial           | Acuerdo comercial           |
-| Sob consulta               | A consultar                 |
+| pt-BR                                  | es                                     |
+| :------------------------------------- | :------------------------------------- |
+| Orçamento                              | Cotización                             |
+| Serviço / Tabela de preços             | Servicio / Lista de precios            |
+| Faturamento / Faturar                  | Facturación / Facturar                 |
+| Fatura / Nota fiscal                   | Factura                                |
+| Nota de crédito / Documento de crédito | Nota de crédito / Documento de crédito |
+| Pronto para faturar                    | Listo para facturar                    |
+| Acordo comercial                       | Acuerdo comercial                      |
+| Sob consulta                           | A consultar                            |
 
 ### One pt-BR word, two Spanish labels
 
@@ -714,15 +717,16 @@ the legal-metrology verification by a state verification authority, a different 
 
 ### Finance
 
-| pt-BR                      | de                     |
-| :------------------------- | :--------------------- |
-| Orçamento                  | Angebot                |
-| Serviço / Tabela de preços | Leistung / Preisliste  |
-| Faturamento / Faturar      | Abrechnung / Abrechnen |
-| Fatura / Nota fiscal       | Rechnung               |
-| Pronto para faturar        | Abrechnungsbereit      |
-| Acordo comercial           | Rahmenvereinbarung     |
-| Sob consulta               | Auf Anfrage            |
+| pt-BR                                  | de                                                                              |
+| :------------------------------------- | :------------------------------------------------------------------------------ |
+| Orçamento                              | Angebot                                                                         |
+| Serviço / Tabela de preços             | Leistung / Preisliste                                                           |
+| Faturamento / Faturar                  | Abrechnung / Abrechnen                                                          |
+| Fatura / Nota fiscal                   | Rechnung                                                                        |
+| Nota de crédito / Documento de crédito | Rechnungskorrektur (never "Gutschrift", which is self-billing) / Korrekturbeleg |
+| Pronto para faturar                    | Abrechnungsbereit                                                               |
+| Acordo comercial                       | Rahmenvereinbarung                                                              |
+| Sob consulta                           | Auf Anfrage                                                                     |
 
 ### One pt-BR word, two German labels
 
@@ -790,6 +794,7 @@ this section says nothing, the [Canadian French](#français-canadien-pt-br--fr-c
 | Enviar arquivo          | Téléverser un fichier            | Importer un fichier                          |
 | Verificação metrológica | Vérification (métrologie légale) | Vérification (primitive / périodique)        |
 | Aprovação de modelo     | Approbation de modèle            | Examen de type (certificat d'examen de type) |
+| Nota de crédito         | Note de crédit                   | Avoir                                        |
 
 Also France's usage, everywhere in the catalog: **cloud** (not "nuage" or "infonuagique"),
 **réclamation** for a customer complaint (the French text of ISO/IEC 17025; fr-CA says
@@ -888,6 +893,7 @@ Traceability is **riferibilità**, the word ACCREDIA uses, not "tracciabilità".
 | Orçamento (comercial)                  | Preventivo                                       |
 | Tabela de preços / Serviço             | Listino prezzi / Servizio                        |
 | Faturamento / Fatura (nota fiscal)     | Fatturazione / Fattura                           |
+| Nota de crédito / Documento de crédito | Nota di credito / Documento di accredito         |
 | Acordo comercial / Sob consulta        | Accordo commerciale / Su richiesta               |
 | Unidade (organization unit)            | Sede                                             |
 | Unidade (unit of measure)              | Unità (di misura)                                |
@@ -984,6 +990,7 @@ accredited by the Raad voor Accreditatie (RvA): the vocabulary of the Dutch VIM 
 | Orçamento (comercial)                  | Offerte                                                   |
 | Tabela de preços / Serviço             | Prijslijst / Dienst                                       |
 | Faturamento / Fatura (nota fiscal)     | Facturatie / Factuur                                      |
+| Nota de crédito / Documento de crédito | Creditnota / Creditoverzicht                              |
 | Acordo comercial / Sob consulta        | Raamovereenkomst / Op aanvraag                            |
 | Unidade (organization unit)            | Vestiging                                                 |
 | Unidade (unit of measure)              | Eenheid                                                   |
@@ -1082,6 +1089,7 @@ pomiaru. Przewodnik_) and PN-EN ISO/IEC 17025. **Wzorcowanie, never "kalibracja"
 | Orçamento (comercial)                  | Oferta                                                  |
 | Tabela de preços / Serviço             | Cennik / Usługa                                         |
 | Faturamento / Fatura (nota fiscal)     | Fakturowanie / Faktura                                  |
+| Nota de crédito / Documento de crédito | Faktura korygująca / Nota uznaniowa                     |
 | Acordo comercial / Sob consulta        | Umowa ramowa / Na zapytanie                             |
 | Unidade (organization unit)            | Oddział                                                 |
 | Unidade (unit of measure)              | Jednostka (miary)                                       |
@@ -1133,36 +1141,37 @@ writes, the msgstr repeats the pt-BR text on purpose (see [i18n.md](architecture
 
 ### Terms
 
-| pt-BR                           | pt-PT                                          |
-| :------------------------------ | :--------------------------------------------- |
-| Calibração                      | Calibração                                     |
-| Certificado de calibração       | Certificado de calibração                      |
-| Instrumento / Padrão            | Instrumento / Padrão                           |
-| Ordem de serviço (OS)           | Ordem de serviço (OS)                          |
-| Orçamento                       | Orçamento                                      |
-| Recebimento (do instrumento)    | Receção                                        |
-| Coleta (do instrumento)         | Recolha                                        |
-| Cadastros                       | Registos                                       |
-| Configurações                   | Definições                                     |
-| Aprovação / Aprovar             | Aprovação / Aprovar                            |
-| Responsável técnico             | Responsável técnico                            |
-| Rascunho                        | Rascunho                                       |
-| Mensurando                      | Mensuranda                                     |
-| Incerteza expandida (U)         | Incerteza expandida (U)                        |
-| Fator de abrangência (k)        | Fator de expansão (k)                          |
-| Probabilidade de abrangência    | Probabilidade de expansão                      |
-| Rastreabilidade metrológica     | Rastreabilidade metrológica                    |
-| Selo de acreditação             | Símbolo de acreditação                         |
-| Escopo acreditado               | Âmbito da acreditação                          |
-| Verificação metrológica (legal) | Verificação metrológica (primeira / periódica) |
-| Aprovação de modelo             | Aprovação de modelo                            |
-| Não conformidade (NC)           | Não conformidade (NC)                          |
-| Ensaio de proficiência (EP)     | Ensaio de aptidão (EA)                         |
-| Treinamento                     | Formação                                       |
-| Faturamento / Nota fiscal       | Faturação / Fatura                             |
-| Unidade (organization unit)     | Unidade                                        |
-| Unidade (unit of measure)       | Unidade                                        |
-| Acordo comercial                | Acordo comercial                               |
+| pt-BR                                  | pt-PT                                          |
+| :------------------------------------- | :--------------------------------------------- |
+| Calibração                             | Calibração                                     |
+| Certificado de calibração              | Certificado de calibração                      |
+| Instrumento / Padrão                   | Instrumento / Padrão                           |
+| Ordem de serviço (OS)                  | Ordem de serviço (OS)                          |
+| Orçamento                              | Orçamento                                      |
+| Recebimento (do instrumento)           | Receção                                        |
+| Coleta (do instrumento)                | Recolha                                        |
+| Cadastros                              | Registos                                       |
+| Configurações                          | Definições                                     |
+| Aprovação / Aprovar                    | Aprovação / Aprovar                            |
+| Responsável técnico                    | Responsável técnico                            |
+| Rascunho                               | Rascunho                                       |
+| Mensurando                             | Mensuranda                                     |
+| Incerteza expandida (U)                | Incerteza expandida (U)                        |
+| Fator de abrangência (k)               | Fator de expansão (k)                          |
+| Probabilidade de abrangência           | Probabilidade de expansão                      |
+| Rastreabilidade metrológica            | Rastreabilidade metrológica                    |
+| Selo de acreditação                    | Símbolo de acreditação                         |
+| Escopo acreditado                      | Âmbito da acreditação                          |
+| Verificação metrológica (legal)        | Verificação metrológica (primeira / periódica) |
+| Aprovação de modelo                    | Aprovação de modelo                            |
+| Não conformidade (NC)                  | Não conformidade (NC)                          |
+| Ensaio de proficiência (EP)            | Ensaio de aptidão (EA)                         |
+| Treinamento                            | Formação                                       |
+| Faturamento / Nota fiscal              | Faturação / Fatura                             |
+| Nota de crédito / Documento de crédito | Nota de crédito / Documento de crédito         |
+| Unidade (organization unit)            | Unidade                                        |
+| Unidade (unit of measure)              | Unidade                                        |
+| Acordo comercial                       | Acordo comercial                               |
 
 ## Certificate terms
 
