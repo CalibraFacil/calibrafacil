@@ -114,3 +114,14 @@ describe("ServiceOrderQuoteHtml with optional lines", () => {
     expect(html).not.toContain("opcional");
   });
 });
+
+describe("ServiceOrderQuoteHtml paper", () => {
+  it("prints on the lab's sheet: A4 unless the lab chose Letter", () => {
+    const a4 = render(quoteData());
+    expect(a4).toContain("size: A4;");
+    const letter = render({ ...quoteData(), paper: "Letter" });
+    expect(letter).toContain("size: letter;");
+    expect(letter).not.toContain("size: A4;");
+    expect(render({ ...quoteData(), paper: "A4" })).toBe(a4);
+  });
+});

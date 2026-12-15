@@ -9,8 +9,10 @@ import {
   type CertificateLanguage,
 } from "@calibra-facil/shared/certificate-language";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
+import { isPaperSize, type PaperSize } from "@calibra-facil/shared/paper-size";
 import {
   evaluateTraceability,
+  type FrozenAccreditation,
   type FrozenCalibratingBody,
   type FrozenPartyIdentity,
   type FrozenSignatory,
@@ -28,7 +30,7 @@ import type {
 import { isRecord } from "@calibra-facil/shared/record";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.3.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.4.0";
 
 function layoutRevision(
   layoutVersion: string | null | undefined,
@@ -59,9 +61,10 @@ export function renderedLayoutVersionFor(params: {
   frozenLayoutVersion: string | null | undefined;
   firstIssuance: boolean;
 }): string {
-  if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 4)) {
     return CERTIFICATE_LAYOUT_VERSION;
   }
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) return "1.3.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) return "1.2.0";
   if (certificateContentRulesFor(params.frozenLayoutVersion) === "current") {
     return "1.1.0";
@@ -75,6 +78,14 @@ export function certificateAccreditationRulesFor(
   layoutVersion: string | null | undefined,
 ): CertificateAccreditationRules {
   return revisionAtLeast(layoutVersion, 1, 3) ? "scope" : "legacy";
+}
+
+export type CertificateMarkRules = "legacy" | "body_marks";
+
+export function certificateMarkRulesFor(
+  layoutVersion: string | null | undefined,
+): CertificateMarkRules {
+  return revisionAtLeast(layoutVersion, 1, 4) ? "body_marks" : "legacy";
 }
 
 export type CertificateContentRules = "legacy" | "current";
@@ -108,6 +119,7 @@ export type CertificateInput = {
   engineVersion: string | null;
   verificationUrl: string;
   language?: CertificateLanguage;
+  paper?: PaperSize;
   seal: {
     accredited: boolean;
     evaluatedAt: string;
@@ -166,6 +178,7 @@ export type CertificateJobSource = {
     technicalManagerName: string | null;
     technicalManagerTitle: string | null;
     timeZone?: string | null;
+    accreditations?: FrozenAccreditation[];
   } & FrozenPartyIdentity;
   customer: {
     name: string;
@@ -244,6 +257,9 @@ export function assembleCertificateJobData(
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
       ...(lab.timeZone ? { timeZone: lab.timeZone } : {}),
+      ...(lab.accreditations !== undefined
+        ? { accreditations: lab.accreditations }
+        : {}),
       ...partyIdentityOf(lab),
     },
     customer: {
@@ -313,6 +329,7 @@ export function buildCertificateInput(
   scopeEvaluation: FrozenScopeEvaluation | null,
   options: {
     language?: CertificateLanguage;
+    paper?: PaperSize;
   } = {},
 ): CertificateInput {
   const approvedAt = toInstant(job.approvedAt);
@@ -345,6 +362,7 @@ export function buildCertificateInput(
     engineVersion: job.methodSnapshot?.engineVersion ?? null,
     verificationUrl: certificateVerificationUrl(job.verificationToken),
     ...(options.language ? { language: options.language } : {}),
+    ...(options.paper ? { paper: options.paper } : {}),
     seal: {
       accredited: seal.accredited,
       evaluatedAt: approvedAt.toISOString(),
@@ -369,6 +387,7 @@ export function isCertificateInput(value: unknown): value is CertificateInput {
   const { layout, seal, job } = value;
   return (
     (value.language === undefined || isCertificateLanguage(value.language)) &&
+    (value.paper === undefined || isPaperSize(value.paper)) &&
     isRecord(layout) &&
     typeof layout.key === "string" &&
     typeof layout.version === "string" &&

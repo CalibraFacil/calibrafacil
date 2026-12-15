@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 import {
   approvedQuoteCents,
@@ -24,6 +25,7 @@ type DocumentPrintedIdentifier = {
 
 export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
+  paper?: PaperSize;
   currency?: string | null;
   openedAt: Date | string;
   timeZone?: string;
@@ -156,6 +158,12 @@ export type ServiceOrderDeliveryReceiptData = ServiceOrderDocumentData & {
     totalCents: number;
   };
 };
+
+function pageStylesFor(paper: PaperSize | null | undefined): string {
+  return paper === "Letter"
+    ? pageStyles.replace("size: A4;", "size: letter;")
+    : pageStyles;
+}
 
 const pageStyles = `
   @page { size: A4; margin: 6mm; }
@@ -1292,7 +1300,9 @@ export function ServiceOrderIntakeDocumentHtml({
       <head>
         <meta charSet="UTF-8" />
         <title>{`Comprovante de recebimento - ${data.serviceOrderNumber}`}</title>
-        <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
+        <style
+          dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
+        />
       </head>
       <body>
         <main>
@@ -1425,7 +1435,9 @@ export function ServiceOrderQuoteHtml({
       <head>
         <meta charSet="UTF-8" />
         <title>{`Orçamento - ${data.quote.quoteNumber} v${data.quote.version}`}</title>
-        <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
+        <style
+          dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
+        />
       </head>
       <body>
         <main className="doc">
@@ -1562,7 +1574,9 @@ export function ServiceOrderDeliveryReceiptHtml({
       <head>
         <meta charSet="UTF-8" />
         <title>{`Comprovante de entrega - ${data.serviceOrderNumber}`}</title>
-        <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
+        <style
+          dangerouslySetInnerHTML={{ __html: pageStylesFor(data.paper) }}
+        />
       </head>
       <body>
         <main>

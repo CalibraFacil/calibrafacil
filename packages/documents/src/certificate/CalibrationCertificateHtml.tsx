@@ -11,7 +11,7 @@ import {
 import { DEFAULT_CERTIFICATE_LANGUAGE } from "@calibra-facil/shared/certificate-language";
 import {
   CERTIFICATE_LANGUAGE_STYLES,
-  CERTIFICATE_PAGE_STYLES,
+  certificatePageStylesFor,
 } from "./certificate-styles.js";
 import { certificateText, type CertificateText } from "./certificate-text.js";
 import {
@@ -21,6 +21,7 @@ import {
 } from "./messages/index.js";
 import type {
   CalibrationCertificateData,
+  CertificateAccreditationBlock,
   CertificateEccentricity,
   CertificateRepeatability,
   CertificateResultTable,
@@ -295,6 +296,67 @@ function StandardsTable({
   );
 }
 
+function AccreditationMasthead({
+  block,
+  seal,
+  textMark,
+}: {
+  block: CertificateAccreditationBlock;
+  seal: React.ReactNode;
+  textMark: React.ReactNode;
+}) {
+  return (
+    <div
+      data-accreditation-block=""
+      style={{
+        flex: "0 0 auto",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-end",
+        gap: "1.2mm",
+        maxWidth: "70mm",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "3mm" }}>
+        {seal ? (
+          <div className="masthead__seal">{seal}</div>
+        ) : block.markImageDataUrl ? (
+          <img
+            src={block.markImageDataUrl}
+            alt=""
+            style={{ display: "block", maxHeight: "24mm", maxWidth: "34mm" }}
+          />
+        ) : (
+          textMark
+        )}
+        {block.combinedMarkImageDataUrl ? (
+          <img
+            src={block.combinedMarkImageDataUrl}
+            alt=""
+            style={{ display: "block", maxHeight: "24mm", maxWidth: "34mm" }}
+          />
+        ) : null}
+      </div>
+      {block.legend.length > 0 ? (
+        <div
+          style={{
+            fontSize: "7pt",
+            lineHeight: 1.35,
+            textAlign: "right",
+            color: "#111111",
+          }}
+        >
+          {block.legend.map((line, index) => (
+            <div key={`${index}-${line.text}`} lang={line.lang}>
+              {line.text}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function provenanceText(
   m: CertificateMessages,
   provenance: NonNullable<CalibrationCertificateData["provenance"]>,
@@ -350,7 +412,11 @@ export function CalibrationCertificateHtml({
         <title>
           {fillMessage(m.htmlTitle, { number: data.certificateNumber })}
         </title>
-        <style dangerouslySetInnerHTML={{ __html: CERTIFICATE_PAGE_STYLES }} />
+        <style
+          dangerouslySetInnerHTML={{
+            __html: certificatePageStylesFor(data.paper),
+          }}
+        />
         {translated ? (
           <style
             dangerouslySetInnerHTML={{ __html: CERTIFICATE_LANGUAGE_STYLES }}
@@ -383,14 +449,18 @@ export function CalibrationCertificateHtml({
               </div>
             </div>
           </div>
-          {showSeal && accreditationScheme.kind === "cgcre" ? (
+          {showSeal &&
+          !data.accreditationBlock &&
+          accreditationScheme.kind === "cgcre" ? (
             <div className="masthead__seal">
               <AccreditationSealSvg
                 accreditationNumber={data.lab.accreditationNumber}
               />
             </div>
           ) : null}
-          {showSeal && accreditationScheme.kind === "text" ? (
+          {showSeal &&
+          !data.accreditationBlock &&
+          accreditationScheme.kind === "text" ? (
             <AccreditationTextMark
               bodyName={accreditationScheme.bodyName}
               numberText={accreditationText}
@@ -400,6 +470,36 @@ export function CalibrationCertificateHtml({
                   : m.accreditationMarkNumberLabel
               }
               style={{ flex: "0 0 auto", width: "38mm", fontSize: "7pt" }}
+            />
+          ) : null}
+          {showSeal && data.accreditationBlock ? (
+            <AccreditationMasthead
+              block={data.accreditationBlock}
+              seal={
+                accreditationScheme.kind === "cgcre" ? (
+                  <AccreditationSealSvg
+                    accreditationNumber={data.lab.accreditationNumber}
+                  />
+                ) : null
+              }
+              textMark={
+                <AccreditationTextMark
+                  bodyName={
+                    accreditationScheme.kind === "text"
+                      ? accreditationScheme.bodyName
+                      : null
+                  }
+                  numberText={
+                    data.accreditationBlock.numbersText ?? accreditationText
+                  }
+                  numberLabel={
+                    m2
+                      ? `${m.accreditationMarkNumberLabel} / ${m2.accreditationMarkNumberLabel}`
+                      : m.accreditationMarkNumberLabel
+                  }
+                  style={{ flex: "0 0 auto", width: "38mm", fontSize: "7pt" }}
+                />
+              }
             />
           ) : null}
         </header>

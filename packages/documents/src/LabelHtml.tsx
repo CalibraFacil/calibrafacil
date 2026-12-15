@@ -8,6 +8,7 @@ export type LabelData = {
   calibrationDate: Date | string | null;
   qrCodeDataUrl: string;
   timeZone?: string;
+  accreditationMark?: { text: string; imageDataUrl: string | null } | null;
 };
 
 const labelStyles = `
@@ -122,6 +123,31 @@ export function LabelHtml({ label }: { label: LabelData }) {
           <div className="info-section">
             <div className="calibrado">Calibrado</div>
             <div className="lab-name">{label.labName}</div>
+            {label.accreditationMark ? (
+              <div
+                data-accreditation-mark=""
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "1mm",
+                  fontSize: "5pt",
+                  fontWeight: "bold",
+                  marginTop: "0.5mm",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                }}
+              >
+                {label.accreditationMark.imageDataUrl ? (
+                  <img
+                    src={label.accreditationMark.imageDataUrl}
+                    alt=""
+                    style={{ height: "5mm", width: "auto" }}
+                  />
+                ) : null}
+                <span>{label.accreditationMark.text}</span>
+              </div>
+            ) : null}
             <div className="details">
               <div className="field">
                 <span className="field-label">TAG:</span>

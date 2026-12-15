@@ -34,7 +34,10 @@ import {
   primaryIdentifierLabel,
   printsAsBrazil,
 } from "@calibra-facil/certificate-data";
-import { formatPostalAddressLines } from "@calibra-facil/shared/country";
+import {
+  formatPostalAddressLines,
+  resolvePaperSize,
+} from "@calibra-facil/shared/country";
 import { isRecord } from "@calibra-facil/shared/record";
 import {
   PARTY_IDENTIFIER_QUERY,
@@ -160,6 +163,7 @@ async function readServiceOrderDocumentRow(
       o.time_zone as lab_time_zone,
       o.cnpj as lab_cnpj,
       o.country as lab_country,
+      o.paper_size as lab_paper_size,
       o.phone as lab_phone,
       o.email as lab_email,
       o.logo as lab_logo,
@@ -245,6 +249,10 @@ async function buildServiceOrderDocumentData(
 
   return {
     serviceOrderNumber: row.service_order_number,
+    paper: resolvePaperSize({
+      paperSize: row.lab_paper_size,
+      country: row.lab_country,
+    }),
     currency: row.currency,
     openedAt: row.opened_at,
     timeZone: resolveLabTimeZone(row.lab_time_zone),
@@ -358,7 +366,9 @@ export async function processServiceOrderIntakeDocument(
     const html = renderToString(
       React.createElement(ServiceOrderIntakeDocumentHtml, { data }),
     );
-    const pdfBuffer = await generatePdfFromHtml(env, html);
+    const pdfBuffer = await generatePdfFromHtml(env, html, {
+      paper: data.paper,
+    });
     const { year, month } = getYearMonth(data.openedAt, "openedAt");
     const { bucket, key } = serviceOrderDocKey({
       org,
