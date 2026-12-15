@@ -24,6 +24,7 @@ import {
   isBlockPage,
   parseResultPage,
   readActText,
+  sealingPlansIn,
   scopeOf,
 } from "@calibra-facil/instrument-catalog/pam";
 import { count, desc, eq, inArray, isNotNull } from "drizzle-orm";
@@ -257,7 +258,10 @@ export async function runInstrumentCatalogSync(
         if (error instanceof InmetroBlockedError) throw error;
       }
       await pause();
-      if (text) act.text = readActText(text);
+      if (text) {
+        act.text = readActText(text);
+        act.sealingPlans = sealingPlansIn(text);
+      }
     }
   } catch (error) {
     outcome = error instanceof InmetroBlockedError ? "blocked" : "error";

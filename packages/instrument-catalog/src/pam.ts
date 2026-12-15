@@ -1040,3 +1040,89 @@ export function readActText(raw: string): ActText {
     confidence: Math.round(confidence * 10) / 10,
   };
 }
+
+export type SealingPlanPoint = { code: string | null; label: string };
+
+export type SealingPlan = {
+  annexLabel: string;
+  title: string;
+  pdfPage: number | null;
+  modelNames: string[];
+  points: SealingPlanPoint[];
+};
+
+const SEALING_ANNEX_HEAD = /Anexo\s?(\d(?:\s?\d)?)\s?[–-]\s?/gi;
+const SEALING_POINT_LINE = /^\s*(S\s?\d{1,2})\s*[–-]\s*(\S.*?)\s*$/;
+
+function sealingModelNames(title: string): string[] {
+  const at = title.search(/\bmodelos?\s/i);
+  if (at < 0) return [];
+  const list = title
+    .slice(at)
+    .replace(/^modelos?\s+(?:da\s+fam[ií]lia\s+)?/i, "")
+    .replace(/[.\s]+$/, "");
+  return list
+    .split(/,|\s+e\s+/)
+    .map((name) => name.trim())
+    .filter((name) => /^[A-Z0-9][A-Za-z0-9 ./-]*$/.test(name));
+}
+
+function sealingPoints(text: string): SealingPlanPoint[] {
+  const lines = text.split("\n");
+  const heading = lines.findIndex((line) => /plano\s+de\s+selagem/i.test(line));
+  if (heading < 0) return [];
+  const seen = new Set<string>();
+  const points: SealingPlanPoint[] = [];
+  for (const line of lines.slice(heading, heading + 80)) {
+    const match = SEALING_POINT_LINE.exec(line);
+    if (!match) continue;
+    const code = (match[1] ?? "").replace(/\s/g, "").toUpperCase();
+    if (seen.has(code)) continue;
+    seen.add(code);
+    points.push({ code, label: (match[2] ?? "").replace(/\s+/g, " ") });
+  }
+  return points;
+}
+
+export function sealingPlansIn(raw: string): SealingPlan[] {
+  const text = repairPdfText(raw);
+  const flat = text.replace(/\s+/g, " ");
+  const heads = [...flat.matchAll(new RegExp(SEALING_ANNEX_HEAD.source, "gi"))];
+  const plans: SealingPlan[] = [];
+  heads.forEach((head, index) => {
+    const start = (head.index ?? 0) + head[0].length;
+    const next = heads[index + 1]?.index ?? flat.length;
+    const article = flat.slice(start, next).search(/\sArt\.?\s?\d/);
+    const end = Math.min(
+      next,
+      article >= 0 ? start + article : next,
+      start + 400,
+    );
+    const title = flat.slice(start, end).trim().replace(/\.$/, "");
+    if (!/selagem/i.test(title)) return;
+    const annexLabel = (head[1] ?? "").replace(/\s/g, "");
+    if (plans.some((plan) => plan.annexLabel === annexLabel)) return;
+    plans.push({
+      annexLabel,
+      title,
+      pdfPage: null,
+      modelNames: sealingModelNames(title),
+      points: [],
+    });
+  });
+  const points = sealingPoints(text);
+  if (points.length === 0) return plans;
+  const [first, ...rest] = plans;
+  if (!first) {
+    return [
+      {
+        annexLabel: "",
+        title: "Plano de selagem",
+        pdfPage: null,
+        modelNames: [],
+        points,
+      },
+    ];
+  }
+  return [{ ...first, points }, ...rest];
+}
