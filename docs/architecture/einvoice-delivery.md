@@ -86,6 +86,46 @@ Two bookkeeping channels, `quickbooks_online` and `xero`, ride on the same table
   `document.accounting_*` / `credit_note.accounting_*`. Accounting channels show on a record only
   once its unit has connected them.
 
+## Legal invoice in Italy, Portugal and Spain (migration 0179)
+
+In these countries the legal invoice has to come from software connected to the SdI (Italy),
+certified by the AT (Portugal) or conforming to VERI\*FACTU / TicketBAI (Spain), so the billing
+document is a statement and the hand-off asks the national tool to issue the legal invoice. The
+providers are `fatture_in_cloud` (OAuth 2.0 code flow, token request as a JSON body), `moloni`
+(OAuth 2.0 code flow, grant by `GET` with the developer credentials in the query; 14-day refresh
+token) and `holded` (API key, v2 API). Each is its own channel and, like the bookkeeping
+providers, shows on a record only once the unit connected it (`isConnectFirstProvider`).
+
+- **Plan (`legal-plan.ts`).** The lines' tax keys map to the issuer's code: a Fatture in Cloud VAT
+  type (whose nature carries N2/N4/N6), a Holded tax id, a Moloni tax id for taxable keys and an
+  exemption reason (M01–M99) for the others. Moloni also needs the series and the service item
+  (`productReference`, resolved to `productId` with `products/getByReference` when the settings are
+  saved). The buyer's national tax number (`IT_PIVA`, `PT_NIF`, `ES_NIF`) wins over the EU VAT
+  number; `IT_CF` is the codice fiscale; the customer's `einvoiceEndpoint` holds the Codice
+  Destinatario or the PEC. Split payment applies to Italian public bodies with VAT; the €2 stamp
+  duty to domestic Italian documents with no VAT line above €77.47. Fatture in Cloud and Moloni
+  only take euro. The stored payload is `{ accounting, legal }` (`*-json` formats).
+- **Send.** The adapters reuse the accounting contact link and, for credit notes, the original
+  invoice's provider id and legal number. Idempotency: a marker on the document (Fatture in Cloud
+  `subject = 'CF <tracking id>'`, Holded `notes = 'CF:<tracking id>'`, Moloni `our_reference` =
+  our number) is looked up before anything is created, so a retry adopts the earlier document;
+  a discarded Fatture in Cloud document is sent to the SdI again on retry. Moloni credit-note lines
+  are tied to the invoice lines (`related_id`) by position, or all to a single invoice line.
+- **Legal reading.** `einvoice_transmission.legal_number`, `legal_status` (`LEGAL_INVOICE_STATUSES`,
+  checked in SQL), `legal_status_code` (the SdI receipt: RC, MC, NS, EC01, EC02, DT), `legal_detail`
+  (the SdI error, the ATCUD, the VERI\*FACTU series flag) and `legal_status_at`. A change of legal
+  status without a transmission status change writes `legal_invoice_legal_updated`. Audit actions
+  are `document.legal_invoice_*` / `credit_note.legal_invoice_*`. The issuer's PDF (and the
+  FatturaPA XML) are fetched on demand by `GET /api/einvoice-delivery/transmissions/:id/legal/:file`;
+  no copy is stored.
+- **Webhooks.** Fatture in Cloud: one app-level endpoint (`/webhooks/fatture-in-cloud`, GET for the
+  verification challenge, POST for CloudEvents), each request's `Authorization` JWT checked with
+  ES256 against the published key, the issuer, the expiry and the audience; the subscription is
+  created per company on connect and removed on disconnect. Holded: the per-connection URL is
+  registered in Holded on connect, and its `whsec_` secret (stored with the API key in the
+  encrypted credential) checks `x-holded-webhook-signature`. Moloni is polled. The cron also
+  refreshes OAuth authorizations within three days of expiry.
+
 ## Verified only against public documentation
 
 None of the providers was called. What the code assumes from their public docs, to confirm in a
@@ -110,3 +150,14 @@ sandbox before production:
   `/Invoices`; line `TaxAmount` and `DiscountAmount` overrides; the credit-note allocation body;
   the `/Date(…)/` date format; 404 for a deleted document; the webhook signature and
   intent-to-receive.
+- Fatture in Cloud: the `q` filter syntax (`subject = '…'`, `vat_number = '…'`); the mapping of
+  `ei_status` to SdI receipts (`sent` read as delivered, RC; `not_delivered` as MC; `no_response` as
+  DT); `use_split_payment`, `stamp_duty` and `ei_data.invoice_number` on credit notes; the temporary
+  `url` of the PDF; a 403 with `Retry-After` meaning a quota, not refused credentials.
+- Moloni: JSON bodies with `json=true`; field errors returned as `["<code> <field>", …]`; `getOne` by
+  `our_reference`; `status` 0/1 for draft/closed; `reconciled_value` for payment; `document_product_id`
+  on the original's lines; `atcud` read only when present; the `state` parameter echoed by the
+  authorization page; the PDF link from `documents/getPDFLink`.
+- Holded: the v2 API (`/api/v2/invoices`, `/credit-notes`, `/approve`, `/pdf`, `/numbering-series`,
+  `/taxes`, `/webhooks`); `tax_operation` values (`general`, `intra`, `exento`); finding an earlier
+  document by contact and date and the `notes` marker; the webhook body carrying the document `id`.

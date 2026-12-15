@@ -255,6 +255,12 @@ search).
 | `XERO_CLIENT_ID` | text | — | API, worker | no | Xero application: client id. |
 | `XERO_CLIENT_SECRET` | text | — | API, worker | no | Xero application: client secret. |
 | `XERO_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Xero OAuth redirect URL. |
+| `FATTURE_IN_CLOUD_CLIENT_ID` | text | — | API, worker | no | Fatture in Cloud application: client id. |
+| `FATTURE_IN_CLOUD_CLIENT_SECRET` | text | — | API, worker | no | Fatture in Cloud application: client secret. |
+| `FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Fatture in Cloud OAuth redirect URL. |
+| `MOLONI_CLIENT_ID` | text | — | API, worker | no | Moloni application: the developer id. |
+| `MOLONI_CLIENT_SECRET` | text | — | API, worker | no | Moloni application: the client secret. |
+| `MOLONI_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Moloni OAuth redirect URL; it must equal the redirect URI registered with the developer id. |
 | `XERO_WEBHOOK_KEY` | text | — | API | no | Signing key of the Xero application's webhooks; without it, payment status arrives by polling only. |
 
 ### Outbound requests to customer-configured URLs

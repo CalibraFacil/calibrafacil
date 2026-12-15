@@ -1,0 +1,150 @@
+---
+title: "Legal invoice in Italy, Portugal and Spain"
+description: "How each unit connects Fatture in Cloud, Moloni or Holded, links its taxes to the issuer's codes and sends invoices and credit notes so the issuer issues the legal invoice, with the number, the status and the files back in CalibraFácil."
+---
+
+In Italy, Portugal and Spain the invoice with tax value cannot come from just any software:
+
+| Country  | Who issues the legal invoice                                 | Connected issuer     | What comes back to CalibraFácil                                                          |
+| -------- | ------------------------------------------------------------ | -------------------- | ---------------------------------------------------------------------------------------- |
+| Italy    | software connected to the SdI, which sends the FatturaPA     | **Fatture in Cloud** | legal number, SdI receipts (delivered, not delivered, discarded…), PDF and FatturaPA XML |
+| Portugal | software certified by the AT (series, ATCUD, QR code, SAF-T) | **Moloni**           | legal number with type and series, the ATCUD when Moloni returns it, PDF                 |
+| Spain    | compliant invoicing software (VERI\*FACTU or TicketBAI)      | **Holded**           | legal number, whether the series is in VERI\*FACTU, PDF                                  |
+
+In these countries, the document CalibraFácil issues is a **statement**: its PDF says it is not an
+invoice with tax value. The integration hands the issued document to the issuer, which assigns the
+legal number and does the required reporting (SdI, AT, VERI\*FACTU or TicketBAI). CalibraFácil
+credit notes take the same path and become a credit note (or corrective invoice) in the issuer,
+linked to the original invoice.
+
+## Before you start
+
+- **The application on the server** (Fatture in Cloud and Moloni). Both only accept software
+  registered with them. Whoever runs the server registers an application and sets its keys (see
+  [Configuration](../auto-hospedagem/configuracao.en.mdx#integrations-and-public-api)). Without it,
+  the card says so and shows the redirect address to register with the application. Holded connects
+  with an API key from the account itself.
+- **The issuer's plan.** Moloni's API is only available on some plans; Holded limits API calls and
+  invoices per plan. Check before you connect.
+- **An administrator** on both sides: only the laboratory's administrators and owners connect and
+  configure. Anyone allowed to export finance data sends documents.
+- **Customers' tax numbers.** The legal invoice needs the customer's tax number (partita IVA or
+  codice fiscale, NIF, VAT number). On an Italian customer, the **electronic address** holds the
+  **Codice Destinatario** (7 characters; 6 for public bodies) or the **PEC**; without it, the invoice
+  goes out with the code `0000000` and waits in the customer's tax area.
+
+## Connect
+
+In **Settings → Integrations**, under **E-invoicing and accounting**, the unit sees the card of its
+country's issuer.
+
+- **Fatture in Cloud and Moloni:** click **Connect**, sign in to the issuer, authorise and come back
+  to the integrations page. The authorisation is encrypted on the server and renewed automatically;
+  Moloni's expires after 14 days unused, and CalibraFácil renews it before then. If the issuer
+  refuses the renewal, the card asks you to **Reconnect**.
+- **Holded:** paste the API key, created in Holded by whoever runs the account, and click
+  **Connect**. CalibraFácil tests the key and registers in Holded the webhook that reports changes
+  to the invoice.
+
+## Choose how the legal invoice is issued
+
+Once connected, the card lists what comes from the issuer account. Every tax CalibraFácil uses in
+the unit needs the matching code in the issuer; a document with a tax that has no code is not sent,
+and the document says what is missing. Ask your accountant to check the codes.
+
+### Fatture in Cloud
+
+- **VAT type** for each tax: the 22% rate (or 10%, 5%, 4%) and, for operations without VAT, the type
+  with the right **nature** (for example N6.x for reverse charge, N2.x for operations outside the
+  scope, N4 for exempt ones).
+- **Payment method** the e-invoice carries (for example MP05, bank transfer).
+- **Send to the SdI on issue**: off, the invoice stays in Fatture in Cloud for someone to check and
+  send from there.
+- **Split payment** for Italian public bodies: the invoice collects only the amount without VAT.
+- **Stamp duty (bollo)**: adds €2 to invoices without VAT over €77.47 for customers in Italy.
+
+![Fatture in Cloud connected to the Milano unit: the company, the payment method, the SdI options and the taxes linked to VAT types with their nature](./fatura-legal-italia-conexao.en.webp)
+
+### Moloni
+
+- **Series** for invoices and credit notes (the series reported to the AT).
+- **Service item reference**: the Moloni item used on every line. CalibraFácil looks it up by
+  reference when you save.
+- **Payment term** and **payment method** used for customers CalibraFácil creates in Moloni.
+- **Tax** for each rate and, for lines without VAT, the **exemption reason** (Moloni's M codes, such
+  as M40 for reverse charge).
+- **Issue as final**: on, Moloni assigns the number, the ATCUD and the QR code and reports the
+  invoice to the AT according to the company's settings. Off, the invoice stays as a draft to
+  finalise in Moloni.
+
+![Moloni connected to the Porto unit: the series, the service item, the term, the payment method and the taxes and exemption reasons](./fatura-legal-portugal-conexao.en.webp)
+
+### Holded
+
+- **Series** for invoices and corrective invoices (without one, Holded uses the default series). The
+  series name says when it is outside VERI\*FACTU.
+- **Holded tax** for each of the unit's taxes.
+- **Approve on issue**: once approved, the invoice gets the series number and enters the VERI\*FACTU
+  or TicketBAI record that Holded keeps. Off, it stays as a draft in Holded.
+
+![Holded connected to the Valencia unit: the series and the taxes linked to Holded's taxes](./fatura-legal-espanha-conexao.en.webp)
+
+## Issue the legal invoice
+
+On the issued invoice's page, the **Electronic delivery** section shows the unit's issuer with
+**Issue in Fatture in Cloud** (or in Moloni, or in Holded). Confirm, and CalibraFácil:
+
+1. finds the customer in the issuer by tax number or creates them, and remembers the link for the
+   next documents;
+2. creates the invoice (or the credit note, linked to the original legal invoice) with the lines,
+   the chosen taxes and the CalibraFácil number as reference;
+3. asks the issuer to issue it: sends it to the SdI, finalises it in Moloni or approves it in
+   Holded, as configured;
+4. reads back the **legal number**, the **status** and the files.
+
+If the issuer does not answer, CalibraFácil retries on its own. A retry never creates a second
+invoice: before creating one, CalibraFácil looks for the one it already created for this send.
+
+![An Italian invoice issued by Fatture in Cloud: number 12/A, delivered to the customer by the SdI with receipt RC, and the PDF and FatturaPA XML buttons](./fatura-legal-italia-documento.en.webp)
+
+The legal invoice panel shows the number, the status and, when there is one, the receipt code. The
+buttons download the **issuer's PDF** and, in Italy, the **FatturaPA XML**. These files come from
+the issuer on request: CalibraFácil keeps no copy, and the legal retention of the invoice stays with
+the issuer.
+
+![A Portuguese invoice issued by Moloni: number FT A2026/145 with its ATCUD](./fatura-legal-portugal-documento.en.webp)
+
+![A Spanish invoice issued by Holded: number F260031, in a series with a VERI*FACTU record](./fatura-legal-espanha-documento.en.webp)
+
+### The legal invoice status
+
+| Status in CalibraFácil                                   | What it means                                                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Being sent                                               | the SdI is still checking or delivering the invoice                                                                                                     |
+| Delivered to the customer by the SdI (RC)                | the invoice reached the customer                                                                                                                        |
+| Not delivered by the SdI, available in the tax area (MC) | the invoice is valid, but the SdI did not deliver it; the customer finds it in their tax area                                                           |
+| Discarded by the SdI (NS)                                | the SdI refused the file; the invoice was not issued. The reason shows on the send. Fix it in Fatture in Cloud and use **Send again**, which resends it |
+| Accepted / refused by the public body (EC01 / EC02)      | the answer from an Italian public body                                                                                                                  |
+| Response period ended without refusal (DT)               | the public body did not answer in time                                                                                                                  |
+| Issued by the issuer                                     | Moloni (final) or Holded (approved)                                                                                                                     |
+| Draft in the issuer                                      | the invoice waits to be finalised or approved in the issuer                                                                                             |
+| Cancelled in the issuer                                  | the invoice was cancelled in Holded                                                                                                                     |
+
+Fatture in Cloud and Holded tell CalibraFácil when the invoice changes (webhooks checked by their
+signature); Moloni has no webhooks, and CalibraFácil checks the status from time to time. **Check
+now** fetches the status at once. A payment recorded in the issuer comes back too: the invoice
+becomes **Paid**.
+
+## What is missing to send
+
+If the unit has not yet chosen something the document needs, the section says what.
+
+![A Portuguese document that cannot go to Moloni yet: the series, the service item and the code for VAT at 23% are missing](./fatura-legal-mapeamento-pendente.en.webp)
+
+Other blocks: a customer with no tax number, and documents in a currency other than the euro in
+Fatture in Cloud and Moloni.
+
+## History
+
+Every step goes into the document's history: queue, send to the issuer, issue with the legal
+number, status changes, failure and retry, with the issuer and the legal number beside them.
