@@ -80,6 +80,10 @@ msgid "A passkey não foi usada. Se você fechou a janela, tente de novo."
 msgstr "A passkey não foi usada. Se você fechou a janela, tente de novo."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A PCA pede o símbolo em 20 × 30 mm, com o número centralizado sob ele."
+msgstr "A PCA pede o símbolo em 20 × 30 mm, com o número centralizado sob ele."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 120 meses"
 msgstr "A periodicidade deve ser de no máximo 120 meses"
 
@@ -126,6 +130,10 @@ msgstr "A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A tecnologia do instrumento é obrigatória"
 msgstr "A tecnologia do instrumento é obrigatória"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A UKAS pede o número centralizado sob o símbolo, que normalmente tem pelo menos 20 mm de altura."
+msgstr "A UKAS pede o número centralizado sob o símbolo, que normalmente tem pelo menos 20 mm de altura."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
@@ -802,6 +810,10 @@ msgstr "Endereço do host é obrigatório"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço do site inválido"
 msgstr "Endereço do site inválido"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço inválido"
+msgstr "Endereço inválido"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço IP ou faixa CIDR inválido"
@@ -1580,6 +1592,10 @@ msgid "Este link já não cria passkeys. Entre com a sua passkey ou peça um lin
 msgstr "Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+msgstr "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 msgstr "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
 
@@ -1650,6 +1666,10 @@ msgstr "Faixa inválida: o limite superior deve ser maior que o inferior"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
 msgstr "Falha ao aceitar o convite"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao adicionar a acreditação"
+msgstr "Falha ao adicionar a acreditação"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
@@ -1766,6 +1786,10 @@ msgstr "Falha ao carregar anexos locais"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar API keys"
 msgstr "Falha ao carregar API keys"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as acreditações"
+msgstr "Falha ao carregar as acreditações"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as calibrações que usam o padrão"
@@ -2252,6 +2276,10 @@ msgid "Falha ao enviar a assinatura"
 msgstr "Falha ao enviar a assinatura"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar a imagem do símbolo"
+msgstr "Falha ao enviar a imagem do símbolo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar avatar"
 msgstr "Falha ao enviar avatar"
 
@@ -2364,6 +2392,14 @@ msgid "Falha ao remover"
 msgstr "Falha ao remover"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a acreditação"
+msgstr "Falha ao remover a acreditação"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a imagem do símbolo"
+msgstr "Falha ao remover a imagem do símbolo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover avatar"
 msgstr "Falha ao remover avatar"
 
@@ -2400,6 +2436,10 @@ msgid "Falha ao renovar token da Conta Azul"
 msgstr "Falha ao renovar token da Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reordenar as acreditações"
+msgstr "Falha ao reordenar as acreditações"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao reprocessar sync"
 msgstr "Falha ao reprocessar sync"
 
@@ -2426,6 +2466,10 @@ msgstr "Falha ao rotacionar API key"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar"
 msgstr "Falha ao salvar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a acreditação"
+msgstr "Falha ao salvar a acreditação"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a moeda do laboratório"
@@ -2680,8 +2724,16 @@ msgid "Informe o motivo para descartar esta alteração."
 msgstr "Informe o motivo para descartar esta alteração."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o nome do organismo"
+msgstr "Informe o nome do organismo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número"
 msgstr "Informe o número"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da acreditação"
+msgstr "Informe o número da acreditação"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
@@ -2842,6 +2894,10 @@ msgstr "Motivo e obrigatorio para alteracoes de conformidade"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Muitas tentativas. Solicite um novo código e tente novamente."
 msgstr "Muitas tentativas. Solicite um novo código e tente novamente."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
+msgstr "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
@@ -3114,6 +3170,10 @@ msgstr "O serviço local do desktop não está disponível. Reinicie o aplicativ
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O servidor não conseguiu concluir o pedido. Tente de novo em instantes."
 msgstr "O servidor não conseguiu concluir o pedido. Tente de novo em instantes."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido."
+msgstr "O símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O status financeiro não pôde ser confirmado recentemente."

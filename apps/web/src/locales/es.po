@@ -304,6 +304,11 @@ msgstr "{0, plural, =0 {Ninguno seleccionado} one {# seleccionado} other {# sele
 msgid "{0, plural, =0 {Nenhum serviço ativo} one {{ibsCbsComplete} de # serviço com IBS e CBS completos} other {{ibsCbsComplete} de # serviços com IBS e CBS completos}}"
 msgstr "{0, plural, =0 {Ningún servicio activo} one {{ibsCbsComplete} de # servicio con IBS y CBS completos} other {{ibsCbsComplete} de # servicios con IBS y CBS completos}}"
 
+#. placeholder {0}: accreditation.scopeLineCount
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "{0, plural, =0 {nenhuma linha de escopo} one {# linha de escopo} other {# linhas de escopo}}"
+msgstr "{0, plural, =0 {ninguna línea de alcance} one {# línea de alcance} other {# líneas de alcance}}"
+
 #. placeholder {0}: selection.count
 #: apps/web/src/features/quality/capa-list-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
@@ -2676,6 +2681,10 @@ msgstr "La carta se reevalúa sin esta lectura: los límites, las reglas y el es
 msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
 msgstr "La cartera de esta sucursal está vacía. Suba el e-CNPJ A1 del laboratorio en Configuración → Certificados ICP."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A Cgcre usa o selo desenhado pelo app; a imagem não é usada."
+msgstr "La Cgcre usa el sello que dibuja la aplicación; la imagen no se usa."
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar."
 msgstr "La clave actual deja de funcionar al instante y se genera una nueva, que se muestra una sola vez. Actualice el sistema que la usa antes de cerrar."
@@ -2826,6 +2835,10 @@ msgstr "Por definir"
 msgid "A determinar"
 msgstr "Por determinar"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A ema pede esta data ao lado de cada número."
+msgstr "La ema pide esta fecha junto a cada número."
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/peek-model.ts
 msgid "A emissão do certificado falhou"
@@ -2871,6 +2884,10 @@ msgstr "La etiqueta se sigue generando. Actualice la página en unos instantes p
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "A etiqueta está sendo gerada."
 msgstr "La etiqueta se está generando."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A etiqueta traz o organismo e o número quando o certificado sai com a acreditação."
+msgstr "La etiqueta lleva el organismo y el número cuando el certificado se emite con la acreditación."
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "A execução é o início do fluxo desta calibração."
@@ -2931,6 +2948,10 @@ msgstr "La imagen de su firma manuscrita, impresa en los certificados de calibra
 #: apps/web/src/features/settings/registry.ts
 msgid "A imagem da sua assinatura nos certificados"
 msgstr "La imagen de tu firma en los certificados"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A imagem que o organismo forneceu. Sem ela, o certificado traz o nome do organismo e o número em texto."
+msgstr "La imagen que entregó el organismo. Sin ella, el certificado lleva el nombre del organismo y el número en texto."
 
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
@@ -3096,6 +3117,10 @@ msgstr "La OS pasa a la revisión final cuando se concluya la calibración."
 msgid "A OS segue para retirada quando a revisão final for concluída."
 msgstr "La OS pasa a retiro cuando se concluya la revisión final."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "A página do organismo com o escopo do laboratório, se houver."
+msgstr "La página del organismo con el alcance del laboratorio, si existe."
+
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
 msgstr "La página se recarga en el idioma elegido. Los certificados y los correos a los clientes siguen en portugués."
@@ -3143,6 +3168,11 @@ msgstr "El puerto serial no está disponible para escritura."
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
 msgid "A Portaria Inmetro 457/2021 pede a portaria do modelo na OS de instrumento sob controle legal. Placa apagada? Confira pelo fabricante e pelo modelo."
 msgstr "La Portaria Inmetro 457/2021 exige la portaria del modelo en la OS de un instrumento bajo control legal. ¿Placa ilegible? Búsquela por fabricante y modelo."
+
+#. placeholder {0}: accreditationLabel(null) ?? ''
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "A principal ({0})"
+msgstr "La principal ({0})"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
@@ -3920,7 +3950,7 @@ msgstr "acreditación"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Acreditação"
 msgstr "Acreditación"
 
@@ -3928,8 +3958,12 @@ msgstr "Acreditación"
 msgid "Acreditação {accreditation}"
 msgstr "Acreditación {accreditation}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação adicionada"
+msgstr "Acreditación agregada"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação ativa"
 msgstr "Acreditación activa"
 
@@ -3940,10 +3974,6 @@ msgstr "Acreditación activa. El símbolo se emitirá en los certificados de mé
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
 msgstr "Acreditación activa. Los certificados de los métodos con alcance acreditado llevan este bloque, con el organismo y el número tal como los ingresó."
-
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Acreditação desativada"
-msgstr "Acreditación desactivada"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
@@ -3957,13 +3987,25 @@ msgstr "Acreditación del proveedor"
 msgid "Acreditação do provedor (opcional)"
 msgstr "Acreditación del proveedor (opcional)"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "Acreditação e selo"
-msgstr "Acreditación y símbolo"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação principal alterada"
+msgstr "Acreditación principal cambiada"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Acreditação em vigor"
-msgstr "Acreditación vigente"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação removida"
+msgstr "Acreditación eliminada"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditação salva"
+msgstr "Acreditación guardada"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Acreditações"
+msgstr "Acreditaciones"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Acreditações e símbolos"
+msgstr "Acreditaciones y símbolos"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)"
@@ -3986,6 +4028,10 @@ msgstr "Agregado por"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Adicionar"
 msgstr "Agregar"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Adicionar acreditação"
+msgstr "Agregar acreditación"
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Adicionar ao plano"
@@ -6716,6 +6762,10 @@ msgstr "Caché no lista"
 msgid "Cache offline"
 msgstr "Caché sin conexión"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Cada acreditação do laboratório, com o organismo, o número e a vigência. Um organismo que dá um número por grandeza tem uma linha por número. Fora da vigência, os certificados saem sem a acreditação."
+msgstr "Cada acreditación del laboratorio, con el organismo, el número y la vigencia. Un organismo que da un número por magnitud tiene una línea por número. Fuera de la vigencia, los certificados se emiten sin la acreditación."
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Cada calibração passa por preparação, execução, revisão técnica e emissão do certificado assinado."
 msgstr "Cada calibración pasa por preparación, ejecución, revisión técnica y emisión del certificado firmado."
@@ -7437,6 +7487,7 @@ msgstr "Cancelación, eliminación e inactivación remotas."
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
@@ -7781,9 +7832,18 @@ msgstr "Cargando..."
 msgid "Carregando…"
 msgstr "Cargando…"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "carta"
+msgstr "carta"
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "Carta"
 msgstr "Carta"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgctxt "paper size"
+msgid "Carta (Letter)"
+msgstr "Carta (Letter)"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Carta de controle"
@@ -9050,7 +9110,7 @@ msgstr "Cómo aparece la pieza en el catálogo y en las partidas de las órdenes
 msgid "Como a unidade se identifica perante o município em cada nota."
 msgstr "Cómo se identifica la sucursal ante el municipio en cada nota."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como aparece no certificado de acreditação"
 msgstr "Tal como aparece en el certificado de acreditación"
 
@@ -9061,6 +9121,10 @@ msgstr "Así aparece en el certificado, sobre el papel blanco"
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Como aprovou"
 msgstr "Cómo aprobó"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Como consta no certificado de acreditação emitido pelo organismo."
+msgstr "Tal como figura en el certificado de acreditación que emitió el organismo."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -10555,6 +10619,10 @@ msgstr "corrija la fecha de la calibración."
 msgid "Corrija o identificador antes de continuar."
 msgstr "Corrija el identificador antes de continuar."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Corrija os campos marcados."
+msgstr "Corrija los campos marcados."
+
 #: apps/web/src/features/customers/forms.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
@@ -10964,10 +11032,6 @@ msgstr "Datos complementarios"
 msgid "Dados da ação corretiva"
 msgstr "Datos de la acción correctiva"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados da acreditação"
-msgstr "Datos de la acreditación"
-
 #: apps/web/src/features/jobs/components/job-peek.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Dados da calibração"
@@ -11127,6 +11191,10 @@ msgstr "fecha"
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Data"
 msgstr "Fecha"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Data da acreditação"
+msgstr "Fecha de acreditación"
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Data da calibração"
@@ -11860,6 +11928,7 @@ msgid "Desfazer"
 msgstr "Deshacer"
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Desligada"
 msgstr "Desactivada"
 
@@ -11867,9 +11936,9 @@ msgstr "Desactivada"
 msgid "Desligada nesta instalação. O catálogo usa a carga inicial que vem com o sistema."
 msgstr "Desactivada en esta instalación. El catálogo usa la carga inicial que viene con el sistema."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Desligada, os certificados saem sem a acreditação. Os dados abaixo ficam guardados."
-msgstr "Desactivada, los certificados se emiten sin la acreditación. Los datos de abajo se conservan."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Desligada, os certificados não trazem este número. Os dados ficam guardados."
+msgstr "Desactivada, los certificados no llevan este número. Los datos se conservan."
 
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/target-list.tsx
@@ -12220,6 +12289,11 @@ msgstr "Diferencia"
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Diferente"
 msgstr "Diferente"
+
+#. placeholder {0}: formatHint.example
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Diferente do formato usual deste organismo (ex.: {0}). Confira: o número sai como você digitar."
+msgstr "Distinto del formato habitual de este organismo (ej.: {0}). Revíselo: el número sale tal como lo escriba."
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Digitalize ou fotografe com boa iluminação."
@@ -12765,6 +12839,7 @@ msgstr "Edición por conflicto local"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Editar"
@@ -13172,6 +13247,10 @@ msgstr "En uso por el cliente."
 msgid "Em verificação"
 msgstr "En verificación"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Em vigência"
+msgstr "Vigente"
+
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Em vigor"
 msgstr "Vigente"
@@ -13540,6 +13619,10 @@ msgstr "Dirección base del middleware HTTP, con https."
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "endereço com falha de entrega"
 msgstr "dirección con falla de entrega"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Endereço do escopo publicado"
+msgstr "Dirección del alcance publicado"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Endereço do laboratório"
@@ -13969,6 +14052,7 @@ msgstr "Enviando…"
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Enviar"
 msgstr "Enviar"
 
@@ -14476,7 +14560,7 @@ msgstr "Elija el motivo de la cancelación"
 msgid "Escolha o motivo e descreva o que corrigir."
 msgstr "Elija el motivo y describa qué corregir."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Escolha o organismo"
 msgstr "Elija el organismo"
 
@@ -15037,6 +15121,10 @@ msgstr "Este navegador no ofrece passkeys en este contexto. Use uno de los méto
 msgid "Este número não tem dígito verificador; só o formato é conferido."
 msgstr "Este número no tiene dígito verificador; solo se verifica el formato."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+msgstr "Este organismo no permite el símbolo de acreditación en las etiquetas de calibración."
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
 msgstr "Este borrador ya no se puede enviar. Descártelo y prepare la NFS-e de nuevo."
@@ -15596,9 +15684,9 @@ msgstr "Ej.: Capacitación interna de calibración"
 msgid "Ex.: XPE205…"
 msgstr "Ej.: XPE205…"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01)."
-msgstr "Exactamente como lo emitió el organismo, con puntos, letras y guiones (ej.: 7486.01)."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços."
+msgstr "Exactamente como lo emitió el organismo, con puntos, letras y guiones."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "exceção"
@@ -16182,6 +16270,10 @@ msgstr "No se pudieron cerrar las sesiones"
 msgid "Falha ao enviar a etiqueta para o Browser Print"
 msgstr "Error al enviar la etiqueta a Browser Print"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao enviar a imagem do símbolo"
+msgstr "No se pudo enviar la imagen del símbolo"
+
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao enviar avatar"
 msgstr "No se pudo cargar el avatar"
@@ -16265,6 +16357,14 @@ msgstr "No se pudo registrar el proveedor SSO"
 msgid "Falha ao remover"
 msgstr "No se pudo eliminar"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao remover a acreditação"
+msgstr "No se pudo eliminar la acreditación"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao remover a imagem do símbolo"
+msgstr "No se pudo eliminar la imagen del símbolo"
+
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao remover avatar"
 msgstr "No se pudo eliminar el avatar"
@@ -16301,6 +16401,10 @@ msgstr "No se pudo eliminar el proveedor SSO"
 msgid "Falha ao renovar token da Conta Azul"
 msgstr "No se pudo renovar el token de Conta Azul"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao reordenar as acreditações"
+msgstr "No se pudieron reordenar las acreditaciones"
+
 #: apps/web/src/features/settings/integrations/mutations.ts
 msgid "Falha ao reprocessar sync"
 msgstr "No se pudo reprocesar la sincronización"
@@ -16325,6 +16429,10 @@ msgstr "No se pudo cerrar sesión en todos los dispositivos"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Falha ao salvar"
 msgstr "No se pudo guardar"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Falha ao salvar a acreditação"
+msgstr "No se pudo guardar la acreditación"
 
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao salvar configuração da Conta Azul"
@@ -16466,19 +16574,6 @@ msgstr "Falta elegir cómo se pagan el IBS y la CBS, en el régimen tributario."
 msgid "Falta o motivo da etapa"
 msgstr "Falta el motivo de la etapa"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o nome do organismo"
-msgstr "Falta el nombre del organismo"
-
-#: apps/web/src/features/settings/organization-model.ts
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o número"
-msgstr "Falta el número"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Falta o organismo"
-msgstr "Falta el organismo"
-
 #. placeholder {0}: missing.join(', ')
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
@@ -16610,6 +16705,7 @@ msgstr "cerrar"
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fechar"
 msgstr "Cerrar"
 
@@ -16787,7 +16883,7 @@ msgid "Fim da janela base"
 msgstr "Fin de la ventana base"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fim da vigência"
 msgstr "Fin de la vigencia"
 
@@ -16910,6 +17006,10 @@ msgstr "Fuentes de incertidumbre combinadas en el resultado (GUM)."
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Fora da tolerância por menos de U (ILAC-G8)."
 msgstr "Fuera de la tolerancia por menos de U (ILAC-G8)."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Fora da vigência"
+msgstr "Fuera de vigencia"
 
 #: apps/web/src/features/quality/overview-model.ts
 msgid "fora de controle"
@@ -17362,6 +17462,10 @@ msgstr "Magnitud (opcional)"
 msgid "Grandeza elétrica"
 msgstr "Magnitud eléctrica"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Grandeza ou escopo"
+msgstr "Magnitud o alcance"
+
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Grandezas elétricas como tensão, corrente e resistência."
 msgstr "Magnitudes eléctricas como tensión, corriente y resistencia."
@@ -17619,6 +17723,10 @@ msgstr "https://idp.empresa.com/realms/lab"
 msgid "https://lab.com.br"
 msgstr "https://lab.com.br"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "https://www.organismo.org/escopo"
+msgstr "https://www.organismo.org/alcance"
+
 #: apps/web/src/features/spc/types.ts
 msgid "I-MR (individuais)"
 msgstr "I-MR (individuales)"
@@ -17834,6 +17942,14 @@ msgstr "imagen de la firma"
 msgid "Imagem da assinatura"
 msgstr "Imagen de la firma"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Imagem enviada"
+msgstr "Imagen enviada"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Imagem removida"
+msgstr "Imagen eliminada"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Impacto"
 msgstr "Impacto"
@@ -18028,6 +18144,10 @@ msgstr "Incluir en el certificado"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Incluir no certificado (desmarque colunas de cálculo interno)"
 msgstr "Incluir en el certificado (desmarque las columnas de cálculo interno)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Incompleta"
+msgstr "Incompleta"
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Incompletas"
@@ -18300,6 +18420,10 @@ msgstr "Indique el motivo de los bloques marcados como no ejecutados."
 msgid "Informe o nome do grupo."
 msgstr "Ingrese el nombre del grupo."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Informe o nome do organismo"
+msgstr "Indique el nombre del organismo"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Informe o nome e o endereço (IP) da impressora."
 msgstr "Ingrese el nombre y la dirección (IP) de la impresora."
@@ -18308,6 +18432,10 @@ msgstr "Ingrese el nombre y la dirección (IP) de la impresora."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome ou razão social do cliente."
 msgstr "Ingrese el nombre o la razón social del cliente."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Informe o número da acreditação"
+msgstr "Indique el número de acreditación"
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Informe o organismo e o número de acreditação para concluir a ativação."
@@ -18449,7 +18577,7 @@ msgid "Início da execução"
 msgstr "Inicio de la ejecución"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Início da vigência"
 msgstr "Inicio de la vigencia"
 
@@ -20977,6 +21105,10 @@ msgstr "No eficaz"
 msgid "Não elegível para cobrança"
 msgstr "No facturable"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Não encontramos a regra deste organismo para etiquetas. Confirme com ele antes de ligar."
+msgstr "No encontramos la regla de este organismo para etiquetas. Confírmela con él antes de activarlo."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Não encontramos sessões abertas para esta conta."
 msgstr "No encontramos sesiones abiertas para esta cuenta."
@@ -22271,6 +22403,10 @@ msgstr "Ninguna acción correctiva coincide con la búsqueda y los filtros aplic
 msgid "Nenhuma ação encontrada."
 msgstr "No se encontraron acciones."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Nenhuma acreditação cadastrada"
+msgstr "Ninguna acreditación registrada"
+
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Nenhuma aguarda triagem"
 msgstr "Ninguna en espera de clasificación"
@@ -22901,10 +23037,6 @@ msgstr "en el laboratorio · {number}"
 msgid "No local do cliente"
 msgstr "En el sitio del cliente"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "No máximo {ACCREDITATION_NUMBER_MAX_LENGTH} caracteres."
-msgstr "Como máximo {ACCREDITATION_NUMBER_MAX_LENGTH} caracteres."
-
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
 msgstr "En Omie: developer.omie.com.br → Mis aplicaciones → la aplicación de su empresa. CalibraFácil prueba las credenciales antes de guardar."
@@ -23013,7 +23145,7 @@ msgstr "Nombre del material *"
 msgid "Nome do método"
 msgstr "Nombre del método"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Nome do organismo"
 msgstr "Nombre del organismo"
 
@@ -23221,6 +23353,10 @@ msgstr "Notificar mis propias acciones"
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Nova ação corretiva (CAPA)"
 msgstr "Nueva acción correctiva (CAPA)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Nova acreditação"
+msgstr "Nueva acreditación"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/peek-model.ts
@@ -23523,7 +23659,7 @@ msgstr "Número de seguridad social"
 msgid "Número da unidade legal"
 msgstr "Número de la unidad legal"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Número de acreditação"
 msgstr "Número de acreditación"
 
@@ -24081,6 +24217,10 @@ msgstr "el idioma de los certificados"
 msgid "O idioma em que os certificados saem"
 msgstr "El idioma en que se emiten los certificados"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O início da vigência não pode ser posterior ao fim"
+msgstr "El inicio de la vigencia no puede ser posterior al fin"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
 msgstr "el instrumento"
@@ -24246,6 +24386,10 @@ msgstr "El nombre y el identificador principal en {countryName}. Los demás núm
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
 msgstr "El nombre y el slug se guardaron, pero los datos del laboratorio no: {message}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "El número de acreditación acepta letras, números, espacios y los separadores . , - / ( ) # :"
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "O número desta declaração pertence a outra nota"
@@ -24254,6 +24398,10 @@ msgstr "El número de esta declaración pertenece a otra nota"
 #: apps/web/src/features/nfse/forms.ts
 msgid "O número pertence a outra nota"
 msgstr "El número pertenece a otra nota"
+
+#: apps/web/src/features/settings/accredited-scope-page.tsx
+msgid "O número que o certificado imprime quando o resultado cai nesta linha."
+msgstr "El número que imprime el certificado cuando el resultado cae en esta línea."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O orçamento desta OS já foi decidido pelo cliente."
@@ -24279,9 +24427,9 @@ msgstr "La cotización fue aprobada; el servicio puede comenzar."
 msgid "O orçamento v{quoteVersion} foi enviado; a OS segue quando o cliente aprovar ou recusar."
 msgstr "La cotización v{quoteVersion} fue enviada; la OS avanza cuando el cliente la apruebe o la rechace."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação."
-msgstr "El organismo que acreditó al laboratorio, el número y la vigencia. Fuera de la vigencia, los certificados se emiten sin la acreditación."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O organismo autorizou o selo combinado"
+msgstr "El organismo autorizó el sello combinado"
 
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
@@ -24586,9 +24734,9 @@ msgstr "El revisor la devolvió con un motivo. El técnico corrige y la reenvía
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "El ritmo aparece aquí a medida que las calibraciones se aprueban o se devuelven en la revisión técnica."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "O selo da Cgcre (RBC) é o único símbolo implementado."
-msgstr "El símbolo de la Cgcre (RBC) es el único símbolo implementado."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "O selo ILAC MRA dá lugar ao selo Global ACI a partir de {GLOBAL_ACI_MARK_TARGET_DATE}, conforme o organismo avisar. Envie o arquivo que ele forneceu."
+msgstr "El sello ILAC MRA da paso al sello Global ACI a partir del {GLOBAL_ACI_MARK_TARGET_DATE}, según lo anuncie el organismo. Envíe el archivo que le entregó."
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "O separador decimal segue o idioma"
@@ -24653,6 +24801,10 @@ msgstr "El SSO no crea cuentas. Pida una invitación al administrador del labora
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O status informado por esta alteração não é o que a calibração assume na nuvem."
 msgstr "El estado informado por este cambio no es el que asume la calibración en la nube."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O tamanho da folha dos certificados, orçamentos e ordens de serviço. {defaultHint}: {defaultPaper}."
+msgstr "El tamaño de hoja de los certificados, presupuestos y órdenes de servicio. {defaultHint}: {defaultPaper}."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "O tamanho não é de CNPJ nem de CPF."
@@ -25267,7 +25419,7 @@ msgstr "Órdenes, certificados y ejecuciones vinculadas a este cliente."
 msgid "organismo acreditador"
 msgstr "organismo de acreditación"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Organismo de acreditação"
 msgstr "Organismo de acreditación"
 
@@ -25409,6 +25561,10 @@ msgstr "Los certificados de este cliente se emiten en este idioma. Sin elección
 msgid "Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois."
 msgstr "Los certificados emitidos a partir de ahora y el portal dejan de mostrar el logotipo. Los certificados ya emitidos no cambian. Puede cargar otro logotipo después."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Os certificados emitidos daqui em diante deixam de trazer este número. Certificados já emitidos não mudam. As linhas de escopo ligadas a ela passam para a acreditação principal."
+msgstr "Los certificados emitidos de ahora en adelante dejan de llevar este número. Los certificados ya emitidos no cambian. Las líneas de alcance vinculadas pasan a la acreditación principal."
+
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Os certificados emitidos pelo laboratório, com as retificações."
 msgstr "Los certificados emitidos por el laboratorio, con sus modificaciones."
@@ -25421,9 +25577,9 @@ msgstr "Los certificados que usted apruebe a partir de ahora saldrán sin la ima
 msgid "Os certificados saem assinados com o padrão"
 msgstr "Los certificados salen firmados con el predeterminado"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Os certificados saem com a acreditação durante a vigência."
-msgstr "Los certificados llevan la acreditación mientras esté vigente."
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Os certificados saem com esta acreditação durante a vigência."
+msgstr "Los certificados se emiten con esta acreditación durante la vigencia."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Os clientes afetados são notificados pelo recall do padrão, na página do padrão."
@@ -25677,7 +25833,7 @@ msgstr "Otro lugar"
 msgid "Outro motivo"
 msgstr "Otro motivo"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Outro organismo"
 msgstr "Otro organismo"
 
@@ -25831,6 +25987,10 @@ msgstr "Predeterminado del laboratorio"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Padrão do modelo: <0>{templateAssetType}</0>. Ajuste se este método se aplica a outro tipo."
 msgstr "Predeterminado de la plantilla: <0>{templateAssetType}</0>. Ajústelo si este método se aplica a otro tipo."
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão do país ({defaultPaper})"
+msgstr "Predeterminado del país ({defaultPaper})"
 
 #: apps/web/src/features/jobs/standard-warnings.ts
 msgid "padrão excluído"
@@ -26133,6 +26293,7 @@ msgstr "Rol"
 
 #: apps/web/src/features/onboarding/country-step.tsx
 #: apps/web/src/features/settings/organization/region-section.tsx
+#: apps/web/src/features/settings/registry.ts
 msgctxt "paper size"
 msgid "Papel"
 msgstr "Papel"
@@ -27456,6 +27617,7 @@ msgstr "¿Primer acceso? El administrador de su laboratorio envía la invitació
 msgid "Primeiros passos"
 msgstr "Primeros pasos"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Principal"
 msgstr "Principal"
@@ -28092,6 +28254,10 @@ msgstr "Cuando el laboratorio empieza a analizar una solicitud"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando o laboratório confirma uma visita de calibração in loco"
 msgstr "Cuando el laboratorio confirma una visita de calibración en sitio"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Quando o organismo dá um número por grandeza, diga qual: Massa, Temperatura…"
+msgstr "Cuando el organismo da un número por magnitud, indique cuál: Masa, Temperatura…"
 
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Quando pronta"
@@ -29371,6 +29537,7 @@ msgstr "quitar"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
@@ -29462,6 +29629,10 @@ msgstr "¿Eliminar la línea de {deleteQuantity}?"
 msgid "Remover a passkey {displayName}"
 msgstr "Eliminar la passkey {displayName}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Remover acreditação"
+msgstr "Eliminar acreditación"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover aplicativo"
 msgstr "Eliminar aplicación"
@@ -29509,6 +29680,10 @@ msgstr "Eliminar dominio"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Remover entrada"
 msgstr "Quitar entrada"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Remover esta acreditação?"
+msgstr "¿Eliminar esta acreditación?"
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Remover esta nota de teste?"
@@ -30557,6 +30732,10 @@ msgstr "Guardar ({modKey}+Enter)"
 msgid "Salvar {chosenName}"
 msgstr "Guardar {chosenName}"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Salvar acreditação"
+msgstr "Guardar acreditación"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -30672,6 +30851,10 @@ msgstr "Guardar sucursal"
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Salvar visão"
 msgstr "Guardar vista"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Salve a acreditação para enviar as imagens dos símbolos."
+msgstr "Guarde la acreditación para enviar las imágenes de los símbolos."
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Salve como PNG para preservar a transparência."
@@ -31077,13 +31260,9 @@ msgstr "símbolo"
 msgid "Selo"
 msgstr "Símbolo"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Selo ativo"
-msgstr "Símbolo activo"
-
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Selo desativado"
-msgstr "Símbolo desactivado"
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Selo combinado de reconhecimento mútuo"
+msgstr "Sello combinado de reconocimiento mutuo"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"
@@ -31121,6 +31300,10 @@ msgstr "Sin acreditación"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Sem acreditação ativa em Configurações → Geral, todo certificado sai sem o símbolo e sem menção à acreditação."
 msgstr "Sin una acreditación activa en Configuración → General, todo certificado se emite sin el símbolo y sin referencia a la acreditación."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Sem acreditação, os certificados saem sem símbolo de acreditação."
+msgstr "Sin acreditación, los certificados se emiten sin símbolo de acreditación."
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem alertas"
@@ -31280,6 +31463,10 @@ msgstr "Sin ERP"
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem erros"
 msgstr "sin errores"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Sem essa autorização por escrito, o selo combinado não sai nos certificados. Nunca sai nas etiquetas."
+msgstr "Sin esa autorización por escrito, el sello combinado no sale en los certificados. Nunca sale en las etiquetas."
 
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
@@ -32076,6 +32263,10 @@ msgstr "signatario"
 msgid "Sim"
 msgstr "Sí"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "símbolo"
+msgstr "símbolo"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Símbolo"
 msgstr "Símbolo"
@@ -32087,6 +32278,18 @@ msgstr "Símbolo A"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Símbolo B"
 msgstr "Símbolo B"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolo do organismo"
+msgstr "Símbolo del organismo"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolo nas etiquetas de calibração"
+msgstr "Símbolo en las etiquetas de calibración"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Símbolos"
+msgstr "Símbolos"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -32374,7 +32577,7 @@ msgstr "Solo el fabricante"
 msgid "Só o hostname, como portal.suaempresa.com.br."
 msgstr "Solo el hostname, como portal.suaempresa.com.br."
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Só o número; o prefixo CAL é fixo no selo."
 msgstr "Solo el número; el prefijo CAL es fijo en el símbolo."
 
@@ -32385,10 +32588,6 @@ msgstr "Solo el patrón que usará su primera calibración. Los demás pueden ag
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Só o proprietário do laboratório"
 msgstr "Solo el propietario del laboratorio"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
-msgstr "Solo el símbolo de la Cgcre (RBC) está implementado. Con otro organismo, el certificado no lleva símbolo: imprime el nombre del organismo y el número, como texto."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só os métodos escolhidos"
@@ -32972,6 +33171,10 @@ msgstr "Tag copiado"
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Tamanho"
 msgstr "Tamaño"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "tamanho da folha"
+msgstr "tamaño de hoja"
 
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/overview-page.tsx
@@ -33583,6 +33786,7 @@ msgstr "Se cerrarán todas sus sesiones activas, incluida esta, y deberá inicia
 #: apps/web/src/features/reports/page.tsx
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Todas las sucursales"
@@ -33705,6 +33909,7 @@ msgstr "¿Hacer opcional la firma en esta sucursal?"
 msgid "Tornar opcional"
 msgstr "Hacer opcional"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Tornar principal"
 msgstr "Hacer principal"
@@ -33888,6 +34093,7 @@ msgid "Trocando organização..."
 msgstr "Cambiando de organización..."
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Trocar"
 msgstr "Cambiar"
 
@@ -34149,6 +34355,10 @@ msgstr "Un tipo de instrumento que necesita un rango propio reemplaza el predete
 msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
 msgstr "Un monto se muestra así: {sample}. Los separadores siguen el idioma de quien lee."
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Uma acreditação de um só endereço vale só para a unidade daquele endereço."
+msgstr "Una acreditación de una sola dirección vale solo para la unidad de esa dirección."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Uma alteração"
 msgstr "Un cambio"
@@ -34261,6 +34471,7 @@ msgstr "sucursal"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -34289,6 +34500,10 @@ msgstr "Sucursal {name} creada"
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Unidade {unit} não suportada para composição de massa. Use mg, g ou kg."
 msgstr "Unidad {unit} no admitida para composición de masa. Use mg, g o kg."
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "unidade {unitName}"
+msgstr "unidad {unitName}"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Unidade #{unitId}"
@@ -34513,10 +34728,6 @@ msgstr "USB: no conectada"
 msgid "Use {token} para inserir o número gerado."
 msgstr "Use {token} para insertar el número generado."
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Use letras, números, espaços e os separadores . , - / ( ) # :"
-msgstr "Use letras, números, espacios y los separadores . , - / ( ) # :"
-
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Use link mágico ou código por email para concluir o acesso."
 msgstr "Use el enlace mágico o un código por correo para completar el acceso."
@@ -34612,6 +34823,10 @@ msgstr "Usuarios del portal"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 msgstr "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "Vale para"
+msgstr "Vale para"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Vale para as OS de {target}"
@@ -34987,7 +35202,7 @@ msgstr "Variable"
 msgid "Vazio"
 msgstr "Vacío"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Vazio = sem controle de vigência."
 msgstr "Vacío = sin control de vigencia."
 
@@ -35609,10 +35824,6 @@ msgstr "Vigente desde {effectiveFrom}"
 msgid "Vigência e pagamento"
 msgstr "Vigencia y pago"
 
-#: apps/web/src/features/settings/organization-model.ts
-msgid "Vigência expirada"
-msgstr "Vigencia expirada"
-
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Vigência, prazo de pagamento e o preço negociado de cada serviço de um cliente."
 msgstr "Vigencia, plazo de pago y el precio negociado de cada servicio de un cliente."
@@ -35621,9 +35832,21 @@ msgstr "Vigencia, plazo de pago y el precio negociado de cada servicio de un cli
 msgid "Vigente até (opcional)"
 msgstr "Vigente hasta (opcional)"
 
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente até {until}"
+msgstr "vigente hasta {until}"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Vigente de (opcional)"
 msgstr "Vigente desde (opcional)"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente de {from} a {until}"
+msgstr "vigente del {from} al {until}"
+
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgid "vigente desde {from}"
+msgstr "vigente desde {from}"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "vinculado"

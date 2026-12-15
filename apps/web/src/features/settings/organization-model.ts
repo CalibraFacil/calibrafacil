@@ -1,16 +1,5 @@
 import { plural, t } from '@lingui/core/macro'
 
-import {
-  accreditationBoundDay,
-  accreditationDayToInstant,
-  accreditationNumberProblem,
-  ACCREDITATION_NUMBER_MAX_LENGTH,
-  getAccreditationStatus,
-  isAccreditationBodyCode,
-  normalizeAccreditationNumber,
-  type AccreditationBodyCode,
-} from '@calibra-facil/shared'
-
 import type {
   EditableUnitAssignmentRole,
   GovernanceActivityEntry,
@@ -19,7 +8,6 @@ import type {
   OrganizationUnit,
   UnitAssignmentRole,
 } from '@/features/settings/types'
-import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import {
   formatInstant,
   formatTimeZoneOffset,
@@ -82,12 +70,6 @@ export type OrganizationIdentityInput = {
 
 export type OrganizationIsoInput = {
   cnpj?: string | null
-  accreditationNumber?: string | null
-  accreditationBodyCode?: string | null
-  accreditationBody?: string | null
-  accreditationActive?: boolean | null
-  accreditationValidFrom?: Date | string | null
-  accreditationValidUntil?: Date | string | null
   permissionariaAuthorizationNumber?: string | null
   permissionariaAuthorizationState?: string | null
   street?: string | null
@@ -103,6 +85,7 @@ export type OrganizationIsoInput = {
   technicalManagerName?: string | null
   technicalManagerTitle?: string | null
   timeZone?: string | null
+  paperSize?: 'A4' | 'Letter' | null
 }
 
 export type OrganizationIdentityDraft = {
@@ -112,12 +95,6 @@ export type OrganizationIdentityDraft = {
 
 export type OrganizationIsoDraft = {
   cnpj: string
-  accreditationNumber: string
-  accreditationBodyCode: AccreditationBodyCode | ''
-  accreditationBody: string
-  accreditationActive: boolean
-  accreditationValidFrom: string
-  accreditationValidUntil: string
   permissionariaAuthorizationNumber: string
   permissionariaAuthorizationState: string
   street: string
@@ -133,6 +110,7 @@ export type OrganizationIsoDraft = {
   technicalManagerName: string
   technicalManagerTitle: string
   timeZone: string
+  paperSize: '' | 'A4' | 'Letter'
 }
 
 export function isGlobalMemberRole(value: string): value is GlobalMemberRole {
@@ -214,116 +192,11 @@ export function buildOrganizationIdentityPayload(
   }
 }
 
-function toDateInputValue(value: Date | string | null | undefined): string {
-  return accreditationBoundDay(value) ?? ''
-}
-
-export function dateInputToIso(value: string, bound: 'start' | 'end'): string {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  const date = accreditationDayToInstant(trimmed, bound)
-  return date ? date.toISOString() : ''
-}
-
-export function getAccreditationPreviewStatus(
-  draft: Pick<
-    OrganizationIsoDraft,
-    | 'accreditationActive'
-    | 'accreditationNumber'
-    | 'accreditationBodyCode'
-    | 'accreditationBody'
-    | 'accreditationValidFrom'
-    | 'accreditationValidUntil'
-  >,
-  now: Date = new Date(),
-) {
-  return getAccreditationStatus(
-    {
-      accreditationActive: draft.accreditationActive,
-      accreditationNumber: draft.accreditationNumber,
-      accreditationBodyCode: draft.accreditationBodyCode || null,
-      accreditationBody: draft.accreditationBody,
-      accreditationValidFrom:
-        dateInputToIso(draft.accreditationValidFrom, 'start') || null,
-      accreditationValidUntil:
-        dateInputToIso(draft.accreditationValidUntil, 'end') || null,
-    },
-    now,
-  )
-}
-
-export function accreditationMissing(
-  draft: Pick<
-    OrganizationIsoDraft,
-    'accreditationBodyCode' | 'accreditationBody' | 'accreditationNumber'
-  >,
-): 'body' | 'body_name' | 'number' | null {
-  if (!draft.accreditationBodyCode) return 'body'
-  if (
-    draft.accreditationBodyCode === 'other' &&
-    !draft.accreditationBody.trim()
-  )
-    return 'body_name'
-  const number =
-    draft.accreditationBodyCode === 'cgcre'
-      ? normalizeAccreditationNumber(draft.accreditationNumber)
-      : draft.accreditationNumber.trim()
-  return number ? null : 'number'
-}
-
-export function withAccreditationBody(
-  draft: OrganizationIsoDraft,
-  code: string,
-): OrganizationIsoDraft {
-  if (!isAccreditationBodyCode(code)) return draft
-  return {
-    ...draft,
-    accreditationBodyCode: code,
-    accreditationNumber:
-      code === 'cgcre'
-        ? normalizeAccreditationNumber(draft.accreditationNumber)
-        : draft.accreditationNumber,
-  }
-}
-
-export function accreditationNumberError(
-  draft: Pick<
-    OrganizationIsoDraft,
-    'accreditationBodyCode' | 'accreditationNumber'
-  >,
-): string | null {
-  if (draft.accreditationBodyCode === 'cgcre') return null
-  switch (accreditationNumberProblem(draft.accreditationNumber)) {
-    case 'too_long':
-      return t`No máximo ${ACCREDITATION_NUMBER_MAX_LENGTH} caracteres.`
-    case 'invalid_characters':
-      return t`Use letras, números, espaços e os separadores . , - / ( ) # :`
-    case null:
-      return null
-  }
-}
-
 export function createOrganizationIsoDraft(
   organization: OrganizationIsoInput,
 ): OrganizationIsoDraft {
-  const bodyCode = isAccreditationBodyCode(organization.accreditationBodyCode)
-    ? organization.accreditationBodyCode
-    : ''
   return {
     cnpj: organization.cnpj ?? '',
-    accreditationNumber:
-      bodyCode === 'cgcre'
-        ? normalizeAccreditationNumber(organization.accreditationNumber ?? '')
-        : (organization.accreditationNumber ?? ''),
-    accreditationBodyCode: bodyCode,
-    accreditationBody: organization.accreditationBody ?? '',
-    accreditationActive: organization.accreditationActive ?? false,
-    accreditationValidFrom: toDateInputValue(
-      organization.accreditationValidFrom,
-    ),
-    accreditationValidUntil: toDateInputValue(
-      organization.accreditationValidUntil,
-    ),
     permissionariaAuthorizationNumber:
       organization.permissionariaAuthorizationNumber ?? '',
     permissionariaAuthorizationState:
@@ -341,24 +214,13 @@ export function createOrganizationIsoDraft(
     technicalManagerName: organization.technicalManagerName ?? '',
     technicalManagerTitle: organization.technicalManagerTitle ?? '',
     timeZone: organization.timeZone || DEFAULT_LAB_TIME_ZONE,
+    paperSize: organization.paperSize ?? '',
   }
 }
 
 export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
   return {
     cnpj: optionalTrimmed(draft.cnpj),
-    accreditationNumber:
-      draft.accreditationBodyCode === 'cgcre'
-        ? normalizeAccreditationNumber(draft.accreditationNumber) || undefined
-        : optionalTrimmed(draft.accreditationNumber),
-    accreditationBodyCode: draft.accreditationBodyCode || undefined,
-    accreditationBody:
-      draft.accreditationBodyCode === 'other'
-        ? optionalTrimmed(draft.accreditationBody)
-        : undefined,
-    accreditationActive: draft.accreditationActive,
-    accreditationValidFrom: draft.accreditationValidFrom.trim(),
-    accreditationValidUntil: draft.accreditationValidUntil.trim(),
     permissionariaAuthorizationNumber: optionalTrimmed(
       draft.permissionariaAuthorizationNumber,
     ),
@@ -378,6 +240,7 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
     technicalManagerName: optionalTrimmed(draft.technicalManagerName),
     technicalManagerTitle: optionalTrimmed(draft.technicalManagerTitle),
     timeZone: draft.timeZone || undefined,
+    paperSize: draft.paperSize || null,
   }
 }
 
@@ -693,21 +556,3 @@ export function getInviterName(
   const member = members.find((candidate) => candidate.userId === inviterId)
   return member?.user.name
 }
-
-export const accreditationStatusBadge = (
-  usesSeal: boolean,
-): Record<
-  ReturnType<typeof getAccreditationPreviewStatus>,
-  { label: string; tone: SignalTone }
-> => ({
-  active: {
-    label: usesSeal ? t`Selo ativo` : t`Acreditação em vigor`,
-    tone: 'ok',
-  },
-  inactive: {
-    label: usesSeal ? t`Selo desativado` : t`Acreditação desativada`,
-    tone: 'neutral',
-  },
-  incomplete: { label: t`Falta o número`, tone: 'warning' },
-  expired: { label: t`Vigência expirada`, tone: 'critical' },
-})

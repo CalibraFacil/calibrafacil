@@ -29,6 +29,7 @@ export interface ScopeLineFormState {
   assetTypeId: number | null
   methodMode: 'all' | 'some'
   methodRootIds: number[]
+  accreditationId: number | null
 }
 
 export const emptyScopeLineForm: ScopeLineFormState = {
@@ -46,6 +47,7 @@ export const emptyScopeLineForm: ScopeLineFormState = {
   assetTypeId: null,
   methodMode: 'all',
   methodRootIds: [],
+  accreditationId: null,
 }
 
 function numberFromForm(value: string): number | null {
@@ -107,6 +109,7 @@ export function buildScopeLinePayload(
     validUntil: form.validUntil ? format(form.validUntil, 'yyyy-MM-dd') : null,
     assetTypeId: form.assetTypeId,
     methodRootIds: form.methodMode === 'all' ? null : form.methodRootIds,
+    accreditationId: form.accreditationId,
   }
 
   const parsed = AccreditedScopeLineSchema.safeParse(candidate)
@@ -143,6 +146,7 @@ export function scopeLineToFormState(
     assetTypeId: line.assetTypeId,
     methodMode: line.methodRootIds === null ? 'all' : 'some',
     methodRootIds: line.methodRootIds ?? [],
+    accreditationId: line.accreditationId,
   }
 }
 
