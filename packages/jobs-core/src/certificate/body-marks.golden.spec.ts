@@ -154,6 +154,20 @@ function render(
 
 const EMA_LAB: Partial<CertificateJobData["lab"]> = {
   name: "Laboratorio de Metrología Monterrey",
+  street: "Av. Constitución",
+  number: "1500",
+  city: "Monterrey",
+  state: null,
+  cep: "64000",
+  address: {
+    country: "MX",
+    street: "Av. Constitución",
+    number: "1500",
+    locality: "Centro",
+    city: "Monterrey",
+    subdivision: "MX-NLE",
+    postalCode: "64000",
+  },
   accreditationNumber: "M-245",
   accreditationBodyCode: "ema",
   accreditationBody: null,
@@ -178,6 +192,18 @@ const EMA_LAB: Partial<CertificateJobData["lab"]> = {
 
 const COFRAC_LAB: Partial<CertificateJobData["lab"]> = {
   name: "Laboratoire d'Étalonnage Lyon",
+  street: "rue de la Métrologie",
+  number: "12",
+  city: "Lyon",
+  state: null,
+  cep: "69003",
+  address: {
+    country: "FR",
+    street: "rue de la Métrologie",
+    number: "12",
+    city: "Lyon",
+    postalCode: "69003",
+  },
   accreditationNumber: "2-5904",
   accreditationBodyCode: "cofrac",
   accreditationBody: null,
@@ -195,6 +221,18 @@ const COFRAC_LAB: Partial<CertificateJobData["lab"]> = {
 
 const UKAS_LAB: Partial<CertificateJobData["lab"]> = {
   name: "Acme Calibration Ltd",
+  street: "Station Road",
+  number: "4",
+  city: "Reading",
+  state: null,
+  cep: "RG1 1JX",
+  address: {
+    country: "GB",
+    street: "Station Road",
+    number: "4",
+    city: "Reading",
+    postalCode: "RG1 1JX",
+  },
   accreditationNumber: "0123",
   accreditationBodyCode: "ukas",
   accreditationBody: null,
