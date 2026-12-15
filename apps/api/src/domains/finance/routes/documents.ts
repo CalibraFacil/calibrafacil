@@ -41,6 +41,7 @@ import {
   requireLabDocument,
 } from "../billing-document-access";
 import { settleNfseBeforeVoid } from "../nfse/guards";
+import { assertNoLiveCreditNotes } from "../credit-notes";
 import { applyDocumentTaxes, freezeDocumentTaxes } from "../billing-taxes";
 import { type TaxLineSpec } from "@calibra-facil/shared/tax";
 import { renderBillingDocumentPdf } from "@calibra-facil/jobs-core/billing-document-pdf";
@@ -789,6 +790,7 @@ mount(
           );
         }
 
+        await assertNoLiveCreditNotes(ctx.o, id);
         await settleNfseBeforeVoid(ctx, id);
 
         await ctx.o

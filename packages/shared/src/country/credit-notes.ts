@@ -1,5 +1,3 @@
-import type { SupportedCountry } from "./types";
-
 export const CREDIT_NOTE_INSTRUMENTS = [
   "credit_note",
   "credit_statement",
@@ -41,9 +39,7 @@ function creditStatement(series: string): CreditNoteRule {
   };
 }
 
-export const CREDIT_NOTE_RULES: Readonly<
-  Record<SupportedCountry, CreditNoteRule>
-> = {
+export const CREDIT_NOTE_RULES = {
   BR: { allowed: false, refusal: "nfse_cancel_substitute" },
   MX: { allowed: false, refusal: "cfdi_egreso" },
   CA: creditNote("CN", true),
@@ -59,7 +55,9 @@ export const CREDIT_NOTE_RULES: Readonly<
   IT: creditStatement("NC"),
   PT: creditStatement("NC"),
   PL: creditStatement("KOR"),
-};
+} as const satisfies Readonly<Record<string, CreditNoteRule>>;
+
+type CreditRuleCountry = keyof typeof CREDIT_NOTE_RULES;
 
 const DEFAULT_CREDIT_NOTE_RULE: CreditNoteRule = creditStatement("CN");
 
@@ -68,7 +66,7 @@ function creditCountry(country: string | null | undefined): string {
   return code || "BR";
 }
 
-function isRuleCountry(code: string): code is SupportedCountry {
+function isRuleCountry(code: string): code is CreditRuleCountry {
   return Object.hasOwn(CREDIT_NOTE_RULES, code);
 }
 

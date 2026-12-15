@@ -63,6 +63,7 @@ export {
   taxLineLabel,
   IN_APP_INVOICE_COUNTRIES,
   type BillingDocumentPrintInput,
+  type CreditedDocumentReference,
   type PrintedIdentifier,
 } from "./billing/BillingDocumentHtml.js";
 export {

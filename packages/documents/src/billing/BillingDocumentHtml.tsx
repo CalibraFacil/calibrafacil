@@ -32,7 +32,15 @@ export const IN_APP_INVOICE_COUNTRIES = [
 
 export type PrintedIdentifier = { label: string; display: string };
 
+export type CreditedDocumentReference = {
+  documentNumber: string | null;
+  issueDate: string | null;
+  reason: string;
+};
+
 export type BillingDocumentPrintInput = {
+  kind?: "invoice" | "credit_note";
+  credited?: CreditedDocumentReference | null;
   printedIdentifiers: {
     seller: PrintedIdentifier[];
     buyer: PrintedIdentifier[];
@@ -40,7 +48,7 @@ export type BillingDocumentPrintInput = {
   status: "DRAFT" | "ISSUED" | "PAID" | "OVERDUE" | "VOID";
   documentNumber: string | null;
   issueDate: string | null;
-  dueDate: string;
+  dueDate: string | null;
   currency: string;
   seller: BillingPartySnapshot;
   buyer: BillingPartySnapshot;
@@ -248,7 +256,23 @@ export function BillingDocumentHtml({
   const messages = BILLING_DOCUMENT_MESSAGES[language];
   const sellerCountry = effectiveTaxCountry(data.seller.country);
   const isInvoice = IN_APP_INVOICE_COUNTRIES.includes(sellerCountry);
-  const title = isInvoice ? messages.invoiceTitle : messages.statementTitle;
+  const isCredit = data.kind === "credit_note";
+  const title = isCredit
+    ? isInvoice
+      ? messages.creditNoteTitle
+      : messages.creditStatementTitle
+    : isInvoice
+      ? messages.invoiceTitle
+      : messages.statementTitle;
+  const credited = isCredit ? (data.credited ?? null) : null;
+  const creditedValue = credited
+    ? [
+        credited.documentNumber,
+        credited.issueDate ? dateText(credited.issueDate) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
   const format = (cents: number) => money(cents, data.currency);
   const hasTax = data.taxSummary.length > 0;
   return (
@@ -284,7 +308,9 @@ export function BillingDocumentHtml({
               <span className="stamp">{messages.draft}</span>
             ) : null}
             {data.status === "VOID" ? (
-              <span className="stamp">{messages.voided}</span>
+              <span className="stamp">
+                {isCredit ? messages.creditNoteVoided : messages.voided}
+              </span>
             ) : null}
             <table className="meta">
               <tbody>
@@ -300,10 +326,22 @@ export function BillingDocumentHtml({
                     <td>{dateText(data.issueDate)}</td>
                   </tr>
                 ) : null}
-                <tr>
-                  <td className="muted">{messages.dueDate}</td>
-                  <td>{dateText(data.dueDate)}</td>
-                </tr>
+                {credited && creditedValue ? (
+                  <tr>
+                    <td className="muted">
+                      {isInvoice
+                        ? messages.creditedInvoice
+                        : messages.creditedStatement}
+                    </td>
+                    <td>{creditedValue}</td>
+                  </tr>
+                ) : null}
+                {data.dueDate ? (
+                  <tr>
+                    <td className="muted">{messages.dueDate}</td>
+                    <td>{dateText(data.dueDate)}</td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
@@ -428,6 +466,13 @@ export function BillingDocumentHtml({
           </div>
         ) : null}
 
+        {credited ? (
+          <div className="mentions">
+            <div className="label">{messages.creditReason}</div>
+            <p>{credited.reason}</p>
+          </div>
+        ) : null}
+
         {data.notes ? (
           <div className="mentions">
             <div className="label">{messages.notes}</div>
@@ -436,7 +481,11 @@ export function BillingDocumentHtml({
         ) : null}
 
         {isInvoice ? null : (
-          <div className="notice">{messages.statementNotice}</div>
+          <div className="notice">
+            {isCredit
+              ? messages.creditStatementNotice
+              : messages.statementNotice}
+          </div>
         )}
       </body>
     </html>

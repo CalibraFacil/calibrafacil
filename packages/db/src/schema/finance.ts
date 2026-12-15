@@ -416,6 +416,7 @@ export type FinancialAuditEntityType =
   | "agreement"
   | "snapshot"
   | "document"
+  | "credit_note"
   | "installment"
   | "receipt"
   | "service_order"

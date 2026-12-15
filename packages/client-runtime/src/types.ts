@@ -26,6 +26,7 @@ import type { EndpointGroups } from "@calibra-facil/contracts";
 import type { EndpointClient } from "./transport/endpoint-client";
 import type { CustomersApi } from "./modules/customers";
 import type { FinanceApi } from "./modules/finance";
+import type { CreditNotesApi } from "./modules/credit-notes";
 import type { EntityLabelsApi } from "./modules/entity-labels";
 import type { JobsApi } from "./modules/jobs";
 import type { EnvironmentalLimitsApi } from "./modules/environmental-limits";
@@ -221,7 +222,7 @@ export type { StandardsApi };
 export type { CnpjLookupResult };
 export type CustomersListData = CustomersListResponse;
 export type CustomerDetailData = CustomerDetail;
-export type { CustomersApi, FinanceApi };
+export type { CreditNotesApi, CustomersApi, FinanceApi };
 
 export type { CustomerGroupDetailData, CustomerGroupsListData };
 
@@ -312,6 +313,7 @@ export type { LabSetupApi, LabSetupMetadata };
 type ClientModules = {
   customers: CustomersApi;
   finance: FinanceApi;
+  creditNotes: CreditNotesApi;
   units: UnitsApi;
   jobs: JobsApi;
   environmentalLimits: EnvironmentalLimitsApi;

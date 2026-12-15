@@ -17,7 +17,7 @@ import type {
   CreditNoteReasonCode,
   CreditNoteScope,
 } from "@calibra-facil/shared";
-import type { CreditNoteInstrument } from "@calibra-facil/shared/country";
+import type { CreditNoteInstrument } from "@calibra-facil/shared/country/credit-notes";
 import type {
   BillingLegalMentionSnapshot,
   BillingPartySnapshot,
