@@ -402,7 +402,7 @@ export const complianceRecipes = {
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
         title: "Certificado de assinatura expirando",
         message: `O certificado de assinatura ${certData.name} (${certData.serialNumber}) da unidade ${certData.unitName} expira em ${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"} (${dueDate}). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado.`,
-        actionUrl: "/dashboard/settings/signature",
+        actionUrl: "/dashboard/settings/certificates",
         emailContext: {
           type: "compliance",
           data: {

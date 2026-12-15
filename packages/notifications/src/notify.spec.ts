@@ -501,7 +501,7 @@ const CASES: readonly {
         title: "Certificado de assinatura expirando",
         message:
           "O certificado de assinatura Nome (SN1) da unidade Unidade A expira em 3 dias (30/06/2026). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado.",
-        actionUrl: "/dashboard/settings/signature",
+        actionUrl: "/dashboard/settings/certificates",
       },
     ],
   },
@@ -522,7 +522,7 @@ const CASES: readonly {
         title: "Certificado de assinatura expirando",
         message:
           "O certificado de assinatura Nome (SN1) da unidade Unidade A expira em 20 dias (30/06/2026). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado.",
-        actionUrl: "/dashboard/settings/signature",
+        actionUrl: "/dashboard/settings/certificates",
       },
     ],
   },
@@ -635,7 +635,7 @@ const CASES: readonly {
         title: "Certificado não emitido: assinatura digital indisponível",
         message: "O certificado OS-100 não foi emitido: expirou",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
-        actionUrl: "/dashboard/settings/signature",
+        actionUrl: "/dashboard/settings/certificates",
       },
     ],
   },
