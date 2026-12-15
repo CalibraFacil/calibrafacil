@@ -26,7 +26,6 @@ import {
   portalDomainsRouter,
   profileMediaRouter,
   sessionsRouter,
-  signaturesRouter,
   signingRouter,
   ssoRouter,
   unitsRouter,
@@ -182,7 +181,6 @@ export function mountApiRoutes(
     .route("/api/finance", financeRouter)
     .route("/api/webhooks", webhooksRouter)
     .route("/api/notifications", notificationsRouter)
-    .route("/api/signatures", signaturesRouter)
     .route("/api/signing", signingRouter)
     .route("/api/nc", nonConformancesRouter)
     .route("/api/capa", capaRouter)

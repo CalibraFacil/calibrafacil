@@ -5,7 +5,6 @@ import {
   certificateNumberingProfileQueryOptions,
   environmentalLimitsQueryOptions,
   integrationsQueryOptions,
-  mySignatureQueryOptions,
   notificationPreferencesQueryOptions,
   dashboardUnitsQueryOptions,
   organizationGovernanceActivityQueryOptions,
@@ -47,7 +46,6 @@ describe('settings feature queries', () => {
   })
 
   it('uses stable operational setting keys', () => {
-    expect(mySignatureQueryOptions().queryKey).toEqual(['my-signature'])
     expect(portalDomainQueryOptions().queryKey).toEqual(['portal-domain'])
     expect(environmentalLimitsQueryOptions(12).queryKey).toEqual([
       'environmental-limits',

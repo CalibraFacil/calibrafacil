@@ -2802,10 +2802,6 @@ msgid "Falha ao enviar"
 msgstr "Nie udało się wysłać"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao enviar a assinatura"
-msgstr "Nie udało się wysłać podpisu"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
 msgstr "Nie udało się wysłać obrazu symbolu"
 
@@ -2836,10 +2832,6 @@ msgstr "Nie udało się wysłać logo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar o certificado"
 msgstr "Nie udało się przesłać certyfikatu"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao excluir a assinatura"
-msgstr "Nie udało się usunąć podpisu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao excluir a organização"
@@ -3742,10 +3734,6 @@ msgstr "Nie udało się zmienić widoku"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "Nie udało się uwierzytelnić kluczem dostępu."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não foi possível carregar a assinatura"
-msgstr "Nie udało się wczytać podpisu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível confirmar a presença."

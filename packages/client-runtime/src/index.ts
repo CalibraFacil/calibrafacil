@@ -25,7 +25,6 @@ import { createOrganizationMediaApi } from "./modules/organization-media";
 import { createAccreditationsApi } from "./modules/accreditations";
 import { createProfileMediaApi } from "./modules/profile-media";
 import { createServiceOrdersApi } from "./modules/service-orders";
-import { createSignaturesApi } from "./modules/signatures";
 import { createStandardsApi } from "./modules/standards";
 import { createMarksApi } from "./modules/marks";
 import { createUnitsApi } from "./modules/units";
@@ -56,7 +55,6 @@ export function createCloudApiClient(
     labSetup: createLabSetupApi(transport, options),
     methods: createMethodsApi(transport, options),
     serviceOrders: createServiceOrdersApi(transport, options),
-    signatures: createSignaturesApi(transport, options),
     profileMedia: createProfileMediaApi(transport, options),
     organizationMedia: createOrganizationMediaApi(transport, options),
     accreditations: createAccreditationsApi(transport, options),

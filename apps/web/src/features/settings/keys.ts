@@ -22,7 +22,6 @@ export const settingsKeys = {
     ['signing-certificates', unitId ?? 'no-unit'] as const,
   signingCertificatesAllUnits: ['signing-certificates'] as const,
   signingProfile: ['signing-profile'] as const,
-  mySignature: ['my-signature'] as const,
   portalDomain: ['portal-domain'] as const,
   emailDomain: ['email-domain'] as const,
   accreditedScope: (unitId: string | number | null | undefined) =>

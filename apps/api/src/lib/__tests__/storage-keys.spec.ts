@@ -11,7 +11,6 @@ import {
   getYearMonth,
   issuedCertificatePdfKey,
   jobLabelKey,
-  memberSignatureKey,
   organizationLogoKey,
   orgPartition,
   safeR2Segment,
@@ -40,12 +39,7 @@ describe("bucketFor", () => {
   });
 
   it("routes branding/media to the media bucket", () => {
-    for (const category of [
-      "ORG_LOGO",
-      "SIGNATURE",
-      "AVATAR",
-      "BRANDING_LOGO",
-    ] as const) {
+    for (const category of ["ORG_LOGO", "AVATAR", "BRANDING_LOGO"] as const) {
       expect(bucketFor(category)).toBe("media");
     }
   });
@@ -233,13 +227,6 @@ describe("media-bucket keys", () => {
     ).toEqual({
       bucket: "media",
       key: `organization-logos/${PART}/1700000000000-uuid-2`,
-    });
-  });
-
-  it("member signature", () => {
-    expect(memberSignatureKey({ org: ORG, memberId: "mem_1" })).toEqual({
-      bucket: "media",
-      key: `signatures/${PART}/mem_1.png`,
     });
   });
 

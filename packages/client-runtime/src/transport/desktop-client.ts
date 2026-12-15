@@ -306,12 +306,6 @@ export function createDesktopApiClient(
         };
       },
     },
-    signatures: {
-      ...stubs.signatures,
-      async getMine() {
-        return { hasSignature: false };
-      },
-    },
     signingCertificates: {
       ...stubs.signingCertificates,
       async list() {

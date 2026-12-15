@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
   calibrationRequestEndpoints,
-  signatureEndpoints,
   visitEndpoints,
 } from "@calibra-facil/contracts";
 import { db } from "@calibra-facil/db";
@@ -16,7 +15,6 @@ import {
 } from "@calibra-facil/db/schema";
 import { sql } from "drizzle-orm";
 import { calibrationRequestsRouter } from "./calibration-requests";
-import { signaturesRouter } from "../../org/routes/signatures";
 import {
   visitJobsRouter,
   visitRescheduleRequestsRouter,
@@ -31,15 +29,6 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 vi.mock("@calibra-facil/notifications", () => ({
   notify: vi.fn().mockResolvedValue(undefined),
-}));
-
-vi.mock("../../../lib/storage", () => ({
-  createR2Client: () => ({}),
-  uploadToR2: () => Promise.resolve(),
-  deleteFromR2: () => Promise.resolve(),
-  generatePresignedUrl: () => Promise.resolve("https://r2.test/signed"),
-  resolveBucketName: () => "media-test",
-  resolveReadBucketName: () => Promise.resolve("media-test"),
 }));
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -368,57 +357,4 @@ describe("calibration-requests endpoints: real responses honor the definitions' 
     if (!row) throw new Error("seedRequestOf: insert failed");
     return row.id;
   }
-});
-
-describe("signatures endpoints: real responses honor the definitions' response schemas", () => {
-  beforeEach(async () => {
-    await truncateAll();
-  });
-
-  function pngForm() {
-    const buf = Buffer.alloc(25);
-    buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
-    buf.writeUInt32BE(200, 16);
-    buf.writeUInt32BE(100, 20);
-    const form = new FormData();
-    form.append("signature", new File([buf], "sig.png", { type: "image/png" }));
-    return form;
-  }
-
-  it("getMine answers absent, then present after the upload, then absent after the delete", async () => {
-    const org = await seedOrg({
-      orgId: "org-signatures-contract",
-      role: "admin",
-    });
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-
-    const absent = await parsedBody(
-      await signaturesRouter.request("/my-signature"),
-      signatureEndpoints.getMine.response,
-    );
-    expect(absent.hasSignature).toBe(false);
-
-    const uploaded = await parsedBody(
-      await signaturesRouter.request("/my-signature", {
-        method: "POST",
-        body: pngForm(),
-      }),
-      signatureEndpoints.uploadMine.response,
-    );
-    expect(uploaded.dimensions).toEqual({ width: 200, height: 100 });
-
-    const present = await parsedBody(
-      await signaturesRouter.request("/my-signature"),
-      signatureEndpoints.getMine.response,
-    );
-    expect(present).toMatchObject({
-      hasSignature: true,
-      dimensions: { width: 200, height: 100 },
-    });
-
-    await parsedBody(
-      await signaturesRouter.request("/my-signature", { method: "DELETE" }),
-      signatureEndpoints.deleteMine.response,
-    );
-  });
 });

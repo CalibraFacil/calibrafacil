@@ -2802,10 +2802,6 @@ msgid "Falha ao enviar"
 msgstr "Verzenden mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao enviar a assinatura"
-msgstr "Het uploaden van de handtekening is mislukt"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
 msgstr "Het uploaden van de afbeelding van het symbool is mislukt"
 
@@ -2836,10 +2832,6 @@ msgstr "Het uploaden van het logo is mislukt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar o certificado"
 msgstr "Het uploaden van het certificaat is mislukt"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao excluir a assinatura"
-msgstr "Het verwijderen van de handtekening is mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao excluir a organização"
@@ -3742,10 +3734,6 @@ msgstr "De weergave kan niet worden gewijzigd"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "Authenticeren met de passkey is niet gelukt."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não foi possível carregar a assinatura"
-msgstr "De handtekening kan niet worden geladen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível confirmar a presença."

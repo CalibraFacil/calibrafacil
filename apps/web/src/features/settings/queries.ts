@@ -71,13 +71,6 @@ function signingProfileQueryOptions() {
   })
 }
 
-export function mySignatureQueryOptions() {
-  return queryOptions({
-    queryKey: settingsKeys.mySignature,
-    queryFn: () => calibraApi.signatures.getMine(),
-  })
-}
-
 export function portalDomainQueryOptions() {
   return queryOptions({
     queryKey: settingsKeys.portalDomain,
@@ -298,10 +291,6 @@ export async function prewarmCertificateSettings(queryClient: QueryClient) {
   ])
 }
 
-export async function prewarmSignatureSettings(queryClient: QueryClient) {
-  await prewarmRouteQueries(queryClient, [mySignatureQueryOptions()])
-}
-
 export async function prewarmPortalDomainSettings(queryClient: QueryClient) {
   await prewarmRouteQueries(queryClient, [portalDomainQueryOptions()])
 }
@@ -362,10 +351,6 @@ export function useSigningCertificatesData({
 
 export function useSigningProfileData({ enabled = true } = {}) {
   return useQuery({ ...signingProfileQueryOptions(), enabled })
-}
-
-export function useMySignatureData() {
-  return useQuery(mySignatureQueryOptions())
 }
 
 export function usePortalDomainData() {

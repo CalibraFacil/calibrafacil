@@ -2802,10 +2802,6 @@ msgid "Falha ao enviar"
 msgstr "Impossible d’envoyer"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao enviar a assinatura"
-msgstr "Impossible de téléverser la signature"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
 msgstr "Échec de l’envoi de l’image du symbole"
 
@@ -2836,10 +2832,6 @@ msgstr "Impossible de téléverser le logo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar o certificado"
 msgstr "Impossible de téléverser le certificat"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao excluir a assinatura"
-msgstr "Impossible de supprimer la signature"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao excluir a organização"
@@ -3742,10 +3734,6 @@ msgstr "Impossible de modifier la vue"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "Impossible de s’authentifier avec la clé d’accès."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não foi possível carregar a assinatura"
-msgstr "Impossible de charger la signature"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível confirmar a presença."

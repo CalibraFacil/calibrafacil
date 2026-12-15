@@ -2802,10 +2802,6 @@ msgid "Falha ao enviar"
 msgstr "No se pudo enviar"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao enviar a assinatura"
-msgstr "No se pudo cargar la firma"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
 msgstr "No se pudo enviar la imagen del símbolo"
 
@@ -2836,10 +2832,6 @@ msgstr "No se pudo cargar el logotipo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar o certificado"
 msgstr "No se pudo cargar el certificado"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao excluir a assinatura"
-msgstr "No se pudo eliminar la firma"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao excluir a organização"
@@ -3742,10 +3734,6 @@ msgstr "No se pudo cambiar la vista"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "No se pudo autenticar con la passkey."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não foi possível carregar a assinatura"
-msgstr "No se pudo cargar la firma"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível confirmar a presença."

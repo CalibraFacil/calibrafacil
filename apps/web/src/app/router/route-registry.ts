@@ -1237,12 +1237,6 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
-  '/dashboard/settings/signature': {
-    title: msg`Assinatura`,
-    navTitle: msg`Assinatura digital`,
-    headContext: msg`Configurações`,
-    settingsNav: { group: 'certificates' },
-  },
   '/dashboard/settings/certificates': {
     title: msg`Certificados ICP`,
     documentTitle: msg`Certificados ICP-Brasil`,

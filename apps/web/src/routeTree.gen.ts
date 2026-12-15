@@ -63,7 +63,6 @@ import { Route as DashboardStandardsNewRouteImport } from './routes/dashboard/st
 import { Route as DashboardStandardsCompositionProfilesRouteImport } from './routes/dashboard/standards/composition-profiles'
 import { Route as DashboardSettingsUnitsRouteImport } from './routes/dashboard/settings/units'
 import { Route as DashboardSettingsTaxesRouteImport } from './routes/dashboard/settings/taxes'
-import { Route as DashboardSettingsSignatureRouteImport } from './routes/dashboard/settings/signature'
 import { Route as DashboardSettingsSecurityRouteImport } from './routes/dashboard/settings/security'
 import { Route as DashboardSettingsRetentionRouteImport } from './routes/dashboard/settings/retention'
 import { Route as DashboardSettingsProfileRouteImport } from './routes/dashboard/settings/profile'
@@ -447,12 +446,6 @@ const DashboardSettingsTaxesRoute = DashboardSettingsTaxesRouteImport.update({
   path: '/taxes',
   getParentRoute: () => DashboardSettingsRouteRoute,
 } as any)
-const DashboardSettingsSignatureRoute =
-  DashboardSettingsSignatureRouteImport.update({
-    id: '/signature',
-    path: '/signature',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
 const DashboardSettingsSecurityRoute =
   DashboardSettingsSecurityRouteImport.update({
     id: '/security',
@@ -1148,7 +1141,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
   '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
-  '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1287,7 +1279,6 @@ export interface FileRoutesByTo {
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
   '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
-  '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1450,7 +1441,6 @@ export interface FileRoutesById {
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
   '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
-  '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1615,7 +1605,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/profile'
     | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
-    | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -1754,7 +1743,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/profile'
     | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
-    | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -1916,7 +1904,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/profile'
     | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
-    | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -2378,13 +2365,6 @@ declare module '@tanstack/react-router' {
       path: '/taxes'
       fullPath: '/dashboard/settings/taxes'
       preLoaderRoute: typeof DashboardSettingsTaxesRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
-    '/dashboard/settings/signature': {
-      id: '/dashboard/settings/signature'
-      path: '/signature'
-      fullPath: '/dashboard/settings/signature'
-      preLoaderRoute: typeof DashboardSettingsSignatureRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/security': {
@@ -3577,7 +3557,6 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsProfileRoute: typeof DashboardSettingsProfileRoute
   DashboardSettingsRetentionRoute: typeof DashboardSettingsRetentionRoute
   DashboardSettingsSecurityRoute: typeof DashboardSettingsSecurityRoute
-  DashboardSettingsSignatureRoute: typeof DashboardSettingsSignatureRoute
   DashboardSettingsTaxesRoute: typeof DashboardSettingsTaxesRoute
   DashboardSettingsUnitsRoute: typeof DashboardSettingsUnitsRoute
   DashboardSettingsIndexRoute: typeof DashboardSettingsIndexRoute
@@ -3619,7 +3598,6 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsProfileRoute: DashboardSettingsProfileRoute,
     DashboardSettingsRetentionRoute: DashboardSettingsRetentionRoute,
     DashboardSettingsSecurityRoute: DashboardSettingsSecurityRoute,
-    DashboardSettingsSignatureRoute: DashboardSettingsSignatureRoute,
     DashboardSettingsTaxesRoute: DashboardSettingsTaxesRoute,
     DashboardSettingsUnitsRoute: DashboardSettingsUnitsRoute,
     DashboardSettingsIndexRoute: DashboardSettingsIndexRoute,

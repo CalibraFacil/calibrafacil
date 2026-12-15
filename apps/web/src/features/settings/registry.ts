@@ -17,7 +17,6 @@ import {
   NetworkIcon,
   OctagonAlertIcon,
   PaletteIcon,
-  PenLineIcon,
   PercentIcon,
   PlugIcon,
   ReceiptTextIcon,
@@ -644,24 +643,6 @@ export const SETTINGS_PAGES: Record<
         label: msg`Idioma padrão`,
         keywords: [msg`clientes`, msg`aprovação`],
         save: 'save',
-        regulated: true,
-      },
-    ],
-  },
-  '/dashboard/settings/signature': {
-    icon: PenLineIcon,
-    description: msg`A imagem da sua assinatura nos certificados`,
-    keywords: [
-      msg`assinatura manuscrita`,
-      msg`imagem da assinatura`,
-      msg`rubrica`,
-    ],
-    settings: [
-      {
-        anchor: 'imagem',
-        label: msg`Imagem da assinatura`,
-        keywords: [msg`rubrica`, msg`signatário`],
-        save: 'confirm',
         regulated: true,
       },
     ],

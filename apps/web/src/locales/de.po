@@ -3186,14 +3186,6 @@ msgstr "Die Identität des Labors auf den Kalibrierscheinen: Name, Logo, Akkredi
 msgid "A identidade do portal vem do logotipo e do nome da organização."
 msgstr "Die Identität des Portals ergibt sich aus Logo und Name der Organisation."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "A imagem da sua assinatura manuscrita, impressa nos certificados de calibração que você aprova."
-msgstr "Das Bild Ihrer handschriftlichen Unterschrift, gedruckt auf den Kalibrierscheinen, die Sie freigeben."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "A imagem da sua assinatura nos certificados"
-msgstr "Das Bild Ihrer Unterschrift auf den Kalibrierscheinen"
-
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A imagem que o organismo forneceu. Sem ela, o certificado traz o nome do organismo e o número em texto."
 msgstr "Das Bild, das die Akkreditierungsstelle bereitgestellt hat. Ohne Bild druckt der Kalibrierschein den Namen der Akkreditierungsstelle und die Nummer als Text."
@@ -3554,10 +3546,6 @@ msgstr "zu synchronisieren"
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A solicitação foi aprovada e continua aprovada, em “Pronto para a bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente converter de novo ou ajuste a conversão na página da solicitação."
 msgstr "Die Anfrage wurde freigegeben und bleibt freigegeben, in „Bereit für den Messplatz“. Es wurde keine Kalibrierung angelegt: {partialFailure}. Versuchen Sie die Umwandlung erneut oder passen Sie sie auf der Seite der Anfrage an."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "a sua assinatura"
-msgstr "Ihre Unterschrift"
 
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
@@ -5443,10 +5431,6 @@ msgstr "Darstellung"
 msgid "Apenas administradores globais podem gerenciar integrações."
 msgstr "Nur globale Administratoren können Integrationen verwalten."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Apenas arquivos PNG são permitidos"
-msgstr "Nur PNG-Dateien sind zulässig"
-
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Apenas clientes deste laboratório podem ser vinculados."
 msgstr "Nur Kunden dieses Labors können verknüpft werden."
@@ -5994,10 +5978,6 @@ msgstr "Datei (PDF, PNG oder JPG)"
 msgid "Arquivo anexado"
 msgstr "Datei angehängt"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arquivo da assinatura"
-msgstr "Unterschriftsdatei"
-
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Arquivo do avatar"
 msgstr "Avatardatei"
@@ -6014,17 +5994,9 @@ msgstr "Logodatei"
 msgid "Arquivo muito grande. Máximo 2MB."
 msgstr "Datei zu groß. Maximal 2 MB."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arquivo muito grande. Máximo 500KB."
-msgstr "Datei zu groß. Maximal 500 KB."
-
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Arquivo PKCS#12 (.p12 ou .pfx)"
 msgstr "PKCS#12-Datei (.p12 oder .pfx)"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arraste sua assinatura ou clique para selecionar"
-msgstr "Ziehen Sie Ihre Unterschrift hierher oder klicken Sie zum Auswählen"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "As {jobCount} calibrações já criadas não são removidas."
@@ -6278,15 +6250,9 @@ msgstr "Auswirkungsbewertung signieren?"
 msgid "Assinar eletronicamente ao aprovar"
 msgstr "Bei der Freigabe elektronisch signieren"
 
-#: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura"
 msgstr "Signatur"
-
-#: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura digital"
-msgstr "Elektronische Signatur"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura digital agora é obrigatória nesta unidade"
@@ -6321,10 +6287,6 @@ msgstr "Elektronische Signatur (ESIGN)"
 msgid "Assinatura ICP-Brasil"
 msgstr "ICP-Brasil-Signatur"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "assinatura manuscrita"
-msgstr "handschriftliche Unterschrift"
-
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Assinatura não verificada"
 msgstr "Signatur nicht verifiziert"
@@ -6340,18 +6302,6 @@ msgstr "optionale Signatur"
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "Assinatura PAdES com um certificado de uma autoridade certificadora reconhecida, com carimbo do tempo (PAdES B-T). Não é uma assinatura qualificada."
 msgstr "PAdES-Signatur mit einem Zertifikat einer anerkannten Zertifizierungsstelle, mit Zeitstempel (PAdES B-T). Keine qualifizierte Signatur."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura removida"
-msgstr "Unterschrift entfernt"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura salva com sucesso!"
-msgstr "Unterschrift gespeichert"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assine em papel branco com caneta preta ou azul escura."
-msgstr "Unterschreiben Sie auf weißem Papier mit schwarzem oder dunkelblauem Stift."
 
 #: apps/web/src/features/settings/nfse/code-suggestions.ts
 msgid "Assistência técnica"
@@ -10280,10 +10230,6 @@ msgstr "Als registrierte Servicestelle sendet das Labor den Bericht innerhalb vo
 msgid "Como aparece no certificado de acreditação"
 msgstr "Wie auf der Akkreditierungsurkunde angegeben"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Como aparece no certificado, sobre o papel branco"
-msgstr "So erscheint sie auf dem Kalibrierschein, auf weißem Papier"
-
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Como aprovou"
 msgstr "Art der Freigabe"
@@ -10352,10 +10298,6 @@ msgstr "Wie Kunden das Labor erreichen"
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Como os documentos entram"
 msgstr "Wie die Dokumente gebucht werden"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Como preparar"
-msgstr "Vorbereitung"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Como sai no certificado"
@@ -10950,10 +10892,6 @@ msgstr "NFS-e-Einstellungen gespeichert"
 #: apps/web/src/routes/dashboard/settings/route.tsx
 msgid "Configurações da sua conta CalibraFácil"
 msgstr "Einstellungen Ihres CalibraFácil-Kontos"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Configurada"
-msgstr "Eingerichtet"
 
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Configurar acesso"
@@ -13833,10 +13771,6 @@ msgstr "Abweichend"
 msgid "Diferente do formato usual deste organismo (ex.: {0}). Confira: o número sai como você digitar."
 msgstr "Weicht vom üblichen Format dieser Akkreditierungsstelle ab (z. B. {0}). Prüfen Sie es: Die Nummer wird so gedruckt, wie Sie sie eingeben."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Digitalize ou fotografe com boa iluminação."
-msgstr "Scannen oder fotografieren Sie sie bei guter Beleuchtung."
-
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Digite <0>{organizationName}</0> para confirmar"
 msgstr "Geben Sie <0>{organizationName}</0> zur Bestätigung ein"
@@ -15942,10 +15876,6 @@ msgstr "An KSeF senden"
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Enviar ao Lexware Office"
 msgstr "An Lexware Office senden"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Enviar assinatura"
-msgstr "Unterschrift hochladen"
 
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Enviar certificado"
@@ -20331,22 +20261,6 @@ msgstr "Wie System"
 msgid "imagem"
 msgstr "Bild"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Imagem"
-msgstr "Bild"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Imagem cadastrada"
-msgstr "Bild hinterlegt"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "imagem da assinatura"
-msgstr "Unterschriftsbild"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Imagem da assinatura"
-msgstr "Unterschriftsbild"
-
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Imagem enviada"
 msgstr "Bild hochgeladen"
@@ -23982,7 +23896,6 @@ msgstr "Nicht verbunden"
 msgid "Não conferida"
 msgstr "Nicht abgeglichen"
 
-#: apps/web/src/features/settings/signature-page.tsx
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Não configurada"
 msgstr "Nicht eingerichtet"
@@ -29433,10 +29346,6 @@ msgstr "Ab jetzt ausgestellte Kalibrierscheine tragen diese Nummer nicht mehr. B
 msgid "Os certificados emitidos pelo laboratório, com as retificações."
 msgstr "Die vom Labor ausgestellten Kalibrierscheine mit ihren Berichtigungen."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Os certificados que você aprovar a partir de agora saem sem a imagem da assinatura. Certificados já emitidos não mudam. Você pode enviar outra imagem depois."
-msgstr "Kalibrierscheine, die Sie ab jetzt freigeben, werden ohne das Bild Ihrer Unterschrift ausgestellt. Bereits ausgestellte Kalibrierscheine ändern sich nicht. Sie können später ein anderes Bild hochladen."
-
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Os certificados saem assinados com o padrão"
 msgstr "Kalibrierscheine werden mit dem Standardzertifikat signiert"
@@ -31099,14 +31008,6 @@ msgstr "Plan eingehalten"
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Plataforma credenciada (França)"
 msgstr "Zugelassene Plattform (Frankreich)"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "PNG com fundo transparente, até 500 KB. Recomendado: 400 × 150 pixels."
-msgstr "PNG mit transparentem Hintergrund, bis 500 KB. Empfohlen: 400 × 150 Pixel."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "PNG transparente, máximo 500 KB"
-msgstr "Transparentes PNG, maximal 500 KB"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Pode ativar"
@@ -34225,10 +34126,6 @@ msgstr "remote {remoteEntityId}"
 msgid "Remoto ausente"
 msgstr "Remote fehlt"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remova o fundo em um editor de imagens."
-msgstr "Entfernen Sie den Hintergrund in einem Bildbearbeitungsprogramm."
-
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Remove acessos ao portal sem uso e convites antigos."
 msgstr "Entfernt ungenutzte Portalzugänge und alte Einladungen."
@@ -34328,10 +34225,6 @@ msgstr "Ausnahme für {deleteTargetName} entfernen?"
 msgid "Remover a foto do perfil?"
 msgstr "Profilfoto entfernen?"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remover a imagem da sua assinatura?"
-msgstr "Bild Ihrer Unterschrift entfernen?"
-
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Remover a leitura de {when}"
 msgstr "Ablesung vom {when} entfernen"
@@ -34355,10 +34248,6 @@ msgstr "Akkreditierung entfernen"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover aplicativo"
 msgstr "Anwendung entfernen"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remover assinatura"
-msgstr "Unterschrift entfernen"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Remover canal"
@@ -35462,10 +35351,6 @@ msgstr "Straße"
 msgid "Rua"
 msgstr "Straße"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "rubrica"
-msgstr "Paraphe"
-
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "S/N {serialNumber}"
 msgstr "S/N {serialNumber}"
@@ -35570,7 +35455,6 @@ msgstr "Nur auf diesem Computer gespeichert."
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
-#: apps/web/src/features/settings/signature-page.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Salvando…"
 msgstr "Wird gespeichert…"
@@ -35748,10 +35632,6 @@ msgstr "Ansicht speichern"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Salve a acreditação para enviar as imagens dos símbolos."
 msgstr "Speichern Sie die Akkreditierung, um die Bilder der Symbole hochzuladen."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Salve como PNG para preservar a transparência."
-msgstr "Speichern Sie als PNG, damit die Transparenz erhalten bleibt."
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Salve o método antes de enviar para revisão"
@@ -36470,10 +36350,6 @@ msgstr "Keine Gruppe"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Sem histórico"
 msgstr "Kein Verlauf"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Sem imagem"
-msgstr "Kein Bild"
 
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
@@ -37995,10 +37871,6 @@ msgstr "Freigabe angefordert"
 msgid "Soltar para enviar para revisão"
 msgstr "Ablegen, um zur Prüfung einzureichen"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Solte o arquivo aqui"
-msgstr "Datei hier ablegen"
-
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Soma 2 € às faturas para clientes na Itália sem IVA acima de 77,47 €. Confirme com o contador."
 msgstr "Schlägt 2 € auf Rechnungen ohne MwSt. über 77,47 € an Kunden in Italien auf. Mit der Steuerberatung abstimmen."
@@ -38123,10 +37995,6 @@ msgstr "Lokaler Status"
 #: apps/web/src/features/settings/integrations/target-list.tsx
 msgid "Status: {scheduleStatus}"
 msgstr "Status: {scheduleStatus}"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Sua assinatura"
-msgstr "Ihre Unterschrift"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Sua configuração anterior continua funcionando. A remoção não exclui o domínio da sua conta no serviço de envio."
@@ -39395,10 +39263,6 @@ msgstr "Wechseln und Auswahl aufheben"
 msgid "Trocar foto"
 msgstr "Foto ändern"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Trocar imagem"
-msgstr "Bild ändern"
-
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Trocar instrumento"
 msgstr "Messgerät wechseln"
@@ -39717,10 +39581,6 @@ msgstr "Ein Sammeldebitorenkonto; die Steuerkanzlei kann es bei Bedarf aufteilen
 #: apps/web/src/features/marks/display.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Ein Bereich umfasst höchstens 5.000 Nummern"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Uma imagem limpa fica nítida no PDF do certificado."
-msgstr "Ein sauberes Bild wird im PDF des Kalibrierscheins scharf dargestellt."
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Uma janela: de 1º de janeiro a 31 de maio"

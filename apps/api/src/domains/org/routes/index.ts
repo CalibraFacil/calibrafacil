@@ -14,7 +14,6 @@ export { accreditationsRouter } from "./accreditations";
 export { portalDomainsRouter } from "./portal-domains";
 export { profileMediaRouter } from "./profile-media";
 export { sessionsRouter } from "./sessions";
-export { signaturesRouter } from "./signatures";
 export { signingRouter } from "./signing";
 export { ssoRouter } from "./sso";
 export { unitsRouter } from "./units";

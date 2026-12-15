@@ -3186,14 +3186,6 @@ msgstr "L’identità del laboratorio nei certificati: nome, logo, accreditament
 msgid "A identidade do portal vem do logotipo e do nome da organização."
 msgstr "L’identità del portale deriva dal logo e dal nome dell’organizzazione."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "A imagem da sua assinatura manuscrita, impressa nos certificados de calibração que você aprova."
-msgstr "L’immagine della tua firma autografa, stampata sui certificati di taratura che approvi."
-
-#: apps/web/src/features/settings/registry.ts
-msgid "A imagem da sua assinatura nos certificados"
-msgstr "L’immagine della tua firma nei certificati"
-
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A imagem que o organismo forneceu. Sem ela, o certificado traz o nome do organismo e o número em texto."
 msgstr "L’immagine fornita dall’ente. Senza di essa, il certificato riporta il nome dell’ente e il numero in testo."
@@ -3554,10 +3546,6 @@ msgstr "da sincronizzare"
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A solicitação foi aprovada e continua aprovada, em “Pronto para a bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente converter de novo ou ajuste a conversão na página da solicitação."
 msgstr "La richiesta è stata approvata e resta approvata, in «Pronto per il banco di misura». Non è stata creata alcuna taratura: {partialFailure}. Riprova a convertire o regola la conversione nella pagina della richiesta."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "a sua assinatura"
-msgstr "la tua firma"
 
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
@@ -5443,10 +5431,6 @@ msgstr "Aspetto"
 msgid "Apenas administradores globais podem gerenciar integrações."
 msgstr "Solo gli amministratori globali possono gestire le integrazioni."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Apenas arquivos PNG são permitidos"
-msgstr "Sono consentiti solo file PNG"
-
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Apenas clientes deste laboratório podem ser vinculados."
 msgstr "Possono essere collegati solo i clienti di questo laboratorio."
@@ -5994,10 +5978,6 @@ msgstr "File (PDF, PNG o JPG)"
 msgid "Arquivo anexado"
 msgstr "File allegato"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arquivo da assinatura"
-msgstr "File della firma"
-
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Arquivo do avatar"
 msgstr "File dell’avatar"
@@ -6014,17 +5994,9 @@ msgstr "File del logo"
 msgid "Arquivo muito grande. Máximo 2MB."
 msgstr "File troppo grande. Massimo 2 MB."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arquivo muito grande. Máximo 500KB."
-msgstr "File troppo grande. Massimo 500 KB."
-
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Arquivo PKCS#12 (.p12 ou .pfx)"
 msgstr "File PKCS#12 (.p12 o .pfx)"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Arraste sua assinatura ou clique para selecionar"
-msgstr "Trascina la tua firma o fai clic per selezionarla"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "As {jobCount} calibrações já criadas não são removidas."
@@ -6278,15 +6250,9 @@ msgstr "Firmare la valutazione dell’impatto?"
 msgid "Assinar eletronicamente ao aprovar"
 msgstr "Firmare elettronicamente all’approvazione"
 
-#: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura"
 msgstr "Firma"
-
-#: apps/web/src/app/router/route-registry.ts
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura digital"
-msgstr "Firma digitale"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura digital agora é obrigatória nesta unidade"
@@ -6321,10 +6287,6 @@ msgstr "Firma elettronica (ESIGN)"
 msgid "Assinatura ICP-Brasil"
 msgstr "Firma ICP-Brasil"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "assinatura manuscrita"
-msgstr "firma autografa"
-
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Assinatura não verificada"
 msgstr "Firma non verificata"
@@ -6340,18 +6302,6 @@ msgstr "firma facoltativa"
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "Assinatura PAdES com um certificado de uma autoridade certificadora reconhecida, com carimbo do tempo (PAdES B-T). Não é uma assinatura qualificada."
 msgstr "Firma PAdES con un certificato di un’autorità di certificazione riconosciuta, con marca temporale (PAdES B-T). Non è una firma qualificata."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura removida"
-msgstr "Firma rimossa"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assinatura salva com sucesso!"
-msgstr "Firma salvata!"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Assine em papel branco com caneta preta ou azul escura."
-msgstr "Firma su carta bianca con penna nera o blu scuro."
 
 #: apps/web/src/features/settings/nfse/code-suggestions.ts
 msgid "Assistência técnica"
@@ -10280,10 +10230,6 @@ msgstr "In quanto agenzia registrata, il laboratorio invia il rapporto all’ent
 msgid "Como aparece no certificado de acreditação"
 msgstr "Come compare nel certificato di accreditamento"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Como aparece no certificado, sobre o papel branco"
-msgstr "Come appare sul certificato, su carta bianca"
-
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Como aprovou"
 msgstr "Come ha approvato"
@@ -10352,10 +10298,6 @@ msgstr "Come i clienti contattano il laboratorio"
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Como os documentos entram"
 msgstr "Come entrano i documenti"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Como preparar"
-msgstr "Come prepararla"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Como sai no certificado"
@@ -10950,10 +10892,6 @@ msgstr "Impostazioni della NFS-e salvate"
 #: apps/web/src/routes/dashboard/settings/route.tsx
 msgid "Configurações da sua conta CalibraFácil"
 msgstr "Impostazioni del tuo account CalibraFácil"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Configurada"
-msgstr "Configurata"
 
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Configurar acesso"
@@ -13833,10 +13771,6 @@ msgstr "Diverso"
 msgid "Diferente do formato usual deste organismo (ex.: {0}). Confira: o número sai como você digitar."
 msgstr "Diverso dal formato abituale di questo ente (es.: {0}). Controlla: il numero esce come lo digiti."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Digitalize ou fotografe com boa iluminação."
-msgstr "Scansiona o fotografa con buona illuminazione."
-
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Digite <0>{organizationName}</0> para confirmar"
 msgstr "Digita <0>{organizationName}</0> per confermare"
@@ -15942,10 +15876,6 @@ msgstr "Invia a KSeF"
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Enviar ao Lexware Office"
 msgstr "Invia a Lexware Office"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Enviar assinatura"
-msgstr "Carica firma"
 
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Enviar certificado"
@@ -20331,22 +20261,6 @@ msgstr "Come il sistema"
 msgid "imagem"
 msgstr "immagine"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Imagem"
-msgstr "Immagine"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Imagem cadastrada"
-msgstr "Immagine caricata"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "imagem da assinatura"
-msgstr "immagine della firma"
-
-#: apps/web/src/features/settings/registry.ts
-msgid "Imagem da assinatura"
-msgstr "Immagine della firma"
-
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Imagem enviada"
 msgstr "Immagine caricata"
@@ -23982,7 +23896,6 @@ msgstr "Non connesso"
 msgid "Não conferida"
 msgstr "Non controllata"
 
-#: apps/web/src/features/settings/signature-page.tsx
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Não configurada"
 msgstr "Non configurata"
@@ -29433,10 +29346,6 @@ msgstr "I certificati emessi da ora in poi non riportano più questo numero. I c
 msgid "Os certificados emitidos pelo laboratório, com as retificações."
 msgstr "I certificati emessi dal laboratorio, con le rettifiche."
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Os certificados que você aprovar a partir de agora saem sem a imagem da assinatura. Certificados já emitidos não mudam. Você pode enviar outra imagem depois."
-msgstr "I certificati che approverai da ora in poi usciranno senza l’immagine della firma. I certificati già emessi non cambiano. Potrai caricare un’altra immagine in seguito."
-
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Os certificados saem assinados com o padrão"
 msgstr "I certificati escono firmati con il certificato predefinito"
@@ -31099,14 +31008,6 @@ msgstr "Piano in regola"
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Plataforma credenciada (França)"
 msgstr "Piattaforma accreditata (Francia)"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "PNG com fundo transparente, até 500 KB. Recomendado: 400 × 150 pixels."
-msgstr "PNG con sfondo trasparente, fino a 500 KB. Consigliato: 400 × 150 pixel."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "PNG transparente, máximo 500 KB"
-msgstr "PNG trasparente, massimo 500 KB"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Pode ativar"
@@ -34225,10 +34126,6 @@ msgstr "remoto {remoteEntityId}"
 msgid "Remoto ausente"
 msgstr "Remoto assente"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remova o fundo em um editor de imagens."
-msgstr "Rimuovi lo sfondo con un editor di immagini."
-
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Remove acessos ao portal sem uso e convites antigos."
 msgstr "Rimuove gli accessi al portale inutilizzati e i vecchi inviti."
@@ -34328,10 +34225,6 @@ msgstr "Rimuovere l’eccezione di {deleteTargetName}?"
 msgid "Remover a foto do perfil?"
 msgstr "Rimuovere la foto del profilo?"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remover a imagem da sua assinatura?"
-msgstr "Rimuovere l’immagine della tua firma?"
-
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Remover a leitura de {when}"
 msgstr "Rimuovi la lettura del {when}"
@@ -34355,10 +34248,6 @@ msgstr "Rimuovi accreditamento"
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover aplicativo"
 msgstr "Rimuovi app"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Remover assinatura"
-msgstr "Rimuovi firma"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Remover canal"
@@ -35462,10 +35351,6 @@ msgstr "via"
 msgid "Rua"
 msgstr "Via"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "rubrica"
-msgstr "sigla"
-
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "S/N {serialNumber}"
 msgstr "S/N {serialNumber}"
@@ -35570,7 +35455,6 @@ msgstr "Salvata solo su questo computer."
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
-#: apps/web/src/features/settings/signature-page.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Salvando…"
 msgstr "Salvataggio…"
@@ -35748,10 +35632,6 @@ msgstr "Salva vista"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Salve a acreditação para enviar as imagens dos símbolos."
 msgstr "Salva l’accreditamento per caricare le immagini dei simboli."
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Salve como PNG para preservar a transparência."
-msgstr "Salva come PNG per mantenere la trasparenza."
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Salve o método antes de enviar para revisão"
@@ -36470,10 +36350,6 @@ msgstr "Senza gruppo"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Sem histórico"
 msgstr "Senza storico"
-
-#: apps/web/src/features/settings/summaries.tsx
-msgid "Sem imagem"
-msgstr "Nessuna immagine"
 
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
@@ -37995,10 +37871,6 @@ msgstr "Ha richiesto l’approvazione"
 msgid "Soltar para enviar para revisão"
 msgstr "Rilascia per inviare in riesame"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Solte o arquivo aqui"
-msgstr "Rilascia il file qui"
-
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Soma 2 € às faturas para clientes na Itália sem IVA acima de 77,47 €. Confirme com o contador."
 msgstr "Aggiunge 2 € alle fatture senza IVA oltre 77,47 € per clienti in Italia. Verifica con il commercialista."
@@ -38123,10 +37995,6 @@ msgstr "Stato locale"
 #: apps/web/src/features/settings/integrations/target-list.tsx
 msgid "Status: {scheduleStatus}"
 msgstr "Stato: {scheduleStatus}"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Sua assinatura"
-msgstr "La tua firma"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Sua configuração anterior continua funcionando. A remoção não exclui o domínio da sua conta no serviço de envio."
@@ -39395,10 +39263,6 @@ msgstr "Cambia e cancella la selezione"
 msgid "Trocar foto"
 msgstr "Cambia foto"
 
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Trocar imagem"
-msgstr "Cambia immagine"
-
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Trocar instrumento"
 msgstr "Cambia strumento"
@@ -39717,10 +39581,6 @@ msgstr "Un conto collettivo dei debitori; lo studio contabile lo suddivide se vu
 #: apps/web/src/features/marks/display.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Un intervallo contiene al massimo 5.000 numeri"
-
-#: apps/web/src/features/settings/signature-page.tsx
-msgid "Uma imagem limpa fica nítida no PDF do certificado."
-msgstr "Un’immagine pulita risulta nitida nel PDF del certificato."
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Uma janela: de 1º de janeiro a 31 de maio"
