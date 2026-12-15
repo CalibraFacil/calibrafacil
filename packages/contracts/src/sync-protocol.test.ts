@@ -45,6 +45,11 @@ const SAMPLES = [
   ],
   ["service_order", "create_local_service_order_intake", { assetId: 1 }],
   ["attachment", "create_local_attachment", { fileName: "a.pdf" }],
+  [
+    "mark_entry",
+    "record_local_mark_entries",
+    { calibrationJobId: 7, entries: [] },
+  ],
 ] as const;
 
 function sorted(values: readonly string[]): string[] {
@@ -79,6 +84,7 @@ describe("SyncCommand union (REQ-SP-1)", () => {
       "create_local_asset",
       "create_local_attachment",
       "create_local_service_order_intake",
+      "record_local_mark_entries",
       "save_local_execution",
       "submit_local_execution",
     ]);
@@ -116,7 +122,11 @@ describe("SyncCommand union (REQ-SP-1)", () => {
           .filter(([, definition]) => definition.regulated)
           .map(([operation]) => operation),
       ),
-    ).toEqual(["save_local_execution", "submit_local_execution"]);
+    ).toEqual([
+      "record_local_mark_entries",
+      "save_local_execution",
+      "submit_local_execution",
+    ]);
     expect(isRegulatedSyncOperation("submit_local_execution")).toBe(true);
     expect(isRegulatedSyncOperation("create_local_asset")).toBe(false);
     expect(isRegulatedSyncOperation("approve_from_the_future")).toBe(false);

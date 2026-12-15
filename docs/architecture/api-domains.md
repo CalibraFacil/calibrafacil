@@ -38,8 +38,8 @@ apps/api/src/
   level).
 - Domains form a DAG (`pnpm check:cycles` enforces no import cycles): `customers -> {org, assets, finance}`, `portal ->
 {jobs, visits, assets, org}`, `visits -> jobs`, `jobs -> {assets, finance, org, quality}`, `quality -> org`, `standards -> jobs`,
-  `verify -> jobs`, `service-orders -> finance`, `catalog -> finance`, `sync -> {jobs, assets, service-orders}`,
-  `public-api -> {jobs, assets, customers, visits, finance, reports}`, `records -> service-orders`; `org`, `finance`, `assets`, `methods`,
+  `verify -> jobs`, `service-orders -> {finance, marks}`, `catalog -> finance`, `sync -> {jobs, assets, service-orders, marks}`,
+  `public-api -> {jobs, assets, customers, visits, finance, reports}`, `records -> service-orders`; `org`, `finance`, `assets`, `marks`, `methods`,
   `notifications`, `privacy` and `reports` import no other domain. Two things that look like they belong to one
   domain are not split because both directions exist (finance and the ERP integration are one domain).
 - Code that `middleware/` or `server/` needs from a domain moves down into `lib/` (the portal service
@@ -49,7 +49,7 @@ apps/api/src/
 
 The folders are
 `assets`, `catalog`, `customers`, `finance` (billing, receivables, certificate release and the ERP /
-Conta Azul integration under `finance/integrations/`), `jobs` (calibration jobs and their commands
+Conta Azul integration under `finance/integrations/`), `marks` (marks de reparo e de selagem: lots, hand-out, the marks recorded on a service order or a verification job, the report to the authority and the notices of anomalies), `jobs` (calibration jobs and their commands
 under `commands/`, certificates under `certificates/`, out-of-tolerance handling under `oot/`),
 `methods`, `notifications`, `org` (organization, units, sessions, api keys, sso, signing credentials,
 email and portal domains, invitations, signup, lab setup), `portal`, `privacy` (retention settings, legal holds, data-subject requests, the DPA and sub-processor

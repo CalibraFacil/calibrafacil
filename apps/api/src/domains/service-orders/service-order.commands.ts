@@ -1,4 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { deliveryMarkWarnings } from "../marks";
 import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
@@ -494,6 +495,11 @@ export async function deliverServiceOrder(
   ) {
     throw serviceOrderInvalidTransition();
   }
+  const { warnings: markWarnings } = await deliveryMarkWarnings(
+    ctx.o,
+    null,
+    serviceOrderId,
+  );
 
   const [updated] = await ctx.o
     .update(serviceOrder)
@@ -526,12 +532,15 @@ export async function deliverServiceOrder(
       actorType: "lab_user",
       actorId: ctx.actor.userId,
       eventType: "service_order.delivered",
-      metadata: { deliveredToName: values.deliveredToName },
+      metadata:
+        markWarnings.length > 0
+          ? { deliveredToName: values.deliveredToName, markWarnings }
+          : { deliveredToName: values.deliveredToName },
     },
     ctx.o,
   );
 
-  return updated;
+  return { ...updated, markWarnings };
 }
 
 export async function closeServiceOrder(

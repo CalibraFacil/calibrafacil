@@ -17,6 +17,7 @@ export type StorageCategory =
   | "PORTAL_EXPORT"
   | "OOT_NOTIFICATION"
   | "NFSE_DOCUMENT"
+  | "MARK_EVIDENCE"
   | "ORG_LOGO"
   | "SIGNATURE"
   | "AVATAR"
@@ -38,6 +39,7 @@ export function bucketFor(category: StorageCategory): StorageBucket {
     case "PORTAL_EXPORT":
     case "OOT_NOTIFICATION":
     case "NFSE_DOCUMENT":
+    case "MARK_EVIDENCE":
       return "documents";
   }
 }
@@ -454,4 +456,24 @@ export function decodeAccreditationMarkAssetKey(
 
 export function buildAccreditationMarkUrl(key: string, origin: string): string {
   return `${origin}${ACCREDITATION_MARK_URL_MARKER}${Buffer.from(key, "utf8").toString("base64url")}`;
+}
+
+export const MARK_EVIDENCE_KEY_PREFIX = "mark-evidence/";
+
+export function markEvidenceKey(params: {
+  org: OrgRef;
+  uniqueId: string;
+  extension: string;
+}): StorageObject {
+  const part = orgPartition(params.org);
+  const unique = encodeKeyPart("uniqueId", params.uniqueId);
+  const extension = params.extension.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+  return {
+    bucket: bucketFor("MARK_EVIDENCE"),
+    key: `${MARK_EVIDENCE_KEY_PREFIX}${part}/${unique}${extension ? `.${extension}` : ""}`,
+  };
+}
+
+export function markEvidenceKeyBelongsTo(key: string, org: OrgRef): boolean {
+  return key.startsWith(`${MARK_EVIDENCE_KEY_PREFIX}${orgPartition(org)}/`);
 }

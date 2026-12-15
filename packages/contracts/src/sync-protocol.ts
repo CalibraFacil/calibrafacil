@@ -29,6 +29,7 @@ export const SYNC_COMMAND_ENTITY_TYPES = [
   "asset",
   "attachment",
   "calibration_job",
+  "mark_entry",
   "service_order",
 ] as const;
 
@@ -82,6 +83,14 @@ export const syncAttachmentPayloadSchema = z.looseObject({
   sizeBytes: z.number().optional(),
 });
 
+export const syncMarkEntriesPayloadSchema = z.looseObject({
+  serviceOrderId: z.number().int().positive().nullable().optional(),
+  calibrationJobId: z.number().int().positive().nullable().optional(),
+  entries: z.array(jsonObjectSchema).max(60).optional(),
+  noSealRemovedDeclared: z.boolean().nullable().optional(),
+  serviceNotPerformed: z.boolean().nullable().optional(),
+});
+
 const createLocalAssetCommandSchema = command(
   "asset",
   "create_local_asset",
@@ -108,12 +117,19 @@ const createLocalAttachmentCommandSchema = command(
   syncAttachmentPayloadSchema,
 );
 
+const recordLocalMarkEntriesCommandSchema = command(
+  "mark_entry",
+  "record_local_mark_entries",
+  syncMarkEntriesPayloadSchema,
+);
+
 const syncCommandSchema = z.discriminatedUnion("operation", [
   createLocalAssetCommandSchema,
   saveLocalExecutionCommandSchema,
   submitLocalExecutionCommandSchema,
   createLocalServiceOrderIntakeCommandSchema,
   createLocalAttachmentCommandSchema,
+  recordLocalMarkEntriesCommandSchema,
 ]);
 
 export type SyncCommand = z.infer<typeof syncCommandSchema>;
@@ -180,6 +196,15 @@ export const SYNC_OPERATIONS = {
     onlineRoute: "POST /api/sync/attachments/init-upload",
     minProtocolVersion: SYNC_ATTACHMENT_UPLOAD_PROTOCOL_VERSION,
     uploadsFile: true,
+  },
+  record_local_mark_entries: {
+    label: uiText("Marcas retiradas e apostas"),
+    regulated: true,
+    ordering: "follow",
+    permission: { mark: ["read"] },
+    onlineRoute: "POST /api/marks/entries",
+    minProtocolVersion: SYNC_MIN_PROTOCOL_VERSION,
+    uploadsFile: false,
   },
 } as const satisfies Record<SyncCommandOperation, SyncOperationDefinition>;
 

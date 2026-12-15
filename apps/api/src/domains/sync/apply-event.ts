@@ -9,6 +9,7 @@ import { applyCreateLocalAsset } from "./apply-asset-create";
 import { applyCreateLocalAttachment } from "./apply-attachment";
 import { applyLocalJobExecution } from "./apply-job-execution";
 import { applyCreateLocalServiceOrderIntake } from "./apply-service-order-intake";
+import { applyRecordLocalMarkEntries } from "./apply-mark-entries";
 
 export async function applyDesktopSyncEvent(
   input: ApplyDesktopSyncEventInput,
@@ -26,6 +27,8 @@ export async function applyDesktopSyncEvent(
         return await applyCreateLocalServiceOrderIntake(input, actorUserId);
       case "create_local_attachment":
         return await applyCreateLocalAttachment(input, actorUserId);
+      case "record_local_mark_entries":
+        return await applyRecordLocalMarkEntries(input, actorUserId);
       default:
         return assertNever(input.event);
     }
