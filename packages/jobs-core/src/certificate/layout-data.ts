@@ -15,6 +15,7 @@ import {
   type CertificateAccreditationRules,
   type CertificateContentRules,
   type CertificateJobData,
+  type CertificateMarkRules,
   type CertificateTypography,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
@@ -23,6 +24,8 @@ import {
   accreditationNumberText,
   bodyStatementFor,
   fillBodyStatement,
+  fillMarkLegend,
+  markLegendLinesFor,
   isAccreditationSealEligible,
   resolveAccreditationScheme,
   resolveLabTimeZone,
@@ -58,6 +61,7 @@ import {
 } from "@calibra-facil/shared/measurement-report";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { formatCnpj } from "@calibra-facil/shared/cnpj";
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import {
   buildCoverageStatement,
   frozenCoverageProbability,
@@ -603,6 +607,8 @@ export type BuildLayoutDataOptions = {
   verificationUrl?: string;
   contentRules?: CertificateContentRules;
   typography?: CertificateTypography;
+  markRules?: CertificateMarkRules;
+  paper?: PaperSize;
   language?: CertificateLanguage;
   firstIssuance?: boolean;
 };
@@ -730,8 +736,11 @@ function buildLayoutDataIn(
     },
   );
 
+  const marks = bodyMarksLayout(job, options, language, m);
+
   const data: CalibrationCertificateData = {
     ...(language === DEFAULT_CERTIFICATE_LANGUAGE ? {} : { language }),
+    ...(options.paper === "Letter" ? { paper: options.paper } : {}),
     certificateNumber: job.jobId,
     qrCodeDataUrl: options.qrCodeDataUrl ?? null,
     verificationUrl:
@@ -786,7 +795,7 @@ function buildLayoutDataIn(
       email: job.lab.email,
       website: job.lab.website,
       logoDataUrl: job.lab.logo,
-      accreditationNumber: job.lab.accreditationNumber,
+      accreditationNumber: marks.labNumber ?? job.lab.accreditationNumber,
       ...(job.lab.accreditationBodyCode !== undefined
         ? {
             accreditationBodyCode: job.lab.accreditationBodyCode,
@@ -846,6 +855,7 @@ function buildLayoutDataIn(
 
     accredited,
     ...accreditation.data,
+    ...(marks.block ? { accreditationBlock: marks.block } : {}),
     resultTables: tables,
     uncertaintyStatement: verified
       ? buildCoverageStatement({
@@ -1005,6 +1015,79 @@ function scopeAccreditationLayout(
           : []),
       ],
     },
+  };
+}
+
+function bodyMarksLayout(
+  job: CertificateJobData,
+  options: BuildLayoutDataOptions,
+  language: CertificateLanguage,
+  m: CertificateMessages,
+): {
+  block: CalibrationCertificateData["accreditationBlock"];
+  labNumber: string | null;
+} {
+  const none = { block: null, labNumber: null };
+  if (options.markRules !== "body_marks" || options.accredited !== true) {
+    return none;
+  }
+  const accreditations = job.lab.accreditations ?? [];
+  const first = accreditations[0];
+  if (!first) return none;
+  const scheme = resolveAccreditationScheme(job.lab);
+  const numberOf = (entry: (typeof accreditations)[number]) =>
+    accreditationNumberText({
+      accreditationBodyCode: entry.bodyCode,
+      accreditationBody: entry.bodyName,
+      accreditationNumber: entry.number,
+    }) ?? entry.number;
+  const numbers = accreditations.map(numberOf).filter(Boolean);
+  const numbersText = numbers.join(" · ");
+  const multiple = numbers.length > 1;
+  const templates = markLegendLinesFor(first.bodyCode, language);
+  const perAccreditation = templates.filter(
+    (line) => line.repeat === "per_accreditation",
+  );
+  const once = templates.filter((line) => line.repeat === "once");
+  const markImage =
+    accreditations.find((entry) => entry.markImage)?.markImage ?? null;
+  const combinedImage =
+    accreditations.find((entry) => entry.combinedMarkImage)
+      ?.combinedMarkImage ?? null;
+  const m2 = secondaryCertificateMessages(language);
+  const numberLabel = m2
+    ? `${m.accreditationMarkNumberLabel} / ${m2.accreditationMarkNumberLabel}`
+    : m.accreditationMarkNumberLabel;
+  const numberLines =
+    perAccreditation.length > 0
+      ? accreditations.flatMap((entry) =>
+          perAccreditation.map((line) => ({
+            text: fillMarkLegend(line.text, {
+              number: numberOf(entry),
+              grantedAt: entry.grantedAt,
+            }),
+            lang: line.language,
+          })),
+        )
+      : markImage && scheme.kind === "text"
+        ? [{ text: `${numberLabel} ${numbersText}` }]
+        : [];
+  const legend = [
+    ...numberLines,
+    ...once.map((line) => ({ text: line.text, lang: line.language })),
+  ];
+  if (!markImage && !combinedImage && legend.length === 0 && !multiple) {
+    return none;
+  }
+  return {
+    block: {
+      markImageDataUrl: scheme.kind === "text" ? markImage : null,
+      combinedMarkImageDataUrl: combinedImage,
+      numbersText:
+        perAccreditation.length > 0 ? "" : multiple ? numbersText : null,
+      legend,
+    },
+    labNumber: multiple && scheme.kind === "text" ? numbersText : null,
   };
 }
 

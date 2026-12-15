@@ -1,4 +1,5 @@
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
 
 type CertificatePrintedIdentifier = {
   label: string;
@@ -121,6 +122,13 @@ type CertificateConformity = {
   verdict: string;
 };
 
+export type CertificateAccreditationBlock = {
+  markImageDataUrl?: string | null;
+  combinedMarkImageDataUrl?: string | null;
+  numbersText?: string | null;
+  legend: Array<{ text: string; lang?: string }>;
+};
+
 type CertificateSignatory = {
   name: string;
   role?: string | null;
@@ -130,6 +138,7 @@ type CertificateSignatory = {
 
 export type CalibrationCertificateData = {
   language?: CertificateLanguage;
+  paper?: PaperSize;
   secondary?: {
     resultTableTitles: string[];
     uncertaintyStatement: string;
@@ -154,6 +163,7 @@ export type CalibrationCertificateData = {
   accreditationDeclaration?: "outside_scope" | "none";
   outsideScopeNote?: Array<{ text: string; lang?: string }> | null;
   prescribedAccreditationStatement?: { text: string; lang: string } | null;
+  accreditationBlock?: CertificateAccreditationBlock | null;
 
   resultTables: CertificateResultTable[];
   repeatability?: CertificateRepeatability | null;

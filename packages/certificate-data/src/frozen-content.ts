@@ -74,6 +74,20 @@ export type CalibratingBodyAddress = {
   cep: string | null;
 };
 
+export type FrozenAccreditation = {
+  id: number;
+  bodyCode: string | null;
+  bodyName: string | null;
+  number: string;
+  scopeLabel: string | null;
+  grantedAt: string | null;
+  validFrom: string | null;
+  validUntil: string | null;
+  markImage: string | null;
+  combinedMarkImage: string | null;
+  markOnLabels: boolean;
+};
+
 export type FrozenPartyIdentity = {
   country?: string | null;
   address?: PostalAddress;

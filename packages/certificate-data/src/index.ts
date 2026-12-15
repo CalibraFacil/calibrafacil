@@ -19,6 +19,7 @@ export {
   CERTIFICATE_LAYOUT_VERSION,
   certificateAccreditationRulesFor,
   certificateContentRulesFor,
+  certificateMarkRulesFor,
   certificateTypographyFor,
   renderedLayoutVersionFor,
   certificateInputSha256,
@@ -26,6 +27,7 @@ export {
   isCertificateInput,
   type CertificateAccreditationRules,
   type CertificateContentRules,
+  type CertificateMarkRules,
   type CertificateTypography,
   type CertificateInput,
   type CertificateJobSource,
@@ -36,6 +38,7 @@ export {
   freezeSignatory,
   pickSignatoryRecord,
   resolveCalibratingBody,
+  type FrozenAccreditation,
   type FrozenCalibratingBody,
   type FrozenPartyIdentity,
   type TraceabilityStandard,
@@ -58,3 +61,7 @@ export {
   type PrintedCustomerIdentifier,
   type PrintedIdentifier,
 } from "./party-identity.js";
+export {
+  labelAccreditationMark,
+  type LabelAccreditationMark,
+} from "./label-mark.js";

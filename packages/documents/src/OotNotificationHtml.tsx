@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import {
   formatCalendarDate,
   formatInstant,
@@ -6,6 +7,7 @@ import {
 } from "@calibra-facil/shared/format";
 
 export type OotNotificationDocumentData = {
+  paper?: PaperSize;
   timeZone?: string;
   ncNumber: string;
   issuedAt: Date;
@@ -156,7 +158,14 @@ export function OotNotificationHtml({
       <head>
         <meta charSet="UTF-8" />
         <title>{`Notificação de Resultado Fora de Tolerância - ${data.ncNumber}`}</title>
-        <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              data.paper === "Letter"
+                ? pageStyles.replace("size: A4;", "size: letter;")
+                : pageStyles,
+          }}
+        />
       </head>
       <body>
         <main className="letter">

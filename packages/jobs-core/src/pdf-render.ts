@@ -1,4 +1,8 @@
 import {
+  gotenbergPaper,
+  type PaperSize,
+} from "@calibra-facil/shared/paper-size";
+import {
   Client,
   defaults,
   types,
@@ -205,7 +209,7 @@ const DOC_PAGE_FOOTER_HTML =
 
 export function resolvePdfRenderRequest(
   html: string,
-  options: { headerHtml?: string; footerHtml?: string } = {},
+  options: { headerHtml?: string; footerHtml?: string; paper?: PaperSize } = {},
 ): { properties: Record<string, string>; extraFiles: Record<string, string> } {
   if (html.includes('data-pdf-layout="certificate"')) {
     const extraFiles: Record<string, string> = {};
@@ -233,7 +237,7 @@ export function resolvePdfRenderRequest(
 
   return {
     properties: {
-      ...A4_PAPER,
+      ...(options.paper === "Letter" ? gotenbergPaper("Letter") : A4_PAPER),
       printBackground: "true",
       marginTop: "0.3937",
       marginBottom: "0.5906",
@@ -250,6 +254,7 @@ export async function generatePdfFromHtml(
   options: {
     headerHtml?: string;
     footerHtml?: string;
+    paper?: PaperSize;
   } = {},
 ): Promise<Uint8Array> {
   const { properties, extraFiles } = resolvePdfRenderRequest(html, options);

@@ -1,3 +1,4 @@
+import { resolvePaperSize } from "@calibra-facil/shared/country";
 import { renderToString } from "react-dom/server";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import {
@@ -42,6 +43,7 @@ type OotNotificationRow = {
   lab_time_zone: string | null;
   lab_cnpj: string | null;
   lab_country: string | null;
+  lab_paper_size: string | null;
   lab_phone: string | null;
   lab_email: string | null;
   lab_logo: string | null;
@@ -108,6 +110,7 @@ export async function processOotNotification(
           o.time_zone as lab_time_zone,
           o.cnpj as lab_cnpj,
           o.country as lab_country,
+          o.paper_size as lab_paper_size,
           o.phone as lab_phone,
           o.email as lab_email,
           o.logo as lab_logo,
@@ -214,6 +217,10 @@ export async function processOotNotification(
         : null,
       ncNumber: row.nc_number,
       issuedAt: new Date(),
+      paper: resolvePaperSize({
+        paperSize: row.lab_paper_size,
+        country: row.lab_country,
+      }),
       timeZone: resolveLabTimeZone(row.lab_time_zone),
       lab: {
         name: row.lab_name ?? "Laboratório",
@@ -248,7 +255,9 @@ export async function processOotNotification(
     const html = renderToString(
       React.createElement(OotNotificationHtml, { data }),
     );
-    const pdfBuffer = await generatePdfFromHtml(env, html);
+    const pdfBuffer = await generatePdfFromHtml(env, html, {
+      paper: data.paper,
+    });
 
     const { bucket, key } = ootNotificationKey({
       org: { id: row.organization_id, slug: row.org_slug ?? "" },

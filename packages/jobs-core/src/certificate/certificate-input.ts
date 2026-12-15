@@ -16,15 +16,22 @@ import { resolveCertificateLanguage } from "@calibra-facil/shared/certificate-la
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
-import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
+import { resolvePaperSize } from "@calibra-facil/shared/country";
+import {
+  applicableAccreditations,
+  freezeAccreditation,
+} from "./accreditations";
+import { and, asc, desc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import type { db } from "@calibra-facil/db";
 import {
+  accreditedScopeLine,
   asset,
   authorizedSignatory,
   calibrationJob,
   calibrationMethod,
   certificateInput,
   customer,
+  laboratoryAccreditation,
   member,
   memberVisualSignature,
   organization,
@@ -92,10 +99,11 @@ type PrefetchedImage = { key: string; bytes: Uint8Array | null };
 export type PrefetchedImages = {
   logo: PrefetchedImage | null;
   signature: PrefetchedImage | null;
+  marks?: readonly PrefetchedImage[];
 };
 
 export class CertificateImagesChangedError extends Error {
-  constructor(readonly slot: "logo" | "signature") {
+  constructor(readonly slot: "logo" | "signature" | "mark") {
     super(`The certificate ${slot} changed while the approval was prepared`);
     this.name = "CertificateImagesChangedError";
   }
@@ -113,6 +121,7 @@ export async function prefetchCertificateImages(
 export type CertificateImageKeys = {
   logoKey: string | null;
   signatureKey: string | null;
+  markKeys?: readonly string[];
 };
 
 export async function findCertificateImageKeys(
@@ -137,9 +146,33 @@ export async function findCertificateImageKeys(
     )
     .limit(1);
 
+  const marks = await executor
+    .select({
+      mark: laboratoryAccreditation.markImageKey,
+      combined: laboratoryAccreditation.combinedMarkImageKey,
+    })
+    .from(laboratoryAccreditation)
+    .where(
+      and(
+        eq(laboratoryAccreditation.organizationId, params.organizationId),
+        eq(laboratoryAccreditation.active, true),
+        or(
+          isNotNull(laboratoryAccreditation.markImageKey),
+          isNotNull(laboratoryAccreditation.combinedMarkImageKey),
+        ),
+      ),
+    );
+
   return {
     logoKey: getLogoKeyFromUrl(lab?.logo ?? null),
     signatureKey: signature?.r2Key ?? null,
+    markKeys: [
+      ...new Set(
+        marks.flatMap((row) =>
+          [row.mark, row.combined].filter((key): key is string => Boolean(key)),
+        ),
+      ),
+    ].sort(),
   };
 }
 
@@ -148,15 +181,21 @@ export async function readCertificateImages(
   readImage: CertificateImageReader,
 ): Promise<PrefetchedImages> {
   const { logoKey, signatureKey } = keys;
-  const [logoBytes, signatureBytes] = await Promise.all([
+  const markKeys = keys.markKeys ?? [];
+  const [logoBytes, signatureBytes, markBytes] = await Promise.all([
     logoKey ? readImage(logoKey) : null,
     signatureKey ? readImage(signatureKey) : null,
+    Promise.all(markKeys.map((key) => readImage(key))),
   ]);
   return {
     logo: logoKey ? { key: logoKey, bytes: logoBytes } : null,
     signature: signatureKey
       ? { key: signatureKey, bytes: signatureBytes }
       : null,
+    marks: markKeys.map((key, index) => ({
+      key,
+      bytes: markBytes[index] ?? null,
+    })),
   };
 }
 
@@ -169,6 +208,79 @@ function prefetchedBytes(
     throw new CertificateImagesChangedError(slot);
   }
   return prefetched?.bytes ?? null;
+}
+
+function prefetchedMark(
+  images: PrefetchedImages,
+  key: string | null,
+  contentType: string | null,
+): string | null {
+  if (!key) return null;
+  const found = (images.marks ?? []).find((image) => image.key === key);
+  if (!found) throw new CertificateImagesChangedError("mark");
+  return found.bytes ? imageDataUrl(found.bytes, contentType) : null;
+}
+
+async function readFrozenAccreditations(
+  tx: Transaction,
+  params: {
+    organizationId: string;
+    unitId: number | null;
+    matchedScopeLineIds: readonly number[] | null;
+    images: PrefetchedImages;
+  },
+) {
+  const rows = await tx
+    .select()
+    .from(laboratoryAccreditation)
+    .where(eq(laboratoryAccreditation.organizationId, params.organizationId))
+    .orderBy(
+      asc(laboratoryAccreditation.position),
+      asc(laboratoryAccreditation.id),
+    );
+  if (rows.length === 0) return null;
+  const scopeLines =
+    params.unitId === null
+      ? []
+      : await tx
+          .select({
+            id: accreditedScopeLine.id,
+            accreditationId: accreditedScopeLine.accreditationId,
+          })
+          .from(accreditedScopeLine)
+          .where(
+            and(
+              eq(accreditedScopeLine.organizationId, params.organizationId),
+              eq(accreditedScopeLine.unitId, params.unitId),
+            ),
+          );
+  const applicable = applicableAccreditations({
+    accreditations: rows,
+    unitId: params.unitId,
+    scopeLines,
+    matchedScopeLineIds: params.matchedScopeLineIds,
+  });
+  const first = applicable[0];
+  if (!first) return null;
+  return {
+    active: first.active,
+    frozen: applicable.map((row) =>
+      freezeAccreditation(row, {
+        mark: prefetchedMark(
+          params.images,
+          row.markImageKey,
+          row.markImageContentType,
+        ),
+        combined: row.combinedMarkAuthorized
+          ? prefetchedMark(
+              params.images,
+              row.combinedMarkImageKey,
+              row.combinedMarkImageContentType,
+            )
+          : null,
+      }),
+    ),
+  };
 }
 
 type PartyIdentifiers = {
@@ -229,7 +341,12 @@ async function loadCertificateJobSource(
   tx: Transaction,
   job: JobRow,
   images: PrefetchedImages,
-): Promise<{ source: CertificateJobSource; language: CertificateLanguage }> {
+  matchedScopeLineIds: readonly number[] | null,
+): Promise<{
+  source: CertificateJobSource;
+  language: CertificateLanguage;
+  paper: ReturnType<typeof resolvePaperSize>;
+}> {
   const organizationId = job.organizationId;
 
   const [lab] = await tx
@@ -395,6 +512,14 @@ async function loadCertificateJobSource(
     signature?.r2Key ?? null,
   );
 
+  const accreditations = await readFrozenAccreditations(tx, {
+    organizationId,
+    unitId: job.unitId,
+    matchedScopeLineIds,
+    images,
+  });
+  const certificateAccreditation = accreditations?.frozen[0] ?? null;
+
   const language = resolveCertificateLanguage({
     job: job.certificateLanguage,
     customer: customerRow.certificateLanguage,
@@ -430,12 +555,24 @@ async function loadCertificateJobSource(
     lab: {
       name: lab.name,
       cnpj: lab.cnpj,
-      accreditationNumber: lab.accreditationNumber,
-      accreditationBodyCode: lab.accreditationBodyCode,
-      accreditationBody: lab.accreditationBody,
-      accreditationActive: lab.accreditationActive,
-      accreditationValidFrom: lab.accreditationValidFrom,
-      accreditationValidUntil: lab.accreditationValidUntil,
+      ...(certificateAccreditation
+        ? {
+            accreditationNumber: certificateAccreditation.number || null,
+            accreditationBodyCode: certificateAccreditation.bodyCode,
+            accreditationBody: certificateAccreditation.bodyName,
+            accreditationActive: accreditations?.active ?? false,
+            accreditationValidFrom: certificateAccreditation.validFrom,
+            accreditationValidUntil: certificateAccreditation.validUntil,
+          }
+        : {
+            accreditationNumber: lab.accreditationNumber,
+            accreditationBodyCode: lab.accreditationBodyCode,
+            accreditationBody: lab.accreditationBody,
+            accreditationActive: lab.accreditationActive,
+            accreditationValidFrom: lab.accreditationValidFrom,
+            accreditationValidUntil: lab.accreditationValidUntil,
+          }),
+      ...(accreditations ? { accreditations: accreditations.frozen } : {}),
       street: lab.street,
       number: lab.number,
       complement: lab.complement,
@@ -521,16 +658,28 @@ async function loadCertificateJobSource(
       : null,
     serviceOrder: serviceOrderLink ?? null,
   };
-  return { source, language };
+  return {
+    source,
+    language,
+    paper: resolvePaperSize({ paperSize: lab.paperSize, country: lab.country }),
+  };
 }
 
 export async function freezeCertificateInput(
   tx: Transaction,
   job: JobRow,
   images: PrefetchedImages,
-  scope: { pointsTotal?: number | null } = {},
+  scope: {
+    pointsTotal?: number | null;
+    matchedScopeLineIds?: readonly number[] | null;
+  } = {},
 ): Promise<{ sha256: string; input: CertificateInput }> {
-  const { source, language } = await loadCertificateJobSource(tx, job, images);
+  const { source, language, paper } = await loadCertificateJobSource(
+    tx,
+    job,
+    images,
+    scope.matchedScopeLineIds ?? null,
+  );
   const input = buildCertificateInput(
     assembleCertificateJobData(source),
     job.scopeComplianceStatus
@@ -542,7 +691,7 @@ export async function freezeCertificateInput(
             : {}),
         }
       : null,
-    { language },
+    { language, paper },
   );
   const sha256 = certificateInputSha256(input);
 

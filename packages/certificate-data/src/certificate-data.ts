@@ -23,6 +23,7 @@ import {
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import type {
   CalibrationProviderFacts,
+  FrozenAccreditation,
   FrozenCalibratingBody,
   FrozenPartyIdentity,
   FrozenSignatory,
@@ -66,6 +67,7 @@ export type CertificateJobData = {
     technicalManagerName?: string | null;
     technicalManagerTitle?: string | null;
     timeZone?: string | null;
+    accreditations?: FrozenAccreditation[];
   } & FrozenPartyIdentity;
   customer: {
     name: string;
