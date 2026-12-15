@@ -1,3 +1,5 @@
+export const CI_GATE_JOBS = ["static", "types", "test"];
+
 export function readJobRunSteps(workflow, job) {
   const lines = workflow.split(/\r?\n/);
   const start = lines.findIndex((line) => line === `  ${job}:`);

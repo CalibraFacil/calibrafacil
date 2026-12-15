@@ -2,7 +2,11 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { localCommand, readJobRunSteps } from "./lib/ci-steps.mjs";
+import {
+  CI_GATE_JOBS,
+  localCommand,
+  readJobRunSteps,
+} from "./lib/ci-steps.mjs";
 
 const args = new Set(process.argv.slice(2));
 const runAllTests = args.has("--all");
@@ -20,7 +24,11 @@ const workflow = readFileSync(
   "utf8",
 );
 
-const steps = readJobRunSteps(workflow, "ci")
+const steps = CI_GATE_JOBS.flatMap((job) => readJobRunSteps(workflow, job))
+  .filter(
+    (step, index, all) =>
+      all.findIndex((other) => other.run === step.run) === index,
+  )
   .filter((step) => !(skipAudit && /\bpnpm audit\b/.test(step.run)))
   .map((step) => ({
     name: step.name,

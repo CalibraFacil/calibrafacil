@@ -19,10 +19,10 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  ci:
-    name: Lint, Type Check & Test
+  static:
+    name: Lint & static checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -75,22 +75,99 @@ jobs:
       - name: Format check
         run: bun run format:check
 
+      - name: Script tests
+        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:integration-scope && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local && pnpm test:strip-comments && pnpm test:ci-test-shard
+
+  types:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Type Check
         run: bun run check-types
 
-      - name: Script tests
-        run: pnpm test:dev-runner && pnpm test:role-split && pnpm test:compose-ports && pnpm test:integration-scope && pnpm test:desktop-release-gate && pnpm test:app-boundaries && pnpm test:ci-local && pnpm test:strip-comments
+  test:
+    name: Test (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [frontend, server, rest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Test
         env:
           EVENT: ${{ github.event_name }}
+          SHARD: ${{ matrix.shard }}
         run: |
           filter=""
           if [ "$EVENT" = "pull_request" ] && ! git diff --name-only origin/main...HEAD |
             grep -qE '(^|/)package\.json$|^pnpm-(lock|workspace)\.yaml$|^\.nvmrc$|^\.bun-version$'; then
             filter="--filter=...[origin/main...HEAD]"
           fi
-          bunx turbo test ${filter:+"$filter"}
+          node scripts/ci-test-shard.mjs ${SHARD:+"--shard=$SHARD"} ${filter:+"$filter"}
+
+  ci:
+    name: Lint, Type Check & Test
+    if: always()
+    needs: [static, types, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Every gate passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
 
   build:
     name: Build
