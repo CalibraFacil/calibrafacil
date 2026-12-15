@@ -84,12 +84,24 @@ msgid "A periodicidade deve ser de no máximo 120 meses"
 msgstr "La periodicidad debe ser de 120 meses como máximo"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 50 anos"
+msgstr "La periodicidad debe ser como máximo de 50 años"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 600 meses"
 msgstr "La periodicidad debe ser de 600 meses como máximo"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de pelo menos 1 ano"
+msgstr "La periodicidad debe ser de al menos 1 año"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de pelo menos 1 mês"
 msgstr "La periodicidad debe ser de al menos 1 mes"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser um número inteiro de anos"
+msgstr "La periodicidad debe ser un número entero de años"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser um número inteiro de meses"
@@ -242,6 +254,10 @@ msgstr "Las actividades 12 y 13 del Simples son las de la construcción (7.02 y 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "La configuración fiscal de la NFS-e aún no se ha completado para esta sucursal."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "As janelas devem estar em ordem e não podem se sobrepor"
+msgstr "Los periodos deben estar en orden y no pueden superponerse"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "assetId deve ser inteiro positivo"
@@ -1768,6 +1784,14 @@ msgid "Falha ao carregar API keys"
 msgstr "No se pudieron cargar las API keys"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as aprovações de modelo"
+msgstr "No se pudieron cargar las aprobaciones de modelo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as autorizações"
+msgstr "No se pudieron cargar las autorizaciones"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as calibrações que usam o padrão"
 msgstr "Error al cargar las calibraciones que usan el patrón"
 
@@ -2364,6 +2388,14 @@ msgid "Falha ao remover"
 msgstr "No se pudo eliminar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a aprovação de modelo"
+msgstr "No se pudo eliminar la aprobación de modelo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a autorização"
+msgstr "No se pudo eliminar la autorización"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover avatar"
 msgstr "No se pudo eliminar el avatar"
 
@@ -2426,6 +2458,14 @@ msgstr "No se pudo rotar la API key"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar"
 msgstr "No se pudo guardar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a aprovação de modelo"
+msgstr "No se pudo guardar la aprobación de modelo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a autorização"
+msgstr "No se pudo guardar la autorización"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a moeda do laboratório"
@@ -2684,6 +2724,14 @@ msgid "Informe o número"
 msgstr "Ingrese el número"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da aprovação"
+msgstr "Indique el número de la aprobación"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da autorização"
+msgstr "Indique el número de la autorización"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
 msgstr "Ingrese el número de acreditación del laboratorio que calibró el patrón"
 
@@ -2770,6 +2818,10 @@ msgstr "El lugar de la calibración es obligatorio"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Mantida a alteração local"
 msgstr "Se mantuvo el cambio local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marque o que a autorização permite"
+msgstr "Marque qué permite la autorización"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Massa"
@@ -3054,6 +3106,10 @@ msgstr "El comentario superó el límite de 4000 caracteres"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo da acreditação não foi avaliado para esta calibração."
 msgstr "El alcance de la acreditación no se evaluó para esta calibración."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O fim da validade vem depois do início"
+msgstr "El fin de la vigencia debe ser posterior al inicio"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
@@ -3726,6 +3782,14 @@ msgstr "La unidad es obligatoria"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Unidade local"
 msgstr "Sucursal local"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use MM-DD"
+msgstr "Use MM-DD"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use um endereço https://"
+msgstr "Use una dirección https://"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use um número inteiro de meses"
