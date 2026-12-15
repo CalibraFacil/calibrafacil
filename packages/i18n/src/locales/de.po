@@ -81,7 +81,7 @@ msgstr "Der Passkey wurde nicht verwendet. Wenn Sie das Fenster geschlossen habe
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A PCA pede o símbolo em 20 × 30 mm, com o número centralizado sob ele."
-msgstr ""
+msgstr "Die PCA verlangt das Symbol in 20 × 30 mm, mit der Nummer zentriert darunter."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 120 meses"
@@ -89,7 +89,7 @@ msgstr "Das Intervall darf höchstens 120 Monate betragen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 50 anos"
-msgstr ""
+msgstr "Die Eichfrist darf höchstens 50 Jahre betragen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de no máximo 600 meses"
@@ -97,7 +97,7 @@ msgstr "Das Intervall darf höchstens 600 Monate betragen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de pelo menos 1 ano"
-msgstr ""
+msgstr "Die Eichfrist muss mindestens 1 Jahr betragen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser de pelo menos 1 mês"
@@ -105,7 +105,7 @@ msgstr "Das Intervall muss mindestens 1 Monat betragen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser um número inteiro de anos"
-msgstr ""
+msgstr "Die Eichfrist muss eine ganze Zahl von Jahren sein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A periodicidade deve ser um número inteiro de meses"
@@ -145,7 +145,7 @@ msgstr "Die Technologie des Messgeräts ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A UKAS pede o número centralizado sob o símbolo, que normalmente tem pelo menos 20 mm de altura."
-msgstr ""
+msgstr "Die UKAS verlangt die Nummer zentriert unter dem Symbol, das normalerweise mindestens 20 mm hoch ist."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
@@ -265,7 +265,7 @@ msgstr "Die NFS-e-Steuereinstellungen wurden für diesen Standort noch nicht aus
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "As janelas devem estar em ordem e não podem se sobrepor"
-msgstr ""
+msgstr "Die Zeitfenster müssen in der richtigen Reihenfolge sein und dürfen sich nicht überschneiden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "assetId deve ser inteiro positivo"
@@ -829,7 +829,7 @@ msgstr "Ungültige Website-Adresse"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço inválido"
-msgstr ""
+msgstr "Ungültige Adresse"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Endereço IP ou faixa CIDR inválido"
@@ -1037,7 +1037,7 @@ msgstr "Die NFS-e-Einstellungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as configurações de impostos"
-msgstr ""
+msgstr "Die Steuereinstellungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
@@ -1321,7 +1321,7 @@ msgstr "DANFSe konnte nicht erstellt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar o PDF do documento"
-msgstr ""
+msgstr "Das PDF des Belegs konnte nicht erstellt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao implementar"
@@ -1437,11 +1437,11 @@ msgstr "Ablesung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover o certificado de isenção"
-msgstr ""
+msgstr "Die Befreiungsbescheinigung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover o registro fiscal"
-msgstr ""
+msgstr "Die Steuerregistrierung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover os códigos fiscais do serviço"
@@ -1489,7 +1489,7 @@ msgstr "NFS-e-Einstellungen konnten nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar as menções legais"
-msgstr ""
+msgstr "Die Pflichtangaben konnten nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar avaliação"
@@ -1505,11 +1505,11 @@ msgstr "Durchführung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar o certificado de isenção"
-msgstr ""
+msgstr "Die Befreiungsbescheinigung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar o registro fiscal"
-msgstr ""
+msgstr "Die Steuerregistrierung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar orçamento"
@@ -1637,7 +1637,7 @@ msgstr "Mit diesem Link können keine Passkeys mehr erstellt werden. Melden Sie 
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
-msgstr ""
+msgstr "Diese Akkreditierungsstelle erlaubt das Akkreditierungssymbol auf Kalibrieretiketten nicht."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
@@ -1709,7 +1709,7 @@ msgstr "Ungültiger Bereich: Die Obergrenze muss größer als die Untergrenze se
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir o certificado de isenção"
-msgstr ""
+msgstr "Die Befreiungsbescheinigung konnte nicht geöffnet werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
@@ -1717,7 +1717,7 @@ msgstr "Einladung konnte nicht angenommen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao adicionar a acreditação"
-msgstr ""
+msgstr "Die Akkreditierung konnte nicht hinzugefügt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao anexar arquivo local"
@@ -1837,15 +1837,15 @@ msgstr "API-Schlüssel konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as acreditações"
-msgstr ""
+msgstr "Die Akkreditierungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as aprovações de modelo"
-msgstr ""
+msgstr "Die Bauartzulassungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as autorizações"
-msgstr ""
+msgstr "Die Zulassungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as calibrações que usam o padrão"
@@ -2161,7 +2161,7 @@ msgstr "Kalibrierscheine konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados de isenção"
-msgstr ""
+msgstr "Die Befreiungsbescheinigungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os comentários"
@@ -2337,7 +2337,7 @@ msgstr "Signatur konnte nicht hochgeladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
-msgstr ""
+msgstr "Das Bild des Symbols konnte nicht hochgeladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar avatar"
@@ -2453,19 +2453,19 @@ msgstr "Entfernen fehlgeschlagen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover a acreditação"
-msgstr ""
+msgstr "Die Akkreditierung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover a aprovação de modelo"
-msgstr ""
+msgstr "Die Bauartzulassung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover a autorização"
-msgstr ""
+msgstr "Die Zulassung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover a imagem do símbolo"
-msgstr ""
+msgstr "Das Bild des Symbols konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover avatar"
@@ -2505,7 +2505,7 @@ msgstr "Conta-Azul-Token konnte nicht erneuert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao reordenar as acreditações"
-msgstr ""
+msgstr "Die Akkreditierungen konnten nicht neu geordnet werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao reprocessar sync"
@@ -2537,15 +2537,15 @@ msgstr "Speichern fehlgeschlagen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a acreditação"
-msgstr ""
+msgstr "Die Akkreditierung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a aprovação de modelo"
-msgstr ""
+msgstr "Die Bauartzulassung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a autorização"
-msgstr ""
+msgstr "Die Zulassung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar a moeda do laboratório"
@@ -2753,7 +2753,7 @@ msgstr "Die Messunsicherheit des zugewiesenen Werts ist für z′ erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
-msgstr ""
+msgstr "Geben Sie den Steuersatz mit höchstens 4 Dezimalstellen zwischen 0 und 100 ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
@@ -2769,7 +2769,7 @@ msgstr "Geben Sie Steuersituation und Steuerklassifizierung gemeinsam an"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a taxa de câmbio como um número positivo"
-msgstr ""
+msgstr "Geben Sie den Wechselkurs als positive Zahl ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um item para conversao"
@@ -2809,7 +2809,7 @@ msgstr "Geben Sie den Grund für das Verwerfen dieser Änderung an."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o nome do organismo"
-msgstr ""
+msgstr "Geben Sie den Namen der Akkreditierungsstelle ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número"
@@ -2817,15 +2817,15 @@ msgstr "Geben Sie die Nummer ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número da acreditação"
-msgstr ""
+msgstr "Geben Sie die Akkreditierungsnummer ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número da aprovação"
-msgstr ""
+msgstr "Geben Sie die Nummer der Bauartzulassung ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número da autorização"
-msgstr ""
+msgstr "Geben Sie die Zulassungsnummer ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
@@ -2917,7 +2917,7 @@ msgstr "Lokale Änderung beibehalten"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Marque o que a autorização permite"
-msgstr ""
+msgstr "Kreuzen Sie an, was die Zulassung erlaubt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Massa"
@@ -2993,7 +2993,7 @@ msgstr "Zu viele Versuche. Fordern Sie einen neuen Code an und versuchen Sie es 
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
-msgstr ""
+msgstr "Bei Akkreditierung Austria hat das Zeichen der gegenseitigen Anerkennung dieselbe Größe wie das Symbol der Akkreditierungsstelle (±10 %)."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
@@ -3209,7 +3209,7 @@ msgstr "Der Akkreditierungsumfang wurde für diese Kalibrierung nicht geprüft."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O fim da validade vem depois do início"
-msgstr ""
+msgstr "Das Ende der Gültigkeit muss nach dem Beginn liegen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
@@ -3273,7 +3273,7 @@ msgstr "Der Server konnte die Anfrage nicht abschließen. Versuchen Sie es gleic
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido."
-msgstr ""
+msgstr "Das Cofrac-Symbol bleibt kleiner als das Logo des Labors und wird nie übersetzt."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O status financeiro não pôde ser confirmado recentemente."
@@ -3889,11 +3889,11 @@ msgstr "Lokaler Standort"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use MM-DD"
-msgstr ""
+msgstr "Verwenden Sie das Format MM-DD"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use um endereço https://"
-msgstr ""
+msgstr "Verwenden Sie eine https://-Adresse"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use um número inteiro de meses"
