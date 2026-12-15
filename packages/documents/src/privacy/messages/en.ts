@@ -16,7 +16,7 @@ export const en: PrivacyDocumentMessages = {
     processor: "Processor",
     processorPlaceholder: "[processor name, address and identifier]",
     lawTitle: "Applicable law",
-    law: (lawName) => `This agreement follows ${lawName}.`,
+    law: (lawName) => `${lawName}.`,
     subjectTitle: "Subject matter and duration",
     subjectText:
       "Processing of personal data needed to run the laboratory management system, for the term of the service agreement and until the data is returned or deleted.",
