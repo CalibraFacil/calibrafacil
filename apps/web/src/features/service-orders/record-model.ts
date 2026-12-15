@@ -279,10 +279,7 @@ export function buildServiceOrderPrimaryAction(
   }
 }
 
-const EDITED_EVENTS = new Set([
-  'service_order.evaluation_updated',
-  'service_order.repair_mark_updated',
-])
+const EDITED_EVENTS = new Set(['service_order.evaluation_updated'])
 const OTHER_EVENTS = new Set([
   'service_order.email_sent',
   'service_order.portal_viewed',

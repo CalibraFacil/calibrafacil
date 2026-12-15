@@ -356,7 +356,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     ]);
   });
 
-  it("REQ-SOLAB-003: PATCH /:id, assign-technician and repair-mark change the laboratory's order (with events); another laboratory's technician is refused", async () => {
+  it("REQ-SOLAB-003: PATCH /:id and assign-technician change the laboratory's order (with events); another laboratory's technician is refused", async () => {
     const { a, b } = await twoLabs();
     const opened = await openOrder(a);
     const technicianA = await seedExtraMember({
@@ -411,26 +411,14 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       ).status,
     ).toBe(400);
 
-    const marked = await call({
-      path: `/${opened.id}/repair-mark`,
-      method: "PATCH",
-      body: {
-        inmetroRepairMarkNumber: "SELO-0042",
-        inmetroRepairMarkAppliedAt: "2026-03-01T12:00:00.000Z",
-      },
-    });
-    expect(marked.status).toBe(200);
     const row = await orderRow(opened.id);
     expect(row).toMatchObject({
-      inmetroRepairMarkNumber: "SELO-0042",
-      inmetroRepairMarkAppliedByUserId: a.userId,
       responsibleTechnicianId: technicianA.userId,
     });
     expect(await eventTypes(opened.id)).toEqual([
       "service_order.created",
       "service_order.status_changed",
       "service_order.technician_assigned",
-      "service_order.repair_mark_updated",
     ]);
   });
 
@@ -951,11 +939,6 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
         path: `/${orderB}/assign-technician`,
         method: "POST",
         body: { technicianId: a.userId },
-      },
-      {
-        path: `/${orderB}/repair-mark`,
-        method: "PATCH",
-        body: { inmetroRepairMarkNumber: "X" },
       },
       {
         path: `/${orderB}/evaluations`,

@@ -13,6 +13,7 @@ import {
   parseMarkRange,
   resolveSupplyModel,
   stockedMarkTypes,
+  summarizeMarkNumbers,
 } from "./marks";
 
 describe("mark registry", () => {
@@ -293,5 +294,35 @@ describe("accountability due dates", () => {
         serviceDate: "2026-12-03",
       }),
     ).toBeNull();
+  });
+});
+
+describe("summarizeMarkNumbers", () => {
+  it("groups numbered entries by role and action, in order, skipping unnumbered ones", () => {
+    expect(
+      summarizeMarkNumbers([
+        {
+          action: "removed",
+          markType: "BR_SEALING_SEAL",
+          numberText: "A1234567-4",
+        },
+        {
+          action: "applied",
+          markType: "BR_REPAIR_MARK",
+          numberText: "12.345.678-3",
+        },
+        {
+          action: "applied",
+          markType: "BR_SEALING_SEAL",
+          numberText: "C1234567-6",
+        },
+        { action: "applied", markType: "BR_SEALING_SEAL", numberText: null },
+        { action: "applied", markType: "NOT_A_TYPE", numberText: "X" },
+      ]),
+    ).toEqual({
+      repair: ["12.345.678-3"],
+      appliedSealing: ["C1234567-6"],
+      removedSealing: ["A1234567-4"],
+    });
   });
 });

@@ -60,8 +60,6 @@ export type CreateLocalServiceOrderIntakeInput = {
   intakeCondition: string;
   accessories?: string | null;
   removedSealingMarkNumber?: string | null;
-  affixedSealingMarkNumber?: string | null;
-  inmetroRepairMarkNumber?: string | null;
   invoiceRemittanceNumber?: string | null;
   invoiceRemittanceKey?: string | null;
   invoiceRemittanceIssuedAt?: string | null;
@@ -161,8 +159,6 @@ export function createLocalServiceOrderIntake(
     intakeCondition: input.intakeCondition,
     accessories: input.accessories ?? null,
     removedSealingMarkNumber: input.removedSealingMarkNumber ?? null,
-    affixedSealingMarkNumber: input.affixedSealingMarkNumber ?? null,
-    inmetroRepairMarkNumber: input.inmetroRepairMarkNumber ?? null,
     invoiceRemittanceNumber: input.invoiceRemittanceNumber ?? null,
     invoiceRemittanceKey: input.invoiceRemittanceKey ?? null,
     invoiceRemittanceIssuedAt: input.invoiceRemittanceIssuedAt ?? null,
@@ -206,8 +202,6 @@ INSERT INTO service_orders (
   intake_condition,
   accessories,
   removed_sealing_mark_number,
-  affixed_sealing_mark_number,
-  inmetro_repair_mark_number,
   invoice_remittance_number,
   invoice_remittance_key,
   invoice_remittance_issued_at,
@@ -244,8 +238,6 @@ INSERT INTO service_orders (
   @intakeCondition,
   @accessories,
   @removedSealingMarkNumber,
-  @affixedSealingMarkNumber,
-  @inmetroRepairMarkNumber,
   @invoiceRemittanceNumber,
   @invoiceRemittanceKey,
   @invoiceRemittanceIssuedAt,
@@ -286,8 +278,6 @@ INSERT INTO service_orders (
         intakeCondition: input.intakeCondition,
         accessories: input.accessories ?? null,
         removedSealingMarkNumber: input.removedSealingMarkNumber ?? null,
-        affixedSealingMarkNumber: input.affixedSealingMarkNumber ?? null,
-        inmetroRepairMarkNumber: input.inmetroRepairMarkNumber ?? null,
         invoiceRemittanceNumber: input.invoiceRemittanceNumber ?? null,
         invoiceRemittanceKey: input.invoiceRemittanceKey ?? null,
         invoiceRemittanceIssuedAt: input.invoiceRemittanceIssuedAt ?? null,
@@ -523,9 +513,6 @@ export function getLocalServiceOrderDetail(
     invoiceRemittanceKey: row.invoice_remittance_key,
     carrierName: row.carrier_name,
     thirdPartyName: row.third_party_name,
-    removedSealingMarkNumber: row.removed_sealing_mark_number,
-    affixedSealingMarkNumber: row.affixed_sealing_mark_number,
-    inmetroRepairMarkNumber: row.inmetro_repair_mark_number,
     deliveryMethod: row.delivery_method,
     clientVisibleNotes: row.client_visible_notes,
     internalNotes: row.internal_notes,
@@ -1127,8 +1114,6 @@ type LocalServiceOrderDetailRow = {
   intake_condition: string;
   accessories: string | null;
   removed_sealing_mark_number: string | null;
-  affixed_sealing_mark_number: string | null;
-  inmetro_repair_mark_number: string | null;
   invoice_remittance_number: string | null;
   invoice_remittance_key: string | null;
   carrier_name: string | null;

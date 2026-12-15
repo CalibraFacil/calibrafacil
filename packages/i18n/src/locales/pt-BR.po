@@ -1703,10 +1703,6 @@ msgid "Erro ao salvar"
 msgstr "Erro ao salvar"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Erro ao salvar a Marca de Reparo"
-msgstr "Erro ao salvar a Marca de Reparo"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Erro ao salvar as configurações da NFS-e"
 

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { plural, t } from '@lingui/core/macro'
+import { t } from '@lingui/core/macro'
 import {
   allowedSupplyModels,
   resolveSupplyModel,
@@ -17,12 +17,10 @@ import { markTypeLabel, marksPageName, supplyModelLabel } from '../display'
 export function MarkSupplyFields({
   kind,
   value,
-  legacySeries,
   onChange,
 }: {
   kind: LegalMetrologyAuthorizationKind
   value: Record<string, string>
-  legacySeries: number
   onChange: (value: Record<string, string>) => void
 }) {
   const types = stockedMarkTypes(kind).filter(
@@ -37,13 +35,6 @@ export function MarkSupplyFields({
           {pageName}
         </Link>
         .
-        {legacySeries > 0
-          ? ` ${plural(legacySeries, {
-              0: '0 séries informadas antes aguardam conferência lá.',
-              one: '# série informada antes aguarda conferência lá.',
-              other: '# séries informadas antes aguardam conferência lá.',
-            })}`
-          : null}
       </p>
       {types.length > 0 ? (
         <div className="flex flex-col gap-2">

@@ -117,8 +117,8 @@ CREATE TABLE IF NOT EXISTS "mark_entry" (
   CONSTRAINT "mark_entry_one_job" CHECK (("mark_entry"."service_order_id" is null) <> ("mark_entry"."calibration_job_id" is null)),
   CONSTRAINT "mark_entry_action_known" CHECK ("mark_entry"."action" in ('removed', 'applied')),
   CONSTRAINT "mark_entry_origin_known" CHECK ("mark_entry"."origin" in ('own_stock', 'own_unlisted', 'other')),
-  CONSTRAINT "mark_entry_source_known" CHECK ("mark_entry"."source" in ('cloud', 'desktop', 'migration')),
-  CONSTRAINT "mark_entry_number_or_reason" CHECK ("mark_entry"."number_text" is not null or "mark_entry"."number_missing_reason" is not null or "mark_entry"."pending_supply" or "mark_entry"."source" = 'migration')
+  CONSTRAINT "mark_entry_source_known" CHECK ("mark_entry"."source" in ('cloud', 'desktop')),
+  CONSTRAINT "mark_entry_number_or_reason" CHECK ("mark_entry"."number_text" is not null or "mark_entry"."number_missing_reason" is not null or "mark_entry"."pending_supply")
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "mark" (
@@ -547,74 +547,15 @@ CREATE TRIGGER mark_event_append_only
   BEFORE UPDATE OR DELETE ON public.mark_event
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 --> statement-breakpoint
-WITH legacy AS (
-  SELECT
-    so.id AS service_order_id,
-    so.organization_id,
-    so.asset_id,
-    so.status,
-    so.inmetro_repair_mark_applied_by_user_id AS applied_by,
-    coalesce(so.inmetro_repair_mark_applied_at, so.repair_finished_at, so.delivered_at, so.opened_at) AS performed_at,
-    (coalesce(o.country, 'BR') = 'BR') AS brazilian,
-    nullif(btrim(so.removed_sealing_mark_number), '') AS removed_number,
-    nullif(btrim(so.affixed_sealing_mark_number), '') AS affixed_number,
-    nullif(btrim(so.inmetro_repair_mark_number), '') AS repair_number
-  FROM service_order so
-  JOIN organization o ON o.id = so.organization_id
-)
-INSERT INTO mark_entry (
-  organization_id, client_entry_id, asset_id, service_order_id, action, origin,
-  mark_type, number_text, performed_by_user_id, performed_at, source
-)
-SELECT organization_id, 'migration:service_order:' || service_order_id || ':' || kind,
-       asset_id, service_order_id, action, origin, mark_type, number_text,
-       performed_by, performed_at, 'migration'
-FROM (
-  SELECT organization_id, service_order_id, asset_id, 'removed_seal' AS kind, 'removed' AS action, 'other' AS origin,
-         CASE WHEN brazilian THEN 'BR_SEALING_SEAL' ELSE 'GENERIC_SEAL' END AS mark_type,
-         removed_number AS number_text, NULL::text AS performed_by, performed_at
-    FROM legacy WHERE removed_number IS NOT NULL
-  UNION ALL
-  SELECT organization_id, service_order_id, asset_id, 'applied_seal', 'applied', 'own_unlisted',
-         CASE WHEN brazilian THEN 'BR_SEALING_SEAL' ELSE 'GENERIC_SEAL' END,
-         affixed_number, applied_by, performed_at
-    FROM legacy WHERE affixed_number IS NOT NULL
-  UNION ALL
-  SELECT organization_id, service_order_id, asset_id, 'applied_repair', 'applied', 'own_unlisted',
-         CASE WHEN brazilian THEN 'BR_REPAIR_MARK' ELSE 'GENERIC_REPAIR_MARK' END,
-         repair_number, applied_by, performed_at
-    FROM legacy WHERE repair_number IS NOT NULL
-) migrated
-ON CONFLICT ON CONSTRAINT mark_entry_org_client_entry_uidx DO NOTHING;
---> statement-breakpoint
-INSERT INTO mark_accountability (
-  organization_id, authorization_id, service_order_id, asset_id, service_date, due_on, status
-)
-SELECT
-  so.organization_id,
-  (SELECT min(a.id) FROM legal_metrology_authorization a WHERE a.organization_id = so.organization_id),
-  so.id,
-  so.asset_id,
-  served.day,
-  CASE
-    WHEN so.status IN ('closed', 'canceled') THEN NULL
-    WHEN at.slug = 'balanca-digital' THEN (date_trunc('month', served.day) + interval '1 month' + interval '14 days')::date
-    ELSE served.day + 20
-  END,
-  CASE WHEN so.status IN ('closed', 'canceled') THEN 'not_required' ELSE 'pending' END
-FROM service_order so
-JOIN asset a ON a.id = so.asset_id
-JOIN asset_type at ON at.id = a.asset_type_id
-CROSS JOIN LATERAL (
-  SELECT coalesce(so.inmetro_repair_mark_applied_at, so.repair_finished_at, so.delivered_at, so.opened_at)::date AS day
-) served
-WHERE EXISTS (
-  SELECT 1 FROM mark_entry e
-   WHERE e.service_order_id = so.id
-     AND e.organization_id = so.organization_id
-     AND e.source = 'migration'
-)
-ON CONFLICT ON CONSTRAINT mark_accountability_org_service_order_uidx DO NOTHING;
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "removed_sealing_mark_number";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "affixed_sealing_mark_number";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "inmetro_repair_mark_number";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "inmetro_repair_mark_issued_at";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "inmetro_repair_mark_applied_at";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "inmetro_repair_mark_applied_by_user_id";
+ALTER TABLE "service_order" DROP COLUMN IF EXISTS "inmetro_repair_mark_notes";
+ALTER TABLE "legal_metrology_authorization" DROP CONSTRAINT IF EXISTS "legal_metrology_authorization_seal_identifiers_array";
+ALTER TABLE "legal_metrology_authorization" DROP COLUMN IF EXISTS "seal_identifiers";
 --> statement-breakpoint
 DO $$
 BEGIN

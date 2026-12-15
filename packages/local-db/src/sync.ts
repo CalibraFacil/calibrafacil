@@ -867,9 +867,6 @@ INSERT INTO service_orders (
   claimed_defect,
   intake_condition,
   accessories,
-  removed_sealing_mark_number,
-  affixed_sealing_mark_number,
-  inmetro_repair_mark_number,
   invoice_remittance_number,
   invoice_remittance_key,
   invoice_remittance_issued_at,
@@ -906,9 +903,6 @@ INSERT INTO service_orders (
   @claimedDefect,
   @intakeCondition,
   @accessories,
-  @removedSealingMarkNumber,
-  @affixedSealingMarkNumber,
-  @inmetroRepairMarkNumber,
   @invoiceRemittanceNumber,
   @invoiceRemittanceKey,
   @invoiceRemittanceIssuedAt,
@@ -977,18 +971,6 @@ ON CONFLICT(id) DO UPDATE SET
           claimedDefect: getString(row, "claimedDefect") ?? "",
           intakeCondition: getString(row, "intakeCondition") ?? "",
           accessories: getNullableString(row, "accessories"),
-          removedSealingMarkNumber: getNullableString(
-            row,
-            "removedSealingMarkNumber",
-          ),
-          affixedSealingMarkNumber: getNullableString(
-            row,
-            "affixedSealingMarkNumber",
-          ),
-          inmetroRepairMarkNumber: getNullableString(
-            row,
-            "inmetroRepairMarkNumber",
-          ),
           invoiceRemittanceNumber: getNullableString(
             row,
             "invoiceRemittanceNumber",

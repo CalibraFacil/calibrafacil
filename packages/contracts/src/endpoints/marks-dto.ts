@@ -78,9 +78,6 @@ const markOverviewSchema = z.object({
     heldByFormerMembers: z.number(),
     authorizationsExpiredWithMarks: z.number(),
     returnsDueSoon: z.number(),
-    legacySeries: z.array(
-      z.object({ authorizationId: z.number(), text: z.string() }),
-    ),
   }),
   pendingReportCount: z.number(),
 });

@@ -1703,10 +1703,6 @@ msgid "Erro ao salvar"
 msgstr "Impossible d’enregistrer"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Erro ao salvar a Marca de Reparo"
-msgstr "Erreur lors de l’enregistrement de la marque de réparation"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Erreur à l’enregistrement des paramètres de la NFS-e"
 

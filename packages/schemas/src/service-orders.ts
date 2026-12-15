@@ -65,8 +65,6 @@ const ServiceOrderInputBaseSchema = z.object({
   intakeCondition: z.string().trim().min(1).max(5000),
   accessories: z.string().trim().max(5000).optional().nullable(),
   removedSealingMarkNumber: z.string().trim().max(120).optional().nullable(),
-  affixedSealingMarkNumber: z.string().trim().max(120).optional().nullable(),
-  inmetroRepairMarkNumber: z.string().trim().max(120).optional().nullable(),
   invoiceRemittanceNumber: z.string().trim().max(120).optional().nullable(),
   invoiceRemittanceKey: z.string().trim().max(80).optional().nullable(),
   invoiceRemittanceIssuedAt: calendarDayInputSchema.optional().nullable(),
@@ -346,14 +344,6 @@ export const DeliverServiceOrderSchema = z.object({
   deliveredToName: z.string().trim().min(1).max(200),
   deliveredToDocument: z.string().trim().max(80).optional().nullable(),
   deliveryNotes: nullableText,
-  inmetroRepairMarkNumber: z.string().trim().max(120).optional().nullable(),
-});
-
-export const UpdateServiceOrderRepairMarkSchema = z.object({
-  inmetroRepairMarkNumber: z.string().trim().max(120).optional().nullable(),
-  inmetroRepairMarkIssuedAt: z.string().datetime().optional().nullable(),
-  inmetroRepairMarkAppliedAt: z.string().datetime().optional().nullable(),
-  inmetroRepairMarkNotes: nullableText,
 });
 
 export const IssueServiceOrderDeliveryDocumentSchema = z.object({

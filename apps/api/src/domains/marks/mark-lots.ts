@@ -249,17 +249,14 @@ export async function receiveLot(
   await writeMarkEvents(ctx.o, memberData.userId, [
     { lotId: lot.id, command: "receive", toStatus: "available" },
   ]);
-  const legacy = input.confirmsLegacySeries;
-  if (input.rememberSupplyModel || legacy) {
+  if (input.rememberSupplyModel) {
     await ctx.o
       .update(legalMetrologyAuthorization)
       .set({
-        markSupply: input.rememberSupplyModel
-          ? { ...authorization.markSupply, [input.markType]: input.supplyModel }
-          : authorization.markSupply,
-        sealIdentifiers: legacy
-          ? authorization.sealIdentifiers.filter((text) => text !== legacy)
-          : authorization.sealIdentifiers,
+        markSupply: {
+          ...authorization.markSupply,
+          [input.markType]: input.supplyModel,
+        },
       })
       .where(
         and(
@@ -955,9 +952,6 @@ export async function getOverview(
       expiredIds.includes(s.authorizationId) &&
       s.available + s.withTechnicians > 0,
   ).length;
-  const legacySeries = authorizations.flatMap(({ row }) =>
-    row.sealIdentifiers.map((text) => ({ authorizationId: row.id, text })),
-  );
   const jobLabel = (row: {
     soNumber: string | null;
     jobNumber: string | null;
@@ -991,7 +985,6 @@ export async function getOverview(
       heldByFormerMembers: holders.filter((h) => !h.active).length,
       authorizationsExpiredWithMarks: expiredWithMarks,
       returnsDueSoon: returns?.n ?? 0,
-      legacySeries,
     },
     pendingReportCount: reports?.total ?? 0,
   };

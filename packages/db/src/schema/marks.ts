@@ -307,11 +307,11 @@ export const markEntry = pgTable(
     ),
     check(
       "mark_entry_source_known",
-      sql`${table.source} in ('cloud', 'desktop', 'migration')`,
+      sql`${table.source} in ('cloud', 'desktop')`,
     ),
     check(
       "mark_entry_number_or_reason",
-      sql`${table.numberText} is not null or ${table.numberMissingReason} is not null or ${table.pendingSupply} or ${table.source} = 'migration'`,
+      sql`${table.numberText} is not null or ${table.numberMissingReason} is not null or ${table.pendingSupply}`,
     ),
   ],
 );

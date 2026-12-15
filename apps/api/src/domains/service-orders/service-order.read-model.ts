@@ -5,6 +5,7 @@ import {
   assetType,
   calibrationJob,
   customer,
+  markEntry,
   organization,
   organizationUnit,
   serviceOrder,
@@ -23,7 +24,8 @@ import {
   user,
 } from "@calibra-facil/db/schema";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { summarizeMarkNumbers } from "@calibra-facil/shared/country/marks";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 const MODEL_APPROVAL_SPEC_KEY = "portaria";
@@ -109,12 +111,6 @@ export async function getServiceOrderDetail(
       claimedDefect: serviceOrder.claimedDefect,
       intakeCondition: serviceOrder.intakeCondition,
       accessories: serviceOrder.accessories,
-      removedSealingMarkNumber: serviceOrder.removedSealingMarkNumber,
-      affixedSealingMarkNumber: serviceOrder.affixedSealingMarkNumber,
-      inmetroRepairMarkNumber: serviceOrder.inmetroRepairMarkNumber,
-      inmetroRepairMarkIssuedAt: serviceOrder.inmetroRepairMarkIssuedAt,
-      inmetroRepairMarkAppliedAt: serviceOrder.inmetroRepairMarkAppliedAt,
-      inmetroRepairMarkNotes: serviceOrder.inmetroRepairMarkNotes,
       invoiceRemittanceNumber: serviceOrder.invoiceRemittanceNumber,
       invoiceRemittanceKey: serviceOrder.invoiceRemittanceKey,
       invoiceRemittanceIssuedAt: serviceOrder.invoiceRemittanceIssuedAt,
@@ -342,6 +338,22 @@ export async function getServiceOrderDetail(
         )
     : [];
 
+  const markEntries = await o
+    .select({
+      action: markEntry.action,
+      markType: markEntry.markType,
+      numberText: markEntry.numberText,
+    })
+    .from(markEntry)
+    .where(
+      and(
+        eq(markEntry.organizationId, order.organizationId),
+        eq(markEntry.serviceOrderId, id),
+        isNull(markEntry.revertedAt),
+      ),
+    )
+    .orderBy(asc(markEntry.performedAt), asc(markEntry.id));
+
   const { assetTypeDefinition, ...orderFields } = order;
   return {
     ...orderFields,
@@ -360,6 +372,7 @@ export async function getServiceOrderDetail(
     execution: execution ? { ...execution, items: executionItems } : null,
     events,
     certificateLinks,
+    markNumbers: summarizeMarkNumbers(markEntries),
   };
 }
 

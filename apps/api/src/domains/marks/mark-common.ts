@@ -79,7 +79,6 @@ function toAuthorizationDto(
         (entry): entry is [string, string] => typeof entry[1] === "string",
       ),
     ),
-    sealIdentifiers: row.sealIdentifiers,
   };
 }
 

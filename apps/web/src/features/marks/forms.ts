@@ -50,7 +50,6 @@ export type ReceiveFormValues = {
   validUntil: string
   notes: string
   distributeToUserId: string
-  confirmsLegacySeries: string
   feeProofAttachmentId: number | null
   invoiceAttachmentId: number | null
   handoverReceiptAttachmentId: number | null
@@ -173,7 +172,6 @@ export function parseReceiveForm(
     receivedOn: values.receivedOn,
     notes: text(values.notes),
     distributeToUserId: text(values.distributeToUserId),
-    confirmsLegacySeries: text(values.confirmsLegacySeries),
   })
   if (!parsed.success) {
     return {

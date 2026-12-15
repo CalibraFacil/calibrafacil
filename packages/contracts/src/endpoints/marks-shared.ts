@@ -15,6 +15,5 @@ export const markAuthorizationSchema = z.object({
   authority: nullableString,
   validUntil: nullableString,
   markSupply: z.record(z.string(), z.string()),
-  sealIdentifiers: z.array(z.string()),
 });
 export type MarkAuthorizationDto = z.infer<typeof markAuthorizationSchema>;

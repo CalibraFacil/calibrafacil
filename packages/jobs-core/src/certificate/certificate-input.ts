@@ -19,6 +19,7 @@ import type { CertificateLanguage } from "@calibra-facil/shared/certificate-lang
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { resolvePaperSize } from "@calibra-facil/shared/country";
+import { summarizeMarkNumbers } from "@calibra-facil/shared/country/marks";
 import { resolveSigningProfile } from "@calibra-facil/shared/signing-profile";
 import {
   applicableAccreditations,
@@ -35,6 +36,7 @@ import {
   certificateInput,
   customer,
   laboratoryAccreditation,
+  markEntry,
   member,
   memberVisualSignature,
   organization,
@@ -466,9 +468,9 @@ async function loadCertificateJobSource(
         .limit(1)
     : [];
 
-  const [serviceOrderLink] = await tx
+  const [linkedServiceOrder] = await tx
     .select({
-      inmetroRepairMarkNumber: serviceOrder.inmetroRepairMarkNumber,
+      id: serviceOrder.id,
       receivedAt: serviceOrder.openedAt,
       intakeCondition: serviceOrder.intakeCondition,
       accessories: serviceOrder.accessories,
@@ -489,6 +491,31 @@ async function loadCertificateJobSource(
     )
     .orderBy(desc(serviceOrderCertificateLink.linkedAt))
     .limit(1);
+  const serviceOrderLink = linkedServiceOrder
+    ? {
+        receivedAt: linkedServiceOrder.receivedAt,
+        intakeCondition: linkedServiceOrder.intakeCondition,
+        accessories: linkedServiceOrder.accessories,
+        inmetroRepairMarkNumber:
+          summarizeMarkNumbers(
+            await tx
+              .select({
+                action: markEntry.action,
+                markType: markEntry.markType,
+                numberText: markEntry.numberText,
+              })
+              .from(markEntry)
+              .where(
+                and(
+                  eq(markEntry.organizationId, organizationId),
+                  eq(markEntry.serviceOrderId, linkedServiceOrder.id),
+                  isNull(markEntry.revertedAt),
+                ),
+              )
+              .orderBy(asc(markEntry.performedAt), asc(markEntry.id)),
+          ).repair.join(", ") || null,
+      }
+    : null;
 
   const [method] = await tx
     .select({ accreditedScope: calibrationMethod.accreditedScope })
@@ -660,7 +687,7 @@ async function loadCertificateJobSource(
     original: original
       ? { jobId: original.jobId, approvedAt: original.approvedAt }
       : null,
-    serviceOrder: serviceOrderLink ?? null,
+    serviceOrder: serviceOrderLink,
   };
   return {
     source,

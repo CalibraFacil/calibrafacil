@@ -33,7 +33,14 @@ type DocumentPrintedIdentifier = {
   display: string;
 };
 
+type ServiceOrderMarkNumbers = {
+  repair: string[];
+  appliedSealing: string[];
+  removedSealing: string[];
+};
+
 export type ServiceOrderDocumentData = {
+  marks?: ServiceOrderMarkNumbers;
   serviceOrderNumber: string;
   paper?: PaperSize;
   currency?: string | null;
@@ -78,9 +85,6 @@ export type ServiceOrderDocumentData = {
     invoiceRemittanceKey?: string | null;
     carrierName?: string | null;
     thirdPartyName?: string | null;
-    removedSealingMarkNumber?: string | null;
-    affixedSealingMarkNumber?: string | null;
-    inmetroRepairMarkNumber?: string | null;
     clientVisibleNotes?: string | null;
     internalNotes?: string | null;
     terms?: string | null;
@@ -151,8 +155,6 @@ export type ServiceOrderDeliveryReceiptData = ServiceOrderDocumentData & {
     deliveredToDocument?: string | null;
     deliveryMethod?: string | null;
     deliveryNotes?: string | null;
-    inmetroRepairMarkNumber?: string | null;
-    inmetroRepairMarkIssuedAt?: Date | string | null;
     technicianSignature?: ServiceOrderSignatureBlock | null;
     clientSignature?: ServiceOrderSignatureBlock | null;
   };
@@ -378,6 +380,16 @@ function Field({
       <span>{value ? String(value) : "—"}</span>
     </div>
   );
+}
+
+function markNumbersText(marks: ServiceOrderMarkNumbers | undefined) {
+  const join = (numbers: string[] | undefined) =>
+    numbers && numbers.length > 0 ? numbers.join(", ") : null;
+  return {
+    repair: join(marks?.repair),
+    appliedSealing: join(marks?.appliedSealing),
+    removedSealing: join(marks?.removedSealing),
+  };
 }
 
 function Cell({
@@ -684,9 +696,7 @@ function DeliveryReceiptCopy({
   m: ServiceOrderDocumentMessages;
   copy: "client" | "lab";
 }) {
-  const sealNumber =
-    data.delivery.inmetroRepairMarkNumber ??
-    data.intake.inmetroRepairMarkNumber;
+  const marks = markNumbersText(data.marks);
   const receivedBy =
     [data.delivery.deliveredToName, data.delivery.deliveredToDocument]
       .filter(Boolean)
@@ -881,16 +891,9 @@ function DeliveryReceiptCopy({
               <tr>
                 <Cell
                   label={m.common.repairMarkNumber}
-                  value={sealNumber}
+                  value={marks.repair}
+                  colSpan={2}
                   mono
-                />
-                <Cell
-                  label={m.receipt.issuedAt}
-                  value={formatInstant(
-                    data.delivery.inmetroRepairMarkIssuedAt,
-                    "date-time",
-                    { timeZone: data.timeZone },
-                  )}
                 />
                 <td className="seal-cell" rowSpan={3}>
                   {copy === "lab" ? (
@@ -915,12 +918,12 @@ function DeliveryReceiptCopy({
               <tr>
                 <Cell
                   label={m.common.removedSealNumber}
-                  value={data.intake.removedSealingMarkNumber}
+                  value={marks.removedSealing}
                   mono
                 />
                 <Cell
                   label={m.common.affixedSealNumber}
-                  value={data.intake.affixedSealingMarkNumber}
+                  value={marks.appliedSealing}
                   mono
                 />
               </tr>
@@ -1076,7 +1079,7 @@ function LabCopy({
             {data.asset.metrologyRegime === "LEGAL" ? (
               <Cell
                 label={m.common.removedSealNumber}
-                value={data.intake.removedSealingMarkNumber}
+                value={markNumbersText(data.marks).removedSealing}
                 mono
               />
             ) : null}
@@ -1093,14 +1096,14 @@ function LabCopy({
             <tr>
               <Cell
                 label={m.common.repairMarkNumber}
-                value={data.intake.inmetroRepairMarkNumber}
+                value={markNumbersText(data.marks).repair}
                 fallback=""
                 mono
                 tall
               />
               <Cell
                 label={m.common.affixedSealNumber}
-                value={data.intake.affixedSealingMarkNumber}
+                value={markNumbersText(data.marks).appliedSealing}
                 fallback=""
                 mono
                 tall

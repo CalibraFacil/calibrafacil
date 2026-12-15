@@ -125,7 +125,6 @@ export type ServiceOrderDocumentMessages = {
     noItems: string;
     repairTotal: string;
     marksSection: string;
-    issuedAt: string;
     pasteRepairMark: string;
     repairMarkVerification: string;
     deliveryNotes: string;

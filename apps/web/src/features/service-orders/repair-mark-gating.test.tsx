@@ -19,12 +19,14 @@ function docData(
       serialNumber: 'SN-1',
       metrologyRegime,
     },
+    marks: {
+      repair: ['ETQ-REPARO-1'],
+      appliedSealing: ['LACRE-NOVO-1'],
+      removedSealing: ['LACRE-ANTIGO-1'],
+    },
     intake: {
       claimedDefect: 'Não mede',
       intakeCondition: 'Recebido com avarias',
-      removedSealingMarkNumber: 'LACRE-ANTIGO-1',
-      affixedSealingMarkNumber: 'LACRE-NOVO-1',
-      inmetroRepairMarkNumber: 'ETQ-REPARO-1',
     },
   }
 }

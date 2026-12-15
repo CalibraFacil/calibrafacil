@@ -50,7 +50,6 @@ describe('authorization form', () => {
       instrumentCategories: 'Scales, Vehicle scales',
       validFrom: '2026-07-01',
       validUntil: '2027-06-30',
-      sealIdentifiers: 'S-100\nS-101',
     })
     expect(result).toEqual({
       ok: true,
@@ -64,7 +63,6 @@ describe('authorization form', () => {
         capabilities: ['repair', 'seal'],
         validFrom: '2026-07-01',
         validUntil: '2027-06-30',
-        sealIdentifiers: ['S-100', 'S-101'],
         markSupply: {},
         notes: null,
       },
@@ -99,7 +97,6 @@ describe('authorization form', () => {
       capabilities: ['repair', 'seal', 'unknown'],
       validFrom: null,
       validUntil: '2027-03-01',
-      sealIdentifiers: [],
       markSupply: { BR_REPAIR_MARK: 'approved_supplier' },
       notes: null,
       updatedAt: '2026-12-14T00:00:00.000Z',

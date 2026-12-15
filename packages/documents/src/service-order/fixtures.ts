@@ -55,6 +55,7 @@ export function brazilianIntakeFixture(): ServiceOrderDocumentData {
       ],
       metrologyRegime: "LEGAL",
     },
+    marks: { repair: [], appliedSealing: [], removedSealing: ["SEL-1001"] },
     intake: {
       claimedDefect: "Não zera e oscila com o prato vazio.",
       intakeCondition: "Carcaça riscada, sem avarias no prato.",
@@ -63,9 +64,6 @@ export function brazilianIntakeFixture(): ServiceOrderDocumentData {
       invoiceRemittanceKey: null,
       carrierName: "Transportes Pampa",
       thirdPartyName: null,
-      removedSealingMarkNumber: "SEL-1001",
-      affixedSealingMarkNumber: null,
-      inmetroRepairMarkNumber: null,
       clientVisibleNotes: "Cliente pede retorno por telefone.",
       internalNotes: "Prioridade normal.",
       terms: null,
@@ -127,9 +125,6 @@ export function foreignIntakeFixture(): ServiceOrderDocumentData {
       invoiceRemittanceKey: null,
       carrierName: null,
       thirdPartyName: null,
-      removedSealingMarkNumber: null,
-      affixedSealingMarkNumber: null,
-      inmetroRepairMarkNumber: null,
       clientVisibleNotes: null,
       internalNotes: null,
       terms: null,
@@ -220,6 +215,11 @@ export function plainQuoteFixture(): ServiceOrderQuoteData {
 export function deliveryReceiptFixture(): ServiceOrderDeliveryReceiptData {
   return {
     ...brazilianIntakeFixture(),
+    marks: {
+      repair: ["MR-778899"],
+      appliedSealing: [],
+      removedSealing: ["SEL-1001"],
+    },
     delivery: {
       documentNumber: "OS-2026-0042/ENT",
       version: 1,
@@ -229,8 +229,6 @@ export function deliveryReceiptFixture(): ServiceOrderDeliveryReceiptData {
       deliveredToDocument: "123.456.789-09",
       deliveryMethod: "Retirada no balcão",
       deliveryNotes: "Lacres conferidos.",
-      inmetroRepairMarkNumber: "MR-778899",
-      inmetroRepairMarkIssuedAt: "2026-07-09T13:00:00.000Z",
       technicianSignature: {
         signerName: "Carlos Lima",
         signedAt: "2026-07-10T17:44:00.000Z",

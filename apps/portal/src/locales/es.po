@@ -2591,10 +2591,6 @@ msgid "Marca de Reparo"
 msgstr "Marca de reparación"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
-msgid "Marca de Reparo atualizada"
-msgstr "Marca de reparación actualizada"
-
-#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Marca de selagem aposta"
 msgstr "Marca de sellado aplicada"
 

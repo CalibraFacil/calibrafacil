@@ -39,7 +39,6 @@ import { useMarkOverview } from './queries'
 
 function emptyValues(
   authorization: MarkAuthorizationDto | null,
-  series: string | undefined,
 ): ReceiveFormValues {
   const markType = authorization
     ? (stockedMarkTypes(authorization.kind)[0]?.id ?? null)
@@ -75,7 +74,6 @@ function emptyValues(
     validUntil: '',
     notes: '',
     distributeToUserId: '',
-    confirmsLegacySeries: series ?? '',
     feeProofAttachmentId: null,
     invoiceAttachmentId: null,
     handoverReceiptAttachmentId: null,
@@ -125,7 +123,7 @@ function AttachButton({
   )
 }
 
-export function MarksReceivePage({ series }: { series?: string }) {
+export function MarksReceivePage() {
   const overview = useMarkOverview()
   const authorization = overview.data?.data.authorizations[0] ?? null
   if (!overview.data) {
@@ -136,24 +134,18 @@ export function MarksReceivePage({ series }: { series?: string }) {
     )
   }
   return (
-    <ReceiveForm
-      key={authorization?.id ?? 0}
-      authorization={authorization}
-      series={series}
-    />
+    <ReceiveForm key={authorization?.id ?? 0} authorization={authorization} />
   )
 }
 
 function ReceiveForm({
   authorization,
-  series,
 }: {
   authorization: MarkAuthorizationDto | null
-  series: string | undefined
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [values, setValues] = useState(() => emptyValues(authorization, series))
+  const [values, setValues] = useState(() => emptyValues(authorization))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = <K extends keyof ReceiveFormValues>(
     key: K,
@@ -482,14 +474,6 @@ function ReceiveForm({
                 onChange={(event) => set('supplierName', event.target.value)}
               />
             </Field>
-          </Group>
-        ) : null}
-        {values.confirmsLegacySeries ? (
-          <Group title={t`Série informada antes`}>
-            <p className="font-mono text-sm">{values.confirmsLegacySeries}</p>
-            <p className="text-muted-foreground text-xs">
-              {t`Ao receber, esta linha sai da lista de séries informadas antes.`}
-            </p>
           </Group>
         ) : null}
         <div className="flex gap-2 border-t px-5 py-3">

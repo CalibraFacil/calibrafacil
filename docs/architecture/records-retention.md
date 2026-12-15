@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-87 evidence tables out of 183; 560 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
+87 evidence tables out of 183; 559 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -405,7 +405,6 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `asset_id` to `asset`: RESTRICT. blocks the delete of the parent.
   - `opened_by_user_id` to `user`: RESTRICT. blocks the delete of the parent.
   - `responsible_technician_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
-  - `inmetro_repair_mark_applied_by_user_id` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
   - `billing_document_id` to `billing_document`: SET NULL. pointer column: the row stays, the pointer is cleared.
 - `service_order_asset_snapshot`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
@@ -739,7 +738,7 @@ Refused by:
 Rows Postgres deletes along with it (13 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `list_view`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `session`, `sso_provider`.
 
 - Evidence deleted by CASCADE: **0**.
-- Evidence columns nulled by SET NULL: **56**.
+- Evidence columns nulled by SET NULL: **55**.
 - Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **60**.
 
 Nulled:
@@ -787,7 +786,6 @@ Nulled:
 - `user` ⇒ `platform_event_log.actor_user_id` (`platform_event_log`)
 - `user` ⇒ `platform_event_log.target_user_id` (`platform_event_log`)
 - `user` ⇒ `reference_standard_certificate_document.uploaded_by` (`reference_standard_certificate_document`)
-- `user` ⇒ `service_order.inmetro_repair_mark_applied_by_user_id` (`service_order`)
 - `user` ⇒ `service_order.responsible_technician_id` (`service_order`)
 - `user` ⇒ `service_order_attachment.uploaded_by_user_id` (`service_order_attachment`)
 - `user` ⇒ `service_order_delivery_document.issued_by_user_id` (`service_order_delivery_document`)

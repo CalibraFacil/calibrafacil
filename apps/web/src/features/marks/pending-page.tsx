@@ -5,7 +5,6 @@ import {
   AlarmClockIcon,
   ArchiveIcon,
   ChevronRightIcon,
-  ListChecksIcon,
   PlusIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
@@ -145,22 +144,6 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
           {...props}
         />
       ),
-    })
-  }
-  if (pending.legacySeries.length > 0) {
-    const count = pending.legacySeries.length
-    items.push({
-      key: 'legacy',
-      tone: 'neutral',
-      icon: ListChecksIcon,
-      title: plural(count, {
-        0: '0 séries informadas antes, para conferir',
-        one: '# série informada antes, para conferir',
-        other: '# séries informadas antes, para conferir',
-      }),
-      detail: t`Vieram do cadastro da autorização. Confirme para virarem cartelas e pacotes.`,
-      action: t`Conferir`,
-      link: (props) => <Link to="/dashboard/marks" hash="series" {...props} />,
     })
   }
   if (pending.heldByFormerMembers > 0) {
@@ -499,37 +482,6 @@ export function MarksPendingPage() {
             })}
           />
           <NoticesSection canReport={isManager} />
-          {data.pending.legacySeries.length > 0 ? (
-            <section id="series" className="flex flex-col gap-2">
-              <h2 className="font-medium text-sm">{t`Séries informadas antes`}</h2>
-              <Card className="divide-y p-0">
-                {data.pending.legacySeries.map((series) => (
-                  <div
-                    key={`${series.authorizationId}-${series.text}`}
-                    className="flex flex-wrap items-center gap-3 px-4 py-3"
-                  >
-                    <span className="min-w-0 flex-1 font-mono text-sm">
-                      {series.text}
-                    </span>
-                    {isManager ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        render={
-                          <Link
-                            to="/dashboard/marks/receive"
-                            search={{ series: series.text }}
-                          />
-                        }
-                      >
-                        {t`Conferir e receber`}
-                      </Button>
-                    ) : null}
-                  </div>
-                ))}
-              </Card>
-            </section>
-          ) : null}
           <section id="tecnicos" className="flex flex-col gap-2">
             <h2 className="font-medium text-sm">{t`Com os técnicos`}</h2>
             {data.holders.length === 0 ? (

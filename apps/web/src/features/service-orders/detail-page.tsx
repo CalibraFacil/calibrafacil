@@ -593,11 +593,6 @@ function ServiceOrderDetailContent({
   })
   const isSubjectToLegalMetrology = order.assetMetrologyRegime === 'LEGAL'
   const inmetroEnabled = useCountryModuleEnabled('inmetro')
-  const hasRepairMarkRecord = Boolean(
-    order.inmetroRepairMarkNumber ||
-    order.inmetroRepairMarkNotes ||
-    order.inmetroRepairMarkAppliedAt,
-  )
   const quoteTotals = useMemo(() => quoteDraftTotals(quoteItems), [quoteItems])
   const stageAffordances = useMemo(
     () => buildServiceOrderStageAffordances(order),
@@ -1948,38 +1943,6 @@ function ServiceOrderDetailContent({
                       placeholder={t`Conferência, acessórios devolvidos ou observações do cliente.`}
                     />
                   </div>
-
-                  {!isSubjectToLegalMetrology && hasRepairMarkRecord ? (
-                    <div className="flex flex-col gap-3 border-t pt-4">
-                      <div>
-                        <p className="font-medium text-sm">
-                          {t`Marca de Reparo (registro existente)`}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          {t`Instrumento não está marcado como sujeito a metrologia legal — exibindo apenas o registro já gravado.`}
-                        </p>
-                      </div>
-                      <StageRecordGrid>
-                        {order.inmetroRepairMarkNumber ? (
-                          <StageRecordField label={t`Nº da marca`}>
-                            <span className="tabular-nums">
-                              {order.inmetroRepairMarkNumber}
-                            </span>
-                          </StageRecordField>
-                        ) : null}
-                        {order.inmetroRepairMarkAppliedAt ? (
-                          <StageRecordField label={t`Marca física`}>
-                            {t`Aposta`}
-                          </StageRecordField>
-                        ) : null}
-                        {order.inmetroRepairMarkNotes ? (
-                          <StageRecordField label={t`Observações`}>
-                            {order.inmetroRepairMarkNotes}
-                          </StageRecordField>
-                        ) : null}
-                      </StageRecordGrid>
-                    </div>
-                  ) : null}
 
                   <div className="flex flex-col gap-2 border-t pt-4">
                     <p className="text-muted-foreground text-sm">

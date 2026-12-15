@@ -136,7 +136,6 @@ export const ptBR: ServiceOrderDocumentMessages = {
     noItems: "Nenhum item financeiro registrado.",
     repairTotal: "Total do reparo",
     marksSection: "Marcas de Reparo e de Selagem — Inmetro / RBMLQ-I",
-    issuedAt: "Emitida em",
     pasteRepairMark: "Cole aqui a Marca de Reparo",
     repairMarkVerification:
       "Marca de Reparo sujeita a verificação após o reparo pelo IPEM / RBMLQ-I.",

@@ -117,10 +117,6 @@ export const legalMetrologyAuthorization = pgTable(
     validFrom: calendarDate("valid_from"),
     validUntil: calendarDate("valid_until"),
     capabilities: jsonb("capabilities").$type<string[]>().default([]).notNull(),
-    sealIdentifiers: jsonb("seal_identifiers")
-      .$type<string[]>()
-      .default([])
-      .notNull(),
     markSupply: jsonb("mark_supply")
       .$type<Partial<Record<string, string>>>()
       .default({})

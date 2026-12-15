@@ -421,7 +421,6 @@ export const UI_TEXT_MESSAGES = [
   msg`Erro ao revisar`,
   msg`Erro ao revisar tecnicamente`,
   msg`Erro ao salvar`,
-  msg`Erro ao salvar a Marca de Reparo`,
   msg`Erro ao salvar as configurações da NFS-e`,
   msg`Erro ao salvar as marcas`,
   msg`Erro ao salvar as menções legais`,

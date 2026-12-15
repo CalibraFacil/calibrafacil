@@ -60,7 +60,6 @@ function serializeAuthorization(row: Row): LegalMetrologyAuthorization {
     capabilities: stringList(row.capabilities),
     validFrom: dayOrNull(row.validFrom),
     validUntil: dayOrNull(row.validUntil),
-    sealIdentifiers: stringList(row.sealIdentifiers),
     markSupply: Object.fromEntries(
       Object.entries(row.markSupply).filter(
         (entry): entry is [string, string] => typeof entry[1] === "string",
@@ -101,7 +100,6 @@ function valuesOf(input: LegalMetrologyAuthorizationInput) {
     capabilities: input.capabilities,
     validFrom: input.validFrom ? calendarDateFromKey(input.validFrom) : null,
     validUntil: input.validUntil ? calendarDateFromKey(input.validUntil) : null,
-    sealIdentifiers: input.sealIdentifiers,
     notes: input.notes,
   };
 }

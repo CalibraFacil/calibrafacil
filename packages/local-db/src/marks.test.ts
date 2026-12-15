@@ -40,7 +40,6 @@ const PACK: JobMarksDto = {
     authority: null,
     validUntil: null,
     markSupply: {},
-    sealIdentifiers: [],
   },
   markTypes: ["BR_REPAIR_MARK", "BR_SEALING_SEAL"],
   assetId: 3,

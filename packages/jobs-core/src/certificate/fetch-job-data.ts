@@ -5,6 +5,10 @@ import {
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
 import type { Client, QueryResultRow } from "pg";
+import {
+  MARK_TYPE_IDS,
+  MARK_TYPE_REGISTRY,
+} from "@calibra-facil/shared/country/marks";
 import { log } from "../log";
 import {
   PARTY_IDENTIFIER_QUERY,
@@ -18,6 +22,12 @@ export type FetchJobDataDeps = {
     contentType: string,
   ) => Promise<string | null>;
 };
+
+const REPAIR_MARK_TYPES_SQL = MARK_TYPE_IDS.filter(
+  (id) => MARK_TYPE_REGISTRY[id].role === "repair",
+)
+  .map((id) => `'${id}'`)
+  .join(", ");
 
 const JOB_QUERY = `
   SELECT
@@ -88,7 +98,7 @@ const JOB_QUERY = `
     u.name as approver_name,
     original.job_id as original_job_id,
     original.approved_at as original_approved_at,
-    service_order_link.inmetro_repair_mark_number,
+    service_order_link.repair_mark_numbers,
     service_order_link.received_at as service_order_received_at,
     service_order_link.intake_condition as service_order_intake_condition,
     service_order_link.accessories as service_order_accessories,
@@ -104,7 +114,16 @@ const JOB_QUERY = `
   LEFT JOIN calibration_job original ON cj.supersedes_id = original.id
   LEFT JOIN LATERAL (
     SELECT
-      so.inmetro_repair_mark_number,
+      (
+        SELECT string_agg(e.number_text, ', ' ORDER BY e.performed_at, e.id)
+        FROM mark_entry e
+        WHERE e.organization_id = so.organization_id
+          AND e.service_order_id = so.id
+          AND e.reverted_at IS NULL
+          AND e.action = 'applied'
+          AND e.number_text IS NOT NULL
+          AND e.mark_type IN (${REPAIR_MARK_TYPES_SQL})
+      ) AS repair_mark_numbers,
       -- The OS is opened when the item comes in over the counter, so
       -- opened_at IS the §7.8.2.1(h) date of receipt. There is no separate
       -- received_at column, and inventing one would only let the two drift.
@@ -279,7 +298,7 @@ export async function resolveCertificateJobData(
       ? { jobId: row.original_job_id, approvedAt: row.original_approved_at }
       : null,
     serviceOrder: {
-      inmetroRepairMarkNumber: row.inmetro_repair_mark_number,
+      inmetroRepairMarkNumber: row.repair_mark_numbers ?? null,
       receivedAt: row.service_order_received_at,
       intakeCondition: row.service_order_intake_condition,
       accessories: row.service_order_accessories,

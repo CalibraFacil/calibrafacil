@@ -22,7 +22,6 @@ export type AuthorizationFormState = {
   capabilities: LegalMetrologyCapability[]
   validFrom: string
   validUntil: string
-  sealIdentifiers: string
   markSupply: Record<string, string>
   notes: string
 }
@@ -48,7 +47,6 @@ export function emptyAuthorizationForm(
     capabilities: [...info.capabilities],
     validFrom: '',
     validUntil: '',
-    sealIdentifiers: '',
     markSupply: {},
     notes: '',
   }
@@ -72,7 +70,6 @@ export function authorizationFormFrom(
     capabilities: row.capabilities.filter(isCapability),
     validFrom: row.validFrom ?? '',
     validUntil: row.validUntil ?? '',
-    sealIdentifiers: row.sealIdentifiers.join('\n'),
     markSupply: { ...row.markSupply },
     notes: row.notes ?? '',
   }
@@ -134,7 +131,6 @@ export function parseAuthorizationForm(
     capabilities: form.capabilities,
     validFrom: form.validFrom || null,
     validUntil: form.validUntil || null,
-    sealIdentifiers: splitList(form.sealIdentifiers),
     markSupply: form.markSupply,
     notes: form.notes,
   })

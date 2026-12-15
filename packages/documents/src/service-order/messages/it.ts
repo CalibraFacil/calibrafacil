@@ -137,7 +137,6 @@ export const it: ServiceOrderDocumentMessages = {
     noItems: "Nessuna voce addebitata registrata.",
     repairTotal: "Totale riparazione",
     marksSection: "Contrassegni di riparazione e sigilli",
-    issuedAt: "Emesso il",
     pasteRepairMark: "Applicare qui il contrassegno di riparazione",
     repairMarkVerification:
       "Il contrassegno di riparazione è soggetto a verifica da parte dell'autorità di metrologia legale dopo la riparazione.",

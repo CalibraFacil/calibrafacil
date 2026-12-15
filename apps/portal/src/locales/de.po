@@ -2591,10 +2591,6 @@ msgid "Marca de Reparo"
 msgstr "Instandsetzerkennzeichen"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
-msgid "Marca de Reparo atualizada"
-msgstr "Instandsetzerkennzeichen aktualisiert"
-
-#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Marca de selagem aposta"
 msgstr "Sicherungszeichen angebracht"
 

@@ -409,6 +409,7 @@ export async function createInitialServiceOrderRecords(
       | "assetId"
       | "openedByUserId"
     >;
+    removedSealingMarkNumber?: string | null;
     assetSnapshot?: {
       observedIdentification?: string | null;
       photos?: string[];
@@ -468,7 +469,7 @@ export async function createInitialServiceOrderRecords(
     organizationId: params.organizationId,
     serviceOrderId: created.id,
     assetId: params.assetId,
-    numberText: created.removedSealingMarkNumber,
+    numberText: params.removedSealingMarkNumber,
     userId: params.userId,
   });
 
