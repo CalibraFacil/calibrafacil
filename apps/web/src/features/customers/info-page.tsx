@@ -28,6 +28,7 @@ import {
 } from '@/features/customers/components/client-detail-ui'
 import { CustomerEditForm } from '@/features/customers/components/customer-edit-form'
 import { CustomerTaxExemptionsPanel } from '@/features/customers/components/customer-tax-exemptions'
+import { CustomerContactsPanel } from '@/features/customers/components/customer-contacts'
 import { useLabCountry } from '@/hooks/use-lab-country'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import {
@@ -335,6 +336,13 @@ function ClientInfoForm({
           }}
         />
       </ClientPanel>
+      {!isDesktopRuntime() ? (
+        <CustomerContactsPanel
+          customerId={customerId}
+          customerNumericId={customer.id}
+          customerName={customer.name}
+        />
+      ) : null}
       {labCountry && labCountry !== 'BR' && !isDesktopRuntime() ? (
         <CustomerTaxExemptionsPanel
           customerId={customerId}

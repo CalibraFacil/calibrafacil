@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as MagicLinkRouteImport } from './routes/magic-link'
 import { Route as AccessCodeRouteImport } from './routes/access-code'
 import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
@@ -43,6 +44,11 @@ import { Route as AuthenticatedServiceOrdersIdQuoteRouteImport } from './routes/
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MagicLinkRoute = MagicLinkRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
   '/magic-link': typeof MagicLinkRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/assets': typeof AuthenticatedAssetsRouteRouteWithChildren
   '/requests': typeof AuthenticatedRequestsRouteRouteWithChildren
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
   '/magic-link': typeof MagicLinkRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/service-order-access/$token': typeof ServiceOrderAccessTokenRoute
   '/v/$token': typeof VTokenRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
   '/magic-link': typeof MagicLinkRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/_authenticated/assets': typeof AuthenticatedAssetsRouteRouteWithChildren
   '/_authenticated/requests': typeof AuthenticatedRequestsRouteRouteWithChildren
@@ -308,6 +317,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/access-code'
     | '/magic-link'
+    | '/privacy'
     | '/sign-in'
     | '/assets'
     | '/requests'
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/access-code'
     | '/magic-link'
+    | '/privacy'
     | '/sign-in'
     | '/service-order-access/$token'
     | '/v/$token'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/access-code'
     | '/magic-link'
+    | '/privacy'
     | '/sign-in'
     | '/_authenticated/assets'
     | '/_authenticated/requests'
@@ -399,6 +411,7 @@ export interface RootRouteChildren {
   AcceptInviteRoute: typeof AcceptInviteRoute
   AccessCodeRoute: typeof AccessCodeRoute
   MagicLinkRoute: typeof MagicLinkRoute
+  PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
   ServiceOrderAccessTokenRoute: typeof ServiceOrderAccessTokenRoute
   VTokenRoute: typeof VTokenRoute
@@ -411,6 +424,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/magic-link': {
@@ -730,6 +750,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcceptInviteRoute: AcceptInviteRoute,
   AccessCodeRoute: AccessCodeRoute,
   MagicLinkRoute: MagicLinkRoute,
+  PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
   ServiceOrderAccessTokenRoute: ServiceOrderAccessTokenRoute,
   VTokenRoute: VTokenRoute,

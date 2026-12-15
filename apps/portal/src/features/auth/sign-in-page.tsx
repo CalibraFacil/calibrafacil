@@ -172,8 +172,14 @@ export function SignInPage({
             </p>
           </form>
         </div>
-        <footer className="flex justify-center">
+        <footer className="flex flex-wrap items-center justify-center gap-4">
           <LanguageSelect />
+          <a
+            href="/privacy"
+            className="text-muted-foreground text-sm underline-offset-4 hover:underline"
+          >
+            {t`Privacidade`}
+          </a>
         </footer>
       </div>
 

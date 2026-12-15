@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ChevronsUpDownIcon, LockKeyholeIcon, LogOutIcon } from "lucide-react";
 
 import {
   portalSignOut,
@@ -114,6 +115,10 @@ export function PortalNavUser() {
             <MenuSeparator />
             <LanguageMenuGroup />
             <MenuSeparator />
+            <MenuItem render={<Link to="/privacy" />}>
+              <LockKeyholeIcon />
+              {t`Privacidade`}
+            </MenuItem>
             <MenuItem onClick={handleSignOut}>
               <LogOutIcon />
               {t`Sair`}

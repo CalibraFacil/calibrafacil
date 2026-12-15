@@ -181,3 +181,40 @@ function mapCustomerSchemaError(error: {
 
   return { ...error, message: translateUiText(error.message) }
 }
+
+export type ContactForm = {
+  name: string
+  email: string
+  phone: string
+  jobTitle: string
+  isPrimary: boolean
+}
+
+export type ContactPayload = {
+  name: string
+  email: string | null
+  phone: string | null
+  jobTitle: string | null
+  isPrimary: boolean
+}
+
+export function parseContactForm(
+  form: ContactForm,
+): { ok: true; value: ContactPayload } | { ok: false; error: string } {
+  const name = form.name.trim()
+  if (name === '') return { ok: false, error: t`Informe o nome do contato.` }
+  const email = form.email.trim().toLowerCase()
+  if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: t`E-mail inválido` }
+  }
+  return {
+    ok: true,
+    value: {
+      name,
+      email: email === '' ? null : email,
+      phone: form.phone.trim() === '' ? null : form.phone.trim(),
+      jobTitle: form.jobTitle.trim() === '' ? null : form.jobTitle.trim(),
+      isPrimary: form.isPrimary,
+    },
+  }
+}

@@ -64,7 +64,10 @@ import { Route as DashboardSettingsUnitsRouteImport } from './routes/dashboard/s
 import { Route as DashboardSettingsTaxesRouteImport } from './routes/dashboard/settings/taxes'
 import { Route as DashboardSettingsSignatureRouteImport } from './routes/dashboard/settings/signature'
 import { Route as DashboardSettingsSecurityRouteImport } from './routes/dashboard/settings/security'
+import { Route as DashboardSettingsRetentionRouteImport } from './routes/dashboard/settings/retention'
 import { Route as DashboardSettingsProfileRouteImport } from './routes/dashboard/settings/profile'
+import { Route as DashboardSettingsPrivacyRequestsRouteImport } from './routes/dashboard/settings/privacy-requests'
+import { Route as DashboardSettingsPrivacyRouteImport } from './routes/dashboard/settings/privacy'
 import { Route as DashboardSettingsPortalDomainRouteImport } from './routes/dashboard/settings/portal-domain'
 import { Route as DashboardSettingsPasskeysRouteImport } from './routes/dashboard/settings/passkeys'
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dashboard/settings/organization'
@@ -444,10 +447,28 @@ const DashboardSettingsSecurityRoute =
     path: '/security',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
+const DashboardSettingsRetentionRoute =
+  DashboardSettingsRetentionRouteImport.update({
+    id: '/retention',
+    path: '/retention',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
 const DashboardSettingsProfileRoute =
   DashboardSettingsProfileRouteImport.update({
     id: '/profile',
     path: '/profile',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
+const DashboardSettingsPrivacyRequestsRoute =
+  DashboardSettingsPrivacyRequestsRouteImport.update({
+    id: '/privacy-requests',
+    path: '/privacy-requests',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
+const DashboardSettingsPrivacyRoute =
+  DashboardSettingsPrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsPortalDomainRoute =
@@ -1074,7 +1095,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
+  '/dashboard/settings/privacy': typeof DashboardSettingsPrivacyRoute
+  '/dashboard/settings/privacy-requests': typeof DashboardSettingsPrivacyRequestsRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
+  '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
@@ -1204,7 +1228,10 @@ export interface FileRoutesByTo {
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
+  '/dashboard/settings/privacy': typeof DashboardSettingsPrivacyRoute
+  '/dashboard/settings/privacy-requests': typeof DashboardSettingsPrivacyRequestsRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
+  '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
@@ -1357,7 +1384,10 @@ export interface FileRoutesById {
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
+  '/dashboard/settings/privacy': typeof DashboardSettingsPrivacyRoute
+  '/dashboard/settings/privacy-requests': typeof DashboardSettingsPrivacyRequestsRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
+  '/dashboard/settings/retention': typeof DashboardSettingsRetentionRoute
   '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/taxes': typeof DashboardSettingsTaxesRoute
@@ -1512,7 +1542,10 @@ export interface FileRouteTypes {
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
+    | '/dashboard/settings/privacy'
+    | '/dashboard/settings/privacy-requests'
     | '/dashboard/settings/profile'
+    | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
@@ -1642,7 +1675,10 @@ export interface FileRouteTypes {
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
+    | '/dashboard/settings/privacy'
+    | '/dashboard/settings/privacy-requests'
     | '/dashboard/settings/profile'
+    | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
@@ -1794,7 +1830,10 @@ export interface FileRouteTypes {
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
+    | '/dashboard/settings/privacy'
+    | '/dashboard/settings/privacy-requests'
     | '/dashboard/settings/profile'
+    | '/dashboard/settings/retention'
     | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/taxes'
@@ -2263,11 +2302,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsSecurityRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
+    '/dashboard/settings/retention': {
+      id: '/dashboard/settings/retention'
+      path: '/retention'
+      fullPath: '/dashboard/settings/retention'
+      preLoaderRoute: typeof DashboardSettingsRetentionRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
     '/dashboard/settings/profile': {
       id: '/dashboard/settings/profile'
       path: '/profile'
       fullPath: '/dashboard/settings/profile'
       preLoaderRoute: typeof DashboardSettingsProfileRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/privacy-requests': {
+      id: '/dashboard/settings/privacy-requests'
+      path: '/privacy-requests'
+      fullPath: '/dashboard/settings/privacy-requests'
+      preLoaderRoute: typeof DashboardSettingsPrivacyRequestsRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/privacy': {
+      id: '/dashboard/settings/privacy'
+      path: '/privacy'
+      fullPath: '/dashboard/settings/privacy'
+      preLoaderRoute: typeof DashboardSettingsPrivacyRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/portal-domain': {
@@ -3358,7 +3418,10 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
   DashboardSettingsPasskeysRoute: typeof DashboardSettingsPasskeysRoute
   DashboardSettingsPortalDomainRoute: typeof DashboardSettingsPortalDomainRoute
+  DashboardSettingsPrivacyRoute: typeof DashboardSettingsPrivacyRoute
+  DashboardSettingsPrivacyRequestsRoute: typeof DashboardSettingsPrivacyRequestsRoute
   DashboardSettingsProfileRoute: typeof DashboardSettingsProfileRoute
+  DashboardSettingsRetentionRoute: typeof DashboardSettingsRetentionRoute
   DashboardSettingsSecurityRoute: typeof DashboardSettingsSecurityRoute
   DashboardSettingsSignatureRoute: typeof DashboardSettingsSignatureRoute
   DashboardSettingsTaxesRoute: typeof DashboardSettingsTaxesRoute
@@ -3396,7 +3459,11 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,
     DashboardSettingsPasskeysRoute: DashboardSettingsPasskeysRoute,
     DashboardSettingsPortalDomainRoute: DashboardSettingsPortalDomainRoute,
+    DashboardSettingsPrivacyRoute: DashboardSettingsPrivacyRoute,
+    DashboardSettingsPrivacyRequestsRoute:
+      DashboardSettingsPrivacyRequestsRoute,
     DashboardSettingsProfileRoute: DashboardSettingsProfileRoute,
+    DashboardSettingsRetentionRoute: DashboardSettingsRetentionRoute,
     DashboardSettingsSecurityRoute: DashboardSettingsSecurityRoute,
     DashboardSettingsSignatureRoute: DashboardSettingsSignatureRoute,
     DashboardSettingsTaxesRoute: DashboardSettingsTaxesRoute,

@@ -30,6 +30,12 @@ export const settingsKeys = {
   notificationPreferences: ['notification-preferences'] as const,
   instrumentCatalogReview: ['instrument-catalog', 'review'] as const,
   legalMetrologyAuthorizations: ['legal-metrology', 'authorizations'] as const,
+  privacySettings: ['privacy', 'settings'] as const,
+  privacySubprocessors: ['privacy', 'subprocessors'] as const,
+  legalHolds: ['privacy', 'legal-holds'] as const,
+  privacyRequests: ['privacy', 'requests'] as const,
+  privacyRequest: (id: string) => ['privacy', 'requests', id] as const,
+  privacySubjects: (query: string) => ['privacy', 'subjects', query] as const,
 }
 
 export const organizationKeys = {

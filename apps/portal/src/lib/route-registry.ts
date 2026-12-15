@@ -114,6 +114,7 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/sign-in": { title: msg`Entrar`, afterSignIn: false },
+  "/privacy": { title: msg`Privacidade`, afterSignIn: false },
   "/magic-link": { title: msg`Link de acesso`, afterSignIn: false },
   "/accept-invite": { title: msg`Convite`, afterSignIn: true },
   "/access-code": { title: msg`Acesso ao orçamento`, afterSignIn: false },
