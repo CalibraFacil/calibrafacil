@@ -1,20 +1,47 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { organizationMediaRouter } from "./organization-media";
 import { db } from "@calibra-facil/db";
-import { organization } from "@calibra-facil/db/schema";
+import {
+  laboratoryAccreditation,
+  organization,
+} from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
-import { loginAs, logout } from "../../../../test/integration/setup";
+import {
+  loginAs,
+  loginAsPortal,
+  logout,
+} from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
+
+const presign = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../lib/storage", () => ({
   createR2Client: () => ({}),
   uploadToR2: () => Promise.resolve(),
   deleteFromR2: () => Promise.resolve(),
-  generatePresignedUrl: () => Promise.resolve("https://r2.test/signed"),
+  generatePresignedUrl: presign,
   resolveBucketName: () => "media-test",
   resolveReadBucketName: () => Promise.resolve("media-test"),
 }));
+
+function markPath(key: string): string {
+  return `/accreditation-mark/${Buffer.from(key, "utf8").toString("base64url")}`;
+}
+
+async function seedMarks(
+  orgId: string,
+  keys: { mark?: string; combined?: string },
+): Promise<void> {
+  await db.insert(laboratoryAccreditation).values({
+    organizationId: orgId,
+    number: "CAL-0001",
+    markImageKey: keys.mark ?? null,
+    markImageContentType: keys.mark ? "image/png" : null,
+    combinedMarkImageKey: keys.combined ?? null,
+    combinedMarkImageContentType: keys.combined ? "image/png" : null,
+  });
+}
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -56,6 +83,83 @@ async function setLogo(orgId: string, value: string | null): Promise<void> {
 describe("organizationMediaRouter -- real DB + real RBAC middleware", () => {
   beforeEach(async () => {
     await truncateAll();
+    presign.mockReset();
+    presign.mockResolvedValue("https://r2.test/signed");
+  });
+
+  it("REQ-OM-006: a lab reads its own accreditation marks, both slots, redirected to a signed URL", async () => {
+    const lab = await seedOrg({ orgId: "org-om-006", role: "member" });
+    const markKey = "accreditation-marks/org-om-006/1/mark-1-a";
+    const combinedKey = "accreditation-marks/org-om-006/1/combined-1-b";
+    await seedMarks(lab.orgId, { mark: markKey, combined: combinedKey });
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+
+    for (const key of [markKey, combinedKey]) {
+      const res = await organizationMediaRouter.request(markPath(key), {
+        headers: unitHeader(lab.unitId),
+      });
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe("https://r2.test/signed");
+    }
+    expect(presign).toHaveBeenCalledTimes(2);
+  });
+
+  it("REQ-OM-007: another lab's mark key answers 404 and is never signed", async () => {
+    const lab = await seedOrg({ orgId: "org-om-007a", role: "admin" });
+    const other = await seedOrg({ orgId: "org-om-007b", role: "admin" });
+    const otherMark = "accreditation-marks/org-om-007b/1/mark-1-secret";
+    const otherCombined = "accreditation-marks/org-om-007b/1/combined-1-secret";
+    await seedMarks(other.orgId, { mark: otherMark, combined: otherCombined });
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+
+    for (const key of [otherMark, otherCombined]) {
+      const res = await organizationMediaRouter.request(markPath(key), {
+        headers: unitHeader(lab.unitId),
+      });
+      expect(res.status).toBe(404);
+      expect(res.headers.get("location")).toBeNull();
+    }
+    expect(presign).not.toHaveBeenCalled();
+  });
+
+  it("REQ-OM-008: an unknown key answers 404, a malformed one 400", async () => {
+    const lab = await seedOrg({ orgId: "org-om-008", role: "admin" });
+    await seedMarks(lab.orgId, {
+      mark: "accreditation-marks/org-om-008/1/mark-1-a",
+    });
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+
+    const unknown = await organizationMediaRouter.request(
+      markPath("accreditation-marks/org-om-008/1/mark-9-missing"),
+      { headers: unitHeader(lab.unitId) },
+    );
+    expect(unknown.status).toBe(404);
+
+    const malformed = await organizationMediaRouter.request(
+      markPath("organization-logos/org-om-008/logo"),
+      { headers: unitHeader(lab.unitId) },
+    );
+    expect(malformed.status).toBe(400);
+    expect(presign).not.toHaveBeenCalled();
+  });
+
+  it("REQ-OM-009: no session and a portal session are refused before any key is read", async () => {
+    const lab = await seedOrg({ orgId: "org-om-009", role: "admin" });
+    const key = "accreditation-marks/org-om-009/1/mark-1-a";
+    await seedMarks(lab.orgId, { mark: key });
+
+    logout();
+    const anonymous = await organizationMediaRouter.request(markPath(key), {
+      headers: unitHeader(lab.unitId),
+    });
+    expect(anonymous.status).toBe(401);
+
+    loginAsPortal({ userId: lab.userId, organizationId: lab.orgId });
+    const portal = await organizationMediaRouter.request(markPath(key), {
+      headers: unitHeader(lab.unitId),
+    });
+    expect(portal.status).toBe(401);
+    expect(presign).not.toHaveBeenCalled();
   });
 
   it("REQ-OM-001: org-A admin upload + delete never reads or affects org-B's logo (organizationId is the sole discriminator)", async () => {
