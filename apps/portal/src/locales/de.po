@@ -571,6 +571,14 @@ msgstr "Montags."
 msgid "Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil."
 msgstr "Signiert mit einem ICP-Brasil-Zertifikat – der offiziellen Public-Key-Infrastruktur Brasiliens."
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Assinado digitalmente com um certificado de assinatura avançada e carimbo do tempo (PAdES B-T). Não é uma assinatura qualificada."
+msgstr "Elektronisch signiert mit einem Zertifikat für fortgeschrittene Signaturen und Zeitstempel (PAdES B-T). Keine qualifizierte Signatur."
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Assinado eletronicamente por {name} em {when}, ao aprovar o certificado. O laboratório guarda o registro: quem assinou, a declaração de intenção, o instante e a trilha de auditoria. O PDF não traz assinatura digital."
+msgstr "Elektronisch signiert von {name} am {when} bei der Freigabe des Kalibrierscheins. Das Labor bewahrt den Nachweis auf: wer signiert hat, die Willenserklärung, den Zeitpunkt und den Prüfpfad. Das PDF trägt keine elektronische Signatur."
+
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Assinado em"
 msgstr "Signiert am"
@@ -584,13 +592,17 @@ msgstr "Signatur"
 msgid "Assinatura digital"
 msgstr "Elektronische Signatur"
 
-#: apps/portal/src/features/verification/verification-page.tsx
+#: apps/portal/src/features/verification/signing-method.ts
 msgid "Assinatura digital com certificado A1 (PAdES/PKCS#7)."
 msgstr "Elektronische Signatur mit A1-Zertifikat (PAdES/PKCS#7)."
 
 #: apps/portal/src/features/verification/hero-state.ts
 msgid "Assinatura digital íntegra e confiável."
 msgstr "Elektronische Signatur unversehrt und vertrauenswürdig."
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Assinatura eletrônica"
+msgstr "Elektronische Signatur"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Assinatura íntegra"
@@ -800,10 +812,18 @@ msgid "Buscar…"
 msgstr "Suchen…"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Cadeia"
+msgstr "Kette"
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Cadeia de certificação"
+msgstr "Zertifikatskette"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Cadeia de retificações deste certificado, da emissão original à versão vigente."
 msgstr "Berichtigungsfolge dieses Kalibrierscheins, von der ursprünglichen Ausstellung bis zur gültigen Fassung."
 
-#: apps/portal/src/features/verification/verification-page.tsx
+#: apps/portal/src/features/verification/signing-method.ts
 msgid "Cadeia ICP-Brasil"
 msgstr "ICP-Brasil-Kette"
 
@@ -1335,6 +1355,10 @@ msgstr "Prüflink kopieren"
 #: apps/portal/src/features/certificates/certificate-actions.tsx
 msgid "Copiar link de verificação do certificado {jobId}"
 msgstr "Prüflink des Kalibrierscheins {jobId} kopieren"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Dados de validação"
+msgstr "Validierungsdaten"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 msgid "Dados insuficientes"
@@ -1898,7 +1922,7 @@ msgstr "Dieser Kalibrierschein wurde durch eine neuere Fassung ersetzt."
 msgid "Este certificado não existe ou não está disponível para o seu acesso."
 msgstr "Dieser Kalibrierschein existiert nicht oder ist für Ihren Zugang nicht verfügbar."
 
-#: apps/portal/src/features/verification/verification-page.tsx
+#: apps/portal/src/features/verification/signing-method.ts
 msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
 msgstr "Dieser Kalibrierschein hat keine elektronische Signatur. Die kryptografische Prüfung ist für Kalibrierscheine verfügbar, die in der Cloud ausgestellt wurden."
 
@@ -2449,6 +2473,18 @@ msgstr "Ich habe die Positionen gelesen und beauftrage die Leistung zum Betrag v
 msgid "Liberação pendente"
 msgstr "Bereitstellung ausstehend"
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Liberado por {name} ({role}), sem assinatura digital. O certificado nomeia, por escrito, a pessoa que o liberou e a sua função, como o organismo de acreditação aceita."
+msgstr "Freigegeben von {name} ({role}), ohne elektronische Signatur. Der Kalibrierschein nennt in Klarschrift die freigebende Person und ihre Funktion, wie es die Akkreditierungsstelle zulässt."
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Liberado por {name}, sem assinatura digital. O certificado nomeia, por escrito, a pessoa que o liberou, como o organismo de acreditação aceita."
+msgstr "Freigegeben von {name}, ohne elektronische Signatur. Der Kalibrierschein nennt in Klarschrift die freigebende Person, wie es die Akkreditierungsstelle zulässt."
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Liberado por pessoa nomeada"
+msgstr "Freigegeben von einer namentlich genannten Person"
+
 #: apps/portal/src/features/reliability/drift-chart.tsx
 msgid "Limite de tolerância"
 msgstr "Toleranzgrenze"
@@ -2512,6 +2548,14 @@ msgstr "Link per E-Mail, ohne Passwort"
 #: apps/portal/src/features/fleet/fleet-page.tsx
 msgid "Lista"
 msgstr "Liste"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Lista da UE"
+msgstr "EU-Liste"
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Lista de confiança da UE"
+msgstr "EU-Vertrauensliste"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Local"
@@ -3122,6 +3166,10 @@ msgid "O arquivo não traz a assinatura registrada. O registro do laboratório e
 msgstr "Die Datei enthält nicht die registrierte Signatur. Der Eintrag des Labors existiert."
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O certificado de assinatura encadeia a uma autoridade certificadora reconhecida."
+msgstr "Das Signaturzertifikat führt zu einer anerkannten Zertifizierungsstelle."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "O certificado de assinatura estava válido na data em que o documento foi assinado."
 msgstr "Das Signaturzertifikat war zum Zeitpunkt der Signatur des Dokuments gültig."
 
@@ -3144,6 +3192,10 @@ msgstr "Der Inhalt des Kalibrierscheins wurde nach der Signatur nicht verändert
 #: apps/portal/src/features/settings/profile-page.tsx
 msgid "O e-mail de acesso é definido pelo laboratório que gerencia o seu convite."
 msgstr "Die Anmelde-E-Mail-Adresse legt das Labor fest, das Ihre Einladung verwaltet."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O emissor do selo consta na lista de confiança da UE como prestador qualificado."
+msgstr "Der Aussteller des Siegels steht als qualifizierter Anbieter auf der EU-Vertrauensliste."
 
 #: apps/portal/src/components/route-boundaries.tsx
 msgid "O endereço pode ter mudado ou o conteúdo não está mais disponível."
@@ -4207,6 +4259,14 @@ msgstr "Intervall speichern"
 msgctxt "weekday abbreviation"
 msgid "Seg"
 msgstr "Mo"
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT)."
+msgstr "Gesiegelt mit einem qualifizierten elektronischen Siegel der EU, mit Zeitstempel und eingebetteten Validierungsdaten, damit es jahrelang geprüft werden kann (PAdES B-LT)."
+
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo."
+msgstr "Gesiegelt mit einem qualifizierten elektronischen Siegel der EU, mit Zeitstempel."
 
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "selecionado"

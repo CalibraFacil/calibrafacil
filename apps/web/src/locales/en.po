@@ -2624,6 +2624,10 @@ msgstr "The signature of the uploaded XML could not be verified. The invoice is 
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "Signing asks for confirmation and is recorded with your name and the date. Whoever reviews does not approve."
 
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "A autoridade configurada no servidor"
+msgstr "The authority configured on the server"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa."
 msgstr "The evaluation did not require a quote: the SO went straight to the next stage."
@@ -4105,7 +4109,11 @@ msgstr "Add channel"
 msgid "Adicionar certificado"
 msgstr "Add certificate"
 
-#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar certificado de assinatura"
+msgstr "Add signing certificate"
+
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicionar certificado ICP-Brasil"
 msgstr "Add ICP-Brasil certificate"
 
@@ -4186,6 +4194,10 @@ msgstr "Add registration"
 msgid "Adicionar seção"
 msgstr "Add section"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar selo eletrônico qualificado"
+msgstr "Add qualified electronic seal"
+
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Add service"
@@ -4218,7 +4230,15 @@ msgstr "Add the instruments the technician will calibrate on site."
 msgid "Adicione pelo menos um valor de massa"
 msgstr "Add at least one mass value"
 
-#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado de assinatura de uma autoridade certificadora reconhecida para assinar os certificados de calibração desta unidade."
+msgstr "Add a signing certificate from a recognized certificate authority to sign this branch's calibration certificates."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE."
+msgstr "Add the organization's qualified electronic seal certificate, issued by a provider on the EU trusted list."
+
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
 msgstr "Add an ICP-Brasil A1 certificate to digitally sign this unit's calibration certificates."
 
@@ -4702,6 +4722,10 @@ msgstr "Unsaved changes: technician."
 msgid "Alterações recusadas pela nuvem"
 msgstr "Changes refused by the cloud"
 
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Alterar"
+msgstr "Change"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Alterar o tipo ou a janela base recalcula os limites de controle e pode mudar o status da carta."
 msgstr "Changing the type or the baseline window recalculates the control limits and may change the chart status."
@@ -4928,9 +4952,17 @@ msgstr "Void document"
 msgid "Ao aceitar, o laboratório aparece na sua conta com a função abaixo."
 msgstr "Once you accept, the laboratory appears in your account with the role below."
 
+#: apps/web/src/features/settings/certificates-page.tsx
+msgid "Ao aprovar, a pessoa assina eletronicamente: o sistema registra quem assinou, a declaração de intenção mostrada na aprovação, o instante e a trilha de auditoria. A página de verificação pública mostra esse registro."
+msgstr "On approval, the person signs electronically: the system records who signed, the statement of intent shown at approval, the time and the audit trail. The public verification page shows this record."
+
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Ao aprovar, o certificado desta calibração é emitido e assinado conforme a política de assinatura do laboratório. Depois disso não pode ser editado; correções só por retificação."
 msgstr "On approval, this calibration's certificate is issued and signed according to the laboratory's signing policy. After that it cannot be edited; corrections only by amendment."
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Ao aprovar, você assina este certificado eletronicamente, em seu nome. O registro guarda quem assinou, esta declaração e o instante, e aparece na verificação pública."
+msgstr "By approving, you sign this certificate electronically, in your name. The record keeps who signed, this statement and the time, and it appears on public verification."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Ao confirmar"
@@ -5739,6 +5771,10 @@ msgstr "Sign assessment"
 msgid "Assinar avaliação de impacto?"
 msgstr "Sign the impact assessment?"
 
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Assinar eletronicamente ao aprovar"
+msgstr "Sign electronically on approval"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura"
@@ -5757,6 +5793,27 @@ msgstr "Digital signature is now required in this unit"
 msgid "Assinatura digital agora é opcional nesta unidade"
 msgstr "Digital signature is now optional in this unit"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Assinatura digital avançada"
+msgstr "Advanced digital signature"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Assinatura digital PAdES com certificado A1 ICP-Brasil, com carimbo do tempo quando o servidor tem uma autoridade de carimbo configurada."
+msgstr "PAdES digital signature with an ICP-Brasil A1 certificate, with a timestamp when the server has a timestamp authority configured."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Assinatura dos certificados"
+msgstr "Certificate signing"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Assinatura eletrônica"
+msgstr "Electronic signature"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Assinatura eletrônica (ESIGN)"
+msgstr "Electronic signature (ESIGN)"
+
+#: apps/web/src/features/settings/signing-profile.ts
 #: apps/web/src/shared/country/module-labels.ts
 msgid "Assinatura ICP-Brasil"
 msgstr "ICP-Brasil signing"
@@ -5776,6 +5833,10 @@ msgstr "Signature required"
 #: apps/web/src/features/settings/registry.ts
 msgid "assinatura opcional"
 msgstr "optional signature"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Assinatura PAdES com um certificado de uma autoridade certificadora reconhecida, com carimbo do tempo (PAdES B-T). Não é uma assinatura qualificada."
+msgstr "PAdES signature with a certificate from a recognized certificate authority, with a timestamp (PAdES B-T). It is not a qualified signature."
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Assinatura removida"
@@ -6262,6 +6323,14 @@ msgstr "Reverse charge (another EU country)"
 msgid "Automático"
 msgstr "Automatic"
 
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Autoridade de carimbo do tempo"
+msgstr "Timestamp authority"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Autoridade de carimbo do tempo atualizada"
+msgstr "Timestamp authority updated"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
 msgstr "authorization"
@@ -6270,6 +6339,10 @@ msgstr "authorization"
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorização de reparo"
 msgstr "Repair authorization"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Autorização de serviços de pagamento"
+msgstr "Payment services authorization"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Autorização removida"
@@ -7056,8 +7129,21 @@ msgid "Cada unidade envia as cobranças para um único ERP. Uma unidade sem inte
 msgstr "Each unit sends its billing to a single ERP. A unit without an integration sends nothing."
 
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
 msgstr "Each unit keeps its own wallet of A1 certificates (.p12/.pfx) and chooses the default that signs the calibration certificates."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Cada unidade mantém os seus certificados de assinatura (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração."
+msgstr "Each branch keeps its own signing certificates (.p12/.pfx) and chooses the default that signs calibration certificates."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
+msgstr "Each branch keeps its own qualified seal certificates (.p12/.pfx) and chooses the default that seals calibration certificates."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Cada unidade precisa de um certificado válido para este perfil antes de emitir."
+msgstr "Each branch needs a valid certificate for this profile before it issues."
 
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Cadastrar instrumento “{query}”"
@@ -7743,6 +7829,7 @@ msgstr "Remote cancellation, deletion and deactivation."
 #: apps/web/src/features/settings/organization/members-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
+#: apps/web/src/features/settings/signing-profile-section.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/edit-page.tsx
@@ -8550,7 +8637,7 @@ msgstr "certificates"
 msgid "Certificados"
 msgstr "Certificates"
 
-#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Certificados A1 desta unidade. O padrão assina os certificados de calibração."
 msgstr "A1 certificates for this unit. The default one signs the calibration certificates."
 
@@ -8566,6 +8653,10 @@ msgstr "Certificates affected by the recall"
 msgid "Certificados de assinatura"
 msgstr "Signing certificates"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Certificados de assinatura desta unidade. O padrão assina os certificados de calibração."
+msgstr "Signing certificates of this branch. The default signs the calibration certificates."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "Certificados de assinatura e política de assinatura"
 msgstr "Signing certificates and signing policy"
@@ -8573,6 +8664,10 @@ msgstr "Signing certificates and signing policy"
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificados de isenção"
 msgstr "Exemption certificates"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Certificados de selo desta unidade. O padrão sela os certificados de calibração."
+msgstr "Seal certificates of this branch. The default seals the calibration certificates."
 
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
@@ -8602,6 +8697,7 @@ msgstr "ICP certificates"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Certificados ICP-Brasil"
 msgstr "ICP-Brasil certificates"
 
@@ -9438,6 +9534,14 @@ msgstr "How was receipt confirmed?"
 #: apps/web/src/features/services/new-page.tsx
 msgid "Como o serviço aparece no catálogo, nos orçamentos e nas ordens de serviço."
 msgstr "How the service appears in the catalog, in quotes and in service orders."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Como os certificados de calibração deste laboratório são assinados. Vale para todas as unidades; certificados já emitidos não mudam."
+msgstr "How this laboratory's calibration certificates are signed. It applies to every branch; certificates already issued do not change."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Como os certificados de calibração deste laboratório são liberados e assinados."
+msgstr "How this laboratory's calibration certificates are released and signed."
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Como os clientes falam com o laboratório"
@@ -13577,6 +13681,7 @@ msgid "em tendência"
 msgstr "trending"
 
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
+#: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Em uso"
 msgstr "In use"
 
@@ -13966,6 +14071,10 @@ msgstr "Address line 1"
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Endereço (linha 2)"
 msgstr "Address line 2"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Endereço (URL)"
+msgstr "Address (URL)"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Endereço base do middleware HTTP, com https."
@@ -14541,6 +14650,10 @@ msgstr "We will send the portal invitation to this address."
 msgid "Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada."
 msgstr "Upload the .p12 or .pfx file with its password. The key is stored encrypted."
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Envie o certificado de selo da organização (arquivo .p12 ou .pfx). Ele precisa ser qualificado, de selo e trazer o identificador da organização."
+msgstr "Upload the organization's seal certificate (.p12 or .pfx file). It must be qualified, a seal, and carry the organization identifier."
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Envie o logotipo da organização para personalizar o portal."
 msgstr "Upload the organization logo to customize the portal."
@@ -14557,7 +14670,11 @@ msgstr "Send service order, quote and portal emails from the laboratory's domain
 msgid "Envie um certificado A1"
 msgstr "Upload an A1 certificate"
 
-#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Envie um certificado de assinatura (arquivo .p12 ou .pfx) de uma autoridade certificadora reconhecida."
+msgstr "Upload a signing certificate (.p12 or .pfx file) from a recognized certificate authority."
+
+#: apps/web/src/features/settings/signing-profile.ts
 msgid "Envie um certificado digital A1 (arquivo .p12 ou .pfx) para assinar seus certificados de calibração."
 msgstr "Upload an A1 digital certificate (.p12 or .pfx file) to sign your calibration certificates."
 
@@ -19020,6 +19137,10 @@ msgstr "Enter a valid email."
 msgid "Informe um email válido, como voce@laboratorio.com.br."
 msgstr "Enter a valid email, such as you@laboratory.com."
 
+#: apps/web/src/features/settings/signing-profile-form.ts
+msgid "Informe um endereço completo, como https://…"
+msgstr "Enter a full address, such as https://…"
+
 #: apps/web/src/features/passkeys/forms.ts
 msgid "Informe um nome para a passkey"
 msgstr "Enter a name for the passkey"
@@ -19885,6 +20006,10 @@ msgstr "release to customer"
 msgid "Liberação ao cliente"
 msgstr "Release to customer"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Liberação nominal, sem assinatura digital"
+msgstr "Named release, no digital signature"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Liberado para uso nas medições."
 msgstr "Released for use in measurements."
@@ -19896,6 +20021,10 @@ msgstr "Releasing..."
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Liberar certificado com exceção"
 msgstr "Release certificate by exception"
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "Liberar certificados pelo nome de quem aprova"
+msgstr "Release certificates under the approver's name"
 
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Liberar com exceção"
@@ -20122,6 +20251,10 @@ msgstr "Settlement, interest, discount and amount paid."
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Lista"
 msgstr "List"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Lista de confiança da UE"
+msgstr "EU trusted list"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm."
@@ -21589,6 +21722,7 @@ msgid "Não conferida"
 msgstr "Not checked"
 
 #: apps/web/src/features/settings/signature-page.tsx
+#: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Não configurada"
 msgstr "Not configured"
 
@@ -24370,6 +24504,7 @@ msgstr "Tax identification number"
 msgid "Número de IVA"
 msgstr "VAT number"
 
+#: apps/web/src/features/settings/signing-profile.ts
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de IVA intracomunitário"
 msgstr "EU VAT number"
@@ -24410,6 +24545,10 @@ msgstr "Manufacturer's serial number…"
 msgid "Número de série é obrigatório"
 msgstr "Serial number is required"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Número de VAT (Reino Unido)"
+msgstr "VAT number (United Kingdom)"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de VAT do Reino Unido"
 msgstr "UK VAT number"
@@ -24449,6 +24588,10 @@ msgstr "National register number"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número estatístico"
 msgstr "Statistical number"
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Número fiscal"
+msgstr "Tax number"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número fiscal da empresa"
@@ -24603,6 +24746,22 @@ msgstr "The certificate is released when the first installment is paid."
 msgid "O certificado está sendo gerado."
 msgstr "The certificate is being generated."
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O certificado não é qualificado: falta a declaração de conformidade com o regulamento europeu de identificação eletrônica."
+msgstr "The certificate is not qualified: it lacks the statement of compliance with the European electronic identification regulation."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O certificado não é um selo eletrônico da organização. Um certificado de assinatura de uma pessoa não serve para este perfil."
+msgstr "The certificate is not an organization's electronic seal. A person's signing certificate does not work for this profile."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O certificado não encadeia a uma autoridade certificadora reconhecida por este perfil de assinatura."
+msgstr "The certificate does not chain to a certificate authority this signing profile recognizes."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O certificado não traz o identificador da organização (por exemplo, o número de IVA)."
+msgstr "The certificate does not carry the organization identifier (for example, the VAT number)."
+
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "O certificado original foi emitido em {originalLanguageName}. A retificação mantém esse idioma, a menos que você escolha outro."
 msgstr "The original certificate was issued in {originalLanguageName}. The amendment keeps that language unless you choose another."
@@ -24614,6 +24773,10 @@ msgstr "The default certificate cannot sign"
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "O certificado sai com a acreditação, e os pontos fora do escopo vêm marcados com * e identificados."
 msgstr "The certificate is issued with the accreditation, and the points outside the scope are marked with * and identified."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O certificado sai sem assinatura digital e nomeia, por escrito, a pessoa que o liberou e a sua função, como o organismo de acreditação aceita."
+msgstr "The certificate goes out without a digital signature and names, in writing, the person who released it and their function, as the accreditation body accepts."
 
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "O certificado sai sem o símbolo de acreditação e sem menção à acreditação para os resultados."
@@ -24795,6 +24958,14 @@ msgstr "the portal domain"
 msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
 msgstr "The laboratory's e-CNPJ, from the branch's ICP certificate wallet, which signs the declaration and opens the connection to the national system. An e-CPF is not accepted."
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE."
+msgstr "The certificate's issuer is not listed as a qualified seal provider on the EU trusted list."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O emissor do selo é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
+msgstr "The seal's issuer is checked against the European list of trusted lists no. {listNumber}, copied on {listDate}."
+
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O endereço do cliente não tem estado ou província; o imposto usa a região do laboratório."
 msgstr "The customer's address has no state or province; the tax uses the laboratory's region."
@@ -24802,6 +24973,10 @@ msgstr "The customer's address has no state or province; the tax uses the labora
 #: apps/web/src/features/settings/registry.ts
 msgid "O endereço e a marca do portal do cliente"
 msgstr "The address and branding of the customer portal"
+
+#: apps/web/src/features/settings/signing-profile-form.ts
+msgid "O endereço é longo demais."
+msgstr "The address is too long."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal."
@@ -24811,9 +24986,21 @@ msgstr "The address where your customers access the portal, with the laboratory'
 msgid "O endereço em uso e o estado da verificação."
 msgstr "The address in use and the verification status."
 
+#: apps/web/src/features/settings/signing-profile-form.ts
+msgid "O endereço não pode trazer usuário ou senha."
+msgstr "The address cannot contain a user name or password."
+
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "O endereço pode ter mudado ou o conteúdo não existe mais."
 msgstr "The address may have changed or the content no longer exists."
+
+#: apps/web/src/features/settings/signing-profile-form.ts
+msgid "O endereço precisa começar com https:// ou http://"
+msgstr "The address must start with https:// or http://"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "O endereço RFC 3161 que carimba cada assinatura. Em branco, o laboratório usa a autoridade configurada no servidor, se houver."
+msgstr "The RFC 3161 address that timestamps each signature. Left blank, the laboratory uses the authority configured on the server, if any."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
@@ -24983,6 +25170,10 @@ msgstr "The laboratory has no sales tax registration in the customer's state; no
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este cliente do Quebec."
 msgstr "The laboratory has no QST registration; only GST was applied for this Quebec customer."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
+msgstr "The laboratory seals each certificate with a qualified seal certificate from a provider on the EU trusted list. The signature carries a timestamp and the validation data, so it can be verified for years without relying on the issuer (PAdES B-LT)."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -25243,6 +25434,14 @@ msgstr "The approximate percentage of taxes that the note tells the consumer. Le
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "O perfil <0>{deletingKey}</0> (classe {deletingClass}) deixa de aparecer no catálogo e nas montagens de composição. Dá para refazer recriando o perfil."
 msgstr "The profile <0>{deletingKey}</0> (class {deletingClass}) no longer appears in the catalog or in composition assemblies. You can redo it by recreating the profile."
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "O perfil de assinatura do laboratório dispensa certificado digital: cada certificado nomeia quem o liberou e a sua função."
+msgstr "The laboratory's signing profile needs no digital certificate: each certificate names who released it and their function."
+
+#: apps/web/src/features/onboarding/steps.ts
+msgid "O perfil de assinatura do laboratório dispensa certificado digital: quem aprova assina eletronicamente, e o registro fica na trilha de auditoria."
+msgstr "The laboratory's signing profile needs no digital certificate: the approver signs electronically, and the record stays in the audit trail."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "o perfil de numeração"
@@ -26321,9 +26520,17 @@ msgstr "SO canceled"
 msgid "Os certificados aparecem aqui quando uma calibração deste cliente é aprovada."
 msgstr "Certificates appear here when a calibration of this customer is approved."
 
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Os certificados aprovados a partir de agora seguem este perfil. Os certificados já emitidos não mudam."
+msgstr "Certificates approved from now on follow this profile. Certificates already issued do not change."
+
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "os certificados de {target}"
 msgstr "the certificates of {target}"
+
+#: apps/web/src/features/settings/certificates-page.tsx
+msgid "Os certificados de calibração saem sem assinatura digital. Cada um nomeia, por escrito, quem o liberou e a sua função: a pessoa que aprova, com o cargo do seu registro de signatário autorizado."
+msgstr "Calibration certificates go out without a digital signature. Each one names, in writing, who released it and their function: the person who approves, with the title from their authorized signatory record."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "os certificados desta unidade"
@@ -26796,6 +27003,10 @@ msgstr "Laboratory default"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Padrão do modelo: <0>{templateAssetType}</0>. Ajuste se este método se aplica a outro tipo."
 msgstr "Template default: <0>{templateAssetType}</0>. Change it if this method applies to another type."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Padrão do país"
+msgstr "Country default"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Padrão do país ({defaultPaper})"
@@ -27532,6 +27743,15 @@ msgstr "Profile updated"
 msgid "Perfil criado"
 msgstr "Profile created"
 
+#: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Perfil de assinatura"
+msgstr "Signing profile"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Perfil de assinatura atualizado"
+msgstr "Signing profile updated"
+
 #: apps/web/src/features/jobs/execution/standard-options.ts
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Perfil de composição"
@@ -27556,6 +27776,10 @@ msgstr "Profile removed"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Perfis da classe {profileClass}"
 msgstr "Profiles of class {profileClass}"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Perfis de assinatura disponíveis"
+msgstr "Available signing profiles"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -28436,6 +28660,10 @@ msgstr "Pressure: {reading} hPa (limit: {low}–{high} hPa)"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Prestador"
 msgstr "Provider"
+
+#: apps/web/src/features/settings/certificates-page.tsx
+msgid "Prestador qualificado"
+msgstr "Qualified provider"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Prestador registrado na Measurement Canada para examinar dispositivos de pesagem."
@@ -29322,6 +29550,10 @@ msgstr "Who accesses the laboratory and with which role"
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "Quem acessa o laboratório, com qual papel, e convites pendentes."
 msgstr "Who accesses the laboratory, with which role, and pending invitations."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Quem aprova assina eletronicamente ao aprovar: o registro guarda quem assinou, a declaração de intenção, o instante e a trilha de auditoria. O PDF não leva assinatura digital."
+msgstr "The approver signs electronically on approval: the record keeps who signed, the statement of intent, the time and the audit trail. The PDF carries no digital signature."
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Quem aprovou"
@@ -30214,6 +30446,7 @@ msgstr "Previous record in the queue"
 msgid "Registro atualizado"
 msgstr "Record updated"
 
+#: apps/web/src/features/settings/signing-profile.ts
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Registro comercial"
 msgstr "Commercial register"
@@ -31726,6 +31959,7 @@ msgstr "Saving…"
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/legal-metrology-page.tsx
+#: apps/web/src/features/settings/signing-profile-section.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Salvar"
 msgstr "Save"
@@ -32282,6 +32516,10 @@ msgstr "Mark"
 msgid "Selo combinado de reconhecimento mútuo"
 msgstr "Combined mutual recognition mark"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Selo eletrônico qualificado (UE)"
+msgstr "Qualified electronic seal (EU)"
+
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"
 msgstr "Mark: {body}"
@@ -32350,6 +32588,10 @@ msgstr "No alerts"
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Sem atribuições ativas neste escopo."
 msgstr "No active assignments in this scope."
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Sem autoridade de carimbo do tempo, a emissão falha neste perfil."
+msgstr "Without a timestamp authority, issuance fails under this profile."
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem cálculos neste método"
@@ -35818,6 +36060,10 @@ msgstr "Using local cache"
 msgid "Usar"
 msgstr "Use"
 
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Usar “{confirmingName}”?"
+msgstr "Use “{confirmingName}”?"
+
 #. placeholder {0}: suggestion.label
 #. placeholder {1}: suggestion.text
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
@@ -35835,6 +36081,10 @@ msgstr "Use {suggestedZone}"
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"
 msgstr "Use this rule"
+
+#: apps/web/src/features/settings/signing-profile-section.tsx
+msgid "Usar este perfil"
+msgstr "Use this profile"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "Usar outro email"

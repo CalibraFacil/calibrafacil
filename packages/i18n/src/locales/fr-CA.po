@@ -1756,6 +1756,10 @@ msgid "Falha ao atualizar conformidade"
 msgstr "Impossible de mettre à jour la conformité"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar o perfil de assinatura"
+msgstr "Échec de la mise à jour du profil de signature"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao atualizar o perfil do laboratório"
 msgstr "Impossible de mettre à jour le profil du laboratoire"
 
@@ -2114,6 +2118,10 @@ msgstr "Impossible de charger le modèle du catalogue"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Impossible de charger le tableau de bord"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil de assinatura"
+msgstr "Échec du chargement du profil de signature"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o perfil do laboratório"
