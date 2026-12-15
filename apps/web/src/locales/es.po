@@ -3240,6 +3240,14 @@ msgstr "la sucursal"
 msgid "A unidade deixa de fazer parte do grupo e some da visão consolidada do gestor no portal. O cliente e seus instrumentos não são excluídos, e dá para vincular de novo depois."
 msgstr "La sucursal deja de formar parte del grupo y desaparece de la vista consolidada del gestor en el portal. El cliente y sus instrumentos no se eliminan, y puede vincularla de nuevo después."
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "A unidade fica fora do território do IVA espanhol (IGIC/IPSI); o imposto local não é calculado aqui."
+msgstr "La sucursal está fuera del territorio del IVA español (IGIC/IPSI); el impuesto local no se calcula aquí."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "A unidade fica fora do território do IVA francês; nenhum IVA foi aplicado."
+msgstr "La sucursal está fuera del territorio del IVA francés; no se aplicó IVA."
+
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
 msgstr "La sucursal ya tuvo un certificado: sin un predeterminado válido, la emisión se bloquea"
@@ -3470,6 +3478,10 @@ msgstr "Abrir {title} en PDF"
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Abrir a integração financeira"
 msgstr "Abrir la integración financiera"
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Abrir arquivo"
+msgstr "Abrir archivo"
 
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
@@ -3778,6 +3790,10 @@ msgstr "accesos"
 msgid "acima"
 msgstr "arriba"
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Acima de 10.000 EUR, o número de IVA do cliente precisa constar no documento."
+msgstr "Por encima de 10.000 EUR, el número de IVA del cliente debe figurar en el documento."
+
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
@@ -3999,6 +4015,7 @@ msgstr "Agregar campo"
 msgid "Adicionar canal"
 msgstr "Agregar canal"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Adicionar certificado"
 msgstr "Agregar certificado"
@@ -4075,6 +4092,10 @@ msgstr "Agregar punto"
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Adicionar ponto em {channelLabel}"
 msgstr "Agregar punto en {channelLabel}"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Adicionar registro"
+msgstr "Agregar registro"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Adicionar seção"
@@ -4377,6 +4398,10 @@ msgstr "aún no enviado"
 msgid "Ainda não há atividade recente de governança no seu escopo."
 msgstr "Aún no hay actividad reciente de gobernanza en su alcance."
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Ainda não há regras de imposto para o país do laboratório; nenhum imposto foi aplicado."
+msgstr "Aún no hay reglas de impuestos para el país del laboratorio; no se aplicó ningún impuesto."
+
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "ainda não recebido"
 msgstr "aún no recibido"
@@ -4471,9 +4496,33 @@ msgstr "Algunas funciones solo existen en un país. Las que no aplican en el pa�
 msgid "Alguns registros não responderam"
 msgstr "Algunos registros no respondieron"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "alíquota"
+msgstr "tasa"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Alíquota (%)"
+msgstr "Tasa (%)"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Alíquota {rate}%"
+msgstr "Tasa {rate}%"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Alíquota do ISS (%)"
 msgstr "Alícuota del ISS (%)"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Alíquota zero"
+msgstr "Tasa cero"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Alíquota zero de exportação"
+msgstr "Exportación con tasa cero"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Alíquota zero para cliente fora do Canadá: confirme que o instrumento entrou só para o serviço e sai em seguida."
+msgstr "Tasa cero para cliente fuera de Canadá: confirme que el instrumento entró solo para el servicio y sale enseguida."
 
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "Alteração colocada de volta na fila de envio."
@@ -5323,6 +5372,10 @@ msgstr "Archivar sucursal"
 msgid "Arquivo"
 msgstr "Archivo"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Arquivo (PDF, PNG ou JPG)"
+msgstr "Archivo (PDF, PNG o JPG)"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Arquivo da assinatura"
 msgstr "Archivo de la firma"
@@ -6069,6 +6122,23 @@ msgstr "Autenticación"
 msgid "Autenticação do token"
 msgstr "Autenticación del token"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "autoliquidação"
+msgstr "inversión del sujeto pasivo"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Autoliquidação pelo cliente"
+msgstr "Inversión del sujeto pasivo"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Autoliquidação pelo cliente (outro país da UE)"
+msgstr "Inversión del sujeto pasivo (otro país de la UE)"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Automático pelo país e pelo número de IVA"
+msgstr "Automático según el país y el número de IVA"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorização de reparo"
@@ -6289,6 +6359,7 @@ msgstr "Descargar DANFSe"
 msgid "Baixar etiqueta QR"
 msgstr "Descargar etiqueta QR"
 
+#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Baixar PDF"
 msgstr "Descargar PDF"
@@ -7072,6 +7143,10 @@ msgstr "Calibración devuelta al técnico"
 msgid "Calibração e situação"
 msgstr "Calibración y situación"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Calibração é tributável aqui?"
+msgstr "¿La calibración está gravada aquí?"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Calibração em andamento"
 msgstr "Calibración en curso"
@@ -7093,6 +7168,10 @@ msgstr "calibración más antigua actualizada {oldestAge}"
 msgid "Calibração não encontrada."
 msgstr "Calibración no encontrada."
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Calibração não tributável"
+msgstr "Calibración no gravada"
+
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração rejeitada"
 msgstr "Calibración rechazada"
@@ -7104,6 +7183,14 @@ msgstr "Calibración sin complicaciones."
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração submetida para revisão"
 msgstr "Calibración enviada a revisión"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Calibração tributável"
+msgstr "Calibración gravada"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Calibração tributável em {taxName}"
+msgstr "Calibración gravada en {taxName}"
 
 #: apps/web/src/features/assets/detail-model.ts
 msgid "Calibração válida"
@@ -7259,6 +7346,10 @@ msgstr "Calibrado el {lastCalibration}"
 #: apps/web/src/features/standards/record-model.ts
 msgid "Calibrado por"
 msgstr "Calibrado por"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Câmbio para {taxCurrency}"
+msgstr "Tipo de cambio a {taxCurrency}"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Caminho de clientes"
@@ -7905,6 +7996,10 @@ msgstr "Catálogo vacío"
 msgid "Categoria"
 msgstr "Categoría"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Categoria da operação"
+msgstr "Categoría de la operación"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Categoria de despesa"
 msgstr "Categoría de gasto"
@@ -8048,6 +8143,14 @@ msgstr "Certificado aprobado"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Certificado da NFS-e"
 msgstr "Certificado de la NFS-e"
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Certificado de isenção removido"
+msgstr "Certificado de exención eliminado"
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Certificado de isenção salvo"
+msgstr "Certificado de exención guardado"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Certificado definido como padrão"
@@ -8246,6 +8349,10 @@ msgstr "Certificados de firma"
 #: apps/web/src/features/settings/registry.ts
 msgid "Certificados de assinatura e política de assinatura"
 msgstr "Certificados de firma y política de firma"
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Certificados de isenção"
+msgstr "Certificados de exención"
 
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
@@ -8476,6 +8583,11 @@ msgstr "cliente"
 msgid "Cliente"
 msgstr "Cliente"
 
+#. placeholder {0}: identifierLabel(identifier.scheme)
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Cliente · {0}"
+msgstr "Cliente · {0}"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Cliente \"{customerName}\" criado e selecionado"
 msgstr "Cliente \"{customerName}\" creado y seleccionado"
@@ -8568,6 +8680,10 @@ msgstr "Cliente e instrumento que están ingresando. Cada OS corresponde a un in
 #: apps/web/src/features/assets/forms.ts
 msgid "Cliente é obrigatório"
 msgstr "El cliente es obligatorio"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Cliente empresa fora da UE ou do Reino Unido"
+msgstr "Cliente empresa fuera de la UE o del Reino Unido"
 
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Cliente leva ao laboratório"
@@ -8950,6 +9066,10 @@ msgstr "con {discountAmount} de descuento"
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Com {first}"
 msgstr "Con {first}"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "com {taxAmount} de impostos"
+msgstr "con {taxAmount} de impuestos"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Com a acreditação"
@@ -9709,6 +9829,10 @@ msgstr "Verifique marca, modelo y portaria antes de aceptar: lo aceptado se sugi
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
 msgid "Confira na placa"
 msgstr "Verifique en la placa"
+
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Confira os impostos antes de emitir"
+msgstr "Revise los impuestos antes de emitir"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Confirmação"
@@ -11042,6 +11166,10 @@ msgstr "Datos editados"
 msgid "dados fiscais"
 msgstr "datos fiscales"
 
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Dados fiscais na emissão"
+msgstr "Datos fiscales en la emisión"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "dados inválidos"
 msgstr "datos no válidos"
@@ -11287,6 +11415,10 @@ msgstr "Asigne un nombre que identifique al laboratorio, ingrese el CNPJ y, en U
 #: apps/web/src/features/finance/forms.ts
 msgid "Dê um título de pelo menos 3 caracteres."
 msgstr "Escriba un título de al menos 3 caracteres."
+
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+msgid "Decide o imposto padrão dos documentos de cobrança deste cliente."
+msgstr "Define el impuesto predeterminado de los documentos de cobro de este cliente."
 
 #: apps/web/src/features/requests/peek-model.ts
 #: apps/web/src/features/review/components/calibration-decision.tsx
@@ -11723,6 +11855,10 @@ msgstr "Descuento"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Desconto incondicionado"
 msgstr "Descuento incondicional"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Desconto por pagamento antecipado"
+msgstr "Descuento por pronto pago"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente."
@@ -13391,8 +13527,13 @@ msgid "Emitir v{version}"
 msgstr "Emitir v{version}"
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Empresa"
 msgstr "Empresa"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Empresa (padrão)"
+msgstr "Empresa (predeterminado)"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
@@ -14467,6 +14608,18 @@ msgstr "Elija el cliente y el instrumento para crear la OS."
 msgid "Escolha o escopo da exceção"
 msgstr "Elija el ámbito de la excepción"
 
+#: apps/web/src/features/settings/taxes/taxes-model.ts
+msgid "Escolha o estado ou a província."
+msgstr "Elija el estado o la provincia."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Escolha o imposto"
+msgstr "Elija el impuesto"
+
+#: apps/web/src/features/settings/taxes/taxes-model.ts
+msgid "Escolha o imposto."
+msgstr "Elija el impuesto."
+
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
 msgid "Escolha o motivo do cancelamento"
@@ -14491,6 +14644,10 @@ msgstr "Elija el país"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Escolha o país do cliente; os identificadores e o endereço seguem o formato dele."
 msgstr "Elija el país del cliente; los identificadores y la dirección siguen su formato."
+
+#: apps/web/src/features/settings/taxes/taxes-model.ts
+msgid "Escolha o país."
+msgstr "Elija el país."
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Escolha o período, desmarque os certificados que não devem receber aviso e aprove o envio. Quem aprova fica registrado na não conformidade."
@@ -14872,6 +15029,11 @@ msgstr "Esta versión de Calibra Fácil Desktop ya no puede sincronizar. Actuali
 msgid "Esta visita não tem calibrações vinculadas."
 msgstr "Esta visita no tiene calibraciones vinculadas."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "estado"
+msgstr "estado"
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "Estado"
@@ -14895,6 +15057,10 @@ msgstr "Estado en la nube"
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Estado operacional do padrão no laboratório."
 msgstr "Estado operativo del patrón en el laboratorio."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Estado ou província"
+msgstr "Estado o provincia"
 
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
 msgid "Estas alterações dependem de outra que foi recusada ou está em conflito, então não são enviadas por enquanto. Resolva a outra alteração e elas seguem sozinhas."
@@ -15584,6 +15750,10 @@ msgstr "Ej.: sin periodicidad Inmetro; ANEEL es un régimen distinto."
 msgid "Ex.: SENAI, fabricante, treinamento interno"
 msgstr "Ej.: SENAI, fabricante, capacitación interna"
 
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Ex.: taxa publicada pelo fisco no período"
+msgstr "Ej.: el tipo publicado por la autoridad fiscal para el período"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Ex.: telefone, e-mail, reunião"
 msgstr "Ej.: teléfono, correo electrónico, reunión"
@@ -15866,9 +16036,17 @@ msgstr "explique el registro retroactivo."
 msgid "Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres"
 msgstr "Explique por qué se cierra el registro, con al menos 15 caracteres"
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Exportação"
+msgstr "Exportación"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Exportação de vendas e itens comerciais."
 msgstr "Exportación de ventas e ítems comerciales."
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Exportação, alíquota zero"
+msgstr "Exportación, tasa cero"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Exportações ERP pendentes"
@@ -16215,6 +16393,10 @@ msgstr "No se pudo eliminar la organización"
 msgid "Falha ao exportar para o ERP"
 msgstr "Error al exportar al ERP"
 
+#: apps/web/src/features/finance/mutations.ts
+msgid "Falha ao gerar o PDF"
+msgstr "No se pudo generar el PDF"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Falha ao gerar token DNS"
 msgstr "No se pudo generar el token DNS"
@@ -16461,6 +16643,10 @@ msgstr "Falta definir la fecha y el técnico para confirmar."
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
 msgstr "Falta elegir cómo se pagan el IBS y la CBS, en el régimen tributario."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Falta o identificador fiscal do cliente que este país exige no documento."
+msgstr "Falta el identificador fiscal del cliente que este país exige en el documento."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Falta o motivo da etapa"
@@ -16893,6 +17079,10 @@ msgstr "Fuente de datos: caché local"
 msgid "Fonte de dados: nuvem"
 msgstr "Fuente de datos: nube"
 
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Fonte do câmbio"
+msgstr "Fuente del tipo de cambio"
+
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Fonte, cabo, maleta, adaptadores"
@@ -16949,6 +17139,10 @@ msgstr "Fuera de uso; no puede elegirse en una medición."
 #: apps/web/src/lib/status-help.ts
 msgid "Fora de uso. A classificação pode voltar a ativo."
 msgstr "Fuera de uso. La clasificación puede volver a activo."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Fora do campo do imposto"
+msgstr "Fuera del ámbito del impuesto"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "Fora do catálogo"
@@ -17879,6 +18073,54 @@ msgstr "Implementada el"
 msgid "Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar."
 msgstr "Implementada: verificar la eficacia de la acción y registrar la evidencia antes de cerrar."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "imposto"
+msgstr "impuesto"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Imposto"
+msgstr "Impuesto"
+
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Imposto do item"
+msgstr "Impuesto del ítem"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Imposto do item atualizado"
+msgstr "Impuesto del ítem actualizado"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Imposto do país"
+msgstr "Impuesto del país"
+
+#. placeholder {0}: document.taxCurrency
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Imposto em {0}"
+msgstr "Impuesto en {0}"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Imposto sobre vendas"
+msgstr "Impuesto sobre ventas"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Imposto sobre vendas (EUA)"
+msgstr "Impuesto sobre ventas (EE. UU.)"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Impostos"
+msgstr "Impuestos"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "Impostos nos documentos de cobrança"
+msgstr "Impuestos en los documentos de cobro"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Impostos padrão reaplicados"
+msgstr "Impuestos predeterminados aplicados de nuevo"
+
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 msgid "Impostos, identificadores e documentos desta unidade passam a seguir o país dela, não o do laboratório."
 msgstr "Los impuestos, identificadores y documentos de esta sucursal pasan a seguir su propio país, no el del laboratorio."
@@ -18170,6 +18412,14 @@ msgstr "Indicar códigos"
 msgid "Informativo"
 msgstr "Informativo"
 
+#: apps/web/src/features/settings/taxes/taxes-model.ts
+msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100."
+msgstr "Ingrese la tasa con hasta 4 decimales, entre 0 y 100."
+
+#: apps/web/src/features/settings/taxes/taxes-model.ts
+msgid "Informe a alíquota do estado: não há tabela de impostos sobre vendas."
+msgstr "Ingrese la tasa del estado: no hay tabla de impuestos sobre ventas."
+
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Informe a alíquota em percentual, ou deixe em branco"
 msgstr "Indique la alícuota en porcentaje, o déjela en blanco"
@@ -18230,6 +18480,10 @@ msgstr "Ingrese la nueva fecha de la visita"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Informe a senha do certificado"
 msgstr "Ingrese la contraseña del certificado"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Informe a taxa de câmbio: o total do imposto precisa constar em {currency} para emitir."
+msgstr "Ingrese el tipo de cambio: el total del impuesto debe figurar en {currency} para emitir."
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe a transportadora"
@@ -18308,6 +18562,10 @@ msgstr "Ingrese el nombre y la dirección (IP) de la impresora."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome ou razão social do cliente."
 msgstr "Ingrese el nombre o la razón social del cliente."
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Informe o número do certificado."
+msgstr "Ingrese el número del certificado."
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Informe o organismo e o número de acreditação para concluir a ativação."
@@ -18786,6 +19044,15 @@ msgstr "Ir al inicio"
 msgid "Ir para o painel"
 msgstr "Ir al panel"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "isenção"
+msgstr "exención"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Isento"
+msgstr "Exento"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "ISS"
 msgstr "ISS"
@@ -18862,6 +19129,14 @@ msgstr "Ítems obligatorios"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Itens/medições avaliados"
 msgstr "Ítems/mediciones evaluados"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "IVA (VAT)"
+msgstr "IVA (VAT)"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "IVA 0% de exportação: confirme as condições com o contador."
+msgstr "IVA 0% de exportación: confirme las condiciones con su contador."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Já guardei"
@@ -18967,6 +19242,16 @@ msgstr "laboratorio"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Laboratório"
 msgstr "Laboratorio"
+
+#. placeholder {0}: identifierLabel(identifier.scheme)
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Laboratório · {0}"
+msgstr "Laboratorio · {0}"
+
+#. placeholder {0}: registration.taxType
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "Laboratório · registro {0}"
+msgstr "Laboratorio · registro {0}"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Laboratório e unidade: {orgName}, {currentUnitLabel}"
@@ -19920,6 +20205,15 @@ msgstr "Miembros e invitaciones"
 msgid "Menção do registro de comércio"
 msgstr "Mención del registro de comercio"
 
+#: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Menções legais"
+msgstr "Menciones legales"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Menções legais salvas"
+msgstr "Menciones legales guardadas"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
 msgid "Menor"
@@ -20473,6 +20767,10 @@ msgstr "Motivo por el que la etapa no aplica"
 msgid "Motivo da exclusão"
 msgstr "Motivo de la eliminación"
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Motivo da isenção"
+msgstr "Motivo de la exención"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -20669,6 +20967,14 @@ msgstr "Cambiar política"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Mudar regra"
 msgstr "Cambiar regla"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "multa por atraso"
+msgstr "recargo por mora"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Multa por atraso e indenização de cobrança"
+msgstr "Recargo por mora e indemnización por cobranza"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "municipal"
@@ -21493,6 +21799,10 @@ msgstr "No generado: corrija los errores y compile de nuevo"
 msgid "Não guarde este número"
 msgstr "No guarde este número"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Não há cálculo automático do imposto sobre vendas por endereço: informe a alíquota de cada estado onde o laboratório está registrado. A integração com um serviço de cálculo de impostos fica para uma próxima etapa."
+msgstr "El impuesto sobre ventas no se calcula automáticamente por dirección: ingrese la tasa de cada estado donde el laboratorio está registrado. La integración con un servicio de cálculo de impuestos queda para una próxima etapa."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Não há chave por método: cada calibração é comparada com estas linhas na submissão e na aprovação, e quem aprova vê o resultado antes de aprovar."
 msgstr "No hay una opción por método: cada calibración se compara con estas líneas al enviarla y al aprobarla, y quien aprueba ve el resultado antes de aprobar."
@@ -21780,6 +22090,10 @@ msgstr "Ningún certificado coincide con la búsqueda."
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Nenhum certificado de {target} passa a esperar fatura ou pagamento."
 msgstr "Ningún certificado de {target} pasa a esperar factura o pago."
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Nenhum certificado de isenção"
+msgstr "Ningún certificado de exención"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Nenhum certificado é o padrão"
@@ -22128,6 +22442,10 @@ msgstr "Ningún registro de esta etapa coincide con la búsqueda y el filtro."
 #: apps/web/src/features/settings/finance-scope-target-select.tsx
 msgid "Nenhum registro encontrado."
 msgstr "No se encontró ningún registro."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Nenhum registro fiscal"
+msgstr "Ningún registro fiscal"
 
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Nenhum registro recente"
@@ -22829,6 +23147,14 @@ msgstr "En la app es la campana, en el pie de la barra lateral (en el encabezado
 msgid "No app e por email"
 msgstr "En la app y por correo"
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "No automático, um cliente empresa de outro país da UE com número de IVA recebe autoliquidação."
+msgstr "En automático, un cliente empresa de otro país de la UE con número de IVA recibe la inversión del sujeto pasivo."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "No Brasil, os impostos vão na NFS-e"
+msgstr "En Brasil, los impuestos van en la NFS-e"
+
 #: apps/web/src/features/services/detail-page.tsx
 msgid "No catálogo"
 msgstr "En el catálogo"
@@ -23080,6 +23406,10 @@ msgstr "Normal"
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Normas de referência"
 msgstr "Normas de referencia"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Nos ajustes, a calibração não é tributável no estado do cliente."
+msgstr "En la configuración, la calibración no está gravada en el estado del cliente."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Nota"
@@ -23615,6 +23945,10 @@ msgstr "Número de VAT del Reino Unido"
 msgid "Número digitado que irá na via do cliente"
 msgstr "Número ingresado que irá en la copia del cliente"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Número do certificado"
+msgstr "Número del certificado"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Número do certificado *"
 msgstr "Número del certificado *"
@@ -23630,6 +23964,10 @@ msgstr "El número del certificado es obligatorio"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número do estabelecimento"
 msgstr "Número del establecimiento"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Número do registro"
+msgstr "Número de registro"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número do registro nacional de pessoas"
@@ -23760,6 +24098,10 @@ msgstr "El catálogo que ofrece el registro de instrumentos, armado con las apro
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
 msgstr "El certificado de la calibración {jobCode} sigue siendo válido hasta que se emita la modificación (Acciones de la NC › Modificar certificado)."
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O certificado de isenção do cliente para este estado está vencido."
+msgstr "El certificado de exención del cliente para este estado está vencido."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O certificado de um padrão venceu depois da data da calibração: é preciso justificar o registro retroativo."
 msgstr "El certificado de un patrón venció después de la fecha de la calibración: es necesario justificar el registro retroactivo."
@@ -23827,6 +24169,10 @@ msgstr "El cliente accede al certificado en el portal en cuanto se emite la fact
 #: apps/web/src/lib/status-help.ts
 msgid "O cliente aprovou o orçamento. A oficina inicia o reparo ou segue para calibração."
 msgstr "El cliente aprobó la cotización. El taller inicia la reparación o pasa a calibración."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O cliente não tem país; o documento foi tratado como venda no país do laboratório."
+msgstr "El cliente no tiene país; el documento se trató como una venta en el país del laboratorio."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O cliente recusou o orçamento"
@@ -23972,6 +24318,10 @@ msgstr "el dominio del portal"
 msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
 msgstr "El e-CNPJ del laboratorio, de la cartera de certificados ICP de la sucursal, que firma la declaración y abre la conexión con el sistema nacional. No se acepta un e-CPF."
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O endereço do cliente não tem estado ou província; o imposto usa a região do laboratório."
+msgstr "La dirección del cliente no tiene estado ni provincia; el impuesto usa la región del laboratorio."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "O endereço e a marca do portal do cliente"
 msgstr "La dirección y la marca del portal del cliente"
@@ -24105,6 +24455,10 @@ msgstr "El instrumento no tiene todas las especificaciones"
 msgid "O instrumento veio até o laboratório."
 msgstr "El instrumento llegó al laboratorio."
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "O ISS e o IBS/CBS são informados na NFS-e. O documento de cobrança não leva linhas de imposto."
+msgstr "El ISS y el IBS/CBS se informan en la NFS-e. El documento de cobro no lleva líneas de impuesto."
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados."
 msgstr "El elemento se elimina del plan de forma definitiva, junto con la frecuencia, la justificación de riesgo y la fecha de la última participación satisfactoria. No queda registro en el historial y no se puede deshacer. Los ensayos ya registrados para ese alcance no se ven afectados."
@@ -24128,6 +24482,18 @@ msgstr "El laboratorio ya emitió certificados o documentos de cobro: el país s
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "O laboratório não tem acreditação ativa: o certificado sai sem o símbolo e sem menção à acreditação."
 msgstr "El laboratorio no tiene una acreditación activa: el certificado se emite sin el símbolo y sin referencia a la acreditación."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O laboratório não tem número de IVA cadastrado; ele precisa constar no documento."
+msgstr "El laboratorio no tiene número de IVA registrado; debe figurar en el documento."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O laboratório não tem registro de imposto sobre vendas no estado do cliente; nenhum imposto foi aplicado."
+msgstr "El laboratorio no tiene registro del impuesto sobre ventas en el estado del cliente; no se aplicó ningún impuesto."
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este cliente do Quebec."
+msgstr "El laboratorio no tiene registro de QST; solo se aplicó el GST a este cliente de Quebec."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -24554,6 +24920,10 @@ msgstr "El registro al que se refiere este cambio ya no existe en la nube."
 msgid "O registro desta calibração está incompleto."
 msgstr "El registro de esta calibración está incompleto."
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "O registro do estado não tem alíquota; informe-a em Configurações → Impostos."
+msgstr "El registro del estado no tiene tasa; ingrésela en Configuración → Impuestos."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro dos padrões usados nesta calibração está incompleto."
 msgstr "El registro de los patrones usados en esta calibración está incompleto."
@@ -24932,6 +25302,10 @@ msgstr "Dónde y cómo comienza el servicio."
 msgid "Onde fica o seu laboratório?"
 msgstr "¿Dónde está su laboratorio?"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Onde o laboratório cobra imposto. Os números aparecem no PDF; as alíquotas por estado e o \"calibração é tributável aqui?\" decidem o imposto padrão de cada documento."
+msgstr "Dónde el laboratorio cobra impuestos. Los números aparecen en el PDF; las tasas por estado y el \"¿la calibración está gravada aquí?\" definen el impuesto predeterminado de cada documento."
+
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Onde o serviço foi prestado?"
 msgstr "¿Dónde se prestó el servicio?"
@@ -24981,6 +25355,7 @@ msgstr "opcional"
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/signing-policy-summary.ts
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Opcional"
 msgstr "Opcional"
 
@@ -25301,6 +25676,10 @@ msgstr "Organizaciones"
 msgid "Organize redes de clientes multiunidade. O gestor do grupo vê todas as unidades de forma consolidada no portal."
 msgstr "Organice redes de clientes con varias sucursales. El gestor del grupo ve todas las sucursales de forma consolidada en el portal."
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Órgão público"
+msgstr "Organismo público"
+
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
@@ -25530,6 +25909,10 @@ msgstr "Los establecimientos de Correos de Francia siguen otro cálculo."
 msgid "os eventos"
 msgstr "los eventos"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "os impostos"
+msgstr "los impuestos"
+
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Os instrumentos abaixo viram calibrações da mesma visita."
 msgstr "Los instrumentos de abajo se convierten en calibraciones de la misma visita."
@@ -25618,6 +26001,10 @@ msgstr "OS registrada — confirmación"
 msgid "Os registros ficam disponíveis só para consulta."
 msgstr "Los registros quedan disponibles solo para consulta."
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Os registros fiscais do laboratório e os textos legais que vão nos documentos de cobrança."
+msgstr "Los registros fiscales del laboratorio y los textos legales que van en los documentos de cobro."
+
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Os registros que você abrir ou fixar aparecem aqui."
 msgstr "Los registros que abra o fije aparecen aquí."
@@ -25629,6 +26016,10 @@ msgstr "Los registros regulados se conservan durante el período de retención (
 #: apps/web/src/features/services/list-page.tsx
 msgid "Os serviços de calibração que o laboratório oferece, com método, preço e prazo."
 msgstr "Los servicios de calibración que ofrece el laboratorio, con método, precio y plazo."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
+msgstr "Los textos que el país exige en el documento. En blanco, vale el texto predeterminado que se muestra; el texto queda congelado en cada documento emitido."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Os treinamentos atribuídos a esta competência aparecem aqui."
@@ -26073,6 +26464,7 @@ msgstr "país"
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
 #: apps/web/src/features/customers/components/customer-peek.tsx
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "País"
 msgstr "País"
 
@@ -26648,6 +27040,14 @@ msgstr "Pesas patrón por clase (M1, F1, M2…) usadas para componer la masa de 
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Pessoa"
 msgstr "Persona"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Pessoa física"
+msgstr "Persona física"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Pessoa física paga o imposto do laboratório mesmo em outro país."
+msgstr "Una persona física paga el impuesto del laboratorio aun en otro país."
 
 #: apps/web/src/features/quality/labels.ts
 msgid "Pessoal"
@@ -27679,6 +28079,10 @@ msgstr "Proveedor SSO eliminado"
 msgid "Provider ID"
 msgstr "Provider ID"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "província"
+msgstr "provincia"
+
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Província"
 msgstr "Provincia"
@@ -28210,6 +28614,10 @@ msgstr "Cuando se cancela una visita de calibración en sitio"
 msgid "Quantas leituras iniciais definem os limites (4 a 200)."
 msgstr "Cuántas lecturas iniciales definen los límites (4 a 200)."
 
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Quantas unidades de {taxCurrency} vale 1 unidade da moeda do documento. O total do imposto também sai nessa moeda."
+msgstr "Cuántas unidades de {taxCurrency} vale 1 unidad de la moneda del documento. El total del impuesto también aparece en esa moneda."
+
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Quantidade {quantity} excede a disponibilidade do perfil {profile} ({available})."
 msgstr "La cantidad {quantity} excede la disponibilidad del perfil {profile} ({available})."
@@ -28402,6 +28810,10 @@ msgstr "Reprogramar"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reagende ou troque o técnico; o cliente é avisado da mudança."
 msgstr "Reprograme o cambie el técnico; se avisa al cliente del cambio."
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Reaplicar impostos padrão"
+msgstr "Aplicar de nuevo los impuestos predeterminados"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico."
@@ -29157,6 +29569,18 @@ msgstr "Registro cerrado"
 msgid "Registro Federal de Contribuintes"
 msgstr "Registro Federal de Contribuyentes"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Registro fiscal adicionado"
+msgstr "Registro fiscal agregado"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Registro fiscal atualizado"
+msgstr "Registro fiscal actualizado"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Registro fiscal removido"
+msgstr "Registro fiscal eliminado"
+
 #: apps/web/src/features/quality/nc-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "registro manual"
@@ -29196,6 +29620,15 @@ msgstr "Registros de capacitación"
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Registros DNS"
 msgstr "Registros DNS"
+
+#: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Registros fiscais"
+msgstr "Registros fiscales"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Registros fiscais e menções legais dos documentos de cobrança"
+msgstr "Registros fiscales y menciones legales de los documentos de cobro"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Registros gerados. Publique-os no seu DNS e verifique."
@@ -29474,6 +29907,10 @@ msgstr "Eliminar firma"
 msgid "Remover canal"
 msgstr "Quitar canal"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Remover certificado"
+msgstr "Eliminar certificado"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Remover códigos"
 msgstr "Quitar códigos"
@@ -29644,6 +30081,10 @@ msgstr "Eliminar proveedor"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Remover quantidade"
 msgstr "Quitar magnitud"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Remover registro"
+msgstr "Eliminar registro"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Remover seção"
@@ -30456,6 +30897,10 @@ msgstr "Se imprime en el encabezado de los documentos."
 msgid "Sai no certificado"
 msgstr "Se imprime en el certificado"
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Sai no documento de cobrança, ao lado do imposto isento."
+msgstr "Aparece en el documento de cobro, junto al impuesto exento."
+
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Saída"
 msgstr "Salida"
@@ -30636,6 +31081,10 @@ msgstr "Guardar mapeo"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Salvar Marca de Reparo"
 msgstr "Guardar marca de reparación"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Salvar menções"
+msgstr "Guardar menciones"
 
 #: apps/web/src/features/settings/organization/currency-section.tsx
 msgid "Salvar moeda"
@@ -31171,6 +31620,10 @@ msgstr "Sin un certificado predeterminado válido, la emisión se bloquea"
 msgid "Sem certificado, a emissão sai sem assinatura"
 msgstr "Sin certificado, la emisión sale sin firma"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Sem certificado, o imposto do estado do cliente é aplicado."
+msgstr "Sin certificado, se aplica el impuesto del estado del cliente."
+
 #: apps/web/src/features/search/sources.ts
 msgid "Sem cliente"
 msgstr "Sin cliente"
@@ -31335,6 +31788,14 @@ msgstr "Sin impacto"
 msgid "Sem impacto significativo"
 msgstr "Sin impacto significativo"
 
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Sem imposto"
+msgstr "Sin impuesto"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Sem imposto no documento"
+msgstr "Sin impuesto en el documento"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Sem instalação (WebUSB / Web Serial)"
 msgstr "Sin instalación (WebUSB / Web Serial)"
@@ -31409,8 +31870,13 @@ msgid "Sem nenhum limite, as calibrações desta unidade ficam sem verificação
 msgstr "Sin ningún límite, las calibraciones de esta sucursal quedan sin verificación ambiental."
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Sem número"
 msgstr "Sin número"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Sem o número de IVA do cliente não há autoliquidação: o imposto do laboratório foi aplicado."
+msgstr "Sin el número de IVA del cliente no hay inversión del sujeto pasivo: se aplicó el impuesto del laboratorio."
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Sem o símbolo de acreditação"
@@ -31522,6 +31988,10 @@ msgstr "Sin reconocimiento MRA"
 msgid "sem registro"
 msgstr "sin registro"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Sem registros, o documento usa só o imposto nacional do país do laboratório."
+msgstr "Sin registros, el documento usa solo el impuesto nacional del país del laboratorio."
+
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Sem regra padrão"
 msgstr "Sin regla predeterminada"
@@ -31617,6 +32087,10 @@ msgstr "sin vigencia registrada"
 msgid "Sem variáveis: as fórmulas usam os campos de entrada diretamente."
 msgstr "Sin variables: las fórmulas usan directamente los campos de entrada."
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "sem vencimento"
+msgstr "sin vencimiento"
+
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Sem vencimento"
@@ -31645,6 +32119,10 @@ msgstr "Semanal"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Semi-amplitude"
 msgstr "Semiamplitud"
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Sempre cobrar o imposto do laboratório"
+msgstr "Cobrar siempre el impuesto del laboratorio"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Sempre liberado, sem olhar o pagamento: mesmo efeito que “Sem retenção por pagamento”. Use para clientes de confiança."
@@ -32454,6 +32932,10 @@ msgstr "A consultar"
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Sob sua gestão"
 msgstr "Bajo su gestión"
+
+#: apps/web/src/features/finance/components/document-taxes.tsx
+msgid "sobre {base}"
+msgstr "sobre {base}"
 
 #: apps/web/src/features/dashboard/components/home-hero.tsx
 msgid "Sobre este número: {labelHint}"
@@ -33415,6 +33897,7 @@ msgid "Tipo de carta"
 msgstr "Tipo de carta"
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Tipo de cliente"
 msgstr "Tipo de cliente"
 
@@ -33586,6 +34069,10 @@ msgstr "Se cerrarán todas sus sesiones activas, incluida esta, y deberá inicia
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Todas las sucursales"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Todo o país"
+msgstr "Todo el país"
 
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/customers/list-page.tsx
@@ -33808,6 +34295,11 @@ msgstr "Tratada y resuelta."
 msgid "tratada sem CAPA"
 msgstr "tratada sin CAPA"
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Tratamento fiscal"
+msgstr "Tratamiento fiscal"
+
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Treinamento atribuído"
@@ -33858,6 +34350,10 @@ msgstr "Clasificar solicitud"
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Tributação nacional {nationalCode}"
 msgstr "Tributación nacional {nationalCode}"
+
+#: apps/web/src/features/finance/tax-display.ts
+msgid "Tributado"
+msgstr "Gravado"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Tributos aproximados"
@@ -34064,6 +34560,10 @@ msgstr "Últimos eventos"
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Um certificado é emitido quando a calibração é aprovada na revisão técnica."
 msgstr "Un certificado se emite cuando la calibración se aprueba en la revisión técnica."
+
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+msgid "Um cliente isento de imposto sobre vendas num estado não recebe o imposto enquanto o certificado vale. Guarde aqui o número, a validade e o arquivo."
+msgstr "Un cliente exento del impuesto sobre ventas en un estado no recibe el impuesto mientras el certificado esté vigente. Guarde aquí el número, la vigencia y el archivo."
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Um cliente só pode pertencer a um grupo por vez."
@@ -34733,11 +35233,13 @@ msgstr "Validar"
 msgid "Validar conexão"
 msgstr "Validar conexión"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Válido"
 msgstr "Válido"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido até"
 msgstr "Válido hasta"
@@ -34746,6 +35248,7 @@ msgstr "Válido hasta"
 msgid "Válido até {date}"
 msgstr "Válido hasta el {date}"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "válido até {until}"
 msgstr "válido hasta {until}"
@@ -34995,6 +35498,10 @@ msgstr "Vacío = sin control de vigencia."
 msgid "Vazio = sem término."
 msgstr "Vacío = sin término."
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Vazio usa a alíquota padrão do país ou da província."
+msgstr "En blanco usa la tasa predeterminada del país o de la provincia."
+
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Vazio usa o prazo do contrato ou do serviço."
 msgstr "Vacío usa el plazo del contrato o del servicio."
@@ -35138,6 +35645,7 @@ msgstr "Vencidas"
 msgid "vencido"
 msgstr "vencido"
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/finance/cash-forecast-page.tsx

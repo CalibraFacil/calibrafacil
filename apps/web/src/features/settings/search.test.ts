@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 
+import { hiddenModulesForCountry } from '@calibra-facil/shared/country'
 import { describe, expect, it } from 'vitest'
 
 import { settingsNavGroupsFor } from '@/app/router/route-meta'
@@ -36,6 +37,7 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   'email-domain': ['email-domain-page.tsx'],
   'certificate-language': ['certificate-language-page.tsx'],
   nfse: ['nfse/nfse-settings-page.tsx', 'nfse/service-codes-section.tsx'],
+  taxes: ['taxes/taxes-settings-page.tsx'],
 }
 
 const REGULATED_ANCHORS = [
@@ -60,8 +62,11 @@ const REGULATED_ANCHORS = [
 
 describe('settings registry', () => {
   it('describes every settings page of the nav', () => {
-    const pages = settingsNavGroupsFor(true).flatMap((group) =>
-      group.items.map((item) => item.to),
+    const pages = new Set(
+      [
+        ...settingsNavGroupsFor(true),
+        ...settingsNavGroupsFor(true, hiddenModulesForCountry('CA')),
+      ].flatMap((group) => group.items.map((item) => item.to)),
     )
     expect(Object.keys(SETTINGS_PAGES).sort()).toEqual([...pages].sort())
   })

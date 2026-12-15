@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { findClauseCitation } from "../clause-citations";
+import { findClauseCitation } from "../clause-citations.js";
 import {
   LEGAL_MENTION_KEYS,
   applicableMentionKeys,
   defaultLegalMention,
   documentLegalMentions,
-} from "./mentions";
+} from "./mentions.js";
 
 describe("legal mentions on billing documents", () => {
   it("prints the seller country's reverse-charge wording with the English mention beside it", () => {

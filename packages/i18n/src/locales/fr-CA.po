@@ -1008,6 +1008,10 @@ msgid "Erro ao carregar as configurações da NFS-e"
 msgstr "Erreur au chargement des paramètres de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações de impostos"
+msgstr "Impossible de charger les paramètres de taxes"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Erreur au chargement des NFS-e du document"
 
@@ -1288,6 +1292,10 @@ msgid "Erro ao gerar o DANFSe"
 msgstr "Erreur à la génération du DANFSe"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF do documento"
+msgstr "Impossible de générer le PDF du document"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao implementar"
 msgstr "Impossible de mettre en œuvre"
 
@@ -1400,6 +1408,14 @@ msgid "Erro ao remover leitura"
 msgstr "Impossible de retirer la lecture"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o certificado de isenção"
+msgstr "Impossible de supprimer le certificat d’exemption"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o registro fiscal"
+msgstr "Impossible de supprimer l’inscription fiscale"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover os códigos fiscais do serviço"
 msgstr "Erreur au retrait des codes fiscaux du service"
 
@@ -1444,6 +1460,10 @@ msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Erreur à l’enregistrement des paramètres de la NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as menções legais"
+msgstr "Impossible d’enregistrer les mentions légales"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar avaliação"
 msgstr "Erreur lors de l’enregistrement de l’évaluation"
 
@@ -1454,6 +1474,14 @@ msgstr "Impossible d’enregistrer l’évaluation d’impact"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar execução"
 msgstr "Impossible d’enregistrer l’exécution"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o certificado de isenção"
+msgstr "Impossible d’enregistrer le certificat d’exemption"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o registro fiscal"
+msgstr "Impossible d’enregistrer l’inscription fiscale"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar orçamento"
@@ -1646,6 +1674,10 @@ msgstr "L’expression de gauche est obligatoire"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Étendue invalide : la limite supérieure doit être plus grande que la limite inférieure"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir o certificado de isenção"
+msgstr "Impossible d’ouvrir le certificat d’exemption"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
@@ -2078,6 +2110,10 @@ msgstr "Impossible de charger vos accès"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "Impossible de charger les certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados de isenção"
+msgstr "Impossible de charger les certificats d’exemption"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os comentários"
@@ -2632,6 +2668,10 @@ msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "L’incertitude de la valeur assignée est obligatoire pour z′"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
+msgstr "Saisissez le taux avec au plus 4 décimales, entre 0 et 100"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Indiquez la clé d’accès ou envoyez le XML de la NFS-e"
 
@@ -2642,6 +2682,10 @@ msgstr "Indiquez la fréquence en mois"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a situação tributária e a classificação tributária juntas"
 msgstr "Indiquez la situation fiscale et la classification fiscale ensemble"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a taxa de câmbio como um número positivo"
+msgstr "Saisissez le taux de change sous forme de nombre positif"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um item para conversao"

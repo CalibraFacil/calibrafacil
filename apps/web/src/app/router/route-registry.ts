@@ -813,6 +813,7 @@ type RouteDef = {
   settingsNav?: { group: SettingsNavGroupId }
   redirectTo?: DashboardRouteId
   countryModule?: CountryModule
+  onlyWithoutModule?: CountryModule
   withoutModule?: { module: CountryModule; navTitle: MessageDescriptor }
 }
 
@@ -1242,6 +1243,13 @@ export const dashboardRoutes = {
     settingsNav: { group: 'portal' },
     countryModule: 'nfse',
   },
+  '/dashboard/settings/taxes': {
+    title: msg`Impostos`,
+    documentTitle: msg`Impostos nos documentos de cobrança`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'portal' },
+    onlyWithoutModule: 'nfse',
+  },
   '/dashboard/settings/integrations/drift': {
     title: msg`Divergências de integração`,
     headContext: msg`Configurações`,
@@ -1354,6 +1362,7 @@ export type SettingsNavGroup = {
     value: string
     label: string
     countryModule?: CountryModule
+    onlyWithoutModule?: CountryModule
     withoutModule?: { module: CountryModule; label: string }
   }>
 }
@@ -1371,6 +1380,9 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
       value: to.split('/').at(-1) ?? to,
       label: getDashboardNavTitle(def),
       ...(def.countryModule ? { countryModule: def.countryModule } : {}),
+      ...('onlyWithoutModule' in def && def.onlyWithoutModule
+        ? { onlyWithoutModule: def.onlyWithoutModule }
+        : {}),
       ...(def.withoutModule
         ? {
             withoutModule: {

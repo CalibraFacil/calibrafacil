@@ -27,6 +27,9 @@ import {
   ClientPanelBody,
 } from '@/features/customers/components/client-detail-ui'
 import { CustomerEditForm } from '@/features/customers/components/customer-edit-form'
+import { CustomerTaxExemptionsPanel } from '@/features/customers/components/customer-tax-exemptions'
+import { useLabCountry } from '@/hooks/use-lab-country'
+import { isDesktopRuntime } from '@/runtime/desktop'
 import {
   shouldReturnToSyncConflicts,
   SyncConflictReturnNotice,
@@ -256,6 +259,7 @@ function ClientInfoForm({
   conflictReturn: SyncConflictReturnSearch
 }) {
   const navigate = useNavigate()
+  const { country: labCountry } = useLabCountry()
   const { activeOrganizationId } = useDashboardContextState()
   const { query: financialTimelineQuery, available: hasFinancial } =
     useCustomerFinancialTimelineData({ id: customerId })
@@ -331,6 +335,12 @@ function ClientInfoForm({
           }}
         />
       </ClientPanel>
+      {labCountry && labCountry !== 'BR' && !isDesktopRuntime() ? (
+        <CustomerTaxExemptionsPanel
+          customerId={customerId}
+          labCountry={labCountry}
+        />
+      ) : null}
     </div>
   )
 }

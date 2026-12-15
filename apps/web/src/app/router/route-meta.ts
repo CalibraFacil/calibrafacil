@@ -215,7 +215,10 @@ export function settingsNavGroupsFor(
       items: group.items
         .filter(
           (item) =>
-            !item.countryModule || !hiddenModules.includes(item.countryModule),
+            (!item.countryModule ||
+              !hiddenModules.includes(item.countryModule)) &&
+            (!item.onlyWithoutModule ||
+              hiddenModules.includes(item.onlyWithoutModule)),
         )
         .map((item) =>
           item.withoutModule &&

@@ -156,7 +156,7 @@ mount(
           .where(eq(organization.id, member.organizationId))
           .limit(1);
         const next: Record<string, string> = {
-          ...(lab?.billingMentions ?? {}),
+          ...lab?.billingMentions,
         };
         for (const [key, text] of Object.entries(body.mentions)) {
           if (text?.trim()) next[key] = text.trim();

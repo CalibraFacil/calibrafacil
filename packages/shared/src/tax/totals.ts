@@ -6,8 +6,8 @@ import {
   parseRatePercent,
   requireCents,
   taxOnBase,
-} from "./money";
-import { allowedTaxTypes } from "./rates";
+} from "./money.js";
+import { allowedTaxTypes } from "./rates.js";
 import {
   TAX_CATEGORIES,
   TAX_TYPES,
@@ -15,7 +15,7 @@ import {
   type TaxCategory,
   type TaxLineSpec,
   type TaxType,
-} from "./types";
+} from "./types.js";
 
 export type TaxableItem = {
   amountCents: number;

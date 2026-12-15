@@ -5,7 +5,7 @@ import {
   effectiveTaxCountry,
   frenchOverseasRegion,
   isEuMemberState,
-} from "./rates";
+} from "./rates.js";
 import type {
   BuyerTaxContext,
   CustomerTaxExemption,
@@ -15,7 +15,7 @@ import type {
   TaxPlan,
   TaxType,
   TaxWarning,
-} from "./types";
+} from "./types.js";
 
 export const VATEX_REVERSE_CHARGE = "VATEX-EU-AE";
 export const VATEX_OUTSIDE_SCOPE = "VATEX-EU-O";

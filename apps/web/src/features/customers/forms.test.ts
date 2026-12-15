@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { EMPTY_ADDRESS_DRAFT } from '@/shared/country/address-model'
 import { newIdentifierDraft } from '@/shared/country/identifiers-model'
 
-import { parseCustomerForm, type CustomerFormData } from './forms'
+import {
+  parseCustomerForm,
+  type CustomerFormData,
+  DEFAULT_CUSTOMER_TAX,
+} from './forms'
 import {
   createCustomerPartyDraft,
   withCountry,
@@ -260,6 +264,43 @@ function validCustomerForm(): CustomerFormData {
     email: '',
     phone: '',
     certificateLanguage: null,
+    tax: DEFAULT_CUSTOMER_TAX,
     party: createCustomerPartyDraft(null, 'BR'),
   }
 }
+
+describe('customer tax fields', () => {
+  it('sends the tax treatment only where the form shows it', () => {
+    const form = {
+      ...validCustomerForm(),
+      tax: {
+        partyKind: 'company' as const,
+        taxTreatment: 'exempt' as const,
+        taxExemptionReason: ' Government agency ',
+      },
+    }
+    const hidden = parseCustomerForm(form)
+    expect(hidden.success && 'taxTreatment' in hidden.data).toBe(false)
+    const shown = parseCustomerForm(form, { includeTax: true })
+    expect(shown.success && shown.data).toMatchObject({
+      partyKind: 'company',
+      taxTreatment: 'exempt',
+      taxExemptionReason: 'Government agency',
+    })
+  })
+
+  it('drops the exemption reason unless the customer is exempt', () => {
+    const shown = parseCustomerForm(
+      {
+        ...validCustomerForm(),
+        tax: {
+          partyKind: null,
+          taxTreatment: 'auto',
+          taxExemptionReason: 'left over',
+        },
+      },
+      { includeTax: true },
+    )
+    expect(shown.success && shown.data.taxExemptionReason).toBeNull()
+  })
+})

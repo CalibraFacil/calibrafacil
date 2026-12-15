@@ -1,5 +1,5 @@
-import { countryTaxProfile, effectiveTaxCountry } from "./rates";
-import type { TaxCategory } from "./types";
+import { countryTaxProfile, effectiveTaxCountry } from "./rates.js";
+import type { TaxCategory } from "./types.js";
 
 export const LEGAL_MENTION_KEYS = [
   "reverse_charge",
