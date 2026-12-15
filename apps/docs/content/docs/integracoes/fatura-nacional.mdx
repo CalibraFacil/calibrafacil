@@ -1,0 +1,180 @@
+---
+title: "KSeF (Polônia) e CFDI (México)"
+description: "Como uma unidade polonesa envia faturas ao KSeF e uma unidade mexicana sela e timbra CFDI num PAC: conexão, certificado de selo digital, envio, número KSeF e folio fiscal, QR, cancelamento do CFDI e complemento de pagamento."
+---
+
+Na Polônia e no México a fatura só vale depois que o fisco a registra. Na **Polônia** ela vai ao
+**KSeF** (Krajowy System e-Faktur), o sistema nacional, em formato **FA(3)**, e o KSeF devolve o
+**número KSeF** e o recibo oficial (**UPO**). No **México** ela é um **CFDI 4.0**: o laboratório o
+sela com o seu **certificado de selo digital (CSD)** e um **PAC** (Proveedor Autorizado de
+Certificación) o timbra e devolve o **folio fiscal (UUID)**.
+
+O CalibraFácil faz esse trajeto a partir do documento emitido, na mesma seção **Envio eletrônico**
+dos outros canais (veja [Envio da fatura eletrônica](./envio-fatura-eletronica.mdx)). O documento
+continua sendo emitido e numerado no CalibraFácil; o FA(3) ou o CFDI leva esse número.
+
+| Canal    | Conexão                           | O que o CalibraFácil guarda                                                  | Corrigir um erro                                                       |
+| -------- | --------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| **KSeF** | direta, com um token KSeF         | o FA(3) enviado, o número KSeF, o UPO e o link do QR                         | nota de crédito, enviada como _faktura korygująca_                     |
+| **CFDI** | por um PAC (SW Sapien), com o CSD | o CFDI selado, o XML timbrado, o folio fiscal e o link de verificação do SAT | cancelamento com um motivo do SAT, ou nota de crédito (CFDI de egreso) |
+
+## KSeF (Polônia)
+
+### Quando é obrigatório
+
+| Contribuinte                                            | Emitir pelo KSeF desde |
+| ------------------------------------------------------- | ---------------------- |
+| Vendas de 2024 acima de 200 milhões de PLN, com imposto | 01/02/2026             |
+| Demais contribuintes de VAT                             | 01/04/2026             |
+| Até 10 mil PLN por mês em faturas, com imposto          | 01/01/2027             |
+
+As multas por erros no KSeF valem a partir de 01/01/2027. A conexão pede o porte do laboratório e
+mostra a data que vale para ele.
+
+### Conectar
+
+Em **Configurações → Integrações**, no cartão **KSeF (Polônia)** da unidade:
+
+1. Informe o **NIP do laboratório**, o contexto em que o CalibraFácil entra no KSeF.
+2. Escolha o **porte do contribuinte**.
+3. Escolha o ambiente: **Teste** usa o ambiente de pré-produção do Ministério (dados de teste, sem
+   valor fiscal); **Produção** emite de verdade.
+4. Cole o **token KSeF**. Ele é gerado no próprio KSeF por quem tem acesso à empresa, com as
+   permissões de emitir (`InvoiceWrite`) e consultar (`InvoiceRead`) faturas.
+
+O CalibraFácil entra no KSeF com o token antes de salvar. O token fica cifrado e a tela mostra só os
+últimos quatro caracteres. Só administradores e proprietários conectam, trocam o token ou
+desconectam.
+
+![O cartão KSeF (Polônia) conectado: o NIP, o token terminado em 9c4e, o porte do contribuinte e a data desde quando o KSeF é obrigatório](./fatura-nacional-ksef-conexao.webp)
+
+### Enviar uma fatura
+
+Na cobrança emitida, em **Envio eletrônico**, **Enviar ao KSeF**. O CalibraFácil gera o FA(3)
+(alíquotas de 23, 8 ou 5%, 0%, isento com o fundamento legal, serviço a empresa da UE com a
+anotação de autoliquidação, fora do país), abre uma sessão no KSeF, envia a fatura cifrada e fecha a
+sessão. O KSeF processa em segundos: o CalibraFácil consulta logo depois e, se preciso, a cada
+minuto. Quando o KSeF registra a fatura, a seção mostra **Registrada pelo fisco**, o **número KSeF**,
+o botão **Baixar UPO** e **Verificar no KSeF**, o mesmo link do QR impresso no PDF.
+
+![Uma fatura registrada no KSeF: o número KSeF, a data do registro, o UPO e o link de verificação](./fatura-nacional-ksef-documento.webp)
+
+No PDF da cobrança sai o **QR de verificação** com o número KSeF embaixo (ou **OFFLINE** enquanto o
+número não chegou).
+
+### Corrigir
+
+No KSeF uma fatura não se cancela nem se anula: a cobrança registrada não pode ser anulada no
+CalibraFácil. O erro se corrige com uma **nota de crédito**, que vai ao KSeF como _faktura
+korygująca_ e cita o número KSeF da original. A nota de crédito só vai depois que a original tem
+número KSeF.
+
+### Modos offline
+
+O KSeF prevê três situações em que a fatura é emitida fora dele e enviada depois:
+
+| Modo          | Quando                                      | Prazo para enviar                       |
+| ------------- | ------------------------------------------- | --------------------------------------- |
+| **offline24** | à escolha do contribuinte                   | até o dia útil seguinte à emissão       |
+| **offline**   | indisponibilidade anunciada pelo Ministério | até o dia útil seguinte ao fim dela     |
+| **awaryjny**  | falha anunciada do KSeF                     | até 7 dias úteis depois do fim da falha |
+
+O CalibraFácil envia sempre em modo online. Se o KSeF estiver fora do ar, o envio fica na fila e o
+CalibraFácil tenta de novo sozinho por cerca de um dia. Emitir em modo offline (com o segundo QR,
+assinado com um certificado KSeF do tipo offline) ainda não é feito pelo CalibraFácil.
+
+## CFDI (México)
+
+### Conectar
+
+Em **Configurações → Integrações**, no cartão **CFDI (México)** da unidade:
+
+1. **Emissor:** o RFC, o nome exatamente como na _Constancia de Situación Fiscal_ (sem o regime
+   societário) e o regime fiscal.
+2. **Local de emissão:** o código postal (o _LugarExpedicion_ do CFDI) e o fuso horário.
+3. **Códigos do SAT:** a _clave de producto o servicio_ dos serviços de calibração (confirme com o
+   seu contador) e a _clave de unidad_ (E48, unidade de serviço). A série é opcional.
+4. **Acesso ao PAC:** o token permanente do painel do PAC, ou o usuário e a senha.
+5. **Certificado de selo digital (CSD):** o arquivo `.cer`, o arquivo `.key` e a senha da chave. Use
+   o CSD emitido pelo SAT, não a e.firma.
+
+O CalibraFácil confere que a chave abre com a senha, que é a chave do certificado, que o certificado
+é do RFC do emissor e está vigente, e consulta o saldo de timbres no PAC antes de salvar. A chave e a
+senha ficam cifradas como os certificados de assinatura; a tela mostra o número do certificado e a
+vigência. **Trocar certificado** envia um CSD novo quando o atual vence.
+
+![O cartão CFDI (México) conectado pelo SW Sapien: a conta com o saldo de timbres, a configuração do emissor e o certificado de selo digital com o número e a vigência](./fatura-nacional-cfdi-conexao.webp)
+
+### Timbrar uma fatura
+
+Na cobrança emitida, em **Envio eletrônico**, **Timbrar o CFDI**. O CalibraFácil pergunta o que o CFDI
+precisa do cliente e da venda:
+
+- **Regime fiscal do cliente** e **uso do CFDI**, como na _Constancia de Situación Fiscal_ do
+  cliente;
+- **Método de pagamento:** **PUE** (pagamento de uma vez) ou **PPD** (em parcelas ou a prazo);
+- **Forma de pagamento:** a usada no PUE; **99 (Por definir)** no PPD.
+
+As escolhas do último CFDI do mesmo cliente vêm preenchidas.
+
+![A confirmação do CFDI: regime fiscal do cliente, uso do CFDI, método e forma de pagamento](./fatura-nacional-cfdi-timbrar.webp)
+
+O CalibraFácil monta o CFDI 4.0 (IVA de 16 ou 8% por item, 0%, isento ou não objeto), sela com o
+CSD da unidade e o timbra no PAC. O cliente precisa ter RFC e o código postal do domicílio fiscal no
+endereço; um cliente estrangeiro sai com o RFC genérico do exterior e o país de residência. Por
+enquanto o CFDI sai em pesos mexicanos.
+
+Timbrado, a seção mostra **Registrada pelo fisco**, o **folio fiscal (UUID)**, **Baixar XML timbrado**
+e **Verificar no SAT**. O PDF da cobrança passa a ser a representação impressa do CFDI: o folio
+fiscal, os números de série do CSD e do certificado do SAT, a data da certificação, os selos, a
+cadeia original do complemento de certificação, o regime, o uso, o método e a forma de pagamento e o
+QR do SAT.
+
+![Um CFDI timbrado: o folio fiscal, o link do SAT, o XML timbrado, o pedido de cancelamento e os complementos de pagamento](./fatura-nacional-cfdi-documento.webp)
+
+### Complemento de pagamento
+
+Uma fatura timbrada em **PPD** lista, na mesma seção, cada pagamento recebido. **Emitir complemento**
+pergunta a forma de pagamento recebida e timbra um CFDI de pagamento (Pagos 2.0) que cita o folio
+fiscal da fatura, o saldo anterior, o valor pago e o saldo restante, com o IVA proporcional. O SAT
+pede o complemento até o dia 5 do mês seguinte ao pagamento.
+
+### Cancelar um CFDI
+
+**Pedir cancelamento** pergunta o motivo do SAT:
+
+| Motivo | Quando                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------- |
+| 01     | emitido com erros, com relação: pede o folio fiscal do CFDI que o substitui (timbre o novo antes) |
+| 02     | emitido com erros, sem relação                                                                    |
+| 03     | a operação não aconteceu                                                                          |
+| 04     | operação nominativa relacionada a uma fatura global                                               |
+
+O pedido vai ao SAT pelo PAC, com o CSD da unidade. Conforme o valor e a data, o cliente precisa
+aceitar: a seção mostra **Cancelamento pedido** e o CalibraFácil consulta o SAT até a resposta.
+Aceito, o CFDI passa a **Cancelada** e o acuse de cancelamento pode ser baixado; recusado, volta a
+**Registrada pelo fisco** com o motivo. Uma cobrança com CFDI vigente não pode ser anulada: peça o
+cancelamento antes.
+
+![A confirmação do cancelamento com o motivo do SAT](./fatura-nacional-cfdi-cancelar.webp)
+
+### Nota de crédito
+
+No México, a nota de crédito do CalibraFácil é enviada como **CFDI de egreso**, relacionado ao folio
+fiscal da fatura original (que precisa estar timbrada). O egreso pergunta o regime e o uso (em geral
+G02, devoluções, descontos ou bonificações) e a forma de pagamento.
+
+## Erros
+
+Cada falha aparece em palavras simples, com o código do KSeF ou do PAC embaixo. Indisponibilidade,
+limite de requisições e falha de rede voltam à fila e o CalibraFácil tenta de novo sozinho; os outros
+erros param o envio e **Enviar de novo** reenvia depois da correção.
+
+| Mensagem                                           | O que fazer                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------- |
+| O provedor recusou as credenciais                  | o token KSeF ou o acesso ao PAC mudou: troque a chave                   |
+| O certificado de selo digital (CSD) não serve      | o CSD venceu, foi revogado ou não é do emissor: envie outro             |
+| O provedor recusou o documento (KSeF 450, CFDI40…) | o código diz o campo; corrija o cadastro ou o documento e envie de novo |
+| Um imposto do documento não cabe no CFDI / FA(3)   | revise as alíquotas e o tratamento fiscal do documento                  |
+
+Cada passo (fila, envio, registro, cancelamento) fica no histórico do documento.
