@@ -3914,6 +3914,25 @@ ALTER TABLE organization
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_paper_size_known;
 ALTER TABLE organization
   ADD CONSTRAINT organization_paper_size_known CHECK (paper_size IS NULL OR paper_size IN ('A4', 'Letter'));
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_signing_profile_known;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_signing_profile_known CHECK (
+    signing_profile IS NULL OR signing_profile IN (
+      'icp_brasil', 'eu_qualified_seal', 'pades_advanced', 'named_release', 'esign_simple'
+    )
+  );
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_signing_tsa_url_http;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_signing_tsa_url_http CHECK (
+    signing_tsa_url IS NULL OR (signing_tsa_url ~ '^https?://' AND length(signing_tsa_url) <= 500)
+  );
+ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organization_signing_certificate_profile_known;
+ALTER TABLE organization_signing_certificate
+  ADD CONSTRAINT organization_signing_certificate_profile_known CHECK (
+    signing_profile IS NULL OR signing_profile IN (
+      'icp_brasil', 'eu_qualified_seal', 'pades_advanced'
+    )
+  );
 ALTER TABLE laboratory_accreditation DROP CONSTRAINT IF EXISTS laboratory_accreditation_body_known;
 ALTER TABLE laboratory_accreditation
   ADD CONSTRAINT laboratory_accreditation_body_known CHECK (
