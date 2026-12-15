@@ -21,7 +21,7 @@ On approval, the system does the following in a single transaction:
 1. **Freezes the certificate input**: the laboratory's identity, the signatory (from the personnel
    records, not from whoever is signed in), the customer, the instrument, the method, the standards, the
    environmental conditions, the results and the decision on the accreditation mark. The laboratory logo
-   and the approver's signature image are frozen too, as images.
+   is frozen too, as an image.
 2. Moves the calibration to **Generating PDF**.
 3. Writes the approval to the audit trail, with a cryptographic hash (SHA-256) of what was frozen.
 4. Queues the PDF generation.
@@ -117,7 +117,7 @@ it does not stay in **Generating PDF** forever. In the calibration list, failed 
 Once issued:
 
 - The certificate's **content** comes only from the input frozen at approval. Changing the customer,
-  instrument, standard or laboratory records, replacing the logo or the signature image, or editing the
+  instrument, standard or laboratory records, replacing the logo or editing the
   method **does not change** an issued certificate, nor the PDF that a new attempt would produce.
 - The issued **PDF** is stored with its SHA-256. The [public verification](./verificacao-publica.mdx) page
   uses that hash to say whether a file is identical to the one issued.

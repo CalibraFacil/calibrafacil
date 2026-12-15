@@ -1,6 +1,6 @@
 ---
 title: "Assinatura digital"
-description: A carteira de certificados ICP-Brasil A1 de cada unidade, a política de assinatura, o carimbo do tempo, a imagem da assinatura manuscrita e como conferir a assinatura de um certificado.
+description: A carteira de certificados ICP-Brasil A1 de cada unidade, a política de assinatura, o carimbo do tempo e como conferir a assinatura de um certificado.
 ---
 
 <Aside type="note" title="Fora do Brasil">
@@ -9,20 +9,10 @@ description: A carteira de certificados ICP-Brasil A1 de cada unidade, a políti
   [Perfis de assinatura](./perfis-de-assinatura.mdx).
 </Aside>
 
-Um certificado de calibração pode levar dois tipos de assinatura, que não se confundem:
-
-| | Assinatura digital (ICP-Brasil) | Imagem da assinatura manuscrita |
-| :--- | :--- | :--- |
-| O que é | Uma assinatura criptográfica do arquivo PDF, no padrão PAdES, feita com um certificado A1 | Uma imagem PNG da sua assinatura, impressa sobre a linha do signatário |
-| De quem é | Da **unidade** que emite | De **cada pessoa** que aprova |
-| Onde se configura | **Configurações → Certificados ICP** | **Configurações → Assinatura digital** |
-| Quem configura | Administrador da unidade, administrador e proprietário | Cada pessoa, a própria |
-
-<Aside type="note">
-  O nome do menu engana: **Configurações → Assinatura digital** é a página da imagem manuscrita. A
-  assinatura criptográfica está em **Configurações → Certificados ICP**. As duas ficam no grupo
-  **Certificados** da barra lateral de Configurações.
-</Aside>
+A assinatura digital de um certificado de calibração é uma assinatura criptográfica do arquivo PDF, no
+padrão PAdES, feita com o certificado A1 da **unidade** que emite. Ela se configura em **Configurações →
+Certificados ICP**, no grupo **Certificados** da barra lateral de Configurações. O certificado impresso
+traz, sob a linha do signatário, o nome e o cargo de quem aprovou; não leva imagem de assinatura.
 
 ## Certificados ICP-Brasil da unidade
 
@@ -119,22 +109,6 @@ O carimbo só tem valor legal de ICP-Brasil se vier de uma autoridade de carimbo
 o sistema registra se a autoridade configurada foi declarada conforme. A configuração é do operador:
 veja [Segurança](../auto-hospedagem/seguranca.mdx) e a seção *Certificate time-stamping* do
 [DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
-
-## A imagem da assinatura manuscrita
-
-Em **Configurações → Assinatura digital** você envia a imagem da sua assinatura, que é impressa nos
-certificados que **você aprovar**. A página mostra **Configurada** ou **Não configurada**.
-
-- **Arquivo:** PNG com fundo transparente, até 500 KB. O recomendado é 400 × 150 pixels.
-- **Como preparar:** assine em papel branco com caneta preta ou azul escura, digitalize ou fotografe com
-  boa luz, remova o fundo num editor de imagens e salve em PNG.
-- **Enviar assinatura** ou **Trocar imagem** envia a imagem; **Remover assinatura** a retira. A página
-  mostra a imagem sobre papel branco, como ela aparece no certificado.
-
-Remover ou trocar a imagem vale para os certificados aprovados dali em diante: os já emitidos não mudam.
-Sem imagem, o certificado sai com o nome e o cargo do signatário sob a linha, e continua válido.
-
-A imagem é só a assinatura visível. Quem assina o arquivo é o certificado ICP da unidade.
 
 ## Como conferir a assinatura
 

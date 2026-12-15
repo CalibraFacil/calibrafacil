@@ -23,7 +23,7 @@ reference: if the record changes later, the copy stays as it was.
 | **Calibration location** | The place, for an on-site calibration | When the calibration is created |
 | **Reference standards** | The standards used, each one's certificate, the declared uncertainties and the calibrating body | When the run is saved and, finally, when it is sent to review; approval judges them again |
 | **Environmental conditions** | The readings and the limits that apply | When sent to review |
-| **Certificate input** | Everything the certificate prints: the laboratory's identity, the signatory, the calibrating laboratory, the customer, the instrument, the results, the decision on the accreditation mark, the traceability verdict, the logo and the signature image, the verification address | At approval |
+| **Certificate input** | Everything the certificate prints: the laboratory's identity, the signatory, the calibrating laboratory, the customer, the instrument, the results, the decision on the accreditation mark, the traceability verdict, the logo, the verification address | At approval |
 | **Issued PDF** | The file, with its SHA-256, the layout version and the renderer version | At issuance |
 
 The method snapshot is why a method can evolve without rewriting the past: a 2023 calibration keeps
@@ -70,7 +70,7 @@ withdrawing the certificate.
 
 - Updating or archiving a **method** does not affect the calibrations that already used it.
 - Renewing a **standard**'s certificate does not invalidate earlier calibrations.
-- Changing the **logo**, the address or the signature image applies to the next approvals. An issued
+- Changing the **logo** or the address applies to the next approvals. An issued
   certificate, and the PDF that a new attempt would produce, do not change.
 - A **customer** or an **instrument** that has calibrations cannot be deleted: the system refuses,
   because the calibrations depend on them, and the history stays whole. Taking a **standard** off the

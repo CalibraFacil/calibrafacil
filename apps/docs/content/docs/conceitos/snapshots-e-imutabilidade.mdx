@@ -22,7 +22,7 @@ uma referência: se o cadastro mudar depois, a cópia continua como estava.
 | **Local da calibração** | O local, numa calibração em campo | Quando a calibração é criada |
 | **Padrões de referência** | Os padrões usados, o certificado de cada um, as incertezas declaradas e o calibrador | Ao salvar a execução e, em definitivo, ao enviar para revisão; a aprovação os julga de novo |
 | **Condições ambientais** | As medições e os limites aplicáveis | Ao enviar para revisão |
-| **Entrada do certificado** | Tudo o que o certificado imprime: a identidade do laboratório, o signatário, o laboratório calibrador, o cliente, o instrumento, os resultados, a decisão sobre o selo de acreditação, o veredito de rastreabilidade, o logotipo e a imagem da assinatura, o endereço de verificação | Na aprovação |
+| **Entrada do certificado** | Tudo o que o certificado imprime: a identidade do laboratório, o signatário, o laboratório calibrador, o cliente, o instrumento, os resultados, a decisão sobre o selo de acreditação, o veredito de rastreabilidade, o logotipo, o endereço de verificação | Na aprovação |
 | **PDF emitido** | O arquivo, com o seu SHA-256, a versão do layout e a do gerador | Na emissão |
 
 O snapshot do método explica por que um método pode evoluir sem reescrever o passado: uma calibração de
@@ -70,7 +70,7 @@ do certificado.
 
 - Atualizar ou arquivar um **método** não afeta as calibrações que já o usaram.
 - Renovar o certificado de um **padrão** não invalida as calibrações anteriores.
-- Trocar o **logotipo**, o endereço ou a imagem da assinatura vale para as próximas aprovações. O
+- Trocar o **logotipo** ou o endereço vale para as próximas aprovações. O
   certificado emitido, e o PDF que uma nova tentativa produziria, não mudam.
 - Um **cliente** ou um **instrumento** que tenha calibrações não pode ser excluído: o sistema recusa,
   porque as calibrações dependem deles, e o histórico fica inteiro. Tirar um **padrão** da lista não
