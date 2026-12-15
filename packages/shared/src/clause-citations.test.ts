@@ -54,7 +54,10 @@ describe("findClauseCitation", () => {
     ["NK 7.10 erfassen", "NK 7.10"],
     ["selon l’exigence 7.8.6 de la norme", "’exigence 7.8.6"],
     ["Voir le chapitre 6.2", "chapitre 6.2"],
-    ["Secondo la UNI CEI EN ISO/IEC 17025, punto 7.8", "ISO/IEC 17025, punto 7.8"],
+    [
+      "Secondo la UNI CEI EN ISO/IEC 17025, punto 7.8",
+      "ISO/IEC 17025, punto 7.8",
+    ],
     ["vedi il requisito 6.4.1", "requisito 6.4.1"],
     ["zie paragraaf 7.2 van de norm", "paragraaf 7.2"],
     ["volgens eis 6.4", "eis 6.4"],
