@@ -1,4 +1,5 @@
 import {
+  BILLING_PARTY_SNAPSHOT_VERSION,
   computeBillingTotals,
   documentLegalMentions,
   type BillingPartyIdentifierSnapshot,
@@ -37,8 +38,10 @@ function identifier(
 
 function party(input: PartyInput): BillingPartySnapshot {
   return {
+    version: BILLING_PARTY_SNAPSHOT_VERSION,
     name: input.legalName ?? input.name,
-    legalName: input.legalName ? input.name : null,
+    legalName: input.legalName ?? input.name,
+    tradeName: input.legalName ? input.name : null,
     kind: input.kind ?? "company",
     country: input.country,
     address: {

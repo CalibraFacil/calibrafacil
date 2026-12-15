@@ -7,6 +7,7 @@ import {
 } from "@calibra-facil/shared/format";
 import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import {
+  billingPartyNames,
   effectiveTaxCountry,
   type BillingPartySnapshot,
   type TaxCategory,
@@ -260,7 +261,9 @@ export function BillingDocumentHtml({
       <body>
         <div className="head">
           <div>
-            <div className="party-name">{data.seller.name}</div>
+            <div className="party-name">
+              {billingPartyNames(data.seller).legalName}
+            </div>
             {addressLines(data.seller).map((line) => (
               <div key={line} className="muted">
                 {line}
@@ -309,7 +312,9 @@ export function BillingDocumentHtml({
         <div className="parties">
           <div>
             <div className="label">{messages.buyer}</div>
-            <div className="party-name">{data.buyer.name}</div>
+            <div className="party-name">
+              {billingPartyNames(data.buyer).legalName}
+            </div>
             {addressLines(data.buyer).map((line) => (
               <div key={line} className="muted">
                 {line}
