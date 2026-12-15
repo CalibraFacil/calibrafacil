@@ -1325,11 +1325,6 @@ DROP POLICY IF EXISTS tenant_isolation ON public."member_unit_assignment";
 CREATE POLICY tenant_isolation ON public."member_unit_assignment" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
-ALTER TABLE public."member_visual_signature" ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS tenant_isolation ON public."member_visual_signature";
-CREATE POLICY tenant_isolation ON public."member_visual_signature" AS PERMISSIVE FOR ALL TO calibra_app
-  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
-  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."method_audit_log" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."method_audit_log";
 CREATE POLICY tenant_isolation ON public."method_audit_log" AS PERMISSIVE FOR ALL TO calibra_app

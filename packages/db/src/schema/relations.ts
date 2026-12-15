@@ -5,7 +5,6 @@ import {
   labAccountSetupToken,
   member,
   memberUnitAssignment,
-  memberVisualSignature,
   organization,
   organizationApiKey,
   organizationApiKeyAuditLog,
@@ -1196,20 +1195,6 @@ export const organizationSigningCertificateRelations = relations(
       fields: [organizationSigningCertificate.revokedBy],
       references: [user.id],
       relationName: "signingCertRevoker",
-    }),
-  }),
-);
-
-export const memberVisualSignatureRelations = relations(
-  memberVisualSignature,
-  ({ one }) => ({
-    member: one(member, {
-      fields: [memberVisualSignature.memberId],
-      references: [member.id],
-    }),
-    organization: one(organization, {
-      fields: [memberVisualSignature.organizationId],
-      references: [organization.id],
     }),
   }),
 );

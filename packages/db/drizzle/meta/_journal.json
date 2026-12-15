@@ -1261,6 +1261,13 @@
       "when": 1798100000000,
       "tag": "0180_einvoice_clearance",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1798200000000,
+      "tag": "0181_drop_member_visual_signature",
+      "breakpoints": true
     }
   ]
 }
