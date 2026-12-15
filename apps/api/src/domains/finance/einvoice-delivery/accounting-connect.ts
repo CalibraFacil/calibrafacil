@@ -1,15 +1,15 @@
 import type { AccountingOptionsDto } from "@calibra-facil/contracts/einvoice-delivery";
-import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   einvoiceConnection,
   member as memberTable,
   organization,
-  organizationUnit,
 } from "@calibra-facil/db/schema";
 import {
   DeliveryError,
   connectionsOfThisAuthorization,
   exchangeAuthorizationCode,
+  listFattureInCloudCompanies,
+  listMoloniCompanies,
   listQuickBooksItems,
   listQuickBooksTaxCodes,
   listXeroAccounts,
@@ -19,23 +19,17 @@ import {
   revokeToken,
   type OAuthTokenBundle,
 } from "@calibra-facil/einvoice-delivery";
-import {
-  accountingTaxKeysForSeller,
-  type AccountingOAuthError,
-} from "@calibra-facil/shared/accounting-sync";
+import type { AccountingOAuthError } from "@calibra-facil/shared/accounting-sync";
 import {
   isOAuthEInvoiceDeliveryProvider,
   type OAuthEInvoiceDeliveryProvider,
   type QuickBooksConnectionConfig,
-  type XeroConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
-import { effectiveTaxCountry } from "@calibra-facil/shared/tax";
 import { and, eq } from "drizzle-orm";
 import { DomainError } from "../../../lib/domain-errors";
 import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
 import type { SessionData } from "../../../middleware/permission";
-import { loadLabTaxRegistrations } from "../billing-taxes";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
 import {
   encryptedTokenColumns,
@@ -51,7 +45,10 @@ import {
   currentDeliveryFetch,
   saveOAuthConnection,
   type ConnectionRow,
+  type OAuthConnectionConfig,
 } from "./connections";
+import { ensureFattureInCloudSubscription } from "./legal-connect";
+import { sellerTaxKeys } from "./seller-tax-keys";
 import { deliveryErrorText } from "./errors";
 
 type Env = IntegrationsEnv;
@@ -108,8 +105,63 @@ async function callbackMember(
 type Connected = {
   remoteAccountId: string;
   accountName: string | null;
-  config: QuickBooksConnectionConfig | XeroConnectionConfig;
+  config: OAuthConnectionConfig;
 };
+
+async function fattureInCloudAccount(
+  tokens: OAuthTokenBundle,
+): Promise<Connected | null> {
+  const companies = await listFattureInCloudCompanies(
+    currentDeliveryFetch(),
+    tokens.accessToken,
+  );
+  const [first] = companies;
+  if (!first) return null;
+  return {
+    remoteAccountId: first.id,
+    accountName: first.name,
+    config: {
+      provider: "fatture_in_cloud",
+      companyId: first.id,
+      companies,
+      vatTypes: {},
+      paymentMethod: "MP05",
+      sendToSdi: true,
+      splitPayment: true,
+      stampDuty: true,
+      subscriptionId: null,
+    },
+  };
+}
+
+async function moloniAccount(
+  tokens: OAuthTokenBundle,
+): Promise<Connected | null> {
+  const companies = await listMoloniCompanies(
+    currentDeliveryFetch(),
+    tokens.accessToken,
+  );
+  const [first] = companies;
+  if (!first) return null;
+  return {
+    remoteAccountId: first.id,
+    accountName: first.name,
+    config: {
+      provider: "moloni",
+      companyId: first.id,
+      companies,
+      invoiceSetId: null,
+      creditNoteSetId: null,
+      productReference: null,
+      productId: null,
+      maturityDateId: null,
+      paymentMethodId: null,
+      taxes: {},
+      exemptions: {},
+      closeDocuments: true,
+    },
+  };
+}
 
 async function quickbooksAccount(
   tokens: OAuthTokenBundle,
@@ -201,6 +253,10 @@ export async function completeOAuth(
     if (provider === "quickbooks_online") {
       if (!input.realmId) return failed("no_company", state);
       connected = await quickbooksAccount(tokens, input.realmId, environment);
+    } else if (provider === "fatture_in_cloud") {
+      connected = await fattureInCloudAccount(tokens);
+    } else if (provider === "moloni") {
+      connected = await moloniAccount(tokens);
     } else {
       connected = await xeroAccount(tokens);
     }
@@ -214,8 +270,9 @@ export async function completeOAuth(
   }
   if (!connected) return failed("no_company", state);
   const account = connected;
+  let saved: ConnectionRow;
   try {
-    await orgDb(state.organizationId).transaction((o) =>
+    saved = await orgDb(state.organizationId).transaction((o) =>
       saveOAuthConnection(o, {
         organizationId: state.organizationId,
         userId: state.userId,
@@ -231,6 +288,9 @@ export async function completeOAuth(
   } catch (error) {
     if (error instanceof DomainError) return failed("not_offered", state);
     throw error;
+  }
+  if (provider === "fatture_in_cloud") {
+    await ensureFattureInCloudSubscription(saved, env);
   }
   return { ok: true, provider, returnTo: state.returnTo };
 }
@@ -257,37 +317,6 @@ export async function revokeAuthorization(
       tags: { provider },
     });
   }
-}
-
-async function sellerTaxKeys(
-  o: OrgDb,
-  organizationId: string,
-  unitId: number,
-): Promise<string[]> {
-  const [[lab], [unit], registrations] = await Promise.all([
-    o
-      .select({
-        country: organization.country,
-      })
-      .from(organization)
-      .where(eq(organization.id, organizationId))
-      .limit(1),
-    o
-      .select({
-        country: organizationUnit.country,
-        subdivision: organizationUnit.subdivision,
-      })
-      .from(organizationUnit)
-      .where(eq(organizationUnit.id, unitId))
-      .limit(1),
-    loadLabTaxRegistrations(o),
-  ]);
-  return accountingTaxKeysForSeller({
-    country: effectiveTaxCountry(unit?.country ?? lab?.country ?? null),
-    subdivision: unit?.subdivision ?? null,
-    vatNumberCountry: null,
-    registrations,
-  });
 }
 
 export async function accountingOptions(

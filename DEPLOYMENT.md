@@ -665,6 +665,23 @@ accounting.settings.read accounting.attachments` scopes. Register the redirect U
   `XERO_CLIENT_SECRET`. For webhooks, subscribe to invoice events at
   `API_URL` + `/api/einvoice-delivery/webhooks/xero` and set `XERO_WEBHOOK_KEY`.
 
+Fatture in Cloud (Italy) and Moloni (Portugal) issue the legal invoice for the laboratory and also use
+one application per server:
+
+- **Fatture in Cloud:** create an OAuth 2.0 application in the Fatture in Cloud developer area with
+  the scopes `entity.clients:a issued_documents.invoices:a issued_documents.credit_notes:a
+settings:r`, register the redirect URI `API_URL` + `/api/einvoice-delivery/oauth/fatture_in_cloud/callback`
+  and set `FATTURE_IN_CLOUD_CLIENT_ID` and `FATTURE_IN_CLOUD_CLIENT_SECRET`. The webhook
+  subscription (`API_URL` + `/api/einvoice-delivery/webhooks/fatture-in-cloud`) is created per
+  company when a laboratory connects and is verified with the provider's published key; it needs
+  HTTPS and a public API.
+- **Moloni:** activate a developer account, set the redirect URI to `API_URL` +
+  `/api/einvoice-delivery/oauth/moloni/callback` and set `MOLONI_CLIENT_ID` (the developer id) and
+  `MOLONI_CLIENT_SECRET`. Moloni has no webhooks; the delivery cron reads the status and keeps the
+  14-day refresh token alive.
+- **Holded** (Spain) needs no server application: each laboratory pastes its own API key, and the
+  per-connection webhook is registered in Holded automatically.
+
 Without the webhook secrets the integrations still work: the e-invoice delivery cron reads payment
 status once a day. While an application is missing, its card on the integrations page shows the redirect address to register.
 

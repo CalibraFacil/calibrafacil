@@ -2,11 +2,13 @@ import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts/einvoice-del
 import { einvoiceConnection } from "@calibra-facil/db/schema";
 import {
   isDeliveryError,
+  legalInvoiceFile,
   listLexwareCategories,
   oauthAuthorizationUrl,
 } from "@calibra-facil/einvoice-delivery";
 import {
   einvoiceDeliveryProviderName,
+  isLegalInvoiceProvider,
   isOAuthEInvoiceDeliveryProvider,
   type EInvoiceDeliveryChannel,
 } from "@calibra-facil/shared/einvoice-delivery";
@@ -48,10 +50,19 @@ import { buildDatevExport } from "../einvoice-delivery/datev-export";
 import { deliveryErrorText } from "../einvoice-delivery/errors";
 import type { SubjectKind } from "../einvoice-delivery/plan";
 import {
+  fattureInCloudChallengeAllowed,
   isWebhookAddress,
   receiveAccountingWebhook,
+  receiveFattureInCloudWebhook,
   receiveWebhook,
 } from "../einvoice-delivery/webhook";
+import {
+  ensureFattureInCloudSubscription,
+  legalInvoiceOptions,
+  registerHoldedWebhook,
+  removeLegalInvoiceWebhooks,
+  resolveMoloniProduct,
+} from "../einvoice-delivery/legal-connect";
 import {
   OAUTH_NONCE_COOKIE,
   createOAuthState,
@@ -145,17 +156,27 @@ mount(
       body.environment,
       secret,
     );
-    return orgDb(member.organizationId).transaction(async (o) => {
-      const saved = await saveConnection(o, {
+    const saved = await orgDb(member.organizationId).transaction((o) =>
+      saveConnection(o, {
         organizationId: member.organizationId,
         userId: session.user.id,
         memberId: member.id,
         body,
         accountName: verified.accountName,
         env: c.env,
-      });
+      }),
+    );
+    if (saved.row.provider === "holded") {
+      await registerHoldedWebhook(saved.row, saved.webhookToken, c.env);
+    }
+    return orgDb(member.organizationId).transaction(async (o) => {
+      const row = await requireConnection(
+        o,
+        member.organizationId,
+        saved.row.id,
+      );
       return {
-        data: onlyDto(await connectionDtos(o, [saved.row], c.env)),
+        data: onlyDto(await connectionDtos(o, [row], c.env)),
         webhookToken: saved.webhookToken,
       };
     });
@@ -170,16 +191,42 @@ mount(
   async (c, { params, body }) => {
     const member = c.get("member");
     const session = c.get("session");
+    const current = await orgDb(member.organizationId).transaction((o) =>
+      requireConnection(o, member.organizationId, params.id),
+    );
+    let config = body.config;
+    if (config.provider === "moloni") {
+      try {
+        config = await resolveMoloniProduct(current, config, c.env);
+      } catch (error) {
+        throw providerFailure(error, "Moloni");
+      }
+    }
+    const updated = await orgDb(member.organizationId).transaction(
+      async (o) => {
+        const row = await requireConnection(
+          o,
+          member.organizationId,
+          params.id,
+        );
+        return updateConnection(o, {
+          row,
+          userId: session.user.id,
+          memberId: member.id,
+          environment: body.environment,
+          config,
+        });
+      },
+    );
+    if (
+      updated.config.provider === "fatture_in_cloud" &&
+      updated.remoteAccountId !== current.remoteAccountId
+    ) {
+      await ensureFattureInCloudSubscription(updated, c.env);
+    }
     return orgDb(member.organizationId).transaction(async (o) => {
       const row = await requireConnection(o, member.organizationId, params.id);
-      const updated = await updateConnection(o, {
-        row,
-        userId: session.user.id,
-        memberId: member.id,
-        environment: body.environment,
-        config: body.config,
-      });
-      return { data: onlyDto(await connectionDtos(o, [updated], c.env)) };
+      return { data: onlyDto(await connectionDtos(o, [row], c.env)) };
     });
   },
 );
@@ -266,6 +313,7 @@ mount(
     const current = await orgDb(member.organizationId).transaction((o) =>
       requireConnection(o, member.organizationId, params.id),
     );
+    await removeLegalInvoiceWebhooks(current, c.env);
     await revokeAuthorization(current, c.env);
     return orgDb(member.organizationId).transaction(async (o) => {
       const row = await requireConnection(o, member.organizationId, params.id);
@@ -399,6 +447,91 @@ mount(
         einvoiceDeliveryProviderName(row.provider),
       );
     }
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.getLegalInvoiceOptions,
+  adminOnly,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const row = await orgDb(member.organizationId).transaction((o) =>
+      requireConnection(o, member.organizationId, params.id),
+    );
+    if (row.status === "DISABLED") {
+      throw conflict(
+        "einvoice_connection_disabled",
+        "Reative a integração antes de configurá-la",
+      );
+    }
+    try {
+      return { data: await legalInvoiceOptions(row, c.env) };
+    } catch (error) {
+      throw providerFailure(error, einvoiceDeliveryProviderName(row.provider));
+    }
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.getLegalInvoiceFile,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const { row, connection } = await orgDb(member.organizationId).transaction(
+      async (o) => {
+        const found = await requireTransmission(o, member, params.id);
+        const [owner] = await o
+          .select()
+          .from(einvoiceConnection)
+          .where(eq(einvoiceConnection.id, found.connectionId))
+          .limit(1);
+        return { row: found, connection: owner ?? null };
+      },
+    );
+    if (
+      !connection ||
+      !isLegalInvoiceProvider(connection.provider) ||
+      !row.providerReference
+    ) {
+      throw notFound(
+        "einvoice_transmission_not_found",
+        "Este envio não tem documento no emissor",
+      );
+    }
+    let file: Awaited<ReturnType<typeof legalInvoiceFile>>;
+    try {
+      file = await legalInvoiceFile(
+        await resolveDeliveryContext(connection, c.env),
+        row.providerReference,
+        row.billingDocumentId !== null ? "invoice" : "credit_note",
+        params.file,
+      );
+    } catch (error) {
+      throw providerFailure(
+        error,
+        einvoiceDeliveryProviderName(connection.provider),
+      );
+    }
+    if (!file) {
+      throw notFound(
+        "einvoice_transmission_not_found",
+        "O emissor não oferece este arquivo",
+      );
+    }
+    return new Response(
+      new Blob([new Uint8Array(file.bytes)], { type: file.mimeType }),
+      {
+        headers: {
+          "content-type": file.mimeType,
+          "content-disposition": `attachment; filename="${file.fileName}"`,
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff",
+        },
+      },
+    );
   },
 );
 
@@ -654,6 +787,31 @@ export const einvoiceDeliveryWebhookRouter = createRouter<{
     });
     return c.body(null, result === "accepted" ? 200 : 401);
   })
+  .get("/fatture-in-cloud", (c) => {
+    const challenge =
+      c.req.header("x-fic-verification-challenge") ??
+      c.req.query("x-fic-verification-challenge") ??
+      null;
+    if (
+      !challenge ||
+      !/^[A-Za-z0-9]{8,256}$/.test(challenge) ||
+      !fattureInCloudChallengeAllowed(c.req.header("authorization"), c.env)
+    ) {
+      return c.body(null, 401);
+    }
+    return c.json({ verification: challenge });
+  })
+  .post("/fatture-in-cloud", async (c) => {
+    if (tooLarge(c.req.header("content-length"))) return c.body(null, 413);
+    const result = await receiveFattureInCloudWebhook({
+      authorization: c.req.header("authorization"),
+      type: c.req.header("ce-type"),
+      subject: c.req.header("ce-subject"),
+      body: await c.req.text(),
+      env: c.env,
+    });
+    return c.body(null, result === "accepted" ? 200 : 401);
+  })
   .post("/:publicId/:token", async (c) => {
     const length = Number(c.req.header("content-length") ?? "0");
     if (Number.isFinite(length) && length > MAX_WEBHOOK_BYTES) {
@@ -671,6 +829,7 @@ export const einvoiceDeliveryWebhookRouter = createRouter<{
         publicId,
         token,
         body: await c.req.text(),
+        signature: c.req.header("x-holded-webhook-signature"),
         env: c.env,
       }));
     if (!accepted) {

@@ -157,7 +157,34 @@ describe("accounting OAuth", () => {
           "https://api.lab.test/api/einvoice-delivery/oauth/xero/callback",
         webhookUrl: "https://api.lab.test/api/einvoice-delivery/webhooks/xero",
       },
+      {
+        provider: "fatture_in_cloud",
+        configured: false,
+        redirectUri:
+          "https://api.lab.test/api/einvoice-delivery/oauth/fatture_in_cloud/callback",
+        webhookUrl:
+          "https://api.lab.test/api/einvoice-delivery/webhooks/fatture-in-cloud",
+      },
+      {
+        provider: "moloni",
+        configured: false,
+        redirectUri:
+          "https://api.lab.test/api/einvoice-delivery/oauth/moloni/callback",
+        webhookUrl: null,
+      },
     ]);
+    expect(
+      oauthApp("moloni", {
+        ...env,
+        MOLONI_CLIENT_ID: "dev-id",
+        MOLONI_CLIENT_SECRET: "dev-secret",
+      }),
+    ).toEqual({
+      clientId: "dev-id",
+      clientSecret: "dev-secret",
+      redirectUri:
+        "https://api.lab.test/api/einvoice-delivery/oauth/moloni/callback",
+    });
   });
 
   it("returns to the settings page with the outcome", () => {

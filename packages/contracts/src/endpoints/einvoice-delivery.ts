@@ -8,6 +8,8 @@ import {
   EINVOICE_DELIVERY_ERROR_CODES,
   EINVOICE_DELIVERY_PROVIDERS,
   EINVOICE_TRANSMISSION_STATUSES,
+  FATTURE_IN_CLOUD_PAYMENT_METHODS,
+  LEGAL_INVOICE_STATUSES,
   OAUTH_EINVOICE_DELIVERY_PROVIDERS,
   QUICKBOOKS_SALES_TAX_MODES,
   XERO_INVOICE_STATUSES,
@@ -128,7 +130,56 @@ const xeroConfigSchema = z.object({
   allocateCreditNotes: z.boolean(),
 });
 
+const remoteCompanies = z
+  .array(z.object({ id: remoteId, name: z.string().trim().max(255) }))
+  .max(100);
+const nullableRemoteId = remoteId.nullable();
+
+const fattureInCloudConfigSchema = z.object({
+  provider: z.literal("fatture_in_cloud"),
+  companyId: remoteId,
+  companies: remoteCompanies,
+  vatTypes: taxMapping,
+  paymentMethod: z.enum(FATTURE_IN_CLOUD_PAYMENT_METHODS),
+  sendToSdi: z.boolean(),
+  splitPayment: z.boolean(),
+  stampDuty: z.boolean(),
+  subscriptionId: nullableRemoteId,
+});
+
+const moloniExemption = z
+  .string()
+  .trim()
+  .regex(/^M[0-9]{2}$/);
+
+const moloniConfigSchema = z.object({
+  provider: z.literal("moloni"),
+  companyId: remoteId,
+  companies: remoteCompanies,
+  invoiceSetId: nullableRemoteId,
+  creditNoteSetId: nullableRemoteId,
+  productReference: z.string().trim().max(60).nullable(),
+  productId: nullableRemoteId,
+  maturityDateId: nullableRemoteId,
+  paymentMethodId: nullableRemoteId,
+  taxes: taxMapping,
+  exemptions: z.record(z.string().trim().min(1).max(200), moloniExemption),
+  closeDocuments: z.boolean(),
+});
+
+const holdedConfigSchema = z.object({
+  provider: z.literal("holded"),
+  invoiceSeriesId: nullableRemoteId,
+  creditNoteSeriesId: nullableRemoteId,
+  taxes: taxMapping,
+  approveDocuments: z.boolean(),
+  webhookId: nullableRemoteId,
+});
+
 export const einvoiceConnectionConfigSchema = z.discriminatedUnion("provider", [
+  fattureInCloudConfigSchema,
+  moloniConfigSchema,
+  holdedConfigSchema,
   billitConfigSchema,
   storecoveConfigSchema,
   pennylaneConfigSchema,
@@ -192,7 +243,7 @@ export const oauthAppStateSchema = z.object({
   provider: oauthProviderSchema,
   configured: z.boolean(),
   redirectUri: z.string(),
-  webhookUrl: z.string(),
+  webhookUrl: nullableString,
 });
 export type OAuthAppStateDto = z.infer<typeof oauthAppStateSchema>;
 
@@ -235,6 +286,11 @@ export const einvoiceTransmissionSchema = z.object({
   providerStatusCode: nullableString,
   responseReason: nullableString,
   providerTaxCents: z.number().nullable(),
+  legalNumber: nullableString,
+  legalStatus: z.enum(LEGAL_INVOICE_STATUSES).nullable(),
+  legalStatusCode: nullableString,
+  legalDetail: nullableString,
+  legalStatusAt: nullableString,
   attempts: z.number(),
   nextAttemptAt: nullableString,
   lastErrorCode: errorCodeSchema.nullable(),
@@ -329,6 +385,27 @@ export const accountingOptionsSchema = z.object({
 });
 export type AccountingOptionsDto = z.infer<typeof accountingOptionsSchema>;
 
+const legalOptionSchema = z.object({ id: z.string(), name: z.string() });
+
+export const legalInvoiceOptionsSchema = z.object({
+  companies: z.array(legalOptionSchema),
+  taxKeys: z.array(z.string()),
+  taxCodes: z.array(
+    legalOptionSchema.extend({
+      ratePercent: nullableString,
+      nature: nullableString,
+    }),
+  ),
+  exemptions: z.array(legalOptionSchema),
+  invoiceSeries: z.array(legalOptionSchema),
+  creditNoteSeries: z.array(legalOptionSchema),
+  maturityDates: z.array(legalOptionSchema),
+  paymentMethods: z.array(legalOptionSchema),
+});
+export type LegalInvoiceOptionsDto = z.infer<typeof legalInvoiceOptionsSchema>;
+
+export const LEGAL_INVOICE_FILE_KINDS = ["pdf", "xml"] as const;
+
 export const lexwareCategorySchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -413,6 +490,26 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(accountingOptionsSchema),
     failure: uiText("Erro ao carregar as contas e os impostos do provedor"),
     ...cloudOnly,
+  }),
+  getLegalInvoiceOptions: endpoint({
+    method: "get",
+    path: "/api/einvoice-delivery/connections/:id/legal-invoice-options",
+    response: dataSchema(legalInvoiceOptionsSchema),
+    failure: uiText("Erro ao carregar as séries e os impostos do emissor"),
+    ...cloudOnly,
+  }),
+  getLegalInvoiceFile: endpoint({
+    method: "get",
+    path: "/api/einvoice-delivery/transmissions/:id/legal/:file",
+    params: z.object({
+      id: routeId,
+      file: z.enum(LEGAL_INVOICE_FILE_KINDS),
+    }),
+    response: z.unknown(),
+    failure: uiText("Erro ao baixar o documento do emissor"),
+    policy: "cloud-only",
+    desktopLabel: DOCUMENT_LABEL,
+    permission: { financial: ["read"] },
   }),
   getDatevExport: endpoint({
     method: "get",

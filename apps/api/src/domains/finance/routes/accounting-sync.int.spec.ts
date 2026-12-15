@@ -394,9 +394,13 @@ describe(
         webhookUrl: null,
       });
       expect(connection?.authorizationExpiresAt).not.toBeNull();
-      expect(overview.oauthApps.map((app) => app.configured)).toEqual([
-        true,
-        true,
+      expect(
+        overview.oauthApps.map((app) => [app.provider, app.configured]),
+      ).toEqual([
+        ["quickbooks_online", true],
+        ["xero", true],
+        ["fatture_in_cloud", false],
+        ["moloni", false],
       ]);
       const [stored] = await db
         .select()

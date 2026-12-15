@@ -10,16 +10,20 @@ import {
 import { CalibraApiError, networkSafeFetch } from "./transport/errors";
 import { readApiError } from "./transport/response";
 
-type DatevExportDownload = { blob: Blob; fileName: string };
+type FileDownload = { blob: Blob; fileName: string };
 
 export type EInvoiceDeliveryApi = Omit<
   EndpointClient<typeof einvoiceDeliveryEndpoints>,
-  "getDatevExport"
+  "getDatevExport" | "getLegalInvoiceFile"
 > & {
   getDatevExport(
     connectionId: string,
     range: { from: string; to: string },
-  ): Promise<DatevExportDownload>;
+  ): Promise<FileDownload>;
+  getLegalInvoiceFile(
+    transmissionId: number,
+    file: "pdf" | "xml",
+  ): Promise<FileDownload>;
 };
 
 function fileNameFrom(response: Response, fallback: string): string {
@@ -35,8 +39,40 @@ export function createEInvoiceDeliveryClient(
     createCloudEndpointTransport(options),
     options,
   );
+  const download = async (
+    url: URL,
+    failure: typeof einvoiceDeliveryEndpoints.getDatevExport.failure,
+    fallback: string,
+  ): Promise<FileDownload> => {
+    const response = await networkSafeFetch(options.fetch ?? fetch)(url, {
+      method: "GET",
+      credentials: "include",
+      headers: createCloudHeaders(options.activeUnitProvider),
+    });
+    if (!response.ok) {
+      throw new CalibraApiError(
+        await readApiError(response, failure),
+        response.status,
+        null,
+      );
+    }
+    return {
+      blob: await response.blob(),
+      fileName: fileNameFrom(response, fallback),
+    };
+  };
   return {
     ...client,
+    getLegalInvoiceFile(transmissionId, file) {
+      return download(
+        new URL(
+          `/api/einvoice-delivery/transmissions/${encodeURIComponent(String(transmissionId))}/legal/${file}`,
+          options.baseUrl,
+        ),
+        einvoiceDeliveryEndpoints.getLegalInvoiceFile.failure,
+        `document.${file}`,
+      );
+    },
     async getDatevExport(connectionId, range) {
       const url = new URL(
         `/api/einvoice-delivery/connections/${encodeURIComponent(connectionId)}/datev`,

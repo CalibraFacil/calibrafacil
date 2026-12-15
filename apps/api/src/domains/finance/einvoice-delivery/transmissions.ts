@@ -17,6 +17,8 @@ import {
   remoteStatus,
   sendDocument,
   type AccountingDocumentInput,
+  type LegalDocumentInput,
+  type LegalInvoiceReading,
   type LexwareVoucherInput,
   type OutgoingDocument,
   type RemoteStatus,
@@ -28,6 +30,7 @@ import {
   EINVOICE_DELIVERY_MAX_ATTEMPTS,
   EINVOICE_DELIVERY_PROVIDER_SPECS,
   isBookkeepingChannel,
+  isLegalInvoiceChannel,
   OPEN_EINVOICE_TRANSMISSION_STATUSES,
   einvoiceRetryDelayMs,
   isRetryableEInvoiceDeliveryError,
@@ -48,6 +51,7 @@ import { loadEInvoiceSource } from "../einvoice-source";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
 import { resolveDeliveryContext } from "./accounting-auth";
 import { accountingInputSchema } from "./accounting-plan";
+import { isLegalFormat, legalEnvelopeSchema } from "./legal-plan";
 import {
   accountingFacts,
   prepareAccountingDocument,
@@ -178,6 +182,11 @@ export function toTransmissionDto(
     providerStatusCode: row.providerStatusCode,
     responseReason: row.responseReason,
     providerTaxCents: row.providerTaxCents,
+    legalNumber: row.legalNumber,
+    legalStatus: row.legalStatus,
+    legalStatusCode: row.legalStatusCode,
+    legalDetail: row.legalDetail,
+    legalStatusAt: iso(row.legalStatusAt),
     attempts: row.attempts,
     nextAttemptAt: iso(row.nextAttemptAt),
     lastErrorCode: row.lastErrorCode,
@@ -284,7 +293,11 @@ async function audit(
 ) {
   const invoice = kindOf(row) === "invoice";
   const subjectId = row.billingDocumentId ?? row.creditNoteId;
-  const family = isBookkeepingChannel(row.channel) ? "accounting" : "einvoice";
+  const family = isLegalInvoiceChannel(row.channel)
+    ? "legal_invoice"
+    : isBookkeepingChannel(row.channel)
+      ? "accounting"
+      : "einvoice";
   await o.insert(financialAuditLog).values({
     organizationId: row.organizationId,
     entityType: invoice ? "document" : "credit_note",
@@ -322,6 +335,15 @@ function storedPayload(payload: PlannedPayload): {
   format: string;
   text: string;
 } {
+  if (payload.accounting && payload.legal) {
+    return {
+      format: payload.format,
+      text: JSON.stringify({
+        accounting: payload.accounting,
+        legal: payload.legal,
+      }),
+    };
+  }
   if (payload.accounting) {
     return { format: payload.format, text: JSON.stringify(payload.accounting) };
   }
@@ -491,6 +513,46 @@ function accountingInputOf(payload: string): AccountingDocumentInput | null {
   return result.success ? result.data : null;
 }
 
+function legalEnvelopeOf(payload: string): {
+  accounting: AccountingDocumentInput;
+  legal: LegalDocumentInput;
+} | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+  const result = legalEnvelopeSchema.safeParse(parsed);
+  return result.success ? result.data : null;
+}
+
+function legalReadingColumns(
+  reading: LegalInvoiceReading | undefined,
+  previous: Pick<
+    TransmissionRow,
+    | "legalNumber"
+    | "legalStatus"
+    | "legalStatusCode"
+    | "legalDetail"
+    | "legalStatusAt"
+  >,
+  now: Date,
+) {
+  if (!reading) return {};
+  const changed =
+    reading.status !== null && reading.status !== previous.legalStatus;
+  return {
+    legalNumber: reading.number ?? previous.legalNumber,
+    legalStatus: reading.status ?? previous.legalStatus,
+    legalStatusCode: reading.code ?? previous.legalStatusCode,
+    legalDetail: reading.detail ?? previous.legalDetail,
+    legalStatusAt: changed
+      ? (reading.at ?? now)
+      : (previous.legalStatusAt ?? reading.at ?? null),
+  };
+}
+
 function syntaxOf(format: string): OutgoingDocument["syntax"] {
   if (format === "factur-x") return "factur-x";
   if (format.endsWith("cii")) return "cii";
@@ -510,6 +572,19 @@ function outgoingDocument(row: TransmissionRow): OutgoingDocument {
         : null,
     processingRule: row.processingRule,
   };
+  if (isLegalFormat(row.format)) {
+    const envelope = legalEnvelopeOf(row.payload);
+    return {
+      ...base,
+      issueDate: envelope?.legal.issueDate ?? "",
+      payload: row.payload,
+      syntax: "json",
+      voucher: null,
+      accounting: envelope?.accounting ?? null,
+      legal: envelope?.legal ?? null,
+      pdf: null,
+    };
+  }
   if (isAccountingFormat(row.format)) {
     return {
       ...base,
@@ -807,6 +882,7 @@ export async function attemptTransmission(
               .join(" · ")
           : result.providerStatus,
         providerTaxCents: result.providerTaxCents ?? null,
+        ...legalReadingColumns(result.legal, row, now),
         submittedAt: now,
         deliveredAt: status === "DELIVERED" ? now : null,
         nextAttemptAt: null,
@@ -842,6 +918,8 @@ export async function attemptTransmission(
         ...(result.providerStatus
           ? { providerStatus: result.providerStatus }
           : {}),
+        ...(result.legal?.number ? { legalNumber: result.legal.number } : {}),
+        ...(result.legal?.status ? { legalStatus: result.legal.status } : {}),
       },
     });
   });
@@ -875,6 +953,7 @@ export async function applyRemoteStatus(
         providerStatus: remote.providerStatus ?? row.providerStatus,
         providerStatusCode: remote.providerStatusCode ?? row.providerStatusCode,
         providerTaxCents: remote.providerTaxCents ?? row.providerTaxCents,
+        ...legalReadingColumns(remote.legal, row, now),
         nextPollAt: nextPollAt(row.status, row.provider, row.createdAt, now),
       })
       .where(
@@ -884,6 +963,22 @@ export async function applyRemoteStatus(
         ),
       )
       .returning();
+    if (
+      updated &&
+      (updated.legalStatus !== row.legalStatus ||
+        updated.legalNumber !== row.legalNumber)
+    ) {
+      await audit(o, updated, {
+        event: "legal_updated",
+        userId: row.requestedBy,
+        reason: remote.reason,
+        changes: {
+          legalNumber: updated.legalNumber,
+          legalStatus: updated.legalStatus,
+          legalStatusCode: updated.legalStatusCode,
+        },
+      });
+    }
     return updated ?? row;
   }
   const status =
@@ -906,6 +1001,7 @@ export async function applyRemoteStatus(
       providerStatus: remote.providerStatus,
       providerStatusCode: remote.providerStatusCode,
       providerTaxCents: remote.providerTaxCents ?? row.providerTaxCents,
+      ...legalReadingColumns(remote.legal, row, now),
       responseReason: remote.reason ?? row.responseReason,
       deliveredAt:
         row.deliveredAt ??
@@ -941,6 +1037,8 @@ export async function applyRemoteStatus(
     changes: {
       providerStatus: remote.providerStatus,
       providerStatusCode: remote.providerStatusCode,
+      ...(remote.legal?.number ? { legalNumber: remote.legal.number } : {}),
+      ...(remote.legal?.status ? { legalStatus: remote.legal.status } : {}),
     },
   });
   return updated;

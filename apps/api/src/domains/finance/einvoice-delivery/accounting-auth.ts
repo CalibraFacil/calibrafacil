@@ -42,12 +42,60 @@ const CALLBACK_PATHS: Readonly<Record<OAuthEInvoiceDeliveryProvider, string>> =
     quickbooks_online:
       "/api/einvoice-delivery/oauth/quickbooks_online/callback",
     xero: "/api/einvoice-delivery/oauth/xero/callback",
+    fatture_in_cloud: "/api/einvoice-delivery/oauth/fatture_in_cloud/callback",
+    moloni: "/api/einvoice-delivery/oauth/moloni/callback",
   };
 
-const WEBHOOK_PATHS: Readonly<Record<OAuthEInvoiceDeliveryProvider, string>> = {
+const WEBHOOK_PATHS: Readonly<
+  Record<OAuthEInvoiceDeliveryProvider, string | null>
+> = {
   quickbooks_online: "/api/einvoice-delivery/webhooks/quickbooks",
   xero: "/api/einvoice-delivery/webhooks/xero",
+  fatture_in_cloud: "/api/einvoice-delivery/webhooks/fatture-in-cloud",
+  moloni: null,
 };
+
+type AppSettings = {
+  clientId: string | undefined;
+  clientSecret: string | undefined;
+  redirectUri: string | undefined;
+};
+
+function appSettings(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): AppSettings {
+  switch (provider) {
+    case "quickbooks_online":
+      return {
+        clientId: env.QUICKBOOKS_CLIENT_ID,
+        clientSecret: env.QUICKBOOKS_CLIENT_SECRET,
+        redirectUri: env.QUICKBOOKS_OAUTH_REDIRECT_URI,
+      };
+    case "xero":
+      return {
+        clientId: env.XERO_CLIENT_ID,
+        clientSecret: env.XERO_CLIENT_SECRET,
+        redirectUri: env.XERO_OAUTH_REDIRECT_URI,
+      };
+    case "fatture_in_cloud":
+      return {
+        clientId: env.FATTURE_IN_CLOUD_CLIENT_ID,
+        clientSecret: env.FATTURE_IN_CLOUD_CLIENT_SECRET,
+        redirectUri: env.FATTURE_IN_CLOUD_OAUTH_REDIRECT_URI,
+      };
+    case "moloni":
+      return {
+        clientId: env.MOLONI_CLIENT_ID,
+        clientSecret: env.MOLONI_CLIENT_SECRET,
+        redirectUri: env.MOLONI_OAUTH_REDIRECT_URI,
+      };
+  }
+}
+
+export function fattureInCloudWebhookUrl(env: Pick<Env, "API_URL">): string {
+  return `${apiBase(env)}${WEBHOOK_PATHS.fatture_in_cloud ?? ""}`;
+}
 
 const STATE_TTL_MS = 10 * 60_000;
 const REFRESH_MARGIN_MS = 2 * 60_000;
@@ -65,10 +113,7 @@ export function oauthRedirectUri(
   provider: OAuthEInvoiceDeliveryProvider,
   env: Env,
 ): string {
-  const configured =
-    provider === "quickbooks_online"
-      ? trimmed(env.QUICKBOOKS_OAUTH_REDIRECT_URI)
-      : trimmed(env.XERO_OAUTH_REDIRECT_URI);
+  const configured = trimmed(appSettings(provider, env).redirectUri);
   return configured ?? `${apiBase(env)}${CALLBACK_PATHS[provider]}`;
 }
 
@@ -76,14 +121,9 @@ export function oauthApp(
   provider: OAuthEInvoiceDeliveryProvider,
   env: Env,
 ): OAuthApp | null {
-  const clientId =
-    provider === "quickbooks_online"
-      ? trimmed(env.QUICKBOOKS_CLIENT_ID)
-      : trimmed(env.XERO_CLIENT_ID);
-  const clientSecret =
-    provider === "quickbooks_online"
-      ? trimmed(env.QUICKBOOKS_CLIENT_SECRET)
-      : trimmed(env.XERO_CLIENT_SECRET);
+  const settings = appSettings(provider, env);
+  const clientId = trimmed(settings.clientId);
+  const clientSecret = trimmed(settings.clientSecret);
   if (!clientId || !clientSecret) return null;
   return {
     clientId,
@@ -106,9 +146,11 @@ export function webhookSecret(
   provider: OAuthEInvoiceDeliveryProvider,
   env: Env,
 ): string | null {
-  return provider === "quickbooks_online"
-    ? trimmed(env.QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN)
-    : trimmed(env.XERO_WEBHOOK_KEY);
+  if (provider === "quickbooks_online") {
+    return trimmed(env.QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN);
+  }
+  if (provider === "xero") return trimmed(env.XERO_WEBHOOK_KEY);
+  return null;
 }
 
 export function oauthAppStates(env: Env): OAuthAppStateDto[] {
@@ -116,7 +158,9 @@ export function oauthAppStates(env: Env): OAuthAppStateDto[] {
     provider,
     configured: oauthApp(provider, env) !== null,
     redirectUri: oauthRedirectUri(provider, env),
-    webhookUrl: `${apiBase(env)}${WEBHOOK_PATHS[provider]}`,
+    webhookUrl: WEBHOOK_PATHS[provider]
+      ? `${apiBase(env)}${WEBHOOK_PATHS[provider]}`
+      : null,
   }));
 }
 

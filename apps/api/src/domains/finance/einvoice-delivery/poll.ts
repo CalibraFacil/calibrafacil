@@ -8,10 +8,11 @@ import {
   POLLED_EINVOICE_TRANSMISSION_STATUSES,
   type EInvoiceTransmissionStatus,
 } from "@calibra-facil/shared/einvoice-delivery";
-import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
 import type { IntegrationsEnv } from "../integrations/integrations-env";
+import { resolveDeliveryContext } from "./accounting-auth";
 import { deliveryContext } from "./connections";
 import {
   applyRemoteStatus,
@@ -162,6 +163,39 @@ async function pollFrenchLifecycles(env: Env, now: Date) {
   return { connections: connections.length, events, failures };
 }
 
+const KEEP_ALIVE_MS = 3 * 24 * 60 * 60_000;
+
+async function keepAuthorizationsAlive(env: Env, now: Date) {
+  const expiring = await systemDb
+    .select()
+    .from(einvoiceConnection)
+    .where(
+      and(
+        eq(einvoiceConnection.status, "ACTIVE"),
+        isNotNull(einvoiceConnection.authorizationExpiresAt),
+        lte(
+          einvoiceConnection.authorizationExpiresAt,
+          new Date(now.getTime() + KEEP_ALIVE_MS),
+        ),
+      ),
+    )
+    .limit(BATCH);
+  let failures = 0;
+  for (const connection of expiring) {
+    try {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await resolveDeliveryContext(connection, env, now);
+    } catch (error) {
+      failures += 1;
+      reportServerError(error, {
+        surface: "einvoice-delivery-keep-alive",
+        tags: { provider: connection.provider },
+      });
+    }
+  }
+  return { connections: expiring.length, failures };
+}
+
 export async function processScheduledEInvoiceDelivery(params: {
   env: Env;
   now?: Date;
@@ -170,5 +204,6 @@ export async function processScheduledEInvoiceDelivery(params: {
   const retries = await retryDue(params.env, now);
   const polls = await pollDue(params.env, now);
   const lifecycles = await pollFrenchLifecycles(params.env, now);
-  return { retries, polls, lifecycles };
+  const authorizations = await keepAuthorizationsAlive(params.env, now);
+  return { retries, polls, lifecycles, authorizations };
 }

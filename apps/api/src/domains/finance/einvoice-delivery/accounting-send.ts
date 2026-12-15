@@ -133,45 +133,49 @@ export async function prepareAccountingDocument(
   const input = document.accounting;
   const kind = row.billingDocumentId !== null ? "invoice" : "credit_note";
   const subjectId = row.billingDocumentId ?? row.creditNoteId ?? 0;
-  const { facts, link, original } = await orgDb(organizationId).transaction(
-    async (o) => {
-      const found = await accountingFacts(o, kind, subjectId);
-      const [contact] = await o
-        .select({ remoteId: accountingContactLink.remoteId })
-        .from(accountingContactLink)
-        .where(
-          and(
-            eq(accountingContactLink.connectionId, connection.id),
-            eq(accountingContactLink.customerId, found.customerId),
-          ),
-        )
-        .limit(1);
-      const [invoice] =
-        found.documentId === null
-          ? []
-          : await o
-              .select({ reference: einvoiceTransmission.providerReference })
-              .from(einvoiceTransmission)
-              .where(
-                and(
-                  eq(einvoiceTransmission.connectionId, connection.id),
-                  eq(einvoiceTransmission.billingDocumentId, found.documentId),
-                  notInArray(einvoiceTransmission.status, [
-                    "QUEUED",
-                    "FAILED",
-                    "REJECTED",
-                  ]),
-                ),
-              )
-              .orderBy(desc(einvoiceTransmission.id))
-              .limit(1);
-      return {
-        facts: found,
-        link: contact?.remoteId ?? null,
-        original: invoice?.reference ?? null,
-      };
-    },
-  );
+  const { facts, link, original, originalLegalNumber } = await orgDb(
+    organizationId,
+  ).transaction(async (o) => {
+    const found = await accountingFacts(o, kind, subjectId);
+    const [contact] = await o
+      .select({ remoteId: accountingContactLink.remoteId })
+      .from(accountingContactLink)
+      .where(
+        and(
+          eq(accountingContactLink.connectionId, connection.id),
+          eq(accountingContactLink.customerId, found.customerId),
+        ),
+      )
+      .limit(1);
+    const [invoice] =
+      found.documentId === null
+        ? []
+        : await o
+            .select({
+              reference: einvoiceTransmission.providerReference,
+              legalNumber: einvoiceTransmission.legalNumber,
+            })
+            .from(einvoiceTransmission)
+            .where(
+              and(
+                eq(einvoiceTransmission.connectionId, connection.id),
+                eq(einvoiceTransmission.billingDocumentId, found.documentId),
+                notInArray(einvoiceTransmission.status, [
+                  "QUEUED",
+                  "FAILED",
+                  "REJECTED",
+                ]),
+              ),
+            )
+            .orderBy(desc(einvoiceTransmission.id))
+            .limit(1);
+    return {
+      facts: found,
+      link: contact?.remoteId ?? null,
+      original: invoice?.reference ?? null,
+      originalLegalNumber: invoice?.legalNumber ?? null,
+    };
+  });
   let pdf: AttachedPdf | null = null;
   let pdfFailed = false;
   if (wantsPdf(connection)) {
@@ -189,6 +193,13 @@ export async function prepareAccountingDocument(
       pdf,
       accounting: input
         ? { ...input, contactId: link, originalInvoiceId: original }
+        : null,
+      legal: document.legal
+        ? {
+            ...document.legal,
+            originalLegalNumber:
+              originalLegalNumber ?? document.legal.originalLegalNumber,
+          }
         : null,
     },
   };
