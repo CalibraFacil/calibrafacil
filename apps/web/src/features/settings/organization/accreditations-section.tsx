@@ -86,7 +86,7 @@ import {
 
 const ACCEPTED_IMAGES = 'image/png,image/jpeg,image/webp'
 
-export function accreditationsQueryKey(organizationId: string) {
+function accreditationsQueryKey(organizationId: string) {
   return ['organization-accreditations', organizationId] as const
 }
 
