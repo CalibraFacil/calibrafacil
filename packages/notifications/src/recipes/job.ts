@@ -250,7 +250,7 @@ export const jobRecipes = {
           entityId: jobId,
           jobId: job.jobIdentifier,
         },
-        actionUrl: "/dashboard/settings/signature",
+        actionUrl: "/dashboard/settings/certificates",
       };
     }
   },
