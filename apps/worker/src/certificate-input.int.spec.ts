@@ -17,8 +17,6 @@ import {
   calibrationJob,
   certificateInput,
   customer,
-  memberVisualSignature,
-  member,
   organization,
   organizationUnit,
   partyIdentifier,
@@ -59,8 +57,6 @@ const LOGO_KEY = organizationLogoKey({
   uniqueId: "logo-1",
 }).key;
 const LOGO_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
-const SIGNATURE_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 9, 8, 7]);
-const SIGNATURE_KEY = "signatures/org-1/approver.png";
 
 function dataUrl(bytes: Uint8Array) {
   return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
@@ -68,7 +64,6 @@ function dataUrl(bytes: Uint8Array) {
 
 async function readTestImage(key: string): Promise<Uint8Array | null> {
   if (key === LOGO_KEY) return LOGO_BYTES;
-  if (key === SIGNATURE_KEY) return SIGNATURE_BYTES;
   return null;
 }
 
@@ -195,7 +190,7 @@ async function freezeJob(jobId: number, organizationId: string) {
   if (!row) throw new Error("job not seeded");
   const images = await prefetchCertificateImages(
     db,
-    { organizationId, approverId: USER_ID },
+    { organizationId },
     readTestImage,
   );
   const frozen = await db.transaction((tx) =>
@@ -935,15 +930,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
               })}::jsonb
           WHERE id = ${job.jobId}`,
     );
-    await db.insert(memberVisualSignature).values({
-      memberId: await ensureMember(org.orgId),
-      organizationId: org.orgId,
-      r2Key: SIGNATURE_KEY,
-      contentType: "image/png",
-      width: 10,
-      height: 10,
-      fileSize: SIGNATURE_BYTES.length,
-    });
     const serviceOrderSeed = await seedServiceOrder({
       organizationId: org.orgId,
       unitId: org.unitId,
@@ -967,7 +953,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     const legacy = await fetchCertificateJobData(client, job.jobId, {
       resolveLogoDataUrl: async (logo) =>
         logo && logo.includes("/logo/") ? dataUrl(LOGO_BYTES) : logo,
-      resolveSignatureDataUrl: async () => dataUrl(SIGNATURE_BYTES),
     }).finally(() => client.end());
     if (!legacy) throw new Error("legacy read found no job");
 
@@ -990,7 +975,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     expect(input.job.serviceOrder?.intakeCondition).toBe("Riscos na carcaça");
     expect(input.job.originalJobId).toBe("CAL-2026-0001");
     expect(input.job.lab.logo).toBe(dataUrl(LOGO_BYTES));
-    expect(input.job.approverSignatureUrl).toBe(dataUrl(SIGNATURE_BYTES));
+    expect(input.job).not.toHaveProperty("approverSignatureUrl");
 
     const fromLegacy = buildCertificateLayoutData(legacy, {
       qrCodeDataUrl: null,
@@ -1249,7 +1234,6 @@ describe("the country and identifiers frozen at approval", () => {
     await client.connect();
     const legacy = await fetchCertificateJobData(client, job.jobId, {
       resolveLogoDataUrl: async (logo) => logo,
-      resolveSignatureDataUrl: async () => null,
     }).finally(() => client.end());
     if (!legacy) throw new Error("legacy read found no job");
 
@@ -1272,16 +1256,4 @@ function withoutBody<T extends { lab: object }>(data: T): T {
   delete lab.accreditationBodyCode;
   delete lab.accreditationBody;
   return { ...data, lab };
-}
-
-async function ensureMember(organizationId: string): Promise<string> {
-  const memberId = `member-${organizationId}-${USER_ID}`;
-  await db.insert(member).values({
-    id: memberId,
-    organizationId,
-    userId: USER_ID,
-    role: "admin",
-    createdAt: new Date("2026-01-01T00:00:00.000Z"),
-  });
-  return memberId;
 }

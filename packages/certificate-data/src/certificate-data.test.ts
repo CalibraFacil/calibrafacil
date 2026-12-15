@@ -137,7 +137,6 @@ function goldenJob(): CertificateJobData {
     data: { indicacao: "200.0001" },
     results: { erro: 0.0001, U: 0.00021, veff: 2_000_000_000 },
     approverName: "Maria Souza",
-    approverSignatureUrl: "data:image/png;base64,AAAA",
   };
 }
 

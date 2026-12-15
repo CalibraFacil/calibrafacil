@@ -365,7 +365,6 @@ export async function approveJob(
 
       const imageKeys = await findCertificateImageKeys(o, {
         organizationId: memberData.organizationId,
-        approverId,
       });
 
       return { kind: "ready", existing, approvedAt, evaluation, imageKeys };

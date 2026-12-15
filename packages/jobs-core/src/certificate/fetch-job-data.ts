@@ -9,7 +9,6 @@ import {
   MARK_TYPE_IDS,
   MARK_TYPE_REGISTRY,
 } from "@calibra-facil/shared/country/marks";
-import { log } from "../log";
 import {
   PARTY_IDENTIFIER_QUERY,
   identifiersOwnedBy,
@@ -17,10 +16,6 @@ import {
 
 export type FetchJobDataDeps = {
   resolveLogoDataUrl: (logo: string | null) => Promise<string | null>;
-  resolveSignatureDataUrl: (
-    r2Key: string,
-    contentType: string,
-  ) => Promise<string | null>;
 };
 
 const REPAIR_MARK_TYPES_SQL = MARK_TYPE_IDS.filter(
@@ -139,16 +134,8 @@ const JOB_QUERY = `
   WHERE cj.id = $1
 `;
 
-const SIGNATURE_QUERY = `
-  SELECT mvs.r2_key, mvs.content_type
-  FROM member_visual_signature mvs
-  INNER JOIN member m ON mvs.member_id = m.id
-  WHERE m.user_id = $1 AND mvs.organization_id = $2
-`;
-
 export type CertificateJobRows = {
   row: QueryResultRow;
-  signatureRow: QueryResultRow | undefined;
   identifierRows?: QueryResultRow[];
 };
 
@@ -160,14 +147,6 @@ export async function readCertificateJobRows(
   const row = result.rows[0];
   if (!row) return null;
 
-  let signatureRow: QueryResultRow | undefined;
-  if (row.approved_by && row.organization_id) {
-    const signatureResult = await client.query(SIGNATURE_QUERY, [
-      row.approved_by,
-      row.organization_id,
-    ]);
-    signatureRow = signatureResult.rows[0];
-  }
   const identifierRows = row.organization_id
     ? (
         await client.query(PARTY_IDENTIFIER_QUERY, [
@@ -176,7 +155,7 @@ export async function readCertificateJobRows(
         ])
       ).rows
     : [];
-  return { row, signatureRow, identifierRows };
+  return { row, identifierRows };
 }
 
 export async function fetchCertificateJobData(
@@ -186,31 +165,14 @@ export async function fetchCertificateJobData(
 ): Promise<CertificateJobData | null> {
   const rows = await readCertificateJobRows(client, jobId);
   if (!rows) return null;
-  return resolveCertificateJobData(rows, jobId, deps);
+  return resolveCertificateJobData(rows, deps);
 }
 
 export async function resolveCertificateJobData(
-  { row, signatureRow, identifierRows }: CertificateJobRows,
-  jobId: number,
+  { row, identifierRows }: CertificateJobRows,
   deps: FetchJobDataDeps,
 ): Promise<CertificateJobData> {
   const labLogoUrl = await deps.resolveLogoDataUrl(row.lab_logo ?? null);
-
-  let approverSignatureUrl: string | null = null;
-  if (row.approved_by && row.organization_id) {
-    if (signatureRow) {
-      try {
-        approverSignatureUrl = await deps.resolveSignatureDataUrl(
-          signatureRow.r2_key,
-          signatureRow.content_type,
-        );
-      } catch (error) {
-        log.warn(`[JOB ${jobId}] Failed to fetch approver signature:`, {
-          error,
-        });
-      }
-    }
-  }
 
   return assembleCertificateJobData({
     jobId: row.job_id,
@@ -292,7 +254,6 @@ export async function resolveCertificateJobData(
     },
     approver: {
       name: row.approver_name,
-      signatureDataUrl: approverSignatureUrl,
     },
     original: row.original_job_id
       ? { jobId: row.original_job_id, approvedAt: row.original_approved_at }

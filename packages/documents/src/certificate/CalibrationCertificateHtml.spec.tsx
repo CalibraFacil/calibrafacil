@@ -327,17 +327,10 @@ describe("CalibrationCertificateHtml", () => {
     expect(header).toContain("&lt;script&gt;");
   });
 
-  it("prints the signatory's handwritten signature when there is one", () => {
-    const data = massCertificateFixture();
-    data.signatory.signatureImageDataUrl = "data:image/png;base64,AAAA";
-    const html = body(data);
-    expect(html).toContain("signature__image");
-    expect(html).toContain("data:image/png;base64,AAAA");
-  });
-
-  it("still authorises by name when the signatory has no image", () => {
+  it("authorises by the signatory's name and role under the rule, with no image", () => {
     const html = body(massCertificateFixture());
     expect(html).not.toContain("signature__image");
+    expect(html).not.toMatch(/<img[^>]*signature/);
     expect(html).toContain("signature__rule");
     expect(html).toContain("signature__name");
   });

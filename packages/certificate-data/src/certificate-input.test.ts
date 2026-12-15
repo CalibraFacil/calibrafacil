@@ -111,7 +111,6 @@ function source(
     },
     approver: {
       name: "Ana Aprovadora",
-      signatureDataUrl: "data:image/png;base64,BBBB",
     },
     original: null,
     serviceOrder: null,
@@ -155,7 +154,7 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
       technicalManagerTitle: "Gerente Técnica",
     });
     expect(input.job.approverName).toBe("Ana Aprovadora");
-    expect(input.job.approverSignatureUrl).toBe("data:image/png;base64,BBBB");
+    expect(input.job).not.toHaveProperty("approverSignatureUrl");
     expect(input.job.customer.name).toBe("Cliente SA");
     expect(input.job.asset).toMatchObject({
       serialNumber: "SN-1",
@@ -359,6 +358,20 @@ describe("isCertificateInput", () => {
     expect(isCertificateInput(null)).toBe(false);
     expect(isCertificateInput({ ...frozen(), schemaVersion: 2 })).toBe(false);
     expect(isCertificateInput({ ...frozen(), job: null })).toBe(false);
+  });
+
+  it("accepts an input frozen while the approver's signature image was still printed", () => {
+    const input = frozen();
+    const stored: unknown = JSON.parse(
+      JSON.stringify({
+        ...input,
+        job: {
+          ...input.job,
+          approverSignatureUrl: "data:image/png;base64,BBBB",
+        },
+      }),
+    );
+    expect(isCertificateInput(stored)).toBe(true);
   });
 });
 

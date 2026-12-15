@@ -37,7 +37,7 @@ migration 0118). The document type is `CertificateInput`
   emission date, `isAccreditationSealEligible`). Inputs frozen before Q42 lack
   `withheldReason` and `scopeEvaluation`.
 - `job`: lab identity and accreditation, the technical manager's title, the
-  approver's name and drawn signature, customer, asset, method snapshot (name,
+  approver's name, customer, asset, method snapshot (name,
   version, procedure, reference standards, formulas), standards snapshot,
   environmental and location snapshots, execution data and results, method
   deviations, the amendment link, and the service-order receipt data
@@ -69,15 +69,19 @@ fields; an amendment of an old certificate carries the original's frozen record 
 What a certificate prints from these fields follows the laboratory's country
 ([countries.md, "Documents"](countries.md#documents)).
 
-The logo and the signature are embedded as `data:` URIs: the logo object is
+The logo and the accreditation marks are embedded as `data:` URIs: the logo object is
 deleted when the lab uploads another one. They are read from object storage
 BEFORE the approval opens its transaction (no network I/O while the job row is
 locked), each read under a 10 s timeout. A storage failure or timeout aborts the
 approval (retryable), and so does a missing storage configuration in production
 when an image key exists; only a key that no object backs is frozen as absent
-(and, in development and test, an unconfigured storage). If the lab or the
-approver changed the image between the read and the lock, the transaction
-refuses it and the approval answers `concurrent_approval` (409): retry.
+(and, in development and test, an unconfigured storage). If the lab changed an
+image between the read and the lock, the transaction refuses it and the approval
+answers `concurrent_approval` (409): retry.
+
+Inputs frozen before migration 0181 may also carry `job.approverSignatureUrl`, the
+approver's signature image, since removed. Such an input stays valid and keeps its
+hash; the layout ignores the field, so the certificate prints without the image.
 
 `certificate_input.sha256` is the SHA-256 of the canonical JSON of the document
 (keys sorted, since `jsonb` does not keep their order). The approve audit event

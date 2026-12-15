@@ -888,7 +888,6 @@ function buildLayoutDataIn(
         ? (job.signatory?.title ?? null)
         : job.lab.technicalManagerTitle,
       placeAndDateText: buildPlaceAndDate(job, m, language),
-      signatureImageDataUrl: job.approverSignatureUrl ?? null,
     },
 
     provenance: buildProvenance(job),

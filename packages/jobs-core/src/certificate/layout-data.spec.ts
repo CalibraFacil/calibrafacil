@@ -332,15 +332,16 @@ describe("buildCertificateLayoutData", () => {
     expect(data.eccentricity?.rows[0]?.before).not.toContain(".");
   });
 
-  it("passes the approver's visual signature through to the layout", () => {
-    const data = unwrap(
-      buildCertificateLayoutData(
-        massJob({ approverSignatureUrl: "data:image/png;base64,SIG" }),
-      ),
+  it("prints no signature image, even from an input frozen with one", () => {
+    const frozen = {
+      ...massJob(),
+      approverSignatureUrl: "data:image/png;base64,SIG",
+    };
+    const data = unwrap(buildCertificateLayoutData(frozen));
+    expect(data.signatory).toEqual(
+      unwrap(buildCertificateLayoutData(massJob())).signatory,
     );
-    expect(data.signatory.signatureImageDataUrl).toBe(
-      "data:image/png;base64,SIG",
-    );
+    expect(JSON.stringify(data)).not.toContain("data:image/png;base64,SIG");
   });
 
   it("never invents a conformity verdict", () => {

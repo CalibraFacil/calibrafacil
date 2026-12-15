@@ -37,8 +37,6 @@ import {
   customer,
   laboratoryAccreditation,
   markEntry,
-  member,
-  memberVisualSignature,
   organization,
   organizationUnit,
   partyIdentifier,
@@ -103,12 +101,11 @@ type PrefetchedImage = { key: string; bytes: Uint8Array | null };
 
 export type PrefetchedImages = {
   logo: PrefetchedImage | null;
-  signature: PrefetchedImage | null;
   marks?: readonly PrefetchedImage[];
 };
 
 export class CertificateImagesChangedError extends Error {
-  constructor(readonly slot: "logo" | "signature" | "mark") {
+  constructor(readonly slot: "logo" | "mark") {
     super(`The certificate ${slot} changed while the approval was prepared`);
     this.name = "CertificateImagesChangedError";
   }
@@ -116,7 +113,7 @@ export class CertificateImagesChangedError extends Error {
 
 export async function prefetchCertificateImages(
   executor: Pick<typeof db, "select">,
-  params: { organizationId: string; approverId: string },
+  params: { organizationId: string },
   readImage: CertificateImageReader,
 ): Promise<PrefetchedImages> {
   const keys = await findCertificateImageKeys(executor, params);
@@ -125,32 +122,18 @@ export async function prefetchCertificateImages(
 
 export type CertificateImageKeys = {
   logoKey: string | null;
-  signatureKey: string | null;
   markKeys?: readonly string[];
 };
 
 export async function findCertificateImageKeys(
   executor: Pick<typeof db, "select">,
-  params: { organizationId: string; approverId: string },
+  params: { organizationId: string },
 ): Promise<CertificateImageKeys> {
   const [lab] = await executor
     .select({ logo: organization.logo })
     .from(organization)
     .where(eq(organization.id, params.organizationId))
     .limit(1);
-  const [signature] = await executor
-    .select({ r2Key: memberVisualSignature.r2Key })
-    .from(memberVisualSignature)
-    .innerJoin(member, eq(memberVisualSignature.memberId, member.id))
-    .where(
-      and(
-        eq(member.userId, params.approverId),
-        eq(member.organizationId, params.organizationId),
-        eq(memberVisualSignature.organizationId, params.organizationId),
-      ),
-    )
-    .limit(1);
-
   const marks = await executor
     .select({
       mark: laboratoryAccreditation.markImageKey,
@@ -170,7 +153,6 @@ export async function findCertificateImageKeys(
 
   return {
     logoKey: getLogoKeyFromUrl(lab?.logo ?? null),
-    signatureKey: signature?.r2Key ?? null,
     markKeys: [
       ...new Set(
         marks.flatMap((row) =>
@@ -185,18 +167,14 @@ export async function readCertificateImages(
   keys: CertificateImageKeys,
   readImage: CertificateImageReader,
 ): Promise<PrefetchedImages> {
-  const { logoKey, signatureKey } = keys;
+  const { logoKey } = keys;
   const markKeys = keys.markKeys ?? [];
-  const [logoBytes, signatureBytes, markBytes] = await Promise.all([
+  const [logoBytes, markBytes] = await Promise.all([
     logoKey ? readImage(logoKey) : null,
-    signatureKey ? readImage(signatureKey) : null,
     Promise.all(markKeys.map((key) => readImage(key))),
   ]);
   return {
     logo: logoKey ? { key: logoKey, bytes: logoBytes } : null,
-    signature: signatureKey
-      ? { key: signatureKey, bytes: signatureBytes }
-      : null,
     marks: markKeys.map((key, index) => ({
       key,
       bytes: markBytes[index] ?? null,
@@ -205,7 +183,7 @@ export async function readCertificateImages(
 }
 
 function prefetchedBytes(
-  slot: "logo" | "signature",
+  slot: "logo",
   prefetched: PrefetchedImage | null,
   key: string | null,
 ): Uint8Array | null {
@@ -434,24 +412,6 @@ async function loadCertificateJobSource(
         .limit(1)
     : [];
 
-  const [signature] = job.approvedBy
-    ? await tx
-        .select({
-          r2Key: memberVisualSignature.r2Key,
-          contentType: memberVisualSignature.contentType,
-        })
-        .from(memberVisualSignature)
-        .innerJoin(member, eq(memberVisualSignature.memberId, member.id))
-        .where(
-          and(
-            eq(member.userId, job.approvedBy),
-            eq(member.organizationId, organizationId),
-            eq(memberVisualSignature.organizationId, organizationId),
-          ),
-        )
-        .limit(1)
-    : [];
-
   const [original] = job.supersedesId
     ? await tx
         .select({
@@ -537,11 +497,6 @@ async function loadCertificateJobSource(
 
   const logoKey = getLogoKeyFromUrl(lab.logo);
   const logoBytes = prefetchedBytes("logo", images.logo, logoKey);
-  const signatureBytes = prefetchedBytes(
-    "signature",
-    images.signature,
-    signature?.r2Key ?? null,
-  );
 
   const accreditations = await readFrozenAccreditations(tx, {
     organizationId,
@@ -640,10 +595,6 @@ async function loadCertificateJobSource(
     },
     approver: {
       name: approver?.name ?? null,
-      signatureDataUrl:
-        signature && signatureBytes
-          ? imageDataUrl(signatureBytes, signature.contentType)
-          : null,
     },
     signatory:
       signatoryRecord && approver?.name

@@ -11,7 +11,6 @@ import {
   jobAuditLog,
   laboratoryAccreditation,
   member,
-  memberVisualSignature,
   organization,
   organizationEventLog,
   organizationUnit,
@@ -79,9 +78,7 @@ const LOGO_KEY = organizationLogoKey({
   timestamp: 1_760_000_000_000,
   uniqueId: "logo-1",
 }).key;
-const SIGNATURE_KEY = "signatures/org-a/checker.png";
 const LOGO_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
-const SIGNATURE_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 9, 8, 7]);
 
 function dataUrl(bytes: Uint8Array, type: string) {
   return `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
@@ -139,15 +136,6 @@ async function seedFixture() {
       authorizedBy: MAKER,
     }),
   );
-  await db.insert(memberVisualSignature).values({
-    memberId: `member-${CHECKER}`,
-    organizationId: ORG,
-    r2Key: SIGNATURE_KEY,
-    contentType: "image/png",
-    width: 10,
-    height: 10,
-    fileSize: SIGNATURE_BYTES.length,
-  });
   await db
     .update(organization)
     .set({
@@ -339,7 +327,6 @@ beforeEach(async () => {
   mocks.readImage.mockReset();
   mocks.readImage.mockImplementation(async (key: string) => {
     if (key === LOGO_KEY) return LOGO_BYTES;
-    if (key === SIGNATURE_KEY) return SIGNATURE_BYTES;
     return null;
   });
 });
@@ -374,9 +361,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       logo: dataUrl(LOGO_BYTES, "image/png"),
     });
     expect(field(job, "approverName")).toBe("Ana Aprovadora");
-    expect(field(job, "approverSignatureUrl")).toBe(
-      dataUrl(SIGNATURE_BYTES, "image/png"),
-    );
+    expect(job).not.toHaveProperty("approverSignatureUrl");
     expect(field(job, "customer")).toMatchObject({
       name: "Cliente SA",
       taxId: "98765432000100",
@@ -468,12 +453,12 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       } catch {
         lockedDuringRead.push(true);
       }
-      return key === LOGO_KEY ? LOGO_BYTES : SIGNATURE_BYTES;
+      return key === LOGO_KEY ? LOGO_BYTES : null;
     });
 
     expect((await approve(jobId)).status).toBe(200);
 
-    expect(lockedDuringRead).toEqual([false, false]);
+    expect(lockedDuringRead).toEqual([false]);
   });
 
   it("REQ-CIN-1 [HIGH RISK] a logo replaced between the storage read and the lock is a retryable conflict: nothing frozen, the retry freezes the new one", async () => {
@@ -498,7 +483,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
         return LOGO_BYTES;
       }
       if (key === newKey) return newBytes;
-      return key === LOGO_KEY ? LOGO_BYTES : SIGNATURE_BYTES;
+      return key === LOGO_KEY ? LOGO_BYTES : null;
     });
 
     const conflict = await approve(jobId);
@@ -515,7 +500,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     );
   });
 
-  it("REQ-CIN-1 an image that no object backs is frozen as absent (logo kept as stored, no signature), like the render did before", async () => {
+  it("REQ-CIN-1 an image that no object backs is frozen as absent (logo kept as stored), like the render did before", async () => {
     const fixture = await seedFixture();
     const jobId = await seedReviewJob(fixture);
     mocks.readImage.mockResolvedValue(null);
@@ -527,7 +512,6 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     expect(field(field(job, "lab"), "logo")).toBe(
       buildOrganizationLogoUrl(LOGO_KEY, "https://api.example.com"),
     );
-    expect(field(job, "approverSignatureUrl")).toBeNull();
   });
 
   it("REQ-CIN-1 a lab whose accreditation vigência has ended at approval is frozen without the seal", async () => {
