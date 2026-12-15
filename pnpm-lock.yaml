@@ -1540,9 +1540,15 @@ importers:
       '@signpdf/signpdf':
         specifier: ^3.2.5
         version: 3.3.0
+      '@xmldom/xmldom':
+        specifier: ^0.8.15
+        version: 0.8.15
       asn1js:
         specifier: ^3.0.10
         version: 3.0.10
+      fast-xml-parser:
+        specifier: ^5.12.1
+        version: 5.12.1
       node-forge:
         specifier: ^1.4.4
         version: 1.4.4
@@ -1555,6 +1561,9 @@ importers:
       pkijs:
         specifier: ^3.4.0
         version: 3.4.0
+      xml-crypto:
+        specifier: ^6.1.2
+        version: 6.1.2
     devDependencies:
       '@repo/typescript-config':
         specifier: workspace:^
