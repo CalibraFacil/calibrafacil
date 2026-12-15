@@ -333,6 +333,9 @@ export async function processJob(
       job.organizationId,
       job.unitId,
       Buffer.from(rendered),
+      {
+        signing: source.status === "ok" ? (source.input.signing ?? null) : null,
+      },
     );
     const pdfBuffer = signed.pdfBuffer;
 

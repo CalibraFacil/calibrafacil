@@ -20,6 +20,7 @@ export function resolveSigningPolicy(input: {
   lapse?: string;
   unsignedIssuanceReason?: string | null;
   requireSignature: boolean;
+  profile?: string;
 }): SigningPolicyDecision {
   const { hasMasterKey, hasCertificate, hadCertificate, requireSignature } =
     input;
@@ -40,7 +41,7 @@ export function resolveSigningPolicy(input: {
       code: "SIGNING_CERTIFICATE_LAPSED",
       reason: !hasMasterKey
         ? "Certificado de assinatura indisponível: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
-        : `Certificado de assinatura expirado/ausente${input.lapse ? ` (${input.lapse})` : ""}: esta unidade já teve certificado de assinatura e nenhum está válido. A emissão sem assinatura foi bloqueada; envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura.`,
+        : `Certificado de assinatura expirado/ausente${input.lapse ? ` (${input.lapse})` : ""}: esta unidade já teve certificado de assinatura e nenhum está válido. A emissão sem assinatura foi bloqueada; ${input.profile === undefined || input.profile === "icp_brasil" ? "envie um novo certificado A1 ICP-Brasil" : "envie um novo certificado de assinatura para o perfil do laboratório"} em Configurações > Assinatura.`,
     };
   }
 
