@@ -124,7 +124,6 @@ export type OAuthState = {
   provider: OAuthEInvoiceDeliveryProvider;
   organizationId: string;
   userId: string;
-  sessionId: string;
   unitId: number;
   returnTo: string | null;
   issuedAt: number;
@@ -145,14 +144,65 @@ export function createOAuthState(
   input: Omit<OAuthState, "issuedAt" | "nonce">,
   env: Pick<Env, "INTEGRATIONS_MASTER_KEY">,
   now: Date = new Date(),
-): string {
+): { state: string; nonce: string } {
   const state: OAuthState = {
     ...input,
     issuedAt: now.getTime(),
-    nonce: randomBytes(16).toString("base64url"),
+    nonce: randomBytes(32).toString("base64url"),
   };
   const payload = Buffer.from(JSON.stringify(state)).toString("base64url");
-  return `${payload}.${sign(payload, env).toString("base64url")}`;
+  return {
+    state: `${payload}.${sign(payload, env).toString("base64url")}`,
+    nonce: state.nonce,
+  };
+}
+
+export const OAUTH_NONCE_COOKIE = "calibra_accounting_oauth";
+
+export type OAuthNonceCookieOptions = {
+  path: string;
+  httpOnly: true;
+  secure: boolean;
+  sameSite: "Lax";
+  maxAge: number;
+};
+
+export function oauthNonceCookieOptions(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): OAuthNonceCookieOptions {
+  return {
+    path: new URL(oauthRedirectUri(provider, env)).pathname,
+    httpOnly: true,
+    secure: apiBase(env).startsWith("https:"),
+    sameSite: "Lax",
+    maxAge: STATE_TTL_MS / 1000,
+  };
+}
+
+function sameNonce(cookieNonce: string, stateNonce: string): boolean {
+  const received = Buffer.from(cookieNonce);
+  const expected = Buffer.from(stateNonce);
+  return (
+    received.length === expected.length && timingSafeEqual(received, expected)
+  );
+}
+
+export function oauthCallbackBound(
+  state: OAuthState,
+  cookieNonce: string | null,
+  session: {
+    user: { id: string };
+    session: { activeOrganizationId?: string | null };
+  } | null,
+): boolean {
+  return (
+    cookieNonce !== null &&
+    sameNonce(cookieNonce, state.nonce) &&
+    session !== null &&
+    session.user.id === state.userId &&
+    session.session.activeOrganizationId === state.organizationId
+  );
 }
 
 function isOAuthState(value: unknown): value is OAuthState {
@@ -161,7 +211,6 @@ function isOAuthState(value: unknown): value is OAuthState {
     isOAuthEInvoiceDeliveryProvider(value.provider) &&
     typeof value.organizationId === "string" &&
     typeof value.userId === "string" &&
-    typeof value.sessionId === "string" &&
     typeof value.unitId === "number" &&
     Number.isInteger(value.unitId) &&
     (value.returnTo === null || typeof value.returnTo === "string") &&
