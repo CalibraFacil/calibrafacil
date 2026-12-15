@@ -353,7 +353,10 @@ function ImpactAssessmentForm({
             placeholder={numberExamplePlaceholder(0.5, 1, 'ex.:')}
           />
         </Field>
-        <Field label={t`Unidade`} error={errors.fields.toleranceUnit}>
+        <Field
+          label={t({ message: 'Unidade', context: 'unit of measure' })}
+          error={errors.fields.toleranceUnit}
+        >
           <Input
             id={fieldInputId('toleranceUnit')}
             value={form.toleranceUnit}

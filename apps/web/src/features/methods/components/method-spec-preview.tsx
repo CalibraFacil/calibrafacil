@@ -110,7 +110,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                 <TableHead>{t`Campo`}</TableHead>
                 <TableHead>{t`Chave`}</TableHead>
                 <TableHead>{t`Tipo`}</TableHead>
-                <TableHead>{t`Unidade`}</TableHead>
+                <TableHead>
+                  {t({ message: 'Unidade', context: 'unit of measure' })}
+                </TableHead>
                 <TableHead>{t`Obrigatório`}</TableHead>
               </TableRow>
             </TableHeader>

@@ -35576,7 +35576,20 @@ msgctxt "organization unit"
 msgid "unidade"
 msgstr "unidade"
 
+#: apps/web/src/features/customer-groups/overview-page.tsx
+#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/reports/page.tsx
+#: apps/web/src/features/service-orders/components/service-order-peek.tsx
+#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
+#: apps/web/src/features/settings/integrations/unit-scope.tsx
+#: apps/web/src/features/settings/organization/accreditations-section.tsx
+msgctxt "organization unit"
+msgid "Unidade"
+msgstr "Unidade"
+
 #: apps/web/src/features/materials/new-page.tsx
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -35585,22 +35598,10 @@ msgstr "unidade"
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
-#: apps/web/src/features/settings/integrations/unit-scope.tsx
-#: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
-msgid "Unidade"
-msgstr "Unidade"
-
-#: apps/web/src/features/customer-groups/overview-page.tsx
-#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/intake/components/service-order-detail.tsx
-#: apps/web/src/features/reports/page.tsx
-#: apps/web/src/features/service-orders/components/service-order-peek.tsx
-#: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
-msgctxt "organization unit"
+msgctxt "unit of measure"
 msgid "Unidade"
 msgstr "Unidade"
 

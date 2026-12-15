@@ -218,7 +218,7 @@ function InputEditor({
             </SelectContent>
           </Select>
         </Field>
-        <Field label={t`Unidade`}>
+        <Field label={t({ message: 'Unidade', context: 'unit of measure' })}>
           <Input
             value={input.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}
@@ -617,7 +617,10 @@ function TableColumnsEditor({
               onChange={(event) =>
                 updateColumn(index, { unit: event.target.value })
               }
-              placeholder={t`Unidade`}
+              placeholder={t({
+                message: 'Unidade',
+                context: 'unit of measure',
+              })}
             />
             <Select
               value={column.role ?? 'none'}

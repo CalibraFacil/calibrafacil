@@ -289,7 +289,11 @@ function ProfileTable({
           <TableHead numeric>
             {headingWithUnit(t`Incerteza U`, unit, kLabel)}
           </TableHead>
-          {unit === undefined ? <TableHead>{t`Unidade`}</TableHead> : null}
+          {unit === undefined ? (
+            <TableHead>
+              {t({ message: 'Unidade', context: 'unit of measure' })}
+            </TableHead>
+          ) : null}
           <TableHead numeric>{headingWithUnit(t`Erro máx.`, unit)}</TableHead>
           <TableHead numeric>{headingWithUnit(t`Deriva`, unit)}</TableHead>
           <TableHead numeric>{headingWithUnit(t`Empuxo`, unit)}</TableHead>
@@ -585,7 +589,9 @@ function ProfileFormDialog({
                 onChange={set('quantityAvailable')}
               />
             </Field>
-            <Field label={t`Unidade`}>
+            <Field
+              label={t({ message: 'Unidade', context: 'unit of measure' })}
+            >
               <Input value={form.unit} onChange={set('unit')} placeholder="g" />
             </Field>
           </div>

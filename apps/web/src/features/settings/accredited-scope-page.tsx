@@ -650,7 +650,12 @@ export function AccreditedScopeSettingsPage() {
                       }
                     />
                   </Field>
-                  <Field label={t`Unidade`}>
+                  <Field
+                    label={t({
+                      message: 'Unidade',
+                      context: 'unit of measure',
+                    })}
+                  >
                     <Select
                       value={form.rangeUnit}
                       onValueChange={(value) =>
@@ -718,7 +723,12 @@ export function AccreditedScopeSettingsPage() {
                       }
                     />
                   </Field>
-                  <Field label={t`Unidade`}>
+                  <Field
+                    label={t({
+                      message: 'Unidade',
+                      context: 'unit of measure',
+                    })}
+                  >
                     <Select
                       value={form.cmcUnit}
                       onValueChange={(value) =>

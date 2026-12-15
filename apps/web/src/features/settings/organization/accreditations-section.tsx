@@ -643,7 +643,7 @@ function AccreditationForm({
                   {draft.unitId === null
                     ? t`Todas as unidades`
                     : (units.find((unit) => unit.id === draft.unitId)?.name ??
-                      t`Unidade`)}
+                      t({ message: 'Unidade', context: 'organization unit' }))}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
