@@ -80,6 +80,17 @@ const OUTSIDE_SCOPE: Readonly<Record<string, LegalMentionDefault>> = {
     source:
       "fr.md §3.1-§3.2; research wording cites the tax-code article, the plain mention is allowed for exemptions (Directive invoice-content rule); confirm",
   },
+  DE: {
+    text: "Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU",
+    confidence: "M",
+    source:
+      "de.md §3 (B2B place-of-supply rule; the plain mention is the usual wording, no statute citation required)",
+  },
+  AT: {
+    text: "Nicht im Inland steuerbare Leistung (Leistungsort im Drittland) / VAT not applicable: services supplied to a business established outside the EU",
+    confidence: "L",
+    source: "at.md §3 (wording not verified; same rule as DE)",
+  },
   GB: {
     text: "Outside the scope of UK VAT",
     confidence: "M",

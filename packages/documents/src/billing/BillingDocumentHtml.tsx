@@ -81,6 +81,7 @@ const LOCALE: Record<BillingDocumentLanguage, string> = {
   en: "en-US",
   fr: "fr-CA",
   es: "es-MX",
+  de: "de-DE",
 };
 
 const TAX_TYPE_LABEL: Record<TaxType, string> = {
@@ -116,6 +117,7 @@ export function billingDocumentLanguage(
   if (country === "FR" || (country === "CA" && buyerSubdivision === "CA-QC"))
     return "fr";
   if (country === "MX" || country === "ES") return "es";
+  if (country === "DE" || country === "AT") return "de";
   return "en";
 }
 
@@ -450,6 +452,7 @@ export function formatLocaleFor(
   if (language === "en") return ENGLISH_LOCALE_BY_COUNTRY[country] ?? LOCALE.en;
   if (language === "fr") return country === "CA" ? "fr-CA" : "fr-FR";
   if (language === "es") return country === "ES" ? "es-ES" : LOCALE.es;
+  if (language === "de") return country === "AT" ? "de-AT" : LOCALE.de;
   return LOCALE[language];
 }
 
