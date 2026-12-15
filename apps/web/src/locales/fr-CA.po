@@ -845,10 +845,6 @@ msgid "{count, plural, =0 {0 selecionados} one {# selecionado} other {# selecion
 msgstr "{count, plural, =0 {0 sélectionné} one {# sélectionné} other {# sélectionnés}}"
 
 #: apps/web/src/features/marks/pending-page.tsx
-msgid "{count, plural, =0 {0 séries informadas antes, para conferir} one {# série informada antes, para conferir} other {# séries informadas antes, para conferir}}"
-msgstr "{count, plural, =0 {0 série saisie auparavant, à vérifier} one {# série saisie auparavant, à vérifier} other {# séries saisies auparavant, à vérifier}}"
-
-#: apps/web/src/features/marks/pending-page.tsx
 msgid "{count, plural, =0 {0 serviços com prestação de contas atrasada} one {# serviço com prestação de contas atrasada} other {# serviços com prestação de contas atrasada}}"
 msgstr "{count, plural, =0 {0 service dont le rapport est en retard} one {# service dont le rapport est en retard} other {# services dont le rapport est en retard}}"
 
@@ -1569,10 +1565,6 @@ msgstr "{leakage, plural, =0 {0 bon de travail bloqué à une étape} one {# bon
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "{left, plural, =0 {vence em {until} (0 dias)} one {vence em {until} (# dia)} other {vence em {until} (# dias)}}"
 msgstr "{left, plural, =0 {échéance le {until} (0 jour)} one {échéance le {until} (# jour)} other {échéance le {until} (# jours)}}"
-
-#: apps/web/src/features/marks/components/mark-supply-fields.tsx
-msgid "{legacySeries, plural, =0 {0 séries informadas antes aguardam conferência lá.} one {# série informada antes aguarda conferência lá.} other {# séries informadas antes aguardam conferência lá.}}"
-msgstr "{legacySeries, plural, =0 {0 série saisie auparavant attend une vérification là-bas.} one {# série saisie auparavant attend une vérification là-bas.} other {# séries saisies auparavant attendent une vérification là-bas.}}"
 
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "{length} de {max}"
@@ -5246,10 +5238,6 @@ msgstr "En approuvant, vous signez ce certificat électroniquement, en votre nom
 msgid "Ao confirmar"
 msgstr "À la confirmation"
 
-#: apps/web/src/features/marks/receive-page.tsx
-msgid "Ao receber, esta linha sai da lista de séries informadas antes."
-msgstr "À la réception, cette ligne quitte la liste des séries saisies auparavant."
-
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
 msgstr "Une fois l’enregistrement fait, les heures s’affichent dans le nouveau fuseau horaire. Aucune date enregistrée ne change, et les certificats déjà émis gardent le fuseau horaire de leur émission."
@@ -5459,7 +5447,6 @@ msgstr "Pose annulée"
 #: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/marks/components/job-marks-section.tsx
 #: apps/web/src/features/marks/display.ts
-#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aposta"
 msgstr "Apposée"
 
@@ -10547,7 +10534,6 @@ msgstr "J’ai vérifié les points et je confirme l’émission hors de la port
 msgid "Conferida em {verifiedAt}"
 msgstr "Vérifiée le {verifiedAt}"
 
-#: apps/web/src/features/marks/pending-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Conferir"
 msgstr "Vérifier"
@@ -10567,10 +10553,6 @@ msgstr "Vérifier et envoyer"
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Conferir e enviar a NFS-e"
 msgstr "Vérifier et envoyer la NFS-e"
-
-#: apps/web/src/features/marks/pending-page.tsx
-msgid "Conferir e receber"
-msgstr "Vérifier et recevoir"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Conferir endereço do cliente"
@@ -20501,10 +20483,6 @@ msgstr "Instrument supprimé"
 msgid "Instrumento não encontrado."
 msgstr "Instrument introuvable."
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Instrumento não está marcado como sujeito a metrologia legal — exibindo apenas o registro já gravado."
-msgstr "L’instrument n’est pas marqué comme soumis à la métrologie légale — affichage de l’enregistrement existant seulement."
-
 #: apps/web/src/lib/status-help.ts
 msgid "Instrumento recebido, aguardando um técnico avaliar o que precisa ser feito."
 msgstr "Instrument reçu, en attente qu’un technicien évalue ce qui doit être fait."
@@ -21717,14 +21695,6 @@ msgstr "Marque apposée"
 msgid "Marca de reparo"
 msgstr "Marque de réparation"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca de Reparo (registro existente)"
-msgstr "Marque de réparation (enregistrement existant)"
-
-#: apps/web/src/features/service-orders/detail-model.tsx
-msgid "Marca de Reparo atualizada"
-msgstr "Marque de réparation mise à jour"
-
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Marca de selagem (metrologia legal) rompida na entrada para abrir o instrumento."
 msgstr "Marque de scellement (métrologie légale) rompue à la réception pour ouvrir l’instrument."
@@ -21741,10 +21711,6 @@ msgstr "Marque de l’instrument"
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Marca e modelo da placa, ou a portaria…"
 msgstr "Marque et modèle de la plaque, ou l’acte d’approbation…"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca física"
-msgstr "Marque physique"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Marca parecida com a digitada"
@@ -25154,10 +25120,6 @@ msgstr "Chez le client"
 msgid "No cliente, no laboratório ou em outro local. O endereço é congelado no certificado."
 msgstr "Chez le client, au laboratoire ou ailleurs. L’adresse est figée sur le certificat."
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Nº da marca"
-msgstr "No de la marque"
-
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nº da marca de selagem retirada"
@@ -27527,7 +27489,6 @@ msgstr "Remarque visible par le client"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 #: apps/web/src/features/requests/components/request-peek.tsx
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
-#: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -30550,7 +30511,6 @@ msgstr "Pression relative"
 msgid "Pressão: {reading} hPa (limite: {low}–{high} hPa)"
 msgstr "Pression : {reading} hPa (limite : {low}–{high} hPa)"
 
-#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/marks/marks-layout.tsx
 msgid "Prestação de contas"
 msgstr "Reddition de comptes"
@@ -35527,14 +35487,6 @@ msgstr "N° de série <0>{serialNumber}</0>"
 msgid "Série da DPS"
 msgstr "Série de la DPS"
 
-#: apps/web/src/features/marks/receive-page.tsx
-msgid "Série informada antes"
-msgstr "Série saisie auparavant"
-
-#: apps/web/src/features/marks/pending-page.tsx
-msgid "Séries informadas antes"
-msgstr "Séries saisies auparavant"
-
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/services/list-page.tsx
 msgid "serviço"
@@ -39695,10 +39647,6 @@ msgstr "via {acknowledgedVia}"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "via {via}"
 msgstr "via {via}"
-
-#: apps/web/src/features/marks/pending-page.tsx
-msgid "Vieram do cadastro da autorização. Confirme para virarem cartelas e pacotes."
-msgstr "Elles viennent de la fiche de l’autorisation. Confirmez-les pour en faire des cartes et des paquets."
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "Vigência"

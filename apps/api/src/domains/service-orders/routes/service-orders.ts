@@ -25,7 +25,6 @@ import {
   UpdateServiceOrderEvaluationSchema,
   UpdateServiceOrderExecutionSchema,
   UpdateServiceOrderQuoteDraftSchema,
-  UpdateServiceOrderRepairMarkSchema,
   UpdateServiceOrderSchema,
   UpdateServiceOrderSettingsSchema,
 } from "@calibra-facil/schemas";
@@ -93,7 +92,6 @@ import {
   getServiceOrderSettings,
   reopenServiceOrder,
   updateServiceOrder,
-  updateServiceOrderRepairMark,
   updateServiceOrderSettings,
 } from "../service-order.commands";
 import {
@@ -431,23 +429,6 @@ mount(
     );
     if (!url) throw serviceOrderPdfUnavailable();
     return { url };
-  },
-);
-
-mount(
-  serviceOrdersRouter,
-  PREFIX,
-  serviceOrderEndpoints.updateRepairMark,
-  async (c, { params, body }) => {
-    const member = c.get("member");
-    const id = params.id;
-    const input = body;
-    const updated = await withOrg(
-      member.organizationId,
-      requestActor(c),
-      (ctx) => updateServiceOrderRepairMark(ctx, member, id, input),
-    );
-    return { data: updated };
   },
 );
 

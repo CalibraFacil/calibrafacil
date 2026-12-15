@@ -137,7 +137,6 @@ export const en: ServiceOrderDocumentMessages = {
     noItems: "No billable items recorded.",
     repairTotal: "Repair total",
     marksSection: "Repair and sealing marks",
-    issuedAt: "Issued on",
     pasteRepairMark: "Affix the repair mark here",
     repairMarkVerification:
       "The repair mark is subject to verification by the legal metrology authority after the repair.",

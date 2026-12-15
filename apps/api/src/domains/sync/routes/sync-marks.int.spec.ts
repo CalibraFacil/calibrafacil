@@ -83,7 +83,6 @@ async function seedWorld() {
       kind: "BR_PERMISSIONARIA",
       number: "60001234",
       capabilities: ["repair", "seal"],
-      sealIdentifiers: ["A1000000 a A1000099"],
     })
     .returning({ id: legalMetrologyAuthorization.id });
   await addMember(lab.orgId, "tech-sync", "technician");

@@ -46,5 +46,7 @@ WHEN NEW.status IS NOT OLD.status
 BEGIN
   SELECT RAISE(ABORT, 'illegal mark transition');
 END;
+ALTER TABLE service_orders DROP COLUMN affixed_sealing_mark_number;
+ALTER TABLE service_orders DROP COLUMN inmetro_repair_mark_number;
 `,
 };

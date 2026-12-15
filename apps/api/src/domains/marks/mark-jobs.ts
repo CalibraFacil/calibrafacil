@@ -710,47 +710,6 @@ async function openAccountability(
   return row.id;
 }
 
-async function syncLegacyColumns(ctx: MarkWriteContext, ref: JobRef) {
-  if (ref.kind !== "service_order") return;
-  const rows = await ctx.o
-    .select()
-    .from(markEntry)
-    .where(
-      and(
-        eq(markEntry.organizationId, ctx.org),
-        eq(markEntry.serviceOrderId, ref.id),
-        isNull(markEntry.revertedAt),
-      ),
-    )
-    .orderBy(asc(markEntry.performedAt), asc(markEntry.id));
-  const roleOf = (type: string) =>
-    isMarkTypeId(type) ? MARK_TYPE_REGISTRY[type].role : null;
-  const removed = rows.find(
-    (row) => row.action === "removed" && roleOf(row.markType) === "sealing",
-  );
-  const affixed = rows.find(
-    (row) => row.action === "applied" && roleOf(row.markType) === "sealing",
-  );
-  const repair = rows.find(
-    (row) => row.action === "applied" && roleOf(row.markType) === "repair",
-  );
-  await ctx.o
-    .update(serviceOrder)
-    .set({
-      removedSealingMarkNumber: removed?.numberText ?? null,
-      affixedSealingMarkNumber: affixed?.numberText ?? null,
-      inmetroRepairMarkNumber: repair?.numberText ?? null,
-      inmetroRepairMarkAppliedAt: repair?.performedAt ?? null,
-      inmetroRepairMarkAppliedByUserId: repair?.performedByUserId ?? null,
-    })
-    .where(
-      and(
-        eq(serviceOrder.id, ref.id),
-        eq(serviceOrder.organizationId, ctx.org),
-      ),
-    );
-}
-
 async function lockMarkByNumber(
   o: OrgDb,
   markType: MarkTypeId,
@@ -1076,7 +1035,6 @@ export async function recordEntries(
             : !input.serviceNotPerformed,
       },
     );
-    await syncLegacyColumns(ctx, ref);
   }
   return result;
 }
@@ -1165,7 +1123,6 @@ export async function revertEntry(
         ),
       );
   }
-  await syncLegacyColumns(ctx, ref);
   return ref;
 }
 

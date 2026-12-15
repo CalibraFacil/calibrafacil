@@ -98,7 +98,6 @@ export const ReceiveMarkLotInputSchema = z.object({
   receivedOn: requiredDay,
   notes: optionalText(2000),
   distributeToUserId: optionalText(120),
-  confirmsLegacySeries: optionalText(80),
 });
 export type ReceiveMarkLotInput = z.infer<typeof ReceiveMarkLotInputSchema>;
 

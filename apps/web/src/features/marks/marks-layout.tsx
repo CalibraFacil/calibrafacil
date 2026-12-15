@@ -32,8 +32,7 @@ export function MarksLayout({
   const pendingCount = data
     ? data.pending.overdueReports +
       data.pending.pendingNotices +
-      data.pending.spoiledNotSent.length +
-      data.pending.legacySeries.length
+      data.pending.spoiledNotSent.length
     : undefined
   const validUntil = authorization?.validUntil
     ? formatDay(authorization.validUntil)

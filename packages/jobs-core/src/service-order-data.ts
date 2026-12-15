@@ -10,6 +10,10 @@ import { resolveDocumentLanguage } from "@calibra-facil/shared/document-language
 import QRCode from "qrcode";
 import { formatSpecificationsForDisplay } from "@calibra-facil/shared";
 import {
+  summarizeMarkNumbers,
+  type MarkNumberSummary,
+} from "@calibra-facil/shared/country/marks";
+import {
   getYearMonth,
   serviceOrderDocKey,
   type OrgRef,
@@ -104,6 +108,7 @@ function formatCustomerAddress(row: QueryResultRow): string | null {
 type ServiceOrderDocumentRow = {
   row: QueryResultRow;
   identifierRows: QueryResultRow[];
+  markNumbers: MarkNumberSummary;
 };
 
 function composePermissionariaAuthorization(
@@ -153,9 +158,6 @@ async function readServiceOrderDocumentRow(
       so.invoice_remittance_key,
       so.carrier_name,
       so.third_party_name,
-      so.removed_sealing_mark_number,
-      so.affixed_sealing_mark_number,
-      so.inmetro_repair_mark_number,
       so.client_visible_notes,
       so.internal_notes,
       src.service_order_number as previous_so_number,
@@ -212,7 +214,30 @@ async function readServiceOrderDocumentRow(
     row.organization_id,
     row.customer_id ?? null,
   ]);
-  return { row, identifierRows: identifiers.rows };
+  const marks = await client.query<{
+    action: string;
+    mark_type: string;
+    number_text: string | null;
+  }>(
+    `
+    SELECT action, mark_type, number_text
+    FROM mark_entry
+    WHERE organization_id = $1 AND service_order_id = $2 AND reverted_at IS NULL
+    ORDER BY performed_at, id
+    `,
+    [row.organization_id, serviceOrderId],
+  );
+  return {
+    row,
+    identifierRows: identifiers.rows,
+    markNumbers: summarizeMarkNumbers(
+      marks.rows.map((mark) => ({
+        action: mark.action,
+        markType: mark.mark_type,
+        numberText: mark.number_text,
+      })),
+    ),
+  };
 }
 
 export function serviceOrderDocumentLanguage(row: QueryResultRow): {
@@ -233,7 +258,7 @@ export function serviceOrderDocumentLanguage(row: QueryResultRow): {
 
 async function buildServiceOrderDocumentData(
   env: Env,
-  { row, identifierRows }: ServiceOrderDocumentRow,
+  { row, identifierRows, markNumbers }: ServiceOrderDocumentRow,
   serviceOrderId: number,
   language: DocumentLanguage,
 ): Promise<ServiceOrderDocumentData> {
@@ -269,6 +294,7 @@ async function buildServiceOrderDocumentData(
         );
 
   return {
+    marks: markNumbers,
     serviceOrderNumber: row.service_order_number,
     paper: resolvePaperSize({
       paperSize: row.lab_paper_size,
@@ -333,9 +359,6 @@ async function buildServiceOrderDocumentData(
       invoiceRemittanceKey: row.invoice_remittance_key,
       carrierName: row.carrier_name,
       thirdPartyName: row.third_party_name,
-      removedSealingMarkNumber: row.removed_sealing_mark_number,
-      affixedSealingMarkNumber: row.affixed_sealing_mark_number,
-      inmetroRepairMarkNumber: row.inmetro_repair_mark_number,
       clientVisibleNotes: row.client_visible_notes,
       internalNotes: row.internal_notes,
       terms: row.default_intake_terms,

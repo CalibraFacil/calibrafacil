@@ -76,7 +76,6 @@ async function seedMarksLab(tag: string) {
       kind: "BR_PERMISSIONARIA",
       number: "60001234",
       capabilities: ["repair", "seal"],
-      sealIdentifiers: ["A1000000 a A1000099"],
     })
     .returning({ id: legalMetrologyAuthorization.id });
   const technicianId = `tech-${tag}`;
@@ -295,11 +294,19 @@ describe("marks", { timeout: 30_000 }, () => {
       .from(markNotice)
       .where(eq(markNotice.serviceOrderId, serviceOrderId));
     expect(notices.map((n) => n.kind)).toEqual(["seal_not_intact"]);
-    const [order] = await db
-      .select({ repair: serviceOrder.inmetroRepairMarkNumber })
-      .from(serviceOrder)
-      .where(eq(serviceOrder.id, serviceOrderId));
-    expect(order?.repair).toBe(repair("12345678").display);
+    const repairEntries = await db
+      .select({ numberText: markEntry.numberText })
+      .from(markEntry)
+      .where(
+        and(
+          eq(markEntry.serviceOrderId, serviceOrderId),
+          eq(markEntry.action, "applied"),
+          eq(markEntry.markType, "BR_REPAIR_MARK"),
+        ),
+      );
+    expect(repairEntries.map((e) => e.numberText)).toEqual([
+      repair("12345678").display,
+    ]);
 
     const second2 = await seedBillableOrder(lab, {
       number: "OS-entries-2",

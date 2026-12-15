@@ -137,7 +137,6 @@ export const ptPT: ServiceOrderDocumentMessages = {
     noItems: "Nenhum item faturável registado.",
     repairTotal: "Total da reparação",
     marksSection: "Marcas de reparação e selos",
-    issuedAt: "Emitida em",
     pasteRepairMark: "Cole aqui a marca de reparação",
     repairMarkVerification:
       "A marca de reparação está sujeita a verificação pela autoridade de metrologia legal após a reparação.",

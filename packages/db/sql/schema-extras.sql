@@ -323,9 +323,6 @@ ALTER TABLE legal_metrology_authorization
 ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_capabilities_array;
 ALTER TABLE legal_metrology_authorization
   ADD CONSTRAINT legal_metrology_authorization_capabilities_array CHECK (jsonb_typeof(capabilities) = 'array');
-ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_seal_identifiers_array;
-ALTER TABLE legal_metrology_authorization
-  ADD CONSTRAINT legal_metrology_authorization_seal_identifiers_array CHECK (jsonb_typeof(seal_identifiers) = 'array');
 ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_validity_order;
 ALTER TABLE legal_metrology_authorization
   ADD CONSTRAINT legal_metrology_authorization_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);

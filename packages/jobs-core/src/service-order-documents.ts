@@ -290,8 +290,7 @@ export async function processServiceOrderDeliveryReceipt(
         const orderResult = await client.query(
           `
         SELECT organization_id, service_order_number, opened_at, delivered_at,
-          delivered_to_name, delivered_to_document, delivery_method, delivery_notes,
-          inmetro_repair_mark_number, inmetro_repair_mark_issued_at
+          delivered_to_name, delivered_to_document, delivery_method, delivery_notes
         FROM service_order
         WHERE id = $1
         `,
@@ -363,8 +362,6 @@ export async function processServiceOrderDeliveryReceipt(
         deliveredToDocument: payload.order.delivered_to_document,
         deliveryMethod: payload.order.delivery_method,
         deliveryNotes: payload.order.delivery_notes,
-        inmetroRepairMarkNumber: payload.order.inmetro_repair_mark_number,
-        inmetroRepairMarkIssuedAt: payload.order.inmetro_repair_mark_issued_at,
         technicianSignature: payload.document.technician_signature_data,
         clientSignature: payload.document.client_signature_data,
       },

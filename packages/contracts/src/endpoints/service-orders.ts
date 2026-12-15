@@ -16,7 +16,6 @@ import {
   ServiceOrderStatusSchema,
   StartServiceOrderExecutionSchema,
   UpdateServiceOrderEvaluationSchema,
-  UpdateServiceOrderRepairMarkSchema,
   UpdateServiceOrderSchema,
   JobStatusSchema,
 } from "@calibra-facil/schemas";
@@ -209,12 +208,13 @@ const serviceOrderDetailSchema = z.object({
   invoiceRemittanceKey: nullableString.optional(),
   carrierName: nullableString.optional(),
   thirdPartyName: nullableString.optional(),
-  removedSealingMarkNumber: nullableString.optional(),
-  affixedSealingMarkNumber: nullableString.optional(),
-  inmetroRepairMarkNumber: nullableString.optional(),
-  inmetroRepairMarkIssuedAt: nullableString.optional(),
-  inmetroRepairMarkAppliedAt: nullableString.optional(),
-  inmetroRepairMarkNotes: nullableString.optional(),
+  markNumbers: z
+    .object({
+      repair: z.array(z.string()),
+      appliedSealing: z.array(z.string()),
+      removedSealing: z.array(z.string()),
+    })
+    .optional(),
   deliveredAt: nullableString.optional(),
   deliveredToName: nullableString.optional(),
   deliveredToDocument: nullableString.optional(),
@@ -493,17 +493,6 @@ export const serviceOrderEndpoints = {
     policy: "cloud-only",
     desktopLabel: "Abertura de etiqueta",
     permission: { service_order: ["read"] },
-  }),
-  updateRepairMark: endpoint({
-    method: "patch",
-    path: "/api/service-orders/:id/repair-mark",
-    params: orderParams,
-    body: UpdateServiceOrderRepairMarkSchema,
-    response: serviceOrderRecordResponseSchema,
-    failure: uiText("Erro ao salvar a Marca de Reparo"),
-    policy: "cloud-only",
-    desktopLabel: "Marca de Reparo",
-    permission: { service_order: ["deliver"] },
   }),
   deliver: endpoint({
     method: "post",

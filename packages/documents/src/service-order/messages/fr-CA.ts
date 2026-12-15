@@ -137,7 +137,6 @@ export const frCA: ServiceOrderDocumentMessages = {
     noItems: "Aucun article facturable inscrit.",
     repairTotal: "Total de la réparation",
     marksSection: "Marques de réparation et scellés",
-    issuedAt: "Émise le",
     pasteRepairMark: "Apposez ici la marque de réparation",
     repairMarkVerification:
       "La marque de réparation peut être vérifiée par l'autorité de métrologie légale après la réparation.",

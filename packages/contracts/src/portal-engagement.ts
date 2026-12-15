@@ -295,10 +295,13 @@ export const portalServiceOrderDetailSchema = z.object({
   intakeCondition: nullableString,
   accessories: nullableString,
   clientVisibleNotes: nullableString,
-  removedSealingMarkNumber: nullableString.optional(),
-  affixedSealingMarkNumber: nullableString.optional(),
-  inmetroRepairMarkNumber: nullableString.optional(),
-  inmetroRepairMarkNotes: nullableString.optional(),
+  markNumbers: z
+    .object({
+      repair: z.array(z.string()),
+      appliedSealing: z.array(z.string()),
+      removedSealing: z.array(z.string()),
+    })
+    .optional(),
   warrantyUntil: nullableString.optional(),
   warrantyTerms: nullableString.optional(),
   assetSnapshot: z

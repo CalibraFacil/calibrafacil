@@ -137,7 +137,6 @@ export const nl: ServiceOrderDocumentMessages = {
     noItems: "Geen gefactureerde posten vastgelegd.",
     repairTotal: "Totaal reparatie",
     marksSection: "Reparatiemerken en verzegelingen",
-    issuedAt: "Uitgegeven op",
     pasteRepairMark: "Plak hier het reparatiemerk",
     repairMarkVerification:
       "Het reparatiemerk kan na de reparatie door de instantie voor wettelijke metrologie worden gecontroleerd.",

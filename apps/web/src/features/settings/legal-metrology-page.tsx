@@ -62,7 +62,6 @@ import {
   changeAuthorizationKind,
   emptyAuthorizationForm,
   parseAuthorizationForm,
-  splitList,
   type AuthorizationFormField,
   type AuthorizationFormState,
 } from './legal-metrology-form'
@@ -376,7 +375,6 @@ function AuthorizationDialog({
             <MarkSupplyFields
               kind={form.kind}
               value={form.markSupply}
-              legacySeries={splitList(form.sealIdentifiers).length}
               onChange={(markSupply) =>
                 setForm((current) => ({ ...current, markSupply }))
               }

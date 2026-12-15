@@ -135,6 +135,7 @@ export async function applyCreateLocalServiceOrderIntake(
       userId: actorUserId,
       assetSnapshot: values.assetSnapshot ?? undefined,
       signatureData: values.signatureData ?? null,
+      removedSealingMarkNumber: values.removedSealingMarkNumber ?? null,
       values: {
         clientContactId: values.clientContactId ?? null,
         clientContactSnapshot: values.clientContactSnapshot ?? null,
@@ -145,9 +146,6 @@ export async function applyCreateLocalServiceOrderIntake(
         claimedDefect: values.claimedDefect,
         intakeCondition: values.intakeCondition,
         accessories: values.accessories ?? null,
-        removedSealingMarkNumber: values.removedSealingMarkNumber ?? null,
-        affixedSealingMarkNumber: values.affixedSealingMarkNumber ?? null,
-        inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? null,
         invoiceRemittanceNumber: values.invoiceRemittanceNumber ?? null,
         invoiceRemittanceKey: values.invoiceRemittanceKey ?? null,
         invoiceRemittanceIssuedAt: calendarDateFromInput(

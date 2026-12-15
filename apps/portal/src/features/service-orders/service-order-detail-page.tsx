@@ -83,7 +83,6 @@ const EVENT_LABEL: Record<string, MessageDescriptor> = {
   "service_order.quote_rejected_manually": msg`Orçamento recusado`,
   "service_order.repair_started": msg`Reparo iniciado`,
   "service_order.repair_finished": msg`Reparo concluído`,
-  "service_order.repair_mark_updated": msg`Marca de Reparo atualizada`,
   "service_order.ready_for_pickup": msg`Pronta para retirada`,
   "service_order.delivered": msg`Entregue`,
   "service_order.closed": msg`Encerrada`,
@@ -265,14 +264,14 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
   const seals = [
     {
       label: t`Marca de selagem retirada`,
-      value: order.removedSealingMarkNumber,
+      numbers: order.markNumbers?.removedSealing ?? [],
     },
     {
       label: t`Marca de selagem aposta`,
-      value: order.affixedSealingMarkNumber,
+      numbers: order.markNumbers?.appliedSealing ?? [],
     },
-    { label: t`Marca de Reparo`, value: order.inmetroRepairMarkNumber },
-  ].filter((seal) => seal.value?.trim());
+    { label: t`Marca de Reparo`, numbers: order.markNumbers?.repair ?? [] },
+  ].filter((seal) => seal.numbers.length > 0);
 
   const activity: Array<TimelineEvent> = (order.events ?? [])
     .filter((event) => EVENT_LABEL[event.eventType])
@@ -497,15 +496,10 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
               <DetailsList>
                 {seals.map((seal) => (
                   <DetailsItem key={seal.label} label={seal.label} mono>
-                    {seal.value}
+                    {seal.numbers.join(", ")}
                   </DetailsItem>
                 ))}
               </DetailsList>
-              {order.inmetroRepairMarkNotes?.trim() ? (
-                <p className="text-xs text-muted-foreground text-pretty">
-                  {order.inmetroRepairMarkNotes}
-                </p>
-              ) : null}
             </Section>
           ) : null}
 

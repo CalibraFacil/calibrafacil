@@ -137,7 +137,6 @@ export const pl: ServiceOrderDocumentMessages = {
     noItems: "Brak zarejestrowanych pozycji do rozliczenia.",
     repairTotal: "Razem za naprawę",
     marksSection: "Znaki naprawy i plomby",
-    issuedAt: "Data wydania znaku",
     pasteRepairMark: "Tu nakleić znak naprawy",
     repairMarkVerification:
       "Znak naprawy podlega po naprawie sprawdzeniu przez organ administracji miar.",

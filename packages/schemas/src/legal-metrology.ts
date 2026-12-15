@@ -72,10 +72,6 @@ export const LegalMetrologyAuthorizationInputSchema = z
       .transform((values) => [...new Set(values)]),
     validFrom: calendarDay,
     validUntil: calendarDay,
-    sealIdentifiers: z
-      .array(z.string().trim().min(1).max(80))
-      .max(200)
-      .default([]),
     markSupply: MarkSupplySettingSchema,
     notes: optionalText(2000),
   })

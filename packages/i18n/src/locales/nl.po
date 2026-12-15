@@ -1703,10 +1703,6 @@ msgid "Erro ao salvar"
 msgstr "Fout bij het opslaan"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Erro ao salvar a Marca de Reparo"
-msgstr "Fout bij het opslaan van het reparatiemerk"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "Fout bij het opslaan van de NFS-e-instellingen"
 

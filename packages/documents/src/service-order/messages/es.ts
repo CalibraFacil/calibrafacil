@@ -137,7 +137,6 @@ export const es: ServiceOrderDocumentMessages = {
     noItems: "No hay conceptos cobrados registrados.",
     repairTotal: "Total de la reparación",
     marksSection: "Marcas de reparación y precintos",
-    issuedAt: "Emitida el",
     pasteRepairMark: "Pegue aquí la marca de reparación",
     repairMarkVerification:
       "La marca de reparación está sujeta a verificación por la autoridad de metrología legal después de la reparación.",

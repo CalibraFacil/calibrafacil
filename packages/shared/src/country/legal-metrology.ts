@@ -15,13 +15,6 @@ export type ResearchConfidence = "high" | "medium" | "low";
 
 export type LegalSource = { title: string; url: string | null };
 
-export type SealIdentifierKind =
-  | "seal"
-  | "hologram"
-  | "sticker"
-  | "stamp"
-  | "repair_mark";
-
 export type AuthorizationReminderKind =
   | "reverify_after_repair"
   | "placed_in_service_report";
@@ -35,7 +28,6 @@ export type LegalMetrologyAuthorizationKindInfo = {
   region: "subdivision" | null;
   maxValidityMonths: number | null;
   renewLeadDays: number | null;
-  sealIdentifiers: SealIdentifierKind | null;
   reminders: readonly AuthorizationReminderKind[];
   source: LegalSource;
   confidence: ResearchConfidence;
@@ -54,7 +46,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: "subdivision",
     maxValidityMonths: 12,
     renewLeadDays: 30,
-    sealIdentifiers: "repair_mark",
     reminders: [],
     source: { title: "Portaria Inmetro nº 457/2021", url: null },
     confidence: "medium",
@@ -68,7 +59,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "hologram",
     reminders: [],
     source: {
       title:
@@ -86,7 +76,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "sticker",
     reminders: [],
     source: {
       title: "Measurement Canada — Registration program terms and conditions",
@@ -103,7 +92,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: "subdivision",
     maxValidityMonths: 12,
     renewLeadDays: 30,
-    sealIdentifiers: "seal",
     reminders: ["placed_in_service_report"],
     source: {
       title:
@@ -121,7 +109,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: "subdivision",
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "sticker",
     reminders: [],
     source: {
       title: "Organismes pour la vérification périodique (DGE)",
@@ -138,7 +125,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "sticker",
     reminders: [],
     source: {
       title: "SPF Économie — Approved inspection bodies",
@@ -155,7 +141,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: "subdivision",
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "repair_mark",
     reminders: ["reverify_after_repair"],
     source: {
       title: "Mess- und Eichgesetz (MessEG)",
@@ -172,7 +157,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "stamp",
     reminders: [],
     source: {
       title: "BEV — Eichung von Messgeräten",
@@ -189,7 +173,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "seal",
     reminders: [],
     source: {
       title: "Regeling erkende keurders meetinstrumenten",
@@ -206,7 +189,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "stamp",
     reminders: [],
     source: {
       title: "Weights and Measures Act 1985 — OPSS Approved Verifier Register",
@@ -223,7 +205,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "seal",
     reminders: [],
     source: {
       title: "NSAI — Find an authorised verifier",
@@ -240,7 +221,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: "subdivision",
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "seal",
     reminders: [],
     source: {
       title: "Registro de Control Metrológico (CEM)",
@@ -257,7 +237,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "seal",
     reminders: [],
     source: {
       title: "IPQ — Organismos de Verificação Metrológica",
@@ -274,7 +253,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "sticker",
     reminders: [],
     source: {
       title: "Unioncamere — Elenco degli organismi di verificazione periodica",
@@ -291,7 +269,6 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     region: null,
     maxValidityMonths: null,
     renewLeadDays: null,
-    sealIdentifiers: "seal",
     reminders: [],
     source: { title: "", url: null },
     confidence: "low",

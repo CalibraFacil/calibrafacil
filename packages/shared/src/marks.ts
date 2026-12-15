@@ -92,7 +92,7 @@ export const MARK_CONTROL_STUB_PLACES = [
 ] as const;
 export type MarkControlStubPlace = (typeof MARK_CONTROL_STUB_PLACES)[number];
 
-export const MARK_ENTRY_SOURCES = ["cloud", "desktop", "migration"] as const;
+export const MARK_ENTRY_SOURCES = ["cloud", "desktop"] as const;
 export type MarkEntrySource = (typeof MARK_ENTRY_SOURCES)[number];
 
 export const MARK_SPOIL_REASONS = [

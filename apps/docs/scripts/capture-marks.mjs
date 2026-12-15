@@ -61,7 +61,6 @@ const AUTHORIZATION = {
   authority: "Ipem-PR",
   validUntil: "2027-03-11",
   markSupply: {},
-  sealIdentifiers: ["A1000000 a A1000099", "B0731200 a B0731299"],
 };
 
 const LOT_ID = "3f9a1c7e-2d4b-4e8a-9c61-5b7d0e2f4a11";
@@ -263,10 +262,6 @@ const overview = {
     heldByFormerMembers: 0,
     authorizationsExpiredWithMarks: 0,
     returnsDueSoon: 0,
-    legacySeries: AUTHORIZATION.sealIdentifiers.map((text) => ({
-      authorizationId: 1,
-      text,
-    })),
   },
   pendingReportCount: 13,
 };

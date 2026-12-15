@@ -912,3 +912,35 @@ export function accountabilityRequired(
 ): boolean {
   return MARKS_BY_AUTHORIZATION_KIND[kind].accountability.due.kind !== "none";
 }
+
+export type MarkNumberSummary = {
+  repair: string[];
+  appliedSealing: string[];
+  removedSealing: string[];
+};
+
+export function summarizeMarkNumbers(
+  entries: ReadonlyArray<{
+    action: string;
+    markType: string;
+    numberText: string | null;
+  }>,
+): MarkNumberSummary {
+  const summary: MarkNumberSummary = {
+    repair: [],
+    appliedSealing: [],
+    removedSealing: [],
+  };
+  for (const entry of entries) {
+    if (!entry.numberText || !isMarkTypeId(entry.markType)) continue;
+    const role = MARK_TYPE_REGISTRY[entry.markType].role;
+    if (role === "repair" && entry.action === "applied") {
+      summary.repair.push(entry.numberText);
+    } else if (role === "sealing" && entry.action === "applied") {
+      summary.appliedSealing.push(entry.numberText);
+    } else if (role === "sealing" && entry.action === "removed") {
+      summary.removedSealing.push(entry.numberText);
+    }
+  }
+  return summary;
+}

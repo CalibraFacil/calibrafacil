@@ -183,12 +183,11 @@ export type ServiceOrderDetail = {
   invoiceRemittanceKey?: string | null
   carrierName?: string | null
   thirdPartyName?: string | null
-  removedSealingMarkNumber?: string | null
-  affixedSealingMarkNumber?: string | null
-  inmetroRepairMarkNumber?: string | null
-  inmetroRepairMarkIssuedAt?: string | null
-  inmetroRepairMarkAppliedAt?: string | null
-  inmetroRepairMarkNotes?: string | null
+  markNumbers?: {
+    repair: string[]
+    appliedSealing: string[]
+    removedSealing: string[]
+  }
   deliveredAt?: string | null
   deliveredToName?: string | null
   deliveredToDocument?: string | null

@@ -44,7 +44,6 @@ const RSA = {
   capabilities: ["repair", "seal"],
   validFrom: "2026-01-10",
   validUntil: "2027-01-09",
-  sealIdentifiers: ["CA-S-55120"],
 };
 
 async function seedScale(orgId: string, unitId: number) {
@@ -99,7 +98,6 @@ describe("legal-metrology authorizations", () => {
       capabilities: ["repair", "seal"],
       validFrom: "2026-01-10",
       validUntil: "2027-01-09",
-      sealIdentifiers: ["CA-S-55120"],
     });
 
     const listed = await (await send("/", "GET")).json();

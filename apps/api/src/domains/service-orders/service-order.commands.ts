@@ -146,6 +146,7 @@ export async function createServiceOrder(
       signatureData: values.signatureData ?? null,
       ipAddress: ctx.actor.ipAddress,
       userAgent: ctx.actor.userAgent ?? null,
+      removedSealingMarkNumber: values.removedSealingMarkNumber ?? null,
       values: {
         clientContactId: values.clientContactId ?? null,
         clientContactSnapshot: values.clientContactSnapshot ?? null,
@@ -157,9 +158,6 @@ export async function createServiceOrder(
         claimedDefect: values.claimedDefect,
         intakeCondition: values.intakeCondition,
         accessories: values.accessories ?? null,
-        removedSealingMarkNumber: values.removedSealingMarkNumber ?? null,
-        affixedSealingMarkNumber: values.affixedSealingMarkNumber ?? null,
-        inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? null,
         invoiceRemittanceNumber: values.invoiceRemittanceNumber ?? null,
         invoiceRemittanceKey: values.invoiceRemittanceKey ?? null,
         invoiceRemittanceIssuedAt: calendarDateFromInput(
@@ -370,58 +368,6 @@ export async function updateServiceOrder(
   return updated;
 }
 
-export async function updateServiceOrderRepairMark(
-  ctx: OrgContext,
-  scope: ServiceOrderScope,
-  serviceOrderId: number,
-  values: {
-    inmetroRepairMarkNumber?: string | null;
-    inmetroRepairMarkIssuedAt?: DateLikeInput;
-    inmetroRepairMarkAppliedAt?: DateLikeInput;
-    inmetroRepairMarkNotes?: string | null;
-  },
-) {
-  const [updated] = await ctx.o
-    .update(serviceOrder)
-    .set({
-      inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? null,
-      inmetroRepairMarkIssuedAt: parseDate(values.inmetroRepairMarkIssuedAt),
-      inmetroRepairMarkAppliedAt: parseDate(values.inmetroRepairMarkAppliedAt),
-      inmetroRepairMarkAppliedByUserId: values.inmetroRepairMarkAppliedAt
-        ? ctx.actor.userId
-        : null,
-      inmetroRepairMarkNotes: values.inmetroRepairMarkNotes ?? null,
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(serviceOrder.id, serviceOrderId),
-        eq(serviceOrder.organizationId, ctx.org),
-        buildUnitScopeCondition(serviceOrder.unitId, scope),
-      ),
-    )
-    .returning();
-
-  if (!updated) throw serviceOrderNotFound();
-
-  await recordServiceOrderEvent(
-    {
-      organizationId: updated.organizationId,
-      unitId: updated.unitId,
-      serviceOrderId,
-      actorType: "lab_user",
-      actorId: ctx.actor.userId,
-      eventType: "service_order.repair_mark_updated",
-      metadata: {
-        inmetroRepairMarkNumber: values.inmetroRepairMarkNumber,
-      },
-    },
-    ctx.o,
-  );
-
-  return updated;
-}
-
 export async function assignServiceOrderTechnician(
   ctx: OrgContext,
   scope: ServiceOrderScope,
@@ -485,7 +431,6 @@ export async function deliverServiceOrder(
     deliveredToName: string;
     deliveredToDocument?: string | null;
     deliveryNotes?: string | null;
-    inmetroRepairMarkNumber?: string | null;
   },
 ) {
   const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
@@ -510,7 +455,6 @@ export async function deliverServiceOrder(
       deliveredToName: values.deliveredToName,
       deliveredToDocument: values.deliveredToDocument ?? null,
       deliveryNotes: values.deliveryNotes ?? null,
-      inmetroRepairMarkNumber: values.inmetroRepairMarkNumber ?? undefined,
     })
     .where(
       and(

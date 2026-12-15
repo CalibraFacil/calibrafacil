@@ -2591,10 +2591,6 @@ msgid "Marca de Reparo"
 msgstr "Reparatiemerk"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
-msgid "Marca de Reparo atualizada"
-msgstr "Reparatiemerk bijgewerkt"
-
-#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Marca de selagem aposta"
 msgstr "Aangebracht verzegelingsmerk"
 

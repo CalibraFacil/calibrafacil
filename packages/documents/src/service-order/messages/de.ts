@@ -137,7 +137,6 @@ export const de: ServiceOrderDocumentMessages = {
     noItems: "Keine berechneten Positionen erfasst.",
     repairTotal: "Summe der Reparatur",
     marksSection: "Reparaturzeichen und Plomben",
-    issuedAt: "Ausgestellt am",
     pasteRepairMark: "Reparaturzeichen hier aufkleben",
     repairMarkVerification:
       "Das Reparaturzeichen kann nach der Instandsetzung von der zuständigen Eichbehörde geprüft werden.",
