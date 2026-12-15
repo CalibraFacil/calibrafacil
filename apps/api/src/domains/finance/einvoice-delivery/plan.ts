@@ -13,11 +13,14 @@ import {
   type EInvoiceFormat,
   type EInvoiceSource,
 } from "@calibra-facil/einvoice";
-import type {
-  LexwareVoucherInput,
-  LexwareVoucherLine,
-  OutgoingDocument,
+import {
+  buildCfdiDraft,
+  buildFa3,
+  type LexwareVoucherInput,
+  type LexwareVoucherLine,
+  type OutgoingDocument,
 } from "@calibra-facil/einvoice-delivery";
+import type { CfdiSendOptions } from "@calibra-facil/shared/clearance";
 import {
   EINVOICE_DELIVERY_CHANNELS,
   einvoiceDeliveryChannelOf,
@@ -29,12 +32,18 @@ import {
   type EInvoiceDeliveryEnvironment,
   type EInvoiceDeliveryProvider,
   type LexwareConnectionConfig,
+  type SwSapienConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
 import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
 import { planAccounting, type AccountingConfig } from "./accounting-plan";
 import { LEGAL_FORMATS, planLegalInvoice } from "./legal-plan";
 
 export type SubjectKind = "invoice" | "credit_note";
+
+export type OriginalClearance = {
+  number: string | null;
+  open: boolean;
+};
 
 export type DeliverySubject = {
   kind: SubjectKind;
@@ -51,6 +60,9 @@ export type DeliverySubject = {
   customerKey: string;
   taxJurisdiction: string | null;
   taxCents: number;
+  customerId: number | null;
+  correctionReason: string | null;
+  originals: Partial<Record<"ksef" | "cfdi", OriginalClearance>>;
 };
 
 export type PlannedConnection = {
@@ -60,6 +72,17 @@ export type PlannedConnection = {
   environment: EInvoiceDeliveryEnvironment;
   status: string;
   config: EInvoiceConnectionConfig;
+  hasCertificate: boolean;
+};
+
+const CLEARANCE_SYSTEM_NAME = "CalibraFácil";
+
+const CFDI_VALIDATION_OPTIONS: CfdiSendOptions = {
+  kind: "cfdi",
+  receiverTaxRegime: "601",
+  use: "G03",
+  paymentMethod: "PUE",
+  paymentForm: "03",
 };
 
 export type PlannedPayload = Omit<OutgoingDocument, "trackingId" | "pdf"> & {
@@ -354,11 +377,98 @@ function planLegal(
   };
 }
 
+function planKsef(
+  subject: DeliverySubject,
+  option: EInvoiceChannelOptionDto,
+  now: Date,
+): ChannelPlan {
+  const withFormat = { ...option, format: "ksef-fa3" };
+  const original = subject.originals.ksef;
+  if (subject.kind === "credit_note" && original?.open && !original.number) {
+    return blocked(withFormat, "original_not_cleared");
+  }
+  const preceding = subject.source.precedingInvoice;
+  const built = buildFa3({
+    source: subject.source,
+    createdAt: now,
+    systemName: CLEARANCE_SYSTEM_NAME,
+    correction:
+      subject.kind === "credit_note" && preceding
+        ? {
+            originalNumber: preceding.number,
+            originalIssueDate: preceding.issueDate ?? subject.issueDate,
+            originalKsefNumber: original?.number ?? null,
+            reason: subject.correctionReason,
+          }
+        : null,
+  });
+  if (!built.ok) return blocked(withFormat, "document_invalid", built.problems);
+  return {
+    option: withFormat,
+    payload: {
+      kind: subject.kind,
+      number: subject.number,
+      issueDate: subject.issueDate,
+      fileName: `${subject.number}.xml`,
+      mimeType: "application/xml",
+      payload: built.xml,
+      syntax: "fa3",
+      format: "ksef-fa3",
+      recipient: null,
+      processingRule: null,
+      voucher: null,
+      accounting: null,
+    },
+  };
+}
+
+function planCfdi(
+  subject: DeliverySubject,
+  option: EInvoiceChannelOptionDto,
+  connection: PlannedConnection,
+  config: SwSapienConnectionConfig,
+  options: CfdiSendOptions | null,
+): ChannelPlan {
+  const withFormat = { ...option, format: "cfdi-4.0" };
+  if (!connection.hasCertificate) {
+    return blocked(withFormat, "certificate_missing");
+  }
+  const original = subject.originals.cfdi;
+  if (subject.kind === "credit_note" && !original?.number) {
+    return blocked(withFormat, "original_not_cleared");
+  }
+  const built = buildCfdiDraft({
+    source: subject.source,
+    config,
+    options: options ?? CFDI_VALIDATION_OPTIONS,
+    originalUuid: original?.number ?? null,
+  });
+  if (!built.ok) return blocked(withFormat, "document_invalid", built.problems);
+  return {
+    option: withFormat,
+    payload: {
+      kind: subject.kind,
+      number: subject.number,
+      issueDate: subject.issueDate,
+      fileName: `${subject.number}.xml`,
+      mimeType: "application/xml",
+      payload: JSON.stringify(built.draft),
+      syntax: "cfdi",
+      format: "cfdi-4.0",
+      recipient: null,
+      processingRule: null,
+      voucher: null,
+      accounting: null,
+    },
+  };
+}
+
 export function planChannel(
   subject: DeliverySubject,
   channel: EInvoiceDeliveryChannel,
   connection: PlannedConnection | null,
   alreadySent: boolean,
+  extras: { options?: CfdiSendOptions | null; now?: Date } = {},
 ): ChannelPlan {
   const option = emptyOption(channel, connection);
   if (channel === "datev") return blocked(option, "export_only");
@@ -377,9 +487,19 @@ export function planChannel(
         ? planBookkeeping(subject, option, config)
         : config.provider === "lexware_office"
           ? planLexware(subject, option, config)
-          : channel === "peppol"
-            ? planPeppol(subject, option)
-            : planFrenchPlatform(subject, option);
+          : config.provider === "sw_sapien"
+            ? planCfdi(
+                subject,
+                option,
+                connection,
+                config,
+                extras.options ?? null,
+              )
+            : channel === "ksef"
+              ? planKsef(subject, option, extras.now ?? new Date())
+              : channel === "peppol"
+                ? planPeppol(subject, option)
+                : planFrenchPlatform(subject, option);
   if (alreadySent && plan.option.block === null) {
     return { option: { ...plan.option, block: "already_sent" }, payload: null };
   }

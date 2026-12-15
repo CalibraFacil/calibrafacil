@@ -46,6 +46,7 @@ import { applyDocumentTaxes, freezeDocumentTaxes } from "../billing-taxes";
 import { type TaxLineSpec } from "@calibra-facil/shared/tax";
 import { renderBillingDocumentPdf } from "@calibra-facil/jobs-core/billing-document-pdf";
 import { billingDocumentPrintInput } from "../billing-document-print";
+import { assertNoLiveClearance } from "../einvoice-delivery/live-clearance";
 import { createWorkerRuntimeEnv } from "../../../lib/runtime-env";
 import {
   assertJobsNotAmendments,
@@ -791,6 +792,7 @@ mount(
         }
 
         await assertNoLiveCreditNotes(ctx.o, id);
+        await assertNoLiveClearance(ctx.o, { billingDocumentId: id });
         await settleNfseBeforeVoid(ctx, id);
 
         await ctx.o

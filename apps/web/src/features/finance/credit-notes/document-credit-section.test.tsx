@@ -85,20 +85,6 @@ describe('credits on a billing document', { timeout: 30_000 }, () => {
     expect(screen.getByText(/ela é cancelada, ou substituída/)).toBeTruthy()
   })
 
-  it('explains that Mexico credits with a CFDI de egreso', () => {
-    render(
-      <DocumentCreditSection
-        credit={credit({
-          sellerCountry: 'MX',
-          rule: { allowed: false, refusal: 'cfdi_egreso' },
-          creditable: false,
-          block: 'country_refuses',
-        })}
-      />,
-    )
-    expect(screen.getByText(/CFDI de egreso/)).toBeTruthy()
-  })
-
   it('shows nothing until the document has a credit note', () => {
     const { container } = render(<DocumentCreditSection credit={credit({})} />)
     expect(container.textContent).toBe('')

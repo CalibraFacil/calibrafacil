@@ -57,6 +57,7 @@ import {
 } from "./billing-document-access";
 import type { BillingDocumentRecord } from "./billing-document-print";
 import { loadDocumentTaxContext } from "./billing-taxes";
+import { assertNoLiveClearance } from "./einvoice-delivery/live-clearance";
 
 const ISSUED_ORIGINAL: readonly string[] = ISSUED_BILLING_DOCUMENT_STATUSES;
 
@@ -846,6 +847,9 @@ export async function voidCreditNote(
       "credit_note_already_void",
       "A nota de crédito já está anulada",
     );
+  }
+  if (lockedStatus === "ISSUED") {
+    await assertNoLiveClearance(ctx.o, { creditNoteId: id });
   }
   if (
     lockedStatus === "ISSUED" &&

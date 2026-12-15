@@ -5,10 +5,7 @@ export const CREDIT_NOTE_INSTRUMENTS = [
 
 export type CreditNoteInstrument = (typeof CREDIT_NOTE_INSTRUMENTS)[number];
 
-export const CREDIT_NOTE_REFUSALS = [
-  "nfse_cancel_substitute",
-  "cfdi_egreso",
-] as const;
+export const CREDIT_NOTE_REFUSALS = ["nfse_cancel_substitute"] as const;
 
 export type CreditNoteRefusal = (typeof CREDIT_NOTE_REFUSALS)[number];
 
@@ -41,7 +38,7 @@ function creditStatement(series: string): CreditNoteRule {
 
 export const CREDIT_NOTE_RULES = {
   BR: { allowed: false, refusal: "nfse_cancel_substitute" },
-  MX: { allowed: false, refusal: "cfdi_egreso" },
+  MX: creditStatement("NC"),
   CA: creditNote("CN", true),
   US: creditNote("CM", true),
   GB: creditNote("CN", false),

@@ -78,4 +78,25 @@ describe("e-invoice delivery client", () => {
       "https://api.example.test/api/einvoice-delivery/transmissions/41/legal/xml",
     );
   });
+
+  it("downloads a clearance receipt", async () => {
+    const fetch = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        new Response("<Potwierdzenie/>", {
+          headers: {
+            "content-disposition": 'attachment; filename="UPO-FV-1.xml"',
+          },
+        }),
+    );
+    const client = createEInvoiceDeliveryClient({
+      baseUrl: "https://api.example.test",
+      fetch,
+    });
+    const file = await client.getTransmissionReceipt(7);
+    expect(file.fileName).toBe("UPO-FV-1.xml");
+    const [url] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toBe(
+      "https://api.example.test/api/einvoice-delivery/transmissions/7/receipt",
+    );
+  });
 });

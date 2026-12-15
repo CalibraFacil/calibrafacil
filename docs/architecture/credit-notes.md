@@ -18,16 +18,16 @@ keep reading only billing documents.
 
 ## Rules per country
 
-| Seller                                | Instrument                                             | Series                 | Void an issued one |
-| ------------------------------------- | ------------------------------------------------------ | ---------------------- | ------------------ |
-| FR                                    | Avoir (tax credit note)                                | AV                     | No                 |
-| DE, AT                                | Rechnungskorrektur                                     | RK                     | No                 |
-| GB, IE, NL                            | Credit note                                            | CN                     | No                 |
-| CA                                    | Credit note                                            | CN                     | Yes                |
-| US                                    | Credit note                                            | CM                     | Yes                |
-| BE, ES, IT, PT, PL, any other country | Credit statement (not a tax document)                  | CN, R, NC, NC, KOR, CN | Yes                |
-| BR                                    | Refused: an NFS-e is cancelled or substituted          | —                      | —                  |
-| MX                                    | Refused: the credit is a CFDI de egreso (out of scope) | —                      | —                  |
+| Seller                                | Instrument                                                                                                 | Series                 | Void an issued one              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------- |
+| FR                                    | Avoir (tax credit note)                                                                                    | AV                     | No                              |
+| DE, AT                                | Rechnungskorrektur                                                                                         | RK                     | No                              |
+| GB, IE, NL                            | Credit note                                                                                                | CN                     | No                              |
+| CA                                    | Credit note                                                                                                | CN                     | Yes                             |
+| US                                    | Credit note                                                                                                | CM                     | Yes                             |
+| BE, ES, IT, PT, PL, any other country | Credit statement (not a tax document); in PL with KSeF connected, its FA(3) correction is the tax document | CN, R, NC, NC, KOR, CN | Yes, unless sent to KSeF        |
+| BR                                    | Refused: an NFS-e is cancelled or substituted                                                              | —                      | —                               |
+| MX                                    | Credit statement; the fiscal document is the CFDI de egreso sent through the PAC                           | NC                     | Yes, once its CFDI is cancelled |
 
 The tax credit note is issued exactly where the app issues the tax invoice
 (`IN_APP_INVOICE_COUNTRIES`); a test in `packages/documents` keeps the two lists equal. Elsewhere the
@@ -66,5 +66,7 @@ the payment terms (the French late-payment and early-payment-discount mentions).
 - Netting credits against receivables, the overview, cash forecast and revenue analytics.
 - Sending credit notes to the ERPs (Omie, Conta Azul) and to Peppol or a French PA.
 - The portal does not show credit notes.
-- CFDI de egreso for Mexico; national channels (SdI, KSeF, certified software in Portugal,
-  VERI\*FACTU).
+- National channels still outside the app: SdI, certified software in Portugal, VERI\*FACTU.
+  KSeF corrections and the CFDI de egreso are sent from the credit note's "Envio eletrônico"
+  section (see [einvoice-delivery.md](einvoice-delivery.md)); a credit note with a live clearance
+  (sent to KSeF, or a CFDI not yet cancelled) is not voided.
