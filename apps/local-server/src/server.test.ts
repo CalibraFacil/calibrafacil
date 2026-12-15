@@ -2148,6 +2148,7 @@ INSERT INTO environmental_limits (
     expect(futureSubmit.status).toBe(400);
     await expect(futureSubmit.json()).resolves.toEqual({
       error: "A data de execução não pode estar no futuro",
+      code: "invalid_request",
     });
     const tenDaysAgo = new Date(
       Date.now() - 10 * 24 * 60 * 60 * 1000,
@@ -2156,6 +2157,7 @@ INSERT INTO environmental_limits (
     expect(missingReasonSubmit.status).toBe(400);
     await expect(missingReasonSubmit.json()).resolves.toEqual({
       error: "Motivo obrigatório para lançamentos com mais de 7 dias",
+      code: "invalid_request",
     });
     const afterRejected = await app.request(`/api/jobs/${createdId}`);
     await expect(afterRejected.json()).resolves.toMatchObject({

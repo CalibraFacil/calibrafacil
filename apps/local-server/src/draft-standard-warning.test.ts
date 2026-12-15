@@ -202,6 +202,7 @@ describe("local server job commands: error mapping", () => {
     expect(refused.status).toBe(422);
     await expect(refused.json()).resolves.toEqual({
       error: "Padrao 12345 nao encontrado no cache local",
+      code: "unprocessable",
     });
     database.close();
   });
@@ -219,6 +220,7 @@ describe("local server job commands: error mapping", () => {
     expect(refused.status).toBe(400);
     await expect(refused.json()).resolves.toEqual({
       error: "Nao e possivel executar um job com status APPROVED",
+      code: "invalid_request",
     });
     database.close();
   });
@@ -232,7 +234,10 @@ describe("local server job commands: error mapping", () => {
 
     expect(failed.status).toBe(500);
     const body = await failed.json();
-    expect(body).toEqual({ error: "Erro interno do servidor local" });
+    expect(body).toEqual({
+      error: "Erro interno do servidor local",
+      code: "internal_error",
+    });
     expect(log).toHaveBeenCalled();
     log.mockRestore();
     database.close();

@@ -76,8 +76,19 @@ export async function deletePrinterProfileById(id: string): Promise<void> {
   }
 }
 
+const printRefusalSchema = z.object({ error: z.string() })
+
 async function readPrintResult(response: Response): Promise<PrintResult> {
   const data: unknown = await response.json().catch(() => null)
+  if (!response.ok) {
+    const refusal = printRefusalSchema.safeParse(data)
+    return {
+      success: false,
+      error: refusal.success
+        ? refusal.data.error
+        : t`Resposta inválida do servidor local`,
+    }
+  }
   const parsed = PrintResultSchema.safeParse(data)
   return parsed.success
     ? parsed.data

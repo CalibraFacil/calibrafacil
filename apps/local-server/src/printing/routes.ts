@@ -23,6 +23,7 @@ import { discoverPrinters } from "./discovery";
 import { PrinterTransportError } from "./errors";
 import { sendToPrinter } from "./transport-types";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { errorBody, invalidBody } from "../error-body";
 
 function resolveProfile(
   database: LocalDatabase,
@@ -68,10 +69,7 @@ export function registerPrinterRoutes(
     const parsed = SavePrinterProfileSchema.safeParse(body);
     if (!parsed.success) {
       return c.json(
-        {
-          error: "Perfil de impressora inválido",
-          details: parsed.error.flatten(),
-        },
+        invalidBody("Perfil de impressora inválido", parsed.error.issues),
         400,
       );
     }
@@ -95,17 +93,16 @@ export function registerPrinterRoutes(
     const parsed = PrintLabelRequestSchema.safeParse(body);
     if (!parsed.success) {
       return c.json(
-        { success: false, error: "Requisição de impressão inválida" },
+        errorBody("invalid_request", "Requisição de impressão inválida"),
         400,
       );
     }
     if (!parsed.data.commands) {
       return c.json(
-        {
-          success: false,
-          error:
-            "Comandos são obrigatórios. Gere a etiqueta antes de imprimir.",
-        },
+        errorBody(
+          "unprocessable",
+          "Comandos são obrigatórios. Gere a etiqueta antes de imprimir.",
+        ),
         422,
       );
     }
@@ -113,7 +110,7 @@ export function registerPrinterRoutes(
     const profile = resolveProfile(database, parsed.data);
     if (!profile) {
       return c.json(
-        { success: false, error: "Nenhuma impressora configurada." },
+        errorBody("not_found", "Nenhuma impressora configurada."),
         404,
       );
     }
@@ -125,13 +122,13 @@ export function registerPrinterRoutes(
     const body: unknown = await c.req.json().catch(() => ({}));
     const parsed = PrintTestRequestSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json({ success: false, error: "Requisição inválida" }, 400);
+      return c.json(errorBody("invalid_request", "Requisição inválida"), 400);
     }
 
     const profile = resolveProfile(database, parsed.data);
     if (!profile) {
       return c.json(
-        { success: false, error: "Nenhuma impressora configurada." },
+        errorBody("not_found", "Nenhuma impressora configurada."),
         404,
       );
     }

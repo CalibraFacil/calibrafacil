@@ -11,6 +11,7 @@ import {
 import { RecordMarkEntriesInputSchema } from "@calibra-facil/schemas/marks";
 import { toRecord } from "@calibra-facil/shared/record";
 import { getLocalRequestContext } from "./request-context";
+import { errorBody, invalidBody } from "./error-body";
 import type { LocalServerConfig } from "./bootstrap";
 import { applyCloudAuthHeaders } from "./sync";
 
@@ -68,10 +69,10 @@ export function registerMarkRoutes(
     };
     const jobKey = localJobKey(ids);
     if (!jobKey) {
-      return c.json({ error: "Indique o serviço" }, 400);
+      return c.json(errorBody("invalid_request", "Indique o serviço"), 400);
     }
     const context = signedIn(config, database);
-    if (!context) return c.json({ error: SIGNED_OUT }, 401);
+    if (!context) return c.json(errorBody("unauthenticated", SIGNED_OUT), 401);
     const search = new URLSearchParams();
     if (ids.serviceOrderId) {
       search.set("serviceOrderId", String(ids.serviceOrderId));
@@ -95,10 +96,10 @@ export function registerMarkRoutes(
     });
     if (!pack) {
       return c.json(
-        {
-          error:
-            "As marcas deste serviço ainda não foram baixadas. Abra o serviço com internet uma vez para usá-lo sem conexão.",
-        },
+        errorBody(
+          "not_found",
+          "As marcas deste serviço ainda não foram baixadas. Abra o serviço com internet uma vez para usá-lo sem conexão.",
+        ),
         404,
       );
     }
@@ -109,16 +110,13 @@ export function registerMarkRoutes(
     const parsed = RecordMarkEntriesInputSchema.safeParse(await c.req.json());
     if (!parsed.success) {
       return c.json(
-        {
-          error: "Dados inválidos para as marcas",
-          issues: parsed.error.issues,
-        },
+        invalidBody("Dados inválidos para as marcas", parsed.error.issues),
         400,
       );
     }
     const jobKey = localJobKey(parsed.data);
     const context = signedIn(config, database);
-    if (!context) return c.json({ error: SIGNED_OUT }, 401);
+    if (!context) return c.json(errorBody("unauthenticated", SIGNED_OUT), 401);
     try {
       recordLocalMarkEntries(database, {
         organizationId: context.organizationId,

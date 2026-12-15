@@ -23,10 +23,11 @@ import { toRecord } from "@calibra-facil/shared/record";
 import type { LocalServerConfig } from "./bootstrap";
 import { executeLocalCompiledMethod } from "./execution";
 import { getLocalRequestContext } from "./request-context";
+import { errorBody, invalidBody } from "./error-body";
 
 type JobCommandResult = {
   status: 200 | 400 | 404;
-  body: Record<string, unknown>;
+  body: object;
 };
 
 const submitBodySchema = SubmitForReviewSchema.extend({
@@ -44,7 +45,7 @@ export function executeLocalJob(
   body: unknown,
 ): JobCommandResult {
   const parsed = ExecuteJobSchema.safeParse(body);
-  if (!parsed.success) return invalidBody(parsed.error.issues);
+  if (!parsed.success) return invalidJobBody(parsed.error.issues);
   const input = parsed.data;
   const { config, database } = context;
 
@@ -109,7 +110,7 @@ export function submitLocalJob(
   body: unknown,
 ): JobCommandResult {
   const parsed = submitBodySchema.safeParse(body);
-  if (!parsed.success) return invalidBody(parsed.error.issues);
+  if (!parsed.success) return invalidJobBody(parsed.error.issues);
   const input = parsed.data;
   const { config, database } = context;
 
@@ -133,14 +134,20 @@ export function submitLocalJob(
     phases: calibrationPhaseSnapshot,
   });
   if (calibrationRecordError) {
-    return { status: 400, body: { error: calibrationRecordError } };
+    return {
+      status: 400,
+      body: errorBody("invalid_request", calibrationRecordError),
+    };
   }
   const performedAtError = resolveExecutionPerformedAt({
     performedAt: input.performedAt,
     backdateReason: input.backdateReason,
   });
   if (!performedAtError.ok) {
-    return { status: 400, body: { error: performedAtError.message } };
+    return {
+      status: 400,
+      body: errorBody("invalid_request", performedAtError.message),
+    };
   }
   const standardsSnapshot = buildLocalStandardsSnapshot(
     database,
@@ -248,12 +255,12 @@ function recordOrNull(
 }
 
 function jobNotFound(): JobCommandResult {
-  return { status: 404, body: { error: "Job nao encontrado" } };
+  return { status: 404, body: errorBody("not_found", "Job nao encontrado") };
 }
 
-function invalidBody(issues: readonly unknown[]): JobCommandResult {
+function invalidJobBody(issues: readonly unknown[]): JobCommandResult {
   return {
     status: 400,
-    body: { error: "Dados invalidos para execucao do job", issues },
+    body: invalidBody("Dados invalidos para execucao do job", issues),
   };
 }
