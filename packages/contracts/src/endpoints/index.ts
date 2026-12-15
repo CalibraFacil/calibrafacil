@@ -43,7 +43,6 @@ import { reportEndpoints } from "./reports";
 import { serviceOrderEndpoints } from "./service-orders";
 import { serviceEndpoints } from "./services";
 import type { EndpointGroup } from "./define";
-import { signatureEndpoints } from "./signatures";
 import { signingCertificateEndpoints } from "./signing-certificates";
 import { spcEndpoints } from "./spc";
 import { ssoEndpoints } from "./sso";
@@ -97,7 +96,6 @@ export * from "./certificate-numbering";
 export * from "./competences";
 export * from "./proficiency-tests";
 export * from "./training-records";
-export * from "./signatures";
 export * from "./visits";
 export * from "./calibration-requests";
 export * from "./accredited-scope";
@@ -140,7 +138,6 @@ export type EndpointGroups = {
   readonly competences: typeof competenceEndpoints;
   readonly trainingRecords: typeof trainingRecordEndpoints;
   readonly proficiencyTests: typeof proficiencyTestEndpoints;
-  readonly signatures: typeof signatureEndpoints;
   readonly visits: typeof visitEndpoints;
   readonly calibrationRequests: typeof calibrationRequestEndpoints;
   readonly environmentalLimits: typeof environmentalLimitEndpoints;
@@ -198,7 +195,6 @@ export const ENDPOINT_GROUPS: EndpointGroups = {
   competences: competenceEndpoints,
   trainingRecords: trainingRecordEndpoints,
   proficiencyTests: proficiencyTestEndpoints,
-  signatures: signatureEndpoints,
   visits: visitEndpoints,
   calibrationRequests: calibrationRequestEndpoints,
   environmentalLimits: environmentalLimitEndpoints,

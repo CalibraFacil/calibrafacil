@@ -19,14 +19,12 @@ export type StorageCategory =
   | "NFSE_DOCUMENT"
   | "MARK_EVIDENCE"
   | "ORG_LOGO"
-  | "SIGNATURE"
   | "AVATAR"
   | "BRANDING_LOGO";
 
 export function bucketFor(category: StorageCategory): StorageBucket {
   switch (category) {
     case "ORG_LOGO":
-    case "SIGNATURE":
     case "AVATAR":
     case "BRANDING_LOGO":
       return "media";
@@ -358,22 +356,6 @@ export function organizationLogoKey(
   return {
     bucket: bucketFor("ORG_LOGO"),
     key: `${ORGANIZATION_LOGO_KEY_PREFIX}${part}/${params.timestamp}-${params.uniqueId}`,
-  };
-}
-
-export interface MemberSignatureKeyParams {
-  org: OrgRef;
-  memberId: string;
-}
-
-export function memberSignatureKey(
-  params: MemberSignatureKeyParams,
-): StorageObject {
-  const part = orgPartition(params.org);
-  const memberId = encodeKeyPart("memberId", params.memberId);
-  return {
-    bucket: bucketFor("SIGNATURE"),
-    key: `signatures/${part}/${memberId}.png`,
   };
 }
 

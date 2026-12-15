@@ -74,7 +74,6 @@ import {
   prewarmCertificateSettings,
   prewarmNotificationSettings,
   prewarmPortalDomainSettings,
-  prewarmSignatureSettings,
 } from '@/features/settings/queries'
 import {
   prewarmStandardDetail,
@@ -228,8 +227,6 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmCertificateNumberingSettings(queryClient),
   '/dashboard/settings/certificates': ({ queryClient }) =>
     prewarmCertificateSettings(queryClient),
-  '/dashboard/settings/signature': ({ queryClient }) =>
-    prewarmSignatureSettings(queryClient),
   '/dashboard/settings/portal-domain': ({ queryClient }) =>
     prewarmPortalDomainSettings(queryClient),
   '/dashboard/settings/environment': ({ queryClient }) =>

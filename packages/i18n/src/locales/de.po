@@ -2802,10 +2802,6 @@ msgid "Falha ao enviar"
 msgstr "Senden fehlgeschlagen"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao enviar a assinatura"
-msgstr "Signatur konnte nicht hochgeladen werden"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar a imagem do símbolo"
 msgstr "Das Bild des Symbols konnte nicht hochgeladen werden"
 
@@ -2836,10 +2832,6 @@ msgstr "Logo konnte nicht hochgeladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao enviar o certificado"
 msgstr "Zertifikat konnte nicht hochgeladen werden"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Falha ao excluir a assinatura"
-msgstr "Signatur konnte nicht gelöscht werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao excluir a organização"
@@ -3742,10 +3734,6 @@ msgstr "Ansicht konnte nicht geändert werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível autenticar com a passkey."
 msgstr "Authentifizierung mit dem Passkey fehlgeschlagen."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Não foi possível carregar a assinatura"
-msgstr "Signatur konnte nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Não foi possível confirmar a presença."

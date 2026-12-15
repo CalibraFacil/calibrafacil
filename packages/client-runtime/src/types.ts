@@ -32,7 +32,6 @@ import type { JobsApi } from "./modules/jobs";
 import type { EnvironmentalLimitsApi } from "./modules/environmental-limits";
 import type { MethodsApi } from "./modules/methods";
 import type { ServiceOrdersApi } from "./modules/service-orders";
-import type { SignaturesApi } from "./modules/signatures";
 import type { StandardsApi } from "./modules/standards";
 import type { MarksApi } from "./modules/marks";
 import type { UnitsApi } from "./modules/units";
@@ -91,8 +90,6 @@ import type {
   DashboardStats,
   DashboardWorkload,
   DashboardWorkloadTechnician,
-  MySignatureResponse,
-  SignatureUploadResponse,
   UpdateCertificateNumberingProfileResponse,
   CustomerDetail,
   CustomerGroupDetailData,
@@ -298,8 +295,6 @@ export type {
   UnreadNotificationsResponse,
 };
 
-export type { MySignatureResponse, SignatureUploadResponse, SignaturesApi };
-
 export type { AccreditationsApi, OrganizationMediaApi, ProfileMediaApi };
 
 export type {
@@ -325,7 +320,6 @@ type ClientModules = {
   labSetup: LabSetupApi;
   methods: MethodsApi;
   serviceOrders: ServiceOrdersApi;
-  signatures: SignaturesApi;
   profileMedia: ProfileMediaApi;
   organizationMedia: OrganizationMediaApi;
   accreditations: AccreditationsApi;

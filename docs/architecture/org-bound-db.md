@@ -210,7 +210,7 @@ added or removed without a migration.
   Conta Azul callees (`requireContaAzulOAuthConfig`); inside a transaction an error is rethrown (never turned into
   a response in the callback), so a failure after the first write rolls the whole command back.
 - **NC / CAPA, dashboard, reports, signatures (P2-18e).** The non-conformance, CAPA, dashboard, consolidated
-  report, visual-signature and signing-certificate routes run every statement in `orgDb(lab).transaction(...)`;
+  report and signing-certificate routes run every statement in `orgDb(lab).transaction(...)`;
   their raw-`db` baseline entries are gone. Details worth knowing:
   - A handler that creates an NC or escalates one to a CAPA runs its notification through
     `afterCommitQueue` (after the commit, as in P2-18d); the escalation's CAPA, its audit entry, the NC link and
@@ -218,12 +218,10 @@ added or removed without a migration.
   - The two calendar-day trend queries (dashboard, consolidated trend) were raw `db.execute(sql...)`, which the
     org-bound handle does not offer; they are now `o.select(...)` builders with `sql` expressions for the day
     bucket and the `FILTER` counts, so the handle adds the organization predicate.
-  - The handlers that talk to object storage (visual signatures) keep the storage call outside the database
-    transaction: read, then store, then write, as before.
   - The public out-of-tolerance acknowledgement link (`domains/jobs/routes/oot-ack.ts`) learns the laboratory from the
     unguessable ack token: that one lookup is `findOotNotificationByAckToken` in `domains/jobs/oot/oot-acknowledgement.ts`
     on the system path (allowlisted, "public-token"), and the stamp runs in `orgDb(laboratory).transaction`.
-  - Specs: `nc-capa-lab-scope.int.spec.ts` and `signatures-signing-lab-scope.int.spec.ts` cover the success
+  - Specs: `nc-capa-lab-scope.int.spec.ts` and `signing-lab-scope.int.spec.ts` cover the success
     paths the per-router specs do not reach, each with a cross-laboratory negative, plus an escalation that
     rolls back as a whole.
 - **Integrations, public API, webhooks, API keys, notifications (P2-18h).** The ERP integration routes and
@@ -277,7 +275,7 @@ added or removed without a migration.
     remove-job) is scoped without changing its caller. `createCalibrationJob` without a caller transaction opens
     one that names the laboratory.
   - **Approval keeps storage I/O out of every transaction.** `approveJob` reads the gates and the release
-    evaluation in one short transaction (`PreparedApproval`), reads the logo and signature objects after it ended
+    evaluation in one short transaction (`PreparedApproval`), reads the logo and accreditation-mark objects after it ended
     (`prefetchCertificateImages` was split into `findCertificateImageKeys` + `readCertificateImages`; the
     function itself is unchanged), then writes the status, the frozen input, the audit row and the outbox queue
     row in one `orgTransactionWithExecutor`. Since roadmap 2 B2 that same transaction also writes the pure

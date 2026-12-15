@@ -26,7 +26,6 @@ import {
   useEmailDomainData,
   useEnvironmentalLimitsData,
   useIntegrationsData,
-  useMySignatureData,
   useNotificationPreferencesData,
   useOrganizationMembersData,
   useOrganizationUnitsData,
@@ -168,12 +167,6 @@ function NumberingSummary() {
   return data?.example.number ?? null
 }
 
-function SignatureSummary() {
-  const { data } = useMySignatureData()
-  if (!data) return null
-  return data.hasSignature ? t`Imagem cadastrada` : t`Sem imagem`
-}
-
 function CertificatesSummary() {
   const unitId = useSelectedUnitId()
   const { data } = useSigningCertificatesData({
@@ -268,7 +261,6 @@ export const SETTINGS_SUMMARIES: Partial<
   '/dashboard/settings/environment': EnvironmentSummary,
   '/dashboard/settings/accredited-scope': AccreditedScopeSummary,
   '/dashboard/settings/certificate-numbering': NumberingSummary,
-  '/dashboard/settings/signature': SignatureSummary,
   '/dashboard/settings/certificates': CertificatesSummary,
   '/dashboard/settings/certificate-release': ReleaseSummary,
   '/dashboard/settings/automatic-send': AutomaticSendSummary,
