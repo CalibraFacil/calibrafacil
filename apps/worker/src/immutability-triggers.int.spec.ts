@@ -51,9 +51,18 @@ describe("worker real-DB tier runs against the immutability triggers", () => {
       ),
     );
 
+    const markEvent = firstRow(
+      await db.execute(
+        sql`select count(*)::int as n from pg_trigger
+            where tgrelid = 'mark_event'::regclass
+              and tgfoid = 'calibra_append_only'::regproc and not tgisinternal`,
+      ),
+    );
+
     expect(guard?.n).toBe(1);
-    expect(appendOnly?.n).toBe(31);
+    expect(appendOnly?.n).toBe(32);
     expect(recordComment?.n).toBe(1);
+    expect(markEvent?.n).toBe(1);
   });
 
   it("REQ-DBIMM-002 the worker's label write (label_url + updated_at) on an APPROVED job is allowed", async () => {
