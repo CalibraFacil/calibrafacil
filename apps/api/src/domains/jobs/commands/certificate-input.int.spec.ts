@@ -1214,7 +1214,7 @@ describe("the certificate language is frozen at approval", () => {
     expect((await approve(originalId)).status).toBe(200);
     await setJobStatus(originalId, "APPROVED");
     const amend = await requestAmendment(originalId, {
-      reason: "Cliente pediu o certificado em alemão",
+      reason: "Cliente pediu o certificado em italiano",
       certificateLanguage: "it",
     });
     expect(amend.status).toBe(400);
