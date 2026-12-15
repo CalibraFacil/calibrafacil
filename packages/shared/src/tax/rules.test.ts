@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { requiredTaxCurrency } from "./rates";
-import { resolveTaxPlan } from "./rules";
+import { requiredTaxCurrency } from "./rates.js";
+import { resolveTaxPlan } from "./rules.js";
 import type {
   BuyerTaxContext,
   LabTaxRegistration,
   SellerTaxContext,
-} from "./types";
+} from "./types.js";
 
 function seller(
   country: string | null,

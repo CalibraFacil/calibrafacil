@@ -121,11 +121,19 @@ export function useIssueDocumentMutation() {
   })
 }
 
+type UpdateDocumentBody = Parameters<
+  typeof calibraApi.finance.updateDocument
+>[0]['body']
+
 export type UpdateDocumentInput = {
   id: number | string
   dueDate?: string
   notes?: string
   discountCents?: number
+  items?: UpdateDocumentBody['items']
+  resetTaxes?: boolean
+  taxCurrencyRate?: string | null
+  taxCurrencyRateSource?: string | null
 }
 
 export function useUpdateDocumentMutation() {
@@ -138,6 +146,14 @@ export function useUpdateDocumentMutation() {
           dueDate: input.dueDate,
           notes: input.notes,
           discountCents: input.discountCents,
+          ...(input.items ? { items: input.items } : {}),
+          ...(input.resetTaxes ? { resetTaxes: true } : {}),
+          ...(input.taxCurrencyRate === undefined
+            ? {}
+            : {
+                taxCurrencyRate: input.taxCurrencyRate,
+                taxCurrencyRateSource: input.taxCurrencyRateSource ?? null,
+              }),
         },
       }),
     onSuccess: () => {
@@ -426,6 +442,22 @@ export function useSendBillingReadinessMutation() {
         error instanceof Error
           ? error.message
           : t`Falha ao enviar para o financeiro`,
+      )
+    },
+  })
+}
+
+export function useDocumentPdfMutation() {
+  return useMutation({
+    mutationFn: async (id: number | string) => {
+      const blob = await calibraApi.finance.getDocumentPdf(id)
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank', 'noopener,noreferrer')
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : t`Falha ao gerar o PDF`,
       )
     },
   })

@@ -39,6 +39,10 @@ import {
   type BillingTotals,
 } from "@calibra-facil/shared/tax";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
+import {
+  getCountryProfile,
+  IDENTIFIER_SCHEMES,
+} from "@calibra-facil/shared/country";
 import { invalid, notFound } from "../../lib/domain-errors";
 
 type IdentifierRow = {
@@ -711,4 +715,25 @@ export async function documentTaxLines(
     ...row,
     ratePercent: normalizeRatePercent(row.ratePercent),
   }));
+}
+
+export function printedIdentifiers(
+  party: BillingPartySnapshot,
+): { label: string; display: string }[] {
+  const printable = new Set<string>([
+    ...getCountryProfile(party.country).printing.invoice,
+    "EU_VAT",
+    "GB_VAT",
+  ]);
+  return party.identifiers
+    .filter((identifier) => printable.has(identifier.scheme))
+    .map((identifier) => {
+      const scheme = Object.entries(IDENTIFIER_SCHEMES).find(
+        ([key]) => key === identifier.scheme,
+      );
+      return {
+        label: scheme ? scheme[1].localName : identifier.scheme,
+        display: identifier.display,
+      };
+    });
 }

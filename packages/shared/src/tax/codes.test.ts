@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { taxCodeId, taxCodeOptions } from "./codes";
-import { resolveTaxPlan } from "./rules";
-import type { BuyerTaxContext, SellerTaxContext } from "./types";
+import { taxCodeId, taxCodeOptions } from "./codes.js";
+import { resolveTaxPlan } from "./rules.js";
+import type { BuyerTaxContext, SellerTaxContext } from "./types.js";
 
 function seller(
   country: string,

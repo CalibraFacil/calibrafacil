@@ -9,7 +9,7 @@ import {
   normalizeRatePercent,
   parseRatePercent,
   taxOnBase,
-} from "./money";
+} from "./money.js";
 
 function prng(seed: number) {
   let state = seed >>> 0;

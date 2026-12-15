@@ -1,12 +1,10 @@
-/** @jsxImportSource react */
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
+import type { PrintedIdentifier } from "./BillingDocumentHtml.js";
 import {
-  BillingDocumentHtml,
-  billingDocumentLanguage,
+  renderBillingDocumentHtml,
   type BillingDocumentPrintInput,
-} from "./BillingDocumentHtml";
+} from "./BillingDocumentHtml.js";
 
 function party(
   name: string,
@@ -34,9 +32,37 @@ function party(
   };
 }
 
+const LABELS: Record<string, string> = {
+  FR_SIREN: "SIREN",
+  EU_VAT: "VAT",
+  GB_VAT: "VAT number",
+  BR_CNPJ: "CNPJ",
+  CA_GST_HST: "GST/HST",
+};
+
+function printed(party: BillingPartySnapshot): PrintedIdentifier[] {
+  return party.identifiers.map((identifier) => ({
+    label: LABELS[identifier.scheme] ?? identifier.scheme,
+    display: identifier.display,
+  }));
+}
+
 function data(
   overrides: Partial<BillingDocumentPrintInput>,
 ): BillingDocumentPrintInput {
+  const merged = base(overrides);
+  return {
+    ...merged,
+    printedIdentifiers: {
+      seller: printed(merged.seller),
+      buyer: printed(merged.buyer),
+    },
+  };
+}
+
+function base(
+  overrides: Partial<BillingDocumentPrintInput>,
+): Omit<BillingDocumentPrintInput, "printedIdentifiers"> {
   return {
     status: "ISSUED",
     documentNumber: "FAT-2026-0001",
@@ -112,13 +138,7 @@ function data(
 }
 
 function render(input: BillingDocumentPrintInput) {
-  const language = billingDocumentLanguage(
-    input.seller.country,
-    input.buyer.address.subdivision,
-  );
-  return renderToStaticMarkup(
-    <BillingDocumentHtml data={input} language={language} />,
-  );
+  return renderBillingDocumentHtml(input);
 }
 
 describe("billing document PDF", () => {

@@ -3,8 +3,8 @@ import {
   computeBillingTotals,
   convertTaxTotal,
   validateItemTaxes,
-} from "./totals";
-import type { TaxLineSpec } from "./types";
+} from "./totals.js";
+import type { TaxLineSpec } from "./types.js";
 
 function tax(
   taxType: TaxLineSpec["taxType"],

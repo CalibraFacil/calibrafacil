@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import {
   CalendarDaysIcon,
   CloudIcon,
+  FileDownIcon,
   ReceiptTextIcon,
   TriangleAlertIcon,
   UserIcon,
@@ -53,11 +54,19 @@ import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useFinanceDocumentDetailData } from '@/features/finance/queries'
 import {
+  useDocumentPdfMutation,
   useExportErpDocumentMutation,
   useIssueDocumentMutation,
   useUpdateDocumentMutation,
   useVoidDocumentMutation,
 } from '@/features/finance/mutations'
+import {
+  FrozenTaxDetails,
+  ItemTaxCell,
+  TaxTotalsItems,
+  TaxWarningsAlert,
+} from '@/features/finance/components/document-taxes'
+import { hasTaxSystem, taxTreatmentLabel } from '@/features/finance/tax-display'
 import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { documentActivityEntries } from '@/features/finance/document-activity'
 import { NfseSection } from '@/features/nfse/nfse-section'
@@ -108,6 +117,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
   const exportMutation = useExportErpDocumentMutation()
   const updateMutation = useUpdateDocumentMutation()
   const voidMutation = useVoidDocumentMutation()
+  const pdfMutation = useDocumentPdfMutation()
 
   if (!document) {
     if (documentQuery.isPending) return <DocumentDetailSkeleton />
@@ -202,8 +212,38 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
       {t`Enviar ao ERP`}
     </Button>
   ) : undefined
-  const actions: PageAction[] =
-    exportAction && (isDraft || exported) ? [exportAction] : []
+  const pdfAction: PageAction = {
+    label: t`Baixar PDF`,
+    icon: FileDownIcon,
+    onClick: () => pdfMutation.mutate(document.id),
+  }
+  const actions: PageAction[] = [
+    pdfAction,
+    ...(exportAction && (isDraft || exported) ? [exportAction] : []),
+  ]
+  const showTaxes = hasTaxSystem(document)
+  const itemColumns = showTaxes ? 6 : 5
+  const taxAmount = formatFinanceMoney(document.taxCents, document.currency)
+  const resetTaxesAction =
+    isDraft && showTaxes
+      ? [
+          {
+            label: t`Reaplicar impostos padrão`,
+            onClick: () =>
+              updateMutation.mutate(
+                {
+                  id: document.id,
+                  discountCents: document.discountCents,
+                  resetTaxes: true,
+                },
+                {
+                  onSuccess: () =>
+                    toast.success(t`Impostos padrão reaplicados`),
+                },
+              ),
+          },
+        ]
+      : []
 
   function closeVoid() {
     setDialog(null)
@@ -302,6 +342,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
           isVoid
             ? undefined
             : [
+                ...resetTaxesAction,
                 {
                   label: t`Anular documento`,
                   destructive: true,
@@ -321,18 +362,22 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         </Alert>
       ) : null}
 
+      {isDraft ? <TaxWarningsAlert document={document} /> : null}
+
       <StatStrip columns={3} aria-label={t`Valores do documento`}>
         <SignalTile
           label={t`Total`}
           value={formatFinanceMoney(document.totalCents, document.currency)}
           hint={
-            document.discountCents > 0
-              ? t`com ${discountAmount} de desconto`
-              : plural(itemCount, {
-                  0: '0 itens',
-                  one: '# item',
-                  other: '# itens',
-                })
+            document.taxCents > 0
+              ? t`com ${taxAmount} de impostos`
+              : document.discountCents > 0
+                ? t`com ${discountAmount} de desconto`
+                : plural(itemCount, {
+                    0: '0 itens',
+                    one: '# item',
+                    other: '# itens',
+                  })
           }
         />
         <SignalTile
@@ -363,7 +408,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-6">
           {isDraft ? (
             <DraftAdjustments
-              key={`${document.id}:${document.dueDate}:${document.discountCents}:${document.notes ?? ''}`}
+              key={`${document.id}:${document.dueDate}:${document.discountCents}:${document.notes ?? ''}:${document.taxCurrencyRate ?? ''}`}
               document={document}
               isSaving={updateMutation.isPending}
               onSave={(draft) =>
@@ -373,6 +418,13 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     dueDate: draft.dueDate || undefined,
                     notes: draft.notes,
                     discountCents: draft.discountCents,
+                    ...(document.taxCurrency
+                      ? {
+                          taxCurrencyRate: draft.taxCurrencyRate.trim() || null,
+                          taxCurrencyRateSource:
+                            draft.taxCurrencyRateSource.trim() || null,
+                        }
+                      : {}),
                   },
                   { onSuccess: () => toast.success(t`Rascunho atualizado`) },
                 )
@@ -394,6 +446,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                   <TableHead>{t`OS`}</TableHead>
                   <TableHead numeric>{t`Qtd.`}</TableHead>
                   <TableHead numeric>{t`Unitário`}</TableHead>
+                  {showTaxes ? <TableHead>{t`Imposto`}</TableHead> : null}
                   <TableHead numeric>{t`Total`}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -401,7 +454,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 {document.items.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={itemColumns}
                       className="h-20 text-center text-muted-foreground"
                     >
                       {t`Este documento não tem itens.`}
@@ -423,6 +476,46 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                           currency={document.currency}
                         />
                       </TableCell>
+                      {showTaxes ? (
+                        <TableCell>
+                          <ItemTaxCell
+                            document={document}
+                            item={item}
+                            pending={updateMutation.isPending}
+                            onChange={(code) =>
+                              updateMutation.mutate(
+                                {
+                                  id: document.id,
+                                  discountCents: document.discountCents,
+                                  items: [
+                                    {
+                                      id: item.id,
+                                      description: item.description,
+                                      quantity: item.quantity,
+                                      unitPriceCents: item.unitPriceCents,
+                                      taxes: code.lines.map((line) => ({
+                                        taxType: line.taxType,
+                                        category: line.category,
+                                        ratePercent: line.ratePercent,
+                                        jurisdiction: line.jurisdiction,
+                                        exemptionReasonCode:
+                                          line.exemptionReasonCode,
+                                        exemptionText: line.exemptionText,
+                                      })),
+                                    },
+                                  ],
+                                },
+                                {
+                                  onSuccess: () =>
+                                    toast.success(
+                                      t`Imposto do item atualizado`,
+                                    ),
+                                },
+                              )
+                            }
+                          />
+                        </TableCell>
+                      ) : null}
                       <TableCell numeric>
                         <Money
                           cents={item.totalCents}
@@ -574,6 +667,12 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               <DetailsItem label={t`Desconto`} className="tabular-nums">
                 {formatFinanceMoney(document.discountCents, document.currency)}
               </DetailsItem>
+              {showTaxes ? (
+                <DetailsItem label={t`Tratamento fiscal`}>
+                  {taxTreatmentLabel(document.taxTreatment)}
+                </DetailsItem>
+              ) : null}
+              <TaxTotalsItems document={document} />
               <DetailsItem
                 label={t`Total`}
                 className="font-medium tabular-nums"
@@ -582,6 +681,8 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               </DetailsItem>
             </DetailsList>
           </DetailsSection>
+
+          {isDraft ? null : <FrozenTaxDetails document={document} />}
 
           {document.notes && !isDraft ? (
             <DetailsSection title={t`Observações`}>
@@ -651,6 +752,8 @@ function DraftAdjustments({
     dueDate: string
     discountCents: number
     notes: string
+    taxCurrencyRate: string
+    taxCurrencyRateSource: string
   }) => void
 }) {
   const initialDueDate = dateOnlyToInputValue(document.dueDate)
@@ -658,10 +761,19 @@ function DraftAdjustments({
   const [discountCents, setDiscountCents] = useState(document.discountCents)
   const [discountValid, setDiscountValid] = useState(true)
   const [notes, setNotes] = useState(document.notes ?? '')
+  const [taxCurrencyRate, setTaxCurrencyRate] = useState(
+    document.taxCurrencyRate ?? '',
+  )
+  const [taxCurrencyRateSource, setTaxCurrencyRateSource] = useState(
+    document.taxCurrencyRateSource ?? '',
+  )
+  const taxCurrency = document.taxCurrency
   const dirty =
     dueDate !== initialDueDate ||
     discountCents !== document.discountCents ||
-    notes.trim() !== (document.notes ?? '').trim()
+    notes.trim() !== (document.notes ?? '').trim() ||
+    taxCurrencyRate.trim() !== (document.taxCurrencyRate ?? '') ||
+    taxCurrencyRateSource.trim() !== (document.taxCurrencyRateSource ?? '')
 
   return (
     <form
@@ -669,7 +781,13 @@ function DraftAdjustments({
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        onSave({ dueDate, discountCents, notes })
+        onSave({
+          dueDate,
+          discountCents,
+          notes,
+          taxCurrencyRate,
+          taxCurrencyRateSource,
+        })
       }}
     >
       <div className="flex flex-col gap-0.5 px-0.5">
@@ -701,6 +819,29 @@ function DraftAdjustments({
             />
           </Field>
         </div>
+        {taxCurrency ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label={t`Câmbio para ${taxCurrency}`}
+              description={t`Quantas unidades de ${taxCurrency} vale 1 unidade da moeda do documento. O total do imposto também sai nessa moeda.`}
+            >
+              <Input
+                inputMode="decimal"
+                value={taxCurrencyRate}
+                onChange={(event) => setTaxCurrencyRate(event.target.value)}
+              />
+            </Field>
+            <Field label={t`Fonte do câmbio`}>
+              <Input
+                value={taxCurrencyRateSource}
+                placeholder={t`Ex.: taxa publicada pelo fisco no período`}
+                onChange={(event) =>
+                  setTaxCurrencyRateSource(event.target.value)
+                }
+              />
+            </Field>
+          </div>
+        ) : null}
         <Field label={t`Observações`}>
           <Textarea
             value={notes}

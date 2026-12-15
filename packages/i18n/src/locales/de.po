@@ -1036,6 +1036,10 @@ msgid "Erro ao carregar as configurações da NFS-e"
 msgstr "Die NFS-e-Einstellungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações de impostos"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as NFS-e do documento"
 msgstr "Die NFS-e des Belegs konnten nicht geladen werden"
 
@@ -1316,6 +1320,10 @@ msgid "Erro ao gerar o DANFSe"
 msgstr "DANFSe konnte nicht erstellt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF do documento"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao implementar"
 msgstr "Umsetzung fehlgeschlagen"
 
@@ -1428,6 +1436,14 @@ msgid "Erro ao remover leitura"
 msgstr "Ablesung konnte nicht entfernt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o certificado de isenção"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o registro fiscal"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover os códigos fiscais do serviço"
 msgstr "Steuercodes der Leistung konnten nicht entfernt werden"
 
@@ -1472,6 +1488,10 @@ msgid "Erro ao salvar as configurações da NFS-e"
 msgstr "NFS-e-Einstellungen konnten nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as menções legais"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar avaliação"
 msgstr "Fehler beim Speichern der Bewertung"
 
@@ -1482,6 +1502,14 @@ msgstr "Auswirkungsbewertung konnte nicht gespeichert werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar execução"
 msgstr "Durchführung konnte nicht gespeichert werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o certificado de isenção"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o registro fiscal"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar orçamento"
@@ -1678,6 +1706,10 @@ msgstr "Linker Ausdruck ist erforderlich"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Ungültiger Bereich: Die Obergrenze muss größer als die Untergrenze sein"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir o certificado de isenção"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao aceitar o convite"
@@ -2126,6 +2158,10 @@ msgstr "Zugänge konnten nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os certificados"
 msgstr "Kalibrierscheine konnten nicht geladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados de isenção"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os comentários"
@@ -2716,6 +2752,10 @@ msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "Die Messunsicherheit des zugewiesenen Werts ist für z′ erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
+msgstr ""
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Geben Sie den Zugriffsschlüssel ein oder laden Sie die XML-Datei der NFS-e hoch"
 
@@ -2726,6 +2766,10 @@ msgstr "Geben Sie die Häufigkeit in Monaten an"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a situação tributária e a classificação tributária juntas"
 msgstr "Geben Sie Steuersituation und Steuerklassifizierung gemeinsam an"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a taxa de câmbio como um número positivo"
+msgstr ""
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe ao menos um item para conversao"

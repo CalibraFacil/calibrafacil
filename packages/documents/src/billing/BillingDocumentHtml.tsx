@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
+import { renderToStaticMarkup } from "react-dom/server";
 import {
-  getCountryProfile,
-  IDENTIFIER_SCHEMES,
-} from "@calibra-facil/shared/country";
-import type { IdentifierSchemeKey } from "@calibra-facil/shared/country/types";
+  formatCalendarDate,
+  formatMoney,
+  withFormatLocale,
+} from "@calibra-facil/shared/format";
 import {
   effectiveTaxCountry,
   type BillingPartySnapshot,
@@ -14,7 +15,7 @@ import {
   BILLING_DOCUMENT_MESSAGES,
   type BillingDocumentLanguage,
   type BillingDocumentMessages,
-} from "./messages";
+} from "./messages.js";
 
 export const IN_APP_INVOICE_COUNTRIES = [
   "CA",
@@ -27,7 +28,13 @@ export const IN_APP_INVOICE_COUNTRIES = [
   "FR",
 ];
 
+export type PrintedIdentifier = { label: string; display: string };
+
 export type BillingDocumentPrintInput = {
+  printedIdentifiers: {
+    seller: PrintedIdentifier[];
+    buyer: PrintedIdentifier[];
+  };
   status: "DRAFT" | "ISSUED" | "PAID" | "OVERDUE" | "VOID";
   documentNumber: string | null;
   issueDate: string | null;
@@ -110,15 +117,8 @@ export function billingDocumentLanguage(
   return "en";
 }
 
-function money(
-  cents: number,
-  currency: string,
-  language: BillingDocumentLanguage,
-) {
-  return new Intl.NumberFormat(LOCALE[language], {
-    style: "currency",
-    currency,
-  }).format(cents / 100);
+function money(cents: number, currency: string) {
+  return formatMoney(cents, currency);
 }
 
 function rate(value: string, language: BillingDocumentLanguage) {
@@ -127,17 +127,9 @@ function rate(value: string, language: BillingDocumentLanguage) {
   return `${whole}${fraction ? `${separator}${fraction}` : ""}%`;
 }
 
-function dateText(value: string | null, language: BillingDocumentLanguage) {
+function dateText(value: string | null) {
   if (!value) return "";
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (!match) return value;
-  const date = new Date(
-    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12),
-  );
-  return new Intl.DateTimeFormat(LOCALE[language], {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(date);
+  return formatCalendarDate(value, "date", { timeZone: "UTC" });
 }
 
 export function taxLineLabel(
@@ -162,34 +154,21 @@ export function taxLineLabel(
   return `${base} ${messages.categories[line.category].toLowerCase()}`;
 }
 
-function isSchemeKey(value: string): value is IdentifierSchemeKey {
-  return value in IDENTIFIER_SCHEMES;
-}
-
 function identifierLines(
+  printed: readonly PrintedIdentifier[],
   party: BillingPartySnapshot,
   messages: BillingDocumentMessages,
   includeRegistrations: boolean,
 ): string[] {
-  const printable = new Set<string>([
-    ...getCountryProfile(party.country).printing.invoice,
-    "EU_VAT",
-    "GB_VAT",
-  ]);
-  const lines = party.identifiers
-    .filter((identifier) => printable.has(identifier.scheme))
-    .map((identifier) => {
-      const label = isSchemeKey(identifier.scheme)
-        ? IDENTIFIER_SCHEMES[identifier.scheme].localName
-        : identifier.scheme;
-      return `${label}: ${identifier.display}`;
-    });
+  const lines = printed.map(
+    (identifier) => `${identifier.label}: ${identifier.display}`,
+  );
   if (!includeRegistrations) return lines;
-  const printed = new Set(
-    party.identifiers.map((identifier) => identifier.value),
+  const shown = new Set(
+    printed.map((identifier) => identifier.display.replace(/\s/g, "")),
   );
   for (const registration of party.taxRegistrations) {
-    if (printed.has(registration.registrationNumber)) continue;
+    if (shown.has(registration.registrationNumber.replace(/\s/g, ""))) continue;
     const taxType =
       registration.taxType === "US_SALES_TAX"
         ? messages.salesTax
@@ -259,7 +238,7 @@ export function BillingDocumentHtml({
   const sellerCountry = effectiveTaxCountry(data.seller.country);
   const isInvoice = IN_APP_INVOICE_COUNTRIES.includes(sellerCountry);
   const title = isInvoice ? messages.invoiceTitle : messages.statementTitle;
-  const format = (cents: number) => money(cents, data.currency, language);
+  const format = (cents: number) => money(cents, data.currency);
   const hasTax = data.taxSummary.length > 0;
   return (
     <html lang={language}>
@@ -277,7 +256,12 @@ export function BillingDocumentHtml({
                 {line}
               </div>
             ))}
-            {identifierLines(data.seller, messages, true).map((line) => (
+            {identifierLines(
+              data.printedIdentifiers.seller,
+              data.seller,
+              messages,
+              true,
+            ).map((line) => (
               <div key={line}>{line}</div>
             ))}
           </div>
@@ -300,12 +284,12 @@ export function BillingDocumentHtml({
                 {data.issueDate ? (
                   <tr>
                     <td className="muted">{messages.issueDate}</td>
-                    <td>{dateText(data.issueDate, language)}</td>
+                    <td>{dateText(data.issueDate)}</td>
                   </tr>
                 ) : null}
                 <tr>
                   <td className="muted">{messages.dueDate}</td>
-                  <td>{dateText(data.dueDate, language)}</td>
+                  <td>{dateText(data.dueDate)}</td>
                 </tr>
               </tbody>
             </table>
@@ -321,7 +305,12 @@ export function BillingDocumentHtml({
                 {line}
               </div>
             ))}
-            {identifierLines(data.buyer, messages, false).map((line) => (
+            {identifierLines(
+              data.printedIdentifiers.buyer,
+              data.buyer,
+              messages,
+              false,
+            ).map((line) => (
               <div key={line}>{line}</div>
             ))}
           </div>
@@ -408,11 +397,7 @@ export function BillingDocumentHtml({
                     </span>
                   </td>
                   <td className="num">
-                    {money(
-                      data.taxCurrencyTaxCents,
-                      data.taxCurrency,
-                      language,
-                    )}
+                    {money(data.taxCurrencyTaxCents, data.taxCurrency)}
                   </td>
                 </tr>
               ) : null}
@@ -440,5 +425,19 @@ export function BillingDocumentHtml({
         )}
       </body>
     </html>
+  );
+}
+
+export function renderBillingDocumentHtml(
+  data: BillingDocumentPrintInput,
+): string {
+  const language = billingDocumentLanguage(
+    data.seller.country,
+    data.buyer.address.subdivision,
+  );
+  return withFormatLocale(LOCALE[language], () =>
+    renderToStaticMarkup(
+      <BillingDocumentHtml data={data} language={language} />,
+    ),
   );
 }

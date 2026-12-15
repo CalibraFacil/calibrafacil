@@ -45,6 +45,7 @@ import {
   applyDocumentTaxes,
   freezeDocumentTaxes,
   loadDocumentTaxContext,
+  printedIdentifiers,
 } from "../billing-taxes";
 import {
   documentLegalMentions,
@@ -515,6 +516,10 @@ mount(
         currency: document.currency,
         seller,
         buyer,
+        printedIdentifiers: {
+          seller: printedIdentifiers(seller),
+          buyer: printedIdentifiers(buyer),
+        },
         items: document.items.map((item) => ({
           description: item.description,
           quantity: item.quantity,
