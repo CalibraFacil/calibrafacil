@@ -11412,8 +11412,8 @@ msgid "Credenciais aceitas pelo Omie"
 msgstr "Credentials accepted by Omie"
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
-msgid "Credita {documentTitle} ao cliente. As linhas levam os mesmos impostos da fatura de origem, inclusive a autoliquidação. Resta creditar {remaining}."
-msgstr "Credits {documentTitle} to the customer. The lines carry the same taxes as the original invoice, reverse charge included. {remaining} is left to credit."
+msgid "Credita {documentTitle} ao cliente. As linhas levam os mesmos impostos e menções fiscais da fatura de origem. Resta creditar {remaining}."
+msgstr "Credits {documentTitle} to the customer. The lines carry the same taxes and tax wording as the original invoice. {remaining} is left to credit."
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 msgid "Crédito"

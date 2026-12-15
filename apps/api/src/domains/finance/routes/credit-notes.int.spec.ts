@@ -241,7 +241,11 @@ describe("credit notes against an issued billing document", () => {
     expect(draft.data.items[0]?.taxes).toEqual([
       expect.objectContaining({ taxType: "VAT", ratePercent: "19" }),
     ]);
-    expect(draft.data.legalMentions).toEqual(original.legalMentions);
+    expect(draft.data.legalMentions).toEqual(
+      original.legalMentions.filter(
+        (mention) => !mention.key.startsWith("fr_"),
+      ),
+    );
 
     await refused(
       await send("POST", `/documents/${original.id}/credit-notes`, {

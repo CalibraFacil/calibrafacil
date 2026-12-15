@@ -1,6 +1,11 @@
 import { allocateProportionally, normalizeRatePercent } from "./money.js";
 import { computeBillingTotals, type TaxSummaryLine } from "./totals.js";
-import type { TaxCategory, TaxLineSpec, TaxType } from "./types.js";
+import type {
+  BillingLegalMentionSnapshot,
+  TaxCategory,
+  TaxLineSpec,
+  TaxType,
+} from "./types.js";
 
 export type CreditTaxLine = TaxLineSpec & {
   baseCents: number;
@@ -437,4 +442,17 @@ export function planCreditNote(
   return request.scope === "full"
     ? planFull(document, balance)
     : planPartial(document, prior, balance, request.lines);
+}
+
+const PAYMENT_TERM_MENTION_KEYS: readonly string[] = [
+  "fr_late_payment",
+  "fr_no_early_payment_discount",
+];
+
+export function creditNoteLegalMentions(
+  mentions: readonly BillingLegalMentionSnapshot[],
+): BillingLegalMentionSnapshot[] {
+  return mentions.filter(
+    (mention) => !PAYMENT_TERM_MENTION_KEYS.includes(mention.key),
+  );
 }
