@@ -1,0 +1,149 @@
+---
+title: "E-invoice delivery and accounting"
+description: "How each branch connects the Peppol network (Billit, Storecove), a French approved platform (Pennylane or another), Lexware Office and the DATEV export, how to send an invoice or credit note, follow the delivery and the customer's response, and read the errors."
+---
+
+In several European countries an invoice between businesses has to reach the customer as a
+**structured e-invoice**, through a channel the law sets: in Belgium, the Peppol network; in France,
+an approved platform (the _plateforme agréée_ of the French reform); in Germany, XRechnung or
+ZUGFeRD, and in practice the lab's bookkeeping lives in Lexware Office or with an accounting firm on
+DATEV. CalibraFácil builds the e-invoice from the issued document (see
+[E-invoice](../financeiro/fatura-eletronica.mdx)) and delivers it through these channels:
+
+| Channel                        | Providers                                        | Countries         | What it does                                                                                     |
+| ------------------------------ | ------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------ |
+| **Peppol network**             | Billit, Storecove                                | any lab in the EU | sends invoices and credit notes in Peppol BIS Billing 3.0 and follows the delivery and response  |
+| **Approved platform (France)** | Pennylane, or another platform with the flow API | France            | hands the invoice to the platform, which passes it on and files the e-reporting where it applies |
+| **Lexware Office**             | Lexware Office                                   | Germany           | books the invoice or credit note as a sales voucher, with the XRechnung attached                 |
+| **DATEV**                      | export                                           | Germany, Austria  | produces one file per period for the accounting firm                                             |
+
+The lab chooses and contracts the provider; CalibraFácil uses each one's public interface. The
+invoice is still issued and numbered in CalibraFácil: the channel only carries it.
+
+## Before you start
+
+- **An issued document.** Only an issued billing document, or an issued credit note, is sent.
+- **The right identifiers.** The lab and the customer need the identifiers the channel uses to find
+  the recipient: in Belgium, the company number (KBO/BCE); in France, the SIREN or SIRET; elsewhere,
+  the VAT number. They live in **Settings → Organization** and in the customer's record. A customer's
+  own Peppol address (for example `0088:…`) can also be entered in the customer's record.
+- **A valid e-invoice.** Complete addresses, VAT number, the buyer reference when the customer asks
+  for one and, in Germany, the lab's bank account. The send shows what is missing before it goes.
+- **An administrator.** Only administrators and owners connect, replace the key or disconnect. People
+  allowed to export financial data send documents.
+
+## Connect a channel
+
+Everything is in **Settings → Integrations**, in the **E-invoicing and accounting** section. Each
+branch sees the channels of its country; a lab with several branches connects each one separately,
+with its own account (one branch per company, as with the ERP integrations).
+
+1. On the channel's card, pick the **provider** (when there is more than one) and the
+   **environment**: start with **test (sandbox)** when the provider has one.
+2. Fill in the provider's details and paste the **access key** generated in its account.
+3. Click **Connect**. CalibraFácil tests the key with the provider before saving. The key is stored
+   encrypted on the server; the screen shows only its last four characters.
+
+![The E-invoicing and accounting section with the Peppol network connected through Billit: the account, the key ending in 7Q2k, the last test, the sends and the settings](./fatura-eletronica-peppol-conexao.en.webp)
+
+The card's **⋯** menu has **Test connection**, **Deactivate**/**Activate**, **Replace key** and
+**Disconnect**. Disconnecting deletes the key; sends already made stay in the documents' history.
+Each of these actions is recorded in the organization's audit trail.
+
+### Peppol network (Billit or Storecove)
+
+- **Billit:** the company's **Party ID** in Billit and the **API key**. Billit has a test environment
+  linked to the Peppol test network.
+- **Storecove:** the sending **legal entity ID** and the **API key**. The legal entity must be
+  approved in Storecove.
+
+When you connect, CalibraFácil shows a **webhook address** once. Registered with the provider, it
+makes statuses arrive right away; without it, CalibraFácil checks with the provider on its own every
+few minutes.
+
+### French approved platform
+
+Choose **Pennylane** or **Another approved platform**. For another platform, enter its name, the
+address of its flow API (the interface standardised by the French XP Z12-013 standard) and the kind
+of access: a **token** or **OAuth** (client ID and client secret, with the token address).
+
+![The section in France: the Peppol network still to connect and the approved platform connected through Pennylane](./fatura-eletronica-franca-conexao.en.webp)
+
+### Lexware Office and DATEV
+
+- **Lexware Office:** the account's **API key** (Public API area). Once connected, choose the
+  Lexware Office revenue category for each tax treatment: domestic services, reverse charge to EU
+  customers, services outside the EU and exempt. Without a category for a treatment, a document with
+  that treatment is not sent. The XRechnung is attached to the voucher unless you turn it off.
+- **DATEV:** there is no key. Enter the consultant number (Beraternummer) and client number
+  (Mandantennummer), the chart of accounts (SKR03 or SKR04), the start of the fiscal year, the account
+  length, the customer account and the revenue accounts of each tax treatment. The suggested values
+  are the usual ones for each chart; **confirm them with the accounting firm**.
+
+![The section in Germany: the Peppol network to connect, Lexware Office with its revenue categories and DATEV with its accounts and the export per period](./fatura-eletronica-alemanha-conexao.en.webp)
+
+To export to DATEV, choose the period under **Export a period** and click **Download export**. You
+get a ZIP file with the **Buchungsstapel** (the DATEV-format CSV of bookings) of the invoices and
+credit notes issued in the period, and the e-invoices in a `Belege` folder. A period does not cross
+the fiscal year. Each export is recorded in the audit trail.
+
+## Send a document
+
+On the page of an issued billing document (or an issued credit note), the **Electronic delivery**
+section lists the branch's channels. Each one shows the recipient (the customer's Peppol
+identifier), the French rule that applies to the document, or what still blocks the send. Click
+**Send via Peppol** (or **Send to the approved platform**, **Send to Lexware Office**) and confirm.
+
+![A Belgian billing document sent via Peppol: the Electronic delivery section with the recipient 0208:0437299999, the send accepted by the customer and, in the history, every step of the send](./fatura-eletronica-documento.en.webp)
+
+What happens:
+
+1. CalibraFácil builds the e-invoice (Peppol BIS for the Peppol network, CII EN 16931 for the French
+   platform) and **keeps the file exactly as sent**, with its SHA-256 fingerprint.
+2. On the Peppol network, it checks the directory to confirm the customer receives that document
+   type.
+3. It hands the file to the provider. If the provider is down or asks to wait, the send stays
+   **queued** and CalibraFácil tries again on its own, at growing intervals, for about a day.
+4. Then it follows the send to the end: **delivered**, **under review by the customer**, **accepted
+   by the customer**, **rejected** or **paid**, as the channel reports. **Check now** asks the
+   provider at once.
+
+Every step goes into the document's **history**, with the provider and the code it returned. A
+document has only one send in progress per channel. A sent invoice cannot be corrected: if something
+is wrong, issue a [credit note](../financeiro/notas-de-credito.mdx) and send it through the same
+channel.
+
+### In France
+
+The send says which rule of the reform applies to the document: an e-invoice between businesses
+established in France, or **e-reporting**, which the platform files when the customer is abroad or is
+an individual. The platform returns the invoice's lifecycle statuses (_déposée_, _prise en charge_,
+_approuvée_, _en litige_, _refusée_, _encaissée_…); CalibraFácil reads them and shows them under
+their original name, next to its own status.
+
+![A French invoice delivered to Pennylane and under review by the customer: the status En litige (207) and the customer's response](./fatura-eletronica-franca-documento.en.webp)
+
+### German public bodies
+
+An invoice to a German public body (a public-sector customer, or one with a Leitweg-ID) goes as an
+**XRechnung** through the body's invoice portal. The **Electronic delivery** section says so and
+offers **Download XRechnung**, which opens the [e-invoice](../financeiro/fatura-eletronica.mdx)
+download.
+
+![A German billing document to a public body: the reminder to download the XRechnung, the delivered Lexware Office voucher and DATEV, which takes the export per period](./fatura-eletronica-xrechnung.en.webp)
+
+## Troubleshooting
+
+Errors appear on the send in plain words, with the provider's code underneath.
+
+![A failed send: the customer is not in the Peppol directory with the identifier 0208:0712345678, and the Send again button](./fatura-eletronica-falha.en.webp)
+
+| Message                                                                            | What to do                                                                                                     |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| The customer does not receive e-invoices on this channel with the identifier given | Confirm the customer's Peppol identifier with them, fix the record and click **Send again**.                   |
+| The customer has no identifier this channel accepts                                | Enter the company number, VAT number, SIREN/SIRET or Peppol address in the customer's record.                  |
+| The provider refused the document                                                  | Read the provider's code and message (for example a BR-… rule), fix the document or the record and send again. |
+| The provider refused the credentials                                               | The integration now asks for reconnection. Generate a new key with the provider and use **Replace key**.       |
+| The provider is down / asked to wait                                               | Nothing to do: the send stays queued and CalibraFácil tries again on its own.                                  |
+| Lexware Office only accepts documents in euros                                     | Documents in another currency do not go to Lexware Office.                                                     |
+| Choose the Lexware Office category for this tax treatment                          | Choose the reverse-charge or exemption category in the Lexware Office settings.                                |

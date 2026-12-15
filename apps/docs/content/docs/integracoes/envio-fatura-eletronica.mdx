@@ -1,0 +1,149 @@
+---
+title: "Envio da fatura eletrônica e contabilidade"
+description: "Como cada unidade conecta a rede Peppol (Billit, Storecove), uma plataforma credenciada francesa (Pennylane ou outra), o Lexware Office e a exportação DATEV, como enviar uma fatura ou nota de crédito, acompanhar a entrega e a resposta do cliente e entender os erros."
+---
+
+Em vários países europeus a fatura entre empresas precisa chegar ao cliente como **fatura
+eletrônica estruturada**, por um canal definido em lei: na Bélgica, a rede Peppol; na França, uma
+plataforma credenciada (a _plateforme agréée_ da reforma francesa); na Alemanha, a XRechnung ou a
+ZUGFeRD, e na prática a contabilidade do laboratório fica no Lexware Office ou com o escritório que
+usa DATEV. O CalibraFácil gera a fatura eletrônica a partir do documento emitido (veja
+[Fatura eletrônica](../financeiro/fatura-eletronica.mdx)) e a entrega por estes canais:
+
+| Canal                               | Provedores                                         | Países                     | O que faz                                                                                                |
+| ----------------------------------- | -------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Rede Peppol**                     | Billit, Storecove                                  | qualquer laboratório da UE | envia faturas e notas de crédito em Peppol BIS Billing 3.0 e acompanha a entrega e a resposta do cliente |
+| **Plataforma credenciada (França)** | Pennylane, ou outra plataforma com a API de fluxos | França                     | entrega a fatura à plataforma, que a transmite ao cliente e faz o e-reporting quando cabe                |
+| **Lexware Office**                  | Lexware Office                                     | Alemanha                   | lança a fatura ou a nota de crédito como lançamento de venda, com a XRechnung anexada                    |
+| **DATEV**                           | exportação                                         | Alemanha, Áustria          | gera um arquivo por período para o escritório de contabilidade                                           |
+
+O laboratório escolhe e contrata o provedor; o CalibraFácil usa a interface pública de cada um. A
+fatura continua sendo emitida e numerada no CalibraFácil: o canal só a transporta.
+
+## Antes de começar
+
+- **Um documento emitido.** Só uma cobrança emitida, ou uma nota de crédito emitida, é enviada.
+- **Os identificadores certos.** O laboratório e o cliente precisam dos identificadores que o canal
+  usa para encontrar quem recebe: na Bélgica, o número de empresa (KBO/BCE); na França, o SIREN ou o
+  SIRET; nos outros países, o número de IVA. Eles ficam em **Configurações → Organização** e no
+  cadastro do cliente. Um endereço Peppol próprio (por exemplo `0088:…`) também pode ser informado
+  no cadastro do cliente.
+- **A fatura eletrônica válida.** Endereços completos, número de IVA, referência do comprador
+  quando o cliente exige e, na Alemanha, a conta bancária do laboratório. O envio mostra o que falta
+  antes de sair.
+- **Um administrador.** Só administradores e proprietários conectam, trocam a chave ou desconectam.
+  Quem tem permissão de exportar o financeiro envia documentos.
+
+## Conectar um canal
+
+Tudo fica em **Configurações → Integrações**, na seção **Fatura eletrônica e contabilidade**. Cada
+unidade vê os canais do país dela; um laboratório com várias unidades conecta cada unidade
+separadamente, com a conta dela (uma unidade por empresa, como nas integrações de ERP).
+
+1. No cartão do canal, escolha o **provedor** (quando há mais de um) e o **ambiente**: comece pelo
+   **teste (sandbox)** quando o provedor oferece um.
+2. Preencha os dados do provedor e cole a **chave de acesso** gerada na conta dele.
+3. Clique em **Conectar**. O CalibraFácil testa a chave no provedor antes de salvar. A chave fica
+   cifrada no servidor; a tela mostra só os últimos quatro caracteres.
+
+![A seção Fatura eletrônica e contabilidade com a rede Peppol conectada pelo Billit: a conta, a chave terminada em 7Q2k, o último teste, os envios e a configuração](./fatura-eletronica-peppol-conexao.webp)
+
+No menu **⋯** do cartão ficam **Testar conexão**, **Desativar**/**Ativar**, **Trocar chave** e
+**Desconectar**. Desconectar apaga a chave; os envios já feitos continuam no histórico dos documentos.
+Cada uma dessas ações fica registrada na auditoria da organização.
+
+### Rede Peppol (Billit ou Storecove)
+
+- **Billit:** o **Party ID** da empresa no Billit e a **chave de API**. O Billit tem um ambiente de
+  teste ligado à rede Peppol de teste.
+- **Storecove:** o **ID da entidade legal** remetente e a **chave de API**. A entidade legal precisa
+  estar aprovada no Storecove.
+
+Ao conectar, o CalibraFácil mostra uma vez um **endereço de webhook**. Cadastrado no provedor, ele
+faz o status chegar na hora; sem ele, o CalibraFácil consulta o provedor sozinho a cada poucos
+minutos.
+
+### Plataforma credenciada francesa
+
+Escolha **Pennylane** ou **Outra plataforma credenciada**. Para outra plataforma, informe o nome, o
+endereço da API de fluxos dela (a interface padronizada pela norma francesa XP Z12-013) e o tipo de
+acesso: um **token** ou **OAuth** (client ID e client secret, com o endereço do token).
+
+![A seção na França: a rede Peppol ainda a conectar e a plataforma credenciada conectada pelo Pennylane](./fatura-eletronica-franca-conexao.webp)
+
+### Lexware Office e DATEV
+
+- **Lexware Office:** a **chave de API** da conta (área Public API). Depois de conectar, escolha a
+  categoria de receita do Lexware Office para cada tratamento fiscal: serviços no país, autoliquidação
+  a clientes da UE, serviços fora da UE e isentos. Sem categoria para um tratamento, um documento com
+  esse tratamento não é enviado. A XRechnung vai anexada ao lançamento, se você não desligar a opção.
+- **DATEV:** não há chave. Informe o número do consultor (Beraternummer) e do cliente
+  (Mandantennummer), o plano de contas (SKR03 ou SKR04), o início do exercício, o tamanho das contas,
+  a conta de clientes e as contas de receita de cada tratamento fiscal. Os valores sugeridos são os
+  usuais de cada plano de contas; **confirme-os com o escritório de contabilidade**.
+
+![A seção na Alemanha: a rede Peppol a conectar, o Lexware Office com as categorias de receita e o DATEV com as contas e a exportação por período](./fatura-eletronica-alemanha-conexao.webp)
+
+Para exportar ao DATEV, escolha o período em **Exportar período** e clique em **Baixar exportação**.
+Sai um arquivo ZIP com o **Buchungsstapel** (o arquivo CSV de lançamentos do formato DATEV) das
+faturas e notas de crédito emitidas no período, e as faturas eletrônicas na pasta `Belege`. Um período
+não atravessa o exercício. Cada exportação fica registrada na auditoria.
+
+## Enviar um documento
+
+Na página da cobrança emitida (ou da nota de crédito emitida), a seção **Envio eletrônico** lista os
+canais da unidade. Para cada um aparece o destinatário (o identificador Peppol do cliente), a regra
+francesa que vale para o documento, ou o que ainda impede o envio. Clique em **Enviar pela rede
+Peppol** (ou **Enviar à plataforma credenciada**, **Enviar ao Lexware Office**) e confirme.
+
+![Uma cobrança belga enviada pela rede Peppol: a seção Envio eletrônico com o destinatário 0208:0437299999, o envio aceito pelo cliente e, no histórico, cada passo do envio](./fatura-eletronica-documento.webp)
+
+O que acontece:
+
+1. O CalibraFácil gera a fatura eletrônica (Peppol BIS para a rede Peppol, CII EN 16931 para a
+   plataforma francesa) e **guarda o arquivo exatamente como foi enviado**, com a impressão SHA-256.
+2. Na rede Peppol, ele confirma no diretório que o cliente recebe aquele tipo de documento.
+3. Entrega o arquivo ao provedor. Se o provedor está fora do ar ou pede para esperar, o envio fica
+   **na fila** e o CalibraFácil tenta de novo sozinho, com intervalos cada vez maiores, por cerca de
+   um dia.
+4. Depois acompanha o envio até o fim: **entregue**, **em análise pelo cliente**, **aceita pelo
+   cliente**, **recusada** ou **paga**, conforme o canal informa. **Consultar agora** pergunta ao
+   provedor na hora.
+
+Cada passo entra no **histórico** do documento, com o provedor e o código que ele devolveu. Um
+documento só tem um envio em andamento por canal. Uma fatura enviada não se corrige: se houver erro,
+emita uma [nota de crédito](../financeiro/notas-de-credito.mdx) e envie-a pelo mesmo canal.
+
+### Na França
+
+O envio diz qual regra da reforma vale para o documento: fatura eletrônica entre empresas
+estabelecidas na França, ou **e-reporting**, que a plataforma faz quando o cliente está no exterior
+ou é pessoa física. A plataforma devolve os status do ciclo de vida da fatura (_déposée_, _prise en
+charge_, _approuvée_, _en litige_, _refusée_, _encaissée_…); o CalibraFácil os lê e os mostra com o
+nome original, ao lado do status no CalibraFácil.
+
+![Uma fatura francesa entregue ao Pennylane e em análise pelo cliente: a situação En litige (207) e a resposta do cliente](./fatura-eletronica-franca-documento.webp)
+
+### Órgãos públicos alemães
+
+Uma fatura a um órgão público alemão (cliente do setor público ou com Leitweg-ID) vai como
+**XRechnung** pelo portal de faturas do órgão. A seção **Envio eletrônico** lembra disso e oferece
+**Baixar XRechnung**, que abre o download da [fatura eletrônica](../financeiro/fatura-eletronica.mdx).
+
+![Uma cobrança alemã a um órgão público: o aviso para baixar a XRechnung, o lançamento no Lexware Office entregue e o DATEV, que recebe a exportação por período](./fatura-eletronica-xrechnung.webp)
+
+## Problemas e soluções
+
+Os erros aparecem no envio em palavras simples, com o código do provedor embaixo.
+
+![Um envio que falhou: o cliente não está no diretório Peppol com o identificador 0208:0712345678, e o botão Enviar de novo](./fatura-eletronica-falha.webp)
+
+| Mensagem                                                                              | O que fazer                                                                                                             |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| O cliente não recebe faturas eletrônicas por este canal com o identificador informado | Confirme com o cliente o identificador Peppol dele, corrija o cadastro e clique em **Enviar de novo**.                  |
+| O cliente não tem um identificador que este canal aceite                              | Informe o número de empresa, o número de IVA, o SIREN/SIRET ou o endereço Peppol no cadastro do cliente.                |
+| O provedor recusou o documento                                                        | Leia o código e a mensagem do provedor (por exemplo uma regra BR-…), corrija o documento ou o cadastro e envie de novo. |
+| O provedor recusou as credenciais                                                     | A integração passa a pedir reconexão. Gere uma nova chave no provedor e use **Trocar chave**.                           |
+| O provedor está fora do ar / pediu para esperar                                       | Nada a fazer: o envio fica na fila e o CalibraFácil tenta de novo sozinho.                                              |
+| O Lexware Office só recebe documentos em euro                                         | Documentos em outra moeda não vão ao Lexware Office.                                                                    |
+| Escolha a categoria do Lexware Office para este tratamento fiscal                     | Escolha a categoria de autoliquidação ou de isenção na configuração do Lexware Office.                                  |
