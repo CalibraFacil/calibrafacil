@@ -116,6 +116,7 @@ import { Route as DashboardAssetsNewRouteImport } from './routes/dashboard/asset
 import { Route as DashboardSettingsIntegrationsRouteRouteImport } from './routes/dashboard/settings/integrations/route'
 import { Route as DashboardPersonnelIdRouteRouteImport } from './routes/dashboard/personnel/$id/route'
 import { Route as DashboardFinanceDocumentsRouteRouteImport } from './routes/dashboard/finance/documents/route'
+import { Route as DashboardFinanceCreditNotesRouteRouteImport } from './routes/dashboard/finance/credit-notes/route'
 import { Route as DashboardFinanceContractsRouteRouteImport } from './routes/dashboard/finance/contracts/route'
 import { Route as DashboardClientsIdRouteRouteImport } from './routes/dashboard/clients/$id/route'
 import { Route as DashboardAssetsIdRouteRouteImport } from './routes/dashboard/assets/$id/route'
@@ -132,6 +133,7 @@ import { Route as DashboardMethodsIdIndexRouteImport } from './routes/dashboard/
 import { Route as DashboardJobsIdIndexRouteImport } from './routes/dashboard/jobs/$id/index'
 import { Route as DashboardFinanceReceivablesIndexRouteImport } from './routes/dashboard/finance/receivables/index'
 import { Route as DashboardFinanceDocumentsIndexRouteImport } from './routes/dashboard/finance/documents/index'
+import { Route as DashboardFinanceCreditNotesIndexRouteImport } from './routes/dashboard/finance/credit-notes/index'
 import { Route as DashboardFinanceContractsIndexRouteImport } from './routes/dashboard/finance/contracts/index'
 import { Route as DashboardClientsGroupsIndexRouteImport } from './routes/dashboard/clients/groups/index'
 import { Route as DashboardClientsIdIndexRouteImport } from './routes/dashboard/clients/$id/index'
@@ -147,6 +149,7 @@ import { Route as DashboardMaterialsIdEditRouteImport } from './routes/dashboard
 import { Route as DashboardJobsIdExecuteRouteImport } from './routes/dashboard/jobs/$id/execute'
 import { Route as DashboardFinanceDocumentsNewRouteImport } from './routes/dashboard/finance/documents/new'
 import { Route as DashboardFinanceDocumentsIdRouteImport } from './routes/dashboard/finance/documents/$id'
+import { Route as DashboardFinanceCreditNotesIdRouteImport } from './routes/dashboard/finance/credit-notes/$id'
 import { Route as DashboardFinanceContractsNewRouteImport } from './routes/dashboard/finance/contracts/new'
 import { Route as DashboardFinanceContractsIdRouteImport } from './routes/dashboard/finance/contracts/$id'
 import { Route as DashboardClientsIdUsersRouteImport } from './routes/dashboard/clients/$id/users'
@@ -746,6 +749,12 @@ const DashboardFinanceDocumentsRouteRoute =
     path: '/documents',
     getParentRoute: () => DashboardFinanceRouteRoute,
   } as any)
+const DashboardFinanceCreditNotesRouteRoute =
+  DashboardFinanceCreditNotesRouteRouteImport.update({
+    id: '/credit-notes',
+    path: '/credit-notes',
+    getParentRoute: () => DashboardFinanceRouteRoute,
+  } as any)
 const DashboardFinanceContractsRouteRoute =
   DashboardFinanceContractsRouteRouteImport.update({
     id: '/contracts',
@@ -835,6 +844,12 @@ const DashboardFinanceDocumentsIndexRoute =
     path: '/',
     getParentRoute: () => DashboardFinanceDocumentsRouteRoute,
   } as any)
+const DashboardFinanceCreditNotesIndexRoute =
+  DashboardFinanceCreditNotesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DashboardFinanceCreditNotesRouteRoute,
+  } as any)
 const DashboardFinanceContractsIndexRoute =
   DashboardFinanceContractsIndexRouteImport.update({
     id: '/',
@@ -918,6 +933,12 @@ const DashboardFinanceDocumentsIdRoute =
     id: '/$id',
     path: '/$id',
     getParentRoute: () => DashboardFinanceDocumentsRouteRoute,
+  } as any)
+const DashboardFinanceCreditNotesIdRoute =
+  DashboardFinanceCreditNotesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => DashboardFinanceCreditNotesRouteRoute,
   } as any)
 const DashboardFinanceContractsNewRoute =
   DashboardFinanceContractsNewRouteImport.update({
@@ -1047,6 +1068,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/assets/$id': typeof DashboardAssetsIdRouteRouteWithChildren
   '/dashboard/clients/$id': typeof DashboardClientsIdRouteRouteWithChildren
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
+  '/dashboard/finance/credit-notes': typeof DashboardFinanceCreditNotesRouteRouteWithChildren
   '/dashboard/finance/documents': typeof DashboardFinanceDocumentsRouteRouteWithChildren
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
   '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteRouteWithChildren
@@ -1136,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
   '/dashboard/finance/contracts/new': typeof DashboardFinanceContractsNewRoute
+  '/dashboard/finance/credit-notes/$id': typeof DashboardFinanceCreditNotesIdRoute
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
@@ -1151,6 +1174,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/clients/$id/': typeof DashboardClientsIdIndexRoute
   '/dashboard/clients/groups/': typeof DashboardClientsGroupsIndexRoute
   '/dashboard/finance/contracts/': typeof DashboardFinanceContractsIndexRoute
+  '/dashboard/finance/credit-notes/': typeof DashboardFinanceCreditNotesIndexRoute
   '/dashboard/finance/documents/': typeof DashboardFinanceDocumentsIndexRoute
   '/dashboard/finance/receivables/': typeof DashboardFinanceReceivablesIndexRoute
   '/dashboard/jobs/$id/': typeof DashboardJobsIdIndexRoute
@@ -1268,6 +1292,7 @@ export interface FileRoutesByTo {
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
   '/dashboard/finance/contracts/new': typeof DashboardFinanceContractsNewRoute
+  '/dashboard/finance/credit-notes/$id': typeof DashboardFinanceCreditNotesIdRoute
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
@@ -1283,6 +1308,7 @@ export interface FileRoutesByTo {
   '/dashboard/clients/$id': typeof DashboardClientsIdIndexRoute
   '/dashboard/clients/groups': typeof DashboardClientsGroupsIndexRoute
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsIndexRoute
+  '/dashboard/finance/credit-notes': typeof DashboardFinanceCreditNotesIndexRoute
   '/dashboard/finance/documents': typeof DashboardFinanceDocumentsIndexRoute
   '/dashboard/finance/receivables': typeof DashboardFinanceReceivablesIndexRoute
   '/dashboard/jobs/$id': typeof DashboardJobsIdIndexRoute
@@ -1336,6 +1362,7 @@ export interface FileRoutesById {
   '/dashboard/assets/$id': typeof DashboardAssetsIdRouteRouteWithChildren
   '/dashboard/clients/$id': typeof DashboardClientsIdRouteRouteWithChildren
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
+  '/dashboard/finance/credit-notes': typeof DashboardFinanceCreditNotesRouteRouteWithChildren
   '/dashboard/finance/documents': typeof DashboardFinanceDocumentsRouteRouteWithChildren
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
   '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteRouteWithChildren
@@ -1425,6 +1452,7 @@ export interface FileRoutesById {
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
   '/dashboard/finance/contracts/new': typeof DashboardFinanceContractsNewRoute
+  '/dashboard/finance/credit-notes/$id': typeof DashboardFinanceCreditNotesIdRoute
   '/dashboard/finance/documents/$id': typeof DashboardFinanceDocumentsIdRoute
   '/dashboard/finance/documents/new': typeof DashboardFinanceDocumentsNewRoute
   '/dashboard/jobs/$id/execute': typeof DashboardJobsIdExecuteRoute
@@ -1440,6 +1468,7 @@ export interface FileRoutesById {
   '/dashboard/clients/$id/': typeof DashboardClientsIdIndexRoute
   '/dashboard/clients/groups/': typeof DashboardClientsGroupsIndexRoute
   '/dashboard/finance/contracts/': typeof DashboardFinanceContractsIndexRoute
+  '/dashboard/finance/credit-notes/': typeof DashboardFinanceCreditNotesIndexRoute
   '/dashboard/finance/documents/': typeof DashboardFinanceDocumentsIndexRoute
   '/dashboard/finance/receivables/': typeof DashboardFinanceReceivablesIndexRoute
   '/dashboard/jobs/$id/': typeof DashboardJobsIdIndexRoute
@@ -1494,6 +1523,7 @@ export interface FileRouteTypes {
     | '/dashboard/assets/$id'
     | '/dashboard/clients/$id'
     | '/dashboard/finance/contracts'
+    | '/dashboard/finance/credit-notes'
     | '/dashboard/finance/documents'
     | '/dashboard/personnel/$id'
     | '/dashboard/settings/integrations'
@@ -1583,6 +1613,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
     | '/dashboard/finance/contracts/new'
+    | '/dashboard/finance/credit-notes/$id'
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
@@ -1598,6 +1629,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id/'
     | '/dashboard/clients/groups/'
     | '/dashboard/finance/contracts/'
+    | '/dashboard/finance/credit-notes/'
     | '/dashboard/finance/documents/'
     | '/dashboard/finance/receivables/'
     | '/dashboard/jobs/$id/'
@@ -1715,6 +1747,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
     | '/dashboard/finance/contracts/new'
+    | '/dashboard/finance/credit-notes/$id'
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
@@ -1730,6 +1763,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id'
     | '/dashboard/clients/groups'
     | '/dashboard/finance/contracts'
+    | '/dashboard/finance/credit-notes'
     | '/dashboard/finance/documents'
     | '/dashboard/finance/receivables'
     | '/dashboard/jobs/$id'
@@ -1782,6 +1816,7 @@ export interface FileRouteTypes {
     | '/dashboard/assets/$id'
     | '/dashboard/clients/$id'
     | '/dashboard/finance/contracts'
+    | '/dashboard/finance/credit-notes'
     | '/dashboard/finance/documents'
     | '/dashboard/personnel/$id'
     | '/dashboard/settings/integrations'
@@ -1871,6 +1906,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
     | '/dashboard/finance/contracts/new'
+    | '/dashboard/finance/credit-notes/$id'
     | '/dashboard/finance/documents/$id'
     | '/dashboard/finance/documents/new'
     | '/dashboard/jobs/$id/execute'
@@ -1886,6 +1922,7 @@ export interface FileRouteTypes {
     | '/dashboard/clients/$id/'
     | '/dashboard/clients/groups/'
     | '/dashboard/finance/contracts/'
+    | '/dashboard/finance/credit-notes/'
     | '/dashboard/finance/documents/'
     | '/dashboard/finance/receivables/'
     | '/dashboard/jobs/$id/'
@@ -2666,6 +2703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFinanceDocumentsRouteRouteImport
       parentRoute: typeof DashboardFinanceRouteRoute
     }
+    '/dashboard/finance/credit-notes': {
+      id: '/dashboard/finance/credit-notes'
+      path: '/credit-notes'
+      fullPath: '/dashboard/finance/credit-notes'
+      preLoaderRoute: typeof DashboardFinanceCreditNotesRouteRouteImport
+      parentRoute: typeof DashboardFinanceRouteRoute
+    }
     '/dashboard/finance/contracts': {
       id: '/dashboard/finance/contracts'
       path: '/contracts'
@@ -2778,6 +2822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFinanceDocumentsIndexRouteImport
       parentRoute: typeof DashboardFinanceDocumentsRouteRoute
     }
+    '/dashboard/finance/credit-notes/': {
+      id: '/dashboard/finance/credit-notes/'
+      path: '/'
+      fullPath: '/dashboard/finance/credit-notes/'
+      preLoaderRoute: typeof DashboardFinanceCreditNotesIndexRouteImport
+      parentRoute: typeof DashboardFinanceCreditNotesRouteRoute
+    }
     '/dashboard/finance/contracts/': {
       id: '/dashboard/finance/contracts/'
       path: '/'
@@ -2882,6 +2933,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/finance/documents/$id'
       preLoaderRoute: typeof DashboardFinanceDocumentsIdRouteImport
       parentRoute: typeof DashboardFinanceDocumentsRouteRoute
+    }
+    '/dashboard/finance/credit-notes/$id': {
+      id: '/dashboard/finance/credit-notes/$id'
+      path: '/$id'
+      fullPath: '/dashboard/finance/credit-notes/$id'
+      preLoaderRoute: typeof DashboardFinanceCreditNotesIdRouteImport
+      parentRoute: typeof DashboardFinanceCreditNotesRouteRoute
     }
     '/dashboard/finance/contracts/new': {
       id: '/dashboard/finance/contracts/new'
@@ -3138,6 +3196,23 @@ const DashboardFinanceContractsRouteRouteWithChildren =
     DashboardFinanceContractsRouteRouteChildren,
   )
 
+interface DashboardFinanceCreditNotesRouteRouteChildren {
+  DashboardFinanceCreditNotesIdRoute: typeof DashboardFinanceCreditNotesIdRoute
+  DashboardFinanceCreditNotesIndexRoute: typeof DashboardFinanceCreditNotesIndexRoute
+}
+
+const DashboardFinanceCreditNotesRouteRouteChildren: DashboardFinanceCreditNotesRouteRouteChildren =
+  {
+    DashboardFinanceCreditNotesIdRoute: DashboardFinanceCreditNotesIdRoute,
+    DashboardFinanceCreditNotesIndexRoute:
+      DashboardFinanceCreditNotesIndexRoute,
+  }
+
+const DashboardFinanceCreditNotesRouteRouteWithChildren =
+  DashboardFinanceCreditNotesRouteRoute._addFileChildren(
+    DashboardFinanceCreditNotesRouteRouteChildren,
+  )
+
 interface DashboardFinanceDocumentsRouteRouteChildren {
   DashboardFinanceDocumentsIdRoute: typeof DashboardFinanceDocumentsIdRoute
   DashboardFinanceDocumentsNewRoute: typeof DashboardFinanceDocumentsNewRoute
@@ -3158,6 +3233,7 @@ const DashboardFinanceDocumentsRouteRouteWithChildren =
 
 interface DashboardFinanceRouteRouteChildren {
   DashboardFinanceContractsRouteRoute: typeof DashboardFinanceContractsRouteRouteWithChildren
+  DashboardFinanceCreditNotesRouteRoute: typeof DashboardFinanceCreditNotesRouteRouteWithChildren
   DashboardFinanceDocumentsRouteRoute: typeof DashboardFinanceDocumentsRouteRouteWithChildren
   DashboardFinanceAnalyticsRoute: typeof DashboardFinanceAnalyticsRoute
   DashboardFinanceAutomationRoute: typeof DashboardFinanceAutomationRoute
@@ -3175,6 +3251,8 @@ interface DashboardFinanceRouteRouteChildren {
 const DashboardFinanceRouteRouteChildren: DashboardFinanceRouteRouteChildren = {
   DashboardFinanceContractsRouteRoute:
     DashboardFinanceContractsRouteRouteWithChildren,
+  DashboardFinanceCreditNotesRouteRoute:
+    DashboardFinanceCreditNotesRouteRouteWithChildren,
   DashboardFinanceDocumentsRouteRoute:
     DashboardFinanceDocumentsRouteRouteWithChildren,
   DashboardFinanceAnalyticsRoute: DashboardFinanceAnalyticsRoute,
