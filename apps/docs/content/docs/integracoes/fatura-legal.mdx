@@ -1,0 +1,149 @@
+---
+title: "Fatura legal na Itália, em Portugal e na Espanha"
+description: "Como cada unidade conecta o Fatture in Cloud, o Moloni ou o Holded, liga os impostos aos códigos do emissor e envia faturas e notas de crédito para que ele emita a fatura legal, com o número, a situação e os arquivos de volta no CalibraFácil."
+---
+
+Na Itália, em Portugal e na Espanha a fatura com valor fiscal não pode sair de qualquer programa:
+
+| País     | Quem emite a fatura legal                                    | Emissor conectado    | O que volta para o CalibraFácil                                                         |
+| -------- | ------------------------------------------------------------ | -------------------- | --------------------------------------------------------------------------------------- |
+| Itália   | um programa ligado ao SdI, que transmite a FatturaPA         | **Fatture in Cloud** | número legal, recibos do SdI (entregue, não entregue, descartada…), PDF e XML FatturaPA |
+| Portugal | um programa certificado pela AT (série, ATCUD, QR e SAF-T)   | **Moloni**           | número legal com o tipo e a série, ATCUD quando o Moloni o devolve, PDF                 |
+| Espanha  | um programa de faturação conforme (VERI\*FACTU ou TicketBAI) | **Holded**           | número legal, se a série entra no VERI\*FACTU, PDF                                      |
+
+Nesses países, o documento que o CalibraFácil emite é um **demonstrativo**: o PDF dele diz que não é
+uma fatura com valor fiscal. A integração entrega o documento emitido ao emissor, que dá o número
+legal e faz a comunicação exigida (SdI, AT, VERI\*FACTU ou TicketBAI). As notas de crédito do
+CalibraFácil seguem o mesmo caminho e viram nota de crédito (ou fatura retificativa) no emissor,
+ligada à fatura original.
+
+## Antes de começar
+
+- **O aplicativo no servidor** (Fatture in Cloud e Moloni). Os dois só aceitam programas registrados
+  com eles. Quem administra o servidor registra um aplicativo e informa as chaves (veja
+  [Configuração](../auto-hospedagem/configuracao.mdx#integrações-e-api-pública)). Sem isso, o cartão
+  avisa e mostra o endereço de retorno que vai no cadastro do aplicativo. O Holded se conecta com
+  uma chave de API da própria conta.
+- **O plano do emissor.** A API do Moloni só existe a partir de certos planos; o Holded limita o
+  número de chamadas e de faturas por plano. Confira antes de conectar.
+- **Um administrador**, nas duas pontas: só administradores e proprietários do laboratório conectam
+  e configuram. Quem tem permissão de exportar o financeiro envia documentos.
+- **Os números fiscais dos clientes.** A fatura legal exige o número fiscal do cliente (partita IVA
+  ou codice fiscale, NIF, número de IVA). No cadastro de um cliente italiano, o **endereço
+  eletrônico** guarda o **Codice Destinatario** (7 caracteres; 6 para órgãos públicos) ou a **PEC**;
+  sem ele, a fatura segue com o código `0000000` e fica na área fiscal do cliente.
+
+## Conectar
+
+Em **Configurações → Integrações**, na seção **Fatura eletrônica e contabilidade**, a unidade vê o
+cartão do emissor do país dela.
+
+- **Fatture in Cloud e Moloni:** clique em **Conectar**, entre na conta do emissor, autorize e volte
+  para a página de integrações. A autorização fica cifrada no servidor e é renovada sozinha; a do
+  Moloni vence depois de 14 dias sem uso, e o CalibraFácil a renova antes disso. Se o emissor recusar
+  a renovação, o cartão pede **Reconectar**.
+- **Holded:** cole a chave de API, gerada no Holded por quem administra a conta, e clique em
+  **Conectar**. O CalibraFácil testa a chave e registra no Holded o webhook que avisa quando a
+  fatura muda.
+
+## Escolher como a fatura legal é emitida
+
+Depois de conectar, o cartão lista o que vem da conta no emissor. Cada imposto que o CalibraFácil
+usa na unidade precisa do código correspondente no emissor; um documento com um imposto sem código
+não é enviado, e o documento diz o que falta. Peça ao contador para conferir os códigos.
+
+### Fatture in Cloud
+
+- **Tipo de IVA** de cada imposto: a alíquota de 22% (ou 10%, 5%, 4%) e, para as operações sem IVA,
+  o tipo com a **natureza** certa (por exemplo N6.x para autoliquidação, N2.x para operações não
+  sujeitas, N4 para isentas).
+- **Forma de pagamento** que a fatura eletrônica leva (por exemplo MP05, transferência bancária).
+- **Transmitir ao SdI ao emitir**: desligado, a fatura fica no Fatture in Cloud para alguém conferir
+  e transmitir de lá.
+- **Split payment** para órgãos públicos italianos: a fatura cobra só o valor sem IVA.
+- **Imposto de selo (bollo)**: soma 2 € às faturas sem IVA acima de 77,47 € para clientes na Itália.
+
+![O Fatture in Cloud conectado à unidade Milano: a empresa, a forma de pagamento, as opções do SdI e os impostos ligados aos tipos de IVA com a natureza](./fatura-legal-italia-conexao.webp)
+
+### Moloni
+
+- **Série** das faturas e das notas de crédito (as séries comunicadas à AT).
+- **Referência do artigo de serviço**: o artigo do Moloni usado em cada linha. O CalibraFácil
+  procura o artigo pela referência ao salvar.
+- **Prazo de vencimento** e **meio de pagamento** usados nos clientes que o CalibraFácil cria no
+  Moloni.
+- **Imposto** de cada alíquota e, para as linhas sem IVA, o **motivo de isenção** (os códigos M do
+  Moloni, como M40 para autoliquidação).
+- **Emitir fechado**: ligado, o Moloni dá o número, o ATCUD e o QR e comunica a fatura à AT conforme
+  a configuração da empresa. Desligado, a fatura fica como rascunho para fechar no Moloni.
+
+![O Moloni conectado à unidade Porto: as séries, o artigo de serviço, o prazo, o meio de pagamento e os impostos e motivos de isenção](./fatura-legal-portugal-conexao.webp)
+
+### Holded
+
+- **Série** das faturas e das retificativas (sem série, o Holded usa a série padrão). O nome da série
+  avisa quando ela está fora do VERI\*FACTU.
+- **Imposto** do Holded de cada imposto da unidade.
+- **Aprovar ao emitir**: aprovada, a fatura recebe o número da série e entra no registro do
+  VERI\*FACTU ou do TicketBAI que o Holded mantém. Desligado, fica como rascunho no Holded.
+
+![O Holded conectado à unidade Valencia: as séries e os impostos ligados aos impostos do Holded](./fatura-legal-espanha-conexao.webp)
+
+## Emitir a fatura legal
+
+Na página da fatura emitida, a seção **Envio eletrônico** mostra o emissor da unidade com
+**Emitir no Fatture in Cloud** (ou no Moloni, ou no Holded). Confirme, e o CalibraFácil:
+
+1. encontra o cliente no emissor pelo número fiscal ou o cria, e lembra a ligação para os próximos
+   documentos;
+2. cria a fatura (ou a nota de crédito, ligada à fatura legal original) com as linhas, os impostos
+   escolhidos e o número do CalibraFácil como referência;
+3. pede ao emissor que a emita: transmite ao SdI, fecha no Moloni ou aprova no Holded, conforme a
+   configuração;
+4. lê de volta o **número legal**, a **situação** e os arquivos.
+
+Se o emissor não responder, o CalibraFácil tenta de novo sozinho. Uma nova tentativa nunca cria
+uma segunda fatura: antes de criar, o CalibraFácil procura a que já criou para este envio.
+
+![Uma fatura italiana emitida pelo Fatture in Cloud: o número 12/A, entregue ao cliente pelo SdI com o recibo RC, e os botões do PDF e do XML FatturaPA](./fatura-legal-italia-documento.webp)
+
+O quadro da fatura legal mostra o número, a situação e, quando houver, o código do recibo. Os
+botões baixam o **PDF do emissor** e, na Itália, o **XML FatturaPA**. Esses arquivos vêm do emissor
+na hora: o CalibraFácil não guarda uma cópia, e a guarda legal da fatura fica com o emissor.
+
+![Uma fatura portuguesa emitida pelo Moloni: o número FT A2026/145 com o ATCUD](./fatura-legal-portugal-documento.webp)
+
+![Uma fatura espanhola emitida pelo Holded: o número F260031, numa série com registro VERI*FACTU](./fatura-legal-espanha-documento.webp)
+
+### A situação da fatura legal
+
+| Situação no CalibraFácil                              | O que significa                                                                                                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Em transmissão                                        | o SdI ainda verifica ou entrega a fatura                                                                                                              |
+| Entregue ao cliente pelo SdI (RC)                     | a fatura chegou ao cliente                                                                                                                            |
+| Não entregue pelo SdI, disponível na área fiscal (MC) | a fatura é válida, mas o SdI não a entregou; o cliente a encontra na área fiscal dele                                                                 |
+| Descartada pelo SdI (NS)                              | o SdI recusou o arquivo; a fatura não foi emitida. O motivo aparece no envio. Corrija no Fatture in Cloud e use **Enviar de novo**, que a retransmite |
+| Aceita / recusada pelo órgão público (EC01 / EC02)    | a resposta de um órgão público italiano                                                                                                               |
+| Prazo de resposta encerrado sem recusa (DT)           | o órgão público não respondeu no prazo                                                                                                                |
+| Emitida pelo emissor                                  | Moloni (fechada) ou Holded (aprovada)                                                                                                                 |
+| Rascunho no emissor                                   | a fatura espera ser fechada ou aprovada no emissor                                                                                                    |
+| Anulada no emissor                                    | a fatura foi anulada no Holded                                                                                                                        |
+
+O Fatture in Cloud e o Holded avisam o CalibraFácil quando a fatura muda (webhooks verificados pela
+assinatura); o Moloni não tem webhooks, e o CalibraFácil consulta a situação de tempos em tempos.
+**Consultar agora** busca a situação na hora. O pagamento registrado no emissor também volta: a
+fatura passa a **Paga**.
+
+## O que falta para enviar
+
+Se a unidade ainda não escolheu algo de que o documento precisa, a seção diz o quê.
+
+![Um documento português que ainda não pode ir para o Moloni: faltam a série, o artigo de serviço e o código do IVA a 23%](./fatura-legal-mapeamento-pendente.webp)
+
+Outros bloqueios: o cliente sem número fiscal, e documentos em outra moeda que não o euro no
+Fatture in Cloud e no Moloni.
+
+## Histórico
+
+Cada passo entra no histórico do documento: fila, envio ao emissor, emissão com o número legal,
+mudança de situação, falha e nova tentativa, com o emissor e o número legal ao lado.
