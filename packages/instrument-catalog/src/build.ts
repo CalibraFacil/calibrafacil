@@ -5,7 +5,13 @@ import {
   titleCaseBrand,
 } from "./brands";
 import { compactKey, familyPattern, hasWildcard } from "./keys";
-import { type ActScope, type ActText, readEmenta, scopeOf } from "./pam";
+import {
+  type ActScope,
+  type ActText,
+  type SealingPlan,
+  readEmenta,
+  scopeOf,
+} from "./pam";
 import {
   type ActCategory,
   type ActRef,
@@ -23,6 +29,7 @@ export type ReadAct = {
   list: PamList;
   listing: PamListing;
   text?: ActText | null;
+  sealingPlans?: SealingPlan[];
 };
 
 export type BuiltApproval = {
@@ -41,6 +48,7 @@ export type BuiltApproval = {
   fabricante: string | null;
   country: string | null;
   confidence: number;
+  sealingPlans: SealingPlan[];
 };
 
 export type BuiltBrand = {
@@ -238,6 +246,7 @@ export function buildCatalog(acts: readonly ReadAct[]): BuiltCatalog {
       fabricante: text?.fabricante?.name ?? null,
       country: text?.country ?? null,
       confidence: text?.confidence ?? 0,
+      sealingPlans: act.sealingPlans ?? [],
     });
     for (const brand of brands) {
       const key = brandKeyOf(brand);

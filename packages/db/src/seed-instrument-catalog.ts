@@ -12,6 +12,7 @@ import {
 import {
   parseResultPage,
   readActText,
+  sealingPlansIn,
 } from "@calibra-facil/instrument-catalog/pam";
 
 import { systemDb } from "./db";
@@ -50,7 +51,9 @@ export function readCatalogFolder(folder: string): ReadAct[] {
     : new Map<number, string>();
   return acts.map((act) => {
     const text = texts.get(act.listing.seqAto);
-    return text ? { ...act, text: readActText(text) } : act;
+    return text
+      ? { ...act, text: readActText(text), sealingPlans: sealingPlansIn(text) }
+      : act;
   });
 }
 

@@ -242,6 +242,7 @@ async function writeApprovals(tx: CatalogTransaction, built: BuiltCatalog) {
           fabricante: approval.fabricante,
           country: approval.country,
           parseConfidence: approval.confidence,
+          sealingPlans: approval.sealingPlans,
         })),
       )
       .onConflictDoUpdate({
@@ -253,6 +254,7 @@ async function writeApprovals(tx: CatalogTransaction, built: BuiltCatalog) {
           fabricante: sql`coalesce(excluded.fabricante, ${inmetroTypeApproval.fabricante})`,
           country: sql`coalesce(excluded.country, ${inmetroTypeApproval.country})`,
           parseConfidence: sql`greatest(excluded.parse_confidence, ${inmetroTypeApproval.parseConfidence})`,
+          sealingPlans: sql`case when jsonb_array_length(excluded.sealing_plans) > 0 then excluded.sealing_plans else ${inmetroTypeApproval.sealingPlans} end`,
           retrievedAt: sql`now()`,
         },
       });
