@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-185 tables: 160 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 144 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+186 tables: 161 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 145 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -174,6 +174,7 @@ The value was backfilled from the parent along the path shown (parents first).
 
 | Table                                     | Organization column   | FK to organization |
 | ----------------------------------------- | --------------------- | ------------------ |
+| `accounting_contact_link`                 | `organization_id`     | CASCADE            |
 | `accredited_scope_line`                   | `organization_id`     | CASCADE            |
 | `accredited_scope_line_audit_log`         | `organization_id`     | none               |
 | `asset`                                   | `lab_organization_id` | CASCADE            |
@@ -329,8 +330,10 @@ Parents that expose 26 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-71 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+73 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
+- `accounting_contact_link`.`connection_id` → `einvoice_connection` (`id`, `organization_id`): CASCADE
+- `accounting_contact_link`.`customer_id` → `customer` (`id`, `lab_organization_id`): CASCADE
 - `accredited_scope_line`.`accreditation_id` → `laboratory_accreditation` (`id`, `organization_id`): NO ACTION
 - `asset_model_approval`.`asset_id` → `asset` (`id`, `lab_organization_id`): CASCADE
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE

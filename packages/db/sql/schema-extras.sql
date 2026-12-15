@@ -900,6 +900,11 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public."instrument_model_approval" FR
 -- END generated: calibra_read_only_global_grants
 
 -- BEGIN generated: calibra_rls_tenant_isolation
+ALTER TABLE public."accounting_contact_link" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."accounting_contact_link";
+CREATE POLICY tenant_isolation ON public."accounting_contact_link" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."accredited_scope_line" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."accredited_scope_line";
 CREATE POLICY tenant_isolation ON public."accredited_scope_line" AS PERMISSIVE FOR ALL TO calibra_app
@@ -4264,7 +4269,17 @@ ALTER TABLE einvoice_connection
     OR (provider = 'afnor_pa' AND channel = 'fr_platform')
     OR (provider = 'lexware_office' AND channel = 'lexware_office')
     OR (provider = 'datev' AND channel = 'datev')
+    OR (provider = 'quickbooks_online' AND channel = 'quickbooks_online')
+    OR (provider = 'xero' AND channel = 'xero')
   );
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_remote_account_present;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_remote_account_present CHECK (
+    provider NOT IN ('quickbooks_online', 'xero') OR remote_account_id IS NOT NULL
+  );
+ALTER TABLE accounting_contact_link DROP CONSTRAINT IF EXISTS accounting_contact_link_remote_id_present;
+ALTER TABLE accounting_contact_link
+  ADD CONSTRAINT accounting_contact_link_remote_id_present CHECK (length(remote_id) > 0);
 ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_environment_known;
 ALTER TABLE einvoice_connection
   ADD CONSTRAINT einvoice_connection_environment_known CHECK (environment IN ('sandbox', 'production'));
