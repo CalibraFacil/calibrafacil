@@ -6,6 +6,7 @@ import {
   accreditedScopeLineAuditLog,
   assetType,
   calibrationMethod,
+  laboratoryAccreditation,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -415,5 +416,64 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     });
 
     expect(res.status).toBe(200);
+  });
+
+  it("a line takes only an accreditation of its own lab, lists the options, and keeps it on an edit that does not name one", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const other = await seedOrg({ orgId: "org-b", role: "admin" });
+    const [mass, temperature, foreign] = await db
+      .insert(laboratoryAccreditation)
+      .values([
+        {
+          organizationId: org.orgId,
+          bodyCode: "ema",
+          number: "M-245",
+          scopeLabel: "Masa",
+        },
+        {
+          organizationId: org.orgId,
+          bodyCode: "ema",
+          number: "T-171",
+          position: 1,
+        },
+        { organizationId: other.orgId, bodyCode: "ema", number: "V-96" },
+      ])
+      .returning({ id: laboratoryAccreditation.id });
+    if (!mass || !temperature || !foreign) throw new Error("seed failed");
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const headers = {
+      ...JSON_HEADERS,
+      "x-active-unit-id": String(org.unitId),
+    };
+
+    const listed = await accreditedScopeRouter.request("/", { headers });
+    expect((await listed.json()).accreditations).toEqual([
+      { id: mass.id, label: "EMA M-245 · Masa" },
+      { id: temperature.id, label: "EMA T-171" },
+    ]);
+
+    const refused = await accreditedScopeRouter.request("/", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ ...validLine, accreditationId: foreign.id }),
+    });
+    expect(refused.status).toBe(400);
+
+    const saved = await accreditedScopeRouter.request("/", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ ...validLine, accreditationId: temperature.id }),
+    });
+    expect(saved.status).toBe(200);
+    const line = (await saved.json()).data;
+    expect(line.accreditationId).toBe(temperature.id);
+
+    const edited = await accreditedScopeRouter.request("/", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ ...validLine, id: line.id, cmcA: 0.02 }),
+    });
+    expect(edited.status).toBe(200);
+    expect((await edited.json()).data.accreditationId).toBe(temperature.id);
   });
 });

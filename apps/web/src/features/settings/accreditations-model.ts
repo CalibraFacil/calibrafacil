@@ -153,7 +153,7 @@ export function bodyOptions(country: string | null | undefined) {
   return accreditationBodiesForCountry(country)
 }
 
-export function bodyDisplayName(
+function bodyDisplayName(
   accreditation: Pick<LaboratoryAccreditation, 'bodyCode' | 'bodyName'>,
 ): string {
   if (accreditation.bodyCode === 'other') return accreditation.bodyName ?? ''
