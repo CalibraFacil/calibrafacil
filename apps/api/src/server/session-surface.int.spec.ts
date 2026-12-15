@@ -44,6 +44,7 @@ const PUBLIC_ROUTES = new Set([
   "GET /api/verify/:token/download",
   "GET /api/magic-link/preview",
   "GET /api/portal/branding",
+  "GET /api/portal/privacy",
   "GET /api/portal/invitations/:id",
   "GET /api/sso/instance-provider",
   "POST /api/sso/start",
