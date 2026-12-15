@@ -314,7 +314,7 @@ function AccreditationMasthead({
         flexDirection: "column",
         alignItems: "flex-end",
         gap: "1.2mm",
-        maxWidth: "70mm",
+        maxWidth: "105mm",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "3mm" }}>
@@ -347,7 +347,11 @@ function AccreditationMasthead({
           }}
         >
           {block.legend.map((line, index) => (
-            <div key={`${index}-${line.text}`} lang={line.lang}>
+            <div
+              key={`${index}-${line.text}`}
+              lang={line.lang}
+              style={{ whiteSpace: "nowrap" }}
+            >
               {line.text}
             </div>
           ))}
