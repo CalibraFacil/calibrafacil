@@ -380,6 +380,11 @@ msgid "Cancelada"
 msgstr "Geannuleerd"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Cancelada"
+msgstr "Geannuleerd"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
 msgid "Cancelada"
 msgstr "Geannuleerd"
@@ -387,6 +392,10 @@ msgstr "Geannuleerd"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Geannuleerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelamento pedido"
+msgstr "Annulering aangevraagd"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CAPA não encontrada"
@@ -1149,6 +1158,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Fout bij het bijwerken van de vestiging"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o comprovante"
+msgstr "Bewijs downloaden mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao baixar o documento do emissor"
 msgstr "Fout bij het downloaden van het document van de uitgever"
 
@@ -1505,6 +1518,10 @@ msgid "Erro ao emitir documento"
 msgstr "Fout bij het uitgeven van het document"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir o complemento de pagamento"
+msgstr "Betalingscomplement uitreiken mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir orçamento"
 msgstr "Fout bij het uitbrengen van de offerte"
 
@@ -1619,6 +1636,10 @@ msgstr "Fout bij het bij uitzondering beschikbaar stellen van het certificaat"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao marcar como lançada"
 msgstr "Fout bij het markeren als ingediend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao pedir o cancelamento"
+msgstr "Annulering aanvragen mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
@@ -3077,6 +3098,10 @@ msgid "Falha ao salvar o aviso de privacidade"
 msgstr "Het opslaan van de privacyverklaring is mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o certificado de selo digital"
+msgstr "Digitaal zegelcertificaat opslaan mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o contato"
 msgstr "Het opslaan van het contact is mislukt"
 
@@ -3871,6 +3896,14 @@ msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a pr
 msgstr "De lokale cache is nog niet gedownload. Maak verbinding met internet en voer de eerste synchronisatie uit."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente."
+msgstr "De annulering is niet aanvaard. Zie de reden van de belastingdienst of de klant."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações."
+msgstr "Het digitale zegelcertificaat (CSD) is niet bruikbaar: verlopen, ingetrokken, geen zegelcertificaat of niet van de uitreiker. Upload een ander in Instellingen → Integraties."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
 msgstr "Het certificaat bevat resultaten van een externe aanbieder: het accreditatiesymbool kan niet worden toegepast."
 
@@ -3965,6 +3998,10 @@ msgstr "De limiet voor leden van de organisatie is bereikt."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O método estava marcado como fora do escopo da acreditação."
 msgstr "De methode was gemarkeerd als buiten de accreditatiescope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+msgstr "Reden 01 vraagt de folio fiscal (UUID) van de vervangende CFDI; de andere redenen hebben er geen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -4327,6 +4364,10 @@ msgstr "Geweigerd door de overheidsinstantie"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
 msgstr "Geweigerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registrada pelo fisco"
+msgstr "Geregistreerd door de belastingdienst"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"

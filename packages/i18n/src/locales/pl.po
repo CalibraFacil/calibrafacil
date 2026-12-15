@@ -380,6 +380,11 @@ msgid "Cancelada"
 msgstr "Anulowane"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Cancelada"
+msgstr "Anulowana"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
 msgid "Cancelada"
 msgstr "Anulowany"
@@ -387,6 +392,10 @@ msgstr "Anulowany"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Anulowany"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelamento pedido"
+msgstr "Zgłoszono anulowanie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CAPA não encontrada"
@@ -1149,6 +1158,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Nie udało się zaktualizować oddziału"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o comprovante"
+msgstr "Nie udało się pobrać potwierdzenia"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao baixar o documento do emissor"
 msgstr "Błąd pobierania dokumentu wystawcy"
 
@@ -1505,6 +1518,10 @@ msgid "Erro ao emitir documento"
 msgstr "Nie udało się wystawić dokumentu"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir o complemento de pagamento"
+msgstr "Nie udało się wystawić komplementu płatności"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir orçamento"
 msgstr "Nie udało się wystawić oferty"
 
@@ -1619,6 +1636,10 @@ msgstr "Nie udało się zwolnić świadectwa z wyjątkiem"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao marcar como lançada"
 msgstr "Błąd podczas oznaczania jako zgłoszona"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao pedir o cancelamento"
+msgstr "Nie udało się zgłosić anulowania"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
@@ -3077,6 +3098,10 @@ msgid "Falha ao salvar o aviso de privacidade"
 msgstr "Nie udało się zapisać klauzuli informacyjnej"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o certificado de selo digital"
+msgstr "Nie udało się zapisać certyfikatu pieczęci cyfrowej"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o contato"
 msgstr "Nie udało się zapisać kontaktu"
 
@@ -3871,6 +3896,14 @@ msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a pr
 msgstr "Lokalna pamięć podręczna nie została jeszcze pobrana. Połącz się z internetem i wykonaj pierwszą synchronizację."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente."
+msgstr "Anulowanie nie zostało przyjęte. Zobacz powód podany przez administrację skarbową lub klienta."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações."
+msgstr "Certyfikat pieczęci cyfrowej (CSD) nie nadaje się: wygasł, został unieważniony, nie jest certyfikatem pieczęci lub nie należy do wystawcy. Prześlij inny w Ustawienia → Integracje."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
 msgstr "Świadectwo zawiera wyniki od zewnętrznego dostawcy: nie można zastosować symbolu akredytacji."
 
@@ -3965,6 +3998,10 @@ msgstr "Osiągnięto limit członków organizacji."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O método estava marcado como fora do escopo da acreditação."
 msgstr "Metoda była oznaczona jako poza zakresem akredytacji."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+msgstr "Powód 01 wymaga folio fiscal (UUID) CFDI zastępującego to; pozostałe powody go nie mają"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -4327,6 +4364,10 @@ msgstr "Odrzucona przez podmiot publiczny"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
 msgstr "Odrzucony"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registrada pelo fisco"
+msgstr "Zarejestrowana przez administrację skarbową"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"

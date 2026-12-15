@@ -380,6 +380,11 @@ msgid "Cancelada"
 msgstr "Cancelada"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Cancelada"
+msgstr "Cancelada"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
 msgid "Cancelada"
 msgstr "Anulada"
@@ -387,6 +392,10 @@ msgstr "Anulada"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Cancelado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelamento pedido"
+msgstr "Cancelación solicitada"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CAPA não encontrada"
@@ -1149,6 +1158,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Error al actualizar la sucursal"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o comprovante"
+msgstr "Error al descargar el comprobante"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao baixar o documento do emissor"
 msgstr "Error al descargar el documento del emisor"
 
@@ -1505,6 +1518,10 @@ msgid "Erro ao emitir documento"
 msgstr "Error al emitir el documento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir o complemento de pagamento"
+msgstr "Error al emitir el complemento de pago"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir orçamento"
 msgstr "Error al emitir la cotización"
 
@@ -1619,6 +1636,10 @@ msgstr "Error al liberar el certificado por excepción"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao marcar como lançada"
 msgstr "Error al marcar como registrada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao pedir o cancelamento"
+msgstr "Error al solicitar la cancelación"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
@@ -3077,6 +3098,10 @@ msgid "Falha ao salvar o aviso de privacidade"
 msgstr "No se pudo guardar el aviso de privacidad"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o certificado de selo digital"
+msgstr "Error al guardar el certificado de sello digital"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o contato"
 msgstr "No se pudo guardar el contacto"
 
@@ -3871,6 +3896,14 @@ msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a pr
 msgstr "La caché local aún no se ha descargado. Conéctese a internet y realice la primera sincronización."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente."
+msgstr "La cancelación no fue aceptada. Vea el motivo dado por el fisco o por el cliente."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações."
+msgstr "El certificado de sello digital (CSD) no sirve: está vencido, revocado, no es de sello o no es del emisor. Cargue otro en Configuración → Integraciones."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
 msgstr "El certificado tiene resultados de un proveedor externo: no se puede aplicar el símbolo de acreditación."
 
@@ -3965,6 +3998,10 @@ msgstr "Se alcanzó el límite de miembros de la organización."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O método estava marcado como fora do escopo da acreditação."
 msgstr "El método estaba marcado como fuera del alcance de la acreditación."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+msgstr "El motivo 01 pide el folio fiscal (UUID) del CFDI que sustituye a este; los demás motivos no llevan folio"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -4327,6 +4364,10 @@ msgstr "Rechazada por el organismo público"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
 msgstr "Rechazada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registrada pelo fisco"
+msgstr "Registrada por el fisco"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"
