@@ -32,7 +32,6 @@ export const localServerBootstrapConfigSchema = z.object({
   dbPath: z.string().min(1),
   dataRoot: z.string().min(1).nullable().optional(),
   requirePartition: z.boolean().optional(),
-  legacyDbPath: z.string().min(1).nullable().optional(),
   storageRoot: z.string().min(1),
   deviceId: z.string().min(1),
   tenantId: z.string().nullable(),

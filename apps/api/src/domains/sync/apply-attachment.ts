@@ -16,7 +16,7 @@ import {
   findCompletedSyncAttachment,
 } from "./attachment-uploads";
 import {
-  findAppliedDesktopSyncEvent,
+  isDesktopSyncEventApplied,
   writeDesktopSyncAudit,
 } from "./desktop-sync-support";
 import { buildSyncAttachmentObjectKey } from "./helpers";
@@ -53,11 +53,7 @@ export async function prepareCreateLocalAttachment(
 ): Promise<PreparedDesktopEventSideEffects> {
   if (command.operation !== "create_local_attachment") return {};
 
-  if (
-    await orgDb(memberData.organizationId).transaction((o) =>
-      findAppliedDesktopSyncEvent(memberData.organizationId, command, o),
-    )
-  ) {
+  if (await isDesktopSyncEventApplied(memberData.organizationId, command)) {
     return {};
   }
 

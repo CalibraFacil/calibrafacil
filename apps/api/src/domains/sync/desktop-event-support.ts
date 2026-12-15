@@ -33,7 +33,6 @@ export type ApplyDesktopSyncEventInput = {
   sessionUserId: string;
   deviceId: string;
   clientBatchId: string;
-  minimumDesktopVersion: string | undefined;
   batch: PushBatchState;
   prepared: PreparedDesktopEventSideEffects;
 };

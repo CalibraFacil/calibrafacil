@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DESKTOP_EXECUTION_PAYLOAD_VERSION,
-  desktopEventCarriesCalibrationRecordRule,
   validateCalibrationLocationForSubmit,
   validateCalibrationPhasesForSubmit,
   validateCalibrationRecordForSubmit,
@@ -96,37 +94,5 @@ describe("validateCalibrationRecordForSubmit", () => {
         phases: null,
       }),
     ).toBeNull();
-  });
-});
-
-describe("desktopEventCarriesCalibrationRecordRule", () => {
-  it("REQ-P112-3: an event without the payload version is a legacy event", () => {
-    expect(desktopEventCarriesCalibrationRecordRule({})).toBe(false);
-    expect(
-      desktopEventCarriesCalibrationRecordRule({
-        calibrationLocationSnapshot: null,
-      }),
-    ).toBe(false);
-    expect(
-      desktopEventCarriesCalibrationRecordRule({
-        executionPayloadVersion: "2",
-      }),
-    ).toBe(false);
-    expect(
-      desktopEventCarriesCalibrationRecordRule({ executionPayloadVersion: 1 }),
-    ).toBe(false);
-  });
-
-  it("REQ-P112-3: an event stamped with the current version is enforced", () => {
-    expect(
-      desktopEventCarriesCalibrationRecordRule({
-        executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
-      }),
-    ).toBe(true);
-    expect(
-      desktopEventCarriesCalibrationRecordRule({
-        executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION + 1,
-      }),
-    ).toBe(true);
   });
 });

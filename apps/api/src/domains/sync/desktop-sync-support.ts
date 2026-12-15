@@ -59,48 +59,7 @@ export async function isDesktopSyncEventApplied(
       )
       .limit(1),
   );
-  if (claim?.appliedAt) return true;
-  return (
-    (await orgDb(organizationId).transaction((o) =>
-      findAppliedDesktopSyncEvent(organizationId, event, o),
-    )) !== null
-  );
-}
-
-export async function findAppliedDesktopSyncEvent(
-  organizationId: string,
-  event: SyncEvent,
-  executor: AuditLogReader,
-) {
-  const rows = await executor
-    .select({
-      details: organizationEventLog.details,
-    })
-    .from(organizationEventLog)
-    .where(
-      and(
-        eq(organizationEventLog.organizationId, organizationId),
-        eq(organizationEventLog.entityId, event.entityId),
-        sql`${organizationEventLog.details}->>'eventId' = ${event.eventId}`,
-      ),
-    )
-    .limit(100);
-
-  for (const row of rows) {
-    const details = toRecord(row.details);
-    if (details.eventId !== event.eventId) continue;
-
-    const remoteEntityId = details.remoteEntityId;
-    return {
-      remoteEntityId:
-        typeof remoteEntityId === "number" || typeof remoteEntityId === "string"
-          ? remoteEntityId
-          : undefined,
-      remoteEntity: details.remoteEntity,
-    };
-  }
-
-  return null;
+  return Boolean(claim?.appliedAt);
 }
 
 export async function writeDesktopSyncAudit(

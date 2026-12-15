@@ -12,7 +12,6 @@ import {
 import {
   claimDesktopSyncEvent,
   completeDesktopSyncClaim,
-  type LegacyAppliedEvent,
 } from "./applied-events";
 import { reportServerError } from "../../lib/observability";
 
@@ -76,7 +75,6 @@ class EventRefusedError extends Error {
 export async function applyDesktopEventAtomically(params: {
   organizationId: string;
   event: { eventId: string; entityType: string; entityId: string };
-  findLegacyApplied: (o: OrgDb) => Promise<LegacyAppliedEvent | null>;
   expectedVersion?: number | null;
   apply: (o: OrgDb) => Promise<AppliedEventResult | RefusedEventResult>;
 }): Promise<DesktopEventOutcome> {
@@ -94,7 +92,6 @@ export async function applyDesktopEventAtomically(params: {
           o,
           params.organizationId,
           params.event,
-          () => params.findLegacyApplied(o),
         );
         if (claim.state === "applied") {
           return {

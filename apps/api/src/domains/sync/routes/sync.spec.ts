@@ -21,6 +21,12 @@ import {
 
 const mocks = vi.hoisted(() => {
   const selectResults: unknown[][] = [];
+  const claim = vi.fn(
+    async (): Promise<Record<string, unknown>> => ({
+      state: "claimed",
+      claimId: 1,
+    }),
+  );
 
   function createQuery() {
     const rows = selectResults.shift() ?? [];
@@ -66,6 +72,7 @@ const mocks = vi.hoisted(() => {
 
   return {
     selectResults,
+    claim,
     createR2Client: vi.fn(() => ({ send: vi.fn() })),
     generateBoundPresignedUploadUrl: vi.fn(
       async (
@@ -139,17 +146,7 @@ vi.mock("@calibra-facil/db", () => ({
 }));
 
 vi.mock("../applied-events", () => ({
-  claimDesktopSyncEvent: async (
-    _o: unknown,
-    _organizationId: string,
-    _event: unknown,
-    findLegacyApplied: () => Promise<Record<string, unknown> | null>,
-  ) => {
-    const legacy = await findLegacyApplied();
-    return legacy
-      ? { state: "applied", ...legacy }
-      : { state: "claimed", claimId: 1 };
-  },
+  claimDesktopSyncEvent: mocks.claim,
   completeDesktopSyncClaim: async () => undefined,
 }));
 
@@ -230,6 +227,15 @@ const testR2Env = {
   R2_ACCESS_KEY_ID: "access-key-1",
   R2_SECRET_ACCESS_KEY: "secret-key-1",
   R2_BUCKET_NAME: "sync-attachments",
+};
+
+const SUBMIT_RECORD = {
+  calibrationLocationSnapshot: {
+    type: "customer_site",
+    addressText: "Rua de Teste, 123",
+    recordedAt: "2026-05-09T11:00:00.000Z",
+    recordedBy: "user-1",
+  },
 };
 
 function syncEvent(overrides: Partial<Record<string, unknown>> = {}) {
@@ -418,17 +424,11 @@ describe("syncRouter", () => {
   });
 
   it("acknowledges an already-applied pushed event without reapplying it", async () => {
-    mocks.selectResults.push([
-      {
-        details: {
-          eventId: "evt-duplicate",
-          remoteEntityId: 123,
-          remoteEntity: {
-            id: 123,
-          },
-        },
-      },
-    ]);
+    mocks.claim.mockResolvedValueOnce({
+      state: "applied",
+      remoteEntityId: 123,
+      remoteEntity: { id: 123 },
+    });
 
     const response = await createApp().request("/api/sync/push", {
       method: "POST",
@@ -467,7 +467,6 @@ describe("syncRouter", () => {
 
   it("returns reviewable conflicts for invalid remote job status transitions", async () => {
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -538,7 +537,6 @@ describe("syncRouter", () => {
 
   it("rejects offline execution when selected standards are no longer active in cloud", async () => {
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -581,6 +579,7 @@ describe("syncRouter", () => {
             entityId: "local-job-1",
             operation: "submit_local_execution",
             payload: {
+              ...SUBMIT_RECORD,
               status: "REVIEW",
               data: { readings: [] },
               standardsSnapshot: [
@@ -620,7 +619,6 @@ describe("syncRouter", () => {
 
   it("rejects offline mass composition execution without certified standard values", async () => {
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -655,6 +653,7 @@ describe("syncRouter", () => {
             entityId: "local-job-1",
             operation: "submit_local_execution",
             payload: {
+              ...SUBMIT_RECORD,
               status: "REVIEW",
               data: {
                 composition: {
@@ -706,7 +705,6 @@ describe("syncRouter", () => {
 
   it("rejects malformed desktop standard snapshots instead of clearing history", async () => {
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -747,6 +745,7 @@ describe("syncRouter", () => {
             entityId: "local-job-1",
             operation: "submit_local_execution",
             payload: {
+              ...SUBMIT_RECORD,
               status: "REVIEW",
               data: { readings: [] },
               standardsSnapshot: [
@@ -778,7 +777,6 @@ describe("syncRouter", () => {
 
   it("rejects offline execution when the compiled method fingerprint no longer matches the job snapshot", async () => {
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -842,6 +840,7 @@ describe("syncRouter", () => {
             entityId: "local-job-1",
             operation: "submit_local_execution",
             payload: {
+              ...SUBMIT_RECORD,
               status: "REVIEW",
               data: { readings: [] },
             },
@@ -885,7 +884,6 @@ describe("syncRouter", () => {
     };
 
     mocks.selectResults.push(
-      [],
       [
         {
           details: {
@@ -1007,7 +1005,6 @@ describe("syncRouter", () => {
         diagnostics: [],
       };
       mocks.selectResults.push(
-        [],
         [{ details: { remoteEntityId: 42 } }],
         [
           {
@@ -1066,6 +1063,7 @@ describe("syncRouter", () => {
               operation: "submit_local_execution",
               occurredAt,
               payload: {
+                ...SUBMIT_RECORD,
                 status: "REVIEW",
                 data: {},
                 results: null,

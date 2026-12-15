@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { DESKTOP_EXECUTION_PAYLOAD_VERSION } from "@calibra-facil/schemas";
 import {
   applySyncBootstrap,
   getLocalJobDetail,
@@ -246,12 +245,11 @@ describe("desktop execution events carry the record (REQ-P112-2)", () => {
     expect(event?.payload).toMatchObject({
       calibrationLocationSnapshot: LOCATION,
       calibrationPhaseSnapshot: phases,
-      executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
     });
     database.close();
   });
 
-  it("REQ-P112-2: the submit event carries the location, the reasons and the payload version", () => {
+  it("REQ-P112-2: the submit event carries the location and the reasons", () => {
     const database = createDatabaseWithJob();
     const phases = {
       blocks: {
@@ -270,53 +268,7 @@ describe("desktop execution events carry the record (REQ-P112-2)", () => {
     expect(event?.payload).toMatchObject({
       calibrationLocationSnapshot: LOCATION,
       calibrationPhaseSnapshot: phases,
-      executionPayloadVersion: DESKTOP_EXECUTION_PAYLOAD_VERSION,
     });
     database.close();
-  });
-});
-
-describe("upgrading a local database with a legacy submit queued (REQ-P112-4)", () => {
-  it("REQ-P112-4: a legacy submit event is still pending after reopening, unchanged and unstamped", () => {
-    const directory = mkdtempSync(path.join(os.tmpdir(), "calibra-legacy-"));
-    tempDirectories.push(directory);
-    const filePath = path.join(directory, "calibra.sqlite");
-
-    const before = openLocalDatabase({ filePath });
-    applySyncBootstrap(before, BOOTSTRAP, "2026-01-15T11:00:00.000Z");
-    const legacyPayload = {
-      data: { reading: 1 },
-      results: null,
-      calibrationLocationSnapshot: null,
-      calibrationPhaseSnapshot: null,
-      status: "REVIEW",
-    };
-    before
-      .prepare(
-        `INSERT INTO domain_events (
-  event_id, aggregate_kind, aggregate_id, aggregate_version, event_type,
-  payload_json, metadata_json, actor_user_id, device_id, occurred_at, sync_state
-) VALUES ('event:legacy', 'calibration_job', 'job:789', 0,
-  'submit_local_execution', @payloadJson, '{}', 'user-1', 'device-1',
-  '2026-01-15T12:00:00.000Z', 'pending')`,
-      )
-      .run({ payloadJson: JSON.stringify(legacyPayload) });
-    before
-      .prepare(
-        `INSERT INTO outbox (
-  id, event_id, operation, payload_json, idempotency_key, status, created_at
-) VALUES ('outbox:legacy', 'event:legacy', 'submit_local_execution',
-  @payloadJson, 'local:event:legacy', 'pending', '2026-01-15T12:00:00.000Z')`,
-      )
-      .run({ payloadJson: JSON.stringify(legacyPayload) });
-    before.close();
-
-    const after = openLocalDatabase({ filePath });
-
-    const [event] = queuedExecutions(after);
-    expect(event?.operation).toBe("submit_local_execution");
-    expect(event?.payload).toEqual(legacyPayload);
-    expect(event?.payload).not.toHaveProperty("executionPayloadVersion");
-    after.close();
   });
 });

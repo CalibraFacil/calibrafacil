@@ -4,10 +4,7 @@ import type {
   ApplyDesktopSyncEventInput,
   ApplyDesktopSyncEventResult,
 } from "./desktop-event-support";
-import {
-  findAppliedDesktopSyncEvent,
-  writeDesktopSyncAudit,
-} from "./desktop-sync-support";
+import { writeDesktopSyncAudit } from "./desktop-sync-support";
 
 export async function applyRecordLocalMarkEntries(
   input: ApplyDesktopSyncEventInput,
@@ -29,15 +26,6 @@ export async function applyRecordLocalMarkEntries(
         parsed.error.issues[0]?.message ??
         "Desktop mark entries event is invalid.",
     };
-  }
-  if (
-    await findAppliedDesktopSyncEvent(
-      input.memberData.organizationId,
-      input.event,
-      input.o,
-    )
-  ) {
-    return { ok: true };
   }
   const result = await recordEntries(
     {
