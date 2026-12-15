@@ -5,6 +5,7 @@ import { db } from "@calibra-facil/db";
 import { authorizedSignatory, organization } from "@calibra-facil/db/schema";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
+import { replayableMigration } from "../../../../test/integration/replayed-migration";
 import { seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { orgDb } from "../../../lib/org-db";
@@ -170,7 +171,7 @@ describe("the last day of a signatory's authorization", () => {
       ids.push(row.id);
     }
 
-    const statements = readFileSync(MIGRATION, "utf8")
+    const statements = replayableMigration(readFileSync(MIGRATION, "utf8"))
       .split("--> statement-breakpoint")
       .map((part) => part.trim())
       .filter((part) => part.length > 0);
