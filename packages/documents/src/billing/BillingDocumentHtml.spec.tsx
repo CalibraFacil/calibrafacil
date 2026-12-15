@@ -212,6 +212,111 @@ describe("billing document PDF", () => {
     expect(html).toContain("HMRC period rate");
   });
 
+  it("prints a German invoice with German labels and the reverse-charge wording of German VAT law", () => {
+    const seller = party("Kalibrierlabor GmbH", "DE", [
+      {
+        scheme: "EU_VAT",
+        value: "DE136695976",
+        display: "DE136695976",
+        issuingCountry: "DE",
+      },
+    ]);
+    const html = render(
+      data({
+        seller,
+        buyer: party("Client SARL", "FR", [
+          {
+            scheme: "EU_VAT",
+            value: "FR44732829320",
+            display: "FR 44 732829320",
+            issuingCountry: "FR",
+          },
+        ]),
+        items: [
+          {
+            description: "Kalibrierung Manometer",
+            quantity: 1,
+            unitPriceCents: 123450,
+            totalCents: 123450,
+            taxes: [
+              {
+                taxType: "VAT",
+                category: "reverse_charge",
+                ratePercent: "0",
+                jurisdiction: "FR",
+              },
+            ],
+          },
+        ],
+        subtotalCents: 123450,
+        totalCents: 123450,
+        legalMentions: [
+          {
+            key: "reverse_charge",
+            text: "Steuerschuldnerschaft des Leistungsempfängers / Reverse charge",
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('<html lang="de"');
+    expect(html).toContain("Rechnung");
+    expect(html).toContain("Rechnungsnummer");
+    expect(html).toContain("Leistungsempfänger");
+    expect(html).toContain("Gesamtbetrag brutto");
+    expect(html).toContain("1.234,50");
+    expect(html).toContain("14.12.2026");
+    expect(html).toContain(
+      "Steuerschuldnerschaft des Leistungsempfängers / Reverse charge",
+    );
+    expect(html).not.toContain("Invoice");
+    expect(html).not.toContain("Bill to");
+  });
+
+  it("prints an Austrian invoice in German with Austria's number format", () => {
+    const html = render(
+      data({
+        seller: party("Kalibrierlabor Wien GmbH", "AT"),
+        buyer: party("Kunde GmbH", "AT"),
+        items: [
+          {
+            description: "Kalibrierung Waage",
+            quantity: 1,
+            unitPriceCents: 123450,
+            totalCents: 123450,
+            taxes: [
+              {
+                taxType: "VAT",
+                category: "standard",
+                ratePercent: "20",
+                jurisdiction: "AT",
+              },
+            ],
+          },
+        ],
+        subtotalCents: 123450,
+        taxCents: 24690,
+        totalCents: 148140,
+        taxSummary: [
+          {
+            taxType: "VAT",
+            category: "standard",
+            ratePercent: "20",
+            jurisdiction: "AT",
+            baseCents: 123450,
+            taxCents: 24690,
+          },
+        ],
+        legalMentions: [],
+      }),
+    );
+    expect(html).toContain('<html lang="de"');
+    expect(html).toContain("Rechnung");
+    expect(html).toContain("USt. 20%");
+    expect(html).toContain("Bemessungsgrundlage €\u00a01.234,50");
+    expect(html).toContain("Nettobetrag");
+    expect(html).not.toContain("Invoice");
+  });
+
   it("prints GST and QST with the lab's registration numbers for a Quebec customer, in French", () => {
     const html = render(
       data({

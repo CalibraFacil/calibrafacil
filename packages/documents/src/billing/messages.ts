@@ -1,4 +1,4 @@
-export type BillingDocumentLanguage = "pt-BR" | "en" | "fr" | "es";
+export type BillingDocumentLanguage = "pt-BR" | "en" | "fr" | "es" | "de";
 
 export type BillingDocumentMessages = {
   invoiceTitle: string;
@@ -191,7 +191,47 @@ const es: BillingDocumentMessages = {
     `Registro ${taxType}${jurisdiction ? ` (${jurisdiction})` : ""}`,
 };
 
+const de: BillingDocumentMessages = {
+  invoiceTitle: "Rechnung",
+  statementTitle: "Abrechnungsbeleg",
+  statementNotice:
+    "Dieses Dokument ist keine Rechnung im Sinne des Umsatzsteuerrechts.",
+  draft: "Entwurf",
+  voided: "Storniert",
+  number: "Rechnungsnummer",
+  issueDate: "Rechnungsdatum",
+  dueDate: "Fällig am",
+  seller: "Leistender Unternehmer",
+  buyer: "Leistungsempfänger",
+  description: "Leistung",
+  quantity: "Menge",
+  unitPrice: "Einzelpreis netto",
+  tax: "USt.",
+  amount: "Betrag netto",
+  subtotal: "Nettobetrag",
+  discount: "Nachlass",
+  taxBase: "Bemessungsgrundlage",
+  taxTotal: "Umsatzsteuer gesamt",
+  total: "Gesamtbetrag brutto",
+  taxSummary: "Aufschlüsselung der Umsatzsteuer",
+  taxIn: (currency) => `Umsatzsteuer in ${currency}`,
+  exchangeRate: "Umrechnungskurs",
+  rateSource: "Quelle",
+  noTax: "Ohne USt.",
+  notes: "Bemerkungen",
+  categories: {
+    standard: "Regelsteuersatz",
+    zero_rated: "Nullsatz",
+    exempt: "Steuerfrei",
+    reverse_charge: "Steuerschuldnerschaft des Leistungsempfängers",
+    outside_scope: "Nicht steuerbar",
+  },
+  salesTax: "Umsatzsteuer",
+  registration: (taxType, jurisdiction) =>
+    `${taxType}-Registrierung${jurisdiction ? ` (${jurisdiction})` : ""}`,
+};
+
 export const BILLING_DOCUMENT_MESSAGES: Record<
   BillingDocumentLanguage,
   BillingDocumentMessages
-> = { "pt-BR": pt, en, fr, es };
+> = { "pt-BR": pt, en, fr, es, de };
