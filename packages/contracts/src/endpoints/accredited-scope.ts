@@ -25,6 +25,7 @@ const accreditedScopeLineSchema = z.object({
   validUntil: nullableString,
   assetTypeId: nullableNumber,
   methodRootIds: z.array(z.number()).nullable(),
+  accreditationId: nullableNumber,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -42,8 +43,17 @@ const scopeMethodOptionSchema = z.object({
 });
 export type ScopeMethodOption = z.infer<typeof scopeMethodOptionSchema>;
 
+const scopeAccreditationOptionSchema = z.object({
+  id: z.number(),
+  label: z.string(),
+});
+export type ScopeAccreditationOption = z.infer<
+  typeof scopeAccreditationOptionSchema
+>;
+
 export const accreditedScopeResponseSchema = z.object({
   lines: z.array(accreditedScopeLineSchema),
+  accreditations: z.array(scopeAccreditationOptionSchema).default([]),
   unit: unitContextSchema,
   assetTypes: z.array(scopeAssetTypeOptionSchema),
   methods: z.array(scopeMethodOptionSchema),

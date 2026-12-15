@@ -64,6 +64,7 @@ export * from "./certificate-lifecycle";
 export * from "./sync-status";
 export * from "./organization-lifecycle";
 export * from "./organization-profile";
+export * from "./laboratory-accreditation";
 export * from "./integrations";
 export * from "./portal-fleet";
 export * from "./signing-policy";
@@ -1638,6 +1639,7 @@ export const AccreditedScopeLineSchema = z
       .max(200)
       .nullable()
       .optional(),
+    accreditationId: z.number().int().positive().nullable().optional(),
   })
   .refine((line) => line.rangeMax >= line.rangeMin, {
     message: uiText(

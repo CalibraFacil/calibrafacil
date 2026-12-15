@@ -32,6 +32,7 @@ export const organizationProfileResponseSchema = z.object({
   technicalManagerName: nullableString,
   technicalManagerTitle: nullableString,
   timeZone: z.string().optional(),
+  paperSize: z.enum(["A4", "Letter"]).nullable().optional(),
   currency: z.string().optional(),
   country: nullableString.optional(),
   countryConfirmed: z.boolean().optional(),

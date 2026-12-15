@@ -20,6 +20,7 @@ import { createJobsApi } from "./modules/jobs";
 import { createLabSetupApi } from "./modules/lab-setup";
 import { createMethodsApi } from "./modules/methods";
 import { createOrganizationMediaApi } from "./modules/organization-media";
+import { createAccreditationsApi } from "./modules/accreditations";
 import { createProfileMediaApi } from "./modules/profile-media";
 import { createServiceOrdersApi } from "./modules/service-orders";
 import { createSignaturesApi } from "./modules/signatures";
@@ -52,6 +53,7 @@ export function createCloudApiClient(
     signatures: createSignaturesApi(transport, options),
     profileMedia: createProfileMediaApi(transport, options),
     organizationMedia: createOrganizationMediaApi(transport, options),
+    accreditations: createAccreditationsApi(transport, options),
     standards: createStandardsApi(transport, options),
     sync: createCloudSyncApi(),
     attachments: createCloudAttachmentsApi(),

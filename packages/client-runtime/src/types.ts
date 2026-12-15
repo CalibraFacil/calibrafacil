@@ -19,6 +19,7 @@ import type {
   UpdateNotificationPreferencesSchema,
 } from "@calibra-facil/schemas";
 import type { OrganizationMediaApi } from "./modules/organization-media";
+import type { AccreditationsApi } from "./modules/accreditations";
 import type { ProfileMediaApi } from "./modules/profile-media";
 import type { LabSetupApi } from "./modules/lab-setup";
 import type { EndpointGroups } from "@calibra-facil/contracts";
@@ -295,7 +296,7 @@ export type {
 
 export type { MySignatureResponse, SignatureUploadResponse, SignaturesApi };
 
-export type { OrganizationMediaApi, ProfileMediaApi };
+export type { AccreditationsApi, OrganizationMediaApi, ProfileMediaApi };
 
 export type {
   SigningCertificate,
@@ -317,6 +318,7 @@ type ClientModules = {
   signatures: SignaturesApi;
   profileMedia: ProfileMediaApi;
   organizationMedia: OrganizationMediaApi;
+  accreditations: AccreditationsApi;
   standards: StandardsApi;
 };
 

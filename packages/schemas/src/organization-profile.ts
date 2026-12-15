@@ -116,6 +116,7 @@ export const UpdateOrganizationProfileSchema = z
       .trim()
       .refine(isSupportedTimeZone, uiText("Fuso horário inválido"))
       .optional(),
+    paperSize: z.enum(["A4", "Letter"]).nullish(),
   })
   .refine(
     (value) =>
