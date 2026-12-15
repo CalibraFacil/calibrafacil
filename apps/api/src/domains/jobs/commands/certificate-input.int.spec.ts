@@ -1215,7 +1215,7 @@ describe("the certificate language is frozen at approval", () => {
     await setJobStatus(originalId, "APPROVED");
     const amend = await requestAmendment(originalId, {
       reason: "Cliente pediu o certificado em alemão",
-      certificateLanguage: "de",
+      certificateLanguage: "it",
     });
     expect(amend.status).toBe(400);
   });
@@ -1224,7 +1224,7 @@ describe("the certificate language is frozen at approval", () => {
     await seedFixture();
     await expect(
       db.execute(
-        sql`update "organization" set "certificate_language" = 'de' where "id" = ${ORG}`,
+        sql`update "organization" set "certificate_language" = 'it' where "id" = ${ORG}`,
       ),
     ).rejects.toThrow();
     await expect(
@@ -1280,6 +1280,6 @@ describe("the laboratory's default certificate language (settings)", () => {
 
   it("refuses a language the platform does not issue in", async () => {
     await seedFixture();
-    expect((await put({ language: "de" })).status).toBe(400);
+    expect((await put({ language: "it" })).status).toBe(400);
   });
 });
