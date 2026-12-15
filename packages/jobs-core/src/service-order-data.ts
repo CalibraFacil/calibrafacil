@@ -377,6 +377,17 @@ export async function loadServiceOrderDocumentBase(
   };
 }
 
+async function intakeDocumentVersion(
+  client: Client,
+  documentId: number,
+): Promise<number> {
+  const result = await client.query<{ version: number | null }>(
+    `SELECT version FROM service_order_intake_document WHERE id = $1`,
+    [documentId],
+  );
+  return result.rows[0]?.version ?? 1;
+}
+
 export async function processServiceOrderIntakeDocument(
   env: Env,
   serviceOrderId: number,
@@ -395,6 +406,11 @@ export async function processServiceOrderIntakeDocument(
       return { success: false, error: "Service order not found" };
     }
     const { data, org, language, labCountry } = base;
+    const version = documentId
+      ? await withOrgDbClient(env, organizationId, (client) =>
+          intakeDocumentVersion(client, documentId),
+        )
+      : 1;
     const html = renderServiceOrderIntakeDocumentHtml(data, {
       language,
       labCountry,
@@ -409,7 +425,7 @@ export async function processServiceOrderIntakeDocument(
       year,
       month,
       type: "INTAKE",
-      version: 1,
+      version,
     });
     await bucketBinding(env, bucket).put(key, pdfBuffer, {
       contentType: "application/pdf",
