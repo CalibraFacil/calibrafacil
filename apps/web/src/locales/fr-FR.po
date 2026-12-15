@@ -307,7 +307,7 @@ msgstr "{0, plural, =0 {Aucun service actif} one {{ibsCbsComplete} sur # service
 #. placeholder {0}: accreditation.scopeLineCount
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "{0, plural, =0 {nenhuma linha de escopo} one {# linha de escopo} other {# linhas de escopo}}"
-msgstr ""
+msgstr "{0, plural, =0 {aucune ligne de portée} one {# ligne de portée} other {# lignes de portée}}"
 
 #. placeholder {0}: selection.count
 #: apps/web/src/features/quality/capa-list-page.tsx
@@ -1487,7 +1487,7 @@ msgstr "{massCount, plural, =0 {0 valeur} one {# valeur} other {# valeurs}}"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "{maxMonths, plural, =0 {Sem prazo máximo.} one {Vale no máximo # mês.} other {Vale no máximo # meses.}}"
-msgstr ""
+msgstr "{maxMonths, plural, =0 {Aucune durée maximale.} one {Valable # mois au plus.} other {Valable # mois au plus.}}"
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "{memberCount, plural, =0 {0 usuários ativos} one {# usuário ativo} other {# usuários ativos}}"
@@ -2687,7 +2687,7 @@ msgstr "Le portefeuille de ce site est vide. Importez l’e-CNPJ A1 du laboratoi
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A Cgcre usa o selo desenhado pelo app; a imagem não é usada."
-msgstr ""
+msgstr "La Cgcre utilise le symbole dessiné par l’application ; l’image n’est pas utilisée."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar."
@@ -2841,7 +2841,7 @@ msgstr "À déterminer"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A ema pede esta data ao lado de cada número."
-msgstr ""
+msgstr "L’ema demande cette date à côté de chaque numéro."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/peek-model.ts
@@ -2891,7 +2891,7 @@ msgstr "L’étiquette est en cours de génération."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A etiqueta traz o organismo e o número quando o certificado sai com a acreditação."
-msgstr ""
+msgstr "L’étiquette indique l’organisme et le numéro lorsque le certificat est émis sous accréditation."
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "A execução é o início do fluxo desta calibração."
@@ -2955,7 +2955,7 @@ msgstr "L’image de votre signature sur les certificats"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A imagem que o organismo forneceu. Sem ela, o certificado traz o nome do organismo e o número em texto."
-msgstr ""
+msgstr "L’image fournie par l’organisme. Sans elle, le certificat indique le nom de l’organisme et le numéro en texte."
 
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
@@ -3123,7 +3123,7 @@ msgstr "L’OT passe à la récupération lorsque la revue finale est terminée.
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A página do organismo com o escopo do laboratório, se houver."
-msgstr ""
+msgstr "La page de l’organisme présentant la portée du laboratoire, s’il y en a une."
 
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
@@ -3176,11 +3176,11 @@ msgstr "La Portaria Inmetro 457/2021 exige l’acte d’approbation du modèle s
 #. placeholder {0}: accreditationLabel(null) ?? ''
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "A principal ({0})"
-msgstr ""
+msgstr "La principale ({0})"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "A próxima verificação cai na primeira janela que começa depois da última."
-msgstr ""
+msgstr "La prochaine vérification tombe dans la première période qui commence après la dernière."
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
@@ -3280,11 +3280,11 @@ msgstr "Le site ne fait plus partie du groupe et disparaît de la vue consolidé
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "A unidade fica fora do território do IVA espanhol (IGIC/IPSI); o imposto local não é calculado aqui."
-msgstr ""
+msgstr "Le site se trouve hors du territoire de la TVA espagnole (IGIC/IPSI) ; la taxe locale n’est pas calculée ici."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "A unidade fica fora do território do IVA francês; nenhum IVA foi aplicado."
-msgstr ""
+msgstr "Le site se trouve hors du territoire de la TVA française ; aucune TVA n’a été appliquée."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada"
@@ -3519,7 +3519,7 @@ msgstr "Ouvrir l’intégration financière"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Abrir arquivo"
-msgstr ""
+msgstr "Ouvrir le fichier"
 
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
@@ -3830,7 +3830,7 @@ msgstr "au-dessus"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Acima de 10.000 EUR, o número de IVA do cliente precisa constar no documento."
-msgstr ""
+msgstr "Au-delà de 10 000 EUR, le numéro de TVA du client doit figurer sur le document."
 
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
@@ -3984,7 +3984,7 @@ msgstr "Accréditation {accreditation}"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação adicionada"
-msgstr ""
+msgstr "Accréditation ajoutée"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
@@ -4013,23 +4013,23 @@ msgstr "Accréditation du fournisseur (facultatif)"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação principal alterada"
-msgstr ""
+msgstr "Accréditation principale modifiée"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação removida"
-msgstr ""
+msgstr "Accréditation supprimée"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditação salva"
-msgstr ""
+msgstr "Accréditation enregistrée"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Acreditações"
-msgstr ""
+msgstr "Accréditations"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Acreditações e símbolos"
-msgstr ""
+msgstr "Accréditations et symboles"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)"
@@ -4055,7 +4055,7 @@ msgstr "Ajouter"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Adicionar acreditação"
-msgstr ""
+msgstr "Ajouter une accréditation"
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Adicionar ao plano"
@@ -4063,7 +4063,7 @@ msgstr "Ajouter au plan"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Adicionar autorização"
-msgstr ""
+msgstr "Ajouter une autorisation"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Adicionar campo"
@@ -4153,7 +4153,7 @@ msgstr "Ajouter un point à {channelLabel}"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Adicionar registro"
-msgstr ""
+msgstr "Ajouter une immatriculation"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Adicionar seção"
@@ -4230,7 +4230,7 @@ msgstr "Adoptez une méthode du catalogue et réglez les éléments marqués [VE
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Agência registrada no estado para recolocar dispositivos em serviço. O registro vence a cada ano."
-msgstr ""
+msgstr "Agence enregistrée auprès de l’État pour remettre des appareils en service. L’enregistrement expire chaque année."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Agenda de hoje"
@@ -4462,7 +4462,7 @@ msgstr "Il n’y a pas encore d’activité de gouvernance récente dans votre p
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Ainda não há regras de imposto para o país do laboratório; nenhum imposto foi aplicado."
-msgstr ""
+msgstr "Il n’existe pas encore de règles fiscales pour le pays du laboratoire ; aucune taxe n’a été appliquée."
 
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "ainda não recebido"
@@ -4560,15 +4560,15 @@ msgstr "Certains registres n’ont pas répondu"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "alíquota"
-msgstr ""
+msgstr "taux"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Alíquota (%)"
-msgstr ""
+msgstr "Taux (%)"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Alíquota {rate}%"
-msgstr ""
+msgstr "Taux {rate} %"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Alíquota do ISS (%)"
@@ -4576,15 +4576,15 @@ msgstr "Taux de l’ISS (%)"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Alíquota zero"
-msgstr ""
+msgstr "Taux zéro"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Alíquota zero de exportação"
-msgstr ""
+msgstr "Taux zéro à l’exportation"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Alíquota zero para cliente fora do Canadá: confirme que o instrumento entrou só para o serviço e sai em seguida."
-msgstr ""
+msgstr "Taux zéro pour un client hors du Canada : confirmez que l’instrument n’est entré que pour le service et qu’il repart aussitôt après."
 
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "Alteração colocada de volta na fila de envio."
@@ -4842,11 +4842,11 @@ msgstr "Année civile (jusqu’à la fin de l’année suivante)"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Anos contados após o ano da verificação"
-msgstr ""
+msgstr "Années comptées après l’année de la vérification"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Anote o número e o link do certificado. Nenhum registro de aprovação fora do Brasil é lido automaticamente."
-msgstr ""
+msgstr "Notez le numéro et le lien du certificat. Aucun registre d’examens de type hors du Brésil n’est lu automatiquement."
 
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
@@ -5138,11 +5138,11 @@ msgstr "approbation de modèle"
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Aprovação de modelo"
-msgstr ""
+msgstr "Examen de type"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Aprovação de modelo registrada"
-msgstr ""
+msgstr "Examen de type enregistré"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aprovação do cliente registrada"
@@ -5169,7 +5169,7 @@ msgstr "Approbation enregistrée. Le certificat est en cours de génération et 
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Aprovação removida"
-msgstr ""
+msgstr "Examen de type supprimé"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Aprovação revertida pelo sistema"
@@ -5458,7 +5458,7 @@ msgstr "Fichier"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Arquivo (PDF, PNG ou JPG)"
-msgstr ""
+msgstr "Fichier (PDF, PNG ou JPG)"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Arquivo da assinatura"
@@ -5534,11 +5534,11 @@ msgstr "Les affectations par site ne restreignent ni le propriétaire ni les adm
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "as autorizações"
-msgstr ""
+msgstr "les autorisations"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "As autorizações do laboratório na metrologia legal, as regras de periodicidade do país e onde consultar aprovações de modelo."
-msgstr ""
+msgstr "Les autorisations du laboratoire en métrologie légale, les règles de périodicité du pays et où consulter les examens de type."
 
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 msgid "As calibrações deste instrumento aparecem aqui, com o veredito e o certificado."
@@ -5814,7 +5814,7 @@ msgstr "jusqu’au {defaultValidUntil}"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Até {dueText}"
-msgstr ""
+msgstr "Au plus tard le {dueText}"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "até {high}"
@@ -5830,7 +5830,7 @@ msgstr "jusqu’au {untilText}"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Até 30 kg, em venda direta ao público: 2 anos"
-msgstr ""
+msgstr "Jusqu’à 30 kg, en vente directe au public : 2 ans"
 
 #: apps/web/src/features/jobs/components/review-render-helpers.tsx
 #: apps/web/src/features/reports/model.ts
@@ -6224,24 +6224,24 @@ msgstr "Authentification du jeton"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "autoliquidação"
-msgstr ""
+msgstr "autoliquidation"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Autoliquidação pelo cliente"
-msgstr ""
+msgstr "Autoliquidation"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Autoliquidação pelo cliente (outro país da UE)"
-msgstr ""
+msgstr "Autoliquidation (autre pays de l’UE)"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
-msgid "Automático pelo país e pelo número de IVA"
-msgstr ""
+msgid "Automático"
+msgstr "Automatique"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
-msgstr ""
+msgstr "autorisation"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -6250,24 +6250,24 @@ msgstr "Autorisation de réparation"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Autorização removida"
-msgstr ""
+msgstr "Autorisation supprimée"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Autorização salva"
-msgstr ""
+msgstr "Autorisation enregistrée"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorizações"
-msgstr ""
+msgstr "Autorisations"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Autorizações de metrologia legal"
-msgstr ""
+msgstr "Autorisations de métrologie légale"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Autorizações, periodicidade legal e aprovação de modelo"
-msgstr ""
+msgstr "Autorisations, périodicité légale et examen de type"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Autorizada"
@@ -6512,51 +6512,51 @@ msgstr "paiements enregistrés"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças a partir de 3000 kg: 3 anos, até 31 de dezembro"
-msgstr ""
+msgstr "Balances de 3000 kg et plus : 3 ans, jusqu’au 31 décembre"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças com modelo aprovado e até 10 anos: todo ano, de 1º de janeiro a 31 de maio"
-msgstr ""
+msgstr "Balances d’un modèle approuvé, de 10 ans au plus : chaque année, du 1er janvier au 31 mai"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças não autoindicadoras, finas ou abaixo de 350 kg: 4 anos, até 31 de dezembro"
-msgstr ""
+msgstr "Balances à équilibre non automatique, de précision ou de moins de 350 kg : 4 ans, jusqu’au 31 décembre"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 1 ano"
-msgstr ""
+msgstr "Balances : 1 an"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 1 ano, até o fim do ano seguinte"
-msgstr ""
+msgstr "Balances : 1 an, jusqu’à la fin de l’année suivante"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 1 ano, pedir com 30 dias de antecedência"
-msgstr ""
+msgstr "Balances : 1 an, à demander 30 jours à l’avance"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 2 anos depois do ano da verificação"
-msgstr ""
+msgstr "Balances : 2 ans après l’année de la vérification"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 2 anos, até 31 de dezembro"
-msgstr ""
+msgstr "Balances : 2 ans, jusqu’au 31 décembre"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 2 anos, pedir com 1 mês de antecedência"
-msgstr ""
+msgstr "Balances : 2 ans, à demander 1 mois à l’avance"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 25 meses (a forma de contar ainda não está clara)"
-msgstr ""
+msgstr "Balances : 25 mois (le mode de décompte n’est pas encore clair)"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 3 anos, pedir com 5 dias de antecedência"
-msgstr ""
+msgstr "Balances : 3 ans, à demander 5 jours à l’avance"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças: 4 anos"
-msgstr ""
+msgstr "Balances : 4 ans"
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -6962,7 +6962,7 @@ msgstr "Cache hors ligne"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Cada acreditação do laboratório, com o organismo, o número e a vigência. Um organismo que dá um número por grandeza tem uma linha por número. Fora da vigência, os certificados saem sem a acreditação."
-msgstr ""
+msgstr "Chaque accréditation du laboratoire, avec l’organisme, le numéro et la période de validité. Un organisme qui attribue un numéro par grandeur a une ligne par numéro. Hors de la période de validité, les certificats sont émis sans l’accréditation."
 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Cada calibração passa por preparação, execução, revisão técnica e emissão do certificado assinado."
@@ -6986,7 +6986,7 @@ msgstr "Chaque émission crée une nouvelle version ; la plus récente appara�
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Cada estado define: sem data legal nacional"
-msgstr ""
+msgstr "Chaque État décide : pas d’échéance légale nationale"
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos."
@@ -7050,7 +7050,7 @@ msgstr "Enregistrer le premier client"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
-msgstr ""
+msgstr "Enregistrez l’autorisation dont dispose le laboratoire dans son pays ({countryName}) pour vérifier, réparer ou sceller des instruments réglementés."
 
 #: apps/web/src/features/materials/list-page.tsx
 msgid "Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
@@ -7330,7 +7330,7 @@ msgstr "Étalonnage et situation"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Calibração é tributável aqui?"
-msgstr ""
+msgstr "L’étalonnage est-il taxable ici ?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Calibração em andamento"
@@ -7355,7 +7355,7 @@ msgstr "Étalonnage introuvable."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Calibração não tributável"
-msgstr ""
+msgstr "Étalonnage non taxable"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração rejeitada"
@@ -7371,11 +7371,11 @@ msgstr "Étalonnage soumis pour revue"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Calibração tributável"
-msgstr ""
+msgstr "Étalonnage taxable"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Calibração tributável em {taxName}"
-msgstr ""
+msgstr "Étalonnage taxable : {taxName}"
 
 #: apps/web/src/features/assets/detail-model.ts
 msgid "Calibração válida"
@@ -7534,7 +7534,7 @@ msgstr "Étalonné par"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Câmbio para {taxCurrency}"
-msgstr ""
+msgstr "Taux de change en {taxCurrency}"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Caminho de clientes"
@@ -8062,7 +8062,7 @@ msgstr "Chargement…"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "carta"
-msgstr ""
+msgstr "lettre"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Carta"
@@ -8071,7 +8071,7 @@ msgstr "Carte"
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgctxt "paper size"
 msgid "Carta (Letter)"
-msgstr ""
+msgstr "Lettre US (Letter)"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Carta de controle"
@@ -8195,7 +8195,7 @@ msgstr "Catégorie"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Categoria da operação"
-msgstr ""
+msgstr "Catégorie de l’opération"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Categoria de despesa"
@@ -8343,11 +8343,11 @@ msgstr "Certificat de la NFS-e"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificado de isenção removido"
-msgstr ""
+msgstr "Certificat d’exonération supprimé"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificado de isenção salvo"
-msgstr ""
+msgstr "Certificat d’exonération enregistré"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Certificado definido como padrão"
@@ -8549,7 +8549,7 @@ msgstr "Certificats de signature et politique de signature"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificados de isenção"
-msgstr ""
+msgstr "Certificats d’exonération"
 
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Certificados do cliente"
@@ -8783,7 +8783,7 @@ msgstr "Client"
 #. placeholder {0}: identifierLabel(identifier.scheme)
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Cliente · {0}"
-msgstr ""
+msgstr "Client · {0}"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Cliente \"{customerName}\" criado e selecionado"
@@ -8880,7 +8880,7 @@ msgstr "Le client est obligatoire"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Cliente empresa fora da UE ou do Reino Unido"
-msgstr ""
+msgstr "Client entreprise hors de l’UE ou du Royaume-Uni"
 
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Cliente leva ao laboratório"
@@ -9266,7 +9266,7 @@ msgstr "Avec {first}"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "com {taxAmount} de impostos"
-msgstr ""
+msgstr "dont {taxAmount} de taxes"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Com a acreditação"
@@ -9369,7 +9369,7 @@ msgstr "Comment le site s’identifie auprès de la municipalité sur chaque not
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "Como agência registrada, o laboratório envia o relatório ao órgão de pesos e medidas em até 24 horas depois de recolocar o instrumento em serviço, com a etiqueta de rejeição removida, e entrega uma cópia ao dono."
-msgstr ""
+msgstr "En tant qu’agence de service enregistrée, le laboratoire envoie le rapport au service des poids et mesures dans les 24 heures suivant la remise en service de l’instrument, avec l’étiquette de rejet qu’il a retirée, et en remet une copie au propriétaire."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como aparece no certificado de acreditação"
@@ -9385,7 +9385,7 @@ msgstr "Mode d’approbation"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como consta no certificado de acreditação emitido pelo organismo."
-msgstr ""
+msgstr "Tel qu’il figure sur l’attestation d’accréditation délivrée par l’organisme."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -10037,7 +10037,7 @@ msgstr "Vérifiez sur la plaque"
 
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Confira os impostos antes de emitir"
-msgstr ""
+msgstr "Vérifiez les taxes avant l’émission"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Confirmação"
@@ -10118,11 +10118,11 @@ msgstr "Confirmez la récupération et générez le bon de livraison."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Confirme com a autoridade"
-msgstr ""
+msgstr "À confirmer auprès de l’autorité"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Confirme com a autoridade de metrologia legal: a fonte desta regra não é definitiva."
-msgstr ""
+msgstr "À confirmer auprès de l’autorité de métrologie légale : la source de cette règle n’est pas définitive."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Confirme como o IBS e a CBS entram na nota"
@@ -10216,7 +10216,7 @@ msgstr "Constante : 0"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "consulta"
-msgstr ""
+msgstr "consultation"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Consulta"
@@ -10280,7 +10280,7 @@ msgstr "Consulter maintenant"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Consultar em"
-msgstr ""
+msgstr "Consulter sur"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Consultas sob demanda quando não há webhooks ativos."
@@ -10297,7 +10297,7 @@ msgstr "Compte"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Conta a partir de 1º de janeiro do ano seguinte ao da verificação e vence em 31 de dezembro."
-msgstr ""
+msgstr "Court à partir du 1er janvier de l’année qui suit celle de la vérification et prend fin le 31 décembre."
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Conta ainda sem laboratório"
@@ -10906,7 +10906,7 @@ msgstr "Corrigez l’identifiant avant de continuer."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Corrija os campos marcados."
-msgstr ""
+msgstr "Corrigez les champs signalés."
 
 #: apps/web/src/features/customers/forms.ts
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -11393,7 +11393,7 @@ msgstr "données fiscales"
 
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Dados fiscais na emissão"
-msgstr ""
+msgstr "Données fiscales à l’émission"
 
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "dados inválidos"
@@ -11483,7 +11483,7 @@ msgstr "Date"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Data da acreditação"
-msgstr ""
+msgstr "Date d’accréditation"
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Data da calibração"
@@ -11647,7 +11647,7 @@ msgstr "Donnez un titre d’au moins 3 caractères."
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Decide o imposto padrão dos documentos de cobrança deste cliente."
-msgstr ""
+msgstr "Détermine la taxe par défaut des documents de facturation de ce client."
 
 #: apps/web/src/features/requests/peek-model.ts
 #: apps/web/src/features/review/components/calibration-decision.tsx
@@ -11780,7 +11780,7 @@ msgstr "Défini dans la fiche de l’instrument ; cette position ne change pas
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” segue a periodicidade de verificação do país."
-msgstr ""
+msgstr "Défini par la classification légale de l’instrument, et non par le laboratoire. « Métrologie légale » suit la périodicité de vérification du pays."
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "definido pelo método"
@@ -11869,7 +11869,7 @@ msgstr "Les écarts (incertitude, résolution, correction, tolérance) sont conv
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Demais balanças: a cada semestre, de janeiro a março e de julho a setembro"
-msgstr ""
+msgstr "Autres balances : chaque semestre, de janvier à mars et de juillet à septembre"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "dentro da faixa"
@@ -12095,7 +12095,7 @@ msgstr "Remise inconditionnelle"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Desconto por pagamento antecipado"
-msgstr ""
+msgstr "Escompte pour paiement anticipé"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente."
@@ -12243,7 +12243,7 @@ msgstr "Désactivée sur cette installation. Le catalogue utilise le chargement 
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Desligada, os certificados não trazem este número. Os dados ficam guardados."
-msgstr ""
+msgstr "Désactivée, les certificats ne portent pas ce numéro. Les données sont conservées."
 
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/target-list.tsx
@@ -12598,7 +12598,7 @@ msgstr "Différent"
 #. placeholder {0}: formatHint.example
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Diferente do formato usual deste organismo (ex.: {0}). Confira: o número sai como você digitar."
-msgstr ""
+msgstr "Différent du format habituel de cet organisme (ex. : {0}). Vérifiez : le numéro est imprimé tel que vous le saisissez."
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Digitalize ou fotografe com boa iluminação."
@@ -12786,7 +12786,7 @@ msgstr "Distribution {distribution}"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Distribuição de petróleo: 2 anos"
-msgstr ""
+msgstr "Distribution de produits pétroliers : 2 ans"
 
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Distrito"
@@ -13088,7 +13088,7 @@ msgstr "Dérive distante"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Duas janelas: janeiro a março e julho a setembro"
-msgstr ""
+msgstr "Deux périodes : de janvier à mars et de juillet à septembre"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "e {restNumbers}"
@@ -13169,7 +13169,7 @@ msgstr "Modifier avant de réessayer"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Editar autorização"
-msgstr ""
+msgstr "Modifier l’autorisation"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Editar cliente"
@@ -13262,7 +13262,7 @@ msgstr "Efficace"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Ela deixa de aparecer nos lembretes do laboratório. O histórico guarda o registro."
-msgstr ""
+msgstr "Elle n’apparaît plus dans les rappels du laboratoire. L’historique en conserve la trace."
 
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
@@ -13572,7 +13572,7 @@ msgstr "En vérification"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Em vigência"
-msgstr ""
+msgstr "En vigueur"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Em vigor"
@@ -13799,11 +13799,11 @@ msgstr "Entreprise"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Empresa (padrão)"
-msgstr ""
+msgstr "Entreprise (par défaut)"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Empresa autorizada pelo BEV a verificar balanças e pesos."
-msgstr ""
+msgstr "Entreprise habilitée par le BEV à vérifier les balances et les poids."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
@@ -13954,7 +13954,7 @@ msgstr "adresse en échec de livraison"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Endereço do escopo publicado"
-msgstr ""
+msgstr "Adresse de la portée publiée"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Endereço do laboratório"
@@ -14524,7 +14524,7 @@ msgstr "Importez le logo de l’organisation pour personnaliser le portail."
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "Envie o relatório de recolocação em serviço até {due}"
-msgstr ""
+msgstr "Envoyez le rapport de remise en service au plus tard le {due}"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Envie os e-mails de OS, orçamentos e portal a partir do domínio do laboratório. Você publica alguns registros de DNS e pronto, sem criar conta em outro serviço. Sem configuração, tudo sai do remetente padrão da plataforma."
@@ -14864,7 +14864,7 @@ msgstr "Escaladez en CAPA si la cause exige une action corrective."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Escolha a região"
-msgstr ""
+msgstr "Choisissez la région"
 
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Escolha a regra de retenção do ISS"
@@ -14880,7 +14880,7 @@ msgstr "Choix pas encore appliqué"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Escolha as janelas"
-msgstr ""
+msgstr "Choisissez les périodes"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
@@ -14897,15 +14897,15 @@ msgstr "Choisissez la portée de l’exception"
 
 #: apps/web/src/features/settings/taxes/taxes-model.ts
 msgid "Escolha o estado ou a província."
-msgstr ""
+msgstr "Choisissez l’État ou la province."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Escolha o imposto"
-msgstr ""
+msgstr "Choisissez la taxe"
 
 #: apps/web/src/features/settings/taxes/taxes-model.ts
 msgid "Escolha o imposto."
-msgstr ""
+msgstr "Choisissez la taxe."
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
@@ -14934,7 +14934,7 @@ msgstr "Choisissez le pays du client ; les identifiants et l’adresse suivent
 
 #: apps/web/src/features/settings/taxes/taxes-model.ts
 msgid "Escolha o país."
-msgstr ""
+msgstr "Choisissez le pays."
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Escolha o período, desmarque os certificados que não devem receber aviso e aprove o envio. Quem aprova fica registrado na não conformidade."
@@ -15319,9 +15319,8 @@ msgstr "Cette visite n’a aucun étalonnage lié."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "estado"
-msgstr ""
+msgstr "État"
 
-#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Estado"
 msgstr "État"
@@ -15346,9 +15345,10 @@ msgstr "État dans le cloud"
 msgid "Estado operacional do padrão no laboratório."
 msgstr "État opérationnel de l’étalon au laboratoire."
 
+#: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Estado ou província"
-msgstr ""
+msgstr "État ou province"
 
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
 msgid "Estas alterações dependem de outra que foi recusada ou está em conflito, então não são enviadas por enquanto. Resolva a outra alteração e elas seguem sozinhas."
@@ -15493,7 +15493,7 @@ msgstr "Ce numéro n’a pas de chiffre de contrôle ; seul le format est vér
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
-msgstr ""
+msgstr "Cet organisme n’autorise pas le symbole d’accréditation sur les étiquettes d’étalonnage."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
@@ -15669,7 +15669,7 @@ msgstr "Étiquette générée avec succès !"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Etiquetas de verificação"
-msgstr ""
+msgstr "Vignettes de vérification"
 
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Evento"
@@ -15764,7 +15764,7 @@ msgstr "Ex. : (11) 99999-9999…"
 #. placeholder {0}: info.numberExample
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Ex.: {0}"
-msgstr ""
+msgstr "Ex. : {0}"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Ex.: {assetTypeName}…"
@@ -16053,7 +16053,7 @@ msgstr "Ex. : SENAI, fabricant, formation interne"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Ex.: taxa publicada pelo fisco no período"
-msgstr ""
+msgstr "Ex. : taux publié par l’administration fiscale pour la période"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Ex.: telefone, e-mail, reunião"
@@ -16069,7 +16069,7 @@ msgstr "Ex. : XPE205…"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços."
-msgstr ""
+msgstr "Exactement tel que l’organisme l’a attribué, avec les points, les lettres et les tirets."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "exceção"
@@ -16339,7 +16339,7 @@ msgstr "Expliquez pourquoi l’enregistrement est fermé, en au moins 15 caract�
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Exportação"
-msgstr ""
+msgstr "Exportation"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Exportação de vendas e itens comerciais."
@@ -16347,7 +16347,7 @@ msgstr "Exportation des ventes et des articles commerciaux."
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Exportação, alíquota zero"
-msgstr ""
+msgstr "Exportation, taux zéro"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Exportações ERP pendentes"
@@ -16406,7 +16406,7 @@ msgstr "Le fabricant et le modèle viennent du catalogue ; le texte ci-dessous
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Fabricante, instalador ou reparador aprovado para verificar instrumentos."
-msgstr ""
+msgstr "Fabricant, installateur ou réparateur agréé pour vérifier des instruments."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "fabricantes"
@@ -16667,7 +16667,7 @@ msgstr "Échec de l’envoi de l’étiquette à Browser Print"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Falha ao enviar a imagem do símbolo"
-msgstr ""
+msgstr "Impossible d’importer l’image du symbole"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao enviar avatar"
@@ -16704,7 +16704,7 @@ msgstr "Échec de l’exportation vers l’ERP"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "Falha ao gerar o PDF"
-msgstr ""
+msgstr "Impossible de générer le PDF"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Falha ao gerar token DNS"
@@ -16758,11 +16758,11 @@ msgstr "Impossible de retirer"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Falha ao remover a acreditação"
-msgstr ""
+msgstr "Impossible de supprimer l’accréditation"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Falha ao remover a imagem do símbolo"
-msgstr ""
+msgstr "Impossible de supprimer l’image du symbole"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Falha ao remover avatar"
@@ -16802,7 +16802,7 @@ msgstr "Impossible de renouveler le jeton de Conta Azul"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Falha ao reordenar as acreditações"
-msgstr ""
+msgstr "Impossible de réordonner les accréditations"
 
 #: apps/web/src/features/settings/integrations/mutations.ts
 msgid "Falha ao reprocessar sync"
@@ -16831,7 +16831,7 @@ msgstr "Impossible d’enregistrer"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Falha ao salvar a acreditação"
-msgstr ""
+msgstr "Impossible d’enregistrer l’accréditation"
 
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao salvar configuração da Conta Azul"
@@ -16971,7 +16971,7 @@ msgstr "Il reste à choisir comment l’IBS et la CBS sont payés, dans le régi
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Falta o identificador fiscal do cliente que este país exige no documento."
-msgstr ""
+msgstr "Il manque l’identifiant fiscal du client que ce pays exige sur le document."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Falta o motivo da etapa"
@@ -17132,7 +17132,7 @@ msgstr "Fermer la CAPA ?"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Feita até um ano depois do vencimento, a nova verificação conta a partir do vencimento anterior."
-msgstr ""
+msgstr "Effectuée jusqu’à un an après l’échéance, la nouvelle vérification court à partir de l’échéance précédente."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Feita por um gerente técnico, independente de quem implementou."
@@ -17291,7 +17291,7 @@ msgstr "Fin de la fenêtre de base"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Fim da validade"
-msgstr ""
+msgstr "Fin de validité"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
@@ -17402,7 +17402,7 @@ msgstr "Source des données : cloud"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Fonte do câmbio"
-msgstr ""
+msgstr "Source du taux de change"
 
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -17411,7 +17411,7 @@ msgstr "Alimentation, câble, mallette, adaptateurs"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Fonte:"
-msgstr ""
+msgstr "Source :"
 
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
@@ -17428,7 +17428,7 @@ msgstr "Hors tolérance de moins de U (ILAC-G8)."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fora da vigência"
-msgstr ""
+msgstr "Hors période de validité"
 
 #: apps/web/src/features/quality/overview-model.ts
 msgid "fora de controle"
@@ -17471,7 +17471,7 @@ msgstr "Hors service. La classification peut redevenir active."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Fora do campo do imposto"
-msgstr ""
+msgstr "Hors du champ de la taxe"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "Fora do catálogo"
@@ -17887,7 +17887,7 @@ msgstr "Grandeur électrique"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Grandeza ou escopo"
-msgstr ""
+msgstr "Grandeur ou portée"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Grandezas elétricas como tensão, corrente e resistência."
@@ -17895,11 +17895,11 @@ msgstr "Grandeurs électriques comme la tension, le courant et la résistance."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Grãos, armazém licenciado: 1 ano"
-msgstr ""
+msgstr "Céréales, silo titulaire d’une licence : 1 an"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Grãos, outros estabelecimentos: 2 anos"
-msgstr ""
+msgstr "Céréales, autres établissements : 2 ans"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Graus"
@@ -18123,7 +18123,7 @@ msgstr "Aujourd’hui"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Hologramas"
-msgstr ""
+msgstr "Hologrammes"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "homologação"
@@ -18148,7 +18148,7 @@ msgstr "Nom d’hôte"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "https://…"
-msgstr ""
+msgstr "https://…"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "https://erp.exemplo.com/api/calibrafacil"
@@ -18164,7 +18164,7 @@ msgstr "https://lab.com.br"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "https://www.organismo.org/escopo"
-msgstr ""
+msgstr "https://www.organisme.org/portee"
 
 #: apps/web/src/features/spc/types.ts
 msgid "I-MR (individuais)"
@@ -18383,11 +18383,11 @@ msgstr "Image de la signature"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Imagem enviada"
-msgstr ""
+msgstr "Image importée"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Imagem removida"
-msgstr ""
+msgstr "Image supprimée"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Impacto"
@@ -18436,51 +18436,51 @@ msgstr "Mise en œuvre : vérifier l’efficacité de l’action et consigner l
 
 #: apps/web/src/features/settings/registry.ts
 msgid "imposto"
-msgstr ""
+msgstr "taxe"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Imposto"
-msgstr ""
+msgstr "Taxe"
 
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Imposto do item"
-msgstr ""
+msgstr "Taxe de la ligne"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Imposto do item atualizado"
-msgstr ""
+msgstr "Taxe de la ligne mise à jour"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Imposto do país"
-msgstr ""
+msgstr "Taxe nationale"
 
 #. placeholder {0}: document.taxCurrency
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Imposto em {0}"
-msgstr ""
+msgstr "Taxes en {0}"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Imposto sobre vendas"
-msgstr ""
+msgstr "Taxe sur les ventes"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Imposto sobre vendas (EUA)"
-msgstr ""
+msgstr "Taxe sur les ventes (États-Unis)"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Impostos"
-msgstr ""
+msgstr "Taxes"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Impostos nos documentos de cobrança"
-msgstr ""
+msgstr "Taxes sur les documents de facturation"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Impostos padrão reaplicados"
-msgstr ""
+msgstr "Taxes par défaut réappliquées"
 
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 msgid "Impostos, identificadores e documentos desta unidade passam a seguir o país dela, não o do laboratório."
@@ -18634,7 +18634,7 @@ msgstr "Inclure dans le certificat (décochez les colonnes de calcul interne)"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Incompleta"
-msgstr ""
+msgstr "Incomplète"
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Incompletas"
@@ -18779,11 +18779,11 @@ msgstr "Informatif"
 
 #: apps/web/src/features/settings/taxes/taxes-model.ts
 msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100."
-msgstr ""
+msgstr "Saisissez le taux avec 4 décimales au plus, entre 0 et 100."
 
 #: apps/web/src/features/settings/taxes/taxes-model.ts
 msgid "Informe a alíquota do estado: não há tabela de impostos sobre vendas."
-msgstr ""
+msgstr "Saisissez le taux de l’État : il n’existe pas de barème de taxe sur les ventes."
 
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Informe a alíquota em percentual, ou deixe em branco"
@@ -18844,7 +18844,7 @@ msgstr "Indiquez la nouvelle date de la visite"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Informe a periodicidade em cada instrumento, com a referência do regulamento."
-msgstr ""
+msgstr "Indiquez la périodicité sur chaque instrument, avec la référence du règlement."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Informe a senha do certificado"
@@ -18852,7 +18852,7 @@ msgstr "Indiquez le mot de passe du certificat"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Informe a taxa de câmbio: o total do imposto precisa constar em {currency} para emitir."
-msgstr ""
+msgstr "Saisissez le taux de change : le total des taxes doit figurer en {currency} pour pouvoir émettre."
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe a transportadora"
@@ -18860,7 +18860,7 @@ msgstr "Indiquez le transporteur"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Informe a última verificação para calcular a próxima."
-msgstr ""
+msgstr "Indiquez la dernière vérification pour calculer la prochaine."
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Informe ao menos um limite. Para voltar ao padrão da unidade, remova a exceção."
@@ -18929,7 +18929,7 @@ msgstr "Indiquez le nom du groupe."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Informe o nome do organismo"
-msgstr ""
+msgstr "Indiquez le nom de l’organisme"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Informe o nome e o endereço (IP) da impressora."
@@ -18942,11 +18942,11 @@ msgstr "Indiquez le nom ou la raison sociale du client."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Informe o número da acreditação"
-msgstr ""
+msgstr "Indiquez le numéro d’accréditation"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Informe o número do certificado."
-msgstr ""
+msgstr "Indiquez le numéro du certificat."
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Informe o organismo e o número de acreditação para concluir a ativação."
@@ -19089,7 +19089,7 @@ msgstr "Début de l’exécution"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Início da validade"
-msgstr ""
+msgstr "Début de validité"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
@@ -19131,7 +19131,7 @@ msgstr "Insérer la valeur certifiée"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Inspetor reconhecido para a reinspeção depois de reparo ou de selo rompido."
-msgstr ""
+msgstr "Contrôleur reconnu pour la revérification après une réparation ou un scellement rompu."
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/record-model.ts
@@ -19381,7 +19381,7 @@ msgstr "Interne"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "intervalo"
-msgstr ""
+msgstr "intervalle"
 
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Investigação"
@@ -19439,12 +19439,12 @@ msgstr "Aller au tableau de bord"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "isenção"
-msgstr ""
+msgstr "exonération"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Isento"
-msgstr ""
+msgstr "Exonéré"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "ISS"
@@ -19525,11 +19525,11 @@ msgstr "Éléments/mesures évalués"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "IVA (VAT)"
-msgstr ""
+msgstr "TVA"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "IVA 0% de exportação: confirme as condições com o contador."
-msgstr ""
+msgstr "IVA à 0 % à l’exportation : confirmez les conditions avec votre expert-comptable."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Já guardei"
@@ -19545,11 +19545,11 @@ msgstr "fenêtre"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Janela aberta"
-msgstr ""
+msgstr "Période ouverte"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Janela anual de verificação"
-msgstr ""
+msgstr "Période annuelle de vérification"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Janela base"
@@ -19565,11 +19565,11 @@ msgstr "Fenêtre de référence : {detail}"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Janela de {opens} a {closes}"
-msgstr ""
+msgstr "Période du {opens} au {closes}"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Janelas de verificação"
-msgstr ""
+msgstr "Périodes de vérification"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Janelas preferidas:"
@@ -19655,12 +19655,12 @@ msgstr "Laboratoire"
 #. placeholder {0}: identifierLabel(identifier.scheme)
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Laboratório · {0}"
-msgstr ""
+msgstr "Laboratoire · {0}"
 
 #. placeholder {0}: registration.taxType
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Laboratório · registro {0}"
-msgstr ""
+msgstr "Laboratoire · immatriculation {0}"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Laboratório e unidade: {orgName}, {currentUnitLabel}"
@@ -19696,7 +19696,7 @@ msgstr "Côté gauche"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Laticínios: 2 anos"
-msgstr ""
+msgstr "Produits laitiers : 2 ans"
 
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgctxt "control chart centre line"
@@ -20086,7 +20086,7 @@ msgstr "Lien d’invitation"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Link do certificado"
-msgstr ""
+msgstr "Lien du certificat"
 
 #: apps/web/src/features/quality/nc-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
@@ -20446,7 +20446,7 @@ msgstr "marques"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Marcas de reparo"
-msgstr ""
+msgstr "Marques de réparation"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -20629,11 +20629,11 @@ msgstr "Mention du registre du commerce"
 #: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Menções legais"
-msgstr ""
+msgstr "Mentions légales"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Menções legais salvas"
-msgstr ""
+msgstr "Mentions légales enregistrées"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
@@ -20849,7 +20849,7 @@ msgstr "Min…"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Mineração: 2 anos"
-msgstr ""
+msgstr "Secteur minier : 2 ans"
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Minhas"
@@ -21196,7 +21196,7 @@ msgstr "Motif de la suppression"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Motivo da isenção"
-msgstr ""
+msgstr "Motif d’exonération"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -21397,11 +21397,11 @@ msgstr "Changer la règle"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "multa por atraso"
-msgstr ""
+msgstr "pénalités de retard"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Multa por atraso e indenização de cobrança"
-msgstr ""
+msgstr "Pénalités de retard et indemnité pour frais de recouvrement"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "municipal"
@@ -21713,7 +21713,7 @@ msgstr "Non facturable"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Não encontramos a regra deste organismo para etiquetas. Confirme com ele antes de ligar."
-msgstr ""
+msgstr "Nous n’avons pas trouvé la règle de cet organisme pour les étiquettes. Vérifiez auprès de lui avant d’activer cette option."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Não encontramos sessões abertas para esta conta."
@@ -22195,15 +22195,15 @@ msgstr "Impossible de soumettre de nouveau {id}"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Não foi possível registrar a aprovação"
-msgstr ""
+msgstr "Impossible d’enregistrer l’examen de type"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Não foi possível remover a aprovação"
-msgstr ""
+msgstr "Impossible de supprimer l’examen de type"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Não foi possível remover a autorização"
-msgstr ""
+msgstr "Impossible de supprimer l’autorisation"
 
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/passkeys/queries.ts
@@ -22217,7 +22217,7 @@ msgstr "Impossible de renommer la clé d’accès."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Não foi possível salvar a autorização"
-msgstr ""
+msgstr "Impossible d’enregistrer l’autorisation"
 
 #: apps/web/src/components/list/use-saved-views.ts
 msgid "Não foi possível salvar a visão"
@@ -22249,7 +22249,7 @@ msgstr "Ne conservez pas ce numéro"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Não há cálculo automático do imposto sobre vendas por endereço: informe a alíquota de cada estado onde o laboratório está registrado. A integração com um serviço de cálculo de impostos fica para uma próxima etapa."
-msgstr ""
+msgstr "La taxe sur les ventes n’est pas calculée automatiquement selon l’adresse : saisissez le taux de chaque État où le laboratoire est immatriculé. Le raccordement à un service de calcul des taxes viendra dans une étape ultérieure."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Não há chave por método: cada calibração é comparada com estas linhas na submissão e na aprovação, e quem aprova vê o resultado antes de aprovar."
@@ -22541,7 +22541,7 @@ msgstr "Aucun certificat de {target} ne se met à attendre une facture ou un pai
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Nenhum certificado de isenção"
-msgstr ""
+msgstr "Aucun certificat d’exonération"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Nenhum certificado é o padrão"
@@ -22638,7 +22638,7 @@ msgstr "Aucun critère défini."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Nenhum desses registros pode ser lido automaticamente: anote no instrumento o número e o link do certificado."
-msgstr ""
+msgstr "Aucun de ces registres ne peut être lu automatiquement : notez sur l’instrument le numéro et le lien du certificat."
 
 #: apps/web/src/features/methods/builder/compile-preview-panel.tsx
 msgid "Nenhum diagnóstico retornado."
@@ -22897,7 +22897,7 @@ msgstr "Aucun enregistrement trouvé."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Nenhum registro fiscal"
-msgstr ""
+msgstr "Aucune immatriculation fiscale"
 
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Nenhum registro recente"
@@ -23043,7 +23043,7 @@ msgstr "Aucune action trouvée."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Nenhuma acreditação cadastrada"
-msgstr ""
+msgstr "Aucune accréditation enregistrée"
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Nenhuma aguarda triagem"
@@ -23067,7 +23067,7 @@ msgstr "Aucune en retard"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Nenhuma autorização"
-msgstr ""
+msgstr "Aucune autorisation"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Nenhuma avaliação pendente"
@@ -23609,11 +23609,11 @@ msgstr "Dans l’appli et par e-mail"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "No automático, um cliente empresa de outro país da UE com número de IVA recebe autoliquidação."
-msgstr ""
+msgstr "En mode automatique, un client entreprise d’un autre pays de l’UE disposant d’un numéro de TVA relève de l’autoliquidation."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "No Brasil, os impostos vão na NFS-e"
-msgstr ""
+msgstr "Au Brésil, les taxes figurent sur la NFS-e"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "No catálogo"
@@ -23865,7 +23865,7 @@ msgstr "Normes de référence"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Nos ajustes, a calibração não é tributável no estado do cliente."
-msgstr ""
+msgstr "Dans les paramètres, l’étalonnage n’est pas taxable dans l’État du client."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Nota"
@@ -24010,11 +24010,11 @@ msgstr "Nouvelle action corrective (CAPA)"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Nova acreditação"
-msgstr ""
+msgstr "Nouvelle accréditation"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Nova autorização"
-msgstr ""
+msgstr "Nouvelle autorisation"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/assets/peek-model.ts
@@ -24413,7 +24413,7 @@ msgstr "Numéro saisi, qui figurera sur l’exemplaire du client"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Número do certificado"
-msgstr ""
+msgstr "Numéro du certificat"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Número do certificado *"
@@ -24433,7 +24433,7 @@ msgstr "Numéro d’établissement"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Número do registro"
-msgstr ""
+msgstr "Numéro d’immatriculation"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número do registro nacional de pessoas"
@@ -24481,7 +24481,7 @@ msgstr "Numéro personnel de service public"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Números ou séries em uso, um por linha."
-msgstr ""
+msgstr "Numéros ou séries utilisés, un par ligne."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
@@ -24570,7 +24570,7 @@ msgstr "Le certificat de l’étalonnage {jobCode} reste valide jusqu’à l’�
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O certificado de isenção do cliente para este estado está vencido."
-msgstr ""
+msgstr "Le certificat d’exonération du client pour cet État a expiré."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O certificado de um padrão venceu depois da data da calibração: é preciso justificar o registro retroativo."
@@ -24642,7 +24642,7 @@ msgstr "Le client a approuvé le devis. L’atelier commence la réparation ou p
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O cliente não tem país; o documento foi tratado como venda no país do laboratório."
-msgstr ""
+msgstr "Le client n’a pas de pays ; le document a été traité comme une vente dans le pays du laboratoire."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O cliente recusou o orçamento"
@@ -24790,7 +24790,7 @@ msgstr "L’e-CNPJ du laboratoire, du portefeuille de certificats ICP du site, q
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O endereço do cliente não tem estado ou província; o imposto usa a região do laboratório."
-msgstr ""
+msgstr "L’adresse du client n’indique ni État ni province ; la taxe suit la région du laboratoire."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "O endereço e a marca do portal do cliente"
@@ -24903,7 +24903,7 @@ msgstr "La langue dans laquelle les certificats sont émis"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "O início da vigência não pode ser posterior ao fim"
-msgstr ""
+msgstr "Le début de la période de validité ne peut pas être postérieur à la fin"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
@@ -24915,7 +24915,7 @@ msgstr "L’instrument de cet étalonnage est introuvable dans le cloud."
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "O instrumento foi reparado em {since} sob a autorização de reparador. Ele só continua em uso se a nova verificação for pedida já e a autoridade for informada do reparo."
-msgstr ""
+msgstr "L’instrument a été réparé le {since} au titre d’une autorisation de réparateur. Il ne reste en service que si la nouvelle vérification est demandée immédiatement et que l’autorité est informée de la réparation."
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "O instrumento não será convertido em calibração."
@@ -24931,7 +24931,7 @@ msgstr "L’instrument n’a pas toutes les spécifications"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "O instrumento recebe a regra como sugestão, com a fonte; a data só muda quando alguém a aplica. Regras marcadas pedem confirmação com a autoridade."
-msgstr ""
+msgstr "L’instrument reçoit la règle sous forme de suggestion, avec sa source ; la date ne change que lorsque quelqu’un l’applique. Les règles signalées doivent être confirmées auprès de l’autorité."
 
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "O instrumento veio até o laboratório."
@@ -24939,7 +24939,7 @@ msgstr "L’instrument est venu au laboratoire."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "O ISS e o IBS/CBS são informados na NFS-e. O documento de cobrança não leva linhas de imposto."
-msgstr ""
+msgstr "L’ISS et l’IBS/CBS sont déclarés sur la NFS-e. Le document de facturation ne comporte aucune ligne de taxe."
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados."
@@ -24967,15 +24967,15 @@ msgstr "Le laboratoire n’a pas d’accréditation active : le certificat est 
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem número de IVA cadastrado; ele precisa constar no documento."
-msgstr ""
+msgstr "Le laboratoire n’a pas de numéro de TVA enregistré ; il doit figurer sur le document."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem registro de imposto sobre vendas no estado do cliente; nenhum imposto foi aplicado."
-msgstr ""
+msgstr "Le laboratoire n’est pas immatriculé à la taxe sur les ventes dans l’État du client ; aucune taxe n’a été appliquée."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este cliente do Quebec."
-msgstr ""
+msgstr "Le laboratoire n’est pas immatriculé à la TVQ ; seule la TPS a été appliquée pour ce client du Québec."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -25052,11 +25052,11 @@ msgstr "Le minimum ne peut pas être supérieur au maximum."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "O modelo não tem aprovação registrada ou o instrumento tem mais de 10 anos."
-msgstr ""
+msgstr "Le modèle n’a pas d’approbation enregistrée ou l’instrument a plus de 10 ans."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "O modelo tem aprovação e o instrumento tem até 10 anos."
-msgstr ""
+msgstr "Le modèle est approuvé et l’instrument a 10 ans au plus."
 
 #: apps/web/src/features/finance/layout.tsx
 msgid "O módulo Financeiro é restrito a owners e admins. Técnicos recebem apenas contexto financeiro nas telas operacionais."
@@ -25104,7 +25104,7 @@ msgstr "Le nom et le slug ont été enregistrés, mais pas les données du labor
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
-msgstr ""
+msgstr "Le numéro d’accréditation accepte des lettres, des chiffres, des espaces et les séparateurs . , - / ( ) # :"
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
@@ -25117,11 +25117,11 @@ msgstr "Le numéro appartient à une autre note"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "O número que o certificado imprime quando o resultado cai nesta linha."
-msgstr ""
+msgstr "Le numéro imprimé sur le certificat lorsqu’un résultat relève de cette ligne."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "O número, quem emitiu, até quando vale e o que o laboratório pode fazer: verificar, reparar ou selar."
-msgstr ""
+msgstr "Le numéro, l’émetteur, la date de fin de validité et ce que le laboratoire peut faire : vérifier, réparer ou sceller."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O orçamento desta OS já foi decidido pelo cliente."
@@ -25149,7 +25149,7 @@ msgstr "Le devis v{quoteVersion} a été envoyé ; l’OT avance lorsque le cl
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "O organismo autorizou o selo combinado"
-msgstr ""
+msgstr "L’organisme a autorisé la marque combinée"
 
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
@@ -25280,7 +25280,7 @@ msgstr "Quoi"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "O que a autorização permite"
-msgstr ""
+msgstr "Ce que permet l’autorisation"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O que acontece na emissão quando a unidade não tem certificado ativo."
@@ -25428,7 +25428,7 @@ msgstr "L’enregistrement de cet étalonnage est incomplet."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O registro do estado não tem alíquota; informe-a em Configurações → Impostos."
-msgstr ""
+msgstr "L’immatriculation de l’État n’a pas de taux ; saisissez-le dans Paramètres → Taxes."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro dos padrões usados nesta calibração está incompleto."
@@ -25448,7 +25448,7 @@ msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modificati
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "O relatório de recolocação em serviço venceu em {due}"
-msgstr ""
+msgstr "Le rapport de remise en service devait être envoyé au plus tard le {due}"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "O remetente dos emails aos clientes"
@@ -25468,7 +25468,7 @@ msgstr "Le rythme s’affiche ici à mesure que des étalonnages sont approuvés
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "O selo ILAC MRA dá lugar ao selo Global ACI a partir de {GLOBAL_ACI_MARK_TARGET_DATE}, conforme o organismo avisar. Envie o arquivo que ele forneceu."
-msgstr ""
+msgstr "La marque ILAC MRA cède la place à la marque Global ACI à partir du {GLOBAL_ACI_MARK_TARGET_DATE}, selon les annonces de votre organisme. Importez le fichier qu’il vous a fourni."
 
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "O separador decimal segue o idioma"
@@ -25536,7 +25536,7 @@ msgstr "Le statut indiqué par cette modification n’est pas celui de l’étal
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "O tamanho da folha dos certificados, orçamentos e ordens de serviço. {defaultHint}: {defaultPaper}."
-msgstr ""
+msgstr "Le format de papier des certificats, devis et ordres de travail. {defaultHint} : {defaultPaper}."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "O tamanho não é de CNPJ nem de CPF."
@@ -25771,7 +25771,7 @@ msgstr "Officiel"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Oficina autorizada pela rede Inmetro/Ipem a reparar e selar instrumentos regulamentados."
-msgstr ""
+msgstr "Atelier autorisé par le réseau Inmetro/Ipem à réparer et sceller des instruments réglementés."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
@@ -25815,7 +25815,7 @@ msgstr "Où se trouve chaque ordre de travail terminé entre la facturation et l
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Onde consultar aprovações de modelo"
-msgstr ""
+msgstr "Où consulter les examens de type"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Onde e como o serviço começa."
@@ -25827,7 +25827,7 @@ msgstr "Où se trouve votre laboratoire ?"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Onde o laboratório cobra imposto. Os números aparecem no PDF; as alíquotas por estado e o \"calibração é tributável aqui?\" decidem o imposto padrão de cada documento."
-msgstr ""
+msgstr "Là où le laboratoire facture des taxes. Les numéros figurent sur le PDF ; les taux par État et « l’étalonnage est-il taxable ici ? » déterminent la taxe par défaut de chaque document."
 
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Onde o serviço foi prestado?"
@@ -26167,7 +26167,7 @@ msgstr "organisme d’accréditation"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Organismo aprovado pelo préfet do departamento para a verificação periódica."
-msgstr ""
+msgstr "Organisme agréé par le préfet du département pour la vérification périodique."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Organismo de acreditação"
@@ -26175,19 +26175,19 @@ msgstr "Organisme d’accréditation"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Organismo de inspeção aprovado para a verificação periódica de balanças."
-msgstr ""
+msgstr "Organisme d’inspection agréé pour la vérification périodique des balances."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Organismo designado pela comunidade autônoma para verificar instrumentos."
-msgstr ""
+msgstr "Organisme désigné par la communauté autonome pour vérifier des instruments."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Organismo na lista da Unioncamere para a verificação periódica."
-msgstr ""
+msgstr "Organisme inscrit sur la liste d’Unioncamere pour la vérification périodique."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Organismo qualificado por tipo de instrumento para a verificação metrológica."
-msgstr ""
+msgstr "Organisme qualifié par type d’instrument pour la vérification métrologique."
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/organization-page.tsx
@@ -26221,7 +26221,7 @@ msgstr "Organisez les réseaux de clients multisites. Le gestionnaire du groupe 
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Órgão público"
-msgstr ""
+msgstr "Organisme public"
 
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -26333,7 +26333,7 @@ msgstr "Les certificats émis à partir de maintenant et le portail n’affichen
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Os certificados emitidos daqui em diante deixam de trazer este número. Certificados já emitidos não mudam. As linhas de escopo ligadas a ela passam para a acreditação principal."
-msgstr ""
+msgstr "Les certificats émis à partir de maintenant ne portent plus ce numéro. Les certificats déjà émis ne changent pas. Les lignes de portée qui y sont rattachées passent à l’accréditation principale."
 
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Os certificados emitidos pelo laboratório, com as retificações."
@@ -26349,7 +26349,7 @@ msgstr "Les certificats sont signés avec le certificat par défaut"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Os certificados saem com esta acreditação durante a vigência."
-msgstr ""
+msgstr "Les certificats portent cette accréditation pendant sa période de validité."
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Os clientes afetados são notificados pelo recall do padrão, na página do padrão."
@@ -26458,7 +26458,7 @@ msgstr "les événements"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "os impostos"
-msgstr ""
+msgstr "les taxes"
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Os instrumentos abaixo viram calibrações da mesma visita."
@@ -26550,7 +26550,7 @@ msgstr "Les enregistrements sont disponibles en consultation seulement."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os registros fiscais do laboratório e os textos legais que vão nos documentos de cobrança."
-msgstr ""
+msgstr "Les immatriculations fiscales du laboratoire et les textes légaux qui figurent sur les documents de facturation."
 
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Os registros que você abrir ou fixar aparecem aqui."
@@ -26566,7 +26566,7 @@ msgstr "Les services d’étalonnage offerts par le laboratoire, avec méthode, 
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
-msgstr ""
+msgstr "Les textes que le pays exige sur le document. Laissé vide, le texte par défaut affiché s’applique ; le texte est figé dans chaque document émis."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Os treinamentos atribuídos a esta competência aparecem aqui."
@@ -26578,15 +26578,15 @@ msgstr "ou"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outra aprovação"
-msgstr ""
+msgstr "Autre approbation"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outra autorização"
-msgstr ""
+msgstr "Autre autorisation"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outra autorização de metrologia legal."
-msgstr ""
+msgstr "Autre autorisation de métrologie légale."
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Outra conta Conta Azul"
@@ -26606,7 +26606,7 @@ msgstr "Autres décisions"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Outras regras do país"
-msgstr ""
+msgstr "Autres règles du pays"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Outras sessões encerradas"
@@ -26649,7 +26649,7 @@ msgstr "Autre: saisir le fabricant et le modèle à la main"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outros setores: frequência só recomendada, sem data legal"
-msgstr ""
+msgstr "Autres secteurs : fréquence seulement recommandée, pas d’échéance légale"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -26792,7 +26792,7 @@ msgstr "Valeur par défaut du modèle : <0>{templateAssetType}</0>. Modifiez-la
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Padrão do país ({defaultPaper})"
-msgstr ""
+msgstr "Format par défaut du pays ({defaultPaper})"
 
 #: apps/web/src/features/jobs/standard-warnings.ts
 msgid "padrão excluído"
@@ -27378,7 +27378,7 @@ msgstr "Pièce"
 
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "Peça a nova verificação agora"
-msgstr ""
+msgstr "Demandez la nouvelle vérification maintenant"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
@@ -27386,7 +27386,7 @@ msgstr "Demandez la qualification d’un technicien pour une portée d’étalon
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Peça a renovação {renewLead} dias antes do fim."
-msgstr ""
+msgstr "Demandez le renouvellement {renewLead} jours avant la fin."
 
 #: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "Peça a um administrador do laboratório para ativar ou desativar um módulo."
@@ -27402,7 +27402,7 @@ msgstr "Demandez à la personne responsable du provisionnement de terminer la cr
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Peça até {requestText}"
-msgstr ""
+msgstr "À demander au plus tard le {requestText}"
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Peça utilizada"
@@ -27448,7 +27448,7 @@ msgstr "Demandes d’étalonnage envoyées par le client, avec la situation de l
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pedir a verificação agora"
-msgstr ""
+msgstr "Vérification à demander maintenant"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "pediu nova emissão"
@@ -27566,11 +27566,11 @@ msgstr "Expertises, rapports, examens techniques et analyses techniques. Le NBS 
 
 #: apps/web/src/features/settings/registry.ts
 msgid "periodicidade"
-msgstr ""
+msgstr "périodicité"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Periodicidade (anos)"
-msgstr ""
+msgstr "Périodicité (ans)"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Periodicidade (meses)"
@@ -27578,11 +27578,11 @@ msgstr "Périodicité (mois)"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Periodicidade legal"
-msgstr ""
+msgstr "Périodicité légale"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Periodicidade legal: {countryName}"
-msgstr ""
+msgstr "Périodicité légale : {countryName}"
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Período"
@@ -27618,7 +27618,7 @@ msgstr "Période notifiée"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Período que termina em 31 de dezembro"
-msgstr ""
+msgstr "Période se terminant le 31 décembre"
 
 #: apps/web/src/features/reports/model.ts
 msgid "Período selecionado"
@@ -27626,7 +27626,7 @@ msgstr "Période sélectionnée"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "permissionária"
-msgstr ""
+msgstr "permissionária"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "permissões"
@@ -27638,7 +27638,7 @@ msgstr "Permettre la substitution"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesca: 1 ano"
-msgstr ""
+msgstr "Pêche : 1 an"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Peso"
@@ -27650,7 +27650,7 @@ msgstr "Poids individuel"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesos E1, E2 e F1: 4 anos depois do ano da verificação"
-msgstr ""
+msgstr "Poids E1, E2 et F1 : 4 ans après l’année de la vérification"
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração."
@@ -27658,15 +27658,15 @@ msgstr "Poids étalons par classe (M1, F1, M2…) utilisés pour composer la mas
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesos: 2 anos depois do ano da verificação"
-msgstr ""
+msgstr "Poids : 2 ans après l’année de la vérification"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesos: 4 anos, até 31 de dezembro"
-msgstr ""
+msgstr "Poids : 4 ans, jusqu’au 31 décembre"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesos: 4 anos, pedir com 5 dias de antecedência"
-msgstr ""
+msgstr "Poids : 4 ans, à demander 5 jours à l’avance"
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
@@ -27675,11 +27675,11 @@ msgstr "Personne"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Pessoa física"
-msgstr ""
+msgstr "Particulier"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Pessoa física paga o imposto do laboratório mesmo em outro país."
-msgstr ""
+msgstr "Un particulier paie la taxe du laboratoire, même dans un autre pays."
 
 #: apps/web/src/features/quality/labels.ts
 msgid "Pessoal"
@@ -28130,7 +28130,7 @@ msgstr "Situation financière"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Prática comum nos estados: 1 ano"
-msgstr ""
+msgstr "Pratique courante dans les États : 1 an"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "prazo"
@@ -28432,7 +28432,7 @@ msgstr "Prestataire"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Prestador registrado na Measurement Canada para examinar dispositivos de pesagem."
-msgstr ""
+msgstr "Prestataire enregistré auprès de Mesures Canada pour examiner des appareils de pesage."
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/labels.ts
@@ -28722,7 +28722,7 @@ msgstr "Provider ID"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "província"
-msgstr ""
+msgstr "province"
 
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Província"
@@ -28800,15 +28800,15 @@ msgstr "Prochaine vérification légale"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Próxima verificação legal até {dueText}; peça até {requestText}."
-msgstr ""
+msgstr "Prochaine vérification légale au plus tard le {dueText} ; à demander au plus tard le {requestText}."
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Próxima verificação legal até {dueText}."
-msgstr ""
+msgstr "Prochaine vérification légale au plus tard le {dueText}."
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Próxima verificação legal na janela de {opens} a {closes}."
-msgstr ""
+msgstr "Prochaine vérification légale pendant la période du {opens} au {closes}."
 
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
@@ -28970,7 +28970,7 @@ msgstr "Aller au contenu"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Punções"
-msgstr ""
+msgstr "Poinçons"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
@@ -29156,7 +29156,7 @@ msgstr "Lorsque le laboratoire confirme une visite d’étalonnage sur place"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Quando o organismo dá um número por grandeza, diga qual: Massa, Temperatura…"
-msgstr ""
+msgstr "Lorsque l’organisme attribue un numéro par grandeur, indiquez laquelle : Masse, Température…"
 
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Quando pronta"
@@ -29277,7 +29277,7 @@ msgstr "Combien de lectures initiales définissent les limites (4 à 200)."
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Quantas unidades de {taxCurrency} vale 1 unidade da moeda do documento. O total do imposto também sai nessa moeda."
-msgstr ""
+msgstr "Combien d’unités de {taxCurrency} vaut une unité de la devise du document. Le total des taxes figure aussi dans cette devise."
 
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
 msgid "Quantidade {quantity} excede a disponibilidade do perfil {profile} ({available})."
@@ -29339,7 +29339,7 @@ msgstr "Qui est le propriétaire et quel type d’instrument est enregistré."
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Quem emitiu"
-msgstr ""
+msgstr "Délivré par"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Quem executa esta calibração. A troca fica registrada no histórico."
@@ -29479,7 +29479,7 @@ msgstr "Replanifiez ou changez de technicien ; le client est informé du chang
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Reaplicar impostos padrão"
-msgstr ""
+msgstr "Réappliquer les taxes par défaut"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico."
@@ -29879,7 +29879,7 @@ msgstr "Précisez la recherche pour voir les autres."
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Região"
-msgstr ""
+msgstr "Région"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "Regime"
@@ -29982,7 +29982,7 @@ msgstr "Enregistrement..."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Registrar"
-msgstr ""
+msgstr "Enregistrer"
 
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Registrar ({modKey}+Enter)"
@@ -30007,7 +30007,7 @@ msgstr "Enregistrer l’approbation"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Registrar aprovação de modelo"
-msgstr ""
+msgstr "Enregistrer un examen de type"
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
@@ -30105,7 +30105,7 @@ msgstr "Consigner les résultats de l’essai ?"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Registrar outra"
-msgstr ""
+msgstr "En enregistrer un autre"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar resultados"
@@ -30254,15 +30254,15 @@ msgstr "Registre fédéral des contribuables"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Registro fiscal adicionado"
-msgstr ""
+msgstr "Immatriculation fiscale ajoutée"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Registro fiscal atualizado"
-msgstr ""
+msgstr "Immatriculation fiscale mise à jour"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Registro fiscal removido"
-msgstr ""
+msgstr "Immatriculation fiscale supprimée"
 
 #: apps/web/src/features/quality/nc-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
@@ -30307,11 +30307,11 @@ msgstr "Enregistrements DNS"
 #: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Registros fiscais"
-msgstr ""
+msgstr "Immatriculations fiscales"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Registros fiscais e menções legais dos documentos de cobrança"
-msgstr ""
+msgstr "Immatriculations fiscales et mentions légales des documents de facturation"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Registros gerados. Publique-os no seu DNS e verifique."
@@ -30355,7 +30355,7 @@ msgstr "Règle de décision :"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Regra em uso: {countryName}"
-msgstr ""
+msgstr "Règle appliquée : {countryName}"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Regra padrão da organização"
@@ -30371,7 +30371,7 @@ msgstr "Règle par défaut définie"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Regra sugerida: {countryName}"
-msgstr ""
+msgstr "Règle suggérée : {countryName}"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Regras de controle"
@@ -30383,7 +30383,7 @@ msgstr "Règles d’envoi automatique"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Regras de periodicidade"
-msgstr ""
+msgstr "Règles de périodicité"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Regulamento (catálogo)"
@@ -30569,7 +30569,7 @@ msgstr "Retirer {userName}"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Remover a autorização?"
-msgstr ""
+msgstr "Supprimer l’autorisation ?"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Remover a exceção de {deleteTargetName}?"
@@ -30601,7 +30601,7 @@ msgstr "Retirer la clé d’accès {displayName}"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Remover acreditação"
-msgstr ""
+msgstr "Supprimer l’accréditation"
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover aplicativo"
@@ -30617,7 +30617,7 @@ msgstr "Retirer le canal"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Remover certificado"
-msgstr ""
+msgstr "Supprimer le certificat"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Remover códigos"
@@ -30657,7 +30657,7 @@ msgstr "Retirer l’entrée"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Remover esta acreditação?"
-msgstr ""
+msgstr "Supprimer cette accréditation ?"
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Remover esta nota de teste?"
@@ -30796,7 +30796,7 @@ msgstr "Retirer la grandeur"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Remover registro"
-msgstr ""
+msgstr "Supprimer l’immatriculation"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Remover seção"
@@ -30867,7 +30867,7 @@ msgstr "Renouveler"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Renovar até {renewBy}"
-msgstr ""
+msgstr "À renouveler au plus tard le {renewBy}"
 
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -30891,15 +30891,15 @@ msgstr "Réparé"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Reparador autorizado a manter o instrumento em uso depois do reparo, desde que a verificação seja pedida logo."
-msgstr ""
+msgstr "Réparateur autorisé à maintenir l’instrument en service après la réparation, à condition que la vérification soit demandée sans délai."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "reparar"
-msgstr ""
+msgstr "réparer"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Reparar"
-msgstr ""
+msgstr "Réparer"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Reparo"
@@ -31627,7 +31627,7 @@ msgstr "Figure sur le certificat"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Sai no documento de cobrança, ao lado do imposto isento."
-msgstr ""
+msgstr "Figure sur le document de facturation, à côté de la taxe exonérée."
 
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 msgid "Saída"
@@ -31733,7 +31733,7 @@ msgstr "Enregistrer {chosenName}"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Salvar acreditação"
-msgstr ""
+msgstr "Enregistrer l’accréditation"
 
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
@@ -31817,7 +31817,7 @@ msgstr "Enregistrer la marque de réparation"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Salvar menções"
-msgstr ""
+msgstr "Enregistrer les mentions"
 
 #: apps/web/src/features/settings/organization/currency-section.tsx
 msgid "Salvar moeda"
@@ -31857,7 +31857,7 @@ msgstr "Enregistrer la vue"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Salve a acreditação para enviar as imagens dos símbolos."
-msgstr ""
+msgstr "Enregistrez l’accréditation pour importer les images des symboles."
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Salve como PNG para preservar a transparência."
@@ -32015,11 +32015,11 @@ msgstr "Sécurité"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "selar"
-msgstr ""
+msgstr "sceller"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Selar"
-msgstr ""
+msgstr "Sceller"
 
 #: apps/web/src/features/settings/finance-scope-target-select.tsx
 msgid "Selecionar"
@@ -32273,7 +32273,7 @@ msgstr "Symbole"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Selo combinado de reconhecimento mútuo"
-msgstr ""
+msgstr "Marque combinée de reconnaissance mutuelle"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"
@@ -32281,11 +32281,11 @@ msgstr "Symbole : {body}"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "selos"
-msgstr ""
+msgstr "scellements"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Selos"
-msgstr ""
+msgstr "Scellements"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Sem a acreditação"
@@ -32293,11 +32293,11 @@ msgstr "Sans l’accréditation"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Sem a idade do instrumento comprovada, vale a regra semestral."
-msgstr ""
+msgstr "Sans preuve de l’âge de l’instrument, la règle semestrielle s’applique."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Sem a última verificação"
-msgstr ""
+msgstr "Dernière vérification non renseignée"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/settings/organization-model.ts
@@ -32330,7 +32330,7 @@ msgstr "Sans accréditation active dans Paramètres → Général, chaque certif
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Sem acreditação, os certificados saem sem símbolo de acreditação."
-msgstr ""
+msgstr "Sans accréditation, les certificats sont émis sans symbole d’accréditation."
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem alertas"
@@ -32383,7 +32383,7 @@ msgstr "Sans certificat, l’émission se fait sans signature"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Sem certificado, o imposto do estado do cliente é aplicado."
-msgstr ""
+msgstr "Sans certificat, la taxe de l’État du client s’applique."
 
 #: apps/web/src/features/search/sources.ts
 msgid "Sem cliente"
@@ -32438,7 +32438,7 @@ msgstr "Sans date d’expiration"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Sem data de fim"
-msgstr ""
+msgstr "Pas de date de fin"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "sem data de validade"
@@ -32450,11 +32450,11 @@ msgstr "Aucune date définie pour le prochain étalonnage."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Sem data legal"
-msgstr ""
+msgstr "Pas d’échéance légale"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Sem data legal: nenhum vencimento é calculado para este instrumento."
-msgstr ""
+msgstr "Pas d’échéance légale : aucune échéance n’est calculée pour cet instrument."
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Sem decisões"
@@ -32509,7 +32509,7 @@ msgstr "sans erreur"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Sem essa autorização por escrito, o selo combinado não sai nos certificados. Nunca sai nas etiquetas."
-msgstr ""
+msgstr "Sans cette autorisation écrite, la marque combinée n’est pas imprimée sur les certificats. Elle ne l’est jamais sur les étiquettes."
 
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Sem esses dados, as notas com data de 2027 não podem ser emitidas aqui."
@@ -32567,11 +32567,11 @@ msgstr "Aucun impact important"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Sem imposto"
-msgstr ""
+msgstr "Sans taxe"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Sem imposto no documento"
-msgstr ""
+msgstr "Aucune taxe sur le document"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Sem instalação (WebUSB / Web Serial)"
@@ -32653,7 +32653,7 @@ msgstr "Sans numéro"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Sem o número de IVA do cliente não há autoliquidação: o imposto do laboratório foi aplicado."
-msgstr ""
+msgstr "Sans le numéro de TVA du client, pas d’autoliquidation : la taxe du laboratoire a été appliquée."
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Sem o símbolo de acreditação"
@@ -32701,7 +32701,7 @@ msgstr "Aucun versement."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Sem periodicidade legal: nenhuma data é calculada"
-msgstr ""
+msgstr "Pas de périodicité légale : aucune date n’est calculée"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Sem periodicidade nacional fixa"
@@ -32771,7 +32771,7 @@ msgstr "aucun enregistrement"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Sem registros, o documento usa só o imposto nacional do país do laboratório."
-msgstr ""
+msgstr "Sans immatriculation, le document n’applique que la taxe nationale du pays du laboratoire."
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Sem regra padrão"
@@ -32783,7 +32783,7 @@ msgstr "Sans règle par défaut, rien n’est envoyé automatiquement aux financ
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Sem regras cadastradas para este país"
-msgstr ""
+msgstr "Aucune règle enregistrée pour ce pays"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Sem responsável"
@@ -32874,7 +32874,7 @@ msgstr "Aucune variable : les formules utilisent directement les champs d’ent
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "sem vencimento"
-msgstr ""
+msgstr "sans date d’expiration"
 
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
@@ -32907,7 +32907,7 @@ msgstr "Demi-étendue"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "Sempre cobrar o imposto do laboratório"
-msgstr ""
+msgstr "Toujours facturer la taxe du laboratoire"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Sempre liberado, sem olhar o pagamento: mesmo efeito que “Sem retenção por pagamento”. Use para clientes de confiança."
@@ -33145,7 +33145,7 @@ msgstr "Sessions actives"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Setor florestal: 1 ano"
-msgstr ""
+msgstr "Secteur forestier : 1 an"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Seu escopo"
@@ -33345,7 +33345,7 @@ msgstr "Oui"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "símbolo"
-msgstr ""
+msgstr "symbole"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Símbolo"
@@ -33361,15 +33361,15 @@ msgstr "Symbole B"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolo do organismo"
-msgstr ""
+msgstr "Symbole de l’organisme"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolo nas etiquetas de calibração"
-msgstr ""
+msgstr "Symbole sur les étiquettes d’étalonnage"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
-msgstr ""
+msgstr "Symboles"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -33736,7 +33736,7 @@ msgstr "Sous votre gestion"
 
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "sobre {base}"
-msgstr ""
+msgstr "sur {base}"
 
 #: apps/web/src/features/dashboard/components/home-hero.tsx
 msgid "Sobre este número: {labelHint}"
@@ -34258,7 +34258,7 @@ msgstr "Taille"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "tamanho da folha"
-msgstr ""
+msgstr "format de papier"
 
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/overview-page.tsx
@@ -34698,7 +34698,7 @@ msgstr "Type d’activité"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Tipo de autorização"
-msgstr ""
+msgstr "Type d’autorisation"
 
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/components/spc-chart-columns.tsx
@@ -34794,7 +34794,7 @@ msgstr "Types de décision"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Tipos de instrumento e capacidades cobertos, um por linha."
-msgstr ""
+msgstr "Types d’instruments et capacités couverts, un par ligne."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Titular"
@@ -34887,7 +34887,7 @@ msgstr "Tous les sites"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
-msgstr ""
+msgstr "Tout le pays"
 
 #: apps/web/src/features/assets/list-page.tsx
 #: apps/web/src/features/customers/list-page.tsx
@@ -35114,7 +35114,7 @@ msgstr "traitée sans CAPA"
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Tratamento fiscal"
-msgstr ""
+msgstr "Traitement fiscal"
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
@@ -35169,7 +35169,7 @@ msgstr "Taxation nationale {nationalCode}"
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Tributado"
-msgstr ""
+msgstr "Taxable"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Tributos aproximados"
@@ -35380,7 +35380,7 @@ msgstr "Un certificat est émis lorsque l’étalonnage est approuvé en revue t
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Um cliente isento de imposto sobre vendas num estado não recebe o imposto enquanto o certificado vale. Guarde aqui o número, a validade e o arquivo."
-msgstr ""
+msgstr "Un client exonéré de taxe sur les ventes dans un État n’est pas facturé de cette taxe tant que son certificat est valable. Conservez ici le numéro, la date de validité et le fichier."
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Um cliente só pode pertencer a um grupo por vez."
@@ -35468,7 +35468,7 @@ msgstr "Un montant s’affiche ainsi : {sample}. Les séparateurs suivent la la
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Uma acreditação de um só endereço vale só para a unidade daquele endereço."
-msgstr ""
+msgstr "Une accréditation limitée à une seule adresse ne vaut que pour le site situé à cette adresse."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Uma alteração"
@@ -35500,7 +35500,7 @@ msgstr "Une image nette reste lisible dans le PDF du certificat."
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Uma janela: de 1º de janeiro a 31 de maio"
-msgstr ""
+msgstr "Une période : du 1er janvier au 31 mai"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Uma leitura por verificação. A escolha padrão para monitorar um ponto."
@@ -35618,7 +35618,7 @@ msgstr "Unité {unit} non prise en charge pour la composition de masse. Utilisez
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "unidade {unitName}"
-msgstr ""
+msgstr "site {unitName}"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Unidade #{unitId}"
@@ -35821,7 +35821,7 @@ msgstr "Utiliser {suggestedZone}"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"
-msgstr ""
+msgstr "Appliquer cette règle"
 
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "Usar outro email"
@@ -35945,7 +35945,7 @@ msgstr "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Vale para"
-msgstr ""
+msgstr "S’applique à"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Vale para as OS de {target}"
@@ -35989,7 +35989,7 @@ msgstr "valide jusqu’au {date}"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Válida até {until}"
-msgstr ""
+msgstr "Valable jusqu’au {until}"
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "válida até <0>{validUntil}</0>"
@@ -36313,11 +36313,11 @@ msgstr "Nous vous demanderons"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Varejo de alimentos: 5 anos"
-msgstr ""
+msgstr "Commerce de détail alimentaire : 5 ans"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Varejo de combustíveis: 2 anos"
-msgstr ""
+msgstr "Vente au détail de carburants : 2 ans"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Variáveis"
@@ -36346,7 +36346,7 @@ msgstr "Vide = sans date de fin."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Vazio usa a alíquota padrão do país ou da província."
-msgstr ""
+msgstr "Vide : le taux par défaut du pays ou de la province s’applique."
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Vazio usa o prazo do contrato ou do serviço."
@@ -36474,7 +36474,7 @@ msgstr "Échu"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Vencida em {until}"
-msgstr ""
+msgstr "Expirée le {until}"
 
 #: apps/web/src/features/assets/components/columns.tsx
 msgid "vencida há {daysOverdue, plural, =0 {0 dias} one {# dia} other {# dias}}"
@@ -36542,7 +36542,7 @@ msgstr "Échus et bientôt échus"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "vencimento"
-msgstr ""
+msgstr "échéance"
 
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/finance/console/operator-console-page.tsx
@@ -36744,11 +36744,11 @@ msgstr "Verdict par point"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Verifica instrumentos e emite o dictamen com holograma; não pode reparar."
-msgstr ""
+msgstr "Vérifie les instruments et délivre le dictamen avec un hologramme ; ne peut pas réparer."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "verificação"
-msgstr ""
+msgstr "vérification"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
@@ -36757,7 +36757,7 @@ msgstr "Vérification"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Verificação atrasada continua o período anterior"
-msgstr ""
+msgstr "Une vérification tardive prolonge la période précédente"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Verificação atualizada"
@@ -36797,7 +36797,7 @@ msgstr "Vérification interne du moteur"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Verificação legal"
-msgstr ""
+msgstr "Vérification légale"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "Verificação legal até {legalVerificationDate}"
@@ -36849,7 +36849,7 @@ msgstr "Vérifié, à activer"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Verificador autorizado pela NSAI."
-msgstr ""
+msgstr "Vérificateur autorisé par la NSAI."
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Verificando o convite…"
@@ -37003,7 +37003,7 @@ msgstr "Valide jusqu’au (facultatif)"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "vigente até {until}"
-msgstr ""
+msgstr "valable jusqu’au {until}"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Vigente de (opcional)"
@@ -37011,11 +37011,11 @@ msgstr "Valide à partir du (facultatif)"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "vigente de {from} a {until}"
-msgstr ""
+msgstr "valable du {from} au {until}"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "vigente desde {from}"
-msgstr ""
+msgstr "valable depuis le {from}"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "vinculado"
