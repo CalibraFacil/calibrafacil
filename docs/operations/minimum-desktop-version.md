@@ -20,14 +20,6 @@ refused for good: the desktop leaves every queued event exactly as it is (not fa
 not dead-lettered), shows an "update required" notice in Portuguese and keeps the changes until the
 person updates the app, after which they are sent normally.
 
-Setting `SYNC_MIN_DESKTOP_VERSION` also **ends the legacy exemption of the calibration record rule.** A
-job submit from a build that predates the rule (its event carries no `executionPayloadVersion` stamp)
-is, until then, applied without requiring the calibration location and the reasons for phase blocks
-not performed, so that upgrading did not dead-letter the outbox; its audit row says
-`calibrationRecordCheck: "legacy_exempt"`. With a minimum configured an unstamped submit is held to
-the rule like any other and refused with `CALIBRATION_RECORD_INCOMPLETE` (a permanent refusal: it waits
-in the desktop's refused list for a person).
-
 A desktop at or above the floor whose outbox still holds one of those operations (it was upgraded from 0.2.x or
 earlier before it ever synced) sends them: the cloud refuses each for good as `UNSUPPORTED_SYNC_OPERATION`, and the desktop
 shows it in its refused list with a pt-BR label, where a person discards it. Nothing else in the push is held back by it.
@@ -35,5 +27,4 @@ shows it in its refused list with a pt-BR label, where a person discards it. Not
 Raising the minimum: ship the desktop build that carries the change, wait until the laboratories have
 updated and drained their queues, then set the variable to that build's version. The value is checked
 when the API starts: anything that is not a version stops it with a message naming
-`SYNC_MIN_DESKTOP_VERSION`, because a minimum that cannot be read would silently keep the exemption
-open.
+`SYNC_MIN_DESKTOP_VERSION`.

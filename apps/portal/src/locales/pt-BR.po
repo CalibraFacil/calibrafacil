@@ -637,10 +637,6 @@ msgstr "Atualizado em"
 msgid "Atualizado em {updatedAt}"
 msgstr "Atualizado em {updatedAt}"
 
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Atualizamos o acesso ao portal"
-msgstr "Atualizamos o acesso ao portal"
-
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Atualizando…"
 msgstr "Atualizando…"
@@ -840,7 +836,6 @@ msgid "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo n
 msgstr "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo nacional fixo."
 
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Calendário"
 msgstr "Calendário"
 
@@ -1271,7 +1266,6 @@ msgstr "Conferir autenticidade"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Confiabilidade"
 msgstr "Confiabilidade"
 
@@ -1729,10 +1723,6 @@ msgstr "Entrar para aceitar"
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
 msgstr "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
-
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
-msgstr "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Entrega {documentNumber}"

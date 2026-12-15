@@ -143,25 +143,9 @@ requisição:
   laboratório registra um provedor de login único, do emissor desse provedor. Nenhum cabeçalho da
   requisição acrescenta uma.
 
-Versões anteriores montavam o link do portal a partir do endereço indicado na requisição e aceitavam
-uma origem confiável a mais vinda de um cabeçalho. A atualização não exige mudança de configuração,
-e os links já enviados continuam valendo até expirar.
-
 O site institucional (`SITE_URL`) e a página de verificação de certificados (`VERIFY_URL`) não são
 origens de entrada: recebem CORS sem credenciais, e uma requisição vinda deles com cookie de sessão é
 recusada.
-
-### Atualização para sessões e contas próprias do portal
-
-Ninguém do laboratório é desconectado, e links de entrada do app enviados nos dez minutos antes da
-atualização continuam valendo. Links de configuração já enviados mantêm a validade original, mas
-daí em diante cada um cria no máximo uma passkey.
-
-No portal, a atualização passa as pessoas para as contas próprias: cada usuário do portal entra de
-novo uma vez, com o mesmo e-mail, e encontra os mesmos clientes, documentos e histórico. Links de
-entrada do portal enviados antes da atualização e ainda não usados deixam de valer; os convites
-já enviados continuam valendo. Veja
-[Atualizações e migrações](./atualizacoes.mdx#contas-separadas-do-portal-0167).
 
 ## Segredos e chaves mestras
 
