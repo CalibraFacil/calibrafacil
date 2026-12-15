@@ -320,6 +320,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS party_identifier_owner_primary_uidx
 ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_kind_shape;
 ALTER TABLE legal_metrology_authorization
   ADD CONSTRAINT legal_metrology_authorization_kind_shape CHECK (kind ~ '^[A-Z][A-Z0-9_]*$');
+ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_capabilities_array;
+ALTER TABLE legal_metrology_authorization
+  ADD CONSTRAINT legal_metrology_authorization_capabilities_array CHECK (jsonb_typeof(capabilities) = 'array');
+ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_seal_identifiers_array;
+ALTER TABLE legal_metrology_authorization
+  ADD CONSTRAINT legal_metrology_authorization_seal_identifiers_array CHECK (jsonb_typeof(seal_identifiers) = 'array');
+ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_validity_order;
+ALTER TABLE legal_metrology_authorization
+  ADD CONSTRAINT legal_metrology_authorization_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);
+ALTER TABLE asset_model_approval DROP CONSTRAINT IF EXISTS asset_model_approval_kind_shape;
+ALTER TABLE asset_model_approval
+  ADD CONSTRAINT asset_model_approval_kind_shape CHECK (kind ~ '^[A-Z][A-Z0-9_]*$');
+ALTER TABLE asset_model_approval DROP CONSTRAINT IF EXISTS asset_model_approval_number_present;
+ALTER TABLE asset_model_approval
+  ADD CONSTRAINT asset_model_approval_number_present CHECK (btrim(number) <> '');
+ALTER TABLE asset_model_approval DROP CONSTRAINT IF EXISTS asset_model_approval_url_https;
+ALTER TABLE asset_model_approval
+  ADD CONSTRAINT asset_model_approval_url_https CHECK (url IS NULL OR url ~ '^https://\S+$');
 CREATE OR REPLACE FUNCTION calibra_org_purge_allowed()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -798,6 +816,11 @@ CREATE POLICY tenant_isolation ON public."asset" AS PERMISSIVE FOR ALL TO calibr
 ALTER TABLE public."asset_audit_log" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."asset_audit_log";
 CREATE POLICY tenant_isolation ON public."asset_audit_log" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."asset_model_approval" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."asset_model_approval";
+CREATE POLICY tenant_isolation ON public."asset_model_approval" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."asset_oot_audit_log" ENABLE ROW LEVEL SECURITY;

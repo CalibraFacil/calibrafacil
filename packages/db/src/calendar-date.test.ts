@@ -118,6 +118,7 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
     "laboratory_accreditation.granted_at",
     "laboratory_accreditation.valid_from",
     "laboratory_accreditation.valid_until",
+    "legal_metrology_authorization.valid_from",
     "legal_metrology_authorization.valid_until",
     "nfse_document.competence_date",
     "reference_standard_calibration.calibration_date",
