@@ -2,6 +2,7 @@ import {
   defineStateMachine,
   type StateMachine,
 } from "@calibra-facil/schemas/state-machine";
+import { MARK_MACHINE } from "@calibra-facil/schemas/machines";
 import {
   ATTACHMENT_UPLOAD_STATUSES,
   OUTBOX_STATUSES,
@@ -122,4 +123,18 @@ END;`;
 
 export function sqliteStatusGuardsSql(): string {
   return LOCAL_GUARDED_COLUMNS.map(sqliteStatusGuardSql).join("\n");
+}
+
+const HELD_MARK_COLUMN: GuardedLocalColumn = {
+  table: "held_marks",
+  column: "status",
+  machine: {
+    name: MARK_MACHINE.name,
+    creationStates: () => ["with_technician"],
+    statePairs: () => MARK_MACHINE.statePairs(),
+  },
+};
+
+export function sqliteMarkGuardsSql(): string {
+  return sqliteStatusGuardSql(HELD_MARK_COLUMN);
 }
