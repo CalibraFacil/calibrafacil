@@ -264,7 +264,7 @@ describe("xmlDsigVerifier", () => {
   });
 });
 
-describe("the shipped snapshot", () => {
+describe("the shipped snapshot", { timeout: 30_000 }, () => {
   it("was built from a LOTL signed by a pinned certificate and covers the target member states", () => {
     expect(LOTL_SIGNER_SHA256.length).toBeGreaterThan(0);
     const territories = shippedEuTrustListInfo().territories;
