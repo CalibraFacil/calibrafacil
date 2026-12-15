@@ -1,10 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type {
-  BillingPartySnapshot,
-  LegacyBillingPartySnapshot,
-} from "@calibra-facil/shared/tax";
+import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
 import { EINVOICE_FORMAT_SPECS, type EInvoiceFormat } from "./formats.js";
 import { generateEInvoiceXml } from "./generate.js";
 import { isValidIban } from "./map.js";
@@ -34,27 +31,6 @@ const RULES: Readonly<Record<EInvoiceFormat, readonly RuleSet[]>> = {
 function xsdRoot(format: EInvoiceFormat, creditNote: boolean): XsdRoot {
   if (EINVOICE_FORMAT_SPECS[format].syntax === "cii") return "cii";
   return creditNote ? "ubl-credit-note" : "ubl-invoice";
-}
-
-function legacyParty(party: BillingPartySnapshot): LegacyBillingPartySnapshot {
-  if (party.version === undefined) return party;
-  return {
-    name: party.legalName ?? party.name,
-    legalName: party.tradeName,
-    kind: party.kind,
-    country: party.country,
-    address: party.address,
-    identifiers: party.identifiers,
-    taxRegistrations: party.taxRegistrations,
-  };
-}
-
-function legacySource(source: EInvoiceSource): EInvoiceSource {
-  return {
-    ...source,
-    seller: legacyParty(source.seller),
-    buyer: legacyParty(source.buyer),
-  };
 }
 
 const cases = SCENARIOS.flatMap((scenario) =>
@@ -102,26 +78,6 @@ describe("golden e-invoices", () => {
       );
       expect(results).toEqual(
         RULES[format].map((ruleSet) => ({ ruleSet, failures: [] })),
-      );
-    },
-  );
-
-  it.each(
-    cases.map(
-      (entry) => [`${entry.scenario.name} ${entry.format}`, entry] as const,
-    ),
-  )(
-    "%s from parties frozen before snapshot version 2 is the same fixture",
-    (_label, { scenario, format }) => {
-      const generated = generateEInvoiceXml(
-        legacySource(scenario.source),
-        format,
-      );
-      if (!generated.ok) {
-        throw new Error(`Problems: ${JSON.stringify(generated.problems)}`);
-      }
-      expect(generated.xml).toBe(
-        readFileSync(`${FIXTURES}${scenario.name}.${format}.xml`, "utf8"),
       );
     },
   );

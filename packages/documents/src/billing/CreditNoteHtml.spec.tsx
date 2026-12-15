@@ -12,8 +12,10 @@ import {
 
 function party(name: string, country: string): BillingPartySnapshot {
   return {
+    version: 2,
     name,
     legalName: null,
+    tradeName: null,
     kind: "company",
     country,
     address: {

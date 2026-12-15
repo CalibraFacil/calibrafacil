@@ -16,12 +16,6 @@ function distinctTradeName(
 export function billingPartyNames(
   party: BillingPartySnapshot,
 ): BillingPartyNames {
-  if (party.version === undefined) {
-    return {
-      legalName: party.name,
-      tradeName: distinctTradeName(party.legalName, party.name),
-    };
-  }
   const legalName = party.legalName ?? party.name;
   return {
     legalName,

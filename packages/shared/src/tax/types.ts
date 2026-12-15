@@ -169,21 +169,12 @@ type BillingPartySnapshotBase = {
   taxRegistrations: BillingTaxRegistrationSnapshot[];
 };
 
-export type LegacyBillingPartySnapshot = BillingPartySnapshotBase & {
-  version?: undefined;
-  legalName: string | null;
-};
-
 export const BILLING_PARTY_SNAPSHOT_VERSION = 2;
 
-export type CurrentBillingPartySnapshot = BillingPartySnapshotBase & {
+export type BillingPartySnapshot = BillingPartySnapshotBase & {
   version: typeof BILLING_PARTY_SNAPSHOT_VERSION;
   legalName: string | null;
   tradeName: string | null;
 };
-
-export type BillingPartySnapshot =
-  | LegacyBillingPartySnapshot
-  | CurrentBillingPartySnapshot;
 
 export type BillingLegalMentionSnapshot = { key: string; text: string };

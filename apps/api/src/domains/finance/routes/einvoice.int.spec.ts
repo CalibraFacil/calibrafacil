@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { eq } from "drizzle-orm";
 import { financeEndpoints } from "@calibra-facil/contracts";
-import type { LegacyBillingPartySnapshot } from "@calibra-facil/shared/tax";
 import { db } from "@calibra-facil/db";
 import {
   billingDocument,
@@ -290,24 +289,6 @@ describe("EN 16931 e-invoices of a billing document", () => {
       legalName: "Präzisionswerk Nord AG",
       tradeName: "Präzisionswerk Nord",
     });
-    const legacy: LegacyBillingPartySnapshot = {
-      name: frozen.name,
-      legalName: frozen.tradeName,
-      kind: frozen.kind,
-      country: frozen.country,
-      address: frozen.address,
-      identifiers: frozen.identifiers,
-      taxRegistrations: frozen.taxRegistrations,
-    };
-    await db
-      .update(billingDocument)
-      .set({ buyerSnapshot: legacy })
-      .where(eq(billingDocument.id, draftId));
-    const legacyFile = await send(
-      "GET",
-      `/documents/${draftId}/einvoice/xrechnung-ubl`,
-    );
-    expect(await legacyFile.text()).toBe(xml);
     expect(xml).toContain(
       '<cbc:PayableAmount currencyID="EUR">404.01</cbc:PayableAmount>',
     );

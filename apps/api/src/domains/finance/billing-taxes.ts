@@ -26,9 +26,8 @@ import {
   requiredTaxCurrency,
   resolveTaxPlan,
   validateItemTaxes,
-  type BillingPartySnapshot,
   type BillingTaxRegistrationSnapshot,
-  type CurrentBillingPartySnapshot,
+  type BillingPartySnapshot,
   type BuyerTaxContext,
   type LabTaxRegistration,
   type PartyKind,
@@ -102,8 +101,8 @@ export type DocumentTaxContext = {
   sellerCountry: string;
   seller: SellerTaxContext;
   buyer: BuyerTaxContext;
-  sellerSnapshot: CurrentBillingPartySnapshot;
-  buyerSnapshot: CurrentBillingPartySnapshot;
+  sellerSnapshot: BillingPartySnapshot;
+  buyerSnapshot: BillingPartySnapshot;
   mentionOverrides: Record<string, string>;
   buyerReference: string | null;
 };

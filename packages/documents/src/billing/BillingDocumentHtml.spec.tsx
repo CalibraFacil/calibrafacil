@@ -13,8 +13,10 @@ function party(
   taxRegistrations: BillingPartySnapshot["taxRegistrations"] = [],
 ): BillingPartySnapshot {
   return {
+    version: 2,
     name,
     legalName: null,
+    tradeName: null,
     kind: "company",
     country,
     address: {
