@@ -460,10 +460,7 @@ function IntervalRules({ country }: { country: string | null }) {
             )
           }
           subtitle={
-            <SourceAnchor
-              title={preset.source.title}
-              url={preset.source.url}
-            />
+            <SourceAnchor title={preset.source.title} url={preset.source.url} />
           }
         />
       ))}
@@ -581,8 +578,7 @@ export function LegalMetrologySettingsPage() {
                       key={row.id}
                       title={
                         <span>
-                          {name}{' '}
-                          <span className="font-mono">{row.number}</span>
+                          {name} <span className="font-mono">{row.number}</span>
                         </span>
                       }
                       badges={

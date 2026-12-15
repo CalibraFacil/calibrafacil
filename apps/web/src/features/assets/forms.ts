@@ -541,9 +541,7 @@ export function readStoredRegulatedInterval(
     ...(readWindows(value.windows) !== null
       ? { windows: readWindows(value.windows) ?? [] }
       : {}),
-    ...(typeof value.presetId === 'string'
-      ? { presetId: value.presetId }
-      : {}),
+    ...(typeof value.presetId === 'string' ? { presetId: value.presetId } : {}),
     ...(typeof value.sourceUrl === 'string'
       ? { sourceUrl: value.sourceUrl }
       : {}),

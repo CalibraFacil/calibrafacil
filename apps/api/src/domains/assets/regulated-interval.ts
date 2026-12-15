@@ -17,9 +17,7 @@ export type RegulatedNextDate = {
   isCeiling: boolean;
 };
 
-export function legalIntervalRuleOf(
-  regulated: RegulatedInterval,
-): LegalIntervalRule {
+function legalIntervalRuleOf(regulated: RegulatedInterval): LegalIntervalRule {
   switch (regulated.kind) {
     case "fixed_months":
       return {

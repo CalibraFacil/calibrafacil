@@ -43,7 +43,7 @@ function stringList(value: unknown): string[] {
     : [];
 }
 
-export function serializeAuthorization(row: Row): LegalMetrologyAuthorization {
+function serializeAuthorization(row: Row): LegalMetrologyAuthorization {
   return {
     id: row.id,
     unitId: row.unitId,

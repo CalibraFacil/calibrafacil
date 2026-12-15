@@ -64,7 +64,11 @@ function sameWindows(
     a.length === b.length &&
     a.every((window, index) => {
       const other = b[index]
-      return other !== undefined && window.from === other.from && window.to === other.to
+      return (
+        other !== undefined &&
+        window.from === other.from &&
+        window.to === other.to
+      )
     })
   )
 }
@@ -514,26 +518,26 @@ export function MetrologyRegimeFields({
           />
 
           {inmetroEnabled ? (
-          <label className="flex items-start gap-3 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={values.regulatedOperationalizedByDelegate}
-              onCheckedChange={(checked) =>
-                onChange({
-                  regulatedOperationalizedByDelegate: Boolean(checked),
-                })
-              }
-              disabled={disabled}
-            />
-            <span>
-              <span className="font-medium">
-                {t`Cadência operacionalizada pelo Ipem`}
+            <label className="flex items-start gap-3 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={values.regulatedOperationalizedByDelegate}
+                onCheckedChange={(checked) =>
+                  onChange({
+                    regulatedOperationalizedByDelegate: Boolean(checked),
+                  })
+                }
+                disabled={disabled}
+              />
+              <span>
+                <span className="font-medium">
+                  {t`Cadência operacionalizada pelo Ipem`}
+                </span>
+                <span className="text-muted-foreground block">
+                  {t`Marque para balanças/bombas/esfigmomanômetros — a data é indicativa (o Ipem agenda), não um prazo nacional fixo.`}
+                </span>
               </span>
-              <span className="text-muted-foreground block">
-                {t`Marque para balanças/bombas/esfigmomanômetros — a data é indicativa (o Ipem agenda), não um prazo nacional fixo.`}
-              </span>
-            </span>
-          </label>
+            </label>
           ) : null}
         </div>
       ) : null}

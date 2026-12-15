@@ -30,7 +30,11 @@ function presetRule(id: string): LegalIntervalRule {
 
 describe("parseDayKey", () => {
   it("accepts real days and rejects impossible ones", () => {
-    expect(parseDayKey("2024-02-29")).toEqual({ year: 2024, month: 2, day: 29 });
+    expect(parseDayKey("2024-02-29")).toEqual({
+      year: 2024,
+      month: 2,
+      day: 29,
+    });
     expect(parseDayKey("2025-02-29")).toBeNull();
     expect(parseDayKey("1900-02-29")).toBeNull();
     expect(parseDayKey("2000-02-29")).not.toBeNull();
@@ -107,21 +111,34 @@ describe("existing kinds keep their dates", () => {
       { kind: "max_months_from_install", valueMonths: 84 },
       { lastVerification: null, install: "2020-02-29" },
     );
-    expect(due).toMatchObject({ dueDate: "2027-02-28", isCeiling: true, basis: "install" });
+    expect(due).toMatchObject({
+      dueDate: "2027-02-28",
+      isCeiling: true,
+      basis: "install",
+    });
   });
 
   it("per technology from the first verification", () => {
     const due = computeLegalDueDate(
-      { kind: "per_technology", valueMonths: 120, anchor: "first_verification" },
+      {
+        kind: "per_technology",
+        valueMonths: 120,
+        anchor: "first_verification",
+      },
       { lastVerification: "2024-05-01", firstVerification: "2019-05-10" },
     );
-    expect(due).toMatchObject({ dueDate: "2029-05-10", basis: "first_verification" });
+    expect(due).toMatchObject({
+      dueDate: "2029-05-10",
+      basis: "first_verification",
+    });
   });
 
   it("no anchor, no date", () => {
     expect(
-      dueOf({ kind: "fixed_months", valueMonths: 24, anchor: "last_verification" }, null)
-        .dueDate,
+      dueOf(
+        { kind: "fixed_months", valueMonths: 24, anchor: "last_verification" },
+        null,
+      ).dueDate,
     ).toBeNull();
   });
 });
@@ -152,8 +169,15 @@ describe("years after the calendar year (BR, AT)", () => {
       valueMonths: 12,
       anchor: "calendar_year",
     };
-    for (const day of ["2025-01-01", "2025-07-15", "2025-12-31", "2024-02-29"]) {
-      expect(dueOf(presetRule("BR.nawi"), day).dueDate).toBe(dueOf(legacy, day).dueDate);
+    for (const day of [
+      "2025-01-01",
+      "2025-07-15",
+      "2025-12-31",
+      "2024-02-29",
+    ]) {
+      expect(dueOf(presetRule("BR.nawi"), day).dueDate).toBe(
+        dueOf(legacy, day).dueDate,
+      );
     }
   });
 
@@ -176,7 +200,9 @@ describe("ends on 31 December (DE)", () => {
     expect(dueOf(presetRule("DE.nawi.over_3000kg"), "2025-06-30").dueDate).toBe(
       "2028-12-31",
     );
-    expect(dueOf(presetRule("DE.weights"), "2024-02-29").dueDate).toBe("2028-12-31");
+    expect(dueOf(presetRule("DE.weights"), "2024-02-29").dueDate).toBe(
+      "2028-12-31",
+    );
   });
 
   it("ends a period under a year at the end of its month", () => {
@@ -207,12 +233,18 @@ describe("ends on 31 December (DE)", () => {
 
   it("an on-time verification counts from itself", () => {
     const due = dueOf(rule, "2025-11-10", { previousDue: "2025-12-31" });
-    expect(due).toMatchObject({ dueDate: "2027-12-31", basis: "last_verification" });
+    expect(due).toMatchObject({
+      dueDate: "2027-12-31",
+      basis: "last_verification",
+    });
   });
 
   it("a verification more than a year late counts from itself", () => {
     const due = dueOf(rule, "2027-03-01", { previousDue: "2025-12-31" });
-    expect(due).toMatchObject({ dueDate: "2029-12-31", basis: "last_verification" });
+    expect(due).toMatchObject({
+      dueDate: "2029-12-31",
+      basis: "last_verification",
+    });
   });
 
   it("the boundary: exactly one year late still continues", () => {
@@ -222,7 +254,11 @@ describe("ends on 31 December (DE)", () => {
 
   it("does not continue when the rule says not to", () => {
     const due = dueOf(
-      { kind: "ends_on_december_31", valueMonths: 24, continueLatePeriod: false },
+      {
+        kind: "ends_on_december_31",
+        valueMonths: 24,
+        continueLatePeriod: false,
+      },
       "2026-02-10",
       { previousDue: "2025-12-31" },
     );
@@ -247,7 +283,10 @@ describe("verification windows (MX)", () => {
 
   it("annual: verified inside the window, due by 31 May of the next year", () => {
     const due = dueOf(presetRule("MX.nawi.annual"), "2025-03-10");
-    expect(due).toMatchObject({ windowOpens: "2026-01-01", dueDate: "2026-05-31" });
+    expect(due).toMatchObject({
+      windowOpens: "2026-01-01",
+      dueDate: "2026-05-31",
+    });
   });
 
   it("annual: a verification on 1 January moves to the next year's window", () => {
@@ -264,17 +303,21 @@ describe("verification windows (MX)", () => {
   });
 
   it("semiannual: first-window verification is due in July–September", () => {
-    expect(dueOf(presetRule("MX.nawi.semiannual"), "2025-02-14")).toMatchObject({
-      windowOpens: "2025-07-01",
-      dueDate: "2025-09-30",
-    });
+    expect(dueOf(presetRule("MX.nawi.semiannual"), "2025-02-14")).toMatchObject(
+      {
+        windowOpens: "2025-07-01",
+        dueDate: "2025-09-30",
+      },
+    );
   });
 
   it("semiannual: second-window verification is due January–March", () => {
-    expect(dueOf(presetRule("MX.nawi.semiannual"), "2025-07-01")).toMatchObject({
-      windowOpens: "2026-01-01",
-      dueDate: "2026-03-31",
-    });
+    expect(dueOf(presetRule("MX.nawi.semiannual"), "2025-07-01")).toMatchObject(
+      {
+        windowOpens: "2026-01-01",
+        dueDate: "2026-03-31",
+      },
+    );
     expect(dueOf(presetRule("MX.nawi.semiannual"), "2025-09-30").dueDate).toBe(
       "2026-03-31",
     );
@@ -353,18 +396,18 @@ describe("request lead and status", () => {
   it("status moves from not due to request now to overdue", () => {
     const due = { dueDate: "2027-05-31", windowOpens: null };
     const lead = { months: 1 };
-    expect(legalDueStatus({ due, today: "2027-04-29", requestLead: lead })).toBe(
-      "not_due",
-    );
-    expect(legalDueStatus({ due, today: "2027-04-30", requestLead: lead })).toBe(
-      "request_now",
-    );
-    expect(legalDueStatus({ due, today: "2027-05-31", requestLead: lead })).toBe(
-      "request_now",
-    );
-    expect(legalDueStatus({ due, today: "2027-06-01", requestLead: lead })).toBe(
-      "overdue",
-    );
+    expect(
+      legalDueStatus({ due, today: "2027-04-29", requestLead: lead }),
+    ).toBe("not_due");
+    expect(
+      legalDueStatus({ due, today: "2027-04-30", requestLead: lead }),
+    ).toBe("request_now");
+    expect(
+      legalDueStatus({ due, today: "2027-05-31", requestLead: lead }),
+    ).toBe("request_now");
+    expect(
+      legalDueStatus({ due, today: "2027-06-01", requestLead: lead }),
+    ).toBe("overdue");
   });
 
   it("a window is open from its first day to its last", () => {
@@ -381,7 +424,9 @@ describe("the lab's time zone decides the calendar day", () => {
     const instant = new Date("2026-01-01T05:30:00.000Z");
     const day = labCalendarDayKey(instant, "America/Mexico_City");
     expect(day).toBe("2025-12-31");
-    expect(dueOf(presetRule("MX.nawi.semiannual"), day).dueDate).toBe("2026-03-31");
+    expect(dueOf(presetRule("MX.nawi.semiannual"), day).dueDate).toBe(
+      "2026-03-31",
+    );
     expect(dueOf(presetRule("MX.nawi.annual"), day).dueDate).toBe("2026-05-31");
   });
 
@@ -391,12 +436,15 @@ describe("the lab's time zone decides the calendar day", () => {
     const berlin = labCalendarDayKey(instant, "Europe/Berlin");
     expect(berlin).toBe("2026-01-01");
     expect(dueOf(presetRule("DE.nawi"), berlin).dueDate).toBe("2028-12-31");
-    expect(dueOf(presetRule("AT.nawi"), labCalendarDayKey(instant, "Europe/Vienna")).dueDate).toBe(
-      "2028-12-31",
-    );
     expect(
-      dueOf(presetRule("BR.nawi"), labCalendarDayKey(instant, "America/Sao_Paulo"))
+      dueOf(presetRule("AT.nawi"), labCalendarDayKey(instant, "Europe/Vienna"))
         .dueDate,
+    ).toBe("2028-12-31");
+    expect(
+      dueOf(
+        presetRule("BR.nawi"),
+        labCalendarDayKey(instant, "America/Sao_Paulo"),
+      ).dueDate,
     ).toBe("2026-12-31");
   });
 
@@ -404,10 +452,16 @@ describe("the lab's time zone decides the calendar day", () => {
     const due = { dueDate: "2026-05-31", windowOpens: "2026-01-01" };
     const instant = new Date("2026-01-01T03:00:00.000Z");
     expect(
-      legalDueStatus({ due, today: labCalendarDayKey(instant, "America/Mexico_City") }),
+      legalDueStatus({
+        due,
+        today: labCalendarDayKey(instant, "America/Mexico_City"),
+      }),
     ).toBe("not_due");
     expect(
-      legalDueStatus({ due, today: labCalendarDayKey(instant, "Europe/Madrid") }),
+      legalDueStatus({
+        due,
+        today: labCalendarDayKey(instant, "Europe/Madrid"),
+      }),
     ).toBe("window_open");
   });
 
@@ -417,7 +471,11 @@ describe("the lab's time zone decides the calendar day", () => {
     const stJohns = labCalendarDayKey(instant, "America/St_Johns");
     expect(vancouver).toBe("2026-03-14");
     expect(stJohns).toBe("2026-03-15");
-    expect(dueOf(presetRule("CA.nawi.fishing"), vancouver).dueDate).toBe("2027-03-14");
-    expect(dueOf(presetRule("CA.nawi.fishing"), stJohns).dueDate).toBe("2027-03-15");
+    expect(dueOf(presetRule("CA.nawi.fishing"), vancouver).dueDate).toBe(
+      "2027-03-14",
+    );
+    expect(dueOf(presetRule("CA.nawi.fishing"), stJohns).dueDate).toBe(
+      "2027-03-15",
+    );
   });
 });

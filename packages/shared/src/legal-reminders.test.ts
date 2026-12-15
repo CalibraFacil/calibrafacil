@@ -8,7 +8,11 @@ const INSTANDSETZER = {
   capabilities: ["repair", "seal"],
   validUntil: null,
 };
-const RSA = { kind: "US_RSA", capabilities: ["repair", "seal"], validUntil: "2027-06-30" };
+const RSA = {
+  kind: "US_RSA",
+  capabilities: ["repair", "seal"],
+  validUntil: "2027-06-30",
+};
 
 describe("legalRepairReminders", () => {
   const base = {
@@ -19,7 +23,9 @@ describe("legalRepairReminders", () => {
   };
 
   it("Germany: after a repair, ask for re-verification now", () => {
-    expect(legalRepairReminders({ ...base, authorizations: [INSTANDSETZER] })).toEqual([
+    expect(
+      legalRepairReminders({ ...base, authorizations: [INSTANDSETZER] }),
+    ).toEqual([
       {
         kind: "reverify_after_repair",
         authorizationKind: "DE_INSTANDSETZER",
@@ -41,8 +47,11 @@ describe("legalRepairReminders", () => {
 
   it("US: the report is overdue one millisecond after the 24 hours, not before", () => {
     const at = (iso: string) =>
-      legalRepairReminders({ ...base, now: new Date(iso), authorizations: [RSA] })[0]
-        ?.overdue;
+      legalRepairReminders({
+        ...base,
+        now: new Date(iso),
+        authorizations: [RSA],
+      })[0]?.overdue;
     expect(at("2026-12-15T16:00:00.000Z")).toBe(false);
     expect(at("2026-12-15T16:00:00.001Z")).toBe(true);
   });
@@ -55,17 +64,25 @@ describe("legalRepairReminders", () => {
       authorizations: [RSA],
     });
     expect(reminder?.dueAt).toBe("2026-03-08T20:00:00.000Z");
-    expect(labCalendarDayKey(new Date(reminder?.dueAt ?? ""), "America/New_York")).toBe(
-      "2026-03-08",
-    );
+    expect(
+      labCalendarDayKey(new Date(reminder?.dueAt ?? ""), "America/New_York"),
+    ).toBe("2026-03-08");
   });
 
   it("nothing without a finished repair, a legal asset or a repairing authorization", () => {
     expect(
-      legalRepairReminders({ ...base, repairFinishedAt: null, authorizations: [RSA] }),
+      legalRepairReminders({
+        ...base,
+        repairFinishedAt: null,
+        authorizations: [RSA],
+      }),
     ).toEqual([]);
     expect(
-      legalRepairReminders({ ...base, assetIsLegal: false, authorizations: [RSA] }),
+      legalRepairReminders({
+        ...base,
+        assetIsLegal: false,
+        authorizations: [RSA],
+      }),
     ).toEqual([]);
     expect(
       legalRepairReminders({
@@ -76,7 +93,13 @@ describe("legalRepairReminders", () => {
     expect(
       legalRepairReminders({
         ...base,
-        authorizations: [{ kind: "FR_ORGANISME_AGREE", capabilities: ["verify", "repair"], validUntil: null }],
+        authorizations: [
+          {
+            kind: "FR_ORGANISME_AGREE",
+            capabilities: ["verify", "repair"],
+            validUntil: null,
+          },
+        ],
       }),
     ).toEqual([]);
   });
@@ -98,7 +121,10 @@ describe("legalRepairReminders", () => {
 
   it("two authorizations of one kind raise one reminder", () => {
     expect(
-      legalRepairReminders({ ...base, authorizations: [RSA, { ...RSA, validUntil: null }] }),
+      legalRepairReminders({
+        ...base,
+        authorizations: [RSA, { ...RSA, validUntil: null }],
+      }),
     ).toHaveLength(1);
   });
 });
@@ -106,25 +132,47 @@ describe("legalRepairReminders", () => {
 describe("authorizationValidity", () => {
   it("Brazil's permissionária: renew 30 days before it ends", () => {
     const at = (today: string) =>
-      authorizationValidity({ kind: "BR_PERMISSIONARIA", validUntil: "2027-03-01", today });
-    expect(at("2027-01-29")).toEqual({ status: "valid", renewBy: "2027-01-30" });
-    expect(at("2027-01-30")).toEqual({ status: "renew_now", renewBy: "2027-01-30" });
+      authorizationValidity({
+        kind: "BR_PERMISSIONARIA",
+        validUntil: "2027-03-01",
+        today,
+      });
+    expect(at("2027-01-29")).toEqual({
+      status: "valid",
+      renewBy: "2027-01-30",
+    });
+    expect(at("2027-01-30")).toEqual({
+      status: "renew_now",
+      renewBy: "2027-01-30",
+    });
     expect(at("2027-03-01").status).toBe("renew_now");
     expect(at("2027-03-02")).toEqual({ status: "expired", renewBy: null });
   });
 
   it("across a leap day", () => {
     expect(
-      authorizationValidity({ kind: "US_RSA", validUntil: "2028-03-15", today: "2028-02-14" }),
+      authorizationValidity({
+        kind: "US_RSA",
+        validUntil: "2028-03-15",
+        today: "2028-02-14",
+      }),
     ).toEqual({ status: "renew_now", renewBy: "2028-02-14" });
   });
 
   it("kinds without a renewal lead are valid until they end", () => {
     expect(
-      authorizationValidity({ kind: "DE_INSTANDSETZER", validUntil: "2027-01-01", today: "2026-12-31" }),
+      authorizationValidity({
+        kind: "DE_INSTANDSETZER",
+        validUntil: "2027-01-01",
+        today: "2026-12-31",
+      }),
     ).toEqual({ status: "valid", renewBy: null });
     expect(
-      authorizationValidity({ kind: "DE_INSTANDSETZER", validUntil: null, today: "2026-12-31" }),
+      authorizationValidity({
+        kind: "DE_INSTANDSETZER",
+        validUntil: null,
+        today: "2026-12-31",
+      }),
     ).toEqual({ status: "no_end", renewBy: null });
   });
 });
