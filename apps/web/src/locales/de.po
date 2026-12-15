@@ -265,6 +265,16 @@ msgstr "{0, plural, =0 {0 Messgeräte} one {# Messgerät} other {# Messgeräte}}
 msgid "{0, plural, =0 {0 items} one {# item} other {# items}}"
 msgstr "{0, plural, =0 {0 Elemente} one {# Element} other {# Elemente}}"
 
+#. placeholder {0}: markIds.length
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{0, plural, =0 {0 marcas selecionadas. Uma declaração com os números fica pronta para imprimir.} one {# marca selecionada. Uma declaração com o número fica pronta para imprimir.} other {# marcas selecionadas. Uma declaração com os números fica pronta para imprimir.}}"
+msgstr "{0, plural, =0 {0 Kennzeichen ausgewählt. Eine Erklärung mit den Nummern steht zum Drucken bereit.} one {# Kennzeichen ausgewählt. Eine Erklärung mit der Nummer steht zum Drucken bereit.} other {# Kennzeichen ausgewählt. Eine Erklärung mit den Nummern steht zum Drucken bereit.}}"
+
+#. placeholder {0}: data.quantity
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{0, plural, =0 {0 números} one {# número} other {# números}}"
+msgstr "{0, plural, =0 {0 Nummern} one {# Nummer} other {# Nummern}}"
+
 #. placeholder {0}: options.length
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{0, plural, =0 {0 países} one {# país} other {# países}}"
@@ -454,6 +464,10 @@ msgstr "{assignments} an {units}."
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "{attempts, plural, =0 {# tentativas} one {# tentativa} other {# tentativas}}"
 msgstr "{attempts, plural, =0 {# Versuche} one {# Versuch} other {# Versuche}}"
+
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "{available, plural, =0 {nenhuma na oficina} one {# na oficina} other {# na oficina}}"
+msgstr "{available, plural, =0 {keines in der Werkstatt} one {# in der Werkstatt} other {# in der Werkstatt}}"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "{awaiting} de {total} sem resultado"
@@ -781,6 +795,14 @@ msgstr "{count, plural, =0 {0 Messgeräte} one {# Messgerät} other {# Messgerä
 msgid "{count, plural, =0 {0 leituras vazias em \"{sectionTitle}\", fora desta visualização} one {# leitura vazia em \"{sectionTitle}\", fora desta visualização} other {# leituras vazias em \"{sectionTitle}\", fora desta visualização}}"
 msgstr "{count, plural, =0 {0 leere Ablesungen in „{sectionTitle}“ außerhalb dieser Ansicht} one {# leere Ablesung in „{sectionTitle}“ außerhalb dieser Ansicht} other {# leere Ablesungen in „{sectionTitle}“ außerhalb dieser Ansicht}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 marcas encontradas rompidas, para comunicar ao órgão} one {# marca encontrada rompida, para comunicar ao órgão} other {# marcas encontradas rompidas, para comunicar ao órgão}}"
+msgstr "{count, plural, =0 {0 beschädigt vorgefundene Kennzeichen, der Behörde zu melden} one {# beschädigt vorgefundenes Kennzeichen, der Behörde zu melden} other {# beschädigt vorgefundene Kennzeichen, der Behörde zu melden}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 marcas inutilizadas para encaminhar ao órgão} one {# marca inutilizada para encaminhar ao órgão} other {# marcas inutilizadas para encaminhar ao órgão}}"
+msgstr "{count, plural, =0 {0 unbrauchbare Kennzeichen, an die Behörde zu senden} one {# unbrauchbares Kennzeichen, an die Behörde zu senden} other {# unbrauchbare Kennzeichen, an die Behörde zu senden}}"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "{count, plural, =0 {0 não conformes} one {# não conforme} other {# não conformes}}"
 msgstr "{count, plural, =0 {0 nicht konform} one {# nicht konform} other {# nicht konform}}"
@@ -822,6 +844,18 @@ msgstr "{count, plural, =0 {0 nicht bestanden} one {# nicht bestanden} other {# 
 msgid "{count, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
 msgstr "{count, plural, =0 {0 ausgewählt} one {# ausgewählt} other {# ausgewählt}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 séries informadas antes, para conferir} one {# série informada antes, para conferir} other {# séries informadas antes, para conferir}}"
+msgstr "{count, plural, =0 {0 früher erfasste Serien zu prüfen} one {# früher erfasste Serie zu prüfen} other {# früher erfasste Serien zu prüfen}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 serviços com prestação de contas atrasada} one {# serviço com prestação de contas atrasada} other {# serviços com prestação de contas atrasada}}"
+msgstr "{count, plural, =0 {0 Aufträge mit überfälliger Meldung} one {# Auftrag mit überfälliger Meldung} other {# Aufträge mit überfälliger Meldung}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 serviços vencem nos próximos 5 dias} one {# serviço vence nos próximos 5 dias} other {# serviços vencem nos próximos 5 dias}}"
+msgstr "{count, plural, =0 {0 Aufträge in den nächsten 5 Tagen fällig} one {# Auftrag in den nächsten 5 Tagen fällig} other {# Aufträge in den nächsten 5 Tagen fällig}}"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{count, plural, =0 {0 variáveis} one {# variável} other {# variáveis}}"
 msgstr "{count, plural, =0 {0 Variablen} one {# Variable} other {# Variablen}}"
@@ -841,6 +875,10 @@ msgstr "{count, plural, =0 {Die Anfrage wird freigegeben, anschließend werden f
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "{count, plural, =0 {As tabelas do método como foram capturadas e 0 fórmulas, como o motor calculou} one {As tabelas do método como foram capturadas e # fórmula, como o motor calculou} other {As tabelas do método como foram capturadas e # fórmulas, como o motor calculou}}"
 msgstr "{count, plural, =0 {Die Tabellen der Methode wie erfasst und 0 Formeln, wie vom Rechenkern berechnet} one {Die Tabellen der Methode wie erfasst und # Formel, wie vom Rechenkern berechnet} other {Die Tabellen der Methode wie erfasst und # Formeln, wie vom Rechenkern berechnet}}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{count, plural, =0 {Distribuir 0 marcas} one {Distribuir # marca} other {Distribuir # marcas}}"
+msgstr "{count, plural, =0 {0 Kennzeichen ausgeben} one {# Kennzeichen ausgeben} other {# Kennzeichen ausgeben}}"
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "{count, plural, =0 {Em andamento · 0 pontos} one {Em andamento · # ponto} other {Em andamento · # pontos}}"
@@ -949,6 +987,10 @@ msgstr "{count} unter Kontrolle"
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count} fora da tolerância"
 msgstr "{count} außerhalb der Toleranz"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "{count} números, de {firstDisplay} a {lastDisplay}. Dígitos conferidos."
+msgstr "{count} Nummern, von {firstDisplay} bis {lastDisplay}. Prüfziffern geprüft."
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "{countLabel} OS · total {totalAmount}"
@@ -1318,6 +1360,10 @@ msgstr "{groupTotal, plural, =0 {# Klassen} one {# Klasse} other {# Klassen}}: {
 msgid "{held, plural, =0 {0 sob retenção legal} one {# sob retenção legal} other {# sob retenção legal}}"
 msgstr "{held, plural, =0 {0 unter rechtlicher Sperre} one {# unter rechtlicher Sperre} other {# unter rechtlicher Sperre}}"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "{held, plural, =0 {nenhuma com técnicos} one {# com técnico} other {# com técnicos}}"
+msgstr "{held, plural, =0 {keines bei Technikern} one {# bei einem Techniker} other {# bei Technikern}}"
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "{hidden, plural, =0 {} one {e mais # calibração} other {e mais # calibrações}}"
 msgstr "{hidden, plural, =0 {} one {und # weitere Kalibrierung} other {und # weitere Kalibrierungen}}"
@@ -1436,9 +1482,25 @@ msgstr "{itemsLabel} · {convertedLabel}"
 msgid "{itemsTotal, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
 msgstr "{itemsTotal, plural, =0 {0 Messgeräte} one {# Messgerät} other {# Messgeräte}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{job} · {customer}"
+msgstr "{job} · {customer}"
+
 #: apps/web/src/features/reports/page.tsx
 msgid "{jobsCreated} no período"
 msgstr "{jobsCreated} im Zeitraum"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{lab}, autorização {authorization}, declara em {on} a situação das marcas abaixo."
+msgstr "{lab}, Ermächtigung {authorization}, erklärt am {on} den Stand der folgenden Kennzeichen."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{label} · o texto e as fotos estão prontos"
+msgstr "{label} · Text und Fotos sind bereit"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{label} · venceu em {due}"
+msgstr "{label} · fällig gewesen am {due}"
 
 #: apps/web/src/features/spc/forms.ts
 msgid "{label} “{typed}” não é um número"
@@ -1508,6 +1570,10 @@ msgstr "{leakage, plural, =0 {0 Aufträge stehen in einer Phase fest} one {# Auf
 msgid "{left, plural, =0 {vence em {until} (0 dias)} one {vence em {until} (# dia)} other {vence em {until} (# dias)}}"
 msgstr "{left, plural, =0 {fällig am {until} (0 Tage)} one {fällig am {until} (# Tag)} other {fällig am {until} (# Tage)}}"
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "{legacySeries, plural, =0 {0 séries informadas antes aguardam conferência lá.} one {# série informada antes aguarda conferência lá.} other {# séries informadas antes aguardam conferência lá.}}"
+msgstr "{legacySeries, plural, =0 {0 früher erfasste Serien warten dort auf Prüfung.} one {# früher erfasste Serie wartet dort auf Prüfung.} other {# früher erfasste Serien warten dort auf Prüfung.}}"
+
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "{length} de {max}"
 msgstr "{length} von {max}"
@@ -1531,6 +1597,10 @@ msgstr "{linkedCount}/{localCount} Kunden verknüpft."
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 msgstr "{listed} in Bearbeitung unter den {pageSize} neuesten Datensätzen; es kann weitere geben"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{lots, plural, =0 {nenhum lote aberto} one {# lote aberto} other {# lotes abertos}}"
+msgstr "{lots, plural, =0 {kein offenes Los} one {# offenes Los} other {# offene Lose}}"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "{low} a {high}"
@@ -1694,6 +1764,10 @@ msgstr "{negativeCount} mit negativer Marge"
 #: apps/web/src/features/standards/components/standard-peek.tsx
 msgid "{nextDate} · {validityLabel}"
 msgstr "{nextDate} · {validityLabel}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{number} · a declaração está pronta para imprimir"
+msgstr "{number} · die Erklärung steht zum Drucken bereit"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{officialDiagnosticCount, plural, =0 {0 diagnósticos} one {# diagnóstico} other {# diagnósticos}}"
@@ -2041,6 +2115,10 @@ msgstr "{salutation}, {firstName}"
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "{sectionCount, plural, =0 {0 seções} one {# seção} other {# seções}}"
 msgstr "{sectionCount, plural, =0 {0 Abschnitte} one {# Abschnitt} other {# Abschnitte}}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{selectedCount, plural, =0 {0 selecionadas} one {# selecionada} other {# selecionadas}}"
+msgstr "{selectedCount, plural, =0 {0 ausgewählt} one {# ausgewählt} other {# ausgewählt}}"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "{selectedCount, plural, =0 {certificados selecionados} one {certificado selecionado} other {certificados selecionados}}"
@@ -2400,6 +2478,10 @@ msgstr "{warnings, plural, =0 {Kompilierung mit 0 Warnungen abgeschlossen} one {
 msgid "{warnings, plural, =0 {Preview calculado com 0 avisos} one {Preview calculado com # aviso} other {Preview calculado com # avisos}}"
 msgstr "{warnings, plural, =0 {Vorschau mit 0 Warnungen berechnet} one {Vorschau mit # Warnung berechnet} other {Vorschau mit # Warnungen berechnet}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{weeks, plural, =0 {acaba esta semana} one {cerca de # semana} other {cerca de # semanas}}"
+msgstr "{weeks, plural, =0 {reicht nur noch diese Woche} one {etwa # Woche} other {etwa # Wochen}}"
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "{what} Abrindo {next}."
 msgstr "{what} {next} wird geöffnet."
@@ -2611,6 +2693,10 @@ msgstr "Die Akkreditierung des Labors ist in den Einstellungen nicht aktiv."
 msgid "A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data."
 msgstr "Die Analyse ist ausgefüllt, aber noch nicht erfasst. Prüfen und erfassen Sie die Untersuchung; sie wird mit Autor und Datum dokumentiert."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "a apor"
+msgstr "anzubringen"
+
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "A app key e o app secret não têm espaços. Copie os dois de novo do Omie."
 msgstr "App Key und App Secret enthalten keine Leerzeichen. Kopieren Sie beide erneut aus Omie."
@@ -2663,6 +2749,10 @@ msgstr "Die Signatur erfordert eine Bestätigung und wird mit Ihrem Namen und de
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "Der auf dem Server eingerichtete Zeitstempeldienst"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "A autorização venceu e ainda há marcas em estoque"
+msgstr "Die Ermächtigung ist abgelaufen und es sind noch Kennzeichen vorrätig"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa."
@@ -2980,6 +3070,10 @@ msgstr "Die Erläuterung darf höchstens 255 Zeichen haben"
 msgid "A explicação tem no máximo 500 caracteres"
 msgstr "Die Erläuterung darf höchstens 500 Zeichen haben"
 
+#: apps/web/src/features/marks/display.ts
+msgid "A faixa não tem a quantidade informada"
+msgstr "Der Bereich enthält nicht die angegebene Menge"
+
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "a faturar"
 msgstr "abzurechnen"
@@ -3052,6 +3146,10 @@ msgstr "Die Integration wird im Hintergrund abgefragt, da keine Webhooks aktiv s
 msgid "A janela em que os preços valem e o prazo padrão das cobranças."
 msgstr "Der Zeitraum, in dem die Preise gelten, und das Standard-Zahlungsziel der Abrechnungen."
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "A lançar"
+msgstr "Zu melden"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "A lei do país pede que o laboratório indique uma pessoa responsável pelos dados pessoais."
 msgstr "Das Recht des Landes verlangt, dass das Labor eine für personenbezogene Daten verantwortliche Person benennt."
@@ -3059,6 +3157,10 @@ msgstr "Das Recht des Landes verlangt, dass das Labor eine für personenbezogene
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "A liberação fica registrada na auditoria com seu usuário e o motivo informado. Use somente quando justificado."
 msgstr "Die Bereitstellung wird im Audit-Trail mit Ihrem Benutzer und dem angegebenen Grund protokolliert. Nur in begründeten Fällen verwenden."
+
+#: apps/web/src/features/marks/display.ts
+msgid "a marca de reparo aposta"
+msgstr "das angebrachte Reparaturkennzeichen"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "A margem aparece quando houver receita faturada e custos lançados nas ordens."
@@ -3269,6 +3371,10 @@ msgstr "Die Portaria Inmetro 457/2021 verlangt im Serviceauftrag eines Messgerä
 msgid "A principal ({0})"
 msgstr "Die Hauptakkreditierung ({0})"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "A próxima das que estão com você:"
+msgstr "Das nächste der Kennzeichen, die Sie haben:"
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "A próxima verificação cai na primeira janela que começa depois da última."
 msgstr "Die nächste Eichung fällt in das erste Zeitfenster, das nach der letzten beginnt."
@@ -3344,6 +3450,10 @@ msgstr "Die am {pendingWhen} verbundene Sitzung wird jetzt von Ihrem Konto abgem
 #: apps/web/src/runtime/sync-status.tsx
 msgid "A sincronização precisa de atenção."
 msgstr "Die Synchronisierung erfordert Aufmerksamkeit."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "a sincronizar"
+msgstr "zu synchronisieren"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A solicitação foi aprovada e continua aprovada, em “Pronto para a bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente converter de novo ou ajuste a conversão na página da solicitação."
@@ -3477,6 +3587,10 @@ msgstr "Wird vom Gesamtbetrag der Abrechnung abgezogen."
 #: apps/web/src/features/dashboard/components/home-section.tsx
 msgid "aberta"
 msgstr "geöffnet"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Aberta"
+msgstr "Offen"
 
 #: apps/web/src/features/intake/model.ts
 msgctxt "opened (age prefix)"
@@ -3727,6 +3841,10 @@ msgstr "Messgerät öffnen"
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 msgid "Abrir integrações"
 msgstr "Integrationen öffnen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Abrir metrologia legal"
+msgstr "Gesetzliches Messwesen öffnen"
 
 #: apps/web/src/components/country-module-gate.tsx
 msgid "Abrir Módulos"
@@ -4333,6 +4451,10 @@ msgstr "Fügen Sie Mitglieder mit der Rolle Techniker hinzu, um die Kompetenzmat
 msgid "Adicione os instrumentos que o técnico vai calibrar no local."
 msgstr "Fügen Sie die Messgeräte hinzu, die der Techniker vor Ort kalibrieren wird."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Adicione os pontos onde há marca de selagem."
+msgstr "Fügen Sie die Stellen hinzu, an denen ein Sicherungszeichen ist."
+
 #: apps/web/src/features/standards/forms.ts
 msgid "Adicione pelo menos um valor de massa"
 msgstr "Fügen Sie mindestens einen Massewert hinzu"
@@ -4381,6 +4503,10 @@ msgstr "Administratoren"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Übernehmen Sie eine Methode aus dem Katalog und klären Sie die mit [VERIFICAR] markierten Punkte vor dem Veröffentlichen."
+
+#: apps/web/src/features/marks/display.ts
+msgid "Afixado"
+msgstr "Afixado"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Agência registrada no estado para recolocar dispositivos em serviço. O registro vence a cada ano."
@@ -4981,6 +5107,10 @@ msgstr "Versandfortschritt"
 msgid "Anexar o PDF do certificado"
 msgstr "PDF des Kalibrierscheins anhängen"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Anexar PDF ou foto"
+msgstr "PDF oder Foto anhängen"
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Anexo"
@@ -5115,6 +5245,10 @@ msgstr "Mit der Freigabe signieren Sie diesen Kalibrierschein elektronisch in Ih
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Ao confirmar"
 msgstr "Beim Bestätigen"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Ao receber, esta linha sai da lista de séries informadas antes."
+msgstr "Beim Eingang verschwindet diese Zeile aus der Liste der früher erfassten Serien."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
@@ -5318,6 +5452,13 @@ msgstr "Nach vollständiger Zahlung"
 msgid "Após primeira parcela paga"
 msgstr "Nach Zahlung der ersten Rate"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Aposição desfeita"
+msgstr "Anbringung rückgängig gemacht"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aposta"
 msgstr "Angebracht"
@@ -5687,6 +5828,10 @@ msgstr "Datei"
 msgid "Arquivo (PDF, PNG ou JPG)"
 msgstr "Datei (PDF, PNG oder JPG)"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Arquivo anexado"
+msgstr "Datei angehängt"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Arquivo da assinatura"
 msgstr "Unterschriftsdatei"
@@ -5854,6 +5999,14 @@ msgstr "Positionen und Steuern unten folgen {originalNumber}. Beim Ausstellen er
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
 msgstr "Die ältesten sind möglicherweise ausgeblendet"
+
+#: apps/web/src/features/marks/display.ts
+msgid "as marcas de selagem retiradas, ou a declaração de que nenhuma foi retirada"
+msgstr "die entfernten Sicherungszeichen oder die Erklärung, dass keines entfernt wurde"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "As marcas pertencem a uma autorização de metrologia legal. Cadastre-a em Configurações para receber marcas."
+msgstr "Kennzeichen gehören zu einer Ermächtigung im gesetzlichen Messwesen. Legen Sie sie in den Einstellungen an, um Kennzeichen zu erhalten."
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "As notas desta unidade são emitidas pela integração financeira"
@@ -6072,6 +6225,7 @@ msgstr "Einzeltasten-Kürzel"
 msgid "Atalhos de uma tecla só navegam: nenhum aprova, libera, assina, cancela ou exclui."
 msgstr "Einzeltasten-Kürzel dienen nur der Navigation: Keines davon gibt frei, stellt bereit, signiert, storniert oder löscht."
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Até"
 msgstr "Bis"
@@ -6278,6 +6432,7 @@ msgstr "überfällig"
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/due-signal.ts
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Atrasada"
 msgstr "Überfällig"
@@ -6305,6 +6460,10 @@ msgstr "Überfällig: {0}"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Atrasado"
 msgstr "Verspätet"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Atrasados"
+msgstr "Überfällig"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Atraso"
@@ -6531,6 +6690,14 @@ msgstr "Datenschutzbehörde"
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
 msgstr "Zulassung"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Autorização {number}"
+msgstr "Ermächtigung {number}"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Autorização {number} · válida até {validUntil}"
+msgstr "Ermächtigung {number} · gültig bis {validUntil}"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -6974,6 +7141,10 @@ msgstr "Guten Abend"
 msgid "Boa tarde"
 msgstr "Guten Tag"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Boletim de ocorrência"
+msgstr "Polizeiliche Anzeige"
+
 #: apps/web/src/features/finance/payment-methods.ts
 msgid "Boleto"
 msgstr "Boleto"
@@ -7393,6 +7564,10 @@ msgstr "Bezugsnormal anlegen"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Cadastrar o primeiro cliente"
 msgstr "Ersten Kunden anlegen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Cadastre a autorização primeiro"
+msgstr "Legen Sie zuerst die Ermächtigung an"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
@@ -7997,6 +8172,7 @@ msgid "Canal principal para atendimento e acesso ao portal do cliente."
 msgstr "Hauptkanal für die Betreuung und den Zugang zum Kundenportal."
 
 #: apps/web/src/features/jobs/detail-model/record.ts
+#: apps/web/src/features/marks/display.ts
 msgid "Cancelada"
 msgstr "Storniert"
 
@@ -8048,6 +8224,8 @@ msgstr "Stornierung, Löschung und Deaktivierung im Remote-System."
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/pending-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
@@ -8153,6 +8331,10 @@ msgstr "Diese Kalibrierung stornieren?"
 msgid "Cancelar nota"
 msgstr "Rechnung stornieren"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Cancelar numeração"
+msgstr "Nummerierung stornieren"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Cancelar revisão"
 msgstr "Überarbeitung abbrechen"
@@ -8230,6 +8412,10 @@ msgstr "CAPA offline nicht verfügbar"
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "CAPA vinculada"
 msgstr "Verknüpfte CAPA"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Capacidade máxima"
+msgstr "Höchstlast"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/dashboard/home-model.ts
@@ -8514,6 +8700,10 @@ msgstr "Zertifikatsspeicher"
 #: apps/web/src/features/settings/registry.ts
 msgid "Carteira de certificados ICP"
 msgstr "ICP-Zertifikatsspeicher"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "Cartela ou pacote"
+msgstr "Bogen oder Packung"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Cartões"
@@ -9406,6 +9596,11 @@ msgstr "CNPJ {0}"
 msgid "CNPJ copiado"
 msgstr "CNPJ kopiert"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "CNPJ do fornecedor"
+msgstr "CNPJ des Lieferanten"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "CNPJ do perfil da organização"
 msgstr "CNPJ aus dem Organisationsprofil"
@@ -9418,6 +9613,7 @@ msgstr "Ungültige CNPJ – prüfen Sie die Ziffern. Sie können trotzdem speich
 msgid "CNPJ não encontrado na Receita Federal. Preencha manualmente."
 msgstr "CNPJ bei der Receita Federal nicht gefunden. Füllen Sie die Daten manuell aus."
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 msgid "CNPJ ou CPF"
 msgstr "CNPJ oder CPF"
@@ -9713,6 +9909,10 @@ msgstr "Bei der verantwortlichen Person"
 msgid "Com o símbolo de acreditação"
 msgstr "Mit Akkreditierungssymbol"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Com os técnicos"
+msgstr "Bei den Technikern"
+
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "com problema"
 msgstr "fehlerhaft"
@@ -9754,6 +9954,10 @@ msgstr "Wie die Wirksamkeit geprüft wurde und was festgestellt wurde."
 msgid "Como a empresa paga o IBS e a CBS a partir de 2027. É uma escolha feita com o contador; sem ela, as notas de 2027 não podem ser emitidas aqui."
 msgstr "Wie das Unternehmen IBS und CBS ab 2027 zahlt. Diese Wahl treffen Sie mit Ihrer Steuerberatung; ohne sie können Rechnungen für 2027 hier nicht ausgestellt werden."
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "Como a oficina obtém cada marca"
+msgstr "Wie die Werkstatt jedes Kennzeichen bezieht"
+
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "Wie das Teil im Katalog und in den Positionen der Serviceaufträge erscheint."
@@ -9785,6 +9989,14 @@ msgstr "Wie auf der Akkreditierungsurkunde angegeben, die die Akkreditierungsste
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 msgid "Como creditar cada linha"
 msgstr "Wie jede Position gutgeschrieben wird"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Como foi comunicado"
+msgstr "Wie mitgeteilt wurde"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Como foi encontrada"
+msgstr "Vorgefundener Zustand"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -10085,6 +10297,10 @@ msgstr "Beleg ausgestellt"
 msgid "Comprovante enviado para geração"
 msgstr "Beleg zur Erzeugung übergeben"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicação registrada"
+msgstr "Mitteilung erfasst"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Comunicações comerciais"
 msgstr "Werbenachrichten"
@@ -10092,6 +10308,18 @@ msgstr "Werbenachrichten"
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Comunicações comerciais: {name}"
 msgstr "Werbenachrichten: {name}"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Comunicada ao órgão"
+msgstr "Der Behörde mitgeteilt"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicamos que, no serviço {job} ({asset}), a marca {number} foi encontrada no estado: {condition}. As fotos seguem anexas."
+msgstr "Wir teilen mit, dass beim Auftrag {job} ({asset}) das Kennzeichen {number} in diesem Zustand vorgefunden wurde: {condition}. Die Fotos liegen bei."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicar ao órgão"
+msgstr "Der Behörde mitteilen"
 
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-detail-page.tsx
@@ -10319,6 +10547,7 @@ msgstr "Ich habe die Messpunkte geprüft und bestätige die Ausstellung außerha
 msgid "Conferida em {verifiedAt}"
 msgstr "Abgeglichen am {verifiedAt}"
 
+#: apps/web/src/features/marks/pending-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Conferir"
 msgstr "Prüfen"
@@ -10338,6 +10567,10 @@ msgstr "Prüfen und senden"
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Conferir e enviar a NFS-e"
 msgstr "NFS-e prüfen und senden"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Conferir e receber"
+msgstr "Prüfen und eingehen lassen"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Conferir endereço do cliente"
@@ -10459,9 +10692,17 @@ msgstr "Prüfen Sie Marke, Modell und Portaria vor der Übernahme: Übernommenes
 msgid "Confira na placa"
 msgstr "Auf dem Typenschild prüfen"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Confira os campos destacados."
+msgstr "Prüfen Sie die markierten Felder."
+
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Confira os impostos antes de emitir"
 msgstr "Prüfen Sie die Steuern vor dem Ausstellen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Confira os números destacados."
+msgstr "Prüfen Sie die markierten Nummern."
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Confirmação"
@@ -10531,6 +10772,10 @@ msgstr "Wirksamkeit bestätigen"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Confirmar emissão sem assinatura"
 msgstr "Ausstellung ohne Signatur bestätigen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Confirmar estes pontos para o modelo"
+msgstr "Diese Stellen für das Modell bestätigen"
 
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Confirmar recusa"
@@ -11245,6 +11490,7 @@ msgstr "Kopiert: {subject}"
 msgid "copiar"
 msgstr "kopieren"
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Copiar"
@@ -11311,6 +11557,10 @@ msgstr "Kennung kopieren"
 msgid "Copiar tags"
 msgstr "Kennungen kopieren"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Copiar texto"
+msgstr "Text kopieren"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Copie o link e envie ao cliente para acessar o portal."
 msgstr "Kopieren Sie den Link und senden Sie ihn dem Kunden, damit er auf das Portal zugreifen kann."
@@ -11357,6 +11607,10 @@ msgstr "Korrektur"
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Corrige um problema que já ocorreu."
 msgstr "Behebt ein bereits aufgetretenes Problem."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Corrigido no serviço"
+msgstr "Im Auftrag korrigiert"
 
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "corrigir"
@@ -11998,6 +12252,7 @@ msgstr "Datum"
 #: apps/web/src/components/ui/date-input.tsx
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/visits/detail-page.tsx
@@ -12016,6 +12271,14 @@ msgstr "Kalibrierdatum"
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Data da detecção"
 msgstr "Feststellungsdatum"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data da nota"
+msgstr "Rechnungsdatum"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data da solicitação"
+msgstr "Antragsdatum"
 
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -12072,7 +12335,16 @@ msgstr "Qualifizierungsdatum"
 msgid "Data de término (opcional)"
 msgstr "Enddatum (optional)"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Data do envio"
+msgstr "Versanddatum"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data do pagamento"
+msgstr "Zahlungsdatum"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Data do recebimento"
 msgstr "Zahlungsdatum"
 
@@ -12084,6 +12356,7 @@ msgstr "Datum des Anbieterberichts"
 msgid "Data do relatório do provedor é obrigatória"
 msgstr "Das Datum des Anbieterberichts ist erforderlich"
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 msgid "Data do serviço"
 msgstr "Leistungsdatum"
@@ -12129,6 +12402,7 @@ msgstr "Bezugsdaten zur Überwachung der Gültigkeit des Messgeräts, Status und
 msgid "Datas de referência, situação e observações. Tudo opcional: dá para completar depois."
 msgstr "Bezugsdaten, Status und Bemerkungen. Alles optional: Sie können es später ergänzen."
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "De"
 msgstr "Von"
@@ -12148,6 +12422,10 @@ msgstr "15 bis 255 Zeichen. Wird in den Stornierungsdatensatz übernommen."
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
 msgstr "15 bis 500 Zeichen. Wird mit Ihrem Namen und dem Schlüssel der gefundenen Rechnung im Verlauf gespeichert."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "De onde veio"
+msgstr "Herkunft"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Dê preço aos serviços"
@@ -12211,6 +12489,10 @@ msgstr "Prüfentscheidungen"
 msgid "Decisões pendentes"
 msgstr "Offene Entscheidungen"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Declaração"
+msgstr "Erklärung"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Declaração {series}-{dpsNumber}"
 msgstr "Erklärung {series}-{dpsNumber}"
@@ -12222,6 +12504,10 @@ msgstr "Erklärung zur Leistungserbringung"
 #: apps/web/src/features/nfse/nfse-declaration.tsx
 msgid "Declaração que será enviada"
 msgstr "Zu sendende Erklärung"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Declarado: nenhuma marca de selagem foi retirada."
+msgstr "Erklärt: Es wurde kein Sicherungszeichen entfernt."
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "defeito reclamado"
@@ -12558,6 +12844,10 @@ msgstr "Material deaktivieren?"
 msgid "Desativar serviço"
 msgstr "Leistung deaktivieren"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Descartada"
+msgstr "Verworfen"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Descartado. A classificação pode ser revertida."
 msgstr "Verworfen. Die Einstufung kann rückgängig gemacht werden."
@@ -12769,6 +13059,10 @@ msgstr "Beschreibung der Position/Messung"
 msgid "Descrição do motivo"
 msgstr "Begründung"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Descrição do serviço"
+msgstr "Beschreibung des Auftrags"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Descrição é obrigatória"
@@ -12778,6 +13072,7 @@ msgstr "Beschreibung ist erforderlich"
 msgid "desde {from}"
 msgstr "seit {from}"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Desfazer"
 msgstr "Rückgängig"
@@ -13021,6 +13316,14 @@ msgstr "zurückweisen"
 msgid "Devolver <0>para correção</0>"
 msgstr "<0>Zur Korrektur</0> zurückweisen"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Devolver ao órgão"
+msgstr "An die Behörde zurückgeben"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Devolver até"
+msgstr "Zurückzugeben bis"
+
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Devolver com motivo"
 msgstr "Mit Begründung zurückweisen"
@@ -13054,6 +13357,10 @@ msgstr "Ohne Reparatur zurücksenden"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "devolveu para correção"
 msgstr "hat zur Korrektur zurückgewiesen"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Devolvida ao órgão"
+msgstr "An die Behörde zurückgegeben"
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "Devolvida ao técnico"
@@ -13187,6 +13494,10 @@ msgstr "Geben Sie mindestens {minLength} Zeichen ein, um die Datensätze zu durc
 msgid "Digite pelo menos {minLength} caracteres."
 msgstr "Geben Sie mindestens {minLength} Zeichen ein."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Dígito conferido"
+msgstr "Prüfziffer geprüft"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Dígito verificador não confere"
 msgstr "Prüfziffer stimmt nicht"
@@ -13222,6 +13533,10 @@ msgstr "Auskunftsrecht"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Discovery endpoint"
 msgstr "Discovery-Endpunkt"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Dispensada"
+msgstr "Erlassen"
 
 #: apps/web/src/features/materials/new-page.tsx
 #: apps/web/src/features/services/detail-page.tsx
@@ -13346,6 +13661,18 @@ msgstr "Verteilung: {distribution}"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Distribuição de petróleo: 2 anos"
 msgstr "Mineralölvertrieb: 2 Jahre"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Distribuída"
+msgstr "Ausgegeben"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Distribuir"
+msgstr "Ausgeben"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Distribuir a mim"
+msgstr "An mich ausgeben"
 
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Distrito"
@@ -13711,6 +14038,10 @@ msgstr "E-Mail"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "E-mail ao cliente: {eventLabel}"
 msgstr "E-Mail an den Kunden: {eventLabel}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "E-mail ao órgão, carta, protocolo"
+msgstr "E-Mail an die Behörde, Brief, Aktenzeichen"
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "E-mail do gestor (opcional)"
@@ -14542,6 +14873,10 @@ msgstr "Sitzung beenden"
 msgid "Encerrar sessões"
 msgstr "Sitzungen beenden"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Encontrada rompida"
+msgstr "Beschädigt vorgefunden"
+
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
 msgid "Encontramos leituras digitadas neste dispositivo que não chegaram a ser salvas e são mais recentes que os dados do servidor."
 msgstr "Wir haben auf diesem Gerät eingegebene Ablesungen gefunden, die nie gespeichert wurden und neuer sind als die Daten auf dem Server."
@@ -14562,6 +14897,7 @@ msgstr "adresse"
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -14889,10 +15225,22 @@ msgstr "Melden Sie sich ohne Passwort mit Face ID, Touch ID, Windows Hello oder 
 msgid "Entrega"
 msgstr "Auslieferung"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Entrega das marcas"
+msgstr "Übergabe der Kennzeichen"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Entrega registrada"
 msgstr "Auslieferung erfasst"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Entregar mesmo assim"
+msgstr "Trotzdem übergeben"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Entregar mesmo assim?"
+msgstr "Trotzdem übergeben?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Entregue"
@@ -14906,9 +15254,17 @@ msgstr "An den Kunden ausgeliefert"
 msgid "Entregue ao cliente. Falta apenas encerrar a OS."
 msgstr "An den Kunden ausgeliefert. Nur noch der SA muss abgeschlossen werden."
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Entregue ao órgão em"
+msgstr "An die Behörde übergeben am"
+
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Entregue com atraso"
 msgstr "Verspätet ausgeliefert"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Entregue em"
+msgstr "Übergeben am"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Entregue em {deliveredAtLabel}."
@@ -15033,6 +15389,7 @@ msgstr "Wird gesendet…"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Enviando…"
 msgstr "Wird gesendet…"
 
@@ -15448,10 +15805,6 @@ msgid "Erro ao salvar a linha"
 msgstr "Die Zeile konnte nicht gespeichert werden"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Erro ao salvar a Marca de Reparo"
-msgstr "Fehler beim Speichern der Reparaturmarke"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Erro ao salvar avaliação"
 msgstr "Fehler beim Speichern der Bewertung"
 
@@ -15634,6 +15987,10 @@ msgstr "Wählen Sie, was das Festgestellte am besten beschreibt."
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Escolha o serviço, o técnico e o prazo de cada calibração."
 msgstr "Wählen Sie Leistung, Techniker und Frist für jede Kalibrierung."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Escolha o técnico"
+msgstr "Wählen Sie den Techniker"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha o tipo"
@@ -15948,6 +16305,10 @@ msgstr "Diese Rechnung wurde durch eine andere ersetzt, die dieselbe Leistung ab
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Esta nota tem valor fiscal."
 msgstr "Diese Rechnung ist steuerlich gültig."
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Esta ordem de serviço ainda não tem:"
+msgstr "Diesem Serviceauftrag fehlt noch:"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
@@ -16362,10 +16723,6 @@ msgstr "Etikett erstellt"
 msgid "Etiqueta gerada com sucesso!"
 msgstr "Etikett erfolgreich erstellt!"
 
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Etiquetas de verificação"
-msgstr "Eichmarken"
-
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Evento"
 msgstr "Ereignis"
@@ -16426,6 +16783,10 @@ msgstr "EWMA"
 #: apps/web/src/features/spc/types.ts
 msgid "EWMA além dos limites"
 msgstr "EWMA außerhalb der Grenzen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Ex-membro do laboratório"
+msgstr "Ehemaliges Mitglied des Labors"
 
 #: apps/web/src/lib/number-input.ts
 msgid "Ex: {example}"
@@ -16603,10 +16964,6 @@ msgstr "z. B. Der Kunde hat gebeten, die Anlagenwartung zu verschieben."
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Ex.: cliente prioritário com pagamento confirmado externamente"
 msgstr "z. B. Vorrangkunde mit extern bestätigter Zahlung"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Ex.: colada na via do laboratório após conferência."
-msgstr "z. B. nach Kontrolle auf das Exemplar des Labors geklebt."
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Ex.: confirmar faixa de medição com o cliente."
@@ -17085,6 +17442,10 @@ msgstr "Als HTML exportieren"
 msgid "Exportar JSON"
 msgstr "Als JSON exportieren"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Exportar planilha"
+msgstr "Tabelle exportieren"
+
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "expressão"
 msgstr "Ausdruck"
@@ -17104,6 +17465,10 @@ msgstr "Ausdrücke, die der Compiler normalisiert."
 #: apps/web/src/features/personnel/detail-model.ts
 msgid "Externo"
 msgstr "Extern"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Extravio registrado"
+msgstr "Verlust erfasst"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
@@ -17895,6 +18260,7 @@ msgstr "schließen"
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/onboarding/tour.ts
@@ -18411,6 +18777,15 @@ msgstr "Explizite Formeln"
 msgid "Fórmulas normalizadas"
 msgstr "Normalisierte Formeln"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Fornecedor"
+msgstr "Lieferant"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Fornecedor habilitado"
+msgstr "Zugelassener Lieferant"
+
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Fornecedores"
@@ -18720,6 +19095,14 @@ msgstr "Freiheitsgrade"
 msgid "Graus de liberdade"
 msgstr "Freiheitsgrade"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "GRU"
+msgstr "GRU"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "GRU e retirada no órgão"
+msgstr "GRU und Abholung bei der Behörde"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/components/columns.tsx
 #: apps/web/src/features/customers/components/columns.tsx
@@ -18854,6 +19237,10 @@ msgstr "Diese Kalibrierung enthält nicht gespeicherte Ablesungen. Ein lokaler E
 msgid "Há leituras não salvas neste dispositivo"
 msgstr "Auf diesem Gerät gibt es nicht gespeicherte Ablesungen"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Há marcas com quem já saiu do laboratório"
+msgstr "Kennzeichen sind bei Personen, die das Labor verlassen haben"
+
 #: apps/web/src/features/jobs/components/approved-record-amendment-banner.tsx
 msgid "Há uma retificação em andamento (<0>{amendmentCode}</0>). Este certificado <1>permanece válido</1> até a emissão da retificação."
 msgstr "Eine Berichtigung ist in Arbeit (<0>{amendmentCode}</0>). Dieser Kalibrierschein <1>bleibt gültig</1>, bis die Berichtigung ausgestellt ist."
@@ -18874,6 +19261,8 @@ msgstr "Hygrometer"
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -18934,10 +19323,6 @@ msgstr "heute"
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Hoje"
 msgstr "Heute"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Hologramas"
-msgstr "Hologramme"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "homologação"
@@ -19346,6 +19731,10 @@ msgstr "Zebra-Drucker (ZPL) im lokalen Netzwerk. Gedruckt wird auf dem Standardd
 msgid "Impressoras Zebra via Zebra Browser Print. A impressão usa a impressora selecionada."
 msgstr "Zebra-Drucker über Zebra Browser Print. Gedruckt wird auf dem ausgewählten Drucker."
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Imprimir"
+msgstr "Drucken"
+
 #: apps/web/src/features/printing/label-menu-button.tsx
 msgid "Imprimir na térmica"
 msgstr "Auf Thermodrucker drucken"
@@ -19543,6 +19932,10 @@ msgstr "Anzeigegerät oberhalb der Plattform"
 #: apps/web/src/features/reports/page.tsx
 msgid "Indicadores do período"
 msgstr "Kennzahlen des Zeitraums"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Indício de irregularidade"
+msgstr "Hinweis auf Unregelmäßigkeit"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
@@ -19779,6 +20172,10 @@ msgstr "Geben Sie den Namen oder die Funktion der verantwortlichen Person ein."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome ou razão social do cliente."
 msgstr "Geben Sie den Namen oder Firmennamen des Kunden ein."
+
+#: apps/web/src/features/marks/display.ts
+msgid "Informe o número"
+msgstr "Geben Sie die Nummer ein"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Informe o número da acreditação"
@@ -20227,6 +20624,14 @@ msgstr "Intern"
 msgid "intervalo"
 msgstr "Intervall"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Inutilizada"
+msgstr "Unbrauchbar"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Inutilizar"
+msgstr "Unbrauchbar machen"
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Investigação"
 msgstr "Untersuchung"
@@ -20529,6 +20934,27 @@ msgstr "laboratorio.com.br"
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Laboratórios"
 msgstr "Labore"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/display.ts
+msgid "Lançada"
+msgstr "Gemeldet"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançada, ir para a próxima"
+msgstr "Gemeldet, weiter zum nächsten"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançados e dispensados"
+msgstr "Gemeldet und erlassen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Lançar"
+msgstr "Melden"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Lance no sistema do órgão antes do prazo."
+msgstr "Melden Sie es vor Fristende im System der Behörde."
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Lance os pontos do relatório final do provedor. Os escores e o veredito são calculados automaticamente."
@@ -20843,6 +21269,10 @@ msgstr "Standardgrenzwerte des Standorts"
 msgid "Limites removidos"
 msgstr "Grenzwerte entfernt"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Limpar"
+msgstr "Leeren"
+
 #: apps/web/src/components/list/list-shortcuts.ts
 msgid "Limpar a seleção"
 msgstr "Auswahl aufheben"
@@ -21116,6 +21546,11 @@ msgstr "Logo"
 msgid "Logotipo"
 msgstr "Logo"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Lote da embalagem"
+msgstr "Verpackungslos"
+
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgctxt "upper control limit"
 msgid "LSC"
@@ -21274,16 +21709,19 @@ msgstr "Zuordnung gespeichert"
 msgid "marca"
 msgstr "Marke"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca de Reparo (Inmetro)"
-msgstr "Instandsetzerkennzeichen (Inmetro)"
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marca aposta"
+msgstr "Angebrachtes Kennzeichen"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Marca de reparo"
+msgstr "Reparaturkennzeichen"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca de Reparo (registro existente)"
 msgstr "Instandsetzerkennzeichen (vorhandener Eintrag)"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
-#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca de Reparo atualizada"
 msgstr "Instandsetzerkennzeichen aktualisiert"
 
@@ -21296,6 +21734,10 @@ msgstr "Sicherungszeichen (gesetzliches Messwesen) bei Eingang zum Öffnen des M
 msgid "Marca de selagem retirada"
 msgstr "Entferntes Sicherungszeichen"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Marca do instrumento"
+msgstr "Hersteller des Messgeräts"
+
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Marca e modelo da placa, ou a portaria…"
 msgstr "Marke und Modell vom Typenschild oder der Zulassungsbescheid…"
@@ -21304,13 +21746,13 @@ msgstr "Marke und Modell vom Typenschild oder der Zulassungsbescheid…"
 msgid "Marca física"
 msgstr "Physisches Kennzeichen"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca física aposta na via do laboratório"
-msgstr "Physisches Kennzeichen auf dem Exemplar des Labors angebracht"
-
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Marca parecida com a digitada"
 msgstr "Marke ähnlich der Eingabe"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marca retirada"
+msgstr "Entferntes Kennzeichen"
 
 #: apps/web/src/features/standards/list-page.tsx
 msgid "Marcar {pendingName} como fora de tolerância?"
@@ -21348,9 +21790,54 @@ msgstr "Alle als gelesen markieren"
 msgid "marcas"
 msgstr "Marken"
 
-#: apps/web/src/shared/legal-metrology/labels.ts
+#: apps/web/src/features/marks/marks-layout.tsx
+#: apps/web/src/features/marks/pending-page.tsx
 msgid "Marcas de reparo"
 msgstr "Reparaturmarken"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/marks/display.ts
+msgid "Marcas de reparo e de selagem"
+msgstr "Reparatur- und Sicherungszeichen"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/marks-layout.tsx
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de selagem"
+msgstr "Sicherungszeichen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de uma autorização vencida ou suspensa devem ser devolvidas ao órgão."
+msgstr "Kennzeichen einer abgelaufenen oder ausgesetzten Ermächtigung müssen an die Behörde zurückgegeben werden."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de verificação"
+msgstr "Eichkennzeichen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas distribuídas"
+msgstr "Kennzeichen ausgegeben"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas reativadas"
+msgstr "Kennzeichen reaktiviert"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Marcas recebidas"
+msgstr "Kennzeichen eingegangen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas recolhidas"
+msgstr "Kennzeichen zurückgenommen"
+
+#: apps/web/src/runtime/sync-dead-events.ts
+msgid "Marcas retiradas e apostas"
+msgstr "Entfernte und angebrachte Kennzeichen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marcas salvas"
+msgstr "Kennzeichen gespeichert"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -21813,6 +22300,7 @@ msgstr "Vorlage"
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/record-model.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -22091,6 +22579,7 @@ msgstr "Alle {count} Ablesungen anzeigen"
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
@@ -22477,6 +22966,10 @@ msgstr "Nichts zu prüfen"
 msgid "Nada para você decidir aqui"
 msgstr "Hier gibt es für Sie nichts zu entscheiden"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Nada pendente. Os prazos e as marcas a comunicar aparecem aqui."
+msgstr "Nichts offen. Fristen und zu meldende Kennzeichen erscheinen hier."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "nada vencido"
 msgstr "nichts überfällig"
@@ -22749,6 +23242,10 @@ msgstr "Die Auslastung des Teams konnte gerade nicht geladen werden."
 msgid "Não foi possível carregar a carta"
 msgstr "Regelkarte konnte nicht geladen werden"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Não foi possível carregar a cartela."
+msgstr "Der Bogen konnte nicht geladen werden."
+
 #: apps/web/src/features/personnel/detail-layout.tsx
 msgid "Não foi possível carregar a competência"
 msgstr "Die Kompetenz konnte nicht geladen werden"
@@ -22830,6 +23327,10 @@ msgstr "Regelkarten konnten nicht geladen werden"
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Não foi possível carregar as competências"
 msgstr "Die Kompetenzen konnten nicht geladen werden"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Não foi possível carregar as marcas."
+msgstr "Die Kennzeichen konnten nicht geladen werden."
 
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Não foi possível carregar as não conformidades"
@@ -23767,6 +24268,10 @@ msgstr "keine fällig"
 msgid "Nenhum orçamento registrado para esta OS."
 msgstr "Für diesen SA ist kein Angebot erfasst."
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Nenhum pacote recebido"
+msgstr "Keine Packung eingegangen"
+
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Nenhum padrão ativo com valores certificados disponível."
 msgstr "Kein aktives Normal mit kalibrierten Werten verfügbar."
@@ -23961,6 +24466,10 @@ msgstr "Keine Leistung für diesen Gerätetyp gefunden"
 msgid "Nenhum serviço no catálogo"
 msgstr "Keine Leistungen im Katalog"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Nenhum serviço para lançar"
+msgstr "Kein Auftrag zu melden"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Nenhum suboperador configurado"
 msgstr "Kein Unterauftragsverarbeiter konfiguriert"
@@ -24129,6 +24638,10 @@ msgstr "Keine Regelkarte entspricht den angewendeten Filtern."
 msgid "Nenhuma carta de controle ainda"
 msgstr "Noch keine Regelkarten"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Nenhuma cartela recebida"
+msgstr "Kein Bogen eingegangen"
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Nenhuma cobrança ainda"
@@ -24255,6 +24768,14 @@ msgstr "Keine Zeilen hinzugefügt"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Nenhuma linha de escopo"
 msgstr "Keine Umfangszeilen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Nenhuma marca de selagem foi retirada"
+msgstr "Es wurde kein Sicherungszeichen entfernt"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Nenhuma marca distribuída. Uma marca só pode ser aposta depois de distribuída a um técnico."
+msgstr "Keine Kennzeichen ausgegeben. Ein Kennzeichen kann erst angebracht werden, nachdem es an einen Techniker ausgegeben wurde."
 
 #: apps/web/src/features/review/review-model.ts
 msgid "Nenhuma não conformidade aguarda disposição."
@@ -24408,6 +24929,10 @@ msgstr "Bei der letzten Bewertung wurde keine Regel verletzt."
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Nenhuma retenção legal"
 msgstr "Keine rechtlichen Sperren"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Nenhuma retirada"
+msgstr "Nichts entfernt"
 
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Nenhuma sem disposição"
@@ -24633,10 +25158,6 @@ msgstr "Beim Kunden, im Labor oder an einem anderen Ort. Die Adresse wird im Kal
 msgid "Nº da marca"
 msgstr "Kennzeichen-Nr."
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Nº da Marca de Reparo"
-msgstr "Nr. des Instandsetzerkennzeichens"
-
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nº da marca de selagem retirada"
@@ -24712,6 +25233,10 @@ msgstr "Im Zeitplan"
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Nº sincronizado"
 msgstr "Synchronisierte Nr."
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "no sistema do órgão:"
+msgstr "im System der Behörde:"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "no total"
@@ -24891,6 +25416,14 @@ msgstr "Notiz (optional)"
 msgid "Nota {index} de {total}"
 msgstr "Rechnung {index} von {total}"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Nota anexada no sistema do órgão"
+msgstr "Rechnung im System der Behörde hinterlegt"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Nota anexada no sistema do órgão em"
+msgstr "Rechnung im System der Behörde hinterlegt am"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Nota da confirmação"
 msgstr "Notiz zur Bestätigung"
@@ -24940,6 +25473,10 @@ msgstr "Notiz zu Position {position} (optional)"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "nota fiscal"
+msgstr "Rechnung"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Nota fiscal"
 msgstr "Rechnung"
 
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -25374,6 +25911,10 @@ msgstr "nummer"
 msgid "Número"
 msgstr "Nummer"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da {primaryLabel}"
+msgstr "Nummer: {primaryLabel}"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "número da acreditação"
 msgstr "Akkreditierungsnummer"
@@ -25382,13 +25923,33 @@ msgstr "Akkreditierungsnummer"
 msgid "Número da entidade jurídica"
 msgstr "Nummer der juristischen Person"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da GRU"
+msgstr "Nummer der GRU"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da marca aposta"
+msgstr "Nummer des angebrachten Kennzeichens"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da marca retirada"
+msgstr "Nummer des entfernten Kennzeichens"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Número da NC, calibração, reclamação ou auditoria que originou esta CAPA."
 msgstr "Nummer der NK, Kalibrierung, Beschwerde oder des Audits, aus der bzw. dem diese CAPA hervorgegangen ist."
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da nota fiscal"
+msgstr "Rechnungsnummer"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número da seguridade social"
 msgstr "Sozialversicherungsnummer"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da solicitação no órgão"
+msgstr "Antragsnummer bei der Behörde"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número da unidade legal"
@@ -25456,6 +26017,7 @@ msgid "Número de seguro social"
 msgstr "Sozialversicherungsnummer"
 
 #: apps/web/src/features/assets/forms.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Número de série"
@@ -25487,9 +26049,9 @@ msgstr "VAT-Nummer (Vereinigtes Königreich)"
 msgid "Número de VAT do Reino Unido"
 msgstr "Britische VAT-Nummer"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Número digitado que irá na via do cliente"
-msgstr "Eingegebene Nummer, die auf das Exemplar des Kunden kommt"
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Número do boletim de ocorrência"
+msgstr "Nummer der polizeilichen Anzeige"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Número do certificado"
@@ -25511,6 +26073,14 @@ msgstr "Kalibrierscheinnummer ist erforderlich"
 msgid "Número do estabelecimento"
 msgstr "Nummer der Niederlassung"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Número do instrumento no órgão"
+msgstr "Nummer des Messgeräts bei der Behörde"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número do pedido"
+msgstr "Bestellnummer"
+
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Número do registro"
 msgstr "Registrierungsnummer"
@@ -25518,6 +26088,10 @@ msgstr "Registrierungsnummer"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número do registro nacional de pessoas"
 msgstr "Nationalregisternummer"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Número em formato não reconhecido"
+msgstr "Nummer in einem nicht erkannten Format"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número estatístico"
@@ -25563,9 +26137,9 @@ msgstr "Persönliche Identifikationsnummer"
 msgid "Número pessoal do serviço público"
 msgstr "Persönliche Nummer für öffentliche Dienste"
 
-#: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Números ou séries em uso, um por linha."
-msgstr "Verwendete Nummern oder Serien, eine pro Zeile."
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Números da cartela"
+msgstr "Nummern des Bogens"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
@@ -25846,6 +26420,10 @@ msgstr "Der Tag, an dem die Ablesungen durchgeführt wurden, wie er auf dem Kali
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O diagnóstico é a base do orçamento enviado ao cliente."
 msgstr "Die Diagnose ist die Grundlage des an den Kunden gesendeten Angebots."
+
+#: apps/web/src/features/marks/display.ts
+msgid "O dígito verificador não confere com o número"
+msgstr "Die Prüfziffer passt nicht zur Nummer"
 
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "O dígito verificador não confere. Confira; você ainda pode salvar."
@@ -26473,6 +27051,10 @@ msgstr "Die Frist ist abgelaufen"
 msgid "O preview precisa de um objeto JSON"
 msgstr "Die Vorschau benötigt ein JSON-Objekt"
 
+#: apps/web/src/features/marks/display.ts
+msgid "O primeiro e o último número são de séries diferentes"
+msgstr "Erste und letzte Nummer gehören zu verschiedenen Serien"
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O provedor de identidade não está configurado corretamente"
 msgstr "Der Identitätsanbieter ist nicht korrekt eingerichtet"
@@ -26501,6 +27083,10 @@ msgstr "Was ist passiert und woher kam es?"
 #: apps/web/src/features/settings/registry.ts
 msgid "O que avisa você, no app e por email"
 msgstr "Worüber Sie benachrichtigt werden, in der App und per E-Mail"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "O que chegou"
+msgstr "Was eingegangen ist"
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 msgid "O que creditar"
@@ -26714,6 +27300,10 @@ msgstr "Der Versanddienst hat sein Nutzungslimit erreicht. Warten Sie und versuc
 msgid "O serviço foi feito em campo, no endereço do cliente."
 msgstr "Die Leistung wurde vor Ort beim Kunden erbracht."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "O serviço não pôde ser realizado: a numeração de controle vai no instrumento e a marca na via da oficina"
+msgstr "Der Auftrag konnte nicht ausgeführt werden: Die Kontrollnummer kommt auf das Messgerät, das Kennzeichen auf die Werkstattkopie"
+
 #: apps/web/src/features/services/list-page.tsx
 msgid "O serviço sai do catálogo e deixa de ser oferecido em novas ordens de serviço. O que já foi emitido com ele não muda, e você pode reativá-lo quando quiser."
 msgstr "Die Leistung wird aus dem Katalog entfernt und in neuen Serviceaufträgen nicht mehr angeboten. Bereits damit Ausgestelltes bleibt unverändert, und Sie können sie jederzeit wieder aktivieren."
@@ -26733,6 +27323,10 @@ msgstr "Das Akkreditierungssymbol hängt nicht von der Methode ab: Der unter Ein
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 msgid "O sistema consulta de novo o sistema nacional. O registro só é encerrado se a nota encontrada continuar não sendo a desta declaração; se for a nota deste documento, ou se não houver mais nota, nada muda e a tela diz o que fazer."
 msgstr "Das System fragt das nationale System erneut ab. Der Vorgang wird nur abgeschlossen, wenn die gefundene Rechnung weiterhin nicht die dieser Erklärung ist; ist es die Rechnung dieses Dokuments oder gibt es keine Rechnung mehr, ändert sich nichts und die Anzeige sagt Ihnen, was zu tun ist."
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "O sistema do órgão está fora do ar"
+msgstr "Das System der Behörde ist nicht erreichbar"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
@@ -26794,6 +27388,10 @@ msgstr "Der Techniker gilt in diesem Geltungsbereich nicht als qualifiziert. Ver
 msgid "O texto aparece na lista e no histórico da NC."
 msgstr "Der Text erscheint in der Liste und im Verlauf der NK."
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "O texto já traz o número e o serviço. Envie por e-mail ou carta e registre aqui quando enviou."
+msgstr "Der Text enthält bereits die Nummer und den Auftrag. Senden Sie ihn per E-Mail oder Brief und erfassen Sie hier, wann er versendet wurde."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O texto que os clientes leem no portal sobre como o laboratório trata dados pessoais."
 msgstr "Der Text, den Kunden im Portal darüber lesen, wie das Labor personenbezogene Daten verarbeitet."
@@ -26821,6 +27419,10 @@ msgstr "TXT-Eintrag {position} von {total}"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O TXT publicado não é o esperado"
 msgstr "Der veröffentlichte TXT-Eintrag ist nicht der erwartete"
+
+#: apps/web/src/features/marks/display.ts
+msgid "O último número vem antes do primeiro"
+msgstr "Die letzte Nummer liegt vor der ersten"
 
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "o valor do registro {recordType} ({recordName})"
@@ -26889,6 +27491,7 @@ msgid "Obrigatório. Fica registrado no histórico."
 msgstr "Pflichtfeld. Wird im Verlauf protokolliert."
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Observação"
 msgstr "Bemerkung"
@@ -26947,10 +27550,6 @@ msgstr "Weitere Bemerkungen zum Messgerät…"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Observações da entrega"
 msgstr "Bemerkungen zur Auslieferung"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Observações da Marca de Reparo"
-msgstr "Bemerkungen zum Instandsetzerkennzeichen"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -27333,6 +27932,7 @@ msgstr "Auftrag {code} erfolgreich angelegt!"
 #: apps/web/src/app/shell/create-menu.tsx
 #: apps/web/src/app/shell/record-memory.ts
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
@@ -27487,6 +28087,7 @@ msgstr "Öffentliche Stelle"
 
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
@@ -27799,6 +28400,10 @@ msgstr "Die eigenen Nummern und die Adresse dieses Standorts. Leer gelassen, gel
 msgid "Os números que identificam o laboratório. Saem nos orçamentos, nas cobranças e, onde o país espera, nos certificados."
 msgstr "Die Nummern, die das Labor identifizieren. Sie erscheinen auf Angeboten, Rechnungen und, wo das Land es erwartet, auf Kalibrierscheinen."
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "Os números recebidos e o que está com cada técnico ficam em"
+msgstr "Die eingegangenen Nummern und was jeder Techniker hat, stehen unter"
+
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "os padrões são vinculados na execução"
 msgstr "die Normale werden bei der Durchführung verknüpft"
@@ -27949,6 +28554,10 @@ msgstr "Anderes Land"
 #: apps/web/src/shared/country/country-select.tsx
 msgid "Outro país (perfil genérico)"
 msgstr "Anderes Land (allgemeines Profil)"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Outro ponto"
+msgstr "Weitere Stelle"
 
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Outro: preencher fabricante e modelo à mão"
@@ -28254,6 +28863,10 @@ msgstr "Normale: {standardName}"
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Padrões: {standardName} +{moreStandards}"
 msgstr "Normale: {standardName} +{moreStandards}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Pagamento"
+msgstr "Zahlung"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Pagamento: {terms}"
@@ -28775,9 +29388,21 @@ msgstr "Bestellnummer"
 msgid "Pedido de eliminação"
 msgstr "Löschanfrage"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Pedido de numeração e nota fiscal"
+msgstr "Nummernantrag und Rechnung"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Pedido de numeração no órgão"
+msgstr "Nummernantrag bei der Behörde"
+
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Pedido de portabilidade"
 msgstr "Anfrage auf Datenübertragbarkeit"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Pedido no órgão"
+msgstr "Antrag bei der Behörde"
 
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Pedido recusado"
@@ -28834,6 +29459,10 @@ msgstr "Nach eingegebenem Zulassungsbescheid"
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
 msgstr "Über den auf dem Kalibrierschein gedruckten QR-Code"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Pendências"
+msgstr "Offene Punkte"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "Pendências do envio: {progressLabel} {done} de {total}, ambiente {environmentWord}, padrões {standardsWord}, {alerts}"
@@ -29329,6 +29958,10 @@ msgstr "Lastpunkt durch die Methode festgelegt"
 msgid "Ponto de medição"
 msgstr "Messpunkt"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Ponto de selagem"
+msgstr "Sicherungsstelle"
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "ponto não medido"
 msgstr "Kalibrierpunkt nicht gemessen"
@@ -29366,9 +29999,21 @@ msgstr "Messpunkte mit bedingtem Ergebnis, Warnungen oder Umgebungsbedingungen e
 msgid "Pontos de medição"
 msgstr "Messpunkte"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos de selagem confirmados para este modelo"
+msgstr "Sicherungsstellen für dieses Modell bestätigt"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos de selagem de {model}"
+msgstr "Sicherungsstellen von {model}"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Pontos do certificado por canal. Edite a tabela quando a transcrição ou o lançamento manual estiver incorreto."
 msgstr "Punkte des Kalibrierscheins je Kanal. Bearbeiten Sie die Tabelle, wenn die Übertragung oder die manuelle Eingabe fehlerhaft ist."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos do plano de selagem do modelo, a confirmar"
+msgstr "Stellen aus dem Sicherungsplan des Modells, zu bestätigen"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Pontos em colunas"
@@ -29442,6 +30087,10 @@ msgstr "Warum wurde diese Kompetenz abgebrochen?"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Por que esta frequência? Considere o risco, o volume e a criticidade da atividade."
 msgstr "Warum diese Häufigkeit? Berücksichtigen Sie Risiko, Umfang und Kritikalität der Tätigkeit."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Por que não há número"
+msgstr "Warum keine Nummer vorhanden ist"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Por que o problema aconteceu."
@@ -29705,6 +30354,10 @@ msgstr "eine gültige Frist"
 msgid "Prazo vencido"
 msgstr "Frist abgelaufen"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Prazo: {due}"
+msgstr "Frist: {due}"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Prazo: {estimate}"
 msgstr "Bearbeitungszeit: {estimate}"
@@ -29730,6 +30383,10 @@ msgstr "Erfordert Aufmerksamkeit"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "precisa de uma decisão"
 msgstr "erfordert eine Entscheidung"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Precisa de você"
+msgstr "Braucht Ihre Aufmerksamkeit"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "precisam de novo envio"
@@ -29893,6 +30550,11 @@ msgstr "Überdruck"
 msgid "Pressão: {reading} hPa (limite: {low}–{high} hPa)"
 msgstr "Luftdruck: {reading} hPa (Grenzwert: {low}–{high} hPa)"
 
+#: apps/web/src/features/marks/display.ts
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Prestação de contas"
+msgstr "Meldung an die Behörde"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Prestador"
 msgstr "Leistungserbringer"
@@ -29962,6 +30624,10 @@ msgstr "Ersteichung"
 #: apps/web/src/features/auth/sign-in-page.tsx
 msgid "Primeiro acesso? O administrador do seu laboratório envia o convite."
 msgstr "Zum ersten Mal hier? Die Administration Ihres Labors sendet Ihnen die Einladung."
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Primeiro número"
+msgstr "Erste Nummer"
 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Primeiros passos"
@@ -30150,6 +30816,7 @@ msgstr "Eigenschaften des SA"
 msgid "Propriedades da solicitação"
 msgstr "Eigenschaften der Anfrage"
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Proprietário"
@@ -30272,6 +30939,10 @@ msgstr "Nächster Lauf: {nextRun}"
 msgid "Próxima linha"
 msgstr "Nächste Zeile"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Próxima marca de reparo:"
+msgstr "Nächstes Reparaturkennzeichen:"
+
 #: apps/web/src/features/notifications/inbox-page.tsx
 msgid "Próxima notificação"
 msgstr "Nächste Benachrichtigung"
@@ -30299,6 +30970,10 @@ msgstr "Nächste Eichung bis {dueText}."
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Próxima verificação legal na janela de {opens} a {closes}."
 msgstr "Nächste Eichung im Zeitfenster vom {opens} bis {closes}."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Próximas 10 disponíveis"
+msgstr "Nächste 10 verfügbare"
 
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
@@ -30465,10 +31140,6 @@ msgstr "Veröffentlichen Sie sie bei dem Dienst, über den Sie das DNS des Labor
 #: apps/web/src/app/shell/app-shell.tsx
 msgid "Pular para o conteúdo"
 msgstr "Zum Inhalt springen"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Punções"
-msgstr "Stempel"
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -30779,6 +31450,7 @@ msgid "Quantas unidades de {taxCurrency} vale 1 unidade da moeda do documento. O
 msgstr "Wie viele Einheiten {taxCurrency} 1 Einheit der Belegwährung wert ist. Die Steuersumme wird auch in dieser Währung ausgewiesen."
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Quantidade"
 msgstr "Menge"
 
@@ -30793,6 +31465,10 @@ msgstr "Zu korrigierende Menge für {description}"
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Quantidade do item {position}"
 msgstr "Menge der Position {position}"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Quantidade liberada"
+msgstr "Freigegebene Menge"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Quantidades"
@@ -30990,6 +31666,18 @@ msgstr "Firmenname, CNPJ, Kontakt und Ort werden auf den Kalibrierschein gedruck
 msgid "Razão social, identificadores, contato e endereço saem impressos nos documentos."
 msgstr "Firmenname, Kennungen, Kontakt und Adresse werden auf die Dokumente gedruckt."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Reaberta"
+msgstr "Wieder eröffnet"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Reaberto para corrigir o lançamento"
+msgstr "Wieder geöffnet, um die Meldung zu korrigieren"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Reabrir"
+msgstr "Wieder öffnen"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reagendamento aceito — visita movida para a nova data"
 msgstr "Neuplanung angenommen — Vor-Ort-Einsatz auf das neue Datum verschoben"
@@ -31018,12 +31706,21 @@ msgstr "Standardsteuern erneut anwenden"
 msgid "Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico."
 msgstr "Aktiviert die Kompetenz wieder. Geben Sie das neue Ablaufdatum ein oder lassen Sie das Feld leer für eine Kompetenz ohne Ablaufdatum. Die Verlängerung wird im Verlauf protokolliert."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Reativada"
+msgstr "Reaktiviert"
+
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 msgid "Reativar"
 msgstr "Reaktivieren"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Reativar marcas"
+msgstr "Kennzeichen reaktivieren"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reatribuir técnico"
@@ -31065,6 +31762,10 @@ msgstr "Rückruf gesendet: <0>{totalCount}</0> {notificationsLabel}, <1>{acknowl
 msgid "Recarregar catálogos"
 msgstr "Kataloge neu laden"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Receba as marcas com a faixa de numeração. Cada número vira um registro com a sua situação."
+msgstr "Erfassen Sie die Kennzeichen mit ihrem Nummernbereich. Jede Nummer wird ein Datensatz mit eigenem Stand."
+
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "Recebe o próximo número da série {series} e não pode mais ser editada. O cliente passa a ter {total} de crédito sobre {originalNumber}."
 msgstr "Sie erhält die nächste Nummer aus dem Nummernkreis {series} und kann nicht mehr bearbeitet werden. Der Kunde erhält eine Gutschrift von {total} auf {originalNumber}."
@@ -31087,10 +31788,21 @@ msgstr "Forderungen und Verbindlichkeiten"
 msgid "Receber link de acesso"
 msgstr "Zugangslink anfordern"
 
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/marks/pending-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Receber marcas"
+msgstr "Kennzeichen eingehen lassen"
+
 #: apps/web/src/features/settings/notifications-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Receber notificações por email"
 msgstr "Benachrichtigungen per E-Mail erhalten"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Recebida"
+msgstr "Eingegangen"
 
 #: apps/web/src/features/dashboard/components/home-section.tsx
 msgid "recebida {age}"
@@ -31121,10 +31833,15 @@ msgstr "telefonisch eingegangen"
 msgid "Recebido"
 msgstr "Eingegangen"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Recebido em {received}"
+msgstr "Eingegangen am {received}"
+
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "recebido em {receivedAt}"
 msgstr "eingegangen am {receivedAt}"
 
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Recebido por"
 msgstr "Eingegangen per"
@@ -31198,6 +31915,14 @@ msgstr "Zuletzt verwendet"
 msgid "Reclamação de cliente"
 msgstr "Kundenbeschwerde"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Recolha essas marcas antes de distribuí-las de novo."
+msgstr "Nehmen Sie diese Kennzeichen zurück, bevor Sie sie neu ausgeben."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Recolher"
+msgstr "Zurücknehmen"
+
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Recolher aprovadas"
 msgstr "Freigegebene einklappen"
@@ -31213,6 +31938,10 @@ msgstr "Bereich einklappen"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Recolher recall"
 msgstr "Rückruf einklappen"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Recolhida"
+msgstr "Zurückgenommen"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Reconciliação"
@@ -31425,6 +32154,10 @@ msgstr "Käuferreferenz"
 msgid "Referência do regulamento"
 msgstr "Verweis auf die Vorschrift"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Referência no sistema do órgão (opcional)"
+msgstr "Referenz im System der Behörde (optional)"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Referências de logística e coleta/entrega."
 msgstr "Logistik- und Abhol-/Lieferreferenzen."
@@ -31536,6 +32269,10 @@ msgstr "Über die API erfasst"
 msgid "Registrado por"
 msgstr "Erfasst von"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Registrado. O serviço continua a lançar."
+msgstr "Erfasst. Der Auftrag ist noch zu melden."
+
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "Registrando..."
 msgstr "Wird erfasst…"
@@ -31588,6 +32325,10 @@ msgstr "Zahlung erfassen"
 msgid "Registrar como ineficaz"
 msgstr "Als unwirksam erfassen"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Registrar comunicação"
+msgstr "Mitteilung erfassen"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Registrar confirmação"
 msgstr "Bestätigung erfassen"
@@ -31609,6 +32350,14 @@ msgstr "Eignungsprüfung erfassen"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Registrar entrega"
 msgstr "Auslieferung erfassen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Registrar envio"
+msgstr "Versand erfassen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Registrar extravio"
+msgstr "Verlust erfassen"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
@@ -31683,6 +32432,10 @@ msgstr "Sperre erfassen"
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Registrar revisão técnica"
 msgstr "Technische Prüfung protokollieren"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Registrar roubo"
+msgstr "Diebstahl erfassen"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/create-flows/create-buttons.tsx
@@ -32979,11 +33732,29 @@ msgstr "Berichtigt"
 msgid "Retificar certificado"
 msgstr "Kalibrierschein berichtigen"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/display.ts
+msgid "Retirada"
+msgstr "Entfernt"
+
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Retirada no laboratório"
 msgstr "Abholung im Labor"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Retirada no órgão"
+msgstr "Bei der Behörde abgeholt"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Retirada no órgão em"
+msgstr "Bei der Behörde abgeholt am"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Retirada por"
+msgstr "Abgeholt von"
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
@@ -33255,6 +34026,10 @@ msgstr "Runde ist erforderlich"
 msgid "Rodada organizada por um provedor, com valor designado e escore."
 msgstr "Von einem Anbieter organisierte Runde mit zugewiesenem Wert und Score."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Rompido"
+msgstr "Rompido"
+
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Rotação"
 msgstr "Drehzahl"
@@ -33289,6 +34064,10 @@ msgstr "Bezeichnung der Kombination"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Bezeichnung des Bereichs"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Roubo registrado"
+msgstr "Diebstahl erfasst"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "rua"
@@ -33521,9 +34300,9 @@ msgstr "Zeile speichern"
 msgid "Salvar mapeamento"
 msgstr "Zuordnung speichern"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Salvar Marca de Reparo"
-msgstr "Instandsetzerkennzeichen speichern"
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Salvar marcas"
+msgstr "Kennzeichen speichern"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Salvar menções"
@@ -33701,6 +34480,10 @@ msgstr "Abschnitt 4"
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Seção da plataforma rodoviária"
 msgstr "Abschnitt der Fahrzeugwaagen-Plattform"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Seções das marcas"
+msgstr "Bereiche der Kennzeichen"
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "Seções do cliente"
@@ -34003,10 +34786,6 @@ msgstr "Symbol: {body}"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "selos"
-msgstr "Plomben"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Selos"
 msgstr "Plomben"
 
 #: apps/web/src/features/certificates/record-page.tsx
@@ -34339,6 +35118,10 @@ msgstr "Ohne Grenzwerte werden die Kalibrierungen dieses Standorts ohne Prüfung
 msgid "Sem linhas cadastradas, nenhuma calibração desta unidade está dentro do escopo: os certificados saem sem o símbolo de acreditação."
 msgstr "Ohne angelegte Zeilen liegt keine Kalibrierung dieses Standorts im Akkreditierungsumfang: Die Kalibrierscheine werden ohne Akkreditierungssymbol ausgestellt."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem marca disponível: apor depois"
+msgstr "Kein Kennzeichen verfügbar: später anbringen"
+
 #: apps/web/src/features/services/components/columns.tsx
 msgid "Sem método"
 msgstr "Ohne Methode"
@@ -34380,6 +35163,10 @@ msgstr "Ohne Grenzwerte werden die Umgebungsbedingungen bei den Kalibrierungen d
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Sem nenhum limite, as calibrações desta unidade ficam sem verificação ambiental."
 msgstr "Ohne Grenzwerte werden die Umgebungsbedingungen bei den Kalibrierungen dieses Standorts nicht geprüft."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "sem número"
+msgstr "ohne Nummer"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
@@ -34445,6 +35232,10 @@ msgstr "Keine feste nationale Eichfrist"
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Sem permissão para faturar calibrações"
 msgstr "Keine Berechtigung zum Abrechnen von Kalibrierungen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem plano de selagem cadastrado para este modelo"
+msgstr "Für dieses Modell ist kein Sicherungsplan erfasst"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 #: apps/web/src/features/settings/summaries.tsx
@@ -34532,6 +35323,10 @@ msgstr "noch keine Ergebnisse"
 msgid "Sem retenção por pagamento"
 msgstr "Kein Zurückhalten wegen Zahlung"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem retirada neste ponto"
+msgstr "An dieser Stelle nichts entfernt"
+
 #: apps/web/src/features/materials/components/columns.tsx
 msgid "Sem saldo"
 msgstr "Kein Bestand"
@@ -34586,6 +35381,10 @@ msgstr "Keine Toleranz angegeben"
 #: apps/web/src/features/review/components/point-map.tsx
 msgid "Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o método define critérios de aceitação, eles valem para a calibração inteira; o erro e a incerteza de cada ponto estão nos resultados calculados."
 msgstr "Keine Toleranz je Kalibrierpunkt: Kein Punkt hat eine eigene Bewertung. Wenn die Methode Annahmekriterien festlegt, gelten sie für die gesamte Kalibrierung; Messabweichung und Messunsicherheit jedes Punkts stehen in den berechneten Ergebnissen."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "sem uso nos últimos 90 dias"
+msgstr "in den letzten 90 Tagen nicht verwendet"
 
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "Sem validade"
@@ -34727,6 +35526,14 @@ msgstr "Seriennr. <0>{serialNumber}</0>"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Série da DPS"
 msgstr "DPS-Serie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Série informada antes"
+msgstr "Früher erfasste Serie"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Séries informadas antes"
+msgstr "Früher erfasste Serien"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/services/list-page.tsx
@@ -35230,6 +36037,10 @@ msgstr "System"
 msgid "Sistema"
 msgstr "System"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Sistema do órgão fora do ar"
+msgstr "System der Behörde nicht erreichbar"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "site"
 msgstr "Website"
@@ -35420,6 +36231,10 @@ msgstr "Nur das Normal, das Ihre erste Kalibrierung verwendet. Die weiteren kön
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Só o proprietário do laboratório"
 msgstr "Nur der Eigentümer des Labors"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Só o técnico que recebe as marcas pode apô-las num serviço."
+msgstr "Nur der Techniker, der die Kennzeichen erhält, darf sie bei einem Auftrag anbringen."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só os métodos escolhidos"
@@ -36088,6 +36903,8 @@ msgstr "Techniker"
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/display.ts
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/personnel/competence-commands.tsx
 #: apps/web/src/features/personnel/components/columns.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -36539,6 +37356,10 @@ msgstr "Gerätetyp *"
 #: apps/web/src/features/assets/forms.ts
 msgid "Tipo de instrumento é obrigatório"
 msgstr "Gerätetyp ist erforderlich"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Tipo de marca"
+msgstr "Art des Kennzeichens"
 
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Tipo de não conformidade"
@@ -37179,6 +38000,10 @@ msgstr "Letzter Fehler"
 msgid "Último fiscal"
 msgstr "Letzte Steuerabfrage"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Último número"
+msgstr "Letzte Nummer"
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Último relatório: {when}"
 msgstr "Letzter Bericht: {when}"
@@ -37275,6 +38100,10 @@ msgstr "Ein Rundgang durch die wichtigsten Bereiche in weniger als einer Minute.
 msgid "Um peso ou massa padrão com um valor certificado."
 msgstr "Ein Gewichtsstück oder Massenormal mit einem bescheinigten Wert."
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Um serviço entra aqui quando a primeira marca dele é registrada, ou quando se declara que nenhuma foi retirada."
+msgstr "Ein Auftrag erscheint hier, sobald sein erstes Kennzeichen erfasst ist oder erklärt wird, dass keines entfernt wurde."
+
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Um serviço sem códigos não pode ser faturado em NFS-e."
 msgstr "Eine Leistung ohne Codes kann nicht per NFS-e abgerechnet werden."
@@ -37323,6 +38152,10 @@ msgstr "Eine Sammelabrechnung fasst Kalibrierungen eines einzigen Kunden, Stando
 msgid "Uma cobrança por OS, ou várias OS consolidadas em um só documento."
 msgstr "Eine Abrechnung je SA oder mehrere SA in einem einzigen Beleg zusammengefasst."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Uma faixa tem no máximo 5.000 números"
+msgstr "Ein Bereich umfasst höchstens 5.000 Nummern"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Uma imagem limpa fica nítida no PDF do certificado."
 msgstr "Ein sauberes Bild wird im PDF des Kalibrierscheins scharf dargestellt."
@@ -37338,6 +38171,10 @@ msgstr "Eine Ablesung je Prüfung. Die Standardwahl zur Überwachung eines Punkt
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Uma linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
 msgstr "Eine Zeile je Größe, Messbereich, Gerätetyp und Methode, mit der für k=2 angegebenen CMC. Messbereiche mit gestufter CMC werden als separate Zeilen erfasst."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Uma marca não estava íntegra antes do serviço. A comunicação ao órgão está preparada com o número; o gestor registra quando enviar."
+msgstr "Ein Kennzeichen war vor dem Auftrag nicht unversehrt. Die Mitteilung an die Behörde ist mit der Nummer vorbereitet; die Leitung erfasst, wann sie versendet wurde."
 
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Uma nota de crédito precisa da fatura que ela corrige."
@@ -37682,6 +38519,10 @@ msgstr "Dieses Profil verwenden"
 msgid "Usar outro email"
 msgstr "Andere E-Mail-Adresse verwenden"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Usar sempre esta origem para este tipo de marca"
+msgstr "Diese Herkunft für diese Art immer verwenden"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Usar um aplicativo próprio"
 msgstr "Eigene Anwendung verwenden"
@@ -37721,6 +38562,10 @@ msgstr "Verwenden Sie PNG, JPG oder WebP"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Use quando a divergência foi tratada fora do CalibraFácil e não deve mais aparecer na fila. O registro local e o remoto não são alterados; o motivo fica na trilha de auditoria."
 msgstr "Verwenden Sie dies, wenn die Abweichung außerhalb von Calibra Fácil behandelt wurde und nicht mehr in der Warteschlange erscheinen soll. Lokaler und Remote-Datensatz bleiben unverändert; der Grund wird im Audit-Trail festgehalten."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Use quando a situação foi registrada por engano. O motivo fica no histórico."
+msgstr "Verwenden, wenn der Stand irrtümlich erfasst wurde. Der Grund bleibt im Verlauf."
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Use quando o cliente aprovou fora do portal. A aprovação e a evidência ficam no histórico da OS."
@@ -37942,6 +38787,7 @@ msgid "Válido"
 msgstr "Gültig"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido até"
 msgstr "Gültig bis"
@@ -37972,6 +38818,10 @@ msgstr "Gültig bis <0>{nextDate}</0>."
 msgid "Válido até <0>{nextDate}</0>. Depois disso, não pode entrar em novas calibrações até a renovação."
 msgstr "Gültig bis <0>{nextDate}</0>. Danach kann es bis zur erneuten Kalibrierung nicht in neuen Kalibrierungen verwendet werden."
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Válido de"
+msgstr "Gültig ab"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido desde"
 msgstr "Gültig seit"
@@ -37996,6 +38846,7 @@ msgstr "gültig"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Valor"
@@ -38120,6 +38971,10 @@ msgstr "Offizieller Wert, der in den Steuerstammdaten akzeptiert wird."
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial da Conta Azul, ex.: PIX."
 msgstr "Offizieller Wert von Conta Azul, z. B. PIX."
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Valor pago"
+msgstr "Gezahlter Betrag"
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Valor unit."
@@ -38456,6 +39311,7 @@ msgid "Vendedores"
 msgstr "Vertriebsmitarbeitende"
 
 #: apps/web/src/components/record/next-action-card.tsx
+#: apps/web/src/features/marks/pending-page.tsx
 msgid "Ver"
 msgstr "Anzeigen"
 
@@ -38528,6 +39384,10 @@ msgstr "Messunsicherheitsbudget anzeigen"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Ver parcelas em atraso"
 msgstr "Überfällige Raten anzeigen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Ver plano de selagem"
+msgstr "Sicherungsplan ansehen"
 
 #: apps/web/src/features/search/result-actions.ts
 msgid "Ver prévia na lista"
@@ -38835,6 +39695,10 @@ msgstr "über {acknowledgedVia}"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "via {via}"
 msgstr "über {via}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Vieram do cadastro da autorização. Confirme para virarem cartelas e pacotes."
+msgstr "Sie stammen aus dem Datensatz der Ermächtigung. Bestätigen Sie sie, damit Bögen und Packungen daraus werden."
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "Vigência"
@@ -39168,6 +40032,14 @@ msgstr "Sie können die Standorte einsehen und Zuweisungen in Ihrem Bereich verw
 msgid "Você pode consultar o estado do SSO, mas só o proprietário da organização cadastra, verifica ou remove o provedor."
 msgstr "Sie können den SSO-Status einsehen, aber nur der Eigentümer der Organisation legt den Anbieter an, verifiziert oder entfernt ihn."
 
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Você pode entregar agora e completar depois."
+msgstr "Sie können jetzt übergeben und später ergänzen."
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Você pode entregar agora e completar depois. A prestação de contas vence em {due}."
+msgstr "Sie können jetzt übergeben und später ergänzen. Die Meldung ist am {due} fällig."
+
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Você pode seguir para a próxima ou sair: o certificado fica na calibração assim que ficar pronto."
 msgstr "Sie können mit der nächsten fortfahren oder die Seite verlassen: Der Kalibrierschein liegt bei der Kalibrierung, sobald er bereit ist."
@@ -39188,6 +40060,7 @@ msgstr "Mit dem neuen Kalibrierschein wieder in Verwendung."
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
@@ -39228,6 +40101,10 @@ msgstr "Zurück zu den Kalibrierungen"
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "Voltar às notas de crédito"
 msgstr "Zurück zu den Rechnungskorrekturen"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Voltar e registrar"
+msgstr "Zurück und erfassen"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Voltar para {step}"

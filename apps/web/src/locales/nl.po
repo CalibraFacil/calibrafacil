@@ -265,6 +265,16 @@ msgstr "{0, plural, =0 {0 meetinstrumenten} one {# meetinstrument} other {# meet
 msgid "{0, plural, =0 {0 items} one {# item} other {# items}}"
 msgstr "{0, plural, =0 {0 items} one {# item} other {# items}}"
 
+#. placeholder {0}: markIds.length
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{0, plural, =0 {0 marcas selecionadas. Uma declaração com os números fica pronta para imprimir.} one {# marca selecionada. Uma declaração com o número fica pronta para imprimir.} other {# marcas selecionadas. Uma declaração com os números fica pronta para imprimir.}}"
+msgstr "{0, plural, =0 {0 merken geselecteerd. Een verklaring met de nummers ligt klaar om af te drukken.} one {# merk geselecteerd. Een verklaring met het nummer ligt klaar om af te drukken.} other {# merken geselecteerd. Een verklaring met de nummers ligt klaar om af te drukken.}}"
+
+#. placeholder {0}: data.quantity
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{0, plural, =0 {0 números} one {# número} other {# números}}"
+msgstr "{0, plural, =0 {0 nummers} one {# nummer} other {# nummers}}"
+
 #. placeholder {0}: options.length
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{0, plural, =0 {0 países} one {# país} other {# países}}"
@@ -454,6 +464,10 @@ msgstr "{assignments} in {units}."
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "{attempts, plural, =0 {# tentativas} one {# tentativa} other {# tentativas}}"
 msgstr "{attempts, plural, =0 {# pogingen} one {# poging} other {# pogingen}}"
+
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "{available, plural, =0 {nenhuma na oficina} one {# na oficina} other {# na oficina}}"
+msgstr "{available, plural, =0 {geen in de werkplaats} one {# in de werkplaats} other {# in de werkplaats}}"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "{awaiting} de {total} sem resultado"
@@ -781,6 +795,14 @@ msgstr "{count, plural, =0 {0 meetinstrumenten} one {# meetinstrument} other {# 
 msgid "{count, plural, =0 {0 leituras vazias em \"{sectionTitle}\", fora desta visualização} one {# leitura vazia em \"{sectionTitle}\", fora desta visualização} other {# leituras vazias em \"{sectionTitle}\", fora desta visualização}}"
 msgstr "{count, plural, =0 {0 lege aflezingen in “{sectionTitle}”, buiten deze weergave} one {# lege aflezing in “{sectionTitle}”, buiten deze weergave} other {# lege aflezingen in “{sectionTitle}”, buiten deze weergave}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 marcas encontradas rompidas, para comunicar ao órgão} one {# marca encontrada rompida, para comunicar ao órgão} other {# marcas encontradas rompidas, para comunicar ao órgão}}"
+msgstr "{count, plural, =0 {0 merken gebroken aangetroffen, te melden aan de instantie} one {# merk gebroken aangetroffen, te melden aan de instantie} other {# merken gebroken aangetroffen, te melden aan de instantie}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 marcas inutilizadas para encaminhar ao órgão} one {# marca inutilizada para encaminhar ao órgão} other {# marcas inutilizadas para encaminhar ao órgão}}"
+msgstr "{count, plural, =0 {0 onbruikbare merken om naar de instantie te sturen} one {# onbruikbaar merk om naar de instantie te sturen} other {# onbruikbare merken om naar de instantie te sturen}}"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "{count, plural, =0 {0 não conformes} one {# não conforme} other {# não conformes}}"
 msgstr "{count, plural, =0 {0 niet conform} one {# niet conform} other {# niet conform}}"
@@ -822,6 +844,18 @@ msgstr "{count, plural, =0 {0 afgekeurd} one {# afgekeurd} other {# afgekeurd}}"
 msgid "{count, plural, =0 {0 selecionados} one {# selecionado} other {# selecionados}}"
 msgstr "{count, plural, =0 {0 geselecteerd} one {# geselecteerd} other {# geselecteerd}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 séries informadas antes, para conferir} one {# série informada antes, para conferir} other {# séries informadas antes, para conferir}}"
+msgstr "{count, plural, =0 {0 eerder opgegeven reeksen te controleren} one {# eerder opgegeven reeks te controleren} other {# eerder opgegeven reeksen te controleren}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 serviços com prestação de contas atrasada} one {# serviço com prestação de contas atrasada} other {# serviços com prestação de contas atrasada}}"
+msgstr "{count, plural, =0 {0 opdrachten met een te late melding} one {# opdracht met een te late melding} other {# opdrachten met een te late melding}}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{count, plural, =0 {0 serviços vencem nos próximos 5 dias} one {# serviço vence nos próximos 5 dias} other {# serviços vencem nos próximos 5 dias}}"
+msgstr "{count, plural, =0 {0 opdrachten vervallen in de komende 5 dagen} one {# opdracht vervalt in de komende 5 dagen} other {# opdrachten vervallen in de komende 5 dagen}}"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{count, plural, =0 {0 variáveis} one {# variável} other {# variáveis}}"
 msgstr "{count, plural, =0 {0 variabelen} one {# variabele} other {# variabelen}}"
@@ -841,6 +875,10 @@ msgstr "{count, plural, =0 {De aanvraag wordt goedgekeurd en daarna worden 0 kal
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "{count, plural, =0 {As tabelas do método como foram capturadas e 0 fórmulas, como o motor calculou} one {As tabelas do método como foram capturadas e # fórmula, como o motor calculou} other {As tabelas do método como foram capturadas e # fórmulas, como o motor calculou}}"
 msgstr "{count, plural, =0 {De tabellen van de methode zoals vastgelegd en 0 formules, zoals de rekenmotor ze berekende} one {De tabellen van de methode zoals vastgelegd en # formule, zoals de rekenmotor ze berekende} other {De tabellen van de methode zoals vastgelegd en # formules, zoals de rekenmotor ze berekende}}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{count, plural, =0 {Distribuir 0 marcas} one {Distribuir # marca} other {Distribuir # marcas}}"
+msgstr "{count, plural, =0 {0 merken uitgeven} one {# merk uitgeven} other {# merken uitgeven}}"
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "{count, plural, =0 {Em andamento · 0 pontos} one {Em andamento · # ponto} other {Em andamento · # pontos}}"
@@ -949,6 +987,10 @@ msgstr "{count} onder controle"
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count} fora da tolerância"
 msgstr "{count} buiten de tolerantie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "{count} números, de {firstDisplay} a {lastDisplay}. Dígitos conferidos."
+msgstr "{count} nummers, van {firstDisplay} tot {lastDisplay}. Controlecijfers gecontroleerd."
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "{countLabel} OS · total {totalAmount}"
@@ -1318,6 +1360,10 @@ msgstr "{groupTotal, plural, =0 {# klassen} one {# klasse} other {# klassen}}: {
 msgid "{held, plural, =0 {0 sob retenção legal} one {# sob retenção legal} other {# sob retenção legal}}"
 msgstr "{held, plural, =0 {0 onder juridische bewaarplicht} one {# onder juridische bewaarplicht} other {# onder juridische bewaarplicht}}"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "{held, plural, =0 {nenhuma com técnicos} one {# com técnico} other {# com técnicos}}"
+msgstr "{held, plural, =0 {geen bij technici} one {# bij een technicus} other {# bij technici}}"
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "{hidden, plural, =0 {} one {e mais # calibração} other {e mais # calibrações}}"
 msgstr "{hidden, plural, =0 {} one {en nog # kalibratie} other {en nog # kalibraties}}"
@@ -1436,9 +1482,25 @@ msgstr "{itemsLabel} · {convertedLabel}"
 msgid "{itemsTotal, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
 msgstr "{itemsTotal, plural, =0 {0 meetinstrumenten} one {# meetinstrument} other {# meetinstrumenten}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{job} · {customer}"
+msgstr "{job} · {customer}"
+
 #: apps/web/src/features/reports/page.tsx
 msgid "{jobsCreated} no período"
 msgstr "{jobsCreated} in de periode"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{lab}, autorização {authorization}, declara em {on} a situação das marcas abaixo."
+msgstr "{lab}, erkenning {authorization}, verklaart op {on} de stand van de onderstaande merken."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{label} · o texto e as fotos estão prontos"
+msgstr "{label} · tekst en foto’s liggen klaar"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{label} · venceu em {due}"
+msgstr "{label} · verviel op {due}"
 
 #: apps/web/src/features/spc/forms.ts
 msgid "{label} “{typed}” não é um número"
@@ -1508,6 +1570,10 @@ msgstr "{leakage, plural, =0 {0 werkorders vastgelopen in een fase} one {# werko
 msgid "{left, plural, =0 {vence em {until} (0 dias)} one {vence em {until} (# dia)} other {vence em {until} (# dias)}}"
 msgstr "{left, plural, =0 {verloopt op {until} (0 dagen)} one {verloopt op {until} (# dag)} other {verloopt op {until} (# dagen)}}"
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "{legacySeries, plural, =0 {0 séries informadas antes aguardam conferência lá.} one {# série informada antes aguarda conferência lá.} other {# séries informadas antes aguardam conferência lá.}}"
+msgstr "{legacySeries, plural, =0 {0 eerder opgegeven reeksen wachten daar op controle.} one {# eerder opgegeven reeks wacht daar op controle.} other {# eerder opgegeven reeksen wachten daar op controle.}}"
+
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "{length} de {max}"
 msgstr "{length} van {max}"
@@ -1531,6 +1597,10 @@ msgstr "{linkedCount}/{localCount} klanten gekoppeld."
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 msgstr "{listed} lopend onder de {pageSize} meest recente registraties; er kunnen er meer zijn"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{lots, plural, =0 {nenhum lote aberto} one {# lote aberto} other {# lotes abertos}}"
+msgstr "{lots, plural, =0 {geen open partij} one {# open partij} other {# open partijen}}"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "{low} a {high}"
@@ -1694,6 +1764,10 @@ msgstr "{negativeCount} met negatieve marge"
 #: apps/web/src/features/standards/components/standard-peek.tsx
 msgid "{nextDate} · {validityLabel}"
 msgstr "{nextDate} · {validityLabel}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{number} · a declaração está pronta para imprimir"
+msgstr "{number} · de verklaring ligt klaar om af te drukken"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{officialDiagnosticCount, plural, =0 {0 diagnósticos} one {# diagnóstico} other {# diagnósticos}}"
@@ -2041,6 +2115,10 @@ msgstr "{salutation}, {firstName}"
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "{sectionCount, plural, =0 {0 seções} one {# seção} other {# seções}}"
 msgstr "{sectionCount, plural, =0 {0 secties} one {# sectie} other {# secties}}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "{selectedCount, plural, =0 {0 selecionadas} one {# selecionada} other {# selecionadas}}"
+msgstr "{selectedCount, plural, =0 {0 geselecteerd} one {# geselecteerd} other {# geselecteerd}}"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "{selectedCount, plural, =0 {certificados selecionados} one {certificado selecionado} other {certificados selecionados}}"
@@ -2400,6 +2478,10 @@ msgstr "{warnings, plural, =0 {Compilatie voltooid met 0 waarschuwingen} one {Co
 msgid "{warnings, plural, =0 {Preview calculado com 0 avisos} one {Preview calculado com # aviso} other {Preview calculado com # avisos}}"
 msgstr "{warnings, plural, =0 {Voorbeeld berekend met 0 waarschuwingen} one {Voorbeeld berekend met # waarschuwing} other {Voorbeeld berekend met # waarschuwingen}}"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "{weeks, plural, =0 {acaba esta semana} one {cerca de # semana} other {cerca de # semanas}}"
+msgstr "{weeks, plural, =0 {op deze week} one {ongeveer # week} other {ongeveer # weken}}"
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "{what} Abrindo {next}."
 msgstr "{what} {next} wordt geopend."
@@ -2611,6 +2693,10 @@ msgstr "De accreditatie van het laboratorium is niet actief in de instellingen."
 msgid "A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data."
 msgstr "De analyse is ingevuld, maar nog niet vastgelegd. Controleer en leg het onderzoek vast; het wordt met auteur en datum in het record opgenomen."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "a apor"
+msgstr "nog aan te brengen"
+
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "A app key e o app secret não têm espaços. Copie os dois de novo do Omie."
 msgstr "De app key en het app secret bevatten geen spaties. Kopieer ze beide opnieuw uit Omie."
@@ -2663,6 +2749,10 @@ msgstr "Ondertekenen vraagt om bevestiging en wordt vastgelegd met uw naam en de
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "De op de server ingestelde dienst"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "A autorização venceu e ainda há marcas em estoque"
+msgstr "De erkenning is verlopen en er zijn nog merken op voorraad"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa."
@@ -2980,6 +3070,10 @@ msgstr "De toelichting mag maximaal 255 tekens bevatten"
 msgid "A explicação tem no máximo 500 caracteres"
 msgstr "De toelichting mag maximaal 500 tekens bevatten"
 
+#: apps/web/src/features/marks/display.ts
+msgid "A faixa não tem a quantidade informada"
+msgstr "Het bereik bevat niet de opgegeven hoeveelheid"
+
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "a faturar"
 msgstr "te factureren"
@@ -3052,6 +3146,10 @@ msgstr "De integratie wordt op de achtergrond bevraagd omdat er geen actieve web
 msgid "A janela em que os preços valem e o prazo padrão das cobranças."
 msgstr "Het tijdvak waarin de prijzen gelden en de standaardbetalingstermijn van de facturen."
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "A lançar"
+msgstr "In te dienen"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "A lei do país pede que o laboratório indique uma pessoa responsável pelos dados pessoais."
 msgstr "De wet van het land vraagt het laboratorium een verantwoordelijke voor persoonsgegevens aan te wijzen."
@@ -3059,6 +3157,10 @@ msgstr "De wet van het land vraagt het laboratorium een verantwoordelijke voor p
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "A liberação fica registrada na auditoria com seu usuário e o motivo informado. Use somente quando justificado."
 msgstr "De beschikbaarstelling wordt in het auditlogboek vastgelegd met uw gebruiker en de opgegeven reden. Gebruik dit alleen indien gerechtvaardigd."
+
+#: apps/web/src/features/marks/display.ts
+msgid "a marca de reparo aposta"
+msgstr "het aangebrachte reparatiemerk"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "A margem aparece quando houver receita faturada e custos lançados nas ordens."
@@ -3269,6 +3371,10 @@ msgstr "De Portaria Inmetro 457/2021 vraagt om de portaria van het model op de W
 msgid "A principal ({0})"
 msgstr "De hoofdaccreditatie ({0})"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "A próxima das que estão com você:"
+msgstr "Het volgende van de merken die u hebt:"
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "A próxima verificação cai na primeira janela que começa depois da última."
 msgstr "De volgende keuring valt in de eerste periode die na de laatste begint."
@@ -3344,6 +3450,10 @@ msgstr "De sessie die is ingelogd op {pendingWhen} wordt nu uit uw account afgem
 #: apps/web/src/runtime/sync-status.tsx
 msgid "A sincronização precisa de atenção."
 msgstr "De synchronisatie heeft aandacht nodig."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "a sincronizar"
+msgstr "nog te synchroniseren"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A solicitação foi aprovada e continua aprovada, em “Pronto para a bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente converter de novo ou ajuste a conversão na página da solicitação."
@@ -3477,6 +3587,10 @@ msgstr "In mindering gebracht op het totaal van de factuur."
 #: apps/web/src/features/dashboard/components/home-section.tsx
 msgid "aberta"
 msgstr "geopend"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Aberta"
+msgstr "Open"
 
 #: apps/web/src/features/intake/model.ts
 msgctxt "opened (age prefix)"
@@ -3727,6 +3841,10 @@ msgstr "Meetinstrument openen"
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 msgid "Abrir integrações"
 msgstr "Integraties openen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Abrir metrologia legal"
+msgstr "Wettelijke metrologie openen"
 
 #: apps/web/src/components/country-module-gate.tsx
 msgid "Abrir Módulos"
@@ -4333,6 +4451,10 @@ msgstr "Voeg leden met de rol technicus toe om de bekwaamheidsmatrix te zien."
 msgid "Adicione os instrumentos que o técnico vai calibrar no local."
 msgstr "Voeg de meetinstrumenten toe die de technicus ter plaatse gaat kalibreren."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Adicione os pontos onde há marca de selagem."
+msgstr "Voeg de punten toe waar een verzegelingsmerk zit."
+
 #: apps/web/src/features/standards/forms.ts
 msgid "Adicione pelo menos um valor de massa"
 msgstr "Voeg ten minste één massawaarde toe"
@@ -4381,6 +4503,10 @@ msgstr "Beheerders"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Neem een methode uit de catalogus over en los de met [VERIFICAR] gemarkeerde items op voordat u publiceert."
+
+#: apps/web/src/features/marks/display.ts
+msgid "Afixado"
+msgstr "Afixado"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Agência registrada no estado para recolocar dispositivos em serviço. O registro vence a cada ano."
@@ -4981,6 +5107,10 @@ msgstr "Voortgang van het verzenden"
 msgid "Anexar o PDF do certificado"
 msgstr "Pdf van het certificaat toevoegen"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Anexar PDF ou foto"
+msgstr "PDF of foto toevoegen"
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Anexo"
@@ -5115,6 +5245,10 @@ msgstr "Door vrij te geven ondertekent u dit certificaat elektronisch, op uw naa
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Ao confirmar"
 msgstr "Bij bevestigen"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Ao receber, esta linha sai da lista de séries informadas antes."
+msgstr "Bij ontvangst verdwijnt deze regel uit de lijst met eerder opgegeven reeksen."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
@@ -5318,6 +5452,13 @@ msgstr "Na volledige betaling"
 msgid "Após primeira parcela paga"
 msgstr "Na betaling van de eerste termijn"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Aposição desfeita"
+msgstr "Aanbrengen ongedaan gemaakt"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Aposta"
 msgstr "Aangebracht"
@@ -5687,6 +5828,10 @@ msgstr "Bestand"
 msgid "Arquivo (PDF, PNG ou JPG)"
 msgstr "Bestand (PDF, PNG of JPG)"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Arquivo anexado"
+msgstr "Bestand toegevoegd"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Arquivo da assinatura"
 msgstr "Handtekeningbestand"
@@ -5854,6 +5999,14 @@ msgstr "De regels en belastingen hieronder volgen {originalNumber}. Bij uitgifte
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "As mais antigas podem estar ocultas"
 msgstr "De oudste kunnen verborgen zijn"
+
+#: apps/web/src/features/marks/display.ts
+msgid "as marcas de selagem retiradas, ou a declaração de que nenhuma foi retirada"
+msgstr "de verwijderde verzegelingsmerken, of de verklaring dat er geen is verwijderd"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "As marcas pertencem a uma autorização de metrologia legal. Cadastre-a em Configurações para receber marcas."
+msgstr "Merken horen bij een erkenning voor wettelijke metrologie. Leg die vast in Instellingen om merken te ontvangen."
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "As notas desta unidade são emitidas pela integração financeira"
@@ -6072,6 +6225,7 @@ msgstr "Sneltoetsen met één toets"
 msgid "Atalhos de uma tecla só navegam: nenhum aprova, libera, assina, cancela ou exclui."
 msgstr "Sneltoetsen met één toets navigeren alleen: geen enkele keurt goed, geeft vrij, ondertekent, annuleert of verwijdert."
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Até"
 msgstr "Tot"
@@ -6278,6 +6432,7 @@ msgstr "achterstallig"
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/due-signal.ts
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Atrasada"
 msgstr "Te laat"
@@ -6304,6 +6459,10 @@ msgstr "Te laat: {0}"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Atrasado"
+msgstr "Te laat"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Atrasados"
 msgstr "Te laat"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
@@ -6531,6 +6690,14 @@ msgstr "Toezichthouder gegevensbescherming"
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
 msgstr "machtiging"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Autorização {number}"
+msgstr "Erkenning {number}"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Autorização {number} · válida até {validUntil}"
+msgstr "Erkenning {number} · geldig tot {validUntil}"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
@@ -6974,6 +7141,10 @@ msgstr "Goedenavond"
 msgid "Boa tarde"
 msgstr "Goedemiddag"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Boletim de ocorrência"
+msgstr "Proces-verbaal"
+
 #: apps/web/src/features/finance/payment-methods.ts
 msgid "Boleto"
 msgstr "Boleto"
@@ -7393,6 +7564,10 @@ msgstr "Het referentienormaal toevoegen"
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Cadastrar o primeiro cliente"
 msgstr "De eerste klant toevoegen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Cadastre a autorização primeiro"
+msgstr "Leg eerst de erkenning vast"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
@@ -7997,6 +8172,7 @@ msgid "Canal principal para atendimento e acesso ao portal do cliente."
 msgstr "Primair kanaal voor contact en toegang tot het klantportaal."
 
 #: apps/web/src/features/jobs/detail-model/record.ts
+#: apps/web/src/features/marks/display.ts
 msgid "Cancelada"
 msgstr "Geannuleerd"
 
@@ -8048,6 +8224,8 @@ msgstr "Externe annulering, verwijdering en inactivering."
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/pending-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
@@ -8153,6 +8331,10 @@ msgstr "Deze kalibratie annuleren?"
 msgid "Cancelar nota"
 msgstr "NFS-e annuleren"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Cancelar numeração"
+msgstr "Nummering annuleren"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Cancelar revisão"
 msgstr "Revisie annuleren"
@@ -8230,6 +8412,10 @@ msgstr "CAPA offline niet beschikbaar"
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "CAPA vinculada"
 msgstr "Gekoppelde CAPA"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Capacidade máxima"
+msgstr "Maximale capaciteit"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/dashboard/home-model.ts
@@ -8514,6 +8700,10 @@ msgstr "Certificaatportefeuille"
 #: apps/web/src/features/settings/registry.ts
 msgid "Carteira de certificados ICP"
 msgstr "ICP-certificaatportefeuille"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "Cartela ou pacote"
+msgstr "Vel of pak"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Cartões"
@@ -9406,6 +9596,11 @@ msgstr "CNPJ {0}"
 msgid "CNPJ copiado"
 msgstr "CNPJ gekopieerd"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "CNPJ do fornecedor"
+msgstr "CNPJ van de leverancier"
+
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "CNPJ do perfil da organização"
 msgstr "CNPJ van het profiel van de organisatie"
@@ -9418,6 +9613,7 @@ msgstr "Ongeldig CNPJ: controleer de cijfers. U kunt toch opslaan."
 msgid "CNPJ não encontrado na Receita Federal. Preencha manualmente."
 msgstr "CNPJ niet gevonden bij de Receita Federal. Vul handmatig in."
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 msgid "CNPJ ou CPF"
 msgstr "CNPJ of CPF"
@@ -9713,6 +9909,10 @@ msgstr "Met de verantwoordelijke"
 msgid "Com o símbolo de acreditação"
 msgstr "Met het accreditatiesymbool"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Com os técnicos"
+msgstr "Bij de technici"
+
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "com problema"
 msgstr "met een probleem"
@@ -9754,6 +9954,10 @@ msgstr "Hoe de effectiviteit is geverifieerd en wat is waargenomen."
 msgid "Como a empresa paga o IBS e a CBS a partir de 2027. É uma escolha feita com o contador; sem ela, as notas de 2027 não podem ser emitidas aqui."
 msgstr "Hoe het bedrijf vanaf 2027 IBS en CBS betaalt. Dit is een keuze die u met de boekhouder maakt; zonder deze keuze kunnen de facturen van 2027 hier niet worden uitgegeven."
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "Como a oficina obtém cada marca"
+msgstr "Hoe de werkplaats elk merk verkrijgt"
+
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "Hoe het onderdeel in de catalogus en in de regels van werkorders verschijnt."
@@ -9785,6 +9989,14 @@ msgstr "Zoals het vermeld staat op het accreditatiecertificaat dat de instantie 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 msgid "Como creditar cada linha"
 msgstr "Hoe elke regel gecrediteerd wordt"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Como foi comunicado"
+msgstr "Hoe het is gemeld"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Como foi encontrada"
+msgstr "Aangetroffen staat"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Como o cliente fala com o laboratório."
@@ -10085,6 +10297,10 @@ msgstr "Ontvangstbewijs uitgegeven"
 msgid "Comprovante enviado para geração"
 msgstr "Bewijs wordt gegenereerd"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicação registrada"
+msgstr "Melding vastgelegd"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Comunicações comerciais"
 msgstr "Commerciële berichten"
@@ -10092,6 +10308,18 @@ msgstr "Commerciële berichten"
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Comunicações comerciais: {name}"
 msgstr "Commerciële berichten: {name}"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Comunicada ao órgão"
+msgstr "Gemeld aan de instantie"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicamos que, no serviço {job} ({asset}), a marca {number} foi encontrada no estado: {condition}. As fotos seguem anexas."
+msgstr "Wij melden dat bij opdracht {job} ({asset}) merk {number} in deze staat is aangetroffen: {condition}. De foto’s zijn bijgevoegd."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Comunicar ao órgão"
+msgstr "Melden aan de instantie"
 
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-detail-page.tsx
@@ -10319,6 +10547,7 @@ msgstr "Ik heb de punten gecontroleerd en bevestig de uitgifte buiten de scope v
 msgid "Conferida em {verifiedAt}"
 msgstr "Gecontroleerd op {verifiedAt}"
 
+#: apps/web/src/features/marks/pending-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Conferir"
 msgstr "Controleren"
@@ -10338,6 +10567,10 @@ msgstr "Controleren en verzenden"
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Conferir e enviar a NFS-e"
 msgstr "NFS-e controleren en verzenden"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Conferir e receber"
+msgstr "Controleren en ontvangen"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Conferir endereço do cliente"
@@ -10459,9 +10692,17 @@ msgstr "Controleer merk, model en portaria voordat u accepteert: wat wordt geacc
 msgid "Confira na placa"
 msgstr "Controleer op het typeplaatje"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Confira os campos destacados."
+msgstr "Controleer de gemarkeerde velden."
+
 #: apps/web/src/features/finance/components/document-taxes.tsx
 msgid "Confira os impostos antes de emitir"
 msgstr "Controleer de belastingen vóór het uitgeven"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Confira os números destacados."
+msgstr "Controleer de gemarkeerde nummers."
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Confirmação"
@@ -10531,6 +10772,10 @@ msgstr "Effectiviteit bevestigen"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Confirmar emissão sem assinatura"
 msgstr "Uitgifte zonder handtekening bevestigen"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Confirmar estes pontos para o modelo"
+msgstr "Deze punten voor het model bevestigen"
 
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Confirmar recusa"
@@ -11245,6 +11490,7 @@ msgstr "Gekopieerd: {subject}"
 msgid "copiar"
 msgstr "kopiëren"
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/nfse/nfse-parts.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Copiar"
@@ -11311,6 +11557,10 @@ msgstr "Tag kopiëren"
 msgid "Copiar tags"
 msgstr "Tags kopiëren"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Copiar texto"
+msgstr "Tekst kopiëren"
+
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Copie o link e envie ao cliente para acessar o portal."
 msgstr "Kopieer de link en stuur die naar de klant om toegang tot het portaal te geven."
@@ -11357,6 +11607,10 @@ msgstr "Corrigerend"
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Corrige um problema que já ocorreu."
 msgstr "Herstelt een probleem dat zich al heeft voorgedaan."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Corrigido no serviço"
+msgstr "Gecorrigeerd in de opdracht"
 
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "corrigir"
@@ -11998,6 +12252,7 @@ msgstr "datum"
 #: apps/web/src/components/ui/date-input.tsx
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/settings/certificate-language-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/visits/detail-page.tsx
@@ -12016,6 +12271,14 @@ msgstr "Kalibratiedatum"
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Data da detecção"
 msgstr "Datum van vaststelling"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data da nota"
+msgstr "Factuurdatum"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data da solicitação"
+msgstr "Aanvraagdatum"
 
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -12072,7 +12335,16 @@ msgstr "Kwalificatiedatum"
 msgid "Data de término (opcional)"
 msgstr "Einddatum (optioneel)"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Data do envio"
+msgstr "Verzenddatum"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Data do pagamento"
+msgstr "Betaaldatum"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Data do recebimento"
 msgstr "Datum van ontvangst"
 
@@ -12084,6 +12356,7 @@ msgstr "Datum van het rapport van de aanbieder"
 msgid "Data do relatório do provedor é obrigatória"
 msgstr "De datum van het rapport van de aanbieder is verplicht"
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 msgid "Data do serviço"
 msgstr "Datum van de dienst"
@@ -12129,6 +12402,7 @@ msgstr "Referentiedata om de geldigheid van het meetinstrument te volgen, status
 msgid "Datas de referência, situação e observações. Tudo opcional: dá para completar depois."
 msgstr "Referentiedata, status en opmerkingen. Alles optioneel: u kunt het later aanvullen."
 
+#: apps/web/src/features/marks/accountability-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "De"
 msgstr "Van"
@@ -12148,6 +12422,10 @@ msgstr "15 tot 255 tekens. Wordt opgenomen in de annuleringsregistratie."
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
 msgstr "15 tot 500 tekens. Wordt bewaard in de geschiedenis, met uw naam en de sleutel van de gevonden NFS-e."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "De onde veio"
+msgstr "Herkomst"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Dê preço aos serviços"
@@ -12211,6 +12489,10 @@ msgstr "Beoordelingsbeslissingen"
 msgid "Decisões pendentes"
 msgstr "Openstaande besluiten"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Declaração"
+msgstr "Verklaring"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Declaração {series}-{dpsNumber}"
 msgstr "Aangifte {series}-{dpsNumber}"
@@ -12222,6 +12504,10 @@ msgstr "Aangifte van dienstverlening"
 #: apps/web/src/features/nfse/nfse-declaration.tsx
 msgid "Declaração que será enviada"
 msgstr "Aangifte die wordt verzonden"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Declarado: nenhuma marca de selagem foi retirada."
+msgstr "Verklaard: er is geen verzegelingsmerk verwijderd."
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "defeito reclamado"
@@ -12558,6 +12844,10 @@ msgstr "Materiaal deactiveren?"
 msgid "Desativar serviço"
 msgstr "Dienst deactiveren"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Descartada"
+msgstr "Verworpen"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Descartado. A classificação pode ser revertida."
 msgstr "Verworpen. De classificatie kan worden teruggedraaid."
@@ -12769,6 +13059,10 @@ msgstr "Beschrijving van het item/de meting"
 msgid "Descrição do motivo"
 msgstr "Omschrijving van de reden"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Descrição do serviço"
+msgstr "Omschrijving van de opdracht"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Descrição é obrigatória"
@@ -12778,6 +13072,7 @@ msgstr "Beschrijving is verplicht"
 msgid "desde {from}"
 msgstr "sinds {from}"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Desfazer"
 msgstr "Ongedaan maken"
@@ -13021,6 +13316,14 @@ msgstr "terugsturen"
 msgid "Devolver <0>para correção</0>"
 msgstr "Terugsturen <0>voor correctie</0>"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Devolver ao órgão"
+msgstr "Teruggeven aan de instantie"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Devolver até"
+msgstr "Terug te geven vóór"
+
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Devolver com motivo"
 msgstr "Terugsturen met reden"
@@ -13054,6 +13357,10 @@ msgstr "Zonder reparatie retourneren"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "devolveu para correção"
 msgstr "heeft teruggestuurd voor correctie"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Devolvida ao órgão"
+msgstr "Teruggegeven aan de instantie"
 
 #: apps/web/src/features/jobs/detail-model/record.ts
 msgid "Devolvida ao técnico"
@@ -13187,6 +13494,10 @@ msgstr "Typ minstens {minLength} tekens om in de registraties te zoeken."
 msgid "Digite pelo menos {minLength} caracteres."
 msgstr "Voer minstens {minLength} tekens in."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Dígito conferido"
+msgstr "Controlecijfer gecontroleerd"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Dígito verificador não confere"
 msgstr "Controlecijfer klopt niet"
@@ -13222,6 +13533,10 @@ msgstr "inzagerecht"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Discovery endpoint"
 msgstr "Discovery endpoint"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Dispensada"
+msgstr "Vrijgesteld"
 
 #: apps/web/src/features/materials/new-page.tsx
 #: apps/web/src/features/services/detail-page.tsx
@@ -13346,6 +13661,18 @@ msgstr "Verdeling {distribution}"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Distribuição de petróleo: 2 anos"
 msgstr "Aardolieverdeling: 2 jaar"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Distribuída"
+msgstr "Uitgegeven"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Distribuir"
+msgstr "Uitgeven"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Distribuir a mim"
+msgstr "Aan mij uitgeven"
 
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Distrito"
@@ -13711,6 +14038,10 @@ msgstr "E-mail"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "E-mail ao cliente: {eventLabel}"
 msgstr "E-mail aan de klant: {eventLabel}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "E-mail ao órgão, carta, protocolo"
+msgstr "E-mail aan de instantie, brief, kenmerk"
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "E-mail do gestor (opcional)"
@@ -14542,6 +14873,10 @@ msgstr "Sessie beëindigen"
 msgid "Encerrar sessões"
 msgstr "Sessies beëindigen"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Encontrada rompida"
+msgstr "Gebroken aangetroffen"
+
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
 msgid "Encontramos leituras digitadas neste dispositivo que não chegaram a ser salvas e são mais recentes que os dados do servidor."
 msgstr "We hebben op dit apparaat getypte aflezingen gevonden die niet zijn opgeslagen en recenter zijn dan de gegevens van de server."
@@ -14562,6 +14897,7 @@ msgstr "adres"
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/record-model.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
@@ -14889,10 +15225,22 @@ msgstr "Log zonder wachtwoord in met Face ID, Touch ID, Windows Hello of uw wach
 msgid "Entrega"
 msgstr "Levering"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Entrega das marcas"
+msgstr "Overdracht van de merken"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Entrega registrada"
 msgstr "Levering vastgelegd"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Entregar mesmo assim"
+msgstr "Toch afleveren"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Entregar mesmo assim?"
+msgstr "Toch afleveren?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Entregue"
@@ -14906,9 +15254,17 @@ msgstr "Aan de klant geleverd"
 msgid "Entregue ao cliente. Falta apenas encerrar a OS."
 msgstr "Aan de klant geleverd. Alleen de WO moet nog worden afgesloten."
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Entregue ao órgão em"
+msgstr "Aan de instantie overhandigd op"
+
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Entregue com atraso"
 msgstr "Te laat geleverd"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Entregue em"
+msgstr "Overhandigd op"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Entregue em {deliveredAtLabel}."
@@ -15033,6 +15389,7 @@ msgstr "Verzenden..."
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Enviando…"
 msgstr "Verzenden…"
 
@@ -15448,10 +15805,6 @@ msgid "Erro ao salvar a linha"
 msgstr "Fout bij het opslaan van de regel"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Erro ao salvar a Marca de Reparo"
-msgstr "Fout bij het opslaan van het reparatiemerk"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Erro ao salvar avaliação"
 msgstr "Fout bij het opslaan van de beoordeling"
 
@@ -15634,6 +15987,10 @@ msgstr "Kies wat het beste beschrijft wat is vastgesteld."
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Escolha o serviço, o técnico e o prazo de cada calibração."
 msgstr "Kies de dienst, de technicus en de termijn van elke kalibratie."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Escolha o técnico"
+msgstr "Kies de technicus"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha o tipo"
@@ -15948,6 +16305,10 @@ msgstr "Deze NFS-e is vervangen door een andere, die dezelfde dienst dekt. De re
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Esta nota tem valor fiscal."
 msgstr "Deze NFS-e heeft fiscale waarde."
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Esta ordem de serviço ainda não tem:"
+msgstr "Deze serviceorder mist nog:"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
@@ -16362,10 +16723,6 @@ msgstr "Label gegenereerd"
 msgid "Etiqueta gerada com sucesso!"
 msgstr "Label gegenereerd!"
 
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Etiquetas de verificação"
-msgstr "Keuringsetiketten"
-
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Evento"
 msgstr "Gebeurtenis"
@@ -16426,6 +16783,10 @@ msgstr "EWMA"
 #: apps/web/src/features/spc/types.ts
 msgid "EWMA além dos limites"
 msgstr "EWMA buiten de grenzen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Ex-membro do laboratório"
+msgstr "Voormalig lid van het laboratorium"
 
 #: apps/web/src/lib/number-input.ts
 msgid "Ex: {example}"
@@ -16603,10 +16964,6 @@ msgstr "Bijv. de klant vroeg om het onderhoud van de fabriek uit te stellen."
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Ex.: cliente prioritário com pagamento confirmado externamente"
 msgstr "Bijv. prioriteitsklant met extern bevestigde betaling"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Ex.: colada na via do laboratório após conferência."
-msgstr "Bijv.: na controle op het exemplaar van het laboratorium geplakt."
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Ex.: confirmar faixa de medição com o cliente."
@@ -17085,6 +17442,10 @@ msgstr "HTML exporteren"
 msgid "Exportar JSON"
 msgstr "JSON exporteren"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Exportar planilha"
+msgstr "Spreadsheet exporteren"
+
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "expressão"
 msgstr "expressie"
@@ -17104,6 +17465,10 @@ msgstr "Uitdrukkingen die de compiler zal normaliseren."
 #: apps/web/src/features/personnel/detail-model.ts
 msgid "Externo"
 msgstr "Extern"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Extravio registrado"
+msgstr "Verlies vastgelegd"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
@@ -17895,6 +18260,7 @@ msgstr "sluiten"
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/onboarding/tour.ts
@@ -18411,6 +18777,15 @@ msgstr "Expliciete formules"
 msgid "Fórmulas normalizadas"
 msgstr "Genormaliseerde formules"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Fornecedor"
+msgstr "Leverancier"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Fornecedor habilitado"
+msgstr "Erkende leverancier"
+
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Fornecedores"
@@ -18720,6 +19095,14 @@ msgstr "Graden"
 msgid "Graus de liberdade"
 msgstr "Vrijheidsgraden"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "GRU"
+msgstr "GRU"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "GRU e retirada no órgão"
+msgstr "GRU en ophalen bij de instantie"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/components/columns.tsx
 #: apps/web/src/features/customers/components/columns.tsx
@@ -18854,6 +19237,10 @@ msgstr "Deze kalibratie heeft niet-opgeslagen aflezingen. Er blijft een lokaal c
 msgid "Há leituras não salvas neste dispositivo"
 msgstr "Er zijn niet-opgeslagen aflezingen op dit apparaat"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Há marcas com quem já saiu do laboratório"
+msgstr "Er zijn merken bij mensen die het laboratorium hebben verlaten"
+
 #: apps/web/src/features/jobs/components/approved-record-amendment-banner.tsx
 msgid "Há uma retificação em andamento (<0>{amendmentCode}</0>). Este certificado <1>permanece válido</1> até a emissão da retificação."
 msgstr "Er is een correctie in behandeling (<0>{amendmentCode}</0>). Dit certificaat <1>blijft geldig</1> tot de correctie is uitgegeven."
@@ -18874,6 +19261,8 @@ msgstr "Hygrometer"
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -18934,10 +19323,6 @@ msgstr "vandaag"
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Hoje"
 msgstr "Vandaag"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Hologramas"
-msgstr "Hologrammen"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "homologação"
@@ -19346,6 +19731,10 @@ msgstr "Zebra-printers (ZPL) op het lokale netwerk. Voor het afdrukken wordt de 
 msgid "Impressoras Zebra via Zebra Browser Print. A impressão usa a impressora selecionada."
 msgstr "Zebra-printers via Zebra Browser Print. Voor het afdrukken wordt de geselecteerde printer gebruikt."
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Imprimir"
+msgstr "Afdrukken"
+
 #: apps/web/src/features/printing/label-menu-button.tsx
 msgid "Imprimir na térmica"
 msgstr "Afdrukken op thermische printer"
@@ -19543,6 +19932,10 @@ msgstr "Indicator boven het platform geplaatst"
 #: apps/web/src/features/reports/page.tsx
 msgid "Indicadores do período"
 msgstr "Indicatoren van de periode"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Indício de irregularidade"
+msgstr "Aanwijzing van onregelmatigheid"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
@@ -19779,6 +20172,10 @@ msgstr "Vul de naam of de functie van de verantwoordelijke in."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome ou razão social do cliente."
 msgstr "Vul de naam of statutaire naam van de klant in."
+
+#: apps/web/src/features/marks/display.ts
+msgid "Informe o número"
+msgstr "Geef het nummer op"
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Informe o número da acreditação"
@@ -20227,6 +20624,14 @@ msgstr "Intern"
 msgid "intervalo"
 msgstr "interval"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Inutilizada"
+msgstr "Onbruikbaar"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Inutilizar"
+msgstr "Onbruikbaar maken"
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "Investigação"
 msgstr "Onderzoek"
@@ -20529,6 +20934,27 @@ msgstr "laboratorio.com.br"
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Laboratórios"
 msgstr "Laboratoria"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/display.ts
+msgid "Lançada"
+msgstr "Ingediend"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançada, ir para a próxima"
+msgstr "Ingediend, naar de volgende"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançados e dispensados"
+msgstr "Ingediend en vrijgesteld"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Lançar"
+msgstr "Indienen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Lance no sistema do órgão antes do prazo."
+msgstr "Dien het in het systeem van de instantie in vóór de termijn."
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Lance os pontos do relatório final do provedor. Os escores e o veredito são calculados automaticamente."
@@ -20843,6 +21269,10 @@ msgstr "Standaardlimieten van de vestiging"
 msgid "Limites removidos"
 msgstr "Limieten verwijderd"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Limpar"
+msgstr "Wissen"
+
 #: apps/web/src/components/list/list-shortcuts.ts
 msgid "Limpar a seleção"
 msgstr "Selectie wissen"
@@ -21116,6 +21546,11 @@ msgstr "logo"
 msgid "Logotipo"
 msgstr "Logo"
 
+#: apps/web/src/features/marks/lot-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Lote da embalagem"
+msgstr "Partij van de verpakking"
+
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgctxt "upper control limit"
 msgid "LSC"
@@ -21274,16 +21709,19 @@ msgstr "Toewijzing opgeslagen"
 msgid "marca"
 msgstr "merk"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca de Reparo (Inmetro)"
-msgstr "Reparatiemerk (Inmetro)"
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marca aposta"
+msgstr "Aangebracht merk"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Marca de reparo"
+msgstr "Reparatiemerk"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca de Reparo (registro existente)"
 msgstr "Reparatiemerk (bestaande registratie)"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
-#: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Marca de Reparo atualizada"
 msgstr "Reparatiemerk bijgewerkt"
 
@@ -21296,6 +21734,10 @@ msgstr "Verzegelingsmerk (wettelijke metrologie) bij ontvangst verbroken om het 
 msgid "Marca de selagem retirada"
 msgstr "Verwijderd verzegelingsmerk"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Marca do instrumento"
+msgstr "Merk van het instrument"
+
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Marca e modelo da placa, ou a portaria…"
 msgstr "Merk en model van het typeplaatje, of de portaria…"
@@ -21304,13 +21746,13 @@ msgstr "Merk en model van het typeplaatje, of de portaria…"
 msgid "Marca física"
 msgstr "Fysiek merk"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Marca física aposta na via do laboratório"
-msgstr "Fysiek merk aangebracht op het exemplaar van het laboratorium"
-
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Marca parecida com a digitada"
 msgstr "Merk lijkt op het ingevoerde"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marca retirada"
+msgstr "Verwijderd merk"
 
 #: apps/web/src/features/standards/list-page.tsx
 msgid "Marcar {pendingName} como fora de tolerância?"
@@ -21348,9 +21790,54 @@ msgstr "Alles als gelezen markeren"
 msgid "marcas"
 msgstr "merken"
 
-#: apps/web/src/shared/legal-metrology/labels.ts
+#: apps/web/src/features/marks/marks-layout.tsx
+#: apps/web/src/features/marks/pending-page.tsx
 msgid "Marcas de reparo"
 msgstr "Reparatiemerken"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/marks/display.ts
+msgid "Marcas de reparo e de selagem"
+msgstr "Reparatie- en verzegelingsmerken"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/marks-layout.tsx
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de selagem"
+msgstr "Verzegelingsmerken"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de uma autorização vencida ou suspensa devem ser devolvidas ao órgão."
+msgstr "Merken van een verlopen of geschorste erkenning moeten aan de instantie worden teruggegeven."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Marcas de verificação"
+msgstr "IJkmerken"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas distribuídas"
+msgstr "Merken uitgegeven"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas reativadas"
+msgstr "Merken opnieuw geactiveerd"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Marcas recebidas"
+msgstr "Merken ontvangen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Marcas recolhidas"
+msgstr "Merken ingenomen"
+
+#: apps/web/src/runtime/sync-dead-events.ts
+msgid "Marcas retiradas e apostas"
+msgstr "Verwijderde en aangebrachte merken"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Marcas salvas"
+msgstr "Merken opgeslagen"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -21813,6 +22300,7 @@ msgstr "model"
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/record-model.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -22091,6 +22579,7 @@ msgstr "Alle {count} aflezingen tonen"
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
@@ -22477,6 +22966,10 @@ msgstr "Niets te controleren"
 msgid "Nada para você decidir aqui"
 msgstr "Hier hoeft u niets te beslissen"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Nada pendente. Os prazos e as marcas a comunicar aparecem aqui."
+msgstr "Niets openstaand. Termijnen en te melden merken verschijnen hier."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "nada vencido"
 msgstr "niets achterstallig"
@@ -22749,6 +23242,10 @@ msgstr "De werkbelasting van het team kon nu niet worden geladen."
 msgid "Não foi possível carregar a carta"
 msgstr "De regelkaart kan niet worden geladen"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Não foi possível carregar a cartela."
+msgstr "Het vel kon niet worden geladen."
+
 #: apps/web/src/features/personnel/detail-layout.tsx
 msgid "Não foi possível carregar a competência"
 msgstr "De bekwaamheid kon niet worden geladen"
@@ -22830,6 +23327,10 @@ msgstr "De regelkaarten kunnen niet worden geladen"
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Não foi possível carregar as competências"
 msgstr "De bekwaamheden konden niet worden geladen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Não foi possível carregar as marcas."
+msgstr "De merken konden niet worden geladen."
 
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Não foi possível carregar as não conformidades"
@@ -23767,6 +24268,10 @@ msgstr "geen binnen de termijn"
 msgid "Nenhum orçamento registrado para esta OS."
 msgstr "Geen offerte vastgelegd voor deze WO."
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Nenhum pacote recebido"
+msgstr "Geen pak ontvangen"
+
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Nenhum padrão ativo com valores certificados disponível."
 msgstr "Geen actief normaal met gecertificeerde waarden beschikbaar."
@@ -23961,6 +24466,10 @@ msgstr "Geen dienst gevonden voor dit type meetinstrument"
 msgid "Nenhum serviço no catálogo"
 msgstr "Geen diensten in de catalogus"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Nenhum serviço para lançar"
+msgstr "Geen opdracht om in te dienen"
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Nenhum suboperador configurado"
 msgstr "Geen subverwerker ingesteld"
@@ -24129,6 +24638,10 @@ msgstr "Geen enkele regelkaart komt overeen met de toegepaste filters."
 msgid "Nenhuma carta de controle ainda"
 msgstr "Nog geen regelkaarten"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Nenhuma cartela recebida"
+msgstr "Geen vel ontvangen"
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Nenhuma cobrança ainda"
@@ -24255,6 +24768,14 @@ msgstr "Geen rijen toegevoegd"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Nenhuma linha de escopo"
 msgstr "Geen scoperegel"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Nenhuma marca de selagem foi retirada"
+msgstr "Er is geen verzegelingsmerk verwijderd"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Nenhuma marca distribuída. Uma marca só pode ser aposta depois de distribuída a um técnico."
+msgstr "Geen merken uitgegeven. Een merk kan pas worden aangebracht nadat het aan een technicus is uitgegeven."
 
 #: apps/web/src/features/review/review-model.ts
 msgid "Nenhuma não conformidade aguarda disposição."
@@ -24408,6 +24929,10 @@ msgstr "Geen regel overschreden bij de laatste beoordeling."
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Nenhuma retenção legal"
 msgstr "Geen juridische bewaarplichten"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Nenhuma retirada"
+msgstr "Niets verwijderd"
 
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Nenhuma sem disposição"
@@ -24633,10 +25158,6 @@ msgstr "Bij de klant, in het laboratorium of elders. Het adres wordt op het cert
 msgid "Nº da marca"
 msgstr "Merknr."
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Nº da Marca de Reparo"
-msgstr "Nr. van het reparatiemerk"
-
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nº da marca de selagem retirada"
@@ -24712,6 +25233,10 @@ msgstr "Op schema"
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Nº sincronizado"
 msgstr "Gesynchroniseerd nr."
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "no sistema do órgão:"
+msgstr "in het systeem van de instantie:"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "no total"
@@ -24891,6 +25416,14 @@ msgstr "Opmerking (optioneel)"
 msgid "Nota {index} de {total}"
 msgstr "NFS-e {index} van {total}"
 
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Nota anexada no sistema do órgão"
+msgstr "Factuur toegevoegd in het systeem van de instantie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Nota anexada no sistema do órgão em"
+msgstr "Factuur toegevoegd in het systeem van de instantie op"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Nota da confirmação"
 msgstr "Opmerking bij de bevestiging"
@@ -24941,6 +25474,10 @@ msgstr "Opmerking bij item {position} (optioneel)"
 #: apps/web/src/features/settings/registry.ts
 msgid "nota fiscal"
 msgstr "factuur"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Nota fiscal"
+msgstr "Factuur"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nota fiscal de remessa e recados para o cliente e para a equipe."
@@ -25374,6 +25911,10 @@ msgstr "nummer"
 msgid "Número"
 msgstr "Nummer"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da {primaryLabel}"
+msgstr "Nummer: {primaryLabel}"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "número da acreditação"
 msgstr "accreditatienummer"
@@ -25382,13 +25923,33 @@ msgstr "accreditatienummer"
 msgid "Número da entidade jurídica"
 msgstr "Nummer van de rechtspersoon"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da GRU"
+msgstr "Nummer van de GRU"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da marca aposta"
+msgstr "Nummer van het aangebrachte merk"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Número da marca retirada"
+msgstr "Nummer van het verwijderde merk"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Número da NC, calibração, reclamação ou auditoria que originou esta CAPA."
 msgstr "Nummer van de afwijking, kalibratie, klacht of audit die deze CAPA heeft veroorzaakt."
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da nota fiscal"
+msgstr "Factuurnummer"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número da seguridade social"
 msgstr "Socialezekerheidsnummer"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número da solicitação no órgão"
+msgstr "Aanvraagnummer bij de instantie"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número da unidade legal"
@@ -25456,6 +26017,7 @@ msgid "Número de seguro social"
 msgstr "Sociaalverzekeringsnummer"
 
 #: apps/web/src/features/assets/forms.ts
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Número de série"
@@ -25487,9 +26049,9 @@ msgstr "VAT-nummer (Verenigd Koninkrijk)"
 msgid "Número de VAT do Reino Unido"
 msgstr "Brits btw-nummer (VAT)"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Número digitado que irá na via do cliente"
-msgstr "Ingevoerd nummer dat op het exemplaar van de klant komt"
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Número do boletim de ocorrência"
+msgstr "Nummer van het proces-verbaal"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Número do certificado"
@@ -25511,6 +26073,14 @@ msgstr "Certificaatnummer is verplicht"
 msgid "Número do estabelecimento"
 msgstr "Nummer van de vestiging"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Número do instrumento no órgão"
+msgstr "Nummer van het instrument bij de instantie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Número do pedido"
+msgstr "Bestelnummer"
+
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Número do registro"
 msgstr "Registratienummer"
@@ -25518,6 +26088,10 @@ msgstr "Registratienummer"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número do registro nacional de pessoas"
 msgstr "Nummer van het rijksregister"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Número em formato não reconhecido"
+msgstr "Nummer in een onbekend formaat"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número estatístico"
@@ -25563,9 +26137,9 @@ msgstr "Persoonlijk identificatienummer"
 msgid "Número pessoal do serviço público"
 msgstr "Persoonlijk nummer van de overheidsdienst"
 
-#: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Números ou séries em uso, um por linha."
-msgstr "Nummers of reeksen in gebruik, één per regel."
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Números da cartela"
+msgstr "Nummers van het vel"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Números que começam com 2 a 8 são de estabelecimento. Informe o número da empresa (começa com 0 ou 1)."
@@ -25846,6 +26420,10 @@ msgstr "De dag waarop de aflezingen zijn gedaan, zoals die op het certificaat st
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O diagnóstico é a base do orçamento enviado ao cliente."
 msgstr "De diagnose is de basis van de offerte die naar de klant wordt gestuurd."
+
+#: apps/web/src/features/marks/display.ts
+msgid "O dígito verificador não confere com o número"
+msgstr "Het controlecijfer klopt niet met het nummer"
 
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "O dígito verificador não confere. Confira; você ainda pode salvar."
@@ -26473,6 +27051,10 @@ msgstr "De termijn is verstreken"
 msgid "O preview precisa de um objeto JSON"
 msgstr "Het voorbeeld heeft een JSON-object nodig"
 
+#: apps/web/src/features/marks/display.ts
+msgid "O primeiro e o último número são de séries diferentes"
+msgstr "Het eerste en laatste nummer horen bij verschillende reeksen"
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O provedor de identidade não está configurado corretamente"
 msgstr "De identiteitsprovider is niet correct geconfigureerd"
@@ -26501,6 +27083,10 @@ msgstr "Wat er is gebeurd en waar het vandaan kwam."
 #: apps/web/src/features/settings/registry.ts
 msgid "O que avisa você, no app e por email"
 msgstr "Wat u waarschuwt, in de app en per e-mail"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "O que chegou"
+msgstr "Wat er binnenkwam"
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 msgid "O que creditar"
@@ -26714,6 +27300,10 @@ msgstr "De verzenddienst heeft de gebruikslimiet bereikt. Wacht even en probeer 
 msgid "O serviço foi feito em campo, no endereço do cliente."
 msgstr "De dienst is op locatie verleend, op het adres van de klant."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "O serviço não pôde ser realizado: a numeração de controle vai no instrumento e a marca na via da oficina"
+msgstr "De opdracht kon niet worden uitgevoerd: het controlenummer gaat op het instrument en het merk op het werkplaatsexemplaar"
+
 #: apps/web/src/features/services/list-page.tsx
 msgid "O serviço sai do catálogo e deixa de ser oferecido em novas ordens de serviço. O que já foi emitido com ele não muda, e você pode reativá-lo quando quiser."
 msgstr "De dienst verdwijnt uit de catalogus en wordt niet meer aangeboden op nieuwe werkorders. Wat al met deze dienst is uitgegeven, verandert niet en u kunt de dienst op elk moment weer activeren."
@@ -26733,6 +27323,10 @@ msgstr "Het accreditatiemerk hangt niet van de methode af: het in Instellingen v
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
 msgid "O sistema consulta de novo o sistema nacional. O registro só é encerrado se a nota encontrada continuar não sendo a desta declaração; se for a nota deste documento, ou se não houver mais nota, nada muda e a tela diz o que fazer."
 msgstr "Het systeem raadpleegt het nationale systeem opnieuw. Het record wordt alleen afgesloten als de gevonden NFS-e nog steeds niet die van deze aangifte is; is het de NFS-e van dit document, of is er geen NFS-e meer, dan verandert er niets en zegt het scherm wat u moet doen."
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "O sistema do órgão está fora do ar"
+msgstr "Het systeem van de instantie is onbereikbaar"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
@@ -26794,6 +27388,10 @@ msgstr "De technicus geldt in dit scope niet als gekwalificeerd. Verleng de bekw
 msgid "O texto aparece na lista e no histórico da NC."
 msgstr "De tekst verschijnt in de lijst en in de geschiedenis van de afwijking."
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "O texto já traz o número e o serviço. Envie por e-mail ou carta e registre aqui quando enviou."
+msgstr "De tekst bevat al het nummer en de opdracht. Verstuur hem per e-mail of brief en leg hier vast wanneer u hem verstuurde."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O texto que os clientes leem no portal sobre como o laboratório trata dados pessoais."
 msgstr "De tekst die klanten in het portaal lezen over hoe het laboratorium met persoonsgegevens omgaat."
@@ -26821,6 +27419,10 @@ msgstr "het gevonden TXT-record {position} van {total}"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O TXT publicado não é o esperado"
 msgstr "Het gepubliceerde TXT-record is niet het verwachte"
+
+#: apps/web/src/features/marks/display.ts
+msgid "O último número vem antes do primeiro"
+msgstr "Het laatste nummer komt vóór het eerste"
 
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "o valor do registro {recordType} ({recordName})"
@@ -26889,6 +27491,7 @@ msgid "Obrigatório. Fica registrado no histórico."
 msgstr "Verplicht. Wordt in de geschiedenis vastgelegd."
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Observação"
 msgstr "Opmerking"
@@ -26947,10 +27550,6 @@ msgstr "Aanvullende opmerkingen over het meetinstrument…"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Observações da entrega"
 msgstr "Opmerkingen bij de aflevering"
-
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Observações da Marca de Reparo"
-msgstr "Opmerkingen bij het reparatiemerk"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -27333,6 +27932,7 @@ msgstr "Werkorder {code} aangemaakt!"
 #: apps/web/src/app/shell/create-menu.tsx
 #: apps/web/src/app/shell/record-memory.ts
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
@@ -27487,6 +28087,7 @@ msgstr "Overheidsinstantie"
 
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 #: apps/web/src/features/quality/capa-new-page.tsx
@@ -27799,6 +28400,10 @@ msgstr "De eigen nummers en het eigen adres van deze vestiging. Leeg: die van he
 msgid "Os números que identificam o laboratório. Saem nos orçamentos, nas cobranças e, onde o país espera, nos certificados."
 msgstr "De nummers die het laboratorium identificeren. Ze staan op offertes, facturen en, waar het land dat verwacht, op certificaten."
 
+#: apps/web/src/features/marks/components/mark-supply-fields.tsx
+msgid "Os números recebidos e o que está com cada técnico ficam em"
+msgstr "De ontvangen nummers en wat elke technicus heeft, staan onder"
+
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "os padrões são vinculados na execução"
 msgstr "normalen worden tijdens de uitvoering gekoppeld"
@@ -27949,6 +28554,10 @@ msgstr "Ander land"
 #: apps/web/src/shared/country/country-select.tsx
 msgid "Outro país (perfil genérico)"
 msgstr "Ander land (algemeen profiel)"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Outro ponto"
+msgstr "Ander punt"
 
 #: apps/web/src/features/assets/components/instrument-model-picker.tsx
 msgid "Outro: preencher fabricante e modelo à mão"
@@ -28254,6 +28863,10 @@ msgstr "Normalen: {standardName}"
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Padrões: {standardName} +{moreStandards}"
 msgstr "Normalen: {standardName} +{moreStandards}"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Pagamento"
+msgstr "Betaling"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Pagamento: {terms}"
@@ -28775,9 +29388,21 @@ msgstr "Inkooporder"
 msgid "Pedido de eliminação"
 msgstr "Verwijderingsverzoek"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Pedido de numeração e nota fiscal"
+msgstr "Nummeraanvraag en factuur"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Pedido de numeração no órgão"
+msgstr "Nummeraanvraag bij de instantie"
+
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Pedido de portabilidade"
 msgstr "Verzoek om overdraagbaarheid"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Pedido no órgão"
+msgstr "Aanvraag bij de instantie"
 
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Pedido recusado"
@@ -28834,6 +29459,10 @@ msgstr "Volgens de ingevoerde portaria"
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
 msgstr "Via de QR-code op het certificaat"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Pendências"
+msgstr "Te doen"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "Pendências do envio: {progressLabel} {done} de {total}, ambiente {environmentWord}, padrões {standardsWord}, {alerts}"
@@ -29329,6 +29958,10 @@ msgstr "Belastingpunt bepaald door de methode"
 msgid "Ponto de medição"
 msgstr "Meetpunt"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Ponto de selagem"
+msgstr "Verzegelingspunt"
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "ponto não medido"
 msgstr "punt niet gemeten"
@@ -29366,9 +29999,21 @@ msgstr "Punten met een voorwaardelijk oordeel, waarschuwingen of omgevingscondit
 msgid "Pontos de medição"
 msgstr "Meetpunten"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos de selagem confirmados para este modelo"
+msgstr "Verzegelingspunten voor dit model bevestigd"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos de selagem de {model}"
+msgstr "Verzegelingspunten van {model}"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Pontos do certificado por canal. Edite a tabela quando a transcrição ou o lançamento manual estiver incorreto."
 msgstr "Punten van het certificaat per kanaal. Bewerk de tabel als de overname of de handmatige invoer onjuist is."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Pontos do plano de selagem do modelo, a confirmar"
+msgstr "Punten uit het verzegelingsplan van het model, te bevestigen"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Pontos em colunas"
@@ -29442,6 +30087,10 @@ msgstr "Waarom is deze bekwaamheid geannuleerd?"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Por que esta frequência? Considere o risco, o volume e a criticidade da atividade."
 msgstr "Waarom deze frequentie? Houd rekening met het risico, het volume en het belang van de activiteit."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Por que não há número"
+msgstr "Waarom er geen nummer is"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Por que o problema aconteceu."
@@ -29705,6 +30354,10 @@ msgstr "een geldige termijn"
 msgid "Prazo vencido"
 msgstr "Termijn verstreken"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Prazo: {due}"
+msgstr "Termijn: {due}"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Prazo: {estimate}"
 msgstr "Doorlooptijd: {estimate}"
@@ -29730,6 +30383,10 @@ msgstr "Heeft aandacht nodig"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "precisa de uma decisão"
 msgstr "heeft een beslissing nodig"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Precisa de você"
+msgstr "Actie van u nodig"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "precisam de novo envio"
@@ -29893,6 +30550,11 @@ msgstr "Overdruk"
 msgid "Pressão: {reading} hPa (limite: {low}–{high} hPa)"
 msgstr "Druk: {reading} hPa (grens: {low}–{high} hPa)"
 
+#: apps/web/src/features/marks/display.ts
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Prestação de contas"
+msgstr "Melding aan de instantie"
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Prestador"
 msgstr "Dienstverlener"
@@ -29962,6 +30624,10 @@ msgstr "Eerste keuring"
 #: apps/web/src/features/auth/sign-in-page.tsx
 msgid "Primeiro acesso? O administrador do seu laboratório envia o convite."
 msgstr "Eerste keer? De beheerder van uw laboratorium stuurt de uitnodiging."
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Primeiro número"
+msgstr "Eerste nummer"
 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Primeiros passos"
@@ -30150,6 +30816,7 @@ msgstr "Eigenschappen van de WO"
 msgid "Propriedades da solicitação"
 msgstr "Eigenschappen van de aanvraag"
 
+#: apps/web/src/features/marks/display.ts
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Proprietário"
@@ -30272,6 +30939,10 @@ msgstr "Volgende uitvoering: {nextRun}"
 msgid "Próxima linha"
 msgstr "Volgende regel"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Próxima marca de reparo:"
+msgstr "Volgend reparatiemerk:"
+
 #: apps/web/src/features/notifications/inbox-page.tsx
 msgid "Próxima notificação"
 msgstr "Volgende melding"
@@ -30299,6 +30970,10 @@ msgstr "Volgende keuring uiterlijk {dueText}."
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Próxima verificação legal na janela de {opens} a {closes}."
 msgstr "Volgende keuring in de periode van {opens} tot {closes}."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Próximas 10 disponíveis"
+msgstr "Volgende 10 beschikbare"
 
 #: apps/web/src/features/onboarding/tour.ts
 msgid "Próximo"
@@ -30465,10 +31140,6 @@ msgstr "Publiceer ze bij de dienst waar u de DNS van het laboratorium beheert (d
 #: apps/web/src/app/shell/app-shell.tsx
 msgid "Pular para o conteúdo"
 msgstr "Naar de inhoud"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Punções"
-msgstr "Stempels"
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
@@ -30779,6 +31450,7 @@ msgid "Quantas unidades de {taxCurrency} vale 1 unidade da moeda do documento. O
 msgstr "Hoeveel eenheden {taxCurrency} één eenheid van de valuta van het document waard is. Het belastingtotaal wordt ook in die valuta getoond."
 
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 msgid "Quantidade"
 msgstr "Aantal"
 
@@ -30793,6 +31465,10 @@ msgstr "Te crediteren aantal voor {description}"
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Quantidade do item {position}"
 msgstr "Aantal van item {position}"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Quantidade liberada"
+msgstr "Vrijgegeven hoeveelheid"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Quantidades"
@@ -30990,6 +31666,18 @@ msgstr "Statutaire naam, CNPJ, contactgegevens en plaats worden op het certifica
 msgid "Razão social, identificadores, contato e endereço saem impressos nos documentos."
 msgstr "Statutaire naam, identificatiegegevens, contactgegevens en adres worden op de documenten afgedrukt."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Reaberta"
+msgstr "Heropend"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Reaberto para corrigir o lançamento"
+msgstr "Heropend om de indiening te corrigeren"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Reabrir"
+msgstr "Heropenen"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reagendamento aceito — visita movida para a nova data"
 msgstr "Nieuwe planning geaccepteerd — bezoek verplaatst naar de nieuwe datum"
@@ -31018,12 +31706,21 @@ msgstr "Standaardbelastingen opnieuw toepassen"
 msgid "Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico."
 msgstr "Activeert de bekwaamheid opnieuw. Geef de nieuwe vervaldatum op of laat leeg voor een bekwaamheid zonder vervaldatum. De verlenging wordt in de geschiedenis vastgelegd."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Reativada"
+msgstr "Opnieuw geactiveerd"
+
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 msgid "Reativar"
 msgstr "Heractiveren"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Reativar marcas"
+msgstr "Merken opnieuw activeren"
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Reatribuir técnico"
@@ -31065,6 +31762,10 @@ msgstr "Terugroepactie verzonden: <0>{totalCount}</0> {notificationsLabel}, <1>{
 msgid "Recarregar catálogos"
 msgstr "Catalogi herladen"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Receba as marcas com a faixa de numeração. Cada número vira um registro com a sua situação."
+msgstr "Ontvang de merken met hun nummerbereik. Elk nummer wordt een record met een eigen stand."
+
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "Recebe o próximo número da série {series} e não pode mais ser editada. O cliente passa a ter {total} de crédito sobre {originalNumber}."
 msgstr "Ze krijgt het volgende nummer van reeks {series} en kan niet meer worden bewerkt. De klant krijgt {total} credit op {originalNumber}."
@@ -31087,10 +31788,21 @@ msgstr "Ontvangen en betalen"
 msgid "Receber link de acesso"
 msgstr "Inloglink ontvangen"
 
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/marks/pending-page.tsx
+#: apps/web/src/features/marks/receive-page.tsx
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Receber marcas"
+msgstr "Merken ontvangen"
+
 #: apps/web/src/features/settings/notifications-page.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Receber notificações por email"
 msgstr "Meldingen per e-mail ontvangen"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Recebida"
+msgstr "Ontvangen"
 
 #: apps/web/src/features/dashboard/components/home-section.tsx
 msgid "recebida {age}"
@@ -31121,10 +31833,15 @@ msgstr "ontvangen per telefoon"
 msgid "Recebido"
 msgstr "Ontvangen"
 
+#: apps/web/src/features/marks/stock-page.tsx
+msgid "Recebido em {received}"
+msgstr "Ontvangen op {received}"
+
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "recebido em {receivedAt}"
 msgstr "ontvangen op {receivedAt}"
 
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Recebido por"
 msgstr "Ontvangen via"
@@ -31198,6 +31915,14 @@ msgstr "Recent"
 msgid "Reclamação de cliente"
 msgstr "Klachtenmelding van klant"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Recolha essas marcas antes de distribuí-las de novo."
+msgstr "Neem deze merken in voordat u ze opnieuw uitgeeft."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Recolher"
+msgstr "Innemen"
+
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Recolher aprovadas"
 msgstr "Vrijgegeven inklappen"
@@ -31213,6 +31938,10 @@ msgstr "Paneel inklappen"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Recolher recall"
 msgstr "Terugroepactie inklappen"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Recolhida"
+msgstr "Ingenomen"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Reconciliação"
@@ -31425,6 +32154,10 @@ msgstr "Referentie koper"
 msgid "Referência do regulamento"
 msgstr "Verwijzing naar de regelgeving"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Referência no sistema do órgão (opcional)"
+msgstr "Referentie in het systeem van de instantie (optioneel)"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Referências de logística e coleta/entrega."
 msgstr "Referenties voor logistiek en ophalen/afleveren."
@@ -31536,6 +32269,10 @@ msgstr "Vastgelegd via de API"
 msgid "Registrado por"
 msgstr "Vastgelegd door"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Registrado. O serviço continua a lançar."
+msgstr "Vastgelegd. De opdracht moet nog worden ingediend."
+
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "Registrando..."
 msgstr "Vastleggen..."
@@ -31588,6 +32325,10 @@ msgstr "Betaling registreren"
 msgid "Registrar como ineficaz"
 msgstr "Als niet effectief vastleggen"
 
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Registrar comunicação"
+msgstr "Melding vastleggen"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Registrar confirmação"
 msgstr "Bevestiging vastleggen"
@@ -31609,6 +32350,14 @@ msgstr "Toets registreren"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Registrar entrega"
 msgstr "Levering vastleggen"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Registrar envio"
+msgstr "Verzending vastleggen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Registrar extravio"
+msgstr "Verlies vastleggen"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/capa-record-model.ts
@@ -31683,6 +32432,10 @@ msgstr "Bewaarplicht vastleggen"
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Registrar revisão técnica"
 msgstr "Technische beoordeling vastleggen"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Registrar roubo"
+msgstr "Diefstal vastleggen"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/create-flows/create-buttons.tsx
@@ -32979,11 +33732,29 @@ msgstr "Gecorrigeerd"
 msgid "Retificar certificado"
 msgstr "Certificaat corrigeren"
 
+#: apps/web/src/features/marks/accountability-page.tsx
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+#: apps/web/src/features/marks/display.ts
+msgid "Retirada"
+msgstr "Verwijderd"
+
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Retirada no laboratório"
 msgstr "Afhalen bij het laboratorium"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Retirada no órgão"
+msgstr "Opgehaald bij de instantie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Retirada no órgão em"
+msgstr "Opgehaald bij de instantie op"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Retirada por"
+msgstr "Opgehaald door"
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
@@ -33255,6 +34026,10 @@ msgstr "Ronde is verplicht"
 msgid "Rodada organizada por um provedor, com valor designado e escore."
 msgstr "Ronde georganiseerd door een aanbieder, met een toegekende waarde en een score."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Rompido"
+msgstr "Rompido"
+
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Rotação"
 msgstr "Toerental"
@@ -33289,6 +34064,10 @@ msgstr "Label van de samenstelling"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Label van het meetbereik"
+
+#: apps/web/src/features/marks/display.ts
+msgid "Roubo registrado"
+msgstr "Diefstal vastgelegd"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "rua"
@@ -33521,9 +34300,9 @@ msgstr "Regel opslaan"
 msgid "Salvar mapeamento"
 msgstr "Toewijzing opslaan"
 
-#: apps/web/src/features/service-orders/detail-page.tsx
-msgid "Salvar Marca de Reparo"
-msgstr "Reparatiemerk opslaan"
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Salvar marcas"
+msgstr "Merken opslaan"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Salvar menções"
@@ -33701,6 +34480,10 @@ msgstr "Sectie 4"
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Seção da plataforma rodoviária"
 msgstr "Sectie van de weegbrug"
+
+#: apps/web/src/features/marks/marks-layout.tsx
+msgid "Seções das marcas"
+msgstr "Onderdelen van de merken"
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "Seções do cliente"
@@ -34004,10 +34787,6 @@ msgstr "Merk: {body}"
 #: apps/web/src/features/settings/registry.ts
 msgid "selos"
 msgstr "merken"
-
-#: apps/web/src/shared/legal-metrology/labels.ts
-msgid "Selos"
-msgstr "Zegels"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Sem a acreditação"
@@ -34339,6 +35118,10 @@ msgstr "Zonder limieten worden de kalibraties van deze vestiging uitgevoerd zond
 msgid "Sem linhas cadastradas, nenhuma calibração desta unidade está dentro do escopo: os certificados saem sem o símbolo de acreditação."
 msgstr "Zonder vastgelegde regels valt geen enkele kalibratie van deze vestiging binnen de scope: de certificaten worden zonder accreditatiesymbool uitgegeven."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem marca disponível: apor depois"
+msgstr "Geen merk beschikbaar: later aanbrengen"
+
 #: apps/web/src/features/services/components/columns.tsx
 msgid "Sem método"
 msgstr "Geen methode"
@@ -34380,6 +35163,10 @@ msgstr "Zonder enige limiet worden de kalibraties van deze vestiging niet op omg
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Sem nenhum limite, as calibrações desta unidade ficam sem verificação ambiental."
 msgstr "Zonder enige limiet worden de kalibraties van deze vestiging niet op omgevingscondities gecontroleerd."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "sem número"
+msgstr "zonder nummer"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
@@ -34445,6 +35232,10 @@ msgstr "Geen vast landelijk interval"
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Sem permissão para faturar calibrações"
 msgstr "Geen recht om kalibraties te factureren"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem plano de selagem cadastrado para este modelo"
+msgstr "Geen verzegelingsplan vastgelegd voor dit model"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 #: apps/web/src/features/settings/summaries.tsx
@@ -34532,6 +35323,10 @@ msgstr "nog geen resultaten"
 msgid "Sem retenção por pagamento"
 msgstr "Geen terughouding wegens betaling"
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Sem retirada neste ponto"
+msgstr "Niets verwijderd op dit punt"
+
 #: apps/web/src/features/materials/components/columns.tsx
 msgid "Sem saldo"
 msgstr "Geen saldo"
@@ -34586,6 +35381,10 @@ msgstr "Geen tolerantie opgegeven"
 #: apps/web/src/features/review/components/point-map.tsx
 msgid "Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o método define critérios de aceitação, eles valem para a calibração inteira; o erro e a incerteza de cada ponto estão nos resultados calculados."
 msgstr "Geen tolerantie per punt: geen enkel punt heeft een eigen oordeel. Als de methode acceptatiecriteria definieert, gelden die voor de hele kalibratie; de fout en de onzekerheid van elk punt staan in de berekende resultaten."
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "sem uso nos últimos 90 dias"
+msgstr "niet gebruikt in de afgelopen 90 dagen"
 
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "Sem validade"
@@ -34727,6 +35526,14 @@ msgstr "Serienr. <0>{serialNumber}</0>"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Série da DPS"
 msgstr "DPS-serie"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Série informada antes"
+msgstr "Eerder opgegeven reeks"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Séries informadas antes"
+msgstr "Eerder opgegeven reeksen"
 
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/services/list-page.tsx
@@ -35230,6 +36037,10 @@ msgstr "systeem"
 msgid "Sistema"
 msgstr "Systeem"
 
+#: apps/web/src/features/marks/display.ts
+msgid "Sistema do órgão fora do ar"
+msgstr "Systeem van de instantie onbereikbaar"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "site"
 msgstr "website"
@@ -35420,6 +36231,10 @@ msgstr "Alleen het normaal dat uw eerste kalibratie gaat gebruiken. De overige k
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Só o proprietário do laboratório"
 msgstr "Alleen de eigenaar van het laboratorium"
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Só o técnico que recebe as marcas pode apô-las num serviço."
+msgstr "Alleen de technicus die de merken ontvangt, mag ze bij een opdracht aanbrengen."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só os métodos escolhidos"
@@ -36088,6 +36903,8 @@ msgstr "technicus"
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/jobs/new-page.tsx
+#: apps/web/src/features/marks/display.ts
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/personnel/competence-commands.tsx
 #: apps/web/src/features/personnel/components/columns.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -36539,6 +37356,10 @@ msgstr "Type meetinstrument *"
 #: apps/web/src/features/assets/forms.ts
 msgid "Tipo de instrumento é obrigatório"
 msgstr "Type meetinstrument is verplicht"
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Tipo de marca"
+msgstr "Soort merk"
 
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Tipo de não conformidade"
@@ -37179,6 +38000,10 @@ msgstr "Laatste fout"
 msgid "Último fiscal"
 msgstr "Laatste fiscale"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Último número"
+msgstr "Laatste nummer"
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Último relatório: {when}"
 msgstr "Laatste rapport: {when}"
@@ -37275,6 +38100,10 @@ msgstr "Een rondleiding langs de belangrijkste onderdelen in minder dan een minu
 msgid "Um peso ou massa padrão com um valor certificado."
 msgstr "Een gewicht of massanormaal met één gecertificeerde waarde."
 
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Um serviço entra aqui quando a primeira marca dele é registrada, ou quando se declara que nenhuma foi retirada."
+msgstr "Een opdracht verschijnt hier zodra het eerste merk is vastgelegd, of zodra is verklaard dat er geen is verwijderd."
+
 #: apps/web/src/features/settings/nfse/nfse-readiness.tsx
 msgid "Um serviço sem códigos não pode ser faturado em NFS-e."
 msgstr "Een dienst zonder codes kan niet via NFS-e worden gefactureerd."
@@ -37323,6 +38152,10 @@ msgstr "Een verzamelfactuur bundelt kalibraties van één klant, vestiging en va
 msgid "Uma cobrança por OS, ou várias OS consolidadas em um só documento."
 msgstr "Een factuur per WO, of meerdere WO’s samengevoegd in één document."
 
+#: apps/web/src/features/marks/display.ts
+msgid "Uma faixa tem no máximo 5.000 números"
+msgstr "Een bereik bevat hoogstens 5.000 nummers"
+
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Uma imagem limpa fica nítida no PDF do certificado."
 msgstr "Een schone afbeelding is scherp in de pdf van het certificaat."
@@ -37338,6 +38171,10 @@ msgstr "Eén aflezing per controle. De standaardkeuze om een punt te bewaken."
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Uma linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
 msgstr "Eén regel per grootheid, meetbereik, instrumenttype en methode, met de CMC vermeld bij k=2. Bereiken met een getrapte CMC komen als aparte regels."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Uma marca não estava íntegra antes do serviço. A comunicação ao órgão está preparada com o número; o gestor registra quando enviar."
+msgstr "Een merk was vóór de opdracht niet intact. De melding aan de instantie is voorbereid met het nummer; de beheerder legt vast wanneer die is verstuurd."
 
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Uma nota de crédito precisa da fatura que ela corrige."
@@ -37682,6 +38519,10 @@ msgstr "Dit profiel gebruiken"
 msgid "Usar outro email"
 msgstr "Ander e-mailadres gebruiken"
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Usar sempre esta origem para este tipo de marca"
+msgstr "Deze herkomst altijd gebruiken voor deze soort merk"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Usar um aplicativo próprio"
 msgstr "Een eigen app gebruiken"
@@ -37721,6 +38562,10 @@ msgstr "Gebruik PNG, JPG of WebP"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Use quando a divergência foi tratada fora do CalibraFácil e não deve mais aparecer na fila. O registro local e o remoto não são alterados; o motivo fica na trilha de auditoria."
 msgstr "Gebruik dit wanneer het verschil buiten Calibra Fácil is afgehandeld en niet meer in de wachtrij hoort te staan. Het lokale en het externe record worden niet gewijzigd; de reden wordt vastgelegd in het auditspoor."
+
+#: apps/web/src/features/marks/lot-page.tsx
+msgid "Use quando a situação foi registrada por engano. O motivo fica no histórico."
+msgstr "Gebruik dit als de stand per vergissing is vastgelegd. De reden blijft in de geschiedenis."
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Use quando o cliente aprovou fora do portal. A aprovação e a evidência ficam no histórico da OS."
@@ -37942,6 +38787,7 @@ msgid "Válido"
 msgstr "Geldig"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
+#: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido até"
 msgstr "Geldig tot"
@@ -37972,6 +38818,10 @@ msgstr "Geldig tot <0>{nextDate}</0>."
 msgid "Válido até <0>{nextDate}</0>. Depois disso, não pode entrar em novas calibrações até a renovação."
 msgstr "Geldig tot <0>{nextDate}</0>. Daarna kan het pas weer in nieuwe kalibraties worden gebruikt na vernieuwing."
 
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Válido de"
+msgstr "Geldig vanaf"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Válido desde"
 msgstr "Geldig sinds"
@@ -37996,6 +38846,7 @@ msgstr "geldig"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/service-orders/components/service-order-peek.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Valor"
@@ -38120,6 +38971,10 @@ msgstr "Officiële waarde die in de fiscale registratie wordt aanvaard."
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial da Conta Azul, ex.: PIX."
 msgstr "Officiële waarde van Conta Azul, bijv.: PIX."
+
+#: apps/web/src/features/marks/receive-page.tsx
+msgid "Valor pago"
+msgstr "Betaald bedrag"
 
 #: apps/web/src/features/service-orders/components/quote-items-table.tsx
 msgid "Valor unit."
@@ -38456,6 +39311,7 @@ msgid "Vendedores"
 msgstr "Verkopers"
 
 #: apps/web/src/components/record/next-action-card.tsx
+#: apps/web/src/features/marks/pending-page.tsx
 msgid "Ver"
 msgstr "Tonen"
 
@@ -38528,6 +39384,10 @@ msgstr "Onzekerheidsbudget bekijken"
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Ver parcelas em atraso"
 msgstr "Achterstallige termijnbetalingen bekijken"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Ver plano de selagem"
+msgstr "Verzegelingsplan bekijken"
 
 #: apps/web/src/features/search/result-actions.ts
 msgid "Ver prévia na lista"
@@ -38835,6 +39695,10 @@ msgstr "via {acknowledgedVia}"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "via {via}"
 msgstr "via {via}"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "Vieram do cadastro da autorização. Confirme para virarem cartelas e pacotes."
+msgstr "Ze komen uit het dossier van de erkenning. Bevestig ze om er vellen en pakken van te maken."
 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "Vigência"
@@ -39168,6 +40032,14 @@ msgstr "U kunt de vestigingen bekijken en toewijzingen beheren binnen uw scope. 
 msgid "Você pode consultar o estado do SSO, mas só o proprietário da organização cadastra, verifica ou remove o provedor."
 msgstr "U kunt de status van SSO bekijken, maar alleen de eigenaar van de organisatie registreert, verifieert of verwijdert de provider."
 
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Você pode entregar agora e completar depois."
+msgstr "U kunt nu afleveren en later aanvullen."
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Você pode entregar agora e completar depois. A prestação de contas vence em {due}."
+msgstr "U kunt nu afleveren en later aanvullen. De melding vervalt op {due}."
+
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Você pode seguir para a próxima ou sair: o certificado fica na calibração assim que ficar pronto."
 msgstr "U kunt doorgaan naar de volgende of weggaan: het certificaat komt bij de kalibratie zodra het gereed is."
@@ -39188,6 +40060,7 @@ msgstr "Komt weer in gebruik met het nieuwe certificaat."
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
+#: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
@@ -39228,6 +40101,10 @@ msgstr "Terug naar kalibraties"
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "Voltar às notas de crédito"
 msgstr "Terug naar creditnota’s"
+
+#: apps/web/src/features/marks/components/delivery-mark-check.tsx
+msgid "Voltar e registrar"
+msgstr "Terug en vastleggen"
 
 #: apps/web/src/features/methods/components/wizard-stepper.tsx
 msgid "Voltar para {step}"

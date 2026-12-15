@@ -218,6 +218,7 @@ function DistributeDialog({
         <DialogHeader>
           <DialogTitle>
             {plural(count, {
+              0: 'Distribuir 0 marcas',
               one: 'Distribuir # marca',
               other: 'Distribuir # marcas',
             })}
@@ -317,6 +318,7 @@ function CloseDialog({
           <DialogTitle>{CLOSE_LABELS[command]()}</DialogTitle>
           <DialogDescription>
             {plural(markIds.length, {
+              0: '0 marcas selecionadas. Uma declaração com os números fica pronta para imprimir.',
               one: '# marca selecionada. Uma declaração com o número fica pronta para imprimir.',
               other:
                 '# marcas selecionadas. Uma declaração com os números fica pronta para imprimir.',
@@ -520,6 +522,7 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
                 </span>
                 <span className="text-muted-foreground text-sm">
                   {plural(data.quantity, {
+                    0: '0 números',
                     one: '# número',
                     other: '# números',
                   })}
@@ -540,6 +543,7 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
                 <div className="mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-foreground px-3 py-2 text-sm">
                   <span>
                     {plural(selectedCount, {
+                      0: '0 selecionadas',
                       one: '# selecionada',
                       other: '# selecionadas',
                     })}
