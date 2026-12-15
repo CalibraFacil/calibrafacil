@@ -13,6 +13,8 @@ export const EINVOICE_DELIVERY_PROVIDERS = [
   "fatture_in_cloud",
   "moloni",
   "holded",
+  "ksef",
+  "sw_sapien",
 ] as const;
 export type EInvoiceDeliveryProvider =
   (typeof EINVOICE_DELIVERY_PROVIDERS)[number];
@@ -27,6 +29,8 @@ export const EINVOICE_DELIVERY_CHANNELS = [
   "fatture_in_cloud",
   "moloni",
   "holded",
+  "ksef",
+  "cfdi",
 ] as const;
 export type EInvoiceDeliveryChannel =
   (typeof EINVOICE_DELIVERY_CHANNELS)[number];
@@ -232,6 +236,32 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     bookkeeping: false,
     legalInvoice: true,
   },
+  ksef: {
+    provider: "ksef",
+    channel: "ksef",
+    name: "KSeF",
+    countries: ["PL"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: false,
+    oauth: false,
+    bookkeeping: false,
+    legalInvoice: false,
+  },
+  sw_sapien: {
+    provider: "sw_sapien",
+    channel: "cfdi",
+    name: "SW Sapien",
+    countries: ["MX"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: false,
+    oauth: false,
+    bookkeeping: false,
+    legalInvoice: false,
+  },
 };
 
 export const OAUTH_EINVOICE_DELIVERY_PROVIDERS = [
@@ -289,6 +319,18 @@ export function isConnectFirstProvider(
 ): boolean {
   const spec = EINVOICE_DELIVERY_PROVIDER_SPECS[provider];
   return spec.oauth || spec.legalInvoice;
+}
+
+export const CLEARANCE_CHANNELS = [
+  "ksef",
+  "cfdi",
+] as const satisfies readonly EInvoiceDeliveryChannel[];
+export type ClearanceChannel = (typeof CLEARANCE_CHANNELS)[number];
+
+export function isClearanceChannel(
+  channel: EInvoiceDeliveryChannel,
+): channel is ClearanceChannel {
+  return CLEARANCE_CHANNELS.some((entry) => entry === channel);
 }
 
 export function isEInvoiceDeliveryProvider(
@@ -374,6 +416,22 @@ export const EINVOICE_TRANSMISSION_STATUS = defineStatusVocabulary(
       tone: "critical",
       glyph: "failed",
     },
+    CLEARED: {
+      label: uiText("Registrada pelo fisco"),
+      tone: "ok",
+      glyph: "done",
+    },
+    CANCEL_REQUESTED: {
+      label: uiText("Cancelamento pedido"),
+      tone: "warning",
+      glyph: "waiting",
+    },
+    CANCELLED: {
+      label: uiText("Cancelada", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "neutral",
+      glyph: "canceled",
+    },
   },
 );
 
@@ -384,6 +442,8 @@ export const OPEN_EINVOICE_TRANSMISSION_STATUSES = [
   "IN_REVIEW",
   "ACCEPTED",
   "PAID",
+  "CLEARED",
+  "CANCEL_REQUESTED",
 ] as const satisfies readonly EInvoiceTransmissionStatus[];
 
 export const POLLED_EINVOICE_TRANSMISSION_STATUSES = [
@@ -391,6 +451,7 @@ export const POLLED_EINVOICE_TRANSMISSION_STATUSES = [
   "DELIVERED",
   "IN_REVIEW",
   "ACCEPTED",
+  "CANCEL_REQUESTED",
 ] as const satisfies readonly EInvoiceTransmissionStatus[];
 
 export function isOpenEInvoiceTransmission(
@@ -409,6 +470,8 @@ export const EINVOICE_DELIVERY_ERROR_CODES = [
   "network",
   "not_found",
   "configuration",
+  "certificate_invalid",
+  "cancellation_rejected",
   "unknown",
 ] as const;
 export type EInvoiceDeliveryErrorCode =
@@ -439,6 +502,12 @@ export const EINVOICE_DELIVERY_ERROR_TEXT = {
   not_found: uiText("O provedor não encontrou este envio."),
   configuration: uiText(
     "A integração está incompleta. Revise-a em Configurações → Integrações.",
+  ),
+  certificate_invalid: uiText(
+    "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações.",
+  ),
+  cancellation_rejected: uiText(
+    "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente.",
   ),
   unknown: uiText("O provedor respondeu de um jeito inesperado."),
 } as const satisfies Record<EInvoiceDeliveryErrorCode, string>;
@@ -593,6 +662,39 @@ export type LegalInvoiceConnectionConfig =
   | MoloniConnectionConfig
   | HoldedConnectionConfig;
 
+export const KSEF_TAXPAYER_SIZES = ["large", "standard", "small"] as const;
+export type KsefTaxpayerSize = (typeof KSEF_TAXPAYER_SIZES)[number];
+
+export const KSEF_MANDATORY_FROM: Readonly<Record<KsefTaxpayerSize, string>> = {
+  large: "2026-02-01",
+  standard: "2026-04-01",
+  small: "2027-01-01",
+};
+
+export const KSEF_PENALTIES_FROM = "2027-01-01";
+
+export type KsefConnectionConfig = {
+  provider: "ksef";
+  nip: string;
+  taxpayerSize: KsefTaxpayerSize;
+};
+
+export const CFDI_AUTH_MODES = ["token", "user_password"] as const;
+export type CfdiAuthMode = (typeof CFDI_AUTH_MODES)[number];
+
+export type SwSapienConnectionConfig = {
+  provider: "sw_sapien";
+  authMode: CfdiAuthMode;
+  rfc: string;
+  issuerName: string;
+  taxRegime: string;
+  expeditionPostalCode: string;
+  productCode: string;
+  unitCode: string;
+  series: string | null;
+  timeZone: string;
+};
+
 export type EInvoiceConnectionConfig =
   | FattureInCloudConnectionConfig
   | MoloniConnectionConfig
@@ -604,7 +706,9 @@ export type EInvoiceConnectionConfig =
   | LexwareConnectionConfig
   | DatevConnectionConfig
   | QuickBooksConnectionConfig
-  | XeroConnectionConfig;
+  | XeroConnectionConfig
+  | KsefConnectionConfig
+  | SwSapienConnectionConfig;
 
 export const LEXWARE_DEFAULT_CATEGORIES: LexwareCategoryConfig = {
   domestic: "8f8664a0-fd86-11e1-a21f-0800200c9a66",

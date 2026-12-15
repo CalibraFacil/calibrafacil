@@ -32,6 +32,9 @@
     "packages/einvoice": {
       "ignoreDependencies": ["xslt3-he"]
     },
+    "packages/einvoice-delivery": {
+      "ignoreDependencies": ["xslt3-he"]
+    },
     "packages/i18n": {
       "entry": ["scripts/*.ts", "src/ui-text.generated.ts"]
     },

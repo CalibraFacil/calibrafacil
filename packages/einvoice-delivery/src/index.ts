@@ -7,12 +7,16 @@ import {
 import { holdedAdapter, holdedLegalFile } from "./holded";
 import { moloniAdapter, moloniLegalFile } from "./moloni";
 import { billitAdapter } from "./billit";
+import { cancel as cancelCfdi, swSapienAdapter } from "./cfdi/sw";
+import { ksefAdapter } from "./ksef/client";
 import { lexwareAdapter } from "./lexware";
 import { quickbooksAdapter } from "./quickbooks";
 import { xeroAdapter } from "./xero";
 import { storecoveAdapter } from "./storecove";
 import {
   DeliveryError,
+  type CancellationRequest,
+  type CancellationResult,
   type DeliveryContext,
   type DocumentKind,
   type LifecyclePage,
@@ -85,6 +89,29 @@ export {
   type HoldedOptions,
 } from "./holded";
 export {
+  buildFa3,
+  FA3_FORM_CODE,
+  type Fa3Correction,
+  type Fa3Problem,
+} from "./ksef/fa3";
+export { KSEF_INVOICE_STATUS_TEXT } from "./ksef/client";
+export {
+  buildCfdiDraft,
+  buildPaymentDraft,
+  localTimestamp,
+  zonedToUtc,
+  type CfdiProblem,
+} from "./cfdi/draft";
+export type { CfdiDraft } from "./cfdi/model";
+export {
+  CsdError,
+  csdSigner,
+  openCsd,
+  readCsdCertificate,
+  type CsdProblem,
+  type CsdSummary,
+} from "./cfdi/csd";
+export {
   buildDatevArchive,
   buildDatevBuchungsstapel,
   datevFileName,
@@ -127,6 +154,10 @@ export function verifyConnection(
       return moloniAdapter.verify({ ...context, config });
     case "holded":
       return holdedAdapter.verify({ ...context, config });
+    case "ksef":
+      return ksefAdapter.verify({ ...context, config });
+    case "sw_sapien":
+      return swSapienAdapter.verify({ ...context, config });
   }
 }
 
@@ -150,6 +181,8 @@ export function lookupRecipient(
     case "fatture_in_cloud":
     case "moloni":
     case "holded":
+    case "ksef":
+    case "sw_sapien":
       return Promise.resolve(null);
   }
 }
@@ -181,6 +214,10 @@ export function sendDocument(
       return holdedAdapter.send({ ...context, config }, document);
     case "datev":
       return noTransport();
+    case "ksef":
+      return ksefAdapter.send({ ...context, config }, document);
+    case "sw_sapien":
+      return swSapienAdapter.send({ ...context, config }, document);
   }
 }
 
@@ -188,6 +225,7 @@ export function remoteStatus(
   context: DeliveryContext,
   reference: string,
   kind: DocumentKind,
+  verificationUrl: string | null = null,
 ): Promise<RemoteStatus> {
   const config: EInvoiceConnectionConfig = context.config;
   switch (config.provider) {
@@ -216,7 +254,31 @@ export function remoteStatus(
       return holdedAdapter.status({ ...context, config }, reference, kind);
     case "datev":
       return noTransport();
+    case "ksef":
+      return ksefAdapter.status({ ...context, config }, reference, kind);
+    case "sw_sapien":
+      return swSapienAdapter.status(
+        { ...context, config },
+        verificationUrl ?? "",
+        kind,
+      );
   }
+}
+
+export function cancelClearance(
+  context: DeliveryContext,
+  request: CancellationRequest,
+): Promise<CancellationResult> {
+  const config: EInvoiceConnectionConfig = context.config;
+  if (config.provider === "sw_sapien") {
+    return cancelCfdi({ ...context, config }, request);
+  }
+  return Promise.reject(
+    new DeliveryError({
+      code: "configuration",
+      message: "This channel has no cancellation: issue a credit note instead.",
+    }),
+  );
 }
 
 export function pollLifecycle(
@@ -237,6 +299,8 @@ export function pollLifecycle(
     case "fatture_in_cloud":
     case "moloni":
     case "holded":
+    case "ksef":
+    case "sw_sapien":
       return Promise.resolve(null);
   }
 }
@@ -263,6 +327,8 @@ export function legalInvoiceFile(
     case "datev":
     case "quickbooks_online":
     case "xero":
+    case "ksef":
+    case "sw_sapien":
       return Promise.resolve(null);
   }
 }
