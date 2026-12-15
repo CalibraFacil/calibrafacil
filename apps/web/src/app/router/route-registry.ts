@@ -1186,6 +1186,22 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
+  '/dashboard/settings/privacy': {
+    title: msg`Privacidade`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
+  '/dashboard/settings/retention': {
+    title: msg`Retenção de registros`,
+    navTitle: msg`Retenção`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
+  '/dashboard/settings/privacy-requests': {
+    title: msg`Pedidos de titulares`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'laboratory' },
+  },
 
   '/dashboard/settings/certificate-numbering': {
     title: msg`Numeração de certificados`,

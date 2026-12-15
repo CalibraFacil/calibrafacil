@@ -513,3 +513,41 @@ function legalMetrologyAuthorizationsQueryOptions() {
 export function useLegalMetrologyAuthorizationsData(enabled = true) {
   return useQuery({ ...legalMetrologyAuthorizationsQueryOptions(), enabled })
 }
+
+export function usePrivacySettingsData() {
+  return useQuery({
+    queryKey: settingsKeys.privacySettings,
+    queryFn: () => calibraApi.privacy.settings(),
+  })
+}
+
+export function usePrivacySubprocessorsData() {
+  return useQuery({
+    queryKey: settingsKeys.privacySubprocessors,
+    queryFn: async () =>
+      (await calibraApi.privacy.subprocessors()).subprocessors,
+  })
+}
+
+export function useLegalHoldsData() {
+  return useQuery({
+    queryKey: settingsKeys.legalHolds,
+    queryFn: async () =>
+      (await calibraApi.privacy.legalHolds({ query: {} })).holds,
+  })
+}
+
+export function usePrivacyRequestsData() {
+  return useQuery({
+    queryKey: settingsKeys.privacyRequests,
+    queryFn: async () => (await calibraApi.privacy.requests()).requests,
+  })
+}
+
+export function usePrivacyRequestData(id: string | null) {
+  return useQuery({
+    queryKey: settingsKeys.privacyRequest(id ?? ''),
+    queryFn: () => calibraApi.privacy.request({ params: { id: id ?? '' } }),
+    enabled: id !== null,
+  })
+}

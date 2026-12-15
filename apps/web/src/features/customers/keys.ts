@@ -27,6 +27,11 @@ export const customerKeys = {
   detail: (id: string | number) => ['customer', id] as const,
   taxExemptions: (id: string | number) =>
     ['customer', id, 'tax-exemptions'] as const,
+  contacts: (id: string | number) => ['customer', id, 'contacts'] as const,
+  contactConsent: (id: string | number, contactId: number) =>
+    ['customer', id, 'contacts', contactId, 'consent'] as const,
+  legalHolds: (customerNumericId: number) =>
+    ['privacy', 'legal-holds', 'customer', customerNumericId] as const,
   financialTimeline: (id: string | number) =>
     ['customer', id, 'financial-timeline'] as const,
   auditLog: (id: string | number) => ['customer-audit-log', id] as const,
