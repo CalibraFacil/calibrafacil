@@ -236,10 +236,7 @@ CREATE TRIGGER organization_compliance_audit_log_append_only
 ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organization_signing_certificate_custody_check;
 ALTER TABLE organization_signing_certificate
   ADD CONSTRAINT organization_signing_certificate_custody_check
-  CHECK (
-    (custody_format_version = 1 AND kek_id IS NULL)
-    OR (custody_format_version = 2 AND kek_id IS NOT NULL)
-  );
+  CHECK (custody_format_version = 2);
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_retention_years_min;
 ALTER TABLE organization
   ADD CONSTRAINT organization_retention_years_min CHECK (retention_years >= 5);

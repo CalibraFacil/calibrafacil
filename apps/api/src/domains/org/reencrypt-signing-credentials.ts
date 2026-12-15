@@ -61,7 +61,7 @@ export async function reencryptSigningCredentials(options: {
       organizationId: row.organizationId,
       unitId: row.unitId,
       serialNumber: row.serialNumber,
-      from: row.kekId ?? "legacy",
+      from: row.kekId,
       to: keyring.currentId,
     };
 

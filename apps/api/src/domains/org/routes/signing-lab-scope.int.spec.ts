@@ -38,6 +38,7 @@ async function seedCert(params: {
       validFrom: new Date("2026-01-01T00:00:00.000Z"),
       validUntil: new Date("2027-01-01T00:00:00.000Z"),
       encryptedP12: "SENTINEL_P12",
+      kekId: "k1",
       encryptedPassword: "SENTINEL_PW",
       passwordIv: "SENTINEL_IV",
       isActive: true,

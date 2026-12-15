@@ -27,21 +27,6 @@ export function isCronJobName(value: string): value is CronJobName {
   return Object.hasOwn(CRON_SCHEDULE, value);
 }
 
-const DEPRECATED_CRON_ALIASES = {
-  notifications: "scheduled-emails",
-  "portal-digest": "scheduled-emails",
-} as const satisfies Record<string, CronJobName>;
-
-function isDeprecatedCronAlias(
-  value: string,
-): value is keyof typeof DEPRECATED_CRON_ALIASES {
-  return Object.hasOwn(DEPRECATED_CRON_ALIASES, value);
-}
-
-export function cronAliasTarget(value: string): CronJobName | null {
-  return isDeprecatedCronAlias(value) ? DEPRECATED_CRON_ALIASES[value] : null;
-}
-
 export const CRON_ENTRIES: readonly CronEntry[] = Object.entries(
   CRON_SCHEDULE,
 ).map(([name, { schedule }]) => ({ path: `/api/cron/${name}`, schedule }));

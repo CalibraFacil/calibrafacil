@@ -70,6 +70,7 @@ async function seedSigningCert(params: {
       validFrom,
       validUntil,
       encryptedP12: SENTINEL_P12,
+      kekId: "k1",
       encryptedPassword: SENTINEL_PW,
       passwordIv: SENTINEL_IV,
       isActive: params.isActive ?? true,

@@ -4,8 +4,6 @@ import { loadWorkerConfig, workerSigningEnv } from "@calibra-facil/config";
 import { organizationSigningCertificate } from "@calibra-facil/db/schema";
 import {
   createSigningKeyring,
-  encryptBinary,
-  encryptPassword,
   generateMasterKey,
   sealSigningCredential,
 } from "@calibra-facil/signing";
@@ -68,45 +66,32 @@ async function jobRow(jobId: number) {
 }
 
 type Layout =
-  | { kind: "legacy"; key: string }
   | { kind: "envelope"; currentKey: string; currentId: string }
   | { kind: "envelope-other-unit"; currentKey: string; currentId: string };
 
 async function seedCertificate(org: SeededOrg, layout: Layout) {
   const signer = makeSignerP12(P12_PASSWORD);
   const serialNumber = signer.serialNumber;
-  let stored;
-  if (layout.kind === "legacy") {
-    const { encryptedPassword, iv } = encryptPassword(P12_PASSWORD, layout.key);
-    stored = {
-      encryptedP12: encryptBinary(signer.p12, layout.key),
-      encryptedPassword,
-      passwordIv: iv,
-      kekId: null,
-      custodyFormatVersion: 1,
-    };
-  } else {
-    const sealed = sealSigningCredential(
-      { p12: signer.p12, password: P12_PASSWORD },
-      {
-        organizationId: org.orgId,
-        unitId:
-          layout.kind === "envelope-other-unit" ? org.unitId + 1 : org.unitId,
-        serialNumber,
-      },
-      createSigningKeyring({
-        currentKey: layout.currentKey,
-        currentId: layout.currentId,
-      }),
-    );
-    stored = {
-      encryptedP12: sealed.encryptedP12,
-      encryptedPassword: sealed.encryptedPassword,
-      passwordIv: sealed.passwordIv,
-      kekId: sealed.kekId,
-      custodyFormatVersion: sealed.formatVersion,
-    };
-  }
+  const sealed = sealSigningCredential(
+    { p12: signer.p12, password: P12_PASSWORD },
+    {
+      organizationId: org.orgId,
+      unitId:
+        layout.kind === "envelope-other-unit" ? org.unitId + 1 : org.unitId,
+      serialNumber,
+    },
+    createSigningKeyring({
+      currentKey: layout.currentKey,
+      currentId: layout.currentId,
+    }),
+  );
+  const stored = {
+    encryptedP12: sealed.encryptedP12,
+    encryptedPassword: sealed.encryptedPassword,
+    passwordIv: sealed.passwordIv,
+    kekId: sealed.kekId,
+    custodyFormatVersion: sealed.formatVersion,
+  };
   await db.insert(organizationSigningCertificate).values({
     organizationId: org.orgId,
     unitId: org.unitId,
@@ -192,7 +177,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
+describe("signing with enveloped credentials (REQ-B4A-1)", () => {
   it("signs with an envelope credential sealed under the current KEK", async () => {
     const { env } = makeEnv({
       SIGNING_MASTER_KEY: KEY_K1,
@@ -214,17 +199,7 @@ describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
     );
   });
 
-  it("a LEGACY credential (enc:v1, no kek id) still signs: no lockout", async () => {
-    const { env } = makeEnv({ SIGNING_MASTER_KEY: KEY_K1 });
-    const { org, job } = await seedJob();
-    await seedCertificate(org, { kind: "legacy", key: KEY_K1 });
-
-    await issue(env, org, job.jobId);
-
-    expect((await jobRow(job.jobId)).status).toBe("APPROVED");
-  });
-
-  it("KEK rotation: after the key changes (k2 current, k1 previous) legacy and k1-sealed credentials still sign", async () => {
+  it("KEK rotation: after the key changes (k2 current, k1 previous) k1-sealed credentials still sign", async () => {
     const rotated = {
       SIGNING_MASTER_KEY: KEY_K2,
       SIGNING_MASTER_KEY_ID: "k2",
@@ -240,15 +215,6 @@ describe("signing with enveloped and legacy credentials (REQ-B4A-1)", () => {
         currentKey: KEY_K1,
         currentId: "k1",
       });
-      await issue(env, org, job.jobId);
-      expect((await jobRow(job.jobId)).status).toBe("APPROVED");
-    }
-
-    {
-      await truncateAll();
-      const { env } = makeEnv(rotated);
-      const { org, job } = await seedJob();
-      await seedCertificate(org, { kind: "legacy", key: KEY_K1 });
       await issue(env, org, job.jobId);
       expect((await jobRow(job.jobId)).status).toBe("APPROVED");
     }

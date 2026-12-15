@@ -7,10 +7,7 @@ import {
 } from "@calibra-facil/db/schema";
 import {
   CREDENTIAL_FORMAT_ENVELOPE,
-  CREDENTIAL_FORMAT_LEGACY,
   createSigningKeyring,
-  encryptBinary,
-  encryptPassword,
   generateMasterKey,
   openSigningCredential,
   sealSigningCredential,
@@ -32,7 +29,7 @@ const rotatedRing = createSigningKeyring({
   previous: `k1:${OLD_KEY}`,
 });
 
-type Kind = "legacy" | "under-k1" | "under-k2";
+type Kind = "under-k1" | "under-k2";
 
 async function seedCredential(
   org: SeededOrg,
@@ -44,30 +41,18 @@ async function seedCredential(
   },
 ) {
   const binding = { ...bindTo, serialNumber };
-  let fields;
-  if (kind === "legacy") {
-    const { encryptedPassword, iv } = encryptPassword(PASSWORD, OLD_KEY);
-    fields = {
-      encryptedP12: encryptBinary(P12, OLD_KEY),
-      encryptedPassword,
-      passwordIv: iv,
-      kekId: null,
-      custodyFormatVersion: CREDENTIAL_FORMAT_LEGACY,
-    };
-  } else {
-    const sealed = sealSigningCredential(
-      { p12: P12, password: PASSWORD },
-      binding,
-      kind === "under-k1" ? oldRing : rotatedRing,
-    );
-    fields = {
-      encryptedP12: sealed.encryptedP12,
-      encryptedPassword: sealed.encryptedPassword,
-      passwordIv: sealed.passwordIv,
-      kekId: sealed.kekId,
-      custodyFormatVersion: sealed.formatVersion,
-    };
-  }
+  const sealed = sealSigningCredential(
+    { p12: P12, password: PASSWORD },
+    binding,
+    kind === "under-k1" ? oldRing : rotatedRing,
+  );
+  const fields = {
+    encryptedP12: sealed.encryptedP12,
+    encryptedPassword: sealed.encryptedPassword,
+    passwordIv: sealed.passwordIv,
+    kekId: sealed.kekId,
+    custodyFormatVersion: sealed.formatVersion,
+  };
   const [row] = await db
     .insert(organizationSigningCertificate)
     .values({
@@ -124,7 +109,6 @@ describe("reencrypt-signing-credentials", () => {
 
   it("REQ-B4A-2: --dry-run opens every credential, reports what it would change, and writes nothing", async () => {
     const org = await seedOrg({ orgId: "org-dry", role: "admin" });
-    await seedCredential(org, "S-LEGACY", "legacy");
     await seedCredential(org, "S-K1", "under-k1");
     await seedCredential(org, "S-K2", "under-k2");
     const before = await rows();
@@ -137,15 +121,14 @@ describe("reencrypt-signing-credentials", () => {
     expect(summary).toMatchObject({
       dryRun: true,
       currentKekId: "k2",
-      total: 3,
-      rewrapped: 2,
+      total: 2,
+      rewrapped: 1,
       unchanged: 1,
       failed: 0,
     });
     expect(
       summary.rows.map((row) => [row.serialNumber, row.outcome, row.from]),
     ).toEqual([
-      ["S-LEGACY", "rewrapped", "legacy"],
       ["S-K1", "rewrapped", "k1"],
       ["S-K2", "unchanged", "k2"],
     ]);
@@ -155,13 +138,12 @@ describe("reencrypt-signing-credentials", () => {
     );
   });
 
-  it("REQ-B4A-2: moves legacy rows and previous-KEK rows under the current KEK; they open with the new key alone, and carry kek_id and the format version", async () => {
+  it("REQ-B4A-2: moves previous-KEK rows under the current KEK; they open with the new key alone, and carry kek_id and the format version", async () => {
     const org = await seedOrg({ orgId: "org-run", role: "admin" });
-    const legacy = await seedCredential(org, "S-LEGACY", "legacy");
     const underK1 = await seedCredential(org, "S-K1", "under-k1");
     const underK2 = await seedCredential(org, "S-K2", "under-k2");
 
-    for (const row of [legacy, underK1, underK2]) {
+    for (const row of [underK1, underK2]) {
       const opened = opens(row, rotatedRing);
       expect(opened.password).toBe(PASSWORD);
       expect(opened.p12.equals(P12)).toBe(true);
@@ -170,8 +152,8 @@ describe("reencrypt-signing-credentials", () => {
     const summary = await reencryptSigningCredentials({ keyring: rotatedRing });
     expect(summary).toMatchObject({
       dryRun: false,
-      total: 3,
-      rewrapped: 2,
+      total: 2,
+      rewrapped: 1,
       unchanged: 1,
       failed: 0,
     });
@@ -198,14 +180,12 @@ describe("reencrypt-signing-credentials", () => {
       .select()
       .from(organizationComplianceAuditLog)
       .orderBy(asc(organizationComplianceAuditLog.id));
-    expect(audit).toHaveLength(2);
     expect(audit.map((row) => row.action)).toEqual([
-      "signing_credential.rewrapped",
       "signing_credential.rewrapped",
     ]);
     expect(audit.every((row) => row.performedBy === null)).toBe(true);
     expect(audit[0]?.changes).toMatchObject({
-      before: { kekId: null, custodyFormatVersion: CREDENTIAL_FORMAT_LEGACY },
+      before: { kekId: "k1", custodyFormatVersion: CREDENTIAL_FORMAT_ENVELOPE },
       after: { kekId: "k2", custodyFormatVersion: CREDENTIAL_FORMAT_ENVELOPE },
     });
     expect(JSON.stringify(audit)).not.toContain(PASSWORD);
@@ -214,8 +194,8 @@ describe("reencrypt-signing-credentials", () => {
 
   it("REQ-B4A-2: is idempotent: a second run changes nothing and audits nothing", async () => {
     const org = await seedOrg({ orgId: "org-idem", role: "admin" });
-    await seedCredential(org, "S-LEGACY", "legacy");
     await seedCredential(org, "S-K1", "under-k1");
+    await seedCredential(org, "S-K2", "under-k2");
     await reencryptSigningCredentials({ keyring: rotatedRing });
     const afterFirst = await rows();
     const auditAfterFirst = await db
@@ -234,7 +214,7 @@ describe("reencrypt-signing-credentials", () => {
   it("REQ-B4A-2: a credential that cannot be opened is reported failed and left untouched; the rest are still migrated", async () => {
     const org = await seedOrg({ orgId: "org-fail", role: "admin" });
     const other = await seedOrg({ orgId: "org-fail-other", role: "admin" });
-    await seedCredential(org, "S-GOOD", "legacy");
+    await seedCredential(org, "S-GOOD", "under-k1");
     const broken = await seedCredential(org, "S-BROKEN", "under-k1", {
       organizationId: other.orgId,
       unitId: other.unitId,

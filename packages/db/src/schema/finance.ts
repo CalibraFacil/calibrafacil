@@ -186,7 +186,6 @@ export const integrationObjectLink = pgTable(
     remoteEntityId: text("remote_entity_id"),
     remoteDisplayId: text("remote_display_id"),
     remoteEntityType: text("remote_entity_type"),
-    remoteLegacyId: text("remote_legacy_id"),
     remoteVersion: integer("remote_version"),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     lastSyncedAt: timestamp("last_synced_at"),
