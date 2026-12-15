@@ -415,6 +415,7 @@ const COMPOSITE_KEYS = listTenancy().flatMap((table) => table.compositeKeys);
 const CHECKED_FILLERS: Record<string, Record<string, string>> = {
   issued_certificate_status_event: { event: "'ISSUED'", source: "'api'" },
   legal_metrology_authorization: { kind: "'BR_PERMISSIONARIA'" },
+  asset_model_approval: { kind: "'CA_NOA'" },
   party_identifier: { scheme: "'BR_CNPJ'", validation_state: "'valid'" },
 };
 

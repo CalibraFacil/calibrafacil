@@ -58,6 +58,7 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
 };
 
 export const CREATED_AFTER_0118: readonly string[] = [
+  "asset_model_approval",
   "automatic_send_open_order",
   "certificate_input",
   "issued_certificate_status_event",
