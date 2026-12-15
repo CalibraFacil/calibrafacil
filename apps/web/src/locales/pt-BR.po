@@ -6978,8 +6978,8 @@ msgid "Cadastrar o primeiro cliente"
 msgstr "Cadastrar o primeiro cliente"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Cadastre a autorização que o laboratório tem em {countryName} para verificar, reparar ou selar instrumentos regulamentados."
-msgstr "Cadastre a autorização que o laboratório tem em {countryName} para verificar, reparar ou selar instrumentos regulamentados."
+msgid "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
+msgstr "Cadastre a autorização que o laboratório tem no país ({countryName}) para verificar, reparar ou selar instrumentos regulamentados."
 
 #: apps/web/src/features/materials/list-page.tsx
 msgid "Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
@@ -27189,8 +27189,8 @@ msgid "Periodicidade legal"
 msgstr "Periodicidade legal"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Periodicidade legal em {countryName}"
-msgstr "Periodicidade legal em {countryName}"
+msgid "Periodicidade legal: {countryName}"
+msgstr "Periodicidade legal: {countryName}"
 
 #: apps/web/src/features/reports/page.tsx
 msgid "Período"
@@ -29908,10 +29908,6 @@ msgstr "regra"
 msgid "Regra atualizada"
 msgstr "Regra atualizada"
 
-#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
-msgid "Regra de {countryName} em uso"
-msgstr "Regra de {countryName} em uso"
-
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Regra de decisão"
 msgstr "Regra de decisão"
@@ -29923,6 +29919,10 @@ msgstr "Regra de decisão e critérios"
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "Regra de decisão:"
 msgstr "Regra de decisão:"
+
+#: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
+msgid "Regra em uso: {countryName}"
+msgstr "Regra em uso: {countryName}"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Regra padrão da organização"
@@ -29937,8 +29937,8 @@ msgid "Regra padrão definida"
 msgstr "Regra padrão definida"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
-msgid "Regra sugerida para {countryName}"
-msgstr "Regra sugerida para {countryName}"
+msgid "Regra sugerida: {countryName}"
+msgstr "Regra sugerida: {countryName}"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Regras de controle"
