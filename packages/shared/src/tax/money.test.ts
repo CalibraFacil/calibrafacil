@@ -7,8 +7,10 @@ import {
   isValidRatePercent,
   normalizeExchangeRate,
   normalizeRatePercent,
+  parseDecimal,
   parseRatePercent,
   taxOnBase,
+  trimTrailingZeros,
 } from "./money.js";
 
 function prng(seed: number) {
@@ -51,6 +53,21 @@ describe("tax rates as exact decimals", () => {
     expect(normalizeRatePercent("9.9750")).toBe("9.975");
     expect(normalizeRatePercent("0.0")).toBe("0");
     expect(normalizeRatePercent("08.50")).toBe("8.5");
+  });
+
+  it("trims trailing zeros in linear time, even after 100k of them", () => {
+    const zeros = "0".repeat(100_000);
+    const started = performance.now();
+    expect(trimTrailingZeros(`5${zeros}`)).toBe("5");
+    expect(trimTrailingZeros(zeros)).toBe("");
+    expect(trimTrailingZeros(`${zeros}1${zeros}`)).toBe(`${zeros}1`);
+    expect(parseDecimal(`7.25${zeros}`, 4)).toEqual({
+      units: 72500n,
+      decimals: 4,
+    });
+    expect(parseDecimal(`7.25${zeros}1`, 4)).toBeNull();
+    expect(normalizeRatePercent(`20.${zeros}`)).toBe("20");
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 });
 

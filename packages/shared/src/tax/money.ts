@@ -33,6 +33,12 @@ export class TaxMathError extends Error {
 
 export type ScaledDecimal = { units: bigint; decimals: number };
 
+export function trimTrailingZeros(digits: string): string {
+  let end = digits.length;
+  while (end > 0 && digits.charCodeAt(end - 1) === 48) end -= 1;
+  return digits.slice(0, end);
+}
+
 export function parseDecimal(
   raw: string,
   maxDecimals: number,
@@ -41,7 +47,7 @@ export function parseDecimal(
   const match = /^(\d{1,12})(?:\.(\d+))?$/.exec(text);
   if (!match) return null;
   const whole = match[1] ?? "0";
-  const fraction = (match[2] ?? "").replace(/0+$/, "");
+  const fraction = trimTrailingZeros(match[2] ?? "");
   if (fraction.length > maxDecimals) return null;
   const padded = fraction.padEnd(maxDecimals, "0");
   return {
@@ -53,10 +59,9 @@ export function parseDecimal(
 export function formatScaledDecimal(value: ScaledDecimal): string {
   const scale = 10n ** BigInt(value.decimals);
   const whole = value.units / scale;
-  const fraction = (value.units % scale)
-    .toString()
-    .padStart(value.decimals, "0")
-    .replace(/0+$/, "");
+  const fraction = trimTrailingZeros(
+    (value.units % scale).toString().padStart(value.decimals, "0"),
+  );
   return fraction ? `${whole}.${fraction}` : whole.toString();
 }
 
