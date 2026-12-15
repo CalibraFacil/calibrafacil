@@ -143,6 +143,8 @@ export async function createLabCustomer(
       partyKind: input.partyKind ?? null,
       taxTreatment: input.taxTreatment ?? "auto",
       taxExemptionReason: input.taxExemptionReason?.trim() || null,
+      buyerReference: input.buyerReference?.trim() || null,
+      einvoiceEndpoint: input.einvoiceEndpoint?.trim() || null,
     })
     .returning();
   if (!inserted) throw new Error("Erro ao criar cliente");
@@ -199,6 +201,12 @@ export async function updateLabCustomer(
 
   const { identifiers: identifierInputs, ...columns } = input;
   const set: Partial<typeof customer.$inferInsert> = { ...columns };
+  if (columns.buyerReference !== undefined) {
+    set.buyerReference = columns.buyerReference?.trim() || null;
+  }
+  if (columns.einvoiceEndpoint !== undefined) {
+    set.einvoiceEndpoint = columns.einvoiceEndpoint?.trim() || null;
+  }
   if (identifierInputs !== undefined) {
     set.taxId = taxIdFromInputs(identifierInputs);
   }

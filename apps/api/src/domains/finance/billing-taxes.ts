@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   billingDocument,
@@ -103,6 +103,7 @@ export type DocumentTaxContext = {
   sellerSnapshot: BillingPartySnapshot;
   buyerSnapshot: BillingPartySnapshot;
   mentionOverrides: Record<string, string>;
+  buyerReference: string | null;
 };
 
 async function identifierRows(
@@ -209,6 +210,7 @@ export async function loadDocumentTaxContext(
       partyKind: customer.partyKind,
       taxTreatment: customer.taxTreatment,
       taxExemptionReason: customer.taxExemptionReason,
+      buyerReference: customer.buyerReference,
     })
     .from(customer)
     .where(eq(customer.id, params.customerId))
@@ -345,6 +347,7 @@ export async function loadDocumentTaxContext(
       taxRegistrations: [],
     },
     mentionOverrides: lab.billingMentions ?? {},
+    buyerReference: textOrNull(buyerRow.buyerReference),
   };
 }
 
@@ -680,6 +683,7 @@ export async function freezeDocumentTaxes(
       sellerSnapshot: applied.context.sellerSnapshot,
       buyerSnapshot: applied.context.buyerSnapshot,
       legalMentions: mentions,
+      buyerReference: sql`coalesce(${billingDocument.buyerReference}, ${applied.context.buyerReference})`,
     })
     .where(eq(billingDocument.id, params.documentId));
   return applied;

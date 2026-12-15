@@ -35,6 +35,7 @@
     "@calibra-facil/contracts": "workspace:^",
     "@calibra-facil/db": "workspace:^",
     "@calibra-facil/documents": "workspace:^",
+    "@calibra-facil/einvoice": "workspace:^",
     "@calibra-facil/email": "workspace:^",
     "@calibra-facil/email-sender": "workspace:^",
     "@calibra-facil/instrument-catalog": "workspace:^",

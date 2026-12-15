@@ -230,6 +230,10 @@ export const organization = pgTable(
       .$type<Record<string, string>>()
       .default({})
       .notNull(),
+    paymentIban: text("payment_iban"),
+    paymentBic: text("payment_bic"),
+    paymentAccountName: text("payment_account_name"),
+    einvoiceEndpoint: text("einvoice_endpoint"),
     technicalManagerName: text("technical_manager_name"),
     technicalManagerTitle: text("technical_manager_title"),
     timeZone: text("time_zone").default("America/Sao_Paulo").notNull(),

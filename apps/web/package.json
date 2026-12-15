@@ -25,6 +25,7 @@
     "@calibra-facil/client-runtime": "workspace:^",
     "@calibra-facil/config": "workspace:^",
     "@calibra-facil/contracts": "workspace:^",
+    "@calibra-facil/einvoice": "workspace:^",
     "@calibra-facil/documents": "workspace:^",
     "@calibra-facil/i18n": "workspace:^",
     "@calibra-facil/instrument-catalog": "workspace:^",

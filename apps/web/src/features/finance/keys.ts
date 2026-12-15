@@ -5,6 +5,8 @@ export const financeKeys = {
   documentSearch: (search: string) => ['finance', 'documents', search] as const,
   documentDetail: (id: string | number) =>
     ['finance', 'documents', String(id)] as const,
+  documentEInvoice: (id: string | number) =>
+    ['finance', 'documents', String(id), 'einvoice'] as const,
   eligibleJobs: (mode: string, search: string) =>
     ['finance', 'documents', 'eligible-jobs', mode, search] as const,
   contracts: ['finance', 'contracts'] as const,

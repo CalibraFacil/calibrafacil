@@ -150,6 +150,9 @@ importers:
       '@calibra-facil/documents':
         specifier: workspace:^
         version: link:../../packages/documents
+      '@calibra-facil/einvoice':
+        specifier: workspace:^
+        version: link:../../packages/einvoice
       '@calibra-facil/email':
         specifier: workspace:^
         version: link:../../packages/email
@@ -603,6 +606,9 @@ importers:
       '@calibra-facil/documents':
         specifier: workspace:^
         version: link:../../packages/documents
+      '@calibra-facil/einvoice':
+        specifier: workspace:^
+        version: link:../../packages/einvoice
       '@calibra-facil/i18n':
         specifier: workspace:^
         version: link:../../packages/i18n
@@ -967,6 +973,9 @@ importers:
 
   packages/contracts:
     dependencies:
+      '@calibra-facil/einvoice':
+        specifier: workspace:^
+        version: link:../einvoice
       '@calibra-facil/schemas':
         specifier: workspace:^
         version: link:../schemas

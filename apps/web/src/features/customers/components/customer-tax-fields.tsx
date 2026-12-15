@@ -53,10 +53,12 @@ export function CustomerTaxFields({
   value,
   onChange,
   disabled,
+  showEInvoice = false,
 }: {
   value: CustomerTaxDraft
   onChange: (value: CustomerTaxDraft) => void
   disabled: boolean
+  showEInvoice?: boolean
 }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -130,6 +132,47 @@ export function CustomerTaxFields({
             {t`Sai no documento de cobrança, ao lado do imposto isento.`}
           </FieldDescription>
         </Field>
+      ) : null}
+      {showEInvoice ? (
+        <>
+          <Field>
+            <FieldLabel htmlFor="customer-buyer-reference">
+              {t`Referência do comprador`}
+            </FieldLabel>
+            <Input
+              id="customer-buyer-reference"
+              className="font-mono"
+              value={value.buyerReference}
+              disabled={disabled}
+              autoComplete="off"
+              onChange={(event) =>
+                onChange({ ...value, buyerReference: event.target.value })
+              }
+            />
+            <FieldDescription>
+              {t`O código que o cliente pede na fatura eletrônica. Para um órgão público alemão, a Leitweg-ID.`}
+            </FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="customer-einvoice-endpoint">
+              {t`Endereço Peppol`}
+            </FieldLabel>
+            <Input
+              id="customer-einvoice-endpoint"
+              className="font-mono"
+              value={value.einvoiceEndpoint}
+              disabled={disabled}
+              autoComplete="off"
+              placeholder="0208:0123456789"
+              onChange={(event) =>
+                onChange({ ...value, einvoiceEndpoint: event.target.value })
+              }
+            />
+            <FieldDescription>
+              {t`Opcional. Vazio usa o número de empresa ou de IVA do cliente.`}
+            </FieldDescription>
+          </Field>
+        </>
       ) : null}
     </div>
   )

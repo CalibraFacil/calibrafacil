@@ -31,6 +31,7 @@ import { useLabCountry } from '@/hooks/use-lab-country'
 import { countryDisplayName } from '@/shared/country/country-options'
 import { calibraApi } from '@/utils/api'
 import { financeKeys } from '@/features/finance/keys'
+import { einvoiceFormatName } from '@/features/finance/einvoice-display'
 
 import {
   RowList,
@@ -151,6 +152,16 @@ function TaxSettingsBody({ canManage }: { canManage: boolean }) {
     onSuccess: (settings) => onSaved(settings, t`Registro fiscal removido`),
     onError,
   })
+  const saveEInvoice = useMutation({
+    mutationFn: (
+      body: Parameters<
+        typeof calibraApi.finance.updateEInvoiceSettings
+      >[0]['body'],
+    ) => calibraApi.finance.updateEInvoiceSettings({ body }),
+    onSuccess: (settings) =>
+      onSaved(settings, t`Dados da fatura eletrônica salvos`),
+    onError,
+  })
   const saveMentions = useMutation({
     mutationFn: (mentions: Partial<Record<LegalMentionKey, string>>) =>
       calibraApi.finance.updateBillingMentions({ body: { mentions } }),
@@ -268,6 +279,21 @@ function TaxSettingsBody({ canManage }: { canManage: boolean }) {
           />
         ) : null}
       </SettingsSection>
+
+      {settings.einvoice.formats.length > 0 ? (
+        <EInvoiceSection
+          key={[
+            settings.einvoice.paymentIban,
+            settings.einvoice.paymentBic,
+            settings.einvoice.paymentAccountName,
+            settings.einvoice.einvoiceEndpoint,
+          ].join('|')}
+          einvoice={settings.einvoice}
+          canManage={canManage}
+          pending={saveEInvoice.isPending}
+          onSave={(body) => saveEInvoice.mutate(body)}
+        />
+      ) : null}
 
       {settings.mentions.length > 0 ? (
         <MentionsSection
@@ -493,6 +519,108 @@ function MentionsSection({
             <div>
               <Button type="submit" loading={pending} disabled={!dirty}>
                 {t`Salvar menções`}
+              </Button>
+            </div>
+          ) : null}
+        </SettingsFormCard>
+      </form>
+    </SettingsSection>
+  )
+}
+
+function EInvoiceSection({
+  einvoice,
+  canManage,
+  pending,
+  onSave,
+}: {
+  einvoice: TaxSettingsDto['einvoice']
+  canManage: boolean
+  pending: boolean
+  onSave: (
+    body: Parameters<
+      typeof calibraApi.finance.updateEInvoiceSettings
+    >[0]['body'],
+  ) => void
+}) {
+  const [form, setForm] = useState({
+    paymentIban: einvoice.paymentIban ?? '',
+    paymentBic: einvoice.paymentBic ?? '',
+    paymentAccountName: einvoice.paymentAccountName ?? '',
+    einvoiceEndpoint: einvoice.einvoiceEndpoint ?? '',
+  })
+  const dirty =
+    form.paymentIban !== (einvoice.paymentIban ?? '') ||
+    form.paymentBic !== (einvoice.paymentBic ?? '') ||
+    form.paymentAccountName !== (einvoice.paymentAccountName ?? '') ||
+    form.einvoiceEndpoint !== (einvoice.einvoiceEndpoint ?? '')
+  const formats = einvoice.formats.map(einvoiceFormatName).join(', ')
+  const set =
+    (key: keyof typeof form) => (event: { target: { value: string } }) =>
+      setForm((current) => ({ ...current, [key]: event.target.value }))
+  return (
+    <SettingsSection
+      id="fatura-eletronica"
+      title={t`Fatura eletrônica`}
+      description={t`Os dados que a fatura eletrônica leva além do documento: a conta para pagamento e, se precisar, o endereço Peppol. Formatos deste país: ${formats}.`}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSave({
+            paymentIban: form.paymentIban.trim() || null,
+            paymentBic: form.paymentBic.trim() || null,
+            paymentAccountName: form.paymentAccountName.trim() || null,
+            einvoiceEndpoint: form.einvoiceEndpoint.trim() || null,
+          })
+        }}
+      >
+        <SettingsFormCard>
+          <SettingsFormRow columns={2}>
+            <Field label={t`IBAN`}>
+              <Input
+                className="font-mono"
+                value={form.paymentIban}
+                disabled={!canManage}
+                autoComplete="off"
+                onChange={set('paymentIban')}
+              />
+            </Field>
+            <Field label={t`BIC`} description={t`Opcional`}>
+              <Input
+                className="font-mono"
+                value={form.paymentBic}
+                disabled={!canManage}
+                autoComplete="off"
+                onChange={set('paymentBic')}
+              />
+            </Field>
+          </SettingsFormRow>
+          <SettingsFormRow columns={2}>
+            <Field label={t`Titular da conta`} description={t`Opcional`}>
+              <Input
+                value={form.paymentAccountName}
+                disabled={!canManage}
+                onChange={set('paymentAccountName')}
+              />
+            </Field>
+            <Field
+              label={t`Endereço Peppol`}
+              description={t`Opcional. Vazio usa o número de empresa ou de IVA do laboratório. Formato esquema:identificador, por exemplo 0208:0123456789.`}
+            >
+              <Input
+                className="font-mono"
+                value={form.einvoiceEndpoint}
+                disabled={!canManage}
+                autoComplete="off"
+                onChange={set('einvoiceEndpoint')}
+              />
+            </Field>
+          </SettingsFormRow>
+          {canManage ? (
+            <div>
+              <Button type="submit" loading={pending} disabled={!dirty}>
+                {t`Salvar dados da fatura eletrônica`}
               </Button>
             </div>
           ) : null}

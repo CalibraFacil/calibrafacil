@@ -143,6 +143,17 @@ export const CreateCustomerSchema = z.object({
   partyKind: z.enum(PARTY_KINDS).nullable().optional(),
   taxTreatment: z.enum(CUSTOMER_TAX_TREATMENTS).optional(),
   taxExemptionReason: z.string().trim().max(300).nullable().optional(),
+  buyerReference: z.string().trim().max(200).nullable().optional(),
+  einvoiceEndpoint: z
+    .string()
+    .trim()
+    .regex(/^$|^(?:[0-9]{4}|EM):\S.*$/i, {
+      message: uiText(
+        "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789",
+      ),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const CreateCustomerGroupSchema = z.object({

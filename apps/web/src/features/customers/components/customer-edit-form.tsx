@@ -43,6 +43,7 @@ import {
 } from '@/features/customers/party-model'
 import { mergeCnpjIntoParty } from '@/features/customers/cnpj-fill'
 import { CustomerTaxFields } from '@/features/customers/components/customer-tax-fields'
+import { einvoiceFormatsForCountry } from '@calibra-facil/einvoice/codes'
 import {
   CustomerAddressFields,
   CustomerCountryFields,
@@ -75,6 +76,8 @@ function formDataFrom(
       partyKind: customer.partyKind ?? null,
       taxTreatment: customer.taxTreatment ?? 'auto',
       taxExemptionReason: customer.taxExemptionReason ?? '',
+      buyerReference: customer.buyerReference ?? '',
+      einvoiceEndpoint: customer.einvoiceEndpoint ?? '',
     },
   }
 }
@@ -99,6 +102,7 @@ export function CustomerEditForm({
   const queryClient = useQueryClient()
   const { country: labCountry } = useLabCountry()
   const showTaxFields = (labCountry ?? 'BR') !== 'BR'
+  const showEInvoiceFields = einvoiceFormatsForCountry(labCountry).length > 0
   const [initial] = useState(() => ({
     form: formDataFrom(customer, labCountry),
     groupId: customer.group?.id ?? customer.groupId ?? null,
@@ -149,6 +153,7 @@ export function CustomerEditForm({
     const parsed = parseCustomerForm(formData, {
       hadIdentifiers,
       includeTax: showTaxFields,
+      includeEInvoice: showEInvoiceFields,
     })
     if (!parsed.success) {
       const identifiers = parsed.fieldErrors.find(
@@ -339,12 +344,17 @@ export function CustomerEditForm({
           variant={variant}
           disabled={isSaving}
           title={t`Impostos`}
-          description={t`Decide o imposto padrão dos documentos de cobrança deste cliente.`}
+          description={
+            showEInvoiceFields
+              ? t`Decide o imposto padrão dos documentos de cobrança deste cliente e as referências da fatura eletrônica.`
+              : t`Decide o imposto padrão dos documentos de cobrança deste cliente.`
+          }
         >
           <CustomerTaxFields
             value={formData.tax}
             onChange={(tax) => setFormData((prev) => ({ ...prev, tax }))}
             disabled={isSaving}
+            showEInvoice={showEInvoiceFields}
           />
         </VariantSection>
       ) : null}

@@ -1,3 +1,4 @@
+import type { EInvoiceFormat } from '@calibra-facil/einvoice/codes'
 import {
   useMutation,
   useQueryClient,
@@ -458,6 +459,34 @@ export function useDocumentPdfMutation() {
     onError: (error) => {
       toast.error(
         error instanceof Error ? error.message : t`Falha ao gerar o PDF`,
+      )
+    },
+  })
+}
+
+export function useDocumentEInvoiceMutation() {
+  return useMutation({
+    mutationFn: async (input: {
+      id: number | string
+      format: EInvoiceFormat
+    }) => {
+      const file = await calibraApi.finance.getDocumentEInvoice(
+        input.id,
+        input.format,
+      )
+      const url = URL.createObjectURL(file.blob)
+      const link = window.document.createElement('a')
+      link.href = url
+      link.download = file.fileName
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      return file.fileName
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t`Falha ao gerar a fatura eletrônica`,
       )
     },
   })

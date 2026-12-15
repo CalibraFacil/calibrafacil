@@ -31,12 +31,16 @@ export type CustomerTaxDraft = {
   partyKind: PartyKind | null
   taxTreatment: CustomerTaxTreatment
   taxExemptionReason: string
+  buyerReference: string
+  einvoiceEndpoint: string
 }
 
 export const DEFAULT_CUSTOMER_TAX: CustomerTaxDraft = {
   partyKind: null,
   taxTreatment: 'auto',
   taxExemptionReason: '',
+  buyerReference: '',
+  einvoiceEndpoint: '',
 }
 
 export type CustomerFormField =
@@ -48,7 +52,11 @@ export type CustomerFormField =
 
 export function parseCustomerForm(
   data: CustomerFormData,
-  options: { hadIdentifiers?: boolean; includeTax?: boolean } = {},
+  options: {
+    hadIdentifiers?: boolean
+    includeTax?: boolean
+    includeEInvoice?: boolean
+  } = {},
 ): FeatureFormValidationResult<CreateCustomerInput, CustomerFormField> {
   const fieldErrors: Array<{ field: CustomerFormField; message: string }> = []
   const name = data.name.trim()
@@ -95,6 +103,12 @@ export function parseCustomerForm(
             data.tax.taxTreatment === 'exempt'
               ? (optionalText(data.tax.taxExemptionReason) ?? null)
               : null,
+        }
+      : {}),
+    ...(options.includeEInvoice
+      ? {
+          buyerReference: optionalText(data.tax.buyerReference) ?? null,
+          einvoiceEndpoint: optionalText(data.tax.einvoiceEndpoint) ?? null,
         }
       : {}),
   })
