@@ -1,3 +1,4 @@
+import { labelAccreditationMark } from "@calibra-facil/certificate-data";
 import { createRouter } from "../../../server/router";
 import { jobEndpoints } from "@calibra-facil/contracts";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
@@ -1270,6 +1271,7 @@ jobsRouter.get(
           verificationToken: calibrationJob.verificationToken,
           labName: organization.name,
           assetTag: asset.tag,
+          frozenInput: certificateInput.input,
         })
         .from(calibrationJob)
         .leftJoin(asset, eq(calibrationJob.assetId, asset.id))
@@ -1277,6 +1279,7 @@ jobsRouter.get(
           organization,
           eq(calibrationJob.organizationId, organization.id),
         )
+        .leftJoin(certificateInput, frozenSealJoin)
         .where(
           and(
             eq(calibrationJob.id, id),
@@ -1300,6 +1303,8 @@ jobsRouter.get(
         assetTag: job.assetTag ?? "-",
         calibrationDate: job.performedAt,
         verifyUrl: certificateVerificationUrl(job.verificationToken),
+        accreditationText:
+          labelAccreditationMark(job.frozenInput)?.text ?? null,
       },
       defaultRenderOptions(language, dpi),
     );

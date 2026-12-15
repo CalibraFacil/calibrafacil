@@ -7,10 +7,12 @@ import {
   accreditedScopeLine,
   assetType,
   calibrationMethod,
+  laboratoryAccreditation,
 } from "@calibra-facil/db/schema";
-import { eq, and, asc } from "drizzle-orm";
+import { eq, and, asc, isNull, or } from "drizzle-orm";
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
-import { unitKind } from "@calibra-facil/shared";
+import { accreditationNumberText, unitKind } from "@calibra-facil/shared";
+import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import {
   requireLabProtected,
   requireOrgType,
@@ -116,6 +118,7 @@ function diffScopeLine(
     "validUntil",
     "assetTypeId",
     "methodRootIds",
+    "accreditationId",
   ] satisfies ReadonlyArray<keyof ScopeLineRow>;
   const changes: Record<string, { old: unknown; new: unknown }> = {};
   for (const key of keys) {
@@ -138,6 +141,72 @@ function diffScopeLine(
     }
   }
   return changes;
+}
+
+async function unitAccreditations(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  unitId: number,
+) {
+  return executor
+    .select({
+      id: laboratoryAccreditation.id,
+      bodyCode: laboratoryAccreditation.bodyCode,
+      bodyName: laboratoryAccreditation.bodyName,
+      number: laboratoryAccreditation.number,
+      scopeLabel: laboratoryAccreditation.scopeLabel,
+    })
+    .from(laboratoryAccreditation)
+    .where(
+      and(
+        eq(laboratoryAccreditation.organizationId, organizationId),
+        or(
+          isNull(laboratoryAccreditation.unitId),
+          eq(laboratoryAccreditation.unitId, unitId),
+        ),
+      ),
+    )
+    .orderBy(
+      asc(laboratoryAccreditation.position),
+      asc(laboratoryAccreditation.id),
+    );
+}
+
+function accreditationOptionLabel(row: {
+  bodyCode: string | null;
+  bodyName: string | null;
+  number: string;
+  scopeLabel: string | null;
+}): string {
+  const body = accreditationBodyName({
+    accreditationBodyCode: row.bodyCode,
+    accreditationBody: row.bodyName,
+  });
+  const number = accreditationNumberText({
+    accreditationBodyCode: row.bodyCode,
+    accreditationBody: row.bodyName,
+    accreditationNumber: row.number,
+  });
+  return [[body, number].filter(Boolean).join(" "), row.scopeLabel]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+async function checkedAccreditationId(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  unitId: number,
+  accreditationId: number | null,
+): Promise<number | null> {
+  if (accreditationId === null) return null;
+  const known = await unitAccreditations(executor, organizationId, unitId);
+  if (!known.some((row) => row.id === accreditationId)) {
+    throw invalid(
+      "scope_line_accreditation_unknown",
+      "Acreditação não encontrada para esta unidade",
+    );
+  }
+  return accreditationId;
 }
 
 const PREFIX = "/api/accredited-scope";
@@ -179,8 +248,22 @@ mount(
           .orderBy(asc(assetType.name)),
         listMethodLineages(tx, memberData.organizationId),
       ]);
+      const accreditations = await unitAccreditations(
+        tx,
+        memberData.organizationId,
+        unit.unitId,
+      );
 
-      return { lines, unit, assetTypes, methods };
+      return {
+        lines,
+        accreditations: accreditations.map((row) => ({
+          id: row.id,
+          label: accreditationOptionLabel(row),
+        })),
+        unit,
+        assetTypes,
+        methods,
+      };
     });
   },
 );
@@ -245,6 +328,15 @@ mount(
             );
           }
         }
+        const accreditationId =
+          input.accreditationId === undefined
+            ? undefined
+            : await checkedAccreditationId(
+                ctx.o,
+                memberData.organizationId,
+                unit.unitId,
+                input.accreditationId,
+              );
         const methodRootIds = await normalizeMethodRootIds(
           ctx.o,
           memberData.organizationId,
@@ -277,6 +369,7 @@ mount(
             .set({
               ...values,
               methodRootIds,
+              ...(accreditationId === undefined ? {} : { accreditationId }),
               coverageFactor: input.coverageFactor ?? existing.coverageFactor,
             })
             .where(eq(accreditedScopeLine.id, existing.id))
@@ -307,6 +400,7 @@ mount(
             unitId: unit.unitId,
             ...values,
             methodRootIds,
+            accreditationId: accreditationId ?? null,
             coverageFactor: input.coverageFactor ?? 2,
           })
           .returning();
