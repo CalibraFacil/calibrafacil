@@ -23,6 +23,8 @@ import { writeOrganizationAuditEvent } from "../../../lib/audit";
 import { orgDb } from "../../../lib/org-db";
 import {
   type AuthVariables,
+  requireLabProtected,
+  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 
@@ -242,32 +244,37 @@ organizationMediaRouter.get("/logo/:key", async (c) => {
   }
 });
 
-organizationMediaRouter.get("/accreditation-mark/:key", async (c) => {
-  const env = c.env;
-  const decodedKey = decodeAccreditationMarkAssetKey(c.req.param("key"));
-  if (!decodedKey) {
-    throw invalid("invalid_request", "Asset inválido");
-  }
-  try {
-    const r2Client = createR2Client(env);
-    const bucketName = await resolveReadBucketName(
-      r2Client,
-      env,
-      "media",
-      decodedKey,
-    );
-    const url = await generatePresignedUrl(
-      r2Client,
-      bucketName,
-      decodedKey,
-      LOGO_URL_EXPIRY,
-    );
-    return c.redirect(url, 302);
-  } catch (error) {
-    reportServerError(error, {
-      surface: "organization-media",
-      tags: { step: "accreditation-mark-url" },
-    });
-    throw notFound("not_found", "Erro ao carregar o símbolo");
-  }
-});
+organizationMediaRouter.get(
+  "/accreditation-mark/:key",
+  ...requireLabProtected,
+  requireOrgType("LAB"),
+  async (c) => {
+    const env = c.env;
+    const decodedKey = decodeAccreditationMarkAssetKey(c.req.param("key"));
+    if (!decodedKey) {
+      throw invalid("invalid_request", "Asset inválido");
+    }
+    try {
+      const r2Client = createR2Client(env);
+      const bucketName = await resolveReadBucketName(
+        r2Client,
+        env,
+        "media",
+        decodedKey,
+      );
+      const url = await generatePresignedUrl(
+        r2Client,
+        bucketName,
+        decodedKey,
+        LOGO_URL_EXPIRY,
+      );
+      return c.redirect(url, 302);
+    } catch (error) {
+      reportServerError(error, {
+        surface: "organization-media",
+        tags: { step: "accreditation-mark-url" },
+      });
+      throw notFound("not_found", "Erro ao carregar o símbolo");
+    }
+  },
+);
