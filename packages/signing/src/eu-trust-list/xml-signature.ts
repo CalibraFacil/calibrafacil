@@ -156,12 +156,6 @@ export function embeddedSignerCertificates(xml: string): string[] {
   return certificates;
 }
 
-export function certificateSha1(base64Der: string): string {
-  return createHash("sha1")
-    .update(Buffer.from(base64Der, "base64"))
-    .digest("hex");
-}
-
 function coversWholeList(signed: SignedXml, rootId: string | null): boolean {
   return signed
     .getReferences()

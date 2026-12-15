@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import type { TrustListFetcher } from "../eu-trust-list/fetch.js";
 import {
-  certificateSha1,
   certificateSha256,
   embeddedSignerCertificates,
 } from "../eu-trust-list/xml-signature.js";
@@ -131,10 +130,13 @@ describe("buildUkTrustListSnapshot", { timeout: 30_000 }, () => {
     );
   });
 
-  it("accepts an operator certificate pinned by the thumbprint the operator publishes", async () => {
+  it("accepts a second pinned operator certificate", async () => {
     const xml = signWithKeyInfo(ukList(der(sealCa)), operator);
     const snapshot = await buildUkTrustListSnapshot(fetcherOf(xml), {
-      signers: [{ name: "Fixture 02", sha1: certificateSha1(der(operator)) }],
+      signers: [
+        { name: "Fixture 01", sha256: certificateSha256(der(impostor)) },
+        { name: "Fixture 02", sha256: certificateSha256(der(operator)) },
+      ],
       fetchPolicy: FAST,
     });
     expect(snapshot.signer).toBe("Fixture 02");
