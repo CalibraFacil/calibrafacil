@@ -185,6 +185,16 @@ const AUDIT_WRITERS = {
       performedBy: ctx.actor.userId,
       reason: entry.reason ?? null,
     }),
+  financialCreditNote: (ctx, id, entry) =>
+    ctx.o.insert(financialAuditLog).values({
+      organizationId: ctx.org,
+      entityType: "credit_note",
+      entityId: String(id),
+      action: entry.action,
+      changes: entry.changes ?? null,
+      performedBy: ctx.actor.userId,
+      reason: entry.reason ?? null,
+    }),
   financialReceipt: (ctx, id, entry) =>
     ctx.o.insert(financialAuditLog).values({
       organizationId: ctx.org,

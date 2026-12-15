@@ -33,6 +33,13 @@ export type BillingDocumentMessages = {
   >;
   salesTax: string;
   registration: (taxType: string, jurisdiction: string | null) => string;
+  creditNoteTitle: string;
+  creditStatementTitle: string;
+  creditStatementNotice: string;
+  creditNoteVoided: string;
+  creditedInvoice: string;
+  creditedStatement: string;
+  creditReason: string;
 };
 
 const pt: BillingDocumentMessages = {
@@ -72,6 +79,13 @@ const pt: BillingDocumentMessages = {
   salesTax: "Imposto sobre vendas",
   registration: (taxType, jurisdiction) =>
     `Registro ${taxType}${jurisdiction ? ` (${jurisdiction})` : ""}`,
+  creditNoteTitle: "Nota de crédito",
+  creditStatementTitle: "Documento de crédito",
+  creditStatementNotice: "Este documento não é uma nota de crédito fiscal.",
+  creditNoteVoided: "Anulada",
+  creditedInvoice: "Fatura de origem",
+  creditedStatement: "Documento de origem",
+  creditReason: "Motivo",
 };
 
 const en: BillingDocumentMessages = {
@@ -111,6 +125,13 @@ const en: BillingDocumentMessages = {
   salesTax: "Sales tax",
   registration: (taxType, jurisdiction) =>
     `${taxType} registration${jurisdiction ? ` (${jurisdiction})` : ""}`,
+  creditNoteTitle: "Credit note",
+  creditStatementTitle: "Credit statement",
+  creditStatementNotice: "This document is not a tax credit note.",
+  creditNoteVoided: "Void",
+  creditedInvoice: "Original invoice",
+  creditedStatement: "Original statement",
+  creditReason: "Reason",
 };
 
 const fr: BillingDocumentMessages = {
@@ -150,6 +171,13 @@ const fr: BillingDocumentMessages = {
   salesTax: "Taxe de vente",
   registration: (taxType, jurisdiction) =>
     `N° d'inscription ${taxType}${jurisdiction ? ` (${jurisdiction})` : ""}`,
+  creditNoteTitle: "Avoir",
+  creditStatementTitle: "Relevé d'avoir",
+  creditStatementNotice: "Ce document n'est pas un avoir au sens fiscal.",
+  creditNoteVoided: "Annulé",
+  creditedInvoice: "Facture d'origine",
+  creditedStatement: "Relevé d'origine",
+  creditReason: "Motif",
 };
 
 const es: BillingDocumentMessages = {
@@ -189,6 +217,13 @@ const es: BillingDocumentMessages = {
   salesTax: "Impuesto sobre ventas",
   registration: (taxType, jurisdiction) =>
     `Registro ${taxType}${jurisdiction ? ` (${jurisdiction})` : ""}`,
+  creditNoteTitle: "Nota de crédito",
+  creditStatementTitle: "Documento de abono",
+  creditStatementNotice: "Este documento no es una nota de crédito fiscal.",
+  creditNoteVoided: "Anulada",
+  creditedInvoice: "Factura de origen",
+  creditedStatement: "Documento de origen",
+  creditReason: "Motivo",
 };
 
 const de: BillingDocumentMessages = {
@@ -229,6 +264,14 @@ const de: BillingDocumentMessages = {
   salesTax: "Umsatzsteuer",
   registration: (taxType, jurisdiction) =>
     `${taxType}-Registrierung${jurisdiction ? ` (${jurisdiction})` : ""}`,
+  creditNoteTitle: "Rechnungskorrektur",
+  creditStatementTitle: "Korrekturbeleg",
+  creditStatementNotice:
+    "Dieses Dokument ist keine Rechnungskorrektur im Sinne des Umsatzsteuerrechts.",
+  creditNoteVoided: "Storniert",
+  creditedInvoice: "Ursprüngliche Rechnung",
+  creditedStatement: "Ursprünglicher Beleg",
+  creditReason: "Grund der Korrektur",
 };
 
 export const BILLING_DOCUMENT_MESSAGES: Record<

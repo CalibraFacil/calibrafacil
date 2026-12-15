@@ -33,6 +33,7 @@ import { integrationEndpoints } from "./integrations";
 import { materialEndpoints } from "./materials";
 import { methodEndpoints } from "./methods";
 import { nfseEndpoints } from "./nfse";
+import { creditNoteEndpoints } from "./credit-notes";
 import { nonConformanceEndpoints } from "./non-conformances";
 import { portalDomainEndpoints } from "./portal-domains";
 import { jobEndpoints } from "./jobs";
@@ -107,6 +108,7 @@ export * from "./list-views";
 export * from "./instrument-catalog";
 export * from "./record-comments";
 export * from "./privacy";
+export * from "./credit-notes";
 
 export type EndpointGroups = {
   readonly assets: typeof assetEndpoints;
@@ -120,6 +122,7 @@ export type EndpointGroups = {
   readonly spc: typeof spcEndpoints;
   readonly finance: typeof financeEndpoints;
   readonly nfse: typeof nfseEndpoints;
+  readonly creditNotes: typeof creditNoteEndpoints;
   readonly serviceOrders: typeof serviceOrderEndpoints;
   readonly jobs: typeof jobEndpoints;
   readonly dashboard: typeof dashboardEndpoints;
@@ -176,6 +179,7 @@ export const ENDPOINT_GROUPS: EndpointGroups = {
   spc: spcEndpoints,
   finance: financeEndpoints,
   nfse: nfseEndpoints,
+  creditNotes: creditNoteEndpoints,
   serviceOrders: serviceOrderEndpoints,
   jobs: jobEndpoints,
   dashboard: dashboardEndpoints,
