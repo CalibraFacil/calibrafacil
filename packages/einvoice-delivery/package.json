@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "sideEffects": false,
-  "description": "Hand-offs of issued billing documents to outside networks and bookkeeping: Peppol access points (Billit, Storecove), French approved platforms through the AFNOR XP Z12-013 flow API (Pennylane or any platform that serves it), Lexware Office vouchers, the DATEV Buchungsstapel export, and QuickBooks Online and Xero invoices and credit notes over OAuth 2.0. No database access; every network call goes through an injected fetch.",
+  "description": "Hand-offs of issued billing documents to outside networks, bookkeeping and national invoicing tools: Peppol access points (Billit, Storecove), French approved platforms through the AFNOR XP Z12-013 flow API (Pennylane or any platform that serves it), Lexware Office vouchers, the DATEV Buchungsstapel export, QuickBooks Online and Xero over OAuth 2.0, and the legal invoice issued by Fatture in Cloud (Italy, SdI), Moloni (Portugal, AT-certified) or Holded (Spain, VERI*FACTU / TicketBAI). No database access; every network call goes through an injected fetch.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -20,7 +20,12 @@
     "einvoicing",
     "afnor",
     "datev",
-    "lexware"
+    "lexware",
+    "fatturapa",
+    "sdi",
+    "moloni",
+    "holded",
+    "verifactu"
   ],
   "license": "MIT",
   "dependencies": {

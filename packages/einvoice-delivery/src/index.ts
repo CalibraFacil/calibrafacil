@@ -1,5 +1,11 @@
 import type { EInvoiceConnectionConfig } from "@calibra-facil/shared/einvoice-delivery";
 import { afnorFlowAdapter } from "./afnor";
+import {
+  fattureInCloudAdapter,
+  fattureInCloudLegalFile,
+} from "./fatture-in-cloud";
+import { holdedAdapter, holdedLegalFile } from "./holded";
+import { moloniAdapter, moloniLegalFile } from "./moloni";
 import { billitAdapter } from "./billit";
 import { lexwareAdapter } from "./lexware";
 import { quickbooksAdapter } from "./quickbooks";
@@ -10,6 +16,8 @@ import {
   type DeliveryContext,
   type DocumentKind,
   type LifecyclePage,
+  type LegalFile,
+  type LegalFileKind,
   type LookupResult,
   type OutgoingDocument,
   type RecipientIdentifier,
@@ -51,6 +59,32 @@ export {
   type AccountingChange,
 } from "./webhooks";
 export {
+  createFattureInCloudSubscription,
+  deleteFattureInCloudSubscription,
+  fattureInCloudRecipient,
+  listFattureInCloudCompanies,
+  listFattureInCloudVatTypes,
+  readFattureInCloudWebhook,
+  verifyFattureInCloudToken,
+  type FattureInCloudVatType,
+} from "./fatture-in-cloud";
+export {
+  findMoloniProduct,
+  listMoloniCompanies,
+  listMoloniOptions,
+  type MoloniOptions,
+} from "./moloni";
+export {
+  createHoldedWebhook,
+  deleteHoldedWebhook,
+  listHoldedOptions,
+  readHoldedCredential,
+  readHoldedWebhook,
+  serializeHoldedCredential,
+  verifyHoldedSignature,
+  type HoldedOptions,
+} from "./holded";
+export {
   buildDatevArchive,
   buildDatevBuchungsstapel,
   datevFileName,
@@ -87,6 +121,12 @@ export function verifyConnection(
       return quickbooksAdapter.verify({ ...context, config });
     case "xero":
       return xeroAdapter.verify({ ...context, config });
+    case "fatture_in_cloud":
+      return fattureInCloudAdapter.verify({ ...context, config });
+    case "moloni":
+      return moloniAdapter.verify({ ...context, config });
+    case "holded":
+      return holdedAdapter.verify({ ...context, config });
   }
 }
 
@@ -107,6 +147,9 @@ export function lookupRecipient(
     case "datev":
     case "quickbooks_online":
     case "xero":
+    case "fatture_in_cloud":
+    case "moloni":
+    case "holded":
       return Promise.resolve(null);
   }
 }
@@ -130,6 +173,12 @@ export function sendDocument(
       return quickbooksAdapter.send({ ...context, config }, document);
     case "xero":
       return xeroAdapter.send({ ...context, config }, document);
+    case "fatture_in_cloud":
+      return fattureInCloudAdapter.send({ ...context, config }, document);
+    case "moloni":
+      return moloniAdapter.send({ ...context, config }, document);
+    case "holded":
+      return holdedAdapter.send({ ...context, config }, document);
     case "datev":
       return noTransport();
   }
@@ -155,6 +204,16 @@ export function remoteStatus(
       return quickbooksAdapter.status({ ...context, config }, reference, kind);
     case "xero":
       return xeroAdapter.status({ ...context, config }, reference, kind);
+    case "fatture_in_cloud":
+      return fattureInCloudAdapter.status(
+        { ...context, config },
+        reference,
+        kind,
+      );
+    case "moloni":
+      return moloniAdapter.status({ ...context, config }, reference, kind);
+    case "holded":
+      return holdedAdapter.status({ ...context, config }, reference, kind);
     case "datev":
       return noTransport();
   }
@@ -171,6 +230,35 @@ export function pollLifecycle(
       return afnorFlowAdapter.lifecycle({ ...context, config }, cursor);
     case "billit":
     case "storecove":
+    case "lexware_office":
+    case "datev":
+    case "quickbooks_online":
+    case "xero":
+    case "fatture_in_cloud":
+    case "moloni":
+    case "holded":
+      return Promise.resolve(null);
+  }
+}
+
+export function legalInvoiceFile(
+  context: DeliveryContext,
+  reference: string,
+  kind: DocumentKind,
+  file: LegalFileKind,
+): Promise<LegalFile | null> {
+  const config: EInvoiceConnectionConfig = context.config;
+  switch (config.provider) {
+    case "fatture_in_cloud":
+      return fattureInCloudLegalFile({ ...context, config }, reference, file);
+    case "moloni":
+      return moloniLegalFile({ ...context, config }, reference, file);
+    case "holded":
+      return holdedLegalFile({ ...context, config }, reference, kind, file);
+    case "billit":
+    case "storecove":
+    case "pennylane":
+    case "afnor_pa":
     case "lexware_office":
     case "datev":
     case "quickbooks_online":

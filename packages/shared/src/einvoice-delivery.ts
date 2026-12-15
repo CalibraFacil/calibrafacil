@@ -10,6 +10,9 @@ export const EINVOICE_DELIVERY_PROVIDERS = [
   "datev",
   "quickbooks_online",
   "xero",
+  "fatture_in_cloud",
+  "moloni",
+  "holded",
 ] as const;
 export type EInvoiceDeliveryProvider =
   (typeof EINVOICE_DELIVERY_PROVIDERS)[number];
@@ -21,6 +24,9 @@ export const EINVOICE_DELIVERY_CHANNELS = [
   "datev",
   "quickbooks_online",
   "xero",
+  "fatture_in_cloud",
+  "moloni",
+  "holded",
 ] as const;
 export type EInvoiceDeliveryChannel =
   (typeof EINVOICE_DELIVERY_CHANNELS)[number];
@@ -77,6 +83,7 @@ export type EInvoiceDeliveryProviderSpec = {
   webhooks: boolean;
   oauth: boolean;
   bookkeeping: boolean;
+  legalInvoice: boolean;
 };
 
 export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
@@ -93,6 +100,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: true,
     oauth: false,
     bookkeeping: false,
+    legalInvoice: false,
   },
   storecove: {
     provider: "storecove",
@@ -105,6 +113,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: true,
     oauth: false,
     bookkeeping: false,
+    legalInvoice: false,
   },
   pennylane: {
     provider: "pennylane",
@@ -117,6 +126,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: false,
     oauth: false,
     bookkeeping: false,
+    legalInvoice: false,
   },
   afnor_pa: {
     provider: "afnor_pa",
@@ -129,6 +139,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: false,
     oauth: false,
     bookkeeping: false,
+    legalInvoice: false,
   },
   lexware_office: {
     provider: "lexware_office",
@@ -141,6 +152,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: false,
     oauth: false,
     bookkeeping: true,
+    legalInvoice: false,
   },
   datev: {
     provider: "datev",
@@ -153,6 +165,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: false,
     oauth: false,
     bookkeeping: true,
+    legalInvoice: false,
   },
   quickbooks_online: {
     provider: "quickbooks_online",
@@ -165,6 +178,7 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: true,
     oauth: true,
     bookkeeping: true,
+    legalInvoice: false,
   },
   xero: {
     provider: "xero",
@@ -177,12 +191,54 @@ export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
     webhooks: true,
     oauth: true,
     bookkeeping: true,
+    legalInvoice: false,
+  },
+  fatture_in_cloud: {
+    provider: "fatture_in_cloud",
+    channel: "fatture_in_cloud",
+    name: "Fatture in Cloud",
+    countries: ["IT"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: true,
+    oauth: true,
+    bookkeeping: false,
+    legalInvoice: true,
+  },
+  moloni: {
+    provider: "moloni",
+    channel: "moloni",
+    name: "Moloni",
+    countries: ["PT"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: false,
+    oauth: true,
+    bookkeeping: false,
+    legalInvoice: true,
+  },
+  holded: {
+    provider: "holded",
+    channel: "holded",
+    name: "Holded",
+    countries: ["ES"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: true,
+    oauth: false,
+    bookkeeping: false,
+    legalInvoice: true,
   },
 };
 
 export const OAUTH_EINVOICE_DELIVERY_PROVIDERS = [
   "quickbooks_online",
   "xero",
+  "fatture_in_cloud",
+  "moloni",
 ] as const satisfies readonly EInvoiceDeliveryProvider[];
 export type OAuthEInvoiceDeliveryProvider =
   (typeof OAUTH_EINVOICE_DELIVERY_PROVIDERS)[number];
@@ -201,8 +257,38 @@ export function isBookkeepingChannel(
   return EINVOICE_DELIVERY_PROVIDERS.some(
     (provider) =>
       EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel === channel &&
-      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].oauth,
+      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].oauth &&
+      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].bookkeeping,
   );
+}
+
+export const LEGAL_INVOICE_PROVIDERS = [
+  "fatture_in_cloud",
+  "moloni",
+  "holded",
+] as const satisfies readonly EInvoiceDeliveryProvider[];
+export type LegalInvoiceProvider = (typeof LEGAL_INVOICE_PROVIDERS)[number];
+
+export function isLegalInvoiceProvider(
+  value: unknown,
+): value is LegalInvoiceProvider {
+  return LEGAL_INVOICE_PROVIDERS.some((provider) => provider === value);
+}
+
+export function isLegalInvoiceChannel(
+  channel: EInvoiceDeliveryChannel,
+): boolean {
+  return LEGAL_INVOICE_PROVIDERS.some(
+    (provider) =>
+      EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel === channel,
+  );
+}
+
+export function isConnectFirstProvider(
+  provider: EInvoiceDeliveryProvider,
+): boolean {
+  const spec = EINVOICE_DELIVERY_PROVIDER_SPECS[provider];
+  return spec.oauth || spec.legalInvoice;
 }
 
 export function isEInvoiceDeliveryProvider(
@@ -464,7 +550,53 @@ export type XeroConnectionConfig = {
   allocateCreditNotes: boolean;
 };
 
+export type RemoteCompany = { id: string; name: string };
+
+export type FattureInCloudConnectionConfig = {
+  provider: "fatture_in_cloud";
+  companyId: string;
+  companies: RemoteCompany[];
+  vatTypes: Record<string, string>;
+  paymentMethod: FattureInCloudPaymentMethod;
+  sendToSdi: boolean;
+  splitPayment: boolean;
+  stampDuty: boolean;
+  subscriptionId: string | null;
+};
+
+export type MoloniConnectionConfig = {
+  provider: "moloni";
+  companyId: string;
+  companies: RemoteCompany[];
+  invoiceSetId: string | null;
+  creditNoteSetId: string | null;
+  productReference: string | null;
+  productId: string | null;
+  maturityDateId: string | null;
+  paymentMethodId: string | null;
+  taxes: Record<string, string>;
+  exemptions: Record<string, string>;
+  closeDocuments: boolean;
+};
+
+export type HoldedConnectionConfig = {
+  provider: "holded";
+  invoiceSeriesId: string | null;
+  creditNoteSeriesId: string | null;
+  taxes: Record<string, string>;
+  approveDocuments: boolean;
+  webhookId: string | null;
+};
+
+export type LegalInvoiceConnectionConfig =
+  | FattureInCloudConnectionConfig
+  | MoloniConnectionConfig
+  | HoldedConnectionConfig;
+
 export type EInvoiceConnectionConfig =
+  | FattureInCloudConnectionConfig
+  | MoloniConnectionConfig
+  | HoldedConnectionConfig
   | BillitConnectionConfig
   | StorecoveConnectionConfig
   | PennylaneConnectionConfig
@@ -509,3 +641,99 @@ export const DATEV_DEFAULT_DEBTOR_ACCOUNT: Readonly<
 
 export const PENNYLANE_FLOW_BASE_URL =
   "https://app.pennylane.com/api/external/flow/v1";
+
+export const FATTURE_IN_CLOUD_PAYMENT_METHODS = [
+  "MP01",
+  "MP02",
+  "MP05",
+  "MP08",
+  "MP12",
+  "MP19",
+  "MP23",
+] as const;
+export type FattureInCloudPaymentMethod =
+  (typeof FATTURE_IN_CLOUD_PAYMENT_METHODS)[number];
+
+export const LEGAL_INVOICE_STATUSES = [
+  "draft",
+  "issued",
+  "pending",
+  "delivered",
+  "not_delivered",
+  "discarded",
+  "accepted",
+  "refused",
+  "deemed_accepted",
+  "error",
+  "cancelled",
+] as const;
+export type LegalInvoiceStatus = (typeof LEGAL_INVOICE_STATUSES)[number];
+
+export function isLegalInvoiceStatus(
+  value: unknown,
+): value is LegalInvoiceStatus {
+  return LEGAL_INVOICE_STATUSES.some((status) => status === value);
+}
+
+export const LEGAL_INVOICE_STATUS = defineStatusVocabulary(
+  LEGAL_INVOICE_STATUSES,
+  {
+    draft: {
+      label: uiText("Rascunho no emissor"),
+      tone: "neutral",
+      glyph: "waiting",
+    },
+    issued: {
+      label: uiText("Emitida pelo emissor"),
+      tone: "ok",
+      glyph: "done",
+    },
+    pending: {
+      label: uiText("Em transmissão"),
+      tone: "info",
+      glyph: "progress",
+    },
+    delivered: {
+      label: uiText("Entregue ao cliente pelo SdI"),
+      tone: "ok",
+      glyph: "done",
+    },
+    not_delivered: {
+      label: uiText(
+        "Não entregue pelo SdI, disponível na área fiscal do cliente",
+      ),
+      tone: "warning",
+      glyph: "review",
+    },
+    discarded: {
+      label: uiText("Descartada pelo SdI"),
+      tone: "critical",
+      glyph: "refused",
+    },
+    accepted: {
+      label: uiText("Aceita pelo órgão público"),
+      tone: "ok",
+      glyph: "done",
+    },
+    refused: {
+      label: uiText("Recusada pelo órgão público"),
+      tone: "critical",
+      glyph: "refused",
+    },
+    deemed_accepted: {
+      label: uiText("Prazo de resposta encerrado sem recusa"),
+      tone: "ok",
+      glyph: "steady",
+    },
+    error: {
+      label: uiText("Erro no emissor"),
+      tone: "critical",
+      glyph: "failed",
+    },
+    cancelled: {
+      label: uiText("Anulada no emissor"),
+      tone: "critical",
+      glyph: "refused",
+    },
+  },
+);

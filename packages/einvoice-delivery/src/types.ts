@@ -1,4 +1,5 @@
 import type {
+  LegalInvoiceStatus,
   EInvoiceConnectionConfig,
   EInvoiceDeliveryEnvironment,
   EInvoiceDeliveryErrorCode,
@@ -89,6 +90,49 @@ export type AttachedPdf = {
   bytes: Uint8Array;
 };
 
+export type LegalBuyer = {
+  country: string | null;
+  publicBody: boolean;
+  person: boolean;
+  vatNumber: string | null;
+  fiscalCode: string | null;
+  endpoint: string | null;
+  subdivision: string | null;
+};
+
+export type LegalLine = {
+  ratePercent: string;
+  exemptionCode: string | null;
+};
+
+export type LegalDocumentInput = {
+  issueDate: string;
+  language: string | null;
+  buyer: LegalBuyer;
+  lines: LegalLine[];
+  splitPayment: boolean;
+  stampDutyCents: number;
+  originalLegalNumber: string | null;
+  originalIssueDate: string | null;
+  notes: string | null;
+};
+
+export type LegalInvoiceReading = {
+  number: string | null;
+  status: LegalInvoiceStatus | null;
+  code: string | null;
+  detail: string | null;
+  at: Date | null;
+};
+
+export type LegalFileKind = "pdf" | "xml";
+
+export type LegalFile = {
+  fileName: string;
+  mimeType: string;
+  bytes: Uint8Array;
+};
+
 export type OutgoingDocument = {
   kind: DocumentKind;
   number: string;
@@ -103,6 +147,7 @@ export type OutgoingDocument = {
   voucher: LexwareVoucherInput | null;
   accounting: AccountingDocumentInput | null;
   pdf: AttachedPdf | null;
+  legal?: LegalDocumentInput | null;
 };
 
 export type SendResult = {
@@ -112,10 +157,12 @@ export type SendResult = {
   contactId?: string;
   providerTaxCents?: number | null;
   warnings?: string[];
+  legal?: LegalInvoiceReading;
 };
 
 export type RemoteStatus = {
   status: EInvoiceTransmissionStatus | null;
+  legal?: LegalInvoiceReading;
   providerTaxCents?: number | null;
   providerStatus: string | null;
   providerStatusCode: string | null;
