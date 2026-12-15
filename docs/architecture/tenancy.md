@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-163 tables: 138 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 122 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+166 tables: 141 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 125 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -184,6 +184,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `automatic_send_open_order`               | `organization_id`     | RESTRICT           |
 | `automatic_send_rule`                     | `organization_id`     | CASCADE            |
 | `billing_document`                        | `organization_id`     | RESTRICT           |
+| `billing_document_tax_line`               | `organization_id`     | RESTRICT           |
 | `billing_group`                           | `organization_id`     | RESTRICT           |
 | `calibration_job`                         | `organization_id`     | RESTRICT           |
 | `calibration_method`                      | `organization_id`     | CASCADE            |
@@ -203,6 +204,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `customer`                                | `lab_organization_id` | CASCADE            |
 | `customer_group`                          | `lab_organization_id` | CASCADE            |
 | `customer_portal_access`                  | `lab_organization_id` | CASCADE            |
+| `customer_tax_exemption`                  | `organization_id`     | CASCADE            |
 | `environmental_limits`                    | `organization_id`     | CASCADE            |
 | `financial_audit_log`                     | `organization_id`     | none               |
 | `integration_connection`                  | `organization_id`     | CASCADE            |
@@ -241,6 +243,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `organization_event_log`                  | `organization_id`     | none               |
 | `organization_integration`                | `organization_id`     | CASCADE            |
 | `organization_signing_certificate`        | `organization_id`     | CASCADE            |
+| `organization_tax_registration`           | `organization_id`     | CASCADE            |
 | `organization_unit`                       | `organization_id`     | CASCADE            |
 | `party_identifier`                        | `organization_id`     | CASCADE            |
 | `personnel_competence`                    | `organization_id`     | RESTRICT           |
@@ -278,11 +281,12 @@ The value was backfilled from the parent along the path shown (parents first).
 
 ## Composite keys
 
-Parents that expose 18 `UNIQUE (id, organization)` targets:
+Parents that expose 19 `UNIQUE (id, organization)` targets:
 
 - `asset`: `asset_id_org_uidx` on (`id`, `lab_organization_id`)
 - `asset_oot_event`: `asset_oot_event_id_org_uidx` on (`id`, `lab_organization_id`)
 - `billing_document`: `billing_document_id_org_uidx` on (`id`, `organization_id`)
+- `billing_document_item`: `billing_document_item_id_org_uidx` on (`id`, `organization_id`)
 - `billing_group`: `billing_group_id_org_uidx` on (`id`, `organization_id`)
 - `calibration_job`: `calibration_job_id_org_uidx` on (`id`, `organization_id`)
 - `calibration_request`: `calibration_request_id_org_uidx` on (`id`, `organization_id`)
@@ -299,13 +303,15 @@ Parents that expose 18 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-45 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+48 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
 - `accredited_scope_line`.`accreditation_id` → `laboratory_accreditation` (`id`, `organization_id`): NO ACTION
 - `asset_model_approval`.`asset_id` → `asset` (`id`, `lab_organization_id`): CASCADE
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE
 - `automatic_send_open_order`.`service_order_id` → `service_order` (`id`, `organization_id`): CASCADE
 - `billing_document_item`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
+- `billing_document_tax_line`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
+- `billing_document_tax_line`.`item_id` → `billing_document_item` (`id`, `organization_id`): CASCADE
 - `billing_group_service_order`.`group_id` → `billing_group` (`id`, `organization_id`): CASCADE
 - `billing_group_service_order`.`service_order_id` → `service_order` (`id`, `organization_id`): RESTRICT
 - `calibration_request_item`.`request_id` → `calibration_request` (`id`, `organization_id`): CASCADE
@@ -316,6 +322,7 @@ Parents that expose 18 `UNIQUE (id, organization)` targets:
 - `commercial_agreement_service_term`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
 - `commercial_agreement_unit_scope`.`agreement_id` → `commercial_agreement` (`id`, `organization_id`): CASCADE
 - `commercial_agreement_unit_scope`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
+- `customer_tax_exemption`.`customer_id` → `customer` (`id`, `lab_organization_id`): CASCADE
 - `issued_certificate_status_event`.`job_id` → `calibration_job` (`id`, `organization_id`): RESTRICT
 - `job_standard`.`job_id` → `calibration_job` (`id`, `organization_id`): CASCADE
 - `job_standard`.`standard_id` → `reference_standard` (`id`, `organization_id`): RESTRICT

@@ -226,6 +226,10 @@ export const organization = pgTable(
     email: text("email"),
     website: text("website"),
     currency: text("currency").default("BRL").notNull(),
+    billingMentions: jsonb("billing_mentions")
+      .$type<Record<string, string>>()
+      .default({})
+      .notNull(),
     technicalManagerName: text("technical_manager_name"),
     technicalManagerTitle: text("technical_manager_title"),
     timeZone: text("time_zone").default("America/Sao_Paulo").notNull(),

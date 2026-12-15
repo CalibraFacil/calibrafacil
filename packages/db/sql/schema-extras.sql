@@ -338,6 +338,62 @@ ALTER TABLE asset_model_approval
 ALTER TABLE asset_model_approval DROP CONSTRAINT IF EXISTS asset_model_approval_url_https;
 ALTER TABLE asset_model_approval
   ADD CONSTRAINT asset_model_approval_url_https CHECK (url IS NULL OR url ~ '^https://\S+$');
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_billing_mentions_object;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_billing_mentions_object CHECK (jsonb_typeof(billing_mentions) = 'object');
+ALTER TABLE customer DROP CONSTRAINT IF EXISTS customer_party_kind_known;
+ALTER TABLE customer
+  ADD CONSTRAINT customer_party_kind_known CHECK (party_kind IS NULL OR party_kind IN ('company', 'person', 'public_body'));
+ALTER TABLE customer DROP CONSTRAINT IF EXISTS customer_tax_treatment_known;
+ALTER TABLE customer
+  ADD CONSTRAINT customer_tax_treatment_known CHECK (tax_treatment IN ('auto', 'standard', 'reverse_charge', 'zero_rated', 'exempt'));
+ALTER TABLE billing_document DROP CONSTRAINT IF EXISTS billing_document_tax_treatment_known;
+ALTER TABLE billing_document
+  ADD CONSTRAINT billing_document_tax_treatment_known CHECK (tax_treatment IN ('none', 'domestic', 'reverse_charge', 'export', 'exempt'));
+ALTER TABLE billing_document DROP CONSTRAINT IF EXISTS billing_document_tax_cents_nonnegative;
+ALTER TABLE billing_document
+  ADD CONSTRAINT billing_document_tax_cents_nonnegative CHECK (tax_cents >= 0);
+ALTER TABLE billing_document DROP CONSTRAINT IF EXISTS billing_document_tax_currency_shape;
+ALTER TABLE billing_document
+  ADD CONSTRAINT billing_document_tax_currency_shape CHECK (
+    (tax_currency IS NULL AND tax_currency_rate IS NULL AND tax_currency_tax_cents IS NULL)
+    OR (tax_currency ~ '^[A-Z]{3}$' AND (tax_currency_rate IS NULL OR tax_currency_rate > 0))
+  );
+ALTER TABLE billing_document DROP CONSTRAINT IF EXISTS billing_document_legal_mentions_array;
+ALTER TABLE billing_document
+  ADD CONSTRAINT billing_document_legal_mentions_array CHECK (jsonb_typeof(legal_mentions) = 'array');
+ALTER TABLE billing_document_tax_line DROP CONSTRAINT IF EXISTS billing_document_tax_line_type_known;
+ALTER TABLE billing_document_tax_line
+  ADD CONSTRAINT billing_document_tax_line_type_known CHECK (tax_type IN ('VAT', 'GST', 'HST', 'PST', 'QST', 'IVA', 'US_SALES_TAX'));
+ALTER TABLE billing_document_tax_line DROP CONSTRAINT IF EXISTS billing_document_tax_line_category_known;
+ALTER TABLE billing_document_tax_line
+  ADD CONSTRAINT billing_document_tax_line_category_known CHECK (category IN ('standard', 'zero_rated', 'exempt', 'reverse_charge', 'outside_scope'));
+ALTER TABLE billing_document_tax_line DROP CONSTRAINT IF EXISTS billing_document_tax_line_rate_bounds;
+ALTER TABLE billing_document_tax_line
+  ADD CONSTRAINT billing_document_tax_line_rate_bounds CHECK (
+    rate_percent >= 0 AND rate_percent <= 100 AND (category = 'standard' OR rate_percent = 0)
+  );
+ALTER TABLE billing_document_tax_line DROP CONSTRAINT IF EXISTS billing_document_tax_line_amounts_nonnegative;
+ALTER TABLE billing_document_tax_line
+  ADD CONSTRAINT billing_document_tax_line_amounts_nonnegative CHECK (base_cents >= 0 AND tax_cents >= 0);
+ALTER TABLE organization_tax_registration DROP CONSTRAINT IF EXISTS organization_tax_registration_country_iso;
+ALTER TABLE organization_tax_registration
+  ADD CONSTRAINT organization_tax_registration_country_iso CHECK (country ~ '^[A-Z]{2}$');
+ALTER TABLE organization_tax_registration DROP CONSTRAINT IF EXISTS organization_tax_registration_type_known;
+ALTER TABLE organization_tax_registration
+  ADD CONSTRAINT organization_tax_registration_type_known CHECK (tax_type IN ('VAT', 'GST', 'HST', 'PST', 'QST', 'IVA', 'US_SALES_TAX'));
+ALTER TABLE organization_tax_registration DROP CONSTRAINT IF EXISTS organization_tax_registration_rate_bounds;
+ALTER TABLE organization_tax_registration
+  ADD CONSTRAINT organization_tax_registration_rate_bounds CHECK (rate_percent IS NULL OR (rate_percent >= 0 AND rate_percent <= 100));
+ALTER TABLE customer_tax_exemption DROP CONSTRAINT IF EXISTS customer_tax_exemption_jurisdiction_shape;
+ALTER TABLE customer_tax_exemption
+  ADD CONSTRAINT customer_tax_exemption_jurisdiction_shape CHECK (jurisdiction ~ '^[A-Z]{2}(-[A-Z0-9]{1,3})?$');
+ALTER TABLE customer_tax_exemption DROP CONSTRAINT IF EXISTS customer_tax_exemption_certificate_present;
+ALTER TABLE customer_tax_exemption
+  ADD CONSTRAINT customer_tax_exemption_certificate_present CHECK (btrim(certificate_number) <> '');
+ALTER TABLE customer_tax_exemption DROP CONSTRAINT IF EXISTS customer_tax_exemption_validity_order;
+ALTER TABLE customer_tax_exemption
+  ADD CONSTRAINT customer_tax_exemption_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);
 CREATE OR REPLACE FUNCTION calibra_org_purge_allowed()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -873,6 +929,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."billing_document_item";
 CREATE POLICY tenant_isolation ON public."billing_document_item" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."billing_document_tax_line" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."billing_document_tax_line";
+CREATE POLICY tenant_isolation ON public."billing_document_tax_line" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."billing_group" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."billing_group";
 CREATE POLICY tenant_isolation ON public."billing_group" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1008,6 +1069,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."customer_portal_access";
 CREATE POLICY tenant_isolation ON public."customer_portal_access" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("lab_organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."customer_tax_exemption" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."customer_tax_exemption";
+CREATE POLICY tenant_isolation ON public."customer_tax_exemption" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."environmental_limits" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."environmental_limits";
 CREATE POLICY tenant_isolation ON public."environmental_limits" AS PERMISSIVE FOR ALL TO calibra_app
@@ -1216,6 +1282,11 @@ CREATE POLICY tenant_isolation ON public."organization_integration" AS PERMISSIV
 ALTER TABLE public."organization_signing_certificate" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."organization_signing_certificate";
 CREATE POLICY tenant_isolation ON public."organization_signing_certificate" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."organization_tax_registration" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."organization_tax_registration";
+CREATE POLICY tenant_isolation ON public."organization_tax_registration" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."organization_unit" ENABLE ROW LEVEL SECURITY;
