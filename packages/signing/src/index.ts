@@ -41,3 +41,45 @@ export {
   resolveSigningTrustAnchors,
   validateSigningCredential,
 } from "./credential-validation.js";
+
+export {
+  extractSubjectIdentifier,
+  formatSubjectIdentifier,
+  parseOrganizationIdentifier,
+} from "./subject-identifier.js";
+export type {
+  SubjectIdentifier,
+  SubjectIdentifierScheme,
+} from "./subject-identifier.js";
+
+export { validateCredentialForProfile } from "./profile-validation.js";
+export type {
+  CredentialProfile,
+  ProfileRejectionCode,
+  ProfileValidationResult,
+  QualifiedServiceMatch,
+} from "./profile-validation.js";
+
+export { trustAnchorsFor } from "./trust-profiles.js";
+export type { TrustFramework } from "./trust-profiles.js";
+
+export { signPades } from "./pades.js";
+export type {
+  PadesSigningLevel,
+  PadesSigningOptions,
+  PadesSigningResult,
+} from "./pades.js";
+
+export {
+  checkTimestampAuthorityUrl,
+  createHttpTimestampTransport,
+} from "./outbound.js";
+export type { TimestampTransport } from "./outbound.js";
+
+export { createLiveRevocationSource } from "./validation-data.js";
+export type { RevocationSource } from "./validation-data.js";
+
+export {
+  shippedEuTrustAnchors,
+  shippedEuTrustListInfo,
+} from "./eu-trust-list/anchors.js";

@@ -16,7 +16,7 @@ function binaryStringToArrayBuffer(binary: string): ArrayBuffer {
   return buffer;
 }
 
-function forgeCertificateToPkijs(
+export function forgeCertificateToPkijs(
   certificate: forge.pki.Certificate,
 ): pkijs.Certificate {
   const der = forge.asn1
@@ -65,6 +65,7 @@ export function loadTrustStore(directory: string): pkijs.Certificate[] {
 
 export interface ChainValidationResult {
   valid: boolean;
+  path?: pkijs.Certificate[];
   errorCode?: "INVALID_CHAIN" | "CERTIFICATE_REVOKED";
   message?: string;
 }
@@ -126,7 +127,7 @@ export async function validatePkijsChain(
     };
   }
 
-  return { valid: true };
+  return { valid: true, path: verification.certificatePath ?? [] };
 }
 
 export async function validateCertificateChain(

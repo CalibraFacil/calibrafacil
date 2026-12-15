@@ -1,3 +1,4 @@
+import type { SubjectIdentifier } from "./subject-identifier.js";
 export interface SigningOptions {
   p12Buffer: Buffer;
   password: string;
@@ -21,6 +22,11 @@ export interface SignatureMetadata {
   ltvEnabled: boolean;
   timestamped?: boolean;
   timestampIcpBrasilConformant?: boolean;
+  profile?: "icp_brasil" | "eu_qualified_seal" | "pades_advanced";
+  level?: "B-B" | "B-T" | "B-LT";
+  subjectIdentifier?: SubjectIdentifier;
+  validationDataComplete?: boolean;
+  tsaName?: string;
 }
 
 export interface CertificateInfo {

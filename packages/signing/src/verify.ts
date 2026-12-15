@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import * as asn1js from "asn1js";
+import { getDSSInfo } from "pdf-rfc3161";
 import * as pkijs from "pkijs";
 
 import { validatePkijsChain } from "./chain-validation.js";
@@ -41,6 +42,7 @@ export interface VerifyPdfResult {
   revocationTime: string | null;
   timestamp: VerifyPdfTimestamp | null;
   signer: VerifyPdfSigner;
+  validationDataEmbedded?: boolean;
   overall: VerifyOverall;
   details: string[];
 }
@@ -153,6 +155,26 @@ function extractSignatures(pdf: Buffer): ExtractedSignatures {
 }
 
 const OID_TST_INFO = "1.2.840.113549.1.9.16.1.4";
+const OID_SIGNATURE_TIMESTAMP = "1.2.840.113549.1.9.16.2.14";
+
+function signatureTimestampToken(signedData: pkijs.SignedData): Buffer | null {
+  const attributes = signedData.signerInfos[0]?.unsignedAttrs?.attributes ?? [];
+  const attribute = attributes.find(
+    (candidate) => candidate.type === OID_SIGNATURE_TIMESTAMP,
+  );
+  const value: unknown = attribute?.values[0];
+  if (!(value instanceof asn1js.BaseBlock)) return null;
+  return Buffer.from(value.toBER(false));
+}
+
+async function hasDocumentSecurityStore(pdf: Buffer): Promise<boolean> {
+  try {
+    const info = await getDSSInfo(new Uint8Array(pdf));
+    return info !== null && info.certs + info.crls + info.ocsps > 0;
+  } catch {
+    return false;
+  }
+}
 
 function parseTimestampToken(token: Buffer): VerifyPdfTimestamp {
   try {
@@ -288,6 +310,19 @@ export async function verifyPdf(
           (candidate): candidate is pkijs.Certificate =>
             candidate instanceof pkijs.Certificate,
         );
+        const embeddedToken = signatureTimestampToken(signedData);
+        if (embeddedToken) {
+          const embedded = parseTimestampToken(embeddedToken);
+          if (!timestampPresent) {
+            details.push(
+              embedded.time
+                ? `Carimbo do tempo da assinatura presente (${embedded.time}${embedded.tsaCommonName ? `, TSA: ${embedded.tsaCommonName}` : ""}).`
+                : "Carimbo do tempo da assinatura presente.",
+            );
+          }
+          timestampPresent = true;
+          timestamp = embedded;
+        }
 
         let parsed: { verified: boolean; signerCert: pkijs.Certificate | null };
         try {
@@ -426,6 +461,8 @@ export async function verifyPdf(
     certificateRevoked,
     revocationTime,
     signer,
+    validationDataEmbedded:
+      signaturePresent && (await hasDocumentSecurityStore(buffer)),
     overall,
     details,
   };
