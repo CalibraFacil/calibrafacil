@@ -1,0 +1,4004 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-14 23:06-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl\n"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A alíquota do ISS vai de 0% a 5%"
+msgstr "Het ISS-tarief loopt van 0% tot 5%"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A atividade 10 do Simples é a do transporte municipal de passageiros, e só vale para ele"
+msgstr "Simples-activiteit 10 is die van gemeentelijk personenvervoer en geldt alleen daarvoor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A atividade 11 do Simples é a da locação de bens móveis (99.04.01), e só vale para ela"
+msgstr "Simples-activiteit 11 is die van de verhuur van roerende goederen (99.04.01) en geldt alleen daarvoor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a atividade do Simples Nacional, nos códigos fiscais do serviço"
+msgstr "de activiteit van Simples Nacional, in de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A chave de acesso deve ter 44 dígitos"
+msgstr "De toegangssleutel moet uit 44 cijfers bestaan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A classificação tributária começa pelos 3 dígitos da situação tributária"
+msgstr "De belastingclassificatie begint met de 3 cijfers van de belastingstatus"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
+msgstr "De belastingclassificatie heeft 6 cijfers (bijv. 000001)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A conta de um cliente só recebe acesso ao portal."
+msgstr "Het account van een klant krijgt alleen toegang tot het portaal."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A data de execução não pode estar no futuro"
+msgstr "De uitvoeringsdatum mag niet in de toekomst liggen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A emissão foi confirmada fora do escopo da acreditação, com justificativa."
+msgstr "De uitgifte is bevestigd buiten de scope van de accreditatie, met motivering."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A fila local de envio existe apenas no desktop"
+msgstr "De lokale verzendwachtrij bestaat alleen op de desktop"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A forma de pagar o IBS e a CBS no Simples Nacional só se aplica a ME/EPP"
+msgstr "De manier om IBS en CBS te betalen in Simples Nacional geldt alleen voor ME/EPP"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a forma de pagar o IBS e a CBS no Simples Nacional, nas configurações da unidade"
+msgstr "de manier om IBS en CBS te betalen in Simples Nacional, in de instellingen van de vestiging"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A frequência deve ser maior que zero"
+msgstr "De frequentie moet groter zijn dan nul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A incerteza não pode ser negativa"
+msgstr "De meetonzekerheid mag niet negatief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A inscrição municipal tem até 15 caracteres"
+msgstr "De inscrição municipal heeft maximaal 15 tekens"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A OS já pode seguir para faturamento."
+msgstr "De WO kan nu doorgaan naar facturatie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A passkey não foi usada. Se você fechou a janela, tente de novo."
+msgstr "De passkey is niet gebruikt. Als u het venster hebt gesloten, probeer het dan opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A PCA pede o símbolo em 20 × 30 mm, com o número centralizado sob ele."
+msgstr "De PCA vraagt het symbool van 20 × 30 mm, met het nummer gecentreerd eronder."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 120 meses"
+msgstr "De periodiciteit mag maximaal 120 maanden zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 50 anos"
+msgstr "De periodiciteit mag maximaal 50 jaar zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de no máximo 600 meses"
+msgstr "De periodiciteit mag maximaal 600 maanden zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de pelo menos 1 ano"
+msgstr "De periodiciteit moet minstens 1 jaar zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser de pelo menos 1 mês"
+msgstr "De periodiciteit moet minstens 1 maand zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser um número inteiro de anos"
+msgstr "De periodiciteit moet een geheel aantal jaren zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A periodicidade deve ser um número inteiro de meses"
+msgstr "De periodiciteit moet een geheel aantal maanden zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A próxima calibração não pode ser anterior à data de calibração"
+msgstr "De volgende kalibratie mag niet vóór de kalibratiedatum liggen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A referência do regulamento (Portaria) é obrigatória"
+msgstr "De verwijzing naar de regelgeving (Portaria) is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A senha é muito curta. Use uma senha mais forte."
+msgstr "Het wachtwoord is te kort. Gebruik een sterker wachtwoord."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A senha é muito longa. Use uma senha menor."
+msgstr "Het wachtwoord is te lang. Gebruik een korter wachtwoord."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A série da DPS vai de 1 a 49999 para emissão por aplicativo"
+msgstr "De DPS-serie loopt van 1 tot 49999 voor uitgifte via een app"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "a situação e a classificação tributária do IBS e da CBS, nos códigos fiscais do serviço"
+msgstr "de belastingstatus en de belastingclassificatie van IBS en CBS, in de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A situação tributária do IBS e da CBS tem 3 dígitos (ex.: 000)"
+msgstr "De belastingstatus van IBS en CBS heeft 3 cijfers (bijv. 000)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A tecnologia do instrumento é obrigatória"
+msgstr "De technologie van het meetinstrument is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A UKAS pede o número centralizado sob o símbolo, que normalmente tem pelo menos 20 mm de altura."
+msgstr "De UKAS vraagt het nummer gecentreerd onder het symbool, dat meestal minstens 20 mm hoog is."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo."
+msgstr "De UKAS accepteert resultaten buiten de scope op een geaccrediteerd certificaat alleen bij uitzondering: wanneer ze een zeer klein deel van de kalibratie vormen en de hoofdfuncties van het instrument binnen de scope vallen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A validade deste certificado ainda não começou."
+msgstr "De geldigheid van dit certificaat is nog niet begonnen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A verificação da passkey expirou. Tente novamente."
+msgstr "De passkey-verificatie is verlopen. Probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aberta"
+msgstr "Open"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aberto"
+msgstr "Open"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Abertura de calibração"
+msgstr "Start van de kalibratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
+msgstr "Acceptatie met beschermingsband w = U (ILAC-G8, binair)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceitação simples (ILAC-G8, sem banda de guarda)"
+msgstr "Eenvoudige acceptatie (ILAC-G8, zonder beschermingsband)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aceito"
+msgstr "Geaccepteerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Admin. da unidade"
+msgstr "Vestigingsbeheerder"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Administrador"
+msgstr "Beheerder"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando aprovação do orçamento"
+msgstr "Wacht op goedkeuring van de offerte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando avaliação"
+msgstr "Wacht op beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando avaliação do técnico"
+msgstr "Wacht op beoordeling door de technicus"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando calibração"
+msgstr "Wacht op kalibratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação de pagamento"
+msgstr "Wacht op bevestiging van de betaling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação de pagamento."
+msgstr "Wacht op bevestiging van de betaling."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando confirmação financeira."
+msgstr "Wacht op financiële bevestiging."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aguardando revisão final"
+msgstr "Wacht op eindbeoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ainda não enviado"
+msgstr "Nog niet verzonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anexo"
+msgstr "Bijlage"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anexos locais estão disponíveis apenas no desktop"
+msgstr "Lokale bijlagen zijn alleen beschikbaar op de desktop"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulada"
+msgstr "Nietig verklaard"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Anulado"
+msgstr "Nietig verklaard"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aprovada"
+msgstr "Vrijgegeven"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Aprovado"
+msgstr "Goedgekeurd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Arquivado"
+msgstr "Gearchiveerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "As atividades 12 e 13 do Simples são as da construção civil (7.02 e 7.05), e só valem para elas"
+msgstr "Simples-activiteiten 12 en 13 zijn die van de bouw (7.02 en 7.05) en gelden alleen daarvoor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
+msgstr "De fiscale instellingen van de NFS-e zijn voor deze vestiging nog niet ingevuld."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "As janelas devem estar em ordem e não podem se sobrepor"
+msgstr "De tijdvensters moeten op volgorde staan en mogen elkaar niet overlappen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "assetId deve ser inteiro positivo"
+msgstr "assetId moet een positief geheel getal zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ativa"
+msgstr "Actief"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ativo"
+msgstr "Actief"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ato cooperado (cooperativa)"
+msgstr "Ato cooperado (coöperatie)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Autorizada"
+msgstr "Geautoriseerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Avaliado"
+msgstr "Beoordeeld"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Base URL inválida"
+msgstr "Ongeldige basis-URL"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado"
+msgstr "Geblokkeerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado para faturamento"
+msgstr "Geblokkeerd voor facturatie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Bloqueado por política comercial"
+msgstr "Geblokkeerd door commercieel beleid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cadastro de cliente"
+msgstr "Klantregistratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cadastro de instrumento"
+msgstr "Registratie van meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Calibração em andamento"
+msgstr "Kalibratie in uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campo é obrigatório"
+msgstr "Veld is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campos de especificação do instrumento não aceitam colunas"
+msgstr "Specificatievelden van het meetinstrument accepteren geen kolommen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Campos de especificação do instrumento não podem ser tabela"
+msgstr "Specificatievelden van het meetinstrument kunnen geen tabel zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Canal do padrão é obrigatório"
+msgstr "Kanaal van het normaal is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Canal é obrigatório"
+msgstr "Kanaal is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelada"
+msgstr "Geannuleerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelado"
+msgstr "Geannuleerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CAPA não encontrada"
+msgstr "CAPA niet gevonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Carta de controle não encontrada"
+msgstr "Regelkaart niet gevonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CBS dentro do Simples Nacional e IBS fora dele (sublimite ultrapassado)"
+msgstr "CBS binnen Simples Nacional en IBS erbuiten (sublimiet overschreden)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Certificado ainda não aprovado"
+msgstr "Certificaat nog niet vrijgegeven"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave da especificação do instrumento é obrigatória para campos do instrumento"
+msgstr "De sleutel van de specificatie van het meetinstrument is verplicht voor velden van het meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave de saida é obrigatória"
+msgstr "Uitvoersleutel is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave deve começar com letra e conter apenas letras, números e underscore"
+msgstr "De sleutel moet met een letter beginnen en mag alleen letters, cijfers en underscores bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Chave é obrigatória"
+msgstr "Sleutel is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Classe é obrigatória"
+msgstr "Klasse is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Client ID obrigatorio"
+msgstr "Client ID is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Client Secret obrigatorio"
+msgstr "Client Secret is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cliente"
+msgstr "Klant"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cliente é obrigatório"
+msgstr "Klant is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC deve ser positiva"
+msgstr "CMC moet positief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC fixa deve ser maior que zero"
+msgstr "Vaste CMC moet groter zijn dan nul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CMC linear exige o coeficiente por unidade de leitura"
+msgstr "Lineaire CMC vereist de coëfficiënt per aflezingseenheid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "CNPJ inválido"
+msgstr "Ongeldig CNPJ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código deve ter no máximo 64 caracteres"
+msgstr "Code mag maximaal 64 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do laboratorio deve ter no maximo 32 caracteres"
+msgstr "Laboratoriumcode mag maximaal 32 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do laboratorio e obrigatorio"
+msgstr "Laboratoriumcode is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Codigo do projeto deve ter no maximo 32 caracteres"
+msgstr "Projectcode mag maximaal 32 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código expirado. Solicite um novo código."
+msgstr "Code verlopen. Vraag een nieuwe code aan."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código inválido. Confira o email e tente novamente."
+msgstr "Ongeldige code. Controleer het e-mailadres en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Código não pode ser vazio"
+msgstr "Code mag niet leeg zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Coluna é obrigatória"
+msgstr "Kolom is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Colunas são obrigatórias para campos do tipo 'table'"
+msgstr "Kolommen zijn verplicht voor velden van het type ‘table’"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ACCREDIA, um certificado de calibração acreditado não pode trazer pontos fora da tabela de acreditação. Registre os pontos fora do escopo numa calibração separada."
+msgstr "Bij ACCREDIA mag een geaccrediteerd kalibratiecertificaat geen punten bevatten die buiten de accreditatietabel vallen. Leg de punten buiten de scope vast in een aparte kalibratie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a Cgcre, um certificado com o símbolo só pode conter resultados dentro do escopo. Para emitir com o símbolo os pontos que estão dentro do escopo, registre-os numa calibração separada."
+msgstr "Bij Cgcre mag een certificaat met het symbool alleen resultaten binnen de scope bevatten. Om de punten binnen de scope met het symbool uit te geven, legt u ze vast in een aparte kalibratie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Com a ema, um informe de calibração acreditado só pode conter calibrações dentro das grandezas, faixas e incertezas acreditadas."
+msgstr "Bij de ema mag een geaccrediteerd kalibratierapport alleen kalibraties bevatten binnen de geaccrediteerde grootheden, bereiken en meetonzekerheden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comercial"
+msgstr "Commercieel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Comprimento"
+msgstr "Lengte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concluída"
+msgstr "Afgerond"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Concluído"
+msgstr "Afgerond"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Configuração da integração incompleta"
+msgstr "Configuratie van de koppeling onvolledig"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Configuração fiscal pendente"
+msgstr "Fiscale configuratie in afwachting"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirmada"
+msgstr "Bevestigd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirme seu email antes de aceitar ou recusar o convite."
+msgstr "Bevestig uw e-mailadres voordat u de uitnodiging accepteert of weigert."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Confirme seu email antes de continuar."
+msgstr "Bevestig uw e-mailadres voordat u doorgaat."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conflito"
+msgstr "Conflict"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conflitos locais estão disponíveis apenas no desktop"
+msgstr "Lokale conflicten zijn alleen beschikbaar op de desktop"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Conformidade do cliente"
+msgstr "Naleving door de klant"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Construção civil, Anexo III"
+msgstr "Bouw, Bijlage III"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Construção civil, Anexo IV"
+msgstr "Bouw, Bijlage IV"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Consulta fiscal indisponível"
+msgstr "Fiscale raadpleging niet beschikbaar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convencao de nome deve ter no maximo 200 caracteres"
+msgstr "Naamconventie mag maximaal 200 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convencao de nome e obrigatoria"
+msgstr "Naamconventie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Converta no maximo 100 itens por vez"
+msgstr "Zet maximaal 100 items tegelijk om"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convertida"
+msgstr "Omgezet"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Convite não encontrado ou expirado."
+msgstr "Uitnodiging niet gevonden of verlopen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Correção tomada deve ter pelo menos 10 caracteres"
+msgstr "De genomen correctie moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Corrente elétrica"
+msgstr "Elektrische stroom"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Criação da passkey cancelada."
+msgstr "Aanmaken van de passkey geannuleerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Custo deve ser um número inteiro (centavos)"
+msgstr "Kosten moeten een geheel getal zijn (centen)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Custo não pode ser negativo"
+msgstr "Kosten mogen niet negatief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados de faturamento do cliente incompletos"
+msgstr "Factuurgegevens van de klant onvolledig"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados insuficientes"
+msgstr "Onvoldoende gegevens"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
+msgstr "Lokaal gesynchroniseerde gegevens van alle toegankelijke vestigingen op dit apparaat."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
+msgstr "Lokaal gesynchroniseerde gegevens voor de actieve vestiging op dit apparaat."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data alvo inválida"
+msgstr "Ongeldige streefdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data da medição inválida"
+msgstr "Ongeldige meetdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data da visita invalida"
+msgstr "Ongeldige bezoekdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de calibração é obrigatória"
+msgstr "Kalibratiedatum is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de detecção inválida"
+msgstr "Ongeldige detectiedatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de emissão inválida"
+msgstr "Ongeldige uitgiftedatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de execução inválida"
+msgstr "Ongeldige uitvoeringsdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de início é obrigatória"
+msgstr "Startdatum is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de inscrição inválida"
+msgstr "Ongeldige inschrijvingsdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data de participação inválida"
+msgstr "Ongeldige deelnamedatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data do relatório inválida"
+msgstr "Ongeldige rapportdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data final inválida"
+msgstr "Ongeldige einddatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data inicial inválida"
+msgstr "Ongeldige begindatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data inválida"
+msgstr "Ongeldige datum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data preferida invalida"
+msgstr "Ongeldige voorkeursdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data preferida inválida"
+msgstr "Ongeldige voorkeursdatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Data prevista invalida"
+msgstr "Ongeldige verwachte datum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Defina pelo menos um campo de entrada"
+msgstr "Definieer minstens één invoerveld"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Desativada"
+msgstr "Gedeactiveerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartada"
+msgstr "Verworpen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartado"
+msgstr "Verworpen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descartado pelo usuário"
+msgstr "Verworpen door de gebruiker"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva a avaliação de impacto (mínimo 10 caracteres)"
+msgstr "Beschrijf de impactbeoordeling (minimaal 10 tekens)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva a natureza e magnitude do desvio"
+msgstr "Beschrijf de aard en de omvang van de afwijking"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva como o recebimento foi confirmado"
+msgstr "Beschrijf hoe de ontvangst is bevestigd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva o item/medição afetada"
+msgstr "Beschrijf het getroffen item of de getroffen meting"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descrição deve ter pelo menos 10 caracteres"
+msgstr "Omschrijving moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descrição do escopo deve ter pelo menos 5 caracteres"
+msgstr "Omschrijving van de scope moet minstens 5 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Devolvida"
+msgstr "Teruggestuurd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente."
+msgstr "Alleen online beschikbaar. Deze actie heeft de cloud-API nodig: controleer de verbinding en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento de entrega"
+msgstr "Afleverdocument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro ainda não enviado."
+msgstr "Financieel document nog niet verzonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro cancelado."
+msgstr "Financieel document geannuleerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento financeiro disponível."
+msgstr "Financieel document beschikbaar."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento fiscal com avisos"
+msgstr "Fiscaal document met waarschuwingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Documento fiscal disponível"
+msgstr "Fiscaal document beschikbaar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Domínio customizado do portal requer a API web/nuvem."
+msgstr "Een eigen domein voor het portaal vereist de web-/cloud-API."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Domínio de e-mail próprio requer a API web/nuvem."
+msgstr "Een eigen e-maildomein vereist de web-/cloud-API."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Dominio obrigatorio"
+msgstr "Domein is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "E-mail inválido"
+msgstr "Ongeldig e-mailadres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Edição de cliente"
+msgstr "Klant bewerken"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Edição de instrumento"
+msgstr "Meetinstrument bewerken"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em aberto"
+msgstr "Openstaand"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em análise"
+msgstr "In behandeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em andamento"
+msgstr "Lopend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em aprovação"
+msgstr "In vrijgave"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em atraso"
+msgstr "Achterstallig"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em avaliação técnica"
+msgstr "In technische beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em calibração"
+msgstr "In kalibratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em execução"
+msgstr "In uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em investigação"
+msgstr "In onderzoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em manutenção"
+msgstr "In onderhoud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em revisão"
+msgstr "In beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Em treinamento"
+msgstr "In training"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email invalido"
+msgstr "Ongeldig e-mailadres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email inválido"
+msgstr "Ongeldig e-mailadres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email inválido. Verifique o endereço informado."
+msgstr "Ongeldig e-mailadres. Controleer het opgegeven adres."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
+msgstr "Ongeldig e-mailadres of wachtwoord. Controleer de gegevens en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Emitido"
+msgstr "Uitgegeven"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Encerrada"
+msgstr "Afgesloten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço do host é obrigatório"
+msgstr "Hostadres is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço do site inválido"
+msgstr "Ongeldig websiteadres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço inválido"
+msgstr "Ongeldig adres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço IP ou faixa CIDR inválido"
+msgstr "Ongeldig IP-adres of CIDR-bereik"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Endereço/local da calibração é obrigatório"
+msgstr "Adres/locatie van de kalibratie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ensaio de proficiência não encontrado"
+msgstr "Vaardigheidstoets niet gevonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entrada com passkey cancelada."
+msgstr "Inloggen met passkey geannuleerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entre novamente para cadastrar uma passkey."
+msgstr "Log opnieuw in om een passkey toe te voegen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entre novamente para confirmar esta ação."
+msgstr "Log opnieuw in om deze actie te bevestigen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Entregue ao cliente"
+msgstr "Aan de klant geleverd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviada"
+msgstr "Verzonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviado"
+msgstr "Verzonden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Enviado para o financeiro"
+msgstr "Naar financiën gestuurd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Envio da execução para aprovação"
+msgstr "Uitvoering indienen ter vrijgave"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao abrir o arquivo da NFS-e"
+msgstr "Fout bij het openen van het NFS-e-bestand"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aceitar o reagendamento"
+msgstr "Fout bij het accepteren van de nieuwe planning"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao adicionar instrumento a visita"
+msgstr "Fout bij het toevoegen van het meetinstrument aan het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ajustar estoque do material"
+msgstr "Fout bij het aanpassen van de voorraad van het materiaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao anular documento"
+msgstr "Fout bij het nietig verklaren van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aprovar"
+msgstr "Fout bij het goedkeuren"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao aprovar qualidade"
+msgstr "Fout bij het goedkeuren van de kwaliteit"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao arquivar método"
+msgstr "Fout bij het archiveren van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao assinar avaliação de impacto"
+msgstr "Fout bij het ondertekenen van de impactbeoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ativar contrato"
+msgstr "Fout bij het activeren van het contract"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir"
+msgstr "Fout bij het toewijzen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir técnico"
+msgstr "Fout bij het toewijzen van de technicus"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atribuir treinamento"
+msgstr "Fout bij het toewijzen van de training"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar atribuições"
+msgstr "Fout bij het bijwerken van de toewijzingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar CAPA"
+msgstr "Fout bij het bijwerken van de CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar carta de controle"
+msgstr "Fout bij het bijwerken van de regelkaart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar documento"
+msgstr "Fout bij het bijwerken van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar ensaio de proficiência"
+msgstr "Fout bij het bijwerken van de vaardigheidstoets"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar instrumento"
+msgstr "Fout bij het bijwerken van het meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar item do plano"
+msgstr "Fout bij het bijwerken van het item van het plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar material"
+msgstr "Fout bij het bijwerken van het materiaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar método"
+msgstr "Fout bij het bijwerken van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar OS"
+msgstr "Fout bij het bijwerken van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar padrão"
+msgstr "Fout bij het bijwerken van het normaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar papel global"
+msgstr "Fout bij het bijwerken van de globale rol"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar perfil de composição"
+msgstr "Fout bij het bijwerken van het samenstellingsprofiel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar política de liberação"
+msgstr "Fout bij het bijwerken van het beleid voor beschikbaarstelling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar regra de envio automático"
+msgstr "Fout bij het bijwerken van de regel voor automatisch verzenden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar serviço"
+msgstr "Fout bij het bijwerken van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao atualizar unidade"
+msgstr "Fout bij het bijwerken van de vestiging"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar"
+msgstr "Fout bij het annuleren"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar a NFS-e"
+msgstr "Fout bij het annuleren van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar competência"
+msgstr "Fout bij het annuleren van de periode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar contrato"
+msgstr "Fout bij het annuleren van het contract"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar visita"
+msgstr "Fout bij het annuleren van het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a configuração inicial"
+msgstr "Fout bij het laden van de eerste configuratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a moeda do laboratório"
+msgstr "Fout bij het laden van de valuta van het laboratorium"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar acesso financeiro"
+msgstr "Fout bij het laden van de financiële toegang"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar alertas de receita"
+msgstr "Fout bij het laden van de omzetwaarschuwingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações da NFS-e"
+msgstr "Fout bij het laden van de NFS-e-instellingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações de impostos"
+msgstr "Fout bij het laden van de belastinginstellingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as NFS-e do documento"
+msgstr "Fout bij het laden van de NFS-e’s van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar comunicações da OS"
+msgstr "Fout bij het laden van de communicatie van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar contrato"
+msgstr "Fout bij het laden van het contract"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar contratos"
+msgstr "Fout bij het laden van de contracten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar documento"
+msgstr "Fout bij het laden van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar documentos"
+msgstr "Fout bij het laden van de documenten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar fila de faturamento"
+msgstr "Fout bij het laden van de facturatiewachtrij"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar fila ERP"
+msgstr "Fout bij het laden van de ERP-wachtrij"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar linha do tempo financeira"
+msgstr "Fout bij het laden van de financiële tijdlijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar ordens de serviço"
+msgstr "Fout bij het laden van de werkorders"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar OS"
+msgstr "Fout bij het laden van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os códigos fiscais dos serviços"
+msgstr "Fout bij het laden van de fiscale codes van de diensten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar OS elegíveis"
+msgstr "Fout bij het laden van de in aanmerking komende WO’s"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar painel de margens"
+msgstr "Fout bij het laden van het margedashboard"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar painel operação-ao-caixa"
+msgstr "Fout bij het laden van het dashboard van operatie tot kas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar políticas de liberação"
+msgstr "Fout bij het laden van het beleid voor beschikbaarstelling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar previsão de caixa"
+msgstr "Fout bij het laden van de kasprognose"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar recebimentos"
+msgstr "Fout bij het laden van de ontvangsten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar regras de envio automático"
+msgstr "Fout bij het laden van de regels voor automatisch verzenden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar status de liberação"
+msgstr "Fout bij het laden van de vrijgavestatus"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar status financeiro da OS"
+msgstr "Fout bij het laden van de financiële status van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar visão geral financeira"
+msgstr "Fout bij het laden van het financiële overzicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao compilar rascunho do método"
+msgstr "Fout bij het compileren van het concept van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao concluir visita"
+msgstr "Fout bij het afronden van het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao conferir a NFS-e no sistema nacional"
+msgstr "Fout bij het controleren van de NFS-e in het nationale systeem"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao confirmar visita"
+msgstr "Fout bij het bevestigen van het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao converter"
+msgstr "Fout bij het omzetten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar CAPA"
+msgstr "Fout bij het aanmaken van de CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar carta de controle"
+msgstr "Fout bij het aanmaken van de regelkaart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar cliente"
+msgstr "Fout bij het aanmaken van de klant"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar contrato"
+msgstr "Fout bij het aanmaken van het contract"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar documento"
+msgstr "Fout bij het aanmaken van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar grupo"
+msgstr "Fout bij het aanmaken van de groep"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar instrumento"
+msgstr "Fout bij het aanmaken van het meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar item do plano"
+msgstr "Fout bij het aanmaken van het item van het plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar material"
+msgstr "Fout bij het aanmaken van het materiaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar método"
+msgstr "Fout bij het aanmaken van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar método a partir do modelo"
+msgstr "Fout bij het aanmaken van de methode op basis van de sjabloon"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar nova versão"
+msgstr "Fout bij het aanmaken van de nieuwe versie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar ordem"
+msgstr "Fout bij het aanmaken van de order"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar OS"
+msgstr "Fout bij het aanmaken van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar padrão"
+msgstr "Fout bij het aanmaken van het normaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar perfil de composição"
+msgstr "Fout bij het aanmaken van het samenstellingsprofiel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar política de liberação"
+msgstr "Fout bij het aanmaken van het vrijgavebeleid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar registro de treinamento"
+msgstr "Fout bij het aanmaken van het trainingsrecord"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar regra de envio automático"
+msgstr "Fout bij het aanmaken van de regel voor automatisch verzenden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar serviço"
+msgstr "Fout bij het aanmaken van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar solicitação"
+msgstr "Fout bij het aanmaken van de aanvraag"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao criar unidade"
+msgstr "Fout bij het aanmaken van de vestiging"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao definir disposição"
+msgstr "Fout bij het vaststellen van de dispositie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desativar material"
+msgstr "Fout bij het deactiveren van het materiaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desativar serviço"
+msgstr "Fout bij het deactiveren van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao desvincular cliente do grupo"
+msgstr "Fout bij het loskoppelen van de klant van de groep"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir documento"
+msgstr "Fout bij het uitgeven van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir orçamento"
+msgstr "Fout bij het uitbrengen van de offerte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao encerrar o registro da NFS-e"
+msgstr "Fout bij het afsluiten van de NFS-e-registratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar a NFS-e"
+msgstr "Fout bij het verzenden van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar certificado do padrão"
+msgstr "Fout bij het uploaden van het certificaat van het normaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar para o financeiro"
+msgstr "Fout bij het doorsturen naar financiën"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar recall"
+msgstr "Fout bij het verzenden van de terugroepactie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao escalar para CAPA"
+msgstr "Fout bij het escaleren naar CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao escalar sinal"
+msgstr "Fout bij het escaleren van het signaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao excluir competência"
+msgstr "Fout bij het verwijderen van de periode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao executar preview do método"
+msgstr "Fout bij het uitvoeren van het voorbeeld van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao exportar documento"
+msgstr "Fout bij het exporteren van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao fechar CAPA"
+msgstr "Fout bij het sluiten van de CAPA"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar comprovante"
+msgstr "Fout bij het genereren van het bewijs"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar comprovante de entrega"
+msgstr "Fout bij het genereren van het afleverbewijs"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar etiqueta"
+msgstr "Fout bij het genereren van het etiket"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o DANFSe"
+msgstr "Fout bij het genereren van de DANFSe"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar o PDF do documento"
+msgstr "Fout bij het genereren van de pdf van het document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao implementar"
+msgstr "Fout bij het uitvoeren van de maatregel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao iniciar execução"
+msgstr "Fout bij het starten van de uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao liberar certificado com exceção"
+msgstr "Fout bij het bij uitzondering beschikbaar stellen van het certificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao preparar a NFS-e"
+msgstr "Fout bij het voorbereiden van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao publicar método"
+msgstr "Fout bij het publiceren van de methode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reagendar visita"
+msgstr "Fout bij het opnieuw plannen van het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao recalcular carta"
+msgstr "Fout bij het herberekenen van de regelkaart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao recusar o reagendamento"
+msgstr "Fout bij het weigeren van de nieuwe planning"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reemitir o certificado"
+msgstr "Fout bij het opnieuw uitgeven van het certificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reenviar a NFS-e"
+msgstr "Fout bij het opnieuw verzenden van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a aprovação do orçamento"
+msgstr "Fout bij het vastleggen van de goedkeuring van de offerte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar a recusa do orçamento"
+msgstr "Fout bij het vastleggen van de weigering van de offerte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar confirmação de recebimento"
+msgstr "Fout bij het vastleggen van de ontvangstbevestiging"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar ensaio de proficiência"
+msgstr "Fout bij het registreren van de vaardigheidstoets"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar entrega"
+msgstr "Fout bij het registreren van de aflevering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar fora de tolerância"
+msgstr "Fout bij het vastleggen van buiten tolerantie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar leitura"
+msgstr "Fout bij het registreren van de aflezing"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar NC"
+msgstr "Fout bij het registreren van de AW"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar recebimento"
+msgstr "Fout bij het registreren van de ontvangst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar resultados"
+msgstr "Fout bij het registreren van de resultaten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao registrar solicitação"
+msgstr "Fout bij het registreren van de aanvraag"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao rejeitar"
+msgstr "Fout bij het afwijzen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover a NFS-e"
+msgstr "Fout bij het verwijderen van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover carta de controle"
+msgstr "Fout bij het verwijderen van de regelkaart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover ensaio"
+msgstr "Fout bij het verwijderen van de toets"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover instrumento da visita"
+msgstr "Fout bij het verwijderen van het meetinstrument uit het bezoek"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover item do plano"
+msgstr "Fout bij het verwijderen van het item van het plan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover leitura"
+msgstr "Fout bij het verwijderen van de aflezing"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o certificado de isenção"
+msgstr "Fout bij het verwijderen van het vrijstellingscertificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover o registro fiscal"
+msgstr "Fout bij het verwijderen van de fiscale registratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover os códigos fiscais do serviço"
+msgstr "Fout bij het verwijderen van de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover padrão"
+msgstr "Fout bij het verwijderen van het normaal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover perfil de composição"
+msgstr "Fout bij het verwijderen van het samenstellingsprofiel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao renovar certificado"
+msgstr "Fout bij het vernieuwen van het certificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao resolver"
+msgstr "Fout bij het oplossen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao retornar para rascunho"
+msgstr "Fout bij het terugzetten naar concept"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao revisar"
+msgstr "Fout bij het beoordelen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao revisar tecnicamente"
+msgstr "Fout bij de technische beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar"
+msgstr "Fout bij het opslaan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar a Marca de Reparo"
+msgstr "Fout bij het opslaan van het reparatiemerk"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as configurações da NFS-e"
+msgstr "Fout bij het opslaan van de NFS-e-instellingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as menções legais"
+msgstr "Fout bij het opslaan van de wettelijke vermeldingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar avaliação"
+msgstr "Fout bij het opslaan van de beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar avaliação de impacto"
+msgstr "Fout bij het opslaan van de impactbeoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar execução"
+msgstr "Fout bij het opslaan van de uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o certificado de isenção"
+msgstr "Fout bij het opslaan van het vrijstellingscertificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar o registro fiscal"
+msgstr "Fout bij het opslaan van de fiscale registratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar orçamento"
+msgstr "Fout bij het opslaan van de offerte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os códigos fiscais do serviço"
+msgstr "Fout bij het opslaan van de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao solicitar aprovação"
+msgstr "Fout bij het aanvragen van goedkeuring"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao submeter"
+msgstr "Fout bij het indienen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar"
+msgstr "Fout bij het controleren"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a emissão da NFS-e"
+msgstr "Fout bij het controleren van de uitgifte van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao vincular a NFS-e"
+msgstr "Fout bij het koppelen van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao vincular cliente ao grupo"
+msgstr "Fout bij het koppelen van de klant aan de groep"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na avaliação"
+msgstr "Fout bij de beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na emissão"
+msgstr "Fout bij de uitgifte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na operação"
+msgstr "Fout bij de bewerking"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na renovação"
+msgstr "Fout bij de vernieuwing"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
+msgstr "Keuze gemaakt met de boekhouder zodat de klant het volledige krediet kan benutten. Vanaf 2027 worden IBS en CBS bij het totaal van de factuur opgeteld, waardoor dat hoger wordt dan het gefactureerde bedrag."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escreva o comentário"
+msgstr "Schrijf de opmerking"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
+msgstr "Deze actie moet eerst in de lokale outbox worden opgeslagen voordat ze met de cloud wordt gesynchroniseerd. Probeer het opnieuw of controleer de synchronisatiestatus."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
+msgstr "Voor dit account is nog geen wachtwoord ingesteld. Gebruik de toegangslink die per e-mail is verzonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta conta já possui uma senha definida."
+msgstr "Voor dit account is al een wachtwoord ingesteld."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta organização já existe."
+msgstr "Deze organisatie bestaat al."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta passkey já está cadastrada nesta conta."
+msgstr "Deze passkey is al aan dit account toegevoegd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este."
+msgstr "Deze sessie is binnengekomen via de single sign-on van een ander laboratorium. Log uit en log opnieuw in om dit laboratorium te openen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
+msgstr "Dit scherm hangt af van de cloud-API en is offline niet beschikbaar. Controleer de verbinding en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado é um e-CPF, de uma pessoa. Para emitir NFS-e use o e-CNPJ do laboratório: a API nacional recusa a assinatura de quem não é o emitente da nota."
+msgstr "Dit certificaat is een e-CPF, van een persoon. Gebruik voor het uitgeven van NFS-e het e-CNPJ van het laboratorium: de nationale API weigert de handtekening van wie niet de uitgever van de factuur is."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado está vencido."
+msgstr "Dit certificaat is verlopen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado foi revogado no sistema."
+msgstr "Dit certificaat is in het systeem ingetrokken."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado não permite assinatura digital, não repúdio e autenticação de cliente, que a API nacional da NFS-e exige."
+msgstr "Dit certificaat staat geen elektronische handtekening, onweerlegbaarheid en clientauthenticatie toe, die de nationale NFS-e-API vereist."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado não traz o CNPJ do titular na extensão ICP-Brasil, e a NFS-e exige um e-CNPJ do laboratório."
+msgstr "Dit certificaat bevat het CNPJ van de houder niet in de ICP-Brasil-extensie, en de NFS-e vereist een e-CNPJ van het laboratorium."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este convite pertence a outro email."
+msgstr "Deze uitnodiging hoort bij een ander e-mailadres."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este e-CNPJ é de outra empresa: a raiz do CNPJ do certificado difere da raiz do CNPJ emitente."
+msgstr "Dit e-CNPJ is van een ander bedrijf: de basis van het CNPJ van het certificaat verschilt van de basis van het CNPJ van de uitgever."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este email ainda não possui acesso provisionado."
+msgstr "Voor dit e-mailadres is nog geen toegang ingericht."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este email já está em uso."
+msgstr "Dit e-mailadres is al in gebruik."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este link já não cria passkeys. Entre com a sua passkey ou peça um link de acesso por email."
+msgstr "Deze link maakt geen passkeys meer aan. Log in met uw passkey of vraag een toegangslink per e-mail aan."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este organismo não permite o símbolo de acreditação nas etiquetas de calibração."
+msgstr "Deze instantie staat het accreditatiesymbool op kalibratie-etiketten niet toe."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível."
+msgstr "Deze functie hangt af van de lokale runtime van de desktop. Start de app opnieuw als de lokale service niet beschikbaar is."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este registro ainda não foi enviado para a nuvem. Sincronize antes de executar esta ação."
+msgstr "Dit record is nog niet naar de cloud verzonden. Synchroniseer voordat u deze actie uitvoert."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este serviço não tem códigos fiscais. Sem eles não é possível emitir NFS-e: peça os códigos ao contador do laboratório e preencha em Configurações → NFS-e."
+msgstr "Deze dienst heeft geen fiscale codes. Zonder die codes kan geen NFS-e worden uitgegeven: vraag de codes aan de boekhouder van het laboratorium en vul ze in bij Instellingen → NFS-e."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este slug de organização já está em uso."
+msgstr "Deze slug van de organisatie is al in gebruik."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este usuário já foi convidado para a organização."
+msgstr "Deze gebruiker is al uitgenodigd voor de organisatie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este usuário já participa da organização."
+msgstr "Deze gebruiker maakt al deel uit van de organisatie."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Estimativa"
+msgstr "Schatting"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Evidencia de implementação deve ter pelo menos 10 caracteres"
+msgstr "Bewijs van uitvoering moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Excluído"
+msgstr "Verwijderd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Existe um bloqueio que impede o faturamento."
+msgstr "Er is een blokkade die de facturatie verhindert."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expirada"
+msgstr "Verlopen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expirado"
+msgstr "Verlopen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Exportado"
+msgstr "Geëxporteerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão direita é obrigatória"
+msgstr "Rechterexpressie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão é obrigatória"
+msgstr "Expressie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Expressão esquerda é obrigatória"
+msgstr "Linkerexpressie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
+msgstr "Ongeldig bereik: de bovengrens moet groter zijn dan de ondergrens"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao abrir o certificado de isenção"
+msgstr "Het openen van het vrijstellingscertificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao aceitar o convite"
+msgstr "Het accepteren van de uitnodiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao adicionar a acreditação"
+msgstr "Het toevoegen van de accreditatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao anexar arquivo local"
+msgstr "Het bijvoegen van het lokale bestand is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao aprovar orçamento."
+msgstr "Het goedkeuren van de offerte is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao ativar domínio"
+msgstr "Het activeren van het domein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao ativar domínio de e-mail"
+msgstr "Het activeren van het e-maildomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar a emissão sem assinatura"
+msgstr "Het bijwerken van de uitgifte zonder handtekening is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar a política de assinatura"
+msgstr "Het bijwerken van het ondertekeningsbeleid is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar agenda"
+msgstr "Het bijwerken van de planning is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar cliente"
+msgstr "Het bijwerken van de klant is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar conformidade"
+msgstr "Het bijwerken van de naleving is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar o perfil do laboratório"
+msgstr "Het bijwerken van het profiel van het laboratorium is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar sincronização local em segundo plano"
+msgstr "Het bijwerken van de lokale synchronisatie op de achtergrond is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar status"
+msgstr "Het bijwerken van de status is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar"
+msgstr "Downloaden mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar o certificado"
+msgstr "Het downloaden van het certificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao baixar o pacote."
+msgstr "Het downloaden van het pakket is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar instrumentos"
+msgstr "Het zoeken naar meetinstrumenten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar no catálogo de modelos"
+msgstr "Het zoeken in de modelcatalogus is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao cancelar convite"
+msgstr "Het annuleren van de uitnodiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a análise de deriva"
+msgstr "Het laden van de driftanalyse is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a análise."
+msgstr "Het laden van de analyse is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a carga da equipe"
+msgstr "Het laden van de werkbelasting van het team is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a conferência de modelos"
+msgstr "Het laden van de modelcontrole is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a identidade do laboratório."
+msgstr "Het laden van de identiteit van het laboratorium is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a notificação ao cliente"
+msgstr "Het laden van de melding aan de klant is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar a trilha de auditoria"
+msgstr "Het laden van de audittrail is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar agenda da Conta Azul"
+msgstr "Het laden van de Conta Azul-agenda is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar alterações aguardando envio"
+msgstr "Het laden van wijzigingen die op verzending wachten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar anexos locais"
+msgstr "Het laden van lokale bijlagen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar API keys"
+msgstr "Het laden van API-sleutels is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as acreditações"
+msgstr "Het laden van de accreditaties is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as aprovações de modelo"
+msgstr "Het laden van de typegoedkeuringen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as autorizações"
+msgstr "Het laden van de autorisaties is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as calibrações que usam o padrão"
+msgstr "Het laden van de kalibraties die het normaal gebruiken is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notas fiscais."
+msgstr "Het laden van de facturen is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações"
+msgstr "Het laden van de meldingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações não lidas"
+msgstr "Het laden van de ongelezen meldingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notificações."
+msgstr "Het laden van de meldingen is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as preferências de notificação"
+msgstr "Het laden van de meldingsvoorkeuren is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações em andamento"
+msgstr "Het laden van de lopende aanvragen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as solicitações."
+msgstr "Het laden van de aanvragen is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as visitas"
+msgstr "Het laden van de bezoeken is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as visões salvas"
+msgstr "Het laden van de opgeslagen weergaven is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar atividade de governança"
+msgstr "Het laden van de governance-activiteit is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar avaliação de impacto"
+msgstr "Het laden van de impactbeoordeling is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar calibrações"
+msgstr "Het laden van kalibraties is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar CAPAs"
+msgstr "Het laden van CAPA’s is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar cartas de controle"
+msgstr "Het laden van regelkaarten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar catálogo da Conta Azul"
+msgstr "Het laden van de Conta Azul-catalogus is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar catálogo do Omie"
+msgstr "Het laden van de Omie-catalogus is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificado"
+msgstr "Het laden van het certificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificados"
+msgstr "Het laden van certificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar certificados afetados"
+msgstr "Het laden van getroffen certificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar cliente"
+msgstr "Het laden van de klant is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar clientes"
+msgstr "Het laden van klanten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar comparativo consolidado"
+msgstr "Het laden van de geconsolideerde vergelijking is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar competência"
+msgstr "Het laden van de periode is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar competências"
+msgstr "Het laden van de perioden is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar configuração de acesso"
+msgstr "Het laden van de toegangsconfiguratie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar configuração SSO"
+msgstr "Het laden van de SSO-configuratie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar conflitos de sincronização"
+msgstr "Het laden van synchronisatieconflicten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar convites"
+msgstr "Het laden van uitnodigingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar domínio de e-mail"
+msgstr "Het laden van het e-maildomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar domínio do portal"
+msgstr "Het laden van het portaaldomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ensaios de proficiência"
+msgstr "Het laden van vaardigheidstoetsen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar estatísticas"
+msgstr "Het laden van statistieken is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar eventos fora de tolerância"
+msgstr "Het laden van gebeurtenissen buiten tolerantie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar eventos recusados"
+msgstr "Het laden van geweigerde gebeurtenissen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar fila de drift"
+msgstr "Het laden van de driftwachtrij is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar gestores"
+msgstr "Het laden van beheerders is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar governança por unidade"
+msgstr "Het laden van de governance per vestiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar grupo"
+msgstr "Het laden van de groep is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar grupos de clientes"
+msgstr "Het laden van klantgroepen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar historico"
+msgstr "Het laden van de historie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar histórico"
+msgstr "Het laden van de historie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar informações financeiras."
+msgstr "Het laden van de financiële gegevens is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumento"
+msgstr "Het laden van het meetinstrument is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumento."
+msgstr "Het laden van het meetinstrument is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar instrumentos"
+msgstr "Het laden van meetinstrumenten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar integrações"
+msgstr "Het laden van koppelingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar itens da execução"
+msgstr "Het laden van de items van de uitvoering is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar job"
+msgstr "Het laden van de taak is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar leituras"
+msgstr "Het laden van aflezingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar limites"
+msgstr "Het laden van limieten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar limites efetivos"
+msgstr "Het laden van effectieve limieten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar materiais"
+msgstr "Het laden van materialen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar material"
+msgstr "Het laden van het materiaal is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar matriz"
+msgstr "Het laden van de matrix is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar método"
+msgstr "Het laden van de methode is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar métodos"
+msgstr "Het laden van methoden is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar não conformidades"
+msgstr "Het laden van afwijkingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar NC"
+msgstr "Het laden van de AW is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o aplicativo Conta Azul"
+msgstr "Het laden van de Conta Azul-app is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o calendário"
+msgstr "Het laden van de kalender is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o catálogo de modelos"
+msgstr "Het laden van de modelcatalogus is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o convite"
+msgstr "Het laden van de uitnodiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o escopo acreditado"
+msgstr "Het laden van de accreditatiescope is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o idioma dos certificados"
+msgstr "Het laden van de taal van de certificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o modelo do catálogo"
+msgstr "Het laden van het model uit de catalogus is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o painel"
+msgstr "Het laden van het dashboard is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil do laboratório"
+msgstr "Het laden van het profiel van het laboratorium is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o provedor de identidade"
+msgstr "Het laden van de identiteitsprovider is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o relatório"
+msgstr "Het laden van het rapport is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o resumo por unidade"
+msgstr "Het laden van het overzicht per vestiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da ação corretiva"
+msgstr "Het laden van het label van de corrigerende maatregel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da competência"
+msgstr "Het laden van het label van de periode is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o rótulo da não conformidade"
+msgstr "Het laden van het label van de afwijking is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ordem de serviço."
+msgstr "Het laden van de werkorder is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar ordens de serviço."
+msgstr "Het laden van werkorders is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os acessos"
+msgstr "Het laden van de toegangen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados"
+msgstr "Het laden van de certificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os certificados de isenção"
+msgstr "Het laden van de vrijstellingscertificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os comentários"
+msgstr "Het laden van de opmerkingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os indicadores de confiabilidade"
+msgstr "Het laden van de betrouwbaarheidsindicatoren is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar pacotes de auditoria"
+msgstr "Het laden van auditpakketten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar padrão"
+msgstr "Het laden van het normaal is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar padrões"
+msgstr "Het laden van normalen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar perfil de numeração"
+msgstr "Het laden van het nummeringsprofiel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar perfis de composição"
+msgstr "Het laden van samenstellingsprofielen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar plano de participação"
+msgstr "Het laden van het deelnameplan is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar preferências."
+msgstr "Het laden van voorkeuren is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar recall"
+msgstr "Het laden van de terugroepactie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar resumo"
+msgstr "Het laden van het overzicht is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar serviço"
+msgstr "Het laden van de dienst is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar serviços"
+msgstr "Het laden van diensten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar sessão local"
+msgstr "Het laden van de lokale sessie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar solicitação"
+msgstr "Het laden van de aanvraag is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar solicitações"
+msgstr "Het laden van aanvragen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar técnicos"
+msgstr "Het laden van technici is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar tendência consolidada"
+msgstr "Het laden van de geconsolideerde trend is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar tipos de instrumento"
+msgstr "Het laden van typen meetinstrumenten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar treinamentos"
+msgstr "Het laden van trainingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar unidades"
+msgstr "Het laden van vestigingen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar usuarios"
+msgstr "Het laden van gebruikers is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visão executiva"
+msgstr "Het laden van het managementoverzicht is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visita"
+msgstr "Het laden van het bezoek is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar visitas"
+msgstr "Het laden van bezoeken is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao concluir acesso"
+msgstr "Het voltooien van de toegang is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao conectar o Omie"
+msgstr "Het verbinden met Omie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar contas a pagar da Conta Azul"
+msgstr "Het opvragen van de te betalen rekeningen van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar documentos fiscais da Conta Azul"
+msgstr "Het opvragen van de fiscale documenten van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar o CNPJ"
+msgstr "Het opzoeken van het CNPJ is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar pagamentos da Conta Azul"
+msgstr "Het opvragen van de betalingen van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar protocolos da Conta Azul"
+msgstr "Het opvragen van de protocollen van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar recebimentos do Omie"
+msgstr "Het opvragen van de ontvangsten van Omie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar API key"
+msgstr "Het aanmaken van de API-sleutel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar integração"
+msgstr "Het aanmaken van de koppeling is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao criar retificação"
+msgstr "Het aanmaken van de correctie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao definir o certificado padrão"
+msgstr "Het instellen van het standaardcertificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao descartar o evento recusado"
+msgstr "Het verwerpen van de geweigerde gebeurtenis is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar Conta Azul"
+msgstr "Het loskoppelen van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar o Omie"
+msgstr "Het loskoppelen van Omie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao encerrar sessao"
+msgstr "Het beëindigen van de sessie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar"
+msgstr "Verzenden mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar a assinatura"
+msgstr "Het uploaden van de handtekening is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar a imagem do símbolo"
+msgstr "Het uploaden van de afbeelding van het symbool is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar avatar"
+msgstr "Het uploaden van de avatar is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar código"
+msgstr "Het verzenden van de code is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar convite"
+msgstr "Het verzenden van de uitnodiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar link de acesso"
+msgstr "Het verzenden van de toegangslink is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar link mágico"
+msgstr "Het verzenden van de magic link is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar logo"
+msgstr "Het uploaden van het logo is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao enviar o certificado"
+msgstr "Het uploaden van het certificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao excluir a assinatura"
+msgstr "Het verwijderen van de handtekening is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao excluir a organização"
+msgstr "Het verwijderen van de organisatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar comandos da etiqueta"
+msgstr "Het genereren van de etiketopdrachten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar etiqueta"
+msgstr "Het genereren van het etiket is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar link"
+msgstr "Het genereren van de link is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar link do certificado do padrão"
+msgstr "Het genereren van de link naar het certificaat van het normaal is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar token DNS"
+msgstr "Het genereren van het DNS-token is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar login via SSO"
+msgstr "Het starten van het inloggen via SSO is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar OAuth da Conta Azul"
+msgstr "Het starten van de OAuth van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao iniciar sync"
+msgstr "Het starten van de synchronisatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar a notificação como lida"
+msgstr "Het markeren van de melding als gelezen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar as notificações como lidas"
+msgstr "Het markeren van de meldingen als gelezen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao marcar drift como resolvido"
+msgstr "Het markeren van de drift als opgelost is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao montar prévia"
+msgstr "Het opbouwen van het voorbeeld is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao mudar a unidade da integração"
+msgstr "Het wijzigen van de vestiging van de koppeling is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao recusar orçamento."
+msgstr "Het weigeren van de offerte is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reenviar convite"
+msgstr "Het opnieuw verzenden van de uitnodiging is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reenviar o evento recusado"
+msgstr "Het opnieuw verzenden van de geweigerde gebeurtenis is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a decisão sobre os modelos"
+msgstr "Het vastleggen van de beslissing over de modellen is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar provedor SSO"
+msgstr "Het registreren van de SSO-provider is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover"
+msgstr "Verwijderen mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a acreditação"
+msgstr "Het verwijderen van de accreditatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a aprovação de modelo"
+msgstr "Het verwijderen van de typegoedkeuring is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a autorização"
+msgstr "Het verwijderen van de autorisatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover a imagem do símbolo"
+msgstr "Het verwijderen van de afbeelding van het symbool is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover avatar"
+msgstr "Het verwijderen van de avatar is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover domínio"
+msgstr "Het verwijderen van het domein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover domínio de e-mail"
+msgstr "Het verwijderen van het e-maildomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover gestor"
+msgstr "Het verwijderen van de beheerder is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover logo"
+msgstr "Het verwijderen van het logo is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover o aplicativo Conta Azul"
+msgstr "Het verwijderen van de Conta Azul-app is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover provedor SSO"
+msgstr "Het verwijderen van de SSO-provider is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover usuário"
+msgstr "Het verwijderen van de gebruiker is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao renovar token da Conta Azul"
+msgstr "Het vernieuwen van het Conta Azul-token is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reordenar as acreditações"
+msgstr "Het opnieuw ordenen van de accreditaties is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao reprocessar sync"
+msgstr "Het opnieuw verwerken van de synchronisatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao resolver conflito de sincronização"
+msgstr "Het oplossen van het synchronisatieconflict is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao retirar o certificado"
+msgstr "Het intrekken van het certificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao revogar API key"
+msgstr "Het intrekken van de API-sleutel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao revogar o certificado"
+msgstr "Het revoceren van het certificaat is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao rotacionar API key"
+msgstr "Het roteren van de API-sleutel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar"
+msgstr "Opslaan mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a acreditação"
+msgstr "Het opslaan van de accreditatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a aprovação de modelo"
+msgstr "Het opslaan van de typegoedkeuring is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a autorização"
+msgstr "Het opslaan van de autorisatie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a moeda do laboratório"
+msgstr "Het opslaan van de valuta van het laboratorium is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar as preferências de notificação"
+msgstr "Het opslaan van de meldingsvoorkeuren is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar configuração da Conta Azul"
+msgstr "Het opslaan van de Conta Azul-configuratie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar configuração do Omie"
+msgstr "Het opslaan van de Omie-configuratie is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar domínio"
+msgstr "Het opslaan van het domein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar domínio de e-mail"
+msgstr "Het opslaan van het e-maildomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar mapeamento"
+msgstr "Het opslaan van de mapping is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o aplicativo Conta Azul"
+msgstr "Het opslaan van de Conta Azul-app is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o idioma dos certificados"
+msgstr "Het opslaan van de taal van de certificaten is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar perfil"
+msgstr "Het opslaan van het profiel is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar preferências."
+msgstr "Het opslaan van voorkeuren is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao solicitar o pacote."
+msgstr "Het aanvragen van het pakket is mislukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao trocar de cliente"
+msgstr "Het wisselen van klant is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao validar conexão"
+msgstr "Het valideren van de verbinding is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar domínio"
+msgstr "Het controleren van het domein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar domínio de e-mail"
+msgstr "Het controleren van het e-maildomein is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao verificar drift da Conta Azul"
+msgstr "Het controleren van de drift van Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao vincular MDF-e na Conta Azul"
+msgstr "Het koppelen van de MDF-e in Conta Azul is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha definitiva"
+msgstr "Definitieve fout"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha na emissão"
+msgstr "Uitgifte mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falhou"
+msgstr "Mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Faturado"
+msgstr "Gefactureerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fechada"
+msgstr "Gesloten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Financeiro"
+msgstr "Financiën"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora de controle"
+msgstr "Buiten controle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora de tolerância"
+msgstr "Buiten tolerantie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a incerteza expandida reportada é menor que a CMC do escopo."
+msgstr "Buiten de accreditatiescope: de gerapporteerde uitgebreide meetonzekerheid is kleiner dan de CMC van de scope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cadastradas."
+msgstr "Buiten de accreditatiescope: de vestiging heeft geen scoperegels vastgelegd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
+msgstr "Buiten de accreditatiescope: een gekalibreerd punt wordt door geen enkele scoperegel gedekt (grootheid, bereik, type meetinstrument of methode)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Força"
+msgstr "Kracht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Formato do numero deve ter no maximo 160 caracteres"
+msgstr "Nummerformaat mag maximaal 160 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Formato do numero e obrigatorio"
+msgstr "Nummerformaat is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Frequência"
+msgstr "Frequentie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Frequência máxima de 120 meses"
+msgstr "Maximale frequentie van 120 maanden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Função não encontrada."
+msgstr "Rol niet gevonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Fuso horário inválido"
+msgstr "Ongeldige tijdzone"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Gerada"
+msgstr "Gegenereerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Gerando PDF"
+msgstr "Pdf genereren"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Grandeza é obrigatória"
+msgstr "Grootheid is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há alterações locais deste registro aguardando envio. Sincronize antes de executar esta ação."
+msgstr "Er zijn lokale wijzigingen van dit record die op verzending wachten. Synchroniseer voordat u deze actie uitvoert."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há parcelas vencidas."
+msgstr "Er zijn achterstallige termijnen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Há recebimentos parciais registrados."
+msgstr "Er zijn gedeeltelijke ontvangsten geregistreerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "IBS e CBS pagos dentro do Simples Nacional"
+msgstr "IBS en CBS betaald binnen Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "IBS e CBS pagos fora do Simples Nacional"
+msgstr "IBS en CBS betaald buiten Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ignorado (versão anterior)"
+msgstr "Genegeerd (vorige versie)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Implementação"
+msgstr "Implementatie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Inativo"
+msgstr "Inactief"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza deve ser positiva"
+msgstr "Meetonzekerheid moet positief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do laboratório é obrigatória para En/ζ"
+msgstr "De meetonzekerheid van het laboratorium is verplicht voor En/ζ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do valor de referência é obrigatória para En/ζ"
+msgstr "De meetonzekerheid van de referentiewaarde is verplicht voor En/ζ"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Incerteza do valor designado é obrigatória para z′"
+msgstr "De meetonzekerheid van de toegekende waarde is verplicht voor z′"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
+msgstr "Geef het tarief op met maximaal 4 decimalen, tussen 0 en 100"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a chave de acesso ou envie o XML da NFS-e"
+msgstr "Geef de toegangssleutel op of upload de XML van de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a frequência em meses"
+msgstr "Geef de frequentie in maanden op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a situação tributária e a classificação tributária juntas"
+msgstr "Geef de belastingstatus en de belastingclassificatie samen op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a taxa de câmbio como um número positivo"
+msgstr "Geef de wisselkoers op als een positief getal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe ao menos um item para conversao"
+msgstr "Geef minstens één item voor de omzetting op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe ao menos um ponto de medição"
+msgstr "Geef minstens één meetpunt op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe jobId ou commands"
+msgstr "Geef jobId of commands op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe no maximo 3 janelas preferidas"
+msgstr "Geef maximaal 3 voorkeursperioden op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o Client ID."
+msgstr "Geef de Client ID op."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o Client Secret."
+msgstr "Geef de Client Secret op."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o CNPJ do laboratório (ou da unidade) antes de escolher o certificado da NFS-e."
+msgstr "Geef het CNPJ van het laboratorium (of van de vestiging) op voordat u het certificaat voor de NFS-e kiest."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o código IBGE do município, com 7 dígitos"
+msgstr "Geef de IBGE-code van de gemeente op, met 7 cijfers"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o motivo para descartar esta alteração."
+msgstr "Geef de reden op om deze wijziging te verwerpen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o nome do organismo"
+msgstr "Geef de naam van de instantie op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número"
+msgstr "Geef het nummer op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da acreditação"
+msgstr "Geef het accreditatienummer op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da aprovação"
+msgstr "Geef het goedkeuringsnummer op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número da autorização"
+msgstr "Geef het autorisatienummer op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
+msgstr "Geef het accreditatienummer op van het laboratorium dat het normaal heeft gekalibreerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o regime de apuração do Simples Nacional (ME/EPP)"
+msgstr "Geef het berekeningsregime van Simples Nacional (ME/EPP) op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe os dados metrológicos do padrão, como canais, valores de massa ou valor de referência"
+msgstr "Geef de metrologische gegevens van het normaal op, zoals kanalen, massawaarden of referentiewaarde"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe os valores do novo certificado (incerteza, valores certificados ou canais)"
+msgstr "Geef de waarden van het nieuwe certificaat op (meetonzekerheid, gecertificeerde waarden of kanalen)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe se os clientes afetados foram notificados"
+msgstr "Geef aan of de getroffen klanten zijn geïnformeerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um valor"
+msgstr "Geef een waarde op"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Insatisfatório"
+msgstr "Onbevredigend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Instrumento é obrigatório"
+msgstr "Meetinstrument is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Instrumento inválido"
+msgstr "Ongeldig meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Integração financeira desconectada"
+msgstr "Financiële koppeling losgekoppeld"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Integração financeira não configurada"
+msgstr "Financiële koppeling niet geconfigureerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Issuer invalido"
+msgstr "Ongeldige issuer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Item invalido"
+msgstr "Ongeldig item"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Justificativa com pelo menos 10 caracteres é obrigatória para disposição 'uso como esta' ou 'concessão'"
+msgstr "Een motivering van minstens 10 tekens is verplicht voor de dispositie ‘gebruiken zoals het is’ of ‘concessie’"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Justificativa é obrigatória"
+msgstr "Motivering is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Liberado"
+msgstr "Beschikbaar gesteld"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Liberado por exceção"
+msgstr "Bij uitzondering beschikbaar gesteld"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Link expirado. Solicite um novo link."
+msgstr "Link verlopen. Vraag een nieuwe link aan."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Link inválido ou expirado. Solicite um novo link."
+msgstr "Ongeldige of verlopen link. Vraag een nieuwe link aan."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Locação de bens móveis e operações sem ISS (Anexo III)"
+msgstr "Verhuur van roerende goederen en transacties zonder ISS (Bijlage III)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Local da calibração é obrigatório"
+msgstr "Locatie van de kalibratie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mantida a alteração local"
+msgstr "Lokale wijziging behouden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Marque o que a autorização permite"
+msgstr "Vink aan wat de autorisatie toestaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Massa"
+msgstr "Massa"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Máximo de 500 certificados por envio"
+msgstr "Maximaal 500 certificaten per verzending"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Membro"
+msgstr "Lid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Membro não encontrado."
+msgstr "Lid niet gevonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mensagem é obrigatória"
+msgstr "Bericht is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Mensurando é obrigatório"
+msgstr "Meetgrootheid is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Microempresa municipal"
+msgstr "Microempresa municipal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
+msgstr "Ongeldige valuta. Gebruik een ISO 4217-code, zoals BRL of CAD"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da rejeição é obrigatório"
+msgstr "Reden voor de afwijzing is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da renovação é obrigatório"
+msgstr "Reden voor de vernieuwing is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retificação deve ter pelo menos 10 caracteres"
+msgstr "Reden voor de correctie moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retirada deve ter no máximo 2000 caracteres"
+msgstr "Reden voor de intrekking mag maximaal 2000 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo da retirada deve ter pelo menos 10 caracteres"
+msgstr "Reden voor de intrekking moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo do cancelamento é obrigatório"
+msgstr "Reden voor de annulering is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo e obrigatorio"
+msgstr "Reden is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo é obrigatório"
+msgstr "Reden is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Motivo e obrigatorio para alteracoes de conformidade"
+msgstr "Reden is verplicht voor wijzigingen in de naleving"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Muitas tentativas. Solicite um novo código e tente novamente."
+msgstr "Te veel pogingen. Vraag een nieuwe code aan en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
+msgstr "Bij Akkreditierung Austria heeft het merk voor wederzijdse erkenning dezelfde grootte als het symbool van de instantie (±10 %)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não é possível remover nem rebaixar o último membro capaz de aprovar calibrações."
+msgstr "Het laatste lid dat kalibraties kan vrijgeven, kan niet worden verwijderd of gedegradeerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não exportado"
+msgstr "Niet geëxporteerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não faturado"
+msgstr "Niet gefactureerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível alterar a visão"
+msgstr "De weergave kan niet worden gewijzigd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível autenticar com a passkey."
+msgstr "Authenticeren met de passkey is niet gelukt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível carregar a assinatura"
+msgstr "De handtekening kan niet worden geladen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível confirmar a presença."
+msgstr "De aanwezigheid kon niet worden bevestigd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível confirmar o recebimento."
+msgstr "De ontvangst kon niet worden bevestigd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível excluir a visão"
+msgstr "De weergave kan niet worden verwijderd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível marcar como lida."
+msgstr "Kan niet als gelezen worden gemarkeerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível marcar todas como lidas."
+msgstr "Kan niet alles als gelezen markeren."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível publicar o comentário"
+msgstr "De opmerking kan niet worden geplaatst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível registrar a avaliação."
+msgstr "De beoordeling kan niet worden vastgelegd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível salvar a periodicidade."
+msgstr "De periodiciteit kan niet worden opgeslagen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível salvar a visão"
+msgstr "De weergave kan niet worden opgeslagen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível solicitar o reagendamento."
+msgstr "Het verzoek om opnieuw te plannen kan niet worden verzonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não foi possível usar a passkey neste endereço ou dispositivo."
+msgstr "De passkey kan op dit adres of apparaat niet worden gebruikt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não optante pelo Simples Nacional"
+msgstr "Geen deelnemer aan Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não repita instrumentos na mesma solicitação"
+msgstr "Herhaal meetinstrumenten niet in dezelfde aanvraag"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nao repita itens na conversao"
+msgstr "Herhaal items niet bij de omzetting"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não retido: o laboratório recolhe o ISS"
+msgstr "Niet ingehouden: het laboratorium draagt het ISS af"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nas instalações do cliente"
+msgstr "Op locatie van de klant"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum"
+msgstr "Geen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
+msgstr "Er is geen certificaat gekozen om de NFS-e te ondertekenen en te verzenden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum ponto pôde ser comparado ao escopo da acreditação."
+msgstr "Geen enkel punt kon met de accreditatiescope worden vergeleken."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "No laboratório"
+msgstr "In het laboratorium"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome da impressora é obrigatório"
+msgstr "Printernaam is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome da unidade é obrigatório"
+msgstr "Naam van de vestiging is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome deve ter pelo menos 2 caracteres"
+msgstr "Naam moet minstens 2 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do canal é obrigatório"
+msgstr "Naam van het kanaal is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do perfil deve ter no maximo 120 caracteres"
+msgstr "Profielnaam mag maximaal 120 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome do perfil e obrigatorio"
+msgstr "Profielnaam is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nome é obrigatório"
+msgstr "Naam is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nominal (g) deve ser positivo"
+msgstr "Nominaal (g) moet positief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notário ou registrador"
+msgstr "Notaris of registerhouder"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notas da execução da OS"
+msgstr "Notities bij de uitvoering van de WO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notas de verificação devem ter pelo menos 10 caracteres"
+msgstr "Controlenotities moeten minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Número de série é obrigatório"
+msgstr "Serienummer is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Número do certificado é obrigatório"
+msgstr "Certificaatnummer is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O cache local ainda não está pronto para esta tela. Conecte-se à internet e sincronize antes de depender do modo offline."
+msgstr "De lokale cache is nog niet gereed voor dit scherm. Maak verbinding met internet en synchroniseer voordat u op de offlinemodus vertrouwt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a primeira sincronização."
+msgstr "De lokale cache is nog niet gedownload. Maak verbinding met internet en voer de eerste synchronisatie uit."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
+msgstr "Het certificaat bevat resultaten van een externe aanbieder: het accreditatiesymbool kan niet worden toegepast."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client ID não tem espaços."
+msgstr "De Client ID bevat geen spaties."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client ID tem no máximo 200 caracteres."
+msgstr "De Client ID heeft maximaal 200 tekens."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client Secret não tem espaços."
+msgstr "De Client Secret bevat geen spaties."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O Client Secret tem no máximo 500 caracteres."
+msgstr "De Client Secret heeft maximaal 500 tekens."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O CNPJ do laboratório (ou da unidade) está em branco ou é inválido."
+msgstr "Het CNPJ van het laboratorium (of van de vestiging) is leeg of ongeldig."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código de tributação municipal tem 3 dígitos"
+msgstr "De gemeentelijke belastingcode heeft 3 cijfers"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código de tributação nacional tem 6 dígitos (ex.: 17.09.01)"
+msgstr "De nationale belastingcode heeft 6 cijfers (bijv. 17.09.01)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
+msgstr "De NBS-code heeft 9 cijfers (bijv. 1.1404.42.00)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "o código NBS, nos códigos fiscais do serviço"
+msgstr "de NBS-code, in de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O comentário passou do limite de 4000 caracteres"
+msgstr "De opmerking overschrijdt de limiet van 4000 tekens"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O escopo da acreditação não foi avaliado para esta calibração."
+msgstr "De accreditatiescope is voor deze kalibratie niet beoordeeld."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O fim da validade vem depois do início"
+msgstr "Het einde van de geldigheid ligt na het begin"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
+msgstr "IBS en CBS vallen onder het gezamenlijke betalingsdocument van Simples (guia única). Het totaal van de factuur blijft gelijk aan het gefactureerde bedrag. Dit is het geval bij de meeste kleine laboratoria."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O identificador não muda enquanto o laboratório usa login único."
+msgstr "De identificatie verandert niet zolang het laboratorium single sign-on gebruikt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "o indicador da operação para o local do serviço, nos códigos fiscais do serviço"
+msgstr "de indicator van de operatie voor de plaats van de dienst, in de fiscale codes van de dienst"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O indicador da operação tem 6 dígitos (ex.: 050101)"
+msgstr "De indicator van de operatie heeft 6 cijfers (bijv. 050101)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O indicador da operação tem 6 dígitos (ex.: 050102)"
+msgstr "De indicator van de operatie heeft 6 cijfers (bijv. 050102)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O início da vigência não pode ser posterior ao fim"
+msgstr "Het begin van de geldigheid mag niet na het einde liggen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O limite de convites da organização foi atingido."
+msgstr "De limiet voor uitnodigingen van de organisatie is bereikt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O limite de membros da organização foi atingido."
+msgstr "De limiet voor leden van de organisatie is bereikt."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O método estava marcado como fora do escopo da acreditação."
+msgstr "De methode was gemarkeerd als buiten de accreditatiescope."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "Het accreditatienummer accepteert letters, cijfers, spaties en de scheidingstekens . , - / ( ) # :"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O orçamento precisa de ao menos um item que não seja opcional."
+msgstr "De offerte heeft minstens één niet-optioneel item nodig."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O PDF do DANFSe tem no máximo 2 MB"
+msgstr "De pdf van de DANFSe mag maximaal 2 MB zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O regime de apuração do Simples Nacional só se aplica a ME/EPP"
+msgstr "Het berekeningsregime van Simples Nacional geldt alleen voor ME/EPP"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente."
+msgstr "De lokale service van de desktop is niet beschikbaar. Start de app opnieuw en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O servidor não conseguiu concluir o pedido. Tente de novo em instantes."
+msgstr "De server kon het verzoek niet afronden. Probeer het zo meteen opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O símbolo da Cofrac fica menor que o logotipo do laboratório e nunca é traduzido."
+msgstr "Het symbool van Cofrac is kleiner dan het logo van het laboratorium en wordt nooit vertaald."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O status financeiro não pôde ser confirmado recentemente."
+msgstr "De financiële status kon recent niet worden bevestigd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O status foi sincronizado, mas há avisos que precisam de atenção."
+msgstr "De status is gesynchroniseerd, maar er zijn waarschuwingen die aandacht vragen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O valor não pode ser negativo"
+msgstr "De waarde mag niet negatief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O XML da NFS-e tem no máximo 512 KB"
+msgstr "De XML van de NFS-e mag maximaal 512 KB zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Opções são obrigatórias para campos do tipo 'select'"
+msgstr "Opties zijn verplicht voor velden van het type ‘select’"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operação"
+msgstr "Bewerking"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operação com a passkey cancelada."
+msgstr "Bewerking met de passkey geannuleerd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operações não tributadas"
+msgstr "Niet-belaste transacties"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Operador"
+msgstr "Operator"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Optante: Microempreendedor Individual (MEI)"
+msgstr "Deelnemer: Microempreendedor Individual (MEI)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Optante: Microempresa ou Empresa de Pequeno Porte (ME/EPP)"
+msgstr "Deelnemer: Microempresa of Empresa de Pequeno Porte (ME/EPP)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento aprovado"
+msgstr "Offerte goedgekeurd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento da ordem de serviço"
+msgstr "Offerte van de werkorder"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Orçamento recusado"
+msgstr "Offerte geweigerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Organismo de acreditação desconhecido"
+msgstr "Onbekende accreditatie-instantie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Organização não encontrada."
+msgstr "Organisatie niet gevonden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "OS de garantia deve referenciar a OS de origem"
+msgstr "Een garantie-WO moet naar de oorspronkelijke WO verwijzen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Outros"
+msgstr "Overig"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Paga"
+msgstr "Betaald"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pagamento confirmado."
+msgstr "Betaling bevestigd."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pagamento parcial"
+msgstr "Gedeeltelijke betaling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pago"
+msgstr "Betaald"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "País inválido"
+msgstr "Ongeldig land"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
+msgstr "Voor wie de staatsgrens (sublimite estadual) van Simples heeft overschreden: CBS blijft in het gezamenlijke betalingsdocument en IBS wordt apart berekend. Vanaf 2027 wordt IBS bij het totaal van de factuur opgeteld."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parâmetro/ponto de medição é obrigatório"
+msgstr "Parameter/meetpunt is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parcial"
+msgstr "Gedeeltelijk"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte do escopo é obrigatória"
+msgstr "Scopedeel is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos está fora do escopo da acreditação: um certificado com o símbolo só pode conter resultados dentro do escopo."
+msgstr "Een deel van de punten valt buiten de accreditatiescope: een certificaat met het symbool mag alleen resultaten binnen de scope bevatten."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Parte dos pontos não pôde ser comparada ao escopo da acreditação (unidade incompatível com a CMC ou ponto sem incerteza)."
+msgstr "Een deel van de punten kon niet met de accreditatiescope worden vergeleken (eenheid onverenigbaar met de CMC of punt zonder meetonzekerheid)."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Passkey não encontrada para esta conta."
+msgstr "Passkey niet gevonden voor dit account."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "PDF ainda indisponível"
+msgstr "Pdf nog niet beschikbaar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pendente"
+msgstr "In afwachting"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Perfil é obrigatório"
+msgstr "Profiel is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Período afetado: data final anterior à inicial"
+msgstr "Getroffen periode: einddatum ligt vóór de begindatum"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Período inválido"
+msgstr "Ongeldige periode"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Planejado"
+msgstr "Gepland"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Plano de ação deve ter pelo menos 10 caracteres"
+msgstr "Actieplan moet minstens 10 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ponto de medição é obrigatório"
+msgstr "Meetpunt is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Porta serial é obrigatória"
+msgstr "Seriële poort is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo deve ser pelo menos 1 dia"
+msgstr "Termijn moet minstens 1 dag zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo deve ser um número inteiro"
+msgstr "Termijn moet een geheel getal zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Prazo solicitado inválido"
+msgstr "Ongeldige gevraagde termijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Preço deve ser um número inteiro (centavos)"
+msgstr "Prijs moet een geheel getal zijn (centen)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Preço não pode ser negativo"
+msgstr "Prijs mag niet negatief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pressão"
+msgstr "Druk"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Produção"
+msgstr "Productie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Produção restrita (testes)"
+msgstr "Beperkte productie (tests)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Profissional autônomo"
+msgstr "Zelfstandige professional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pronta para retirada"
+msgstr "Klaar voor ophalen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Pronto para faturar"
+msgstr "Klaar voor facturatie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Proposta"
+msgstr "Voorstel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Proprietário"
+msgstr "Eigenaar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Provedor é obrigatório"
+msgstr "Provider is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "providerId invalido"
+msgstr "Ongeldige providerId"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Próxima calibração é obrigatória"
+msgstr "Volgende kalibratie is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Publicação de certificado"
+msgstr "Publicatie van certificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Publicado"
+msgstr "Gepubliceerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Quantidade não pode ser negativa"
+msgstr "Hoeveelheid mag niet negatief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Questionável"
+msgstr "Twijfelachtig"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho"
+msgstr "Concept"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho da execução"
+msgstr "Concept van de uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rascunho de certificado"
+msgstr "Conceptcertificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recebido"
+msgstr "Ontvangen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recebimento de ordem de serviço"
+msgstr "Ontvangst van werkorder"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reconexão necessária"
+msgstr "Opnieuw verbinden vereist"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada"
+msgstr "Geweigerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusada pela nuvem"
+msgstr "Geweigerd door de cloud"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Recusado"
+msgstr "Geweigerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registro de não conformidade"
+msgstr "Afwijkingsregistratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Niet-binaire regel met w = U (ILAC-G8: conform, voorwaardelijk conform, voorwaardelijk niet-conform, niet-conform)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeitada"
+msgstr "Afgewezen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeitado"
+msgstr "Afgewezen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reparo em andamento"
+msgstr "Reparatie in uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Reprovado"
+msgstr "Afgekeurd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Resistência elétrica"
+msgstr "Elektrische weerstand"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Resolvida"
+msgstr "Opgelost"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Responsável é obrigatório"
+msgstr "Verantwoordelijke is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Responsável técnico"
+msgstr "Technisch verantwoordelijke"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retido para faturamento"
+msgstr "Ingehouden voor facturatie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retido para pagamento"
+msgstr "Ingehouden voor betaling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retido pelo tomador"
+msgstr "Ingehouden door de dienstafnemer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retificada"
+msgstr "Gecorrigeerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retirado"
+msgstr "Ingetrokken"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Retorno em garantia"
+msgstr "Retour onder garantie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "returnTo inválido"
+msgstr "Ongeldige returnTo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Revisão técnica"
+msgstr "Technische beoordeling"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rodada é obrigatória"
+msgstr "Ronde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rótulo é obrigatório"
+msgstr "Label is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Satisfatório"
+msgstr "Bevredigend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos um certificado"
+msgstr "Selecteer minstens één certificaat"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos um conteúdo para o pacote"
+msgstr "Selecteer minstens één onderdeel voor het pakket"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione ao menos uma notificação"
+msgstr "Selecteer minstens één melding"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione no máximo 100 instrumentos por solicitação"
+msgstr "Selecteer maximaal 100 meetinstrumenten per aanvraag"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione pelo menos um instrumento"
+msgstr "Selecteer minstens één meetinstrument"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione pelo menos um treinamento"
+msgstr "Selecteer minstens één training"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Selecione um cliente"
+msgstr "Selecteer een klant"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: a data de emissão está fora da vigência da acreditação do laboratório."
+msgstr "Geen accreditatie: de uitgiftedatum valt buiten de geldigheid van de accreditatie van het laboratorium."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o laboratório não tem acreditação ativa nas configurações."
+msgstr "Geen accreditatie: het laboratorium heeft geen actieve accreditatie in de instellingen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem acreditação: o organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "Geen accreditatie: de instantie of het accreditatienummer is niet ingevuld in de instellingen van het laboratorium."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem conexão com o servidor. Tente de novo."
+msgstr "Geen verbinding met de server. Probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem documento fiscal vinculado"
+msgstr "Geen gekoppeld fiscaal document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sem integração financeira ativa. O acompanhamento usa apenas dados locais."
+msgstr "Geen actieve financiële koppeling. De opvolging gebruikt alleen lokale gegevens."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Senha inválida. Verifique os dados e tente novamente."
+msgstr "Ongeldig wachtwoord. Controleer de gegevens en probeer het opnieuw."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "serviceId deve ser inteiro positivo"
+msgstr "serviceId moet een positief geheel getal zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Servico e obrigatorio"
+msgstr "Dienst is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço é obrigatório"
+msgstr "Dienst is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não prestado"
+msgstr "Dienst niet verleend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço sem preço ou mapeamento"
+msgstr "Dienst zonder prijs of mapping"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços com ISS tributados só pelo Anexo III"
+msgstr "Diensten met ISS die alleen onder Bijlage III worden belast"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços contábeis com ISS em valor fixo (Anexo III)"
+msgstr "Boekhoudkundige diensten met ISS tegen een vast bedrag (Bijlage III)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços do Anexo IV"
+msgstr "Diensten van Bijlage IV"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviços sujeitos ao fator R (Anexo III ou V)"
+msgstr "Diensten onderworpen aan factor R (Bijlage III of V)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizada"
+msgstr "Gesynchroniseerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizado"
+msgstr "Gesynchroniseerd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sincronizado com avisos"
+msgstr "Gesynchroniseerd met waarschuwingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Só peças, serviços e serviços externos podem ser opcionais."
+msgstr "Alleen onderdelen, diensten en externe diensten kunnen optioneel zijn."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Só um identificador pode ser o principal"
+msgstr "Slechts één identificatie kan de hoofdidentificatie zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sob consulta"
+msgstr "Op aanvraag"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sob controle"
+msgstr "Onder controle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sociedade de profissionais"
+msgstr "Beroepsvennootschap"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Solicitada"
+msgstr "Aangevraagd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Status indisponível"
+msgstr "Status niet beschikbaar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Status local"
+msgstr "Lokale status"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Sua sessão expirou. Entre novamente para continuar."
+msgstr "Uw sessie is verlopen. Log opnieuw in om door te gaan."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Substituída"
+msgstr "Vervangen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Substituído"
+msgstr "Vervangen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Suporte"
+msgstr "Support"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Suspensa"
+msgstr "Opgeschort"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tabela é obrigatória"
+msgstr "Tabel is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tag é obrigatória"
+msgstr "Tag is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Técnico"
+msgstr "Technicus"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Técnico é obrigatório"
+msgstr "Technicus is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Temperatura"
+msgstr "Temperatuur"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "templateKey é obrigatório"
+msgstr "templateKey is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tempo"
+msgstr "Tijd"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tendência"
+msgstr "Trend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tensão elétrica"
+msgstr "Elektrische spanning"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de instrumento é obrigatório"
+msgstr "Type meetinstrument is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de local da calibração é inválido"
+msgstr "Ongeldig type locatie van de kalibratie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tipo de notificação não permitido"
+msgstr "Type melding niet toegestaan"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Título deve ter pelo menos 3 caracteres"
+msgstr "Titel moet minstens 3 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Título deve ter pelo menos 5 caracteres"
+msgstr "Titel moet minstens 5 tekens bevatten"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Todas as unidades"
+msgstr "Alle vestigingen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Torque"
+msgstr "Koppel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Transporte municipal de passageiros (Anexo III)"
+msgstr "Gemeentelijk personenvervoer (Bijlage III)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Treinamento atribuído"
+msgstr "Training toegewezen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais e ISS apurados pela NFS-e"
+msgstr "Federale belastingen en ISS berekend via de NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais e ISS apurados pelo Simples Nacional"
+msgstr "Federale belastingen en ISS berekend via Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais pelo Simples Nacional e ISS pela NFS-e (sublimite)"
+msgstr "Federale belastingen via Simples Nacional en ISS via de NFS-e (sublimiet)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Umidade"
+msgstr "Vochtigheid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade e obrigatoria"
+msgstr "Eenheid is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade é obrigatória"
+msgstr "Eenheid is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Unidade local"
+msgstr "Lokale vestiging"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use MM-DD"
+msgstr "Gebruik MM-DD"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use um endereço https://"
+msgstr "Gebruik een https://-adres"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Use um número inteiro de meses"
+msgstr "Gebruik een geheel aantal maanden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1 234,56"
+msgstr "Dubbelzinnige waarde. Gebruik het formaat 1 234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1,234.56"
+msgstr "Dubbelzinnige waarde. Gebruik het formaat 1,234.56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor ambíguo. Use o formato 1.234,56"
+msgstr "Dubbelzinnige waarde. Gebruik het formaat 1.234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor certificado e obrigatorio"
+msgstr "Gecertificeerde waarde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor certificado é obrigatório"
+msgstr "Gecertificeerde waarde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor deve ser positivo"
+msgstr "Waarde moet positief zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor do padrão é obrigatório"
+msgstr "Waarde van het normaal is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor é obrigatório"
+msgstr "Waarde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1 234,56"
+msgstr "Ongeldige waarde. Gebruik het formaat 1 234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1,234.56"
+msgstr "Ongeldige waarde. Gebruik het formaat 1,234.56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor inválido. Use o formato 1.234,56"
+msgstr "Ongeldige waarde. Gebruik het formaat 1.234,56"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor muito grande"
+msgstr "Waarde te groot"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor nominal e obrigatorio"
+msgstr "Nominale waarde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Valor nominal é obrigatório"
+msgstr "Nominale waarde is verplicht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vencido"
+msgstr "Verlopen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Verificação"
+msgstr "Controle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Vigente"
+msgstr "Van kracht"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para atualizar esta organização."
+msgstr "U hebt geen toestemming om deze organisatie bij te werken."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para cancelar este convite."
+msgstr "U hebt geen toestemming om deze uitnodiging te annuleren."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para convidar usuários com esta função."
+msgstr "U hebt geen toestemming om gebruikers met deze rol uit te nodigen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para convidar usuários nesta organização."
+msgstr "U hebt geen toestemming om gebruikers in deze organisatie uit te nodigen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para excluir esta organização."
+msgstr "U hebt geen toestemming om deze organisatie te verwijderen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Você não tem permissão para remover este membro."
+msgstr "U hebt geen toestemming om dit lid te verwijderen."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Volume"
+msgstr "Volume"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "σ_pt deve ser maior que zero"
+msgstr "σ_pt moet groter zijn dan nul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "σ_pt é obrigatório para escores z/z′"
+msgstr "σ_pt is verplicht voor z/z′-scores"

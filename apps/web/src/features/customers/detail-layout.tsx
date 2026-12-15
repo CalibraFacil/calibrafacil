@@ -27,7 +27,6 @@ import {
   useCustomerMembersData,
 } from '@/features/customers/queries'
 import {
-  dueCountPhrase,
   qualificationPresentation,
   qualificationValidity,
   summarizeAssetDue,
@@ -361,24 +360,36 @@ function CustomerProperties({
   const pendingInvites =
     invitations?.filter((invite) => invite.status === 'pending').length ?? 0
   const dueSoonDays = FLEET_DUE_SOON_DAYS
-  const dueSoonPhrase = dueCountPhrase(
-    due.dueSoon,
-    due,
-    t`a vencer`,
-    t`a vencer`,
-  )
   const contractNumber = compliance?.contractNumber
   const validUntil = compliance?.qualificationExpiresAt
     ? formatDate(compliance.qualificationExpiresAt)
     : null
   const overdueBalance = formatMoney(financial?.overdueBalanceCents ?? 0)
   const openBalance = formatMoney(financial?.openBalanceCents ?? 0)
+  const overdueDetail = due.complete
+    ? plural(due.overdue, {
+        0: '0 vencidos',
+        one: '# vencido',
+        other: '# vencidos',
+      })
+    : plural(due.overdue, {
+        0: 'ao menos 0 vencidos',
+        one: 'ao menos # vencido',
+        other: 'ao menos # vencidos',
+      })
+  const dueSoonDetail = due.complete
+    ? plural(due.dueSoon, {
+        0: `0 a vencer em ${dueSoonDays} dias`,
+        one: `# a vencer em ${dueSoonDays} dias`,
+        other: `# a vencer em ${dueSoonDays} dias`,
+      })
+    : plural(due.dueSoon, {
+        0: `ao menos 0 a vencer em ${dueSoonDays} dias`,
+        one: `ao menos # a vencer em ${dueSoonDays} dias`,
+        other: `ao menos # a vencer em ${dueSoonDays} dias`,
+      })
   const instrumentsDetail =
-    due.overdue > 0
-      ? dueCountPhrase(due.overdue, due, t`vencido`, t`vencidos`)
-      : due.dueSoon > 0
-        ? t`${dueSoonPhrase} em ${dueSoonDays} dias`
-        : null
+    due.overdue > 0 ? overdueDetail : due.dueSoon > 0 ? dueSoonDetail : null
 
   return (
     <PropertiesList>

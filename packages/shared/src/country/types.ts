@@ -216,7 +216,18 @@ export type { PaperSize };
 export type CountryDefaults = {
   currency: string;
   timeZones: readonly string[];
-  uiLocale: "pt-BR" | "en" | "fr-CA" | "es" | "de" | "fr-FR" | null;
+  uiLocale:
+    | "pt-BR"
+    | "en"
+    | "fr-CA"
+    | "es"
+    | "de"
+    | "fr-FR"
+    | "it"
+    | "nl"
+    | "pl"
+    | "pt-PT"
+    | null;
   uiLocaleTarget: string;
   certificateLanguage: CertificateLanguage;
   paper: PaperSize;

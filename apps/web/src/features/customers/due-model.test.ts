@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  dueCountPhrase,
   dueCountValue,
   qualificationValidity,
   summarizeAssetDue,
@@ -60,14 +59,8 @@ describe('summarizeAssetDue', () => {
     const partial = summarizeAssetDue(assets, NOW, 150)
     expect(partial.complete).toBe(false)
     expect(dueCountValue(partial.overdue, partial)).toBe('1+')
-    expect(dueCountPhrase(1, partial, 'instrumento', 'instrumentos')).toBe(
-      'ao menos 1 instrumento',
-    )
     const whole = summarizeAssetDue(assets, NOW, 2)
     expect(whole.complete).toBe(true)
     expect(dueCountValue(whole.overdue, whole)).toBe('1')
-    expect(dueCountPhrase(2, whole, 'instrumento', 'instrumentos')).toBe(
-      '2 instrumentos',
-    )
   })
 })

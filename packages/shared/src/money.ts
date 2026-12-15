@@ -1,4 +1,5 @@
 import {
+  FALLBACK_CURRENCY,
   currencySymbol,
   decimalSeparator,
   formatLocale,
@@ -95,9 +96,9 @@ function currencyMarkers(
   currency: string | undefined,
   locale: string | undefined,
 ): string[] {
-  if (!currency) return [];
-  const symbol = currencySymbol(currency, locale ?? formatLocale());
-  return [...new Set([symbol, currency.toUpperCase()])]
+  const code = currency || FALLBACK_CURRENCY;
+  const symbol = currencySymbol(code, locale ?? formatLocale());
+  return [...new Set([symbol, code.toUpperCase()])]
     .filter((marker) => marker !== "" && !/^R\$$/i.test(marker))
     .sort((a, b) => b.length - a.length);
 }

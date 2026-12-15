@@ -263,6 +263,10 @@ describe("numberConvention", () => {
     ["fr", "comma-space"],
     ["fr-FR", "comma-space"],
     ["de", "comma-point"],
+    ["it", "comma-point"],
+    ["nl", "comma-point"],
+    ["pl", "comma-space"],
+    ["pt-PT", "comma-space"],
   ])("%s writes %s", (locale, convention) => {
     expect(numberConvention(locale)).toBe(convention);
   });
@@ -455,5 +459,30 @@ describe("readNumberInput in de and fr-FR", () => {
       readNumberInput(`1${NNBSP}234,5`, { locale: "fr-FR", grouping: true }),
     ).toEqual(ok(1234.5));
     expect(formatNumberInput(1234.5, "fr-FR")).toBe("1234,5");
+  });
+});
+
+describe("readNumberInput in it, nl, pl and pt-PT", () => {
+  it("reads Italian and Dutch as pt-BR: points group, the comma is the decimal", () => {
+    for (const locale of ["it", "nl"]) {
+      expect(readNumberInput("12,5", { locale })).toEqual(ok(12.5));
+      expect(readNumberInput("1.234,5", { locale, grouping: true })).toEqual(
+        ok(1234.5),
+      );
+      expect(formatNumberInput(1234.5, locale)).toBe("1234,5");
+    }
+  });
+
+  it("reads Polish and European Portuguese with no-break spaces grouping", () => {
+    for (const locale of ["pl", "pt-PT"]) {
+      expect(readNumberInput("12,5", { locale })).toEqual(ok(12.5));
+      expect(
+        readNumberInput("12\u00a0345,5", { locale, grouping: true }),
+      ).toEqual(ok(12345.5));
+      expect(readNumberInput("1234,5", { locale, grouping: true })).toEqual(
+        ok(1234.5),
+      );
+      expect(formatNumberInput(1234.5, locale)).toBe("1234,5");
+    }
   });
 });

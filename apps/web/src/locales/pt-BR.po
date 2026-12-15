@@ -197,6 +197,11 @@ msgstr "(verificar artigo no DOU)"
 msgid "{0, plural, =0 {{attentionCount} de 0 verificações pedem atenção} one {{attentionCount} de # verificação pede atenção} other {{attentionCount} de # verificações pedem atenção}}"
 msgstr "{0, plural, =0 {{attentionCount} de 0 verificações pedem atenção} one {{attentionCount} de # verificação pede atenção} other {{attentionCount} de # verificações pedem atenção}}"
 
+#. placeholder {0}: due.dueSoon
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "{0, plural, =0 {0 a vencer em {dueSoonDays} dias} one {# a vencer em {dueSoonDays} dias} other {# a vencer em {dueSoonDays} dias}}"
+msgstr "{0, plural, =0 {0 a vencer em {dueSoonDays} dias} one {# a vencer em {dueSoonDays} dias} other {# a vencer em {dueSoonDays} dias}}"
+
 #. placeholder {0}: conflicts.length
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "{0, plural, =0 {0 abertos} one {# aberto} other {# abertos}}"
@@ -237,6 +242,16 @@ msgstr "{0, plural, =0 {0 documentos em aberto} one {# documento em aberto} othe
 msgid "{0, plural, =0 {0 grupos} one {# grupo} other {# grupos}}"
 msgstr "{0, plural, =0 {0 grupos} one {# grupo} other {# grupos}}"
 
+#. placeholder {0}: due.overdue
+#: apps/web/src/features/customers/calibrations-page.tsx
+msgid "{0, plural, =0 {0 instrumentos com calibração vencida} one {# instrumento com calibração vencida} other {# instrumentos com calibração vencida}}"
+msgstr "{0, plural, =0 {0 instrumentos com calibração vencida} one {# instrumento com calibração vencida} other {# instrumentos com calibração vencida}}"
+
+#. placeholder {0}: due.dueSoon
+#: apps/web/src/features/customers/calibrations-page.tsx
+msgid "{0, plural, =0 {0 instrumentos vencem em {dueSoonDays} dias} one {# instrumento vence em {dueSoonDays} dias} other {# instrumentos vencem em {dueSoonDays} dias}}"
+msgstr "{0, plural, =0 {0 instrumentos vencem em {dueSoonDays} dias} one {# instrumento vence em {dueSoonDays} dias} other {# instrumentos vencem em {dueSoonDays} dias}}"
+
 #. placeholder {0}: request.itemCount
 #. placeholder {0}: visit.assetCount
 #: apps/web/src/features/customers/record-model.ts
@@ -267,6 +282,11 @@ msgstr "{0, plural, =0 {0 recusadas} one {# recusada} other {# recusadas}}"
 msgid "{0, plural, =0 {0 unidades} one {# unidade} other {# unidades}}"
 msgstr "{0, plural, =0 {0 unidades} one {# unidade} other {# unidades}}"
 
+#. placeholder {0}: due.overdue
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "{0, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+msgstr "{0, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+
 #. placeholder {0}: checks.length
 #: apps/web/src/components/record/next-action-card.tsx
 msgid "{0, plural, =0 {0 verificações ok} one {# verificação ok} other {# verificações ok}}"
@@ -281,6 +301,26 @@ msgstr "{0, plural, =0 {0 visitas atribuídas a você} one {# visita atribuída 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "{0, plural, =0 {0 visitas na unidade} one {# visita na unidade} other {# visitas na unidade}}"
 msgstr "{0, plural, =0 {0 visitas na unidade} one {# visita na unidade} other {# visitas na unidade}}"
+
+#. placeholder {0}: due.dueSoon
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "{0, plural, =0 {ao menos 0 a vencer em {dueSoonDays} dias} one {ao menos # a vencer em {dueSoonDays} dias} other {ao menos # a vencer em {dueSoonDays} dias}}"
+msgstr "{0, plural, =0 {ao menos 0 a vencer em {dueSoonDays} dias} one {ao menos # a vencer em {dueSoonDays} dias} other {ao menos # a vencer em {dueSoonDays} dias}}"
+
+#. placeholder {0}: due.overdue
+#: apps/web/src/features/customers/calibrations-page.tsx
+msgid "{0, plural, =0 {ao menos 0 instrumentos com calibração vencida} one {ao menos # instrumento com calibração vencida} other {ao menos # instrumentos com calibração vencida}}"
+msgstr "{0, plural, =0 {ao menos 0 instrumentos com calibração vencida} one {ao menos # instrumento com calibração vencida} other {ao menos # instrumentos com calibração vencida}}"
+
+#. placeholder {0}: due.dueSoon
+#: apps/web/src/features/customers/calibrations-page.tsx
+msgid "{0, plural, =0 {ao menos 0 instrumentos vencem em {dueSoonDays} dias} one {ao menos # instrumento vence em {dueSoonDays} dias} other {ao menos # instrumentos vencem em {dueSoonDays} dias}}"
+msgstr "{0, plural, =0 {ao menos 0 instrumentos vencem em {dueSoonDays} dias} one {ao menos # instrumento vence em {dueSoonDays} dias} other {ao menos # instrumentos vencem em {dueSoonDays} dias}}"
+
+#. placeholder {0}: due.overdue
+#: apps/web/src/features/customers/detail-layout.tsx
+msgid "{0, plural, =0 {ao menos 0 vencidos} one {ao menos # vencido} other {ao menos # vencidos}}"
+msgstr "{0, plural, =0 {ao menos 0 vencidos} one {ao menos # vencido} other {ao menos # vencidos}}"
 
 #. placeholder {0}: Math.abs(days)
 #: apps/web/src/features/customers/due-model.ts
@@ -886,10 +926,6 @@ msgstr "{count, plural, =0 {Vence em 0 dias} one {Vence em # dia} other {Vence e
 msgid "{count} · {statusText}"
 msgstr "{count} · {statusText}"
 
-#: apps/web/src/features/customers/due-model.ts
-msgid "{count} {noun}"
-msgstr "{count} {noun}"
-
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count} com veredito condicional"
 msgstr "{count} com veredito condicional"
@@ -1047,11 +1083,6 @@ msgstr "{dueSoon} a vencer em 30 dias"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "{dueSoonCount, plural, =0 {0 vencem em {windowDays} dias} one {# vence em {windowDays} dias} other {# vencem em {windowDays} dias}}"
 msgstr "{dueSoonCount, plural, =0 {0 vencem em {windowDays} dias} one {# vence em {windowDays} dias} other {# vencem em {windowDays} dias}}"
-
-#: apps/web/src/features/customers/calibrations-page.tsx
-#: apps/web/src/features/customers/detail-layout.tsx
-msgid "{dueSoonPhrase} em {dueSoonDays} dias"
-msgstr "{dueSoonPhrase} em {dueSoonDays} dias"
 
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "{eligibleCount, plural, =0 {Atribuir técnico a 0 calibrações} one {Atribuir técnico a # calibração} other {Atribuir técnico a # calibrações}}"
@@ -3322,10 +3353,6 @@ msgstr "A validade registrada {validityHint}. Requalifique o cliente e atualize 
 msgid "A validade terminou. Renove a competência para voltar a qualificar o técnico neste escopo."
 msgstr "A validade terminou. Renove a competência para voltar a qualificar o técnico neste escopo."
 
-#: apps/web/src/features/customers/detail-layout.tsx
-msgid "a vencer"
-msgstr "a vencer"
-
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/features/standards/list-page.tsx
 msgid "A vencer"
@@ -4908,10 +4935,6 @@ msgstr "Ao aprovar, o certificado desta calibração é emitido e assinado confo
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Ao confirmar"
 msgstr "Ao confirmar"
-
-#: apps/web/src/features/customers/due-model.ts
-msgid "ao menos {count} {noun}"
-msgstr "ao menos {count} {noun}"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
@@ -19221,10 +19244,6 @@ msgstr "Instrumento atualizado com sucesso!"
 msgid "Instrumento cadastrado"
 msgstr "Instrumento cadastrado"
 
-#: apps/web/src/features/customers/calibrations-page.tsx
-msgid "instrumento com calibração vencida"
-msgstr "instrumento com calibração vencida"
-
 #: apps/web/src/features/assets/new-page.tsx
 msgid "Instrumento criado com sucesso!"
 msgstr "Instrumento criado com sucesso!"
@@ -19277,10 +19296,6 @@ msgstr "Instrumento removido da visita"
 msgid "Instrumento sem nome"
 msgstr "Instrumento sem nome"
 
-#: apps/web/src/features/customers/calibrations-page.tsx
-msgid "instrumento vence"
-msgstr "instrumento vence"
-
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Instrumento vencendo calibração"
 msgstr "Instrumento vencendo calibração"
@@ -19321,10 +19336,6 @@ msgstr "Instrumentos ({items})"
 msgid "Instrumentos ativos"
 msgstr "Instrumentos ativos"
 
-#: apps/web/src/features/customers/calibrations-page.tsx
-msgid "instrumentos com calibração vencida"
-msgstr "instrumentos com calibração vencida"
-
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/new-page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
@@ -19342,10 +19353,6 @@ msgstr "Instrumentos que precisam de atenção"
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Instrumentos recebidos no balcão ou em campo, com a situação atual."
 msgstr "Instrumentos recebidos no balcão ou em campo, com a situação atual."
-
-#: apps/web/src/features/customers/calibrations-page.tsx
-msgid "instrumentos vencem"
-msgstr "instrumentos vencem"
 
 #: apps/web/src/features/customers/assets-page.tsx
 msgid "Instrumentos vinculados, seus identificadores e o próximo ciclo de calibração."
@@ -35336,9 +35343,14 @@ msgstr "Última sincronização local: {lastSynced}"
 msgid "Última sincronização: {lastSynced}"
 msgstr "Última sincronização: {lastSynced}"
 
-#: apps/web/src/features/assets/forms.ts
 #: apps/web/src/features/settings/email-domain-page.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
+msgctxt "DNS check"
+msgid "Última verificação"
+msgstr "Última verificação"
+
+#: apps/web/src/features/assets/forms.ts
+msgctxt "legal metrology"
 msgid "Última verificação"
 msgstr "Última verificação"
 
@@ -36493,10 +36505,6 @@ msgstr "Vencida há {overdue, plural, =0 {0 dias} one {# dia} other {# dias}}. R
 msgid "Vencidas"
 msgstr "Vencidas"
 
-#: apps/web/src/features/customers/detail-layout.tsx
-msgid "vencido"
-msgstr "vencido"
-
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/customers/info-page.tsx
 #: apps/web/src/features/dashboard/dashboard-model.ts
@@ -36528,10 +36536,6 @@ msgstr "Vencido há mais de 14 dias"
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "vencido na data da execução ({until})"
 msgstr "vencido na data da execução ({until})"
-
-#: apps/web/src/features/customers/detail-layout.tsx
-msgid "vencidos"
-msgstr "vencidos"
 
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Vencidos"

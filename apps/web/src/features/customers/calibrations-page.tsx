@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import type { JobStatus } from '@calibra-facil/schemas'
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
@@ -18,10 +18,7 @@ import {
   useCustomerDetailData,
   useCustomerJobsData,
 } from '@/features/customers/queries'
-import {
-  dueCountPhrase,
-  summarizeAssetDue,
-} from '@/features/customers/due-model'
+import { summarizeAssetDue } from '@/features/customers/due-model'
 import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
@@ -268,12 +265,28 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
 
   const dueSoonDays = FLEET_DUE_SOON_DAYS
   const dueSoonCount = formatNumber(due.dueSoon)
-  const dueSoonPhrase = dueCountPhrase(
-    due.dueSoon,
-    due,
-    t`instrumento vence`,
-    t`instrumentos vencem`,
-  )
+  const overdueTitle = due.complete
+    ? plural(due.overdue, {
+        0: '0 instrumentos com calibração vencida',
+        one: '# instrumento com calibração vencida',
+        other: '# instrumentos com calibração vencida',
+      })
+    : plural(due.overdue, {
+        0: 'ao menos 0 instrumentos com calibração vencida',
+        one: 'ao menos # instrumento com calibração vencida',
+        other: 'ao menos # instrumentos com calibração vencida',
+      })
+  const dueSoonTitle = due.complete
+    ? plural(due.dueSoon, {
+        0: `0 instrumentos vencem em ${dueSoonDays} dias`,
+        one: `# instrumento vence em ${dueSoonDays} dias`,
+        other: `# instrumentos vencem em ${dueSoonDays} dias`,
+      })
+    : plural(due.dueSoon, {
+        0: `ao menos 0 instrumentos vencem em ${dueSoonDays} dias`,
+        one: `ao menos # instrumento vence em ${dueSoonDays} dias`,
+        other: `ao menos # instrumentos vencem em ${dueSoonDays} dias`,
+      })
   const alsoDueSoon =
     due.overdue > 0 && due.dueSoon > 0
       ? due.complete
@@ -311,14 +324,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
         <Alert variant={due.overdue > 0 ? 'error' : 'warning'}>
           <TriangleAlertIcon />
           <AlertTitle>
-            {due.overdue > 0
-              ? dueCountPhrase(
-                  due.overdue,
-                  due,
-                  t`instrumento com calibração vencida`,
-                  t`instrumentos com calibração vencida`,
-                )
-              : t`${dueSoonPhrase} em ${dueSoonDays} dias`}
+            {due.overdue > 0 ? overdueTitle : dueSoonTitle}
           </AlertTitle>
           <AlertDescription>
             {alsoDueSoon ? `${alsoDueSoon} ` : ''}
