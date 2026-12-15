@@ -5,7 +5,11 @@ import {
   type SupportedCountry,
 } from "./types";
 
-export const LEGAL_METROLOGY_CAPABILITIES = ["verify", "repair", "seal"] as const;
+export const LEGAL_METROLOGY_CAPABILITIES = [
+  "verify",
+  "repair",
+  "seal",
+] as const;
 export type LegalMetrologyCapability =
   (typeof LEGAL_METROLOGY_CAPABILITIES)[number];
 
@@ -69,7 +73,8 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     sealIdentifiers: "hologram",
     reminders: [],
     source: {
-      title: "Lista de instrumentos de medición sujetos a verificación (DOF 2016)",
+      title:
+        "Lista de instrumentos de medición sujetos a verificación (DOF 2016)",
       url: "https://www.diariooficial.gob.mx/nota_detalle.php?codigo=5433393&fecha=18%2F04%2F2016",
     },
     confidence: "high",
@@ -103,7 +108,8 @@ export const LEGAL_METROLOGY_AUTHORIZATION_REGISTRY: Record<
     sealIdentifiers: "seal",
     reminders: ["placed_in_service_report"],
     source: {
-      title: "NIST Handbook 130 — Voluntary Registration of Servicepersons and Service Agencies",
+      title:
+        "NIST Handbook 130 — Voluntary Registration of Servicepersons and Service Agencies",
       url: "https://www.nist.gov/system/files/documents/2025/12/23/2026_HB130-IV_D_Voluntary-Registration-20251222.pdf",
     },
     confidence: "high",
@@ -347,11 +353,13 @@ export type LegalIntervalPreset = {
 };
 
 const MX_SOURCE: LegalSource = {
-  title: "NOM-010-SCFI-1994 · Lista de instrumentos sujetos a verificación (DOF 2016, mod. 2020)",
+  title:
+    "NOM-010-SCFI-1994 · Lista de instrumentos sujetos a verificación (DOF 2016, mod. 2020)",
   url: "https://www.diariooficial.gob.mx/nota_detalle.php?codigo=5433393&fecha=18%2F04%2F2016",
 };
 const CA_SOURCE: LegalSource = {
-  title: "Measurement Canada — Mandatory examination frequencies by sector and device type",
+  title:
+    "Measurement Canada — Mandatory examination frequencies by sector and device type",
   url: "https://ised-isde.canada.ca/site/measurement-canada/en/inspections/mandatory-examination-frequencies-sector-and-device-type",
 };
 const DE_SOURCE: LegalSource = {
@@ -363,7 +371,8 @@ const AT_SOURCE: LegalSource = {
   url: "https://www.bev.gv.at/Themen/Mess-und-Eichwesen/Messtechnische-Fachbereiche/Masse-Gehaltsermittlung-Dichte/Masse.html",
 };
 const FR_SOURCE: LegalSource = {
-  title: "Arrêté du 26 mai 2004 (instruments de pesage à fonctionnement non automatique en service)",
+  title:
+    "Arrêté du 26 mai 2004 (instruments de pesage à fonctionnement non automatique en service)",
   url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000253355",
 };
 const IT_SOURCE: LegalSource = {
@@ -735,7 +744,9 @@ export function suggestLegalInterval(
   let reason: LegalIntervalSuggestionReason = "country_default";
   if (input.country === "MX" && preset !== undefined) {
     const age = input.instrumentAgeYears;
-    const annual = presets.find((candidate) => candidate.id === "MX.nawi.annual");
+    const annual = presets.find(
+      (candidate) => candidate.id === "MX.nawi.annual",
+    );
     if (age === null || age === undefined) {
       reason = "mx_age_unknown";
     } else if (
@@ -798,7 +809,10 @@ export const MODEL_APPROVAL_REGISTRY: Record<
     defaultIssuer: "NCWM",
     numberExample: null,
     lookups: [
-      { title: "NCWM — NTEP certificates", url: "https://www.ncwm.com/ntep-certificates" },
+      {
+        title: "NCWM — NTEP certificates",
+        url: "https://www.ncwm.com/ntep-certificates",
+      },
     ],
   },
   CA_NOA: {
@@ -931,7 +945,9 @@ const EU_MEMBERS: ReadonlySet<string> = new Set([
   "PL",
 ]);
 
-export function isModelApprovalKind(value: unknown): value is ModelApprovalKind {
+export function isModelApprovalKind(
+  value: unknown,
+): value is ModelApprovalKind {
   return MODEL_APPROVAL_KINDS.some((kind) => kind === value);
 }
 

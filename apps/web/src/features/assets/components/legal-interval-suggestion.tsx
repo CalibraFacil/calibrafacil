@@ -45,7 +45,7 @@ function yearsBetween(from: Date, to: Date): number {
   return beforeAnniversary ? years - 1 : years
 }
 
-export function SourceLink({ preset }: { preset: LegalIntervalPreset }) {
+function SourceLink({ preset }: { preset: LegalIntervalPreset }) {
   if (!preset.source.url) return <span>{preset.source.title}</span>
   return (
     <a
@@ -96,7 +96,10 @@ export function LegalDuePreview({
       : t`Próxima verificação legal até ${dueText}.`
   }
   return (
-    <p className="text-muted-foreground text-sm" data-testid="legal-due-preview">
+    <p
+      className="text-muted-foreground text-sm"
+      data-testid="legal-due-preview"
+    >
       {text}
     </p>
   )
@@ -148,7 +151,9 @@ export function LegalIntervalSuggestion({
           : t`Regra sugerida: ${countryName}`}
       </AlertTitle>
       <AlertDescription className="space-y-3">
-        <p className="font-medium text-foreground">{legalPresetLabel(shown.id)}</p>
+        <p className="font-medium text-foreground">
+          {legalPresetLabel(shown.id)}
+        </p>
         {reason ? <p>{reason}</p> : null}
         <p>
           {t`Fonte:`} <SourceLink preset={shown} />
@@ -164,7 +169,9 @@ export function LegalIntervalSuggestion({
             <Select
               value={shown.id}
               onValueChange={(value) => {
-                const preset = presets.find((candidate) => candidate.id === value)
+                const preset = presets.find(
+                  (candidate) => candidate.id === value,
+                )
                 if (preset) onChange(legalPresetToRegimePatch(preset))
               }}
               disabled={disabled}

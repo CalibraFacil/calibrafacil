@@ -96,8 +96,20 @@ const SCALE_TYPE = {
   slug: "balanca-digital",
   description: "Balanças",
   definition: [
-    { key: "capacity", label: "Capacidade Máxima", type: "number", unit: "kg", required: true },
-    { key: "resolution", label: "Resolução (d)", type: "number", unit: "g", required: true },
+    {
+      key: "capacity",
+      label: "Capacidade Máxima",
+      type: "number",
+      unit: "kg",
+      required: true,
+    },
+    {
+      key: "resolution",
+      label: "Resolução (d)",
+      type: "number",
+      unit: "g",
+      required: true,
+    },
   ],
 };
 
@@ -240,8 +252,10 @@ async function mockApi(page, country, timeZone) {
     if (path.endsWith("/api/auth/lab/organization/get-full-organization")) {
       return json(lab);
     }
-    if (path.endsWith("/api/notifications/unread-count")) return json({ count: 0 });
-    if (path.endsWith("/api/notifications")) return json({ data: [], total: 0 });
+    if (path.endsWith("/api/notifications/unread-count"))
+      return json({ count: 0 });
+    if (path.endsWith("/api/notifications"))
+      return json({ data: [], total: 0 });
     if (path.endsWith("/api/asset-types")) return json({ data: [SCALE_TYPE] });
     if (path.endsWith("/api/units")) return json(UNITS);
     if (path.endsWith("/api/customers")) {
@@ -294,7 +308,10 @@ const SHOTS = [
     url: "/dashboard/settings/legal-metrology",
     region: async (page) => {
       await page.getByText("RSA-20931").waitFor();
-      await page.getByRole("button", { name: /^(Editar|Edit)$/ }).first().click();
+      await page
+        .getByRole("button", { name: /^(Editar|Edit)$/ })
+        .first()
+        .click();
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
       await page.waitForTimeout(500);
@@ -372,9 +389,12 @@ try {
       await mockApi(page, shot.country, shot.timeZone);
       if (process.env.DEBUG_CAPTURE) {
         page.on("console", (message) => {
-          if (message.type() === "error") console.log(`  console ${message.text().slice(0, 400)}`);
+          if (message.type() === "error")
+            console.log(`  console ${message.text().slice(0, 400)}`);
         });
-        page.on("pageerror", (error) => console.log(`  pageerror ${error.message.slice(0, 400)}`));
+        page.on("pageerror", (error) =>
+          console.log(`  pageerror ${error.message.slice(0, 400)}`),
+        );
       }
       await page.goto(`${args.web}${shot.url}`, { waitUntil: "networkidle" });
       const region = await shot.region(page).catch(async (error) => {

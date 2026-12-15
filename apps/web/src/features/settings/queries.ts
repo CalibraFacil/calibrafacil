@@ -490,7 +490,7 @@ export function useInstrumentCatalogReviewData() {
   })
 }
 
-export function legalMetrologyAuthorizationsQueryOptions() {
+function legalMetrologyAuthorizationsQueryOptions() {
   return queryOptions({
     queryKey: settingsKeys.legalMetrologyAuthorizations,
     queryFn: async () =>

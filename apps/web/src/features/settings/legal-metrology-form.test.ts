@@ -14,10 +14,9 @@ describe('authorization form', () => {
       authority: 'Eichbehörde des Landes',
       capabilities: ['repair', 'seal'],
     })
-    expect(emptyAuthorizationForm('MX_UNIDAD_VERIFICACION').capabilities).toEqual([
-      'verify',
-      'seal',
-    ])
+    expect(
+      emptyAuthorizationForm('MX_UNIDAD_VERIFICACION').capabilities,
+    ).toEqual(['verify', 'seal'])
   })
 
   it('switching kind replaces a default authority but keeps a typed one', () => {

@@ -235,10 +235,7 @@ export function computeLegalDueDate(
           "last_verification",
         );
       }
-      return due(
-        addMonthsClamped(last, rule.valueMonths),
-        "last_verification",
-      );
+      return due(addMonthsClamped(last, rule.valueMonths), "last_verification");
     }
 
     case "max_months_from_install": {
@@ -259,10 +256,7 @@ export function computeLegalDueDate(
         );
       }
       if (!last) return none();
-      return due(
-        addMonthsClamped(last, rule.valueMonths),
-        "last_verification",
-      );
+      return due(addMonthsClamped(last, rule.valueMonths), "last_verification");
     }
 
     case "years_after_calendar_year": {
@@ -280,10 +274,7 @@ export function computeLegalDueDate(
         rule.continueLatePeriod &&
         previous !== null &&
         compareDays(last, previous) > 0 &&
-        compareDays(
-          last,
-          addMonthsClamped(previous, ONE_YEAR_IN_MONTHS),
-        ) <= 0
+        compareDays(last, addMonthsClamped(previous, ONE_YEAR_IN_MONTHS)) <= 0
       ) {
         const continued = endsOnDecember31(
           previous,

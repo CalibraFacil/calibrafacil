@@ -14,36 +14,49 @@ import {
   modelApprovalKindsForCountry,
   suggestLegalInterval,
 } from "./legal-metrology";
-import { LEGAL_METROLOGY_AUTHORIZATION_KINDS, SUPPORTED_COUNTRIES } from "./types";
+import {
+  LEGAL_METROLOGY_AUTHORIZATION_KINDS,
+  SUPPORTED_COUNTRIES,
+} from "./types";
 
-const CLAUSE_NUMBER = /§|\bart\.|\bartigo\b|\bartículo\b|\bAnexo\b|\bAnlage\b|\bAnnex\b|\bsection\b|\bclause\b/i;
+const CLAUSE_NUMBER =
+  /§|\bart\.|\bartigo\b|\bartículo\b|\bAnexo\b|\bAnlage\b|\bAnnex\b|\bsection\b|\bclause\b/i;
 
 describe("authorization kinds", () => {
   it("each country's profile kind is in the registry for that country", () => {
     for (const country of SUPPORTED_COUNTRIES) {
       const kind = COUNTRY_PROFILES[country].legalMetrologyAuthorization;
       if (kind === null) continue;
-      expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].country).toBe(country);
+      expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].country).toBe(
+        country,
+      );
       expect(authorizationKindsForCountry(country)).toContain(kind);
     }
   });
 
   it("every kind lists what the lab may do and keeps OTHER last", () => {
     for (const kind of LEGAL_METROLOGY_AUTHORIZATION_KINDS) {
-      expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].capabilities.length).toBeGreaterThan(0);
+      expect(
+        LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].capabilities.length,
+      ).toBeGreaterThan(0);
     }
     expect(authorizationKindsForCountry("PL")).toEqual(["OTHER"]);
-    expect(authorizationKindsForCountry("DE")).toEqual(["DE_INSTANDSETZER", "OTHER"]);
+    expect(authorizationKindsForCountry("DE")).toEqual([
+      "DE_INSTANDSETZER",
+      "OTHER",
+    ]);
   });
 
   it("the German repairer and the US service agency carry their reminders", () => {
-    expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY.DE_INSTANDSETZER.reminders).toEqual([
-      "reverify_after_repair",
-    ]);
+    expect(
+      LEGAL_METROLOGY_AUTHORIZATION_REGISTRY.DE_INSTANDSETZER.reminders,
+    ).toEqual(["reverify_after_repair"]);
     expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY.US_RSA.reminders).toEqual([
       "placed_in_service_report",
     ]);
-    expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY.US_RSA.maxValidityMonths).toBe(12);
+    expect(
+      LEGAL_METROLOGY_AUTHORIZATION_REGISTRY.US_RSA.maxValidityMonths,
+    ).toBe(12);
   });
 });
 
@@ -73,32 +86,38 @@ describe("interval presets", () => {
     for (const preset of LEGAL_INTERVAL_PRESETS) {
       expect(preset.source.title.length, preset.id).toBeGreaterThan(0);
       expect(preset.source.title, preset.id).not.toMatch(CLAUSE_NUMBER);
-      if (preset.source.url) expect(isSafeReferenceUrl(preset.source.url)).toBe(true);
+      if (preset.source.url)
+        expect(isSafeReferenceUrl(preset.source.url)).toBe(true);
       if (preset.rule.kind === "window") {
         expect(isValidWindowSet(preset.rule.windows)).toBe(true);
       }
     }
     for (const kind of LEGAL_METROLOGY_AUTHORIZATION_KINDS) {
-      expect(LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].source.title).not.toMatch(
-        CLAUSE_NUMBER,
-      );
+      expect(
+        LEGAL_METROLOGY_AUTHORIZATION_REGISTRY[kind].source.title,
+      ).not.toMatch(CLAUSE_NUMBER);
     }
   });
 
   it("countries without a legal due date use the no-date rule", () => {
     for (const country of ["NL", "GB", "IE", "US"]) {
-      const preset = legalIntervalPresetsFor(country, "nawi").find((p) => p.isDefault);
+      const preset = legalIntervalPresetsFor(country, "nawi").find(
+        (p) => p.isDefault,
+      );
       expect(preset?.rule.kind, country).toBe("not_nationally_fixed");
     }
   });
 
   it("medium and low confidence rules ask to confirm with the authority", () => {
-    expect(suggestLegalInterval({ country: "AT", assetTypeSlug: "balanca-digital" }))
-      .toMatchObject({ confirmWithAuthority: true });
-    expect(suggestLegalInterval({ country: "PL", assetTypeSlug: "balanca-digital" }))
-      .toMatchObject({ confirmWithAuthority: true });
-    expect(suggestLegalInterval({ country: "DE", assetTypeSlug: "balanca-digital" }))
-      .toMatchObject({ confirmWithAuthority: false });
+    expect(
+      suggestLegalInterval({ country: "AT", assetTypeSlug: "balanca-digital" }),
+    ).toMatchObject({ confirmWithAuthority: true });
+    expect(
+      suggestLegalInterval({ country: "PL", assetTypeSlug: "balanca-digital" }),
+    ).toMatchObject({ confirmWithAuthority: true });
+    expect(
+      suggestLegalInterval({ country: "DE", assetTypeSlug: "balanca-digital" }),
+    ).toMatchObject({ confirmWithAuthority: false });
   });
 });
 
@@ -111,27 +130,66 @@ describe("suggestLegalInterval", () => {
   });
 
   it("returns nothing for an unknown country or instrument", () => {
-    expect(suggestLegalInterval({ country: "JP", assetTypeSlug: "balanca-digital" })).toBeNull();
-    expect(suggestLegalInterval({ country: "DE", assetTypeSlug: "paquimetro" })).toBeNull();
-    expect(suggestLegalInterval({ country: "FR", assetTypeSlug: "peso-padrao" })).toBeNull();
+    expect(
+      suggestLegalInterval({ country: "JP", assetTypeSlug: "balanca-digital" }),
+    ).toBeNull();
+    expect(
+      suggestLegalInterval({ country: "DE", assetTypeSlug: "paquimetro" }),
+    ).toBeNull();
+    expect(
+      suggestLegalInterval({ country: "FR", assetTypeSlug: "peso-padrao" }),
+    ).toBeNull();
   });
 
   it("Mexico: annual only for an approved model ten years old or less", () => {
     const base = { country: "MX", assetTypeSlug: "balanca-digital" };
-    expect(suggestLegalInterval({ ...base, hasModelApproval: true, instrumentAgeYears: 10 }))
-      .toMatchObject({ preset: { id: "MX.nawi.annual" }, reason: "mx_approved_recent" });
-    expect(suggestLegalInterval({ ...base, hasModelApproval: true, instrumentAgeYears: 11 }))
-      .toMatchObject({ preset: { id: "MX.nawi.semiannual" }, reason: "mx_old_or_unapproved" });
-    expect(suggestLegalInterval({ ...base, hasModelApproval: false, instrumentAgeYears: 2 }))
-      .toMatchObject({ preset: { id: "MX.nawi.semiannual" }, reason: "mx_old_or_unapproved" });
-    expect(suggestLegalInterval({ ...base, hasModelApproval: true }))
-      .toMatchObject({ preset: { id: "MX.nawi.semiannual" }, reason: "mx_age_unknown" });
+    expect(
+      suggestLegalInterval({
+        ...base,
+        hasModelApproval: true,
+        instrumentAgeYears: 10,
+      }),
+    ).toMatchObject({
+      preset: { id: "MX.nawi.annual" },
+      reason: "mx_approved_recent",
+    });
+    expect(
+      suggestLegalInterval({
+        ...base,
+        hasModelApproval: true,
+        instrumentAgeYears: 11,
+      }),
+    ).toMatchObject({
+      preset: { id: "MX.nawi.semiannual" },
+      reason: "mx_old_or_unapproved",
+    });
+    expect(
+      suggestLegalInterval({
+        ...base,
+        hasModelApproval: false,
+        instrumentAgeYears: 2,
+      }),
+    ).toMatchObject({
+      preset: { id: "MX.nawi.semiannual" },
+      reason: "mx_old_or_unapproved",
+    });
+    expect(
+      suggestLegalInterval({ ...base, hasModelApproval: true }),
+    ).toMatchObject({
+      preset: { id: "MX.nawi.semiannual" },
+      reason: "mx_age_unknown",
+    });
   });
 
   it("offers the other presets of the country as alternatives", () => {
-    const suggestion = suggestLegalInterval({ country: "CA", assetTypeSlug: "balanca-digital" });
+    const suggestion = suggestLegalInterval({
+      country: "CA",
+      assetTypeSlug: "balanca-digital",
+    });
     expect(suggestion?.preset.id).toBe("CA.nawi.retail_food");
-    expect(suggestion?.alternatives.map((preset) => preset.id)).toContain("CA.nawi.fishing");
+    expect(suggestion?.alternatives.map((preset) => preset.id)).toContain(
+      "CA.nawi.fishing",
+    );
     expect(suggestion?.alternatives.map((preset) => preset.id)).not.toContain(
       "CA.nawi.retail_food",
     );
@@ -148,7 +206,9 @@ describe("model approval kinds", () => {
       "EU_TYPE_EXAMINATION",
       "PL_ZATWIERDZENIE_TYPU",
     ]);
-    expect(modelApprovalKindsForCountry("JP")).toHaveLength(MODEL_APPROVAL_KINDS.length);
+    expect(modelApprovalKindsForCountry("JP")).toHaveLength(
+      MODEL_APPROVAL_KINDS.length,
+    );
   });
 
   it("lookups are deep links over https, never a register to scrape", () => {
@@ -160,7 +220,9 @@ describe("model approval kinds", () => {
   });
 
   it("accepts only https links", () => {
-    expect(isSafeReferenceUrl("https://www.ncwm.com/ntep-certificates")).toBe(true);
+    expect(isSafeReferenceUrl("https://www.ncwm.com/ntep-certificates")).toBe(
+      true,
+    );
     expect(isSafeReferenceUrl("http://example.test")).toBe(false);
     expect(isSafeReferenceUrl("javascript:alert(1)")).toBe(false);
     expect(isSafeReferenceUrl("https://a b")).toBe(false);
