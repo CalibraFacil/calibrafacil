@@ -83,14 +83,6 @@ export const syncAttachmentPayloadSchema = z.looseObject({
   sizeBytes: z.number().optional(),
 });
 
-export const syncMarkEntriesPayloadSchema = z.looseObject({
-  serviceOrderId: z.number().int().positive().nullable().optional(),
-  calibrationJobId: z.number().int().positive().nullable().optional(),
-  entries: z.array(jsonObjectSchema).max(60).optional(),
-  noSealRemovedDeclared: z.boolean().nullable().optional(),
-  serviceNotPerformed: z.boolean().nullable().optional(),
-});
-
 const createLocalAssetCommandSchema = command(
   "asset",
   "create_local_asset",
@@ -120,7 +112,7 @@ const createLocalAttachmentCommandSchema = command(
 const recordLocalMarkEntriesCommandSchema = command(
   "mark_entry",
   "record_local_mark_entries",
-  syncMarkEntriesPayloadSchema,
+  jsonObjectSchema,
 );
 
 const syncCommandSchema = z.discriminatedUnion("operation", [

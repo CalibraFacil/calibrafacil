@@ -27,7 +27,7 @@ import type {
   ReceiveMarkLotInput,
   ReinstateMarksInput,
 } from "@calibra-facil/schemas/marks";
-import { MARK_MACHINE } from "@calibra-facil/schemas/machines";
+import { MARK_MACHINE } from "@calibra-facil/schemas/machines/marks";
 import {
   MARK_TYPE_REGISTRY,
   authorizationKindHasMarkType,
@@ -119,10 +119,7 @@ async function requireAuthorization(o: Reader, id: number) {
     )
     .limit(1);
   if (!row || !isLegalMetrologyAuthorizationKind(row.kind)) {
-    throw notFound(
-      "mark_authorization_not_found",
-      "Autorização não encontrada",
-    );
+    throw notFound("not_found", "Autorização não encontrada");
   }
   return { row, kind: row.kind };
 }
@@ -597,7 +594,7 @@ export async function getLot(
     .limit(1);
   const [summary] = lot ? await lotSummaries(o, { lotIds: [lot.id] }) : [];
   if (!lot || !summary) {
-    throw notFound("mark_lot_not_found", "Cartela ou pacote não encontrado");
+    throw notFound("not_found", "Cartela ou pacote não encontrado");
   }
   const marks = await o
     .select()

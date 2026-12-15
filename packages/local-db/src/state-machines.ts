@@ -2,7 +2,7 @@ import {
   defineStateMachine,
   type StateMachine,
 } from "@calibra-facil/schemas/state-machine";
-import { MARK_MACHINE } from "@calibra-facil/schemas/machines";
+import { MARK_MACHINE } from "@calibra-facil/schemas/machines/marks";
 import {
   ATTACHMENT_UPLOAD_STATUSES,
   OUTBOX_STATUSES,

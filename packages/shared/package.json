@@ -72,7 +72,10 @@
     "./lab-handoff": "./src/lab-handoff.ts",
     "./runtime-env": "./src/runtime-env.ts",
     "./marks": "./src/marks.ts",
-    "./country/marks": "./src/country/marks.ts"
+    "./country/marks": "./src/country/marks.ts",
+    "./mark-labels": "./src/mark-labels.ts",
+    "./country/mark-ids": "./src/country/mark-ids.ts",
+    "./country/legal-metrology-ids": "./src/country/legal-metrology-ids.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

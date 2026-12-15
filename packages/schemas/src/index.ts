@@ -88,7 +88,6 @@ export * from "./query-flag";
 export * from "./units";
 export * from "./nfse";
 export * from "./parties";
-export * from "./marks";
 import { AddressSchema } from "./address";
 import { CertificateLanguageSchema } from "./certificate-language";
 import { AssetStatusSchema, MetrologyRegimeSchema } from "./asset-query";

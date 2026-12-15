@@ -59,14 +59,10 @@ export const MARK_MACHINE = defineStateMachine({
 
 export type MarkCommand = (typeof MARK_MACHINE.commands)[number];
 
-export const MARK_CLOSE_COMMANDS = [
-  "spoil",
-  "lose",
-  "report_stolen",
-  "return_to_authority",
-  "cancel",
-] as const satisfies readonly MarkCommand[];
-export type MarkCloseCommand = (typeof MARK_CLOSE_COMMANDS)[number];
+export {
+  MARK_CLOSE_COMMANDS,
+  type MarkCloseCommand,
+} from "@calibra-facil/shared/marks";
 
 export const MARK_ACCOUNTABILITY_MACHINE = defineStateMachine({
   name: "mark accountability",

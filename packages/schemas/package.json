@@ -101,6 +101,10 @@
     "./marks": {
       "types": "./src/marks.ts",
       "default": "./src/marks.ts"
+    },
+    "./machines/marks": {
+      "types": "./src/machines/marks.ts",
+      "default": "./src/machines/marks.ts"
     }
   },
   "scripts": {

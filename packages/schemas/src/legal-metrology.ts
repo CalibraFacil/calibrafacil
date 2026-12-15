@@ -4,9 +4,9 @@ import { isCalendarDayKey } from "@calibra-facil/shared/calendar-date";
 import {
   LEGAL_METROLOGY_CAPABILITIES,
   MODEL_APPROVAL_KINDS,
-} from "@calibra-facil/shared/country/legal-metrology";
+} from "@calibra-facil/shared/country/legal-metrology-ids";
 import { LEGAL_METROLOGY_AUTHORIZATION_KINDS } from "@calibra-facil/shared/country/types";
-import { MarkSupplySettingSchema } from "./marks";
+import { SUPPLY_MODELS } from "@calibra-facil/shared/marks";
 
 const optionalText = (max: number) =>
   z
@@ -33,6 +33,10 @@ const httpsUrl = z
     (value) => value === null || /^https:\/\/\S+$/.test(value),
     uiText("Use um endereço https://"),
   );
+
+export const MarkSupplySettingSchema = z
+  .record(z.string(), z.enum(SUPPLY_MODELS))
+  .default({});
 
 export const LegalMetrologyAuthorizationKindSchema = z.enum(
   LEGAL_METROLOGY_AUTHORIZATION_KINDS,
