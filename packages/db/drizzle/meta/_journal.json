@@ -1247,6 +1247,13 @@
       "when": 1797990000000,
       "tag": "0178_accounting_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1798080000000,
+      "tag": "0179_legal_invoice_handoffs",
+      "breakpoints": true
     }
   ]
 }

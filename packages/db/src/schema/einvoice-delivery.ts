@@ -19,6 +19,7 @@ import type {
   EInvoiceDeliveryErrorCode,
   EInvoiceDeliveryProvider,
   EInvoiceTransmissionStatus,
+  LegalInvoiceStatus,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { organization, organizationUnit, user } from "./identity";
 import { billingDocument } from "./finance";
@@ -146,6 +147,11 @@ export const einvoiceTransmission = pgTable(
     providerStatusCode: text("provider_status_code"),
     responseReason: text("response_reason"),
     providerTaxCents: integer("provider_tax_cents"),
+    legalNumber: text("legal_number"),
+    legalStatus: text("legal_status").$type<LegalInvoiceStatus>(),
+    legalStatusCode: text("legal_status_code"),
+    legalDetail: text("legal_detail"),
+    legalStatusAt: timestamp("legal_status_at"),
     attempts: integer("attempts").default(0).notNull(),
     nextAttemptAt: timestamp("next_attempt_at"),
     lastAttemptAt: timestamp("last_attempt_at"),
@@ -176,6 +182,10 @@ export const einvoiceTransmission = pgTable(
     index("einvoice_transmission_status_idx").on(
       table.status,
       table.nextAttemptAt,
+    ),
+    index("einvoice_transmission_legal_number_idx").on(
+      table.organizationId,
+      table.legalNumber,
     ),
     index("einvoice_transmission_provider_reference_idx").on(
       table.connectionId,
