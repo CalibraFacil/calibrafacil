@@ -847,14 +847,14 @@ export function requestDueAt(
 }
 
 const PRIVACY_LAW_NAMES: Record<PrivacyRegime, string> = {
-  LGPD: "a Lei Geral de Proteção de Dados Pessoais (LGPD)",
+  LGPD: "Lei Geral de Proteção de Dados Pessoais (LGPD)",
   LFPDPPP:
-    "la Ley Federal de Protección de Datos Personales en Posesión de los Particulares",
+    "Ley Federal de Protección de Datos Personales en Posesión de los Particulares",
   PIPEDA:
-    "the Personal Information Protection and Electronic Documents Act (PIPEDA)",
-  US_STATE: "the applicable state privacy laws",
+    "Personal Information Protection and Electronic Documents Act (PIPEDA)",
+  US_STATE: "State privacy laws applicable to the laboratory",
   GDPR: "Regulation (EU) 2016/679 (GDPR)",
-  UK_GDPR: "the UK GDPR and the Data Protection Act 2018",
+  UK_GDPR: "UK GDPR and Data Protection Act 2018",
 };
 
 export function privacyLawName(
@@ -866,7 +866,7 @@ export function privacyLawName(
     regime === "PIPEDA" &&
     privacyOfficerRequired(country, subdivision).published
   ) {
-    return "the Act respecting the protection of personal information in the private sector (Québec) and PIPEDA";
+    return "Act respecting the protection of personal information in the private sector (Québec) and PIPEDA";
   }
   return PRIVACY_LAW_NAMES[regime];
 }

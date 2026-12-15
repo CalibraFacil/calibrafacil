@@ -16,7 +16,7 @@ export const ptBR: PrivacyDocumentMessages = {
     processor: "Operador",
     processorPlaceholder: "[nome, endereço e identificação do operador]",
     lawTitle: "Lei aplicável",
-    law: (lawName) => `Este acordo segue ${lawName}.`,
+    law: (lawName) => `${lawName}.`,
     subjectTitle: "Objeto e duração",
     subjectText:
       "Tratamento de dados pessoais necessário para operar o sistema de gestão do laboratório, enquanto durar o contrato de serviço e até a devolução ou eliminação dos dados.",
