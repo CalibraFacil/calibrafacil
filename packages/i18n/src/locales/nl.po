@@ -1756,6 +1756,10 @@ msgid "Falha ao atualizar conformidade"
 msgstr "Het bijwerken van de naleving is mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao atualizar o perfil de assinatura"
+msgstr "Het ondertekeningsprofiel kon niet worden bijgewerkt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao atualizar o perfil do laboratório"
 msgstr "Het bijwerken van het profiel van het laboratorium is mislukt"
 
@@ -2114,6 +2118,10 @@ msgstr "Het laden van het model uit de catalogus is mislukt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Het laden van het dashboard is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o perfil de assinatura"
+msgstr "Het ondertekeningsprofiel kon niet worden geladen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o perfil do laboratório"
