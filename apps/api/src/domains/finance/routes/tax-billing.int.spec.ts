@@ -216,6 +216,10 @@ describe("tax-aware billing documents", () => {
     });
     expect(refused.status).toBe(400);
 
+    await db
+      .update(customer)
+      .set({ name: "Kunde Messtechnik GmbH", tradeName: "Kunde" })
+      .where(eq(customer.id, customerId));
     const issued = await parsedBody(
       await send("POST", `/documents/${draft.id}/issue`),
       financeEndpoints.issueDocument.response,
@@ -227,6 +231,16 @@ describe("tax-aware billing documents", () => {
     expect(
       issued.data.buyerSnapshot?.identifiers.map((row) => row.value),
     ).toEqual(["DE136695976"]);
+    expect(issued.data.buyerSnapshot).toMatchObject({
+      version: 2,
+      name: "Kunde Messtechnik GmbH",
+      legalName: "Kunde Messtechnik GmbH",
+      tradeName: "Kunde",
+    });
+    expect(issued.data.sellerSnapshot).toMatchObject({
+      version: 2,
+      tradeName: null,
+    });
     expect(issued.data.legalMentions.map((mention) => mention.key)).toEqual([
       "reverse_charge",
       "fr_operation_category",
@@ -243,11 +257,19 @@ describe("tax-aware billing documents", () => {
       .update(partyIdentifier)
       .set({ value: "DE999999999", display: "DE999999999" })
       .where(eq(partyIdentifier.customerId, customerId));
+    await db
+      .update(customer)
+      .set({ name: "Renamed GmbH", tradeName: "Renamed" })
+      .where(eq(customer.id, customerId));
     const later = await parsedBody(
       await financeRouter.request(`/documents/${draft.id}`),
       financeEndpoints.getDocument.response,
     );
     expect(later.data.buyerSnapshot?.identifiers[0]?.value).toBe("DE136695976");
+    expect(later.data.buyerSnapshot).toMatchObject({
+      legalName: "Kunde Messtechnik GmbH",
+      tradeName: "Kunde",
+    });
   });
 
   it("refuses to issue a UK invoice in euros until the sterling exchange rate is given", async () => {

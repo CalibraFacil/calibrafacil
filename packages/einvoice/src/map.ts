@@ -1,5 +1,6 @@
 import {
   EN16931_CATEGORY_CODE,
+  billingPartyNames,
   normalizeRatePercent,
   taxOnBase,
   type BillingPartySnapshot,
@@ -150,11 +151,6 @@ function streetLine(
   if (!s) return n;
   if (!n) return s;
   return NUMBER_FIRST_COUNTRIES.has(country) ? `${n} ${s}` : `${s} ${n}`;
-}
-
-function tradingNameOf(party: BillingPartySnapshot): string | null {
-  const other = text(party.legalName);
-  return other && other !== text(party.name) ? other : null;
 }
 
 function partyCountry(party: BillingPartySnapshot): string | null {
@@ -572,9 +568,11 @@ export function buildEInvoice(
     return { invoice: null, problems: unique };
   }
 
+  const sellerNames = billingPartyNames(source.seller);
+  const buyerNames = billingPartyNames(source.buyer);
   const seller: EInvoiceParty = {
-    name: source.seller.name,
-    tradingName: tradingNameOf(source.seller),
+    name: sellerNames.legalName,
+    tradingName: sellerNames.tradeName,
     identifiers: partyIdentifiersOf(source.seller.identifiers),
     legalRegistration: sellerLegal,
     vatId: outsideScope ? null : sellerVat,
@@ -584,8 +582,8 @@ export function buildEInvoice(
     contact: sellerContact,
   };
   const buyer: EInvoiceParty = {
-    name: source.buyer.name,
-    tradingName: tradingNameOf(source.buyer),
+    name: buyerNames.legalName,
+    tradingName: buyerNames.tradeName,
     identifiers: partyIdentifiersOf(source.buyer.identifiers),
     legalRegistration: buyerLegal,
     vatId: outsideScope ? null : buyerVat,

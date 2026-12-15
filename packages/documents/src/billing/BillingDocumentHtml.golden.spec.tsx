@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
+import {
+  BILLING_PARTY_SNAPSHOT_VERSION,
+  type BillingPartySnapshot,
+  type CurrentBillingPartySnapshot,
+} from "@calibra-facil/shared/tax";
 import {
   renderBillingDocumentHtml,
   type BillingDocumentPrintInput,
@@ -103,6 +107,34 @@ const LEGACY_FR_BUYER: BillingPartySnapshot = {
     },
   ],
   taxRegistrations: [],
+};
+
+const CURRENT_BR_SELLER: CurrentBillingPartySnapshot = {
+  ...LEGACY_BR_SELLER,
+  version: BILLING_PARTY_SNAPSHOT_VERSION,
+  legalName: "Laboratório Metrológico Pampa Ltda",
+  tradeName: null,
+};
+
+const CURRENT_BR_BUYER: CurrentBillingPartySnapshot = {
+  ...LEGACY_BR_BUYER,
+  version: BILLING_PARTY_SNAPSHOT_VERSION,
+  legalName: "Coxilha Branca Indústria de Alimentos Ltda",
+  tradeName: "Coxilha Branca",
+};
+
+const CURRENT_FR_SELLER: CurrentBillingPartySnapshot = {
+  ...LEGACY_FR_SELLER,
+  version: BILLING_PARTY_SNAPSHOT_VERSION,
+  legalName: "Métrologie Exemple SAS",
+  tradeName: null,
+};
+
+const CURRENT_FR_BUYER: CurrentBillingPartySnapshot = {
+  ...LEGACY_FR_BUYER,
+  version: BILLING_PARTY_SNAPSHOT_VERSION,
+  legalName: "Aéro Composants SA",
+  tradeName: "Aéro Composants",
 };
 
 function brazilian(
@@ -220,5 +252,49 @@ describe("billing document golden HTML", () => {
       "legacy-fr-invoice",
       renderBillingDocumentHtml(french(LEGACY_FR_SELLER, LEGACY_FR_BUYER)),
     );
+  });
+
+  it("prints the legal name of a version 2 Brazilian buyer and leaves its trade name off", async () => {
+    const html = renderBillingDocumentHtml(
+      brazilian(CURRENT_BR_SELLER, CURRENT_BR_BUYER),
+    );
+    await matchesGolden("current-br-statement", html);
+    expect(html).toContain(
+      '<div class="party-name">Coxilha Branca Indústria de Alimentos Ltda</div>',
+    );
+    expect(html).not.toContain('<div class="party-name">Coxilha Branca</div>');
+  });
+
+  it("prints the legal name of a version 2 French buyer and leaves its trade name off", async () => {
+    const html = renderBillingDocumentHtml(
+      french(CURRENT_FR_SELLER, CURRENT_FR_BUYER),
+    );
+    await matchesGolden("current-fr-invoice", html);
+    expect(html).toContain('<div class="party-name">Aéro Composants SA</div>');
+    expect(html).not.toContain('<div class="party-name">Aéro Composants</div>');
+  });
+
+  it("prints the same page for the same parties whichever snapshot version froze them", () => {
+    expect(
+      renderBillingDocumentHtml(brazilian(CURRENT_BR_SELLER, CURRENT_BR_BUYER)),
+    ).toBe(
+      renderBillingDocumentHtml(brazilian(LEGACY_BR_SELLER, LEGACY_BR_BUYER)),
+    );
+    expect(
+      renderBillingDocumentHtml(french(CURRENT_FR_SELLER, CURRENT_FR_BUYER)),
+    ).toBe(
+      renderBillingDocumentHtml(french(LEGACY_FR_SELLER, LEGACY_FR_BUYER)),
+    );
+  });
+
+  it("prints a version 2 party under its legal name, not its display name", () => {
+    const html = renderBillingDocumentHtml(
+      french(CURRENT_FR_SELLER, {
+        ...CURRENT_FR_BUYER,
+        name: "Aéro Composants (Toulouse)",
+      }),
+    );
+    expect(html).toContain('<div class="party-name">Aéro Composants SA</div>');
+    expect(html).not.toContain("Aéro Composants (Toulouse)");
   });
 });

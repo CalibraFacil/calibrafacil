@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { eq } from "drizzle-orm";
 import { financeEndpoints } from "@calibra-facil/contracts";
+import type { LegacyBillingPartySnapshot } from "@calibra-facil/shared/tax";
 import { db } from "@calibra-facil/db";
 import {
   billingDocument,
@@ -85,6 +86,7 @@ async function seedGermanLab(tag: string) {
     .update(customer)
     .set({
       country: "DE",
+      tradeName: "Präzisionswerk Nord",
       buyerReference: "4500012345",
       address: {
         street: "Industriestraße",
@@ -272,6 +274,40 @@ describe("EN 16931 e-invoices of a billing document", () => {
     );
     expect(xml).toContain("<cbc:ID>DE89370400440532013000</cbc:ID>");
     expect(xml).toContain("<cbc:Name>User user-org-einvoice-de</cbc:Name>");
+    expect(xml).toContain(
+      "<cbc:RegistrationName>Präzisionswerk Nord AG</cbc:RegistrationName>",
+    );
+    expect(xml).toContain("<cbc:Name>Präzisionswerk Nord</cbc:Name>");
+
+    const [stored] = await db
+      .select({ buyerSnapshot: billingDocument.buyerSnapshot })
+      .from(billingDocument)
+      .where(eq(billingDocument.id, draftId));
+    const frozen = stored?.buyerSnapshot;
+    if (frozen?.version !== 2) throw new Error("expected a version 2 buyer");
+    expect(frozen).toMatchObject({
+      name: "Präzisionswerk Nord AG",
+      legalName: "Präzisionswerk Nord AG",
+      tradeName: "Präzisionswerk Nord",
+    });
+    const legacy: LegacyBillingPartySnapshot = {
+      name: frozen.name,
+      legalName: frozen.tradeName,
+      kind: frozen.kind,
+      country: frozen.country,
+      address: frozen.address,
+      identifiers: frozen.identifiers,
+      taxRegistrations: frozen.taxRegistrations,
+    };
+    await db
+      .update(billingDocument)
+      .set({ buyerSnapshot: legacy })
+      .where(eq(billingDocument.id, draftId));
+    const legacyFile = await send(
+      "GET",
+      `/documents/${draftId}/einvoice/xrechnung-ubl`,
+    );
+    expect(await legacyFile.text()).toBe(xml);
     expect(xml).toContain(
       '<cbc:PayableAmount currencyID="EUR">404.01</cbc:PayableAmount>',
     );

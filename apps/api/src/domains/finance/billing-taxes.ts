@@ -12,6 +12,7 @@ import {
   partyIdentifier,
 } from "@calibra-facil/db/schema";
 import {
+  BILLING_PARTY_SNAPSHOT_VERSION,
   BLOCKING_TAX_WARNINGS,
   TAX_TYPES,
   TaxMathError,
@@ -27,6 +28,7 @@ import {
   validateItemTaxes,
   type BillingPartySnapshot,
   type BillingTaxRegistrationSnapshot,
+  type CurrentBillingPartySnapshot,
   type BuyerTaxContext,
   type LabTaxRegistration,
   type PartyKind,
@@ -100,8 +102,8 @@ export type DocumentTaxContext = {
   sellerCountry: string;
   seller: SellerTaxContext;
   buyer: BuyerTaxContext;
-  sellerSnapshot: BillingPartySnapshot;
-  buyerSnapshot: BillingPartySnapshot;
+  sellerSnapshot: CurrentBillingPartySnapshot;
+  buyerSnapshot: CurrentBillingPartySnapshot;
   mentionOverrides: Record<string, string>;
   buyerReference: string | null;
 };
@@ -325,8 +327,10 @@ export async function loadDocumentTaxContext(
       })),
     },
     sellerSnapshot: {
+      version: BILLING_PARTY_SNAPSHOT_VERSION,
       name: unit?.legalName ?? lab.name,
       legalName: unit?.legalName ?? null,
+      tradeName: null,
       kind: "company",
       country: sellerCountry,
       address: sellerAddress,
@@ -334,8 +338,10 @@ export async function loadDocumentTaxContext(
       taxRegistrations: registrationSnapshots,
     },
     buyerSnapshot: {
+      version: BILLING_PARTY_SNAPSHOT_VERSION,
       name: buyerRow.name,
-      legalName: buyerRow.tradeName ?? null,
+      legalName: buyerRow.name,
+      tradeName: textOrNull(buyerRow.tradeName),
       kind: buyerKind,
       country: buyerCountry,
       address: {
