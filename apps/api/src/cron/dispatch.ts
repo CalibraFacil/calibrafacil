@@ -11,6 +11,7 @@ import {
   dispatchContaAzulSync,
   processScheduledContaAzulIntegrationSyncs,
   processScheduledContaAzulPolls,
+  processScheduledEInvoiceDelivery,
   processScheduledOmieWork,
   sweepIssuedCertificateAutomaticSends,
 } from "../domains/finance";
@@ -195,6 +196,21 @@ const CRON_TASKS = {
       await enqueueBackgroundJob({ type: "INSTRUMENT_CATALOG_SYNC" });
       return { enabled: true };
     },
+  },
+  "einvoice-delivery": {
+    run: () =>
+      processScheduledEInvoiceDelivery({ env: createWorkerRuntimeEnv() }),
+    failed: (result) =>
+      typeof result === "object" &&
+      result !== null &&
+      ["retries", "polls", "lifecycles"].some((key) => {
+        const part: unknown = Reflect.get(result, key);
+        return (
+          typeof part === "object" &&
+          part !== null &&
+          Number(Reflect.get(part, "failures")) > 0
+        );
+      }),
   },
   "retention-sweep": {
     run: () => enqueueBackgroundJob({ type: "RETENTION_SWEEP" }),

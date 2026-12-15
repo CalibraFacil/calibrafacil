@@ -158,7 +158,8 @@ export function readStorecoveWebhook(body: unknown): {
         status: "FAILED",
         providerStatus: event,
         providerStatusCode: event,
-        reason: stringField(parsed, "details") ?? stringField(parsed, "message"),
+        reason:
+          stringField(parsed, "details") ?? stringField(parsed, "message"),
         at: dateField(parsed, "timestamp"),
       },
     };

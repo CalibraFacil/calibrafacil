@@ -35,3 +35,4 @@ export {
   toPortalNfseRows,
 } from "./nfse/portal";
 export { nfseObjectStore } from "./nfse/storage";
+export { processScheduledEInvoiceDelivery } from "./einvoice-delivery/poll";

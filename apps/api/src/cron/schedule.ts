@@ -18,6 +18,7 @@ export const CRON_SCHEDULE = {
   "audit-chain-verify": { schedule: "45 4 * * *", leaseSeconds: 900 },
   "instrument-catalog-sync": { schedule: "0 2 * * 1", leaseSeconds: 120 },
   "retention-sweep": { schedule: "30 5 * * 0", leaseSeconds: 120 },
+  "einvoice-delivery": { schedule: "*/10 * * * *", leaseSeconds: 540 },
 } as const satisfies Record<string, { schedule: string; leaseSeconds: number }>;
 
 export type CronJobName = keyof typeof CRON_SCHEDULE;

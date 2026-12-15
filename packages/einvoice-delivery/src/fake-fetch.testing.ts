@@ -36,7 +36,8 @@ export function fakeFetch(replies: Reply[]): {
     const reply = queue.shift();
     if (!reply) throw new Error(`unexpected request to ${String(input)}`);
     const text =
-      reply.text ?? (reply.json === undefined ? "" : JSON.stringify(reply.json));
+      reply.text ??
+      (reply.json === undefined ? "" : JSON.stringify(reply.json));
     return new Response(text, {
       status: reply.status ?? 200,
       headers: reply.headers,

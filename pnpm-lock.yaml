@@ -153,6 +153,9 @@ importers:
       '@calibra-facil/einvoice':
         specifier: workspace:^
         version: link:../../packages/einvoice
+      '@calibra-facil/einvoice-delivery':
+        specifier: workspace:^
+        version: link:../../packages/einvoice-delivery
       '@calibra-facil/email':
         specifier: workspace:^
         version: link:../../packages/email

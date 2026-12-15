@@ -221,7 +221,8 @@ function timestamp(date: Date): string {
 export function fiscalYearStart(config: DatevConnectionConfig, from: string) {
   const { year, month } = ymd(from);
   const startMonth = config.fiscalYearStartMonth;
-  const startYear = Number(month) >= startMonth ? Number(year) : Number(year) - 1;
+  const startYear =
+    Number(month) >= startMonth ? Number(year) : Number(year) - 1;
   return `${startYear}${String(startMonth).padStart(2, "0")}01`;
 }
 
@@ -262,7 +263,10 @@ export function datevHeader(input: DatevBatchInput): string {
   return fields.join(";");
 }
 
-export function datevAccount(input: DatevConnectionConfig, kind: DatevRevenueKind) {
+export function datevAccount(
+  input: DatevConnectionConfig,
+  kind: DatevRevenueKind,
+) {
   return input.revenueAccounts[kind];
 }
 
@@ -271,7 +275,8 @@ export function datevBookingRow(
   line: DatevBookingLine,
 ): string {
   const row: string[] = Array.from({ length: DATEV_COLUMNS.length }, () => "");
-  const debit = line.kind === "invoice" ? line.grossCents >= 0 : line.grossCents < 0;
+  const debit =
+    line.kind === "invoice" ? line.grossCents >= 0 : line.grossCents < 0;
   row[COLUMN.amount] = datevAmount(line.grossCents);
   row[COLUMN.debitCredit] = debit ? '"S"' : '"H"';
   row[COLUMN.currency] = '"EUR"';

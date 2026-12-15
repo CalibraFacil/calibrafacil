@@ -4,7 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2022"],
     "types": ["node"]
   },
   "include": ["src/**/*", "vitest.config.ts"],
