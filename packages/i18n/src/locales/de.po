@@ -380,6 +380,11 @@ msgid "Cancelada"
 msgstr "Storniert"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Cancelada"
+msgstr "Storniert"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
 msgid "Cancelada"
 msgstr "Storniert"
@@ -387,6 +392,10 @@ msgstr "Storniert"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Storniert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelamento pedido"
+msgstr "Stornierung beantragt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CAPA não encontrada"
@@ -1149,6 +1158,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Der Standort konnte nicht aktualisiert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o comprovante"
+msgstr "Beleg konnte nicht heruntergeladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao baixar o documento do emissor"
 msgstr "Dokument des Ausstellers konnte nicht heruntergeladen werden"
 
@@ -1505,6 +1518,10 @@ msgid "Erro ao emitir documento"
 msgstr "Der Beleg konnte nicht ausgestellt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir o complemento de pagamento"
+msgstr "Zahlungskomplement konnte nicht ausgestellt werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir orçamento"
 msgstr "Fehler beim Erstellen des Angebots"
 
@@ -1619,6 +1636,10 @@ msgstr "Fehler bei der ausnahmsweisen Bereitstellung des Kalibrierscheins"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao marcar como lançada"
 msgstr "Fehler beim Markieren als gemeldet"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao pedir o cancelamento"
+msgstr "Stornierung konnte nicht beantragt werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
@@ -3077,6 +3098,10 @@ msgid "Falha ao salvar o aviso de privacidade"
 msgstr "Die Datenschutzerklärung konnte nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o certificado de selo digital"
+msgstr "Digitales Siegelzertifikat konnte nicht gespeichert werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o contato"
 msgstr "Die Ansprechperson konnte nicht gespeichert werden"
 
@@ -3871,6 +3896,14 @@ msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a pr
 msgstr "Der lokale Cache wurde noch nicht heruntergeladen. Verbinden Sie sich mit dem Internet und führen Sie die erste Synchronisierung durch."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente."
+msgstr "Die Stornierung wurde nicht angenommen. Sehen Sie den Grund der Steuerbehörde oder des Kunden."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações."
+msgstr "Das digitale Siegelzertifikat (CSD) ist nicht verwendbar: abgelaufen, widerrufen, kein Siegelzertifikat oder nicht das des Ausstellers. Laden Sie unter Einstellungen → Integrationen ein anderes hoch."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
 msgstr "Der Kalibrierschein enthält Ergebnisse eines externen Anbieters: Das Akkreditierungssymbol darf nicht verwendet werden."
 
@@ -3965,6 +3998,10 @@ msgstr "Das Mitgliederlimit der Organisation ist erreicht."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O método estava marcado como fora do escopo da acreditação."
 msgstr "Die Methode war als außerhalb des Akkreditierungsumfangs gekennzeichnet."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+msgstr "Grund 01 braucht den Folio fiscal (UUID) des ersetzenden CFDI; die anderen Gründe haben keinen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -4327,6 +4364,10 @@ msgstr "Von der öffentlichen Stelle abgelehnt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
 msgstr "Abgelehnt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registrada pelo fisco"
+msgstr "Von der Steuerbehörde registriert"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"

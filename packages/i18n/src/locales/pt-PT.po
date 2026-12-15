@@ -380,6 +380,11 @@ msgid "Cancelada"
 msgstr "Cancelada"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "e-invoice transmission"
+msgid "Cancelada"
+msgstr "Cancelada"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
 msgid "Cancelada"
 msgstr "Cancelada"
@@ -387,6 +392,10 @@ msgstr "Cancelada"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cancelado"
 msgstr "Cancelado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Cancelamento pedido"
+msgstr "Cancelamento pedido"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CAPA não encontrada"
@@ -1149,6 +1158,10 @@ msgid "Erro ao atualizar unidade"
 msgstr "Erro ao atualizar a unidade"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao baixar o comprovante"
+msgstr "Erro ao descarregar o comprovativo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao baixar o documento do emissor"
 msgstr "Erro ao descarregar o documento do emissor"
 
@@ -1505,6 +1518,10 @@ msgid "Erro ao emitir documento"
 msgstr "Erro ao emitir o documento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao emitir o complemento de pagamento"
+msgstr "Erro ao emitir o complemento de pagamento"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao emitir orçamento"
 msgstr "Erro ao emitir o orçamento"
 
@@ -1619,6 +1636,10 @@ msgstr "Erro ao disponibilizar o certificado com exceção"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao marcar como lançada"
 msgstr "Erro ao marcar como lançada"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao pedir o cancelamento"
+msgstr "Erro ao pedir o cancelamento"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao preparar a NFS-e"
@@ -3077,6 +3098,10 @@ msgid "Falha ao salvar o aviso de privacidade"
 msgstr "Falha ao guardar o aviso de privacidade"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o certificado de selo digital"
+msgstr "Erro ao guardar o certificado de selo digital"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o contato"
 msgstr "Falha ao guardar o contacto"
 
@@ -3871,6 +3896,14 @@ msgid "O cache local ainda não foi baixado. Conecte-se à internet e faça a pr
 msgstr "A cache local ainda não foi transferida. Ligue-se à internet e faça a primeira sincronização."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O cancelamento não foi aceito. Veja o motivo dado pelo fisco ou pelo cliente."
+msgstr "O cancelamento não foi aceite. Veja o motivo dado pelo fisco ou pelo cliente."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O certificado de selo digital (CSD) não serve: está vencido, revogado, não é de selo ou não é do emissor. Envie outro em Configurações → Integrações."
+msgstr "O certificado de selo digital (CSD) não serve: está expirado, revogado, não é de selo ou não é do emissor. Envie outro em Definições → Integrações."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado."
 msgstr "O certificado tem resultados de um fornecedor externo: o símbolo de acreditação não pode ser aplicado."
 
@@ -3965,6 +3998,10 @@ msgstr "O limite de membros da organização foi atingido."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O método estava marcado como fora do escopo da acreditação."
 msgstr "O método estava marcado como fora do âmbito da acreditação."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+msgstr "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -4327,6 +4364,10 @@ msgstr "Recusada pelo organismo público"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"
 msgstr "Recusado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registrada pelo fisco"
+msgstr "Registada pelo fisco"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"

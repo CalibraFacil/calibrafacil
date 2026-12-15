@@ -2919,6 +2919,10 @@ msgstr "Klucz dostępu ma 50 znaków; sprawdź, co wpisano"
 msgid "A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API."
 msgstr "Klucz przestaje działać natychmiast i nie można go aktywować ponownie. Systemy, które z niego korzystają, tracą dostęp do API."
 
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "A clave de producto o servicio do SAT tem 8 algarismos."
+msgstr "Clave de producto o servicio SAT ma 8 cyfr."
+
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A colagem chegaria à coluna \"{columnLabel}\", que não está visível na grade. Nada foi colado."
 msgstr "Wklejenie objęłoby kolumnę „{columnLabel}”, która nie jest widoczna w siatce. Nic nie wklejono."
@@ -3134,6 +3138,14 @@ msgstr "Faktura elektroniczna nie spełnia jeszcze zasad tego kanału."
 msgid "A fatura eletrônica vai pelo canal que a unidade conectou. O arquivo enviado fica guardado aqui, como foi."
 msgstr "Faktura elektroniczna idzie kanałem połączonym przez oddział. Wysłany plik jest tu przechowywany bez zmian."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "A fatura original ainda não tem CFDI timbrado: timbre a original antes do egreso."
+msgstr "Faktura pierwotna nie ma jeszcze ostemplowanego CFDI: ostempluj oryginał przed egreso."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "A fatura original ainda não tem número KSeF: a correção vai depois que o KSeF registrar a original."
+msgstr "Faktura pierwotna nie ma jeszcze numeru KSeF: korekta pójdzie, gdy KSeF zarejestruje oryginał."
+
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "a faturar"
 msgstr "do zafakturowania"
@@ -3269,6 +3281,10 @@ msgstr "Nota nie została jeszcze sprawdzona w systemie krajowym."
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "A nota aparece aqui quando for emitida ou vinculada."
 msgstr "Nota pojawi się tutaj po wystawieniu lub powiązaniu."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "A nota de crédito não tem o documento original."
+msgstr "Faktura korygująca nie ma dokumentu pierwotnego."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 msgid "A nota de crédito passa a anulada e o valor volta a ser devido no documento de origem. O número continua usado na série e o motivo fica no histórico."
@@ -3519,6 +3535,10 @@ msgstr "Seria i numer tej deklaracji należą do NFS-e innego wystawcy (klucz {f
 msgid "A série e o número foram usados por outro emissor do laboratório. A nota deste documento não foi emitida."
 msgstr "Seria i numer zostały użyte przez innego wystawcę laboratorium. Nota tego dokumentu nie została wystawiona."
 
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "A série tem até 25 caracteres."
+msgstr "Seria ma do 25 znaków."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "A sessão conectada em {pendingWhen} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas."
 msgstr "Sesja połączona {pendingWhen} zostanie teraz wylogowana z konta i będzie musiała zalogować się ponownie. Pozostałe sesje pozostają otwarte."
@@ -3562,6 +3582,10 @@ msgstr "Ostatni odczyt ({when}) zatrzymał się: strona Inmetro odrzuciła zapyt
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "a unidade"
 msgstr "oddział"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "A unidade ainda não enviou o certificado de selo digital (CSD). Envie em Configurações → Integrações."
+msgstr "Oddział nie przesłał jeszcze certyfikatu pieczęci cyfrowej (CSD). Prześlij go w Ustawienia → Integracje."
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "A unidade deixa de fazer parte do grupo e some da visão consolidada do gestor no portal. O cliente e seus instrumentos não são excluídos, e dá para vincular de novo depois."
@@ -4116,6 +4140,10 @@ msgstr "Przejdź do portalu klienta"
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Acesso"
 msgstr "Dostęp"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Acesso ao PAC"
+msgstr "Dostęp do PAC"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "Acesso consolidado do grupo"
@@ -6389,6 +6417,10 @@ msgstr "do {maxText} {unit}"
 msgid "até {untilText}"
 msgstr "do {untilText}"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Até 10 mil PLN por mês em faturas, com imposto"
+msgstr "Do 10 000 zł miesięcznie z faktur, z podatkiem"
+
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Até 30 kg, em venda direta ao público: 2 anos"
 msgstr "Do 30 kg, w sprzedaży bezpośredniej konsumentom: 2 lata"
@@ -7087,6 +7119,10 @@ msgstr "Pobierz"
 msgid "Baixar {name}"
 msgstr "Pobierz {name}"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Baixar acuse de cancelamento"
+msgstr "Pobierz potwierdzenie anulowania (acuse)"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Baixar Browser Print"
 msgstr "Pobierz Browser Print"
@@ -7134,10 +7170,18 @@ msgstr "Pobierz PDF"
 msgid "Baixar PDF com QR"
 msgstr "Pobierz PDF z kodem QR"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Baixar UPO"
+msgstr "Pobierz UPO"
+
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Baixar XML"
 msgstr "Pobierz XML"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Baixar XML timbrado"
+msgstr "Pobierz ostemplowany XML"
 
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "Baixar XRechnung"
@@ -8373,6 +8417,14 @@ msgstr "Anulowane"
 msgid "Cancelado"
 msgstr "Anulowany"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Cancelamento do CFDI pedido"
+msgstr "Zgłoszono anulowanie CFDI"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Cancelamento pedido ao SAT; o cliente tem prazo para aceitar ou recusar."
+msgstr "Anulowanie zgłoszone do SAT; klient ma termin na jego akceptację lub odrzucenie."
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Cancelamento, exclusão e inativação remotos."
 msgstr "Zdalne anulowanie, usuwanie i dezaktywacja."
@@ -8410,6 +8462,7 @@ msgstr "Zdalne anulowanie, usuwanie i dezaktywacja."
 #: apps/web/src/features/settings/certificate-release-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/environment-page.tsx
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 #: apps/web/src/features/settings/legal-metrology-page.tsx
@@ -9070,6 +9123,10 @@ msgstr "Zaświadczenie o zwolnieniu usunięte"
 msgid "Certificado de isenção salvo"
 msgstr "Zaświadczenie o zwolnieniu zapisane"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Certificado de selo digital salvo"
+msgstr "Certyfikat pieczęci cyfrowej zapisany"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Certificado definido como padrão"
 msgstr "Certyfikat ustawiony jako domyślny"
@@ -9086,6 +9143,10 @@ msgstr "Certyfikat cyfrowy"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado disponível"
 msgstr "Świadectwo dostępne"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Certificado do CSD (.cer)"
+msgstr "Certyfikat CSD (.cer)"
 
 #: apps/web/src/features/standards/components/standard-certificate-document-panel.tsx
 msgid "Certificado do padrão enviado."
@@ -9337,6 +9398,19 @@ msgstr "Świadectwa, wystawione dokumenty podatkowe i ścieżka audytu nigdy nie
 msgid "certificados.seulaboratorio.com.br"
 msgstr "certificados.seulaboratorio.com.br"
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "CFDI (México)"
+msgstr "CFDI (Meksyk)"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "CFDI cancelado"
+msgstr "CFDI anulowane"
+
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "CFDI timbrado"
+msgstr "CFDI ostemplowane"
+
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "chave"
 msgstr "klucz"
@@ -9385,6 +9459,10 @@ msgstr "Klucz API (ApiKey)"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Chave NF-e"
 msgstr "Klucz NF-e"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Chave privada do CSD (.key)"
+msgstr "Klucz prywatny CSD (.key)"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "chaves"
@@ -9458,6 +9536,14 @@ msgstr "Domyślna klasyfikacja NCM."
 #: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
 msgid "Classificação tributária do IBS e da CBS"
 msgstr "Klasyfikacja podatkowa IBS i CBS"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Clave de producto o servicio"
+msgstr "Clave de producto o servicio"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Clave de unidad"
+msgstr "Clave de unidad"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
@@ -9938,6 +10024,10 @@ msgstr "Identyfikator u dostawcy"
 msgid "Código postal"
 msgstr "Kod pocztowy"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Código postal do local de emissão"
+msgstr "Kod pocztowy miejsca wystawienia"
+
 #: apps/web/src/components/sign-in-code-step.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Código recebido"
@@ -10198,6 +10288,10 @@ msgstr "Tak wygląda na świadectwie, na białym papierze"
 msgid "Como aprovou"
 msgstr "Jak zatwierdzono"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Como consta na Constancia de Situación Fiscal do cliente."
+msgstr "Jak w Constancia de Situación Fiscal klienta."
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Como consta no certificado de acreditação emitido pelo organismo."
 msgstr "Jak widnieje na certyfikacie akredytacji wydanym przez jednostkę."
@@ -10418,6 +10512,14 @@ msgstr "Kompiluj"
 #: apps/web/src/shared/country/address-labels.ts
 msgid "Complemento"
 msgstr "Dodatkowe dane adresu"
+
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "Complemento de pagamento emitido"
+msgstr "Komplement płatności wystawiony"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Complementos de pagamento"
+msgstr "Komplementy płatności"
 
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Completar os dados do laboratório"
@@ -12245,6 +12347,11 @@ msgstr "Harmonogram"
 msgid "Cronômetros, temporizadores e frequência."
 msgstr "Stopery, timery i częstotliwość."
 
+#. placeholder {0}: current.certificateNumber
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "CSD nº {0}, vigente até {until}"
+msgstr "CSD nr {0}, ważny do {until}"
+
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -12938,6 +13045,10 @@ msgstr "Różnice (niepewność, rozdzielczość, poprawka, tolerancja) są prze
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Demais balanças: a cada semestre, de janeiro a março e de julho a setembro"
 msgstr "Pozostałe wagi: co pół roku, od stycznia do marca i od lipca do września"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Demais contribuintes de VAT"
+msgstr "Pozostali podatnicy VAT"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "dentro da faixa"
@@ -14338,6 +14449,10 @@ msgstr "E-maile"
 msgid "E-mails e notificações"
 msgstr "E-maile i powiadomienia"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "E48 é a unidade de serviço do catálogo do SAT."
+msgstr "E48 to jednostka usługi w katalogu SAT."
+
 #: apps/web/src/runtime/sync-conflict-return.tsx
 msgid "Edição para conflito local"
 msgstr "Edycja dla konfliktu lokalnego"
@@ -14713,6 +14828,10 @@ msgstr "Przy gwarancji potwierdzenie wyróżnia usługę jako obsługę gwarancy
 msgid "Em manutenção. Volta a ativo quando o laboratório reclassificar o instrumento."
 msgstr "W konserwacji. Wraca do stanu aktywnego, gdy laboratorium zmieni klasyfikację przyrządu."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Em moeda estrangeira, o FA(3) pede o imposto em złoty: informe a taxa de câmbio do imposto no documento (um só grupo de imposto)."
+msgstr "W walucie obcej FA(3) wymaga podatku w złotych: podaj kurs waluty dla podatku w dokumencie (jedna grupa podatku)."
+
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Em montagem"
 msgstr "W przygotowaniu"
@@ -15002,6 +15121,10 @@ msgstr "Wystawić {title}?"
 msgid "Emitir a primeira calibração"
 msgstr "Wystaw pierwsze wzorcowanie"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Emitir complemento"
+msgstr "Wystaw komplement"
+
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Emitir de novo"
 msgstr "Wystaw ponownie"
@@ -15064,6 +15187,10 @@ msgstr "Wystaw fakturę korygującą"
 msgid "Emitir nota de crédito de {total}?"
 msgstr "Wystawić fakturę korygującą na {total}?"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Emitir o complemento de pagamento?"
+msgstr "Wystawić komplement płatności?"
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Emitir o orçamento v{draftVersion}"
 msgstr "Wystaw ofertę v{draftVersion}"
@@ -15075,6 +15202,10 @@ msgstr "Wystaw ofertę"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Emitir orçamento v{draftVersion}"
 msgstr "Wystaw ofertę v{draftVersion}"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Emitir pelo KSeF é obrigatório para esta unidade desde {from}. As multas por erros no KSeF valem a partir de {penalties}."
+msgstr "Wystawianie w KSeF jest obowiązkowe dla tego oddziału od {from}. Kary za błędy w KSeF obowiązują od {penalties}."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Emitir sem assinatura digital"
@@ -15635,6 +15766,10 @@ msgid "Envelhecimento"
 msgstr "Struktura wiekowa należności"
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Envia cada fatura e nota de crédito emitida ao KSeF, o sistema nacional de faturas da Polônia, em FA(3), e guarda o número KSeF, o recibo oficial (UPO) e o QR de verificação."
+msgstr "Wysyła każdą wystawioną fakturę i fakturę korygującą do KSeF, krajowego systemu e-faktur, w FA(3), i zachowuje numer KSeF, urzędowe poświadczenie odbioru (UPO) oraz kod QR weryfikacji."
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Envia faturas e notas de crédito em Peppol BIS Billing 3.0 por um provedor de acesso (access point) e acompanha a entrega e a resposta do cliente."
 msgstr "Wysyła faktury i faktury korygujące w formacie Peppol BIS Billing 3.0 przez punkt dostępowy (access point) i śledzi doręczenie oraz odpowiedź klienta."
 
@@ -15801,12 +15936,20 @@ msgid "Enviar ao financeiro ({selectedCount})"
 msgstr "Wyślij do finansów ({selectedCount})"
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Enviar ao KSeF"
+msgstr "Wyślij do KSeF"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Enviar ao Lexware Office"
 msgstr "Wyślij do Lexware Office"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Enviar assinatura"
 msgstr "Prześlij podpis"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Enviar certificado"
+msgstr "Prześlij certyfikat"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customers/users-page.tsx
@@ -15914,6 +16057,10 @@ msgstr "Przed zakończeniem wyślij eksport osobie, której dane dotyczą. Zako�
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada."
 msgstr "Prześlij plik .p12 lub .pfx z jego hasłem. Klucz jest przechowywany w postaci zaszyfrowanej."
+
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "Envie o certificado (.cer), a chave privada (.key) e a senha da chave do CSD."
+msgstr "Prześlij certyfikat (.cer), klucz prywatny (.key) i hasło klucza CSD."
 
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "Envie o certificado de selo da organização (arquivo .p12 ou .pfx). Ele precisa ser qualificado, de selo e trazer o identificador da organização."
@@ -16790,6 +16937,10 @@ msgstr "Ten oddział wystawia teraz bez podpisu elektronicznego"
 msgid "Esta unidade ainda não pode emitir NFS-e"
 msgstr "Ten oddział nie może jeszcze wystawiać NFS-e"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Esta unidade não tem certificado de selo digital (CSD): sem ele, nenhum CFDI é selado."
+msgstr "Ten oddział nie ma certyfikatu pieczęci cyfrowej (CSD): bez niego żadne CFDI nie zostanie opieczętowane."
+
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Esta unidade não tem linhas de escopo cadastradas."
 msgstr "Ten oddział nie ma zarejestrowanych wierszy zakresu."
@@ -17575,6 +17726,10 @@ msgstr "Np. Wewnętrzne szkolenie z wzorcowania"
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Ex.: XPE205…"
 msgstr "Np. XPE205…"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Exatamente como na Constancia de Situación Fiscal, sem o regime societário."
+msgstr "Dokładnie jak w Constancia de Situación Fiscal, bez formy prawnej."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços."
@@ -18739,6 +18894,14 @@ msgstr "Faktura prawna wystawiona"
 msgid "Fatura legal recusada ou anulada"
 msgstr "Faktura prawna odrzucona lub anulowana"
 
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "Fatura registrada no KSeF"
+msgstr "Faktura zarejestrowana w KSeF"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Fatura registrada pelo fisco"
+msgstr "Faktura zarejestrowana przez administrację skarbową"
+
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 msgid "Faturado"
 msgstr "Zafakturowane"
@@ -19106,6 +19269,14 @@ msgstr "została odrzucona, a zapis nigdy nie dotarł do chmury, więc ta zmiana
 msgid "foi recusada pela nuvem e precisa de uma decisão"
 msgstr "została odrzucona przez chmurę i wymaga decyzji"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Folio fiscal (UUID)"
+msgstr "Folio fiscal (UUID)"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Folio fiscal (UUID) do CFDI que substitui este"
+msgstr "Folio fiscal (UUID) CFDI, które zastępuje to"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Fonte"
 msgstr "Źródło"
@@ -19252,6 +19423,7 @@ msgstr "Siła/Moment"
 msgid "Forma de entrega"
 msgstr "Sposób wydania"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Forma de pagamento"
 msgstr "Forma płatności"
@@ -19259,6 +19431,10 @@ msgstr "Forma płatności"
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Forma de pagamento na fatura"
 msgstr "Forma płatności na fakturze"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Forma de pagamento recebida"
+msgstr "Otrzymana forma płatności"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Forma de pagar no Simples"
@@ -19426,6 +19602,10 @@ msgstr "Strefa czasowa"
 msgid "Fuso horário do laboratório"
 msgstr "Strefa czasowa laboratorium"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Fuso horário do local de emissão"
+msgstr "Strefa czasowa miejsca wystawienia"
+
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "g…"
 msgstr "g…"
@@ -19479,6 +19659,10 @@ msgstr "Generowany w Lexware Office, w sekcji Public API, przez administratora k
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Gerada no Storecove. A entidade legal remetente precisa estar aprovada para enviar."
 msgstr "Generowany w Storecove. Podmiot prawny nadawcy musi zostać zatwierdzony, aby wysyłać."
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Gerado no KSeF por quem tem acesso à empresa, com a permissão de emitir faturas (InvoiceWrite) e de consultá-las (InvoiceRead). Comece pelo ambiente de teste."
+msgstr "Wygenerowany w KSeF przez osobę z dostępem do firmy, z uprawnieniem do wystawiania faktur (InvoiceWrite) i ich przeglądania (InvoiceRead). Zacznij od środowiska testowego."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Gerados pelo serviço de envio. Copie exatamente como estão, sem alterar nada."
@@ -20626,6 +20810,10 @@ msgstr "Podaj Base URL konektora."
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Podaj klucz dostępu lub prześlij XML NFS-e"
 
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "Informe a clave de unidad do SAT (por exemplo E48)."
+msgstr "Podaj clave de unidad SAT (na przykład E48)."
+
 #: apps/web/src/features/service-orders/forms.ts
 msgid "Informe a condição aparente de recebimento"
 msgstr "Podaj stan widoczny przy przyjęciu"
@@ -20723,6 +20911,10 @@ msgstr "Podaj domenę i nadawcę"
 msgid "Informe o endereço do portal"
 msgstr "Podaj adres portalu"
 
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "Informe o fuso horário do local de emissão."
+msgstr "Podaj strefę czasową miejsca wystawienia."
+
 #: apps/web/src/features/finance/forms.ts
 msgid "Informe o início da vigência."
 msgstr "Podaj początek obowiązywania."
@@ -20759,6 +20951,10 @@ msgstr "Podaj nazwę platformy."
 #: apps/web/src/features/customers/forms.ts
 msgid "Informe o nome do contato."
 msgstr "Podaj imię i nazwisko kontaktu."
+
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "Informe o nome do emissor exatamente como na Constancia de Situación Fiscal."
+msgstr "Podaj nazwę wystawcy dokładnie jak w Constancia de Situación Fiscal."
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Informe o nome do grupo."
@@ -20812,6 +21008,10 @@ msgstr "Podaj osobę trzecią dostarczającą przyrząd"
 #: apps/web/src/features/quality/forms.ts
 msgid "Informe o prazo"
 msgstr "Podaj termin"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Informe o RFC do emissor na integração."
+msgstr "Podaj RFC wystawcy w integracji."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Informe o SIREN ou o SIRET do cliente no cadastro dele: é por ele que a plataforma encontra quem recebe a fatura."
@@ -21552,6 +21752,10 @@ msgstr "k ze świadectwa"
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "kg…"
 msgstr "kg…"
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "KSeF (Polônia)"
+msgstr "KSeF (Polska)"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "laboratório"
@@ -22811,6 +23015,7 @@ msgstr "Metoda analizy (opcjonalnie)"
 msgid "Método de calibração"
 msgstr "Metoda wzorcowania"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Método de pagamento"
 msgstr "Metoda płatności"
@@ -23283,6 +23488,7 @@ msgstr "Pokaż wszystkie odczyty ({count})"
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/finance/credit-notes/create-credit-note-dialog.tsx
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 #: apps/web/src/features/marks/lot-page.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
@@ -23381,6 +23587,7 @@ msgstr "Podstawa zwolnienia"
 msgid "Motivo do bloco não executado"
 msgstr "Powód niewykonanego bloku"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Motivo do cancelamento"
@@ -25867,6 +26074,10 @@ msgstr "Nikt z zespołu nie może się zalogować"
 msgid "Ninguém será avisado."
 msgstr "Nikt nie zostanie powiadomiony."
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "NIP do laboratório"
+msgstr "NIP laboratorium"
+
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
 msgstr "W rocznicę umowy"
@@ -25958,10 +26169,6 @@ msgstr "w laboratorium · {number}"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "No local do cliente"
 msgstr "U klienta"
-
-#: apps/web/src/features/finance/credit-notes/credit-note-display.ts
-msgid "No México, o crédito ao cliente é um CFDI de egreso, certificado por um PAC. O CalibraFácil ainda não emite CFDI: emita o egreso no seu ERP ou no portal do PAC, citando esta cobrança."
-msgstr "W Meksyku uznanie dla klienta to CFDI de egreso, certyfikowane przez PAC. CalibraFácil nie wystawia jeszcze CFDI: wystaw egreso w swoim ERP lub w portalu PAC, powołując się na to rozliczenie."
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "No México, o laboratório precisa disponibilizar o aviso de privacidade aos titulares. Ele aparece no portal do cliente."
@@ -26067,6 +26274,10 @@ msgstr "Nazwa świadectwa"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Nome do conector"
 msgstr "Nazwa konektora"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Nome do emissor"
+msgstr "Nazwa wystawcy"
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Nome do grupo"
@@ -26894,6 +27105,10 @@ msgstr "Numer podatkowy firmy"
 msgid "Número fiscal pessoal"
 msgstr "Osobisty numer podatkowy"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Número KSeF"
+msgstr "Numer KSeF"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número na Câmara de Comércio"
 msgstr "Numer w Izbie Handlowej"
@@ -27005,8 +27220,24 @@ msgid "O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi envi
 msgstr "CalibraFácil tworzy fakturę elektroniczną, przechowuje plik w wysłanej postaci i śledzi doręczenie oraz odpowiedź klienta. Wysłanego dokumentu nie poprawia się: w razie błędu wystaw fakturę korygującą."
 
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "O CalibraFácil gera o FA(3), envia ao KSeF e guarda o número KSeF e o recibo oficial (UPO). No KSeF a fatura não se cancela: um erro se corrige com uma nota de crédito, que vai como faktura korygująca."
+msgstr "CalibraFácil tworzy FA(3), wysyła ją do KSeF i zachowuje numer KSeF oraz urzędowe poświadczenie odbioru (UPO). W KSeF faktury się nie anuluje: błąd koryguje się fakturą korygującą."
+
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "O CalibraFácil lança o documento com o mesmo número em {confirmChannel}, encontra ou cria o cliente, anexa o PDF e acompanha o pagamento. O que foi enviado fica guardado aqui, como foi."
 msgstr "CalibraFácil księguje dokument pod tym samym numerem w {confirmChannel}, znajduje lub tworzy klienta, dołącza PDF i śledzi płatność. To, co wysłano, zostaje tu zapisane w niezmienionej postaci."
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "O CalibraFácil sela o CFDI com o certificado de selo digital da unidade e o timbra no PAC. Um CFDI timbrado só se desfaz pedindo o cancelamento ao SAT."
+msgstr "CalibraFácil pieczętuje CFDI certyfikatem pieczęci cyfrowej oddziału i stempluje je w PAC. Ostemplowane CFDI można cofnąć tylko, zgłaszając anulowanie do SAT."
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "O CalibraFácil sela o CFDI de egreso com o certificado da unidade, relaciona-o ao folio fiscal da fatura original e o timbra no PAC."
+msgstr "CalibraFácil pieczętuje CFDI de egreso certyfikatem oddziału, wiąże je z folio fiscal faktury pierwotnej i stempluje w PAC."
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "O CalibraFácil sela um CFDI de pagamento (Pagos 2.0) que relaciona este recebimento ao folio fiscal da fatura e o timbra no PAC."
+msgstr "CalibraFácil pieczętuje CFDI płatności (Pagos 2.0), które wiąże tę wpłatę z folio fiscal faktury, i stempluje je w PAC."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "O CalibraFácil testa a chave no provedor antes de salvar."
@@ -27116,6 +27347,14 @@ msgstr "Świadectwo zostaje wystawione bez symbolu akredytacji i bez wzmianki o 
 msgid "O certificado só é liberado depois do pagamento integral."
 msgstr "Świadectwo jest udostępniane dopiero po pełnej płatności."
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "O CFDI foi emitido em parcelas ou a prazo (PPD): cada pagamento recebido pede o seu complemento, até o dia 5 do mês seguinte ao pagamento."
+msgstr "CFDI wystawiono w ratach lub z odroczoną płatnością (PPD): każda otrzymana płatność wymaga własnego komplementu, do 5. dnia miesiąca następującego po płatności."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O CFDI sai em pesos mexicanos (MXN) por enquanto."
+msgstr "Na razie CFDI wystawia się w peso meksykańskich (MXN)."
+
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "O ciclo, as evidências e a verificação estão congelados no registro."
 msgstr "Cykl, dowody i weryfikacja są zamrożone w zapisie."
@@ -27137,6 +27376,10 @@ msgid "O cliente aprovou o orçamento. A oficina inicia o reparo ou segue para c
 msgstr "Klient zatwierdził ofertę. Warsztat rozpoczyna naprawę lub przechodzi do wzorcowania."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O cliente mexicano não tem RFC no cadastro."
+msgstr "Klient meksykański nie ma RFC w danych."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "O cliente não está registrado na rede Peppol com este identificador."
 msgstr "Klient nie jest zarejestrowany w sieci Peppol z tym identyfikatorem."
 
@@ -27155,6 +27398,10 @@ msgstr "Klient nie ma numeru podatkowego. Wpisz w jego karcie numer VAT lub kraj
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O cliente não tem país; o documento foi tratado como venda no país do laboratório."
 msgstr "Klient nie ma kraju; dokument potraktowano jako sprzedaż w kraju laboratorium."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O cliente recusou o cancelamento do CFDI"
+msgstr "Klient odrzucił anulowanie CFDI"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "O cliente recusou o orçamento"
@@ -27180,6 +27427,14 @@ msgstr "Kod płatności zawarty w e-fakturze."
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "O código de tributação nacional, o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
 msgstr "Krajowy kod opodatkowania, NBS, stawka i zatrzymanie ISS każdej usługi, tak jak ustalił księgowy."
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "O código do catálogo do SAT para os serviços de calibração. Confirme com o seu contador."
+msgstr "Kod z katalogu SAT dla usług wzorcowania. Potwierdź go z księgowym."
+
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "O código postal tem 5 algarismos."
+msgstr "Kod pocztowy ma 5 cyfr."
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
 msgid "O código que o cliente pede na fatura eletrônica. Para um órgão público alemão, a Leitweg-ID."
@@ -27209,6 +27464,10 @@ msgstr "Wklejona zawartość ma więcej wierszy, niż jest wyświetlonych wielko
 #: apps/web/src/lib/clipboard-table.ts
 msgid "O conteúdo colado tem um número irregular de colunas. Verifique a seleção na planilha."
 msgstr "Wklejona treść ma nierówną liczbę kolumn. Sprawdź zaznaczenie w arkuszu."
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "O contexto em que o CalibraFácil entra no KSeF e emite as faturas."
+msgstr "Kontekst, w którym CalibraFácil loguje się do KSeF i wystawia faktury."
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "O contrato comercial ativo vem do módulo Financeiro; aqui ficam o reconhecimento do cliente e o controle de qualificação."
@@ -27301,6 +27560,10 @@ msgstr "Dokument został już skorygowany w całości."
 msgid "O documento já tem crédito: credite o restante por linha ou por valor."
 msgstr "Dokument ma już korektę: skoryguj resztę według pozycji lub kwoty."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O documento não tem itens."
+msgstr "Dokument nie ma pozycji."
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "O documento passa a anulado e não pode ser reativado. Todas as parcelas são anuladas, inclusive as já recebidas ({paidAmount} já recebidos serão anulados). As OS ficam liberadas para um novo faturamento e o motivo é registrado na auditoria."
 msgstr "Dokument zostaje unieważniony i nie można go przywrócić. Wszystkie raty są unieważniane, także te już opłacone (otrzymana kwota {paidAmount} zostanie unieważniona). Zlecenia zostają odblokowane do ponownego fakturowania, a powód jest zapisywany w audycie."
@@ -27349,6 +27612,10 @@ msgstr "Wystawca pieczęci jest sprawdzany na brytyjskiej liście zaufanych podm
 msgid "O emissor do selo é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
 msgstr "Wystawca pieczęci jest sprawdzany na europejskiej liście list zaufanych podmiotów nr {listNumber}, skopiowanej {listDate}."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O emissor não é um laboratório polonês."
+msgstr "Wystawca nie jest polskim laboratorium."
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "O endereço base da API XP Z12-013 da plataforma, terminando em /v1."
 msgstr "Adres bazowy API XP Z12-013 platformy, zakończony na /v1."
@@ -27356,6 +27623,10 @@ msgstr "Adres bazowy API XP Z12-013 platformy, zakończony na /v1."
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O endereço do cliente não tem estado ou província; o imposto usa a região do laboratório."
 msgstr "Adres klienta nie ma stanu ani prowincji; podatek używa regionu laboratorium."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O endereço do cliente não tem um código postal de 5 algarismos (o do domicílio fiscal)."
+msgstr "Adres klienta nie ma 5-cyfrowego kodu pocztowego (adresu podatkowego)."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "O endereço e a marca do portal do cliente"
@@ -27578,6 +27849,10 @@ msgstr "Laboratorium nie ma aktywnej akredytacji: świadectwo zostaje wystawione
 msgid "O laboratório não tem endereço de fatura eletrônica: cadastre o número de empresa ou de IVA dele, ou o endereço Peppol em Configurações → Impostos."
 msgstr "Laboratorium nie ma adresu do faktur elektronicznych: wpisz jego numer firmy lub numer VAT albo identyfikator Peppol w Ustawienia → Podatki."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O laboratório não tem NIP no cadastro."
+msgstr "Laboratorium nie ma NIP w danych."
+
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem número de IVA cadastrado; ele precisa constar no documento."
 msgstr "Laboratorium nie ma zarejestrowanego numeru VAT; musi on znajdować się w dokumencie."
@@ -27609,6 +27884,10 @@ msgstr "Logowanie firmowe jest dostępne tylko dla organizacji typu laboratorium
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O login por SSO expirou"
 msgstr "Logowanie przez SSO wygasło"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "O LugarExpedicion do CFDI."
+msgstr "LugarExpedicion w CFDI."
 
 #: apps/web/src/features/materials/list-page.tsx
 msgid "O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
@@ -27726,6 +28005,10 @@ msgstr "Powód może mieć najwyżej 2000 znaków."
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O navegador bloqueou a nova aba do comprovante"
 msgstr "Przeglądarka zablokowała nową kartę z potwierdzeniem"
+
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "O NIP tem 10 algarismos."
+msgstr "NIP ma 10 cyfr."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "O nome aparece no cabeçalho dos certificados, no portal e nos emails."
@@ -27853,6 +28136,10 @@ msgstr "Kraj określa Twoje identyfikatory podatkowe, format adresu, walutę, ro
 msgid "O país do cliente define os identificadores e o formato do endereço."
 msgstr "Kraj klienta określa identyfikatory i format adresu."
 
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "O país do cliente estrangeiro não está na lista do CFDI que o CalibraFácil conhece."
+msgstr "Kraju klienta zagranicznego nie ma na liście CFDI znanej CalibraFácil."
+
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "O país do laboratório não usa a fatura eletrônica europeia. Os formatos nacionais chegam pelas integrações com sistemas de faturação."
 msgstr "Kraj laboratorium nie stosuje europejskiej faktury elektronicznej. Formaty krajowe są dostępne przez integracje z systemami fakturowania."
@@ -27897,6 +28184,10 @@ msgstr "Wniosek o anulowanie jest podpisywany i wysyłany do systemu krajowego. 
 #: apps/web/src/features/settings/integrations/conta-azul-app-form.ts
 msgid "O pedido de conexão expirou ou não é mais válido. Clique em Conectar de novo."
 msgstr "Żądanie połączenia wygasło lub nie jest już ważne. Kliknij Połącz ponownie."
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "O pedido vai ao SAT pelo PAC. Conforme o valor e a data, o cliente precisa aceitar o cancelamento; o CalibraFácil consulta o SAT até a resposta."
+msgstr "Wniosek trafia do SAT przez PAC. Zależnie od kwoty i daty klient musi zaakceptować anulowanie; CalibraFácil odpytuje SAT do czasu odpowiedzi."
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "O percentual aproximado de tributos que a nota informa ao consumidor. Em branco, a nota não declara o percentual."
@@ -28183,6 +28474,10 @@ msgstr "Wynik nie mieści się w całości w zakresie akredytacji: świadectwo z
 msgid "O revisor devolveu com um motivo. O técnico corrige e reenvia para revisão."
 msgstr "Osoba przeglądająca zwróciła z podaniem powodu. Technik poprawia i ponownie wysyła do przeglądu."
 
+#: apps/web/src/features/settings/integrations/einvoice-model.ts
+msgid "O RFC tem 12 caracteres (pessoa moral) ou 13 (pessoa física)."
+msgstr "RFC ma 12 znaków (osoba prawna) lub 13 (osoba fizyczna)."
+
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "Tempo realizacji pojawi się tutaj, gdy wzorcowania zostaną zatwierdzone lub zwrócone w przeglądzie technicznym."
@@ -28314,6 +28609,10 @@ msgstr "Tekst, który klienci czytają w portalu o tym, jak laboratorium przetwa
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "O tipo define quais especificações o instrumento carrega."
 msgstr "Typ określa, jakie specyfikacje ma przyrząd."
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "O token infinito do painel do PAC, ou a senha do usuário. Comece pelo ambiente de teste."
+msgstr "Stały token z panelu PAC albo hasło użytkownika. Zacznij od środowiska testowego."
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "O tomador da nota é diferente do cliente deste documento."
@@ -29803,6 +30102,14 @@ msgstr "Opłacona częściowo"
 msgid "Pagamento"
 msgstr "Płatność"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Pagamento em parcelas ou a prazo (PPD) usa a forma de pagamento 99 (Por definir); cada pagamento recebido terá o seu complemento."
+msgstr "Płatność w ratach lub odroczona (PPD) ma formę płatności 99 (Por definir); każda otrzymana płatność dostanie własny komplement."
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Pagamento em uma só vez (PUE) pede a forma de pagamento usada, não 99."
+msgstr "Płatność jednorazowa (PUE) wymaga faktycznej formy płatności, nie 99."
+
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Pagamento informado pela rede"
 msgstr "Płatność zgłoszona przez sieć"
@@ -30080,6 +30387,10 @@ msgstr "rata"
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Parcela"
 msgstr "Rata"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Parcela {installment}"
+msgstr "Rata {installment}"
 
 #: apps/web/src/features/finance/installments-block.tsx
 msgid "Parcela #{installmentNumber}"
@@ -30418,6 +30729,14 @@ msgstr "Żądania osób, których dane dotyczą"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pedir a verificação agora"
 msgstr "Złóż wniosek o legalizację teraz"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Pedir cancelamento"
+msgstr "Zgłoś anulowanie"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Pedir o cancelamento do CFDI {uuid}?"
+msgstr "Zgłosić anulowanie CFDI {uuid}?"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "pediu nova emissão"
@@ -31162,6 +31481,10 @@ msgstr "portaria"
 #: apps/web/src/shared/country/module-labels.ts
 msgid "Portarias do Inmetro"
 msgstr "Portarie Inmetro"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Porte do contribuinte"
+msgstr "Wielkość podatnika"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "português"
@@ -33220,6 +33543,14 @@ msgstr "Reżim rozliczania Simples Nacional"
 msgid "Regime especial de tributação municipal"
 msgstr "Specjalny reżim opodatkowania gminnego"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Regime fiscal do cliente"
+msgstr "Reżim podatkowy klienta"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Regime fiscal do emissor"
+msgstr "Reżim podatkowy wystawcy"
+
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
@@ -33240,6 +33571,10 @@ msgstr "Zapisuje, że klient potwierdził powiadomienie innym kanałem. Zapis tr
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Registrada"
 msgstr "Zapisana"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Registrada em"
+msgstr "Zarejestrowana"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Registrada em {evaluatedAtLabel}."
@@ -34974,6 +35309,10 @@ msgstr "Wykonaj przegląd techniczny"
 msgid "Revise antes de enviar"
 msgstr "Sprawdź przed wysłaniem"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Revise as opções do CFDI."
+msgstr "Sprawdź opcje CFDI."
+
 #: apps/web/src/features/customers/forms.ts
 msgid "Revise o endereço de email antes de enviar o convite."
 msgstr "Sprawdź adres e-mail przed wysłaniem zaproszenia."
@@ -35051,6 +35390,10 @@ msgstr "Unieważnij certyfikat"
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Revogar chave"
 msgstr "Unieważnij klucz"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "RFC do emissor"
+msgstr "RFC wystawcy"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se aplica."
@@ -35277,6 +35620,10 @@ msgstr "Zapisz ocenę"
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Salvar aviso"
 msgstr "Zapisz klauzulę"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Salvar certificado"
+msgstr "Zapisz certyfikat"
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Salvar códigos"
@@ -35559,6 +35906,10 @@ msgstr "Druga sekcja platformy wagi samochodowej"
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Segurança"
 msgstr "Bezpieczeństwo"
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Sela cada fatura e nota de crédito emitida como CFDI 4.0 com o certificado de selo digital da unidade e a timbra num PAC; guarda o folio fiscal e o XML timbrado, cancela com os motivos do SAT e emite o complemento de pagamento."
+msgstr "Pieczętuje każdą wystawioną fakturę i fakturę korygującą jako CFDI 4.0 certyfikatem pieczęci cyfrowej oddziału i stempluje ją w PAC; zachowuje folio fiscal i ostemplowany XML, anuluje z powodami SAT i wystawia komplement płatności."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "selar"
@@ -36507,6 +36858,10 @@ msgstr "Zawsze naliczaj podatek laboratorium"
 msgid "Sempre liberado, sem olhar o pagamento: mesmo efeito que “Sem retenção por pagamento”. Use para clientes de confiança."
 msgstr "Zawsze udostępniane, bez sprawdzania płatności: ten sam skutek co „Bez wstrzymania z powodu płatności”. Dla zaufanych klientów."
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Senha da chave privada"
+msgstr "Hasło klucza prywatnego"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Senha do certificado"
 msgstr "Hasło certyfikatu"
@@ -36562,6 +36917,10 @@ msgstr "Szeregowy: niepołączony"
 #: apps/web/src/features/settings/registry.ts
 msgid "série"
 msgstr "seria"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Série (opcional)"
+msgstr "Seria (opcjonalnie)"
 
 #: apps/web/src/features/search/sources.ts
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
@@ -38384,6 +38743,23 @@ msgstr "Tekst zaznaczony. Skopiuj za pomocą Ctrl+C."
 msgid "Textos e blocos que acompanham os certificados gerados."
 msgstr "Teksty i bloki dołączane do generowanych świadectw."
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Timbrada em"
+msgstr "Ostemplowane"
+
+#: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
+msgid "Timbrar {title} como CFDI?"
+msgstr "Ostemplować {title} jako CFDI?"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Timbrar o CFDI"
+msgstr "Ostempluj CFDI"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Timbre primeiro o CFDI correto; o motivo 01 o relaciona a este."
+msgstr "Najpierw ostempluj poprawne CFDI; powód 01 wiąże je z tym."
+
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
@@ -38717,6 +39093,7 @@ msgstr "Token Conta Azul odnowiony"
 msgid "Token da empresa com acesso à API de fluxos (flows:write)."
 msgstr "Token firmy z dostępem do API przepływów (flows:write)."
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Token de acesso"
 msgstr "Token dostępu"
@@ -38730,8 +39107,16 @@ msgid "Token expira"
 msgstr "Token wygasa"
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Token KSeF"
+msgstr "Token KSeF"
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Token ou client secret"
 msgstr "Token lub client secret"
+
+#: apps/web/src/features/settings/integrations/einvoice-section.tsx
+msgid "Token ou senha do PAC"
+msgstr "Token lub hasło PAC"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Token válido até <0>{tokenExpiresAt}</0>"
@@ -38986,6 +39371,10 @@ msgstr "Zmień"
 msgid "Trocar app key e secret"
 msgstr "Zmień app key i secret"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Trocar certificado"
+msgstr "Zmień certyfikat"
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Trocar chave"
 msgstr "Zmień klucz"
@@ -39213,6 +39602,14 @@ msgstr "Jeden dokument rozliczeniowy dla {requestedCustomer} · {requestedUnit} 
 msgid "Um documento de cobrança reúne {requestedCount} calibrações de {requestedCustomer} · {requestedUnit} ({requestedCodes}), no total de <0/>, com vencimento pelo prazo de pagamento. O documento nasce em rascunho: emitir e enviar ao cliente são passos do próprio documento."
 msgstr "Jeden dokument rozliczeniowy obejmuje {requestedCount} wzorcowań dla {requestedCustomer} · {requestedUnit} ({requestedCodes}), na łączną kwotę <0/>, z terminem płatności zgodnym z warunkami płatności. Dokument powstaje jako wersja robocza: wystawienie i wysłanie klientowi to kroki samego dokumentu."
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Um folio fiscal tem o formato 8-4-4-4-12 (letras e números)."
+msgstr "Folio fiscal ma format 8-4-4-4-12 (litery i cyfry)."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Um imposto do documento não cabe no CFDI (IVA de 16, 8 ou 0%, isento ou não objeto)."
+msgstr "Podatek w dokumencie nie mieści się w CFDI (IVA 16, 8 lub 0%, zwolniony lub niepodlegający)."
+
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Um instante enquanto conferimos o link."
 msgstr "Chwileczkę, sprawdzamy link."
@@ -39284,6 +39681,10 @@ msgstr "Kwota wygląda tak: {sample}. Separatory zależą od języka osoby czyta
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Uma acreditação de um só endereço vale só para a unidade daquele endereço."
 msgstr "Akredytacja z jednym adresem obowiązuje tylko dla oddziału pod tym adresem."
+
+#: apps/web/src/features/finance/einvoice-delivery/display.ts
+msgid "Uma alíquota do documento não tem campo no FA(3) (23, 8 ou 5%, 0%, isento, fora do país)."
+msgstr "Stawka w dokumencie nie ma pola w FA(3) (23, 8 lub 5%, 0%, zwolniona, poza krajem)."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Uma alteração"
@@ -39712,6 +40113,10 @@ msgstr "Użyj magicznego linku lub kodu e-mailem, aby dokończyć dostęp."
 msgid "Use no máximo {maxLength} caracteres"
 msgstr "Użyj najwyżej {maxLength} znaków"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Use o certificado de selo digital (CSD) emitido pelo SAT, não a e.firma. A chave e a senha ficam cifradas como os certificados de assinatura; o CalibraFácil confere se o certificado é do RFC do emissor e se está vigente."
+msgstr "Użyj certyfikatu pieczęci cyfrowej (CSD) wydanego przez SAT, nie e.firma. Klucz i hasło są przechowywane w postaci zaszyfrowanej jak certyfikaty podpisu; CalibraFácil sprawdza, czy certyfikat należy do RFC wystawcy i jest ważny."
+
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Use o código da rodada do provedor ou um identificador interno único."
 msgstr "Użyj kodu rundy organizatora albo unikalnego identyfikatora wewnętrznego."
@@ -39757,6 +40162,10 @@ msgstr "Użyj wartości od {min} do {max}"
 msgid "Uso como está"
 msgstr "Użycie w stanie obecnym"
 
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Uso do CFDI"
+msgstr "Przeznaczenie CFDI"
+
 #: apps/web/src/features/customers/users-page.tsx
 msgid "Usuário"
 msgstr "Użytkownik"
@@ -39769,10 +40178,18 @@ msgstr "Zaproszony użytkownik"
 msgid "Usuário convidado para o portal"
 msgstr "Użytkownik zaproszony do portalu"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Usuário do PAC"
+msgstr "Użytkownik PAC"
+
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Usuário do portal"
 msgstr "Użytkownik portalu"
+
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Usuário e senha"
+msgstr "Użytkownik i hasło"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Usuário não encontrado"
@@ -40463,6 +40880,10 @@ msgstr "Sprzedaż + należność"
 msgid "Vendas"
 msgstr "Sprzedaż"
 
+#: apps/web/src/features/settings/integrations/clearance-fields.tsx
+msgid "Vendas de 2024 acima de 200 milhões de PLN com imposto"
+msgstr "Sprzedaż w 2024 r. powyżej 200 mln zł z podatkiem"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Vendedor"
 msgstr "Sprzedawca"
@@ -40797,6 +41218,14 @@ msgstr "Oceń skuteczność: {code}"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Verificar na página da CAPA"
 msgstr "Zweryfikuj na stronie CAPA"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Verificar no KSeF"
+msgstr "Zweryfikuj w KSeF"
+
+#: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
+msgid "Verificar no SAT"
+msgstr "Zweryfikuj w SAT"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Verificar novamente"
