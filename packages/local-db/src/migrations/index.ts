@@ -17,6 +17,7 @@ import { migration0026StatusGuards } from "./0026_status_guards";
 import { migration0027QuoteOptionals } from "./0027_quote_optionals";
 import { migration0028RecordPublicIds } from "./0028_record_public_ids";
 import { migration0029CustomerCountryIdentifiers } from "./0029_customer_country_identifiers";
+import { migration0030MarkCapture } from "./0030_mark_capture";
 import { migration0012ServiceOrderItemMaterial } from "./0012_service_order_item_material";
 import { migration0013OfficialSealingMarkTerminology } from "./0013_official_sealing_mark_terminology";
 import { migration0014SyncBaseVersionAnchor } from "./0014_sync_base_version_anchor";
@@ -65,6 +66,7 @@ export const localDbMigrations: LocalDbMigration[] = [
   migration0027QuoteOptionals,
   migration0028RecordPublicIds,
   migration0029CustomerCountryIdentifiers,
+  migration0030MarkCapture,
 ];
 
 export const currentLocalDbSchemaVersion =

@@ -92,6 +92,7 @@ import { handleLocalServerError } from "./http-errors";
 import { getLocalRequestContext } from "./request-context";
 import { resolveLocalStoragePath } from "./local-storage";
 import { registerPrinterRoutes } from "./printing/routes";
+import { registerMarkRoutes } from "./marks";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 import { SYNC_CONFLICT_STATUS } from "@calibra-facil/schemas/sync-status";
@@ -223,6 +224,7 @@ export function createLocalServerRuntime(
   });
 
   registerPrinterRoutes(app, database);
+  registerMarkRoutes(app, config, database, fetchImpl);
 
   app.get(
     "/.well-known/calibra/local-environment",

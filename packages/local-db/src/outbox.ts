@@ -2,6 +2,7 @@ import {
   SyncPushResponse,
   stringifySyncConflictPayload,
 } from "@calibra-facil/contracts/sync";
+import { settleLocalMarkEntries } from "./marks";
 import {
   classifyOutboxRejection,
   isRegulatedOutboxOperation,
@@ -878,6 +879,32 @@ WHERE id = @localId
         localId: event.aggregate_id,
       });
 
+    return;
+  }
+
+  if (event?.aggregate_kind === "mark_entry") {
+    const remoteEntity = toRecord(accepted.remoteEntity);
+    const conflicts = Array.isArray(remoteEntity.conflicts)
+      ? remoteEntity.conflicts.flatMap((item: unknown) => {
+          const conflict = toRecord(item);
+          const clientEntryId = getString(conflict, "clientEntryId");
+          const reason = getString(conflict, "reason");
+          return clientEntryId && reason
+            ? [
+                {
+                  clientEntryId,
+                  reason,
+                  numberText: getString(conflict, "numberText") ?? null,
+                },
+              ]
+            : [];
+        })
+      : [];
+    settleLocalMarkEntries(database, {
+      eventId: event.event_id,
+      jobKey: event.aggregate_id,
+      conflicts,
+    });
     return;
   }
 

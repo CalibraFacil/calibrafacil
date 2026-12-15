@@ -734,7 +734,10 @@ async function isolatePoisonEvents(
   await pushEventBatch(deps, rest);
 }
 
-function applyCloudAuthHeaders(config: LocalServerConfig, headers: Headers) {
+export function applyCloudAuthHeaders(
+  config: LocalServerConfig,
+  headers: Headers,
+) {
   if (config.cloudAuthToken) {
     headers.set("Authorization", `Bearer ${config.cloudAuthToken}`);
   }

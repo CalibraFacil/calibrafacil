@@ -92,3 +92,10 @@ export * from "./partitions";
 export * from "./tenant-snapshot";
 export * from "./legacy-adoption";
 export * from "./state-machines";
+export {
+  cacheJobMarksPack,
+  getLocalJobMarks,
+  localJobKey,
+  LocalMarkNotInHandError,
+  recordLocalMarkEntries,
+} from "./marks";
