@@ -103,6 +103,8 @@ const statements = {
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
 
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
+
+  mark: ["read", "receive", "distribute", "apply", "close", "report", "export"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -132,6 +134,7 @@ const member = ac.newRole({
   proficiency_test: ["read"],
   spc: ["read"],
   competence: ["read"],
+  mark: ["read"],
 });
 
 const operator = ac.newRole({
@@ -162,6 +165,7 @@ const operator = ac.newRole({
   proficiency_test: ["read"],
   spc: ["read"],
   competence: ["read"],
+  mark: ["read"],
 });
 
 const technician = ac.newRole({
@@ -209,6 +213,7 @@ const technician = ac.newRole({
   proficiency_test: ["create", "read", "update", "record_results"],
   spc: ["create", "read", "update", "recalculate"],
   competence: ["create", "read"],
+  mark: ["read", "apply", "close"],
 });
 
 const admin = ac.newRole({
@@ -297,6 +302,7 @@ const admin = ac.newRole({
   ],
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
+  mark: ["read", "receive", "distribute", "apply", "close", "report", "export"],
 });
 
 const owner = ac.newRole({
@@ -385,6 +391,7 @@ const owner = ac.newRole({
   ],
   spc: ["create", "read", "update", "delete", "recalculate", "escalate"],
   competence: ["create", "read", "update", "delete", "evaluate", "approve"],
+  mark: ["read", "receive", "distribute", "apply", "close", "report", "export"],
 });
 
 const client_user = ac.newRole({
