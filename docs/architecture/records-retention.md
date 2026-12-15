@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-88 evidence tables out of 186; 572 foreign keys in schema.ts, 163 of them ON DELETE CASCADE.
+88 evidence tables out of 186; 573 foreign keys in schema.ts, 163 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -516,6 +516,7 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `connection_id` to `einvoice_connection`: RESTRICT. blocks the delete of the parent.
   - `billing_document_id` to `billing_document`: RESTRICT. blocks the delete of the parent.
   - `credit_note_id` to `billing_credit_note`: RESTRICT. blocks the delete of the parent.
+  - `payment_receipt_id` to `payment_receipt`: RESTRICT. blocks the delete of the parent.
   - `requested_by` to `user`: RESTRICT. blocks the delete of the parent.
 - `job_commercial_snapshot`
   - `job_id` to `calibration_job`: CASCADE. owned part: removed only with its owner.

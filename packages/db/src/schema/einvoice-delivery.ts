@@ -12,6 +12,7 @@ import {
   integer,
 } from "drizzle-orm/pg-core";
 import type { IntegrationStatus } from "@calibra-facil/shared";
+import type { ClearanceSendOptions } from "@calibra-facil/shared/clearance";
 import type {
   EInvoiceConnectionConfig,
   EInvoiceDeliveryChannel,
@@ -22,7 +23,7 @@ import type {
   LegalInvoiceStatus,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { organization, organizationUnit, user } from "./identity";
-import { billingDocument } from "./finance";
+import { billingDocument, paymentReceipt } from "./finance";
 import { billingCreditNote } from "./credit-notes";
 import { customer } from "./customers";
 
@@ -62,6 +63,15 @@ export const einvoiceConnection = pgTable(
     lastValidationError: text("last_validation_error"),
     lastPolledAt: timestamp("last_polled_at"),
     pollCursor: text("poll_cursor"),
+    csdCertificate: text("csd_certificate"),
+    csdCertificateNumber: text("csd_certificate_number"),
+    csdValidFrom: timestamp("csd_valid_from"),
+    csdValidUntil: timestamp("csd_valid_until"),
+    csdEncryptedKey: text("csd_encrypted_key"),
+    csdEncryptedPassword: text("csd_encrypted_password"),
+    csdPasswordIv: text("csd_password_iv"),
+    csdKekId: text("csd_kek_id"),
+    csdCustodyFormatVersion: integer("csd_custody_format_version"),
     disabledAt: timestamp("disabled_at"),
     createdBy: text("created_by")
       .notNull()
@@ -129,6 +139,10 @@ export const einvoiceTransmission = pgTable(
       () => billingCreditNote.id,
       { onDelete: "restrict" },
     ),
+    paymentReceiptId: integer("payment_receipt_id").references(
+      () => paymentReceipt.id,
+      { onDelete: "restrict" },
+    ),
     documentNumber: text("document_number").notNull(),
     format: text("format").notNull(),
     processingRule: text("processing_rule"),
@@ -164,6 +178,16 @@ export const einvoiceTransmission = pgTable(
     respondedAt: timestamp("responded_at"),
     paidAt: timestamp("paid_at"),
     failedAt: timestamp("failed_at"),
+    sendOptions: jsonb("send_options").$type<ClearanceSendOptions>(),
+    clearanceNumber: text("clearance_number"),
+    clearanceAt: timestamp("clearance_at"),
+    clearanceReceipt: text("clearance_receipt"),
+    verificationUrl: text("verification_url"),
+    cancelReason: text("cancel_reason"),
+    cancelReplacement: text("cancel_replacement"),
+    cancelRequestedAt: timestamp("cancel_requested_at"),
+    cancelledAt: timestamp("cancelled_at"),
+    cancelReceipt: text("cancel_receipt"),
     requestedBy: text("requested_by")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -179,6 +203,13 @@ export const einvoiceTransmission = pgTable(
     index("einvoice_transmission_connection_idx").on(table.connectionId),
     index("einvoice_transmission_document_idx").on(table.billingDocumentId),
     index("einvoice_transmission_credit_note_idx").on(table.creditNoteId),
+    index("einvoice_transmission_payment_receipt_idx").on(
+      table.paymentReceiptId,
+    ),
+    index("einvoice_transmission_clearance_number_idx").on(
+      table.organizationId,
+      table.clearanceNumber,
+    ),
     index("einvoice_transmission_status_idx").on(
       table.status,
       table.nextAttemptAt,
@@ -217,6 +248,11 @@ export const einvoiceTransmission = pgTable(
       columns: [table.creditNoteId, table.organizationId],
       foreignColumns: [billingCreditNote.id, billingCreditNote.organizationId],
       name: "einvoice_transmission_credit_note_id_tenant_fk",
+    }).onDelete("restrict"),
+    foreignKey({
+      columns: [table.paymentReceiptId, table.organizationId],
+      foreignColumns: [paymentReceipt.id, paymentReceipt.organizationId],
+      name: "einvoice_transmission_payment_receipt_id_tenant_fk",
     }).onDelete("restrict"),
   ],
 );

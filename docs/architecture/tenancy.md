@@ -301,7 +301,7 @@ The value was backfilled from the parent along the path shown (parents first).
 
 ## Composite keys
 
-Parents that expose 26 `UNIQUE (id, organization)` targets:
+Parents that expose 27 `UNIQUE (id, organization)` targets:
 
 - `asset`: `asset_id_org_uidx` on (`id`, `lab_organization_id`)
 - `asset_oot_event`: `asset_oot_event_id_org_uidx` on (`id`, `lab_organization_id`)
@@ -322,6 +322,7 @@ Parents that expose 26 `UNIQUE (id, organization)` targets:
 - `mark_lot`: `mark_lot_id_org_uidx` on (`id`, `organization_id`)
 - `nfse_document`: `nfse_document_id_org_uidx` on (`id`, `organization_id`)
 - `organization_unit`: `organization_unit_id_org_uidx` on (`id`, `organization_id`)
+- `payment_receipt`: `payment_receipt_id_org_uidx` on (`id`, `organization_id`)
 - `receivable_installment`: `receivable_installment_id_org_uidx` on (`id`, `organization_id`)
 - `reference_standard`: `reference_standard_id_org_uidx` on (`id`, `organization_id`)
 - `service`: `service_id_org_uidx` on (`id`, `organization_id`)
@@ -330,7 +331,7 @@ Parents that expose 26 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-73 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+74 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
 - `accounting_contact_link`.`connection_id` → `einvoice_connection` (`id`, `organization_id`): CASCADE
 - `accounting_contact_link`.`customer_id` → `customer` (`id`, `lab_organization_id`): CASCADE
@@ -365,6 +366,7 @@ Parents that expose 26 `UNIQUE (id, organization)` targets:
 - `einvoice_transmission`.`unit_id` → `organization_unit` (`id`, `organization_id`): RESTRICT
 - `einvoice_transmission`.`billing_document_id` → `billing_document` (`id`, `organization_id`): RESTRICT
 - `einvoice_transmission`.`credit_note_id` → `billing_credit_note` (`id`, `organization_id`): RESTRICT
+- `einvoice_transmission`.`payment_receipt_id` → `payment_receipt` (`id`, `organization_id`): RESTRICT
 - `issued_certificate_status_event`.`job_id` → `calibration_job` (`id`, `organization_id`): RESTRICT
 - `job_standard`.`job_id` → `calibration_job` (`id`, `organization_id`): CASCADE
 - `job_standard`.`standard_id` → `reference_standard` (`id`, `organization_id`): RESTRICT
