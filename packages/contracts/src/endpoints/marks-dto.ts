@@ -26,7 +26,7 @@ const authorizationKindSchema = z.enum(LEGAL_METROLOGY_AUTHORIZATION_KINDS);
 const accountabilityStatusSchema = z.enum(MARK_ACCOUNTABILITY_STATUSES);
 const noticeStatusSchema = z.enum(MARK_NOTICE_STATUSES);
 
-export const markStockSchema = z.object({
+const markStockSchema = z.object({
   authorizationId: z.number(),
   markType: markTypeSchema,
   supplyModel: supplyModelSchema.nullable(),
@@ -38,7 +38,7 @@ export const markStockSchema = z.object({
 });
 export type MarkStockDto = z.infer<typeof markStockSchema>;
 
-export const markHolderSchema = z.object({
+const markHolderSchema = z.object({
   userId: z.string(),
   name: z.string(),
   active: z.boolean(),
@@ -47,7 +47,7 @@ export const markHolderSchema = z.object({
 });
 export type MarkHolderDto = z.infer<typeof markHolderSchema>;
 
-export const markOverviewSchema = z.object({
+const markOverviewSchema = z.object({
   authorizations: z.array(markAuthorizationSchema),
   stock: z.array(markStockSchema),
   holders: z.array(markHolderSchema),
@@ -86,7 +86,7 @@ export const markOverviewSchema = z.object({
 });
 export type MarkOverviewDto = z.infer<typeof markOverviewSchema>;
 
-export const markLotSummarySchema = z.object({
+const markLotSummarySchema = z.object({
   id: z.number(),
   publicId: z.string(),
   authorizationId: z.number(),
@@ -106,7 +106,7 @@ export const markLotSummarySchema = z.object({
 });
 export type MarkLotSummaryDto = z.infer<typeof markLotSummarySchema>;
 
-export const markRowSchema = z.object({
+const markRowSchema = z.object({
   id: z.number(),
   number: z.string(),
   displayNumber: z.string(),
@@ -121,7 +121,7 @@ export const markRowSchema = z.object({
 });
 export type MarkRowDto = z.infer<typeof markRowSchema>;
 
-export const markEventSchema = z.object({
+const markEventSchema = z.object({
   id: z.number(),
   command: z.string(),
   fromStatus: nullableString,
@@ -133,7 +133,7 @@ export const markEventSchema = z.object({
 });
 export type MarkEventDto = z.infer<typeof markEventSchema>;
 
-export const markLotDetailSchema = markLotSummarySchema.extend({
+const markLotDetailSchema = markLotSummarySchema.extend({
   authorityRequestRef: nullableString,
   authorityRequestDate: nullableString,
   authorityRequestQuantity: nullableNumber,
@@ -163,7 +163,7 @@ export const markLotDetailSchema = markLotSummarySchema.extend({
 });
 export type MarkLotDetailDto = z.infer<typeof markLotDetailSchema>;
 
-export const markDeclarationSchema = z.object({
+const markDeclarationSchema = z.object({
   command: z.string(),
   on: z.string(),
   reason: nullableString,
@@ -180,7 +180,7 @@ export const markDeclarationSchema = z.object({
 });
 export type MarkDeclarationDto = z.infer<typeof markDeclarationSchema>;
 
-export const markNoticeSchema = z.object({
+const markNoticeSchema = z.object({
   id: z.number(),
   publicId: z.string(),
   kind: z.enum(MARK_NOTICE_KINDS),
@@ -201,7 +201,7 @@ export const markNoticeSchema = z.object({
 });
 export type MarkNoticeDto = z.infer<typeof markNoticeSchema>;
 
-export const markAccountabilityItemSchema = z.object({
+const markAccountabilityItemSchema = z.object({
   id: z.number(),
   publicId: z.string(),
   status: accountabilityStatusSchema,
@@ -220,31 +220,30 @@ export type MarkAccountabilityItemDto = z.infer<
   typeof markAccountabilityItemSchema
 >;
 
-export const markAccountabilityFieldSchema = z.object({
+const markAccountabilityFieldSchema = z.object({
   key: z.string(),
   value: nullableString,
   authorityWord: nullableString,
 });
 
-export const markAccountabilityDetailSchema =
-  markAccountabilityItemSchema.extend({
-    authorizationKind: authorizationKindSchema.nullable(),
-    servicePerformed: z.boolean(),
-    noSealRemovedDeclared: z.boolean(),
-    waiveReason: nullableString,
-    unavailableNote: nullableString,
-    fields: z.array(markAccountabilityFieldSchema),
-    seals: z.array(
-      z.object({
-        action: z.enum(MARK_ENTRY_ACTIONS),
-        markType: markTypeSchema,
-        number: nullableString,
-        missingReason: z.enum(MARK_NUMBER_MISSING_REASONS).nullable(),
-        sealingPoint: nullableString,
-      }),
-    ),
-    events: z.array(markEventSchema),
-  });
+const markAccountabilityDetailSchema = markAccountabilityItemSchema.extend({
+  authorizationKind: authorizationKindSchema.nullable(),
+  servicePerformed: z.boolean(),
+  noSealRemovedDeclared: z.boolean(),
+  waiveReason: nullableString,
+  unavailableNote: nullableString,
+  fields: z.array(markAccountabilityFieldSchema),
+  seals: z.array(
+    z.object({
+      action: z.enum(MARK_ENTRY_ACTIONS),
+      markType: markTypeSchema,
+      number: nullableString,
+      missingReason: z.enum(MARK_NUMBER_MISSING_REASONS).nullable(),
+      sealingPoint: nullableString,
+    }),
+  ),
+  events: z.array(markEventSchema),
+});
 export type MarkAccountabilityDetailDto = z.infer<
   typeof markAccountabilityDetailSchema
 >;

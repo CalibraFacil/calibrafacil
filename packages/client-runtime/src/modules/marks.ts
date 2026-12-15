@@ -15,7 +15,7 @@ import { CalibraApiError, networkSafeFetch } from "../transport/errors";
 import { appendNamedBlob } from "../transport/form-data";
 import { createValidatedReader, readApiError } from "../transport/response";
 
-export type MarkAccountabilityExport = { blob: Blob; fileName: string };
+type MarkAccountabilityExport = { blob: Blob; fileName: string };
 
 export type MarksApi = Omit<
   EndpointClient<typeof markEndpoints>,

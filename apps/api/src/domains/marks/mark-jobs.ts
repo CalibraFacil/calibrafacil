@@ -9,7 +9,6 @@ import {
   assetModelSealingPoint,
   assetType,
   calibrationJob,
-  customer,
   inmetroTypeApproval,
   instrumentModel,
   instrumentModelApproval,
@@ -206,7 +205,7 @@ function normalizeModelPart(value: string | null): string {
   return (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-export function modelKeyOf(row: {
+function modelKeyOf(row: {
   modelId: string | null;
   manufacturer: string | null;
   model: string | null;
@@ -1268,22 +1267,6 @@ export async function saveSealingPoints(
     );
   }
   return sealingPoints(ctx.o, modelKey);
-}
-
-export async function jobCustomerName(
-  o: Reader,
-  ref: JobRef,
-): Promise<string | null> {
-  const table = ref.kind === "service_order" ? serviceOrder : calibrationJob;
-  const [row] = await o
-    .select({ name: customer.name })
-    .from(table)
-    .innerJoin(customer, eq(customer.id, table.customerId))
-    .where(
-      and(eq(table.id, ref.id), eq(table.organizationId, o.organizationId)),
-    )
-    .limit(1);
-  return row?.name ?? null;
 }
 
 export async function recordIntakeRemovedMark(

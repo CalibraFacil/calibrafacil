@@ -63,13 +63,6 @@ export function marksPageName(kind: LegalMetrologyAuthorizationKind | null) {
     : i18n._(msg`Marcas de reparo e de selagem`)
 }
 
-export function reportName(kind: LegalMetrologyAuthorizationKind | null) {
-  const name = kind
-    ? marksForAuthorizationKind(kind).accountability.reportName
-    : null
-  return name ? translateUiText(name) : i18n._(msg`Prestação de contas`)
-}
-
 const REFUSALS = {
   empty: msg`Informe o número`,
   format: msg`Número em formato não reconhecido`,

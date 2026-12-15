@@ -64,7 +64,7 @@ export async function writeMarkEvents(
   }
 }
 
-export function toAuthorizationDto(
+function toAuthorizationDto(
   row: typeof legalMetrologyAuthorization.$inferSelect,
 ): MarkAuthorizationDto | null {
   if (!isLegalMetrologyAuthorizationKind(row.kind)) return null;
