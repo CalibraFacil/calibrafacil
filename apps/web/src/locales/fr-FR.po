@@ -674,7 +674,7 @@ msgstr "{count, plural, =0 {0 modification n’a pas encore été envoyée} one 
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "{count, plural, =0 {0 alterações foram recusadas pela nuvem e não serão reenviadas.} one {# alteração foi recusada pela nuvem e não será reenviada.} other {# alterações foram recusadas pela nuvem e não serão reenviadas.}}"
-msgstr "{count, plural, =0 {0 modification a été refusée par le nuage et ne sera pas renvoyée.} one {# modification a été refusée par le nuage et ne sera pas renvoyée.} other {# modifications ont été refusées par le nuage et ne seront pas renvoyées.}}"
+msgstr "{count, plural, =0 {0 modification a été refusée par le cloud et ne sera pas renvoyée.} one {# modification a été refusée par le cloud et ne sera pas renvoyée.} other {# modifications ont été refusées par le cloud et ne seront pas renvoyées.}}"
 
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
@@ -1662,7 +1662,7 @@ msgstr "{open, plural, =0 {Base : 0 étalonnage ouvert} one {Base : # étalonn
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 #: apps/web/src/features/finance/installments-block.tsx
 msgid "{openAmount} em aberto"
-msgstr "{openAmount} en souffrance"
+msgstr "{openAmount} non réglés"
 
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "{openBalance} em aberto"
@@ -1739,7 +1739,7 @@ msgstr "{overdueNow, plural, =0 {0 en retard} one {# en retard} other {# en reta
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "{own, plural, =0 {0 alterações aguardando envio para a nuvem.} one {# alteração aguardando envio para a nuvem.} other {# alterações aguardando envio para a nuvem.}}"
-msgstr "{own, plural, =0 {0 modification en attente d’envoi au nuage.} one {# modification en attente d’envoi au nuage.} other {# modifications en attente d’envoi au nuage.}}"
+msgstr "{own, plural, =0 {0 modification en attente d’envoi au cloud.} one {# modification en attente d’envoi au cloud.} other {# modifications en attente d’envoi au cloud.}}"
 
 #: apps/web/src/features/finance/installments-block.tsx
 msgid "{paidCount} de {payableCount} pagas"
@@ -2525,7 +2525,7 @@ msgstr "à ouvrir"
 
 #: apps/web/src/runtime/reconcile-cloud-command.ts
 msgid "A ação foi registrada na nuvem. Os dados locais deste computador serão atualizados na próxima sincronização."
-msgstr "L’action a été consignée dans le nuage. Les données locales de cet ordinateur seront mises à jour à la prochaine synchronisation."
+msgstr "L’action a été consignée dans le cloud. Les données locales de cet ordinateur seront mises à jour à la prochaine synchronisation."
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "A acreditação do laboratório não está ativa nas configurações."
@@ -2861,7 +2861,7 @@ msgstr "L’étape du certificat ICP-Brasil A1 au démarrage et les textes de si
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A etiqueta (tag) deste instrumento já está em uso na nuvem."
-msgstr "L’étiquette (tag) de cet instrument est déjà utilisée dans le nuage."
+msgstr "L’étiquette (tag) de cet instrument est déjà utilisée dans le cloud."
 
 #: apps/web/src/features/jobs/components/approved-record-label-polling.tsx
 msgid "A etiqueta continua sendo gerada. Atualize a página em instantes para baixá-la."
@@ -3026,35 +3026,35 @@ msgstr "La note a été remplacée par une autre, qui couvre le même service."
 
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "A nuvem não aceitará estas alterações como estão, então elas saíram da fila de envio. Corrija o problema e tente novamente, ou descarte a alteração."
-msgstr "Le nuage n’acceptera pas ces modifications telles quelles ; elles ont donc quitté la file d’envoi. Corrigez le problème et réessayez, ou abandonnez la modification."
+msgstr "Le cloud n’acceptera pas ces modifications telles quelles ; elles ont donc quitté la file d’envoi. Corrigez le problème et réessayez, ou abandonnez la modification."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem não conseguiu reproduzir o cálculo desta execução."
-msgstr "Le nuage n’a pas pu reproduire le calcul de cette exécution."
+msgstr "Le cloud n’a pas pu reproduire le calcul de cette exécution."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "A nuvem não está disponível; telas compatíveis usam dados sincronizados localmente."
-msgstr "Le nuage n’est pas disponible ; les écrans compatibles utilisent les données synchronisées localement."
+msgstr "Le cloud n’est pas disponible ; les écrans compatibles utilisent les données synchronisées localement."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem não reconhece este tipo de alteração, provavelmente feita por uma versão antiga do aplicativo."
-msgstr "Le nuage ne reconnaît pas ce type de modification, probablement faite par une ancienne version de l’application."
+msgstr "Le cloud ne reconnaît pas ce type de modification, probablement faite par une ancienne version de l’application."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "A nuvem recusou a sessão deste computador. Entre novamente para voltar a sincronizar; as alterações locais continuam guardadas."
-msgstr "Le nuage a refusé la session de cet ordinateur. Reconnectez-vous pour reprendre la synchronisation ; les modifications locales restent conservées."
+msgstr "Le cloud a refusé la session de cet ordinateur. Reconnectez-vous pour reprendre la synchronisation ; les modifications locales restent conservées."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem recusou esta alteração e ela não será reenviada sozinha."
-msgstr "Le nuage a refusé cette modification et elle ne sera pas renvoyée d’elle-même."
+msgstr "Le cloud a refusé cette modification et elle ne sera pas renvoyée d’elle-même."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem recusou esta alteração por uma regra de validação."
-msgstr "Le nuage a refusé cette modification en raison d’une règle de validation."
+msgstr "Le cloud a refusé cette modification en raison d’une règle de validation."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem recusou o envio desta alteração mesmo sozinha (por exemplo, por ser grande demais ou estar malformada). As demais alterações seguiram normalmente. Atualize o aplicativo e, se persistir, descarte-a."
-msgstr "Le nuage a refusé l’envoi de cette modification même seule (par exemple, parce qu’elle est trop volumineuse ou malformée). Les autres modifications sont passées normalement. Mettez l’application à jour et, si le problème persiste, abandonnez-la."
+msgstr "Le cloud a refusé l’envoi de cette modification même seule (par exemple, parce qu’elle est trop volumineuse ou malformée). Les autres modifications sont passées normalement. Mettez l’application à jour et, si le problème persiste, abandonnez-la."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "A nuvem recusou o envio do arquivo deste anexo."
@@ -3299,7 +3299,7 @@ msgstr "À vérifier avant l’utilisation"
 
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
-msgstr "La version du nuage est conservée et cette modification sort de la file : elle ne sera pas renvoyée. L’abandon est consigné avec votre nom et la date."
+msgstr "La version du cloud est conservée et cette modification sort de la file : elle ne sera pas renvoyée. L’abandon est consigné avec votre nom et la date."
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
@@ -4531,7 +4531,7 @@ msgstr "Les modifications des données de conformité doivent être justifiées 
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Alterações feitas offline que a nuvem recusou ou que outra pessoa mudou ao mesmo tempo. Cada uma espera a sua decisão antes de a sincronização voltar ao normal."
-msgstr "Modifications faites hors ligne que le nuage a refusées ou qu’une autre personne a modifiées en même temps. Chacune attend votre décision avant que la synchronisation revienne à la normale."
+msgstr "Modifications faites hors ligne que le cloud a refusées ou qu’une autre personne a modifiées en même temps. Chacune attend votre décision avant que la synchronisation revienne à la normale."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Alterações locais pendentes"
@@ -4562,7 +4562,7 @@ msgstr "Modifications non enregistrées : technicien."
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Alterações recusadas pela nuvem"
-msgstr "Modifications refusées par le nuage"
+msgstr "Modifications refusées par le cloud"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Alterar o tipo ou a janela base recalcula os limites de controle e pode mudar o status da carta."
@@ -5196,7 +5196,7 @@ msgstr "Approuver et convertir"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Aprovar e converter a solicitação #{requestId}?"
-msgstr "Approuver et convertir la demande no {requestId} ?"
+msgstr "Approuver et convertir la demande n° {requestId} ?"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Aprovar e enviar"
@@ -5449,11 +5449,11 @@ msgstr "Les lectures et les résultats sont en revue."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "As leituras ficam salvas somente neste computador e não serão enviadas à nuvem: a calibração não poderá ser concluída com elas. Se o problema puder ser corrigido (por exemplo, renovando o padrão vencido), use \"Tentar novamente\" em vez de descartar. O descarte fica registrado neste computador."
-msgstr "Les lectures restent enregistrées uniquement sur cet ordinateur et ne seront pas envoyées au nuage : l’étalonnage ne pourra pas être terminé avec elles. Si le problème peut être corrigé (par exemple, en renouvelant l’étalon échu), utilisez « Réessayer » au lieu d’abandonner. L’abandon est consigné sur cet ordinateur."
+msgstr "Les lectures restent enregistrées uniquement sur cet ordinateur et ne seront pas envoyées au cloud : l’étalonnage ne pourra pas être terminé avec elles. Si le problème peut être corrigé (par exemple, en renouvelant l’étalon échu), utilisez « Réessayer » au lieu d’abandonner. L’abandon est consigné sur cet ordinateur."
 
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "As leituras ficam salvas somente neste computador e não serão enviadas à nuvem: a calibração seguirá com o que já está lá. O descarte fica registrado com seu nome, a data e o motivo, e a alteração nunca será reenviada."
-msgstr "Les lectures restent enregistrées uniquement sur cet ordinateur et ne seront pas envoyées au nuage : l’étalonnage se poursuivra avec ce qui s’y trouve déjà. L’abandon est consigné avec votre nom, la date et le motif, et la modification ne sera jamais renvoyée."
+msgstr "Les lectures restent enregistrées uniquement sur cet ordinateur et ne seront pas envoyées au cloud : l’étalonnage se poursuivra avec ce qui s’y trouve déjà. L’abandon est consigné avec votre nom, la date et le motif, et la modification ne sera jamais renvoyée."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "As leituras, os resultados, os padrões e as condições ambientais ficam congelados e o certificado é gerado. Depois disso, qualquer correção só por retificação, que emite um novo certificado."
@@ -6295,7 +6295,7 @@ msgstr "Télécharger le PDF"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "Baixar PDF com QR"
-msgstr "Télécharger le PDF avec code QR"
+msgstr "Télécharger le PDF avec QR code"
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 #: apps/web/src/features/nfse/nfse-note-card.tsx
@@ -7466,7 +7466,7 @@ msgstr "Annuler la compétence de {subject} ?"
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 msgid "Cancelar a NFS-e nº {number}"
-msgstr "Annuler la NFS-e nº {number}"
+msgstr "Annuler la NFS-e n° {number}"
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 msgid "Cancelar a nota"
@@ -10230,7 +10230,7 @@ msgstr "Convertir"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Converter a solicitação #{requestId}?"
-msgstr "Convertir la demande no {requestId} ?"
+msgstr "Convertir la demande n° {requestId} ?"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -11545,7 +11545,7 @@ msgstr "Dépend des clients et des ordres de travail déjà résolus dans l’ER
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Dependência ausente na nuvem"
-msgstr "Dépendance absente dans le nuage"
+msgstr "Dépendance absente dans le cloud"
 
 #: apps/web/src/features/dashboard/country-confirmation.tsx
 msgid "Depois"
@@ -12501,7 +12501,7 @@ msgstr "Document n° {documentId}"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "Documento #{id}"
-msgstr "Document no {id}"
+msgstr "Document n° {id}"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "documento aguardando envio"
@@ -14727,7 +14727,7 @@ msgstr "Cette action créera un brouillon de modification avec tout le dossier t
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Esta alteração não está no formato que a nuvem aceita. Atualize o aplicativo e, se persistir, descarte-a."
-msgstr "Cette modification n’est pas dans le format accepté par le nuage. Mettez l’application à jour et, si le problème persiste, abandonnez-la."
+msgstr "Cette modification n’est pas dans le format accepté par le cloud. Mettez l’application à jour et, si le problème persiste, abandonnez-la."
 
 #: apps/web/src/features/dashboard/dashboard-access-states.tsx
 msgid "Esta área é exclusiva para a equipe do laboratório. Se você é cliente, acompanhe suas calibrações pelo Portal do Cliente."
@@ -14779,7 +14779,7 @@ msgstr "Cette étape est le début du flux de cet OT."
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Esta fila guarda as alterações feitas offline no computador do laboratório. No navegador, tudo vai direto para a nuvem e não há conflitos a resolver."
-msgstr "Cette file conserve les modifications faites hors ligne sur l’ordinateur du laboratoire. Dans le navigateur, tout va directement au nuage et il n’y a aucun conflit à résoudre."
+msgstr "Cette file conserve les modifications faites hors ligne sur l’ordinateur du laboratoire. Dans le navigateur, tout va directement au cloud et il n’y a aucun conflit à résoudre."
 
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "Esta mudança é feita pelo sistema quando a geração do certificado falha."
@@ -14890,7 +14890,7 @@ msgstr "État à la réception"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Estado na nuvem"
-msgstr "État dans le nuage"
+msgstr "État dans le cloud"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Estado operacional do padrão no laboratório."
@@ -16875,11 +16875,11 @@ msgstr "Flux d’étalonnage, calcul des incertitudes et émission de certificat
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "foi descartada e o registro nunca chegou à nuvem, então esta alteração não pode ser aplicada"
-msgstr "a été abandonnée et l’enregistrement n’a jamais atteint le nuage ; cette modification ne peut donc pas être appliquée"
+msgstr "a été abandonnée et l’enregistrement n’a jamais atteint le cloud ; cette modification ne peut donc pas être appliquée"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "foi recusada pela nuvem e precisa de uma decisão"
-msgstr "a été refusée par le nuage et nécessite une décision"
+msgstr "a été refusée par le cloud et nécessite une décision"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Fonte"
@@ -16891,7 +16891,7 @@ msgstr "Source des données : cache local"
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Fonte de dados: nuvem"
-msgstr "Source des données : nuage"
+msgstr "Source des données : cloud"
 
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -17257,7 +17257,7 @@ msgstr "Générer l’étiquette QR"
 
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "Gerar PDF com QR"
-msgstr "Générer le PDF avec code QR"
+msgstr "Générer le PDF avec QR code"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Gerar registros DNS"
@@ -20698,7 +20698,7 @@ msgstr "En file d’envoi"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Na nuvem, a calibração está em um status que não permite esta alteração."
-msgstr "Dans le nuage, l’étalonnage est dans un statut qui ne permet pas cette modification."
+msgstr "Dans le cloud, l’étalonnage est dans un statut qui ne permet pas cette modification."
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Na sua bancada"
@@ -22787,7 +22787,7 @@ msgstr "NFS-e envoyée de nouveau au système national"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "NFS-e nº {number}"
-msgstr "NFS-e nº {number}"
+msgstr "NFS-e n° {number}"
 
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "NFS-e pelo CalibraFácil"
@@ -22875,7 +22875,7 @@ msgstr "N° d’autorisation"
 #: apps/web/src/features/standards/list-page.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Nº de série"
-msgstr "Nº de série"
+msgstr "N° de série"
 
 #: apps/web/src/features/standards/edit-page.tsx
 msgid "Nº de série {serialNumber} · certificado {certificateNumber}"
@@ -23119,7 +23119,7 @@ msgstr "facture de services"
 
 #: apps/web/src/features/settings/nfse/legal-references.ts
 msgid "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (versão 1.04.02), campo do regime do IBS e da CBS no Simples Nacional"
-msgstr "Nota Técnica SE/CGNFS-e nº 009, Anexo VI (version 1.04.02), champ du régime de l’IBS et de la CBS dans le Simples Nacional"
+msgstr "Nota Técnica SE/CGNFS-e n° 009, Anexo VI (version 1.04.02), champ du régime de l’IBS et de la CBS dans le Simples Nacional"
 
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Nota vinculada. Confira:"
@@ -23694,7 +23694,7 @@ msgstr "jamais utilisée"
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Nuvem"
-msgstr "Nuage"
+msgstr "Cloud"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O acesso ao serviço de envio foi recusado. Confira a RESEND_API_KEY na configuração do servidor."
@@ -23897,11 +23897,11 @@ msgstr "La remise du document figure sur la note comme remise inconditionnelle, 
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está atualizando o cache local com os dados da nuvem."
-msgstr "L’application de bureau met à jour le cache local avec les données du nuage."
+msgstr "L’application de bureau met à jour le cache local avec les données du cloud."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está usando a API da nuvem para manter paridade com o web app."
-msgstr "L’application de bureau utilise l’API du nuage pour rester à parité avec l’application web."
+msgstr "L’application de bureau utilise l’API du cloud pour rester à parité avec l’application web."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "O dia a que cada registro pertence e os horários mostrados seguem este fuso. {defaultHint}."
@@ -24087,7 +24087,7 @@ msgstr "l’instrument"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O instrumento desta calibração não foi encontrado na nuvem."
-msgstr "L’instrument de cet étalonnage est introuvable dans le nuage."
+msgstr "L’instrument de cet étalonnage est introuvable dans le cloud."
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "O instrumento não será convertido em calibração."
@@ -24147,7 +24147,7 @@ msgstr "le membre"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
-msgstr "La méthode d’étalonnage enregistrée avec cette exécution n’est pas valide pour le nuage."
+msgstr "La méthode d’étalonnage enregistrée avec cette exécution n’est pas valide pour le cloud."
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
@@ -24548,7 +24548,7 @@ msgstr "L’enregistrement ouvre la prise en charge d’un travail non conforme�
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro ao qual esta alteração se refere não existe mais na nuvem."
-msgstr "L’enregistrement auquel cette modification se rapporte n’existe plus dans le nuage."
+msgstr "L’enregistrement auquel cette modification se rapporte n’existe plus dans le cloud."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro desta calibração está incompleto."
@@ -24564,11 +24564,11 @@ msgstr "L’enregistrement et les fichiers conservés quittent ce document. La n
 
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado com seu nome e a data."
-msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au nuage. L’abandon est consigné avec votre nom et la date."
+msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au cloud. L’abandon est consigné avec votre nom et la date."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
-msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au nuage. L’abandon est consigné sur cet ordinateur."
+msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au cloud. L’abandon est consigné sur cet ordinateur."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "O remetente dos emails aos clientes"
@@ -24652,7 +24652,7 @@ msgstr "Le SSO ne crée pas de comptes. Demandez une invitation à l’administr
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O status informado por esta alteração não é o que a calibração assume na nuvem."
-msgstr "Le statut indiqué par cette modification n’est pas celui de l’étalonnage dans le nuage."
+msgstr "Le statut indiqué par cette modification n’est pas celui de l’étalonnage dans le cloud."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "O tamanho não é de CNPJ nem de CPF."
@@ -25464,7 +25464,7 @@ msgstr "OT créé, récépissé et étiquette en cours de traitement"
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Os dados desta alteração estão incompletos ou inválidos para a nuvem."
-msgstr "Les données de cette modification sont incomplètes ou invalides pour le nuage."
+msgstr "Les données de cette modification sont incomplètes ou invalides pour le cloud."
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Os dados do instrumento ficam congelados no comprovante."
@@ -26232,7 +26232,7 @@ msgstr "Versement"
 
 #: apps/web/src/features/finance/installments-block.tsx
 msgid "Parcela #{installmentNumber}"
-msgstr "Versement no {installmentNumber}"
+msgstr "Versement n° {installmentNumber}"
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "parcelas"
@@ -26250,11 +26250,11 @@ msgstr "Versements du document"
 
 #: apps/web/src/features/finance/cash-forecast-page.tsx
 msgid "parcelas em aberto a vencer"
-msgstr "versements en souffrance à échoir"
+msgstr "versements non réglés à échoir"
 
 #: apps/web/src/features/finance/cash-forecast-page.tsx
 msgid "Parcelas em aberto e projeção, pela data de vencimento."
-msgstr "Versements en souffrance et projection, par date d’échéance."
+msgstr "Versements non réglés et projection, par date d’échéance."
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Parecido com o digitado"
@@ -28547,7 +28547,7 @@ msgstr "Comptes clients"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recebíveis e parcelas em aberto."
-msgstr "Créances et versements en souffrance."
+msgstr "Créances et versements non réglés."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recebível"
@@ -28681,7 +28681,7 @@ msgstr "Refuser"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Recusar a solicitação #{requestId}?"
-msgstr "Refuser la demande no {requestId} ?"
+msgstr "Refuser la demande n° {requestId} ?"
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Recusar a solicitação #{requestNumber}?"
@@ -29679,7 +29679,7 @@ msgstr "Retiré du groupe"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Removido na nuvem"
-msgstr "Supprimé dans le nuage"
+msgstr "Supprimé dans le cloud"
 
 #: apps/web/src/features/jobs/components/certificate-progress-button.tsx
 msgid "Renderizando PDF"
@@ -29882,7 +29882,7 @@ msgstr "réponse"
 
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 msgid "Resposta da nuvem: {cloudDetail}"
-msgstr "Réponse du nuage : {cloudDetail}"
+msgstr "Réponse du cloud : {cloudDetail}"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Resposta do sistema nacional"
@@ -32045,7 +32045,7 @@ msgstr "Votre rôle ne permet pas de trier des demandes."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Seu perfil de acesso não permite esta operação na nuvem, mesmo online. Peça a um gestor para fazê-la, ou reenvie depois que o perfil for alterado."
-msgstr "Votre profil d’accès ne permet pas cette opération dans le nuage, même en ligne. Demandez à un gestionnaire de la faire, ou renvoyez-la après la modification du profil."
+msgstr "Votre profil d’accès ne permet pas cette opération dans le cloud, même en ligne. Demandez à un gestionnaire de la faire, ou renvoyez-la après la modification du profil."
 
 #: apps/web/src/features/finance/layout.tsx
 msgid "Seu perfil não opera o financeiro"
@@ -32356,7 +32356,7 @@ msgstr "Dans l’appli seulement"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Só nuvem"
-msgstr "Nuage seulement"
+msgstr "Cloud seulement"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Só o administrador da organização altera a numeração. Você pode consultar o perfil atual e o exemplo."
@@ -33088,11 +33088,11 @@ msgstr "Technologie de l’instrument"
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Telas operacionais seguem usando o cache local mais recente; telas cloud-only podem exigir conexão."
-msgstr "Les écrans opérationnels continuent d’utiliser le cache local le plus récent ; les écrans réservés au nuage peuvent exiger une connexion."
+msgstr "Les écrans opérationnels continuent d’utiliser le cache local le plus récent ; les écrans réservés au cloud peuvent exiger une connexion."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Telas operacionais usam dados locais sincronizados e atualizam a nuvem em segundo plano."
-msgstr "Les écrans opérationnels utilisent les données locales synchronisées et mettent à jour le nuage en arrière-plan."
+msgstr "Les écrans opérationnels utilisent les données locales synchronisées et mettent à jour le cloud en arrière-plan."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "telefone"
@@ -33949,7 +33949,7 @@ msgstr "Tout est en ordre"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Tudo o que foi feito offline já chegou à nuvem ou aguarda o próximo envio."
-msgstr "Tout ce qui a été fait hors ligne a déjà atteint le nuage ou attend le prochain envoi."
+msgstr "Tout ce qui a été fait hors ligne a déjà atteint le cloud ou attend le prochain envoi."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "TXT divergente"
@@ -34115,7 +34115,7 @@ msgstr "Un étalon utilisé dans cet étalonnage est inactif."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Um padrão usado nesta calibração não existe ou está fora do escopo do laboratório na nuvem."
-msgstr "Un étalon utilisé dans cet étalonnage n’existe pas ou est hors de la portée du laboratoire dans le nuage."
+msgstr "Un étalon utilisé dans cet étalonnage n’existe pas ou est hors de la portée du laboratoire dans le cloud."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."

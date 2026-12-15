@@ -13,7 +13,7 @@ msgstr " le {date}"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid " nº {number}"
-msgstr " nº {number}"
+msgstr " n° {number}"
 
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "{available, plural, =0 {0 certificados disponíveis} one {# certificado disponível} other {# certificados disponíveis}}"
@@ -372,7 +372,7 @@ msgstr "Accréditation"
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Acreditação nº"
-msgstr "Accréditation nº"
+msgstr "Accréditation n°"
 
 #: apps/portal/src/features/visits/visits-panel.tsx
 msgid "Adicionar janela"
@@ -789,7 +789,7 @@ msgstr "Rechercher par certificat, instrument ou service…"
 #: apps/portal/src/features/fleet/fleet-page.tsx
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Buscar por nome, tag ou nº de série…"
-msgstr "Rechercher par nom, étiquette ou nº de série…"
+msgstr "Rechercher par nom, étiquette ou n° de série…"
 
 #: apps/portal/src/features/requests/requests-page.tsx
 msgid "Buscar por número ou instrumento…"
@@ -3013,7 +3013,7 @@ msgstr "Dans l’application"
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Nº de série"
-msgstr "Nº de série"
+msgstr "N° de série"
 
 #: apps/portal/src/features/assets/next-action-card.tsx
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
@@ -3057,7 +3057,7 @@ msgstr "Facture de services"
 
 #: apps/portal/src/features/service-orders/nfse-documents-card.tsx
 msgid "Nota nº {number}"
-msgstr "Note nº {number}"
+msgstr "Note n° {number}"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Notas técnicas"
@@ -4139,12 +4139,12 @@ msgstr "Modification"
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "Retificação nº {amendmentNumber}"
-msgstr "Modification nº {amendmentNumber}"
+msgstr "Modification n° {amendmentNumber}"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Retificação nº {number}"
-msgstr "Modification nº {number}"
+msgstr "Modification n° {number}"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Retire o instrumento no laboratório; está pronto desde {date}."
