@@ -1,0 +1,40 @@
+{
+  "name": "@calibra-facil/einvoice",
+  "version": "1.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "description": "EN 16931 e-invoices from an issued billing document: the semantic model, UBL 2.1 (Peppol BIS Billing 3.0, XRechnung), UN/CEFACT CII D16B (XRechnung, Factur-X / ZUGFeRD) and the Factur-X step on a PDF/A-3. No database or network access.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "test": "vitest run",
+    "test:run": "vitest run",
+    "lint": "oxlint"
+  },
+  "keywords": [
+    "en16931",
+    "ubl",
+    "cii",
+    "peppol",
+    "xrechnung",
+    "factur-x",
+    "zugferd"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@calibra-facil/shared": "workspace:^",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:^",
+    "@types/node": "^24.13.0",
+    "saxonjs-he": "3.0.0-beta2",
+    "vitest": "^4.1.12",
+    "xmllint-wasm": "5.3.0",
+    "xslt3-he": "3.0.0-beta2"
+  }
+}
