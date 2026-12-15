@@ -4256,10 +4256,13 @@ CREATE TRIGGER billing_credit_note_status_transition_guard
 
 CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_document_open_uidx
   ON public.einvoice_transmission USING btree (billing_document_id, channel)
-  WHERE ((billing_document_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED')));
+  WHERE ((billing_document_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED', 'CANCELLED')));
 CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_credit_note_open_uidx
   ON public.einvoice_transmission USING btree (credit_note_id, channel)
-  WHERE ((credit_note_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED')));
+  WHERE ((credit_note_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED', 'CANCELLED')));
+CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_payment_receipt_open_uidx
+  ON public.einvoice_transmission USING btree (payment_receipt_id, channel)
+  WHERE ((payment_receipt_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED', 'CANCELLED')));
 ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_provider_known;
 ALTER TABLE einvoice_connection
   ADD CONSTRAINT einvoice_connection_provider_known CHECK (
@@ -4274,6 +4277,8 @@ ALTER TABLE einvoice_connection
     OR (provider = 'fatture_in_cloud' AND channel = 'fatture_in_cloud')
     OR (provider = 'moloni' AND channel = 'moloni')
     OR (provider = 'holded' AND channel = 'holded')
+    OR (provider = 'ksef' AND channel = 'ksef')
+    OR (provider = 'sw_sapien' AND channel = 'cfdi')
   );
 ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_remote_account_present;
 ALTER TABLE einvoice_connection
@@ -4311,15 +4316,36 @@ ALTER TABLE einvoice_connection
 ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_config_object;
 ALTER TABLE einvoice_connection
   ADD CONSTRAINT einvoice_connection_config_object CHECK (jsonb_typeof(config) = 'object');
-ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_one_subject;
-ALTER TABLE einvoice_transmission
-  ADD CONSTRAINT einvoice_transmission_one_subject CHECK ((billing_document_id IS NULL) <> (credit_note_id IS NULL));
 ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_attempts_nonnegative;
 ALTER TABLE einvoice_transmission
   ADD CONSTRAINT einvoice_transmission_attempts_nonnegative CHECK (attempts >= 0);
 ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_payload_sha256_shape;
 ALTER TABLE einvoice_transmission
   ADD CONSTRAINT einvoice_transmission_payload_sha256_shape CHECK (payload_sha256 ~ '^[a-f0-9]{64}$');
+
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_csd_complete;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_csd_complete CHECK (
+    num_nulls(csd_certificate, csd_certificate_number, csd_valid_from, csd_valid_until, csd_encrypted_key, csd_encrypted_password, csd_password_iv, csd_custody_format_version) IN (0, 8)
+  );
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_csd_cfdi_only;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_csd_cfdi_only CHECK (csd_certificate IS NULL OR channel = 'cfdi');
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_one_subject;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_one_subject CHECK (num_nonnulls(billing_document_id, credit_note_id, payment_receipt_id) = 1);
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_payment_on_cfdi;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_payment_on_cfdi CHECK (payment_receipt_id IS NULL OR channel = 'cfdi');
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_cancel_reason_known;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_cancel_reason_known CHECK (cancel_reason IS NULL OR cancel_reason IN ('01', '02', '03', '04'));
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_cancel_replacement;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_cancel_replacement CHECK ((cancel_reason = '01') = (cancel_replacement IS NOT NULL) OR cancel_reason IS NULL);
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_send_options_object;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_send_options_object CHECK (send_options IS NULL OR jsonb_typeof(send_options) = 'object');
 
 -- BEGIN generated: calibra_einvoice_connection_status_guard
 CREATE OR REPLACE FUNCTION calibra_einvoice_connection_status_guard()
@@ -4403,6 +4429,7 @@ BEGIN
   IF (OLD.status, NEW.status) IN (
     ('QUEUED', 'SUBMITTED'),
     ('QUEUED', 'DELIVERED'),
+    ('QUEUED', 'CLEARED'),
     ('QUEUED', 'FAILED'),
     ('SUBMITTED', 'FAILED'),
     ('FAILED', 'QUEUED'),
@@ -4419,7 +4446,12 @@ BEGIN
     ('IN_REVIEW', 'REJECTED'),
     ('IN_REVIEW', 'PAID'),
     ('ACCEPTED', 'IN_REVIEW'),
-    ('ACCEPTED', 'PAID')
+    ('ACCEPTED', 'PAID'),
+    ('SUBMITTED', 'CLEARED'),
+    ('CLEARED', 'CANCEL_REQUESTED'),
+    ('CLEARED', 'CANCELLED'),
+    ('CANCEL_REQUESTED', 'CANCELLED'),
+    ('CANCEL_REQUESTED', 'CLEARED')
   ) THEN
     RETURN NEW;
   END IF;

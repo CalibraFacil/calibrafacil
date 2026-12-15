@@ -4,11 +4,20 @@ import { defineStateMachine } from "../state-machine";
 export const EINVOICE_TRANSMISSION_MACHINE = defineStateMachine({
   name: "e-invoice transmission",
   states: EINVOICE_TRANSMISSION_STATUSES,
-  commands: ["queue", "submit", "fail", "requeue", "sync_remote"],
+  commands: [
+    "queue",
+    "submit",
+    "fail",
+    "requeue",
+    "sync_remote",
+    "request_cancel",
+    "cancel",
+  ],
   transitions: [
     { from: null, command: "queue", to: "QUEUED" },
     { from: "QUEUED", command: "submit", to: "SUBMITTED" },
     { from: "QUEUED", command: "submit", to: "DELIVERED" },
+    { from: "QUEUED", command: "submit", to: "CLEARED" },
     { from: "QUEUED", command: "fail", to: "FAILED" },
     { from: "SUBMITTED", command: "fail", to: "FAILED" },
     { from: "FAILED", command: "requeue", to: "QUEUED" },
@@ -26,5 +35,11 @@ export const EINVOICE_TRANSMISSION_MACHINE = defineStateMachine({
     { from: "IN_REVIEW", command: "sync_remote", to: "PAID" },
     { from: "ACCEPTED", command: "sync_remote", to: "IN_REVIEW" },
     { from: "ACCEPTED", command: "sync_remote", to: "PAID" },
+    { from: "SUBMITTED", command: "sync_remote", to: "CLEARED" },
+    { from: "CLEARED", command: "request_cancel", to: "CANCEL_REQUESTED" },
+    { from: "CLEARED", command: "cancel", to: "CANCELLED" },
+    { from: "CLEARED", command: "sync_remote", to: "CANCELLED" },
+    { from: "CANCEL_REQUESTED", command: "sync_remote", to: "CANCELLED" },
+    { from: "CANCEL_REQUESTED", command: "sync_remote", to: "CLEARED" },
   ],
 });

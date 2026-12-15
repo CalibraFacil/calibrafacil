@@ -741,6 +741,7 @@ export const paymentReceipt = pgTable(
     index("payment_receipt_installment_idx").on(table.installmentId),
     index("payment_receipt_received_at_idx").on(table.receivedAt),
     index("payment_receipt_org_idx").on(table.organizationId),
+    unique("payment_receipt_id_org_uidx").on(table.id, table.organizationId),
     foreignKey({
       columns: [table.installmentId, table.organizationId],
       foreignColumns: [

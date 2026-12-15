@@ -106,6 +106,7 @@ export const ORG_ID_UNIQUES_ADDED_AFTER_0118: readonly string[] = [
   "billing_document_item_id_org_uidx",
   "customer_id_lab_org_uidx",
   "supplier_id_org_uidx",
+  "payment_receipt_id_org_uidx",
 ];
 
 export type OrganizationBackfill = {
