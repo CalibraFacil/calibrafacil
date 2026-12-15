@@ -59,6 +59,7 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
 
 export const CREATED_AFTER_0118: readonly string[] = [
   "asset_model_approval",
+  "asset_model_sealing_point",
   "automatic_send_open_order",
   "billing_credit_note",
   "billing_credit_note_item",
@@ -73,6 +74,13 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "laboratory_accreditation",
   "legal_hold",
   "legal_metrology_authorization",
+  "mark",
+  "mark_accountability",
+  "mark_attachment",
+  "mark_entry",
+  "mark_event",
+  "mark_lot",
+  "mark_notice",
   "nfse_document",
   "nfse_document_line",
   "nfse_fiscal_profile",

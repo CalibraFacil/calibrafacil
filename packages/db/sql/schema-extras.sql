@@ -874,6 +874,7 @@ REVOKE UPDATE, DELETE, TRUNCATE ON public."integration_event_log" FROM calibra_a
 REVOKE UPDATE, DELETE, TRUNCATE ON public."issued_certificate_snapshot" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."issued_certificate_status_event" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."job_audit_log" FROM calibra_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON public."mark_event" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."method_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."non_conformance_audit_log" FROM calibra_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON public."organization_api_key_audit_log" FROM calibra_app;
@@ -925,6 +926,11 @@ CREATE POLICY tenant_isolation ON public."asset_audit_log" AS PERMISSIVE FOR ALL
 ALTER TABLE public."asset_model_approval" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."asset_model_approval";
 CREATE POLICY tenant_isolation ON public."asset_model_approval" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."asset_model_sealing_point" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."asset_model_sealing_point";
+CREATE POLICY tenant_isolation ON public."asset_model_sealing_point" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."asset_oot_audit_log" ENABLE ROW LEVEL SECURITY;
@@ -1250,6 +1256,41 @@ CREATE POLICY tenant_isolation ON public."legal_metrology_authorization" AS PERM
 ALTER TABLE public."list_view" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."list_view";
 CREATE POLICY tenant_isolation ON public."list_view" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark";
+CREATE POLICY tenant_isolation ON public."mark" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_accountability" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_accountability";
+CREATE POLICY tenant_isolation ON public."mark_accountability" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_attachment" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_attachment";
+CREATE POLICY tenant_isolation ON public."mark_attachment" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_entry" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_entry";
+CREATE POLICY tenant_isolation ON public."mark_entry" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_event" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_event";
+CREATE POLICY tenant_isolation ON public."mark_event" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_lot" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_lot";
+CREATE POLICY tenant_isolation ON public."mark_lot" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."mark_notice" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."mark_notice";
+CREATE POLICY tenant_isolation ON public."mark_notice" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."mass_composition_profile" ENABLE ROW LEVEL SECURITY;
@@ -4200,6 +4241,178 @@ DROP TRIGGER IF EXISTS billing_credit_note_status_transition_guard ON public.bil
 CREATE TRIGGER billing_credit_note_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.billing_credit_note
   FOR EACH ROW EXECUTE FUNCTION calibra_billing_credit_note_status_guard();
+
+-- BEGIN generated: calibra_mark_status_guard
+CREATE OR REPLACE FUNCTION calibra_mark_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('available') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal mark creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A mark is created in available.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('available', 'with_technician'),
+    ('with_technician', 'available'),
+    ('with_technician', 'applied'),
+    ('applied', 'with_technician'),
+    ('applied', 'removed'),
+    ('applied', 'found_broken'),
+    ('available', 'spoiled'),
+    ('available', 'lost'),
+    ('available', 'stolen'),
+    ('available', 'returned'),
+    ('available', 'cancelled'),
+    ('with_technician', 'spoiled'),
+    ('with_technician', 'lost'),
+    ('with_technician', 'stolen'),
+    ('with_technician', 'returned'),
+    ('with_technician', 'cancelled'),
+    ('spoiled', 'available'),
+    ('lost', 'available'),
+    ('stolen', 'available'),
+    ('returned', 'available'),
+    ('cancelled', 'available')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal mark transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the mark with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_mark_status_guard
+
+DROP TRIGGER IF EXISTS mark_status_transition_guard ON public.mark;
+CREATE TRIGGER mark_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.mark
+  FOR EACH ROW EXECUTE FUNCTION calibra_mark_status_guard();
+
+-- BEGIN generated: calibra_mark_accountability_status_guard
+CREATE OR REPLACE FUNCTION calibra_mark_accountability_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('pending', 'not_required') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal mark accountability creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A mark accountability is created in pending, not_required.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('pending', 'reported'),
+    ('pending', 'not_required'),
+    ('reported', 'pending'),
+    ('not_required', 'pending')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal mark accountability transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the mark accountability with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_mark_accountability_status_guard
+
+DROP TRIGGER IF EXISTS mark_accountability_status_transition_guard ON public.mark_accountability;
+CREATE TRIGGER mark_accountability_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.mark_accountability
+  FOR EACH ROW EXECUTE FUNCTION calibra_mark_accountability_status_guard();
+
+-- BEGIN generated: calibra_mark_notice_status_guard
+CREATE OR REPLACE FUNCTION calibra_mark_notice_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('pending') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal mark notice creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A mark notice is created in pending.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('pending', 'communicated'),
+    ('pending', 'dismissed'),
+    ('communicated', 'pending'),
+    ('dismissed', 'pending')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal mark notice transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the mark notice with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_mark_notice_status_guard
+
+DROP TRIGGER IF EXISTS mark_notice_status_transition_guard ON public.mark_notice;
+CREATE TRIGGER mark_notice_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.mark_notice
+  FOR EACH ROW EXECUTE FUNCTION calibra_mark_notice_status_guard();
+
+DROP TRIGGER IF EXISTS mark_event_append_only ON public.mark_event;
+CREATE TRIGGER mark_event_append_only
+  BEFORE UPDATE OR DELETE ON public.mark_event
+  FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
 ALTER TABLE organization

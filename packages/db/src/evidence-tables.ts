@@ -15,6 +15,7 @@ export const APPEND_ONLY_EVIDENCE_TABLES: readonly string[] = [
   "issued_certificate_snapshot",
   "issued_certificate_status_event",
   "job_audit_log",
+  "mark_event",
   "method_audit_log",
   "non_conformance_audit_log",
   "organization_api_key_audit_log",

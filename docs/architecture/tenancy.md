@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-175 tables: 150 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 134 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+183 tables: 158 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 142 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -178,6 +178,7 @@ The value was backfilled from the parent along the path shown (parents first).
 | `accredited_scope_line_audit_log`         | `organization_id`     | none               |
 | `asset`                                   | `lab_organization_id` | CASCADE            |
 | `asset_model_approval`                    | `organization_id`     | CASCADE            |
+| `asset_model_sealing_point`               | `organization_id`     | RESTRICT           |
 | `asset_oot_event`                         | `lab_organization_id` | RESTRICT           |
 | `authorized_signatory`                    | `organization_id`     | RESTRICT           |
 | `automatic_send_audit_log`                | `organization_id`     | none               |
@@ -229,6 +230,13 @@ The value was backfilled from the parent along the path shown (parents first).
 | `legal_hold`                              | `organization_id`     | CASCADE            |
 | `legal_metrology_authorization`           | `organization_id`     | CASCADE            |
 | `list_view`                               | `organization_id`     | CASCADE            |
+| `mark`                                    | `organization_id`     | RESTRICT           |
+| `mark_accountability`                     | `organization_id`     | RESTRICT           |
+| `mark_attachment`                         | `organization_id`     | RESTRICT           |
+| `mark_entry`                              | `organization_id`     | RESTRICT           |
+| `mark_event`                              | `organization_id`     | RESTRICT           |
+| `mark_lot`                                | `organization_id`     | RESTRICT           |
+| `mark_notice`                             | `organization_id`     | RESTRICT           |
 | `mass_composition_profile`                | `organization_id`     | CASCADE            |
 | `material`                                | `organization_id`     | CASCADE            |
 | `member`                                  | `organization_id`     | CASCADE            |
@@ -290,7 +298,7 @@ The value was backfilled from the parent along the path shown (parents first).
 
 ## Composite keys
 
-Parents that expose 22 `UNIQUE (id, organization)` targets:
+Parents that expose 25 `UNIQUE (id, organization)` targets:
 
 - `asset`: `asset_id_org_uidx` on (`id`, `lab_organization_id`)
 - `asset_oot_event`: `asset_oot_event_id_org_uidx` on (`id`, `lab_organization_id`)
@@ -305,6 +313,9 @@ Parents that expose 22 `UNIQUE (id, organization)` targets:
 - `customer`: `customer_id_lab_org_uidx` on (`id`, `lab_organization_id`)
 - `customer_contact`: `customer_contact_id_org_uidx` on (`id`, `organization_id`)
 - `laboratory_accreditation`: `laboratory_accreditation_id_org_uidx` on (`id`, `organization_id`)
+- `legal_metrology_authorization`: `legal_metrology_authorization_id_org_uidx` on (`id`, `organization_id`)
+- `mark_entry`: `mark_entry_id_org_uidx` on (`id`, `organization_id`)
+- `mark_lot`: `mark_lot_id_org_uidx` on (`id`, `organization_id`)
 - `nfse_document`: `nfse_document_id_org_uidx` on (`id`, `organization_id`)
 - `organization_unit`: `organization_unit_id_org_uidx` on (`id`, `organization_id`)
 - `receivable_installment`: `receivable_installment_id_org_uidx` on (`id`, `organization_id`)
@@ -315,7 +326,7 @@ Parents that expose 22 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-56 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+66 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
 - `accredited_scope_line`.`accreditation_id` → `laboratory_accreditation` (`id`, `organization_id`): NO ACTION
 - `asset_model_approval`.`asset_id` → `asset` (`id`, `lab_organization_id`): CASCADE
@@ -348,6 +359,16 @@ Parents that expose 22 `UNIQUE (id, organization)` targets:
 - `job_standard`.`standard_id` → `reference_standard` (`id`, `organization_id`): RESTRICT
 - `laboratory_accreditation`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
 - `legal_metrology_authorization`.`unit_id` → `organization_unit` (`id`, `organization_id`): CASCADE
+- `mark`.`lot_id` → `mark_lot` (`id`, `organization_id`): RESTRICT
+- `mark_accountability`.`service_order_id` → `service_order` (`id`, `organization_id`): RESTRICT
+- `mark_accountability`.`calibration_job_id` → `calibration_job` (`id`, `organization_id`): RESTRICT
+- `mark_entry`.`service_order_id` → `service_order` (`id`, `organization_id`): RESTRICT
+- `mark_entry`.`calibration_job_id` → `calibration_job` (`id`, `organization_id`): RESTRICT
+- `mark_entry`.`asset_id` → `asset` (`id`, `lab_organization_id`): RESTRICT
+- `mark_entry`.`lot_id` → `mark_lot` (`id`, `organization_id`): RESTRICT
+- `mark_lot`.`authorization_id` → `legal_metrology_authorization` (`id`, `organization_id`): RESTRICT
+- `mark_lot`.`unit_id` → `organization_unit` (`id`, `organization_id`): RESTRICT
+- `mark_notice`.`entry_id` → `mark_entry` (`id`, `organization_id`): RESTRICT
 - `nfse_document`.`billing_document_id` → `billing_document` (`id`, `organization_id`): RESTRICT
 - `nfse_document`.`unit_id` → `organization_unit` (`id`, `organization_id`): RESTRICT
 - `nfse_document_line`.`nfse_document_id` → `nfse_document` (`id`, `organization_id`): CASCADE
