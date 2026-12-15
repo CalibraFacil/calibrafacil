@@ -49,6 +49,12 @@ const liveVerdictCache = new Map<
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
+function signatureProfileOf(metadata: unknown) {
+  if (!isRecord(metadata)) return null;
+  const profile = metadata.profile;
+  return isSigningProfile(profile) ? profile : "icp_brasil";
+}
+
 function trustAnchorsForSignature(metadata: unknown) {
   const profile = isRecord(metadata) ? metadata.profile : undefined;
   const framework = isSigningProfile(profile)
@@ -204,6 +210,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       const { computedAt, ...verdict } = job.signatureVerdict;
       return c.json({
         signed: true,
+        profile: signatureProfileOf(job.signatureMetadata),
         source: "issue",
         computedAt,
         verdict: withPublicSigner(verdict),
@@ -217,6 +224,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       c.header("Cache-Control", "public, max-age=300");
       return c.json({
         signed: true,
+        profile: signatureProfileOf(job.signatureMetadata),
         source: "live",
         computedAt: new Date(nowMs).toISOString(),
         verdict: withPublicSigner(cached.verdict),
@@ -247,6 +255,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       c.header("Cache-Control", "public, max-age=300");
       return c.json({
         signed: true,
+        profile: signatureProfileOf(job.signatureMetadata),
         source: "live",
         computedAt: new Date(nowMs).toISOString(),
         verdict: withPublicSigner(verdict),
@@ -256,6 +265,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
         const { computedAt, ...verdict } = job.signatureVerdict;
         return c.json({
           signed: true,
+          profile: signatureProfileOf(job.signatureMetadata),
           source: "issue",
           computedAt,
           verdict: withPublicSigner(verdict),
@@ -283,6 +293,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       };
       return c.json({
         signed: true,
+        profile: signatureProfileOf(job.signatureMetadata),
         source: null,
         computedAt: null,
         verdict: withPublicSigner(verdict),

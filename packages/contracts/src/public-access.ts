@@ -104,6 +104,7 @@ export type SignatureVerdictResponse = z.infer<typeof signatureVerdictSchema>;
 
 export const signatureVerificationResponseSchema = z.object({
   signed: z.boolean(),
+  profile: z.enum(SIGNING_PROFILES).nullable().optional(),
   source: z.enum(["issue", "live"]).nullable(),
   computedAt: nullableString,
   verdict: signatureVerdictSchema.nullable(),

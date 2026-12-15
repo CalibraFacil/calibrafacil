@@ -63,6 +63,14 @@ export function signingCertificatesQueryOptions(unitId: number | null) {
   })
 }
 
+export function signingProfileQueryOptions() {
+  return queryOptions({
+    queryKey: settingsKeys.signingProfile,
+    queryFn: () => calibraApi.signingCertificates.getProfile(),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function mySignatureQueryOptions() {
   return queryOptions({
     queryKey: settingsKeys.mySignature,
@@ -350,6 +358,10 @@ export function useSigningCertificatesData({
     ...signingCertificatesQueryOptions(unitId),
     enabled,
   })
+}
+
+export function useSigningProfileData({ enabled = true } = {}) {
+  return useQuery({ ...signingProfileQueryOptions(), enabled })
 }
 
 export function useMySignatureData() {

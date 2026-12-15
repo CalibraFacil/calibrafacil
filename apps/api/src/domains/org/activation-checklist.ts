@@ -1,3 +1,7 @@
+import {
+  resolveSigningProfile,
+  SIGNING_PROFILE_TRAITS,
+} from "@calibra-facil/shared/signing-profile";
 import { and, eq, gt, gte, isNull } from "drizzle-orm";
 import {
   labToday,
@@ -87,6 +91,7 @@ async function buildActivationChecklist(
       country: organization.country,
       subdivision: organization.subdivision,
       timeZone: organization.timeZone,
+      signingProfile: organization.signingProfile,
     })
     .from(organization)
     .where(eq(organization.id, organizationId))
@@ -175,7 +180,17 @@ async function buildActivationChecklist(
     },
     { id: "methodPublished", done: methodPublished },
     { id: "referenceStandard", done: referenceStandardRegistered },
-    { id: "signingCertificate", done: signingCertificate },
+    {
+      id: "signingCertificate",
+      done:
+        signingCertificate ||
+        !SIGNING_PROFILE_TRAITS[
+          resolveSigningProfile({
+            country: org?.country ?? null,
+            signingProfile: org?.signingProfile ?? null,
+          })
+        ].needsCertificate,
+    },
     { id: "customer", done: customerCreated },
     { id: "firstCertificate", done: certificateIssued },
   ];

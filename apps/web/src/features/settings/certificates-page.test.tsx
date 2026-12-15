@@ -9,13 +9,15 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   useSigningCertificatesData: vi.fn(),
+  useSigningProfileData: vi.fn(),
   refetch: vi.fn(),
   setDefault: vi.fn(),
   upload: vi.fn(),
+  setProfile: vi.fn(),
 }))
 
 vi.mock('@/hooks/use-dashboard-units', () => ({
@@ -27,6 +29,7 @@ vi.mock('@/hooks/use-dashboard-units', () => ({
 }))
 vi.mock('@/features/settings/queries', () => ({
   useSigningCertificatesData: mocks.useSigningCertificatesData,
+  useSigningProfileData: mocks.useSigningProfileData,
 }))
 vi.mock('@/features/onboarding/step-hint', () => ({
   OnboardingStepHint: () => null,
@@ -36,6 +39,7 @@ vi.mock('@/utils/api', () => ({
     signingCertificates: {
       setDefault: mocks.setDefault,
       upload: mocks.upload,
+      setProfile: mocks.setProfile,
     },
   },
 }))
@@ -45,6 +49,12 @@ import { CertificatesSettingsPage } from './certificates-page'
 const FUTURE = '2030-01-01T00:00:00.000Z'
 const PAST = '2020-01-01T00:00:00.000Z'
 
+const noIdentifier: {
+  scheme: string
+  value: string
+  country: string | null
+} | null = null
+
 function certificate(
   overrides: Partial<{
     id: number
@@ -52,6 +62,7 @@ function certificate(
     status: 'valid' | 'expired' | 'not_yet_valid' | 'revoked'
     isDefault: boolean
     validUntil: string
+    subjectIdentifier: { scheme: string; value: string; country: string | null }
   }> = {},
 ) {
   return {
@@ -71,6 +82,7 @@ function certificate(
     revokedAt: null,
     revokedReason: null,
     status: 'valid' as const,
+    subjectIdentifier: noIdentifier,
     ...overrides,
   }
 }
@@ -93,6 +105,40 @@ function load(
   })
 }
 
+type ProfileName =
+  | 'icp_brasil'
+  | 'eu_qualified_seal'
+  | 'pades_advanced'
+  | 'named_release'
+  | 'esign_simple'
+
+function profileState(
+  current: ProfileName,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    current,
+    stored: null,
+    countryDefault: current,
+    allowed: [current],
+    country: 'BR',
+    tsaUrl: null,
+    serverTsaConfigured: false,
+    euTrustList: { sequenceNumber: 399, builtAt: '2026-12-15T02:26:36.372Z' },
+    ...overrides,
+  }
+}
+
+function useProfile(
+  current: ProfileName,
+  overrides: Record<string, unknown> = {},
+) {
+  mocks.useSigningProfileData.mockReturnValue({
+    data: { profile: profileState(current, overrides) },
+    isLoading: false,
+  })
+}
+
 function renderPage() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
@@ -102,6 +148,12 @@ function renderPage() {
 }
 
 vi.setConfig({ testTimeout: 15_000 })
+
+beforeEach(() => {
+  useProfile('icp_brasil', {
+    allowed: ['icp_brasil', 'pades_advanced'],
+  })
+})
 
 afterEach(() => {
   cleanup()
@@ -408,7 +460,9 @@ describe('CertificatesSettingsPage row actions', () => {
     ])
     renderPage()
 
-    const rows = screen.getAllByRole('listitem')
+    const rows = within(
+      screen.getByLabelText('Carteira de certificados'),
+    ).getAllByRole('listitem')
     const buttons = (row: HTMLElement) =>
       Array.from(
         row.querySelectorAll('button, span[aria-hidden="true"].size-8'),
@@ -418,5 +472,139 @@ describe('CertificatesSettingsPage row actions', () => {
     if (!defaultRow || !otherRow) throw new Error('rows not found')
     expect(buttons(defaultRow)).toHaveLength(3)
     expect(buttons(otherRow)).toHaveLength(3)
+  })
+})
+
+describe('CertificatesSettingsPage signing profiles', () => {
+  it('a Brazilian lab keeps the ICP-Brasil wallet and sees the profile it uses', () => {
+    load([certificate({ isDefault: true })])
+    renderPage()
+
+    expect(
+      screen.getByRole('heading', { name: 'Certificados ICP-Brasil' }),
+    ).toBeTruthy()
+    const row = screen.getByTestId('signing-profile-icp_brasil')
+    expect(within(row).getByText('Em uso')).toBeTruthy()
+    expect(within(row).getByText('Padrão do país')).toBeTruthy()
+    expect(
+      within(screen.getByTestId('signing-profile-pades_advanced')).getByRole(
+        'button',
+        { name: 'Usar este perfil' },
+      ),
+    ).toBeTruthy()
+  })
+
+  it('an EU seal lab sees the seal wallet, the TSA it needs and the trusted list it is checked against', () => {
+    useProfile('eu_qualified_seal', {
+      country: 'FR',
+      allowed: ['eu_qualified_seal', 'pades_advanced'],
+    })
+    load([
+      certificate({
+        isDefault: true,
+        subjectIdentifier: {
+          scheme: 'EU_VAT',
+          value: 'FR12345678901',
+          country: 'FR',
+        },
+      }),
+    ])
+    renderPage()
+
+    expect(
+      screen.getByRole('heading', { name: 'Assinatura dos certificados' }),
+    ).toBeTruthy()
+    expect(screen.getByTestId('subject-identifier').textContent).toBe(
+      'Número de IVA intracomunitário FR12345678901',
+    )
+    const tsa = screen.getByTestId('signing-tsa')
+    expect(within(tsa).getByText('Não configurada')).toBeTruthy()
+    expect(
+      within(screen.getByTestId('signing-eu-trust-list')).getByText(/nº 399/),
+    ).toBeTruthy()
+  })
+
+  it('named release hides the wallet and the signing policy, and explains what prints instead', () => {
+    useProfile('named_release', {
+      country: 'DE',
+      allowed: ['eu_qualified_seal', 'pades_advanced', 'named_release'],
+    })
+    load([])
+    renderPage()
+
+    expect(screen.queryByText('Carteira')).toBeNull()
+    expect(screen.queryByText('Política de assinatura')).toBeNull()
+    expect(
+      screen.getByTestId('signing-without-certificate').textContent,
+    ).toMatch(/nomeia, por escrito, quem o liberou/)
+    expect(
+      screen.queryByRole('button', { name: 'Adicionar certificado' }),
+    ).toBeNull()
+  })
+
+  it('switching profile asks first and sends the chosen profile with the current TSA', async () => {
+    mocks.setProfile.mockResolvedValue({
+      profile: profileState('pades_advanced'),
+    })
+    load([certificate({ isDefault: true })])
+    renderPage()
+
+    fireEvent.click(
+      within(screen.getByTestId('signing-profile-pades_advanced')).getByRole(
+        'button',
+        { name: 'Usar este perfil' },
+      ),
+    )
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText(/já emitidos não mudam/)).toBeTruthy()
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Usar este perfil' }),
+    )
+
+    await waitFor(() =>
+      expect(mocks.setProfile).toHaveBeenCalledWith({
+        body: { profile: 'pades_advanced', tsaUrl: null },
+      }),
+    )
+  })
+
+  it('an upload refused for an EU seal shows why in the UI language', async () => {
+    useProfile('eu_qualified_seal', { country: 'FR' })
+    const refusal = Object.assign(
+      new Error('O certificado não é qualificado'),
+      {
+        payload: {
+          details: { reason: 'NOT_A_SEAL', profile: 'eu_qualified_seal' },
+        },
+      },
+    )
+    mocks.upload.mockRejectedValue(refusal)
+    load([])
+    renderPage()
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Adicionar certificado' })[0],
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      within(dialog).getByText('Adicionar selo eletrônico qualificado'),
+    ).toBeTruthy()
+    fireEvent.change(within(dialog).getByLabelText('Nome do certificado'), {
+      target: { value: 'Selo' },
+    })
+    fireEvent.change(within(dialog).getByLabelText('Senha do certificado'), {
+      target: { value: 'pw' },
+    })
+    const file = new File(['p12'], 'selo.p12', { type: 'application/x-pkcs12' })
+    fireEvent.change(within(dialog).getByLabelText('Arquivo do certificado'), {
+      target: { files: [file] },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Adicionar' }))
+
+    expect(
+      await within(dialog).findByText(
+        /não é um selo eletrônico da organização/,
+      ),
+    ).toBeTruthy()
   })
 })
