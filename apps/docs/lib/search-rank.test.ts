@@ -257,11 +257,25 @@ const CLAIMS: Claim[] = [
   },
   {
     query: "exportar",
-    among: { within: 4, titles: ["Conta Azul", "Papéis e permissões"] },
+    among: {
+      within: 5,
+      titles: [
+        "Conta Azul",
+        "Envio da fatura eletrônica e contabilidade",
+        "Papéis e permissões",
+      ],
+    },
   },
   {
     query: "exportação",
-    among: { within: 4, titles: ["Conta Azul", "Papéis e permissões"] },
+    among: {
+      within: 5,
+      titles: [
+        "Conta Azul",
+        "Envio da fatura eletrônica e contabilidade",
+        "Papéis e permissões",
+      ],
+    },
   },
   {
     query: "excluir conta",
