@@ -14,6 +14,7 @@ import {
 import {
   portalAccessesResponseSchema,
   portalBrandingResponseSchema,
+  portalPrivacyResponseSchema,
 } from "./portal-shell";
 import {
   portalAuditPackRequestedResponseSchema,
@@ -56,6 +57,10 @@ const registry = {
   buildPortalBranding: [
     fixtures.buildPortalBranding,
     portalBrandingResponseSchema,
+  ],
+  buildPortalPrivacy: [
+    fixtures.buildPortalPrivacy,
+    portalPrivacyResponseSchema,
   ],
   buildPortalAccesses: [
     fixtures.buildPortalAccesses,

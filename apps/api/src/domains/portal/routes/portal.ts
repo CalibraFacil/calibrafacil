@@ -8,6 +8,7 @@ import { organization } from "@calibra-facil/db/schema";
 import { portalShellEndpoints } from "@calibra-facil/contracts/portal-client";
 import { eq } from "drizzle-orm";
 import {
+  optionalPortalLabOrganizationId,
   requirePortalAuth,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -53,6 +54,57 @@ mount(portalRouter, PREFIX, portalShellEndpoints.branding, [], async (c) => {
   return {
     name: labOrganization?.name ?? null,
     logo: labOrganization?.logo ?? null,
+  };
+});
+
+mount(portalRouter, PREFIX, portalShellEndpoints.privacy, [], async (c) => {
+  const hostScope = await resolvePortalLabScope(c);
+  const labOrganizationId =
+    hostScope.labOrganizationId ?? (await optionalPortalLabOrganizationId(c));
+  if (!labOrganizationId) {
+    return {
+      labName: null,
+      officer: null,
+      notice: null,
+      noticeUpdatedAt: null,
+    };
+  }
+  const [lab] = await orgDb(labOrganizationId)
+    .select({
+      name: organization.name,
+      officerName: organization.privacyOfficerName,
+      officerTitle: organization.privacyOfficerTitle,
+      officerEmail: organization.privacyOfficerEmail,
+      officerPhone: organization.privacyOfficerPhone,
+      notice: organization.privacyNotice,
+      noticeUpdatedAt: organization.privacyNoticeUpdatedAt,
+    })
+    .from(organization)
+    .where(eq(organization.id, labOrganizationId))
+    .limit(1);
+  if (!lab) {
+    return {
+      labName: null,
+      officer: null,
+      notice: null,
+      noticeUpdatedAt: null,
+    };
+  }
+  const hasOfficer = Boolean(
+    lab.officerName || lab.officerTitle || lab.officerEmail || lab.officerPhone,
+  );
+  return {
+    labName: lab.name,
+    officer: hasOfficer
+      ? {
+          name: lab.officerName,
+          title: lab.officerTitle,
+          email: lab.officerEmail,
+          phone: lab.officerPhone,
+        }
+      : null,
+    notice: lab.notice,
+    noticeUpdatedAt: lab.noticeUpdatedAt?.toISOString() ?? null,
   };
 });
 

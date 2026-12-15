@@ -425,6 +425,14 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "portal-cross-org",
+    file: "apps/api/src/domains/privacy/data-subjects.ts",
+    tables: ["customer_portal_access"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): an erasure request for a portal user asks whether the same global portal account also has access in ANOTHER laboratory (lab_organization_id <> this lab), which no single laboratory's session can see. It returns only whether one exists; the account is deleted only when none does, and every write stays in this laboratory's transaction.",
+  },
+  {
+    category: "portal-cross-org",
     file: "apps/api/src/domains/portal/portal-customer-scope.ts",
     tables: ["member", "customer"],
     kinds: ["select"],

@@ -19,6 +19,7 @@
     "./spc-recompute": "./src/spc-recompute.ts",
     "./email-domain-health": "./src/email-domain-health.ts",
     "./instrument-catalog-sync": "./src/instrument-catalog-sync.ts",
+    "./retention-sweep": "./src/retention-sweep.ts",
     "./certificate-input": "./src/certificate/certificate-input.ts",
     "./runtime-env": "./src/runtime-env.ts",
     "./billing-document-pdf": "./src/billing-document-pdf.ts",

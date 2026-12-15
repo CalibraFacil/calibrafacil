@@ -23,6 +23,7 @@
     "./legal-reminders": "./src/legal-reminders.ts",
     "./country/legal-metrology": "./src/country/legal-metrology.ts",
     "./country/privacy": "./src/country/privacy.ts",
+    "./country/privacy-vocabulary": "./src/country/privacy-vocabulary.ts",
     "./calibration-format": "./src/calibration-format.ts",
     "./number-input": "./src/number-input.ts",
     "./measurement-report": "./src/measurement-report.ts",

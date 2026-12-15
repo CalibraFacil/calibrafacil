@@ -52,6 +52,7 @@ import { visitEndpoints } from "./visits";
 import { listViewEndpoints } from "./list-views";
 import { instrumentCatalogEndpoints } from "./instrument-catalog";
 import { recordCommentEndpoints } from "./record-comments";
+import { customerContactEndpoints, privacyEndpoints } from "./privacy";
 
 export * from "./define";
 export * from "./public-invitations";
@@ -105,6 +106,7 @@ export * from "./integrations";
 export * from "./list-views";
 export * from "./instrument-catalog";
 export * from "./record-comments";
+export * from "./privacy";
 
 export type EndpointGroups = {
   readonly assets: typeof assetEndpoints;
@@ -158,6 +160,8 @@ export type EndpointGroups = {
   readonly labSetup: typeof labSetupEndpoints;
   readonly listViews: typeof listViewEndpoints;
   readonly recordComments: typeof recordCommentEndpoints;
+  readonly privacy: typeof privacyEndpoints;
+  readonly customerContacts: typeof customerContactEndpoints;
 };
 
 export const ENDPOINT_GROUPS: EndpointGroups = {
@@ -212,4 +216,6 @@ export const ENDPOINT_GROUPS: EndpointGroups = {
   labSetup: labSetupEndpoints,
   listViews: listViewEndpoints,
   recordComments: recordCommentEndpoints,
+  privacy: privacyEndpoints,
+  customerContacts: customerContactEndpoints,
 } satisfies Record<keyof EndpointGroups, EndpointGroup>;

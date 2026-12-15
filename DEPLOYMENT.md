@@ -847,6 +847,7 @@ from inside the compose network.)
 | `records-purge`              | `0 5 * * 0`    |
 | `sync-change-log-purge`      | `15 4 * * *`   |
 | `audit-chain-verify`         | `45 4 * * *`   |
+| `retention-sweep`            | `30 5 * * 0`   |
 
 `scheduled-emails` sends the scheduled e-mails at each laboratory's local hour
 (`organization.time_zone`): every hour it runs, for each laboratory, the recipes whose local send
@@ -866,6 +867,14 @@ per call), so an external scheduler that calls them once a day still delivers to
 whose local send hour has passed (the same-day catch-up); a laboratory whose hour comes later waits
 for the next day's call. Switch an external scheduler to `/api/cron/scheduled-emails` every hour:
 the aliases will be removed in a later release.
+
+`retention-sweep` queues one background job that, for each laboratory, counts the records each
+retention class holds past its period (Settings → Retention) and records the report. Only for a class
+the laboratory switched on, and only for the classes that may be altered (customer contacts, portal
+accounts, notifications and service-order e-mail logs, the contact snapshot on closed service orders,
+the approver's name on decided quotes), it anonymises or deletes what is not under a legal hold.
+Calibration records, certificates, raw data, issued billing documents and the audit trail are only
+counted, never altered.
 
 `approval-effects-reconcile` (ISO/IEC 17025 7.10) repairs what an approval can still be missing: the
 asset out-of-tolerance event, the asset calibration-date advance and the customer alert. New
