@@ -1700,6 +1700,10 @@ msgid "Expirado"
 msgstr "Wygasły"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Explique o motivo"
+msgstr "Wyjaśnij powód"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Exportado"
 msgstr "Wyeksportowany"
 
@@ -1804,6 +1808,10 @@ msgid "Falha ao buscar no catálogo de modelos"
 msgstr "Nie udało się wyszukać w katalogu modeli"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar titulares"
+msgstr "Nie udało się wyszukać osób, których dane dotyczą"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao cancelar convite"
 msgstr "Nie udało się anulować zaproszenia"
 
@@ -1868,6 +1876,10 @@ msgid "Falha ao carregar as calibrações que usam o padrão"
 msgstr "Nie udało się wczytać wzorcowań używających wzorca"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as configurações de privacidade"
+msgstr "Nie udało się wczytać ustawień prywatności"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as notas fiscais."
 msgstr "Nie udało się wczytać faktur."
 
@@ -1886,6 +1898,10 @@ msgstr "Nie udało się wczytać powiadomień."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Nie udało się wczytać preferencji powiadomień"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as retenções legais"
+msgstr "Nie udało się wczytać blokad prawnych"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as solicitações em andamento"
@@ -2104,6 +2120,10 @@ msgid "Falha ao carregar o aplicativo Conta Azul"
 msgstr "Nie udało się wczytać aplikacji Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o aviso de privacidade."
+msgstr "Nie udało się wczytać klauzuli informacyjnej."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o calendário"
 msgstr "Nie udało się wczytać kalendarza"
 
@@ -2120,8 +2140,16 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "Nie udało się wczytać zakresu akredytacji"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o histórico de consentimento"
+msgstr "Nie udało się wczytać historii zgód"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o idioma dos certificados"
 msgstr "Nie udało się wczytać języka świadectw"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o modelo do aviso"
+msgstr "Nie udało się wczytać wzoru klauzuli"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o modelo do catálogo"
@@ -2130,6 +2158,10 @@ msgstr "Nie udało się wczytać modelu z katalogu"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Nie udało się wczytać panelu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o pedido"
+msgstr "Nie udało się wczytać żądania"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o perfil de assinatura"
@@ -2188,8 +2220,20 @@ msgid "Falha ao carregar os comentários"
 msgstr "Nie udało się wczytać komentarzy"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contatos"
+msgstr "Nie udało się wczytać kontaktów"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os indicadores de confiabilidade"
 msgstr "Nie udało się wczytać wskaźników niezawodności"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os pedidos de titulares"
+msgstr "Nie udało się wczytać żądań osób, których dane dotyczą"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os suboperadores"
+msgstr "Nie udało się wczytać podmiotów podprzetwarzających"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar pacotes de auditoria"
@@ -2286,6 +2330,10 @@ msgstr "Nie udało się wczytać wizyt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao concluir acesso"
 msgstr "Nie udało się dokończyć logowania"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao concluir o pedido"
+msgstr "Nie udało się zakończyć żądania"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao conectar o Omie"
@@ -2396,6 +2444,10 @@ msgid "Falha ao excluir a organização"
 msgstr "Nie udało się usunąć organizacji"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao exportar os dados"
+msgstr "Nie udało się wyeksportować danych"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar comandos da etiqueta"
 msgstr "Nie udało się wygenerować poleceń etykiety"
 
@@ -2412,6 +2464,14 @@ msgid "Falha ao gerar link do certificado do padrão"
 msgstr "Nie udało się wygenerować linku do świadectwa wzorca"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o documento"
+msgstr "Nie udało się wygenerować dokumentu"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o relatório de retenção"
+msgstr "Nie udało się wygenerować raportu przechowywania"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar token DNS"
 msgstr "Nie udało się wygenerować tokenu DNS"
 
@@ -2426,6 +2486,10 @@ msgstr "Nie udało się rozpocząć OAuth Conta Azul"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao iniciar sync"
 msgstr "Nie udało się rozpocząć synchronizacji"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao liberar a retenção legal"
+msgstr "Nie udało się zdjąć blokady prawnej"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao marcar a notificação como lida"
@@ -2448,6 +2512,10 @@ msgid "Falha ao mudar a unidade da integração"
 msgstr "Nie udało się zmienić oddziału integracji"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao recusar o pedido"
+msgstr "Nie udało się odrzucić żądania"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "Nie udało się odrzucić oferty."
 
@@ -2462,6 +2530,18 @@ msgstr "Nie udało się ponownie wysłać odrzuconego zdarzenia"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar a decisão sobre os modelos"
 msgstr "Nie udało się zapisać decyzji dotyczącej modeli"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a retenção legal"
+msgstr "Nie udało się zapisać blokady prawnej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar o consentimento"
+msgstr "Nie udało się zapisać zgody"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar o pedido"
+msgstr "Nie udało się zapisać żądania"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar provedor SSO"
@@ -2510,6 +2590,10 @@ msgstr "Nie udało się usunąć logo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover o aplicativo Conta Azul"
 msgstr "Nie udało się usunąć aplikacji Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover o contato"
+msgstr "Nie udało się usunąć kontaktu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover provedor SSO"
@@ -2572,6 +2656,10 @@ msgid "Falha ao salvar a moeda do laboratório"
 msgstr "Nie udało się zapisać waluty laboratorium"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a retenção"
+msgstr "Nie udało się zapisać przechowywania"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar as preferências de notificação"
 msgstr "Nie udało się zapisać preferencji powiadomień"
 
@@ -2600,8 +2688,20 @@ msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "Nie udało się zapisać aplikacji Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o aviso de privacidade"
+msgstr "Nie udało się zapisać klauzuli informacyjnej"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o contato"
+msgstr "Nie udało się zapisać kontaktu"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o idioma dos certificados"
 msgstr "Nie udało się zapisać języka świadectw"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o responsável pela privacidade"
+msgstr "Nie udało się zapisać osoby odpowiedzialnej za prywatność"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"
@@ -2776,6 +2876,10 @@ msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
 msgstr "Podaj stawkę z maksymalnie 4 miejscami po przecinku, od 0 do 100"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a base do consentimento"
+msgstr "Podaj podstawę zgody"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Podaj klucz dostępu lub prześlij XML NFS-e"
 
@@ -2830,6 +2934,10 @@ msgstr "Wpisz identyfikator Peppol jako schemat:identyfikator, na przykład 0208
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Podaj powód odrzucenia tej zmiany."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o nome do contato"
+msgstr "Podaj imię i nazwisko kontaktu"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o nome do organismo"

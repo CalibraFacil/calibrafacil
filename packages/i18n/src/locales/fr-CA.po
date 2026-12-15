@@ -1700,6 +1700,10 @@ msgid "Expirado"
 msgstr "Expiré"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Explique o motivo"
+msgstr "Expliquez le motif"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Exportado"
 msgstr "Exporté"
 
@@ -1804,6 +1808,10 @@ msgid "Falha ao buscar no catálogo de modelos"
 msgstr "Impossible de chercher dans le catalogue de modèles"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao buscar titulares"
+msgstr "Impossible de rechercher les personnes concernées"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao cancelar convite"
 msgstr "Impossible d’annuler l’invitation"
 
@@ -1868,6 +1876,10 @@ msgid "Falha ao carregar as calibrações que usam o padrão"
 msgstr "Échec du chargement des étalonnages qui utilisent l’étalon"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as configurações de privacidade"
+msgstr "Impossible de charger les paramètres de confidentialité"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as notas fiscais."
 msgstr "Échec du chargement des factures."
 
@@ -1886,6 +1898,10 @@ msgstr "Impossible de charger les notifications."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as preferências de notificação"
 msgstr "Impossible de charger les préférences de notification"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as retenções legais"
+msgstr "Impossible de charger les gels juridiques"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as solicitações em andamento"
@@ -2104,6 +2120,10 @@ msgid "Falha ao carregar o aplicativo Conta Azul"
 msgstr "Impossible de charger l’application Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o aviso de privacidade."
+msgstr "Impossible de charger l’avis de confidentialité."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o calendário"
 msgstr "Impossible de charger le calendrier"
 
@@ -2120,8 +2140,16 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "Impossible de charger la portée d’accréditation"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o histórico de consentimento"
+msgstr "Impossible de charger l’historique de consentement"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o idioma dos certificados"
 msgstr "Échec du chargement de la langue des certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o modelo do aviso"
+msgstr "Impossible de charger le modèle d’avis"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o modelo do catálogo"
@@ -2130,6 +2158,10 @@ msgstr "Impossible de charger le modèle du catalogue"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Impossible de charger le tableau de bord"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o pedido"
+msgstr "Impossible de charger la demande"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o perfil de assinatura"
@@ -2188,8 +2220,20 @@ msgid "Falha ao carregar os comentários"
 msgstr "Échec du chargement des commentaires"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contatos"
+msgstr "Impossible de charger les contacts"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os indicadores de confiabilidade"
 msgstr "Impossible de charger les indicateurs de fiabilité"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os pedidos de titulares"
+msgstr "Impossible de charger les demandes des personnes concernées"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os suboperadores"
+msgstr "Impossible de charger les sous-traitants"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar pacotes de auditoria"
@@ -2286,6 +2330,10 @@ msgstr "Impossible de charger les visites"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao concluir acesso"
 msgstr "Impossible de finaliser la connexion"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao concluir o pedido"
+msgstr "Impossible de terminer la demande"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao conectar o Omie"
@@ -2396,6 +2444,10 @@ msgid "Falha ao excluir a organização"
 msgstr "Impossible de supprimer l’organisation"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao exportar os dados"
+msgstr "Impossible d’exporter les données"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar comandos da etiqueta"
 msgstr "Impossible de générer les commandes de l’étiquette"
 
@@ -2412,6 +2464,14 @@ msgid "Falha ao gerar link do certificado do padrão"
 msgstr "Impossible de générer le lien vers le certificat de l’étalon"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o documento"
+msgstr "Impossible de générer le document"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o relatório de retenção"
+msgstr "Impossible de générer le rapport de conservation"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar token DNS"
 msgstr "Impossible de générer le jeton DNS"
 
@@ -2426,6 +2486,10 @@ msgstr "Impossible de lancer l’OAuth de Conta Azul"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao iniciar sync"
 msgstr "Impossible de lancer la synchronisation"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao liberar a retenção legal"
+msgstr "Impossible de lever le gel juridique"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao marcar a notificação como lida"
@@ -2448,6 +2512,10 @@ msgid "Falha ao mudar a unidade da integração"
 msgstr "Impossible de changer la succursale de l’intégration"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao recusar o pedido"
+msgstr "Impossible de refuser la demande"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao recusar orçamento."
 msgstr "Impossible de refuser la soumission."
 
@@ -2462,6 +2530,18 @@ msgstr "Impossible de renvoyer l’événement refusé"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar a decisão sobre os modelos"
 msgstr "Impossible d’enregistrer la décision sur les modèles"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a retenção legal"
+msgstr "Impossible d’enregistrer le gel juridique"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar o consentimento"
+msgstr "Impossible d’enregistrer le consentement"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar o pedido"
+msgstr "Impossible d’enregistrer la demande"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar provedor SSO"
@@ -2510,6 +2590,10 @@ msgstr "Impossible de retirer le logo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover o aplicativo Conta Azul"
 msgstr "Impossible de retirer l’application Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao remover o contato"
+msgstr "Impossible de supprimer le contact"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao remover provedor SSO"
@@ -2572,6 +2656,10 @@ msgid "Falha ao salvar a moeda do laboratório"
 msgstr "Échec de l’enregistrement de la devise du laboratoire"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a retenção"
+msgstr "Impossible d’enregistrer la conservation"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar as preferências de notificação"
 msgstr "Impossible d’enregistrer les préférences de notification"
 
@@ -2600,8 +2688,20 @@ msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "Impossible d’enregistrer l’application Conta Azul"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o aviso de privacidade"
+msgstr "Impossible d’enregistrer l’avis de confidentialité"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o contato"
+msgstr "Impossible d’enregistrer le contact"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o idioma dos certificados"
 msgstr "Échec de l’enregistrement de la langue des certificats"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o responsável pela privacidade"
+msgstr "Impossible d’enregistrer le responsable de la confidentialité"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"
@@ -2776,6 +2876,10 @@ msgid "Informe a alíquota com até 4 casas decimais, entre 0 e 100"
 msgstr "Saisissez le taux avec au plus 4 décimales, entre 0 et 100"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a base do consentimento"
+msgstr "Indiquez le fondement du consentement"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a chave de acesso ou envie o XML da NFS-e"
 msgstr "Indiquez la clé d’accès ou envoyez le XML de la NFS-e"
 
@@ -2830,6 +2934,10 @@ msgstr "Entrez l’identifiant Peppol sous la forme schéma:identifiant, par exe
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Indiquez le motif pour écarter cette modification."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o nome do contato"
+msgstr "Saisissez le nom du contact"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o nome do organismo"

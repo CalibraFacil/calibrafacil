@@ -411,6 +411,10 @@ msgstr "{alertCount, plural, =0 {0 alertas} one {# alerta} other {# alertas}}"
 msgid "{alerts, plural, =0 {0 alertas} one {# alerta} other {# alertas}}"
 msgstr "{alerts, plural, =0 {0 alertas} one {# alerta} other {# alertas}}"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "{anonymised, plural, =0 {0 anonimizados} one {# anonimizado} other {# anonimizados}}"
+msgstr "{anonymised, plural, =0 {0 anonimizados} one {# anonimizado} other {# anonimizados}}"
+
 #: apps/web/src/features/reports/page.tsx
 msgid "{approvalShare} de aprovação"
 msgstr "{approvalShare} de aprobación"
@@ -721,6 +725,10 @@ msgstr "{count, plural, =0 {0 cambios aún no se han enviado} one {# cambio aún
 msgid "{count, plural, =0 {0 alterações foram recusadas pela nuvem e não serão reenviadas.} one {# alteração foi recusada pela nuvem e não será reenviada.} other {# alterações foram recusadas pela nuvem e não serão reenviadas.}}"
 msgstr "{count, plural, =0 {0 cambios fueron rechazados por la nube y no se reenviarán.} one {# cambio fue rechazado por la nube y no se reenviará.} other {# cambios fueron rechazados por la nube y no se reenviarán.}}"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "{count, plural, =0 {0 anos} one {# ano} other {# anos}}"
+msgstr "{count, plural, =0 {0 años} one {# año} other {# años}}"
+
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
 msgstr "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
@@ -1019,6 +1027,10 @@ msgstr "{deadLabel} Revíselos en Conflictos de sincronización: descártelos o 
 msgid "{deadline}, {remainingText}"
 msgstr "{deadline}, {remainingText}"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "{deleted, plural, =0 {0 apagados} one {# apagado} other {# apagados}}"
+msgstr "{deleted, plural, =0 {0 eliminados} one {# eliminado} other {# eliminados}}"
+
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "{description} {scope}, a partir da próxima vez que o gatilho ocorrer. As ordens que já passaram por ele não são avaliadas de novo."
 msgstr "{description} {scope}, a partir de la próxima vez que ocurra el disparador. Las órdenes que ya pasaron por él no se vuelven a evaluar."
@@ -1067,6 +1079,10 @@ msgstr "{done} de {total} lecturas obligatorias"
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "{draftCount, plural, =0 {0 rascunhos} one {# rascunho} other {# rascunhos}}"
 msgstr "{draftCount, plural, =0 {0 borradores} one {# borrador} other {# borradores}}"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "{due, plural, =0 {0 vencidos antes de {dueBefore}} one {# vencido antes de {dueBefore}} other {# vencidos antes de {dueBefore}}}"
+msgstr "{due, plural, =0 {0 vencidos antes del {dueBefore}} one {# vencido antes del {dueBefore}} other {# vencidos antes del {dueBefore}}}"
 
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "{dueCount, plural, =0 {Adicionar} one {Adicionar o vencido} other {Adicionar os #}}"
@@ -1285,6 +1301,10 @@ msgstr "{group}: mostrando {shownCount} de {total}. <0>Ver en la lista</0>"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "{groupTotal, plural, =0 {# classes} one {# classe} other {# classes}}: {classList}"
 msgstr "{groupTotal, plural, =0 {# clases} one {# clase} other {# clases}}: {classList}"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "{held, plural, =0 {0 sob retenção legal} one {# sob retenção legal} other {# sob retenção legal}}"
+msgstr "{held, plural, =0 {0 con bloqueo legal} one {# con bloqueo legal} other {# con bloqueo legal}}"
 
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "{hidden, plural, =0 {} one {e mais # calibração} other {e mais # calibrações}}"
@@ -1961,6 +1981,10 @@ msgstr "{rescheduleCount} con reprogramación solicitada"
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "{resolverName} em <0>{resolvedAt}</0>"
 msgstr "{resolverName} el <0>{resolvedAt}</0>"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "{responseDays, plural, =0 {0 dias} one {# dia} other {# dias}}"
+msgstr "{responseDays, plural, =0 {0 días} one {# día} other {# días}}"
 
 #: apps/web/src/features/search/search-page.tsx
 msgid "{resultCount} resultado"
@@ -2801,6 +2825,10 @@ msgstr "La cuenta conectada deja de sincronizar hasta que el laboratorio registr
 msgid "A conta conectada é do CNPJ {account}, diferente do CNPJ de {units}. As cobranças dessas unidades seriam lançadas na empresa errada: conecte a conta da empresa certa ou limite esta integração à unidade desse CNPJ."
 msgstr "La cuenta conectada es del CNPJ {account}, distinto del CNPJ de {units}. La facturación de esas sucursales quedaría registrada en la empresa equivocada: conecte la cuenta de la empresa correcta o limite esta integración a la sucursal de ese CNPJ."
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "A conta do portal também é usada por outro laboratório"
+msgstr "La cuenta del portal también la usa otro laboratorio"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
 msgstr "La conversión usa el servicio compatible de cada instrumento, sin técnico asignado, con fecha límite el {date}. Para elegir otro técnico u otra fecha límite, abra la solicitud."
@@ -3000,6 +3028,10 @@ msgstr "La impresora USB no expuso un endpoint de salida."
 msgid "A incerteza está em {declaredUnit} e os valores certificados em {valueUnitList}. Confira as unidades."
 msgstr "La incertidumbre está en {declaredUnit} y los valores certificados en {valueUnitList}. Revise las unidades."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "A instalação não usa armazenamento, e-mail, PDF ou ERP de terceiros."
+msgstr "La instalación no usa almacenamiento, correo, PDF ni ERP de terceros."
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "A integração é consultada em segundo plano porque não há webhooks ativos."
 msgstr "La integración se consulta en segundo plano porque no hay webhooks activos."
@@ -3007,6 +3039,10 @@ msgstr "La integración se consulta en segundo plano porque no hay webhooks acti
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "A janela em que os preços valem e o prazo padrão das cobranças."
 msgstr "El período en que los precios son válidos y el plazo de pago predeterminado de los cobros."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "A lei do país pede que o laboratório indique uma pessoa responsável pelos dados pessoais."
+msgstr "La ley del país pide que el laboratorio designe a una persona responsable de los datos personales."
 
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "A liberação fica registrada na auditoria com seu usuário e o motivo informado. Use somente quando justificado."
@@ -3123,6 +3159,10 @@ msgstr "La nube rechazó el envío del archivo de este adjunto."
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 msgid "a ordem"
 msgstr "la orden"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "A ordem de serviço faz parte do registro técnico"
+msgstr "La orden de servicio forma parte del registro técnico"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "A ordem pronta para faturar segue ao financeiro assim que o certificado é aprovado."
@@ -3300,6 +3340,10 @@ msgstr "La tabla no tiene columnas definidas."
 #: apps/web/src/features/jobs/components/job-activity.tsx
 msgid "A trilha de auditoria e os comentários ficam disponíveis online."
 msgstr "El registro de auditoría y los comentarios están disponibles en línea."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "A trilha de auditoria não é alterada"
+msgstr "La pista de auditoría nunca se modifica"
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "A última leitura ({when}) falhou e será tentada na próxima semana."
@@ -3532,6 +3576,7 @@ msgstr "abrir"
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/notifications/notification-item.tsx
 #: apps/web/src/features/reports/page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Abrir"
 msgstr "Abrir"
 
@@ -3786,6 +3831,10 @@ msgstr "Acción recomendada"
 msgid "Aceita apenas: {allowedIps}"
 msgstr "Acepta solo: {allowedIps}"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Aceita comunicações comerciais"
+msgstr "Acepta comunicaciones comerciales"
+
 #: apps/web/src/shared/country/address-fields.tsx
 msgid "Aceita o sufixo CEDEX."
 msgstr "Se acepta el sufijo CEDEX."
@@ -3818,9 +3867,17 @@ msgstr "Aceptar y reprogramar"
 msgid "Aceitar todos"
 msgstr "Aceptar todos"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Aceitou"
+msgstr "Aceptó"
+
 #: apps/web/src/features/dashboard/dashboard-access-states.tsx
 msgid "Acessar Portal do Cliente"
 msgstr "Acceder al Portal del cliente"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Acesso"
+msgstr "Acceso"
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "Acesso consolidado do grupo"
@@ -3842,6 +3899,10 @@ msgstr "Acceso no disponible"
 msgid "Acesso restrito"
 msgstr "Acceso restringido"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "Acesso, portabilidade e eliminação de dados pessoais"
+msgstr "Acceso, portabilidad y supresión de datos personales"
+
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 msgid "Acessórios"
 msgstr "Accesorios"
@@ -3858,6 +3919,10 @@ msgstr "Accesorios: {text}."
 #: apps/web/src/features/settings/registry.ts
 msgid "acessos"
 msgstr "accesos"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Acessos ao portal"
+msgstr "Accesos al portal"
 
 #: apps/web/src/lib/weighing-range-utils.ts
 msgid "acima"
@@ -3999,6 +4064,15 @@ msgstr "Dé seguimiento en el área de Calidad (NC)"
 msgid "Acompanhe o que acontece no laboratório."
 msgstr "Siga lo que ocurre en el laboratorio."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Acordo de tratamento de dados (modelo)"
+msgstr "Acuerdo de tratamiento de datos (modelo)"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Acordo de tratamento e suboperadores"
+msgstr "Acuerdo de tratamiento y encargados"
+
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Acordos recorrentes com venda/receita gerada no ERP."
 msgstr "Acuerdos recurrentes con venta/ingreso generado en el ERP."
@@ -4010,6 +4084,7 @@ msgstr "acreditación"
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Acreditação"
 msgstr "Acreditación"
 
@@ -4895,6 +4970,42 @@ msgstr "Año de instalación"
 msgid "Ano-calendário (até o fim do ano seguinte)"
 msgstr "Año calendario (hasta el final del año siguiente)"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Anonimiza ao vencer"
+msgstr "Anonimiza al vencer"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Anonimiza contatos sem atividade no prazo."
+msgstr "Anonimiza los contactos sin actividad en el plazo."
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Anonimizado ou removido"
+msgstr "Anonimizado o eliminado"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "anonimizar"
+msgstr "anonimizar"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Anonimizar"
+msgstr "Anonimizar"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Anonimizar e concluir"
+msgstr "Anonimizar y concluir"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Anonimizar os dados do titular?"
+msgstr "¿Anonimizar los datos del titular?"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Anonimizar quando o prazo vencer"
+msgstr "Anonimizar cuando venza el plazo"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "anos"
+msgstr "años"
+
 #: apps/web/src/features/assets/forms.ts
 msgid "Anos contados após o ano da verificação"
 msgstr "Años contados después del año de la verificación"
@@ -4976,9 +5087,29 @@ msgstr "Al confirmar"
 msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
 msgstr "Al guardar, las horas se muestran en la nueva zona horaria. Ninguna fecha registrada cambia y los certificados ya emitidos conservan la zona horaria de su emisión."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Apaga ao vencer"
+msgstr "Elimina al vencer"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Apaga notificações e o registro de e-mails enviados."
+msgstr "Elimina las notificaciones y el registro de correos enviados."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Apaga o contato copiado em ordens encerradas ou canceladas; a ordem continua."
+msgstr "Elimina el contacto copiado en órdenes cerradas o canceladas; la orden permanece."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Apaga o nome e a evidência de quem aprovou orçamentos decididos."
+msgstr "Elimina el nombre y la evidencia de quien aprobó cotizaciones decididas."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "apagar"
 msgstr "borrar"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Apagar quando o prazo vencer"
+msgstr "Eliminar cuando venza el plazo"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Aparece depois de cadastrar o provedor"
@@ -5438,6 +5569,10 @@ msgstr "Aprobó el {approvedDay}"
 msgid "Área própria da API a mapear por OpenAPI."
 msgstr "Área propia de la API por mapear mediante OpenAPI."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Armazenamento de arquivos"
+msgstr "Almacenamiento de archivos"
+
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
@@ -5631,6 +5766,10 @@ msgstr "las condiciones ambientales se registran en la ejecución"
 msgid "as configurações da NFS-e"
 msgstr "la configuración de la NFS-e"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "as configurações de privacidade"
+msgstr "la configuración de privacidad"
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "As decisões (aprovar calibrações, publicar métodos, dispor NC, verificar CAPA e avaliar competências) são do administrador ou do proprietário do laboratório."
 msgstr "Las decisiones (aprobar calibraciones, publicar métodos, dar tratamiento a NC, verificar CAPA y evaluar competencias) corresponden al administrador o al propietario del laboratorio."
@@ -5707,6 +5846,10 @@ msgstr "Las OS abiertas en recepción aparecen aquí con su situación actual."
 msgid "As parcelas aparecem quando um documento de cobrança é emitido."
 msgstr "Las cuotas aparecen cuando se emite un documento de cobro."
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "As pessoas do cliente e o consentimento de cada uma para comunicações comerciais, separado dos e-mails de serviço."
+msgstr "Las personas del cliente y el consentimiento de cada una para comunicaciones comerciales, separado de los correos de servicio."
+
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "as políticas de liberação"
 msgstr "las políticas de liberación"
@@ -5722,6 +5865,10 @@ msgstr "las preferencias de notificación"
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "as regras de envio"
 msgstr "las reglas de envío"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "as retenções legais"
+msgstr "los bloqueos legales"
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Às segundas, o sistema lê com calma a consulta pública de portarias de aprovação de modelo e guarda os modelos novos para conferência."
@@ -5940,6 +6087,7 @@ msgstr "Servicio en garantía"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
+#: apps/web/src/features/settings/retention-page.tsx
 msgid "Ativa"
 msgstr "Activa"
 
@@ -6288,6 +6436,10 @@ msgstr "Actualice los datos del cliente sin perder lo completado en la OS."
 msgid "Atualize os dados do instrumento sem perder o preenchimento da OS."
 msgstr "Actualice los datos del instrumento sin perder lo completado en la OS."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "auditoria"
+msgstr "auditoría"
+
 #: apps/web/src/features/quality/labels.ts
 msgid "Auditoria externa"
 msgstr "Auditoría externa"
@@ -6334,6 +6486,10 @@ msgstr "Autoridad de sellado de tiempo"
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Autoridade de carimbo do tempo atualizada"
 msgstr "Autoridad de sellado de tiempo actualizada"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Autoridade de proteção de dados"
+msgstr "Autoridad de protección de datos"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "autorização"
@@ -6518,6 +6674,19 @@ msgstr "Aviso"
 msgid "Aviso ao cliente e avaliação de impacto"
 msgstr "Aviso al cliente y evaluación de impacto"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "aviso de privacidade"
+msgstr "aviso de privacidad"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Aviso de privacidade"
+msgstr "Aviso de privacidad"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Aviso de privacidade obrigatório"
+msgstr "Aviso de privacidad obligatorio"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto."
 msgstr "Aviso del resultado fuera de tolerancia al cliente afectado y evaluación del impacto."
@@ -6679,6 +6848,10 @@ msgstr "Banco"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Barômetro"
 msgstr "Barómetro"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Base"
+msgstr "Base"
 
 #: apps/web/src/features/settings/nfse/legal-reference-hint.tsx
 msgid "Base legal"
@@ -7181,6 +7354,10 @@ msgstr "Registre la autorización que tiene el laboratorio en su país ({country
 #: apps/web/src/features/materials/list-page.tsx
 msgid "Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
 msgstr "Registre las piezas que consume el laboratorio para usarlas en las partidas de las órdenes de servicio, con costo, precio y existencias en inventario."
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Cadastre as pessoas com quem o laboratório fala neste cliente."
+msgstr "Agregue las personas con las que el laboratorio habla en este cliente."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Cadastre esta URL no provedor OIDC como redirect/callback URI."
@@ -7813,6 +7990,7 @@ msgstr "Cancelación, eliminación e inactivación remotas."
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/finance/certificate-release.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
@@ -7846,6 +8024,8 @@ msgstr "Cancelación, eliminación e inactivación remotas."
 #: apps/web/src/features/settings/organization/members-section.tsx
 #: apps/web/src/features/settings/organization/unit-identity-dialog.tsx
 #: apps/web/src/features/settings/organization/units-section.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/features/settings/retention-page.tsx
 #: apps/web/src/features/settings/signing-profile-section.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -7854,6 +8034,7 @@ msgstr "Cancelación, eliminación e inactivación remotas."
 #: apps/web/src/features/sync/components/dead-events-section.tsx
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/shared/confirm-action-dialog.tsx
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
 #: apps/web/src/shared/record-action-dialog.tsx
 msgid "Cancelar"
 msgstr "Cancelar"
@@ -8018,6 +8199,11 @@ msgstr "Carga mínima (Min)"
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
 msgstr "Carga por técnico"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Cargo"
+msgstr "Cargo"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Cargo ou título"
@@ -8192,6 +8378,7 @@ msgid "carta"
 msgstr "carta"
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Carta"
 msgstr "Carta"
 
@@ -8697,6 +8884,7 @@ msgstr "Certificados en"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/calibrations-page.tsx
 #: apps/web/src/features/customers/certificates-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Certificados emitidos"
 msgstr "Certificados emitidos"
 
@@ -8707,6 +8895,10 @@ msgstr "Certificados emitidos con este patrón y la notificación de los cliente
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Certificados emitidos continuam verificáveis na página pública de verificação"
 msgstr "Los certificados emitidos siguen siendo verificables en la página pública de verificación"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Certificados emitidos são registros regulados"
+msgstr "Los certificados emitidos son registros regulados"
 
 #: apps/web/src/app/router/route-registry.ts
 msgid "Certificados ICP"
@@ -8729,6 +8921,10 @@ msgstr "Certificados que no pueden emitir NFS-e"
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Certificados substituídos por uma retificação: vale o certificado da retificação, e o substituído fica no registro, sem validade. Um certificado retirado (cancelado, sem substituto) não aparece aqui."
 msgstr "Certificados sustituidos por una modificación: vale el certificado de la modificación, y el sustituido queda en el registro, sin validez. Un certificado retirado (cancelado, sin sustituto) no aparece aquí."
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Certificados, documentos fiscais emitidos e a trilha de auditoria nunca são apagados: o pedido mostra o que é mantido e por quê."
+msgstr "Los certificados, los documentos fiscales emitidos y la pista de auditoría nunca se eliminan: la solicitud muestra qué se conserva y por qué."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "certificados.seulaboratorio.com.br"
@@ -8913,6 +9109,7 @@ msgstr "cliente"
 #: apps/web/src/features/visits/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 #: apps/web/src/runtime/sync-dead-events.ts
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Cliente"
 msgstr "Cliente"
 
@@ -8968,6 +9165,10 @@ msgstr "Cliente | Usuarios"
 #: apps/web/src/app/router/route-registry.ts
 msgid "Cliente | Visão geral"
 msgstr "Cliente | Resumen"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Cliente atual"
+msgstr "Cliente actual"
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Cliente atualizado com sucesso!"
@@ -9365,6 +9566,15 @@ msgstr "Pegue la selección de la hoja de cálculo del certificado directamente 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Cole aqui o Client ID e o Client Secret"
 msgstr "Pegue aquí el Client ID y el Client Secret"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+msgid "Colocar retenção legal"
+msgstr "Aplicar bloqueo legal"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Coloque uma retenção num cliente, num contato ou num pedido de titular quando houver processo, auditoria ou obrigação que exija guardar os dados."
+msgstr "Aplique un bloqueo a un cliente, un contacto o una solicitud de titular cuando haya un litigio, una auditoría o una obligación que exija conservar los datos."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
@@ -9822,6 +10032,14 @@ msgstr "Comprobante emitido"
 msgid "Comprovante enviado para geração"
 msgstr "Comprobante enviado para generación"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Comunicações comerciais"
+msgstr "Comunicaciones comerciales"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Comunicações comerciais: {name}"
+msgstr "Comunicaciones comerciales: {name}"
+
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Concessão"
@@ -9849,6 +10067,10 @@ msgstr "Concluida"
 msgid "concluída {completedDate}"
 msgstr "concluida {completedDate}"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Concluído"
+msgstr "Concluido"
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Concluindo acesso..."
 msgstr "Completando acceso..."
@@ -9856,12 +10078,17 @@ msgstr "Completando acceso..."
 #: apps/web/src/features/customers/new-page.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/onboarding/tour.ts
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Concluir"
 msgstr "Concluir"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Concluir e abrir o painel"
 msgstr "Finalizar y abrir el panel"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Concluir o pedido?"
+msgstr "¿Concluir la solicitud?"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Concluir treinamento"
@@ -10252,6 +10479,10 @@ msgstr "Confirmar eficacia"
 msgid "Confirmar emissão sem assinatura"
 msgstr "Confirmar emisión sin firma"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Confirmar recusa"
+msgstr "Confirmar rechazo"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Confirmar visita"
 msgstr "Confirmar visita"
@@ -10340,6 +10571,19 @@ msgstr "Conocer el sistema"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Conjunto de pesos"
 msgstr "Juego de pesas"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Consentimento"
+msgstr "Consentimiento"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Consentimento registrado"
+msgstr "Consentimiento registrado"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Consentimento, ou clientes atuais com opção de sair"
+msgstr "Consentimiento, o clientes actuales con opción de darse de baja"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
@@ -10489,6 +10733,10 @@ msgstr "Cuenta de {0}"
 msgid "Conta de ERP para outra unidade"
 msgstr "Cuenta de ERP para otra sucursal"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Conta do portal"
+msgstr "Cuenta del portal"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Conta financeira"
 msgstr "Cuenta financiera"
@@ -10519,6 +10767,10 @@ msgstr "Cuentas por cobrar (una por cuota)"
 msgid "Contas a receber e parcelas."
 msgstr "Cuentas por cobrar y cuotas."
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Contas do portal"
+msgstr "Cuentas del portal"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Contas financeiras"
 msgstr "Cuentas financieras"
@@ -10535,8 +10787,18 @@ msgstr "contacto"
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/list-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Contato"
 msgstr "Contacto"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Contato anonimizado"
+msgstr "Contacto anonimizado"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Contato copiado nas ordens de serviço"
+msgstr "Contacto copiado en las órdenes de servicio"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Contato do laboratório"
@@ -10546,6 +10808,18 @@ msgstr "Contacto del laboratorio"
 msgid "Contato e portal"
 msgstr "Contacto y portal"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Contato principal"
+msgstr "Contacto principal"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Contato removido"
+msgstr "Contacto eliminado"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Contato salvo"
+msgstr "Contacto guardado"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "contato@lab.com.br"
 msgstr "contato@lab.com.br"
@@ -10554,9 +10828,18 @@ msgstr "contato@lab.com.br"
 msgid "contato@laboratorio.com"
 msgstr "contato@laboratorio.com"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Contatos"
 msgstr "Contactos"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Contatos dos clientes"
+msgstr "Contactos de los clientes"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Contatos dos clientes e usuários do portal deste laboratório."
+msgstr "Contactos de los clientes y usuarios del portal de este laboratorio."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Contém o número de cidadão; use o btw-id"
@@ -10872,6 +11155,7 @@ msgid "Convites de gestores"
 msgstr "Invitaciones de gestores"
 
 #: apps/web/src/features/customers/users-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Convites do portal"
 msgstr "Invitaciones al portal"
 
@@ -11449,6 +11733,10 @@ msgstr "Datos modificados"
 msgid "Dados atualizados às {time}"
 msgstr "Datos actualizados a las {time}"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Dados brutos"
+msgstr "Datos brutos"
+
 #: apps/web/src/features/customers/info-page.tsx
 msgid "Dados cadastrais, contato principal e endereço usados no atendimento, nas ordens de serviço e nos documentos financeiros."
 msgstr "Datos de registro, contacto principal y dirección usados en la atención, en las órdenes de servicio y en los documentos financieros."
@@ -11514,6 +11802,10 @@ msgstr "Datos del certificado que sustentan la trazabilidad."
 #: apps/web/src/features/customers/detail-layout.tsx
 msgid "Dados do cliente"
 msgstr "Datos del cliente"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Dados do contato"
+msgstr "Datos del contacto"
 
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/asset-record-header.tsx
@@ -11587,6 +11879,10 @@ msgstr "Los datos sin conexión aún no están listos"
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Dados persistidos no rascunho."
 msgstr "Datos guardados en el borrador."
+
+#: apps/web/src/features/settings/registry.ts
+msgid "dados pessoais"
+msgstr "datos personales"
 
 #: apps/web/src/lib/cnpj-lookup.ts
 msgid "Dados preenchidos pela Receita Federal. Revise antes de salvar."
@@ -11806,6 +12102,7 @@ msgstr "Define el impuesto predeterminado de los documentos de cobro de este cli
 msgid "Decidir"
 msgstr "Decidir"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/review/components/calibration-decision.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
@@ -12011,6 +12308,10 @@ msgstr "Deje en blanco para generar una descripción predeterminada con los dato
 msgid "Deixe vazio para uma competência sem expiração."
 msgstr "Deje vacío para una competencia sin expiración."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Deixe vazio para usar o padrão do país."
+msgstr "Déjelo vacío para usar el valor predeterminado del país."
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Deltas (convertem sem offset)"
 msgstr "Deltas (se convierten sin offset)"
@@ -12075,6 +12376,10 @@ msgstr "Más tarde"
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
 msgstr "Una vez autorizada, una nota solo se corrige con una cancelación. ¿Algo está mal? Descarte el borrador, corrija el registro y prepare la nota de nuevo."
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Depois de liberada, a eliminação e a rotina de retenção voltam a valer para este registro."
+msgstr "Después de liberarlo, la supresión y la rutina de conservación vuelven a aplicarse a este registro."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível."
@@ -12476,6 +12781,10 @@ msgstr "desviaciones respecto al método"
 msgid "Desvios em relação ao método"
 msgstr "Desviaciones respecto al método"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Detalhe"
+msgstr "Detalle"
+
 #: apps/web/src/app/router/route-registry.ts
 msgid "Detalhe da OS"
 msgstr "Detalle de la OS"
@@ -12812,6 +13121,10 @@ msgstr "Efectivo"
 msgid "Direita"
 msgstr "Derecha"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "direito de acesso"
+msgstr "derecho de acceso"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Discovery endpoint"
 msgstr "Discovery endpoint"
@@ -13110,6 +13423,7 @@ msgstr "documentos"
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/features/settings/privacy-page.tsx
 msgid "Documentos"
 msgstr "Documentos"
 
@@ -13117,9 +13431,21 @@ msgstr "Documentos"
 msgid "documentos aguardando envio"
 msgstr "documentos en espera de envío"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Documentos de cobrança"
+msgstr "Documentos de cobro"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Documentos de cobrança e as parcelas a receber."
 msgstr "Documentos de cobro y las cuotas por cobrar."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Documentos de cobrança e fiscais"
+msgstr "Documentos de cobro y fiscales"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Documentos de cobrança emitidos têm prazo legal"
+msgstr "Los documentos de cobro emitidos tienen plazo legal"
 
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Documentos e observações"
@@ -13266,13 +13592,16 @@ msgstr "Y {moreExceptions} más en las lecturas de abajo."
 msgid "É o que assina o certificado. Os dados do titular e a validade são lidos do próprio arquivo."
 msgstr "Es lo que firma el certificado. Los datos del titular y la vigencia se leen del propio archivo."
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/components/customer-peek.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/requests/channel-labels.ts
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+#: apps/web/src/features/settings/privacy-page.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "E-mail"
 msgstr "Correo electrónico"
 
@@ -13288,14 +13617,24 @@ msgstr "Correo del gestor (opcional)"
 msgid "E-mail enviado ao cliente"
 msgstr "Correo enviado al cliente"
 
+#: apps/web/src/features/customers/forms.ts
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "E-mail inválido"
+msgstr "Correo electrónico no válido"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "E-mails"
 msgstr "Correos"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "E-mails e notificações"
+msgstr "Correos y notificaciones"
 
 #: apps/web/src/runtime/sync-conflict-return.tsx
 msgid "Edição para conflito local"
 msgstr "Edición por conflicto local"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/methods/components/columns.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -13306,6 +13645,7 @@ msgstr "Edición por conflicto local"
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
+#: apps/web/src/features/settings/retention-page.tsx
 #: apps/web/src/features/standards/components/columns.tsx
 #: apps/web/src/features/standards/record-model.ts
 msgid "Editar"
@@ -13326,6 +13666,10 @@ msgstr "Editar autorización"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Editar cliente"
 msgstr "Editar cliente"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Editar contato"
+msgstr "Editar contacto"
 
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/standards/detail-page.tsx
@@ -13466,6 +13810,14 @@ msgstr "Facturable"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Elétrico"
 msgstr "Eléctrico"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "eliminação"
+msgstr "supresión"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Eliminação"
+msgstr "Supresión"
 
 #: apps/web/src/features/assets/record-model.ts
 msgid "em {abs, plural, =0 {0 dias} one {# dia} other {# dias}}"
@@ -13983,6 +14335,10 @@ msgstr "En (error normalizado)"
 msgid "Encaminhar para calibração após o reparo"
 msgstr "Enviar a calibración después de la reparación"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "encarregado"
+msgstr "delegado de protección de datos"
+
 #: apps/web/src/features/settings/danger-page.tsx
 msgid "Encerra todas as suas sessões ativas, inclusive esta. Você entra de novo com email e código ou com uma passkey. Nada do laboratório é apagado."
 msgstr "Cierra todas sus sesiones activas, incluida esta. Usted vuelve a ingresar con correo y código o con una passkey. No se borra nada del laboratorio."
@@ -14167,6 +14523,10 @@ msgstr "Clasificado como peritajes, informes, exámenes técnicos y análisis t�
 msgid "Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento."
 msgstr "Clasificación legal del instrumento y, cuando corresponda, la periodicidad de verificación fijada por reglamento."
 
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+msgid "Enquanto a retenção estiver ativa, {subjectLabel} não é anonimizado nem apagado, nem por pedido do titular nem pela rotina de retenção."
+msgstr "Mientras el bloqueo esté activo, {subjectLabel} no se anonimiza ni se elimina, ni por solicitud del titular ni por la rutina de conservación."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Enquanto isso, a emissão fica bloqueada."
 msgstr "Mientras tanto, la emisión queda bloqueada."
@@ -14278,6 +14638,10 @@ msgstr "Ingreso: {lane}"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Entradas"
 msgstr "Entradas"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Entradas da trilha de auditoria"
+msgstr "Entradas de la pista de auditoría"
 
 #: apps/web/src/features/finance/cash-forecast-page.tsx
 msgid "Entradas por período"
@@ -14676,6 +15040,10 @@ msgstr "Enviar pendientes ({waitingCount})"
 msgid "Enviaremos o convite do portal para este endereço."
 msgstr "Enviaremos la invitación al portal a esta dirección."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Envie a exportação ao titular antes de concluir. A conclusão fica registrada na trilha de auditoria."
+msgstr "Envíe la exportación al titular antes de concluir. La conclusión queda registrada en la pista de auditoría."
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Envie o arquivo .p12 ou .pfx com a senha dele. A chave fica guardada criptografada."
 msgstr "Cargue el archivo .p12 o .pfx con su contraseña. La clave se guarda cifrada."
@@ -14750,6 +15118,10 @@ msgstr "envío automático"
 #: apps/web/src/app/router/route-registry.ts
 msgid "Envio automático"
 msgstr "Envío automático"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Envio de e-mails"
+msgstr "Envío de correos"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Envio não concluído"
@@ -15133,6 +15505,10 @@ msgstr "Elija el tipo de instrumento y el cliente; las especificaciones necesari
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha o tipo para poder salvar."
 msgstr "Elija el tipo para poder guardar."
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Escolha o titular do pedido."
+msgstr "Elija al titular de la solicitud."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Escolha um na carteira (ícone de estrela)."
@@ -16499,6 +16875,10 @@ msgstr "Explicación"
 msgid "Explique o motivo com pelo menos 15 caracteres"
 msgstr "Explique el motivo con al menos 15 caracteres"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Explique o motivo da recusa."
+msgstr "Explique el motivo del rechazo."
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Explique o registro retroativo"
 msgstr "Explique el registro retroactivo"
@@ -16507,9 +16887,17 @@ msgstr "Explique el registro retroactivo"
 msgid "explique o registro retroativo."
 msgstr "explique el registro retroactivo."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Explique por que a retenção pode ser liberada."
+msgstr "Explique por qué se puede liberar el bloqueo."
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Explique por que o registro está sendo encerrado, com pelo menos 15 caracteres"
 msgstr "Explique por qué se cierra el registro, con al menos 15 caracteres"
+
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+msgid "Explique por que os dados precisam ser mantidos."
+msgstr "Explique por qué se deben conservar los datos."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Exportação"
@@ -16535,6 +16923,18 @@ msgstr "Exportado al ERP"
 #: apps/web/src/features/jobs/components/job-activity.tsx
 msgid "Exportar"
 msgstr "Exportar"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "exportar dados"
+msgstr "exportar datos"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Exportar HTML"
+msgstr "Exportar HTML"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Exportar JSON"
+msgstr "Exportar JSON"
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "expressão"
@@ -17819,6 +18219,10 @@ msgstr "Fórmula (a + b·x)"
 msgid "Fórmula: {formulaName}"
 msgstr "Fórmula: {formulaName}"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Formulário"
+msgstr "Formulario"
+
 #: apps/web/src/features/methods/builder/diagnostics.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
@@ -17952,6 +18356,10 @@ msgstr "Genera el número de la OS, el comprobante de recepción y la etiqueta."
 msgid "Gera o número, o comprovante de recebimento e a etiqueta."
 msgstr "Genera el número, el comprobante de recepción y la etiqueta."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Geração de PDFs"
+msgstr "Generación de PDF"
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Gerados pelo serviço de envio. Copie exatamente como estão, sem alterar nada."
 msgstr "Generados por el servicio de envío. Cópielos exactamente como están, sin modificar nada."
@@ -18012,6 +18420,10 @@ msgstr "Generar PDF con QR"
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Gerar registros DNS"
 msgstr "Generar registros DNS"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Gerar relatório agora"
+msgstr "Generar informe ahora"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Gerar token DNS"
@@ -18289,6 +18701,7 @@ msgid "Higrômetro"
 msgstr "Higrómetro"
 
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -18664,6 +19077,18 @@ msgstr "Implementada el"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar."
 msgstr "Implementada: verificar la eficacia de la acción y registrar la evidencia antes de cerrar."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Implícito: compra recente"
+msgstr "Implícito: compra reciente"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Implícito: consulta recente"
+msgstr "Implícito: consulta reciente"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Importação"
+msgstr "Importación"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "imposto"
@@ -19154,6 +19579,10 @@ msgstr "Indique el motivo del descarte (mínimo 5 caracteres)."
 msgid "Informe o motivo dos blocos marcados como não executados."
 msgstr "Indique el motivo de los bloques marcados como no ejecutados."
 
+#: apps/web/src/features/customers/forms.ts
+msgid "Informe o nome do contato."
+msgstr "Ingrese el nombre del contacto."
+
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Informe o nome do grupo."
 msgstr "Ingrese el nombre del grupo."
@@ -19165,6 +19594,10 @@ msgstr "Indique el nombre del organismo"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Informe o nome e o endereço (IP) da impressora."
 msgstr "Ingrese el nombre y la dirección (IP) de la impresora."
+
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "Informe o nome ou o cargo do responsável."
+msgstr "Ingrese el nombre o el cargo del responsable."
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/forms.ts
@@ -19220,6 +19653,10 @@ msgstr "Ingrese su correo electrónico para recibir el acceso."
 msgid "Informe um alvo para sugerir a composição."
 msgstr "Ingrese un objetivo para sugerir la composición."
 
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "Informe um e-mail ou telefone de contato."
+msgstr "Ingrese un correo o teléfono de contacto."
+
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Informe um e-mail válido."
 msgstr "Ingrese un correo válido."
@@ -19251,6 +19688,10 @@ msgstr "Ingrese un número entero"
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Informe um número inteiro a partir de 1"
 msgstr "Indique un número entero a partir de 1"
+
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "Informe um número inteiro de anos."
+msgstr "Ingrese un número entero de años."
 
 #: apps/web/src/features/settings/nfse/forms.ts
 msgid "Informe um percentual entre 0 e 99,99, ou deixe em branco"
@@ -19574,6 +20015,10 @@ msgstr "Instrumentos vinculados, sus identificadores y el próximo ciclo de cali
 msgid "integração"
 msgstr "integración"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Integração com o ERP"
+msgstr "Integración con el ERP"
+
 #. placeholder {0}: unitScopeLabel(name)
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "Integração vale agora para {0}"
@@ -19584,6 +20029,10 @@ msgstr "La integración ahora vale para {0}"
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "Integrações"
 msgstr "Integraciones"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Interesse legítimo"
+msgstr "Interés legítimo"
 
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "Interface"
@@ -20105,6 +20554,10 @@ msgstr "Liberación al cliente"
 msgid "Liberação nominal, sem assinatura digital"
 msgstr "Liberación nominal, sin firma digital"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Liberada"
+msgstr "Liberado"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Liberado para uso nas medições."
 msgstr "Liberado para uso en las mediciones."
@@ -20112,6 +20565,14 @@ msgstr "Liberado para uso en las mediciones."
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Liberando..."
 msgstr "Liberando..."
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Liberar"
+msgstr "Liberar"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Liberar a retenção legal?"
+msgstr "¿Liberar el bloqueo legal?"
 
 #: apps/web/src/features/finance/certificate-release.tsx
 msgid "Liberar certificado com exceção"
@@ -20145,6 +20606,10 @@ msgstr "Activada"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Ligada; ainda não rodou."
 msgstr "Activada; aún no se ejecutó."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Limitação da guarda"
+msgstr "Limitación de la conservación"
 
 #: apps/web/src/features/assets/forms.ts
 msgid "Limite a partir da instalação"
@@ -20315,6 +20780,10 @@ msgstr "Enlace de acceso solicitado"
 msgid "Link de convite"
 msgstr "Enlace de invitación"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Link de descadastro"
+msgstr "Enlace para darse de baja"
+
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Link do certificado"
 msgstr "Enlace del certificado"
@@ -20358,6 +20827,10 @@ msgstr "Lista de confianza de la UE"
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "Lista de confiança do Reino Unido"
 msgstr "Lista de confianza del Reino Unido"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Lista de suboperadores"
+msgstr "Lista de encargados"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm."
@@ -20574,6 +21047,10 @@ msgstr "Manómetro"
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Manter calibração"
 msgstr "Mantener calibración"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Mantido"
+msgstr "Conservado"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
@@ -21119,6 +21596,10 @@ msgstr "Mínimo del rango"
 msgid "Mínimo de {minReasonLength} caracteres."
 msgstr "Mínimo de {minReasonLength} caracteres."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "mínimo de {years} para registros regulados"
+msgstr "mínimo de {years} para registros regulados"
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Mínimo de 10 caracteres."
@@ -21128,13 +21609,26 @@ msgstr "Mínimo de 10 caracteres."
 msgid "Mínimo de 3 caracteres."
 msgstr "Mínimo 3 caracteres."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "mínimo legal"
+msgstr "mínimo legal"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "mínimo legal de {years}"
+msgstr "mínimo legal de {years}"
+
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Minúsculas"
 msgstr "Minúsculas"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "modelo"
+msgstr "modelo"
+
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/record-model.ts
+#: apps/web/src/features/settings/privacy-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -21203,6 +21697,10 @@ msgstr "Modelos GUM"
 #: apps/web/src/features/settings/registry.ts
 msgid "Modelos para conferir"
 msgstr "Modelos para revisar"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Modelos, não aconselhamento jurídico"
+msgstr "Modelos, no asesoría legal"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Modo"
@@ -21405,7 +21903,9 @@ msgstr "Mostrar las {count} lecturas"
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
+#: apps/web/src/features/settings/retention-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
 msgid "Motivo"
 msgstr "Motivo"
 
@@ -21443,6 +21943,7 @@ msgstr "Motivo de la exención"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Motivo da recusa"
 msgstr "Motivo del rechazo"
@@ -21784,6 +22285,10 @@ msgstr "Nada que usted deba decidir aquí"
 msgid "nada vencido"
 msgstr "nada vencido"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Nada."
+msgstr "Nada."
+
 #: apps/web/src/components/record/audit-events.ts
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/finance/contract-detail-page.tsx
@@ -21925,6 +22430,10 @@ msgstr "No declarada"
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Não declarada: a conformidade é julgada por aceitação simples. Declare a regra de decisão do laboratório."
 msgstr "No declarada: la conformidad se juzga por aceptación simple. Declare la regla de decisión del laboratorio."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Não definida para este país"
+msgstr "No definida para este país"
 
 #: apps/web/src/features/services/detail-page.tsx
 msgid "não definido"
@@ -22535,6 +23044,7 @@ msgstr "no informado"
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Não informado"
 msgstr "No informado"
 
@@ -22855,6 +23365,10 @@ msgstr "Ninguno configurado."
 msgid "Nenhum conflito aberto no banco local."
 msgstr "No hay conflictos abiertos en la base de datos local."
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Nenhum contato"
+msgstr "Ningún contacto"
+
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "Nenhum contrato ainda"
 msgstr "Aún no hay contratos"
@@ -23095,6 +23609,10 @@ msgstr "No se encontró ningún país"
 msgid "Nenhum PDF enviado para este padrão."
 msgstr "No se ha cargado ningún PDF para este patrón."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Nenhum pedido"
+msgstr "Ninguna solicitud"
+
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Nenhum perfil de composição disponível."
 msgstr "No hay ningún perfil de composición disponible."
@@ -23150,6 +23668,10 @@ msgstr "Ningún registro fiscal"
 #: apps/web/src/features/dashboard/components/home-member.tsx
 msgid "Nenhum registro recente"
 msgstr "Ningún registro reciente"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Nenhum relatório ainda"
+msgstr "Aún no hay informes"
 
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
@@ -23234,6 +23756,10 @@ msgstr "No se encontró ningún servicio para este tipo de instrumento"
 #: apps/web/src/features/services/list-page.tsx
 msgid "Nenhum serviço no catálogo"
 msgstr "No hay servicios en el catálogo"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Nenhum suboperador configurado"
+msgstr "Ningún encargado configurado"
 
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/personnel/list-page.tsx
@@ -23671,6 +24197,10 @@ msgstr "ninguna regla violada"
 msgid "Nenhuma regra violada na última avaliação."
 msgstr "Ninguna regla violada en la última evaluación."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Nenhuma retenção legal"
+msgstr "Ningún bloqueo legal"
+
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Nenhuma sem disposição"
 msgstr "Ninguna sin tratamiento"
@@ -23935,6 +24465,10 @@ msgstr "en el laboratorio · {number}"
 msgid "No local do cliente"
 msgstr "En el sitio del cliente"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "No México, o laboratório precisa disponibilizar o aviso de privacidade aos titulares. Ele aparece no portal do cliente."
+msgstr "En México, el laboratorio debe poner el aviso de privacidad a disposición de los titulares. Aparece en el portal del cliente."
+
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
 msgstr "En Omie: developer.omie.com.br → Mis aplicaciones → la aplicación de su empresa. CalibraFácil prueba las credenciales antes de guardar."
@@ -23966,6 +24500,7 @@ msgstr "nombre"
 #: apps/web/src/features/assets/forms.ts
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customer-groups/gestor-page.tsx
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/methods/builder/diagnostics.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
@@ -23974,6 +24509,7 @@ msgstr "nombre"
 #: apps/web/src/features/passkeys/passkeys-page.tsx
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/privacy-page.tsx
 #: apps/web/src/features/settings/profile-page.tsx
 #: apps/web/src/features/settings/registry.ts
 #: apps/web/src/features/standards/record-model.ts
@@ -24081,6 +24617,10 @@ msgstr "nombre comercial"
 #: apps/web/src/features/customers/record-model.ts
 msgid "Nome fantasia"
 msgstr "Nombre comercial"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Nome ou e-mail"
+msgstr "Nombre o correo"
 
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 msgid "Nome público e documento usados em ordens, instrumentos e certificados."
@@ -24422,6 +24962,10 @@ msgstr "Nuevo cliente"
 msgid "Novo conector"
 msgstr "Nuevo conector"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Novo contato"
+msgstr "Nuevo contacto"
+
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "Novo contrato"
 msgstr "Nuevo contrato"
@@ -24484,6 +25028,14 @@ msgstr "Nuevo nombre de {unit}"
 #: apps/web/src/features/standards/new-page.tsx
 msgid "Novo padrão"
 msgstr "Nuevo patrón"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Novo pedido"
+msgstr "Nueva solicitud"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Novo pedido de titular"
+msgstr "Nueva solicitud de titular"
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Novo perfil"
@@ -24796,6 +25348,10 @@ msgstr "La caché local aún no se ha descargado. Sincronice al menos una vez co
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O cache local ainda não tem bootstrap completo para fallback offline."
 msgstr "La caché local aún no tiene un bootstrap completo para el respaldo sin conexión."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "O cargo e o contato da pessoa responsável pelos dados pessoais precisam estar publicados. Eles aparecem no portal do cliente."
+msgstr "El cargo y el contacto de la persona responsable de los datos personales deben estar publicados. Aparecen en el portal del cliente."
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "o catálogo de fabricantes e modelos"
@@ -25387,9 +25943,17 @@ msgstr "El método publicado define el cálculo y el certificado; el tipo de ins
 msgid "O método volta a ser editável e precisa passar de novo pela revisão técnica e pela aprovação da qualidade antes de ser usado em calibrações. O motivo fica registrado no histórico."
 msgstr "El método vuelve a ser editable y debe pasar de nuevo por la revisión técnica y la aprobación de calidad antes de usarse en calibraciones. El motivo queda registrado en el historial."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "O mínimo legal é de {minimumYears}: o prazo só pode ser aumentado."
+msgstr "El mínimo legal es de {minimumYears}: el plazo solo se puede aumentar."
+
 #: apps/web/src/features/settings/environment-form.ts
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "El mínimo no puede ser mayor que el máximo."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "O modelo é um ponto de partida: revise com um advogado antes de publicar."
+msgstr "El modelo es un punto de partida: hágalo revisar por un abogado antes de publicarlo."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "O modelo não tem aprovação registrada ou o instrumento tem mais de 10 anos."
@@ -25410,6 +25974,10 @@ msgstr "El motivo de la modificación debe tener al menos 10 caracteres"
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retirada deve ter pelo menos 10 caracteres"
 msgstr "El motivo del retiro debe tener al menos 10 caracteres"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "O motivo fica no registro do pedido e pode ser informado ao titular."
+msgstr "El motivo queda en el registro de la solicitud y se puede informar al titular."
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "O motivo ficou no histórico da calibração."
@@ -25610,6 +26178,10 @@ msgstr "El portal muestra ambos en cuanto se crea la aplicación. CalibraFácil 
 msgid "O portal passa a responder no seu endereço."
 msgstr "El portal pasa a responder en su dirección."
 
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "O prazo mínimo é de {minimumYears} anos e não pode ser reduzido."
+msgstr "El plazo mínimo es de {minimumYears} años y no se puede reducir."
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "O prazo venceu"
 msgstr "El plazo venció"
@@ -25807,9 +26379,17 @@ msgstr "El Reino Unido reconoce a los prestadores cualificados de la UE: el emis
 msgid "O relatório de recolocação em serviço venceu em {due}"
 msgstr "El informe de puesta en servicio venció el {due}"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "O relatório roda toda semana. Gere um agora para ver o que já passou do prazo."
+msgstr "El informe se ejecuta cada semana. Genere uno ahora para ver lo que ya venció."
+
 #: apps/web/src/features/settings/registry.ts
 msgid "O remetente dos emails aos clientes"
 msgstr "El remitente de los correos a los clientes"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "O responsável pela privacidade, o aviso que os clientes leem no portal e os modelos de acordo de tratamento com os suboperadores desta instalação."
+msgstr "El responsable de privacidad, el aviso que los clientes leen en el portal y los modelos de acuerdo de tratamiento con los encargados de esta instalación."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado não está inteiramente dentro do escopo da acreditação: o certificado sai sem o símbolo de acreditação."
@@ -25922,6 +26502,10 @@ msgstr "El técnico no figura como calificado en este alcance. Renueve la compet
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "O texto aparece na lista e no histórico da NC."
 msgstr "El texto aparece en la lista y en el historial de la NC."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "O texto que os clientes leem no portal sobre como o laboratório trata dados pessoais."
+msgstr "El texto que los clientes leen en el portal sobre cómo el laboratorio trata los datos personales."
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "O tipo define quais especificações o instrumento carrega."
@@ -26037,6 +26621,7 @@ msgstr "Observación visible para el cliente"
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/legal-metrology-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Observações"
 msgstr "Observaciones"
@@ -26417,6 +27002,7 @@ msgid "Orçamento salvo como rascunho"
 msgstr "Cotización guardada como borrador"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Orçamentos"
 msgstr "Cotizaciones"
 
@@ -26445,6 +27031,7 @@ msgstr "¡Orden {code} creada correctamente!"
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/runtime/sync-dead-events.ts
+#: apps/web/src/shared/privacy/labels.ts
 #: apps/web/src/shared/related-records.tsx
 msgid "Ordem de serviço"
 msgstr "Orden de servicio"
@@ -26495,6 +27082,7 @@ msgstr "órdenes de servicio"
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Ordens de serviço"
 msgstr "Órdenes de servicio"
 
@@ -26592,6 +27180,7 @@ msgstr "Organice redes de clientes con varias sucursales. El gestor del grupo ve
 msgid "Órgão público"
 msgstr "Organismo público"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
@@ -26781,6 +27370,10 @@ msgstr "Los datos fiscales de la sucursal para emitir la factura de servicio por
 msgid "Os dados fiscais para emitir a NFS-e do laboratório"
 msgstr "Los datos fiscales para emitir la NFS-e del laboratorio"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Os dados listados são anonimizados ou removidos e não podem ser recuperados. Os registros mantidos continuam, pelo motivo indicado."
+msgstr "Los datos listados se anonimizan o eliminan y no se pueden recuperar. Los registros conservados permanecen, por el motivo indicado."
+
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os dados que a fatura eletrônica leva além do documento: a conta para pagamento e, se precisar, o endereço Peppol. Formatos deste país: {formats}."
 msgstr "Lo que la factura electrónica lleva además del documento: la cuenta para el pago y, si hace falta, el ID de Peppol. Formatos de este país: {formats}."
@@ -26800,6 +27393,10 @@ msgstr "Los documentos emitidos aparecen aquí para enviarse a la integración f
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Os documentos emitidos são enviados à integração financeira e passam a constar como exportados. Um envio com falha continua na fila para nova tentativa."
 msgstr "Los documentos emitidos se envían a la integración financiera y pasan a figurar como exportados. Un envío fallido sigue en la cola para un nuevo intento."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Os documentos são gerados com os dados do laboratório e a configuração atual do servidor. Revise com um advogado antes de assinar."
+msgstr "Los documentos se generan con los datos del laboratorio y la configuración actual del servidor. Hágalos revisar por un abogado antes de firmar."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Os e-mails enviados ao cliente não puderam ser lidos agora."
@@ -26901,9 +27498,17 @@ msgstr "Los números que identifican al laboratorio. Se imprimen en cotizaciones
 msgid "os padrões são vinculados na execução"
 msgstr "los patrones se vinculan en la ejecución"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Os padrões vêm do país do laboratório. O laboratório pode aumentar um prazo, nunca reduzir um mínimo legal. Certificados, dados brutos, documentos fiscais emitidos e a trilha de auditoria nunca são alterados nem apagados pela rotina."
+msgstr "Los valores predeterminados vienen del país del laboratorio. El laboratorio puede aumentar un plazo, nunca reducir un mínimo legal. Los certificados, los datos brutos, los documentos fiscales emitidos y la pista de auditoría nunca se modifican ni se eliminan con la rutina."
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Os Países Baixos usam duas contas para este número; confirme no VIES."
 msgstr "Los Países Bajos usan dos cálculos para este número; confírmelo en VIES."
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "os pedidos de titulares"
+msgstr "las solicitudes de titulares"
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Os pedidos enviados pelos clientes pelo portal, e os que o laboratório recebe por telefone ou e-mail, aparecem aqui prontos para triagem."
@@ -26912,6 +27517,10 @@ msgstr "Los pedidos que los clientes envían por el portal, y los que el laborat
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Os pontos desta calibração não têm erro por ponto para comparar."
 msgstr "Los puntos de esta calibración no tienen error por punto para comparar."
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "os prazos de retenção"
+msgstr "los plazos de conservación"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "OS prontas"
@@ -26948,6 +27557,10 @@ msgstr "Los registros regulados se conservan durante el período de retención (
 #: apps/web/src/features/services/list-page.tsx
 msgid "Os serviços de calibração que o laboratório oferece, com método, preço e prazo."
 msgstr "Los servicios de calibración que ofrece el laboratorio, con método, precio y plazo."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Os serviços que tratam dados nesta instalação e os modelos do acordo de tratamento, em português, inglês e no idioma do laboratório."
+msgstr "Los servicios que tratan datos en esta instalación y los modelos del acuerdo de tratamiento, en portugués, inglés y el idioma del laboratorio."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
@@ -27219,9 +27832,17 @@ msgstr "Patrón multicanal"
 msgid "Padrão não encontrado"
 msgstr "Patrón no encontrado"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "padrão para {countryName}"
+msgstr "predeterminado para {countryName}"
+
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Padrão para {countryName}"
 msgstr "Por defecto en {countryName}"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Padrão para {countryName}: {defaultYears}."
+msgstr "Predeterminado para {countryName}: {defaultYears}."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Padrão rastreável"
@@ -27825,19 +28446,56 @@ msgstr "Piezas utilizadas"
 msgid "Peças, acessórios, padrões e itens físicos."
 msgstr "Piezas, accesorios, patrones y artículos físicos."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido"
+msgstr "Solicitud"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido concluído"
+msgstr "Solicitud concluida"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido de acesso"
+msgstr "Solicitud de acceso"
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Pedido de compra"
 msgstr "Orden de compra"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido de eliminação"
+msgstr "Solicitud de supresión"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido de portabilidade"
+msgstr "Solicitud de portabilidad"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido recusado"
+msgstr "Solicitud rechazada"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedido registrado"
+msgstr "Solicitud registrada"
+
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "pedido telefone e-mail cliente calibração"
 msgstr "pedido teléfono correo cliente calibración"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Pedidos"
+msgstr "Solicitudes"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/record-model.ts
 msgctxt "customer orders tab"
 msgid "Pedidos"
 msgstr "Solicitudes"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedidos de acesso, portabilidade e eliminação de dados pessoais de contatos e usuários do portal, com o prazo de resposta do país e o registro do que foi feito."
+msgstr "Solicitudes de acceso, portabilidad y supresión de datos personales de contactos y usuarios del portal, con el plazo de respuesta del país y el registro de lo que se hizo."
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "Pedidos de calibração dos clientes, pelo portal, telefone ou e-mail, para triar e converter em calibrações."
@@ -27846,6 +28504,11 @@ msgstr "Pedidos de calibración de los clientes, por el portal, teléfono o corr
 #: apps/web/src/features/customers/orders-page.tsx
 msgid "Pedidos de calibração enviados pelo cliente, com a situação da análise."
 msgstr "Solicitudes de calibración enviadas por el cliente, con la situación del análisis."
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Pedidos de titulares"
+msgstr "Solicitudes de titulares"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pedir a verificação agora"
@@ -28046,9 +28709,17 @@ msgstr "permissionária"
 msgid "permissões"
 msgstr "permisos"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Permitido até a pessoa se opor"
+msgstr "Permitido hasta que la persona se oponga"
+
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Permitir override"
 msgstr "Permitir anulación"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "personalizado"
+msgstr "personalizado"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesca: 1 ano"
@@ -28104,6 +28775,7 @@ msgid "Pessoal e competências"
 msgstr "Personal y competencias"
 
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Pessoalmente"
 msgstr "En persona"
 
@@ -28236,6 +28908,10 @@ msgstr "Política actualizada"
 #: apps/web/src/features/settings/registry.ts
 msgid "Política de assinatura"
 msgstr "Política de firma"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Política do laboratório"
+msgstr "Política del laboratorio"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Política padrão"
@@ -28401,6 +29077,10 @@ msgstr "Puntos incompletos"
 msgid "Pontos na tolerância"
 msgstr "Puntos dentro de tolerancia"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "por {placedBy} em {placedAt}"
+msgstr "por {placedBy} el {placedAt}"
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Por e-mail"
 msgstr "Por correo electrónico"
@@ -28408,6 +29088,14 @@ msgstr "Por correo electrónico"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Por evento"
 msgstr "Por evento"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Por exemplo: formulário do site, e-mail de 12/03."
+msgstr "Por ejemplo: formulario del sitio web, correo del 12/03."
+
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+msgid "Por exemplo: processo judicial, auditoria em andamento, reclamação de cliente."
+msgstr "Por ejemplo: litigio, auditoría en curso, reclamo de un cliente."
 
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
@@ -28421,6 +29109,10 @@ msgstr "Por defecto, la sucursal sigue el país del laboratorio ({labCountryName
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Por projeto"
 msgstr "Por proyecto"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Por quanto tempo o laboratório guarda cada tipo de registro, o que pode ser anonimizado ou apagado quando o prazo vence e as retenções legais que impedem a eliminação."
+msgstr "Cuánto tiempo el laboratorio conserva cada tipo de registro, qué se puede anonimizar o eliminar cuando vence el plazo y los bloqueos legales que impiden la supresión."
 
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Por quê"
@@ -28470,6 +29162,10 @@ msgstr "Puerto"
 msgid "Porta serial conectada."
 msgstr "Puerto serial conectado."
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Portabilidade"
+msgstr "Portabilidad"
+
 #: apps/web/src/features/service-orders/forms.ts
 msgid "portador"
 msgstr "portador"
@@ -28502,6 +29198,7 @@ msgstr "portal del cliente"
 
 #: apps/web/src/features/requests/channel-labels.ts
 #: apps/web/src/features/settings/portal-domain-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Portal do cliente"
 msgstr "Portal del cliente"
 
@@ -28547,6 +29244,7 @@ msgid "Prática comum nos estados: 1 ano"
 msgstr "Práctica común en los estados: 1 año"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/registry.ts
 msgid "prazo"
 msgstr "plazo"
 
@@ -28588,6 +29286,10 @@ msgstr "Fecha límite {0}"
 msgid "Prazo {date}"
 msgstr "Fecha límite {date}"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "prazo {dueAt}"
+msgstr "plazo {dueAt}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "Prazo {dueDate}"
 msgstr "Fecha límite {dueDate}"
@@ -28608,6 +29310,10 @@ msgstr "Plazo de entrega"
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Prazo de entrega (dias)"
 msgstr "Plazo de entrega (días)"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "prazo de guarda"
+msgstr "plazo de conservación"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
@@ -28642,9 +29348,21 @@ msgstr "la fecha del cliente era {date}, {remainingText}"
 msgid "Prazo do serviço"
 msgstr "Plazo del servicio"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Prazo em anos"
+msgstr "Plazo en años"
+
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Prazo expirado"
 msgstr "Vencida"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Prazo legal"
+msgstr "Plazo legal"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Prazo para responder a um titular"
+msgstr "Plazo para responder a un titular"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/components/request-peek.tsx
@@ -28657,17 +29375,31 @@ msgstr "Fecha límite solicitada"
 msgid "Prazo pedido vencido em {date}"
 msgstr "Fecha límite solicitada vencida el {date}"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Prazo salvo"
+msgstr "Plazo guardado"
+
 #: apps/web/src/features/requests/forms.ts
 msgid "prazo válido"
 msgstr "una fecha límite válida"
 
 #: apps/web/src/features/quality/components/capa-columns.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Prazo vencido"
 msgstr "Vencida"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Prazo: {estimate}"
 msgstr "Plazo: {estimate}"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Prazos de guarda por tipo de registro e retenções legais"
+msgstr "Plazos de conservación por tipo de registro y bloqueos legales"
+
+#: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Prazos por tipo de registro"
+msgstr "Plazos por tipo de registro"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Pré-visualizar comprovante de recebimento"
@@ -28762,6 +29494,10 @@ msgstr "Completamos los campos que estaban en blanco. Revíselos antes de guarda
 #: apps/web/src/features/methods/runtime/standard-value-cell.tsx
 msgid "Preencher a partir do padrão"
 msgstr "Completar a partir del patrón"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Preencher com o modelo"
+msgstr "Llenar con el modelo"
 
 #: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
 msgid "preenchido"
@@ -28914,6 +29650,7 @@ msgstr "¿Primer acceso? El administrador de su laboratorio envía la invitació
 msgid "Primeiros passos"
 msgstr "Primeros pasos"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 #: apps/web/src/shared/country/identifiers-list.tsx
 msgid "Principal"
@@ -28924,6 +29661,15 @@ msgstr "Principal"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Prioridade"
 msgstr "Prioridad"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "privacidade"
+msgstr "privacidad"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Privacidade"
+msgstr "Privacidad"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Prob. de abrangência"
@@ -28949,6 +29695,10 @@ msgstr "Procedimientos validados, con fórmulas, criterios de aceptación y pres
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "processamento concluído"
 msgstr "procesamiento concluido"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "processo"
+msgstr "litigio"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Procurando o Zebra Browser Print..."
@@ -29057,6 +29807,10 @@ msgstr "Listo para verificar"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Propostas antes da conversão em venda."
 msgstr "Propuestas antes de la conversión en venta."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Própria"
+msgstr "Propio"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "próprias ações"
@@ -29327,6 +30081,10 @@ msgstr "Puntos siguientes"
 msgid "Publicação"
 msgstr "Publicación"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Publicação obrigatória em Quebec"
+msgstr "Publicación obligatoria en Quebec"
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Publicação: {summary}"
 msgstr "Publicación: {summary}"
@@ -29346,6 +30104,10 @@ msgstr "Publicado el {date} por {approver}."
 #: apps/web/src/features/methods/record-model.ts
 msgid "Publicado em {date}."
 msgstr "Publicado el {date}."
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Publicado no portal do cliente. Última alteração em {updatedAt}."
+msgstr "Publicado en el portal del cliente. Último cambio el {updatedAt}."
 
 #: apps/web/src/features/methods/record-model.ts
 msgid "Publicado."
@@ -29776,6 +30538,10 @@ msgstr "Quién organiza la ronda y emite el informe final."
 msgid "Quem pediu, o que pediu, prazo combinado"
 msgstr "Quién pidió, qué pidió, la fecha acordada"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Quem responde aos titulares. Aparece no portal do cliente, nos documentos de privacidade e nas exportações de dados."
+msgstr "Quién responde a los titulares. Aparece en el portal del cliente, en los documentos de privacidad y en las exportaciones de datos."
+
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Quem será qualificado."
 msgstr "Quién será calificado."
@@ -30003,8 +30769,17 @@ msgstr "recibida por teléfono"
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Recebido"
 msgstr "Recibido"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "recebido em {receivedAt}"
+msgstr "recibida el {receivedAt}"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Recebido por"
+msgstr "Recibida por"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
@@ -30160,6 +30935,10 @@ msgstr "Rechazada: {rejectionReason}"
 msgid "Recusadas"
 msgstr "Rechazadas"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Recusado"
+msgstr "Rechazada"
+
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Recusado pelo cliente"
 msgstr "Rechazada por el cliente"
@@ -30176,6 +30955,7 @@ msgstr "rechazar"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Recusar"
 msgstr "Rechazar"
@@ -30200,6 +30980,10 @@ msgstr "¿Rechazar reprogramación?"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Recusar solicitação"
 msgstr "Rechazar solicitud"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Recusou"
+msgstr "Rechazó"
 
 #: apps/web/src/components/sso-sign-in-form.tsx
 msgid "Redirecionando..."
@@ -30409,6 +31193,7 @@ msgid "Registrando..."
 msgstr "Registrando..."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Registrar"
 msgstr "Registrar"
 
@@ -30535,9 +31320,17 @@ msgstr "¿Registrar los resultados del ensayo?"
 msgid "Registrar outra"
 msgstr "Registrar otra"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Registrar pedido"
+msgstr "Registrar solicitud"
+
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Registrar resultados"
 msgstr "Registrar resultados"
+
+#: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+msgid "Registrar retenção"
+msgstr "Registrar bloqueo"
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Registrar revisão técnica"
@@ -30574,6 +31367,10 @@ msgstr "Registre la inscripción en la ronda. Los resultados y puntajes se ingre
 msgid "Registre a participação do laboratório em um ensaio de proficiência ou comparação interlaboratorial para acompanhar os escores."
 msgstr "Registre la participación del laboratorio en un ensayo de aptitud o una comparación interlaboratorio para dar seguimiento a los puntajes."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Registre aqui cada pedido de acesso, portabilidade ou eliminação que um contato ou usuário do portal fizer."
+msgstr "Registre aquí cada solicitud de acceso, portabilidad o supresión que haga un contacto o usuario del portal."
+
 #: apps/web/src/features/quality/nc-list-page.tsx
 msgid "Registre aqui o trabalho não conforme detectado no laboratório: da disposição à resolução, tudo fica no histórico."
 msgstr "Registre aquí el trabajo no conforme detectado en el laboratorio: del tratamiento a la resolución, todo queda en el historial."
@@ -30581,6 +31378,14 @@ msgstr "Registre aquí el trabajo no conforme detectado en el laboratorio: del t
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Registre as leituras · {groupLabel}"
 msgstr "Registre las lecturas · {groupLabel}"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Registre de onde veio a decisão e quando. Cada registro fica no histórico; e-mails de serviço não mudam."
+msgstr "Registre de dónde vino la decisión y cuándo. Cada registro queda en el historial; los correos de servicio no cambian."
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Registre o pedido quando ele chega. O prazo de resposta começa a contar agora."
+msgstr "Registre la solicitud cuando llegue. El plazo de respuesta empieza a contar ahora."
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Registre o problema e o plano de tratamento. A investigação, a implementação, a verificação de eficácia e o fechamento seguem na página da CAPA."
@@ -30724,6 +31529,14 @@ msgstr "registros"
 msgid "Registros"
 msgstr "Registros"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Registros de calibração e certificados"
+msgstr "Registros de calibración y certificados"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Registros de consentimento"
+msgstr "Registros de consentimiento"
+
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Registros de treinamento"
 msgstr "Registros de capacitación"
@@ -30750,9 +31563,17 @@ msgstr "Registros generados. Publíquelos en su DNS y verifique."
 msgid "Registros locais sem correspondente remoto: o objeto local, o provedor onde o remoto deveria existir e a última verificação. Marque como resolvido quando a divergência tiver sido tratada fora do sistema."
 msgstr "Registros locales sin correspondiente remoto: el objeto local, el proveedor donde debería existir el remoto y la última verificación. Márquelo como resuelto cuando la discrepancia se haya tratado fuera del sistema."
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Registros regulados são guardados por no mínimo {minimumYears}: o prazo só pode ser aumentado."
+msgstr "Los registros regulados se conservan por lo menos {minimumYears}: el plazo solo se puede aumentar."
+
 #: apps/web/src/shared/related-records.tsx
 msgid "Registros relacionados"
 msgstr "Registros relacionados"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Registros sob retenção legal nunca são alterados."
+msgstr "Los registros con bloqueo legal nunca se modifican."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "registrou {action}"
@@ -30814,6 +31635,18 @@ msgstr "Reglas de envío automático"
 msgid "Regras de periodicidade"
 msgstr "Reglas de periodicidad"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Regras de privacidade: {countryName}"
+msgstr "Reglas de privacidad: {countryName}"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Regras do país"
+msgstr "Reglas del país"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Regulado"
+msgstr "Regulado"
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Regulamento (catálogo)"
 msgstr "Reglamento (catálogo)"
@@ -30851,6 +31684,11 @@ msgstr "rechazar"
 msgid "Relacionados"
 msgstr "Relacionados"
 
+#: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Relatório de retenção"
+msgstr "Informe de conservación"
+
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Relatório do provedor"
 msgstr "Informe del proveedor"
@@ -30858,6 +31696,10 @@ msgstr "Informe del proveedor"
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Relatório em {reportedOn}"
 msgstr "Informe el {reportedOn}"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Relatório gerado"
+msgstr "Informe generado"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/reports/page.tsx
@@ -30916,6 +31758,10 @@ msgstr "Remoto ausente"
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Remova o fundo em um editor de imagens."
 msgstr "Elimine el fondo en un editor de imágenes."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Remove acessos ao portal sem uso e convites antigos."
+msgstr "Elimina accesos al portal sin uso e invitaciones antiguas."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "remover"
@@ -31067,6 +31913,10 @@ msgstr "Quitar componente"
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Remover configuração"
 msgstr "Eliminar configuración"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Remover contato"
+msgstr "Eliminar contacto"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Remover correlação"
@@ -31465,6 +32315,15 @@ msgstr "Responsable"
 msgid "Responsável comercial padrão."
 msgstr "Responsable comercial predeterminado."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+#: apps/web/src/features/settings/registry.ts
+msgid "Responsável pela privacidade"
+msgstr "Responsable de privacidad"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "Responsável pela privacidade, aviso e acordo de tratamento"
+msgstr "Responsable de privacidad, aviso y acuerdo de tratamiento"
+
 #: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/settings/registry.ts
 msgid "Responsável técnico"
@@ -31493,6 +32352,10 @@ msgstr "Respuesta del sistema nacional"
 #: apps/web/src/features/printing/local-printer-client.ts
 msgid "Resposta inválida do servidor local"
 msgstr "Respuesta no válida del servidor local"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Resposta por e-mail"
+msgstr "Respuesta por correo"
 
 #: apps/web/src/features/nfse/nfse-parts.tsx
 msgid "Respostas do sistema nacional"
@@ -31654,9 +32517,50 @@ msgstr "Resumen objetivo que puede aparecer en la comunicación con el cliente."
 msgid "Retangular"
 msgstr "Rectangular"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "retenção"
+msgstr "conservación"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "Retenção"
+msgstr "Conservación"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Retenção de registros"
+msgstr "Conservación de registros"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Retenção do ISS"
 msgstr "Retención del ISS"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "retenção legal"
+msgstr "bloqueo legal"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Retenção legal"
+msgstr "Bloqueo legal"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Retenção legal ativa"
+msgstr "Bloqueo legal activo"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Retenção legal liberada"
+msgstr "Bloqueo legal liberado"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Retenção legal registrada"
+msgstr "Bloqueo legal registrado"
+
+#: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Retenções legais"
+msgstr "Bloqueos legales"
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
@@ -31751,6 +32655,10 @@ msgstr "Retirando..."
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
 msgid "Retirar certificado"
 msgstr "Retirar certificado"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Retirou"
+msgstr "Retiró"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "retirou o certificado"
@@ -32189,6 +33097,10 @@ msgstr "Guardar asignaciones"
 msgid "Salvar avaliação"
 msgstr "Guardar evaluación"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Salvar aviso"
+msgstr "Guardar aviso"
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "Salvar códigos"
 msgstr "Guardar códigos"
@@ -32200,6 +33112,10 @@ msgstr "Guardar configuración"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Salvar configurações"
 msgstr "Guardar configuración"
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Salvar contato"
+msgstr "Guardar contacto"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Salvar dados da fatura eletrônica"
@@ -32269,6 +33185,10 @@ msgstr "Guardar nombre"
 msgid "Salvar perfil"
 msgstr "Guardar perfil"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Salvar prazo"
+msgstr "Guardar plazo"
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
@@ -32279,6 +33199,10 @@ msgstr "Guardar borrador"
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Salvar remetente"
 msgstr "Guardar remitente"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Salvar responsável"
+msgstr "Guardar responsable"
 
 #: apps/web/src/features/service-orders/components/evaluation-revision-dialog.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
@@ -32851,6 +33775,10 @@ msgstr "Sin códigos fiscales, el servicio deja de poder facturarse en NFS-e has
 msgid "Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
 msgstr "Sin componentes tipo B. Es preferible declarar las fuentes de incertidumbre en un modelo GUM."
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Sem comunicações comerciais"
+msgstr "Sin comunicaciones comerciales"
+
 #: apps/web/src/app/shell/connection-status.tsx
 #: apps/web/src/features/dashboard/page.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
@@ -32864,6 +33792,10 @@ msgstr "Sin conexión con la nube"
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Sem conexão com a nuvem, a Entrada mostra só as ordens de serviço deste dispositivo. As contagens não incluem as solicitações."
 msgstr "Sin conexión con la nube, Ingreso muestra solo las órdenes de servicio de este dispositivo. Los conteos no incluyen las solicitudes."
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Sem consentimento registrado"
+msgstr "Sin consentimiento registrado"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem critérios definidos"
@@ -33390,6 +34322,14 @@ msgstr "Secuencia"
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Sequência ilustrativa"
 msgstr "Secuencia ilustrativa"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Será anonimizado ou removido"
+msgstr "Se anonimizará o eliminará"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Será mantido"
+msgstr "Se conservará"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Serão enviadas notificações para <0>{confirmCertificatesLabel}</0> de <1>{confirmCustomersLabel}</1>, referentes ao período <2>{confirmFrom} – {confirmTo}</2>. O envio registra você como aprovador do lote e fica documentado na não conformidade."
@@ -33923,6 +34863,7 @@ msgid "sino"
 msgstr "campana"
 
 #: apps/web/src/features/settings/registry.ts
+#: apps/web/src/features/settings/retention-page.tsx
 msgid "sistema"
 msgstr "sistema"
 
@@ -34066,6 +35007,14 @@ msgstr "Solo las que siguen abiertas reciben el técnico; las demás quedan como
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "Só com a chave, a nota fica guardada e aparece no portal do cliente depois de conferida no sistema nacional."
 msgstr "Solo con la clave, la nota queda guardada y aparece en el portal del cliente después de verificarse en el sistema nacional."
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Só com consentimento"
+msgstr "Solo con consentimiento"
+
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Só é contado no relatório: nunca é alterado nem apagado."
+msgstr "Solo se cuenta en el informe: nunca se modifica ni se elimina."
 
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Só instrumentos ativos deste cliente."
@@ -34578,6 +35527,14 @@ msgstr "sus passkeys"
 msgid "Subgrupo"
 msgstr "Subgrupo"
 
+#: apps/web/src/features/settings/registry.ts
+msgid "suboperadores"
+msgstr "encargados"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Suboperadores"
+msgstr "Encargados"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Substituída por uma retificação"
 msgstr "Reemplazada por una rectificación"
@@ -34835,6 +35792,7 @@ msgstr "Las pantallas operativas usan datos locales sincronizados y actualizan l
 msgid "telefone"
 msgstr "teléfono"
 
+#: apps/web/src/features/customers/components/customer-contacts.tsx
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/components/customer-peek.tsx
@@ -34846,7 +35804,9 @@ msgstr "teléfono"
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/organization/profile-section.tsx
+#: apps/web/src/features/settings/privacy-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
+#: apps/web/src/shared/privacy/labels.ts
 msgid "Telefone"
 msgstr "Teléfono"
 
@@ -35053,6 +36013,10 @@ msgstr "Pruebe el código completo, el número de serie o parte del nombre. La b
 msgid "Terceira seção da plataforma rodoviária"
 msgstr "Tercera sección de la plataforma de la báscula camionera"
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Terceiro"
+msgstr "Tercero"
+
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "Terceiros"
 msgstr "Terceros"
@@ -35104,6 +36068,10 @@ msgstr "Ensayo de aptitud"
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Texto"
 msgstr "Texto"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Texto do aviso"
+msgstr "Texto del aviso"
 
 #: apps/web/src/shared/copy-button.tsx
 msgid "Texto selecionado. Copie com Ctrl+C."
@@ -35210,6 +36178,10 @@ msgstr "El tipo de instrumento es obligatorio"
 msgid "Tipo de não conformidade"
 msgstr "Tipo de no conformidad"
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Tipo de pedido"
+msgstr "Tipo de solicitud"
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Tipo de periodicidade"
 msgstr "Tipo de periodicidad"
@@ -35246,9 +36218,18 @@ msgstr "Tipos de decisión"
 msgid "Tipos de instrumento e capacidades cobertos, um por linha."
 msgstr "Tipos de instrumento y capacidades cubiertos, uno por línea."
 
+#: apps/web/src/features/settings/registry.ts
+msgid "titular"
+msgstr "titular"
+
 #: apps/web/src/features/settings/certificates-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Titular"
 msgstr "Titular"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Titular anonimizado"
+msgstr "Titular anonimizado"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Titular da conta"
@@ -35277,6 +36258,10 @@ msgstr "El título es obligatorio"
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Título resumido da ação corretiva"
 msgstr "Título breve de la acción correctiva"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Toda semana a rotina conta o que passou do prazo. Só os tipos com anonimização ou eliminação ligada são alterados, e nunca o que está sob retenção legal."
+msgstr "Cada semana la rutina cuenta lo que venció. Solo se modifican los tipos con anonimización o eliminación activada, y nunca lo que tiene bloqueo legal."
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/jobs/list-page.tsx
@@ -35637,6 +36622,10 @@ msgstr "Tributos aproximados (%)"
 msgid "Trilha"
 msgstr "Ruta de navegación"
 
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Trilha de auditoria"
+msgstr "Pista de auditoría"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Trilha de auditoria com eventos anteriores à cadeia · {events}"
 msgstr "Registro de auditoría con eventos anteriores a la cadena · {events}"
@@ -35655,6 +36644,7 @@ msgstr "Cambiando de organización..."
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Trocar"
 msgstr "Cambiar"
 
@@ -35758,6 +36748,10 @@ msgstr "Última calibración de este instrumento"
 msgid "Última decisão"
 msgstr "Última decisión"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Última execução automática: {when}"
+msgstr "Última ejecución automática: {when}"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "última execução falhou"
 msgstr "la última ejecución falló"
@@ -35812,6 +36806,10 @@ msgstr "Último error"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Último fiscal"
 msgstr "Último fiscal"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Último relatório: {when}"
+msgstr "Último informe: {when}"
 
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Último sucesso"
@@ -35976,6 +36974,14 @@ msgstr "Una nota de crédito necesita la factura que corrige."
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente."
 msgstr "Una orden de servicio se factura completa, mediante la OS, con las calibraciones abiertas en ella; las calibraciones fuera de una OS, una por una o juntas por cliente."
+
+#: apps/web/src/features/customers/components/customer-contacts.tsx
+msgid "Uma pessoa do cliente. Os e-mails de serviço (ordem recebida, certificado pronto, vencimento) não dependem do consentimento para comunicações comerciais."
+msgstr "Una persona del cliente. Los correos de servicio (orden recibida, certificado listo, vencimiento) no dependen del consentimiento para comunicaciones comerciales."
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Uma retenção legal impede a eliminação e a anonimização do registro, com o motivo registrado na trilha de auditoria."
+msgstr "Un bloqueo legal impide la supresión y la anonimización del registro, con el motivo registrado en la pista de auditoría."
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
@@ -36351,6 +37357,10 @@ msgstr "Úselo cuando el cliente aprobó fuera del portal. La aprobación y la e
 msgid "Use só o hostname, por exemplo portal.suaempresa.com.br."
 msgstr "Use solo el hostname, por ejemplo portal.suaempresa.com.br."
 
+#: apps/web/src/features/settings/privacy-forms.ts
+msgid "Use um prazo entre 1 e 100 anos."
+msgstr "Use un plazo entre 1 y 100 años."
+
 #: apps/web/src/features/finance/forms.ts
 msgid "Use um prazo entre 1 e 180 dias."
 msgstr "Use un plazo entre 1 y 180 días."
@@ -36379,6 +37389,11 @@ msgstr "Usuario invitado"
 #: apps/web/src/features/customers/record-model.ts
 msgid "Usuário convidado para o portal"
 msgstr "Usuario invitado al portal"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+#: apps/web/src/shared/privacy/labels.ts
+msgid "Usuário do portal"
+msgstr "Usuario del portal"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Usuário não encontrado"
@@ -36840,6 +37855,10 @@ msgstr "Revise los diagnósticos antes de confiar en los resultados."
 msgid "Veja os diagnósticos e corrija antes de publicar."
 msgstr "Revise los diagnósticos y corríjalos antes de publicar."
 
+#: apps/web/src/features/settings/privacy-page.tsx
+msgid "Vêm do país do laboratório e definem os padrões abaixo."
+msgstr "Provienen del país del laboratorio y definen los valores predeterminados de abajo."
+
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "vence {createdDueDate}"
 msgstr "vence {createdDueDate}"
@@ -36999,6 +38018,10 @@ msgstr "Vencido hace más de 14 días"
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "vencido na data da execução ({until})"
 msgstr "vencido en la fecha de ejecución ({until})"
+
+#: apps/web/src/features/settings/registry.ts
+msgid "vencidos"
+msgstr "vencidos"
 
 #: apps/web/src/features/customer-groups/overview-page.tsx
 msgid "Vencidos"

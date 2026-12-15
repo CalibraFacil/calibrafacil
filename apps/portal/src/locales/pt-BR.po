@@ -633,6 +633,10 @@ msgstr "Atualização pendente"
 msgid "Atualizado em"
 msgstr "Atualizado em"
 
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Atualizado em {updatedAt}"
+msgstr "Atualizado em {updatedAt}"
+
 #: apps/portal/src/features/auth/sign-in-page.tsx
 msgid "Atualizamos o acesso ao portal"
 msgstr "Atualizamos o acesso ao portal"
@@ -710,6 +714,10 @@ msgstr "Aviso de fora de tolerância enviado"
 #: apps/portal/src/features/assets/next-action-card.tsx
 msgid "Aviso de fora de tolerância para confirmar"
 msgstr "Aviso de fora de tolerância para confirmar"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Aviso de privacidade"
+msgstr "Aviso de privacidade"
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
@@ -3257,6 +3265,10 @@ msgstr "O laboratório aguarda a confirmação de recebimento"
 msgid "O laboratório ainda não cadastrou instrumentos para a sua empresa."
 msgstr "O laboratório ainda não cadastrou instrumentos para a sua empresa."
 
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "O laboratório ainda não publicou um aviso de privacidade. Fale com ele para saber como trata seus dados."
+msgstr "O laboratório ainda não publicou um aviso de privacidade. Fale com ele para saber como trata seus dados."
+
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "O laboratório ainda vai analisar o pedido. Você recebe um e-mail quando ele for aprovado."
 msgstr "O laboratório ainda vai analisar o pedido. Você recebe um e-mail quando ele for aprovado."
@@ -3808,6 +3820,17 @@ msgstr "Presença confirmada. Obrigado!"
 msgid "Princípio de Medição"
 msgstr "Princípio de Medição"
 
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/privacy/privacy-page.tsx
+#: apps/portal/src/features/shell/portal-nav-user.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Privacidade"
+msgstr "Privacidade"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Privacidade em {labName}"
+msgstr "Privacidade em {labName}"
+
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Problemas detectados"
 msgstr "Problemas detectados"
@@ -4158,6 +4181,10 @@ msgstr "Resolução de Umidade"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Resolução do Indicador"
 msgstr "Resolução do Indicador"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Responsável pela proteção de dados pessoais"
+msgstr "Responsável pela proteção de dados pessoais"
 
 #: apps/portal/src/features/verification/queries.ts
 msgid "Resposta de conferência inválida."
@@ -5119,6 +5146,10 @@ msgstr "Voltar"
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Voltar ao pedido"
 msgstr "Voltar ao pedido"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Voltar para o portal"
+msgstr "Voltar para o portal"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Volume Cíclico"

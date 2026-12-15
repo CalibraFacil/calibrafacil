@@ -633,6 +633,10 @@ msgstr "Mise à jour en attente"
 msgid "Atualizado em"
 msgstr "Mis à jour le"
 
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Atualizado em {updatedAt}"
+msgstr "Mis à jour le {updatedAt}"
+
 #: apps/portal/src/features/auth/sign-in-page.tsx
 msgid "Atualizamos o acesso ao portal"
 msgstr "Nous avons mis à jour l’accès au portail"
@@ -710,6 +714,10 @@ msgstr "Avis de hors tolérance envoyé"
 #: apps/portal/src/features/assets/next-action-card.tsx
 msgid "Aviso de fora de tolerância para confirmar"
 msgstr "Avis de hors tolérance à confirmer"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Aviso de privacidade"
+msgstr "Avis de confidentialité"
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
@@ -3257,6 +3265,10 @@ msgstr "Le laboratoire attend la confirmation de réception"
 msgid "O laboratório ainda não cadastrou instrumentos para a sua empresa."
 msgstr "Le laboratoire n’a pas encore enregistré d’instruments pour votre entreprise."
 
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "O laboratório ainda não publicou um aviso de privacidade. Fale com ele para saber como trata seus dados."
+msgstr "Le laboratoire n’a pas encore publié d’avis de confidentialité. Contactez-le pour savoir comment il traite vos données."
+
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "O laboratório ainda vai analisar o pedido. Você recebe um e-mail quando ele for aprovado."
 msgstr "Le laboratoire doit encore analyser la demande. Vous recevrez un e-mail quand elle sera approuvée."
@@ -3808,6 +3820,17 @@ msgstr "Présence confirmée. Merci !"
 msgid "Princípio de Medição"
 msgstr "Principe de mesure"
 
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/privacy/privacy-page.tsx
+#: apps/portal/src/features/shell/portal-nav-user.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Privacidade"
+msgstr "Confidentialité"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Privacidade em {labName}"
+msgstr "Confidentialité chez {labName}"
+
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Problemas detectados"
 msgstr "Problèmes détectés"
@@ -4158,6 +4181,10 @@ msgstr "Résolution en humidité"
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Resolução do Indicador"
 msgstr "Résolution de l’indicateur"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Responsável pela proteção de dados pessoais"
+msgstr "Responsable de la protection des renseignements personnels"
 
 #: apps/portal/src/features/verification/queries.ts
 msgid "Resposta de conferência inválida."
@@ -5119,6 +5146,10 @@ msgstr "Retour"
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Voltar ao pedido"
 msgstr "Retour à la demande"
+
+#: apps/portal/src/features/privacy/privacy-page.tsx
+msgid "Voltar para o portal"
+msgstr "Retour au portail"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Volume Cíclico"
