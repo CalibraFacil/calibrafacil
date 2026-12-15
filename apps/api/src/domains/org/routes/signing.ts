@@ -64,7 +64,7 @@ type OrgReader = Pick<ReturnType<typeof orgDb>, "select">;
 async function loadSigningProfileState(
   o: OrgReader,
   organizationId: string,
-  env: Pick<SigningEnv, "SIGNING_TSA_URL">,
+  env: Pick<SigningEnv, "SIGNING_TSA_URL"> | undefined,
 ): Promise<SigningProfileState> {
   const [lab] = await o
     .select({
@@ -88,7 +88,7 @@ async function loadSigningProfileState(
     allowed: [...signing.allowed],
     country,
     tsaUrl: lab?.signingTsaUrl ?? null,
-    serverTsaConfigured: Boolean(env.SIGNING_TSA_URL?.trim()),
+    serverTsaConfigured: Boolean(env?.SIGNING_TSA_URL?.trim()),
     euTrustList: {
       sequenceNumber: euTrustList.lotlSequenceNumber,
       builtAt: euTrustList.builtAt,
