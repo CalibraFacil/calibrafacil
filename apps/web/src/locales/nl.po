@@ -21628,7 +21628,6 @@ msgstr "model"
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/record-model.ts
-#: apps/web/src/features/settings/privacy-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/record-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -21644,6 +21643,11 @@ msgstr "Model"
 msgctxt "method template"
 msgid "Modelo"
 msgstr "Sjabloon"
+
+#: apps/web/src/features/settings/privacy-page.tsx
+msgctxt "privacy notice template"
+msgid "Modelo"
+msgstr "Model"
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Modelo de medição (GUM)"
