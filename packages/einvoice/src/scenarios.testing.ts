@@ -37,8 +37,8 @@ function identifier(
 
 function party(input: PartyInput): BillingPartySnapshot {
   return {
-    name: input.name,
-    legalName: input.legalName ?? null,
+    name: input.legalName ?? input.name,
+    legalName: input.legalName ? input.name : null,
     kind: input.kind ?? "company",
     country: input.country,
     address: {
