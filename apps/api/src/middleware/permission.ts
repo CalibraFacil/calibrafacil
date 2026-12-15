@@ -353,6 +353,17 @@ export function getGovernanceAccess(
   return getGovernanceAccessFromScope(member);
 }
 
+export async function readLabSession(c: {
+  get: (key: string) => unknown;
+  set: (key: string, value: unknown) => void;
+  req: { raw: Request };
+}): Promise<SessionData | null> {
+  const session: unknown = await getRequestLabAuth(c).api.getSession({
+    headers: c.req.raw.headers,
+  });
+  return isSessionData(session) ? session : null;
+}
+
 export const requireLabAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {
     const authStartedAt = performance.now();

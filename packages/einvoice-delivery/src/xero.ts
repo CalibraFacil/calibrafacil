@@ -67,8 +67,8 @@ async function call(
   );
 }
 
-function amount(cents: number): number {
-  return Math.round(cents) / 100;
+function amount(value: number): number {
+  return Math.round(value) / 100;
 }
 
 function cents(value: unknown): number | null {
@@ -289,7 +289,7 @@ async function attachPdf(
       method: "PUT",
       idempotencyKey: `${trackingId}-pdf`,
       headers: { "content-type": "application/pdf" },
-      body: pdf.bytes,
+      body: Uint8Array.from(pdf.bytes),
     },
   );
 }

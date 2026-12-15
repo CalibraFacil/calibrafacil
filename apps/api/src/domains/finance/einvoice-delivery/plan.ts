@@ -29,6 +29,7 @@ import {
   type LexwareConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
 import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
+import { planAccounting, type AccountingConfig } from "./accounting-plan";
 
 export type SubjectKind = "invoice" | "credit_note";
 
@@ -44,6 +45,9 @@ export type DeliverySubject = {
   source: EInvoiceSource;
   sellerCountry: string | null;
   customerName: string;
+  customerKey: string;
+  taxJurisdiction: string | null;
+  taxCents: number;
 };
 
 export type PlannedConnection = {
@@ -55,7 +59,7 @@ export type PlannedConnection = {
   config: EInvoiceConnectionConfig;
 };
 
-export type PlannedPayload = Omit<OutgoingDocument, "trackingId"> & {
+export type PlannedPayload = Omit<OutgoingDocument, "trackingId" | "pdf"> & {
   format: string;
 };
 
@@ -144,6 +148,7 @@ function xmlPayload(
     payload: serializeEInvoice(invoice, format),
     syntax,
     format,
+    accounting: null,
   };
 }
 
@@ -279,6 +284,41 @@ function planLexware(
   };
 }
 
+export const ACCOUNTING_FORMATS = {
+  quickbooks_online: "quickbooks-json",
+  xero: "xero-json",
+} as const;
+
+function planBookkeeping(
+  subject: DeliverySubject,
+  option: EInvoiceChannelOptionDto,
+  config: AccountingConfig,
+): ChannelPlan {
+  const format = ACCOUNTING_FORMATS[config.provider];
+  const withFormat = { ...option, format };
+  const planned = planAccounting(subject, config);
+  if (planned.missing.length > 0) {
+    return blocked(withFormat, "mapping_missing", planned.missing);
+  }
+  return {
+    option: withFormat,
+    payload: {
+      kind: subject.kind,
+      number: subject.number,
+      issueDate: subject.issueDate,
+      fileName: `${subject.number}.${format}`,
+      mimeType: "application/json",
+      payload: JSON.stringify(planned.input),
+      syntax: "json",
+      format,
+      recipient: null,
+      processingRule: null,
+      voucher: null,
+      accounting: planned.input,
+    },
+  };
+}
+
 export function planChannel(
   subject: DeliverySubject,
   channel: EInvoiceDeliveryChannel,
@@ -294,11 +334,13 @@ export function planChannel(
   }
   const config = connection.config;
   const plan =
-    config.provider === "lexware_office"
-      ? planLexware(subject, option, config)
-      : channel === "peppol"
-        ? planPeppol(subject, option)
-        : planFrenchPlatform(subject, option);
+    config.provider === "quickbooks_online" || config.provider === "xero"
+      ? planBookkeeping(subject, option, config)
+      : config.provider === "lexware_office"
+        ? planLexware(subject, option, config)
+        : channel === "peppol"
+          ? planPeppol(subject, option)
+          : planFrenchPlatform(subject, option);
   if (alreadySent && plan.option.block === null) {
     return { option: { ...plan.option, block: "already_sent" }, payload: null };
   }
@@ -309,9 +351,9 @@ export function offeredChannels(
   sellerCountry: string | null,
   connections: readonly PlannedConnection[],
 ): EInvoiceDeliveryChannel[] {
-  const fromCountry = einvoiceDeliveryProvidersForCountry(sellerCountry).map(
-    (provider) => EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel,
-  );
+  const fromCountry = einvoiceDeliveryProvidersForCountry(sellerCountry)
+    .filter((provider) => !EINVOICE_DELIVERY_PROVIDER_SPECS[provider].oauth)
+    .map((provider) => EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel);
   const fromConnections = connections.map((connection) => connection.channel);
   return EINVOICE_DELIVERY_CHANNELS.filter(
     (channel) =>

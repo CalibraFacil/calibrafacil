@@ -7,6 +7,7 @@ import type {
 } from "@calibra-facil/contracts/einvoice-delivery";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
+  accountingContactLink,
   einvoiceConnection,
   einvoiceTransmission,
   organization,
@@ -28,6 +29,8 @@ import {
   einvoiceDeliveryChannelOf,
   einvoiceDeliveryProvidersForCountry,
   type EInvoiceConnectionConfig,
+  type QuickBooksConnectionConfig,
+  type XeroConnectionConfig,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
@@ -61,7 +64,7 @@ export function setDeliveryFetchForTests(fetcher: DeliveryFetch | null) {
   fetchOverride = fetcher;
 }
 
-function currentFetch(): DeliveryFetch {
+export function currentDeliveryFetch(): DeliveryFetch {
   return fetchOverride ?? deliveryFetch();
 }
 
@@ -73,7 +76,7 @@ export function deliveryContext(
   env: MasterKeyEnv,
 ): DeliveryContext {
   return {
-    fetch: currentFetch(),
+    fetch: currentDeliveryFetch(),
     environment: row.environment,
     config: row.config,
     secret:
@@ -139,12 +142,14 @@ export async function connectionDtos(
       accountName: row.accountName,
       webhookUrl:
         EINVOICE_DELIVERY_PROVIDER_SPECS[row.provider].webhooks &&
+        !EINVOICE_DELIVERY_PROVIDER_SPECS[row.provider].oauth &&
         row.webhookTokenHash
           ? webhookBase(env, row.publicId)
           : null,
       lastValidatedAt: iso(row.lastValidatedAt),
       lastValidationError: row.lastValidationError,
       lastPolledAt: iso(row.lastPolledAt),
+      authorizationExpiresAt: iso(row.authorizationExpiresAt),
       openTransmissions: tally?.open ?? 0,
       failedTransmissions: tally?.failed ?? 0,
       createdAt: row.createdAt.toISOString(),
@@ -253,7 +258,7 @@ export async function checkCredentials(
 ) {
   try {
     return await verifyConnection({
-      fetch: currentFetch(),
+      fetch: currentDeliveryFetch(),
       environment,
       config,
       secret,
@@ -292,6 +297,12 @@ export async function saveConnection(
   const { body } = input;
   const config = body.config;
   const provider = config.provider;
+  if (EINVOICE_DELIVERY_PROVIDER_SPECS[provider].oauth) {
+    throw invalid(
+      "einvoice_oauth_required",
+      "Este provedor se conecta pela autorização na conta dele",
+    );
+  }
   const channel = einvoiceDeliveryChannelOf(provider);
   const units = await listUnitsWithProviders(o, input.organizationId);
   const unit = units.find((entry) => entry.id === body.unitId);
@@ -388,6 +399,174 @@ export async function saveConnection(
   return { row, webhookToken: webhook?.token ?? null };
 }
 
+function keptRemoteFields(
+  next: EInvoiceConnectionConfigInput,
+  current: EInvoiceConnectionConfig,
+): EInvoiceConnectionConfig {
+  if (
+    next.provider === "quickbooks_online" &&
+    current.provider === next.provider
+  ) {
+    return {
+      ...next,
+      realmId: current.realmId,
+      companyCountry: current.companyCountry,
+    };
+  }
+  if (next.provider === "xero" && current.provider === next.provider) {
+    const tenantId = current.tenants.some(
+      (tenant) => tenant.id === next.tenantId,
+    )
+      ? next.tenantId
+      : current.tenantId;
+    return { ...next, tenantId, tenants: current.tenants };
+  }
+  return next;
+}
+
+export async function saveOAuthConnection(
+  o: OrgDb,
+  input: {
+    organizationId: string;
+    userId: string;
+    memberId: string;
+    unitId: number;
+    environment: ConnectionRow["environment"];
+    remoteAccountId: string;
+    accountName: string | null;
+    config: QuickBooksConnectionConfig | XeroConnectionConfig;
+    tokens: {
+      encryptedSecret: string;
+      secretIv: string;
+      authorizationExpiresAt: Date | null;
+    };
+  },
+): Promise<ConnectionRow> {
+  const provider = input.config.provider;
+  const channel = einvoiceDeliveryChannelOf(provider);
+  const units = await listUnitsWithProviders(o, input.organizationId);
+  const unit = units.find((entry) => entry.id === input.unitId);
+  if (!unit) throw notFound("unit_not_found", "Unidade não encontrada");
+  if (!unit.providers.includes(provider)) {
+    throw invalid(
+      "einvoice_provider_not_offered",
+      "Este provedor não atende o país da unidade",
+    );
+  }
+  const [existing] = await o
+    .select()
+    .from(einvoiceConnection)
+    .where(
+      and(
+        eq(einvoiceConnection.organizationId, input.organizationId),
+        eq(einvoiceConnection.unitId, input.unitId),
+        eq(einvoiceConnection.channel, channel),
+      ),
+    )
+    .limit(1)
+    .for("update");
+  const sameAccount =
+    existing?.provider === provider &&
+    existing.remoteAccountId === input.remoteAccountId;
+  const config =
+    sameAccount && existing
+      ? keptMappings(existing.config, input.config)
+      : input.config;
+  const now = new Date();
+  const values = {
+    provider,
+    channel,
+    environment: input.environment,
+    config,
+    encryptedSecret: input.tokens.encryptedSecret,
+    secretIv: input.tokens.secretIv,
+    secretHint: null,
+    webhookTokenHash: null,
+    remoteAccountId: input.remoteAccountId,
+    authorizationExpiresAt: input.tokens.authorizationExpiresAt,
+    accountName: input.accountName,
+    lastValidatedAt: now,
+    lastValidationError: null,
+    disabledAt: null,
+    updatedBy: input.userId,
+    updatedAt: now,
+  };
+  let row: ConnectionRow | undefined;
+  if (existing) {
+    [row] = await o
+      .update(einvoiceConnection)
+      .set({
+        ...values,
+        status: INTEGRATION_MACHINE.requireTargetOf(
+          existing.status,
+          "reconnect",
+        ),
+        pollCursor: null,
+      })
+      .where(eq(einvoiceConnection.id, existing.id))
+      .returning();
+    if (!sameAccount) {
+      await o
+        .delete(accountingContactLink)
+        .where(eq(accountingContactLink.connectionId, existing.id));
+    }
+  } else {
+    [row] = await o
+      .insert(einvoiceConnection)
+      .values({
+        id: crypto.randomUUID(),
+        organizationId: input.organizationId,
+        unitId: input.unitId,
+        status: "ACTIVE",
+        createdBy: input.userId,
+        ...values,
+      })
+      .returning();
+  }
+  if (!row) throw conflict("einvoice_connection_conflict", "Tente de novo");
+  await writeOrganizationIntegrationEvent(
+    {
+      organizationId: input.organizationId,
+      actorUserId: input.userId,
+      actorMemberId: input.memberId,
+      action: existing
+        ? "einvoice_delivery.reconnected"
+        : "einvoice_delivery.connected",
+      entityId: row.id,
+      details: {
+        provider,
+        channel,
+        unitId: input.unitId,
+        environment: input.environment,
+        remoteAccountId: input.remoteAccountId,
+        accountName: input.accountName,
+      },
+    },
+    o,
+  );
+  return row;
+}
+
+function keptMappings(
+  existing: EInvoiceConnectionConfig,
+  next: QuickBooksConnectionConfig | XeroConnectionConfig,
+): QuickBooksConnectionConfig | XeroConnectionConfig {
+  if (
+    next.provider === "quickbooks_online" &&
+    existing.provider === "quickbooks_online"
+  ) {
+    return {
+      ...existing,
+      realmId: next.realmId,
+      companyCountry: next.companyCountry,
+    };
+  }
+  if (next.provider === "xero" && existing.provider === "xero") {
+    return { ...existing, tenantId: next.tenantId, tenants: next.tenants };
+  }
+  return next;
+}
+
 export async function updateConnection(
   o: OrgDb,
   input: {
@@ -398,18 +577,22 @@ export async function updateConnection(
     config: EInvoiceConnectionConfigInput;
   },
 ): Promise<ConnectionRow> {
-  const config = input.config;
+  const config = keptRemoteFields(input.config, input.row.config);
   if (config.provider !== input.row.provider) {
     throw invalid(
       "einvoice_provider_mismatch",
       "Para trocar de provedor, conecte o novo provedor",
     );
   }
+  const oauth = EINVOICE_DELIVERY_PROVIDER_SPECS[config.provider].oauth;
   const [row] = await o
     .update(einvoiceConnection)
     .set({
       config,
-      environment: input.environment,
+      ...(config.provider === "xero"
+        ? { remoteAccountId: config.tenantId }
+        : {}),
+      environment: oauth ? input.row.environment : input.environment,
       updatedBy: input.userId,
       updatedAt: new Date(),
     })

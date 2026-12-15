@@ -64,7 +64,7 @@ const EU_COUNTRIES = [
 
 const QUICKBOOKS_COUNTRIES = ["US", "CA", "GB", "IE"] as const;
 
-const XERO_COUNTRIES = ["GB", "IE", "CA", "US", ...EU_COUNTRIES] as const;
+const XERO_COUNTRIES = ["GB", "IE", "CA", "US"] as const;
 
 export type EInvoiceDeliveryProviderSpec = {
   provider: EInvoiceDeliveryProvider;

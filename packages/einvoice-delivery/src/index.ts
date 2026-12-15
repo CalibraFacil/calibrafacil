@@ -34,7 +34,6 @@ export {
 export { listXeroAccounts, listXeroTaxRates, xeroOrganisation } from "./xero";
 export {
   connectionsOfThisAuthorization,
-  deleteXeroConnection,
   exchangeAuthorizationCode,
   listXeroConnections,
   oauthAuthorizationUrl,

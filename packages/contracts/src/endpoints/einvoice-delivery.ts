@@ -8,6 +8,9 @@ import {
   EINVOICE_DELIVERY_ERROR_CODES,
   EINVOICE_DELIVERY_PROVIDERS,
   EINVOICE_TRANSMISSION_STATUSES,
+  OAUTH_EINVOICE_DELIVERY_PROVIDERS,
+  QUICKBOOKS_SALES_TAX_MODES,
+  XERO_INVOICE_STATUSES,
 } from "@calibra-facil/shared/einvoice-delivery";
 import { nullableString } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
@@ -96,6 +99,35 @@ const datevConfigSchema = z.object({
   includeEInvoices: z.boolean(),
 });
 
+const remoteId = z.string().trim().min(1).max(64);
+const taxMapping = z.record(z.string().trim().min(1).max(200), remoteId);
+
+const quickbooksConfigSchema = z.object({
+  provider: z.literal("quickbooks_online"),
+  realmId: remoteId,
+  companyCountry: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .nullable(),
+  itemId: remoteId.nullable(),
+  salesTax: z.enum(QUICKBOOKS_SALES_TAX_MODES),
+  taxCodes: taxMapping,
+  attachPdf: z.boolean(),
+});
+
+const xeroConfigSchema = z.object({
+  provider: z.literal("xero"),
+  tenantId: uuidLike,
+  tenants: z
+    .array(z.object({ id: uuidLike, name: z.string().trim().max(255) }))
+    .max(50),
+  accountCode: z.string().trim().min(1).max(10).nullable(),
+  taxTypes: taxMapping,
+  invoiceStatus: z.enum(XERO_INVOICE_STATUSES),
+  attachPdf: z.boolean(),
+  allocateCreditNotes: z.boolean(),
+});
+
 export const einvoiceConnectionConfigSchema = z.discriminatedUnion("provider", [
   billitConfigSchema,
   storecoveConfigSchema,
@@ -103,6 +135,8 @@ export const einvoiceConnectionConfigSchema = z.discriminatedUnion("provider", [
   afnorConfigSchema,
   lexwareConfigSchema,
   datevConfigSchema,
+  quickbooksConfigSchema,
+  xeroConfigSchema,
 ]);
 export type EInvoiceConnectionConfigInput = z.infer<
   typeof einvoiceConnectionConfigSchema
@@ -145,14 +179,26 @@ export const einvoiceConnectionSchema = z.object({
   lastValidatedAt: nullableString,
   lastValidationError: nullableString,
   lastPolledAt: nullableString,
+  authorizationExpiresAt: nullableString,
   openTransmissions: z.number(),
   failedTransmissions: z.number(),
   createdAt: z.string(),
 });
 export type EInvoiceConnectionDto = z.infer<typeof einvoiceConnectionSchema>;
 
+const oauthProviderSchema = z.enum(OAUTH_EINVOICE_DELIVERY_PROVIDERS);
+
+export const oauthAppStateSchema = z.object({
+  provider: oauthProviderSchema,
+  configured: z.boolean(),
+  redirectUri: z.string(),
+  webhookUrl: z.string(),
+});
+export type OAuthAppStateDto = z.infer<typeof oauthAppStateSchema>;
+
 export const einvoiceDeliveryOverviewSchema = z.object({
   data: z.array(einvoiceConnectionSchema),
+  oauthApps: z.array(oauthAppStateSchema),
   units: z.array(
     z.object({
       id: z.number(),
@@ -188,6 +234,7 @@ export const einvoiceTransmissionSchema = z.object({
   providerStatus: nullableString,
   providerStatusCode: nullableString,
   responseReason: nullableString,
+  providerTaxCents: z.number().nullable(),
   attempts: z.number(),
   nextAttemptAt: nullableString,
   lastErrorCode: errorCodeSchema.nullable(),
@@ -216,6 +263,7 @@ export const EINVOICE_CHANNEL_BLOCKS = [
   "currency_not_supported",
   "category_missing",
   "export_only",
+  "mapping_missing",
 ] as const;
 export type EInvoiceChannelBlock = (typeof EINVOICE_CHANNEL_BLOCKS)[number];
 
@@ -237,6 +285,8 @@ export type EInvoiceChannelOptionDto = z.infer<
 
 export const einvoiceDocumentDeliverySchema = z.object({
   sellerCountry: z.string(),
+  currency: z.string(),
+  taxCents: z.number(),
   channels: z.array(einvoiceChannelOptionSchema),
   transmissions: z.array(einvoiceTransmissionSchema),
   publicBuyer: z.boolean(),
@@ -253,6 +303,31 @@ export const DatevExportQuerySchema = z.object({
   from: isoDate,
   to: isoDate,
 });
+
+export const StartAccountingOAuthSchema = z.object({
+  unitId: z.number().int().positive(),
+  returnTo: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^\/[A-Za-z0-9/_-]*$/)
+    .nullable(),
+});
+
+export const accountingOAuthStartSchema = z.object({
+  data: z.object({ url: z.string() }),
+});
+
+const accountingOptionSchema = z.object({ id: z.string(), name: z.string() });
+
+export const accountingOptionsSchema = z.object({
+  companyCountry: nullableString,
+  items: z.array(accountingOptionSchema),
+  accounts: z.array(accountingOptionSchema),
+  taxCodes: z.array(accountingOptionSchema),
+  taxKeys: z.array(z.string()),
+});
+export type AccountingOptionsDto = z.infer<typeof accountingOptionsSchema>;
 
 export const lexwareCategorySchema = z.object({
   id: z.string(),
@@ -321,6 +396,22 @@ export const einvoiceDeliveryEndpoints = {
     path: "/api/einvoice-delivery/connections/:id/lexware-categories",
     response: dataSchema(z.array(lexwareCategorySchema)),
     failure: uiText("Erro ao carregar as categorias do Lexware Office"),
+    ...cloudOnly,
+  }),
+  startAccountingOAuth: endpoint({
+    method: "post",
+    path: "/api/einvoice-delivery/oauth/:provider/start",
+    params: z.object({ provider: oauthProviderSchema }),
+    body: StartAccountingOAuthSchema,
+    response: accountingOAuthStartSchema,
+    failure: uiText("Falha ao abrir a autorização do provedor"),
+    ...cloudOnly,
+  }),
+  getAccountingOptions: endpoint({
+    method: "get",
+    path: "/api/einvoice-delivery/connections/:id/accounting-options",
+    response: dataSchema(accountingOptionsSchema),
+    failure: uiText("Erro ao carregar as contas e os impostos do provedor"),
     ...cloudOnly,
   }),
   getDatevExport: endpoint({

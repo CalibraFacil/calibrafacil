@@ -1,0 +1,385 @@
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  DEFAULT_API_URL,
+  DEFAULT_APP_URL,
+} from "@calibra-facil/config/origin-defaults";
+import type { OAuthAppStateDto } from "@calibra-facil/contracts/einvoice-delivery";
+import { einvoiceConnection } from "@calibra-facil/db/schema";
+import {
+  DeliveryError,
+  refreshAccessToken,
+  type DeliveryContext,
+  type OAuthApp,
+  type OAuthTokenBundle,
+} from "@calibra-facil/einvoice-delivery";
+import { INTEGRATION_MACHINE } from "@calibra-facil/schemas/machines";
+import type { AccountingOAuthError } from "@calibra-facil/shared/accounting-sync";
+import {
+  OAUTH_EINVOICE_DELIVERY_PROVIDERS,
+  isOAuthEInvoiceDeliveryProvider,
+  type EInvoiceDeliveryEnvironment,
+  type OAuthEInvoiceDeliveryProvider,
+} from "@calibra-facil/shared/einvoice-delivery";
+import { isRecord } from "@calibra-facil/shared/record";
+import { and, eq } from "drizzle-orm";
+import { orgDb } from "../../../lib/org-db";
+import {
+  decryptIntegrationSecret,
+  encryptIntegrationSecret,
+} from "../integrations/credentials";
+import type { IntegrationsEnv } from "../integrations/integrations-env";
+import {
+  currentDeliveryFetch,
+  deliveryContext,
+  type ConnectionRow,
+} from "./connections";
+import { deliveryErrorText } from "./errors";
+
+type Env = IntegrationsEnv;
+
+const CALLBACK_PATHS: Readonly<Record<OAuthEInvoiceDeliveryProvider, string>> =
+  {
+    quickbooks_online:
+      "/api/einvoice-delivery/oauth/quickbooks_online/callback",
+    xero: "/api/einvoice-delivery/oauth/xero/callback",
+  };
+
+const WEBHOOK_PATHS: Readonly<Record<OAuthEInvoiceDeliveryProvider, string>> = {
+  quickbooks_online: "/api/einvoice-delivery/webhooks/quickbooks",
+  xero: "/api/einvoice-delivery/webhooks/xero",
+};
+
+const STATE_TTL_MS = 10 * 60_000;
+const REFRESH_MARGIN_MS = 2 * 60_000;
+
+function apiBase(env: Pick<Env, "API_URL">): string {
+  return (env.API_URL?.trim() || DEFAULT_API_URL).replace(/\/+$/, "");
+}
+
+function trimmed(value: string | undefined): string | null {
+  const text = value?.trim();
+  return text ? text : null;
+}
+
+export function oauthRedirectUri(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): string {
+  const configured =
+    provider === "quickbooks_online"
+      ? trimmed(env.QUICKBOOKS_OAUTH_REDIRECT_URI)
+      : trimmed(env.XERO_OAUTH_REDIRECT_URI);
+  return configured ?? `${apiBase(env)}${CALLBACK_PATHS[provider]}`;
+}
+
+export function oauthApp(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): OAuthApp | null {
+  const clientId =
+    provider === "quickbooks_online"
+      ? trimmed(env.QUICKBOOKS_CLIENT_ID)
+      : trimmed(env.XERO_CLIENT_ID);
+  const clientSecret =
+    provider === "quickbooks_online"
+      ? trimmed(env.QUICKBOOKS_CLIENT_SECRET)
+      : trimmed(env.XERO_CLIENT_SECRET);
+  if (!clientId || !clientSecret) return null;
+  return {
+    clientId,
+    clientSecret,
+    redirectUri: oauthRedirectUri(provider, env),
+  };
+}
+
+export function oauthEnvironment(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): EInvoiceDeliveryEnvironment {
+  return provider === "quickbooks_online" &&
+    env.QUICKBOOKS_ENVIRONMENT?.trim().toLowerCase() === "sandbox"
+    ? "sandbox"
+    : "production";
+}
+
+export function webhookSecret(
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+): string | null {
+  return provider === "quickbooks_online"
+    ? trimmed(env.QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN)
+    : trimmed(env.XERO_WEBHOOK_KEY);
+}
+
+export function oauthAppStates(env: Env): OAuthAppStateDto[] {
+  return OAUTH_EINVOICE_DELIVERY_PROVIDERS.map((provider) => ({
+    provider,
+    configured: oauthApp(provider, env) !== null,
+    redirectUri: oauthRedirectUri(provider, env),
+    webhookUrl: `${apiBase(env)}${WEBHOOK_PATHS[provider]}`,
+  }));
+}
+
+export type OAuthState = {
+  provider: OAuthEInvoiceDeliveryProvider;
+  organizationId: string;
+  userId: string;
+  sessionId: string;
+  unitId: number;
+  returnTo: string | null;
+  issuedAt: number;
+  nonce: string;
+};
+
+function stateKey(env: Pick<Env, "INTEGRATIONS_MASTER_KEY">): string {
+  const key = env.INTEGRATIONS_MASTER_KEY?.trim();
+  if (!key) throw new Error("INTEGRATIONS_MASTER_KEY não configurada");
+  return `accounting-oauth-state:${key}`;
+}
+
+function sign(payload: string, env: Pick<Env, "INTEGRATIONS_MASTER_KEY">) {
+  return createHmac("sha256", stateKey(env)).update(payload).digest();
+}
+
+export function createOAuthState(
+  input: Omit<OAuthState, "issuedAt" | "nonce">,
+  env: Pick<Env, "INTEGRATIONS_MASTER_KEY">,
+  now: Date = new Date(),
+): string {
+  const state: OAuthState = {
+    ...input,
+    issuedAt: now.getTime(),
+    nonce: randomBytes(16).toString("base64url"),
+  };
+  const payload = Buffer.from(JSON.stringify(state)).toString("base64url");
+  return `${payload}.${sign(payload, env).toString("base64url")}`;
+}
+
+function isOAuthState(value: unknown): value is OAuthState {
+  return (
+    isRecord(value) &&
+    isOAuthEInvoiceDeliveryProvider(value.provider) &&
+    typeof value.organizationId === "string" &&
+    typeof value.userId === "string" &&
+    typeof value.sessionId === "string" &&
+    typeof value.unitId === "number" &&
+    Number.isInteger(value.unitId) &&
+    (value.returnTo === null || typeof value.returnTo === "string") &&
+    typeof value.issuedAt === "number" &&
+    typeof value.nonce === "string"
+  );
+}
+
+export function readOAuthState(
+  raw: string,
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Pick<Env, "INTEGRATIONS_MASTER_KEY">,
+  now: Date = new Date(),
+): OAuthState | null {
+  const [payload, signature] = raw.split(".");
+  if (!payload || !signature) return null;
+  const expected = sign(payload, env);
+  const received = Buffer.from(signature, "base64url");
+  if (
+    received.length !== expected.length ||
+    !timingSafeEqual(received, expected)
+  ) {
+    return null;
+  }
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!isOAuthState(decoded) || decoded.provider !== provider) return null;
+  const age = now.getTime() - decoded.issuedAt;
+  return age < 0 || age > STATE_TTL_MS ? null : decoded;
+}
+
+export function oauthReturnUrl(
+  env: Pick<Env, "APP_URL">,
+  returnTo: string | null,
+  outcome:
+    | { result: "connected"; provider: OAuthEInvoiceDeliveryProvider }
+    | { result: "error"; reason: AccountingOAuthError },
+): string {
+  const base = env.APP_URL?.trim() || DEFAULT_APP_URL;
+  const url = new URL(returnTo ?? "/dashboard/settings/integrations", base);
+  url.searchParams.set("accountingOAuth", outcome.result);
+  if (outcome.result === "connected") {
+    url.searchParams.set("provider", outcome.provider);
+  } else {
+    url.searchParams.set("reason", outcome.reason);
+  }
+  url.hash = "einvoice-delivery";
+  return url.toString();
+}
+
+export function serializeTokenBundle(bundle: OAuthTokenBundle): string {
+  return JSON.stringify(bundle);
+}
+
+export function parseTokenBundle(value: string): OAuthTokenBundle | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (
+    !isRecord(parsed) ||
+    typeof parsed.accessToken !== "string" ||
+    typeof parsed.refreshToken !== "string" ||
+    typeof parsed.accessTokenExpiresAt !== "string" ||
+    !(
+      parsed.refreshTokenExpiresAt === null ||
+      typeof parsed.refreshTokenExpiresAt === "string"
+    )
+  ) {
+    return null;
+  }
+  return {
+    accessToken: parsed.accessToken,
+    refreshToken: parsed.refreshToken,
+    accessTokenExpiresAt: parsed.accessTokenExpiresAt,
+    refreshTokenExpiresAt: parsed.refreshTokenExpiresAt,
+  };
+}
+
+export function encryptedTokenColumns(bundle: OAuthTokenBundle, env: Env) {
+  const encrypted = encryptIntegrationSecret(serializeTokenBundle(bundle), env);
+  return {
+    encryptedSecret: encrypted.encryptedSecret,
+    secretIv: encrypted.secretIv,
+    secretHint: null,
+    authorizationExpiresAt: bundle.refreshTokenExpiresAt
+      ? new Date(bundle.refreshTokenExpiresAt)
+      : null,
+  };
+}
+
+export function storedTokenBundle(
+  row: Pick<ConnectionRow, "encryptedSecret" | "secretIv">,
+  env: Env,
+): OAuthTokenBundle | null {
+  if (!row.encryptedSecret || !row.secretIv) return null;
+  return parseTokenBundle(
+    decryptIntegrationSecret(row.encryptedSecret, row.secretIv, env),
+  );
+}
+
+function fresh(bundle: OAuthTokenBundle, now: Date): boolean {
+  return (
+    new Date(bundle.accessTokenExpiresAt).getTime() - now.getTime() >
+    REFRESH_MARGIN_MS
+  );
+}
+
+function missingAuthorization(): DeliveryError {
+  return new DeliveryError({
+    code: "credentials_rejected",
+    providerCode: "no_token",
+    message: "The connection has no authorization. Connect it again.",
+  });
+}
+
+async function refreshUnderLock(
+  row: ConnectionRow,
+  provider: OAuthEInvoiceDeliveryProvider,
+  env: Env,
+  now: Date,
+): Promise<string> {
+  const app = oauthApp(provider, env);
+  return orgDb(row.organizationId).transaction(async (o) => {
+    const [locked] = await o
+      .select()
+      .from(einvoiceConnection)
+      .where(eq(einvoiceConnection.id, row.id))
+      .limit(1)
+      .for("update");
+    const bundle = locked ? storedTokenBundle(locked, env) : null;
+    if (!locked || !bundle) throw missingAuthorization();
+    if (fresh(bundle, now)) return bundle.accessToken;
+    if (!app) {
+      throw new DeliveryError({
+        code: "configuration",
+        providerCode: "app_missing",
+        message: "This server has no application configured for the provider.",
+      });
+    }
+    let refreshed: OAuthTokenBundle;
+    try {
+      refreshed = await refreshAccessToken(
+        provider,
+        currentDeliveryFetch(),
+        app,
+        bundle.refreshToken,
+        now,
+      );
+    } catch (error) {
+      if (
+        error instanceof DeliveryError &&
+        error.code === "credentials_rejected" &&
+        locked.status === "ACTIVE"
+      ) {
+        await o
+          .update(einvoiceConnection)
+          .set({
+            status: INTEGRATION_MACHINE.requireTargetOf(
+              locked.status,
+              "require_action",
+            ),
+            lastValidationError: deliveryErrorText(
+              error.code,
+              error.providerCode,
+              error.message,
+            ),
+          })
+          .where(
+            and(
+              eq(einvoiceConnection.id, locked.id),
+              eq(einvoiceConnection.status, locked.status),
+            ),
+          );
+      }
+      throw error;
+    }
+    await o
+      .update(einvoiceConnection)
+      .set(
+        encryptedTokenColumns(
+          {
+            ...refreshed,
+            refreshTokenExpiresAt:
+              refreshed.refreshTokenExpiresAt ?? bundle.refreshTokenExpiresAt,
+          },
+          env,
+        ),
+      )
+      .where(eq(einvoiceConnection.id, locked.id));
+    return refreshed.accessToken;
+  });
+}
+
+export async function resolveDeliveryContext(
+  row: ConnectionRow,
+  env: Env,
+  now: Date = new Date(),
+): Promise<DeliveryContext> {
+  const provider = row.provider;
+  if (!isOAuthEInvoiceDeliveryProvider(provider)) {
+    return deliveryContext(row, env);
+  }
+  const bundle = storedTokenBundle(row, env);
+  if (!bundle) throw missingAuthorization();
+  const accessToken = fresh(bundle, now)
+    ? bundle.accessToken
+    : await refreshUnderLock(row, provider, env, now);
+  return {
+    fetch: currentDeliveryFetch(),
+    environment: row.environment,
+    config: row.config,
+    secret: accessToken,
+  };
+}

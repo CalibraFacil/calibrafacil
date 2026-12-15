@@ -98,8 +98,8 @@ export async function quickbooksQuery(
   return arrayField(recordField(response.json, "QueryResponse"), entity);
 }
 
-function amount(cents: number): number {
-  return Math.round(cents) / 100;
+function amount(value: number): number {
+  return Math.round(value) / 100;
 }
 
 function cents(value: unknown): number | null {

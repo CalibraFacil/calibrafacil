@@ -3,6 +3,7 @@ import { einvoiceConnection } from "@calibra-facil/db/schema";
 import {
   isDeliveryError,
   listLexwareCategories,
+  oauthAuthorizationUrl,
 } from "@calibra-facil/einvoice-delivery";
 import {
   einvoiceDeliveryProviderName,
@@ -19,6 +20,7 @@ import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import {
   memberTimeZone,
+  readLabSession,
   requireLabProtected,
   requireOrgType,
   requireRole,
@@ -43,7 +45,24 @@ import {
 import { buildDatevExport } from "../einvoice-delivery/datev-export";
 import { deliveryErrorText } from "../einvoice-delivery/errors";
 import type { SubjectKind } from "../einvoice-delivery/plan";
-import { isWebhookAddress, receiveWebhook } from "../einvoice-delivery/webhook";
+import {
+  isWebhookAddress,
+  receiveAccountingWebhook,
+  receiveWebhook,
+} from "../einvoice-delivery/webhook";
+import {
+  createOAuthState,
+  oauthApp,
+  oauthAppStates,
+  oauthReturnUrl,
+  resolveDeliveryContext,
+} from "../einvoice-delivery/accounting-auth";
+import {
+  accountingOptions,
+  accountingProviderFailure,
+  completeOAuth,
+  revokeAuthorization,
+} from "../einvoice-delivery/accounting-connect";
 import {
   attemptTransmission,
   loadSubject,
@@ -92,7 +111,11 @@ mount(
         listConnectionRows(o, member.organizationId),
         listUnitsWithProviders(o, member.organizationId),
       ]);
-      return { data: await connectionDtos(o, rows, c.env), units };
+      return {
+        data: await connectionDtos(o, rows, c.env),
+        oauthApps: oauthAppStates(c.env),
+        units,
+      };
     });
   },
 );
@@ -177,7 +200,7 @@ mount(
       | { ok: true; accountName: string | null }
       | { ok: false; message: string };
     try {
-      const context = deliveryContext(row, c.env);
+      const context = await resolveDeliveryContext(row, c.env);
       const verified = await checkCredentials(
         context.config,
         context.environment,
@@ -185,8 +208,20 @@ mount(
       );
       outcome = { ok: true, accountName: verified.accountName };
     } catch (error) {
-      if (!(error instanceof DomainError)) throw error;
-      outcome = { ok: false, message: error.message };
+      if (isDeliveryError(error)) {
+        outcome = {
+          ok: false,
+          message: deliveryErrorText(
+            error.code,
+            error.providerCode,
+            error.message,
+          ),
+        };
+      } else if (error instanceof DomainError) {
+        outcome = { ok: false, message: error.message };
+      } else {
+        throw error;
+      }
     }
     return orgDb(member.organizationId).transaction(async (o) => {
       const updated = await recordValidation(o, row, outcome);
@@ -224,6 +259,10 @@ mount(
   async (c, { params }) => {
     const member = c.get("member");
     const session = c.get("session");
+    const current = await orgDb(member.organizationId).transaction((o) =>
+      requireConnection(o, member.organizationId, params.id),
+    );
+    await revokeAuthorization(current, c.env);
     return orgDb(member.organizationId).transaction(async (o) => {
       const row = await requireConnection(o, member.organizationId, params.id);
       const updated = await disconnect(o, {
@@ -270,6 +309,115 @@ mount(
     }
   },
 );
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.startAccountingOAuth,
+  adminOnly,
+  async (c, { params, body }) => {
+    const member = c.get("member");
+    const session = c.get("session");
+    const provider = params.provider;
+    if (!oauthApp(provider, c.env)) {
+      throw conflict(
+        "einvoice_oauth_app_missing",
+        `Este servidor ainda não tem o aplicativo do ${einvoiceDeliveryProviderName(provider)} configurado`,
+      );
+    }
+    const units = await orgDb(member.organizationId).transaction((o) =>
+      listUnitsWithProviders(o, member.organizationId),
+    );
+    const unit = units.find((entry) => entry.id === body.unitId);
+    if (!unit) throw notFound("unit_not_found", "Unidade não encontrada");
+    if (!unit.providers.includes(provider)) {
+      throw invalid(
+        "einvoice_provider_not_offered",
+        "Este provedor não atende o país da unidade",
+      );
+    }
+    const app = oauthApp(provider, c.env);
+    if (!app) throw conflict("einvoice_oauth_app_missing", "Tente de novo");
+    const state = createOAuthState(
+      {
+        provider,
+        organizationId: member.organizationId,
+        userId: session.user.id,
+        sessionId: session.session.id,
+        unitId: unit.id,
+        returnTo: body.returnTo,
+      },
+      c.env,
+    );
+    await orgDb(member.organizationId).transaction((o) =>
+      writeOrganizationIntegrationEvent(
+        {
+          organizationId: member.organizationId,
+          actorUserId: session.user.id,
+          actorMemberId: member.id,
+          action: "einvoice_delivery.oauth_started",
+          entityId: provider,
+          details: { provider, unitId: unit.id },
+        },
+        o,
+      ),
+    );
+    return { data: { url: oauthAuthorizationUrl(provider, app, state) } };
+  },
+);
+
+mount(
+  einvoiceDeliveryRouter,
+  DELIVERY,
+  einvoiceDeliveryEndpoints.getAccountingOptions,
+  adminOnly,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const row = await orgDb(member.organizationId).transaction((o) =>
+      requireConnection(o, member.organizationId, params.id),
+    );
+    if (row.status === "DISABLED") {
+      throw conflict(
+        "einvoice_connection_disabled",
+        "Reative a integração antes de configurá-la",
+      );
+    }
+    try {
+      return { data: await accountingOptions(row, c.env) };
+    } catch (error) {
+      throw accountingProviderFailure(
+        error,
+        einvoiceDeliveryProviderName(row.provider),
+      );
+    }
+  },
+);
+
+export const accountingOAuthCallbackRouter = createRouter<{
+  Variables: AuthVariables;
+  Bindings: IntegrationsBindings;
+}>().get("/:provider/callback", async (c) => {
+  const outcome = await completeOAuth(
+    {
+      provider: c.req.param("provider"),
+      code: c.req.query("code") ?? null,
+      state: c.req.query("state") ?? null,
+      realmId: c.req.query("realmId") ?? null,
+      error: c.req.query("error") ?? null,
+      session: await readLabSession(c),
+    },
+    c.env,
+  );
+  return c.redirect(
+    oauthReturnUrl(
+      c.env,
+      outcome.returnTo,
+      outcome.ok
+        ? { result: "connected", provider: outcome.provider }
+        : { result: "error", reason: outcome.reason },
+    ),
+  );
+});
 
 mount(
   einvoiceDeliveryRouter,
@@ -462,29 +610,55 @@ mount(
 
 const MAX_WEBHOOK_BYTES = 256 * 1024;
 
+function tooLarge(header: string | undefined): boolean {
+  const length = Number(header ?? "0");
+  return Number.isFinite(length) && length > MAX_WEBHOOK_BYTES;
+}
+
 export const einvoiceDeliveryWebhookRouter = createRouter<{
   Bindings: IntegrationsBindings;
-}>().post("/:publicId/:token", async (c) => {
-  const length = Number(c.req.header("content-length") ?? "0");
-  if (Number.isFinite(length) && length > MAX_WEBHOOK_BYTES) {
-    throw new DomainError({
-      code: "payload_too_large",
-      status: 413,
-      message: "Payload too large",
-    });
-  }
-  const publicId = c.req.param("publicId");
-  const token = c.req.param("token");
-  const accepted =
-    isWebhookAddress(publicId, token) &&
-    (await receiveWebhook({
-      publicId,
-      token,
+}>()
+  .post("/quickbooks", async (c) => {
+    if (tooLarge(c.req.header("content-length"))) return c.body(null, 413);
+    const result = await receiveAccountingWebhook({
+      provider: "quickbooks_online",
       body: await c.req.text(),
+      signature: c.req.header("intuit-signature"),
       env: c.env,
-    }));
-  if (!accepted) {
-    throw notFound("not_found", "Endereço de webhook desconhecido");
-  }
-  return c.body(null, 204);
-});
+    });
+    return c.body(null, result === "accepted" ? 200 : 401);
+  })
+  .post("/xero", async (c) => {
+    if (tooLarge(c.req.header("content-length"))) return c.body(null, 413);
+    const result = await receiveAccountingWebhook({
+      provider: "xero",
+      body: await c.req.text(),
+      signature: c.req.header("x-xero-signature"),
+      env: c.env,
+    });
+    return c.body(null, result === "accepted" ? 200 : 401);
+  })
+  .post("/:publicId/:token", async (c) => {
+    const length = Number(c.req.header("content-length") ?? "0");
+    if (Number.isFinite(length) && length > MAX_WEBHOOK_BYTES) {
+      throw new DomainError({
+        code: "payload_too_large",
+        status: 413,
+        message: "Payload too large",
+      });
+    }
+    const publicId = c.req.param("publicId");
+    const token = c.req.param("token");
+    const accepted =
+      isWebhookAddress(publicId, token) &&
+      (await receiveWebhook({
+        publicId,
+        token,
+        body: await c.req.text(),
+        env: c.env,
+      }));
+    if (!accepted) {
+      throw notFound("not_found", "Endereço de webhook desconhecido");
+    }
+    return c.body(null, 204);
+  });

@@ -21,7 +21,7 @@ import {
 
 const BATCH = 50;
 
-type Env = Pick<IntegrationsEnv, "INTEGRATIONS_MASTER_KEY">;
+type Env = IntegrationsEnv;
 
 async function retryDue(env: Env, now: Date) {
   const due = await systemDb
