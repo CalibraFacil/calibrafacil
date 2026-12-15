@@ -9,7 +9,7 @@ import {
   organizationUnit,
 } from "@calibra-facil/db/schema";
 import {
-  CREDITABLE_BILLING_DOCUMENT_STATUSES,
+  ISSUED_BILLING_DOCUMENT_STATUSES,
   type BillingCreditNoteStatus,
   type CreditNoteReasonCode,
 } from "@calibra-facil/shared";
@@ -58,13 +58,13 @@ import {
 import type { BillingDocumentRecord } from "./billing-document-print";
 import { loadDocumentTaxContext } from "./billing-taxes";
 
-const ISSUED_ORIGINAL: readonly string[] = CREDITABLE_BILLING_DOCUMENT_STATUSES;
+const ISSUED_ORIGINAL: readonly string[] = ISSUED_BILLING_DOCUMENT_STATUSES;
 
 function isCreditableStatus(status: string): boolean {
   return ISSUED_ORIGINAL.includes(status);
 }
 
-export function documentCreditRule(
+function documentCreditRule(
   document: Pick<BillingDocumentRecord, "sellerCountry">,
 ): CreditNoteRule {
   return creditNoteRuleFor(document.sellerCountry);
