@@ -106,6 +106,7 @@ export const TAX_WARNINGS = [
   "buyer_country_missing",
   "buyer_subdivision_missing",
   "buyer_vat_number_missing",
+  "buyer_identifier_missing",
   "seller_vat_number_missing",
   "seller_tax_rules_unavailable",
   "ca_qst_registration_missing",

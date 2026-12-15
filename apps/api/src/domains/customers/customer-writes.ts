@@ -140,6 +140,9 @@ export async function createLabCustomer(
       labOrganizationId: ctx.org,
       groupId: input.groupId ?? null,
       certificateLanguage: input.certificateLanguage ?? null,
+      partyKind: input.partyKind ?? null,
+      taxTreatment: input.taxTreatment ?? "auto",
+      taxExemptionReason: input.taxExemptionReason?.trim() || null,
     })
     .returning();
   if (!inserted) throw new Error("Erro ao criar cliente");

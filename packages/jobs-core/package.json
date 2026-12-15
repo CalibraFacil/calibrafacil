@@ -21,6 +21,7 @@
     "./instrument-catalog-sync": "./src/instrument-catalog-sync.ts",
     "./certificate-input": "./src/certificate/certificate-input.ts",
     "./runtime-env": "./src/runtime-env.ts",
+    "./billing-document-pdf": "./src/billing-document-pdf.ts",
     "./certificate/layout-data": "./src/certificate/layout-data.ts",
     "./certificate/fetch-job-data": "./src/certificate/fetch-job-data.ts"
   },

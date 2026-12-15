@@ -14,6 +14,10 @@ import {
   PartyIdentifierSchema,
 } from "@calibra-facil/schemas";
 import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
+import {
+  CUSTOMER_TAX_TREATMENTS,
+  PARTY_KINDS,
+} from "@calibra-facil/shared/tax";
 
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
@@ -47,6 +51,9 @@ const customerSchema = z.object({
   groupId: nullableNumber.optional(),
   groupName: nullableString.optional(),
   certificateLanguage: CertificateLanguageSchema.nullable().optional(),
+  partyKind: z.enum(PARTY_KINDS).nullable().optional(),
+  taxTreatment: z.enum(CUSTOMER_TAX_TREATMENTS).optional(),
+  taxExemptionReason: nullableString.optional(),
   compliance: customerComplianceSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -84,6 +91,40 @@ export const customerDetailSchema = customerSchema.extend({
   group: z.object({ id: z.number(), name: z.string() }).nullable().optional(),
 });
 export type CustomerDetail = z.infer<typeof customerDetailSchema>;
+
+export const customerTaxExemptionSchema = z.object({
+  id: z.number(),
+  customerId: z.number(),
+  jurisdiction: z.string(),
+  certificateNumber: z.string(),
+  reason: nullableString,
+  validFrom: nullableString,
+  validUntil: nullableString,
+  fileName: nullableString,
+  fileSizeBytes: nullableNumber,
+  createdAt: z.string(),
+});
+export type CustomerTaxExemption = z.infer<typeof customerTaxExemptionSchema>;
+
+export const CustomerTaxExemptionInputSchema = z.object({
+  jurisdiction: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/),
+  certificateNumber: z.string().trim().min(1).max(80),
+  reason: z.string().trim().max(300).nullable().optional(),
+  validFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
+  validUntil: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
+});
 
 const customerCreatedSchema = customerSchema.extend({
   invitationId: nullableString,
@@ -218,6 +259,43 @@ export const customerEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
+  }),
+  listTaxExemptions: endpoint({
+    method: "get",
+    path: "/api/customers/:id/tax-exemptions",
+    response: z.object({ data: z.array(customerTaxExemptionSchema) }),
+    failure: uiText("Falha ao carregar os certificados de isenção"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { client: ["read"] },
+  }),
+  createTaxExemption: endpoint({
+    method: "post",
+    path: "/api/customers/:id/tax-exemptions",
+    response: z.object({ data: customerTaxExemptionSchema }),
+    status: 201,
+    failure: uiText("Erro ao salvar o certificado de isenção"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { client: ["update"] },
+  }),
+  deleteTaxExemption: endpoint({
+    method: "delete",
+    path: "/api/customers/:id/tax-exemptions/:exemptionId",
+    response: z.object({ data: z.object({ id: z.number() }) }),
+    failure: uiText("Erro ao remover o certificado de isenção"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { client: ["update"] },
+  }),
+  getTaxExemptionFileUrl: endpoint({
+    method: "get",
+    path: "/api/customers/:id/tax-exemptions/:exemptionId/file",
+    response: z.object({ url: z.string(), fileName: z.string() }),
+    failure: uiText("Falha ao abrir o certificado de isenção"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { client: ["read"] },
   }),
   auditLog: endpoint({
     method: "get",

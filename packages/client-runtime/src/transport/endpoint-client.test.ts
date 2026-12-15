@@ -243,7 +243,7 @@ describe("customers client", () => {
         baseUrl: "https://api.example.test",
         fetch: fetchImpl,
       }),
-      {},
+      { baseUrl: "https://api.example.test", fetch: fetchImpl },
     );
   }
 
