@@ -24,6 +24,7 @@ export function transmissionFixture(
     providerStatus: 'Delivered',
     providerStatusCode: 'Delivered',
     responseReason: null,
+    providerTaxCents: null,
     attempts: 1,
     nextAttemptAt: null,
     lastErrorCode: null,
@@ -45,6 +46,8 @@ export function deliveryFixture(
 ): EInvoiceDocumentDeliveryDto {
   return {
     sellerCountry: 'BE',
+    currency: 'EUR',
+    taxCents: 4_284,
     publicBuyer: false,
     channels: [
       {

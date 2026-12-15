@@ -14,6 +14,8 @@ import {
   type EInvoiceDeliveryChannel,
   type EInvoiceDeliveryEnvironment,
   type EInvoiceDeliveryProvider,
+  type QuickBooksConnectionConfig,
+  type XeroConnectionConfig,
 } from '@calibra-facil/shared/einvoice-delivery'
 
 export type ConnectionDraft = {
@@ -44,6 +46,7 @@ export type ConnectionDraft = {
   revenueExport: string
   revenueExempt: string
   includeEInvoices: boolean
+  accounting: QuickBooksConnectionConfig | XeroConnectionConfig | null
 }
 
 export function providersForChannel(
@@ -102,6 +105,7 @@ export function emptyDraft(
     revenueExport: accounts.export,
     revenueExempt: accounts.exempt,
     includeEInvoices: true,
+    accounting: null,
   }
 }
 
@@ -156,6 +160,9 @@ export function draftFromConnection(
         revenueExempt: config.revenueAccounts.exempt,
         includeEInvoices: config.includeEInvoices,
       }
+    case 'quickbooks_online':
+    case 'xero':
+      return { ...draft, accounting: config }
   }
 }
 
@@ -228,6 +235,31 @@ function configOfDraft(draft: ConnectionDraft): EInvoiceConnectionConfigInput {
         },
         includeEInvoices: draft.includeEInvoices,
       }
+    case 'quickbooks_online':
+      return draft.accounting?.provider === 'quickbooks_online'
+        ? draft.accounting
+        : {
+            provider: 'quickbooks_online',
+            realmId: '',
+            companyCountry: null,
+            itemId: null,
+            salesTax: 'codes',
+            taxCodes: {},
+            attachPdf: true,
+          }
+    case 'xero':
+      return draft.accounting?.provider === 'xero'
+        ? draft.accounting
+        : {
+            provider: 'xero',
+            tenantId: '',
+            tenants: [],
+            accountCode: null,
+            taxTypes: {},
+            invoiceStatus: 'AUTHORISED',
+            attachPdf: true,
+            allocateCreditNotes: true,
+          }
   }
 }
 

@@ -37,6 +37,7 @@ import {
 import { integrationKeys } from '@/features/settings/keys'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
+import type { AccountingOAuthOutcome } from './integrations/search'
 
 const EInvoiceDeliverySettings = lazy(() =>
   import('./integrations/einvoice-section').then((module) => ({
@@ -50,8 +51,10 @@ const PAGE_DESCRIPTION_GENERIC = msg`Conecte o CalibraFácil ao ERP financeiro p
 
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
+  accountingOAuth = null,
 }: {
   contaAzulOAuthError?: { reason: string | null } | null
+  accountingOAuth?: AccountingOAuthOutcome | null
 } = {}) {
   const queryClient = useQueryClient()
   const { isPending: isLoadingSession } = useSession()
@@ -225,7 +228,7 @@ export function IntegrationsSettingsPage({
       />
 
       <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
-        <EInvoiceDeliverySettings />
+        <EInvoiceDeliverySettings oauthOutcome={accountingOAuth} />
       </Suspense>
     </SettingsPage>
   )

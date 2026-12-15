@@ -168,4 +168,46 @@ describe('EInvoiceDeliverySection', () => {
     await waitFor(() => expect(mocks.getDocumentDelivery).toHaveBeenCalled())
     await waitFor(() => expect(container.textContent).toBe(''))
   })
+
+  it('shows a Xero posting in bookkeeping words and warns when its tax differs', async () => {
+    mocks.getDocumentDelivery.mockResolvedValue({
+      data: deliveryFixture({
+        sellerCountry: 'GB',
+        currency: 'GBP',
+        taxCents: 4_000,
+        channels: [
+          {
+            channel: 'xero',
+            provider: 'xero',
+            connectionId: 'c-2',
+            environment: 'production',
+            format: 'xero-json',
+            processingRule: null,
+            recipientScheme: null,
+            recipientIdentifier: null,
+            block: 'already_sent',
+            problems: [],
+          },
+        ],
+        transmissions: [
+          transmissionFixture({
+            provider: 'xero',
+            channel: 'xero',
+            environment: 'production',
+            format: 'xero-json',
+            providerReference: 'inv-1',
+            providerStatus: 'AUTHORISED · allocated',
+            providerStatusCode: null,
+            providerTaxCents: 3_999,
+          }),
+        ],
+      }),
+    })
+    renderSection()
+    expect(await screen.findAllByText('Lançada')).not.toHaveLength(0)
+    expect(
+      screen.getByText('Aprovada, em aberto · Abatida da fatura'),
+    ).toBeTruthy()
+    expect(screen.getByText(/Xero calculou .*39,99.* de imposto/)).toBeTruthy()
+  })
 })
