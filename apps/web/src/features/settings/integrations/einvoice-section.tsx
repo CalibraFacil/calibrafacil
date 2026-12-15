@@ -115,15 +115,15 @@ function secretLabel(provider: EInvoiceDeliveryProvider): string {
 function secretHelp(provider: EInvoiceDeliveryProvider): string {
   switch (provider) {
     case 'billit':
-      return t`No Billit: Configurações → Integrações → API. Use primeiro uma chave do ambiente de teste.`
+      return t`Gerada no Billit para a empresa. Use primeiro uma chave do ambiente de teste.`
     case 'storecove':
-      return t`No Storecove: API keys. A entidade legal precisa estar aprovada para enviar.`
+      return t`Gerada no Storecove. A entidade legal remetente precisa estar aprovada para enviar.`
     case 'pennylane':
       return t`Token da empresa com acesso à API de fluxos (flows:write).`
     case 'afnor_pa':
       return t`Dado pela plataforma ao liberar o acesso à API de fluxos.`
     case 'lexware_office':
-      return t`No Lexware Office: Configurações → Erweiterungen → Public API.`
+      return t`Gerada no Lexware Office, na área Public API, por quem administra a conta.`
     case 'datev':
       return ''
   }
