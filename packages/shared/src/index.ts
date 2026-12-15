@@ -22,4 +22,5 @@ export * from "./accreditation";
 export * from "./accreditation-rules";
 export * from "./scope-compliance";
 export * from "./legal-metrology";
+export * from "./legal-due-date";
 export * from "./calendar-date";

@@ -13,6 +13,7 @@ export * from "./address-formats";
 export * from "./profiles";
 export * from "./features";
 export * from "./inference";
+export * from "./legal-metrology";
 
 export type PartyKind = "lab" | "unit" | "customerCompany" | "customerPerson";
 

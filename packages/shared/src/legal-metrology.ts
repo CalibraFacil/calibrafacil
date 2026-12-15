@@ -21,5 +21,8 @@ export const REGULATED_INTERVAL_KINDS = [
   "max_months_from_install",
   "per_technology",
   "not_nationally_fixed",
+  "years_after_calendar_year",
+  "ends_on_december_31",
+  "window",
 ] as const;
 export type RegulatedIntervalKind = (typeof REGULATED_INTERVAL_KINDS)[number];
