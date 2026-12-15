@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolvePdfRenderRequest } from "./index";
+import { PDF_A3B_STAGES, pdfRenderProperties } from "./pdf-render";
 
 const CERTIFICATE = '<html lang="pt-BR" data-pdf-layout="certificate">';
 const FULL_PAGE = '<html data-pdf-layout="full-page">';
@@ -63,5 +64,15 @@ describe("resolvePdfRenderRequest", () => {
       headerHtml: "<div>header</div>",
     });
     expect(extraFiles).not.toHaveProperty("header.html");
+  });
+
+  it("asks Gotenberg for a PDF/A-3b only when the caller wants an archival file", () => {
+    expect(pdfRenderProperties(PLAIN).properties).not.toHaveProperty("stages");
+    const archival = pdfRenderProperties(PLAIN, { archival: "PDF/A-3b" });
+    expect(JSON.parse(archival.properties.stages ?? "[]")).toEqual([
+      { op: "remediate", profile: "PDF/A-3b" },
+    ]);
+    expect(archival.properties.stages).toBe(PDF_A3B_STAGES);
+    expect(archival.properties.paperWidth).toBe("8.27");
   });
 });
