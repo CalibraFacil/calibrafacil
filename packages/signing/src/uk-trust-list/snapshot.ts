@@ -13,7 +13,6 @@ import {
   type TrustListService,
 } from "../eu-trust-list/snapshot.js";
 import {
-  certificateSha1,
   certificateSha256,
   embeddedSignerCertificates,
   xmlDsigVerifier,
@@ -22,17 +21,16 @@ import {
 
 export const UK_TRUST_LIST_URL = "https://tl.ico.org.uk/uktrustedlist/UKTL.xml";
 
-export type UkTrustListSignerPin =
-  | { name: string; sha256: string }
-  | { name: string; sha1: string };
+export interface UkTrustListSignerPin {
+  name: string;
+  sha256: string;
+}
 
 export const UK_TRUST_LIST_SIGNERS: readonly UkTrustListSignerPin[] = [
   {
     name: "TL Signing 01",
     sha256: "fab46546aabdad49c821bf168912504c3288378787b02aba366daa61bcadadcc",
   },
-  { name: "TL Signing 02", sha1: "9d6a82058429b4d4b169045079e8dbec4431f986" },
-  { name: "TL Signing 03", sha1: "dce92ed8112977245d54a2f25bbf37d725db0849" },
 ];
 
 export interface UkTrustListSnapshot {
@@ -52,14 +50,7 @@ function pinOf(
   pins: readonly UkTrustListSignerPin[],
 ): UkTrustListSignerPin | null {
   const sha256 = certificateSha256(certificate);
-  const sha1 = certificateSha1(certificate);
-  return (
-    pins.find((pin) =>
-      "sha256" in pin
-        ? pin.sha256.toLowerCase() === sha256
-        : pin.sha1.toLowerCase() === sha1,
-    ) ?? null
-  );
+  return pins.find((pin) => pin.sha256.toLowerCase() === sha256) ?? null;
 }
 
 export async function buildUkTrustListSnapshot(
@@ -89,7 +80,7 @@ export async function buildUkTrustListSnapshot(
     );
   if (!signer?.pin) {
     throw new Error(
-      "The UK trusted list is not signed by a pinned verification certificate of the scheme operator",
+      "The UK trusted list is not signed by a pinned verification certificate of the scheme operator: if the ICO has moved to TL Signing 02 or a newer certificate, check its thumbprint on the ICO page, then pin its SHA-256 fingerprint in UK_TRUST_LIST_SIGNERS",
     );
   }
   if (parsed.territory !== "GB") {

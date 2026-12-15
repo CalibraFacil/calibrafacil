@@ -279,10 +279,11 @@ pnpm --filter @calibra-facil/signing trust-list:uk
 
 O comando baixa a lista publicada pelo Information Commissioner's Office
 (`https://tl.ico.org.uk/uktrustedlist/UKTL.xml`) e a recusa se não estiver assinada por um dos
-certificados de verificação do ICO fixados em `packages/signing/src/uk-trust-list/snapshot.ts`: o
-**TL Signing 01** pela impressão SHA-256, e o **TL Signing 02** e o **TL Signing 03** pelas impressões
-que o ICO publica na página da lista. Quando o ICO anunciar um certificado novo, acrescente-o ao conjunto
-fixado antes de atualizar a cópia.
+certificados de verificação do ICO fixados pela impressão SHA-256 em
+`packages/signing/src/uk-trust-list/snapshot.ts`. Hoje é o **TL Signing 01**, que assina a lista atual. O
+ICO também anuncia o **TL Signing 02** e o **TL Signing 03**; quando a lista passar a ser assinada por um
+deles, o comando para e avisa: confira o certificado com a impressão publicada na página do ICO e fixe a
+impressão SHA-256 dele antes de atualizar a cópia.
 
 ## Requisições para URLs configuradas pelos laboratórios
 

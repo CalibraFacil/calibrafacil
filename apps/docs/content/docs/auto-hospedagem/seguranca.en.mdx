@@ -271,10 +271,10 @@ pnpm --filter @calibra-facil/signing trust-list:uk
 
 The command downloads the list the Information Commissioner's Office publishes
 (`https://tl.ico.org.uk/uktrustedlist/UKTL.xml`) and refuses it unless it is signed by one of the ICO's
-verification certificates pinned in `packages/signing/src/uk-trust-list/snapshot.ts`: **TL Signing 01** by
-its SHA-256 fingerprint, and **TL Signing 02** and **TL Signing 03** by the thumbprints the ICO publishes on
-the list's page. When the ICO announces a new certificate, add it to the pinned set before refreshing the
-copy.
+verification certificates pinned by SHA-256 fingerprint in `packages/signing/src/uk-trust-list/snapshot.ts`.
+Today that is **TL Signing 01**, which signs the current list. The ICO also announces **TL Signing 02** and
+**TL Signing 03**; when the list is first signed by one of them, the command stops and says so: check the
+certificate against the thumbprint on the ICO page, then pin its SHA-256 fingerprint before refreshing the copy.
 
 ## Requests to lab-configured URLs
 
