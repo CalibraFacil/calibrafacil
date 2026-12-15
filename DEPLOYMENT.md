@@ -648,6 +648,26 @@ Secret in **Configurações → Integrações**, which shows the redirect URL to
 laboratory instead, set `CONTA_AZUL_CLIENT_ID` and `CONTA_AZUL_CLIENT_SECRET`
 (`CONTA_AZUL_OAUTH_REDIRECT_URI` overrides the redirect URL).
 
+QuickBooks Online and Xero (Settings → Integrações → E-invoicing and accounting) use one application
+per server, registered by the operator with each provider, because both sign their webhooks with an
+application-level secret:
+
+- **Intuit (QuickBooks Online):** create an app on the Intuit developer portal with the
+  `com.intuit.quickbooks.accounting` scope. Register the redirect URI
+  `API_URL` + `/api/einvoice-delivery/oauth/quickbooks_online/callback` and set
+  `QUICKBOOKS_CLIENT_ID` and `QUICKBOOKS_CLIENT_SECRET`. Development keys reach sandbox companies
+  only: set `QUICKBOOKS_ENVIRONMENT=sandbox` with them. For webhooks, point the app's endpoint at
+  `API_URL` + `/api/einvoice-delivery/webhooks/quickbooks` (CloudEvents payload, Invoice,
+  CreditMemo and Payment entities) and set `QUICKBOOKS_WEBHOOK_VERIFIER_TOKEN`.
+- **Xero:** create a web app with the `offline_access accounting.invoices accounting.contacts
+accounting.settings.read accounting.attachments` scopes. Register the redirect URI
+  `API_URL` + `/api/einvoice-delivery/oauth/xero/callback` and set `XERO_CLIENT_ID` and
+  `XERO_CLIENT_SECRET`. For webhooks, subscribe to invoice events at
+  `API_URL` + `/api/einvoice-delivery/webhooks/xero` and set `XERO_WEBHOOK_KEY`.
+
+Without the webhook secrets the integrations still work: the e-invoice delivery cron reads payment
+status once a day. While an application is missing, its card on the integrations page shows the redirect address to register.
+
 #### Outbound requests to customer-configured URLs (webhooks, ERP)
 
 Public-API webhooks and the generic HTTP ERP integration call URLs a laboratory types in, so the

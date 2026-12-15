@@ -42,6 +42,50 @@ document over; it never becomes an access point or an approved platform itself.
 - **Web** — Settings → Integrações, "Fatura eletrônica e contabilidade" (lazy chunk), and the
   "Envio eletrônico" section on the billing document and credit note pages.
 
+## QuickBooks Online and Xero (migration 0178)
+
+Two bookkeeping channels, `quickbooks_online` and `xero`, ride on the same tables and flow.
+
+- **Connecting is OAuth 2.0 (authorization code).** One application per server, from the
+  `QUICKBOOKS_*` / `XERO_*` settings (`accounting-auth.ts`). `POST
+/api/einvoice-delivery/oauth/:provider/start` signs a ten-minute state (HMAC with a key derived
+  from `INTEGRATIONS_MASTER_KEY`: provider, organization, user, session, unit, return path). The
+  public callback (`GET /api/einvoice-delivery/oauth/:provider/callback`) accepts it only from the
+  same browser session and user, for an admin or owner of a laboratory, exchanges the code, reads
+  the company (QuickBooks: the realm from the callback and `companyinfo`; Xero: `/connections`
+  filtered by the token's `authentication_event_id`) and saves the connection
+  (`saveOAuthConnection`). The token bundle (access, refresh, both expiries) is the connection's
+  encrypted credential; `remote_account_id` holds the realm or tenant id and
+  `authorization_expires_at` the refresh token's expiry. Access tokens are refreshed under a
+  `SELECT … FOR UPDATE` on the connection when they are within two minutes of expiry, so two
+  workers never spend the same rotating refresh token. A refused refresh (`invalid_grant`) moves
+  the connection to `ACTION_REQUIRED`. Disconnect revokes the refresh token.
+- **Plan (`accounting-plan.ts`).** Each line's taxes become a tax key (`VAT:standard:20`,
+  `GST:standard:5+QST:standard:9.975@CA-QC`, `US_SALES_TAX:standard:4.75@US-NC`; the jurisdiction
+  is the document's and is kept only for PST, QST and US sales tax), mapped in the connection's
+  config to the provider's code. QuickBooks needs a service item, Xero a revenue account; US
+  QuickBooks companies on automated sales tax only mark lines `TAX` or `NON`. Anything unmapped
+  blocks the channel with `mapping_missing` and the keys. The document discount is spread over
+  the lines (largest remainder) for Xero's `DiscountAmount`; QuickBooks gets one discount line
+  with `ApplyTaxAfterDiscount`. The stored payload is the JSON input (`quickbooks-json`,
+  `xero-json`).
+- **Send (`accounting-send.ts`).** Before the adapter runs, the API adds the remembered contact
+  (`accounting_contact_link`, per connection and customer), the provider id of the credit note's
+  original invoice on the same connection, and the PDF (rendered as for the download; a failed
+  render posts without it and says so). The adapters find or create the customer, adopt a
+  document already there with the same number, post with an idempotency key (QuickBooks
+  `requestid`, Xero `Idempotency-Key`: the transmission's public id), attach the PDF and, for
+  Xero credit notes, allocate them to the open invoice. The provider's computed tax is kept in
+  `provider_tax_cents` and the record page warns when it differs.
+- **Status.** Bookkeeping sends are `DELIVERED` once posted; the poll (daily) reads `PAID`,
+  partial payment (provider status only), and voided or deleted (`REJECTED`). The app-level
+  webhooks (`POST /api/einvoice-delivery/webhooks/quickbooks` with `intuit-signature`, CloudEvents;
+  `…/webhooks/xero` with `x-xero-signature`, intent-to-receive included) are checked with HMAC
+  before any read and only move the next poll of the changed documents forward; a QuickBooks
+  payment event is resolved to the invoices it settles. Audit actions are
+  `document.accounting_*` / `credit_note.accounting_*`. Accounting channels show on a record only
+  once its unit has connected them.
+
 ## Verified only against public documentation
 
 None of the providers was called. What the code assumes from their public docs, to confirm in a
@@ -56,3 +100,13 @@ sandbox before production:
   exempt categories are chosen by the lab from the account's posting categories.
 - DATEV: the default SKR03/SKR04 revenue accounts are suggestions for the accounting firm to
   confirm.
+- QuickBooks Online: minor version 75; `requestid` idempotency on POST; the query language's
+  backslash escape; `DocNumber` at most 21 characters; the `610` fault for a deleted entity; a
+  void read as `TotalAmt` 0 with "Voided" in `PrivateNote`; `PrimaryTaxIdentifier` on customers;
+  the Attachable upload with `IncludeOnSend`; the CloudEvents webhook (`intuitaccountid`,
+  `intuitentityid`, `qbo.<entity>.<event>.v1`).
+- Xero: the granular scopes for apps created after March 2026; `Idempotency-Key` on PUT; the
+  `where` filters on `ContactNumber`, `Name` and `CreditNoteNumber`; `InvoiceNumbers` on
+  `/Invoices`; line `TaxAmount` and `DiscountAmount` overrides; the credit-note allocation body;
+  the `/Date(…)/` date format; 404 for a deleted document; the webhook signature and
+  intent-to-receive.
