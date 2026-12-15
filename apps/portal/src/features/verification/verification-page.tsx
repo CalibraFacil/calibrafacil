@@ -602,7 +602,11 @@ export function VerificationPage({ token }: { token: string }) {
           <h2
             id="signature-title"
             className="px-0.5 text-sm font-medium text-muted-foreground"
-          >{t`Assinatura digital`}</h2>
+          >
+            {signature.signed || unsigned.kind === "none"
+              ? t`Assinatura digital`
+              : t`Assinatura`}
+          </h2>
           {signature.signed ? (
             <div className="flex flex-col gap-3">
               <DetailsList>
