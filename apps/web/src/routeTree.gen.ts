@@ -71,6 +71,7 @@ import { Route as DashboardSettingsNotificationsRouteImport } from './routes/das
 import { Route as DashboardSettingsNfseRouteImport } from './routes/dashboard/settings/nfse'
 import { Route as DashboardSettingsModulesRouteImport } from './routes/dashboard/settings/modules'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
+import { Route as DashboardSettingsLegalMetrologyRouteImport } from './routes/dashboard/settings/legal-metrology'
 import { Route as DashboardSettingsInstrumentCatalogRouteImport } from './routes/dashboard/settings/instrument-catalog'
 import { Route as DashboardSettingsEnvironmentRouteImport } from './routes/dashboard/settings/environment'
 import { Route as DashboardSettingsEmailDomainRouteImport } from './routes/dashboard/settings/email-domain'
@@ -482,6 +483,12 @@ const DashboardSettingsMembersRoute =
   DashboardSettingsMembersRouteImport.update({
     id: '/members',
     path: '/members',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
+const DashboardSettingsLegalMetrologyRoute =
+  DashboardSettingsLegalMetrologyRouteImport.update({
+    id: '/legal-metrology',
+    path: '/legal-metrology',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsInstrumentCatalogRoute =
@@ -1053,6 +1060,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
+  '/dashboard/settings/legal-metrology': typeof DashboardSettingsLegalMetrologyRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
@@ -1181,6 +1189,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
+  '/dashboard/settings/legal-metrology': typeof DashboardSettingsLegalMetrologyRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
@@ -1332,6 +1341,7 @@ export interface FileRoutesById {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/instrument-catalog': typeof DashboardSettingsInstrumentCatalogRoute
+  '/dashboard/settings/legal-metrology': typeof DashboardSettingsLegalMetrologyRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/modules': typeof DashboardSettingsModulesRoute
   '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
@@ -1485,6 +1495,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
+    | '/dashboard/settings/legal-metrology'
     | '/dashboard/settings/members'
     | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
@@ -1613,6 +1624,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
+    | '/dashboard/settings/legal-metrology'
     | '/dashboard/settings/members'
     | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
@@ -1763,6 +1775,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/instrument-catalog'
+    | '/dashboard/settings/legal-metrology'
     | '/dashboard/settings/members'
     | '/dashboard/settings/modules'
     | '/dashboard/settings/nfse'
@@ -2285,6 +2298,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/dashboard/settings/members'
       preLoaderRoute: typeof DashboardSettingsMembersRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/legal-metrology': {
+      id: '/dashboard/settings/legal-metrology'
+      path: '/legal-metrology'
+      fullPath: '/dashboard/settings/legal-metrology'
+      preLoaderRoute: typeof DashboardSettingsLegalMetrologyRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/instrument-catalog': {
@@ -3311,6 +3331,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsEmailDomainRoute: typeof DashboardSettingsEmailDomainRoute
   DashboardSettingsEnvironmentRoute: typeof DashboardSettingsEnvironmentRoute
   DashboardSettingsInstrumentCatalogRoute: typeof DashboardSettingsInstrumentCatalogRoute
+  DashboardSettingsLegalMetrologyRoute: typeof DashboardSettingsLegalMetrologyRoute
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
   DashboardSettingsModulesRoute: typeof DashboardSettingsModulesRoute
   DashboardSettingsNfseRoute: typeof DashboardSettingsNfseRoute
@@ -3347,6 +3368,7 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsEnvironmentRoute: DashboardSettingsEnvironmentRoute,
     DashboardSettingsInstrumentCatalogRoute:
       DashboardSettingsInstrumentCatalogRoute,
+    DashboardSettingsLegalMetrologyRoute: DashboardSettingsLegalMetrologyRoute,
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
     DashboardSettingsModulesRoute: DashboardSettingsModulesRoute,
     DashboardSettingsNfseRoute: DashboardSettingsNfseRoute,

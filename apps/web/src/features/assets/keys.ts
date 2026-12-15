@@ -42,6 +42,8 @@ export const assetKeys = {
   listScope: (organizationId: string) => ['assets', organizationId] as const,
   detail: (id: string | number) => ['asset', id] as const,
   auditLog: (id: string | number) => ['asset', id, 'audit-log'] as const,
+  modelApprovals: (id: string | number) =>
+    ['asset', id, 'model-approvals'] as const,
   label: (id: string | number) => ['assets', id, 'label'] as const,
   types: ['asset-types'] as const,
   legalMetrologyRegulations: ['legal-metrology-regulations'] as const,

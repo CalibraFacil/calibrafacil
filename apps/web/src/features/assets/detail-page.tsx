@@ -26,6 +26,11 @@ import {
   ModelApprovalProperty,
 } from '@/features/assets/components/model-approval-property'
 import { RecordHistory } from '@/components/record/record-history'
+import {
+  LegalVerificationProperty,
+  ModelApprovalsProperty,
+} from '@/features/assets/components/legal-metrology-properties'
+import { useLabCountry } from '@/hooks/use-lab-country'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { calibraApi } from '@/utils/api'
 import {
@@ -88,6 +93,8 @@ export function AssetDetailPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
   const canEdit = can({ equipment: ['update'] })
   const updateAvailability = useOperationAvailability('assets', 'update')
+  const labCountry = useLabCountry()
+  const inmetroEnabled = labCountry.isModuleEnabled('inmetro')
   const catalogAvailability = useOperationAvailability(
     'instrumentCatalog',
     'model',
@@ -253,7 +260,7 @@ export function AssetDetailPage({ id }: { id: string }) {
             statusEdit={statusEdit}
           >
             <CatalogModelProperty option={catalogModel.data ?? null} />
-            {takesApproval ? (
+            {takesApproval && inmetroEnabled ? (
               <ModelApprovalProperty
                 approval={typeof approval === 'string' ? approval : null}
                 legal={asset.metrologyRegime === 'LEGAL'}
@@ -262,6 +269,16 @@ export function AssetDetailPage({ id }: { id: string }) {
                 catalogApproval={catalogModel.data?.approval ?? null}
               />
             ) : null}
+            {takesApproval && !inmetroEnabled ? (
+              <ModelApprovalsProperty
+                asset={asset}
+                country={labCountry.country}
+                canEdit={canEdit}
+              />
+            ) : null}
+            {inmetroEnabled ? null : (
+              <LegalVerificationProperty asset={asset} />
+            )}
           </AssetPropertyRows>
           {specDefinition.length > 0 ? (
             <AssetSpecificationRows

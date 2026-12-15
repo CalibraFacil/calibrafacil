@@ -104,6 +104,8 @@ import { PrimaryCommandButton } from '@/components/record/primary-command-button
 import { PropertyRow } from '@/components/record/property-rows'
 import { RecordHistory } from '@/components/record/record-history'
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
+import { LegalRepairReminders } from './components/legal-repair-reminders'
+import { useCountryModuleEnabled } from '@/hooks/use-lab-country'
 import { RecordSection } from '@/components/record/record-section'
 import { registerNcAction } from '@/features/quality/register-nc-action'
 import { EmailText } from '@/shared/email-text'
@@ -602,6 +604,7 @@ function ServiceOrderDetailContent({
     id,
   })
   const isSubjectToLegalMetrology = order.assetMetrologyRegime === 'LEGAL'
+  const inmetroEnabled = useCountryModuleEnabled('inmetro')
   const hasRepairMarkRecord = Boolean(
     order.inmetroRepairMarkNumber ||
     order.inmetroRepairMarkNotes ||
@@ -1227,7 +1230,15 @@ function ServiceOrderDetailContent({
           />
         }
         header={<ServiceOrderTitle order={order} />}
-        notices={<SyncConflictReturnNotice search={conflictReturn} />}
+        notices={
+          <>
+            <SyncConflictReturnNotice search={conflictReturn} />
+            <LegalRepairReminders
+              assetIsLegal={order.assetMetrologyRegime === 'LEGAL'}
+              repairFinishedAt={order.execution?.finishedAt}
+            />
+          </>
+        }
         rail={
           <>
             <NextActionCard
@@ -1242,8 +1253,9 @@ function ServiceOrderDetailContent({
               }
             />
             <ServiceOrderPropertyRows order={order}>
-              {order.assetTakesModelApproval ||
-              order.assetMetrologyRegime === 'LEGAL' ? (
+              {inmetroEnabled &&
+              (order.assetTakesModelApproval ||
+                order.assetMetrologyRegime === 'LEGAL') ? (
                 <ModelApprovalProperty
                   approval={order.assetModelApproval}
                   legal={order.assetMetrologyRegime === 'LEGAL'}

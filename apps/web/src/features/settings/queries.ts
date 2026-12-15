@@ -489,3 +489,15 @@ export function useInstrumentCatalogReviewData() {
     queryFn: () => calibraApi.instrumentCatalog.review(),
   })
 }
+
+export function legalMetrologyAuthorizationsQueryOptions() {
+  return queryOptions({
+    queryKey: settingsKeys.legalMetrologyAuthorizations,
+    queryFn: async () =>
+      (await calibraApi.legalMetrologyAuthorizations.list()).authorizations,
+  })
+}
+
+export function useLegalMetrologyAuthorizationsData(enabled = true) {
+  return useQuery({ ...legalMetrologyAuthorizationsQueryOptions(), enabled })
+}

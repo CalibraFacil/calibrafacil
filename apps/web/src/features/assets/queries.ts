@@ -186,6 +186,28 @@ export function useLegalMetrologyRegulationsData(enabled = true) {
   return useQuery({ ...legalMetrologyRegulationsQueryOptions(), enabled })
 }
 
+export function assetModelApprovalsQueryOptions(assetId: number) {
+  return queryOptions({
+    queryKey: assetKeys.modelApprovals(assetId),
+    queryFn: async () => {
+      const response = await calibraApi.assetModelApprovals.list({
+        params: { id: String(assetId) },
+      })
+      return response.approvals
+    },
+  })
+}
+
+export function useAssetModelApprovalsData(
+  assetId: number | null | undefined,
+  enabled = true,
+) {
+  return useQuery({
+    ...assetModelApprovalsQueryOptions(assetId ?? 0),
+    enabled: enabled && typeof assetId === 'number' && assetId > 0,
+  })
+}
+
 export function newAssetCustomersQueryOptions(search = '') {
   return customerPickerQueryOptions(search)
 }
