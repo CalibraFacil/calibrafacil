@@ -102,6 +102,10 @@
       "types": "./src/marks.ts",
       "default": "./src/marks.ts"
     },
+    "./machines/einvoice-delivery": {
+      "types": "./src/machines/einvoice-delivery.ts",
+      "default": "./src/machines/einvoice-delivery.ts"
+    },
     "./machines/marks": {
       "types": "./src/machines/marks.ts",
       "default": "./src/machines/marks.ts"

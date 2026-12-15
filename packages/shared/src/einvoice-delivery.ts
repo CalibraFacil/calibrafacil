@@ -1,0 +1,408 @@
+import { defineStatusVocabulary } from "./status-vocabulary";
+import { uiText } from "./ui-text";
+
+export const EINVOICE_DELIVERY_PROVIDERS = [
+  "billit",
+  "storecove",
+  "pennylane",
+  "afnor_pa",
+  "lexware_office",
+  "datev",
+] as const;
+export type EInvoiceDeliveryProvider =
+  (typeof EINVOICE_DELIVERY_PROVIDERS)[number];
+
+export const EINVOICE_DELIVERY_CHANNELS = [
+  "peppol",
+  "fr_platform",
+  "lexware_office",
+  "datev",
+] as const;
+export type EInvoiceDeliveryChannel =
+  (typeof EINVOICE_DELIVERY_CHANNELS)[number];
+
+export const EINVOICE_DELIVERY_ENVIRONMENTS = ["sandbox", "production"] as const;
+export type EInvoiceDeliveryEnvironment =
+  (typeof EINVOICE_DELIVERY_ENVIRONMENTS)[number];
+
+const EU_COUNTRIES = [
+  "AT",
+  "BE",
+  "BG",
+  "CY",
+  "CZ",
+  "DE",
+  "DK",
+  "EE",
+  "ES",
+  "FI",
+  "FR",
+  "GR",
+  "HR",
+  "HU",
+  "IE",
+  "IT",
+  "LT",
+  "LU",
+  "LV",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SE",
+  "SI",
+  "SK",
+] as const;
+
+export type EInvoiceDeliveryProviderSpec = {
+  provider: EInvoiceDeliveryProvider;
+  channel: EInvoiceDeliveryChannel;
+  name: string;
+  countries: readonly string[];
+  sendsDocuments: boolean;
+  hasSecret: boolean;
+  hasSandbox: boolean;
+  webhooks: boolean;
+};
+
+export const EINVOICE_DELIVERY_PROVIDER_SPECS: Readonly<
+  Record<EInvoiceDeliveryProvider, EInvoiceDeliveryProviderSpec>
+> = {
+  billit: {
+    provider: "billit",
+    channel: "peppol",
+    name: "Billit",
+    countries: EU_COUNTRIES,
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: true,
+  },
+  storecove: {
+    provider: "storecove",
+    channel: "peppol",
+    name: "Storecove",
+    countries: EU_COUNTRIES,
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: true,
+  },
+  pennylane: {
+    provider: "pennylane",
+    channel: "fr_platform",
+    name: "Pennylane",
+    countries: ["FR"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: false,
+  },
+  afnor_pa: {
+    provider: "afnor_pa",
+    channel: "fr_platform",
+    name: "AFNOR XP Z12-013",
+    countries: ["FR"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: true,
+    webhooks: false,
+  },
+  lexware_office: {
+    provider: "lexware_office",
+    channel: "lexware_office",
+    name: "Lexware Office",
+    countries: ["DE"],
+    sendsDocuments: true,
+    hasSecret: true,
+    hasSandbox: false,
+    webhooks: false,
+  },
+  datev: {
+    provider: "datev",
+    channel: "datev",
+    name: "DATEV",
+    countries: ["DE", "AT"],
+    sendsDocuments: false,
+    hasSecret: false,
+    hasSandbox: false,
+    webhooks: false,
+  },
+};
+
+export function isEInvoiceDeliveryProvider(
+  value: unknown,
+): value is EInvoiceDeliveryProvider {
+  return EINVOICE_DELIVERY_PROVIDERS.some((provider) => provider === value);
+}
+
+export function einvoiceDeliveryChannelOf(
+  provider: EInvoiceDeliveryProvider,
+): EInvoiceDeliveryChannel {
+  return EINVOICE_DELIVERY_PROVIDER_SPECS[provider].channel;
+}
+
+export function einvoiceDeliveryProvidersForCountry(
+  country: string | null | undefined,
+): EInvoiceDeliveryProvider[] {
+  if (!country) return [];
+  return EINVOICE_DELIVERY_PROVIDERS.filter((provider) =>
+    EINVOICE_DELIVERY_PROVIDER_SPECS[provider].countries.includes(country),
+  );
+}
+
+export function einvoiceDeliveryProviderName(
+  provider: EInvoiceDeliveryProvider,
+): string {
+  return EINVOICE_DELIVERY_PROVIDER_SPECS[provider].name;
+}
+
+export const EINVOICE_TRANSMISSION_STATUSES = [
+  "QUEUED",
+  "SUBMITTED",
+  "DELIVERED",
+  "IN_REVIEW",
+  "ACCEPTED",
+  "REJECTED",
+  "PAID",
+  "FAILED",
+] as const;
+export type EInvoiceTransmissionStatus =
+  (typeof EINVOICE_TRANSMISSION_STATUSES)[number];
+
+export const EINVOICE_TRANSMISSION_STATUS = defineStatusVocabulary(
+  EINVOICE_TRANSMISSION_STATUSES,
+  {
+    QUEUED: {
+      label: uiText("Na fila", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "neutral",
+      glyph: "waiting",
+    },
+    SUBMITTED: {
+      label: uiText("Enviada", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "info",
+      glyph: "progress",
+    },
+    DELIVERED: {
+      label: uiText("Entregue", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "info",
+      glyph: "steady",
+    },
+    IN_REVIEW: {
+      label: uiText("Em análise pelo cliente"),
+      tone: "warning",
+      glyph: "review",
+    },
+    ACCEPTED: {
+      label: uiText("Aceita pelo cliente"),
+      tone: "ok",
+      glyph: "done",
+    },
+    REJECTED: {
+      label: uiText("Recusada", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "critical",
+      glyph: "refused",
+    },
+    PAID: {
+      label: uiText("Paga", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "ok",
+      glyph: "done",
+    },
+    FAILED: {
+      label: uiText("Não enviada", "e-invoice transmission"),
+      labelContext: "e-invoice transmission",
+      tone: "critical",
+      glyph: "failed",
+    },
+  },
+);
+
+export const OPEN_EINVOICE_TRANSMISSION_STATUSES = [
+  "QUEUED",
+  "SUBMITTED",
+  "DELIVERED",
+  "IN_REVIEW",
+  "ACCEPTED",
+  "PAID",
+] as const satisfies readonly EInvoiceTransmissionStatus[];
+
+export const POLLED_EINVOICE_TRANSMISSION_STATUSES = [
+  "SUBMITTED",
+  "DELIVERED",
+  "IN_REVIEW",
+  "ACCEPTED",
+] as const satisfies readonly EInvoiceTransmissionStatus[];
+
+export function isOpenEInvoiceTransmission(
+  status: EInvoiceTransmissionStatus,
+): boolean {
+  return OPEN_EINVOICE_TRANSMISSION_STATUSES.some((open) => open === status);
+}
+
+export const EINVOICE_DELIVERY_ERROR_CODES = [
+  "recipient_not_registered",
+  "recipient_missing",
+  "credentials_rejected",
+  "document_rejected",
+  "provider_unavailable",
+  "rate_limited",
+  "network",
+  "not_found",
+  "configuration",
+  "unknown",
+] as const;
+export type EInvoiceDeliveryErrorCode =
+  (typeof EINVOICE_DELIVERY_ERROR_CODES)[number];
+
+export const EINVOICE_DELIVERY_ERROR_TEXT = {
+  recipient_not_registered: uiText(
+    "O cliente não recebe faturas eletrônicas por este canal com o identificador informado.",
+  ),
+  recipient_missing: uiText(
+    "O cliente não tem um identificador que este canal aceite. Informe o número de IVA, o número de empresa ou o endereço eletrônico no cadastro do cliente.",
+  ),
+  credentials_rejected: uiText(
+    "O provedor recusou as credenciais. Troque a chave em Configurações → Integrações.",
+  ),
+  document_rejected: uiText(
+    "O provedor recusou o documento. Corrija o que ele aponta e envie de novo.",
+  ),
+  provider_unavailable: uiText(
+    "O provedor está fora do ar. O CalibraFácil tenta de novo sozinho.",
+  ),
+  rate_limited: uiText(
+    "O provedor pediu para esperar. O CalibraFácil tenta de novo sozinho.",
+  ),
+  network: uiText(
+    "Não foi possível falar com o provedor. O CalibraFácil tenta de novo sozinho.",
+  ),
+  not_found: uiText("O provedor não encontrou este envio."),
+  configuration: uiText(
+    "A integração está incompleta. Revise-a em Configurações → Integrações.",
+  ),
+  unknown: uiText("O provedor respondeu de um jeito inesperado."),
+} as const satisfies Record<EInvoiceDeliveryErrorCode, string>;
+
+export function isRetryableEInvoiceDeliveryError(
+  code: EInvoiceDeliveryErrorCode,
+): boolean {
+  return (
+    code === "provider_unavailable" || code === "rate_limited" || code === "network"
+  );
+}
+
+export const EINVOICE_DELIVERY_MAX_ATTEMPTS = 8;
+
+export function einvoiceRetryDelayMs(attempts: number): number {
+  const minutes = Math.min(12 * 60, 5 * 3 ** Math.max(0, attempts - 1));
+  return minutes * 60_000;
+}
+
+export type BillitConnectionConfig = {
+  provider: "billit";
+  partyId: string;
+};
+
+export type StorecoveConnectionConfig = {
+  provider: "storecove";
+  legalEntityId: number;
+};
+
+export type AfnorAuthMode = "token" | "client_credentials";
+
+export type PennylaneConnectionConfig = {
+  provider: "pennylane";
+};
+
+export type AfnorPaConnectionConfig = {
+  provider: "afnor_pa";
+  platformName: string;
+  baseUrl: string;
+  tokenUrl: string | null;
+  authMode: AfnorAuthMode;
+};
+
+export type LexwareCategoryConfig = {
+  domestic: string;
+  reverseCharge: string | null;
+  export: string;
+  exempt: string | null;
+};
+
+export type LexwareConnectionConfig = {
+  provider: "lexware_office";
+  categories: LexwareCategoryConfig;
+  attachEInvoice: boolean;
+};
+
+export const DATEV_CHARTS = ["SKR03", "SKR04"] as const;
+export type DatevChart = (typeof DATEV_CHARTS)[number];
+
+export type DatevRevenueAccounts = {
+  domestic: string;
+  reducedRate: string;
+  reverseCharge: string;
+  export: string;
+  exempt: string;
+};
+
+export type DatevConnectionConfig = {
+  provider: "datev";
+  consultantNumber: string;
+  clientNumber: string;
+  fiscalYearStartMonth: number;
+  accountLength: number;
+  chart: DatevChart;
+  debtorAccount: string;
+  revenueAccounts: DatevRevenueAccounts;
+  includeEInvoices: boolean;
+};
+
+export type EInvoiceConnectionConfig =
+  | BillitConnectionConfig
+  | StorecoveConnectionConfig
+  | PennylaneConnectionConfig
+  | AfnorPaConnectionConfig
+  | LexwareConnectionConfig
+  | DatevConnectionConfig;
+
+export const LEXWARE_DEFAULT_CATEGORIES: LexwareCategoryConfig = {
+  domestic: "8f8664a0-fd86-11e1-a21f-0800200c9a66",
+  reverseCharge: null,
+  export: "ef5b1a6e-f690-4004-9a19-91276348894f",
+  exempt: null,
+};
+
+export const DATEV_DEFAULT_REVENUE_ACCOUNTS: Readonly<
+  Record<DatevChart, DatevRevenueAccounts>
+> = {
+  SKR03: {
+    domestic: "8400",
+    reducedRate: "8300",
+    reverseCharge: "8337",
+    export: "8338",
+    exempt: "8100",
+  },
+  SKR04: {
+    domestic: "4400",
+    reducedRate: "4300",
+    reverseCharge: "4337",
+    export: "4338",
+    exempt: "4100",
+  },
+};
+
+export const DATEV_DEFAULT_DEBTOR_ACCOUNT: Readonly<Record<DatevChart, string>> =
+  {
+    SKR03: "10000",
+    SKR04: "10000",
+  };
+
+export const PENNYLANE_FLOW_BASE_URL =
+  "https://app.pennylane.com/api/external/flow/v1";

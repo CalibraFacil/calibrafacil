@@ -1,0 +1,35 @@
+{
+  "name": "@calibra-facil/einvoice-delivery",
+  "version": "1.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "description": "Hand-offs of issued billing documents to outside networks and bookkeeping: Peppol access points (Billit, Storecove), French approved platforms through the AFNOR XP Z12-013 flow API (Pennylane or any platform that serves it), Lexware Office vouchers and the DATEV Buchungsstapel export. No database access; every network call goes through an injected fetch.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "test": "vitest run",
+    "test:run": "vitest run",
+    "lint": "oxlint"
+  },
+  "keywords": [
+    "peppol",
+    "einvoicing",
+    "afnor",
+    "datev",
+    "lexware"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@calibra-facil/shared": "workspace:^",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:^",
+    "@types/node": "^24.13.0",
+    "vitest": "^4.1.12"
+  }
+}

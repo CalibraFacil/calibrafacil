@@ -56,6 +56,7 @@ export * from "./schema/job-links";
 export * from "./schema/marks";
 export * from "./schema/tax";
 export * from "./schema/credit-notes";
+export * from "./schema/einvoice-delivery";
 export * from "./schema/quality";
 export * from "./schema/oot";
 export * from "./schema/nfse";

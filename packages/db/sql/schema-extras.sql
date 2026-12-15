@@ -1155,6 +1155,16 @@ DROP POLICY IF EXISTS tenant_isolation ON public."data_subject_request";
 CREATE POLICY tenant_isolation ON public."data_subject_request" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."einvoice_connection" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."einvoice_connection";
+CREATE POLICY tenant_isolation ON public."einvoice_connection" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."einvoice_transmission" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."einvoice_transmission";
+CREATE POLICY tenant_isolation ON public."einvoice_transmission" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."environmental_limits" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."environmental_limits";
 CREATE POLICY tenant_isolation ON public."environmental_limits" AS PERMISSIVE FOR ALL TO calibra_app
@@ -4238,6 +4248,158 @@ DROP TRIGGER IF EXISTS billing_credit_note_status_transition_guard ON public.bil
 CREATE TRIGGER billing_credit_note_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.billing_credit_note
   FOR EACH ROW EXECUTE FUNCTION calibra_billing_credit_note_status_guard();
+
+CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_document_open_uidx
+  ON public.einvoice_transmission USING btree (billing_document_id, channel)
+  WHERE ((billing_document_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED')));
+CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_credit_note_open_uidx
+  ON public.einvoice_transmission USING btree (credit_note_id, channel)
+  WHERE ((credit_note_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED')));
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_provider_known;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_provider_known CHECK (
+    (provider = 'billit' AND channel = 'peppol')
+    OR (provider = 'storecove' AND channel = 'peppol')
+    OR (provider = 'pennylane' AND channel = 'fr_platform')
+    OR (provider = 'afnor_pa' AND channel = 'fr_platform')
+    OR (provider = 'lexware_office' AND channel = 'lexware_office')
+    OR (provider = 'datev' AND channel = 'datev')
+  );
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_environment_known;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_environment_known CHECK (environment IN ('sandbox', 'production'));
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_secret_pair;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_secret_pair CHECK ((encrypted_secret IS NULL) = (secret_iv IS NULL));
+ALTER TABLE einvoice_connection DROP CONSTRAINT IF EXISTS einvoice_connection_config_object;
+ALTER TABLE einvoice_connection
+  ADD CONSTRAINT einvoice_connection_config_object CHECK (jsonb_typeof(config) = 'object');
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_one_subject;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_one_subject CHECK ((billing_document_id IS NULL) <> (credit_note_id IS NULL));
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_attempts_nonnegative;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_attempts_nonnegative CHECK (attempts >= 0);
+ALTER TABLE einvoice_transmission DROP CONSTRAINT IF EXISTS einvoice_transmission_payload_sha256_shape;
+ALTER TABLE einvoice_transmission
+  ADD CONSTRAINT einvoice_transmission_payload_sha256_shape CHECK (payload_sha256 ~ '^[a-f0-9]{64}$');
+
+-- BEGIN generated: calibra_einvoice_connection_status_guard
+CREATE OR REPLACE FUNCTION calibra_einvoice_connection_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('ACTIVE') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal integration creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A integration is created in ACTIVE.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('DISABLED', 'ACTIVE'),
+    ('ACTION_REQUIRED', 'ACTIVE'),
+    ('ACTIVE', 'ACTION_REQUIRED'),
+    ('DISABLED', 'ACTION_REQUIRED'),
+    ('ACTIVE', 'DISABLED'),
+    ('ACTION_REQUIRED', 'DISABLED')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal integration transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the integration with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_einvoice_connection_status_guard
+
+DROP TRIGGER IF EXISTS einvoice_connection_status_transition_guard ON public.einvoice_connection;
+CREATE TRIGGER einvoice_connection_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.einvoice_connection
+  FOR EACH ROW EXECUTE FUNCTION calibra_einvoice_connection_status_guard();
+
+-- BEGIN generated: calibra_einvoice_transmission_status_guard
+CREATE OR REPLACE FUNCTION calibra_einvoice_transmission_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('QUEUED') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal e-invoice transmission creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A e-invoice transmission is created in QUEUED.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('QUEUED', 'SUBMITTED'),
+    ('QUEUED', 'DELIVERED'),
+    ('QUEUED', 'FAILED'),
+    ('SUBMITTED', 'FAILED'),
+    ('FAILED', 'QUEUED'),
+    ('SUBMITTED', 'DELIVERED'),
+    ('SUBMITTED', 'IN_REVIEW'),
+    ('SUBMITTED', 'ACCEPTED'),
+    ('SUBMITTED', 'REJECTED'),
+    ('SUBMITTED', 'PAID'),
+    ('DELIVERED', 'IN_REVIEW'),
+    ('DELIVERED', 'ACCEPTED'),
+    ('DELIVERED', 'REJECTED'),
+    ('DELIVERED', 'PAID'),
+    ('IN_REVIEW', 'ACCEPTED'),
+    ('IN_REVIEW', 'REJECTED'),
+    ('IN_REVIEW', 'PAID'),
+    ('ACCEPTED', 'IN_REVIEW'),
+    ('ACCEPTED', 'PAID')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal e-invoice transmission transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the e-invoice transmission with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_einvoice_transmission_status_guard
+
+DROP TRIGGER IF EXISTS einvoice_transmission_status_transition_guard ON public.einvoice_transmission;
+CREATE TRIGGER einvoice_transmission_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.einvoice_transmission
+  FOR EACH ROW EXECUTE FUNCTION calibra_einvoice_transmission_status_guard();
 
 -- BEGIN generated: calibra_mark_status_guard
 CREATE OR REPLACE FUNCTION calibra_mark_status_guard()

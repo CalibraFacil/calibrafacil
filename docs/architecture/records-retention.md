@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-87 evidence tables out of 183; 559 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
+88 evidence tables out of 185; 569 foreign keys in schema.ts, 160 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -467,7 +467,7 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `requested_by` to `user`: RESTRICT. blocks the delete of the parent.
   - `resolved_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
 
-### Finance documents and agreements (12)
+### Finance documents and agreements (13)
 
 - `billing_credit_note`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
@@ -510,6 +510,13 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `customer_id` to `customer`: RESTRICT. blocks the delete of the parent.
   - `created_by` to `user`: NO ACTION. blocks the delete of the parent.
   - `updated_by` to `user`: NO ACTION. blocks the delete of the parent.
+- `einvoice_transmission`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
+  - `connection_id` to `einvoice_connection`: RESTRICT. blocks the delete of the parent.
+  - `billing_document_id` to `billing_document`: RESTRICT. blocks the delete of the parent.
+  - `credit_note_id` to `billing_credit_note`: RESTRICT. blocks the delete of the parent.
+  - `requested_by` to `user`: RESTRICT. blocks the delete of the parent.
 - `job_commercial_snapshot`
   - `job_id` to `calibration_job`: CASCADE. owned part: removed only with its owner.
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
@@ -542,11 +549,11 @@ For each root, the CASCADE closure is followed (what Postgres removes with the r
 
 ### Deleting a `organization` row
 
-Rows Postgres deletes along with it (65 tables by CASCADE): `accredited_scope_line`, `asset`, `asset_model_approval`, `automatic_send_rule`, `calibration_method`, `certificate_numbering_profile`, `certificate_release_policy`, `commercial_agreement_service_term`, `commercial_agreement_unit_scope`, `customer`, `customer_contact`, `customer_contact_consent`, `customer_group`, `customer_portal_access`, `customer_tax_exemption`, `data_subject_request`, `environmental_limits`, `integration_connection`, `integration_oauth_app`, `integration_object_link`, `integration_sync_cursor`, `integration_sync_item`, `integration_sync_run`, `invitation`, `lab_account_setup_token`, `laboratory_accreditation`, `legal_hold`, `legal_metrology_authorization`, `list_view`, `mass_composition_profile`, `material`, `member`, `member_unit_assignment`, `member_visual_signature`, `nfse_fiscal_profile`, `notification`, `oot_email_outbox`, `organization_api_key`, `organization_custom_domain`, `organization_email_domain`, `organization_integration`, `organization_signing_certificate`, `organization_tax_registration`, `organization_unit`, `party_identifier`, `portal_export_job`, `portal_invitation`, `public_api_idempotency_key`, `public_api_resource_ref`, `public_api_webhook_delivery`, `public_api_webhook_subscription`, `retention_policy`, `retention_sweep_run`, `scheduled_email_run`, `scheduled_notification`, `service`, `service_fiscal_code`, `service_order_email_outbox`, `service_order_public_access_token`, `service_order_settings`, `sso_provider`, `supplier`, `sync_applied_event`, `sync_change_log`, `sync_change_log_purge`.
+Rows Postgres deletes along with it (66 tables by CASCADE): `accredited_scope_line`, `asset`, `asset_model_approval`, `automatic_send_rule`, `calibration_method`, `certificate_numbering_profile`, `certificate_release_policy`, `commercial_agreement_service_term`, `commercial_agreement_unit_scope`, `customer`, `customer_contact`, `customer_contact_consent`, `customer_group`, `customer_portal_access`, `customer_tax_exemption`, `data_subject_request`, `einvoice_connection`, `environmental_limits`, `integration_connection`, `integration_oauth_app`, `integration_object_link`, `integration_sync_cursor`, `integration_sync_item`, `integration_sync_run`, `invitation`, `lab_account_setup_token`, `laboratory_accreditation`, `legal_hold`, `legal_metrology_authorization`, `list_view`, `mass_composition_profile`, `material`, `member`, `member_unit_assignment`, `member_visual_signature`, `nfse_fiscal_profile`, `notification`, `oot_email_outbox`, `organization_api_key`, `organization_custom_domain`, `organization_email_domain`, `organization_integration`, `organization_signing_certificate`, `organization_tax_registration`, `organization_unit`, `party_identifier`, `portal_export_job`, `portal_invitation`, `public_api_idempotency_key`, `public_api_resource_ref`, `public_api_webhook_delivery`, `public_api_webhook_subscription`, `retention_policy`, `retention_sweep_run`, `scheduled_email_run`, `scheduled_notification`, `service`, `service_fiscal_code`, `service_order_email_outbox`, `service_order_public_access_token`, `service_order_settings`, `sso_provider`, `supplier`, `sync_applied_event`, `sync_change_log`, `sync_change_log_purge`.
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **116**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **119**.
 
 Nulled:
 
@@ -611,6 +618,9 @@ Refused by:
 - `organization` ⇒ `corrective_action.organization_id` RESTRICT (`corrective_action`)
 - `organization` ⇒ `corrective_action_audit_log.organization_id` RESTRICT (`corrective_action_audit_log`)
 - `organization` ⇒ `customer_audit_log.organization_id` RESTRICT (`customer_audit_log`)
+- `organization` → `einvoice_connection` (`organization_id`) ⇒ `einvoice_transmission.connection_id` RESTRICT (`einvoice_transmission`)
+- `organization` ⇒ `einvoice_transmission.organization_id` RESTRICT (`einvoice_transmission`)
+- `organization` → `organization_unit` (`organization_id`) ⇒ `einvoice_transmission.unit_id` RESTRICT (`einvoice_transmission`)
 - `organization` ⇒ `issued_certificate_snapshot.organization_id` RESTRICT (`issued_certificate_snapshot`)
 - `organization` ⇒ `issued_certificate_status_event.organization_id` RESTRICT (`issued_certificate_status_event`)
 - `organization` ⇒ `job_audit_log.organization_id` RESTRICT (`job_audit_log`)
@@ -739,7 +749,7 @@ Rows Postgres deletes along with it (13 tables by CASCADE): `account`, `invitati
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **55**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **60**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **61**.
 
 Nulled:
 
@@ -827,6 +837,7 @@ Refused by:
 - `user` ⇒ `corrective_action.verified_by` NO ACTION (`corrective_action`)
 - `user` ⇒ `corrective_action_audit_log.performed_by` NO ACTION (`corrective_action_audit_log`)
 - `user` ⇒ `customer_audit_log.performed_by` NO ACTION (`customer_audit_log`)
+- `user` ⇒ `einvoice_transmission.requested_by` RESTRICT (`einvoice_transmission`)
 - `user` ⇒ `financial_audit_log.performed_by` NO ACTION (`financial_audit_log`)
 - `user` ⇒ `job_audit_log.performed_by` NO ACTION (`job_audit_log`)
 - `user` ⇒ `method_audit_log.performed_by` NO ACTION (`method_audit_log`)

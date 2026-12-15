@@ -42,6 +42,7 @@ import {
   LEGAL_HOLD_MACHINE,
   DATA_SUBJECT_REQUEST_MACHINE,
 } from "@calibra-facil/schemas/machines";
+import { EINVOICE_TRANSMISSION_MACHINE } from "@calibra-facil/schemas/machines/einvoice-delivery";
 import {
   MARK_ACCOUNTABILITY_MACHINE,
   MARK_MACHINE,
@@ -224,4 +225,14 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     machine: MARK_ACCOUNTABILITY_MACHINE,
   },
   { table: "mark_notice", column: "status", machine: MARK_NOTICE_MACHINE },
+  {
+    table: "einvoice_connection",
+    column: "status",
+    machine: INTEGRATION_MACHINE,
+  },
+  {
+    table: "einvoice_transmission",
+    column: "status",
+    machine: EINVOICE_TRANSMISSION_MACHINE,
+  },
 ];
