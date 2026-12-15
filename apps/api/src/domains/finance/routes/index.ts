@@ -5,6 +5,7 @@ import { financeCurrencyRouter } from "./currency";
 import { financeOverviewRouter } from "./overview";
 import { financeContractsRouter } from "./contracts";
 import { financeDocumentsRouter } from "./documents";
+import { financeEInvoiceRouter } from "./einvoice";
 import { financeInstallmentsRouter, financeReceiptsRouter } from "./receipts";
 import { financeErpRouter } from "./erp";
 import { financeBillingReadinessRouter } from "./billing-readiness";
@@ -26,6 +27,7 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/currency", financeCurrencyRouter)
   .route("/overview", financeOverviewRouter)
   .route("/contracts", financeContractsRouter)
+  .route("/documents", financeEInvoiceRouter)
   .route("/documents", financeDocumentsRouter)
   .route("/installments", financeInstallmentsRouter)
   .route("/receipts", financeReceiptsRouter)

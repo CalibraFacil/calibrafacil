@@ -248,6 +248,10 @@ export function resolvePdfRenderRequest(
   };
 }
 
+export const PDF_A3B_STAGES = JSON.stringify([
+  { op: "remediate", profile: "PDF/A-3b" },
+]);
+
 export async function generatePdfFromHtml(
   env: Env,
   html: string,
@@ -255,8 +259,14 @@ export async function generatePdfFromHtml(
     headerHtml?: string;
     footerHtml?: string;
     paper?: PaperSize;
+    archival?: "PDF/A-3b";
   } = {},
 ): Promise<Uint8Array> {
   const { properties, extraFiles } = resolvePdfRenderRequest(html, options);
-  return gotenbergHtmlToPdf(env, html, properties, extraFiles);
+  return gotenbergHtmlToPdf(
+    env,
+    html,
+    options.archival ? { ...properties, stages: PDF_A3B_STAGES } : properties,
+    extraFiles,
+  );
 }

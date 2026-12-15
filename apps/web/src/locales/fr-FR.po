@@ -3233,6 +3233,10 @@ msgstr "À recevoir"
 msgid "A recusa é definitiva: para atender {customerName} depois, será preciso uma nova solicitação ou uma calibração manual."
 msgstr "Le refus est définitif : pour servir {customerName} plus tard, il faudra une nouvelle demande ou un étalonnage manuel."
 
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "A referência que o cliente pediu para constar. Vazio usa a do cadastro do cliente."
+msgstr "La référence que le client a demandé d’indiquer. Vide, celle de la fiche du client s’applique."
+
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A referência técnica interativa da API fica disponível a quem tem uma sessão válida no laboratório."
 msgstr "La référence technique interactive de l’API est accessible à quiconque a une session valide dans le laboratoire."
@@ -6557,6 +6561,10 @@ msgstr "Paiement enregistré"
 msgid "Baixar"
 msgstr "Télécharger"
 
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+msgid "Baixar {name}"
+msgstr "Télécharger {name}"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Baixar Browser Print"
 msgstr "Télécharger Browser Print"
@@ -6579,6 +6587,11 @@ msgstr "Télécharger le DANFSe"
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
 msgid "Baixar etiqueta QR"
 msgstr "Télécharger l’étiquette QR"
+
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Baixar fatura eletrônica"
+msgstr "Télécharger la facture électronique"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/review/components/decision-receipt.tsx
@@ -6686,6 +6699,10 @@ msgstr "URL de base invalide"
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 msgid "Bem-vindo de volta"
 msgstr "Content de vous revoir"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "BIC"
+msgstr "BIC"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Bindings usados pelas fórmulas compiladas."
@@ -11449,6 +11466,10 @@ msgstr "Données de l’action corrective"
 msgid "Dados da calibração"
 msgstr "Données de l’étalonnage"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Dados da fatura eletrônica salvos"
+msgstr "Données de la facture électronique enregistrées"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Dados da não conformidade"
 msgstr "Données de la non-conformité"
@@ -11771,6 +11792,10 @@ msgstr "Donnez-lui un nom qui identifie le laboratoire, indiquez le CNPJ et, dan
 #: apps/web/src/features/finance/forms.ts
 msgid "Dê um título de pelo menos 3 caracteres."
 msgstr "Donnez un titre d’au moins 3 caractères."
+
+#: apps/web/src/features/customers/components/customer-edit-form.tsx
+msgid "Decide o imposto padrão dos documentos de cobrança deste cliente e as referências da fatura eletrônica."
+msgstr "Détermine la taxe par défaut des documents de facturation de ce client et les références de la facture électronique."
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Decide o imposto padrão dos documentos de cobrança deste cliente."
@@ -14108,6 +14133,11 @@ msgstr "Adresse ou description du lieu"
 msgid "Endereço padrão"
 msgstr "Adresse par défaut"
 
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Endereço Peppol"
+msgstr "Identifiant Peppol"
+
 #: apps/web/src/features/onboarding/organization-page.tsx
 msgid "Endereço, acreditação e responsável técnico ficam em Configurações."
 msgstr "L’adresse, l’accréditation et le responsable technique se trouvent dans Paramètres."
@@ -15575,6 +15605,10 @@ msgstr "cette adresse"
 msgid "este escopo"
 msgstr "cette portée"
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Este formato não vale para o país do laboratório."
+msgstr "Ce format ne s’applique pas dans le pays du laboratoire."
+
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Este fuso não é de {countryName}."
 msgstr "Ce fuseau horaire n’est pas celui du pays choisi ({countryName})."
@@ -16843,6 +16877,10 @@ msgid "Falha ao exportar para o ERP"
 msgstr "Échec de l’exportation vers l’ERP"
 
 #: apps/web/src/features/finance/mutations.ts
+msgid "Falha ao gerar a fatura eletrônica"
+msgstr "Impossible de générer la facture électronique"
+
+#: apps/web/src/features/finance/mutations.ts
 msgid "Falha ao gerar o PDF"
 msgstr "Impossible de générer le PDF"
 
@@ -17101,6 +17139,14 @@ msgstr "manquant"
 msgid "Falta a especificação obrigatória “{label}”."
 msgstr "La spécification obligatoire « {label} » manque."
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta a referência do comprador ou o número do pedido de compra: informe a referência no cadastro do cliente."
+msgstr "Il manque la référence de l’acheteur ou le numéro du bon de commande : indiquez la référence dans la fiche du client."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta a referência do comprador. Para um órgão público alemão, é a Leitweg-ID: informe-a no cadastro do cliente."
+msgstr "Il manque la référence de l’acheteur. Pour un organisme public allemand, c’est le Leitweg-ID : indiquez-le dans la fiche du client."
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Falta definir a data e o técnico para confirmar."
 msgstr "Il reste à définir la date et le technicien pour confirmer."
@@ -17109,6 +17155,14 @@ msgstr "Il reste à définir la date et le technicien pour confirmer."
 msgid "Falta escolher como o IBS e a CBS são pagos, no regime tributário."
 msgstr "Il reste à choisir comment l’IBS et la CBS sont payés, dans le régime fiscal."
 
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+msgid "Falta informação"
+msgstr "Information manquante"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta o IBAN do laboratório em Configurações → Impostos → Fatura eletrônica."
+msgstr "Il manque l’IBAN du laboratoire dans Paramètres → Taxes → Facture électronique."
+
 #: apps/web/src/features/finance/tax-display.ts
 msgid "Falta o identificador fiscal do cliente que este país exige no documento."
 msgstr "Il manque l’identifiant fiscal du client que ce pays exige sur le document."
@@ -17116,6 +17170,30 @@ msgstr "Il manque l’identifiant fiscal du client que ce pays exige sur le docu
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "Falta o motivo da etapa"
 msgstr "Le motif de l’étape manque"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta o número de IVA do laboratório nos identificadores do laboratório."
+msgstr "Il manque le numéro de TVA du laboratoire dans ses identifiants."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta o país do laboratório."
+msgstr "Il manque le pays du laboratoire."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta o país no cadastro do cliente."
+msgstr "Il manque le pays dans la fiche du client."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta o total do imposto na moeda exigida pelo país: informe a taxa de câmbio antes de emitir."
+msgstr "Il manque le total des taxes dans la devise exigée par le pays : indiquez le taux de change avant d’émettre."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta rua, cidade ou código postal no endereço do cliente."
+msgstr "Il manque la rue, la ville ou le code postal dans l’adresse du client."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Falta rua, cidade ou código postal no endereço do laboratório."
+msgstr "Il manque la rue, la ville ou le code postal dans l’adresse du laboratoire."
 
 #. placeholder {0}: missing.join(', ')
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
@@ -17148,6 +17226,10 @@ msgstr "Il manque {missing} {unit}"
 msgid "Faltam leituras ou resultados calculados."
 msgstr "Il manque des lectures ou des résultats calculés."
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Faltam o telefone ou o e-mail do laboratório."
+msgstr "Il manque le téléphone ou l’e-mail du laboratoire."
+
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 msgid "Faltando"
 msgstr "Manquants"
@@ -17178,6 +17260,10 @@ msgstr "Facteur d’élargissement (k)"
 #: apps/web/src/features/standards/warnings.ts
 msgid "Fator de abrangência 2 com distribuição retangular. Confira o que o certificado do padrão declara."
 msgstr "Facteur d’élargissement 2 avec une loi rectangulaire. Vérifiez ce que déclare le certificat de l’étalon."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Fatura eletrônica"
+msgstr "Facture électronique"
 
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 msgid "Faturado"
@@ -17240,6 +17326,7 @@ msgstr "fermer"
 #: apps/web/src/features/command-palette/command-palette.tsx
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/command-palette/result-actions-page.tsx
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
@@ -18309,6 +18396,10 @@ msgstr "https://www.organisme.org/portee"
 #: apps/web/src/features/spc/types.ts
 msgid "I-MR (individuais)"
 msgstr "I-MR (individuelles)"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "IBAN"
+msgstr "IBAN"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "IBS e CBS"
@@ -19642,6 +19733,10 @@ msgstr "Éléments soumis à l’essai, conditions de participation et notes du 
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Itens ensaiados, condições de participação, observações do plano…"
 msgstr "Éléments soumis à l’essai, conditions de participation, remarques du plan…"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Itens fora do campo do IVA não podem estar na mesma fatura que itens com IVA."
+msgstr "Des lignes hors du champ de la TVA ne peuvent pas figurer sur la même facture que des lignes soumises à la TVA."
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "Itens obrigatórios"
@@ -21555,6 +21650,10 @@ msgstr "municipal {municipalCode}"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Município"
 msgstr "Municipalité"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Na autoliquidação, o número de IVA do cliente é obrigatório: inclua-o no cadastro do cliente."
+msgstr "En autoliquidation, le numéro de TVA du client est obligatoire : ajoutez-le à la fiche du client."
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Na entrada"
@@ -24810,6 +24909,10 @@ msgstr "Le client accède au certificat dans le portail dès que la facture est 
 msgid "O cliente aprovou o orçamento. A oficina inicia o reparo ou segue para calibração."
 msgstr "Le client a approuvé le devis. L’atelier commence la réparation ou passe à l’étalonnage."
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O cliente não tem endereço de fatura eletrônica: cadastre o número de empresa ou de IVA dele, ou o endereço Peppol no cadastro do cliente."
+msgstr "Le client n’a pas d’adresse de facture électronique : ajoutez son numéro d’entreprise ou de TVA, ou l’identifiant Peppol dans sa fiche."
+
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O cliente não tem país; o documento foi tratado como venda no país do laboratório."
 msgstr "Le client n’a pas de pays ; le document a été traité comme une vente dans le pays du laboratoire."
@@ -24829,6 +24932,10 @@ msgstr "Le CNPJ remplit la raison sociale, l’adresse et le contact."
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "O código de tributação nacional, o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
 msgstr "Le code d’imposition national, le NBS, le taux et la retenue de l’ISS de chaque service, tels que le comptable les a définis."
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "O código que o cliente pede na fatura eletrônica. Para um órgão público alemão, a Leitweg-ID."
+msgstr "Le code que le client demande sur la facture électronique. Pour un organisme public allemand, le Leitweg-ID."
 
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "O código tem {codeLength} dígitos e expira em 10 minutos."
@@ -25135,6 +25242,18 @@ msgstr "L’instrument est venu au laboratoire."
 msgid "O ISS e o IBS/CBS são informados na NFS-e. O documento de cobrança não leva linhas de imposto."
 msgstr "L’ISS et l’IBS/CBS sont déclarés sur la NFS-e. Le document de facturation ne comporte aucune ligne de taxe."
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O item {line} não tem imposto."
+msgstr "La ligne {line} n’a pas de taxe."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O item {line} não usa IVA; a fatura eletrônica europeia só descreve IVA."
+msgstr "La ligne {line} n’utilise pas la TVA ; la facture électronique européenne ne décrit que la TVA."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O item {line} tem mais de um imposto; a fatura eletrônica europeia aceita só um IVA por item."
+msgstr "La ligne {line} a plus d’une taxe ; la facture électronique européenne n’accepte qu’une TVA par ligne."
+
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados."
 msgstr "L’élément est supprimé définitivement du plan, avec sa fréquence, sa justification du risque et la date de la dernière participation satisfaisante. Aucune trace ne reste dans l’historique et l’action est irréversible. Les essais déjà enregistrés pour cette portée ne sont pas touchés."
@@ -25158,6 +25277,10 @@ msgstr "Le laboratoire a déjà émis des certificats ou des documents de factur
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "O laboratório não tem acreditação ativa: o certificado sai sem o símbolo e sem menção à acreditação."
 msgstr "Le laboratoire n’a pas d’accréditation active : le certificat est émis sans le symbole et sans référence à l’accréditation."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O laboratório não tem endereço de fatura eletrônica: cadastre o número de empresa ou de IVA dele, ou o endereço Peppol em Configurações → Impostos."
+msgstr "Le laboratoire n’a pas d’adresse de facture électronique : ajoutez son numéro d’entreprise ou de TVA, ou l’identifiant Peppol dans Paramètres → Taxes."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O laboratório não tem número de IVA cadastrado; ele precisa constar no documento."
@@ -25190,6 +25313,10 @@ msgstr "Le matériel n’apparaît plus lors de l’ajout d’articles aux nouve
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "o membro"
 msgstr "le membre"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O mesmo padrão alemão na outra sintaxe (CII), para quem a pede."
+msgstr "La même norme allemande dans l’autre syntaxe (CII), pour qui la demande."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
@@ -25389,6 +25516,10 @@ msgstr "Le pays détermine vos identifiants fiscaux, le format d’adresse, la d
 #: apps/web/src/features/onboarding/steps.ts
 msgid "O país do cliente define os identificadores e o formato do endereço."
 msgstr "Le pays du client détermine les identifiants et le format d’adresse."
+
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+msgid "O país do laboratório não usa a fatura eletrônica europeia. Os formatos nacionais chegam pelas integrações com sistemas de faturação."
+msgstr "Le pays du laboratoire n’utilise pas la facture électronique européenne. Les formats nationaux passent par les intégrations avec les logiciels de facturation."
 
 #: apps/web/src/features/settings/organization-model.ts
 msgid "O papel global do membro foi ajustado."
@@ -25784,6 +25915,10 @@ msgstr "Le client de la note diffère du client de ce document."
 msgid "O total da nota será maior que o valor cobrado"
 msgstr "Le total de la note sera supérieur au montant facturé"
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "O total do item {line} não é a quantidade vezes o preço."
+msgstr "Le total de la ligne {line} n’est pas la quantité multipliée par le prix."
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "o TXT encontrado {position} de {total}"
 msgstr "le TXT trouvé {position} sur {total}"
@@ -26139,6 +26274,14 @@ msgstr "Facultatif. Consigné dans la visite."
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Opcional. Vai na mensagem de aviso e fica registrado na visita."
 msgstr "Facultatif. Inclus dans le message d’avis et consigné dans la visite."
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+msgid "Opcional. Vazio usa o número de empresa ou de IVA do cliente."
+msgstr "Facultatif. Vide, le numéro d’entreprise ou de TVA du client s’applique."
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Opcional. Vazio usa o número de empresa ou de IVA do laboratório. Formato esquema:identificador, por exemplo 0208:0123456789."
+msgstr "Facultatif. Vide, le numéro d’entreprise ou de TVA du laboratoire s’applique. Format schéma:identifiant, par exemple 0208:0123456789."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Opções"
@@ -26618,6 +26761,10 @@ msgstr "Les données fiscales du site pour émettre la facture de service par le
 msgid "Os dados fiscais para emitir a NFS-e do laboratório"
 msgstr "Les données fiscales pour émettre la NFS-e du laboratoire"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Os dados que a fatura eletrônica leva além do documento: a conta para pagamento e, se precisar, o endereço Peppol. Formatos deste país: {formats}."
+msgstr "Ce que la facture électronique contient en plus du document : le compte pour le paiement et, si besoin, l’identifiant Peppol. Formats de ce pays : {formats}."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
 msgstr "Les appareils connectés à votre compte. Fermez ceux que vous ne reconnaissez pas."
@@ -26669,6 +26816,10 @@ msgstr "Les établissements de La Poste suivent un autre calcul."
 #: apps/web/src/features/assets/components/asset-oot-events.tsx
 msgid "os eventos"
 msgstr "les événements"
+
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
+msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
+msgstr "Les formats acceptés dans le pays du laboratoire pour {title}. Le fichier est généré à partir des données figées à l’émission ; l’envoi au client ou à la plateforme reste à votre charge."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "os impostos"
@@ -26781,6 +26932,10 @@ msgstr "Les services d’étalonnage offerts par le laboratoire, avec méthode, 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
 msgstr "Les textes que le pays exige sur le document. Laissé vide, le texte par défaut affiché s’applique ; le texte est figé dans chaque document émis."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Os totais do documento não fecham com os itens."
+msgstr "Les totaux du document ne correspondent pas aux lignes."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Os treinamentos atribuídos a esta competência aparecem aqui."
@@ -27557,6 +27712,10 @@ msgstr "PDF signé"
 msgid "PDF assinado digitalmente"
 msgstr "PDF signé numériquement"
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "PDF com o XML embutido: as pessoas leem o PDF e os sistemas leem o XML."
+msgstr "Un PDF avec le XML intégré : les personnes lisent le PDF et les systèmes lisent le XML."
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "PDF de venda e documentos remotos disponíveis."
 msgstr "PDF de vente et documents distants disponibles."
@@ -27645,6 +27804,10 @@ msgstr "Pièces utilisées"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Peças, acessórios, padrões e itens físicos."
 msgstr "Pièces, accessoires, étalons et articles physiques."
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Pedido de compra"
+msgstr "Bon de commande"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "pedido telefone e-mail cliente calibração"
@@ -28830,6 +28993,7 @@ msgstr "Prêts à récupérer"
 msgid "Prontidão"
 msgstr "État de préparation"
 
+#: apps/web/src/features/finance/components/einvoice-dialog.tsx
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Pronto"
@@ -30099,6 +30263,11 @@ msgstr "Référence de l’origine (facultatif)"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Referência de serviço padrão."
 msgstr "Référence de service par défaut."
+
+#: apps/web/src/features/customers/components/customer-tax-fields.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
+msgid "Referência do comprador"
+msgstr "Référence de l’acheteur"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Referência do regulamento"
@@ -32007,6 +32176,10 @@ msgstr "Enregistrer la configuration"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Salvar configurações"
 msgstr "Enregistrer les paramètres"
+
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Salvar dados da fatura eletrônica"
+msgstr "Enregistrer les données de la facture électronique"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Salvar domínio"
@@ -33950,6 +34123,10 @@ msgstr "Seulement si elle diffère de la raison sociale du laboratoire."
 msgid "Só um aprovador abre a retificação."
 msgstr "Seul un approbateur peut ouvrir la modification."
 
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Só um documento emitido gera fatura eletrônica."
+msgstr "Seul un document émis produit une facture électronique."
+
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um gerente técnico escala uma NC para CAPA."
 msgstr "Seul un responsable technique peut escalader une NC en CAPA."
@@ -35049,6 +35226,10 @@ msgstr "Types d’instruments et capacités couverts, un par ligne."
 msgid "Titular"
 msgstr "Titulaire"
 
+#: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
+msgid "Titular da conta"
+msgstr "Titulaire du compte"
+
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/quality/capa-list-page.tsx
@@ -35763,6 +35944,10 @@ msgstr "Une lecture par vérification. Le choix par défaut pour surveiller un p
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Uma linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
 msgstr "Une ligne par grandeur, étendue, type d’instrument et méthode, avec la CMC déclarée à k=2. Les étendues avec une CMC par paliers sont saisies comme lignes séparées."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "Uma nota de crédito precisa da fatura que ela corrige."
+msgstr "Un avoir a besoin de la facture qu’il corrige."
 
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente."
@@ -37676,6 +37861,22 @@ msgstr "X̄-R (sous-groupes)"
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "XML da NFS-e"
 msgstr "XML de la NFS-e"
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "XML da rede Peppol: obrigatório entre empresas na Bélgica e aceito por órgãos públicos em toda a Europa."
+msgstr "XML du réseau Peppol : obligatoire entre entreprises en Belgique et accepté par les organismes publics partout en Europe."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "XML no padrão alemão, aceito por órgãos públicos e empresas na Alemanha."
+msgstr "XML selon la norme allemande, accepté par les organismes publics et les entreprises en Allemagne."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "XML no padrão europeu, sintaxe CII, aceito pelas plataformas de faturação francesas."
+msgstr "XML selon la norme européenne, syntaxe CII, accepté par les plateformes agréées françaises."
+
+#: apps/web/src/features/finance/einvoice-display.ts
+msgid "XML no padrão europeu, sintaxe UBL, aceito pelas plataformas de faturação francesas."
+msgstr "XML selon la norme européenne, syntaxe UBL, accepté par les plateformes agréées françaises."
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Zebra da bancada"

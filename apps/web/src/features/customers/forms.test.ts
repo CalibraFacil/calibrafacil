@@ -277,6 +277,8 @@ describe('customer tax fields', () => {
         partyKind: 'company' as const,
         taxTreatment: 'exempt' as const,
         taxExemptionReason: ' Government agency ',
+        buyerReference: '',
+        einvoiceEndpoint: '',
       },
     }
     const hidden = parseCustomerForm(form)
@@ -297,10 +299,38 @@ describe('customer tax fields', () => {
           partyKind: null,
           taxTreatment: 'auto',
           taxExemptionReason: 'left over',
+          buyerReference: '',
+          einvoiceEndpoint: '',
         },
       },
       { includeTax: true },
     )
     expect(shown.success && shown.data.taxExemptionReason).toBeNull()
+  })
+
+  it('sends the e-invoice references only where the lab country uses them, blank as null', () => {
+    const form = {
+      ...validCustomerForm(),
+      tax: {
+        ...DEFAULT_CUSTOMER_TAX,
+        buyerReference: ' 991-33333TEST-33 ',
+        einvoiceEndpoint: '',
+      },
+    }
+    const hidden = parseCustomerForm(form, { includeTax: true })
+    expect(hidden.success && 'buyerReference' in hidden.data).toBe(false)
+    const shown = parseCustomerForm(form, {
+      includeTax: true,
+      includeEInvoice: true,
+    })
+    expect(shown.success && shown.data).toMatchObject({
+      buyerReference: '991-33333TEST-33',
+      einvoiceEndpoint: null,
+    })
+    const wrong = parseCustomerForm(
+      { ...form, tax: { ...form.tax, einvoiceEndpoint: 'not an id' } },
+      { includeTax: true, includeEInvoice: true },
+    )
+    expect(wrong.success).toBe(false)
   })
 })

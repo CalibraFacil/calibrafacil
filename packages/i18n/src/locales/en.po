@@ -1304,6 +1304,10 @@ msgid "Erro ao fechar CAPA"
 msgstr "Could not close the CAPA"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a fatura eletrônica"
+msgstr "Error generating the e-invoice"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Could not generate the receipt"
 
@@ -1520,6 +1524,10 @@ msgid "Erro ao salvar os códigos fiscais do serviço"
 msgstr "Could not save the service's tax codes"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os dados da fatura eletrônica"
+msgstr "Error saving the e-invoice details"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao solicitar aprovação"
 msgstr "Could not request approval"
 
@@ -1534,6 +1542,10 @@ msgstr "Could not verify"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a emissão da NFS-e"
 msgstr "Could not check whether the NFS-e can be issued"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a fatura eletrônica"
+msgstr "Error checking the e-invoice"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -2812,6 +2824,10 @@ msgid "Informe o código IBGE do município, com 7 dígitos"
 msgstr "Enter the municipality's IBGE code, 7 digits"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789"
+msgstr "Enter the Peppol ID as scheme:identifier, for example 0208:0123456789"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Enter the reason for discarding this change."
 
@@ -2854,6 +2870,14 @@ msgstr "Enter the new certificate's values (uncertainty, certified values or cha
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe se os clientes afetados foram notificados"
 msgstr "State whether the affected customers were notified"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um BIC com 8 ou 11 caracteres"
+msgstr "Enter a BIC with 8 or 11 characters"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um IBAN válido"
+msgstr "Enter a valid IBAN"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe um valor"

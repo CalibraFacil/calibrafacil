@@ -1304,6 +1304,10 @@ msgid "Erro ao fechar CAPA"
 msgstr "Die CAPA konnte nicht abgeschlossen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao gerar a fatura eletrônica"
+msgstr "Fehler beim Erzeugen der E-Rechnung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao gerar comprovante"
 msgstr "Der Beleg konnte nicht erstellt werden"
 
@@ -1520,6 +1524,10 @@ msgid "Erro ao salvar os códigos fiscais do serviço"
 msgstr "Steuercodes der Leistung konnten nicht gespeichert werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os dados da fatura eletrônica"
+msgstr "Fehler beim Speichern der E-Rechnungsdaten"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao solicitar aprovação"
 msgstr "Freigabe konnte nicht angefordert werden"
 
@@ -1534,6 +1542,10 @@ msgstr "Prüfen fehlgeschlagen"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar a emissão da NFS-e"
 msgstr "Ausstellbarkeit der NFS-e konnte nicht geprüft werden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a fatura eletrônica"
+msgstr "Fehler beim Prüfen der E-Rechnung"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
@@ -2812,6 +2824,10 @@ msgid "Informe o código IBGE do município, com 7 dígitos"
 msgstr "Geben Sie den 7-stelligen IBGE-Code der Gemeinde ein"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789"
+msgstr "Geben Sie die Peppol-ID als Schema:Kennung ein, zum Beispiel 0208:0123456789"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Geben Sie den Grund für das Verwerfen dieser Änderung an."
 
@@ -2854,6 +2870,14 @@ msgstr "Geben Sie die Werte des neuen Kalibrierscheins an (Messunsicherheit, zer
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe se os clientes afetados foram notificados"
 msgstr "Geben Sie an, ob die betroffenen Kunden benachrichtigt wurden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um BIC com 8 ou 11 caracteres"
+msgstr "Geben Sie einen BIC mit 8 oder 11 Zeichen ein"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe um IBAN válido"
+msgstr "Geben Sie eine gültige IBAN ein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe um valor"
