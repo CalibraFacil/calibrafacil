@@ -28,7 +28,6 @@ export { createCrlFetcher } from "./crl-fetcher.js";
 
 export {
   CREDENTIAL_FORMAT_ENVELOPE,
-  CREDENTIAL_FORMAT_LEGACY,
   createSigningKeyring,
   credentialNeedsRewrap,
   openSigningCredential,

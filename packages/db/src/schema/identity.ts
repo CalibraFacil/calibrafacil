@@ -793,9 +793,9 @@ export const organizationSigningCertificate = pgTable(
     revokedAt: timestamp("revoked_at"),
     revokedBy: text("revoked_by").references(() => user.id),
     revokedReason: text("revoked_reason"),
-    kekId: text("kek_id"),
+    kekId: text("kek_id").notNull(),
     custodyFormatVersion: integer("custody_format_version")
-      .default(1)
+      .default(2)
       .notNull(),
   },
   (table) => [

@@ -99,27 +99,6 @@ function drizzleKit(args) {
   });
 }
 
-function runDataMigrations() {
-  let tsxCli;
-  try {
-    tsxCli = createRequire(import.meta.url).resolve("tsx/cli");
-  } catch {
-    console.log(
-      "Data migrations not run here (tsx is not installed); `init` runs them.",
-    );
-    return;
-  }
-  execFileSync(
-    process.execPath,
-    [tsxCli, path.join(packageDir, "scripts/data-migrate.ts")],
-    {
-      cwd: packageDir,
-      stdio: "inherit",
-      env: { ...process.env, DATABASE_URL: databaseUrl },
-    },
-  );
-}
-
 const sql = postgres(databaseUrl, { max: 1, onnotice: () => {} });
 
 try {
@@ -133,7 +112,6 @@ try {
     console.log("Existing database: applying pending migrations.");
     await sql.end();
     drizzleKit(["migrate"]);
-    runDataMigrations();
     const after = postgres(databaseUrl, { max: 1, onnotice: () => {} });
     try {
       await ensureApplicationLogin(after);

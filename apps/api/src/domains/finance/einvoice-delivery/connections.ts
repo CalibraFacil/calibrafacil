@@ -114,6 +114,7 @@ function cfdiSignerOf(
     !row.csdEncryptedKey ||
     !row.csdEncryptedPassword ||
     !row.csdPasswordIv ||
+    !row.csdKekId ||
     row.csdCustodyFormatVersion === null
   ) {
     return null;

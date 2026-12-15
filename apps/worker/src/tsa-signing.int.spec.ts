@@ -4,8 +4,8 @@ import { sql } from "drizzle-orm";
 import { loadWorkerConfig, workerSigningEnv } from "@calibra-facil/config";
 import { organizationSigningCertificate } from "@calibra-facil/db/schema";
 import {
-  encryptBinary,
-  encryptPassword,
+  createSigningKeyring,
+  sealSigningCredential,
   signPdf,
 } from "@calibra-facil/signing";
 import type { Env } from "@calibra-facil/jobs-core";
@@ -80,7 +80,15 @@ async function snapshotCount(jobId: number): Promise<number> {
 
 async function seedSigningCertificate(org: SeededOrg) {
   const signer = makeSignerP12(P12_PASSWORD);
-  const { encryptedPassword, iv } = encryptPassword(P12_PASSWORD, MASTER_KEY);
+  const sealed = sealSigningCredential(
+    { p12: signer.p12, password: P12_PASSWORD },
+    {
+      organizationId: org.orgId,
+      unitId: org.unitId,
+      serialNumber: signer.serialNumber,
+    },
+    createSigningKeyring({ currentKey: MASTER_KEY, currentId: "k1" }),
+  );
   await db.insert(organizationSigningCertificate).values({
     organizationId: org.orgId,
     unitId: org.unitId,
@@ -90,9 +98,11 @@ async function seedSigningCertificate(org: SeededOrg) {
     subjectCn: signer.subjectCn,
     validFrom: signer.validFrom,
     validUntil: signer.validUntil,
-    encryptedP12: encryptBinary(signer.p12, MASTER_KEY),
-    encryptedPassword,
-    passwordIv: iv,
+    encryptedP12: sealed.encryptedP12,
+    encryptedPassword: sealed.encryptedPassword,
+    passwordIv: sealed.passwordIv,
+    kekId: sealed.kekId,
+    custodyFormatVersion: sealed.formatVersion,
     isActive: true,
     isDefault: true,
     createdBy: org.userId,

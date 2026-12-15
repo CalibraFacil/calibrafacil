@@ -5,16 +5,10 @@ import {
   HeadBucketCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { readDatabaseConfig } from "@calibra-facil/config";
-import { runDataMigrationsAt } from "@calibra-facil/db/data-migrations";
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
 import { resolveS3EndpointConfigFromProcess } from "@calibra-facil/shared/storage-endpoint";
 
 import { ensurePortalServiceUser } from "../domains/customers";
-import {
-  purgeSignatureImages,
-  s3SignatureImageStore,
-} from "../lib/signature-images-purge";
 
 const bootstrapScript = fileURLToPath(
   new URL("../../../../packages/db/scripts/bootstrap.mjs", import.meta.url),
@@ -58,13 +52,6 @@ async function main() {
     env: { ...process.env, DATABASE_URL: requiredEnv("DATABASE_URL") },
   });
 
-  console.log("Data migrations");
-  const applied = await runDataMigrationsAt(
-    readDatabaseConfig().ownerUrl || requiredEnv("DATABASE_URL"),
-    (line) => console.log(line),
-  );
-  if (applied.length === 0) console.log("  up to date");
-
   console.log("Reference data");
   await seedAssetTypes();
   console.log("  asset types and legal-metrology regulations: up to date");
@@ -87,18 +74,6 @@ async function main() {
   ]) {
     // oxlint-disable-next-line eslint/no-await-in-loop
     await ensureBucket(s3, bucket);
-  }
-  try {
-    const removed = await purgeSignatureImages(
-      s3SignatureImageStore(s3),
-      [requiredEnv("R2_MEDIA_BUCKET_NAME"), requiredEnv("R2_BUCKET_NAME")],
-      { log: (line) => console.log(line) },
-    );
-    if (removed === 0) console.log("  signature images: none left");
-  } catch (error) {
-    console.warn(
-      `  signature images: could not delete them (${error instanceof Error ? error.message : String(error)}); run purge-signature-images`,
-    );
   }
 
   console.log("Portal service account");

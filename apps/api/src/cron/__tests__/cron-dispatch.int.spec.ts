@@ -299,14 +299,7 @@ async function seedDigestLab() {
   return lab;
 }
 
-function deprecationLines() {
-  return vi
-    .mocked(console.error)
-    .mock.calls.map((call) => String(call[0]))
-    .filter((line) => line.includes("cron_alias_deprecated"));
-}
-
-describe("cron dispatch: the deprecated scheduled-e-mail paths", () => {
+describe("cron dispatch: scheduled e-mails", () => {
   beforeEach(() => {
     process.env.CRON_SECRET = "secret-1";
     process.env.RESEND_API_KEY = "re_test_key";
@@ -315,15 +308,23 @@ describe("cron dispatch: the deprecated scheduled-e-mail paths", () => {
     sendMock.mockResolvedValue({ ok: true });
   });
 
-  it("REQ-CRON-D-5: an alias call runs scheduled-emails and sends, and a second alias call the same local day does not", async () => {
+  it("REQ-CRON-D-5: the old notifications and portal-digest paths are unknown jobs", async () => {
+    for (const path of ["/api/cron/notifications", "/api/cron/portal-digest"]) {
+      const response = await GET(
+        request(path, { authorization: "Bearer secret-1" }),
+      );
+      expect(response.status).toBe(404);
+    }
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("REQ-CRON-D-5: a scheduled-emails run sends, and a second run the same local day does not", async () => {
     const lab = await seedDigestLab();
 
-    const unauthorized = await GET(request("/api/cron/notifications"));
-    expect(unauthorized.status).toBe(401);
-    expect(deprecationLines()).toEqual([]);
-
     const first = await GET(
-      request("/api/cron/notifications", { authorization: "Bearer secret-1" }),
+      request("/api/cron/scheduled-emails", {
+        authorization: "Bearer secret-1",
+      }),
     );
     expect(first.status).toBe(200);
     const firstBody: unknown = await first.json();
@@ -348,7 +349,9 @@ describe("cron dispatch: the deprecated scheduled-e-mail paths", () => {
     );
 
     const second = await GET(
-      request("/api/cron/portal-digest", { authorization: "Bearer secret-1" }),
+      request("/api/cron/scheduled-emails", {
+        authorization: "Bearer secret-1",
+      }),
     );
     expect(second.status).toBe(200);
     await expect(second.json()).resolves.toMatchObject({
@@ -370,18 +373,5 @@ describe("cron dispatch: the deprecated scheduled-e-mail paths", () => {
     expect(
       (await db.select().from(cronRun)).map((run) => [run.job, run.lastStatus]),
     ).toEqual([["scheduled-emails", "ok"]]);
-    const lines = deprecationLines().map((line) => JSON.parse(line));
-    expect(lines).toEqual([
-      expect.objectContaining({
-        level: "warn",
-        path: "/api/cron/notifications",
-        use: "/api/cron/scheduled-emails",
-      }),
-      expect.objectContaining({
-        level: "warn",
-        path: "/api/cron/portal-digest",
-        use: "/api/cron/scheduled-emails",
-      }),
-    ]);
   });
 });

@@ -32,12 +32,7 @@ import {
 import { drainServiceOrderEmailOutbox } from "../domains/service-orders";
 import { createWorkerRuntimeEnv } from "../lib/runtime-env";
 import { runCron } from "./cron-run";
-import {
-  CRON_SCHEDULE,
-  cronAliasTarget,
-  isCronJobName,
-  type CronJobName,
-} from "./schedule";
+import { CRON_SCHEDULE, isCronJobName, type CronJobName } from "./schedule";
 import { purgeSyncChangeLog } from "../domains/sync";
 import {
   createR2Client,
@@ -242,9 +237,7 @@ function resolveJob(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const requested = resolveJob(request);
-  const aliasOf = cronAliasTarget(requested);
-  const job = aliasOf ?? requested;
+  const job = resolveJob(request);
   if (!isCronJobName(job)) {
     return Response.json(
       { error: `Unknown cron job: ${job}` },
@@ -253,13 +246,6 @@ export async function GET(request: Request) {
   }
   if (!isCronAuthorized(request)) {
     return cronAuthFailureResponse();
-  }
-  if (aliasOf) {
-    log("warn", "cron_alias_deprecated", {
-      path: `/api/cron/${requested}`,
-      runs: job,
-      use: `/api/cron/${job}`,
-    });
   }
   const task: CronTask = CRON_TASKS[job];
   try {

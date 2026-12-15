@@ -66,7 +66,7 @@ type CertificateRow = {
   encrypted_p12: string;
   encrypted_password: string;
   password_iv: string;
-  kek_id: string | null;
+  kek_id: string;
   custody_format_version: number;
   serial_number: string;
   is_active: boolean;

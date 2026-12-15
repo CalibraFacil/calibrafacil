@@ -1,6 +1,4 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { decryptBinary, decryptPassword } from "./encryption.js";
-import { errorMessage } from "@calibra-facil/shared/telemetry";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12;
@@ -9,7 +7,6 @@ const KEY_LENGTH = 32;
 const ENVELOPE_PREFIX = "enc:v2:";
 const AAD_DOMAIN = "calibra:signing-credential:v2";
 
-export const CREDENTIAL_FORMAT_LEGACY = 1;
 export const CREDENTIAL_FORMAT_ENVELOPE = 2;
 
 export const ENVELOPE_PASSWORD_IV_PLACEHOLDER = "envelope:v2";
@@ -222,7 +219,7 @@ export interface StoredSigningCredential {
   encryptedP12: string;
   encryptedPassword: string;
   passwordIv: string;
-  kekId: string | null;
+  kekId: string;
   formatVersion: number;
 }
 
@@ -254,17 +251,9 @@ export function sealSigningCredential(
   };
 }
 
-function isEnvelope(stored: StoredSigningCredential): boolean {
-  return (
-    stored.formatVersion === CREDENTIAL_FORMAT_ENVELOPE ||
-    stored.encryptedP12.startsWith(ENVELOPE_PREFIX)
-  );
-}
-
 export interface OpenedSigningCredential {
   p12: Buffer;
   password: string;
-  format: number;
 }
 
 export function openSigningCredential(
@@ -272,54 +261,24 @@ export function openSigningCredential(
   binding: SigningCredentialBinding,
   keyring: SigningKeyring,
 ): OpenedSigningCredential {
-  if (isEnvelope(stored)) {
-    return {
-      p12: openField(stored.encryptedP12, binding, "p12", keyring),
-      password: openField(
-        stored.encryptedPassword,
-        binding,
-        "password",
-        keyring,
-      ).toString("utf8"),
-      format: CREDENTIAL_FORMAT_ENVELOPE,
-    };
+  if (stored.formatVersion !== CREDENTIAL_FORMAT_ENVELOPE) {
+    throw new Error("Unsupported credential format");
   }
-
-  const ordered = [
-    keyring.currentId,
-    ...[...keyring.keys.keys()].filter((id) => id !== keyring.currentId),
-  ];
-  let lastError: unknown;
-  for (const id of ordered) {
-    const key = keyring.keys.get(id);
-    if (!key) continue;
-    const masterKey = key.toString("base64");
-    try {
-      return {
-        p12: decryptBinary(stored.encryptedP12, masterKey),
-        password: decryptPassword(
-          stored.encryptedPassword,
-          stored.passwordIv,
-          masterKey,
-        ),
-        format: CREDENTIAL_FORMAT_LEGACY,
-      };
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw new Error(
-    `The legacy signing credential does not open with any configured KEK: ${errorMessage(
-      lastError,
-    )}`,
-  );
+  return {
+    p12: openField(stored.encryptedP12, binding, "p12", keyring),
+    password: openField(
+      stored.encryptedPassword,
+      binding,
+      "password",
+      keyring,
+    ).toString("utf8"),
+  };
 }
 
 export function credentialNeedsRewrap(
   stored: StoredSigningCredential,
   keyring: SigningKeyring,
 ): boolean {
-  if (!isEnvelope(stored)) return true;
   return [stored.encryptedP12, stored.encryptedPassword].some(
     (blob) => parseEnvelope(blob).kekId !== keyring.currentId,
   );

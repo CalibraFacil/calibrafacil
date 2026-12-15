@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
 import { loadWorkerConfig, workerSigningEnv } from "@calibra-facil/config";
 import { organizationSigningCertificate } from "@calibra-facil/db/schema";
-import { encryptBinary, encryptPassword } from "@calibra-facil/signing";
+import {
+  createSigningKeyring,
+  sealSigningCredential,
+} from "@calibra-facil/signing";
 import type { Env } from "@calibra-facil/jobs-core";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
@@ -90,19 +93,26 @@ async function insertCertificate(
   },
 ) {
   const signer = makeSignerP12(P12_PASSWORD);
-  const { encryptedPassword, iv } = encryptPassword(P12_PASSWORD, MASTER_KEY);
+  const serialNumber = `${signer.serialNumber}-${options.name}`;
+  const sealed = sealSigningCredential(
+    { p12: signer.p12, password: P12_PASSWORD },
+    { organizationId: org.orgId, unitId: org.unitId, serialNumber },
+    createSigningKeyring({ currentKey: MASTER_KEY, currentId: "k1" }),
+  );
   await db.insert(organizationSigningCertificate).values({
     organizationId: org.orgId,
     unitId: org.unitId,
     name: options.name,
-    serialNumber: `${signer.serialNumber}-${options.name}`,
+    serialNumber,
     issuerCn: signer.subjectCn,
     subjectCn: signer.subjectCn,
     validFrom: LONG_AGO,
     validUntil: options.validUntil ?? signer.validUntil,
-    encryptedP12: encryptBinary(signer.p12, MASTER_KEY),
-    encryptedPassword,
-    passwordIv: iv,
+    encryptedP12: sealed.encryptedP12,
+    encryptedPassword: sealed.encryptedPassword,
+    passwordIv: sealed.passwordIv,
+    kekId: sealed.kekId,
+    custodyFormatVersion: sealed.formatVersion,
     isActive: options.isActive ?? true,
     isDefault: options.isDefault ?? true,
     createdBy: org.userId,

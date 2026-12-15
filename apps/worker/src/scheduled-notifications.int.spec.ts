@@ -650,6 +650,7 @@ describe("processScheduledNotifications — signing-certificate expiry", () => {
         encryptedP12: "enc",
         encryptedPassword: "enc",
         passwordIv: "iv",
+        kekId: "k1",
         isActive: true,
         isDefault: true,
         createdBy: params.userId,

@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  encryptBinary,
-  encryptPassword,
-  generateMasterKey,
-} from "./encryption.js";
+import { encryptBinary, generateMasterKey } from "./encryption.js";
 import {
   CREDENTIAL_FORMAT_ENVELOPE,
-  CREDENTIAL_FORMAT_LEGACY,
   ENVELOPE_PASSWORD_IV_PLACEHOLDER,
   createSigningKeyring,
   credentialNeedsRewrap,
@@ -42,14 +37,13 @@ function parts(blob: string): string[] {
   return blob.split(":");
 }
 
-function legacyRow(masterKey: string): StoredSigningCredential {
-  const { encryptedPassword, iv } = encryptPassword(PASSWORD, masterKey);
+function preEnvelopeRow(masterKey: string): StoredSigningCredential {
   return {
     encryptedP12: encryptBinary(P12, masterKey),
-    encryptedPassword,
-    passwordIv: iv,
-    kekId: null,
-    formatVersion: CREDENTIAL_FORMAT_LEGACY,
+    encryptedPassword: encryptBinary(Buffer.from(PASSWORD), masterKey),
+    passwordIv: "",
+    kekId: "k1",
+    formatVersion: 1,
   };
 }
 
@@ -75,7 +69,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     const opened = openSigningCredential(stored(sealed), BINDING, ring);
     expect(opened.password).toBe(PASSWORD);
     expect(opened.p12.equals(P12)).toBe(true);
-    expect(opened.format).toBe(CREDENTIAL_FORMAT_ENVELOPE);
   });
 
   it("uses a fresh data key per credential and per field: two seals of the same input share nothing", () => {
@@ -157,15 +150,13 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     expect(() => openSigningCredential(tampered, BINDING, ring)).toThrow();
   });
 
-  it("REQ-B4A-1: a legacy row (enc:v1 + separate IV, no kek id) still decrypts, flagged as legacy", () => {
-    const row = legacyRow(keyV1);
-    const opened = openSigningCredential(row, BINDING, ring);
-    expect(opened.password).toBe(PASSWORD);
-    expect(opened.p12.equals(P12)).toBe(true);
-    expect(opened.format).toBe(CREDENTIAL_FORMAT_LEGACY);
+  it("REQ-B4A-1: a credential not sealed as an envelope does not open", () => {
+    expect(() =>
+      openSigningCredential(preEnvelopeRow(keyV1), BINDING, ring),
+    ).toThrow("Unsupported credential format");
   });
 
-  it("REQ-B4A-1: KEK rotation: rows under the previous key decrypt while the current key is new, legacy included", () => {
+  it("REQ-B4A-1: KEK rotation: rows under the previous key decrypt while the current key is new", () => {
     const keyV2 = generateMasterKey();
     const rotated = createSigningKeyring({
       currentKey: keyV2,
@@ -180,10 +171,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     );
     expect(
       openSigningCredential(stored(underK1), BINDING, rotated).password,
-    ).toBe(PASSWORD);
-
-    expect(
-      openSigningCredential(legacyRow(keyV1), BINDING, rotated).password,
     ).toBe(PASSWORD);
 
     const underK2 = sealSigningCredential(
@@ -211,7 +198,7 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     ).toThrow(/k1/);
   });
 
-  it("credentialNeedsRewrap: legacy and previous-KEK rows need it; a current-KEK row does not", () => {
+  it("credentialNeedsRewrap: previous-KEK rows need it; a current-KEK row does not", () => {
     const keyV2 = generateMasterKey();
     const rotated = createSigningKeyring({
       currentKey: keyV2,
@@ -224,7 +211,6 @@ describe("REQ-B4A-1: envelope encryption of the signing credential", () => {
     const underK2 = stored(
       sealSigningCredential({ p12: P12, password: PASSWORD }, BINDING, rotated),
     );
-    expect(credentialNeedsRewrap(legacyRow(keyV1), rotated)).toBe(true);
     expect(credentialNeedsRewrap(underK1, rotated)).toBe(true);
     expect(credentialNeedsRewrap(underK2, rotated)).toBe(false);
   });
