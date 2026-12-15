@@ -15,6 +15,7 @@ import {
 import { assetType, customer, organization } from "@calibra-facil/db/schema";
 import { setTransactionOrganization } from "@calibra-facil/db/for-org";
 import { truncateAll } from "../../test/integration/db";
+import { replayableMigration } from "../../test/integration/replayed-migration";
 import { seedTenant } from "../../test/integration/tenancy-fixture";
 import { sqlStateOf } from "../../test/integration/rls";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
@@ -28,12 +29,14 @@ const INHERITS = `t_inherits_${suffix}`;
 const NOINHERIT = `t_noinherit_${suffix}`;
 const ROLES = [PARTIAL, INHERITS, NOINHERIT, OWNER, BYPASS, MEMBER];
 
-const MIGRATION = readFileSync(
-  new URL(
-    "../../../../packages/db/drizzle/0123_rls_shadow_mode.sql",
-    import.meta.url,
+const MIGRATION = replayableMigration(
+  readFileSync(
+    new URL(
+      "../../../../packages/db/drizzle/0123_rls_shadow_mode.sql",
+      import.meta.url,
+    ),
+    "utf8",
   ),
-  "utf8",
 );
 
 function databaseUrl(): string {
