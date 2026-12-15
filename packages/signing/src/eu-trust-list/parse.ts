@@ -13,7 +13,7 @@ export type QualifiedServiceUse =
   | "ForeSignatures"
   | "ForWebSiteAuthentication";
 
-export interface TrustedListPointer {
+interface TrustedListPointer {
   territory: string;
   url: string;
   signerCertificates: string[];

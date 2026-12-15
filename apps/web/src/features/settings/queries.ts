@@ -63,7 +63,7 @@ export function signingCertificatesQueryOptions(unitId: number | null) {
   })
 }
 
-export function signingProfileQueryOptions() {
+function signingProfileQueryOptions() {
   return queryOptions({
     queryKey: settingsKeys.signingProfile,
     queryFn: () => calibraApi.signingCertificates.getProfile(),
