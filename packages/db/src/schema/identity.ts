@@ -198,6 +198,14 @@ export const organization = pgTable(
       .default("pt-BR")
       .notNull(),
     paperSize: text("paper_size").$type<"A4" | "Letter">(),
+    signingProfile: text("signing_profile").$type<
+      | "icp_brasil"
+      | "eu_qualified_seal"
+      | "pades_advanced"
+      | "named_release"
+      | "esign_simple"
+    >(),
+    signingTsaUrl: text("signing_tsa_url"),
     permissionariaAuthorizationNumber: text(
       "permissionaria_authorization_number",
     ),
@@ -750,6 +758,15 @@ export const organizationSigningCertificate = pgTable(
     subjectIdentifier: jsonb("subject_identifier").$type<{
       scheme: string;
       value: string;
+      country?: string | null;
+    }>(),
+    signingProfile: text("signing_profile").$type<
+      "icp_brasil" | "eu_qualified_seal" | "pades_advanced"
+    >(),
+    qualifiedService: jsonb("qualified_service").$type<{
+      territory: string;
+      tspName: string;
+      serviceName: string;
     }>(),
     validFrom: timestamp("valid_from").notNull(),
     validUntil: timestamp("valid_until").notNull(),

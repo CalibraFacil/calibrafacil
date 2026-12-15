@@ -1198,6 +1198,13 @@
       "when": 1797300000000,
       "tag": "0171_certificate_languages_de_fr",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0172_signing_profiles",
+      "breakpoints": true
     }
   ]
 }
