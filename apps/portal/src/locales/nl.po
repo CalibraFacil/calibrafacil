@@ -4261,12 +4261,12 @@ msgid "Seg"
 msgstr "Ma"
 
 #: apps/portal/src/features/verification/signing-method.ts
-msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT)."
-msgstr "Verzegeld met een gekwalificeerd elektronisch zegel van de EU, met tijdstempel en ingebedde validatiegegevens, zodat het jarenlang te controleren is (PAdES B-LT)."
+msgid "Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT)."
+msgstr "Verzegeld met een geavanceerd elektronisch zegel op basis van een gekwalificeerd certificaat (EU), met tijdstempel en ingebedde validatiegegevens, zodat het jarenlang te controleren is (PAdES B-LT)."
 
 #: apps/portal/src/features/verification/signing-method.ts
-msgid "Selado com um selo eletrônico qualificado da UE, com carimbo do tempo."
-msgstr "Verzegeld met een gekwalificeerd elektronisch zegel van de EU, met tijdstempel."
+msgid "Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo."
+msgstr "Verzegeld met een geavanceerd elektronisch zegel op basis van een gekwalificeerd certificaat (EU), met tijdstempel."
 
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "selecionado"

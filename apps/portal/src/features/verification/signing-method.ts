@@ -16,10 +16,10 @@ export function signingProfileOf(
 export function signedMethodSentence(data: VerificationData): string {
   const profile = signingProfileOf(data);
   const level = data.signing?.level ?? null;
-  if (profile === "eu_qualified_seal") {
+  if (profile === "eu_seal_qualified_certificate") {
     return level === "B-LT"
-      ? t`Selado com um selo eletrônico qualificado da UE, com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT).`
-      : t`Selado com um selo eletrônico qualificado da UE, com carimbo do tempo.`;
+      ? t`Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo e os dados de validação embutidos, para ser verificado por anos (PAdES B-LT).`
+      : t`Selado com um selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo.`;
   }
   if (profile === "pades_advanced") {
     return t`Assinado digitalmente com um certificado de assinatura avançada e carimbo do tempo (PAdES B-T). Não é uma assinatura qualificada.`;
@@ -29,7 +29,8 @@ export function signedMethodSentence(data: VerificationData): string {
 
 export function chainLabel(data: VerificationData): string {
   const profile = signingProfileOf(data);
-  if (profile === "eu_qualified_seal") return t`Lista de confiança da UE`;
+  if (profile === "eu_seal_qualified_certificate")
+    return t`Lista de confiança da UE`;
   if (profile === "pades_advanced") return t`Cadeia de certificação`;
   return t`Cadeia ICP-Brasil`;
 }

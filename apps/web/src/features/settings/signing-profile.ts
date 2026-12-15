@@ -16,10 +16,10 @@ export function signingProfileCopy(
         name: t`Assinatura ICP-Brasil`,
         summary: t`Assinatura digital PAdES com certificado A1 ICP-Brasil, com carimbo do tempo quando o servidor tem uma autoridade de carimbo configurada.`,
       }
-    case 'eu_qualified_seal':
+    case 'eu_seal_qualified_certificate':
       return {
-        name: t`Selo eletrônico qualificado (UE)`,
-        summary: t`O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT).`,
+        name: t`Selo eletrônico avançado com certificado qualificado (UE)`,
+        summary: t`O laboratório sela cada certificado com um selo eletrônico avançado, baseado em um certificado qualificado de selo eletrônico de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT).`,
       }
     case 'pades_advanced':
       return {
@@ -55,13 +55,13 @@ export function walletCopy(profile: SigningProfile): {
   uploadTitle: string
   uploadDescription: string
 } {
-  if (profile === 'eu_qualified_seal') {
+  if (profile === 'eu_seal_qualified_certificate') {
     return {
       pageTitle: t`Assinatura dos certificados`,
-      pageDescription: t`Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração.`,
+      pageDescription: t`Cada unidade mantém os seus certificados qualificados de selo eletrônico (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração.`,
       walletDescription: t`Certificados de selo desta unidade. O padrão sela os certificados de calibração.`,
-      emptyDescription: t`Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE.`,
-      uploadTitle: t`Adicionar selo eletrônico qualificado`,
+      emptyDescription: t`Adicione um certificado qualificado de selo eletrônico da organização, emitido por um prestador da lista de confiança da UE.`,
+      uploadTitle: t`Adicionar certificado qualificado de selo eletrônico`,
       uploadDescription: t`Envie o certificado de selo da organização (arquivo .p12 ou .pfx). Ele precisa ser qualificado, de selo e trazer o identificador da organização.`,
     }
   }

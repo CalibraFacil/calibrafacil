@@ -11,7 +11,7 @@ ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_signing_profile_
 ALTER TABLE organization
   ADD CONSTRAINT organization_signing_profile_known CHECK (
     signing_profile IS NULL OR signing_profile IN (
-      'icp_brasil', 'eu_qualified_seal', 'pades_advanced', 'named_release', 'esign_simple'
+      'icp_brasil', 'eu_seal_qualified_certificate', 'pades_advanced', 'named_release', 'esign_simple'
     )
   );
 --> statement-breakpoint
@@ -27,6 +27,6 @@ ALTER TABLE organization_signing_certificate DROP CONSTRAINT IF EXISTS organizat
 ALTER TABLE organization_signing_certificate
   ADD CONSTRAINT organization_signing_certificate_profile_known CHECK (
     signing_profile IS NULL OR signing_profile IN (
-      'icp_brasil', 'eu_qualified_seal', 'pades_advanced'
+      'icp_brasil', 'eu_seal_qualified_certificate', 'pades_advanced'
     )
   );

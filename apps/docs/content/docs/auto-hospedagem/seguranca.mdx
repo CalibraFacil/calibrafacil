@@ -235,17 +235,16 @@ o certificado não é emitido: nenhum PDF é guardado e nenhum e-mail sai. A tar
 pela fila e, na última tentativa, a calibração vai para **Falha na emissão**. Veja
 [Assinatura digital](../certificados/assinatura-digital.mdx).
 
-
-Os perfis de selo qualificado da UE e de PAdES avançada sempre precisam de carimbo do tempo: o
-laboratório pode informar o endereço da própria autoridade em **Configurações → Certificados de
+Os perfis de selo da UE com certificado qualificado e de PAdES avançada sempre precisam de carimbo
+do tempo: o laboratório pode informar o endereço da própria autoridade em **Configurações → Certificados de
 assinatura**; senão vale o `SIGNING_TSA_URL` do servidor (com `SIGNING_TSA_AUTH` só para o do servidor).
 O endereço de um laboratório passa pelas mesmas verificações de saída das URLs abaixo. Veja
 [Perfis de assinatura](../certificados/perfis-de-assinatura.mdx).
 
 ### A lista de confiança da UE
 
-O perfil de selo qualificado confere o emissor do selo numa cópia da lista europeia de listas de
-confiança que vem em `packages/signing/src/eu-trust-list/snapshot.generated.ts`. Para atualizá-la:
+O perfil de selo da UE com certificado qualificado confere o emissor do certificado de selo numa
+cópia da lista europeia de listas de confiança que vem em `packages/signing/src/eu-trust-list/snapshot.generated.ts`. Para atualizá-la:
 
 ```bash
 pnpm --filter @calibra-facil/signing trust-list:eu

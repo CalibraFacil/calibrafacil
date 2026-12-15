@@ -540,7 +540,7 @@ describe("frozen signing profile", () => {
   it("freezes the profile alone for a cryptographic or named-release profile", () => {
     for (const profile of [
       "icp_brasil",
-      "eu_qualified_seal",
+      "eu_seal_qualified_certificate",
       "pades_advanced",
       "named_release",
     ] as const) {

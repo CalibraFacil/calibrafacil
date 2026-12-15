@@ -4117,6 +4117,10 @@ msgstr "Ondertekeningscertificaat toevoegen"
 msgid "Adicionar certificado ICP-Brasil"
 msgstr "ICP-Brasil-certificaat toevoegen"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar certificado qualificado de selo eletrônico"
+msgstr "Gekwalificeerd certificaat voor elektronische zegels toevoegen"
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Adicionar certificados"
 msgstr "Certificaten toevoegen"
@@ -4194,10 +4198,6 @@ msgstr "Registratie toevoegen"
 msgid "Adicionar seção"
 msgstr "Sectie toevoegen"
 
-#: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicionar selo eletrônico qualificado"
-msgstr "Gekwalificeerd elektronisch zegel toevoegen"
-
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Dienst toevoegen"
@@ -4235,12 +4235,12 @@ msgid "Adicione um certificado de assinatura de uma autoridade certificadora rec
 msgstr "Voeg een ondertekeningscertificaat van een erkende certificatiedienstverlener toe om de kalibratiecertificaten van deze vestiging te ondertekenen."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE."
-msgstr "Voeg het certificaat voor het gekwalificeerde elektronische zegel van de organisatie toe, uitgegeven door een verlener op de EU-vertrouwenslijst."
-
-#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
 msgstr "Voeg een ICP-Brasil A1-certificaat toe om de kalibratiecertificaten van deze vestiging elektronisch te ondertekenen."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado qualificado de selo eletrônico da organização, emitido por um prestador da lista de confiança da UE."
+msgstr "Voeg het gekwalificeerde certificaat voor elektronische zegels van de organisatie toe, uitgegeven door een verlener op de EU-vertrouwenslijst."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Adições, desvios ou exclusões em relação ao método, se houver"
@@ -7138,8 +7138,8 @@ msgid "Cada unidade mantém os seus certificados de assinatura (.p12/.pfx) e esc
 msgstr "Elke vestiging beheert haar eigen ondertekeningscertificaten (.p12/.pfx) en kiest het standaardcertificaat dat de kalibratiecertificaten ondertekent."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
-msgstr "Elke vestiging beheert haar eigen certificaten voor gekwalificeerde zegels (.p12/.pfx) en kiest het standaardcertificaat dat de kalibratiecertificaten verzegelt."
+msgid "Cada unidade mantém os seus certificados qualificados de selo eletrônico (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
+msgstr "Elke vestiging beheert haar eigen gekwalificeerde certificaten voor elektronische zegels (.p12/.pfx) en kiest het standaardcertificaat dat de kalibratiecertificaten verzegelt."
 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Cada unidade precisa de um certificado válido para este perfil antes de emitir."
@@ -25172,8 +25172,8 @@ msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este
 msgstr "Het laboratorium heeft geen QST-registratie; voor deze klant uit Quebec is alleen GST toegepast."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
-msgstr "Het laboratorium verzegelt elk certificaat met een certificaat voor gekwalificeerde zegels van een verlener op de EU-vertrouwenslijst. De handtekening bevat een tijdstempel en de validatiegegevens, zodat ze jarenlang te controleren is zonder de uitgever (PAdES B-LT)."
+msgid "O laboratório sela cada certificado com um selo eletrônico avançado, baseado em um certificado qualificado de selo eletrônico de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
+msgstr "Het laboratorium verzegelt elk certificaat met een geavanceerd elektronisch zegel op basis van een gekwalificeerd certificaat voor elektronische zegels van een verlener op de EU-vertrouwenslijst. De handtekening bevat een tijdstempel en de validatiegegevens, zodat ze jarenlang te controleren is zonder de uitgever (PAdES B-LT)."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -32517,8 +32517,8 @@ msgid "Selo combinado de reconhecimento mútuo"
 msgstr "Gecombineerd merk voor wederzijdse erkenning"
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Selo eletrônico qualificado (UE)"
-msgstr "Gekwalificeerd elektronisch zegel (EU)"
+msgid "Selo eletrônico avançado com certificado qualificado (UE)"
+msgstr "Geavanceerd elektronisch zegel op basis van een gekwalificeerd certificaat (EU)"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"

@@ -913,13 +913,13 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
 
     await db
       .update(organization)
-      .set({ country: "DE", signingProfile: "eu_qualified_seal" })
+      .set({ country: "DE", signingProfile: "eu_seal_qualified_certificate" })
       .where(eq(organization.id, ORG));
     const german = await seedReviewJob(fixture);
     expect((await approve(german)).status).toBe(200);
     const [seal] = await frozenRows(german);
     expect(field(seal?.input, "signing")).toEqual({
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
     });
     const [stillEsign] = await frozenRows(american);
     expect(field(stillEsign?.input, "signing")).toMatchObject({

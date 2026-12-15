@@ -1,6 +1,6 @@
 ---
 title: "Signing profiles"
-description: How a laboratory's calibration certificates are signed outside Brazil too — ICP-Brasil, an EU qualified electronic seal, an advanced PAdES signature, release by a named person, or a US electronic signature record — and what the public verification page says about each.
+description: How a laboratory's calibration certificates are signed outside Brazil too — ICP-Brasil, an EU advanced electronic seal with a qualified certificate, an advanced PAdES signature, release by a named person, or a US electronic signature record — and what the public verification page says about each.
 ---
 
 A laboratory chooses **one signing profile** for all its units. The profile decides what makes a
@@ -9,29 +9,29 @@ released it, or an electronic signature recorded at approval. The country of the
 (**Settings → General → Country and region**) decides which profiles are offered and which one is the
 default.
 
-![The Signing certificates page of a French laboratory: the Signing profile section with the qualified electronic seal in use and the country default, the advanced signature as an option, the timestamp authority and the EU trusted list, then the wallet with the seal certificate and its VAT number](./signing-profiles-eu-seal.en.webp)
+![The Signing certificates page of a French laboratory: the Signing profile section with the EU advanced electronic seal with a qualified certificate in use and the country default, the advanced signature as an option, the timestamp authority and the EU trusted list, then the wallet with the seal certificate and its VAT number](./signing-profiles-eu-seal.en.webp)
 
 ## The five profiles
 
-| Profile                                 | What the certificate carries                                                       | Needs                                                           | Default in                                             |
-| :-------------------------------------- | :--------------------------------------------------------------------------------- | :-------------------------------------------------------------- | :----------------------------------------------------- |
-| **ICP-Brasil signature**                | PAdES signature with an ICP-Brasil A1 certificate, as before                       | An A1 per unit                                                  | Brazil                                                 |
-| **Qualified electronic seal (EU)**      | The laboratory's **seal**, at PAdES B-LT: signature, timestamp and validation data | A qualified seal certificate per unit and a timestamp authority | EU countries except Germany and the Netherlands        |
-| **Advanced digital signature**          | PAdES B-T: signature and timestamp, with any recognized certificate                | A signing certificate per unit and a timestamp authority        | United Kingdom, Canada, Mexico and every other country |
-| **Named release, no digital signature** | No signature: the name and function of the person who released it, in plain text   | Nothing                                                         | Germany and the Netherlands                            |
-| **Electronic signature (ESIGN)**        | No PDF signature: the approver's electronic signature is recorded at approval      | Nothing                                                         | United States                                          |
+| Profile                                                      | What the certificate carries                                                       | Needs                                                                           | Default in                                             |
+| :----------------------------------------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ | :----------------------------------------------------- |
+| **ICP-Brasil signature**                                     | PAdES signature with an ICP-Brasil A1 certificate, as before                       | An A1 per unit                                                                  | Brazil                                                 |
+| **EU advanced electronic seal with a qualified certificate** | The laboratory's **seal**, at PAdES B-LT: signature, timestamp and validation data | A qualified certificate for electronic seals per unit and a timestamp authority | EU countries except Germany and the Netherlands        |
+| **Advanced digital signature**                               | PAdES B-T: signature and timestamp, with any recognized certificate                | A signing certificate per unit and a timestamp authority                        | United Kingdom, Canada, Mexico and every other country |
+| **Named release, no digital signature**                      | No signature: the name and function of the person who released it, in plain text   | Nothing                                                                         | Germany and the Netherlands                            |
+| **Electronic signature (ESIGN)**                             | No PDF signature: the approver's electronic signature is recorded at approval      | Nothing                                                                         | United States                                          |
 
 What each country may choose:
 
-| Country                | Profiles                                             |
-| :--------------------- | :--------------------------------------------------- |
-| Brazil                 | ICP-Brasil (default), advanced                       |
-| Germany, Netherlands   | named release (default), EU qualified seal, advanced |
-| Austria                | EU qualified seal (default), advanced, named release |
-| Other EU countries     | EU qualified seal (default), advanced                |
-| United Kingdom         | advanced (default), EU qualified seal                |
-| United States          | ESIGN (default), advanced                            |
-| Canada, Mexico, others | advanced                                             |
+| Country                | Profiles                                                                |
+| :--------------------- | :---------------------------------------------------------------------- |
+| Brazil                 | ICP-Brasil (default), advanced                                          |
+| Germany, Netherlands   | named release (default), EU seal with a qualified certificate, advanced |
+| Austria                | EU seal with a qualified certificate (default), advanced, named release |
+| Other EU countries     | EU seal with a qualified certificate (default), advanced                |
+| United Kingdom         | advanced (default), EU seal with a qualified certificate                |
+| United States          | ESIGN (default), advanced                                               |
+| Canada, Mexico, others | advanced                                                                |
 
 Neither the ISO/IEC 17025 standard nor the accreditation bodies require a qualified signature on a
 calibration certificate: the standard asks that the person who authorizes the certificate be identified.
@@ -58,7 +58,7 @@ profile is signed under that profile even if it is rendered after the change.
 A profile without a digital signature (named release or ESIGN) cannot be chosen while a unit has
 **Signature required** on; turn that off first.
 
-## Qualified electronic seal (EU)
+## EU advanced electronic seal with a qualified certificate
 
 A laboratory signs as an organization, so the EU profile uses a **seal** certificate, the electronic
 equivalent of a company stamp, not a person's signature certificate. When you add the certificate, the
@@ -74,6 +74,11 @@ system refuses it, with the reason, if:
 The wallet shows the identifier read from the certificate (**EU VAT number FR40303265045**), and the
 certificate's details name the **Qualified provider** that matched on the list.
 
+The certificate is **qualified**, but the seal the system makes is an **advanced electronic seal**: under
+the European regulation a seal is qualified only when its key is held in a qualified seal creation
+device, and the key in a .p12 or .pfx file is not. That is why the profile and the public verification say
+**EU advanced electronic seal with a qualified certificate**.
+
 The system checks the issuer against a copy of the European **list of trusted lists** that ships with the
 installation; the **EU trusted list** row shows its number and date. Whoever runs the installation updates
 it (see [Security](../auto-hospedagem/seguranca.mdx)).
@@ -85,7 +90,7 @@ revoked, the certificate is not issued and the queue retries.
 
 ## Timestamp authority
 
-The qualified seal and the advanced signature always carry a timestamp. The **Timestamp authority** row
+The EU seal and the advanced signature always carry a timestamp. The **Timestamp authority** row
 shows which authority stamps them:
 
 - the address the laboratory entered with **Change** (an RFC 3161 address, typically from the same
@@ -119,10 +124,10 @@ switch to the advanced profile if your customers want one.
 The [public verification](./verificacao-publica.mdx) page states, in one sentence, how the certificate was
 signed:
 
-![The Digital signature section of the public verification page of a French certificate: the signatory, the date, the sentence that it was sealed with an EU qualified electronic seal at PAdES B-LT, and the checks, with EU trusted list and Validation data](./verification-eu-seal.en.webp)
+![The Digital signature section of the public verification page of a French certificate: the signatory, the date, the sentence that it was sealed with an EU advanced electronic seal with a qualified certificate at PAdES B-LT, and the checks, with EU trusted list and Validation data](./verification-eu-seal.en.webp)
 
 - **ICP-Brasil**: as before, with the **ICP-Brasil chain** check.
-- **EU qualified seal**: sealed with an EU qualified electronic seal, with a timestamp and the validation
+- **EU seal with a qualified certificate**: sealed with an EU advanced electronic seal with a qualified certificate, with a timestamp and the validation
   data embedded; the chain check is called **EU trusted list**, and **Validation data** appears.
 - **Advanced**: signed with an advanced certificate and a timestamp; the check is **Certification chain**.
 - **Named release**: who released it and their function, without a digital signature.

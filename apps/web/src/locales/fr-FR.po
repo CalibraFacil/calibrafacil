@@ -4117,6 +4117,10 @@ msgstr "Ajouter un certificat de signature"
 msgid "Adicionar certificado ICP-Brasil"
 msgstr "Ajouter un certificat ICP-Brasil"
 
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicionar certificado qualificado de selo eletrônico"
+msgstr "Ajouter un certificat qualifié de cachet électronique"
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Adicionar certificados"
 msgstr "Ajouter des certificats"
@@ -4194,10 +4198,6 @@ msgstr "Ajouter une immatriculation"
 msgid "Adicionar seção"
 msgstr "Ajouter une section"
 
-#: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicionar selo eletrônico qualificado"
-msgstr "Ajouter un cachet électronique qualifié"
-
 #: apps/web/src/features/finance/service-terms-editor.tsx
 msgid "Adicionar serviço"
 msgstr "Ajouter un service"
@@ -4235,12 +4235,12 @@ msgid "Adicione um certificado de assinatura de uma autoridade certificadora rec
 msgstr "Ajoutez un certificat de signature d’une autorité de certification reconnue pour signer les certificats d’étalonnage de ce site."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Adicione um certificado de selo eletrônico qualificado da organização, emitido por um prestador da lista de confiança da UE."
-msgstr "Ajoutez le certificat de cachet électronique qualifié de l’organisation, émis par un prestataire de la liste de confiance de l’UE."
-
-#: apps/web/src/features/settings/signing-profile.ts
 msgid "Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
 msgstr "Ajoutez un certificat ICP-Brasil A1 pour signer numériquement les certificats d’étalonnage de ce site."
+
+#: apps/web/src/features/settings/signing-profile.ts
+msgid "Adicione um certificado qualificado de selo eletrônico da organização, emitido por um prestador da lista de confiança da UE."
+msgstr "Ajoutez le certificat qualifié de cachet électronique de l’organisation, émis par un prestataire de la liste de confiance de l’UE."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "Adições, desvios ou exclusões em relação ao método, se houver"
@@ -7138,8 +7138,8 @@ msgid "Cada unidade mantém os seus certificados de assinatura (.p12/.pfx) e esc
 msgstr "Chaque site conserve ses certificats de signature (.p12/.pfx) et choisit celui par défaut qui signe les certificats d’étalonnage."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Cada unidade mantém os seus certificados de selo qualificado (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
-msgstr "Chaque site conserve ses certificats de cachet qualifié (.p12/.pfx) et choisit celui par défaut qui scelle les certificats d’étalonnage."
+msgid "Cada unidade mantém os seus certificados qualificados de selo eletrônico (.p12/.pfx) e escolhe o padrão que sela os certificados de calibração."
+msgstr "Chaque site conserve ses certificats qualifiés de cachet électronique (.p12/.pfx) et choisit celui par défaut qui scelle les certificats d’étalonnage."
 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Cada unidade precisa de um certificado válido para este perfil antes de emitir."
@@ -25172,8 +25172,8 @@ msgid "O laboratório não tem registro de QST; só o GST foi aplicado para este
 msgstr "Le laboratoire n’est pas immatriculé à la TVQ ; seule la TPS a été appliquée pour ce client du Québec."
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "O laboratório sela cada certificado com um certificado de selo qualificado de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
-msgstr "Le laboratoire scelle chaque certificat avec un certificat de cachet qualifié d’un prestataire de la liste de confiance de l’UE. La signature porte un horodatage et les données de validation, pour être vérifiée pendant des années sans dépendre de l’émetteur (PAdES B-LT)."
+msgid "O laboratório sela cada certificado com um selo eletrônico avançado, baseado em um certificado qualificado de selo eletrônico de um prestador da lista de confiança da UE. A assinatura leva carimbo do tempo e os dados de validação, para ser verificada por anos sem depender do emissor (PAdES B-LT)."
+msgstr "Le laboratoire scelle chaque certificat avec un cachet électronique avancé reposant sur un certificat qualifié de cachet électronique d’un prestataire de la liste de confiance de l’UE. La signature porte un horodatage et les données de validation, pour être vérifiée pendant des années sans dépendre de l’émetteur (PAdES B-LT)."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "O login corporativo está disponível só para organizações do tipo laboratório."
@@ -32517,8 +32517,8 @@ msgid "Selo combinado de reconhecimento mútuo"
 msgstr "Marque combinée de reconnaissance mutuelle"
 
 #: apps/web/src/features/settings/signing-profile.ts
-msgid "Selo eletrônico qualificado (UE)"
-msgstr "Cachet électronique qualifié (UE)"
+msgid "Selo eletrônico avançado com certificado qualificado (UE)"
+msgstr "Cachet électronique avancé reposant sur un certificat qualifié (UE)"
 
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Selo: {body}"

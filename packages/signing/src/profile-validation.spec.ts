@@ -69,10 +69,10 @@ const SEAL: Omit<FixtureSignerOptions, "password"> = {
   qcTypes: ["eseal"],
 };
 
-describe("eu_qualified_seal", () => {
-  it("accepts a qualified seal whose issuer is on the EU trusted list and names the provider", async () => {
+describe("eu_seal_qualified_certificate", () => {
+  it("accepts a qualified seal certificate whose issuer is on the EU trusted list and names the provider", async () => {
     const result = await validateCredentialForProfile(info(sealCa, SEAL), {
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
       euAnchors,
     });
     expect(result).toEqual({
@@ -93,7 +93,7 @@ describe("eu_qualified_seal", () => {
   it("refuses a certificate without the eIDAS compliance statement", async () => {
     const result = await validateCredentialForProfile(
       info(sealCa, { ...SEAL, qcTypes: [], qcCompliance: false }),
-      { profile: "eu_qualified_seal", euAnchors },
+      { profile: "eu_seal_qualified_certificate", euAnchors },
     );
     expect(result).toMatchObject({ ok: false, code: "NOT_QUALIFIED" });
   });
@@ -101,7 +101,7 @@ describe("eu_qualified_seal", () => {
   it("refuses a qualified certificate for a person's signature", async () => {
     const result = await validateCredentialForProfile(
       info(sealCa, { ...SEAL, qcTypes: ["esign"] }),
-      { profile: "eu_qualified_seal", euAnchors },
+      { profile: "eu_seal_qualified_certificate", euAnchors },
     );
     expect(result).toMatchObject({ ok: false, code: "NOT_A_SEAL" });
     if (!result.ok) expect(result.message).toMatch(/pessoa física/);
@@ -110,7 +110,7 @@ describe("eu_qualified_seal", () => {
   it("refuses a seal that does not carry the organization identifier", async () => {
     const result = await validateCredentialForProfile(
       info(sealCa, { ...SEAL, organizationIdentifier: undefined }),
-      { profile: "eu_qualified_seal", euAnchors },
+      { profile: "eu_seal_qualified_certificate", euAnchors },
     );
     expect(result).toMatchObject({
       ok: false,
@@ -120,7 +120,7 @@ describe("eu_qualified_seal", () => {
 
   it("refuses a seal from a provider that is not on the EU trusted list", async () => {
     const result = await validateCredentialForProfile(info(strangerCa, SEAL), {
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
       euAnchors,
     });
     expect(result).toMatchObject({ ok: false, code: "NOT_ON_EU_TRUSTED_LIST" });
@@ -133,7 +133,7 @@ describe("eu_qualified_seal", () => {
         notBefore: new Date(Date.now() - 400 * 86_400_000),
         notAfter: new Date(Date.now() - 86_400_000),
       }),
-      { profile: "eu_qualified_seal", euAnchors: [] },
+      { profile: "eu_seal_qualified_certificate", euAnchors: [] },
     );
     expect(result).toMatchObject({ ok: false, code: "CERTIFICATE_EXPIRED" });
   });
@@ -141,7 +141,7 @@ describe("eu_qualified_seal", () => {
   it("refuses a seal whose key may not sign", async () => {
     const result = await validateCredentialForProfile(
       info(sealCa, { ...SEAL, keyUsage: { keyEncipherment: true } }),
-      { profile: "eu_qualified_seal", euAnchors },
+      { profile: "eu_seal_qualified_certificate", euAnchors },
     );
     expect(result).toMatchObject({ ok: false, code: "INVALID_KEY_USAGE" });
   });

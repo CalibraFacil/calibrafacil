@@ -66,10 +66,10 @@ const LABS = {
     currency: "EUR",
     timeZone: "Europe/Paris",
     profile: {
-      current: "eu_qualified_seal",
+      current: "eu_seal_qualified_certificate",
       stored: null,
-      countryDefault: "eu_qualified_seal",
-      allowed: ["eu_qualified_seal", "pades_advanced"],
+      countryDefault: "eu_seal_qualified_certificate",
+      allowed: ["eu_seal_qualified_certificate", "pades_advanced"],
       country: "FR",
       tsaUrl: "https://tsa.prestataire-qualifie.example/tsp",
       serverTsaConfigured: false,
@@ -89,7 +89,7 @@ const LABS = {
           value: "FR40303265045",
           country: "FR",
         },
-        signingProfile: "eu_qualified_seal",
+        signingProfile: "eu_seal_qualified_certificate",
         qualifiedService: {
           territory: "FR",
           tspName: "Prestataire Qualifié SAS",
@@ -115,7 +115,7 @@ const LABS = {
       current: "named_release",
       stored: null,
       countryDefault: "named_release",
-      allowed: ["eu_qualified_seal", "pades_advanced", "named_release"],
+      allowed: ["eu_seal_qualified_certificate", "pades_advanced", "named_release"],
       country: "DE",
       tsaUrl: null,
       serverTsaConfigured: false,
@@ -173,7 +173,7 @@ const VERIFICATIONS = {
         ltvEnabled: true,
       },
       signing: {
-        profile: "eu_qualified_seal",
+        profile: "eu_seal_qualified_certificate",
         level: "B-LT",
         releasedBy: null,
         electronicSignature: null,
@@ -188,7 +188,7 @@ const VERIFICATIONS = {
     }),
     signature: publicContract.signatureVerificationResponseSchema.parse({
       signed: true,
-      profile: "eu_qualified_seal",
+      profile: "eu_seal_qualified_certificate",
       source: "issue",
       computedAt: "2026-12-11T14:21:07.000Z",
       verdict: {
@@ -404,7 +404,7 @@ const APP_SHOTS = [
     lab: LABS.FR,
     height: 1500,
     region: async (page) => {
-      await page.getByTestId("signing-profile-eu_qualified_seal").waitFor();
+      await page.getByTestId("signing-profile-eu_seal_qualified_certificate").waitFor();
       await page.getByTestId("signing-eu-trust-list").waitFor();
       await sleep(500);
       return page.locator("main").first();

@@ -1,6 +1,6 @@
 ---
 title: "Perfis de assinatura"
-description: Como os certificados de calibração de um laboratório são assinados também fora do Brasil — ICP-Brasil, selo eletrônico qualificado da UE, assinatura PAdES avançada, liberação nominal ou registro de assinatura eletrônica dos EUA — e o que a verificação pública diz de cada um.
+description: Como os certificados de calibração de um laboratório são assinados também fora do Brasil — ICP-Brasil, selo eletrônico avançado com certificado qualificado (UE), assinatura PAdES avançada, liberação nominal ou registro de assinatura eletrônica dos EUA — e o que a verificação pública diz de cada um.
 ---
 
 O laboratório escolhe **um perfil de assinatura** para todas as suas unidades. O perfil decide o que
@@ -8,29 +8,29 @@ torna autêntico um certificado de calibração: uma assinatura criptográfica n
 liberou ou uma assinatura eletrônica registrada na aprovação. O país do laboratório
 (**Configurações → Geral → País e região**) decide quais perfis aparecem e qual é o padrão.
 
-![A página Certificados de assinatura de um laboratório francês: a seção Perfil de assinatura com o selo eletrônico qualificado em uso e padrão do país, a assinatura avançada como opção, a autoridade de carimbo do tempo e a lista de confiança da UE, e depois a carteira com o certificado de selo e o número de IVA](./signing-profiles-eu-seal.webp)
+![A página Certificados de assinatura de um laboratório francês: a seção Perfil de assinatura com o selo eletrônico avançado com certificado qualificado em uso e padrão do país, a assinatura avançada como opção, a autoridade de carimbo do tempo e a lista de confiança da UE, e depois a carteira com o certificado de selo e o número de IVA](./signing-profiles-eu-seal.webp)
 
 ## Os cinco perfis
 
-| Perfil                                        | O que o certificado leva                                                                       | Precisa de                                                                          | Padrão em                                      |
-| :-------------------------------------------- | :--------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- | :--------------------------------------------- |
-| **Assinatura ICP-Brasil**                     | Assinatura PAdES com certificado A1 ICP-Brasil, como sempre                                    | Um A1 por unidade                                                                   | Brasil                                         |
-| **Selo eletrônico qualificado (UE)**          | O **selo** do laboratório em PAdES B-LT: assinatura, carimbo do tempo e dados de validação     | Um certificado de selo qualificado por unidade e uma autoridade de carimbo do tempo | Países da UE, menos Alemanha e Países Baixos   |
-| **Assinatura digital avançada**               | PAdES B-T: assinatura e carimbo do tempo, com qualquer certificado reconhecido                 | Um certificado de assinatura por unidade e uma autoridade de carimbo do tempo       | Reino Unido, Canadá, México e os demais países |
-| **Liberação nominal, sem assinatura digital** | Nenhuma assinatura: o nome e a função de quem liberou, por escrito                             | Nada                                                                                | Alemanha e Países Baixos                       |
-| **Assinatura eletrônica (ESIGN)**             | Nenhuma assinatura no PDF: a assinatura eletrônica de quem aprova fica registrada na aprovação | Nada                                                                                | Estados Unidos                                 |
+| Perfil                                                        | O que o certificado leva                                                                       | Precisa de                                                                                     | Padrão em                                      |
+| :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| **Assinatura ICP-Brasil**                                     | Assinatura PAdES com certificado A1 ICP-Brasil, como sempre                                    | Um A1 por unidade                                                                              | Brasil                                         |
+| **Selo eletrônico avançado com certificado qualificado (UE)** | O **selo** do laboratório em PAdES B-LT: assinatura, carimbo do tempo e dados de validação     | Um certificado qualificado de selo eletrônico por unidade e uma autoridade de carimbo do tempo | Países da UE, menos Alemanha e Países Baixos   |
+| **Assinatura digital avançada**                               | PAdES B-T: assinatura e carimbo do tempo, com qualquer certificado reconhecido                 | Um certificado de assinatura por unidade e uma autoridade de carimbo do tempo                  | Reino Unido, Canadá, México e os demais países |
+| **Liberação nominal, sem assinatura digital**                 | Nenhuma assinatura: o nome e a função de quem liberou, por escrito                             | Nada                                                                                           | Alemanha e Países Baixos                       |
+| **Assinatura eletrônica (ESIGN)**                             | Nenhuma assinatura no PDF: a assinatura eletrônica de quem aprova fica registrada na aprovação | Nada                                                                                           | Estados Unidos                                 |
 
 O que cada país pode escolher:
 
-| País                    | Perfis                                                       |
-| :---------------------- | :----------------------------------------------------------- |
-| Brasil                  | ICP-Brasil (padrão), avançada                                |
-| Alemanha, Países Baixos | liberação nominal (padrão), selo qualificado da UE, avançada |
-| Áustria                 | selo qualificado da UE (padrão), avançada, liberação nominal |
-| Demais países da UE     | selo qualificado da UE (padrão), avançada                    |
-| Reino Unido             | avançada (padrão), selo qualificado da UE                    |
-| Estados Unidos          | ESIGN (padrão), avançada                                     |
-| Canadá, México e outros | avançada                                                     |
+| País                    | Perfis                                                                       |
+| :---------------------- | :--------------------------------------------------------------------------- |
+| Brasil                  | ICP-Brasil (padrão), avançada                                                |
+| Alemanha, Países Baixos | liberação nominal (padrão), selo da UE com certificado qualificado, avançada |
+| Áustria                 | selo da UE com certificado qualificado (padrão), avançada, liberação nominal |
+| Demais países da UE     | selo da UE com certificado qualificado (padrão), avançada                    |
+| Reino Unido             | avançada (padrão), selo da UE com certificado qualificado                    |
+| Estados Unidos          | ESIGN (padrão), avançada                                                     |
+| Canadá, México e outros | avançada                                                                     |
 
 Nem a ISO/IEC 17025 nem os organismos de acreditação exigem assinatura qualificada num certificado de
 calibração: a norma pede que a pessoa que autoriza o certificado seja identificada. O organismo alemão
@@ -57,7 +57,7 @@ aprovação, então um certificado já aprovado ou emitido nunca muda, e um cert
 Um perfil sem assinatura digital (liberação nominal ou ESIGN) não pode ser escolhido enquanto uma unidade
 tiver **Assinatura obrigatória** ligada; desligue-a antes.
 
-## Selo eletrônico qualificado (UE)
+## Selo eletrônico avançado com certificado qualificado (UE)
 
 O laboratório assina como organização, por isso o perfil europeu usa um certificado de **selo**, o
 equivalente eletrônico do carimbo da empresa, e não o certificado de assinatura de uma pessoa. Ao adicionar
@@ -73,6 +73,11 @@ o certificado, o sistema o recusa, com o motivo, se:
 A carteira mostra o identificador lido do certificado (**Número de IVA intracomunitário FR40303265045**), e
 os detalhes do certificado nomeiam o **Prestador qualificado** encontrado na lista.
 
+O certificado é **qualificado**, mas o selo que o sistema produz é um **selo eletrônico avançado**: pelo
+regulamento europeu, um selo só é qualificado quando a chave fica num dispositivo qualificado de criação
+de selos, e a chave de um arquivo .p12 ou .pfx não fica num. Por isso o perfil e a verificação pública
+dizem **selo eletrônico avançado com certificado qualificado**.
+
 O sistema confere o emissor numa cópia da **lista europeia de listas de confiança** que vem com a
 instalação; a linha **Lista de confiança da UE** mostra o número e a data dela. Quem administra a instalação
 a atualiza (veja [Segurança](../auto-hospedagem/seguranca.mdx)).
@@ -84,7 +89,7 @@ obtida na emissão, ou se ele estiver revogado, o certificado não é emitido e 
 
 ## Autoridade de carimbo do tempo
 
-O selo qualificado e a assinatura avançada sempre levam carimbo do tempo. A linha **Autoridade de carimbo do
+O selo da UE e a assinatura avançada sempre levam carimbo do tempo. A linha **Autoridade de carimbo do
 tempo** mostra quem carimba:
 
 - o endereço que o laboratório informou em **Alterar** (um endereço RFC 3161, em geral do mesmo prestador do
@@ -118,10 +123,10 @@ avançado se os seus clientes quiserem uma.
 A página de [verificação pública](./verificacao-publica.mdx) diz, numa frase, como o certificado foi
 assinado:
 
-![A seção Assinatura digital da verificação pública de um certificado francês: o signatário, a data, a frase de que foi selado com selo eletrônico qualificado da UE em PAdES B-LT, e as conferências, com Lista de confiança da UE e Dados de validação](./verification-eu-seal.webp)
+![A seção Assinatura digital da verificação pública de um certificado francês: o signatário, a data, a frase de que foi selado com selo eletrônico avançado com certificado qualificado (UE) em PAdES B-LT, e as conferências, com Lista de confiança da UE e Dados de validação](./verification-eu-seal.webp)
 
 - **ICP-Brasil**: como antes, com a conferência **Cadeia ICP-Brasil**.
-- **Selo qualificado da UE**: selado com selo eletrônico qualificado da UE, com carimbo do tempo e os dados
+- **Selo da UE com certificado qualificado**: selado com selo eletrônico avançado com certificado qualificado (UE), com carimbo do tempo e os dados
   de validação embutidos; a conferência da cadeia se chama **Lista de confiança da UE**, e aparece
   **Dados de validação**.
 - **Avançada**: assinado com certificado avançado e carimbo do tempo; a conferência é **Cadeia de

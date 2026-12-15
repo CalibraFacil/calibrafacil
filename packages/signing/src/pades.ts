@@ -43,7 +43,7 @@ export interface PadesSigningOptions {
   p12Buffer: Buffer;
   password: string;
   level: PadesSigningLevel;
-  profile: "eu_qualified_seal" | "pades_advanced";
+  profile: "eu_seal_qualified_certificate" | "pades_advanced";
   timestamp: TimestampAuthority;
   timestampTransport: TimestampTransport;
   revocation?: RevocationSource;

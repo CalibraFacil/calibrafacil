@@ -24,7 +24,7 @@ import type { CertificateInfo } from "./types.js";
 
 export type CredentialProfile =
   | "icp_brasil"
-  | "eu_qualified_seal"
+  | "eu_seal_qualified_certificate"
   | "pades_advanced";
 
 export type ProfileRejectionCode =
@@ -93,7 +93,7 @@ function validity(
   return null;
 }
 
-async function validateQualifiedSeal(
+async function validateQualifiedSealCertificate(
   info: CertificateInfo,
   now: Date,
   euAnchors: EuTrustAnchor[],
@@ -183,8 +183,8 @@ export async function validateCredentialForProfile(
   const rejected = validity(info, now);
   if (rejected) return rejected;
 
-  if (options.profile === "eu_qualified_seal") {
-    return validateQualifiedSeal(
+  if (options.profile === "eu_seal_qualified_certificate") {
+    return validateQualifiedSealCertificate(
       info,
       now,
       options.euAnchors ?? shippedEuTrustAnchors(),

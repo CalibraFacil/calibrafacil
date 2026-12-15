@@ -22,7 +22,7 @@ export interface SignatureMetadata {
   ltvEnabled: boolean;
   timestamped?: boolean;
   timestampIcpBrasilConformant?: boolean;
-  profile?: "icp_brasil" | "eu_qualified_seal" | "pades_advanced";
+  profile?: "icp_brasil" | "eu_seal_qualified_certificate" | "pades_advanced";
   level?: "B-B" | "B-T" | "B-LT";
   subjectIdentifier?: SubjectIdentifier;
   validationDataComplete?: boolean;

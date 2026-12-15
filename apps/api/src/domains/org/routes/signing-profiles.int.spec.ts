@@ -102,7 +102,11 @@ describe("signing profiles", () => {
     const de = await seedLab("lab-de", "DE");
     expect(await profileOf(de)).toMatchObject({
       current: "named_release",
-      allowed: ["eu_qualified_seal", "pades_advanced", "named_release"],
+      allowed: [
+        "eu_seal_qualified_certificate",
+        "pades_advanced",
+        "named_release",
+      ],
     });
   });
 
@@ -142,7 +146,7 @@ describe("signing profiles", () => {
       );
     expect(audit).toHaveLength(1);
     expect(audit[0]?.changes).toMatchObject({
-      before: { profile: null, effective: "eu_qualified_seal" },
+      before: { profile: null, effective: "eu_seal_qualified_certificate" },
       after: {
         profile: "pades_advanced",
         tsaUrl: "https://tsa.example.eu/tsp",
@@ -154,7 +158,7 @@ describe("signing profiles", () => {
     const de = await seedLab("lab-de-required", "DE");
     await db
       .update(organization)
-      .set({ signingProfile: "eu_qualified_seal" })
+      .set({ signingProfile: "eu_seal_qualified_certificate" })
       .where(eq(organization.id, de.orgId));
     await db
       .update(organizationUnit)
@@ -235,7 +239,7 @@ describe("signing profiles", () => {
     expect(await refused.json()).toMatchObject({
       details: {
         reason: "NOT_ON_EU_TRUSTED_LIST",
-        profile: "eu_qualified_seal",
+        profile: "eu_seal_qualified_certificate",
       },
     });
     expect(

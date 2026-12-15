@@ -591,7 +591,7 @@ mount(
     const profile = profileState.current;
     if (
       profile !== "icp_brasil" &&
-      profile !== "eu_qualified_seal" &&
+      profile !== "eu_seal_qualified_certificate" &&
       profile !== "pades_advanced"
     ) {
       throw conflict(
