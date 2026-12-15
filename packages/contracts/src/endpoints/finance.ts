@@ -145,7 +145,10 @@ export const TaxRegistrationInputSchema = z.object({
 });
 
 export const BillingMentionsInputSchema = z.object({
-  mentions: z.record(z.enum(LEGAL_MENTION_KEYS), z.string().trim().max(600)),
+  mentions: z.partialRecord(
+    z.enum(LEGAL_MENTION_KEYS),
+    z.string().trim().max(600),
+  ),
 });
 
 export const VoidDocumentSchema = z.object({
