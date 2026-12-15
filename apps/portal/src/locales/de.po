@@ -637,10 +637,6 @@ msgstr "Aktualisiert am"
 msgid "Atualizado em {updatedAt}"
 msgstr "Aktualisiert am {updatedAt}"
 
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Atualizamos o acesso ao portal"
-msgstr "Wir haben die Anmeldung zum Portal geändert"
-
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Atualizando…"
 msgstr "Wird aktualisiert …"
@@ -840,7 +836,6 @@ msgid "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo n
 msgstr "Turnus vom Ipem umgesetzt – Richtdatum, keine feste nationale Frist."
 
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Calendário"
 msgstr "Kalender"
 
@@ -1271,7 +1266,6 @@ msgstr "Echtheit prüfen"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Confiabilidade"
 msgstr "Zuverlässigkeit"
 
@@ -1729,10 +1723,6 @@ msgstr "Zum Annehmen anmelden"
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
 msgstr "Melden Sie sich mit der E-Mail-Adresse an, an die die Einladung ging. Wir senden Ihnen einen Zugangslink; ein Passwort ist nicht nötig."
-
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
-msgstr "Melden Sie sich erneut mit Ihrer E-Mail-Adresse an; Ihre Kunden und Dokumente bleiben unverändert."
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Entrega {documentNumber}"

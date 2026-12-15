@@ -139,24 +139,9 @@ request:
   `AUTH_TRUSTED_ORIGINS`), the verified custom portal domains and, while a lab owner registers a
   single sign-on provider, that provider's issuer. No request header adds one.
 
-Earlier releases built the portal link from the address the request named, and accepted an extra
-trusted origin from a request header. Updating needs no configuration change, and links already sent
-keep working until they expire.
-
 The marketing site (`SITE_URL`) and the certificate verification page (`VERIFY_URL`) are not
 sign-in origins: they get CORS without credentials, and a request from them that carries a session
 cookie is refused.
-
-### Updating to the portal's own sessions and accounts
-
-No laboratory user is signed out, and lab app sign-in links sent in the ten minutes before the
-update keep working. Setup links already sent keep their original lifetime, but each one creates at
-most one passkey from then on.
-
-On the portal, the update moves people to its own accounts: every portal user signs in again once,
-with the same email, and finds the same customers, documents and history. Portal sign-in links sent
-before the update and not yet used stop working; invitations already sent keep working. See
-[Upgrades and migrations](./atualizacoes.mdx#separate-portal-accounts-0167).
 
 ## Secrets and master keys
 

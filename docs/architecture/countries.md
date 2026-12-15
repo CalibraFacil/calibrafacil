@@ -7,7 +7,7 @@ Brazil-only modules are visible. A laboratory with no country behaves exactly li
 
 This page covers the registry, the data model, the dual write with the Brazilian columns, the gates
 and how to add a country. Lab-facing documentation: `apps/docs/content/docs/plataforma/pais-do-laboratorio.mdx`
-and `identificadores-e-enderecos.mdx`. Upgrade notes: `DEPLOYMENT.md`, "From 0.5.x to 0.6.0".
+and `identificadores-e-enderecos.mdx`.
 
 ## The registry
 
@@ -104,27 +104,6 @@ through them.
 
 Dropping the old columns is a later contract step, once the desktop minimum version reads the new
 shape; until then they cost little.
-
-### Data migration
-
-`packages/db/src/data-migrations/` holds TypeScript steps that need the application's own code (the
-CNPJ check digits use the same `ASCII − 48`, mod 11 code as the app). `runDataMigrations` runs each
-once, in one transaction, and records it in `drizzle.__calibra_data_migrations` with a summary; every
-write only fills an empty value, so a second run changes nothing. `init` runs it after the SQL
-migrations, `db:bootstrap` does on an existing database, and `pnpm --dir packages/db db:data-migrate`
-runs it alone.
-
-`country_and_identifiers`:
-
-- Laboratory (`type <> 'CLIENT'`, no country yet): `inferLabCountry`. Confirmed only with a valid CNPJ,
-  `BRL` and a Brazilian time zone. Otherwise the currency and time zone pick the country (`CAD` +
-  `America/Toronto` is `CA`; `EUR` needs the time zone), falling back to `BR`, with
-  `country_confirmed = false`: the web app asks an administrator to confirm.
-- Customers and suppliers: `inferPartyCountry` gives `BR` only for a valid CNPJ or CPF or a
-  Brazilian-format CEP; otherwise null.
-- Identifiers: laboratory and unit `cnpj` become `BR_CNPJ` rows; `tax_id` becomes `BR_CNPJ` or `BR_CPF`
-  by its shape (never CPF tried on a CNPJ or the reverse) or `UNSPECIFIED`, `unchecked`.
-- Addresses: `cep` → `postalCode`, `neighbourhood` → `locality`, a UF → `subdivision` (`BR-SP`).
 
 ## Gates
 

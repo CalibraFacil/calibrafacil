@@ -637,10 +637,6 @@ msgstr "Bijgewerkt op"
 msgid "Atualizado em {updatedAt}"
 msgstr "Bijgewerkt op {updatedAt}"
 
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Atualizamos o acesso ao portal"
-msgstr "We hebben de toegang tot het portaal bijgewerkt"
-
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 msgid "Atualizando…"
 msgstr "Bijwerken…"
@@ -840,7 +836,6 @@ msgid "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo n
 msgstr "Frequentie die door Ipem wordt uitgevoerd — indicatieve datum, geen vaste landelijke termijn."
 
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Calendário"
 msgstr "Kalender"
 
@@ -1271,7 +1266,6 @@ msgstr "Authenticiteit controleren"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 #: apps/portal/src/features/fleet/fleet-page.tsx
-#: apps/portal/src/lib/route-registry.ts
 msgid "Confiabilidade"
 msgstr "Betrouwbaarheid"
 
@@ -1729,10 +1723,6 @@ msgstr "Inloggen om te accepteren"
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Entre com o e-mail que recebeu o convite. Enviamos um link de acesso; não é preciso senha."
 msgstr "Log in met het e-mailadres waarop u de uitnodiging hebt ontvangen. We sturen een inloglink; een wachtwoord is niet nodig."
-
-#: apps/portal/src/features/auth/sign-in-page.tsx
-msgid "Entre novamente com o seu e-mail; seus clientes e documentos continuam os mesmos."
-msgstr "Log opnieuw in met uw e-mailadres; uw klanten en documenten blijven hetzelfde."
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Entrega {documentNumber}"
