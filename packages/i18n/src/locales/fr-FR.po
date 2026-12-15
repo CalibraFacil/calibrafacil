@@ -673,7 +673,7 @@ msgstr "Retournée"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente."
-msgstr "Disponible seulement en ligne. Cette action requiert l’API du nuage : vérifiez la connexion et réessayez."
+msgstr "Disponible seulement en ligne. Cette action requiert l’API du cloud : vérifiez la connexion et réessayez."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Documento de entrega"
@@ -701,7 +701,7 @@ msgstr "Document fiscal disponible"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Domínio customizado do portal requer a API web/nuvem."
-msgstr "Le domaine personnalisé du portail requiert l’API web ou du nuage."
+msgstr "Le domaine personnalisé du portail requiert l’API web ou du cloud."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Domínio de e-mail próprio requer a API web/nuvem."
@@ -1513,7 +1513,7 @@ msgstr "Écrivez le commentaire"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
-msgstr "Cette action doit être enregistrée dans la boîte d’envoi locale avant la synchronisation avec le nuage. Réessayez ou vérifiez l’état de la synchronisation."
+msgstr "Cette action doit être enregistrée dans la boîte d’envoi locale avant la synchronisation avec le cloud. Réessayez ou vérifiez l’état de la synchronisation."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
@@ -1537,7 +1537,7 @@ msgstr "Cette session s’est connectée par l’authentification unique d’un 
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
-msgstr "Cet écran dépend de l’API du nuage et n’est pas disponible hors ligne. Vérifiez la connexion et réessayez."
+msgstr "Cet écran dépend de l’API du cloud et n’est pas disponible hors ligne. Vérifiez la connexion et réessayez."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este certificado é um e-CPF, de uma pessoa. Para emitir NFS-e use o e-CNPJ do laboratório: a API nacional recusa a assinatura de quem não é o emitente da nota."
@@ -1585,7 +1585,7 @@ msgstr "Cette fonction dépend de l’environnement local de l’application de 
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este registro ainda não foi enviado para a nuvem. Sincronize antes de executar esta ação."
-msgstr "Cet enregistrement n’a pas encore été envoyé vers le nuage. Synchronisez avant d’exécuter cette action."
+msgstr "Cet enregistrement n’a pas encore été envoyé vers le cloud. Synchronisez avant d’exécuter cette action."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este serviço não tem códigos fiscais. Sem eles não é possível emitir NFS-e: peça os códigos ao contador do laboratório e preencha em Configurações → NFS-e."
@@ -3381,7 +3381,7 @@ msgstr "Refusée"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusada pela nuvem"
-msgstr "Refusée par le nuage"
+msgstr "Refusée par le cloud"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Recusado"

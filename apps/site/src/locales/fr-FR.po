@@ -65,7 +65,7 @@ msgstr "La page dit ce qu’est le PDF"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
-msgstr "La page publique de vérification qu’ouvre le code QR du certificat : enregistrement trouvé, CAL-2026-0093, émis par le Laboratório Modelo, étalonnage du {date}, avec l’avis que ce certificat n’a pas de signature numérique et le bouton pour télécharger le PDF original ; dans l’identification, la Balança Analítica Marte AUY220, LCB-BAL-009, le client Laticínios Coxilha Branca Ltda, le service, la date, le laboratoire et la langue du certificat, le français (sur un portable, seulement le verdict)."
+msgstr "La page publique de vérification qu’ouvre le QR code du certificat : enregistrement trouvé, CAL-2026-0093, émis par le Laboratório Modelo, étalonnage du {date}, avec l’avis que ce certificat n’a pas de signature numérique et le bouton pour télécharger le PDF original ; dans l’identification, la Balança Analítica Marte AUY220, LCB-BAL-009, le client Laticínios Coxilha Branca Ltda, le service, la date, le laboratoire et la langue du certificat, le français (sur un portable, seulement le verdict)."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página pública que o QR code do certificado abre."
