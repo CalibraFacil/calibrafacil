@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-78 evidence tables out of 172; 496 foreign keys in schema.ts, 155 of them ON DELETE CASCADE.
+80 evidence tables out of 175; 510 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -414,8 +414,21 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `requested_by` to `user`: RESTRICT. blocks the delete of the parent.
   - `resolved_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
 
-### Finance documents and agreements (10)
+### Finance documents and agreements (12)
 
+- `billing_credit_note`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `document_id` to `billing_document`: RESTRICT. blocks the delete of the parent.
+  - `customer_id` to `customer`: RESTRICT. blocks the delete of the parent.
+  - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
+  - `issued_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `voided_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `created_by` to `user`: NO ACTION. blocks the delete of the parent.
+  - `updated_by` to `user`: NO ACTION. blocks the delete of the parent.
+- `billing_credit_note_item`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `credit_note_id` to `billing_credit_note`: CASCADE. owned part: removed only with its owner.
+  - `original_item_id` to `billing_document_item`: RESTRICT. blocks the delete of the parent.
 - `billing_document`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `customer_id` to `customer`: RESTRICT. blocks the delete of the parent.
@@ -480,7 +493,7 @@ Rows Postgres deletes along with it (65 tables by CASCADE): `accredited_scope_li
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **100**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **104**.
 
 Nulled:
 
@@ -505,6 +518,10 @@ Refused by:
 - `organization` ⇒ `asset_oot_impact_assessment.organization_id` RESTRICT (`asset_oot_impact_assessment`)
 - `organization` ⇒ `authorized_signatory.organization_id` RESTRICT (`authorized_signatory`)
 - `organization` ⇒ `authorized_signatory_audit_log.organization_id` RESTRICT (`authorized_signatory_audit_log`)
+- `organization` → `customer` (`auth_organization_id`) ⇒ `billing_credit_note.customer_id` RESTRICT (`billing_credit_note`)
+- `organization` ⇒ `billing_credit_note.organization_id` RESTRICT (`billing_credit_note`)
+- `organization` → `organization_unit` (`organization_id`) ⇒ `billing_credit_note.unit_id` RESTRICT (`billing_credit_note`)
+- `organization` ⇒ `billing_credit_note_item.organization_id` RESTRICT (`billing_credit_note_item`)
 - `organization` → `customer` (`auth_organization_id`) ⇒ `billing_document.customer_id` RESTRICT (`billing_document`)
 - `organization` ⇒ `billing_document.organization_id` RESTRICT (`billing_document`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `billing_document.unit_id` RESTRICT (`billing_document`)
@@ -604,7 +621,7 @@ Rows Postgres deletes along with it (10 tables by CASCADE): `asset`, `asset_mode
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **3**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **15**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **16**.
 
 Nulled:
 
@@ -616,6 +633,7 @@ Refused by:
 
 - `customer` → `asset` (`customer_id`) ⇒ `asset_oot_event.asset_id` RESTRICT (`asset_oot_event`)
 - `customer` ⇒ `asset_oot_event.customer_id` RESTRICT (`asset_oot_event`)
+- `customer` ⇒ `billing_credit_note.customer_id` RESTRICT (`billing_credit_note`)
 - `customer` ⇒ `billing_document.customer_id` RESTRICT (`billing_document`)
 - `customer` ⇒ `billing_group.customer_id` RESTRICT (`billing_group`)
 - `customer` → `asset` (`customer_id`) ⇒ `calibration_job.asset_id` RESTRICT (`calibration_job`)
@@ -651,13 +669,15 @@ Refused by:
 Rows Postgres deletes along with it (13 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `list_view`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `session`, `sso_provider`.
 
 - Evidence deleted by CASCADE: **0**.
-- Evidence columns nulled by SET NULL: **45**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **58**.
+- Evidence columns nulled by SET NULL: **47**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **60**.
 
 Nulled:
 
 - `user` ⇒ `authorized_signatory.user_id` (`authorized_signatory`)
 - `user` ⇒ `automatic_send_audit_log.actor_user_id` (`automatic_send_audit_log`)
+- `user` ⇒ `billing_credit_note.issued_by` (`billing_credit_note`)
+- `user` ⇒ `billing_credit_note.voided_by` (`billing_credit_note`)
 - `user` ⇒ `billing_document.issued_by` (`billing_document`)
 - `user` ⇒ `billing_document.voided_by` (`billing_document`)
 - `user` ⇒ `billing_group.created_by_user_id` (`billing_group`)
@@ -710,6 +730,8 @@ Refused by:
 - `user` ⇒ `asset_oot_impact_assessment.portal_user_id` RESTRICT (`asset_oot_impact_assessment`)
 - `user` ⇒ `authorized_signatory.authorized_by` NO ACTION (`authorized_signatory`)
 - `user` ⇒ `authorized_signatory.revoked_by` NO ACTION (`authorized_signatory`)
+- `user` ⇒ `billing_credit_note.created_by` NO ACTION (`billing_credit_note`)
+- `user` ⇒ `billing_credit_note.updated_by` NO ACTION (`billing_credit_note`)
 - `user` ⇒ `billing_document.created_by` NO ACTION (`billing_document`)
 - `user` ⇒ `billing_document.updated_by` NO ACTION (`billing_document`)
 - `user` ⇒ `calibration_job.created_by` RESTRICT (`calibration_job`)

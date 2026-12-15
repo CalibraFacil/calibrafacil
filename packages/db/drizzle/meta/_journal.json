@@ -1219,6 +1219,13 @@
       "when": 1797600000000,
       "tag": "0174_privacy_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0175_credit_notes",
+      "breakpoints": true
     }
   ]
 }

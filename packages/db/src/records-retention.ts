@@ -91,6 +91,8 @@ export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
   service_order_numbering_sequence: "service-order",
   billing_document: "finance",
   billing_document_item: "finance",
+  billing_credit_note: "finance",
+  billing_credit_note_item: "finance",
   receivable_installment: "finance",
   payment_receipt: "finance",
   billing_group: "finance",
@@ -137,6 +139,12 @@ export const OWNED_PART_EDGES: readonly OwnedPartEdge[] = [
     column: "document_id",
     parent: "billing_document",
     reason: "an installment is a part of its billing document",
+  },
+  {
+    table: "billing_credit_note_item",
+    column: "credit_note_id",
+    parent: "billing_credit_note",
+    reason: "a line is a part of its credit note",
   },
   {
     table: "nfse_document_line",

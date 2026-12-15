@@ -17,6 +17,8 @@ const GLOBAL_UNIQUE_KEYS: Readonly<Record<string, string>> = {
     "Pointer to the amended job (a global serial id, so one lab's job by construction): at most one amendment per job. Declared without a foreign key today (architecture review 3.2, amendment links).",
   "asset(public_id)":
     "Opaque gen_random_uuid() used in client URLs; unguessable and never derived from a per-lab sequence.",
+  "billing_credit_note(public_id)":
+    "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
   "billing_document(public_id)":
     "Opaque gen_random_uuid() used in client URLs; never derived from a per-lab sequence.",
   "nfse_document(public_id)":

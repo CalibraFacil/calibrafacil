@@ -94,7 +94,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 
 ## Summary
 
-172 tables: 147 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 131 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
+175 tables: 150 tenant (an organization column), 25 global (no organization column, with the reason below). Of the tenant tables, 134 have the column NOT NULL and 16 (the audit logs) have it nullable, guarded by a `CHECK (organization_id IS NOT NULL) NOT VALID` that refuses every new row without one. 37 tenant tables gained `organization_id` in migration 0118.
 
 ## Global tables
 
@@ -183,6 +183,9 @@ The value was backfilled from the parent along the path shown (parents first).
 | `automatic_send_audit_log`                | `organization_id`     | none               |
 | `automatic_send_open_order`               | `organization_id`     | RESTRICT           |
 | `automatic_send_rule`                     | `organization_id`     | CASCADE            |
+| `billing_credit_note`                     | `organization_id`     | RESTRICT           |
+| `billing_credit_note_item`                | `organization_id`     | RESTRICT           |
+| `billing_credit_note_tax_line`            | `organization_id`     | RESTRICT           |
 | `billing_document`                        | `organization_id`     | RESTRICT           |
 | `billing_document_tax_line`               | `organization_id`     | RESTRICT           |
 | `billing_group`                           | `organization_id`     | RESTRICT           |
@@ -287,10 +290,12 @@ The value was backfilled from the parent along the path shown (parents first).
 
 ## Composite keys
 
-Parents that expose 20 `UNIQUE (id, organization)` targets:
+Parents that expose 22 `UNIQUE (id, organization)` targets:
 
 - `asset`: `asset_id_org_uidx` on (`id`, `lab_organization_id`)
 - `asset_oot_event`: `asset_oot_event_id_org_uidx` on (`id`, `lab_organization_id`)
+- `billing_credit_note`: `billing_credit_note_id_org_uidx` on (`id`, `organization_id`)
+- `billing_credit_note_item`: `billing_credit_note_item_id_org_uidx` on (`id`, `organization_id`)
 - `billing_document`: `billing_document_id_org_uidx` on (`id`, `organization_id`)
 - `billing_document_item`: `billing_document_item_id_org_uidx` on (`id`, `organization_id`)
 - `billing_group`: `billing_group_id_org_uidx` on (`id`, `organization_id`)
@@ -310,12 +315,18 @@ Parents that expose 20 `UNIQUE (id, organization)` targets:
 - `service_order_quote`: `service_order_quote_id_org_uidx` on (`id`, `organization_id`)
 - `supplier`: `supplier_id_org_uidx` on (`id`, `organization_id`)
 
-50 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
+56 composite foreign keys `(pointer, organization_id) → parent (id, organization)`; each repeats the delete action of the single-column key beside it:
 
 - `accredited_scope_line`.`accreditation_id` → `laboratory_accreditation` (`id`, `organization_id`): NO ACTION
 - `asset_model_approval`.`asset_id` → `asset` (`id`, `lab_organization_id`): CASCADE
 - `asset_oot_impact_assessment`.`event_id` → `asset_oot_event` (`id`, `lab_organization_id`): CASCADE
 - `automatic_send_open_order`.`service_order_id` → `service_order` (`id`, `organization_id`): CASCADE
+- `billing_credit_note`.`document_id` → `billing_document` (`id`, `organization_id`): RESTRICT
+- `billing_credit_note`.`customer_id` → `customer` (`id`, `lab_organization_id`): RESTRICT
+- `billing_credit_note_item`.`credit_note_id` → `billing_credit_note` (`id`, `organization_id`): CASCADE
+- `billing_credit_note_item`.`original_item_id` → `billing_document_item` (`id`, `organization_id`): RESTRICT
+- `billing_credit_note_tax_line`.`credit_note_id` → `billing_credit_note` (`id`, `organization_id`): CASCADE
+- `billing_credit_note_tax_line`.`item_id` → `billing_credit_note_item` (`id`, `organization_id`): CASCADE
 - `billing_document_item`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
 - `billing_document_tax_line`.`document_id` → `billing_document` (`id`, `organization_id`): CASCADE
 - `billing_document_tax_line`.`item_id` → `billing_document_item` (`id`, `organization_id`): CASCADE
