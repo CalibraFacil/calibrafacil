@@ -12,6 +12,8 @@
     "./paper-size": "./src/paper-size.ts",
     "./scope-verdict": "./src/scope-verdict.ts",
     "./certificate-language": "./src/certificate-language.ts",
+    "./document-language": "./src/document-language.ts",
+    "./document-language-resolution": "./src/document-language-resolution.ts",
     "./decision-rule": "./src/decision-rule.ts",
     "./clause-citations": "./src/clause-citations.ts",
     "./calendar-date": "./src/calendar-date.ts",
