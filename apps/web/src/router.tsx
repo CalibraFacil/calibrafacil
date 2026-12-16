@@ -17,6 +17,7 @@ import {
   shouldRetryQuery,
 } from './app/session-expiry'
 import { markDesktopSignedOut } from './runtime/desktop-auth'
+import { refreshAfterRejectedMutation } from './app/mutation-errors'
 
 const SESSION_EXPIRED_TOAST_ID = 'session-expired'
 
@@ -38,10 +39,14 @@ export const getRouter = () => {
     prepareSignIn: isDesktop ? markDesktopSignedOut : undefined,
     goToSignIn: (redirect) => goToSignIn(redirect),
   })
-  const queryClient = new QueryClient({
+  const onMutationRejected = refreshAfterRejectedMutation(() => queryClient)
+  const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: onSessionExpired }),
     mutationCache: new MutationCache({
-      onError: onSessionExpired,
+      onError: (error) => {
+        onSessionExpired(error)
+        onMutationRejected(error)
+      },
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: navCountKeys.all })
       },
