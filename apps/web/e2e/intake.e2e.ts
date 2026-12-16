@@ -220,7 +220,14 @@ test('Entrada: lanes, keyboard selection and approve-then-convert with a failed 
   await expect(dialog).toContainText('1 calibração será criada')
   await dialog.getByRole('button', { name: 'Aprovar e converter' }).click()
 
-  await expect(page.getByText('Aprovada, mas a conversão falhou')).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Aprovada, mas a conversão falhou' }),
+  ).toBeVisible()
+  await expect(
+    page
+      .getByRole('region', { name: 'Registro selecionado' })
+      .getByText('Aprovada, mas a conversão falhou'),
+  ).toBeVisible()
   await expect(page.getByText('Agora em “Pronto para a bancada”')).toBeVisible()
   expect(writes.map((write) => write.path)).toEqual(['approve', 'convert'])
   expect(writes[0]?.body).toMatchObject({ internalNotes: 'confirmar faixa' })
