@@ -96,6 +96,13 @@ export function installDesktopBridgeFake({
         return jsonResponse({ data: [], total: 0 })
       }
 
+      if (path.endsWith('/api/dashboard/nav-counts')) {
+        const body =
+          typeof request.body === 'string' ? JSON.parse(request.body) : {}
+        const lists = Array.isArray(body.lists) ? body.lists : []
+        return jsonResponse({ lists: lists.map(() => null), stats: null })
+      }
+
       return jsonResponse({})
     },
     async getAppInfo() {
