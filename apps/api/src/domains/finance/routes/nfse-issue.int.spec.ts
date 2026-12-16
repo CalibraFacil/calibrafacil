@@ -348,7 +348,7 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
     });
   });
 
-  it("REQ-NFSE-CHECK: a line without fiscal codes is never invoiced, and the message sends the person to the accountant", async () => {
+  it("REQ-NFSE-CHECK: a line without fiscal codes is never invoiced, and the blocker carries its code, not a sentence (QA-042)", async () => {
     const lab = await seedIssuingLab("org-a", {
       withCodes: false,
       withFallback: false,
@@ -362,7 +362,7 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
     expect(check.body.blockers.map((b: { code: string }) => b.code)).toEqual([
       "lines_without_codes",
     ]);
-    expect(check.body.blockers[0].message).toContain("contador");
+    expect(check.body.blockers[0]).toEqual({ code: "lines_without_codes" });
 
     const prepared = await prepare(lab, document.id);
     expect(prepared.status).toBe(422);
@@ -652,8 +652,7 @@ describe("a competence date from 2027-01-01", () => {
     expect(
       refused.body.details.blockers.map((b: { code: string }) => b.code),
     ).toEqual(["ibscbs_settings_incomplete"]);
-    expect(refused.body.error).toContain("Configurações → NFS-e");
-    expect(refused.body.error).toContain("Emissor Nacional");
+    expect(refused.body.details.blockers[0].gaps.length).toBeGreaterThan(0);
     expect(await db.select().from(nfseDocument)).toEqual([]);
 
     const december = await call(lab, "/documents/prepare", {
@@ -1365,7 +1364,12 @@ describe("what else stops a second note for the same service", () => {
       .where(eq(integrationConnection.integrationId, receivables));
     const omie = await blockersOf(lab, document.id);
     expect(omie.codes).toEqual(["erp_issues_notes"]);
-    expect(omie.body.blockers[0].message).toContain("Omie");
+    expect(omie.body.blockers[0]).toEqual({
+      code: "erp_issues_notes",
+      erpName: "Omie",
+      scope: "all_units",
+      unitName: null,
+    });
     expect(omie.body.erpIssuingNotes).toMatchObject({
       provider: "omie",
       erpName: "Omie",
@@ -1381,7 +1385,10 @@ describe("what else stops a second note for the same service", () => {
     await seedErp(lab, { provider: "conta_azul", exportMode: "sale" });
     const contaAzul = await blockersOf(lab, document.id);
     expect(contaAzul.codes).toEqual(["erp_issues_notes"]);
-    expect(contaAzul.body.blockers[0].message).toContain("Conta Azul");
+    expect(contaAzul.body.blockers[0]).toMatchObject({
+      code: "erp_issues_notes",
+      erpName: "Conta Azul",
+    });
 
     await db.update(integrationConnection).set({
       config: normalizeContaAzulConnectionConfig({
@@ -1465,9 +1472,7 @@ describe("what else stops a second note for the same service", () => {
     const blocker = refused.body.details.blockers.find(
       (entry: { code: string }) => entry.code === "retention_outside_incidence",
     );
-    expect(blocker?.message).toContain(
-      "O sistema nacional recusa a retenção pelo tomador",
-    );
+    expect(blocker).toEqual({ code: "retention_outside_incidence" });
     expect(await db.select().from(nfseDocument)).toHaveLength(0);
 
     await db
@@ -1499,7 +1504,7 @@ describe("what else stops a second note for the same service", () => {
     ]);
     const negative = await blockersOf(lab, credit.id);
     expect(negative.codes).toContain("negative_lines");
-    expect(negative.body.blockers[0].message).toContain("contador");
+    expect(negative.body.blockers[0]).toEqual({ code: "negative_lines" });
     expect((await prepare(lab, credit.id)).status).toBe(422);
 
     const document = await seedIssuedBillingDocument(lab);

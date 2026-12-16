@@ -24,6 +24,7 @@ import {
 } from "@calibra-facil/schemas";
 
 import { nullableNumber, nullableString, unitContextSchema } from "../common";
+import { nfseIssueBlockerSchema } from "../nfse-blockers";
 import { endpoint, noContent, routeId, type EndpointGroup } from "./define";
 
 const DESKTOP_LABEL = "NFS-e";
@@ -230,7 +231,7 @@ const nfseIssueCheckResponseSchemaShape = z.object({
   canIssue: z.boolean(),
   environment: z.enum(NFSE_ENVIRONMENTS).nullable(),
   noteCount: z.number(),
-  blockers: z.array(z.object({ code: z.string(), message: z.string() })),
+  blockers: z.array(nfseIssueBlockerSchema),
   ibsCbs: z.object({
     requiredFrom: z.string(),
     gapsAtLab: z.array(z.enum(NFSE_IBSCBS_GAPS)),

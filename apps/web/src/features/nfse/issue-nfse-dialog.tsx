@@ -34,6 +34,7 @@ import {
   type IssueNfseErrors,
   type IssueNfseForm,
 } from './forms'
+import { blockerLines, cannotIssueBlockers } from './blocker-text'
 import { BlockerList, EnvironmentLine, FlowSteps } from './nfse-parts'
 import { nfseIssueCheckQueryOptions } from './queries'
 
@@ -70,6 +71,7 @@ export function IssueNfseDialog({
     onSuccess: (result) => onPrepared(result.data),
   })
   const pending = prepareMutation.isPending
+  const prepareBlockers = cannotIssueBlockers(prepareMutation.error)
   const blocked = check.data ? !check.data.canIssue : false
   const environment = check.data?.environment ?? null
   const noteCount = check.data?.noteCount ?? 0
@@ -121,7 +123,7 @@ export function IssueNfseDialog({
             <AlertTitle>{t`Esta nota ainda não pode ser emitida`}</AlertTitle>
             <AlertDescription>
               <BlockerList
-                blockers={check.data?.blockers ?? []}
+                blockers={blockerLines(check.data?.blockers ?? [])}
                 customerId={customerId}
                 label={t`O que falta para emitir`}
               />
@@ -140,7 +142,7 @@ export function IssueNfseDialog({
                     blockers={[
                       {
                         code: IBSCBS_INCOMPLETE_BLOCKER,
-                        message: ibsCbsNotice,
+                        text: ibsCbsNotice,
                       },
                     ]}
                     customerId={customerId}
@@ -221,7 +223,18 @@ export function IssueNfseDialog({
           </>
         )}
 
-        {prepareMutation.error ? (
+        {prepareBlockers.length > 0 ? (
+          <Alert variant="error">
+            <AlertTitle>{t`Esta nota ainda não pode ser emitida`}</AlertTitle>
+            <AlertDescription>
+              <BlockerList
+                blockers={blockerLines(prepareBlockers)}
+                customerId={customerId}
+                label={t`O que falta para emitir`}
+              />
+            </AlertDescription>
+          </Alert>
+        ) : prepareMutation.error ? (
           <Alert variant="error">
             <AlertDescription>{prepareMutation.error.message}</AlertDescription>
           </Alert>

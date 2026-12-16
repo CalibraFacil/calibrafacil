@@ -493,10 +493,16 @@ export const NFSE_PROFILE_BLOCKERS = [
 ] as const;
 export type NfseProfileBlockerCode = (typeof NFSE_PROFILE_BLOCKERS)[number];
 
-export type NfseProfileBlocker = {
-  code: NfseProfileBlockerCode;
-  message: string;
-};
+export type NfseProfileBlocker =
+  | {
+      code: Exclude<NfseProfileBlockerCode, "certificate_refused">;
+      message: string;
+    }
+  | {
+      code: "certificate_refused";
+      message: string;
+      refusal: NfseCertificateRefusal;
+    };
 
 const PROFILE_BLOCKER_MESSAGES = {
   profile_missing: uiText(
@@ -542,6 +548,7 @@ export function evaluateNfseProfile(input: {
     blockers.push({
       code: "certificate_refused",
       message: input.certificate.message,
+      refusal: input.certificate.code,
     });
   }
   return blockers;
