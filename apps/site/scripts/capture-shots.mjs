@@ -22,6 +22,9 @@ const { values: args } = parseArgs({
     mailpit: { type: "string", default: "http://localhost:8025" },
     only: { type: "string" },
     out: { type: "string" },
+    job: { type: "string" },
+    token: { type: "string" },
+    clock: { type: "string" },
   },
 });
 
@@ -49,10 +52,16 @@ const wanted = (view) => !ONLY || ONLY.has(view);
 
 const LAB_EMAIL = "admin@laboratorio.test";
 const PORTAL_EMAIL = "qualidade@coxilhabranca.example";
-const CALIBRATION = "CAL-2026-0093";
-const INSTRUMENT_TAG = "LCB-BAL-009";
-const VERIFICATION_TOKEN = "f69be98c-eb40-4ef5-b471-ca61d1af2c91";
-const CLOCK = new Date("2026-12-12T10:00:00-03:00");
+const CALIBRATION = "CAL-2026-0054";
+const INSTRUMENT_TAG = "LCB-BAL-018";
+const INSTRUMENT_MODEL = /PX224/;
+const CLOCK = args.clock ? new Date(args.clock) : new Date();
+
+function required(name) {
+  const value = args[name];
+  if (!value) throw new Error(`--${name} is required for this view`);
+  return value;
+}
 
 const THEMES = ["light", "dark"];
 
@@ -192,7 +201,7 @@ async function box(page, selector) {
 const bottom = (rect) => rect.y + rect.height;
 
 const RECORD = {
-  url: () => `${args.web}/dashboard/jobs/${CALIBRATION}`,
+  url: () => `${args.web}/dashboard/jobs/${required("job")}`,
   session: "lab",
   ready: async (page) => {
     await page.locator("main table tbody tr").nth(4).waitFor();
@@ -261,11 +270,7 @@ async function sortByNextCalibration(page) {
   });
   await header.click();
   await page.waitForLoadState("networkidle");
-  await page
-    .locator("tbody tr")
-    .first()
-    .filter({ hasText: "LCB-BAL-030" })
-    .waitFor();
+  await page.waitForTimeout(500);
 }
 
 const PORTAL = {
@@ -336,11 +341,11 @@ const PORTAL = {
 };
 
 const VERIFY = {
-  url: () => `${args.portal}/v/${VERIFICATION_TOKEN}`,
+  url: () => `${args.portal}/v/${required("token")}`,
   session: null,
   prepare: async (page) => {
     await page.route(
-      (url) => url.pathname === `/api/verify/${VERIFICATION_TOKEN}`,
+      (url) => url.pathname === `/api/verify/${required("token")}`,
       async (route) => {
         const response = await route.fetch();
         const json = await response.json();
@@ -394,7 +399,7 @@ const PORTAL_CERT = {
     });
     const href = await page
       .locator("main a[href^='/assets/']")
-      .filter({ hasText: /AUY220/ })
+      .filter({ hasText: INSTRUMENT_MODEL })
       .first()
       .getAttribute("href");
     if (!href) throw new Error(`no portal page for ${INSTRUMENT_TAG}`);

@@ -31,12 +31,11 @@ if (!args.input) {
 }
 
 const FOLDERS = { "pt-BR": "", en: "en/", "fr-CA": "fr/", "es-MX": "es/" };
-const VERIFICATION_URL =
-  "https://portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91";
-const NUMBER = "CAL-2026-0093";
+const VERIFICATION_ORIGIN = "https://portal.laboratorio-modelo.example";
 const DPI = 600;
 const PAGE_BOX = 1152;
 const PHONE_RESULTS_BOX = 1320;
+const PHONE_RESULTS_PAD = 28;
 const PHONE_TITLE_SCALE = 1.509;
 const OUT = args.out ? args.out.replace(/\/?$/, "/") : here("../public/shots/");
 
@@ -66,6 +65,7 @@ async function words(pdf) {
 }
 
 async function render(input, language, documents, certificateData) {
+  const verificationUrl = `${VERIFICATION_ORIGIN}/v/${input.job.verificationToken}`;
   const { buildCertificateLayoutData } = await tsImport(
     "../../../packages/jobs-core/src/certificate/layout-data.ts",
     import.meta.url,
@@ -80,12 +80,12 @@ async function render(input, language, documents, certificateData) {
     firstIssuance: true,
     typography: certificateData.certificateTypographyFor(version),
     language,
-    qrCodeDataUrl: await QRCode.toDataURL(VERIFICATION_URL, {
+    qrCodeDataUrl: await QRCode.toDataURL(verificationUrl, {
       margin: 0,
       width: 240,
     }),
     accredited: input.seal.accredited,
-    verificationUrl: VERIFICATION_URL,
+    verificationUrl,
   });
   if (!layout.ok) throw new Error(layout.reasons.join(" "));
   const html = renderToString(
@@ -137,7 +137,7 @@ async function crop(png, rect, width) {
     .toBuffer();
 }
 
-async function crops(pdf, work, language) {
+async function crops(pdf, work, language, number) {
   const prefix = join(work, `page-${language}`);
   await run("pdftoppm", [
     "-f",
@@ -164,12 +164,12 @@ async function crops(pdf, work, language) {
   const boxWidth = right - left + 1;
 
   const list = await words(pdf);
-  const number = list.find(
-    (word) => word.text === NUMBER && px(word.y0) > rule.y,
+  const numberWord = list.find(
+    (word) => word.text === number && px(word.y0) > rule.y,
   );
-  if (!number) throw new Error(`${language}: no certificate number`);
+  if (!numberWord) throw new Error(`${language}: no certificate number`);
   const title = list.filter(
-    (word) => px(word.y1) > rule.y && word.y1 < number.y0 - 1,
+    (word) => px(word.y1) > rule.y && word.y1 < numberWord.y0 - 1,
   );
   const titleTop = px(Math.min(...title.map((word) => word.y0)));
   const titleLeft = px(Math.min(...title.map((word) => word.x0)));
@@ -202,11 +202,23 @@ async function crops(pdf, work, language) {
     1200,
   );
 
-  const resultsScale = PHONE_RESULTS_BOX / boxWidth;
+  const expandedHeader = list.find(
+    (word) => word.text === "U" && px(word.y0) > resultsTop,
+  );
+  if (!expandedHeader) throw new Error(`${language}: no U column`);
+  const headerY = px((expandedHeader.y0 + expandedHeader.y1) / 2);
+  let expandedRight = px(expandedHeader.x1) + 1;
+  while (expandedRight < right && at(expandedRight, headerY) > 200) {
+    expandedRight += 1;
+  }
+  const resultsScale = Math.min(
+    PHONE_RESULTS_BOX / boxWidth,
+    (933 - PHONE_RESULTS_PAD - 4) / (expandedRight - left),
+  );
   const phoneResults = await crop(
     png,
     {
-      left: left - Math.round(28 / resultsScale),
+      left: left - Math.round(PHONE_RESULTS_PAD / resultsScale),
       top: band,
       width: Math.round(933 / resultsScale),
       height: tableBottom + Math.round(12 / resultsScale) - band,
@@ -227,7 +239,7 @@ async function crops(pdf, work, language) {
       left: Math.round((titleLeft + titleRight) / 2 - titleWidth / 2),
       top,
       width: titleWidth,
-      height: px(number.y1) + Math.round(8 / titleScale) - top,
+      height: px(numberWord.y1) + Math.round(8 / titleScale) - top,
     },
     933,
   );
@@ -258,7 +270,12 @@ for (const [language, folder] of Object.entries(FOLDERS)) {
   const dir = `${OUT}${folder}`;
   await mkdir(dir, { recursive: true });
   sizes[language] = {};
-  for (const [name, picture, widths] of await crops(pdf, work, language)) {
+  for (const [name, picture, widths] of await crops(
+    pdf,
+    work,
+    language,
+    input.job.jobId,
+  )) {
     for (const width of widths) {
       const resized = await sharp(picture)
         .resize({ width, kernel: "lanczos3" })
