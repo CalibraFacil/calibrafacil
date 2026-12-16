@@ -4,7 +4,7 @@ import {
   getSyncConflictReturnSearch,
   parseSyncConflictReturnSearch,
   shouldReturnToSyncConflicts,
-} from './sync-conflict-return'
+} from './sync-conflict-return-search'
 
 describe('sync conflict return search', () => {
   it('builds route search for conflict edit links', () => {

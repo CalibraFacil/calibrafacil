@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { ServiceOrderDetailPage } from '@/features/service-orders/detail-page'
 import { loadServiceOrderDetailData } from '@/features/service-orders/queries'
-import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
+import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
 import { routeHead } from '@/app/router/route-registry'
 
 export const Route = createFileRoute('/dashboard/service-orders/$publicId')({

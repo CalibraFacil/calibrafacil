@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
-import { type SyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
+import { type SyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
 import {
   useActiveReferenceStandardsData,
   useCompositionProfilesData,

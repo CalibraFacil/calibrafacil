@@ -9,7 +9,7 @@ import { apiRouteParam } from '@/lib/route-identifiers'
 import {
   shouldReturnToSyncConflicts,
   type SyncConflictReturnSearch,
-} from '@/runtime/sync-conflict-return'
+} from '@/runtime/sync-conflict-return-search'
 import {
   buildCalibrationLocationPayload,
   buildCalibrationPhasesPayload,

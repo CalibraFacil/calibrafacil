@@ -38,7 +38,7 @@ import {
   getConflictDiscardPrompt,
   validateDiscardReason,
 } from '@/runtime/sync-conflict-discard'
-import { getSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
+import { getSyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
 import { formatInstant } from '@calibra-facil/shared/format'
 
 export function SyncConflictsPage() {

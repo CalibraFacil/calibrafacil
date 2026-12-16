@@ -22,10 +22,8 @@ import {
   SheetTitle,
 } from '@calibra-facil/ui/sheet'
 import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
-import {
-  SyncConflictReturnNotice,
-  type SyncConflictReturnSearch,
-} from '@/runtime/sync-conflict-return'
+import { type SyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
+import { SyncConflictReturnNotice } from '@/runtime/sync-conflict-return'
 import {
   buildEnvironmentWarnings,
   DEFAULT_PHASE_MODE,
