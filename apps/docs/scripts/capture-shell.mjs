@@ -161,6 +161,39 @@ const SHOTS = [
     },
     pad: 0,
   },
+  {
+    name: "plataforma/notificacoes-preferencias",
+    url: "/dashboard/settings/notifications",
+    region: async (page) => {
+      const group = page.getByRole("region", {
+        name: /^(Operacionais|Operational)$/,
+      });
+      const rejected = group.getByRole("listitem").filter({
+        hasText:
+          /^(Orçamento recusado pelo cliente|Quote rejected by the customer)/,
+      });
+      await rejected.waitFor();
+      await group.evaluate((element) =>
+        element.scrollIntoView({ block: "start" }),
+      );
+      await page.evaluate(() => window.scrollBy(0, -16));
+      await page.waitForTimeout(400);
+      return {
+        async boundingBox() {
+          const top = await group.boundingBox();
+          const bottom = await rejected.boundingBox();
+          if (!top || !bottom) return null;
+          return {
+            x: top.x,
+            y: top.y,
+            width: top.width,
+            height: bottom.y + bottom.height - top.y,
+          };
+        },
+      };
+    },
+    pad: 2,
+  },
 ];
 
 async function capture(browser, storageState, locale, shot) {
