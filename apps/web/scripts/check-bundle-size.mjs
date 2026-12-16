@@ -24,7 +24,13 @@ const initialJsBudget = Number(
 const initialJsGzipBudget = Number(
   process.env.WEB_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 493_000,
 )
-const forbiddenInitialChunks = ['vendor-charts']
+const forbiddenInitialChunks = ['vendor-charts', 'vendor-table']
+const forbiddenInitialModules = [
+  { name: 'react-dom/server', marker: 'renderToReadableStream' },
+  { name: '@tanstack/table-core', marker: 'debugHeaders' },
+  { name: 'zod', marker: '$ZodObject' },
+  { name: 'motion layout projection', marker: 'layoutRoot' },
+]
 
 function fail(message) {
   console.error(`\n[bundle-budget] ${message}`)
@@ -50,6 +56,7 @@ const initialGraph = evaluateInitialGraph(metrics, {
   jsBudget: initialJsBudget,
   jsGzipBudget: initialJsGzipBudget,
   forbiddenChunks: forbiddenInitialChunks,
+  forbiddenModules: forbiddenInitialModules,
 })
 
 const checks = [
@@ -75,10 +82,15 @@ const appChunkFailures = appChunks
 const forbiddenFailures = initialGraph.forbidden.map((name) => ({
   name: `initial-graph-includes:${name}`,
 }))
+const forbiddenModuleFailures = initialGraph.forbiddenModules.map((hit) => ({
+  name: `initial-graph-module:${hit.module}`,
+  file: hit.file,
+}))
 
 const failures = [
   ...checks.filter((check) => check.bytes > check.budget),
   ...forbiddenFailures,
+  ...forbiddenModuleFailures,
   ...chunkFailures,
   ...(failAppChunkBudget ? appChunkFailures : []),
 ]
@@ -105,6 +117,12 @@ for (const check of appChunkFailures) {
 for (const failure of forbiddenFailures) {
   console.log(
     `[bundle-budget] FAIL ${failure.name}: loaded by index.html on every page`,
+  )
+}
+
+for (const failure of forbiddenModuleFailures) {
+  console.log(
+    `[bundle-budget] FAIL ${failure.name}: found in ${failure.file}, which index.html loads on every page`,
   )
 }
 

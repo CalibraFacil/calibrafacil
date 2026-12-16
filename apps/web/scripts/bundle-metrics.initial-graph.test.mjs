@@ -113,4 +113,29 @@ describe('initial graph measurement', () => {
     expect(passing.forbidden).toEqual([])
     expect(passing.checks.every((check) => check.ok)).toBe(true)
   })
+
+  it('flags a forbidden module found in any initial file, not in lazy chunks', () => {
+    const distDir = buildDist({
+      'theme-init.js': '',
+      'assets/index-AAA.js': 'boot();',
+      'assets/vendor-react-BBB.js': 'exports.renderToReadableStream=r;',
+      'assets/vendor-charts-CCC.js': 'chart();',
+      'assets/index-DDD.css': 'a{}',
+      'assets/route-lazy.js': 'class $ZodObject{}',
+    })
+    const metrics = readBundleMetrics({ distDir, html })
+
+    const result = evaluateInitialGraph(metrics, {
+      jsBudget: 1_000_000,
+      jsGzipBudget: 1_000_000,
+      forbiddenModules: [
+        { name: 'react-dom/server', marker: 'renderToReadableStream' },
+        { name: 'zod', marker: '$ZodObject' },
+      ],
+    })
+
+    expect(result.forbiddenModules).toEqual([
+      { module: 'react-dom/server', file: 'vendor-react-BBB.js' },
+    ])
+  })
 })

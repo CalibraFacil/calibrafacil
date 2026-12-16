@@ -48,6 +48,7 @@ export function measureFiles(distDir, urls) {
       const content = readFileSync(filePath);
       return {
         name: path.basename(filePath),
+        path: filePath,
         bytes: content.length,
         gzipBytes: gzipSync(content).length,
       };
@@ -107,7 +108,7 @@ export function readBundleMetricsFromDist(distDir) {
 
 export function evaluateInitialGraph(
   metrics,
-  { jsBudget, jsGzipBudget, forbiddenChunks = [] },
+  { jsBudget, jsGzipBudget, forbiddenChunks = [], forbiddenModules = [] },
 ) {
   const checks = [
     {
@@ -128,7 +129,17 @@ export function evaluateInitialGraph(
     )
     .map((file) => file.name);
 
-  return { checks, forbidden };
+  const forbiddenModuleHits =
+    forbiddenModules.length === 0
+      ? []
+      : metrics.initialJs.files.flatMap((file) => {
+          const content = readFileSync(file.path, "utf8");
+          return forbiddenModules
+            .filter((module) => content.includes(module.marker))
+            .map((module) => ({ module: module.name, file: file.name }));
+        });
+
+  return { checks, forbidden, forbiddenModules: forbiddenModuleHits };
 }
 
 export function toKb(bytes) {
