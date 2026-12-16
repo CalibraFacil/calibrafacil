@@ -27,6 +27,7 @@ interface DateInputProps {
   onChange?: (date: Date | undefined) => void
   disabled?: boolean
   className?: string
+  'aria-label'?: string
   max?: string
   presets?: readonly DatePickerPreset[]
   calendarProps?: Omit<
@@ -42,6 +43,7 @@ function DateInput({
   onChange,
   disabled = false,
   className,
+  'aria-label': ariaLabel,
   max,
   presets,
   calendarProps,
@@ -108,7 +110,7 @@ function DateInput({
           max={max}
           disabled={disabled}
           onChange={handleInputChange}
-          aria-label={t`Data`}
+          aria-label={ariaLabel}
           className="[&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
       </InputGroup>
