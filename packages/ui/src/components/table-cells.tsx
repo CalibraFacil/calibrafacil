@@ -1,5 +1,13 @@
 import { t } from "@lingui/core/macro";
-import { useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type Context,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../lib/utils";
 import { SpokenGap } from "./spoken-separator";
@@ -16,11 +24,30 @@ export const truncateMaxWidthClassName: Record<TruncateSize, string> = {
 
 export const EMPTY_TABLE_VALUE = "—";
 
+const EmptyCellLabelContext: Context<string | undefined> = createContext<
+  string | undefined
+>(undefined);
+
+export function EmptyCellLabel({
+  label,
+  children,
+}: {
+  label: string | undefined;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <EmptyCellLabelContext.Provider value={label}>
+      {children}
+    </EmptyCellLabelContext.Provider>
+  );
+}
+
 export function EmptyValue({ label }: { label?: string }): ReactElement {
+  const cellLabel = useContext(EmptyCellLabelContext);
   return (
     <span data-slot="empty-value" className="text-muted-foreground">
       <span aria-hidden>{EMPTY_TABLE_VALUE}</span>
-      <span className="sr-only">{label ?? t`sem valor`}</span>
+      <span className="sr-only">{label ?? cellLabel ?? t`sem valor`}</span>
     </span>
   );
 }

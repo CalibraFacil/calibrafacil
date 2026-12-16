@@ -12,6 +12,7 @@ import {
 } from "react";
 import { observeOverflowEdges } from "../lib/overflow-edges";
 import { cn } from "../lib/utils";
+import { EmptyCellLabel } from "./table-cells";
 
 export type TableVariant = "default" | "card";
 
@@ -180,10 +181,13 @@ export function TableCell({
   className,
   numeric,
   wrap,
+  empty,
+  children,
   ...props
 }: ComponentProps<"td"> &
   CellOptions & {
     wrap?: boolean;
+    empty?: string;
   }): ReactElement {
   return (
     <td
@@ -195,7 +199,13 @@ export function TableCell({
       data-wrap={wrap ? "" : undefined}
       data-slot="table-cell"
       {...props}
-    />
+    >
+      {empty === undefined ? (
+        children
+      ) : (
+        <EmptyCellLabel label={empty}>{children}</EmptyCellLabel>
+      )}
+    </td>
   );
 }
 

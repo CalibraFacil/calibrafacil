@@ -3,6 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { TableCell } from "./table";
 import { EmptyValue, TruncatedText, TwoLineCell } from "./table-cells";
 
 describe("table cells", () => {
@@ -17,6 +18,26 @@ describe("table cells", () => {
   it("EmptyValue says what is missing in the column's own words", () => {
     const { container } = render(<EmptyValue label="Não recebida" />);
     expect(container.textContent).toBe("—Não recebida");
+  });
+
+  it("EmptyValue takes the empty meaning its table cell declares", () => {
+    const { container } = render(
+      <table>
+        <tbody>
+          <tr>
+            <TableCell empty="Sem unidade">
+              <EmptyValue />
+            </TableCell>
+            <TableCell empty="Sem unidade">
+              <EmptyValue label="Sem e-mail" />
+            </TableCell>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    const cells = container.querySelectorAll("td");
+    expect(cells[0]?.textContent).toBe("—Sem unidade");
+    expect(cells[1]?.textContent).toBe("—Sem e-mail");
   });
 
   it("TruncatedText cuts at the shared width scale", () => {
