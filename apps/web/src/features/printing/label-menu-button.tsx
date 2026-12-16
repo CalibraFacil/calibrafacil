@@ -3,7 +3,7 @@ import { ChevronDownIcon, PrinterIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
-import { isDesktopRuntime } from '@calibra-facil/client-runtime'
+import { isDesktopRuntime } from '@calibra-facil/client-runtime/desktop-runtime'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'

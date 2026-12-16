@@ -1,6 +1,5 @@
 import { labAuthClient } from '@calibra-facil/auth/client'
 
-import { calibraApi } from '@/utils/api'
 import { isDesktopRuntime } from '@/runtime/desktop'
 
 const DESKTOP_SIGNED_OUT_KEY = 'calibra-desktop:signed-out'
@@ -77,6 +76,7 @@ async function hasLocalSessionSnapshot() {
 
 async function readLocalSessionSnapshot() {
   try {
+    const { calibraApi } = await import('@/utils/api')
     const session = await calibraApi.sync.getSession()
     return Boolean(session.data?.user.id)
   } catch {

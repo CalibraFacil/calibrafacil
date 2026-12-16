@@ -97,7 +97,7 @@ describe('desktop auth session checks', () => {
     const first = hasDesktopSession()
     const second = hasDesktopSession()
 
-    expect(getLocalSession).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(getLocalSession).toHaveBeenCalledTimes(1))
 
     localSession.resolve({ data: { user: { id: 'local-user' } } })
 

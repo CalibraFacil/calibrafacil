@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { isDesktopRuntime } from '@calibra-facil/client-runtime'
+import { isDesktopRuntime } from '@calibra-facil/client-runtime/desktop-runtime'
 import type { PrinterProfile } from '@calibra-facil/schemas'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
