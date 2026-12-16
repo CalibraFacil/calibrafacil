@@ -21,6 +21,7 @@ import { jobPeekQueryOptions } from '@/features/jobs/components/job-peek'
 import { certificateLifecycleOf } from '@/features/jobs/detail-model/record'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { STATUS_HELP } from '@/lib/status-help'
+import { SpokenGap } from '@calibra-facil/ui/spoken-separator'
 
 export type CertificateRow = JobListItem
 
@@ -135,6 +136,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
               <TruncatedText className="max-w-none font-medium">
                 {row.original.assetName || t`Instrumento sem nome`}
               </TruncatedText>
+              {row.original.assetTag ? <SpokenGap /> : null}
               {row.original.assetTag ? (
                 <span className="shrink-0 font-mono text-muted-foreground text-xs">
                   {row.original.assetTag}

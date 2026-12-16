@@ -49,6 +49,7 @@ import {
   TwoLineCell,
 } from '@calibra-facil/ui/table-cells'
 import { STATUS_HELP } from '@/lib/status-help'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 export function ClientEquipmentTab({ id }: { id: string }) {
   const navigate = useNavigate()
@@ -294,7 +295,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
                 <span className="shrink-0 font-mono">{asset.tag}</span>
                 {asset.manufacturer ? (
                   <>
-                    <span aria-hidden>·</span>
+                    <Middot />
                     <span className="truncate">{asset.manufacturer}</span>
                   </>
                 ) : null}

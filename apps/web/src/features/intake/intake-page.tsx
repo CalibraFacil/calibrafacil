@@ -59,6 +59,7 @@ import {
   type IntakeLaneOverflow,
 } from './queries'
 import { parseIntakeItemKey, type IntakeSearch } from './search-params'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const REQUEST_SOURCE = [operation('calibrationRequests', 'list')] as const
 const SERVICE_ORDER_SOURCE = [operation('serviceOrders', 'list')] as const
@@ -388,13 +389,13 @@ function IntakeListRow({
         <span className="min-w-0 truncate">{row.instruments}</span>
         {status ? (
           <>
-            <span aria-hidden>·</span>
+            <Middot />
             <span className="shrink-0">{status}</span>
           </>
         ) : null}
         {row.owner ? (
           <>
-            <span aria-hidden>·</span>
+            <Middot />
             <span className="min-w-0 truncate">{row.owner}</span>
           </>
         ) : null}

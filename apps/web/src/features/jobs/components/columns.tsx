@@ -24,6 +24,7 @@ import { usePathPrewarmIntent } from '@/lib/use-route-prewarm-intent'
 import type { Job } from '@/features/jobs/types'
 import { jobDueSignal } from '@/features/jobs/due-signal'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { SpokenGap } from '@calibra-facil/ui/spoken-separator'
 
 function jobDetailPath(job: Job) {
   return `/dashboard/jobs/${encodeURIComponent(recordRouteId(job))}`
@@ -200,6 +201,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
               <TruncatedText className="max-w-none font-medium">
                 {row.original.assetName || t`Instrumento sem nome`}
               </TruncatedText>
+              {row.original.assetTag ? <SpokenGap /> : null}
               {row.original.assetTag ? (
                 <span className="shrink-0 font-mono text-muted-foreground text-xs">
                   {row.original.assetTag}

@@ -18,6 +18,7 @@ import {
 } from '@/features/assets/detail-model'
 import type { AssetListItem } from '@/features/assets/types'
 import { STATUS_HELP } from '@/lib/status-help'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 export type Asset = AssetListItem
 
@@ -159,7 +160,7 @@ export const assetsColumns: ColumnDef<Asset>[] = [
           secondary={
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="shrink-0 font-mono">{row.original.tag}</span>
-              <span aria-hidden>·</span>
+              <Middot />
               <span className="truncate">{row.original.assetTypeName}</span>
             </span>
           }

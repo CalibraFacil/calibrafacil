@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { cn } from "../lib/utils";
+import { SpokenGap } from "./spoken-separator";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
 export type TruncateSize = "xs" | "sm" | "md" | "lg";
@@ -94,14 +95,17 @@ export function TwoLineCell({
         <span className="block leading-5">{primary}</span>
       )}
       {secondary !== undefined && secondary !== null ? (
-        <span
-          className={cn(
-            "block truncate text-muted-foreground text-xs leading-4",
-            truncate ? truncateMaxWidthClassName[truncate] : undefined,
-          )}
-        >
-          {secondary}
-        </span>
+        <>
+          <SpokenGap />
+          <span
+            className={cn(
+              "block truncate text-muted-foreground text-xs leading-4",
+              truncate ? truncateMaxWidthClassName[truncate] : undefined,
+            )}
+          >
+            {secondary}
+          </span>
+        </>
       ) : null}
     </span>
   );

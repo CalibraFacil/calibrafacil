@@ -18,6 +18,7 @@ import { useId, useState, type ReactNode } from "react";
 import { STATUS_TONE } from "../lib/status-tone";
 import { cn } from "../lib/utils";
 import { Avatar, AvatarFallback } from "./avatar";
+import { Middot } from "./spoken-separator";
 
 export type TimelineEventType =
   | "created"
@@ -248,11 +249,11 @@ function EventRow({ event }: { event: TimelineEvent }) {
                     </>
                   ) : null}
                 </span>
-                <span aria-hidden="true"> · </span>
+                <Middot spaced />
               </>
             ) : null}
             <span data-slot="timeline-title">{event.title}</span>
-            <span aria-hidden="true"> · </span>
+            <Middot spaced />
             <time
               dateTime={isoOf(event.at)}
               className="whitespace-nowrap tabular-nums"

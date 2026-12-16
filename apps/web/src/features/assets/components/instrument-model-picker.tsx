@@ -21,6 +21,7 @@ import {
   optionReason,
   optionTitle,
 } from '@/features/assets/catalog-form'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const OTHER = '__other__'
 
@@ -31,7 +32,7 @@ function ApprovalLine({ option }: { option: CatalogOption }) {
   return (
     <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
       <span className="tabular-nums">{approval.name}</span>
-      <span aria-hidden>·</span>
+      <Middot />
       <span>{status}</span>
       {approval.pdfUrl ? (
         <a

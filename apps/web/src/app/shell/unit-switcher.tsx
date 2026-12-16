@@ -28,6 +28,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { useDashboardUnits } from '@/hooks/use-dashboard-units'
 import { setStoredDashboardActiveUnitIdForOrganization } from '@/lib/dashboard-scope-storage'
 import { switchActiveOrganization, switchScope } from '@/lib/switch-scope'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 function unitRoleLabel(role: string) {
   if (role === 'unit_admin') return t`Administrador da unidade`
@@ -71,7 +72,7 @@ export function UnitSwitcher() {
         <Building2Icon aria-hidden className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
           {orgName}
-          <span aria-hidden> · </span>
+          <Middot spaced />
           {currentUnitLabel}
         </span>
         <ChevronsUpDownIcon

@@ -35,6 +35,7 @@ import { notificationKeys } from './keys'
 import { notificationVisual } from './notification-item'
 import type { InboxFilter, InboxSearch } from './inbox-search'
 import { useUnreadNotificationsData } from './queries'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const PAGE_SIZE = 30
 
@@ -414,7 +415,7 @@ function NotificationReader({
           </h2>
           <p className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
             <time dateTime={notification.createdAt}>{when}</time>
-            <span aria-hidden>·</span>
+            <Middot />
             <span>{timeAgo(notification.createdAt)}</span>
             {notification.priority === 'URGENT' ? (
               <StatusBadge tone="critical">{t`Urgente`}</StatusBadge>

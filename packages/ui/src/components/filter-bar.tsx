@@ -18,6 +18,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "./menu";
+import { Middot } from "./spoken-separator";
 
 export type FilterOption = {
   value: string;
@@ -361,7 +362,7 @@ export function HiddenByFilters({
       )}
     >
       <span className="tabular-nums">{message}</span>
-      <span aria-hidden>·</span>
+      <Middot />
       <Button
         type="button"
         variant="link"
