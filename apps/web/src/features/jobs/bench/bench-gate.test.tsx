@@ -216,6 +216,13 @@ describe('the save state', () => {
     expect(screen.queryByText('Ainda não salvo nesta sessão')).toBeNull()
     expect(screen.queryByText(/sincroniza ao conectar/)).toBeNull()
   })
+
+  it('says nothing about saving on a read-only record', () => {
+    renderBench(benchJob({ status: 'APPROVED' }))
+    expect(screen.getByText('Somente leitura')).toBeTruthy()
+    expect(screen.queryByText('Ainda não salvo nesta sessão')).toBeNull()
+    expect(screen.queryByText('Alterações não salvas')).toBeNull()
+  })
 })
 
 function benchJob(overrides: Partial<JobData> = {}): JobData {
