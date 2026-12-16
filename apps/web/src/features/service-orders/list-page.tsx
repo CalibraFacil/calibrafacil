@@ -243,7 +243,10 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
     accessorKey: 'responsibleTechnicianName',
     header: () => t`Técnico`,
     meta: columnFit({ showFrom: '1440' }),
-    cell: ({ row }) => row.original.responsibleTechnicianName || <EmptyValue />,
+    cell: ({ row }) =>
+      row.original.responsibleTechnicianName || (
+        <EmptyValue label={t`Sem técnico`} />
+      ),
   },
   {
     accessorKey: 'totalQuotedCents',

@@ -246,7 +246,7 @@ function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
       meta: { label: t`Envio ao ERP` },
       cell: ({ row }) =>
         row.original.status === 'DRAFT' || row.original.status === 'VOID' ? (
-          <EmptyValue />
+          <EmptyValue label={t`Não enviado`} />
         ) : (
           <ExportStatusBadge status={row.original.exportStatus} />
         ),
@@ -358,7 +358,7 @@ function makeInstallmentColumns(
               : ''}
           </span>
         ) : (
-          <EmptyValue />
+          <EmptyValue label={t`Não recebida`} />
         ),
     },
     {

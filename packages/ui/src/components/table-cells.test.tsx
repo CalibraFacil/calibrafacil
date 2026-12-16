@@ -14,6 +14,11 @@ describe("table cells", () => {
     );
   });
 
+  it("EmptyValue says what is missing in the column's own words", () => {
+    const { container } = render(<EmptyValue label="Não recebida" />);
+    expect(container.textContent).toBe("—Não recebida");
+  });
+
   it("TruncatedText cuts at the shared width scale", () => {
     render(<TruncatedText size="lg">Uma descrição muito longa</TruncatedText>);
     const text = screen.getByText("Uma descrição muito longa");
