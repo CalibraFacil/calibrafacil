@@ -33,7 +33,15 @@ import {
   canBeOptionalQuoteItem,
   quoteTotals,
 } from "@calibra-facil/shared/quote-optionals";
-import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  notInArray,
+} from "drizzle-orm";
 import {
   DEFAULT_SERVICE_ORDER_NUMBERING_SETTINGS,
   generateServiceOrderNumber,
@@ -45,6 +53,7 @@ import {
   settleAutomaticSendsOnManualBilling,
 } from "../finance";
 import type { OrgContext } from "../../lib/org-context";
+import { conflict } from "../../lib/domain-errors";
 
 export type ServiceOrderDbExecutor = Pick<
   OrgExecutor,
@@ -390,6 +399,37 @@ async function buildServiceOrderAssetSnapshot(
   };
 }
 
+const SERVICE_ORDER_STATUSES_OFF_SITE = [
+  "delivered",
+  "closed",
+  "canceled",
+] as const;
+
+export async function findOpenServiceOrderForAsset(
+  params: { organizationId: string; assetId: number },
+  tx: ServiceOrderDbExecutor,
+): Promise<{ id: number; serviceOrderNumber: string } | null> {
+  const [open] = await tx
+    .select({
+      id: serviceOrder.id,
+      serviceOrderNumber: serviceOrder.serviceOrderNumber,
+    })
+    .from(serviceOrder)
+    .where(
+      and(
+        eq(serviceOrder.organizationId, params.organizationId),
+        eq(serviceOrder.assetId, params.assetId),
+        notInArray(serviceOrder.status, [...SERVICE_ORDER_STATUSES_OFF_SITE]),
+      ),
+    )
+    .limit(1);
+  return open ?? null;
+}
+
+export function serviceOrderOpenForAssetMessage(number: string): string {
+  return `O instrumento já está na OS ${number}, ainda aberta. Continue nessa OS ou registre a entrega dela antes de abrir outra.`;
+}
+
 export async function createInitialServiceOrderRecords(
   params: {
     assetId: number;
@@ -417,6 +457,27 @@ export async function createInitialServiceOrderRecords(
   },
   tx: ServiceOrderDbExecutor,
 ) {
+  await tx
+    .select({ id: asset.id })
+    .from(asset)
+    .where(
+      and(
+        eq(asset.id, params.assetId),
+        eq(asset.labOrganizationId, params.organizationId),
+      ),
+    )
+    .for("update");
+  const alreadyOpen = await findOpenServiceOrderForAsset(
+    { organizationId: params.organizationId, assetId: params.assetId },
+    tx,
+  );
+  if (alreadyOpen) {
+    throw conflict(
+      "service_order_open_for_asset",
+      serviceOrderOpenForAssetMessage(alreadyOpen.serviceOrderNumber),
+    );
+  }
+
   const generatedAt = new Date();
   const identity = await generateServiceOrderNumber(
     {

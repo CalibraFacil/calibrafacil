@@ -152,6 +152,7 @@ export const API_ERROR_CODES = [
   "service_order_billed_late_calibration",
   "service_order_evaluation_not_found",
   "service_order_evaluation_exists",
+  "service_order_open_for_asset",
   "service_order_evaluation_reason_required",
   "service_order_execution_not_started",
   "service_order_pdf_unavailable",

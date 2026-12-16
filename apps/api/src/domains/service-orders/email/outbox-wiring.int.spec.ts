@@ -159,7 +159,7 @@ beforeEach(async () => {
 
 describe("REQ-SOEMAIL-071: one outbox row per command, with a payload the drain can parse", () => {
   it("creating a service order queues one nova_os row for it, and a refused creation queues none", async () => {
-    const world = await seedWorld("awaiting_tech_evaluation");
+    const world = await seedWorld("delivered");
     const create = (customerId: number) =>
       post("/", {
         customerId,

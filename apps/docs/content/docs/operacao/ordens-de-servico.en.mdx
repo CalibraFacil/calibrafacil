@@ -39,7 +39,8 @@ the instrument already chosen.
    the customer. The search covers every customer and groups the instruments by customer; the
    customer comes with the instrument you pick. Next to each instrument is its state: **up to
    date**, **overdue by N days**, **due in N days** or **in the lab** with the number of the open
-   SO. If it does not exist, the last row, **Register instrument**, opens a minimal record with the
+   SO. An instrument is in one open SO at a time: until its SO is delivered, closed or canceled, a
+   new SO for it is refused, and the message names the SO to continue. If it does not exist, the last row, **Register instrument**, opens a minimal record with the
    tag already filled in, and the instrument is picked when you save.
 
    ![The New service order window: the search LCB-BAL-0 lists the instruments of the customer Laticínios Coxilha Branca, one of them in the lab under OS-2026-000003](./nova-os-busca.en.webp)

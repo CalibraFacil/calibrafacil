@@ -481,6 +481,57 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     expect(row?.organizationId).toBe(org.orgId);
   });
 
+  it("REQ-SO-009: a second order for an instrument still in an open order → 409; after delivery a new one opens", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const typeId = await seedAssetType("type-so-009");
+    const custId = await seedCustomer({
+      labOrganizationId: org.orgId,
+      name: "Customer Open Order",
+    });
+    const assetId = await seedAsset({
+      unitId: org.unitId,
+      customerId: custId,
+      assetTypeId: typeId,
+      tag: "TAG-009",
+      name: "Open Order Asset",
+    });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const open = () =>
+      serviceOrdersRouter.request("/", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          customerId: custId,
+          assetId,
+          claimedDefect: "Não liga",
+          intakeCondition: "Sem avarias",
+        }),
+      });
+
+    const first = await open();
+    expect(first.status).toBe(201);
+    const firstOrder = (await first.json()).data;
+
+    const second = await open();
+    expect(second.status).toBe(409);
+    const refused = await second.json();
+    expect(refused.code).toBe("service_order_open_for_asset");
+    expect(refused.error).toContain(firstOrder.serviceOrderNumber);
+    const orders = await db
+      .select({ id: serviceOrder.id })
+      .from(serviceOrder)
+      .where(eq(serviceOrder.assetId, assetId));
+    expect(orders).toHaveLength(1);
+
+    await withStatusRepair((tx) =>
+      tx
+        .update(serviceOrder)
+        .set({ status: "delivered" })
+        .where(eq(serviceOrder.id, firstOrder.id)),
+    );
+    expect((await open()).status).toBe(201);
+  });
+
   it("REQ-SO-008: unauthenticated request → 401", async () => {
     logout();
     const res = await serviceOrdersRouter.request("/", {
