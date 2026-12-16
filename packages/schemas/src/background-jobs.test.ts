@@ -63,10 +63,10 @@ const PRODUCER_FIXTURES = {
     deliveryId: "5c2f2c1e-0000-4000-8000-000000000001",
     organizationId: "org_1",
   },
-  "job approved notification": {
-    type: "JOB_APPROVED_NOTIFICATION",
-    jobId: 42,
-    userId: "user_1",
+  "notification fan-out": {
+    type: "NOTIFICATION",
+    notificationType: "JOB_APPROVED",
+    payload: { jobId: 42, approvedByUserId: "user_1" },
   },
   "asset out-of-tolerance notification": {
     type: "ASSET_OOT_NOTIFICATION",
@@ -186,7 +186,8 @@ describe("background job union", () => {
       { type: "SERVICE_ORDER_TAG", serviceOrderId: "1", userId: "u" },
       { type: "OOT_NOTIFICATION", notificationId: 1 },
       { type: "WEBHOOK_DELIVERY", deliveryId: "d" },
-      { type: "JOB_APPROVED_NOTIFICATION", jobId: "1", userId: "u" },
+      { type: "NOTIFICATION", notificationType: "NOT_A_TYPE", payload: {} },
+      { type: "NOTIFICATION", notificationType: "JOB_APPROVED" },
       { type: "ASSET_OOT_NOTIFICATION", eventId: 1, userId: "u" },
       {
         type: "INTEGRATION_SYNC",

@@ -65,6 +65,7 @@ export * from "./calendar-day";
 export * from "./legal-metrology";
 export * from "./privacy";
 export * from "./notification-types";
+export * from "./notification-payloads";
 export * from "./calibration-record";
 export * from "./execution-performed-at";
 export * from "./standard-validity";

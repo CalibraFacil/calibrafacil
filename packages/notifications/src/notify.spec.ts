@@ -88,6 +88,10 @@ const COLUMN_VALUES: Record<string, unknown> = {
   postalCode: "91000-000",
   phone: "5133",
   website: "http://lab",
+  serviceOrderNumber: "OS-2026-000006",
+  currency: "BRL",
+  totalApprovedCents: 37050,
+  rejectionReason: "Valor acima do orçado",
 };
 
 function rowsFor(fields: Record<string, unknown> | undefined) {
@@ -197,7 +201,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "HIGH",
         title: "Calibração aguardando revisão",
-        message: "Nome submeteu a OS OS-100 para revisão.",
+        message: "Nome enviou a calibração OS-100 para revisão.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },
@@ -214,7 +218,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "HIGH",
         title: "Calibração aguardando revisão",
-        message: "Nome submeteu a OS OS-100 para revisão.",
+        message: "Nome enviou a calibração OS-100 para revisão.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },
@@ -235,7 +239,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "HIGH",
         title: "Calibração aprovada",
-        message: "Nome aprovou a OS OS-100. O certificado está sendo gerado.",
+        message: "Nome aprovou a calibração OS-100.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },
@@ -266,7 +270,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "HIGH",
         title: "Calibração rejeitada",
-        message: "Nome rejeitou a OS OS-100. Motivo: motivo",
+        message: "Nome rejeitou a calibração OS-100. Motivo: motivo",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },
@@ -297,7 +301,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "MEDIUM",
         title: "Nova calibração atribuída",
-        message: "Nome atribuiu a OS OS-100 para você.",
+        message: "Nome atribuiu a calibração OS-100 a você.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },
@@ -317,6 +321,65 @@ const CASES: readonly {
           "O certificado da calibração OS-100 está pronto para download no portal.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/portal/certificates",
+      },
+    ],
+  },
+  {
+    run: () => notify("CERTIFICATE_ISSUED", { jobId: 7 }),
+    emails: 0,
+    rows: [
+      {
+        to: ["tech-1"],
+        type: "CERTIFICATE_ISSUED",
+        organizationId: "org-lab",
+        priority: "MEDIUM",
+        title: "Certificado emitido",
+        message: "O certificado da calibração OS-100 foi emitido.",
+        relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
+        actionUrl: "/dashboard/jobs/7",
+      },
+    ],
+  },
+  {
+    run: () =>
+      notify("SERVICE_ORDER_QUOTE_APPROVED", {
+        serviceOrderId: 3,
+        quoteId: 11,
+        organizationId: "org-lab",
+      }),
+    emails: 2,
+    rows: [
+      {
+        to: ["u1", "u2"],
+        type: "SERVICE_ORDER_QUOTE_APPROVED",
+        organizationId: "org-lab",
+        priority: "HIGH",
+        title: "Orçamento aprovado pelo cliente",
+        message: "ACME aprovou o orçamento da OS-2026-000006 (R$\u00a0370,50).",
+        relatedEntity: { entityType: "service_order", entityId: 3 },
+        actionUrl: "/dashboard/service-orders/3",
+      },
+    ],
+  },
+  {
+    run: () =>
+      notify("SERVICE_ORDER_QUOTE_REJECTED", {
+        serviceOrderId: 3,
+        quoteId: 11,
+        organizationId: "org-lab",
+      }),
+    emails: 2,
+    rows: [
+      {
+        to: ["u1", "u2"],
+        type: "SERVICE_ORDER_QUOTE_REJECTED",
+        organizationId: "org-lab",
+        priority: "HIGH",
+        title: "Orçamento recusado pelo cliente",
+        message:
+          "ACME recusou o orçamento da OS-2026-000006. Motivo: Valor acima do orçado",
+        relatedEntity: { entityType: "service_order", entityId: 3 },
+        actionUrl: "/dashboard/service-orders/3",
       },
     ],
   },
@@ -716,7 +779,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Calibração atrasada",
         message:
-          "A OS OS-100 está atrasada há 20 dias (vencimento: 30/06/2026).",
+          "A calibração OS-100 está atrasada há 20 dias (vencimento: 30/06/2026).",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/jobs/7",
       },

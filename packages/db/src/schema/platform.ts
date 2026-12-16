@@ -80,7 +80,8 @@ export type NotificationRelatedEntity = {
     | "capa"
     | "competence"
     | "audit_pack"
-    | "pt_plan_item";
+    | "pt_plan_item"
+    | "service_order";
   entityId: number | string;
   jobId?: string;
 };

@@ -2,20 +2,21 @@ import { db } from "@calibra-facil/db";
 import { forOrg } from "@calibra-facil/db/for-org";
 import { assetOotAuditLog, assetOotEvent } from "@calibra-facil/db/schema";
 import { notify } from "@calibra-facil/notifications";
-import type {
-  AssetOotNotificationBackgroundJobMessage as AssetOotNotificationMessage,
-  JobApprovedNotificationBackgroundJobMessage as JobApprovedNotificationMessage,
+import {
+  parseNotificationPayload,
+  type AssetOotNotificationBackgroundJobMessage as AssetOotNotificationMessage,
+  type NotificationBackgroundJobMessage as NotificationMessage,
 } from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import { log } from "./log";
 
-export async function processJobApprovedNotification(
-  message: JobApprovedNotificationMessage,
+export async function processNotification(
+  message: NotificationMessage,
 ): Promise<void> {
-  await notify("JOB_APPROVED", {
-    jobId: message.jobId,
-    approvedByUserId: message.userId,
-  });
+  await notify(
+    message.notificationType,
+    parseNotificationPayload(message.notificationType, message.payload),
+  );
 }
 
 export async function processAssetOotNotification(

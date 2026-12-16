@@ -33,7 +33,6 @@ import {
   member,
   type AssetSnapshot,
 } from "@calibra-facil/db/schema";
-import { notify } from "@calibra-facil/notifications";
 import {
   OPEN_JOB_STATUSES,
   CreateJobSchema,
@@ -137,7 +136,6 @@ import {
 } from "../commands/approval-gates";
 import { allowedJobActions } from "../commands/allowed-actions";
 import { requireFreshSession } from "../../../middleware/fresh-session";
-import { reportServerError } from "../../../lib/observability";
 import { customerPrimaryIdentifier } from "../../../lib/party-identifiers";
 const approverUser = alias(user, "approverUser");
 const rejectorUser = alias(user, "rejectorUser");
@@ -672,13 +670,11 @@ mount(jobsRouter, PREFIX, jobEndpoints.create, async (c, { body }) => {
 
       const { technicianId } = job;
       if (technicianId) {
-        ctx.afterCommit(() =>
-          notify("JOB_ASSIGNED", {
-            jobId: job.id,
-            technicianId,
-            assignedByUserId: ctx.actor.userId,
-          }),
-        );
+        await ctx.notify("JOB_ASSIGNED", {
+          jobId: job.id,
+          technicianId,
+          assignedByUserId: ctx.actor.userId,
+        });
       }
       return job;
     },
@@ -707,13 +703,11 @@ mount(jobsRouter, PREFIX, jobEndpoints.assign, async (c, { params, body }) => {
           technicianId: input.technicianId,
         }),
       );
-      ctx.afterCommit(() =>
-        notify("JOB_ASSIGNED", {
-          jobId: id,
-          technicianId: input.technicianId,
-          assignedByUserId: ctx.actor.userId,
-        }),
-      );
+      await ctx.notify("JOB_ASSIGNED", {
+        jobId: id,
+        technicianId: input.technicianId,
+        assignedByUserId: ctx.actor.userId,
+      });
       return result;
     },
   );
@@ -756,16 +750,6 @@ mount(
     if (result.status !== "ok") {
       throw await jobExecutionRefusal(id, memberData.organizationId, result);
     }
-
-    notify("JOB_SUBMITTED_FOR_REVIEW", {
-      jobId: id,
-      submittedByUserId: session.user.id,
-    }).catch((err) => {
-      reportServerError(err, {
-        surface: "jobs",
-        tags: { step: "submit-notification", jobId: String(id) },
-      });
-    });
 
     return {
       message: "Job submetido para revisao",
@@ -861,13 +845,11 @@ mount(jobsRouter, PREFIX, jobEndpoints.reject, async (c, { params, body }) => {
           reason: input.reason,
         }),
       );
-      ctx.afterCommit(() =>
-        notify("JOB_REJECTED", {
-          jobId: id,
-          rejectedByUserId: ctx.actor.userId,
-          reason: input.reason,
-        }),
-      );
+      await ctx.notify("JOB_REJECTED", {
+        jobId: id,
+        rejectedByUserId: ctx.actor.userId,
+        reason: input.reason,
+      });
       return result.job;
     },
   );

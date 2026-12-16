@@ -23,7 +23,6 @@ import {
   submitJob,
   editJob,
 } from "../../../jobs";
-import { notify } from "@calibra-facil/notifications";
 import { type PublicApiV2Env } from "./env";
 import { JobCreatePublicSchema, PublicUpdateJobSchema } from "./schemas";
 import { apiKeyActor } from "./actor";
@@ -117,13 +116,11 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
 
           if (input.technicianId) {
             const technicianId = input.technicianId;
-            ctx.afterCommit(() =>
-              notify("JOB_ASSIGNED", {
-                jobId: created.id,
-                technicianId,
-                assignedByUserId: ctx.actor.userId,
-              }),
-            );
+            await ctx.notify("JOB_ASSIGNED", {
+              jobId: created.id,
+              technicianId,
+              assignedByUserId: ctx.actor.userId,
+            });
           }
           await stagePublicApiWebhookEvent(ctx, {
             organizationId: apiKey.organizationId,

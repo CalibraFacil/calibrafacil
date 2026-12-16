@@ -4,7 +4,6 @@ import {
   type NonConformanceTriggerSource,
   type NonConformanceType,
 } from "@calibra-facil/db/schema";
-import { notify } from "@calibra-facil/notifications";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
@@ -12,7 +11,7 @@ import { insertWithSequentialNumber } from "./sequential-number";
 
 export type NonConformanceWriteContext = Pick<
   OrgContext,
-  "org" | "actor" | "o" | "audit" | "afterCommit"
+  "org" | "actor" | "o" | "audit" | "notify"
 >;
 
 export type CreateNonConformanceRecordParams = {
@@ -62,16 +61,14 @@ export async function createNonConformanceRecord(
     },
   });
 
-  ctx.afterCommit(() =>
-    notify("NC_CREATED", {
-      ncId: newNc.id,
-      ncNumber: newNc.ncNumber,
-      ncType: newNc.type,
-      description: newNc.description,
-      organizationId: ctx.org,
-      createdByUserId: ctx.actor.userId,
-    }),
-  );
+  await ctx.notify("NC_CREATED", {
+    ncId: newNc.id,
+    ncNumber: newNc.ncNumber,
+    ncType: newNc.type,
+    description: newNc.description,
+    organizationId: ctx.org,
+    createdByUserId: ctx.actor.userId,
+  });
 
   return newNc;
 }

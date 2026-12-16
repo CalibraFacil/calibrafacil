@@ -5,6 +5,7 @@ import { complianceRecipes } from "./compliance";
 import { jobRecipes } from "./job";
 import { ncRecipes } from "./nc";
 import { portalRecipes } from "./portal";
+import { serviceOrderRecipes } from "./service-order";
 import { visitRecipes } from "./visit";
 
 export const NOTIFICATION_RECIPES: NotificationRecipes = {
@@ -14,6 +15,7 @@ export const NOTIFICATION_RECIPES: NotificationRecipes = {
   ...jobRecipes,
   ...ncRecipes,
   ...portalRecipes,
+  ...serviceOrderRecipes,
   ...visitRecipes,
 };
 

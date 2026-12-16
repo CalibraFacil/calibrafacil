@@ -27,7 +27,12 @@ import {
   trainingRecordAuditLog,
   visitAuditLog,
 } from "@calibra-facil/db/schema";
-import type { BackgroundJobMessage } from "@calibra-facil/schemas";
+import {
+  notificationJob,
+  type BackgroundJobMessage,
+  type NotificationPayloads,
+  type NotificationType,
+} from "@calibra-facil/schemas";
 import { stageBackgroundJob } from "./background-job-outbox";
 import { enqueueBackgroundJob } from "./background-jobs";
 import type { OrgRawTransaction } from "./org-transaction";
@@ -60,6 +65,10 @@ export type OrgContext = {
     entry: AuditEntry,
   ): Promise<void>;
   emit(message: BackgroundJobMessage): Promise<void>;
+  notify<T extends NotificationType>(
+    type: T,
+    payload: NotificationPayloads[T],
+  ): Promise<void>;
   afterCommit(task: AfterCommitTask): void;
 };
 
@@ -227,16 +236,18 @@ export async function withOrg<R>(
   const result = await db.transaction(async (tx) => {
     await setTransactionOrganization(tx, org);
     const o = forOrg(tx, org);
+    const emit = async (message: BackgroundJobMessage) => {
+      if (await stageBackgroundJob(tx, message)) return;
+      deferred.push(() => enqueueBackgroundJob(message));
+    };
     const ctx: OrgContext = {
       org,
       actor,
       o,
       tx,
       audit: auditOn({ o, org, actor }),
-      emit: async (message) => {
-        if (await stageBackgroundJob(tx, message)) return;
-        deferred.push(() => enqueueBackgroundJob(message));
-      },
+      emit,
+      notify: (type, payload) => emit(notificationJob(type, payload)),
       afterCommit: (task) => {
         deferred.push(task);
       },

@@ -24,8 +24,10 @@ import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-vi.mock("@calibra-facil/notifications", () => ({
-  notify: vi.fn().mockResolvedValue(undefined),
+const notify = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock("@calibra-facil/notifications", () => ({ notify }));
+vi.mock("../../../lib/runtime-env", () => ({
+  createWorkerRuntimeEnv: vi.fn(() => ({})),
 }));
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -317,6 +319,58 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       .from(calibrationJob)
       .where(eq(calibrationJob.organizationId, "org-b"));
     expect(jobs).toHaveLength(0);
+  });
+
+  it("QA-002: approving answers once the row commits; the e-mail fan-out runs as a background job and never holds the response", async () => {
+    const fixture = await seedRequestFixture({
+      orgId: "org-a",
+      userId: "user-a",
+      tagSuffix: "a",
+    });
+    loginAs({ userId: "user-a", organizationId: "org-a" });
+    const { requestId } = await seedRequest({
+      organizationId: "org-a",
+      unitId: fixture.unitId,
+      customerId: fixture.customerId,
+      assetId: fixture.assetId,
+      submittedBy: "user-a",
+      status: "PENDING",
+    });
+    notify.mockClear();
+    notify.mockImplementation(() => new Promise<void>(() => {}));
+
+    try {
+      const response = await Promise.race([
+        calibrationRequestsRouter.request(`/${requestId}/approve`, {
+          method: "POST",
+          headers: JSON_HEADERS,
+          body: JSON.stringify({}),
+        }),
+        new Promise<"held">((resolve) =>
+          setTimeout(() => resolve("held"), 5_000),
+        ),
+      ]);
+
+      expect(response).not.toBe("held");
+      if (response === "held") return;
+      expect(response.status).toBe(200);
+      const [row] = await db
+        .select({ status: calibrationRequest.status })
+        .from(calibrationRequest)
+        .where(eq(calibrationRequest.id, requestId));
+      expect(row?.status).toBe("APPROVED");
+      await vi.waitFor(
+        () =>
+          expect(notify).toHaveBeenCalledWith("CALIBRATION_REQUEST_APPROVED", {
+            requestId,
+            actorUserId: "user-a",
+          }),
+        { timeout: 15_000 },
+      );
+    } finally {
+      notify.mockReset();
+      notify.mockResolvedValue(undefined);
+    }
   });
 
   it("REQ-CREQ-002: approve PENDING → 200 + APPROVED + approvedBy DB-verified; approve APPROVED/CONVERTED/REJECTED → 400; reject CONVERTED → 400; reject already-REJECTED → 400", async () => {

@@ -16,7 +16,7 @@ import { processNfseDanfse } from "./nfse-danfse.js";
 import { processDocumentMessage } from "./document-messages.js";
 import {
   processAssetOotNotification,
-  processJobApprovedNotification,
+  processNotification,
 } from "./approval-notifications.js";
 
 export async function processBackgroundJob(
@@ -41,8 +41,8 @@ async function processBackgroundJobUnreported(
   switch (message.type) {
     case "AUDIT_PACK":
       return processAuditPackJob(env, message);
-    case "JOB_APPROVED_NOTIFICATION":
-      return processJobApprovedNotification(message);
+    case "NOTIFICATION":
+      return processNotification(message);
     case "ASSET_OOT_NOTIFICATION":
       return processAssetOotNotification(message);
     case "INTEGRATION_SYNC":

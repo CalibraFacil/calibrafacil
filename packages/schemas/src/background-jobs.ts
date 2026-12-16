@@ -1,5 +1,10 @@
 import { z } from "zod";
 import {
+  NOTIFICATION_TYPES,
+  type NotificationType,
+} from "./notification-types";
+import type { NotificationPayloads } from "./notification-payloads";
+import {
   INTEGRATION_SYNC_TARGETS,
   INTEGRATION_SYNC_TRIGGERS,
   PUBLIC_API_WEBHOOK_MAX_ATTEMPTS,
@@ -59,10 +64,10 @@ const OotNotificationJobMessageSchema = z.object({
   userId,
 });
 
-const JobApprovedNotificationJobMessageSchema = z.object({
-  type: z.literal("JOB_APPROVED_NOTIFICATION"),
-  jobId: id,
-  userId,
+const NotificationJobMessageSchema = z.object({
+  type: z.literal("NOTIFICATION"),
+  notificationType: z.enum(NOTIFICATION_TYPES),
+  payload: z.record(z.string(), z.unknown()),
 });
 
 const AssetOotNotificationJobMessageSchema = z.object({
@@ -145,7 +150,7 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   ServiceOrderQuoteJobMessageSchema,
   ServiceOrderDeliveryReceiptJobMessageSchema,
   OotNotificationJobMessageSchema,
-  JobApprovedNotificationJobMessageSchema,
+  NotificationJobMessageSchema,
   AssetOotNotificationJobMessageSchema,
   IntegrationSyncJobMessageSchema,
   AuditPackJobMessageSchema,
@@ -170,8 +175,8 @@ export type DocumentBackgroundJobMessage =
   | z.infer<typeof ServiceOrderQuoteJobMessageSchema>
   | z.infer<typeof ServiceOrderDeliveryReceiptJobMessageSchema>
   | z.infer<typeof OotNotificationJobMessageSchema>;
-export type JobApprovedNotificationBackgroundJobMessage = z.infer<
-  typeof JobApprovedNotificationJobMessageSchema
+export type NotificationBackgroundJobMessage = z.infer<
+  typeof NotificationJobMessageSchema
 >;
 export type AssetOotNotificationBackgroundJobMessage = z.infer<
   typeof AssetOotNotificationJobMessageSchema
@@ -226,7 +231,7 @@ const BACKGROUND_JOB_TYPES = {
   SERVICE_ORDER_QUOTE: { queue: true, retry: INTERNAL_RETRY },
   SERVICE_ORDER_DELIVERY_RECEIPT: { queue: true, retry: INTERNAL_RETRY },
   OOT_NOTIFICATION: { queue: true, retry: INTERNAL_RETRY },
-  JOB_APPROVED_NOTIFICATION: { queue: true, retry: INTERNAL_RETRY },
+  NOTIFICATION: { queue: true, retry: INTERNAL_RETRY },
   ASSET_OOT_NOTIFICATION: { queue: true, retry: INTERNAL_RETRY },
   INTEGRATION_SYNC: { queue: true, retry: INTERNAL_RETRY },
   AUDIT_PACK: { queue: true, retry: INTERNAL_RETRY },
@@ -241,6 +246,13 @@ const BACKGROUND_JOB_TYPES = {
   BackgroundJobType,
   { queue: true; retry: RetryPolicy } | { queue: false }
 >;
+
+export function notificationJob<T extends NotificationType>(
+  notificationType: T,
+  payload: NotificationPayloads[T],
+): NotificationBackgroundJobMessage {
+  return { type: "NOTIFICATION", notificationType, payload: { ...payload } };
+}
 
 export function backgroundJobType<T extends BackgroundJobType>(message: {
   type?: T;

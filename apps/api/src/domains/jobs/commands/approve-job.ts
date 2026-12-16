@@ -6,7 +6,11 @@ import {
   type JobApprovedChanges,
 } from "@calibra-facil/db/job-events";
 import { calibrationJob } from "@calibra-facil/db/schema";
-import type { ApproveJobSchema, QueueMessage } from "@calibra-facil/schemas";
+import {
+  notificationJob,
+  type ApproveJobSchema,
+  type QueueMessage,
+} from "@calibra-facil/schemas";
 import {
   allowedFrom,
   canTransition,
@@ -510,11 +514,10 @@ export async function approveJob(
         jobId,
         userId: approverId,
       });
-      const approvedNotification: QueueMessage = {
-        type: "JOB_APPROVED_NOTIFICATION",
+      const approvedNotification = notificationJob("JOB_APPROVED", {
         jobId,
-        userId: approverId,
-      };
+        approvedByUserId: approverId,
+      });
       const effects: StagedEffect[] = [
         {
           message: approvedNotification,

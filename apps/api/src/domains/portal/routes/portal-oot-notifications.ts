@@ -12,7 +12,6 @@ import {
   portalOotNotificationEndpoints,
   type PortalOotAcknowledgeResponse,
 } from "@calibra-facil/contracts/portal-client";
-import { notify } from "@calibra-facil/notifications";
 import { eq, and, inArray, desc, isNull } from "drizzle-orm";
 import { OOT_NOTIFICATION_MACHINE } from "@calibra-facil/schemas/machines";
 import {
@@ -176,14 +175,12 @@ mount(
             .returning();
 
           if (updated) {
-            ctx.afterCommit(() =>
-              notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
-                notificationId: notification.id,
-                ncId: notification.ncId,
-                ncNumber: notification.ncNumber,
-                organizationId: notification.organizationId,
-              }),
-            );
+            await ctx.notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
+              notificationId: notification.id,
+              ncId: notification.ncId,
+              ncNumber: notification.ncNumber,
+              organizationId: notification.organizationId,
+            });
           }
         }
 

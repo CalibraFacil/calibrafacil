@@ -23,7 +23,6 @@ import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import { submitCalibrationRequest } from "../calibration-request-submission";
 import { type AuthVariables } from "../../../middleware/permission";
 import { createCalibrationJob } from "../../jobs";
-import { notify } from "@calibra-facil/notifications";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { formatAddress } from "@calibra-facil/shared/address";
 import { isAssignableTechnician } from "../../../lib/tenant-refs";
@@ -491,12 +490,10 @@ mount(
       });
 
       if (existing.status === "PENDING") {
-        ctx.afterCommit(() =>
-          notify("CALIBRATION_REQUEST_UNDER_REVIEW", {
-            requestId: id,
-            actorUserId: ctx.actor.userId,
-          }),
-        );
+        await ctx.notify("CALIBRATION_REQUEST_UNDER_REVIEW", {
+          requestId: id,
+          actorUserId: ctx.actor.userId,
+        });
       }
     });
 
@@ -564,12 +561,10 @@ mount(
         },
       });
 
-      ctx.afterCommit(() =>
-        notify("CALIBRATION_REQUEST_APPROVED", {
-          requestId: id,
-          actorUserId: ctx.actor.userId,
-        }),
-      );
+      await ctx.notify("CALIBRATION_REQUEST_APPROVED", {
+        requestId: id,
+        actorUserId: ctx.actor.userId,
+      });
     });
 
     return { success: true as const };
@@ -640,13 +635,11 @@ mount(
         reason: input.reason,
       });
 
-      ctx.afterCommit(() =>
-        notify("CALIBRATION_REQUEST_REJECTED", {
-          requestId: id,
-          actorUserId: ctx.actor.userId,
-          reason: input.reason,
-        }),
-      );
+      await ctx.notify("CALIBRATION_REQUEST_REJECTED", {
+        requestId: id,
+        actorUserId: ctx.actor.userId,
+        reason: input.reason,
+      });
     });
 
     return { success: true as const };
@@ -845,36 +838,29 @@ mount(
         for (const job of createdJobs) {
           const technicianId = job.technicianId;
           if (technicianId) {
-            ctx.afterCommit(() =>
-              notify("JOB_ASSIGNED", {
-                jobId: job.jobId,
-                technicianId,
-                assignedByUserId: ctx.actor.userId,
-              }),
-            );
+            await ctx.notify("JOB_ASSIGNED", {
+              jobId: job.jobId,
+              technicianId,
+              assignedByUserId: ctx.actor.userId,
+            });
           }
         }
-        ctx.afterCommit(() =>
-          notify("CALIBRATION_REQUEST_CONVERTED", {
-            requestId: id,
-            actorUserId: ctx.actor.userId,
-            jobCodes: createdJobs.map((job) => job.jobCode),
-          }),
-        );
+        await ctx.notify("CALIBRATION_REQUEST_CONVERTED", {
+          requestId: id,
+          actorUserId: ctx.actor.userId,
+          jobCodes: createdJobs.map((job) => job.jobCode),
+        });
         if (visitId !== null) {
-          const convertedVisitId = visitId;
-          ctx.afterCommit(async () => {
-            await notify("VISIT_SCHEDULED", {
-              visitId: convertedVisitId,
+          await ctx.notify("VISIT_SCHEDULED", {
+            visitId,
+            actorUserId: ctx.actor.userId,
+          });
+          if (visitConfirmed) {
+            await ctx.notify("VISIT_CONFIRMED", {
+              visitId,
               actorUserId: ctx.actor.userId,
             });
-            if (visitConfirmed) {
-              await notify("VISIT_CONFIRMED", {
-                visitId: convertedVisitId,
-                actorUserId: ctx.actor.userId,
-              });
-            }
-          });
+          }
         }
 
         return createdJobs;
