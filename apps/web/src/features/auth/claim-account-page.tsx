@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
@@ -107,10 +107,12 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
   const shouldCompleteAuthenticatedClaim =
     hasAuthenticatedSession && !isPasskeyLoading && !isOtpSigningIn
 
-  async function finishClaim() {
-    if (!token) return
+  const completion = useRef<Promise<void> | null>(null)
 
-    const result = await calibraApi.labSetup.complete({ params: { token } })
+  async function completeClaim(claimToken: string) {
+    const result = await calibraApi.labSetup.complete({
+      params: { token: claimToken },
+    })
 
     startDesktopInitialSync()
 
@@ -120,6 +122,15 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     }
 
     navigate({ to: '/dashboard' })
+  }
+
+  function finishClaim(): Promise<void> {
+    if (!token) return Promise.resolve()
+    completion.current ??= completeClaim(token).catch((err: unknown) => {
+      completion.current = null
+      throw err
+    })
+    return completion.current
   }
 
   async function handleCreatePasskey() {
