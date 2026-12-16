@@ -1,0 +1,51 @@
+name: Self-hosting problem
+description: The Docker stack (deploy/) does not start or does not work as DEPLOYMENT.md says.
+labels: ["self-hosting"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Calibra Fácil! Remove secrets before pasting anything: deploy/.env holds
+        passwords and master keys, and logs may carry e-mail addresses.
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How did you start it?
+      options:
+        - ./deploy/demo.sh (local trial with the demo laboratories)
+        - ./setup.sh --local (local trial, empty laboratory)
+        - ./setup.sh on a server (real domains)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: smoke
+    attributes:
+      label: Output of ./smoke.sh
+      description: Run `./smoke.sh` (or `./smoke.sh --demo`) in deploy/ and paste the output.
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs of the failing service
+      description: "`docker compose logs --no-color --tail 100 <service>` in deploy/."
+      render: shell
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, CPU architecture, `docker version` and `docker compose version`.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: "`git rev-parse --short HEAD`, or CALIBRA_VERSION from deploy/.env."
