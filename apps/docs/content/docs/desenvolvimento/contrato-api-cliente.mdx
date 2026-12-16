@@ -19,11 +19,11 @@ contrato, e o contrato não depende do servidor.
 
 ## Os três pacotes
 
-| Pacote                     | É dono de                                                                                      |
-| :------------------------- | :--------------------------------------------------------------------------------------------- |
-| `apps/api`                 | servidor Hono, middleware, handlers, autenticação, banco, runtime                              |
-| `packages/contracts`       | DTOs estáveis do cliente, as definições de endpoint e o registro de códigos de erro            |
-| `packages/client-runtime`  | transporte nuvem e desktop, leitura das respostas, troca de runtime e os métodos do SDK        |
+| Pacote                    | É dono de                                                                               |
+| :------------------------ | :-------------------------------------------------------------------------------------- |
+| `apps/api`                | servidor Hono, middleware, handlers, autenticação, banco, runtime                       |
+| `packages/contracts`      | DTOs estáveis do cliente, as definições de endpoint e o registro de códigos de erro     |
+| `packages/client-runtime` | transporte nuvem e desktop, leitura das respostas, troca de runtime e os métodos do SDK |
 
 `packages/contracts` também nunca importa `apps/api/*`. O transporte HTTP (o cliente genérico
 de endpoint, `readJson`, `ensureOk`, os helpers de form-data) fica dentro do
@@ -76,8 +76,8 @@ Tudo o mais deriva da definição:
 No app do laboratório, chame o método do produto, nunca um caminho HTTP:
 
 ```ts title="apps/web/src/features/*/queries.ts"
-calibraApi.assets.list({ query: { page, limit } })
-calibraApi.customers.get({ params: { id } })
+calibraApi.assets.list({ query: { page, limit } });
+calibraApi.customers.get({ params: { id } });
 ```
 
 A entrada é um objeto `{ params, query, body }` (cada chave só quando o endpoint a tem), e o
@@ -100,7 +100,7 @@ Um cliente decide o que fazer com uma falha pelo **código**, não pelo texto em
   para uma falha de domínio.
 - No cliente, `CalibraApiError.code` traz o código. Compare `error.code`, nunca
   `error.message`.
-- A API pública v2 mantém o envelope `{ error: { code, message, details } }` e usa o mesmo
+- A API pública mantém o envelope `{ error: { code, message, details } }` e usa o mesmo
   registro.
 
 ## Respostas validadas

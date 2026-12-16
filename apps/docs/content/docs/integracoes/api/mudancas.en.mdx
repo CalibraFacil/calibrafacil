@@ -1,9 +1,9 @@
 ---
 title: "API changelog"
-description: "Dated record of public API v2 behavior changes that integrations need to know about."
+description: "Dated record of public API behavior changes that integrations need to know about."
 ---
 
-This page records the **behavior** changes in public API v2 that can make a call that used to
+This page records the **behavior** changes in the public API that can make a call that used to
 pass be refused, or change what it returns. New fields in a response are not listed here: the
 API adds fields without notice, and an integration should ignore what it doesn't know
 ([API concepts](./conceitos.mdx)).
@@ -15,6 +15,22 @@ Each entry gives the date of the change and the first Calibra Fácil release tha
 instance, what applies to your integration is the version installed there. Newest first.
 
 Error messages (`error.message`) are in Portuguese. Branch on `error.code`.
+
+## 2026-12-16 (next release): one version, at `/api/v1`
+
+- **Address.** The API is now served at `/api/v1`. The `/api/public/v2` and `/api/public/v1`
+  addresses no longer exist and do not redirect: change the base address. The routes, bodies and
+  responses are those of the former v2. The specification and the reference are at
+  `/api/v1/openapi` and `/api/v1/reference`.
+- **The former v1 is gone.** Everything it offered was already in v2: `GET /jobs/{jobId}` by
+  calibration code becomes `GET /jobs?query=<code>` (or `GET /certificates/{jobId}` for an issued
+  certificate); `GET /certificates/{jobId}/download` answers `302` to the PDF instead of
+  `{ "url" }`; lists answer `meta` instead of loose `page` and `limit`.
+- **Search (`query`).** Lists now search like the laboratory app's lists, so the same search can
+  return different rows: `GET /jobs` and `GET /certificates` also match the certificate name;
+  `GET /customers` ignores accents and also matches the trade name and a tax identifier with or
+  without punctuation; `GET /assets` also matches the manufacturer and the model. See
+  [What `query` searches](./conceitos.mdx#what-query-searches).
 
 ## 2026-12-14 (next release): the scope of accreditation decides the mark
 
@@ -166,11 +182,11 @@ the app.
   certificate is being generated (`job_not_assignable`), on top of approved and superseded
   ones.
 
-| Status | `error.code`                    | When                                                                                       |
-| :----- | :------------------------------ | :----------------------------------------------------------------------------------------- |
+| Status | `error.code`                    | When                                                                                      |
+| :----- | :------------------------------ | :---------------------------------------------------------------------------------------- |
 | 400    | `technician_not_found`          | `technicianId` with no assignment in the calibration's unit, of another org, or not found |
-| 422    | `technician_competence_missing` | the technician has no active competence for the instrument type                            |
-| 409    | `job_status_conflict`           | the calibration's status changed during the call                                           |
+| 422    | `technician_competence_missing` | the technician has no active competence for the instrument type                           |
+| 409    | `job_status_conflict`           | the calibration's status changed during the call                                          |
 
 ## 2026-10-21 (v0.3.0): `POST /jobs/{id}/results` and `POST /jobs/{id}/submit` follow the app's rules
 
@@ -202,18 +218,18 @@ validating, which could leave `results` out of step with `data` on a calibration
   submit time, without blocking.
 - **Audit.** The trail records the key's creator (as the responsible person) and the key used.
 
-| Status | `error.code`                                                                                                           | When                                                                                                                              |
-| :----- | :--------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | `performed_at_invalid`                                                                                                 | `performedAt` is not a valid date                                                                                                 |
-| 400    | `performed_at_future`                                                                                                  | `performedAt` is in the future                                                                                                    |
-| 400    | `backdate_reason_required`                                                                                             | `performedAt` more than 7 days back without `backdateReason`                                                                      |
-| 400    | `calibration_record_incomplete`                                                                                        | `submit` with no calibration location, or a "not performed" phase block with no reason                                            |
-| 400    | `asset_specification_missing`                                                                                          | the instrument lacks a specification the method requires                                                                          |
-| 409    | `job_not_submittable` / `job_not_executable`                                                                           | the calibration's status does not accept the operation (already existed)                                                          |
-| 409    | `job_status_conflict`                                                                                                  | the calibration's status changed during the operation (already existed)                                                           |
+| Status | `error.code`                                                                                                           | When                                                                                                                                  |
+| :----- | :--------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| 400    | `performed_at_invalid`                                                                                                 | `performedAt` is not a valid date                                                                                                     |
+| 400    | `performed_at_future`                                                                                                  | `performedAt` is in the future                                                                                                        |
+| 400    | `backdate_reason_required`                                                                                             | `performedAt` more than 7 days back without `backdateReason`                                                                          |
+| 400    | `calibration_record_incomplete`                                                                                        | `submit` with no calibration location, or a "not performed" phase block with no reason                                                |
+| 400    | `asset_specification_missing`                                                                                          | the instrument lacks a specification the method requires                                                                              |
+| 409    | `job_not_submittable` / `job_not_executable`                                                                           | the calibration's status does not accept the operation (already existed)                                                              |
+| 409    | `job_status_conflict`                                                                                                  | the calibration's status changed during the operation (already existed)                                                               |
 | 422    | `official_execution_failed`                                                                                            | the calibration has no usable compiled method, or (on `submit`) the official calculation failed; `error.details.diagnostics` says why |
-| 422    | `technician_competence_missing`                                                                                        | the responsible technician has no active competence for the instrument                                                            |
-| 422    | `standard_expired`, `standard_inactive`, `standard_deleted`, `standard_not_found`, `standard_backdate_reason_required` | reference standard refused                                                                                                        |
+| 422    | `technician_competence_missing`                                                                                        | the responsible technician has no active competence for the instrument                                                                |
+| 422    | `standard_expired`, `standard_inactive`, `standard_deleted`, `standard_not_found`, `standard_backdate_reason_required` | reference standard refused                                                                                                            |
 
 To keep working, send the method's data in `data` and the `calibrationLocation` on `submit`,
 and don't rely on a client-sent `results`.

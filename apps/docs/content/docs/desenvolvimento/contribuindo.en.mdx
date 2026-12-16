@@ -120,8 +120,8 @@ entry that allows more than the file has fails too.
 | `no-raw-db-in-routes`                     | `db`, `getDb`, `systemDb` in API routes: use the organization-bound handle              |
 | `no-json-error-body-in-routes`            | `c.json({ error })` in routes: throw a `DomainError`                                    |
 | `no-error-response-in-transaction`        | returning an error response from inside a transaction (it would commit partial writes)  |
-| `no-calibration-job-update-outside-owner` | `update(calibrationJob)` outside the calibration jobs module                             |
-| `no-job-audit-insert-outside-owner`       | inserts into `job_audit_log` outside `appendJobEvent`                                    |
+| `no-calibration-job-update-outside-owner` | `update(calibrationJob)` outside the calibration jobs module                            |
+| `no-job-audit-insert-outside-owner`       | inserts into `job_audit_log` outside `appendJobEvent`                                   |
 | `no-console-error-on-server`              | `console.error`/`console.warn` on the server: use the logger or the reporter            |
 | `no-process-env`                          | reading `process.env` outside `packages/config`                                         |
 | `no-raw-locale-formatting`                | `toLocale*String` and `Intl.*Format` outside `@calibra-facil/shared/format`             |
@@ -167,7 +167,7 @@ Calibra Fácil produces regulated records. Changes in these areas get a stricter
 
 ### Public API changes
 
-A behavior change in public API v2 that can make a call that used to pass be refused, or
+A behavior change in the public API that can make a call that used to pass be refused, or
 change what it returns, gets a dated entry in [API changelog](../integracoes/api/mudancas.mdx),
 in both languages, in the same pull request.
 

@@ -11,25 +11,23 @@ entrar com uma chave, veja [Autenticação da API](./autenticacao.mdx); para rec
 
 ## Endereço
 
-A API fica no mesmo endereço do sistema do laboratório, sob `/api/public/v2`. Na instalação padrão
+A API fica no mesmo endereço do sistema do laboratório, sob `/api/v1`. Na instalação padrão
 com Docker, isso é o endereço do aplicativo, por exemplo:
 
 ```text title="Endereço base"
-https://app.seulaboratorio.com.br/api/public/v2
+https://app.seulaboratorio.com.br/api/v1
 ```
 
 Cada instância tem o seu endereço: use o que o laboratório (ou quem hospeda a instância) informar.
 Não há um servidor central.
 
-A **versão 2** é a atual. A **versão 1** (`/api/public/v1`) continua no ar só para leitura de
-quem já a usa, e não ganha recursos: `GET /customers`, `GET /assets`, `GET /jobs`,
-`GET /jobs/{jobId}`, `GET /certificates` e `GET /certificates/{jobId}/download`. Integrações novas
-devem usar a v2.
+Há uma só versão da API, a `v1`. Mudanças de comportamento ficam datadas em
+[Mudanças da API](./mudancas.mdx).
 
 ## Referência interativa
 
-A instância publica a especificação OpenAPI 3.1 da v2 e uma tela de referência com os campos de
-cada rota. Elas são abertas em `/api/public/v2/openapi` e `/api/public/v2/reference`, mas só a
+A instância publica a especificação OpenAPI 3.1 da API e uma tela de referência com os campos de
+cada rota. Elas são abertas em `/api/v1/openapi` e `/api/v1/reference`, mas só a
 **quem está com uma sessão de administrador ou proprietário** no laboratório: em
 **Configurações → Autenticação**, o botão **Abrir referência** leva até lá. A referência é a fonte
 dos campos de cada corpo e de cada resposta. Esta página explica o que vale para todas as rotas.
@@ -38,17 +36,17 @@ dos campos de cada corpo e de cada resposta. Esta página explica o que vale par
 
 Cada rota exige um **escopo** da chave (veja [Autenticação da API](./autenticacao.mdx)).
 
-| Recurso | Rotas | Escopo |
-| :--- | :--- | :--- |
-| **Clientes** | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` | `customers:read`, `customers:write` |
-| **Ativos** (instrumentos) | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}` | `assets:read`, `assets:write` |
-| **Solicitações** | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel` | `requests:read`, `requests:write` |
-| **Calibrações** (`jobs`) | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancela), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write` |
-| **Serviços** | `GET /services`, `GET /services/{id}` | `services:read` |
-| **Unidades** | `GET /units`, `GET /units/{id}` | `units:read` |
-| **Certificados** | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download` | `certificates:read` |
-| **Relatórios** | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison` | `reports:read` |
-| **Webhooks** | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay` | `webhooks:manage` |
+| Recurso                   | Rotas                                                                                                                                                                                                    | Escopo                              |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| **Clientes**              | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}`                                                                                              | `customers:read`, `customers:write` |
+| **Ativos** (instrumentos) | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}`                                                                                                             | `assets:read`, `assets:write`       |
+| **Solicitações**          | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel`                                                                                            | `requests:read`, `requests:write`   |
+| **Calibrações** (`jobs`)  | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancela), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write`           |
+| **Serviços**              | `GET /services`, `GET /services/{id}`                                                                                                                                                                    | `services:read`                     |
+| **Unidades**              | `GET /units`, `GET /units/{id}`                                                                                                                                                                          | `units:read`                        |
+| **Certificados**          | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download`                                                                                                                   | `certificates:read`                 |
+| **Relatórios**            | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison`                                                                                                                   | `reports:read`                      |
+| **Webhooks**              | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay`    | `webhooks:manage`                   |
 
 Algumas observações:
 
@@ -84,11 +82,11 @@ laboratório e do tipo de recurso.
 
 As listas aceitam:
 
-| Parâmetro | Uso |
-| :--- | :--- |
-| `page` | Página, a partir de 1 (padrão 1). |
-| `limit` | Itens por página, de 1 a 100 (padrão 20). |
-| `query` | Busca textual (nome, documento, e-mail, tag, conforme o recurso). |
+| Parâmetro          | Uso                                                                                                                                     |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`             | Página, a partir de 1 (padrão 1).                                                                                                       |
+| `limit`            | Itens por página, de 1 a 100 (padrão 20).                                                                                               |
+| `query`            | Busca por trecho; veja [O que `query` busca](#o-que-query-busca).                                                                       |
 | filtros do recurso | Por exemplo `status`, `unitId`, `customerId`, `customerExternalId`, `assetId`, `serviceId`, `isActive`. Veja a referência de cada rota. |
 
 A resposta traz `data` (a lista) e `meta`:
@@ -131,6 +129,22 @@ A resposta traz `data` (a lista) e `meta`:
 
 Os detalhes (`GET /customers/{id}`) respondem `{ "data": { ... } }`.
 
+### O que `query` busca
+
+`query` procura o trecho em qualquer posição do campo, sem diferenciar maiúsculas, nos mesmos
+campos e com a mesma regra da lista correspondente no sistema do laboratório:
+
+| Lista                             | Campos                                                                                                                                                                 |
+| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /customers`                  | Nome e nome fantasia (sem diferenciar acentos: `sao` acha "São"), e-mail e identificadores fiscais, com ou sem pontuação (`00000000000100` acha "00.000.000/0001-00"). |
+| `GET /assets`                     | Nome, tag, número de série, fabricante e modelo.                                                                                                                       |
+| `GET /jobs` e `GET /certificates` | Código da calibração e nome do certificado.                                                                                                                            |
+| `GET /requests`                   | Número da solicitação e observações.                                                                                                                                   |
+| `GET /services`                   | Nome e descrição.                                                                                                                                                      |
+
+A busca se combina com os outros filtros e com a paginação, e `meta.total` conta só o que ela
+achou. Ela nunca devolve linhas de outro laboratório.
+
 ## Idempotência
 
 As rotas que **criam, apagam ou executam um comando** exigem o cabeçalho `Idempotency-Key`:
@@ -140,7 +154,7 @@ As rotas que **criam, apagam ou executam um comando** exigem o cabeçalho `Idemp
 usam a chave. Sem o cabeçalho, a resposta é `400` com o código `missing_idempotency_key`.
 
 ```text title="Exemplo"
-POST /api/public/v2/customers
+POST /api/v1/customers
 x-api-key: cf_live_...
 Idempotency-Key: 6f1b7e0e-2a52-4c8f-9d56-8f2f4d3a9b10
 ```
@@ -157,7 +171,7 @@ Use um UUID por operação lógica e reutilize a mesma chave em todas as tentati
 
 ## Erros
 
-As rotas da v2 respondem as falhas no formato:
+As rotas respondem as falhas no formato:
 
 ```json title="404"
 {
@@ -173,15 +187,15 @@ Outras falhas (chave ausente ou inválida, escopo, validação, limite de requis
 `{ "error": "<mensagem>", "code": "<código>" }`. Uma validação reprovada traz o `code`
 `invalid_request` e `details.issues`, com o `path` e a `message` de cada campo.
 
-| Status | Quando |
-| :--- | :--- |
-| `400` | Corpo ou parâmetro inválido; falta `Idempotency-Key`. |
-| `401` | Chave ausente, inválida, revogada ou expirada. |
-| `403` | A chave não tem o escopo, vem de um endereço não permitido, ou a organização está suspensa ou excluída. |
-| `404` | O recurso não existe nesse laboratório. |
-| `409` | Conflito de estado ou de idempotência (por exemplo, aprovar uma calibração que não está em revisão). |
-| `422` | Uma regra do laboratório recusou a operação (padrão vencido, técnico sem competência, resultado fora do escopo da acreditação sem a confirmação). |
-| `429` | Limite de requisições. |
+| Status | Quando                                                                                                                                            |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `400`  | Corpo ou parâmetro inválido; falta `Idempotency-Key`.                                                                                             |
+| `401`  | Chave ausente, inválida, revogada ou expirada.                                                                                                    |
+| `403`  | A chave não tem o escopo, vem de um endereço não permitido, ou a organização está suspensa ou excluída.                                           |
+| `404`  | O recurso não existe nesse laboratório.                                                                                                           |
+| `409`  | Conflito de estado ou de idempotência (por exemplo, aprovar uma calibração que não está em revisão).                                              |
+| `422`  | Uma regra do laboratório recusou a operação (padrão vencido, técnico sem competência, resultado fora do escopo da acreditação sem a confirmação). |
+| `429`  | Limite de requisições.                                                                                                                            |
 
 O `code` é estável: trate-o, e não o texto, que está **sempre em português** e pode mudar. Os
 códigos completos estão em `packages/contracts/src/api-errors.ts`, no

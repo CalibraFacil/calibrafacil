@@ -1,9 +1,9 @@
 ---
 title: "Mudanças da API"
-description: "Registro datado das mudanças de comportamento da API pública v2 que pedem atenção das integrações."
+description: "Registro datado das mudanças de comportamento da API pública que pedem atenção das integrações."
 ---
 
-Esta página registra as mudanças de **comportamento** da API pública v2 que podem fazer uma
+Esta página registra as mudanças de **comportamento** da API pública que podem fazer uma
 chamada que antes passava ser recusada, ou mudar o que ela devolve. Campos novos numa resposta
 não entram aqui: a API acrescenta campos sem aviso, e uma integração deve ignorar o que não
 conhece ([Conceitos da API](./conceitos.mdx)).
@@ -14,6 +14,22 @@ versões e as notas completas estão no
 [releases](https://github.com/CalibraFacil/calibrafacil/releases)). Como cada laboratório roda
 a sua instância, o que vale para a sua integração é a versão instalada nela. A entrada mais
 recente vem primeiro.
+
+## 2026-12-16 (próxima versão): uma só versão, em `/api/v1`
+
+- **Endereço.** A API passou a ser servida em `/api/v1`. Os endereços `/api/public/v2` e
+  `/api/public/v1` deixaram de existir e não redirecionam: troque o endereço base. As rotas, os
+  corpos e as respostas são os da antiga v2. A especificação e a referência ficam em
+  `/api/v1/openapi` e `/api/v1/reference`.
+- **A antiga v1 saiu.** Tudo o que ela oferecia já estava na v2: `GET /jobs/{jobId}` pelo código
+  da calibração vira `GET /jobs?query=<código>` (ou `GET /certificates/{jobId}` para um
+  certificado emitido); `GET /certificates/{jobId}/download` responde `302` para o PDF em vez de
+  `{ "url" }`; as listas respondem `meta` em vez de `page` e `limit` soltos.
+- **Busca (`query`).** As listas passaram a buscar como as do sistema do laboratório, então a
+  mesma busca pode devolver outras linhas: `GET /jobs` e `GET /certificates` acham também pelo
+  nome do certificado; `GET /customers` não diferencia acentos e acha também pelo nome fantasia e
+  por identificador fiscal com ou sem pontuação; `GET /assets` acha também pelo fabricante e pelo
+  modelo. Veja [O que `query` busca](./conceitos.mdx#o-que-query-busca).
 
 ## 2026-12-14 (próxima versão): o escopo da acreditação decide o símbolo
 
@@ -163,11 +179,11 @@ Editar, rejeitar e cancelar uma calibração pela API passam pelos mesmos comand
 - **Atribuição de técnico** é recusada para calibrações canceladas ou com certificado em
   geração (`job_not_assignable`), além de aprovadas e substituídas.
 
-| Status | `error.code`                    | Quando                                                                                       |
-| :----- | :------------------------------ | :------------------------------------------------------------------------------------------- |
-| 400    | `technician_not_found`          | `technicianId` sem atribuição na unidade da calibração, de outra organização ou inexistente  |
-| 422    | `technician_competence_missing` | técnico sem competência ativa para o tipo de instrumento                                     |
-| 409    | `job_status_conflict`           | o status da calibração mudou durante a chamada                                               |
+| Status | `error.code`                    | Quando                                                                                      |
+| :----- | :------------------------------ | :------------------------------------------------------------------------------------------ |
+| 400    | `technician_not_found`          | `technicianId` sem atribuição na unidade da calibração, de outra organização ou inexistente |
+| 422    | `technician_competence_missing` | técnico sem competência ativa para o tipo de instrumento                                    |
+| 409    | `job_status_conflict`           | o status da calibração mudou durante a chamada                                              |
 
 ## 2026-10-21 (v0.3.0): `POST /jobs/{id}/results` e `POST /jobs/{id}/submit` seguem as regras da aplicação
 

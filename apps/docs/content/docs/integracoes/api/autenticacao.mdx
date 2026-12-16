@@ -46,12 +46,12 @@ Para uma chave com **escopos de gravação** (`customers:write`, `assets:write`,
 usa a mesma rota que a tela usa: `POST /api/api-keys`, chamada com a sessão de um administrador ou
 proprietário. O corpo aceita:
 
-| Campo | Valor |
-| :--- | :--- |
-| `name` | Nome da chave, de 3 a 80 caracteres. |
-| `scopes` | Lista de 1 a 12 escopos da tabela abaixo. Sem ela, valem os escopos de leitura acima. |
-| `expiresInDays` | Validade em dias, de 1 a 730. Padrão 365. |
-| `allowedIps` | Até 20 endereços IP ou faixas CIDR de onde a chave é aceita. Sem a lista, vale qualquer endereço. |
+| Campo           | Valor                                                                                             |
+| :-------------- | :------------------------------------------------------------------------------------------------ |
+| `name`          | Nome da chave, de 3 a 80 caracteres.                                                              |
+| `scopes`        | Lista de 1 a 12 escopos da tabela abaixo. Sem ela, valem os escopos de leitura acima.             |
+| `expiresInDays` | Validade em dias, de 1 a 730. Padrão 365.                                                         |
+| `allowedIps`    | Até 20 endereços IP ou faixas CIDR de onde a chave é aceita. Sem a lista, vale qualquer endereço. |
 
 O segredo vem na resposta, uma vez. Essa rota não faz parte da API pública: ela é da aplicação e
 usa o cookie de sessão, não uma chave.
@@ -60,43 +60,43 @@ usa o cookie de sessão, não uma chave.
 
 Cada escopo segue o formato `<recurso>:<ação>`. Conceda só o que a integração usa.
 
-| Escopo | Permite |
-| :--- | :--- |
-| `customers:read` | Listar e consultar clientes. |
-| `customers:write` | Criar, atualizar e excluir clientes. |
-| `assets:read` | Listar e consultar ativos (instrumentos). |
-| `assets:write` | Criar, atualizar e excluir ativos. |
-| `requests:read` | Listar e consultar solicitações de calibração. |
-| `requests:write` | Criar, atualizar e cancelar solicitações. |
-| `jobs:read` | Listar e consultar calibrações. |
-| `jobs:write` | Criar e atualizar calibrações, registrar resultados, enviar para revisão, **aprovar**, rejeitar e cancelar. |
-| `services:read` | Listar o catálogo de serviços. |
-| `units:read` | Listar as unidades do laboratório. |
-| `reports:read` | Ler os relatórios consolidados. |
-| `certificates:read` | Listar certificados emitidos e baixar o PDF. |
-| `webhooks:manage` | Criar, alterar, testar e excluir webhooks e ver as entregas. |
+| Escopo              | Permite                                                                                                     |
+| :------------------ | :---------------------------------------------------------------------------------------------------------- |
+| `customers:read`    | Listar e consultar clientes.                                                                                |
+| `customers:write`   | Criar, atualizar e excluir clientes.                                                                        |
+| `assets:read`       | Listar e consultar ativos (instrumentos).                                                                   |
+| `assets:write`      | Criar, atualizar e excluir ativos.                                                                          |
+| `requests:read`     | Listar e consultar solicitações de calibração.                                                              |
+| `requests:write`    | Criar, atualizar e cancelar solicitações.                                                                   |
+| `jobs:read`         | Listar e consultar calibrações.                                                                             |
+| `jobs:write`        | Criar e atualizar calibrações, registrar resultados, enviar para revisão, **aprovar**, rejeitar e cancelar. |
+| `services:read`     | Listar o catálogo de serviços.                                                                              |
+| `units:read`        | Listar as unidades do laboratório.                                                                          |
+| `reports:read`      | Ler os relatórios consolidados.                                                                             |
+| `certificates:read` | Listar certificados emitidos e baixar o PDF.                                                                |
+| `webhooks:manage`   | Criar, alterar, testar e excluir webhooks e ver as entregas.                                                |
 
 ## Usar a chave
 
 Envie a chave em **cada requisição**, num de dois cabeçalhos:
 
 ```bash title="Cabeçalho x-api-key"
-curl "https://app.seulaboratorio.com.br/api/public/v2/customers?limit=5" \
+curl "https://app.seulaboratorio.com.br/api/v1/customers?limit=5" \
   -H "x-api-key: cf_live_..."
 ```
 
 ```bash title="Authorization: Bearer"
-curl "https://app.seulaboratorio.com.br/api/public/v2/customers?limit=5" \
+curl "https://app.seulaboratorio.com.br/api/v1/customers?limit=5" \
   -H "Authorization: Bearer cf_live_..."
 ```
 
 A resposta depende do problema:
 
-| Status | Motivo |
-| :--- | :--- |
-| `401` | Chave ausente, inválida, **revogada** ou **expirada**; ou quem a criou deixou o laboratório ou perdeu o papel de administrador. |
-| `403` | A chave não tem o escopo da rota (`Escopo "jobs:write" não permitido para esta chave`), a requisição vem de um endereço que a chave não aceita, ou a organização está suspensa ou excluída. |
-| `429` | Limite de requisições (veja [Conceitos da API](./conceitos.mdx)). |
+| Status | Motivo                                                                                                                                                                                      |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `401`  | Chave ausente, inválida, **revogada** ou **expirada**; ou quem a criou deixou o laboratório ou perdeu o papel de administrador.                                                             |
+| `403`  | A chave não tem o escopo da rota (`Escopo "jobs:write" não permitido para esta chave`), a requisição vem de um endereço que a chave não aceita, ou a organização está suspensa ou excluída. |
+| `429`  | Limite de requisições (veja [Conceitos da API](./conceitos.mdx)).                                                                                                                           |
 
 ### A chave age como quem a criou
 

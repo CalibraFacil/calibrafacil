@@ -9,18 +9,19 @@ tela no aplicativo) com uma chave que tenha o escopo `webhooks:manage`; veja
 [Autenticação da API](./autenticacao.mdx).
 
 <Aside type="caution" title="Só as mudanças feitas pela API geram eventos">
-  Hoje os eventos saem das próprias rotas da API pública. Um cliente cadastrado, uma calibração
-  aprovada ou um certificado emitido **pela equipe, no aplicativo, não geram aviso**. Dos eventos
-  que a API aceita assinar, `request.submitted` e `certificate.available` ainda não são enviados por
-  nenhuma rota. Use webhooks para saber o que as **integrações** fizeram, e consulte a API para o
-  resto.
+  Hoje os eventos saem das próprias rotas da API pública. Um cliente cadastrado,
+  uma calibração aprovada ou um certificado emitido **pela equipe, no
+  aplicativo, não geram aviso**. Dos eventos que a API aceita assinar,
+  `request.submitted` e `certificate.available` ainda não são enviados por
+  nenhuma rota. Use webhooks para saber o que as **integrações** fizeram, e
+  consulte a API para o resto.
 </Aside>
 
 ## Criar uma assinatura
 
 `POST /webhooks`, com o cabeçalho `Idempotency-Key` (veja [Conceitos da API](./conceitos.mdx)):
 
-```json title="POST /api/public/v2/webhooks"
+```json title="POST /api/v1/webhooks"
 {
   "name": "ERP: clientes e calibrações",
   "targetUrl": "https://erp.seulaboratorio.com.br/hooks/calibrafacil",
@@ -30,7 +31,7 @@ tela no aplicativo) com uma chave que tenha o escopo `webhooks:manage`; veja
 ```
 
 - `name`: de 3 a 80 caracteres.
-- `targetUrl`: o endereço que recebe os avisos. Veja as restrições na seção *Endereços aceitos*, mais abaixo.
+- `targetUrl`: o endereço que recebe os avisos. Veja as restrições na seção _Endereços aceitos_, mais abaixo.
 - `events`: de 1 a 32 eventos da lista abaixo.
 - `status`: `ACTIVE` (padrão) ou `INACTIVE`.
 
@@ -38,7 +39,12 @@ A resposta (`201`) traz a assinatura e o **segredo**, uma vez só:
 
 ```json
 {
-  "data": { "id": "…", "secretPrefix": "whsec_AbC123", "status": "ACTIVE", "…": "…" },
+  "data": {
+    "id": "…",
+    "secretPrefix": "whsec_AbC123",
+    "status": "ACTIVE",
+    "…": "…"
+  },
   "secret": "whsec_…"
 }
 ```
@@ -49,24 +55,24 @@ muda nome, endereço, eventos e estado, e `DELETE /webhooks/{id}` apaga a assina
 
 ## Eventos
 
-| Evento | Quando |
-| :--- | :--- |
-| `customer.created`, `customer.updated`, `customer.deleted` | Um cliente é criado, alterado ou excluído pela API. |
-| `asset.created`, `asset.updated`, `asset.deleted` | Um ativo (instrumento) é criado, alterado ou excluído pela API. |
-| `request.created`, `request.updated`, `request.canceled` | Uma solicitação é criada, alterada ou cancelada pela API. |
-| `job.created`, `job.updated`, `job.results_submitted` | Uma calibração é criada, alterada ou tem os resultados registrados pela API. |
-| `job.approved`, `job.canceled` | Uma calibração é aprovada ou cancelada pela API. |
-| `request.submitted`, `certificate.available` | Aceitos na assinatura, mas ainda **não enviados**. |
+| Evento                                                     | Quando                                                                       |
+| :--------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| `customer.created`, `customer.updated`, `customer.deleted` | Um cliente é criado, alterado ou excluído pela API.                          |
+| `asset.created`, `asset.updated`, `asset.deleted`          | Um ativo (instrumento) é criado, alterado ou excluído pela API.              |
+| `request.created`, `request.updated`, `request.canceled`   | Uma solicitação é criada, alterada ou cancelada pela API.                    |
+| `job.created`, `job.updated`, `job.results_submitted`      | Uma calibração é criada, alterada ou tem os resultados registrados pela API. |
+| `job.approved`, `job.canceled`                             | Uma calibração é aprovada ou cancelada pela API.                             |
+| `request.submitted`, `certificate.available`               | Aceitos na assinatura, mas ainda **não enviados**.                           |
 
 ## O aviso
 
 Cada entrega é um `POST` com `Content-Type: application/json` e três cabeçalhos:
 
-| Cabeçalho | Valor |
-| :--- | :--- |
-| `x-calibra-event-id` | Identificador único do evento. É o mesmo `id` do corpo. |
-| `x-calibra-event-type` | O tipo do evento, como `job.approved`. |
-| `x-calibra-signature` | A assinatura do corpo (veja abaixo). |
+| Cabeçalho              | Valor                                                   |
+| :--------------------- | :------------------------------------------------------ |
+| `x-calibra-event-id`   | Identificador único do evento. É o mesmo `id` do corpo. |
+| `x-calibra-event-type` | O tipo do evento, como `job.approved`.                  |
+| `x-calibra-signature`  | A assinatura do corpo (veja abaixo).                    |
 
 O corpo tem sempre o mesmo envelope:
 

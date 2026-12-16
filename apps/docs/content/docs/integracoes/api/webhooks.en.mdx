@@ -9,17 +9,19 @@ screen in the app), with a key that has the `webhooks:manage` scope; see
 [API authentication](./autenticacao.mdx).
 
 <Aside type="caution" title="Only changes made through the API raise events">
-  Today the events come from the public API's own routes. A customer registered, a calibration
-  approved or a certificate issued **by staff in the app does not send a notice**. Of the events the
-  API accepts for subscription, `request.submitted` and `certificate.available` are not sent by any
-  route yet. Use webhooks to learn what **integrations** did, and query the API for the rest.
+  Today the events come from the public API's own routes. A customer registered,
+  a calibration approved or a certificate issued **by staff in the app does not
+  send a notice**. Of the events the API accepts for subscription,
+  `request.submitted` and `certificate.available` are not sent by any route yet.
+  Use webhooks to learn what **integrations** did, and query the API for the
+  rest.
 </Aside>
 
 ## Creating a subscription
 
 `POST /webhooks`, with the `Idempotency-Key` header (see [API concepts](./conceitos.mdx)):
 
-```json title="POST /api/public/v2/webhooks"
+```json title="POST /api/v1/webhooks"
 {
   "name": "ERP: customers and calibrations",
   "targetUrl": "https://erp.yourlab.com/hooks/calibrafacil",
@@ -29,8 +31,8 @@ screen in the app), with a key that has the `webhooks:manage` scope; see
 ```
 
 - `name`: 3 to 80 characters.
-- `targetUrl`: the address that receives the notices. See the restrictions in the *Accepted
-  addresses* section, further down.
+- `targetUrl`: the address that receives the notices. See the restrictions in the _Accepted
+  addresses_ section, further down.
 - `events`: 1 to 32 events from the list below.
 - `status`: `ACTIVE` (default) or `INACTIVE`.
 
@@ -38,7 +40,12 @@ The response (`201`) carries the subscription and the **secret**, once only:
 
 ```json
 {
-  "data": { "id": "…", "secretPrefix": "whsec_AbC123", "status": "ACTIVE", "…": "…" },
+  "data": {
+    "id": "…",
+    "secretPrefix": "whsec_AbC123",
+    "status": "ACTIVE",
+    "…": "…"
+  },
   "secret": "whsec_…"
 }
 ```
@@ -50,24 +57,24 @@ the subscription.
 
 ## Events
 
-| Event | When |
-| :--- | :--- |
-| `customer.created`, `customer.updated`, `customer.deleted` | A customer is created, changed or deleted through the API. |
-| `asset.created`, `asset.updated`, `asset.deleted` | An asset (instrument) is created, changed or deleted through the API. |
-| `request.created`, `request.updated`, `request.canceled` | A request is created, changed or canceled through the API. |
-| `job.created`, `job.updated`, `job.results_submitted` | A calibration is created, changed or has its results recorded through the API. |
-| `job.approved`, `job.canceled` | A calibration is approved or canceled through the API. |
-| `request.submitted`, `certificate.available` | Accepted in a subscription, but **not sent** yet. |
+| Event                                                      | When                                                                           |
+| :--------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| `customer.created`, `customer.updated`, `customer.deleted` | A customer is created, changed or deleted through the API.                     |
+| `asset.created`, `asset.updated`, `asset.deleted`          | An asset (instrument) is created, changed or deleted through the API.          |
+| `request.created`, `request.updated`, `request.canceled`   | A request is created, changed or canceled through the API.                     |
+| `job.created`, `job.updated`, `job.results_submitted`      | A calibration is created, changed or has its results recorded through the API. |
+| `job.approved`, `job.canceled`                             | A calibration is approved or canceled through the API.                         |
+| `request.submitted`, `certificate.available`               | Accepted in a subscription, but **not sent** yet.                              |
 
 ## The notice
 
 Each delivery is a `POST` with `Content-Type: application/json` and three headers:
 
-| Header | Value |
-| :--- | :--- |
-| `x-calibra-event-id` | A unique identifier for the event. It is the same `id` as in the body. |
-| `x-calibra-event-type` | The event type, such as `job.approved`. |
-| `x-calibra-signature` | The signature of the body (see below). |
+| Header                 | Value                                                                  |
+| :--------------------- | :--------------------------------------------------------------------- |
+| `x-calibra-event-id`   | A unique identifier for the event. It is the same `id` as in the body. |
+| `x-calibra-event-type` | The event type, such as `job.approved`.                                |
+| `x-calibra-signature`  | The signature of the body (see below).                                 |
 
 The body always has the same envelope:
 
