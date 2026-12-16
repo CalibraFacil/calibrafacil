@@ -326,7 +326,7 @@ describe("quote optionals (real DB)", () => {
     expect(approved.status).toBe(200);
     expect(await approvedOrderCents(world.orderId)).toBe(50000);
 
-    const second = await sentQuote(lab);
+    const second = await sentQuote(await seedLab("public-plain"));
     const plain = await publicServiceOrderAccessRouter.request(
       `/${second.token}/approve-quote`,
       send("POST", {}),

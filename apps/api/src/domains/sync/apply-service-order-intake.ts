@@ -9,7 +9,11 @@ import {
   serviceOrderBelongsToOrganization,
 } from "../../lib/tenant-refs";
 import { getNumber } from "./helpers";
-import { createInitialServiceOrderRecords } from "../service-orders";
+import {
+  createInitialServiceOrderRecords,
+  findOpenServiceOrderForAsset,
+  serviceOrderOpenForAssetMessage,
+} from "../service-orders";
 import {
   type ApplyDesktopSyncEventInput,
   type ApplyDesktopSyncEventResult,
@@ -123,6 +127,21 @@ export async function applyCreateLocalServiceOrderIntake(
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
       reason: "OS de origem não encontrada",
+    };
+  }
+
+  const alreadyOpen = await findOpenServiceOrderForAsset(
+    {
+      organizationId: input.memberData.organizationId,
+      assetId: values.assetId,
+    },
+    input.o,
+  );
+  if (alreadyOpen) {
+    return {
+      ok: false,
+      code: "DOMAIN_VALIDATION_FAILED",
+      reason: serviceOrderOpenForAssetMessage(alreadyOpen.serviceOrderNumber),
     };
   }
 
