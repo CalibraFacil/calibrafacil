@@ -14,6 +14,7 @@ import {
   normalizeEngineOptions,
 } from "@calibra-facil/math-engine";
 import {
+  jobActivityResponseSchema,
   jobAmendResponseSchema,
   jobCreateResponseSchema,
   jobDetailSchema,
@@ -29,6 +30,7 @@ import {
   assetType,
   calibrationJob,
   calibrationMethod,
+  jobAuditLog,
   jobStandard,
   member,
   referenceStandard,
@@ -286,6 +288,41 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     );
     expect(list.data.map((job) => job.jobId)).toEqual(["JOB-TC-READ"]);
     expect(list.data[0]?.customerName).toBe("Cliente Contrato");
+    expect(list.data[0]?.methodName).toBe("Erro de indicação");
+    const rawList = await (
+      await jobsRouter.request("/?page=1&limit=20")
+    ).text();
+    expect(rawList).not.toContain("methodSnapshot");
+    expect(rawList).not.toContain("formulas");
+
+    await db.insert(jobAuditLog).values([
+      {
+        organizationId: ORG,
+        jobId: id,
+        action: "create",
+        changes: {},
+        performedBy: TECHNICIAN,
+      },
+      {
+        organizationId: ORG,
+        jobId: id,
+        action: "execute",
+        changes: {},
+        performedBy: TECHNICIAN,
+      },
+    ]);
+    const activity = await parsedBody(
+      await jobsRouter.request(`/${id}/activity`),
+      jobActivityResponseSchema,
+    );
+    expect(activity.data.map((entry) => entry.action)).toEqual([
+      "create",
+      "execute",
+    ]);
+    expect(activity.chain).toMatchObject({
+      state: "intact",
+      firstBreakSeq: null,
+    });
 
     const detail = await parsedBody(
       await jobsRouter.request(`/${id}`),

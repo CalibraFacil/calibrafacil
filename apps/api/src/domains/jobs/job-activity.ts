@@ -2,14 +2,11 @@ import type { JobActivityResponse } from "@calibra-facil/contracts";
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { jobAuditLog, user } from "@calibra-facil/db/schema";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 
 import {
   judgeJobAuditChain,
   summarizeJobAuditChanges,
 } from "./job-activity-summary";
-
-const previousLink = alias(jobAuditLog, "previous_link");
 
 function isoOf(value: Date | string): string {
   return value instanceof Date
@@ -39,17 +36,10 @@ export async function loadJobActivity(
       >`encode(calibra_audit_chain_hash('job_audit_log', ${jobAuditLog.chainSeq}, ${jobAuditLog.prevHash}, to_jsonb(${jobAuditLog})), 'hex')`,
       previousLinkHash: sql<
         string | null
-      >`encode(${previousLink.rowHash}, 'hex')`,
+      >`(select encode(previous_link.row_hash, 'hex') from job_audit_log previous_link where previous_link.organization_id = ${jobAuditLog.organizationId} and previous_link.chain_seq = ${jobAuditLog.chainSeq} - 1)`,
     })
     .from(jobAuditLog)
     .leftJoin(user, eq(user.id, jobAuditLog.performedBy))
-    .leftJoin(
-      previousLink,
-      and(
-        eq(previousLink.organizationId, jobAuditLog.organizationId),
-        eq(previousLink.chainSeq, sql`${jobAuditLog.chainSeq} - 1`),
-      ),
-    )
     .where(
       and(
         eq(jobAuditLog.organizationId, organizationId),
