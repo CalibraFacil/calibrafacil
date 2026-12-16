@@ -78,7 +78,7 @@ function validateRequiredAssetSpecs(
   if (missing.length > 0) {
     throw invalid(
       "asset_specification_missing",
-      "Ativo nao possui especificacao obrigatoria para este metodo",
+      "Ativo não possui especificação obrigatória para este método",
     );
   }
 }
@@ -161,7 +161,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     .limit(1);
 
   if (!assetData) {
-    throw notFound("asset_not_found", "Ativo nao encontrado");
+    throw notFound("asset_not_found", "Ativo não encontrado");
   }
 
   if (assetData.deletedAt) {
@@ -169,11 +169,11 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
   }
 
   if (assetData.labOrganizationId !== params.organizationId) {
-    throw notFound("asset_not_found", "Ativo nao encontrado");
+    throw notFound("asset_not_found", "Ativo não encontrado");
   }
 
   if (assetData.unitId !== params.unitId) {
-    throw invalid("unit_asset_mismatch", "Ativo nao pertence a esta unidade");
+    throw invalid("unit_asset_mismatch", "Ativo não pertence a esta unidade");
   }
 
   const customerCompliance = toRecord(assetData.customerCompliance);
@@ -197,19 +197,19 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     .limit(1);
 
   if (!serviceData) {
-    throw notFound("service_not_found", "Servico nao encontrado");
+    throw notFound("service_not_found", "Serviço não encontrado");
   }
 
   if (serviceData.unitId !== params.unitId) {
-    throw invalid("invalid_request", "Servico nao pertence a esta unidade");
+    throw invalid("invalid_request", "Serviço não pertence a esta unidade");
   }
 
   if (!serviceData.isActive) {
-    throw invalid("invalid_request", "Servico esta inativo");
+    throw invalid("invalid_request", "Serviço está inativo");
   }
 
   if (!serviceData.methodId) {
-    throw invalid("invalid_request", "Servico nao possui metodo vinculado");
+    throw invalid("invalid_request", "Serviço não possui método vinculado");
   }
 
   const [methodData] = await executor
@@ -224,13 +224,13 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     .limit(1);
 
   if (!methodData) {
-    throw invalid("invalid_request", "Metodo do servico nao encontrado");
+    throw invalid("invalid_request", "Método do serviço não encontrado");
   }
 
   if (methodData.status !== "PUBLISHED") {
     throw invalid(
       "invalid_request",
-      "Metodo do servico nao esta publicado. Publique o metodo antes de criar jobs.",
+      "Método do serviço não está publicado. Publique o método antes de criar jobs.",
     );
   }
   validatePublishedMethodCompiledArtifact(methodData);
@@ -241,7 +241,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
   ) {
     throw invalid(
       "invalid_request",
-      "Tipo do ativo nao e compativel com o servico selecionado",
+      "Tipo do ativo não é compatível com o serviço selecionado",
     );
   }
 
@@ -258,7 +258,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     ) {
       throw invalid(
         "technician_not_found",
-        "Tecnico nao encontrado ou sem permissao",
+        "Técnico não encontrado ou sem permissão",
       );
     }
 

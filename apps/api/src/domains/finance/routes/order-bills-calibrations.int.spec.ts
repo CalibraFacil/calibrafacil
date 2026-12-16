@@ -76,7 +76,7 @@ async function lab(): Promise<BillingLab> {
       .values({
         organizationId: a.orgId,
         assetTypeId: a.assetTypeId,
-        name: "Metodo de teste",
+        name: "Método de teste",
         version: 1,
         status: "PUBLISHED",
         dataFields: [],

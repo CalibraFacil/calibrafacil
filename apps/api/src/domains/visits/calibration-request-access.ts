@@ -32,7 +32,7 @@ export async function requireLockedLabRequest(
     .limit(1)
     .for("update");
   if (!request) {
-    throw notFound("request_not_found", "Solicitacao nao encontrada");
+    throw notFound("request_not_found", "Solicitação não encontrada");
   }
   return request;
 }

@@ -63,7 +63,7 @@ export async function requirePortalLabScope(c: {
 }): Promise<string | null> {
   const scope = await resolvePortalLabScope(c);
   if (scope.blocked) {
-    throw forbidden("forbidden", "Acesso nao permitido neste dominio");
+    throw forbidden("forbidden", "Acesso não permitido neste dominio");
   }
   return scope.labOrganizationId;
 }

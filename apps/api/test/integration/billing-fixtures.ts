@@ -27,7 +27,7 @@ export async function seedBillingLab(
       name: `Customer ${orgId}`,
       labOrganizationId: orgId,
       email: `financeiro@${orgId}.test`,
-      address: { city: "Sao Paulo", subdivision: "BR-SP" },
+      address: { city: "São Paulo", subdivision: "BR-SP" },
     })
     .returning({ id: customer.id });
   if (customerRow) {

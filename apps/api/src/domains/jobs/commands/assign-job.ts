@@ -72,7 +72,7 @@ export async function assignJobIn(
       currentStatus: existing.status,
       error: invalid(
         "job_not_assignable",
-        `Nao e possivel atribuir tecnico a um job com status ${existing.status}`,
+        `Não é possível atribuir técnico a um job com status ${existing.status}`,
       ),
     };
   }

@@ -245,12 +245,12 @@ mount(
     });
 
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("asset_not_found", "Ativo nao encontrado");
+      throw notFound("asset_not_found", "Ativo não encontrado");
     }
     return await orgDb(scope.labOrganizationId).transaction(async (o) => {
       const id = await resolvePortalAssetIdParam(o, params.id);
       if (id === null) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
       const { customerIds } = scope;
 
@@ -297,7 +297,7 @@ mount(
         .limit(1);
 
       if (!assetDetails) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       const assetCertificateWhere = and(
@@ -369,12 +369,12 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("asset_not_found", "Ativo nao encontrado");
+      throw notFound("asset_not_found", "Ativo não encontrado");
     }
     return await orgDb(scope.labOrganizationId).transaction(async (o) => {
       const id = await resolvePortalAssetIdParam(o, params.id);
       if (id === null) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
       const { customerIds } = scope;
 
@@ -395,7 +395,7 @@ mount(
         .limit(1);
 
       if (!existing) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       const rows = await o
@@ -468,12 +468,12 @@ portalAssetsRouter.get(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("asset_not_found", "Ativo nao encontrado");
+      throw notFound("asset_not_found", "Ativo não encontrado");
     }
     return await orgDb(scope.labOrganizationId).transaction(async (o) => {
       const id = await resolvePortalAssetIdParam(o, c.req.param("id"));
       if (id === null) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
       const { customerIds } = scope;
 
@@ -499,7 +499,7 @@ portalAssetsRouter.get(
         .limit(1);
 
       if (!existing) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       const rows = await o
@@ -596,7 +596,7 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope) {
-      throw notFound("asset_not_found", "Ativo nao encontrado");
+      throw notFound("asset_not_found", "Ativo não encontrado");
     }
     const scopedCustomerIds = scope.customerIds;
     const result = await withOrg(
@@ -605,7 +605,7 @@ mount(
       async (ctx) => {
         const id = await resolvePortalAssetIdParam(ctx.o, params.id);
         if (id === null) {
-          throw notFound("asset_not_found", "Ativo nao encontrado");
+          throw notFound("asset_not_found", "Ativo não encontrado");
         }
 
         const [existing] = await ctx.o
@@ -627,11 +627,11 @@ mount(
         });
 
         if (!decision.allowed) {
-          throw notFound("asset_not_found", "Ativo nao encontrado");
+          throw notFound("asset_not_found", "Ativo não encontrado");
         }
 
         if (!existing) {
-          throw notFound("asset_not_found", "Ativo nao encontrado");
+          throw notFound("asset_not_found", "Ativo não encontrado");
         }
 
         const nextCalibrationDate =
@@ -693,12 +693,12 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("asset_not_found", "Ativo nao encontrado");
+      throw notFound("asset_not_found", "Ativo não encontrado");
     }
     return await orgDb(scope.labOrganizationId).transaction(async (o) => {
       const id = await resolvePortalAssetIdParam(o, params.id);
       if (id === null) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       const [existing] = await o
@@ -713,7 +713,7 @@ mount(
         )
         .limit(1);
       if (!existing) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       const rows = await o

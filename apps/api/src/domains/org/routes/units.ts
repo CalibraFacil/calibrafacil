@@ -192,7 +192,7 @@ async function allocateUnitSlug(
     }
   }
 
-  throw new Error("Nao foi possivel gerar um slug unico para a unidade");
+  throw new Error("Não foi possível gerar um slug único para a unidade");
 }
 
 function getViewerAccess(c: { get: (key: "member") => MemberData }) {

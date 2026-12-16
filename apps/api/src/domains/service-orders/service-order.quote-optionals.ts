@@ -49,7 +49,7 @@ export async function resolveQuoteApproval(
       "service_order_quote_optionals_invalid",
       choice.problem === "duplicate"
         ? "Um opcional foi escolhido mais de uma vez"
-        : "Os opcionais escolhidos nao sao desta versao do orcamento",
+        : "Os opcionais escolhidos não são desta versão do orçamento",
     );
   }
   const chosen = new Set(choice.optionalItemIds);

@@ -305,8 +305,8 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
       unitId: org.unitId,
       userId: org.userId,
       serviceOrderNumber: "OS-2026-0005",
-      customerName: "Cliente Permissionaria",
-      assetName: "Balança Permissionaria",
+      customerName: "Cliente Permissionária",
+      assetName: "Balança Permissionária",
     });
     const delivery = await seedDeliveryDocument({
       serviceOrderId: so.serviceOrderId,

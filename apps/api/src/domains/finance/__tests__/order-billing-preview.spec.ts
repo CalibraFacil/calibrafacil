@@ -81,7 +81,7 @@ describe("serviceOrderOwnLines (what the plan writes and readiness shows)", () =
       ownCents: 8_000,
       lines: [
         {
-          description: "Taxa de avaliacao - OS-1",
+          description: "Taxa de avaliação - OS-1",
           materialId: null,
           quantity: 1,
           unitPriceCents: 8_000,
@@ -104,11 +104,11 @@ describe("findQuoteCalibrationOverlaps (a quote item may repeat a calibration)",
   it("flags a service item that mentions a calibration, accents and case ignored", () => {
     expect(
       findQuoteCalibrationOverlaps(
-        [{ type: "service", description: "CALIBRACAO do instrumento" }],
+        [{ type: "service", description: "CALIBRAÇÃO do instrumento" }],
         [calibration],
       ),
     ).toEqual([
-      { jobNumber: "CAL-1", quoteDescription: "CALIBRACAO do instrumento" },
+      { jobNumber: "CAL-1", quoteDescription: "CALIBRAÇÃO do instrumento" },
     ]);
   });
 

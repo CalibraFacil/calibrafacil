@@ -9,7 +9,7 @@ import { orgDb } from "../../lib/org-db";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 export function jobNotFound() {
-  return notFound("job_not_found", "Job nao encontrado");
+  return notFound("job_not_found", "Job não encontrado");
 }
 
 export async function resolveJobRouteId(

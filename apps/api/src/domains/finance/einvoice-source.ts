@@ -93,7 +93,7 @@ export async function loadEInvoiceSource(
   const seller = document.sellerSnapshot ?? live?.sellerSnapshot;
   const buyerSnapshot = document.buyerSnapshot ?? live?.buyerSnapshot;
   if (!seller || !buyerSnapshot) {
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
   }
   const issueDate = dateKey(document.issueDate) ?? dateKey(new Date()) ?? "";
   const performedAt = performed?.performedAt ?? null;

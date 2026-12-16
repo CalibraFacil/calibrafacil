@@ -163,7 +163,7 @@ export async function loadPayloads(
       {
         lineId: `calibration_job:${row.id}:service`,
         jobId: row.job_id ?? null,
-        description: row.service_name ?? "Servico de calibracao",
+        description: row.service_name ?? "Serviço de calibração",
         quantity: 1,
         unitPriceCents: Number(row.amount ?? 0),
         totalCents: Number(row.amount ?? 0),

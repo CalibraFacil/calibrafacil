@@ -115,12 +115,12 @@ export function validateCertificateNumberingConfig(
 
   if (unsupported.length > 0) {
     throw new Error(
-      `Tokens nao suportados: ${[...new Set(unsupported)].join(", ")}`,
+      `Tokens não suportados: ${[...new Set(unsupported)].join(", ")}`,
     );
   }
 
   if (!config.numberTemplate.includes("{seq}")) {
-    throw new Error("Formato do numero deve conter o token {seq}");
+    throw new Error("Formato do número deve conter o token {seq}");
   }
 
   return config;
@@ -235,7 +235,7 @@ async function ensureCertificateNumberingProfile(
       .limit(1);
 
     if (!createdByConcurrentRequest) {
-      throw new Error("Falha ao criar perfil de numeracao de certificados");
+      throw new Error("Falha ao criar perfil de numeração de certificados");
     }
 
     return {
@@ -289,7 +289,7 @@ async function reserveNextSequence(params: {
     .returning();
 
   if (sequence?.currentValue == null) {
-    throw new Error("Falha ao reservar sequencia de certificado");
+    throw new Error("Falha ao reservar sequência de certificado");
   }
 
   return sequence.currentValue;
@@ -353,7 +353,7 @@ export async function generateCertificateIdentity(
     .limit(1);
 
   if (!org) {
-    throw new Error("Laboratorio nao encontrado");
+    throw new Error("Laboratório não encontrado");
   }
   const timeZone = context.timeZone ?? resolveLabTimeZone(org.timeZone);
 
@@ -416,6 +416,6 @@ export async function generateCertificateIdentity(
   }
 
   throw new Error(
-    "Nao foi possivel gerar um numero de certificado unico para este laboratorio",
+    "Não foi possível gerar um número de certificado único para este laboratório",
   );
 }

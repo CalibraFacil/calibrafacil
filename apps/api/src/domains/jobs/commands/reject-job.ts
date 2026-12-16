@@ -62,7 +62,7 @@ export async function rejectJobIn(
       currentStatus: existing.status,
       error: invalid(
         "job_not_rejectable",
-        `Nao e possivel rejeitar um job com status ${existing.status}. O job deve estar em REVIEW ou RENDER_FAILED.`,
+        `Não é possível rejeitar um job com status ${existing.status}. O job deve estar em REVIEW ou RENDER_FAILED.`,
       ),
     };
   }

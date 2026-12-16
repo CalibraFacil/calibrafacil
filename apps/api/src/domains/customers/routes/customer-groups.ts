@@ -125,7 +125,7 @@ mount(
         .limit(1);
 
       if (!group) {
-        throw notFound("customer_group_not_found", "Grupo nao encontrado");
+        throw notFound("customer_group_not_found", "Grupo não encontrado");
       }
 
       const branchRows = await o
@@ -190,7 +190,7 @@ mount(
         .limit(1);
 
       if (!group) {
-        throw notFound("customer_group_not_found", "Grupo nao encontrado");
+        throw notFound("customer_group_not_found", "Grupo não encontrado");
       }
 
       const [branch] = await ctx.o
@@ -205,7 +205,7 @@ mount(
         .limit(1);
 
       if (!branch) {
-        throw notFound("customer_not_found", "Cliente nao encontrado");
+        throw notFound("customer_not_found", "Cliente não encontrado");
       }
 
       await ctx.o
@@ -248,7 +248,7 @@ mount(
       if (result.length === 0) {
         throw notFound(
           "customer_not_in_group",
-          "Cliente nao encontrado no grupo",
+          "Cliente não encontrado no grupo",
         );
       }
 

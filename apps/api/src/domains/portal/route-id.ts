@@ -2,6 +2,6 @@ import { invalid } from "../../lib/domain-errors";
 
 export function requireRouteId(raw: string): number {
   const id = parseInt(raw, 10);
-  if (isNaN(id)) throw invalid("invalid_request", "ID invalido");
+  if (isNaN(id)) throw invalid("invalid_request", "ID inválido");
   return id;
 }

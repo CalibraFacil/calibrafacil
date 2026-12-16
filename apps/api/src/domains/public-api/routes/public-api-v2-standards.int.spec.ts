@@ -91,7 +91,7 @@ async function seedWorld(validThrough: Date) {
         organizationId: org.orgId,
         unitId: org.unitId,
         createdBy: org.userId,
-        name: "Massa Padrao",
+        name: "Massa Padrão",
         kind: "generic_scalar",
         serialNumber: "SN-STD-PAPI",
         certificateNumber: "CERT-PAPI",
@@ -184,7 +184,7 @@ describe("publicApiV2Router POST /jobs/:id/submit: standards are judged at the p
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.error.code).toBe("standard_expired");
-    expect(body.error.message).toContain("Massa Padrao");
+    expect(body.error.message).toContain("Massa Padrão");
     const after = await jobState(world.jobId);
     expect(after.status).toBe("IN_PROGRESS");
     expect(after.performedAt).toEqual(before.performedAt);
@@ -250,7 +250,7 @@ describe("a standard that is inactive or deleted after the draft was saved is re
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.error.code).toBe("standard_inactive");
-    expect(body.error.message).toContain("Massa Padrao");
+    expect(body.error.message).toContain("Massa Padrão");
     const after = await jobState(world.jobId);
     expect(after.status).toBe("IN_PROGRESS");
     expect(after.audit).not.toContain("submit");
@@ -274,7 +274,7 @@ describe("a standard that is inactive or deleted after the draft was saved is re
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.code).toBe("standard_inactive");
-    expect(body.error).toContain("nao estao ativos");
+    expect(body.error).toContain("não estão ativos");
     const after = await jobState(world.jobId);
     expect(after.status).toBe("IN_PROGRESS");
     expect(after.audit).not.toContain("submit");

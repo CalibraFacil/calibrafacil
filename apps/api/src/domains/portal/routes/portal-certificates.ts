@@ -418,7 +418,7 @@ mount(
     const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const o = orgSetDb(labOrganizationIds);
@@ -476,7 +476,7 @@ mount(
       .limit(1);
 
     if (!certificate) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const referenceStandards = await withMatchingPortalStandardDocuments(
@@ -601,7 +601,7 @@ mount(
     const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const o = orgSetDb(labOrganizationIds);
@@ -624,7 +624,7 @@ mount(
       .limit(1);
 
     if (!certificate) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const releaseStatuses = await loadPortalReleaseStatuses({
@@ -641,7 +641,7 @@ mount(
     }
 
     if (!certificate.certificateUrl) {
-      throw invalid("certificate_not_ready", "Documento ainda nao disponivel");
+      throw invalid("certificate_not_ready", "Documento ainda não disponível");
     }
 
     const env = c.env;
@@ -669,13 +669,13 @@ mount(
     const standardId = parseInt(params.standardId);
 
     if (isNaN(standardId)) {
-      throw invalid("invalid_request", "ID invalido");
+      throw invalid("invalid_request", "ID inválido");
     }
 
     const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const o = orgSetDb(labOrganizationIds);
@@ -695,7 +695,7 @@ mount(
       .limit(1);
 
     if (!certificate) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const standard = normalizePortalReferenceStandards(

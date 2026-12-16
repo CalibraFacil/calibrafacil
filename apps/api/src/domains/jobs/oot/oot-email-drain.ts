@@ -101,7 +101,7 @@ async function deferOutboxRow(
     await tx.execute(
       sql`UPDATE oot_email_outbox
         SET claimed_at = NULL,
-            last_error = 'PDF nao gerado ainda — aguardando renderizacao'
+            last_error = 'PDF não gerado ainda — aguardando renderização'
         WHERE id = ${rowId} AND organization_id = ${organizationId}`,
     );
   });

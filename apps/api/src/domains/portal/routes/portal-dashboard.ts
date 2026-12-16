@@ -292,7 +292,7 @@ mount(
       rangeDays <= 0 ||
       rangeDays > CALENDAR_MAX_RANGE_DAYS
     ) {
-      throw invalid("invalid_request", "Periodo invalido");
+      throw invalid("invalid_request", "Período inválido");
     }
 
     const scope = await resolvePortalCustomerScope({

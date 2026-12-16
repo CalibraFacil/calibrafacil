@@ -23,7 +23,7 @@ export function resolveTsaConfig(env: TsaEnv): TimestampConfig | null {
       ? { timeoutMs: Math.min(timeoutMs, MAX_TSA_TIMEOUT_MS) }
       : {}),
     icpBrasilConformant: env.SIGNING_TSA_ICP_CONFORMANT?.trim() === "true",
-    reason: "Carimbo do tempo - Certificado de Calibracao",
+    reason: "Carimbo do tempo - Certificado de Calibração",
     location: "Brasil",
   };
 }

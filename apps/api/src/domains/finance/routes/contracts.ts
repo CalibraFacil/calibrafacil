@@ -187,7 +187,7 @@ async function assertAgreementRefsInOrganization(
   }
   const serviceIds = input.serviceTerms.map((term) => term.serviceId);
   if (!(await servicesBelongToOrganization(organizationId, serviceIds, o))) {
-    throw invalid("agreement_reference_invalid", "Servico invalido");
+    throw invalid("agreement_reference_invalid", "Serviço inválido");
   }
 }
 
@@ -198,7 +198,7 @@ async function requireLabAgreement(
 ) {
   const agreement = await getAgreementById(o, organizationId, agreementId);
   if (!agreement) {
-    throw notFound("agreement_not_found", "Contrato nao encontrado");
+    throw notFound("agreement_not_found", "Contrato não encontrado");
   }
   return agreement;
 }
@@ -214,7 +214,7 @@ async function requireOwnedCustomer(
     customerId,
   );
   if (!ownedCustomer) {
-    throw notFound("customer_not_found", "Cliente nao encontrado");
+    throw notFound("customer_not_found", "Cliente não encontrado");
   }
   return ownedCustomer;
 }
@@ -380,7 +380,7 @@ mount(
 );
 function requireAgreementRouteId(routeId: string): number {
   const id = Number.parseInt(routeId, 10);
-  if (!Number.isInteger(id)) throw invalid("invalid_request", "ID invalido");
+  if (!Number.isInteger(id)) throw invalid("invalid_request", "ID inválido");
   return id;
 }
 
@@ -522,7 +522,7 @@ mount(
         if (existing.serviceTerms.length === 0) {
           throw invalid(
             "agreement_terms_required",
-            "Contrato precisa ter pelo menos um termo de servico",
+            "Contrato precisa ter pelo menos um termo de serviço",
           );
         }
 
@@ -544,7 +544,7 @@ mount(
           )
           .returning();
         if (!updated) {
-          throw notFound("agreement_not_found", "Contrato nao encontrado");
+          throw notFound("agreement_not_found", "Contrato não encontrado");
         }
 
         await syncCustomerComplianceContract(
@@ -588,7 +588,7 @@ mount(
           .returning();
 
         if (!agreement) {
-          throw notFound("agreement_not_found", "Contrato nao encontrado");
+          throw notFound("agreement_not_found", "Contrato não encontrado");
         }
 
         await syncCustomerComplianceContract(

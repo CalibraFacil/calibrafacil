@@ -55,11 +55,11 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("customer_not_found", "Cliente nao encontrado");
+      throw notFound("customer_not_found", "Cliente não encontrado");
     }
     const customerIds = applyUnitFilter(scope, unitId);
     if (customerIds.length === 0) {
-      throw notFound("unit_not_found", "Unidade nao encontrada");
+      throw notFound("unit_not_found", "Unidade não encontrada");
     }
 
     const to = new Date();
@@ -198,7 +198,7 @@ mount(
     const portalLabScope = await requirePortalLabScope(c);
     const id = Number.parseInt(params.id, 10);
     if (Number.isNaN(id)) {
-      throw invalid("invalid_request", "ID invalido");
+      throw invalid("invalid_request", "ID inválido");
     }
     const input = body;
 
@@ -207,7 +207,7 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("oot_event_not_found", "Evento nao encontrado");
+      throw notFound("oot_event_not_found", "Evento não encontrado");
     }
 
     const created = await withOrg(
@@ -225,7 +225,7 @@ mount(
           )
           .limit(1);
         if (!event) {
-          throw notFound("oot_event_not_found", "Evento nao encontrado");
+          throw notFound("oot_event_not_found", "Evento não encontrado");
         }
 
         const [existingAssessment] = await ctx.o

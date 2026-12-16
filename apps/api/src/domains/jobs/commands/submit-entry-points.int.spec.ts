@@ -109,7 +109,7 @@ async function addStandard(world: World, validThrough: Date) {
         organizationId: ORG,
         unitId: world.org.unitId,
         createdBy: TECHNICIAN,
-        name: "Massa Padrao",
+        name: "Massa Padrão",
         kind: "generic_scalar",
         serialNumber: "SN-STD-SUB",
         certificateNumber: "CERT-SUB",
@@ -233,7 +233,7 @@ const sync: EntryPoint = {
       ? [
           {
             id: standard.id,
-            name: "Massa Padrao",
+            name: "Massa Padrão",
             certificateNumber: "CERT-SUB",
             calibrationDate: "2025-01-10T00:00:00.000Z",
             nextCalibrationDate: `${calendarDateKey(standard.validThrough)}T00:00:00.000Z`,
@@ -423,7 +423,7 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
           organizationId: ORG,
           userId: "user-sub-other",
           assetTypeId: world.assetTypeId,
-          scopeDescription: "Outro tecnico",
+          scopeDescription: "Outro técnico",
           status: "ACTIVE",
           requestedBy: TECHNICIAN,
           createdBy: TECHNICIAN,

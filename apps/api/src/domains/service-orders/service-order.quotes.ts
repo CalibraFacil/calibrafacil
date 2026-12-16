@@ -128,7 +128,7 @@ export async function createServiceOrderQuote(
   if (isServiceOrderFinalStatus(order.status)) {
     throw conflict(
       "status_transition_conflict",
-      "OS encerrada ou cancelada nao aceita novo orcamento",
+      "OS encerrada ou cancelada não aceita novo orçamento",
     );
   }
 
@@ -156,7 +156,7 @@ export async function createServiceOrderQuote(
       createdByUserId: ctx.actor.userId,
     })
     .returning();
-  if (!quote) throw new Error("Falha ao criar orcamento");
+  if (!quote) throw new Error("Falha ao criar orçamento");
 
   const totals = await replaceQuoteItems(
     {
@@ -231,7 +231,7 @@ export async function updateServiceOrderQuoteDraft(
   );
   if (!quote) throw serviceOrderQuoteNotFound();
   if (!canEditServiceOrderQuote(quote.status)) {
-    throw conflict("record_immutable", "Orcamento enviado/aprovado e imutavel");
+    throw conflict("record_immutable", "Orçamento enviado/aprovado e imutável");
   }
 
   const totals = values.items
@@ -525,7 +525,7 @@ export async function approveServiceOrderQuoteManually(
     },
   );
   if (!quote || !canApproveServiceOrderQuote(quote.status)) {
-    throw quoteNotDecidable("Orcamento nao pode ser aprovado");
+    throw quoteNotDecidable("Orçamento não pode ser aprovado");
   }
 
   const [order] = await ctx.o
@@ -658,7 +658,7 @@ export async function rejectServiceOrderQuoteManually(
     },
   );
   if (!quote || !canApproveServiceOrderQuote(quote.status)) {
-    throw quoteNotDecidable("Orcamento nao pode ser recusado");
+    throw quoteNotDecidable("Orçamento não pode ser recusado");
   }
 
   const [order] = await ctx.o
@@ -796,7 +796,7 @@ export async function approveServiceOrderQuoteByPortalUser(
     quoteId,
   );
   if (!canApproveServiceOrderQuote(quote.status)) {
-    throw quoteNotDecidable("Orcamento nao pode ser aprovado");
+    throw quoteNotDecidable("Orçamento não pode ser aprovado");
   }
   const terms = await resolveQuoteApproval(
     ctx.o,
@@ -907,7 +907,7 @@ export async function rejectServiceOrderQuoteByPortalUser(
     !canApproveServiceOrderQuote(quote.status) ||
     !SERVICE_ORDER_QUOTE_MACHINE.canTransition(quote.status, "reject")
   ) {
-    throw quoteNotDecidable("Este orcamento ja foi respondido");
+    throw quoteNotDecidable("Este orçamento já foi respondido");
   }
 
   await ctx.o

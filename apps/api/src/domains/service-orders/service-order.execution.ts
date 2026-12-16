@@ -18,7 +18,7 @@ type ServiceOrderExecutionRow = typeof serviceOrderExecution.$inferSelect;
 function executionNotStarted() {
   return notFound(
     "service_order_execution_not_started",
-    "Execucao nao iniciada",
+    "Execução não iniciada",
   );
 }
 

@@ -47,7 +47,7 @@ export async function requireMethodRouteId(
   executor: Pick<OrgExecutor, "select">,
 ): Promise<number> {
   const id = await resolveMethodRouteId(identifier, organizationId, executor);
-  if (id === null) throw notFound("method_not_found", "Método nao encontrado");
+  if (id === null) throw notFound("method_not_found", "Método não encontrado");
   return id;
 }
 
@@ -67,6 +67,6 @@ export async function requireLabMethod(
       ),
     )
     .limit(1);
-  if (!found) throw notFound("method_not_found", "Método nao encontrado");
+  if (!found) throw notFound("method_not_found", "Método não encontrado");
   return found;
 }

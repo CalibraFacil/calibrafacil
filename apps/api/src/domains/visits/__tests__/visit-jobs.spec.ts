@@ -62,7 +62,7 @@ describe("assertAssetBelongsToVisitCustomer", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.status).toBe(400);
-      expect(result.body).toContain("Ativo nao pertence ao cliente da visita");
+      expect(result.body).toContain("Ativo não pertence ao cliente da visita");
     }
   });
 });

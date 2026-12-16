@@ -173,7 +173,7 @@ export async function invitePortalUser(params: {
       if (existingAccess) {
         throw conflict(
           "portal_user_already_member",
-          "Usuario ja e membro do portal",
+          "Usuário já é membro do portal",
         );
       }
 
@@ -205,7 +205,7 @@ export async function invitePortalUser(params: {
       if (pending) {
         throw conflict(
           "portal_invitation_already_pending",
-          "Ja existe um convite pendente para este email",
+          "Já existe um convite pendente para este email",
         );
       }
 
@@ -252,7 +252,7 @@ async function findPortalInvitationForTarget(
       .limit(1),
   );
   if (!row) {
-    throw notFound("portal_invitation_not_found", "Convite nao encontrado");
+    throw notFound("portal_invitation_not_found", "Convite não encontrado");
   }
   return row;
 }
@@ -296,7 +296,7 @@ export async function revokePortalAccess(params: {
 }) {
   const accessId = Number.parseInt(params.accessId, 10);
   if (!Number.isInteger(accessId)) {
-    throw notFound("portal_member_not_found", "Membro nao encontrado");
+    throw notFound("portal_member_not_found", "Membro não encontrado");
   }
   return orgDb(params.labOrganizationId).transaction(async (tx) => {
     const [revoked] = await tx
@@ -316,7 +316,7 @@ export async function revokePortalAccess(params: {
       )
       .returning({ portalUserId: customerPortalAccess.portalUserId });
     if (!revoked) {
-      throw notFound("portal_member_not_found", "Membro nao encontrado");
+      throw notFound("portal_member_not_found", "Membro não encontrado");
     }
     const [person] = await tx
       .select({ name: portalUser.name, email: portalUser.email })

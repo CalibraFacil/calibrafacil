@@ -276,7 +276,7 @@ mount(
       if (!document) {
         throw notFound(
           "billing_document_not_found",
-          "Documento nao encontrado",
+          "Documento não encontrado",
         );
       }
       requireDocumentInUnitScope(member, document.unitId);

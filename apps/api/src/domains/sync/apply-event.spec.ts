@@ -13,7 +13,7 @@ describe("applyFailureCode", () => {
   });
 
   it("keeps a plain Error, even one that reuses a refusal's sentence, transient", () => {
-    expect(applyFailureCode(new Error("Ativo nao encontrado"))).toBe(
+    expect(applyFailureCode(new Error("Ativo não encontrado"))).toBe(
       "DESKTOP_SYNC_APPLY_FAILED",
     );
   });

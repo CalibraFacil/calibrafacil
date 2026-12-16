@@ -36,15 +36,15 @@ function cancelRefusal(status: JobStatus): DomainError {
   if (status === "APPROVED") {
     return invalid(
       "job_not_cancelable",
-      "Nao e possivel cancelar um job aprovado. Jobs aprovados sao imutaveis para conformidade ISO 17025.",
+      "Não é possível cancelar um job aprovado. Jobs aprovados são imutáveis para conformidade ISO 17025.",
     );
   }
   if (status === "CANCELED") {
-    return invalid("job_not_cancelable", "Job ja foi cancelado");
+    return invalid("job_not_cancelable", "Job já foi cancelado");
   }
   return invalid(
     "job_not_cancelable",
-    `Nao e possivel cancelar um job com status ${status}.`,
+    `Não é possível cancelar um job com status ${status}.`,
   );
 }
 
@@ -114,7 +114,7 @@ export async function cancelJob(
         amendmentStatus: { old: existing.status, new: canceledStatus },
       },
       ipAddress: actor.ipAddress ?? null,
-      reason: `Retificacao ${existing.jobId} cancelada: o certificado original segue valido. ${command.reason}`,
+      reason: `Retificação ${existing.jobId} cancelada: o certificado original segue válido. ${command.reason}`,
     });
   }
 

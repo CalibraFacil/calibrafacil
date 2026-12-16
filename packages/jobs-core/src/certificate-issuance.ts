@@ -483,7 +483,7 @@ async function supersedeOriginalOnIssuance(
         status: { old: row.status, new: supersededStatus },
         supersededById: params.replacementJobId,
       },
-      reason: `Certificado retificado. Novo: ${params.replacementNumber}. Motivo: ${params.reason ?? "nao informado"}`,
+      reason: `Certificado retificado. Novo: ${params.replacementNumber}. Motivo: ${params.reason ?? "não informado"}`,
     });
   } else if (
     !(
@@ -547,7 +547,7 @@ export async function notifyCertificateSuperseded(
     await notify("CERTIFICATE_AMENDED", {
       originalJobId,
       amendedJobId: replacementJobId,
-      reason: reason ?? "Retificacao do certificado",
+      reason: reason ?? "Retificação do certificado",
     });
   } catch (error) {
     log.error(
@@ -726,7 +726,7 @@ export async function signPdfWithUnitCertificate(
       result = await signAndTimestampPdf(pdfBuffer, {
         p12Buffer,
         password,
-        reason: "Certificado de Calibracao - CalibraFacil",
+        reason: "Certificado de Calibração - CalibraFacil",
         location: "Brasil",
         enableLtv: false,
         timestamp: resolveTsaConfig(env),

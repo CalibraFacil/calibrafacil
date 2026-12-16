@@ -42,11 +42,11 @@ const isTerminal = isVisitTerminal;
 const VISIT_STATUS_CHANGED =
   "A visita mudou durante a operacao. Recarregue e tente novamente.";
 
-const TECHNICIAN_REFUSED = "Tecnico nao encontrado ou sem permissao";
+const TECHNICIAN_REFUSED = "Técnico não encontrado ou sem permissão";
 
 function assertVisitOpen(status: string) {
   if (isTerminal(status)) {
-    throw conflict("visit_closed", "Visita ja finalizada ou cancelada");
+    throw conflict("visit_closed", "Visita já finalizada ou cancelada");
   }
 }
 
@@ -248,7 +248,7 @@ mount(visitsRouter, PREFIX, visitEndpoints.get, async (c, { params }) => {
       )
       .limit(1);
 
-    if (!visit) throw notFound("visit_not_found", "Visita nao encontrada");
+    if (!visit) throw notFound("visit_not_found", "Visita não encontrada");
 
     const jobs = await o
       .select({
@@ -613,7 +613,7 @@ mount(
           .limit(1);
 
         if (!foundAsset) {
-          throw invalid("asset_not_found", "Ativo nao encontrado");
+          throw invalid("asset_not_found", "Ativo não encontrado");
         }
 
         assertGuard(assertAssetBelongsToVisitCustomer(foundAsset, visit));
@@ -674,7 +674,7 @@ mount(
           }),
         );
         if (!foundJob) {
-          throw notFound("job_not_found", "Job nao encontrado nesta visita");
+          throw notFound("job_not_found", "Job não encontrado nesta visita");
         }
 
         const result = await cancelJob(ctx, {
@@ -691,7 +691,7 @@ mount(
         });
         switch (result.status) {
           case "not_found":
-            throw notFound("job_not_found", "Job nao encontrado nesta visita");
+            throw notFound("job_not_found", "Job não encontrado nesta visita");
           case "illegal_transition":
             throw conflict(
               "job_not_cancelable",
@@ -727,13 +727,13 @@ async function requireVisitRescheduleRequest(
   if (!request) {
     throw notFound(
       "visit_reschedule_request_not_found",
-      "Solicitacao nao encontrada",
+      "Solicitação não encontrada",
     );
   }
   return request;
 }
 
-const RESCHEDULE_REQUEST_RESOLVED = "Solicitacao ja resolvida";
+const RESCHEDULE_REQUEST_RESOLVED = "Solicitação já resolvida";
 
 export const visitRescheduleRequestsRouter = createRouter<{
   Variables: AuthVariables;

@@ -250,7 +250,7 @@ async function seedStandard(
         organizationId: ORG,
         unitId: world.org.unitId,
         createdBy: SUBMITTER,
-        name: "Massa Padrao",
+        name: "Massa Padrão",
         kind: "generic_scalar",
         serialNumber: `SN-STD-${Math.random().toString(36).slice(2)}`,
         certificateNumber: "CERT-SOD",
@@ -827,7 +827,7 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
             organizationId: OTHER_ORG,
             unitId: other.unitId,
             createdBy: other.userId,
-            name: "Padrao Do Outro Laboratorio",
+            name: "Padrão Do Outro Laboratorio",
             kind: "generic_scalar",
             serialNumber: "SN-OTHER",
             certificateNumber: "CERT-OTHER",
@@ -854,7 +854,7 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
         code: "standard_not_found",
       });
       if (outcome.approved) throw new Error("unreachable");
-      expect(outcome.error).not.toContain("Padrao Do Outro Laboratorio");
+      expect(outcome.error).not.toContain("Padrão Do Outro Laboratorio");
       await expectNotReleased(jobId);
     });
 

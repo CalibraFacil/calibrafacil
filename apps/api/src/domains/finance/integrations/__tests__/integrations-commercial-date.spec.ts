@@ -26,7 +26,7 @@ describe("service order commercial date (REQ-DATE-008)", () => {
     vi.useRealTimers();
   });
 
-  it("dates a sale approved at 23:30 in Sao Paulo on the day it was approved, not the UTC day", () => {
+  it("dates a sale approved at 23:30 in São Paulo on the day it was approved, not the UTC day", () => {
     const sale = mapServiceOrderToSalePayload({
       ...baseOrder,
       approvedAt: "2026-05-21T02:30:00.000Z",
@@ -36,7 +36,7 @@ describe("service order commercial date (REQ-DATE-008)", () => {
     expect(sale.paymentTerms?.dueDate).toBe("2026-05-20");
   });
 
-  it("falls back to performedAt and updatedAt on the Sao Paulo day too", () => {
+  it("falls back to performedAt and updatedAt on the São Paulo day too", () => {
     expect(
       mapServiceOrderToSalePayload({
         ...baseOrder,
@@ -52,7 +52,7 @@ describe("service order commercial date (REQ-DATE-008)", () => {
     ).toBe("2026-05-20");
   });
 
-  it("uses today in Sao Paulo when the order has no date at all", () => {
+  it("uses today in São Paulo when the order has no date at all", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-20T23:30:00-03:00"));
 

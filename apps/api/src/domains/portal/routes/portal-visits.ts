@@ -34,7 +34,7 @@ async function requirePortalVisitScope(
     labScope: await requirePortalLabScope(c),
   });
   if (!scope || scope.customerIds.length === 0) {
-    throw notFound("visit_not_found", "Visita nao encontrada");
+    throw notFound("visit_not_found", "Visita não encontrada");
   }
   return scope;
 }
@@ -56,14 +56,14 @@ async function requirePortalScopedVisit(
       )
       .limit(1),
   );
-  if (!visit) throw notFound("visit_not_found", "Visita nao encontrada");
+  if (!visit) throw notFound("visit_not_found", "Visita não encontrada");
   return visit;
 }
 
 function pendingRescheduleExists() {
   return conflict(
     "visit_reschedule_pending",
-    "Ja existe uma solicitacao de reagendamento pendente",
+    "Já existe uma solicitação de reagendamento pendente",
   );
 }
 
@@ -196,13 +196,13 @@ mount(
     if (visit.status !== "PROPOSED" && visit.status !== "CONFIRMED") {
       throw conflict(
         "visit_closed",
-        "Esta visita nao pode mais ser confirmada",
+        "Esta visita não pode mais ser confirmada",
       );
     }
     if (!visit.scheduledAt || visit.scheduledAt.getTime() <= Date.now()) {
       throw conflict(
         "visit_not_scheduled",
-        "A visita ainda nao tem uma data futura agendada",
+        "A visita ainda não tem uma data futura agendada",
       );
     }
     if (visit.customerConfirmedAt) {
@@ -261,7 +261,7 @@ mount(
     if (visit.status !== "PROPOSED" && visit.status !== "CONFIRMED") {
       throw conflict(
         "visit_closed",
-        "Esta visita nao pode mais ser reagendada",
+        "Esta visita não pode mais ser reagendada",
       );
     }
 
@@ -296,7 +296,7 @@ mount(
             })
             .returning();
           if (!created) {
-            throw new Error("Falha ao criar a solicitacao de reagendamento");
+            throw new Error("Falha ao criar a solicitação de reagendamento");
           }
 
           await ctx.audit("visit", id, {

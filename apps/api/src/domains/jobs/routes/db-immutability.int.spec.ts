@@ -394,7 +394,7 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
     const res = await jobsRouter.request(`/${id}/amend`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ reason: "Correcao do valor de referencia" }),
+      body: JSON.stringify({ reason: "Correção do valor de referência" }),
     });
 
     expect(res.status).toBe(201);

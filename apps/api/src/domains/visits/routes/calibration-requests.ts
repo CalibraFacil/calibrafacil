@@ -52,7 +52,7 @@ type ConvertedRequestJob = {
 function requestChangedByAnother() {
   return conflict(
     "status_transition_conflict",
-    "Solicitacao foi atualizada por outro usuario",
+    "Solicitação foi atualizada por outro usuário",
   );
 }
 
@@ -276,7 +276,7 @@ mount(
           .limit(1);
 
         if (!foundCustomer) {
-          throw notFound("customer_not_found", "Cliente nao encontrado");
+          throw notFound("customer_not_found", "Cliente não encontrado");
         }
 
         const assets = await ctx.o
@@ -295,7 +295,7 @@ mount(
         if (assets.length !== body.assetIds.length) {
           throw invalid(
             "invalid_assets",
-            "Um ou mais instrumentos nao pertencem ao cliente",
+            "Um ou mais instrumentos não pertencem ao cliente",
           );
         }
 
@@ -304,7 +304,7 @@ mount(
         if (unitIds.length !== 1 || unitId === undefined) {
           throw invalid(
             "multi_unit_request_not_allowed",
-            "Selecione instrumentos da mesma unidade para registrar a solicitacao",
+            "Selecione instrumentos da mesma unidade para registrar a solicitação",
           );
         }
 
@@ -334,7 +334,7 @@ mount(
         if (alreadyActive) {
           throw invalid(
             "request_already_active",
-            "Um ou mais instrumentos ja possuem uma solicitacao ativa",
+            "Um ou mais instrumentos já possuem uma solicitação ativa",
           );
         }
 
@@ -399,7 +399,7 @@ mount(
     );
 
     if (!request) {
-      throw notFound("request_not_found", "Solicitacao nao encontrada");
+      throw notFound("request_not_found", "Solicitação não encontrada");
     }
 
     return request;
@@ -423,7 +423,7 @@ mount(
       ) {
         throw invalid(
           "request_status_invalid",
-          "Somente solicitacoes pendentes podem entrar em revisao",
+          "Somente solicitações pendentes podem entrar em revisão",
         );
       }
 
@@ -496,7 +496,7 @@ mount(
       ) {
         throw invalid(
           "request_status_invalid",
-          "Somente solicitacoes pendentes podem ser aprovadas",
+          "Somente solicitações pendentes podem ser aprovadas",
         );
       }
 
@@ -562,13 +562,13 @@ mount(
       const existing = await requireLockedLabRequest(id, member, ctx.o);
 
       if (existing.status === "REJECTED") {
-        throw invalid("request_status_invalid", "Solicitacao ja foi rejeitada");
+        throw invalid("request_status_invalid", "Solicitação já foi rejeitada");
       }
 
       if (existing.status === "CONVERTED") {
         throw invalid(
           "request_status_invalid",
-          "Solicitacoes convertidas nao podem ser rejeitadas",
+          "Solicitações convertidas não podem ser rejeitadas",
         );
       }
       CALIBRATION_REQUEST_MACHINE.requireTargetOf(existing.status, "reject");
@@ -644,7 +644,7 @@ mount(
         ) {
           throw invalid(
             "request_status_invalid",
-            "Somente solicitacoes aprovadas podem ser convertidas",
+            "Somente solicitações aprovadas podem ser convertidas",
           );
         }
 
@@ -666,14 +666,14 @@ mount(
         if (requestItems.some((item) => item.convertedJobId)) {
           throw invalid(
             "request_status_invalid",
-            "Esta solicitacao ja possui itens convertidos",
+            "Esta solicitação já possui itens convertidos",
           );
         }
 
         if (requestItems.length !== input.items.length) {
           throw invalid(
             "invalid_request",
-            "Informe exatamente um mapeamento para cada item da solicitacao",
+            "Informe exatamente um mapeamento para cada item da solicitação",
           );
         }
 
@@ -681,7 +681,7 @@ mount(
         if (!input.items.every((item) => requestItemIds.has(item.itemId))) {
           throw invalid(
             "invalid_request",
-            "Um ou mais itens informados nao pertencem a esta solicitacao",
+            "Um ou mais itens informados não pertencem a esta solicitação",
           );
         }
 
@@ -717,7 +717,7 @@ mount(
           ) {
             throw invalid(
               "technician_not_found",
-              "Tecnico nao encontrado ou sem permissao",
+              "Técnico não encontrado ou sem permissão",
             );
           }
           const scheduled = Boolean(scheduledAt && visitTechnicianId);
@@ -745,7 +745,7 @@ mount(
           const requestItem = requestItemById.get(item.itemId);
 
           if (!requestItem) {
-            throw invalid("invalid_request", "Item de solicitacao invalido");
+            throw invalid("invalid_request", "Item de solicitação inválido");
           }
 
           const newJob = await createCalibrationJob({

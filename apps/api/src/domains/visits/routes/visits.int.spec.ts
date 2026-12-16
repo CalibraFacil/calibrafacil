@@ -638,7 +638,7 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({
       error:
-        "O status do job mudou durante a operacao. Recarregue e tente novamente.",
+        "O status do job mudou durante a operação. Recarregue e tente novamente.",
       code: "job_status_conflict",
       details: { currentStatus: "IN_PROGRESS" },
     });

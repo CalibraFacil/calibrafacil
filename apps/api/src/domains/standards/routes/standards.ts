@@ -1286,7 +1286,7 @@ mount(
         params.id,
         member,
         tx,
-        "Padrao nao encontrado",
+        "Padrão não encontrado",
       );
 
       const [standard] = await tx
@@ -1306,7 +1306,7 @@ mount(
         .limit(1);
 
       if (!standard) {
-        throw notFound("standard_not_found", "Padrao nao encontrado");
+        throw notFound("standard_not_found", "Padrão não encontrado");
       }
 
       const from =
@@ -1355,7 +1355,7 @@ mount(
         params.id,
         member,
         tx,
-        "Padrao nao encontrado",
+        "Padrão não encontrado",
       );
       return {
         data: await findStandardUsage(
@@ -1378,7 +1378,7 @@ mount(
         params.id,
         member,
         tx,
-        "Padrao nao encontrado",
+        "Padrão não encontrado",
       );
 
       const [recall] = await tx
@@ -1490,13 +1490,13 @@ mount(
           params.id,
           member,
           ctx.o,
-          "Padrao nao encontrado",
+          "Padrão não encontrado",
         );
 
         if (member.role !== "admin" && member.role !== "owner") {
           throw forbidden(
             "forbidden",
-            "O envio de recall em lote requer aprovacao de um administrador ou responsavel",
+            "O envio de recall em lote requer aprovação de um administrador ou responsável",
           );
         }
 
@@ -1513,13 +1513,13 @@ mount(
           .limit(1);
 
         if (!standard) {
-          throw notFound("standard_not_found", "Padrao nao encontrado");
+          throw notFound("standard_not_found", "Padrão não encontrado");
         }
 
         if (standard.status !== "OUT_OF_TOLERANCE") {
           throw conflict(
             "standard_not_out_of_tolerance",
-            "Apenas padroes com status fora de tolerancia podem originar um recall",
+            "Apenas padrões com status fora de tolerância podem originar um recall",
           );
         }
 
@@ -1556,7 +1556,7 @@ mount(
         if (invalidIds.length > 0) {
           throw invalid(
             "jobs_not_linked_to_standard",
-            `Certificados fora do escopo deste padrao: ${invalidIds.join(", ")}`,
+            `Certificados fora do escopo deste padrão: ${invalidIds.join(", ")}`,
           );
         }
 
@@ -1616,7 +1616,7 @@ mount(
     );
 
     return {
-      message: "Recall aprovado e notificacoes em envio",
+      message: "Recall aprovado e notificações em envio",
       data: {
         recallId: approvedRecall.id,
         created: result.created,
@@ -1656,7 +1656,7 @@ mount(
           changes: { deletedAt: { old: null, new: new Date().toISOString() } },
         });
 
-        if (!row) throw notFound("standard_not_found", "Padrão nao encontrado");
+        if (!row) throw notFound("standard_not_found", "Padrão não encontrado");
         return row;
       },
     );
@@ -1801,7 +1801,7 @@ mount(
           reason: input.reason,
         });
 
-        if (!row) throw notFound("standard_not_found", "Padrão nao encontrado");
+        if (!row) throw notFound("standard_not_found", "Padrão não encontrado");
         return row;
       },
     );
@@ -1835,7 +1835,7 @@ mount(
         .limit(1);
 
       if (!existing) {
-        throw notFound("standard_not_found", "Padrão nao encontrado");
+        throw notFound("standard_not_found", "Padrão não encontrado");
       }
 
       const logs = await tx

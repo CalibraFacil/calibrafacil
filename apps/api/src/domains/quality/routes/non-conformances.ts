@@ -346,7 +346,7 @@ mount(
           .limit(1);
 
         if (!job) {
-          throw notFound("job_not_found", "Ordem de servico nao encontrada");
+          throw notFound("job_not_found", "Ordem de serviço não encontrada");
         }
       }
 
@@ -388,7 +388,7 @@ mount(
             "set_disposition",
           )
         ) {
-          throw invalid("invalid_request", "Nao conformidade ja foi resolvida");
+          throw invalid("invalid_request", "Não conformidade já foi resolvida");
         }
 
         const requiresApproval =
@@ -402,7 +402,7 @@ mount(
         ) {
           throw forbidden(
             "forbidden",
-            "Disposicao 'uso como esta' ou 'concessao' requer aprovacao do gerente tecnico",
+            "Disposição 'uso como está' ou 'concessão' requer aprovação do gerente técnico",
           );
         }
 
@@ -434,7 +434,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A nao conformidade mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A não conformidade mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 
@@ -479,13 +479,13 @@ mount(
         if (
           !NON_CONFORMANCE_MACHINE.canTransition(existing.status, "resolve")
         ) {
-          throw invalid("invalid_request", "Nao conformidade ja foi resolvida");
+          throw invalid("invalid_request", "Não conformidade já foi resolvida");
         }
 
         if (!existing.disposition) {
           throw invalid(
             "invalid_request",
-            "Defina a disposicao antes de resolver a nao conformidade",
+            "Defina a disposição antes de resolver a não conformidade",
           );
         }
 
@@ -511,7 +511,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A nao conformidade mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A não conformidade mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 
@@ -531,7 +531,7 @@ mount(
     );
 
     return {
-      message: "Nao conformidade resolvida com sucesso",
+      message: "Não conformidade resolvida com sucesso",
       data: updated,
     };
   },
@@ -555,7 +555,7 @@ mount(
         if (existing.capaId) {
           throw invalid(
             "invalid_request",
-            "Nao conformidade ja possui CAPA vinculada",
+            "Não conformidade já possui CAPA vinculada",
           );
         }
 
@@ -569,7 +569,7 @@ mount(
         ) {
           throw invalid(
             "invalid_request",
-            "Responsavel nao encontrado ou nao pertence a organizacao",
+            "Responsável não encontrado ou não pertence a organização",
           );
         }
 
@@ -804,7 +804,7 @@ mount(
         if (nc.type !== "out_of_tolerance") {
           throw conflict(
             "conflict",
-            "Avaliacao de impacto aplica-se apenas a NCs de fora de tolerancia",
+            "Avaliação de impacto aplica-se apenas a NCs de fora de tolerância",
           );
         }
 
@@ -817,7 +817,7 @@ mount(
         if (existing?.signedAt) {
           throw conflict(
             "ASSESSMENT_SIGNED",
-            "Avaliacao de impacto ja assinada — registro imutavel",
+            "Avaliação de impacto já assinada — registro imutável",
           );
         }
 
@@ -869,8 +869,8 @@ mount(
       },
     );
 
-    if (!saved) throw new Error("Falha ao salvar avaliacao de impacto");
-    return { message: "Avaliacao de impacto salva", data: saved };
+    if (!saved) throw new Error("Falha ao salvar avaliação de impacto");
+    return { message: "Avaliação de impacto salva", data: saved };
   },
 );
 
@@ -889,7 +889,7 @@ mount(
         if (member.role !== "admin" && member.role !== "owner") {
           throw forbidden(
             "forbidden",
-            "A assinatura da avaliacao de impacto requer um administrador ou responsavel",
+            "A assinatura da avaliação de impacto requer um administrador ou responsável",
           );
         }
 
@@ -904,16 +904,16 @@ mount(
         if (!assessment) {
           throw notFound(
             "not_found",
-            "Nenhuma avaliacao de impacto para assinar",
+            "Nenhuma avaliação de impacto para assinar",
           );
         }
         if (assessment.signedAt) {
-          throw conflict("ASSESSMENT_SIGNED", "Avaliacao ja assinada");
+          throw conflict("ASSESSMENT_SIGNED", "Avaliação já assinada");
         }
         if (!assessment.conclusion) {
           throw conflict(
             "CONCLUSION_REQUIRED",
-            "Defina a conclusao antes de assinar a avaliacao",
+            "Defina a conclusão antes de assinar a avaliação",
           );
         }
 
@@ -930,7 +930,7 @@ mount(
           .returning();
 
         if (!row) {
-          throw conflict("ASSESSMENT_SIGNED", "Avaliacao ja assinada");
+          throw conflict("ASSESSMENT_SIGNED", "Avaliação já assinada");
         }
 
         await ctx.audit("nonConformance", id, {
@@ -943,7 +943,7 @@ mount(
     );
 
     return {
-      message: "Avaliacao de impacto assinada",
+      message: "Avaliação de impacto assinada",
       data: signed,
     };
   },

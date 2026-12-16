@@ -144,7 +144,7 @@ async function seedNC(params: {
         ncNumber: `NC-2026-${params.suffix}`,
         organizationId: params.orgId,
         type: "work",
-        description: "Medicao fora de tolerancia",
+        description: "Medição fora de tolerância",
         detectedBy: params.detectedByUserId,
         detectedAt: NOW,
         status: "open",
@@ -507,7 +507,7 @@ describe("dashboardRouter — real DB + real middleware (READ-ONLY aggregation)"
       vi.useRealTimers();
     });
 
-    it("counts the month, today and the trend by the Sao Paulo day late in the evening", async () => {
+    it("counts the month, today and the trend by the São Paulo day late in the evening", async () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date("2026-05-31T23:30:00-03:00"));
 

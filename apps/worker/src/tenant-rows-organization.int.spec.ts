@@ -156,7 +156,7 @@ describe("REQ-ORG-5: the worker's tenant child and audit rows carry the lab orga
 
   it("REQ-ORG-5: the competence auto-expire sweep writes its audit row with the competence's organization", async () => {
     const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
-    await seedUser({ userId: "tech-1", name: "Tecnico Um" });
+    await seedUser({ userId: "tech-1", name: "Técnico Um" });
     const competenceId = await seedCompetence({
       organizationId: org.orgId,
       userId: "tech-1",

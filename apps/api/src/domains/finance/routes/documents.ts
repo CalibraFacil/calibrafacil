@@ -268,7 +268,7 @@ mount(
         if (jobs.length !== input.jobIds.length) {
           throw notFound(
             "billing_jobs_not_found",
-            "Uma ou mais ordens nao foram encontradas",
+            "Uma ou mais ordens não foram encontradas",
           );
         }
 
@@ -309,7 +309,7 @@ mount(
         if (existingLinks.length > 0) {
           throw invalid(
             "billing_jobs_already_documented",
-            `Uma ou mais ordens ja possuem documento ativo (${existingLinks[0]?.documentNumber ?? "sem numero"})`,
+            `Uma ou mais ordens já possuem documento ativo (${existingLinks[0]?.documentNumber ?? "sem número"})`,
           );
         }
 
@@ -457,7 +457,7 @@ mount(
         : getDocumentById(o, member.organizationId, documentId),
     );
     if (!document) {
-      throw notFound("billing_document_not_found", "Documento nao encontrado");
+      throw notFound("billing_document_not_found", "Documento não encontrado");
     }
     requireDocumentInUnitScope(member, document.unitId);
 
@@ -479,7 +479,7 @@ mount(
       if (!document) {
         throw notFound(
           "billing_document_not_found",
-          "Documento nao encontrado",
+          "Documento não encontrado",
         );
       }
       requireDocumentInUnitScope(member, document.unitId);
@@ -552,7 +552,7 @@ mount(
         if (hasSnapshotDivergence && !input.reason?.trim()) {
           throw invalid(
             "billing_document_edit_reason_required",
-            "Edicoes divergentes do snapshot exigem motivo",
+            "Edições divergentes do snapshot exigem motivo",
           );
         }
 
@@ -665,7 +665,7 @@ mount(
         if (!detail) {
           throw notFound(
             "billing_document_not_found",
-            "Documento nao encontrado",
+            "Documento não encontrado",
           );
         }
         return detail;
@@ -696,7 +696,7 @@ mount(
         ) {
           throw invalid(
             "billing_document_not_draft",
-            "Documento ja foi emitido ou encerrado",
+            "Documento já foi emitido ou encerrado",
           );
         }
 
@@ -767,7 +767,7 @@ mount(
         if (!detail) {
           throw notFound(
             "billing_document_not_found",
-            "Documento nao encontrado",
+            "Documento não encontrado",
           );
         }
         return detail;
@@ -798,7 +798,7 @@ mount(
         ) {
           throw invalid(
             "billing_document_already_void",
-            "Documento ja esta anulado",
+            "Documento já está anulado",
           );
         }
 
@@ -848,7 +848,7 @@ mount(
         if (!detail) {
           throw notFound(
             "billing_document_not_found",
-            "Documento nao encontrado",
+            "Documento não encontrado",
           );
         }
         return detail;

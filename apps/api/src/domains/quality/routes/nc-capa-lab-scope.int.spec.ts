@@ -59,7 +59,7 @@ async function seedNc(params: {
         ncNumber: `NC-2026-${String(ncSequence).padStart(4, "0")}`,
         organizationId: params.orgId,
         type: params.type ?? "work",
-        description: "Medicao fora de tolerancia no ensaio de balanca",
+        description: "Medição fora de tolerância no ensaio de balanca",
         detectedBy: params.userId,
         detectedAt: new Date(DETECTED_AT),
         status: params.status ?? "open",
@@ -252,7 +252,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     });
     const body = {
       type: "work",
-      description: "Procedimento aplicado fora da revisao vigente",
+      description: "Procedimento aplicado fora da revisão vigente",
       detectedAt: DETECTED_AT,
     };
 
@@ -343,7 +343,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
 
     const ack = await ncRequest(`/${ncA}/oot-ack`, {
       method: "POST",
-      body: { note: "Confirmado por telefone com o responsavel" },
+      body: { note: "Confirmado por telefone com o responsável" },
     });
     expect(ack.status).toBe(200);
     expect(JSON.stringify(await ack.json())).not.toContain(own.ackToken);
@@ -354,7 +354,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(stamped).toMatchObject({
       status: "ACKNOWLEDGED",
       acknowledgedVia: "manual",
-      acknowledgedNote: "Confirmado por telefone com o responsavel",
+      acknowledgedNote: "Confirmado por telefone com o responsável",
     });
     expect(stamped?.acknowledgedAt).toBeInstanceOf(Date);
     expect(await ncAuditActions(ncA)).toEqual(["oot_acknowledged"]);
@@ -606,7 +606,7 @@ describe("capa router: read handlers and the update audit (P2-18e)", () => {
 
     const updated = await capaRequest(`/${own.id}`, {
       method: "PUT",
-      body: { title: "Titulo revisado da CAPA" },
+      body: { title: "Título revisado da CAPA" },
     });
     expect(updated.status).toBe(200);
     const log = await capaRequest(`/${own.id}/audit-log`);
@@ -643,7 +643,7 @@ describe("NC and CAPA numbers are per laboratory (Q33)", () => {
     const year = new Date().getFullYear();
     const ncBody = {
       type: "work",
-      description: "Procedimento aplicado fora da revisao vigente",
+      description: "Procedimento aplicado fora da revisão vigente",
       detectedAt: DETECTED_AT,
     };
     const capaBody = (responsibleId: string) => ({

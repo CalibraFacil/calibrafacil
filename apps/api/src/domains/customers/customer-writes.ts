@@ -158,7 +158,7 @@ export async function updateLabCustomer(
     input.groupId != null &&
     !(await groupBelongsToLab(input.groupId, ctx.org, ctx.o))
   ) {
-    throw invalid("invalid_request", "Grupo invalido");
+    throw invalid("invalid_request", "Grupo inválido");
   }
 
   const { identifiers: identifierInputs, ...columns } = input;

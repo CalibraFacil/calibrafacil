@@ -71,7 +71,7 @@ mount(
       loadBillingDocumentExportPayload(member.organizationId, documentId, o),
     );
     if (!payload) {
-      throw notFound("billing_document_not_found", "Documento nao encontrado");
+      throw notFound("billing_document_not_found", "Documento não encontrado");
     }
 
     if (

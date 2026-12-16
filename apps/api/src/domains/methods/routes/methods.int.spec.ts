@@ -365,7 +365,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(draftRow?.version).toBe(2);
   });
 
-  it("REQ-METH-003: quality-approve as the same user who did technical-review → 400 'usuarios diferentes'; method stays TECHNICAL_REVIEWED; distinct owner → 200 + PUBLISHED", async () => {
+  it("REQ-METH-003: quality-approve as the same user who did technical-review → 400 'usuários diferentes'; method stays TECHNICAL_REVIEWED; distinct owner → 200 + PUBLISHED", async () => {
     const ownerAId = "user-owner-a-fe";
     const ownerBId = "user-owner-b-fe";
 
@@ -393,7 +393,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     );
     expect(selfApproveRes.status).toBe(400);
     const selfApproveBody = await selfApproveRes.json();
-    expect(selfApproveBody.error).toContain("usuarios diferentes");
+    expect(selfApproveBody.error).toContain("usuários diferentes");
 
     const [afterSelfRow] = await db
       .select({ status: calibrationMethod.status })
@@ -421,7 +421,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(publishedRow?.status).toBe("PUBLISHED");
   });
 
-  it("REQ-METH-006: publish as the same user who did technical-review → 400 'usuarios diferentes'; method stays TECHNICAL_REVIEWED; distinct owner → 200 + PUBLISHED", async () => {
+  it("REQ-METH-006: publish as the same user who did technical-review → 400 'usuários diferentes'; method stays TECHNICAL_REVIEWED; distinct owner → 200 + PUBLISHED", async () => {
     const ownerAId = "user-owner-a-pub";
     const ownerBId = "user-owner-b-pub";
 
@@ -450,7 +450,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     });
     expect(selfPublishRes.status).toBe(400);
     const selfPublishBody = await selfPublishRes.json();
-    expect(selfPublishBody.error).toContain("usuarios diferentes");
+    expect(selfPublishBody.error).toContain("usuários diferentes");
 
     const [afterSelfRow] = await db
       .select({ status: calibrationMethod.status })

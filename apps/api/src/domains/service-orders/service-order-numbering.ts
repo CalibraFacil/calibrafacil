@@ -72,7 +72,7 @@ async function getOrCreateServiceOrderSettings(
     .limit(1);
 
   if (!createdByConcurrentRequest) {
-    throw new Error("Falha ao criar configuracoes de OS");
+    throw new Error("Falha ao criar configurações de OS");
   }
 
   return createdByConcurrentRequest;
@@ -106,7 +106,7 @@ async function reserveNextSequence(params: {
     .returning();
 
   if (!sequence?.currentValue) {
-    throw new Error("Falha ao reservar sequencia da OS");
+    throw new Error("Falha ao reservar sequência da OS");
   }
 
   return sequence.currentValue;
@@ -135,7 +135,7 @@ export async function generateServiceOrderNumber(
     .limit(1);
 
   if (!unit) {
-    throw new Error("Unidade nao encontrada");
+    throw new Error("Unidade não encontrada");
   }
 
   const { year } = getLabCalendarDay(
@@ -182,5 +182,5 @@ export async function generateServiceOrderNumber(
     }
   }
 
-  throw new Error("Nao foi possivel gerar um numero unico de OS");
+  throw new Error("Não foi possível gerar um número único de OS");
 }

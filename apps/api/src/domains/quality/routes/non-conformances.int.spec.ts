@@ -40,7 +40,7 @@ async function seedNC(params: {
         ncNumber,
         organizationId: params.orgId,
         type: "work",
-        description: "Medicao fora de tolerancia no ensaio de balanca",
+        description: "Medição fora de tolerância no ensaio de balanca",
         detectedBy: params.detectedByUserId,
         detectedAt: new Date(DETECTED_AT),
         status: params.status ?? "open",
@@ -123,7 +123,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          correctionTaken: "Correcao realizada com sucesso",
+          correctionTaken: "Correção realizada com sucesso",
         }),
       },
     );
@@ -196,7 +196,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
     );
     expect(resolveNullRes.status).toBe(400);
     const resolveNullBody = await resolveNullRes.json();
-    expect(resolveNullBody.error).toMatch(/disposicao/i);
+    expect(resolveNullBody.error).toMatch(/disposição/i);
 
     const [nullDispRow] = await db
       .select({ status: nonConformance.status })
@@ -291,7 +291,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
     const techUserId = "user-tech";
     await db.insert(user).values({
       id: techUserId,
-      name: "Tecnico Test",
+      name: "Técnico Test",
       email: `${techUserId}@lab.test`,
     });
     await db.insert(member).values({
@@ -348,7 +348,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
         headers: JSON_HEADERS,
         body: JSON.stringify({
           disposition: "use_as_is",
-          justification: "Aprovado pelo gerente tecnico apos analise",
+          justification: "Aprovado pelo gerente técnico após análise",
         }),
       },
     );
@@ -429,7 +429,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
         headers: JSON_HEADERS,
         body: JSON.stringify({
           type: "work",
-          description: "Tentativa de criar NC sem permissao",
+          description: "Tentativa de criar NC sem permissão",
           detectedAt: DETECTED_AT,
         }),
       });
@@ -454,7 +454,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
           method: "POST",
           headers: JSON_HEADERS,
           body: JSON.stringify({
-            correctionTaken: "Correcao de teste tentativa",
+            correctionTaken: "Correção de teste tentativa",
           }),
         },
       );
@@ -464,7 +464,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
     const techUserId = "user-tech-esc";
     await db.insert(user).values({
       id: techUserId,
-      name: "Tecnico Escalation",
+      name: "Técnico Escalation",
       email: `${techUserId}@lab.test`,
     });
     await db.insert(member).values({
@@ -518,7 +518,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          rootCauseAnalysis: "Falha no procedimento de verificacao",
+          rootCauseAnalysis: "Falha no procedimento de verificação",
           actionPlan: "Revisar e atualizar procedimento operacional",
         }),
       },
@@ -613,7 +613,7 @@ describe("nonConformancesRouter — ISO 17025 §8.7 NC workflow", () => {
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          rootCauseAnalysis: "Falha no procedimento de verificacao",
+          rootCauseAnalysis: "Falha no procedimento de verificação",
           actionPlan: "Revisar e atualizar procedimento operacional",
           responsibleId: "user-b",
         }),
@@ -655,7 +655,7 @@ describe("nonConformancesRouter — one create schema (strict payload)", () => {
       headers: JSON_HEADERS,
       body: JSON.stringify({
         type: "work",
-        description: "Medicao fora de tolerancia no ensaio de balanca",
+        description: "Medição fora de tolerância no ensaio de balanca",
         detectedAt: DETECTED_AT,
         ...patch,
       }),

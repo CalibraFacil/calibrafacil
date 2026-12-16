@@ -225,7 +225,7 @@ describe("portal service-order financial summary route", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({
-      error: "OS nao encontrada",
+      error: "OS não encontrada",
       code: "service_order_not_found",
     });
     expect(
@@ -241,7 +241,7 @@ describe("portal service-order financial summary route", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({
-      error: "OS nao encontrada",
+      error: "OS não encontrada",
       code: "service_order_not_found",
     });
     expect(mocks.getPortalCustomerForAccess).not.toHaveBeenCalled();
@@ -287,7 +287,7 @@ describe("portal service-order financial summary route", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({
-      error: "OS nao encontrada",
+      error: "OS não encontrada",
       code: "service_order_not_found",
     });
     expect(

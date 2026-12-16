@@ -21,7 +21,7 @@ export const jobRecipes = {
     const job = await getJobDetails(jobId);
     if (!job) return;
 
-    const submitterName = await getUserName(submittedByUserId, "Um tecnico");
+    const submitterName = await getUserName(submittedByUserId, "Um técnico");
 
     const recipients = await adminsAndOwners(job.organizationId);
 

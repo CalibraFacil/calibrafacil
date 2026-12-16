@@ -119,7 +119,7 @@ export async function amendJob(
       supersededById: originalJob.supersededById,
       error: invalid(
         "job_already_amended",
-        "Este certificado ja foi retificado",
+        "Este certificado já foi retificado",
         { details: { supersededById: originalJob.supersededById } },
       ),
     };
@@ -131,7 +131,7 @@ export async function amendJob(
       status: "certificate_withdrawn",
       error: conflict(
         "job_certificate_withdrawn",
-        "Este certificado foi retirado e nao pode ser retificado",
+        "Este certificado foi retirado e não pode ser retificado",
       ),
     };
   }
@@ -157,7 +157,7 @@ export async function amendJob(
       amendedJobId: inProgress.id,
       error: conflict(
         "job_amendment_in_progress",
-        `Ja existe uma retificacao em andamento para este certificado (${inProgress.jobId}). Conclua ou cancele essa retificacao antes de iniciar outra.`,
+        `Já existe uma retificação em andamento para este certificado (${inProgress.jobId}). Conclua ou cancele essa retificação antes de iniciar outra.`,
         {
           details: {
             amendedJobId: inProgress.id,
@@ -214,7 +214,7 @@ export async function amendJob(
     })
     .returning();
   if (!amendedJob) {
-    throw new Error("Falha ao criar retificacao");
+    throw new Error("Falha ao criar retificação");
   }
 
   await appendJobEvent(tx, {
@@ -229,7 +229,7 @@ export async function amendJob(
       reason: command.reason,
     },
     ipAddress: actor.ipAddress ?? null,
-    reason: `Retificacao iniciada. Nova: ${amendedJob.jobId}. O certificado original segue valido ate a emissao da retificacao. Motivo: ${command.reason}`,
+    reason: `Retificação iniciada. Nova: ${amendedJob.jobId}. O certificado original segue válido até a emissão da retificação. Motivo: ${command.reason}`,
   });
 
   await appendJobEvent(tx, {

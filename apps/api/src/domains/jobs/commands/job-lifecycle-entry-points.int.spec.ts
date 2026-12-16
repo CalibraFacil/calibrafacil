@@ -527,7 +527,7 @@ describe("assign refuses a job that is closed or being approved (Q19)", () => {
       expect(res.status).toBe(400);
       expect(await res.json()).toMatchObject({
         code: "job_not_assignable",
-        error: `Nao e possivel atribuir tecnico a um job com status ${status}`,
+        error: `Não é possível atribuir técnico a um job com status ${status}`,
       });
       expect(await jobRow(world.jobId)).toEqual(before);
       expect(await auditOf(world.jobId)).toEqual([]);

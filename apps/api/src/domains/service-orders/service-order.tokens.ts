@@ -53,7 +53,7 @@ type RequestMetadata = {
 };
 
 function publicLinkInvalid() {
-  return notFound("public_link_invalid", "Link invalido ou expirado");
+  return notFound("public_link_invalid", "Link inválido ou expirado");
 }
 
 type PublicAccessRow = typeof serviceOrderPublicAccessToken.$inferSelect;
@@ -259,7 +259,7 @@ export async function approveQuoteWithPublicServiceOrderAccess(
       if (!quote || !order || !canApproveServiceOrderQuote(quote.status)) {
         throw conflict(
           "service_order_quote_not_decidable",
-          "Orcamento nao pode ser aprovado",
+          "Orçamento não pode ser aprovado",
         );
       }
 
@@ -367,7 +367,7 @@ export async function rejectQuoteWithPublicServiceOrderAccess(
       if (!canApproveServiceOrderQuote(quote.status)) {
         throw conflict(
           "service_order_quote_not_decidable",
-          "Orcamento nao pode ser recusado",
+          "Orçamento não pode ser recusado",
         );
       }
 

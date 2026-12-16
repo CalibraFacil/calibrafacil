@@ -838,7 +838,7 @@ export async function confirmNfseDraft(
     );
   }
   if (!locked) {
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
   }
   requireIssuedBillingDocument(locked);
   if (locked.currency !== "BRL") {

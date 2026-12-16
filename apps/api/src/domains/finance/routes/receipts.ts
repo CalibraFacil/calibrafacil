@@ -115,7 +115,7 @@ mount(
           .for("update");
 
         if (!installment) {
-          throw notFound("installment_not_found", "Parcela nao encontrada");
+          throw notFound("installment_not_found", "Parcela não encontrada");
         }
 
         if (
@@ -126,7 +126,7 @@ mount(
         ) {
           throw invalid(
             "installment_not_receivable",
-            "Parcela nao pode ser baixada",
+            "Parcela não pode ser baixada",
           );
         }
 

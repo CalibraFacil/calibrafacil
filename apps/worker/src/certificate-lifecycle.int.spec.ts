@@ -22,7 +22,7 @@ function sent(type: string) {
 const GOTENBERG_URL = "http://gotenberg.test";
 const FAKE_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
 const USER_ID = "user-org-1";
-const AMENDMENT_REASON = "Erro de digitacao na incerteza";
+const AMENDMENT_REASON = "Erro de digitação na incerteza";
 
 function stubGotenberg(options: { fail?: boolean } = {}) {
   const realFetch = globalThis.fetch;

@@ -33,7 +33,7 @@ import {
 } from "@calibra-facil/schemas/machines";
 
 const RESPONSIBLE_REFUSED =
-  "Responsavel nao encontrado ou nao pertence a organizacao";
+  "Responsável não encontrado ou não pertence a organização";
 
 const PREFIX = "/api/capa";
 
@@ -336,7 +336,7 @@ mount(
         const id = existing.id;
 
         if (!CORRECTIVE_ACTION_MACHINE.canTransition(existing.status, "edit")) {
-          throw invalid("invalid_request", "CAPA fechada nao pode ser editada");
+          throw invalid("invalid_request", "CAPA fechada não pode ser editada");
         }
 
         if (
@@ -406,7 +406,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A CAPA mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 
@@ -467,7 +467,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A CAPA mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 
@@ -510,7 +510,7 @@ mount(
         ) {
           throw invalid(
             "invalid_request",
-            "CAPA deve estar em status IMPLEMENTATION para verificacao de eficacia",
+            "CAPA deve estar em status IMPLEMENTATION para verificação de eficacia",
           );
         }
         if (!existing.implementedAt) {
@@ -582,7 +582,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A CAPA mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 
@@ -604,7 +604,7 @@ mount(
     );
 
     return {
-      message: "Verificacao de eficacia registrada",
+      message: "Verificação de eficacia registrada",
       data: updated,
     };
   },
@@ -655,7 +655,7 @@ mount(
         if (!row) {
           throw conflict(
             "status_transition_conflict",
-            "A CAPA mudou de status durante a operacao. Recarregue e tente novamente.",
+            "A CAPA mudou de status durante a operação. Recarregue e tente novamente.",
           );
         }
 

@@ -31,7 +31,7 @@ export async function submitCalibrationRequest(
       submittedBy: ctx.actor.userId,
     })
     .returning();
-  if (!created) throw new Error("Erro ao criar solicitacao");
+  if (!created) throw new Error("Erro ao criar solicitação");
 
   await ctx.o.insert(calibrationRequestItem).values(
     params.assetIds.map((assetId) => ({

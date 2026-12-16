@@ -305,7 +305,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     if (!isRecord(body)) throw new Error("unreachable");
 
     expect(body).toEqual({
-      error: "Certificado nao encontrado",
+      error: "Certificado não encontrado",
       code: "certificate_not_found",
     });
     const serialized = JSON.stringify(body);
@@ -332,7 +332,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     const res = await verifyRouter.request("/not-a-uuid");
     expect(res.status).toBe(400);
     const body: unknown = await res.json();
-    expect(isRecord(body) && body.error).toBe("Token invalido");
+    expect(isRecord(body) && body.error).toBe("Token inválido");
   });
 
   it("REQ-VERIFY-003: stored signature_verdict is surfaced verbatim (source=issue)", async () => {

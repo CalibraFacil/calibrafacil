@@ -216,7 +216,7 @@ mount(
     const portalLabScope = await requirePortalLabScope(c);
     const id = Number.parseInt(params.id, 10);
     if (Number.isNaN(id)) {
-      throw invalid("invalid_request", "ID invalido");
+      throw invalid("invalid_request", "ID inválido");
     }
 
     const scope = await resolvePortalCustomerScope({
@@ -224,7 +224,7 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope) {
-      throw notFound("audit_pack_not_found", "Pacote nao encontrado");
+      throw notFound("audit_pack_not_found", "Pacote não encontrado");
     }
 
     const [row] = await orgDb(scope.labOrganizationId).transaction((o) =>
@@ -249,10 +249,10 @@ mount(
     );
 
     if (!row) {
-      throw notFound("audit_pack_not_found", "Pacote nao encontrado");
+      throw notFound("audit_pack_not_found", "Pacote não encontrado");
     }
     if (row.status !== "COMPLETED" || !row.r2Key) {
-      throw invalid("audit_pack_not_ready", "Pacote ainda nao disponivel");
+      throw invalid("audit_pack_not_ready", "Pacote ainda não disponível");
     }
     if (row.expiresAt && row.expiresAt.getTime() < Date.now()) {
       throw gone(

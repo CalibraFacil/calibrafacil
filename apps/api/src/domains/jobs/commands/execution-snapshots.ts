@@ -61,7 +61,7 @@ async function buildAssetSnapshot(
     .limit(1);
 
   if (!row) {
-    return { ok: false, error: "Ativo nao encontrado" };
+    return { ok: false, error: "Ativo não encontrado" };
   }
 
   return {

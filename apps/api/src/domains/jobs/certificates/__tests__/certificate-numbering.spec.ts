@@ -76,7 +76,7 @@ describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported to
         ...baseConfig,
         numberTemplate: "{labCode}-{badToken}-{seq}",
       }),
-    ).toThrow("Tokens nao suportados");
+    ).toThrow("Tokens não suportados");
   });
 
   it("REQ-CERTNUM-003 thrown message contains the unsupported token name", () => {
@@ -94,7 +94,7 @@ describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported to
         ...baseConfig,
         certificateNameTemplate: "Certificado {number} {invalidField}",
       }),
-    ).toThrow("Tokens nao suportados");
+    ).toThrow("Tokens não suportados");
   });
 
   it("REQ-CERTNUM-003 thrown message names multiple unsupported tokens (deduped)", () => {
@@ -109,7 +109,7 @@ describe("REQ-CERTNUM-003: validateCertificateNumberingConfig — unsupported to
     }
     expect(caughtMessage).toMatch(/foo/);
     expect(caughtMessage).toMatch(/bar/);
-    expect(caughtMessage).toMatch(/^Tokens nao suportados/);
+    expect(caughtMessage).toMatch(/^Tokens não suportados/);
   });
 });
 
@@ -120,7 +120,7 @@ describe("REQ-CERTNUM-004: validateCertificateNumberingConfig — missing {seq}"
         ...baseConfig,
         numberTemplate: "{labCode}-{yyyy}",
       }),
-    ).toThrow("Formato do numero deve conter o token {seq}");
+    ).toThrow("Formato do número deve conter o token {seq}");
   });
 
   it("REQ-CERTNUM-004 does not throw when numberTemplate only contains {seq} (minimal valid)", () => {

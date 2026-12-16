@@ -110,7 +110,7 @@ async function seedWorld(options: { validThrough?: Date } = {}) {
         organizationId: org.orgId,
         unitId: org.unitId,
         createdBy: org.userId,
-        name: "Massa Padrao",
+        name: "Massa Padrão",
         kind: "generic_scalar",
         serialNumber: "SN-STD-SV",
         certificateNumber: "CERT-SV",
@@ -146,7 +146,7 @@ async function pushSubmit(
 ) {
   const standardEntry = {
     id: world.standardId,
-    name: "Massa Padrao",
+    name: "Massa Padrão",
     certificateNumber: "CERT-SV",
     calibrationDate: "2025-01-10T00:00:00.000Z",
     nextCalibrationDate: `${calendarDateKey(world.validThrough)}T00:00:00.000Z`,
@@ -236,14 +236,14 @@ describe("syncRouter — desktop execution judges a standard by the performed da
         code: "STANDARD_BACKDATE_REASON_REQUIRED",
       }),
     ]);
-    expect(refused.rejected[0]?.reason).toContain("Massa Padrao");
+    expect(refused.rejected[0]?.reason).toContain("Massa Padrão");
     expect(await statusOf(world.jobId)).toBe("IN_PROGRESS");
 
     const accepted = await pushSubmit(world, {
       eventId: "evt-before-reason",
       occurredAt: performedAt,
       performedAt,
-      backdateReason: "Lancamento tardio da calibracao",
+      backdateReason: "Lancamento tardio da calibração",
     });
     expect(accepted.rejected).toEqual([]);
     expect(accepted.accepted.map((event) => event.eventId)).toEqual([
@@ -252,7 +252,7 @@ describe("syncRouter — desktop execution judges a standard by the performed da
     expect(await statusOf(world.jobId)).toBe("REVIEW");
   });
 
-  it("REQ-CAL-004 A3 [HIGH RISK]: an event performed on the last valid day at 23:30 in Sao Paulo is accepted with its reason", async () => {
+  it("REQ-CAL-004 A3 [HIGH RISK]: an event performed on the last valid day at 23:30 in São Paulo is accepted with its reason", async () => {
     const world = await seedWorld();
     const performedAt = new Date(`${VALID_THROUGH_KEY}T23:30:00-03:00`);
 
@@ -260,7 +260,7 @@ describe("syncRouter — desktop execution judges a standard by the performed da
       eventId: "evt-last-evening",
       occurredAt: performedAt.toISOString(),
       performedAt: performedAt.toISOString(),
-      backdateReason: "Registro do dia da calibracao",
+      backdateReason: "Registro do dia da calibração",
     });
 
     expect(body.rejected).toEqual([]);
@@ -424,7 +424,7 @@ describe("syncRouter — the one standards judgement's refusals keep their sync 
         code: "STANDARD_SCOPE_MISMATCH",
       }),
     ]);
-    expect(body.rejected[0]?.reason).not.toContain("Massa Padrao");
+    expect(body.rejected[0]?.reason).not.toContain("Massa Padrão");
     expect(await statusOf(world.jobId)).toBe("IN_PROGRESS");
   });
 });

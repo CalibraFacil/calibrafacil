@@ -592,7 +592,7 @@ export async function createCreditNote(
 ): Promise<number> {
   const lockedStatus = await lockDocument(ctx.o, documentId);
   if (!lockedStatus) {
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
   }
   const document = await requireLabDocument(ctx.o, member, documentId);
   const rule = documentCreditRule(document);

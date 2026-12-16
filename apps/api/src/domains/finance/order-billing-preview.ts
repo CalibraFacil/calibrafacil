@@ -83,7 +83,7 @@ export function serviceOrderOwnLines(
       ownCents: order.evaluationFeeCents,
       lines: [
         {
-          description: `Taxa de avaliacao - ${order.serviceOrderNumber}`,
+          description: `Taxa de avaliação - ${order.serviceOrderNumber}`,
           materialId: null,
           quantity: 1,
           unitPriceCents: order.evaluationFeeCents,
