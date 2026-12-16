@@ -141,7 +141,7 @@ export function IntegrationTargetList({
                         >
                           {choice.label}
                           {active ? (
-                            <span className="ml-auto text-xs text-muted-foreground">
+                            <span className="ms-auto text-xs text-muted-foreground">
                               {t`atual`}
                             </span>
                           ) : null}
@@ -215,7 +215,7 @@ export function IntegrationTargetList({
               >
                 {thisTargetSyncing ? (
                   <>
-                    <Spinner className="mr-1.5 size-3.5" />
+                    <Spinner className="me-1.5 size-3.5" />
                     {t`Sincronizando…`}
                   </>
                 ) : (
