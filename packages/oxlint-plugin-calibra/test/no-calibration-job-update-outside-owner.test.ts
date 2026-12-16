@@ -73,7 +73,7 @@ describe("calibra/no-calibration-job-update-outside-owner (real oxlint)", () => 
   it("REQ-LC-2: the cloud jobs routes, the public API and the visits routes no longer write the job themselves (reject, cancel, assign, edit and amend moved into the jobs module)", async () => {
     for (const file of [
       "apps/api/src/domains/jobs/routes/jobs.ts",
-      "apps/api/src/domains/example/routes/public-api-v2.ts",
+      "apps/api/src/domains/example/routes/public-api.ts",
       "apps/api/src/domains/visits/routes/visits.ts",
     ]) {
       // eslint-disable-next-line no-await-in-loop

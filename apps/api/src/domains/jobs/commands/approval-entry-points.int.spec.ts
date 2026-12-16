@@ -31,7 +31,7 @@ import { seedOrg } from "../../../../test/integration/seed";
 import { createApiKeySecret } from "../../../lib/api-keys";
 import { jobsRouter } from "../routes/jobs";
 import { syncRouter } from "../../sync/routes";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { approveJob } from "./approve-job";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
@@ -300,7 +300,7 @@ function publicRequest(
   method: string,
   body: unknown,
 ) {
-  return publicApiV2Router.request(path, {
+  return publicApiRouter.request(path, {
     method,
     headers: {
       ...JSON_HEADERS,

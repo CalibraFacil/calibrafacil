@@ -23,7 +23,7 @@ import {
 } from "../../../../test/integration/seed";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 import { jobsRouter } from "../../jobs/routes/jobs";
-import { publicApiV2Router } from "./public-api-v2";
+import { publicApiRouter } from "./public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 vi.mock("../../../lib/background-jobs", () => ({
@@ -135,7 +135,7 @@ async function saveCloudDraft(world: World, performedAt: Date) {
 }
 
 function publicSubmit(world: World, key: string) {
-  return publicApiV2Router.request(`/jobs/${world.jobId}/submit`, {
+  return publicApiRouter.request(`/jobs/${world.jobId}/submit`, {
     method: "POST",
     headers: {
       ...JSON_HEADERS,
@@ -164,7 +164,7 @@ async function jobState(jobId: number) {
   return { ...row, audit: audit.map((entry) => entry.action) };
 }
 
-describe("publicApiV2Router POST /jobs/:id/submit: standards are judged at the performed date (REQ-CAL-004)", () => {
+describe("publicApiRouter POST /jobs/:id/submit: standards are judged at the performed date (REQ-CAL-004)", () => {
   beforeEach(async () => {
     await truncateAll();
   });

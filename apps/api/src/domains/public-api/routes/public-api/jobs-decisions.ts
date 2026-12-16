@@ -17,7 +17,7 @@ import {
   rejectJob,
 } from "../../../jobs";
 import { resolveApiKeyApprover } from "../../api-key-approver";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { resolveExternalResourceId } from "./resolvers";
 import { withIdempotentCommand } from "./idempotency";
 import { jobStatusConflictBody, publicApiJobActor } from "./job-support";
@@ -25,7 +25,7 @@ import { orgDb } from "../../../../lib/org-db";
 import { withOrg } from "../../../../lib/org-context";
 import { apiKeyActor } from "./actor";
 
-export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
+export const jobDecisionRoutes = createRouter<PublicApiRouteEnv>()
   .post(
     "/jobs/:id/approve",
     requireApiScope("jobs:write"),

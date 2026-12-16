@@ -25,7 +25,7 @@ import {
   updateLabCustomer,
 } from "../../../customers";
 import { withOrg } from "../../../../lib/org-context";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { resolveExternalResourceId } from "./resolvers";
 import {
@@ -40,7 +40,7 @@ import {
   listPartyIdentifiers,
 } from "../../../../lib/party-identifiers";
 
-export const customerRoutes = createRouter<PublicApiV2Env>()
+export const customerRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/customers",
     requireApiScope("customers:read"),

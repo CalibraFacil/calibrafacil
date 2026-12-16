@@ -53,7 +53,7 @@ Conta Azul integration under `finance/integrations/`), `marks` (marks de reparo 
 under `commands/`, certificates under `certificates/`, out-of-tolerance handling under `oot/`),
 `methods`, `notifications`, `org` (organization, units, sessions, api keys, sso, signing credentials,
 email and portal domains, invitations, signup, lab setup), `portal`, `privacy` (retention settings, legal holds, data-subject requests, the DPA and sub-processor
-documents), `public-api` (v1, v2, webhooks,
+documents), `public-api` (the one API-key API at `/api/v1`, webhooks,
 OpenAPI), `quality` (NC/CAPA, SPC, proficiency, competences, training, signatories, accredited scope),
 `records` (append-only comments on any record), `reports` (dashboard and reports), `service-orders`, `standards`, `sync` (desktop sync protocol),
 `verify` (public certificate verification) and `visits` (visits and calibration requests).

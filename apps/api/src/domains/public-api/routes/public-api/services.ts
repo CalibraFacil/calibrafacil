@@ -5,11 +5,11 @@ import { service } from "@calibra-facil/db/schema";
 import { and, count, eq, ilike, or } from "drizzle-orm";
 import { buildListMeta, buildPublicApiError } from "../../public-api";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { orgDb } from "../../../../lib/org-db";
 
-export const serviceRoutes = createRouter<PublicApiV2Env>()
+export const serviceRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/services",
     requireApiScope("services:read"),

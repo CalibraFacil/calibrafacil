@@ -37,7 +37,6 @@ import {
 } from "@calibra-facil/auth/lab-access";
 import { magicLinkRouter } from "./routes/magic-link";
 import { publicApiRouter } from "../public-api/routes/public-api";
-import { publicApiV2Router } from "../public-api/routes/public-api-v2";
 import { verifyRouter } from "../verify/routes/verify";
 import { customersRouter } from "../customers/routes/customers";
 import { loginAs } from "../../../test/integration/setup";
@@ -1332,7 +1331,7 @@ describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces",
     ).toBe(200);
   });
 
-  it("REQ-RET-3 [HIGH RISK]: the API key of a SUSPENDED laboratory is refused with 403 organization_suspended, on v1 and v2", async () => {
+  it("REQ-RET-3 [HIGH RISK]: the API key of a SUSPENDED laboratory is refused with 403 organization_suspended", async () => {
     const lab = await seedOrg({ orgId: "org-key-susp" });
     const headers = await keyFor(lab.orgId, lab.userId);
     await withStatusRepair((tx) =>
@@ -1342,16 +1341,11 @@ describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces",
         .where(eq(organization.id, lab.orgId)),
     );
 
-    for (const [name, router] of [
-      ["v1", publicApiRouter],
-      ["v2", publicApiV2Router],
-    ] as const) {
-      const res = await router.request("/customers", { headers });
-      expect(res.status, name).toBe(403);
-      expect(await res.json(), name).toMatchObject({
-        code: "organization_suspended",
-      });
-    }
+    const res = await publicApiRouter.request("/customers", { headers });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      code: "organization_suspended",
+    });
   });
 
   it("REQ-RET-3 [HIGH RISK]: the API key of a SOFT-DELETED laboratory is refused with 403 organization_deleted, even if it was not revoked", async () => {
@@ -1359,16 +1353,11 @@ describe("REQ-RET-3: a suspended or soft-deleted laboratory's outward surfaces",
     const headers = await keyFor(lab.orgId, lab.userId);
     await markSoftDeleted(lab.orgId, new Date("2026-01-01T00:00:00.000Z"));
 
-    for (const [name, router] of [
-      ["v1", publicApiRouter],
-      ["v2", publicApiV2Router],
-    ] as const) {
-      const res = await router.request("/customers", { headers });
-      expect(res.status, name).toBe(403);
-      expect(await res.json(), name).toMatchObject({
-        code: "organization_deleted",
-      });
-    }
+    const res = await publicApiRouter.request("/customers", { headers });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      code: "organization_deleted",
+    });
   });
 
   it("REQ-RET-3: softDeleteLabOrganization revokes every active key of the laboratory, with an audit row each", async () => {

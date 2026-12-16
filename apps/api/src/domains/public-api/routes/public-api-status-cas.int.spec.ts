@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { publicApiV2Router } from "./public-api-v2";
+import { publicApiRouter } from "./public-api";
 import { db } from "@calibra-facil/db";
 import { calibrationJob, organizationApiKey } from "@calibra-facil/db/schema";
 import type { JobStatus } from "@calibra-facil/db/schema";
@@ -46,7 +46,7 @@ type Site = {
 
 function post(path: string, body: unknown) {
   return (rawKey: string, jobId: number, key: string) =>
-    publicApiV2Router.request(`/jobs/${jobId}${path}`, {
+    publicApiRouter.request(`/jobs/${jobId}${path}`, {
       method: "POST",
       headers: {
         "x-api-key": rawKey,
@@ -65,7 +65,7 @@ const SITES: Site[] = [
     rival: "CANCELED",
     to: "IN_PROGRESS",
     send: (rawKey, jobId) =>
-      publicApiV2Router.request(`/jobs/${jobId}`, {
+      publicApiRouter.request(`/jobs/${jobId}`, {
         method: "PATCH",
         headers: { "x-api-key": rawKey, "content-type": "application/json" },
         body: JSON.stringify({ dueDate: "2030-01-31T12:00:00.000Z" }),
@@ -127,7 +127,7 @@ async function seedWorld(from: JobStatus) {
   return { orgA, orgB, keyA, keyB, jobId };
 }
 
-describe("publicApiV2Router — job writes are compare-and-set, org-scoped, audited in-transaction", () => {
+describe("publicApiRouter — job writes are compare-and-set, org-scoped, audited in-transaction", () => {
   beforeEach(async () => {
     await truncateAll();
   });

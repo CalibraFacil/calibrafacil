@@ -15,7 +15,7 @@ import { withOrg, type OrgContext } from "../../../../lib/org-context";
 import { type ApiKeyAuthVariables } from "../../../../middleware/api-key-auth";
 import { apiKeyActor } from "./actor";
 import { toIdempotencyResponseStatus } from "./helpers";
-import { v2Refusal } from "./refusals";
+import { publicApiRefusal } from "./refusals";
 import { reportServerError } from "../../../../lib/observability";
 
 export type IdempotentResult = {
@@ -199,7 +199,7 @@ export async function withPreparedIdempotentMutation<
       return inProgressResponse(c);
     }
     const mapped: IdempotentResult | null =
-      options.mapError?.(error) ?? v2Refusal(error);
+      options.mapError?.(error) ?? publicApiRefusal(error);
     if (!mapped) {
       await releaseQuietly({ organizationId, token });
       throw error;

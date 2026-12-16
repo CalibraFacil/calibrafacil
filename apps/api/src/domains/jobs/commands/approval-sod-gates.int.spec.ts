@@ -31,7 +31,7 @@ import { executableMethodSnapshot } from "../../../../test/integration/executabl
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { createApiKeySecret } from "../../../lib/api-keys";
 import { jobsRouter } from "../routes/jobs";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const mocks = vi.hoisted(() => ({
@@ -219,7 +219,7 @@ async function approvePublic(
   organizationId = ORG,
 ): Promise<Outcome> {
   const rawKey = await seedKeyFor(userId, organizationId);
-  const res = await publicApiV2Router.request(`/jobs/${jobId}/approve`, {
+  const res = await publicApiRouter.request(`/jobs/${jobId}/approve`, {
     method: "POST",
     headers: {
       ...JSON_HEADERS,

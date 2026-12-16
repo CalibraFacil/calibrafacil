@@ -15,7 +15,7 @@ import { stagePublicApiWebhookEvent } from "../../public-api-webhooks";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
 import { submitCalibrationRequest } from "../../../visits";
 import { withOrg } from "../../../../lib/org-context";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { apiKeyActor } from "./actor";
 import {
   CancelRequestPublicSchema,
@@ -29,7 +29,7 @@ import {
   resolveExternalResourceId,
 } from "./resolvers";
 
-export const requestWriteRoutes = createRouter<PublicApiV2Env>()
+export const requestWriteRoutes = createRouter<PublicApiRouteEnv>()
   .post(
     "/requests",
     requireApiScope("requests:write"),

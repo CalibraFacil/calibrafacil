@@ -61,8 +61,8 @@ const PUBLIC_ROUTES = new Set([
   "GET /api/public/service-order-access/:token",
   "POST /api/public/service-order-access/:token/approve-quote",
   "POST /api/public/service-order-access/:token/reject-quote",
-  "GET /api/public/v2/openapi",
-  "GET /api/public/v2/reference",
+  "GET /api/v1/openapi",
+  "GET /api/v1/reference",
 ]);
 
 const AUTH_HANDLER_ROUTES = new Set([
@@ -85,8 +85,7 @@ type Surface = "lab" | "portal" | "either" | "api-key";
 
 function surfaceOf(path: string, key: string): Surface {
   if (EITHER_SURFACE_ROUTES.has(key)) return "either";
-  if (path.startsWith("/api/public/v1/") || path.startsWith("/api/public/v2/"))
-    return "api-key";
+  if (path.startsWith("/api/v1/")) return "api-key";
   if (path === "/api/portal" || path.startsWith("/api/portal/"))
     return "portal";
   return "lab";

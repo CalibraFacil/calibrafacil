@@ -36,7 +36,7 @@ import {
   jobRow,
 } from "../../../../test/integration/job-cas";
 import { jobsRouter } from "../routes/jobs";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { visitJobsRouter } from "../../visits/routes/visits";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
@@ -235,7 +235,7 @@ const REJECT: Case = {
       channel: "api_key",
       async run(world, who) {
         return outcomeOf(
-          await publicApiV2Router.request(`/jobs/${world.jobId}/reject`, {
+          await publicApiRouter.request(`/jobs/${world.jobId}/reject`, {
             method: "POST",
             headers: apiKeyHeaders(world, who),
             body: JSON.stringify({ reason: "Leitura inconsistente" }),
@@ -282,7 +282,7 @@ const CANCEL: Case = {
       channel: "api_key",
       async run(world, who) {
         return outcomeOf(
-          await publicApiV2Router.request(`/jobs/${world.jobId}`, {
+          await publicApiRouter.request(`/jobs/${world.jobId}`, {
             method: "DELETE",
             headers: apiKeyHeaders(world, who),
             body: JSON.stringify({ reason: "Cliente desistiu" }),
@@ -367,7 +367,7 @@ const EDIT: Case = {
       channel: "api_key",
       async run(world, who) {
         return outcomeOf(
-          await publicApiV2Router.request(`/jobs/${world.jobId}`, {
+          await publicApiRouter.request(`/jobs/${world.jobId}`, {
             method: "PATCH",
             headers: apiKeyHeaders(world, who),
             body: JSON.stringify({ dueDate: DUE_DATE }),
@@ -566,7 +566,7 @@ const TECHNICIAN_ENTRIES: TechnicianEntry[] = [
     competenceStatus: 422,
     async send(world, technicianId) {
       return outcomeOf(
-        await publicApiV2Router.request(`/jobs/${world.jobId}`, {
+        await publicApiRouter.request(`/jobs/${world.jobId}`, {
           method: "PATCH",
           headers: apiKeyHeaders(world, "member"),
           body: JSON.stringify({ technicianId }),

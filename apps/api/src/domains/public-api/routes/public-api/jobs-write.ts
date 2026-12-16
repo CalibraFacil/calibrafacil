@@ -23,7 +23,7 @@ import {
   submitJob,
   editJob,
 } from "../../../jobs";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { JobCreatePublicSchema, PublicUpdateJobSchema } from "./schemas";
 import { apiKeyActor } from "./actor";
 import { withIdempotentCommand, withIdempotentMutation } from "./idempotency";
@@ -38,7 +38,7 @@ import {
   publicApiJobExecutionRefusal,
 } from "./job-support";
 
-export const jobWriteRoutes = createRouter<PublicApiV2Env>()
+export const jobWriteRoutes = createRouter<PublicApiRouteEnv>()
   .post(
     "/jobs",
     requireApiScope("jobs:write"),
@@ -147,7 +147,7 @@ export const jobWriteRoutes = createRouter<PublicApiV2Env>()
               };
             }
             reportServerError(error, {
-              surface: "public-api-v2",
+              surface: "public-api",
               tags: {
                 step: "job-create",
                 organizationId: apiKey.organizationId,

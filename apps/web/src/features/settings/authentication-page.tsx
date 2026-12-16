@@ -123,7 +123,7 @@ function ApiKeysSection() {
   const [latestSecret, setLatestSecret] = useState<string | null>(null)
   const [keyAction, setKeyAction] = useState<KeyAction | null>(null)
   const [keyActionOpen, setKeyActionOpen] = useState(false)
-  const apiReferenceUrl = resolveCloudApiUrl('/api/public/v2/reference')
+  const apiReferenceUrl = resolveCloudApiUrl('/api/v1/reference')
 
   const apiKeysQuery = useApiKeysData()
 

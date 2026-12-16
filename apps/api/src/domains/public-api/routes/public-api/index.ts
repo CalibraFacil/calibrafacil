@@ -7,8 +7,8 @@ import {
   requireLabProtected,
   requireRole,
 } from "../../../../middleware/permission";
-import { buildPublicApiV2OpenApiDocument } from "../public-api-v2.openapi";
-import { type PublicApiV2Env } from "./env";
+import { buildPublicApiOpenApiDocument } from "../public-api.openapi";
+import { type PublicApiRouteEnv } from "./env";
 import { customerRoutes } from "./customers";
 import { assetReadRoutes } from "./assets-read";
 import { assetCreateRoutes } from "./assets-create";
@@ -24,14 +24,14 @@ import { jobWriteRoutes } from "./jobs-write";
 import { jobDecisionRoutes } from "./jobs-decisions";
 import { webhookRoutes } from "./webhooks";
 
-export const publicApiV2Router = createRouter<PublicApiV2Env>();
+export const publicApiRouter = createRouter<PublicApiRouteEnv>();
 
 const requirePublicApiDocsAccess = [
   ...requireLabProtected,
   requireRole(["admin", "owner"]),
 ] as const;
 
-export const publicApiV2DocsRouter = createRouter<{
+export const publicApiDocsRouter = createRouter<{
   Variables: AuthVariables;
   Bindings: R2Env & {
     PUBLIC_API_MASTER_KEY?: string;
@@ -39,16 +39,16 @@ export const publicApiV2DocsRouter = createRouter<{
   };
 }>();
 
-publicApiV2DocsRouter.get("/openapi", ...requirePublicApiDocsAccess, (c) => {
+publicApiDocsRouter.get("/openapi", ...requirePublicApiDocsAccess, (c) => {
   const origin = new URL(c.req.url).origin;
-  return c.json(buildPublicApiV2OpenApiDocument(origin));
+  return c.json(buildPublicApiOpenApiDocument(origin));
 });
 
-publicApiV2DocsRouter.get(
+publicApiDocsRouter.get(
   "/reference",
   ...requirePublicApiDocsAccess,
   Scalar({
-    url: "/api/public/v2/openapi",
+    url: "/api/v1/openapi",
     pageTitle: "CalibraFácil Public API",
     theme: "bluePlanet",
     defaultHttpClient: {
@@ -58,7 +58,7 @@ publicApiV2DocsRouter.get(
   }),
 );
 
-publicApiV2Router
+publicApiRouter
   .use("*", requireApiKeyAuth)
   .route("/", customerRoutes)
   .route("/", assetReadRoutes)

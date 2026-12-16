@@ -195,7 +195,7 @@ every domain failure carries a stable `code`.
   snake_case and never reused for another meaning. A few upper-case codes shipped
   before the registry and are kept because clients read them; none has a
   snake_case twin (the job status, approval, scope and not-found refusals that did
-  were moved to their snake_case codes, and the internal API and public API v2
+  were moved to their snake_case codes, and the internal API and the public API
   now send the same spelling).
 - **Server side:** new endpoints **throw `DomainError`** (`invalid`, `unauthenticated`,
   `forbidden`, `notFound`, `conflict`, `unprocessable` in
@@ -212,8 +212,8 @@ every domain failure carries a stable `code`.
   response that reports a state the client renders (a token that expired, a
   draft that does not compile) is a 200 with that state, never an error status
   with a result body. The desktop local server answers in the same shape.
-- **Public API v2** keeps its `{ error: { code, message, details } }` envelope;
-  `buildPublicApiError` takes an `ApiErrorCode`, so v2 and the internal API
+- **The public API** keeps its `{ error: { code, message, details } }` envelope;
+  `buildPublicApiError` takes an `ApiErrorCode`, so it and the internal API
   share the registry.
 - **Client side:** `CalibraApiError.code` (`packages/client-runtime`) carries the
   code when the response body has a known one. Branch on `error.code`, not on

@@ -6,8 +6,8 @@ export function applySecurityHeaders(app: Hono<{ Bindings: Env }>) {
     await next();
 
     const requestPath = new URL(c.req.url).pathname;
-    const isPublicApiReference = requestPath === "/api/public/v2/reference";
-    const isPublicApiOpenApi = requestPath === "/api/public/v2/openapi";
+    const isPublicApiReference = requestPath === "/api/v1/reference";
+    const isPublicApiOpenApi = requestPath === "/api/v1/openapi";
     const isPublicApiDocs = isPublicApiReference || isPublicApiOpenApi;
 
     if ((c.env.NODE_ENV ?? "").toLowerCase() === "production") {
