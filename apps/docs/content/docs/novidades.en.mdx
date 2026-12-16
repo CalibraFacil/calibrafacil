@@ -13,6 +13,22 @@ and whoever integrates through the API finds the behaviour changes in the [API c
 The full list, commit by commit, is in
 [`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
 
+## 2026-12-16: forms and screen readers
+
+- The browser tab carries each page's name, and the history keeps the same name. See
+  [Navigation](./primeiros-passos/navegacao.mdx).
+- In search fields with a list (country, customer, instrument, type), typing replaces what was
+  chosen, **Enter** picks the highlighted option (the first one that matches what you typed) and
+  never submits the form, and **No … found** only shows when the list is empty.
+- A form with an error puts the cursor on the first field to fix and shows the message next to it,
+  without the notice in the corner of the screen that covered the save button.
+- When the server refuses an action because the record changed (for example a request already
+  approved in another tab), the error notice shows and the page reloads its data.
+- For screen-reader users: notices are announced as status messages, each date field carries its
+  label's name, each reading in the execution grid says its column, stage and point, empty cells say
+  what is missing (for example **Not received** or **No contact**), and **Esc** in the
+  [command palette](./primeiros-passos/paleta-de-comandos.mdx) puts the cursor back where it was.
+
 ## 2026-12-15: no signature image
 
 The **Settings → Digital signature** page, where each person uploaded an image of their own signature,
