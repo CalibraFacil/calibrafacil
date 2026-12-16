@@ -1202,6 +1202,10 @@ msgid "Erro ao carregar alertas de receita"
 msgstr "Errore nel caricamento degli avvisi sui ricavi"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as calibrações a cobrar"
+msgstr "Errore nel caricamento delle tarature da fatturare"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as cartelas e os pacotes"
 msgstr "Errore nel caricamento dei fogli e delle confezioni"
 
@@ -1300,10 +1304,6 @@ msgstr "Errore nel caricamento dei codici fiscali dei servizi"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os créditos do documento"
 msgstr "Errore nel caricare gli accrediti del documento"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Erro ao carregar OS elegíveis"
-msgstr "Errore nel caricamento degli OdL idonei"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os envios da fatura eletrônica"

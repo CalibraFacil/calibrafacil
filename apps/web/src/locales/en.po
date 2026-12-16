@@ -377,6 +377,11 @@ msgstr "{0} (all units)"
 msgid "{0} calculou {providerTax} de imposto; o documento mostra {ourTax}. Confira os códigos de imposto da integração ou o endereço do cliente."
 msgstr "{0} calculated {providerTax} in tax; the document shows {ourTax}. Check the integration's tax codes or the customer's address."
 
+#. placeholder {0}: selection.missing
+#: apps/web/src/features/review/review-page.tsx
+msgid "{0} não está nesta fila"
+msgstr "{0} is not in this queue"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} of {total} customers confirmed"
@@ -752,6 +757,10 @@ msgstr "{count, plural, =0 {0 years} one {# year} other {# years}}"
 msgid "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
 msgstr "{count, plural, one {# overdue} other {# overdue}}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "{count, plural, =0 {0 calibrações · total {totalAmount}} one {# calibração · total {totalAmount}} other {# calibrações · total {totalAmount}}}"
+msgstr "{count, plural, =0 {0 calibrations · total {totalAmount}} one {# calibration · total {totalAmount}} other {# calibrations · total {totalAmount}}}"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{count, plural, =0 {0 calibrações criadas} one {# calibração criada} other {# calibrações criadas}}"
 msgstr "{count, plural, one {# calibration created} other {# calibrations created}}"
@@ -992,10 +1001,6 @@ msgstr "{count} out of tolerance"
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "{count} números, de {firstDisplay} a {lastDisplay}. Dígitos conferidos."
 msgstr "{count} numbers, from {firstDisplay} to {lastDisplay}. Check digits verified."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "{countLabel} OS · total {totalAmount}"
-msgstr "{countLabel} SO · total {totalAmount}"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "{createdJobs, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
@@ -3842,6 +3847,10 @@ msgstr "Open {standardName}"
 msgid "Abrir {title} em PDF"
 msgstr "Open {title} as PDF"
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "Abrir a fila"
+msgstr "Open the queue"
+
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Abrir a integração financeira"
@@ -5091,12 +5100,12 @@ msgid "Alternância de 14 pontos"
 msgstr "14 points alternating"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa a OS já selecionada. Você escolhe de novo depois da troca."
-msgstr "Switching between charging by SO and consolidated clears the SO already selected. You choose again after the switch."
+msgid "Alternar entre cobrança por calibração e consolidada limpa a calibração já selecionada. Você escolhe de novo depois da troca."
+msgstr "Switching between billing by calibration and consolidated clears the calibration already selected. You choose again after the switch."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa as {selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca."
-msgstr "Switching between charging by SO and consolidated clears the {selectedCountLabel} SOs already selected. You choose again after the switch."
+msgid "Alternar entre cobrança por calibração e consolidada limpa as {selectedCountLabel} calibrações já selecionadas. Você escolhe de novo depois da troca."
+msgstr "Switching between billing by calibration and consolidated clears the {selectedCountLabel} calibrations already selected. You choose again after the switch."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "alterou a calibração"
@@ -5376,8 +5385,8 @@ msgid "Ao aprovar, a pessoa assina eletronicamente: o sistema registra quem assi
 msgstr "On approval, the person signs electronically: the system records who signed, the statement of intent shown at approval, the time and the audit trail. The public verification page shows this record."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Ao aprovar, o certificado desta calibração é emitido e assinado conforme a política de assinatura do laboratório. Depois disso não pode ser editado; correções só por retificação."
-msgstr "On approval, this calibration's certificate is issued and signed according to the laboratory's signing policy. After that it cannot be edited; corrections only by amendment."
+msgid "Ao aprovar, o certificado desta calibração é emitido. Ele só sai com assinatura digital se a unidade tiver um certificado de assinatura válido. Depois disso não pode ser editado; correções só por retificação."
+msgstr "On approval, this calibration's certificate is issued. It carries a digital signature only if the unit has a valid signing certificate. After that it cannot be edited; corrections only by amendment."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Ao aprovar, você assina este certificado eletronicamente, em seu nome. O registro guarda quem assinou, esta declaração e o instante, e aparece na verificação pública."
@@ -5660,8 +5669,8 @@ msgid "Aprovação pelo portal avança a OS sozinha."
 msgstr "Approval in the portal moves the service order on by itself."
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
-msgstr "Approval recorded. The certificate is being generated and signed; this notice changes when the server confirms."
+msgid "Aprovação registrada. O certificado está sendo gerado; este aviso muda quando o servidor confirmar."
+msgstr "Approval recorded. The certificate is being generated; this notice changes when the server confirms."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Aprovação removida"
@@ -6244,8 +6253,8 @@ msgid "As visitas nascem da conversão de solicitações no local do cliente."
 msgstr "Visits come from converting requests made for the customer's site."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui."
-msgstr "As soon as there are approved or amended calibrations without an active document, they show up here."
+msgid "Assim que houver calibrações aprovadas fora de OS e sem documento ativo, elas aparecem aqui."
+msgstr "As soon as there are approved calibrations outside any SO and without an active document, they show up here."
 
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Assinada em <0>{signedAt}</0>"
@@ -7452,8 +7461,8 @@ msgid "Buscar país"
 msgstr "Search countries"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Buscar pelo número da OS…"
-msgstr "Search by SO number…"
+msgid "Buscar pelo código da calibração…"
+msgstr "Search by calibration code…"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Buscar perfil — \"3x 10 kg\" adiciona vários"
@@ -7918,6 +7927,7 @@ msgstr "calibration"
 #: apps/web/src/features/customers/certificates-page.tsx
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/list-page.tsx
@@ -8111,6 +8121,10 @@ msgstr "calibrations"
 msgid "Calibrações"
 msgstr "Calibrations"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Calibrações a cobrar"
+msgstr "Calibrations to bill"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "Calibrações aguardando decisão"
 msgstr "Calibrations awaiting a decision"
@@ -8128,8 +8142,8 @@ msgid "Calibrações aprovadas fora de ordem de serviço e ainda sem documento d
 msgstr "Approved calibrations outside a service order and still without a billing document appear here. Those of an SO are billed through the SO."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Calibrações aprovadas ou retificadas, sem documento ativo."
-msgstr "Approved or amended calibrations, without an active document."
+msgid "Calibrações aprovadas fora de OS e sem documento ativo. Uma calibração retificada é cobrada pela original."
+msgstr "Approved calibrations outside any SO and without an active document. An amended calibration is billed as the original."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Calibrações atrasadas"
@@ -9132,11 +9146,8 @@ msgstr "certificate issued"
 msgid "Certificado emitido"
 msgstr "Certificate issued"
 
-#: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Certificado emitido e assinado."
-msgstr "Certificate issued and signed."
-
 #: apps/web/src/features/jobs/peek-model.ts
+#: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado emitido."
 msgstr "Certificate issued."
 
@@ -9183,6 +9194,10 @@ msgstr "Certificate ready"
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado pronto: emitido e assinado."
 msgstr "Certificate ready: issued and signed."
+
+#: apps/web/src/features/review/components/decision-receipt.tsx
+msgid "Certificado pronto: emitido sem assinatura digital."
+msgstr "Certificate ready: issued without a digital signature."
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/standards/record-model.ts
@@ -16397,6 +16412,10 @@ msgstr "Choice not applied yet"
 msgid "Escolha ao menos uma linha e quanto creditar nela."
 msgstr "Choose at least one line and how much to credit on it."
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Escolha as calibrações a cobrar: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho. As OS são cobradas em Pronto para faturar."
+msgstr "Choose the calibrations to bill: the items and prices come from what was frozen on each one. The charge starts as a draft. SOs are billed from Ready to bill."
+
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "Escolha as categorias do Lexware Office."
 msgstr "Choose the Lexware Office categories."
@@ -16404,10 +16423,6 @@ msgstr "Choose the Lexware Office categories."
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Escolha as janelas"
 msgstr "Choose the windows"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
-msgstr "Choose the eligible SOs: the items and prices come from what was frozen on each one. The charge starts as a draft."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Escolha em Configurações → Integrações a categoria do Lexware Office para este tratamento fiscal (autoliquidação ou isenção)."
@@ -23340,8 +23355,8 @@ msgid "Mostrando {shownCount} de {totalCount} parcelas"
 msgstr "Showing {shownCount} of {totalCount} installments"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Mostrando as {eligibleLimit} primeiras OS: busque pelo número para encontrar outras."
-msgstr "Showing the first {eligibleLimit} SOs: search by number to find others."
+msgid "Mostrando as {eligibleLimit} primeiras calibrações: busque pelo código para encontrar outras."
+msgstr "Showing the first {eligibleLimit} calibrations: search by code to find others."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Mostrando as calibrações e ordens de serviço que estão neste dispositivo, de toda a equipe: offline não dá para separar as atribuídas a você. O que for salvo aqui sincroniza ao reconectar."
@@ -24203,6 +24218,10 @@ msgstr "Could not load the open chains"
 msgid "Não foi possível carregar as calibrações"
 msgstr "Could not load the calibrations"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Não foi possível carregar as calibrações a cobrar."
+msgstr "Could not load the calibrations to bill."
+
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Não foi possível carregar as calibrações a faturar."
 msgstr "Could not load the calibrations to bill."
@@ -24244,10 +24263,6 @@ msgstr "Could not load the service orders"
 #: apps/web/src/features/command-palette/groups/organization-group.tsx
 msgid "Não foi possível carregar as organizações. Feche e tente novamente."
 msgstr "Could not load the organizations. Close and try again."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Não foi possível carregar as OS elegíveis."
-msgstr "Could not load the eligible SOs."
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Não foi possível carregar as parcelas."
@@ -25464,6 +25479,14 @@ msgstr "No open chains"
 msgid "Nenhuma calibração"
 msgstr "No calibrations"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar"
+msgstr "No calibrations to bill"
+
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar corresponde à busca."
+msgstr "No calibration to bill matches the search."
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Nenhuma calibração aberta usa este padrão"
 msgstr "No open calibration uses this standard"
@@ -25777,14 +25800,6 @@ msgstr "No service orders match these filters"
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Nenhuma OS combina com a busca e o filtro aplicados."
 msgstr "No SO matches the search and the filter applied."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível"
-msgstr "No eligible SO"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível corresponde à busca."
-msgstr "No eligible SO matches the search."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "nenhuma OS pronta."
@@ -27809,6 +27824,10 @@ msgstr "The sending company's legalEntityId in Storecove."
 msgid "O Lexware Office só recebe documentos em euro."
 msgstr "Lexware Office only accepts documents in euros."
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "O link aponta para um item que já foi decidido, saiu da fila ou não pertence a ela. Nenhum outro item foi aberto no lugar."
+msgstr "The link points to an item that was already decided, left the queue or does not belong to it. No other item was opened in its place."
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O login por SSO expirou"
 msgstr "The SSO sign-in expired"
@@ -29269,7 +29288,6 @@ msgstr "Source: {origin}"
 
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customers/overview-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -29463,10 +29481,6 @@ msgstr "Emails go back to being sent from the platform's default sender. The DNS
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Os e-mails voltam a sair do remetente padrão da plataforma. Os registros DNS que você publicou continuam no seu DNS e podem ser apagados por lá. A remoção não exclui o domínio da sua conta no serviço de envio."
 msgstr "Emails go back to being sent from the platform's default sender. The DNS records you published stay in your DNS and can be deleted there. Removal does not delete the domain from your account on the sending service."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "OS elegíveis"
-msgstr "Eligible SOs"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "OS encerrada"
@@ -31251,6 +31265,10 @@ msgstr "Points within tolerance"
 msgid "por {placedBy} em {placedAt}"
 msgstr "by {placedBy} on {placedAt}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Por calibração"
+msgstr "By calibration"
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Por e-mail"
 msgstr "By email"
@@ -31267,7 +31285,6 @@ msgstr "For example: website form, email of 03/12."
 msgid "Por exemplo: processo judicial, auditoria em andamento, reclamação de cliente."
 msgstr "For example: lawsuit, ongoing audit, customer complaint."
 
-#: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
 msgid "Por OS"
 msgstr "By SO"
@@ -35008,6 +35025,11 @@ msgstr "Amendment v{version} opened"
 msgid "Retificada"
 msgstr "Amended"
 
+#. placeholder {0}: job.amendedBy
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Retificada por {0}: a cobrança é desta calibração, a original."
+msgstr "Amended by {0}: the charge belongs to this calibration, the original."
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "retificado → <0>{supersededBy}</0>"
 msgstr "amended → <0>{supersededBy}</0>"
@@ -35976,8 +35998,8 @@ msgid "Selecione a unidade…"
 msgstr "Select the unit…"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione ao menos uma OS"
-msgstr "Select at least one SO"
+msgid "Selecione ao menos uma calibração"
+msgstr "Select at least one calibration"
 
 #: apps/web/src/features/finance/forms.ts
 msgid "Selecione o cliente do contrato."
@@ -36020,8 +36042,8 @@ msgid "Selecione pelo menos um instrumento"
 msgstr "Select at least one instrument"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione pelo menos uma OS elegível"
-msgstr "Select at least one eligible SO"
+msgid "Selecione pelo menos uma calibração"
+msgstr "Select at least one calibration"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Selecione um arquivo"
@@ -39639,8 +39661,8 @@ msgid "Uma cobrança consolidada reúne calibrações de um só cliente, unidade
 msgstr "A consolidated charge gathers calibrations of a single customer, unit and currency: select one customer at a time."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Uma cobrança por OS, ou várias OS consolidadas em um só documento."
-msgstr "One charge per SO, or several SOs consolidated into a single document."
+msgid "Uma cobrança por calibração, ou várias calibrações consolidadas em um só documento."
+msgstr "One charge per calibration, or several calibrations consolidated into a single document."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
@@ -41540,8 +41562,8 @@ msgid "Você opera como administrador global da organização."
 msgstr "You operate as a global administrator of the organization."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Você pode aprovar; o certificado é emitido e assinado."
-msgstr "You can approve; the certificate is issued and signed."
+msgid "Você pode aprovar; o certificado é emitido."
+msgstr "You can approve; the certificate is issued."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Você pode aprovar."

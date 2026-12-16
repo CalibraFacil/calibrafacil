@@ -1896,6 +1896,10 @@ msgstr "Dit certificaat staat in het register, maar is op {date} ingetrokken doo
 msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Dit certificaat staat in het register, maar is ingetrokken door het uitgevende laboratorium. Gebruik het niet als referentie; neem bij twijfel contact op met het laboratorium."
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado."
+msgstr "Dit certificaat is uitgegeven zonder elektronische handtekening: het laboratorium had geen certificaat voor elektronische handtekeningen ingesteld."
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Dit certificaat is ingetrokken door het uitgevende laboratorium{withdrawnSuffix}. Gebruik het niet als referentie; neem bij twijfel contact op met het laboratorium."
@@ -1919,10 +1923,6 @@ msgstr "Dit certificaat is vervangen door een nieuwere versie."
 #: apps/portal/src/features/certificates/certificate-detail-page.tsx
 msgid "Este certificado não existe ou não está disponível para o seu acesso."
 msgstr "Dit certificaat bestaat niet of is niet beschikbaar voor uw toegang."
-
-#: apps/portal/src/features/verification/signing-method.ts
-msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
-msgstr "Dit certificaat heeft geen elektronische handtekening. Cryptografische verificatie is beschikbaar voor certificaten die in de cloud zijn uitgegeven."
 
 #: apps/portal/src/features/verification/hero-state.ts
 msgid "Este certificado não tem assinatura digital."

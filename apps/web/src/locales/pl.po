@@ -377,6 +377,11 @@ msgstr "{0} (wszystkie oddziały)"
 msgid "{0} calculou {providerTax} de imposto; o documento mostra {ourTax}. Confira os códigos de imposto da integração ou o endereço do cliente."
 msgstr "{0}: naliczony podatek {providerTax}; dokument pokazuje {ourTax}. Sprawdź kody podatkowe integracji lub adres klienta."
 
+#. placeholder {0}: selection.missing
+#: apps/web/src/features/review/review-page.tsx
+msgid "{0} não está nesta fila"
+msgstr "{0} nie ma w tej kolejce"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} z {total} klientów potwierdziło"
@@ -752,6 +757,10 @@ msgstr "{count, plural, =0 {0 lat} one {# rok} few {# lata} many {# lat} other {
 msgid "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
 msgstr "{count, plural, =0 {0 opóźnionych} one {# opóźnione} few {# opóźnione} many {# opóźnionych} other {# opóźnionego}}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "{count, plural, =0 {0 calibrações · total {totalAmount}} one {# calibração · total {totalAmount}} other {# calibrações · total {totalAmount}}}"
+msgstr "{count, plural, =0 {0 wzorcowań · razem {totalAmount}} one {# wzorcowanie · razem {totalAmount}} few {# wzorcowania · razem {totalAmount}} many {# wzorcowań · razem {totalAmount}} other {# wzorcowania · razem {totalAmount}}}"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{count, plural, =0 {0 calibrações criadas} one {# calibração criada} other {# calibrações criadas}}"
 msgstr "{count, plural, =0 {0 wzorcowań utworzonych} one {# wzorcowanie utworzone} few {# wzorcowania utworzone} many {# wzorcowań utworzonych} other {# wzorcowania utworzonego}}"
@@ -992,10 +1001,6 @@ msgstr "{count} poza tolerancją"
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "{count} números, de {firstDisplay} a {lastDisplay}. Dígitos conferidos."
 msgstr "{count} numerów, od {firstDisplay} do {lastDisplay}. Cyfry kontrolne sprawdzone."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "{countLabel} OS · total {totalAmount}"
-msgstr "{countLabel} zleceń · razem {totalAmount}"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "{createdJobs, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
@@ -3842,6 +3847,10 @@ msgstr "Otwórz {standardName}"
 msgid "Abrir {title} em PDF"
 msgstr "Otwórz {title} jako PDF"
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "Abrir a fila"
+msgstr "Otwórz kolejkę"
+
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Abrir a integração financeira"
@@ -5091,12 +5100,12 @@ msgid "Alternância de 14 pontos"
 msgstr "Naprzemienność 14 punktów"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa a OS já selecionada. Você escolhe de novo depois da troca."
-msgstr "Przełączenie między rozliczeniem według zlecenia a zbiorczym czyści już wybrane zlecenie. Po zmianie trzeba wybrać ponownie."
+msgid "Alternar entre cobrança por calibração e consolidada limpa a calibração já selecionada. Você escolhe de novo depois da troca."
+msgstr "Przełączenie między rozliczeniem według wzorcowania a zbiorczym czyści już wybrane wzorcowanie. Po zmianie wybierasz ponownie."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa as {selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca."
-msgstr "Przełączenie między rozliczeniem według zlecenia a zbiorczym czyści {selectedCountLabel} już wybranych zleceń. Po zmianie trzeba wybrać ponownie."
+msgid "Alternar entre cobrança por calibração e consolidada limpa as {selectedCountLabel} calibrações já selecionadas. Você escolhe de novo depois da troca."
+msgstr "Przełączenie między rozliczeniem według wzorcowania a zbiorczym czyści już wybrane wzorcowania ({selectedCountLabel}). Po zmianie wybierasz ponownie."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "alterou a calibração"
@@ -5376,8 +5385,8 @@ msgid "Ao aprovar, a pessoa assina eletronicamente: o sistema registra quem assi
 msgstr "Przy zatwierdzeniu osoba podpisuje elektronicznie: system zapisuje, kto podpisał, oświadczenie woli pokazane przy zatwierdzeniu, chwilę podpisu i ścieżkę audytu. Publiczna strona weryfikacji pokazuje ten zapis."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Ao aprovar, o certificado desta calibração é emitido e assinado conforme a política de assinatura do laboratório. Depois disso não pode ser editado; correções só por retificação."
-msgstr "Po zatwierdzeniu świadectwo tego wzorcowania jest wystawiane i podpisywane zgodnie z polityką podpisywania laboratorium. Potem nie można go edytować; poprawki tylko przez korektę."
+msgid "Ao aprovar, o certificado desta calibração é emitido. Ele só sai com assinatura digital se a unidade tiver um certificado de assinatura válido. Depois disso não pode ser editado; correções só por retificação."
+msgstr "Po zatwierdzeniu świadectwo tego wzorcowania zostaje wystawione. Ma podpis elektroniczny tylko wtedy, gdy oddział ma ważny certyfikat do podpisu. Potem nie można go edytować; poprawki tylko przez korektę."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Ao aprovar, você assina este certificado eletronicamente, em seu nome. O registro guarda quem assinou, esta declaração e o instante, e aparece na verificação pública."
@@ -5660,8 +5669,8 @@ msgid "Aprovação pelo portal avança a OS sozinha."
 msgstr "Zatwierdzenie w portalu samo przesuwa ZL dalej."
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
-msgstr "Zatwierdzenie zapisane. Świadectwo jest generowane i podpisywane; ten komunikat zmieni się, gdy serwer potwierdzi."
+msgid "Aprovação registrada. O certificado está sendo gerado; este aviso muda quando o servidor confirmar."
+msgstr "Zatwierdzenie zapisane. Świadectwo jest generowane; ten komunikat zmieni się, gdy serwer to potwierdzi."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Aprovação removida"
@@ -6244,8 +6253,8 @@ msgid "As visitas nascem da conversão de solicitações no local do cliente."
 msgstr "Wizyty powstają z przekształcenia zapytań o usługę u klienta."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui."
-msgstr "Gdy pojawią się zatwierdzone lub skorygowane wzorcowania bez aktywnego dokumentu, będą widoczne tutaj."
+msgid "Assim que houver calibrações aprovadas fora de OS e sem documento ativo, elas aparecem aqui."
+msgstr "Gdy pojawią się zatwierdzone wzorcowania spoza zleceń i bez aktywnego dokumentu, zobaczysz je tutaj."
 
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Assinada em <0>{signedAt}</0>"
@@ -7452,8 +7461,8 @@ msgid "Buscar país"
 msgstr "Szukaj kraju"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Buscar pelo número da OS…"
-msgstr "Szukaj po numerze zlecenia…"
+msgid "Buscar pelo código da calibração…"
+msgstr "Szukaj po kodzie wzorcowania…"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Buscar perfil — \"3x 10 kg\" adiciona vários"
@@ -7918,6 +7927,7 @@ msgstr "wzorcowanie"
 #: apps/web/src/features/customers/certificates-page.tsx
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/list-page.tsx
@@ -8111,6 +8121,10 @@ msgstr "wzorcowania"
 msgid "Calibrações"
 msgstr "Wzorcowania"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Calibrações a cobrar"
+msgstr "Wzorcowania do rozliczenia"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "Calibrações aguardando decisão"
 msgstr "Wzorcowania czekające na decyzję"
@@ -8128,8 +8142,8 @@ msgid "Calibrações aprovadas fora de ordem de serviço e ainda sem documento d
 msgstr "Zatwierdzone wzorcowania spoza zleceń, jeszcze bez dokumentu rozliczeniowego, pojawiają się tutaj. Te należące do zlecenia są fakturowane przez zlecenie."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Calibrações aprovadas ou retificadas, sem documento ativo."
-msgstr "Zatwierdzone lub skorygowane wzorcowania bez aktywnego dokumentu."
+msgid "Calibrações aprovadas fora de OS e sem documento ativo. Uma calibração retificada é cobrada pela original."
+msgstr "Zatwierdzone wzorcowania spoza zleceń i bez aktywnego dokumentu. Skorygowane wzorcowanie rozlicza się przez oryginał."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Calibrações atrasadas"
@@ -9132,11 +9146,8 @@ msgstr "świadectwo wystawione"
 msgid "Certificado emitido"
 msgstr "Świadectwo wystawione"
 
-#: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Certificado emitido e assinado."
-msgstr "Świadectwo wystawione i podpisane."
-
 #: apps/web/src/features/jobs/peek-model.ts
+#: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado emitido."
 msgstr "Świadectwo wystawione."
 
@@ -9183,6 +9194,10 @@ msgstr "Świadectwo gotowe"
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado pronto: emitido e assinado."
 msgstr "Świadectwo gotowe: wystawione i podpisane."
+
+#: apps/web/src/features/review/components/decision-receipt.tsx
+msgid "Certificado pronto: emitido sem assinatura digital."
+msgstr "Świadectwo gotowe: wystawione bez podpisu elektronicznego."
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/standards/record-model.ts
@@ -16397,6 +16412,10 @@ msgstr "Wybór jeszcze nie zastosowany"
 msgid "Escolha ao menos uma linha e quanto creditar nela."
 msgstr "Wybierz co najmniej jedną pozycję i wartość korekty."
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Escolha as calibrações a cobrar: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho. As OS são cobradas em Pronto para faturar."
+msgstr "Wybierz wzorcowania do rozliczenia: pozycje i ceny pochodzą z tego, co zostało zamrożone w każdym z nich. Rozliczenie powstaje jako wersja robocza. Zlecenia rozlicza się w widoku Gotowe do zafakturowania."
+
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "Escolha as categorias do Lexware Office."
 msgstr "Wybierz kategorie Lexware Office."
@@ -16404,10 +16423,6 @@ msgstr "Wybierz kategorie Lexware Office."
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Escolha as janelas"
 msgstr "Wybierz okna"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
-msgstr "Wybierz kwalifikujące się zlecenia: pozycje i ceny pochodzą z tego, co zostało zamrożone w każdym z nich. Rozliczenie powstaje jako wersja robocza."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Escolha em Configurações → Integrações a categoria do Lexware Office para este tratamento fiscal (autoliquidação ou isenção)."
@@ -23340,8 +23355,8 @@ msgid "Mostrando {shownCount} de {totalCount} parcelas"
 msgstr "Wyświetlono {shownCount} z {totalCount} rat"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Mostrando as {eligibleLimit} primeiras OS: busque pelo número para encontrar outras."
-msgstr "Wyświetlono pierwsze {eligibleLimit} zleceń: wyszukaj po numerze, aby znaleźć inne."
+msgid "Mostrando as {eligibleLimit} primeiras calibrações: busque pelo código para encontrar outras."
+msgstr "Pokazano pierwsze wzorcowania ({eligibleLimit}): szukaj po kodzie, aby znaleźć inne."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Mostrando as calibrações e ordens de serviço que estão neste dispositivo, de toda a equipe: offline não dá para separar as atribuídas a você. O que for salvo aqui sincroniza ao reconectar."
@@ -24203,6 +24218,10 @@ msgstr "Nie udało się załadować otwartych łańcuchów"
 msgid "Não foi possível carregar as calibrações"
 msgstr "Nie udało się wczytać wzorcowań"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Não foi possível carregar as calibrações a cobrar."
+msgstr "Nie udało się wczytać wzorcowań do rozliczenia."
+
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Não foi possível carregar as calibrações a faturar."
 msgstr "Nie udało się załadować wzorcowań do zafakturowania."
@@ -24244,10 +24263,6 @@ msgstr "Nie udało się wczytać zleceń"
 #: apps/web/src/features/command-palette/groups/organization-group.tsx
 msgid "Não foi possível carregar as organizações. Feche e tente novamente."
 msgstr "Nie udało się wczytać organizacji. Zamknij i spróbuj ponownie."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Não foi possível carregar as OS elegíveis."
-msgstr "Nie udało się załadować kwalifikujących się zleceń."
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Não foi possível carregar as parcelas."
@@ -25464,6 +25479,14 @@ msgstr "Brak otwartych łańcuchów"
 msgid "Nenhuma calibração"
 msgstr "Brak wzorcowań"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar"
+msgstr "Brak wzorcowań do rozliczenia"
+
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar corresponde à busca."
+msgstr "Żadne wzorcowanie do rozliczenia nie pasuje do wyszukiwania."
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Nenhuma calibração aberta usa este padrão"
 msgstr "Żadne otwarte wzorcowanie nie używa tego wzorca"
@@ -25777,14 +25800,6 @@ msgstr "Brak ZL dla tych filtrów"
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Nenhuma OS combina com a busca e o filtro aplicados."
 msgstr "Żadne ZL nie pasuje do wyszukiwania i zastosowanego filtra."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível"
-msgstr "Brak kwalifikujących się zleceń"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível corresponde à busca."
-msgstr "Żadne kwalifikujące się zlecenie nie pasuje do wyszukiwania."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "nenhuma OS pronta."
@@ -27809,6 +27824,10 @@ msgstr "legalEntityId firmy nadawcy w Storecove."
 msgid "O Lexware Office só recebe documentos em euro."
 msgstr "Lexware Office przyjmuje tylko dokumenty w euro."
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "O link aponta para um item que já foi decidido, saiu da fila ou não pertence a ela. Nenhum outro item foi aberto no lugar."
+msgstr "Link prowadzi do pozycji, o której już zdecydowano, która opuściła kolejkę albo do niej nie należy. Nie otwarto w jej miejsce żadnej innej pozycji."
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O login por SSO expirou"
 msgstr "Logowanie przez SSO wygasło"
@@ -29269,7 +29288,6 @@ msgstr "Źródło: {origin}"
 
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customers/overview-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -29463,10 +29481,6 @@ msgstr "E-maile znów wychodzą z domyślnego nadawcy platformy. Opublikowane re
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Os e-mails voltam a sair do remetente padrão da plataforma. Os registros DNS que você publicou continuam no seu DNS e podem ser apagados por lá. A remoção não exclui o domínio da sua conta no serviço de envio."
 msgstr "E-maile znów wychodzą z domyślnego nadawcy platformy. Opublikowane rekordy DNS pozostają w DNS i można je tam usunąć. Usunięcie nie usuwa domeny z konta w usłudze wysyłki."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "OS elegíveis"
-msgstr "Kwalifikujące się zlecenia"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "OS encerrada"
@@ -31251,6 +31265,10 @@ msgstr "Punkty w tolerancji"
 msgid "por {placedBy} em {placedAt}"
 msgstr "przez {placedBy}, {placedAt}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Por calibração"
+msgstr "Według wzorcowania"
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Por e-mail"
 msgstr "E-mailem"
@@ -31267,7 +31285,6 @@ msgstr "Na przykład: formularz na stronie, e-mail z 12.03."
 msgid "Por exemplo: processo judicial, auditoria em andamento, reclamação de cliente."
 msgstr "Na przykład: postępowanie sądowe, trwający audyt, reklamacja klienta."
 
-#: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
 msgid "Por OS"
 msgstr "Według zlecenia"
@@ -35008,6 +35025,11 @@ msgstr "Korekta v{version} otwarta"
 msgid "Retificada"
 msgstr "Skorygowana"
 
+#. placeholder {0}: job.amendedBy
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Retificada por {0}: a cobrança é desta calibração, a original."
+msgstr "Skorygowane przez {0}: rozliczane jest to wzorcowanie, oryginał."
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "retificado → <0>{supersededBy}</0>"
 msgstr "skorygowane → <0>{supersededBy}</0>"
@@ -35976,8 +35998,8 @@ msgid "Selecione a unidade…"
 msgstr "Wybierz oddział…"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione ao menos uma OS"
-msgstr "Wybierz co najmniej jedno zlecenie"
+msgid "Selecione ao menos uma calibração"
+msgstr "Wybierz co najmniej jedno wzorcowanie"
 
 #: apps/web/src/features/finance/forms.ts
 msgid "Selecione o cliente do contrato."
@@ -36020,8 +36042,8 @@ msgid "Selecione pelo menos um instrumento"
 msgstr "Wybierz co najmniej jeden przyrząd"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione pelo menos uma OS elegível"
-msgstr "Wybierz co najmniej jedno kwalifikujące się zlecenie"
+msgid "Selecione pelo menos uma calibração"
+msgstr "Wybierz co najmniej jedno wzorcowanie"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Selecione um arquivo"
@@ -39639,8 +39661,8 @@ msgid "Uma cobrança consolidada reúne calibrações de um só cliente, unidade
 msgstr "Rozliczenie zbiorcze obejmuje wzorcowania jednego klienta, oddziału i waluty: wybieraj jednego klienta naraz."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Uma cobrança por OS, ou várias OS consolidadas em um só documento."
-msgstr "Jedno rozliczenie na zlecenie lub kilka zleceń zbiorczo w jednym dokumencie."
+msgid "Uma cobrança por calibração, ou várias calibrações consolidadas em um só documento."
+msgstr "Jedno rozliczenie na wzorcowanie albo kilka wzorcowań zebranych w jednym dokumencie."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
@@ -41540,8 +41562,8 @@ msgid "Você opera como administrador global da organização."
 msgstr "Rola: administrator globalny organizacji."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Você pode aprovar; o certificado é emitido e assinado."
-msgstr "Możesz zatwierdzić; świadectwo zostanie wystawione i podpisane."
+msgid "Você pode aprovar; o certificado é emitido."
+msgstr "Możesz zatwierdzić; świadectwo zostanie wystawione."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Você pode aprovar."

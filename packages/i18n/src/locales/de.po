@@ -1202,6 +1202,10 @@ msgid "Erro ao carregar alertas de receita"
 msgstr "Die Umsatzwarnungen konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as calibrações a cobrar"
+msgstr "Fehler beim Laden der abzurechnenden Kalibrierungen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as cartelas e os pacotes"
 msgstr "Fehler beim Laden der Bögen und Packungen"
 
@@ -1300,10 +1304,6 @@ msgstr "Die Steuercodes der Leistungen konnten nicht geladen werden"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os créditos do documento"
 msgstr "Fehler beim Laden der Korrekturen des Belegs"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Erro ao carregar OS elegíveis"
-msgstr "Die berechtigten SA konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar os envios da fatura eletrônica"

@@ -1896,6 +1896,10 @@ msgstr "This certificate is in the record but was withdrawn by the issuing labor
 msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "This certificate is in the record but was withdrawn by the issuing laboratory. Do not use it as a reference; if in doubt, contact the laboratory."
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado."
+msgstr "This certificate was issued without a digital signature: the laboratory had no digital signing certificate configured."
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "This certificate was withdrawn by the issuing laboratory{withdrawnSuffix}. Do not use it as a reference; if in doubt, contact the laboratory."
@@ -1919,10 +1923,6 @@ msgstr "This certificate was superseded by a more recent version."
 #: apps/portal/src/features/certificates/certificate-detail-page.tsx
 msgid "Este certificado não existe ou não está disponível para o seu acesso."
 msgstr "This certificate does not exist or is not available to your account."
-
-#: apps/portal/src/features/verification/signing-method.ts
-msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
-msgstr "This certificate has no digital signature. Cryptographic verification is available for certificates issued in the cloud."
 
 #: apps/portal/src/features/verification/hero-state.ts
 msgid "Este certificado não tem assinatura digital."

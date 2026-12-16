@@ -377,6 +377,11 @@ msgstr "{0} (tutte le sedi)"
 msgid "{0} calculou {providerTax} de imposto; o documento mostra {ourTax}. Confira os códigos de imposto da integração ou o endereço do cliente."
 msgstr "{0} ha calcolato {providerTax} di imposta; il documento mostra {ourTax}. Controlla i codici d’imposta dell’integrazione o l’indirizzo del cliente."
 
+#. placeholder {0}: selection.missing
+#: apps/web/src/features/review/review-page.tsx
+msgid "{0} não está nesta fila"
+msgstr "{0} non è in questa coda"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} clienti su {total} hanno confermato"
@@ -752,6 +757,10 @@ msgstr "{count, plural, =0 {0 anni} one {# anno} other {# anni}}"
 msgid "{count, plural, =0 {0 atrasadas} one {# atrasada} other {# atrasadas}}"
 msgstr "{count, plural, =0 {0 in ritardo} one {# in ritardo} other {# in ritardo}}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "{count, plural, =0 {0 calibrações · total {totalAmount}} one {# calibração · total {totalAmount}} other {# calibrações · total {totalAmount}}}"
+msgstr "{count, plural, =0 {0 tarature · totale {totalAmount}} one {# taratura · totale {totalAmount}} other {# tarature · totale {totalAmount}}}"
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{count, plural, =0 {0 calibrações criadas} one {# calibração criada} other {# calibrações criadas}}"
 msgstr "{count, plural, =0 {0 tarature create} one {# taratura creata} other {# tarature create}}"
@@ -992,10 +1001,6 @@ msgstr "{count} fuori tolleranza"
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "{count} números, de {firstDisplay} a {lastDisplay}. Dígitos conferidos."
 msgstr "{count} numeri, da {firstDisplay} a {lastDisplay}. Cifre di controllo verificate."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "{countLabel} OS · total {totalAmount}"
-msgstr "{countLabel} OdL · totale {totalAmount}"
 
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "{createdJobs, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
@@ -3842,6 +3847,10 @@ msgstr "Apri {standardName}"
 msgid "Abrir {title} em PDF"
 msgstr "Apri {title} in PDF"
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "Abrir a fila"
+msgstr "Apri la coda"
+
 #: apps/web/src/features/nfse/forms.ts
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "Abrir a integração financeira"
@@ -5091,12 +5100,12 @@ msgid "Alternância de 14 pontos"
 msgstr "Alternanza di 14 punti"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa a OS já selecionada. Você escolhe de novo depois da troca."
-msgstr "Passare dalla fatturazione per OdL a quella consolidata (e viceversa) cancella l’OdL già selezionato. Dovrai sceglierlo di nuovo dopo il cambio."
+msgid "Alternar entre cobrança por calibração e consolidada limpa a calibração já selecionada. Você escolhe de novo depois da troca."
+msgstr "Passare dalla fatturazione per taratura a quella consolidata, e viceversa, azzera la taratura già selezionata. Dopo il cambio si sceglie di nuovo."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Alternar entre cobrança por OS e consolidada limpa as {selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca."
-msgstr "Passare dalla fatturazione per OdL a quella consolidata (e viceversa) cancella i {selectedCountLabel} OdL già selezionati. Dovrai sceglierli di nuovo dopo il cambio."
+msgid "Alternar entre cobrança por calibração e consolidada limpa as {selectedCountLabel} calibrações já selecionadas. Você escolhe de novo depois da troca."
+msgstr "Passare dalla fatturazione per taratura a quella consolidata, e viceversa, azzera le {selectedCountLabel} tarature già selezionate. Dopo il cambio si sceglie di nuovo."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "alterou a calibração"
@@ -5376,8 +5385,8 @@ msgid "Ao aprovar, a pessoa assina eletronicamente: o sistema registra quem assi
 msgstr "All’approvazione la persona firma elettronicamente: il sistema registra chi ha firmato, la dichiarazione di volontà mostrata all’approvazione, l’istante e la traccia di audit. La pagina di verifica pubblica mostra questa registrazione."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Ao aprovar, o certificado desta calibração é emitido e assinado conforme a política de assinatura do laboratório. Depois disso não pode ser editado; correções só por retificação."
-msgstr "All’approvazione, il certificato di questa taratura viene emesso e firmato secondo la politica di firma del laboratorio. Dopo di che non può essere modificato; le correzioni solo tramite rettifica."
+msgid "Ao aprovar, o certificado desta calibração é emitido. Ele só sai com assinatura digital se a unidade tiver um certificado de assinatura válido. Depois disso não pode ser editado; correções só por retificação."
+msgstr "Con l’approvazione, il certificato di questa taratura viene emesso. Esce con firma digitale solo se la sede ha un certificato di firma valido. Dopo non è più modificabile; le correzioni solo tramite rettifica."
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Ao aprovar, você assina este certificado eletronicamente, em seu nome. O registro guarda quem assinou, esta declaração e o instante, e aparece na verificação pública."
@@ -5660,8 +5669,8 @@ msgid "Aprovação pelo portal avança a OS sozinha."
 msgstr "L’approvazione dal portale fa avanzare l’OdL in automatico."
 
 #: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Aprovação registrada. O certificado está sendo gerado e assinado; este aviso muda quando o servidor confirmar."
-msgstr "Approvazione registrata. Il certificato è in corso di generazione e firma; questo avviso cambia quando il server conferma."
+msgid "Aprovação registrada. O certificado está sendo gerado; este aviso muda quando o servidor confirmar."
+msgstr "Approvazione registrata. Il certificato è in generazione; questo avviso cambia quando il server conferma."
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Aprovação removida"
@@ -6244,8 +6253,8 @@ msgid "As visitas nascem da conversão de solicitações no local do cliente."
 msgstr "Gli interventi nascono dalla conversione di richieste presso il cliente."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui."
-msgstr "Non appena ci saranno tarature approvate o rettificate senza documento attivo, compariranno qui."
+msgid "Assim que houver calibrações aprovadas fora de OS e sem documento ativo, elas aparecem aqui."
+msgstr "Appena ci sono tarature approvate fuori da un OdL e senza documento attivo, compaiono qui."
 
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Assinada em <0>{signedAt}</0>"
@@ -7452,8 +7461,8 @@ msgid "Buscar país"
 msgstr "Cerca paese"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Buscar pelo número da OS…"
-msgstr "Cerca per numero di OdL…"
+msgid "Buscar pelo código da calibração…"
+msgstr "Cerca per codice della taratura…"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Buscar perfil — \"3x 10 kg\" adiciona vários"
@@ -7918,6 +7927,7 @@ msgstr "taratura"
 #: apps/web/src/features/customers/certificates-page.tsx
 #: apps/web/src/features/customers/components/oot-events-panel.tsx
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
 #: apps/web/src/features/jobs/list-page.tsx
@@ -8111,6 +8121,10 @@ msgstr "tarature"
 msgid "Calibrações"
 msgstr "Tarature"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Calibrações a cobrar"
+msgstr "Tarature da fatturare"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "Calibrações aguardando decisão"
 msgstr "Tarature in attesa di decisione"
@@ -8128,8 +8142,8 @@ msgid "Calibrações aprovadas fora de ordem de serviço e ainda sem documento d
 msgstr "Le tarature approvate fuori da un ordine di lavoro e ancora senza documento di fatturazione compaiono qui. Quelle di un OdL si fatturano tramite l’OdL."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Calibrações aprovadas ou retificadas, sem documento ativo."
-msgstr "Tarature approvate o rettificate, senza documento attivo."
+msgid "Calibrações aprovadas fora de OS e sem documento ativo. Uma calibração retificada é cobrada pela original."
+msgstr "Tarature approvate fuori da un OdL e senza documento attivo. Una taratura rettificata si fattura tramite l’originale."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Calibrações atrasadas"
@@ -9132,11 +9146,8 @@ msgstr "certificato emesso"
 msgid "Certificado emitido"
 msgstr "Certificato emesso"
 
-#: apps/web/src/features/review/components/decision-receipt.tsx
-msgid "Certificado emitido e assinado."
-msgstr "Certificato emesso e firmato."
-
 #: apps/web/src/features/jobs/peek-model.ts
+#: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado emitido."
 msgstr "Certificato emesso."
 
@@ -9183,6 +9194,10 @@ msgstr "Certificato pronto"
 #: apps/web/src/features/review/components/decision-receipt.tsx
 msgid "Certificado pronto: emitido e assinado."
 msgstr "Certificato pronto: emesso e firmato."
+
+#: apps/web/src/features/review/components/decision-receipt.tsx
+msgid "Certificado pronto: emitido sem assinatura digital."
+msgstr "Certificato pronto: emesso senza firma digitale."
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/standards/record-model.ts
@@ -16397,6 +16412,10 @@ msgstr "Scelta non ancora applicata"
 msgid "Escolha ao menos uma linha e quanto creditar nela."
 msgstr "Scegli almeno una riga e quanto accreditare."
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Escolha as calibrações a cobrar: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho. As OS são cobradas em Pronto para faturar."
+msgstr "Scegli le tarature da fatturare: voci e prezzi vengono da quanto è stato congelato in ciascuna. Il documento nasce come bozza. Gli OdL si fatturano in Pronto per la fatturazione."
+
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "Escolha as categorias do Lexware Office."
 msgstr "Scegli le categorie di Lexware Office."
@@ -16404,10 +16423,6 @@ msgstr "Scegli le categorie di Lexware Office."
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Escolha as janelas"
 msgstr "Scegli le finestre"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
-msgstr "Scegli gli OdL idonei: voci e prezzi provengono da quanto fissato in ciascuno. Il documento nasce come bozza."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Escolha em Configurações → Integrações a categoria do Lexware Office para este tratamento fiscal (autoliquidação ou isenção)."
@@ -23340,8 +23355,8 @@ msgid "Mostrando {shownCount} de {totalCount} parcelas"
 msgstr "Visualizzate {shownCount} di {totalCount} rate"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Mostrando as {eligibleLimit} primeiras OS: busque pelo número para encontrar outras."
-msgstr "Visualizzati i primi {eligibleLimit} OdL: cerca per numero per trovarne altri."
+msgid "Mostrando as {eligibleLimit} primeiras calibrações: busque pelo código para encontrar outras."
+msgstr "Sono mostrate le prime {eligibleLimit} tarature: cerca per codice per trovarne altre."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Mostrando as calibrações e ordens de serviço que estão neste dispositivo, de toda a equipe: offline não dá para separar as atribuídas a você. O que for salvo aqui sincroniza ao reconectar."
@@ -24203,6 +24218,10 @@ msgstr "Impossibile caricare le catene aperte"
 msgid "Não foi possível carregar as calibrações"
 msgstr "Impossibile caricare le tarature"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Não foi possível carregar as calibrações a cobrar."
+msgstr "Impossibile caricare le tarature da fatturare."
+
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "Não foi possível carregar as calibrações a faturar."
 msgstr "Impossibile caricare le tarature da fatturare."
@@ -24244,10 +24263,6 @@ msgstr "Impossibile caricare gli ordini di lavoro"
 #: apps/web/src/features/command-palette/groups/organization-group.tsx
 msgid "Não foi possível carregar as organizações. Feche e tente novamente."
 msgstr "Impossibile caricare le organizzazioni. Chiudi e riprova."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Não foi possível carregar as OS elegíveis."
-msgstr "Impossibile caricare gli OdL idonei."
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Não foi possível carregar as parcelas."
@@ -25464,6 +25479,14 @@ msgstr "Nessuna catena aperta"
 msgid "Nenhuma calibração"
 msgstr "Nessuna taratura"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar"
+msgstr "Nessuna taratura da fatturare"
+
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Nenhuma calibração a cobrar corresponde à busca."
+msgstr "Nessuna taratura da fatturare corrisponde alla ricerca."
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Nenhuma calibração aberta usa este padrão"
 msgstr "Nessuna taratura aperta usa questo campione"
@@ -25777,14 +25800,6 @@ msgstr "Nessun OdL con questi filtri"
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Nenhuma OS combina com a busca e o filtro aplicados."
 msgstr "Nessun OdL corrisponde alla ricerca e al filtro applicati."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível"
-msgstr "Nessun OdL idoneo"
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "Nenhuma OS elegível corresponde à busca."
-msgstr "Nessun OdL idoneo corrisponde alla ricerca."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "nenhuma OS pronta."
@@ -27809,6 +27824,10 @@ msgstr "Il legalEntityId dell’impresa mittente in Storecove."
 msgid "O Lexware Office só recebe documentos em euro."
 msgstr "Lexware Office accetta solo documenti in euro."
 
+#: apps/web/src/features/review/review-page.tsx
+msgid "O link aponta para um item que já foi decidido, saiu da fila ou não pertence a ela. Nenhum outro item foi aberto no lugar."
+msgstr "Il link punta a un elemento già deciso, uscito dalla coda o che non ne fa parte. Nessun altro elemento è stato aperto al suo posto."
+
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O login por SSO expirou"
 msgstr "L’accesso SSO è scaduto"
@@ -29269,7 +29288,6 @@ msgstr "Origine: {origin}"
 
 #: apps/web/src/features/assets/record-model.ts
 #: apps/web/src/features/customers/overview-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -29463,10 +29481,6 @@ msgstr "Le e-mail tornano a partire dal mittente predefinito della piattaforma. 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Os e-mails voltam a sair do remetente padrão da plataforma. Os registros DNS que você publicou continuam no seu DNS e podem ser apagados por lá. A remoção não exclui o domínio da sua conta no serviço de envio."
 msgstr "Le e-mail tornano a partire dal mittente predefinito della piattaforma. I record DNS che hai pubblicato restano nel tuo DNS e puoi eliminarli da lì. La rimozione non elimina il dominio dal tuo account sul servizio di invio."
-
-#: apps/web/src/features/finance/new-document-page.tsx
-msgid "OS elegíveis"
-msgstr "OdL idonei"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "OS encerrada"
@@ -31251,6 +31265,10 @@ msgstr "Punti in tolleranza"
 msgid "por {placedBy} em {placedAt}"
 msgstr "da {placedBy} il {placedAt}"
 
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Por calibração"
+msgstr "Per taratura"
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Por e-mail"
 msgstr "Via e-mail"
@@ -31267,7 +31285,6 @@ msgstr "Per esempio: modulo del sito, e-mail del 12/03."
 msgid "Por exemplo: processo judicial, auditoria em andamento, reclamação de cliente."
 msgstr "Per esempio: contenzioso, audit in corso, reclamo di un cliente."
 
-#: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
 msgid "Por OS"
 msgstr "Per OdL"
@@ -35008,6 +35025,11 @@ msgstr "Rettifica v{version} aperta"
 msgid "Retificada"
 msgstr "Rettificata"
 
+#. placeholder {0}: job.amendedBy
+#: apps/web/src/features/finance/new-document-page.tsx
+msgid "Retificada por {0}: a cobrança é desta calibração, a original."
+msgstr "Rettificata da {0}: si fattura questa taratura, l’originale."
+
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "retificado → <0>{supersededBy}</0>"
 msgstr "rettificato → <0>{supersededBy}</0>"
@@ -35976,8 +35998,8 @@ msgid "Selecione a unidade…"
 msgstr "Seleziona l’unità…"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione ao menos uma OS"
-msgstr "Seleziona almeno un OdL"
+msgid "Selecione ao menos uma calibração"
+msgstr "Seleziona almeno una taratura"
 
 #: apps/web/src/features/finance/forms.ts
 msgid "Selecione o cliente do contrato."
@@ -36020,8 +36042,8 @@ msgid "Selecione pelo menos um instrumento"
 msgstr "Seleziona almeno uno strumento"
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Selecione pelo menos uma OS elegível"
-msgstr "Seleziona almeno un OdL idoneo"
+msgid "Selecione pelo menos uma calibração"
+msgstr "Seleziona almeno una taratura"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Selecione um arquivo"
@@ -39639,8 +39661,8 @@ msgid "Uma cobrança consolidada reúne calibrações de um só cliente, unidade
 msgstr "Un documento consolidato raggruppa tarature di un solo cliente, sede e valuta: seleziona un cliente alla volta."
 
 #: apps/web/src/features/finance/new-document-page.tsx
-msgid "Uma cobrança por OS, ou várias OS consolidadas em um só documento."
-msgstr "Un documento per OdL, oppure più OdL consolidati in un solo documento."
+msgid "Uma cobrança por calibração, ou várias calibrações consolidadas em um só documento."
+msgstr "Un documento per taratura, oppure più tarature consolidate in un unico documento."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
@@ -41540,8 +41562,8 @@ msgid "Você opera como administrador global da organização."
 msgstr "Operi come amministratore globale dell’organizzazione."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
-msgid "Você pode aprovar; o certificado é emitido e assinado."
-msgstr "Puoi approvare; il certificato viene emesso e firmato."
+msgid "Você pode aprovar; o certificado é emitido."
+msgstr "Puoi approvare; il certificato viene emesso."
 
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "Você pode aprovar."

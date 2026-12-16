@@ -1896,6 +1896,10 @@ msgstr "Este certificado consta do registo, mas foi retirado pelo laboratório e
 msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Este certificado consta do registo, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contacte o laboratório."
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado."
+msgstr "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado."
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contacte o laboratório."
@@ -1919,10 +1923,6 @@ msgstr "Este certificado foi substituído por uma versão mais recente."
 #: apps/portal/src/features/certificates/certificate-detail-page.tsx
 msgid "Este certificado não existe ou não está disponível para o seu acesso."
 msgstr "Este certificado não existe ou não está disponível para o seu acesso."
-
-#: apps/portal/src/features/verification/signing-method.ts
-msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
-msgstr "Este certificado não tem assinatura digital. A verificação criptográfica está disponível para certificados emitidos na nuvem."
 
 #: apps/portal/src/features/verification/hero-state.ts
 msgid "Este certificado não tem assinatura digital."

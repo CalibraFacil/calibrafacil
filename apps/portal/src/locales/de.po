@@ -1896,6 +1896,10 @@ msgstr "Dieser Kalibrierschein ist registriert, wurde aber am {date} vom ausstel
 msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Dieser Kalibrierschein ist registriert, wurde aber vom ausstellenden Labor zurückgezogen. Verwenden Sie ihn nicht als Referenz; wenden Sie sich bei Fragen an das Labor."
 
+#: apps/portal/src/features/verification/signing-method.ts
+msgid "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado."
+msgstr "Dieser Kalibrierschein wurde ohne elektronische Signatur ausgestellt: Das Labor hatte kein Signaturzertifikat eingerichtet."
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
 msgstr "Dieser Kalibrierschein wurde{withdrawnSuffix} vom ausstellenden Labor zurückgezogen. Verwenden Sie ihn nicht als Referenz; wenden Sie sich bei Fragen an das Labor."
@@ -1919,10 +1923,6 @@ msgstr "Dieser Kalibrierschein wurde durch eine neuere Fassung ersetzt."
 #: apps/portal/src/features/certificates/certificate-detail-page.tsx
 msgid "Este certificado não existe ou não está disponível para o seu acesso."
 msgstr "Dieser Kalibrierschein existiert nicht oder ist für Ihren Zugang nicht verfügbar."
-
-#: apps/portal/src/features/verification/signing-method.ts
-msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
-msgstr "Dieser Kalibrierschein hat keine elektronische Signatur. Die kryptografische Prüfung ist für Kalibrierscheine verfügbar, die in der Cloud ausgestellt wurden."
 
 #: apps/portal/src/features/verification/hero-state.ts
 msgid "Este certificado não tem assinatura digital."
