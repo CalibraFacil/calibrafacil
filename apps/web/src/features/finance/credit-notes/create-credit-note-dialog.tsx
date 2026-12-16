@@ -10,10 +10,11 @@ import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
 import { Field } from '@calibra-facil/ui/field'
@@ -124,7 +125,7 @@ export function CreateCreditNoteDialog({
         if (!open) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogPopup className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {statement
@@ -136,7 +137,7 @@ export function CreateCreditNoteDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5">
+        <DialogPanel className="flex flex-col gap-5">
           {statement ? (
             <Alert variant="info">
               <InfoIcon />
@@ -320,7 +321,7 @@ export function CreateCreditNoteDialog({
               </AlertDescription>
             </Alert>
           ) : null}
-        </div>
+        </DialogPanel>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
@@ -330,7 +331,7 @@ export function CreateCreditNoteDialog({
             {t`Criar rascunho`}
           </Button>
         </DialogFooter>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
