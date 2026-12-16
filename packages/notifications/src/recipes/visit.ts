@@ -100,9 +100,7 @@ export const visitRecipes = {
       if (!notifySelfActions) return;
     }
 
-    const actorName = isSelfAssignment
-      ? null
-      : await findUserName(actorUserId);
+    const actorName = isSelfAssignment ? null : await findUserName(actorUserId);
     const scheduledAt = visit.scheduledAt?.toISOString() ?? null;
 
     yield {

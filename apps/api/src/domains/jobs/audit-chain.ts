@@ -22,7 +22,6 @@ export const CHAIN_BROKEN_PLATFORM_ACTION = "audit.chain.broken";
 export const CHAIN_BROKEN_ORGANIZATION_ACTION = "audit.chain_broken";
 const CHAIN_ENTITY_TYPE = "audit_chain";
 
-
 type AuditChainBreak = {
   table: ChainedAuditTable;
   organizationId: string;

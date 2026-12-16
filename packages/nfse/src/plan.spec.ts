@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  planNfse,
-  type NfseBillingLine,
-  type NfseServiceCodes,
-} from "./plan";
+import { planNfse, type NfseBillingLine, type NfseServiceCodes } from "./plan";
 
 const CALIBRATION: NfseServiceCodes = {
   nationalTaxCode: "170901",

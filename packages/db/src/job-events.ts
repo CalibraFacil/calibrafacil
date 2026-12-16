@@ -21,7 +21,10 @@ export type JobEventActor =
 
 export type RenderRejectionTrigger = "dead-lettered" | "stuck-render";
 
-export type SubmissionScopeVerdict = "outside" | "partly_outside" | "unverified";
+export type SubmissionScopeVerdict =
+  | "outside"
+  | "partly_outside"
+  | "unverified";
 
 export type JobSubmissionFacts = {
   environmentOutOfLimits: boolean;

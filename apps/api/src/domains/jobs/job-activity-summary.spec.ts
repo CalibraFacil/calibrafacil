@@ -141,15 +141,15 @@ describe("jobActivityFacts (QA-042)", () => {
         scopeVerdict: "partly_outside",
       }),
     ).toEqual([{ key: "approved_outside_scope", verdict: "partly_outside" }]);
-    expect(
-      jobActivityFacts("approve", { scopeVerdict: "inside" }),
-    ).toEqual([]);
+    expect(jobActivityFacts("approve", { scopeVerdict: "inside" })).toEqual([]);
     expect(
       jobActivityFacts("certificate_error", {
         reason: "stuck-render",
         stuckAfterMinutes: 15,
       }),
-    ).toEqual([{ key: "render_abandoned", trigger: "stuck-render", minutes: 15 }]);
+    ).toEqual([
+      { key: "render_abandoned", trigger: "stuck-render", minutes: 15 },
+    ]);
     expect(jobActivityFacts("certificate_error", { reason: "boom" })).toEqual(
       [],
     );

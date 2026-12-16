@@ -130,9 +130,7 @@ const LINES_HELD = {
   canIssue: false,
   environment: 'restricted_production',
   noteCount: 0,
-  blockers: [
-    { code: 'nothing_to_invoice' },
-  ],
+  blockers: [{ code: 'nothing_to_invoice' }],
 }
 
 beforeEach(() => {
