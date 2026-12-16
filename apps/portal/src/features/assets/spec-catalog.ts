@@ -30,7 +30,10 @@ export const SPEC_CATALOG: Record<string, Record<string, SpecField>> = {
       label: msg`Número de divisões (n)`,
     },
     weighingRanges: { type: "weighing_ranges", label: msg`Faixas de pesagem` },
-    portaria: { type: "text", label: msg`Portaria` },
+    portaria: {
+      type: "text",
+      label: msg`Portaria de aprovação do modelo (PAM)`,
+    },
     inmetroRegistration: {
       type: "text",
       label: msg`Registro/Aprovação Inmetro`,
