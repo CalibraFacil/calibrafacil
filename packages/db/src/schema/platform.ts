@@ -123,6 +123,11 @@ export const notification = pgTable(
     index("notification_status_idx").on(table.status),
     index("notification_type_idx").on(table.type),
     index("notification_created_at_idx").on(table.createdAt),
+    index("notification_org_recipient_created_idx").on(
+      table.organizationId,
+      table.recipientUserId,
+      table.createdAt.desc(),
+    ),
   ],
 );
 

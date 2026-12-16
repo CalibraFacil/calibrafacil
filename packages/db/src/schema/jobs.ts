@@ -495,6 +495,23 @@ export const calibrationJob = pgTable(
       table.rejectedAt,
     ),
     index("job_org_created_at_idx").on(table.organizationId, table.createdAt),
+    index("job_org_unit_created_idx").on(
+      table.organizationId,
+      table.unitId,
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+    index("job_org_unit_status_created_idx").on(
+      table.organizationId,
+      table.unitId,
+      table.status,
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+    index("job_org_approved_at_idx").on(table.organizationId, table.approvedAt),
+    index("job_open_org_due_idx")
+      .on(table.organizationId, table.dueDate)
+      .where(sql`${table.status} in ('DRAFT', 'IN_PROGRESS', 'REVIEW')`),
     uniqueIndex("job_org_job_id_uidx").on(table.organizationId, table.jobId),
     index("job_supersedes_id_idx").on(table.supersedesId),
     uniqueIndex("job_supersedes_id_uidx")
