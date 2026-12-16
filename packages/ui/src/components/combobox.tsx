@@ -26,15 +26,16 @@ export const ComboboxContext: React.Context<{
   multiple: false,
 });
 
-export function Combobox<Value, Multiple extends boolean | undefined = false>(
-  props: ComboboxPrimitive.Root.Props<Value, Multiple>,
-): React.ReactElement {
+export function Combobox<Value, Multiple extends boolean | undefined = false>({
+  autoHighlight = true,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple>): React.ReactElement {
   const chipsRef = useRef<HTMLDivElement | null>(null);
   const multiple = !!props.multiple;
   const contextValue = useMemo(() => ({ chipsRef, multiple }), [multiple]);
   return (
     <ComboboxContext.Provider value={contextValue}>
-      <ComboboxPrimitive.Root {...props} />
+      <ComboboxPrimitive.Root autoHighlight={autoHighlight} {...props} />
     </ComboboxContext.Provider>
   );
 }
@@ -74,6 +75,9 @@ export function ComboboxInput({
   size,
   triggerProps,
   clearProps,
+  onFocus,
+  onKeyDown,
+  onMouseUp,
   ...props
 }: Omit<ComboboxPrimitive.Input.Props, "size"> & {
   showTrigger?: boolean;
@@ -86,6 +90,7 @@ export function ComboboxInput({
 }): React.ReactElement {
   const sizeName = typeof size === "string" ? size : "default";
   const fieldControlId = useFieldControlId();
+  const keepFocusSelection = useRef(false);
 
   return (
     <ComboboxPrimitive.InputGroup
@@ -117,6 +122,30 @@ export function ComboboxInput({
         disabled={disabled}
         id={id ?? fieldControlId}
         size={typeof size === "number" ? size : undefined}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (event.currentTarget.value) {
+            event.currentTarget.select();
+            keepFocusSelection.current = true;
+          }
+        }}
+        onMouseUp={(event) => {
+          onMouseUp?.(event);
+          if (keepFocusSelection.current) {
+            keepFocusSelection.current = false;
+            event.preventDefault();
+          }
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          keepFocusSelection.current = false;
+          if (
+            event.key === "Enter" &&
+            event.currentTarget.getAttribute("aria-expanded") === "true"
+          ) {
+            event.preventDefault();
+          }
+        }}
         {...props}
       />
       {showTrigger && (
@@ -303,7 +332,7 @@ export function ComboboxEmpty({
     <ComboboxPrimitive.Empty
       className={cn(
         "not-empty:p-2 text-center text-base text-muted-foreground sm:text-sm",
-        "hidden group-data-empty/combobox-popup:block",
+        "group-has-[[data-slot=combobox-item]]/combobox-popup:hidden",
         className,
       )}
       data-slot="combobox-empty"

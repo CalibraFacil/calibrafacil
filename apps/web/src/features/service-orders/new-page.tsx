@@ -470,12 +470,12 @@ export function NewServiceOrderPage({
                 showClear={!!formData.customerId || !!customerSearch}
               />
               <ComboboxContent>
+                <ComboboxEmpty>
+                  {customersLoading
+                    ? t`Carregando clientes…`
+                    : t`Nenhum cliente encontrado`}
+                </ComboboxEmpty>
                 <ComboboxList>
-                  <ComboboxEmpty>
-                    {customersLoading
-                      ? t`Carregando clientes…`
-                      : t`Nenhum cliente encontrado`}
-                  </ComboboxEmpty>
                   {customerOptions.map((customer) => (
                     <ComboboxItem key={customer.id} value={String(customer.id)}>
                       <div className="flex flex-col">
@@ -552,12 +552,12 @@ export function NewServiceOrderPage({
                 showClear={!!formData.assetId || !!assetSearch}
               />
               <ComboboxContent>
+                <ComboboxEmpty>
+                  {assetsLoading
+                    ? t`Carregando instrumentos…`
+                    : t`Nenhum instrumento encontrado para este cliente`}
+                </ComboboxEmpty>
                 <ComboboxList>
-                  <ComboboxEmpty>
-                    {assetsLoading
-                      ? t`Carregando instrumentos…`
-                      : t`Nenhum instrumento encontrado para este cliente`}
-                  </ComboboxEmpty>
                   {assetOptions.map((asset) => (
                     <ComboboxItem key={asset.id} value={String(asset.id)}>
                       <div className="flex flex-col">

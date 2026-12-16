@@ -269,12 +269,12 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       showClear={Boolean(formData.customerId)}
                     />
                     <ComboboxContent>
+                      <ComboboxEmpty>
+                        {customersLoading
+                          ? t`Carregando...`
+                          : t`Nenhum cliente encontrado`}
+                      </ComboboxEmpty>
                       <ComboboxList>
-                        <ComboboxEmpty>
-                          {customersLoading
-                            ? t`Carregando...`
-                            : t`Nenhum cliente encontrado`}
-                        </ComboboxEmpty>
                         {customersData?.data?.map((customer) => (
                           <ComboboxItem
                             key={customer.id}
@@ -335,12 +335,12 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       showClear={Boolean(formData.assetId)}
                     />
                     <ComboboxContent>
+                      <ComboboxEmpty>
+                        {assetsLoading
+                          ? t`Carregando...`
+                          : t`Nenhum instrumento encontrado para este cliente`}
+                      </ComboboxEmpty>
                       <ComboboxList>
-                        <ComboboxEmpty>
-                          {assetsLoading
-                            ? t`Carregando...`
-                            : t`Nenhum instrumento encontrado para este cliente`}
-                        </ComboboxEmpty>
                         {assetsData?.data?.map((asset) => (
                           <ComboboxItem key={asset.id} value={String(asset.id)}>
                             <div className="flex min-w-0 flex-col">
@@ -400,14 +400,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     showClear={Boolean(formData.serviceId)}
                   />
                   <ComboboxContent>
+                    <ComboboxEmpty>
+                      {servicesLoading
+                        ? t`Carregando...`
+                        : selectedAsset?.assetTypeId
+                          ? t`Nenhum serviço encontrado para este tipo de instrumento`
+                          : t`Nenhum serviço encontrado`}
+                    </ComboboxEmpty>
                     <ComboboxList>
-                      <ComboboxEmpty>
-                        {servicesLoading
-                          ? t`Carregando...`
-                          : selectedAsset?.assetTypeId
-                            ? t`Nenhum serviço encontrado para este tipo de instrumento`
-                            : t`Nenhum serviço encontrado`}
-                      </ComboboxEmpty>
                       {servicesData?.data?.map((service) => (
                         <ComboboxItem
                           key={service.id}
@@ -514,12 +514,12 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       showClear={Boolean(formData.technicianId)}
                     />
                     <ComboboxContent>
+                      <ComboboxEmpty>
+                        {techniciansLoading
+                          ? t`Carregando...`
+                          : t`Nenhum técnico encontrado`}
+                      </ComboboxEmpty>
                       <ComboboxList>
-                        <ComboboxEmpty>
-                          {techniciansLoading
-                            ? t`Carregando...`
-                            : t`Nenhum técnico encontrado`}
-                        </ComboboxEmpty>
                         {techniciansData?.data?.map((tech) => (
                           <ComboboxItem key={tech.id} value={tech.id}>
                             <div className="flex min-w-0 flex-col">

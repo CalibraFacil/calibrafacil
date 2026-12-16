@@ -66,12 +66,12 @@ export function QuoteItemMaterialPicker({
         showClear={hasValue}
       />
       <ComboboxContent>
+        <ComboboxEmpty>
+          {isLoading
+            ? t`Carregando materiais...`
+            : t`Nenhum material encontrado`}
+        </ComboboxEmpty>
         <ComboboxList>
-          <ComboboxEmpty>
-            {isLoading
-              ? t`Carregando materiais...`
-              : t`Nenhum material encontrado`}
-          </ComboboxEmpty>
           {materials.map((material) => {
             const priceLabel =
               material.unitPriceCents === null

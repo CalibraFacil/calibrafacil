@@ -97,14 +97,14 @@ export function CustomerSearchCombobox({
         showClear={value !== null}
       />
       <ComboboxContent>
+        <ComboboxEmpty>
+          {isFetching || box.isDebouncing
+            ? t`Buscando…`
+            : hasMore
+              ? t`Digite para buscar mais clientes`
+              : t`Nenhum cliente encontrado`}
+        </ComboboxEmpty>
         <ComboboxList>
-          <ComboboxEmpty>
-            {isFetching || box.isDebouncing
-              ? t`Buscando…`
-              : hasMore
-                ? t`Digite para buscar mais clientes`
-                : t`Nenhum cliente encontrado`}
-          </ComboboxEmpty>
           {customers.map((customer) => (
             <ComboboxItem key={customer.id} value={String(customer.id)}>
               {customer.name}
