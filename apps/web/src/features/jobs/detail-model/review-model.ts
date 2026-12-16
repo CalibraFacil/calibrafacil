@@ -3,6 +3,7 @@ import {
   denormalizeMethodDataForDisplay,
   denormalizeMethodResultsForDisplay,
   denormalizeSpecificationsForDisplay,
+  parseNumericValue,
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
 import { normalizeMethodValidations } from '@/features/methods/runtime/math-runtime'
@@ -129,6 +130,7 @@ export function buildJobReviewModel(
       assetSpecDefinitions,
       reviewAssetBaseUnit,
     ) ?? job?.assetSnapshot?.specifications
+  const assetResolution = parseNumericValue(displayAssetSpecs?.resolution)
   const equipmentSpecItems = buildReviewEquipmentSpecItems({
     assetSpecDefinitions,
     displayAssetSpecs,
@@ -253,6 +255,7 @@ export function buildJobReviewModel(
   })
 
   return {
+    assetResolution,
     reviewDataFields,
     reviewFormulas,
     reviewValidations,

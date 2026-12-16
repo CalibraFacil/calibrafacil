@@ -56,9 +56,12 @@ import {
 import {
   formatCoverageFactorValue,
   formatEffectiveDegreesOfFreedom,
+  formatNominalPoint,
   formatOnReportGrid,
   reportGrid,
+  type ReportGrid,
 } from "@calibra-facil/shared/measurement-report";
+import { convertUnitValue } from "@calibra-facil/shared/units";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { formatCnpj } from "@calibra-facil/shared/cnpj";
 import type { PaperSize } from "@calibra-facil/shared/paper-size";
@@ -226,52 +229,69 @@ function escapeRegExp(value: string): string {
 }
 
 function formatEffectiveDof(value: unknown): string | null {
-  return formatEffectiveDegreesOfFreedom(toNumber(value));
+  return formatEffectiveDegreesOfFreedom(value);
 }
 
 function formatCoverageFactor(value: unknown): string | null {
   return formatCoverageFactorValue(toNumber(value));
 }
 
+function tableColumnsOf(job: CertificateJobData, tableKey: string) {
+  return (
+    (job.methodSnapshot.dataFields ?? []).find(
+      (field) => field.key === tableKey,
+    )?.columns ?? []
+  );
+}
+
+function assetResolutionIn(
+  job: CertificateJobData,
+  unit: string | null | undefined,
+): number | null {
+  const specifications = job.assetSnapshot?.specifications ?? {};
+  const resolution = toNumber(specifications.resolution);
+  if (resolution === null) return null;
+  const resolutionUnit =
+    typeof specifications.resolutionUnit === "string"
+      ? specifications.resolutionUnit
+      : job.assetSnapshot?.baseMeasurementUnit;
+  if (!unit || !resolutionUnit || resolutionUnit === unit) return resolution;
+  return convertUnitValue(resolution, resolutionUnit, unit);
+}
+
 function resolvePointLabels(
   job: CertificateJobData,
   tableKey: string,
   unit: string | null,
-  rowCount: number,
+  grids: ReadonlyArray<ReportGrid | null>,
   m: CertificateMessages,
 ): string[] {
   const table = job.data?.[tableKey];
   const rows = Array.isArray(table) ? table : [];
-  const referenceKey = resolveReferenceColumnKey(job, tableKey);
+  const columns = tableColumnsOf(job, tableKey);
+  const reference = columns.find(
+    (column) => column.quantityKind === "reference",
+  );
+  const resolutionColumn = columns.find(
+    (column) => column.quantityKind === "resolution",
+  );
+  const assetResolution = assetResolutionIn(job, reference?.unit);
 
-  return Array.from({ length: rowCount }, (_, index) => {
+  return grids.map((grid, index) => {
     const row = rows[index];
-    if (referenceKey && row && typeof row === "object") {
-      const raw = Object.getOwnPropertyDescriptor(row, referenceKey)?.value;
-      const parsed = toNumber(raw);
-      if (parsed !== null) {
-        const formatted = formatDecimalPtBr(
-          parsed,
-          Math.min(6, fractionDigitsOf(parsed)),
-        );
+    if (reference && row && typeof row === "object") {
+      const parsed = toNumber(readAny(row, reference.key));
+      const resolution =
+        (resolutionColumn
+          ? toNumber(readAny(row, resolutionColumn.key))
+          : null) ?? assetResolution;
+      const formatted = formatNominalPoint(parsed, { resolution, grid });
+      if (formatted !== null) {
         return unit ? `${formatted} ${unit}` : formatted;
       }
     }
     return numbered(m.pointFallback, index);
   });
-}
-
-function resolveReferenceColumnKey(
-  job: CertificateJobData,
-  tableKey: string,
-): string | null {
-  const table = (job.methodSnapshot.dataFields ?? []).find(
-    (field) => field.key === tableKey,
-  );
-  for (const column of table?.columns ?? []) {
-    if (column.quantityKind === "reference") return column.key;
-  }
-  return null;
 }
 
 function buildResultTable(
@@ -320,12 +340,15 @@ function buildResultTable(
   if (rowCount === 0) return { table: null, ambiguous: [] };
 
   const unit = anchor.unit ?? null;
-  const points = resolvePointLabels(job, tableKey, unit, rowCount, m);
+  const grids = Array.from({ length: rowCount }, (_, index) =>
+    reportGrid(toNumber(uncertaintyValues[index])),
+  );
+  const points = resolvePointLabels(job, tableKey, unit, grids, m);
 
   const rows: CertificateResultRow[] = [];
   for (let index = 0; index < rowCount; index += 1) {
     const uncertainty = toNumber(uncertaintyValues[index]);
-    const grid = reportGrid(uncertainty);
+    const grid = grids[index] ?? null;
     const rounded = roundMeasurementForReport(
       toNumber(errorValues[index]) ?? toNumber(indicationValues[index]),
       uncertainty,

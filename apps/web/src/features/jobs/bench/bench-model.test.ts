@@ -335,7 +335,7 @@ describe('benchPointReadout', () => {
       displayUnitFor: unitFor,
     })
     expect(readout).toMatchObject({
-      title: 'Ponto 1 · 100 g',
+      title: 'Ponto 1 · 100,000 g',
       waiting: false,
       value: { text: '+0,005', unit: 'g' },
       uncertainty: { value: '0,012', unit: 'g', k: '2,00' },

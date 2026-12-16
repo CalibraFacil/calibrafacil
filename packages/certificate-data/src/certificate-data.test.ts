@@ -221,20 +221,20 @@ describe("buildCertificateData", () => {
     expect(expanded.key).toBe("U");
 
     const resultsDisplay = section("resultsDisplay");
-    expect(resultsDisplay.veff).toBe("infinito");
+    expect(resultsDisplay.veff).toBe("∞");
     expect(resultsDisplay.erro).toBe("0,000000");
   });
 
-  it("truncates a fractional veff (GUM G.4.1), as the engine entered the t table", () => {
+  it("truncates a fractional veff (GUM G.4.1) and reports one above 100 as >100", () => {
     const job = goldenJob();
     const data = buildCertificateData({
       ...job,
-      results: { ...job.results, veff: [138.741287691084, 241.0325947404267] },
+      results: { ...job.results, veff: [38.741287691084, 241.0325947404267] },
     });
     const resultsDisplay = Object.fromEntries(
       Object.entries(Reflect.get(data, "resultsDisplay") ?? {}),
     );
-    expect(resultsDisplay.veff).toEqual(["138", "241"]);
+    expect(resultsDisplay.veff).toEqual(["38", ">100"]);
   });
 
   it("joins reference standards with 'e' skipping blank entries", () => {

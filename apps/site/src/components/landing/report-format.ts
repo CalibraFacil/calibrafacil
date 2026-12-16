@@ -1,6 +1,6 @@
 import {
+  INFINITE_DEGREES_OF_FREEDOM,
   formatCombinedUncertainty,
-  formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
   formatOnReportGrid,
   reportGrid,
@@ -47,5 +47,6 @@ export function formatGrams(
 }
 
 export function truncatedDof(veff: number): string {
-  return required(formatEffectiveDegreesOfFreedom(veff), "ν_eff");
+  if (!(veff > 0)) throw new Error("no report value for ν_eff");
+  return veff >= INFINITE_DEGREES_OF_FREEDOM ? "∞" : String(Math.trunc(veff));
 }

@@ -1,7 +1,10 @@
 import { i18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 
-import { formatCalibrationValue } from '@calibra-facil/shared'
+import {
+  formatCalibrationValue,
+  formatCapturedValue,
+} from '@calibra-facil/shared'
 import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
 import { formatInstant } from '@calibra-facil/shared/format'
 import {
@@ -10,6 +13,8 @@ import {
   formatCombinedUncertainty,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
+  formatNominalPoint,
+  reportGrid,
 } from '@calibra-facil/shared/measurement-report'
 import { parseNumericValue } from '@calibra-facil/shared/units'
 import { type ReviewFormula, type ReviewMethodColumn } from './types'
@@ -74,6 +79,28 @@ export function formatReviewValue(value: unknown, unit?: string): string {
   if (isMassCompositionValue(value)) return value.label
   const formatted = formatCalibrationValue(value)
   return unit ? `${formatted} ${unit}` : formatted
+}
+
+export function formatCapturedReviewValue(
+  value: unknown,
+  unit?: string,
+): string {
+  if (value === null || value === undefined || value === '') return '-'
+  if (isMassCompositionValue(value)) return value.label
+  const formatted = formatCapturedValue(value)
+  return unit ? `${formatted} ${unit}` : formatted
+}
+
+export function formatPointLabel(
+  value: unknown,
+  options: { resolution?: number | null; uncertainty?: unknown },
+): string {
+  return (
+    formatNominalPoint(parseNumericValue(value), {
+      resolution: options.resolution,
+      grid: reportGrid(parseNumericValue(options.uncertainty)),
+    }) ?? formatReviewValue(value)
+  )
 }
 
 export type ReportedResultKind =

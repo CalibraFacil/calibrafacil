@@ -1,6 +1,5 @@
 import { plural, t } from '@lingui/core/macro'
 
-import { roundToSignificantDigits } from '@calibra-facil/shared'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import {
   decidePoint,
@@ -8,6 +7,12 @@ import {
   type DecisionRuleKind,
 } from '@calibra-facil/shared/decision-rule'
 import { formatNumber } from '@calibra-facil/shared/format'
+import {
+  formatNominalPoint,
+  formatOnReportGrid,
+  reportGrid,
+  type ReportGrid,
+} from '@calibra-facil/shared/measurement-report'
 import { parseNumericValue } from '@calibra-facil/shared/units'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -668,26 +673,8 @@ function withSign(text: string) {
     : text
 }
 
-type ReportGrid = { exponent: number; decimals: number; uncertainty: number }
-
-function reportGrid(uncertainty: number | null): ReportGrid | null {
-  if (uncertainty === null || !Number.isFinite(uncertainty)) return null
-  if (uncertainty === 0) return null
-  const rounded = roundToSignificantDigits(Math.abs(uncertainty), 2)
-  const exponent = Math.floor(Math.log10(rounded)) - 1
-  return { exponent, decimals: Math.max(0, -exponent), uncertainty: rounded }
-}
-
 function onGrid(value: number, grid: ReportGrid): string {
-  const step = 10 ** grid.exponent
-  const rounded =
-    grid.exponent > 0
-      ? Math.round(value / step) * step
-      : Math.round(value * 10 ** grid.decimals) / 10 ** grid.decimals
-  return formatNumber(rounded === 0 ? 0 : rounded, {
-    decimals: grid.decimals,
-    grouping: false,
-  })
+  return formatOnReportGrid(value, grid) ?? String(value)
 }
 
 function textOnGrid(text: string, grid: ReportGrid | null): string {
@@ -919,17 +906,17 @@ export function benchPointReadout({
         .filter((formula) => valueOf(formula) !== null),
     )
 
-  const nominal = nominalOf(field, rows[point.rowIndex], displayUnitFor)
-  const pointNumber = point.rowIndex + 1
-  const title = nominal
-    ? t`Ponto ${pointNumber} · ${nominal}`
-    : t`Ponto ${pointNumber}`
-
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
   const expandedValue =
     expandedText === null ? null : parseNumericValue(expandedText)
   const grid = reportGrid(expandedValue)
+
+  const nominal = nominalOf(field, rows[point.rowIndex], displayUnitFor, grid)
+  const pointNumber = point.rowIndex + 1
+  const title = nominal
+    ? t`Ponto ${pointNumber} · ${nominal}`
+    : t`Ponto ${pointNumber}`
 
   let decision: BenchDecision | undefined
   const verdictText = verdictFormula ? valueOf(verdictFormula) : null
@@ -1019,17 +1006,29 @@ function nominalOf(
   field: MethodInputField | undefined,
   row: Record<string, unknown> | undefined,
   displayUnitFor: UnitFor,
+  grid: ReportGrid | null,
 ): string | null {
   if (!field || !row) return null
-  const column = (field.columns ?? []).find(
+  const columns = field.columns ?? []
+  const column = columns.find(
     (candidate) =>
       candidate.role === 'standard_value' ||
       /(^|_)(valor_padrao|nominal)$/.test(candidate.key),
   )
   const value = column ? row[column.key] : undefined
   if (!column || !hasValue(value)) return null
+  const resolutionColumn = columns.find(
+    (candidate) => candidate.quantityKind === 'resolution',
+  )
+  const formatted =
+    formatNominalPoint(parseNumericValue(value), {
+      resolution: resolutionColumn
+        ? parseNumericValue(row[resolutionColumn.key])
+        : null,
+      grid,
+    }) ?? formatCalibrationValue(value)
   const unit = displayUnitFor(column.unit)
-  return `${formatCalibrationValue(value)}${unit ? ` ${unit}` : ''}`
+  return `${formatted}${unit ? ` ${unit}` : ''}`
 }
 
 export function decisionRuleStatementOf(methodSnapshot: object): string | null {

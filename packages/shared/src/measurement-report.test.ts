@@ -9,6 +9,7 @@ import {
   formatCoverageFactorValue,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
+  formatNominalPoint,
   formatOnReportGrid,
   formatReading,
   reportGrid,
@@ -179,20 +180,30 @@ describe("rule 4: u_c with one more significant digit than U", () => {
 });
 
 describe("rule 5: ν_eff truncated, as the engine entered the t table", () => {
-  it("truncates, never rounds (138,74 → 138, not 139)", () => {
+  it("truncates, never rounds (38,74 → 38, not 39)", () => {
+    expect(formatEffectiveDegreesOfFreedom(38.741287691084)).toBe("38");
+    expect(formatEffectiveDegreesOfFreedom(8.999)).toBe("8");
+    expect(formatEffectiveDegreesOfFreedom(100)).toBe("100");
+  });
+
+  it("reports a finite ν above 100 as >100, not as a long integer", () => {
     expect(AUY220.veff.map(formatEffectiveDegreesOfFreedom)).toEqual([
-      "138",
-      "241",
-      "40972",
-      "285944",
+      ">100",
+      ">100",
+      ">100",
+      ">100",
       "∞",
     ]);
-    expect(formatEffectiveDegreesOfFreedom(8.999)).toBe("8");
+    expect(formatEffectiveDegreesOfFreedom(1314.2)).toBe(">100");
+    expect(formatEffectiveDegreesOfFreedom(19302)).toBe(">100");
   });
 
   it("prints ∞ for the methods' 10⁹ (no Type A term) and for Infinity", () => {
     expect(formatEffectiveDegreesOfFreedom(1e9)).toBe("∞");
     expect(formatEffectiveDegreesOfFreedom(Number.POSITIVE_INFINITY)).toBe("∞");
+    expect(formatEffectiveDegreesOfFreedom("Infinity")).toBe("∞");
+    expect(formatEffectiveDegreesOfFreedom("infinito")).toBe("∞");
+    expect(formatEffectiveDegreesOfFreedom("15.4")).toBe("15");
   });
 
   it("is empty for a missing or impossible ν", () => {
@@ -258,5 +269,36 @@ describe("which outputs are ν_eff and u_c", () => {
         },
       ]).size,
     ).toBe(0);
+  });
+});
+
+describe("nominal points at the instrument's resolution", () => {
+  it("labels a point by the division, not by the reference mass's digits", () => {
+    expect(formatNominalPoint(19.9999976, { resolution: 0.001 })).toBe(
+      "20,000",
+    );
+    expect(formatNominalPoint(100.000012, { resolution: 0.001 })).toBe(
+      "100,000",
+    );
+    expect(formatNominalPoint(500, { resolution: 0.1 })).toBe("500,0");
+    expect(formatNominalPoint(1500, { resolution: 20 })).toBe("1500");
+  });
+
+  it("without a division, puts the point on the uncertainty's grid", () => {
+    expect(formatNominalPoint(4.9999994, { grid: reportGrid(0.00016) })).toBe(
+      "5,00000",
+    );
+    expect(
+      formatNominalPoint(19.9999976, {
+        resolution: null,
+        grid: reportGrid(0.0014),
+      }),
+    ).toBe("20,0000");
+  });
+
+  it("prints the value as recorded when nothing sets the precision", () => {
+    expect(formatNominalPoint(20)).toBe("20");
+    expect(formatNominalPoint(1000.5)).toBe("1000,5");
+    expect(formatNominalPoint(null, { resolution: 0.001 })).toBeNull();
   });
 });

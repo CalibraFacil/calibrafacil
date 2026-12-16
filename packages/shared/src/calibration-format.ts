@@ -201,3 +201,47 @@ export function formatCalibrationValue(
 
   return String(value);
 }
+
+function expandExponent(text: string): string {
+  const match = /^([+-]?)(\d+)(?:\.(\d*))?e([+-]?\d+)$/i.exec(text);
+  if (!match) return text;
+  const [, sign = "", whole = "", fraction = "", exponentText = "0"] = match;
+  const digits = `${whole}${fraction}`;
+  const point = whole.length + Number(exponentText);
+  const plain =
+    point <= 0
+      ? `0.${"0".repeat(-point)}${digits}`
+      : point >= digits.length
+        ? `${digits}${"0".repeat(point - digits.length)}`
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  const trimmed = plain.replace(/^0+(?=\d)/, "");
+  return `${sign === "-" ? "-" : ""}${trimmed}`;
+}
+
+function capturedNumberText(value: number | string): string {
+  if (typeof value === "string") {
+    const trimmed = value.trim().replace(/^\+/, "");
+    return /e/i.test(trimmed) ? expandExponent(trimmed) : trimmed;
+  }
+  return expandExponent(String(Number(value.toPrecision(15))));
+}
+
+export function formatCapturedValue(
+  value: unknown,
+  options: Pick<CalibrationValueFormatOptions, "decimalSeparator"> = {},
+): string {
+  if (value === null || value === undefined || value === "") return "-";
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => formatCapturedValue(item, options))
+      .join(separatorOf(options) === "," ? "; " : ", ");
+  }
+
+  if (isNumericValue(value)) {
+    const text = capturedNumberText(value);
+    return separatorOf(options) === "," ? text.replace(".", ",") : text;
+  }
+
+  return String(value);
+}

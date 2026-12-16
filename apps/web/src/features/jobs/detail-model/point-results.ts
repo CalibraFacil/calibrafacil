@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro'
-import { formatCalibrationValue } from '@calibra-facil/shared'
 import {
   formatCoverageFactorValue,
   formatExpandedUncertainty,
+  formatNominalPoint,
   formatOnReportGrid,
   formatReading,
   reportGrid,
@@ -12,7 +12,7 @@ import {
 import { parseNumericValue } from '@calibra-facil/shared/units'
 
 import { alignDecimalColumn } from '@/components/record/decimal-align'
-import { formatReviewValue } from './display'
+import { formatPointLabel, formatReviewValue } from './display'
 import type {
   AdjustmentSummaryRow,
   ReviewFormula,
@@ -47,6 +47,7 @@ type PointResultsInput = {
   displayUnitFor: (unit?: string | null) => string | undefined
   adjustmentRows: ReadonlyArray<AdjustmentSummaryRow>
   pointDecisions: ReadonlyArray<JobPointDecision>
+  assetResolution?: number | null
 }
 
 const ERROR_KEYS = ['erro_indicacao_apos', 'erro', 'erro_indicacao'] as const
@@ -264,17 +265,19 @@ function buildPointResultsRaw(
         : reference
           ? row[reference.key]
           : null
-      const pointLabel =
-        pointValue == null || pointValue === ''
-          ? `${index + 1}`
-          : `${formatCalibrationValue(pointValue, {
-              maxFractionDigits: nominal ? 6 : 3,
-            })}${pointUnit ? ` ${pointUnit}` : ''}`
-      const cells: Record<string, string> = { point: pointLabel }
       const uncertaintyValue = uncertainty
         ? listOf(results[uncertainty.u])[index]
         : undefined
       const grid = reportGrid(parseNumericValue(uncertaintyValue))
+      const pointText = formatNominalPoint(parseNumericValue(pointValue), {
+        resolution: resolutionOf(row) ?? input.assetResolution,
+        grid,
+      })
+      const pointLabel =
+        pointText === null
+          ? `${index + 1}`
+          : `${pointText}${pointUnit ? ` ${pointUnit}` : ''}`
+      const cells: Record<string, string> = { point: pointLabel }
       if (reference) cells.reference = onGrid(row[reference.key], grid)
       if (indication) {
         cells.indication = reading(row[indication.key], resolutionOf(row), grid)
@@ -332,7 +335,10 @@ function adjustmentPointResults(
       return {
         key: row.key,
         cells: {
-          point: formatReviewValue(row.point),
+          point: formatPointLabel(row.point, {
+            resolution: input.assetResolution,
+            uncertainty,
+          }),
           before: signed(beforeError, row.beforeError),
           after: signed(afterError, row.afterError),
           uncertainty: formatUncertainty(uncertainty),
