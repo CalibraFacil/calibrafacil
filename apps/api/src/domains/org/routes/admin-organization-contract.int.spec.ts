@@ -65,16 +65,14 @@ describe("organization endpoints: real responses honor the definitions' response
         method: "PATCH",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          accreditationActive: true,
-          accreditationNumber: "CAL 0123",
-          accreditationValidFrom: "2026-01-01T00:00:00.000Z",
+          technicalManagerName: "Maria Responsável",
           city: "Campinas",
         }),
       }),
       organizationProfileEndpoints.update.response,
     );
     expect(profile).toMatchObject({
-      accreditationActive: true,
+      technicalManagerName: "Maria Responsável",
       city: "Campinas",
     });
 

@@ -35,7 +35,10 @@ import {
 import { and, eq, sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
-import { seedOrg } from "../../../../test/integration/seed";
+import {
+  seedOrg,
+  setLabAccreditation,
+} from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
@@ -906,14 +909,11 @@ async function seedScopeGuardWorld(params: {
     tagSuffix: params.tagSuffix,
   });
 
-  await db
-    .update(organization)
-    .set({
-      accreditationActive: params.accreditationActive ?? true,
-      accreditationNumber: "1234",
-      accreditationBodyCode: "cgcre",
-    })
-    .where(eq(organization.id, params.orgId));
+  await setLabAccreditation(params.orgId, {
+    active: params.accreditationActive ?? true,
+    number: "1234",
+    bodyCode: "cgcre",
+  });
   const maker = `${params.userId}-maker`;
   await seedExtraMember({
     orgId: params.orgId,
@@ -1189,10 +1189,10 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       point: 100,
       secondPoint: 600,
     });
-    await db
-      .update(organization)
-      .set({ accreditationBodyCode: "ukas", accreditationNumber: "0123" })
-      .where(eq(organization.id, "org-seal-ukas"));
+    await setLabAccreditation("org-seal-ukas", {
+      bodyCode: "ukas",
+      number: "0123",
+    });
 
     const res = await approveAs(
       "user-seal-ukas",

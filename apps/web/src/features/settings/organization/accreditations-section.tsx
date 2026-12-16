@@ -61,6 +61,7 @@ import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { calibraApi } from '@/utils/api'
 
 import { AccreditationSealPreview } from '../accreditation-seal-preview'
+import { labAccreditationsQueryKey } from '../lab-accreditation'
 import {
   accreditationDraftProblem,
   accreditationDraftsEqual,
@@ -86,10 +87,6 @@ import {
 } from '../settings-page'
 
 const ACCEPTED_IMAGES = 'image/png,image/jpeg,image/webp'
-
-function accreditationsQueryKey(organizationId: string) {
-  return ['organization-accreditations', organizationId] as const
-}
 
 function draftToDate(value: string): Date | undefined {
   if (!value) return undefined
@@ -164,7 +161,7 @@ export function AccreditationsSection({
   canManage: boolean
 }) {
   const queryClient = useQueryClient()
-  const queryKey = accreditationsQueryKey(organizationId)
+  const queryKey = labAccreditationsQueryKey(organizationId)
   const query = useQuery({
     queryKey,
     queryFn: () => calibraApi.accreditations.list(),

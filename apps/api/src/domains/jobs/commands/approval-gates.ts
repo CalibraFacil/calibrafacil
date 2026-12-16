@@ -1,9 +1,6 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
-import {
-  member,
-  organization,
-  type calibrationJob,
-} from "@calibra-facil/db/schema";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
+import { member, type calibrationJob } from "@calibra-facil/db/schema";
 import { CALIBRATION_APPROVER_ROLES } from "@calibra-facil/auth/access";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import {
@@ -19,12 +16,8 @@ export async function laboratoryIsAccredited(
   organizationId: string,
   reader: Reader,
 ): Promise<boolean> {
-  const [lab] = await reader
-    .select({ accreditationActive: organization.accreditationActive })
-    .from(organization)
-    .where(eq(organization.id, organizationId))
-    .limit(1);
-  return lab?.accreditationActive === true;
+  const accreditation = await readPrimaryAccreditation(reader, organizationId);
+  return accreditation.accreditationActive;
 }
 
 function isApproverTheWorkDoer(

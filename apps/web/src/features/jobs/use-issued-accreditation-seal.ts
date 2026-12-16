@@ -3,20 +3,14 @@ import {
   normalizeAccreditationNumber,
   resolveIssuedAccreditationSeal,
 } from '@calibra-facil/shared'
-import { useActiveOrganization } from '@calibra-facil/auth/client'
 
 import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
+import { useLabPrimaryAccreditation } from '@/features/settings/lab-accreditation'
 
 export function useIssuedAccreditationSeal(job: ApprovedJobRecordData) {
-  const { data: activeOrg } = useActiveOrganization()
-  const orgAccreditation: {
-    accreditationActive?: boolean | null
-    accreditationNumber?: string | null
-    accreditationValidFrom?: Date | string | null
-    accreditationValidUntil?: Date | string | null
-  } = activeOrg ?? {}
+  const labAccreditation = useLabPrimaryAccreditation()
   const accreditationNumber = normalizeAccreditationNumber(
-    orgAccreditation.accreditationNumber ?? '',
+    labAccreditation?.number ?? '',
   )
   const approvedAtDate = job.approvedAt ? new Date(job.approvedAt) : undefined
   const { accredited, withheldReason, verdict } =
@@ -24,10 +18,10 @@ export function useIssuedAccreditationSeal(job: ApprovedJobRecordData) {
       frozenSeal: job.accreditationSeal,
       legacy: {
         lab: {
-          accreditationActive: orgAccreditation.accreditationActive,
+          accreditationActive: labAccreditation?.active,
           accreditationNumber,
-          accreditationValidFrom: orgAccreditation.accreditationValidFrom,
-          accreditationValidUntil: orgAccreditation.accreditationValidUntil,
+          accreditationValidFrom: labAccreditation?.validFrom,
+          accreditationValidUntil: labAccreditation?.validUntil,
         },
         methodAccreditedScope: job.methodSnapshot.accreditedScope ?? false,
         scopeOverrideJustification: job.scopeOverrideJustification,

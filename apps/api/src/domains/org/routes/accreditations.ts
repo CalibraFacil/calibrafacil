@@ -32,7 +32,6 @@ import { requestActor } from "../../../middleware/request-actor";
 import {
   labTimeZoneOf,
   listAccreditationDtos,
-  mirrorPrimaryAccreditation,
   readAccreditationRows,
   scopeLineCounts,
   toAccreditationDto,
@@ -194,7 +193,6 @@ mount(
         })
         .returning();
       if (!created) throw accreditationNotFound();
-      await mirrorPrimaryAccreditation(ctx.o, ctx.org);
       await audit(ctx, "created", null, created, ctx.actor.ipAddress);
       return dtoOf(ctx, created, origin);
     });
@@ -222,7 +220,6 @@ mount(
         )
         .returning();
       if (!after) throw accreditationNotFound();
-      await mirrorPrimaryAccreditation(ctx.o, ctx.org);
       await audit(ctx, "updated", before, after, ctx.actor.ipAddress);
       return dtoOf(ctx, after, origin);
     });
@@ -249,7 +246,6 @@ mount(
               eq(laboratoryAccreditation.organizationId, ctx.org),
             ),
           );
-        await mirrorPrimaryAccreditation(ctx.o, ctx.org);
         await audit(ctx, "removed", before, null, ctx.actor.ipAddress);
         return [before.markImageKey, before.combinedMarkImageKey];
       },
@@ -288,7 +284,6 @@ mount(
             ),
           );
       }
-      await mirrorPrimaryAccreditation(ctx.o, ctx.org);
       await audit(ctx, "reordered", null, null, ctx.actor.ipAddress);
       return {
         accreditations: await listAccreditationDtos(ctx.o, ctx.org, origin),

@@ -17,6 +17,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { forOrg } from "@calibra-facil/db/for-org";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
 import { organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -479,9 +480,6 @@ async function findLabBrand(
     .select({
       name: schema.organization.name,
       logo: schema.organization.logo,
-      accreditationNumber: schema.organization.accreditationNumber,
-      accreditationBodyCode: schema.organization.accreditationBodyCode,
-      accreditationBody: schema.organization.accreditationBody,
       street: schema.organization.street,
       number: schema.organization.number,
       complement: schema.organization.complement,
@@ -497,31 +495,38 @@ async function findLabBrand(
     .where(eq(schema.organization.id, customerData.labOrganizationId))
     .limit(1);
 
-  const cnpj = labOrganization
-    ? await forOrg(getDb(), customerData.labOrganizationId).transaction(
-        async (o) => {
-          const [row] = await o
-            .select({ display: schema.partyIdentifier.display })
-            .from(schema.partyIdentifier)
-            .where(
-              and(
-                eq(schema.partyIdentifier.ownerKind, "organization"),
-                eq(schema.partyIdentifier.scheme, "BR_CNPJ"),
-              ),
-            )
-            .orderBy(
-              desc(schema.partyIdentifier.isPrimary),
-              asc(schema.partyIdentifier.id),
-            )
-            .limit(1);
-          return row?.display ?? null;
-        },
+  if (!labOrganization) return undefined;
+  const { cnpj, accreditation } = await forOrg(
+    getDb(),
+    customerData.labOrganizationId,
+  ).transaction(async (o) => {
+    const [row] = await o
+      .select({ display: schema.partyIdentifier.display })
+      .from(schema.partyIdentifier)
+      .where(
+        and(
+          eq(schema.partyIdentifier.ownerKind, "organization"),
+          eq(schema.partyIdentifier.scheme, "BR_CNPJ"),
+        ),
       )
-    : null;
-  const brand = labOrganization
-    ? createLabEmailBrand({ ...labOrganization, cnpj })
-    : undefined;
-  if (!brand) return undefined;
+      .orderBy(
+        desc(schema.partyIdentifier.isPrimary),
+        asc(schema.partyIdentifier.id),
+      )
+      .limit(1);
+    return {
+      cnpj: row?.display ?? null,
+      accreditation: await readPrimaryAccreditation(
+        o,
+        customerData.labOrganizationId,
+      ),
+    };
+  });
+  const brand = createLabEmailBrand({
+    ...labOrganization,
+    ...accreditation,
+    cnpj,
+  });
 
   const sender = await resolveLabEmailSender(customerData.labOrganizationId);
   if (sender) {
@@ -870,11 +875,6 @@ export async function ensureAuthUser(input: {
   }
 }
 
-function formatVigenciaOutput(value: unknown): string | null {
-  if (value instanceof Date) return value.toISOString();
-  return typeof value === "string" && value ? value : null;
-}
-
 export type OrganizationProvisioning = {
   phone?: string;
   email?: string;
@@ -903,31 +903,6 @@ function createOrganizationPlugin() {
     schema: {
       organization: {
         additionalFields: {
-          accreditationNumber: { type: "string", input: false },
-          accreditationBodyCode: { type: "string", input: false },
-          accreditationBody: { type: "string", input: false },
-          accreditationActive: {
-            type: "boolean",
-            input: false,
-            required: false,
-            defaultValue: false,
-          },
-          accreditationValidFrom: {
-            type: "string",
-            input: false,
-            required: false,
-            transform: {
-              output: formatVigenciaOutput,
-            },
-          },
-          accreditationValidUntil: {
-            type: "string",
-            input: false,
-            required: false,
-            transform: {
-              output: formatVigenciaOutput,
-            },
-          },
           street: { type: "string", input: false },
           number: { type: "string", input: false },
           complement: { type: "string", input: false },

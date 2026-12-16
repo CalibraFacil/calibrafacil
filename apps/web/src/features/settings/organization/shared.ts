@@ -3,10 +3,6 @@ import type { useActiveOrganization } from '@calibra-facil/auth/client'
 export type ActiveOrganization = NonNullable<
   ReturnType<typeof useActiveOrganization>['data']
 > & {
-  accreditationNumber?: string | null
-  accreditationBodyCode?: string | null
-  accreditationBody?: string | null
-  accreditationActive?: boolean | null
   street?: string | null
   number?: string | null
   complement?: string | null

@@ -31,7 +31,7 @@ import type { Env } from "@calibra-facil/jobs-core";
 import { createHash } from "node:crypto";
 import { db, truncateAll } from "../test/integration/db";
 import { makeTestEnv } from "../test/integration/env";
-import { seedOrg } from "../test/integration/seed";
+import { seedOrg, setLabAccreditation } from "../test/integration/seed";
 import { setJobStatus } from "../test/integration/job-fixtures";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 import { seedServiceOrder } from "../test/integration/seed-service-order";
@@ -139,18 +139,20 @@ async function seedApprovedJob(
     .update(organization)
     .set({
       name: "Laboratório Aprovado",
-      accreditationNumber: "0123",
-      accreditationBodyCode: "cgcre",
-      accreditationBody: "Cgcre",
-      accreditationActive: true,
-      accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
-      accreditationValidUntil: new Date("2026-02-01T00:00:00.000Z"),
       city: "Curitiba",
       subdivision: "BR-PR",
       technicalManagerTitle: "Gerente Técnica Original",
     })
     .where(eq(organization.id, org.orgId));
   await seedLabCnpj(org.orgId);
+  await setLabAccreditation(org.orgId, {
+    number: "0123",
+    bodyCode: "cgcre",
+    bodyName: "Cgcre",
+    active: true,
+    validFrom: new Date("2025-01-01T00:00:00.000Z"),
+    validUntil: new Date("2026-02-01T00:00:00.000Z"),
+  });
   await db.execute(
     sql`UPDATE calibration_job
         SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
@@ -240,11 +242,11 @@ async function changeEverythingAfterApproval(
     .update(organization)
     .set({
       name: "Laboratório Renomeado",
-      accreditationActive: false,
       technicalManagerTitle: "Gerente Técnica Nova",
       city: "Florianópolis",
     })
     .where(eq(organization.id, organizationId));
+  await setLabAccreditation(organizationId, { active: false });
   await db
     .update(user)
     .set({ name: "Bruno Substituto" })
@@ -318,13 +320,10 @@ describe("REQ-CIN-2: the worker renders from the frozen certificate input", () =
           WHERE id = ${job.jobId}`,
     );
     await freezeJob(job.jobId, org.orgId);
-    await db
-      .update(organization)
-      .set({
-        accreditationActive: true,
-        accreditationValidUntil: new Date("2099-12-31T00:00:00.000Z"),
-      })
-      .where(eq(organization.id, org.orgId));
+    await setLabAccreditation(org.orgId, {
+      active: true,
+      validUntil: new Date("2099-12-31T00:00:00.000Z"),
+    });
 
     await processBackgroundJob(makeEnv(), {
       type: "CERTIFICATE",
@@ -901,12 +900,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       .update(organization)
       .set({
         name: "Laboratório Aprovado",
-        accreditationNumber: "0123",
-        accreditationBodyCode: "cgcre",
-        accreditationBody: "Cgcre",
-        accreditationActive: true,
-        accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
-        accreditationValidUntil: new Date("2099-12-31T00:00:00.000Z"),
         street: "Rua A",
         number: "10",
         locality: "Centro",
@@ -922,6 +915,14 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       })
       .where(eq(organization.id, org.orgId));
     await seedLabCnpj(org.orgId);
+    await setLabAccreditation(org.orgId, {
+      number: "0123",
+      bodyCode: "cgcre",
+      bodyName: "Cgcre",
+      active: true,
+      validFrom: new Date("2025-01-01T00:00:00.000Z"),
+      validUntil: new Date("2099-12-31T00:00:00.000Z"),
+    });
     await db.execute(
       sql`UPDATE calibration_job
           SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
@@ -973,15 +974,35 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
 
     const { signatory, calibratingBody, traceability, ...assembled } =
       input.job;
-    const { accreditationBodyCode, ...frozenLab } = assembled.lab;
+    const {
+      accreditationBodyCode,
+      accreditations,
+      accreditationValidFrom,
+      accreditationValidUntil,
+      ...frozenLab
+    } = assembled.lab;
     expect(accreditationBodyCode).toBe("cgcre");
+    expect(accreditations).toMatchObject([
+      { bodyCode: "cgcre", number: "0123" },
+    ]);
+    expect(accreditationValidFrom).toBe("2025-01-01");
+    expect(accreditationValidUntil).toBe("2099-12-31");
     expect(legacy.lab).not.toHaveProperty("accreditationBodyCode");
     expect(resolveAccreditationScheme(assembled.lab)).toEqual(
       resolveAccreditationScheme(legacy.lab),
     );
-    expect({ ...assembled, lab: frozenLab }).toEqual(
-      JSON.parse(JSON.stringify(legacy)),
-    );
+    const legacyJson = JSON.parse(JSON.stringify(legacy));
+    const {
+      accreditationValidFrom: legacyValidFrom,
+      accreditationValidUntil: legacyValidUntil,
+      ...legacyLab
+    } = legacyJson.lab;
+    expect(legacyValidFrom).toBe("2025-01-01T00:00:00.000Z");
+    expect(legacyValidUntil).toBe("2099-12-31T00:00:00.000Z");
+    expect({ ...assembled, lab: frozenLab }).toEqual({
+      ...legacyJson,
+      lab: legacyLab,
+    });
     expect(signatory).toBeNull();
     expect(calibratingBody).toMatchObject({ source: "organization" });
     expect(traceability).toMatchObject({ verified: false });

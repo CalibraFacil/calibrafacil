@@ -177,7 +177,7 @@ export async function checkAccreditationsExpiring(
     SELECT
       o.id as organization_id,
       o.time_zone,
-      o.accreditation_valid_until as valid_until,
+      primary_accreditation.valid_until as valid_until,
       COALESCE(
         ARRAY(
           SELECT sn.lead_time_days
@@ -190,26 +190,33 @@ export async function checkAccreditationsExpiring(
             -- (new valid_until) re-arms all windows instead of staying
             -- suppressed forever by the previous cycle's rows.
             AND (
-              sn.scheduled_for = o.accreditation_valid_until
+              sn.scheduled_for = primary_accreditation.valid_until
               -- Rows recorded before migration 0116 hold the old instant
               -- (23:59:59.999 in Sao Paulo): match them by the day it named.
               OR (
                 sn.scheduled_for <> date_trunc('day', sn.scheduled_for)
                 AND (sn.scheduled_for AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date
-                  = o.accreditation_valid_until
+                  = primary_accreditation.valid_until
               )
             )
         ),
         ARRAY[]::int[]
       ) AS alerted_lead_days
     FROM organization o
-    WHERE o.accreditation_active = true
-      AND o.accreditation_valid_until IS NOT NULL
+    JOIN LATERAL (
+      SELECT la.active, la.valid_until
+      FROM laboratory_accreditation la
+      WHERE la.organization_id = o.id
+      ORDER BY la.active DESC, la.position ASC, la.id ASC
+      LIMIT 1
+    ) primary_accreditation ON true
+    WHERE primary_accreditation.active = true
+      AND primary_accreditation.valid_until IS NOT NULL
       -- Valid through its last day, inclusive (a calendar date).
-      AND o.accreditation_valid_until >= ${TODAY}
-      AND o.accreditation_valid_until <= ${TODAY} + 30
+      AND primary_accreditation.valid_until >= ${TODAY}
+      AND primary_accreditation.valid_until <= ${TODAY} + 30
       AND o.id = $3
-    ORDER BY o.accreditation_valid_until ASC, o.id ASC
+    ORDER BY primary_accreditation.valid_until ASC, o.id ASC
     LIMIT $1 OFFSET $2
     `,
     [batchSize, offset, lab.organizationId],

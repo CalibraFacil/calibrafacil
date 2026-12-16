@@ -15,8 +15,6 @@ import { seedCustomer, seedOrg } from "../../test/integration/seed";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 const CALENDAR_COLUMNS = [
-  ["organization", "accreditation_valid_from"],
-  ["organization", "accreditation_valid_until"],
   ["asset", "last_calibration_date"],
   ["asset", "next_calibration_date"],
   ["asset", "next_legal_verification_date"],
@@ -29,6 +27,13 @@ const CALENDAR_COLUMNS = [
   ["billing_document", "due_date"],
   ["receivable_installment", "due_date"],
 ] as const;
+
+const DROPPED_SINCE = [
+  ["organization", "accreditation_valid_from"],
+  ["organization", "accreditation_valid_until"],
+] as const;
+
+const MIGRATED_COLUMNS = [...CALENDAR_COLUMNS, ...DROPPED_SINCE];
 
 const MIGRATION = readFileSync(
   new URL(
@@ -90,12 +95,12 @@ describe("calendar-date columns (migration 0116)", () => {
     }
   });
 
-  it("REQ-CAL-002: the migration converts exactly the columns schema.ts declares as calendar dates", () => {
+  it("REQ-CAL-002: the migration converts exactly the columns schema.ts declares as calendar dates, and the two dropped since", () => {
     const converted = alterStatements().map(
       ({ table, column }) => `${table}.${column}`,
     );
     expect(converted.sort()).toEqual(
-      CALENDAR_COLUMNS.map(([table, column]) => `${table}.${column}`).sort(),
+      MIGRATED_COLUMNS.map(([table, column]) => `${table}.${column}`).sort(),
     );
   });
 
@@ -113,7 +118,7 @@ describe("calendar-date columns (migration 0116)", () => {
     ];
 
     it("is present for every converted column", () => {
-      expect(alterStatements()).toHaveLength(CALENDAR_COLUMNS.length);
+      expect(alterStatements()).toHaveLength(MIGRATED_COLUMNS.length);
     });
 
     it.each(alterStatements())(

@@ -1,13 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import {
-  calibrationJob,
-  organization,
-  service,
-} from "@calibra-facil/db/schema";
+import { calibrationJob, service } from "@calibra-facil/db/schema";
 import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { processScheduledNotifications } from "@calibra-facil/jobs-core/scheduled";
 import { db, truncateAll } from "../test/integration/db";
+import { setLabAccreditation } from "../test/integration/seed";
 import {
   seedReferenceStandard,
   seedScheduledAsset,
@@ -139,22 +135,16 @@ describe("processScheduledNotifications: calendar days in the laboratory (REQ-CA
       orgId: "org-acc-yesterday",
       userId: "owner-acc-yesterday",
     });
-    await db
-      .update(organization)
-      .set({
-        accreditationActive: true,
-        accreditationNumber: "0123",
-        accreditationValidUntil: today(),
-      })
-      .where(eq(organization.id, validToday.orgId));
-    await db
-      .update(organization)
-      .set({
-        accreditationActive: true,
-        accreditationNumber: "0456",
-        accreditationValidUntil: yesterday(),
-      })
-      .where(eq(organization.id, endedYesterday.orgId));
+    await setLabAccreditation(validToday.orgId, {
+      active: true,
+      number: "0123",
+      validUntil: today(),
+    });
+    await setLabAccreditation(endedYesterday.orgId, {
+      active: true,
+      number: "0456",
+      validUntil: yesterday(),
+    });
 
     const result = await processScheduledNotifications(buildEnv());
 

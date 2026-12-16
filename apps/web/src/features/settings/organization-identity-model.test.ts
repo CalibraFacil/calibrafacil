@@ -18,12 +18,6 @@ function profile(
   overrides: Partial<OrganizationProfileResponse> = {},
 ): OrganizationProfileResponse {
   return {
-    accreditationNumber: null,
-    accreditationBodyCode: null,
-    accreditationBody: null,
-    accreditationActive: false,
-    accreditationValidFrom: null,
-    accreditationValidUntil: null,
     street: null,
     number: null,
     complement: null,

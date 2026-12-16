@@ -16,7 +16,6 @@ import {
   jsonb,
   integer,
 } from "drizzle-orm/pg-core";
-import { calendarDate } from "../calendar-date";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 
@@ -184,14 +183,6 @@ export const organization = pgTable(
     suspendedAt: timestamp("suspended_at"),
     suspensionReason: text("suspension_reason"),
     deletionScheduledAt: timestamp("deletion_scheduled_at"),
-    accreditationNumber: text("accreditation_number"),
-    accreditationBodyCode: text("accreditation_body_code"),
-    accreditationBody: text("accreditation_body"),
-    accreditationActive: boolean("accreditation_active")
-      .default(false)
-      .notNull(),
-    accreditationValidFrom: calendarDate("accreditation_valid_from"),
-    accreditationValidUntil: calendarDate("accreditation_valid_until"),
     certificateLanguage: text("certificate_language")
       .$type<CertificateLanguage>()
       .default("pt-BR")

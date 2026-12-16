@@ -144,13 +144,25 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
     "scheduled_email_run.local_day",
   ];
 
+  const DROPPED_AFTER_CONVERSION = [
+    "organization.accreditation_valid_from",
+    "organization.accreditation_valid_until",
+  ];
+
   it("converts every date column schema.ts declares, with the display rule, and nothing else", () => {
-    expect(migratedColumns()).toEqual(
+    expect(
+      migratedColumns().filter(
+        (column) => !DROPPED_AFTER_CONVERSION.includes(column),
+      ),
+    ).toEqual(
       declaredCalendarColumns().filter(
         (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
       ),
     );
     expect(migratedColumns()).toHaveLength(37);
+    expect(migratedColumns()).toEqual(
+      expect.arrayContaining(DROPPED_AFTER_CONVERSION),
+    );
   });
 
   it("is journaled, with a `when` after the one before it", () => {

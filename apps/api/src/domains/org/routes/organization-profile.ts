@@ -14,7 +14,7 @@ import {
 } from "@calibra-facil/shared/country";
 import { writeOrganizationAuditEvent } from "../../../lib/audit";
 import { writeComplianceAuditEvent } from "../../../lib/compliance-audit";
-import { conflict, invalid, notFound } from "../../../lib/domain-errors";
+import { conflict, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
 import { addressColumns } from "../../../lib/party-address";
@@ -26,21 +26,12 @@ import {
 import { requestActor } from "../../../middleware/request-actor";
 import {
   type AuthVariables,
-  memberTimeZone,
   requireLabProtected,
   requireRole,
 } from "../../../middleware/permission";
-import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { mount } from "../../../lib/endpoint-mount";
-import { syncPrimaryAccreditationFromProfile } from "../accreditations";
 
 const PROFILE_COLUMNS = {
-  accreditationNumber: organization.accreditationNumber,
-  accreditationBodyCode: organization.accreditationBodyCode,
-  accreditationBody: organization.accreditationBody,
-  accreditationActive: organization.accreditationActive,
-  accreditationValidFrom: organization.accreditationValidFrom,
-  accreditationValidUntil: organization.accreditationValidUntil,
   street: organization.street,
   number: organization.number,
   complement: organization.complement,
@@ -69,9 +60,6 @@ type ProfileRow = {
 };
 
 const TEXT_FIELDS = [
-  "accreditationNumber",
-  "accreditationBodyCode",
-  "accreditationBody",
   "street",
   "number",
   "complement",
@@ -87,12 +75,6 @@ const TEXT_FIELDS = [
 
 const CLAIM_FIELDS = [
   "country",
-  "accreditationNumber",
-  "accreditationBodyCode",
-  "accreditationBody",
-  "accreditationActive",
-  "accreditationValidFrom",
-  "accreditationValidUntil",
   "timeZone",
   "paperSize",
 ] as const satisfies readonly ProfileField[];
@@ -100,15 +82,6 @@ const CLAIM_FIELDS = [
 const COMPLIANCE_CLAIM_FIELDS = CLAIM_FIELDS.filter(
   (field) => field !== "timeZone" && field !== "paperSize",
 );
-
-const ACCREDITATION_FIELDS = [
-  "accreditationNumber",
-  "accreditationBodyCode",
-  "accreditationBody",
-  "accreditationActive",
-  "accreditationValidFrom",
-  "accreditationValidUntil",
-] as const satisfies readonly ProfileField[];
 
 const IDENTIFIERS_CLAIM = "identifiers";
 
@@ -118,10 +91,6 @@ function auditValue(value: Date | string | boolean | string[] | null) {
 
 function orgNotFound() {
   return notFound("not_found", "Organização não encontrada");
-}
-
-function isoOrNull(value: Date | null) {
-  return value ? value.toISOString() : null;
 }
 
 const KNOWN_MODULES: ReadonlySet<string> = new Set(COUNTRY_MODULES);
@@ -161,8 +130,6 @@ function profileResponse(
   return {
     ...row,
     countryLocked,
-    accreditationValidFrom: isoOrNull(row.accreditationValidFrom),
-    accreditationValidUntil: isoOrNull(row.accreditationValidUntil),
     enabledModules: row.enabledModules.filter(isCountryModule),
     identifiers: [...identifiers],
   };
@@ -255,24 +222,8 @@ mount(
       const value = input[key];
       if (value !== undefined) set[key] = value;
     }
-    if (input.accreditationActive !== undefined) {
-      set.accreditationActive = input.accreditationActive;
-    }
     if (input.timeZone !== undefined) set.timeZone = input.timeZone;
     if (input.paperSize !== undefined) set.paperSize = input.paperSize ?? null;
-    const boundZone = input.timeZone ?? memberTimeZone(member);
-    if (input.accreditationValidFrom !== undefined) {
-      set.accreditationValidFrom = calendarDateFromInput(
-        input.accreditationValidFrom,
-        boundZone,
-      );
-    }
-    if (input.accreditationValidUntil !== undefined) {
-      set.accreditationValidUntil = calendarDateFromInput(
-        input.accreditationValidUntil,
-        boundZone,
-      );
-    }
     if (input.country !== undefined) {
       set.country = input.country;
       set.countryConfirmed = true;
@@ -333,21 +284,6 @@ mount(
           return { row: before, identifiers: identifiersAfter, locked };
         }
 
-        const from =
-          set.accreditationValidFrom === undefined
-            ? before.accreditationValidFrom
-            : set.accreditationValidFrom;
-        const until =
-          set.accreditationValidUntil === undefined
-            ? before.accreditationValidUntil
-            : set.accreditationValidUntil;
-        if (from && until && from.getTime() > until.getTime()) {
-          throw invalid(
-            "invalid_request",
-            "O início da vigência não pode ser posterior ao fim",
-          );
-        }
-
         const after =
           fields.length === 0
             ? before
@@ -359,15 +295,6 @@ mount(
                   .returning(PROFILE_COLUMNS)
               )[0];
         if (!after) throw orgNotFound();
-
-        if (ACCREDITATION_FIELDS.some((field) => fields.includes(field))) {
-          await syncPrimaryAccreditationFromProfile(
-            ctx.o,
-            member.organizationId,
-            after,
-            ctx.actor.userId,
-          );
-        }
 
         const auditFields: string[] = identifiersChanged
           ? [...fields, IDENTIFIERS_CLAIM]

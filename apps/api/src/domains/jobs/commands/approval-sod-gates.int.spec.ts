@@ -7,7 +7,6 @@ import {
   jobAuditLog,
   jobStandard,
   member,
-  organization,
   organizationApiKey,
   referenceStandard,
   referenceStandardCalibration,
@@ -20,7 +19,10 @@ import {
   loginPerRequestHeader,
 } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
-import { seedOrg } from "../../../../test/integration/seed";
+import {
+  seedOrg,
+  setLabAccreditation,
+} from "../../../../test/integration/seed";
 import {
   seedExtraMember,
   seedJobForOrg,
@@ -106,10 +108,7 @@ async function seedWorld() {
 }
 
 async function makeAccredited(accredited = true) {
-  await db
-    .update(organization)
-    .set({ accreditationActive: accredited })
-    .where(eq(organization.id, ORG));
+  await setLabAccreditation(ORG, { active: accredited });
 }
 
 async function addSignatory(
