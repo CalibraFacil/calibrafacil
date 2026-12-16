@@ -1958,8 +1958,8 @@ msgid "{periodFrom} até {periodTo}"
 msgstr "{periodFrom} au {periodTo}"
 
 #: apps/web/src/features/marks/display.ts
-msgid "{photoCount, plural, one {A foto segue anexa.} other {As # fotos seguem anexas.}}"
-msgstr "{photoCount, plural, one {La photo est jointe.} other {Les # photos sont jointes.}}"
+msgid "{photoCount, plural, =0 {Nenhuma foto anexa.} one {A foto segue anexa.} other {As # fotos seguem anexas.}}"
+msgstr "{photoCount, plural, =0 {Aucune photo n’est jointe.} one {La photo est jointe.} other {Les # photos sont jointes.}}"
 
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "{planOverdue, plural, =0 {0 itens do plano atrasados} one {# item do plano atrasado} other {# itens do plano atrasados}}"
@@ -10583,7 +10583,7 @@ msgstr "Communiquée à l’autorité"
 
 #: apps/web/src/features/marks/display.ts
 msgid "Comunicamos que, no serviço {job} ({asset}), a marca {number} foi encontrada no estado: {condition}."
-msgstr "Nous signalons que, lors du service {job} ({asset}), la marque {number} a été trouvée dans l’état suivant : {condition}."
+msgstr "Nous signalons que, lors du service {job} ({asset}), la marque {number} a été trouvée dans l’état suivant : {condition}."
 
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Comunicar ao órgão"
@@ -37617,7 +37617,7 @@ msgstr "Seulement les méthodes choisies"
 
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Só para consulta: não muda quais instrumentos levam marcas."
-msgstr "À titre indicatif : ne change pas les instruments qui portent des marques."
+msgstr "À titre indicatif : ne change pas les instruments qui portent des marques."
 
 #: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
 msgid "Só para ME/EPP. O anexo do Simples em que a receita deste serviço é tributada."

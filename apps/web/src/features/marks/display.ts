@@ -164,6 +164,7 @@ export function authorityNoticeText(input: {
   const base = t`Comunicamos que, no serviço ${job} (${asset}), a marca ${number} foi encontrada no estado: ${condition}.`
   if (photoCount === 0) return base
   const photos = plural(photoCount, {
+    0: 'Nenhuma foto anexa.',
     one: 'A foto segue anexa.',
     other: 'As # fotos seguem anexas.',
   })

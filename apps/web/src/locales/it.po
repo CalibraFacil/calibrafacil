@@ -1958,8 +1958,8 @@ msgid "{periodFrom} até {periodTo}"
 msgstr "{periodFrom} al {periodTo}"
 
 #: apps/web/src/features/marks/display.ts
-msgid "{photoCount, plural, one {A foto segue anexa.} other {As # fotos seguem anexas.}}"
-msgstr "{photoCount, plural, one {Si allega la foto.} other {Si allegano le # foto.}}"
+msgid "{photoCount, plural, =0 {Nenhuma foto anexa.} one {A foto segue anexa.} other {As # fotos seguem anexas.}}"
+msgstr "{photoCount, plural, =0 {Nessuna foto allegata.} one {Si allega la foto.} other {Si allegano le # foto.}}"
 
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "{planOverdue, plural, =0 {0 itens do plano atrasados} one {# item do plano atrasado} other {# itens do plano atrasados}}"
