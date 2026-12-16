@@ -6,6 +6,26 @@ import { describe, expect, it, vi } from "vitest";
 import { Button } from "./button";
 
 describe("Button", () => {
+  it("renders through a native <button> without a Base UI nativeButton error, and through a link as a link", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <>
+        <Button render={<button type="button" />}>Voltar</Button>
+        <Button render={<a href="/metodos" />}>Métodos</Button>
+      </>,
+    );
+    expect(
+      errors.mock.calls.filter((call) =>
+        String(call[0]).includes("nativeButton"),
+      ),
+    ).toEqual([]);
+    expect(screen.getByRole("button", { name: "Voltar" }).tagName).toBe(
+      "BUTTON",
+    );
+    expect(screen.getByText("Métodos").closest("a")).not.toBeNull();
+    errors.mockRestore();
+  });
+
   it("a disabled button that keeps focus is announced and styled as disabled", () => {
     render(
       <Button disabled focusableWhenDisabled>
