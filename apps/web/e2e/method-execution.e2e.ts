@@ -56,9 +56,9 @@ test.describe('method execution', () => {
 
     await page.getByRole('button', { name: 'Abrir calendário' }).click()
     await page.getByRole('button', { name: 'Hoje' }).click()
-    await expect(page.getByRole('textbox', { name: 'Data' })).not.toHaveValue(
-      '',
-    )
+    await expect(
+      page.getByRole('textbox', { name: 'Data realizada' }),
+    ).not.toHaveValue('')
     await page.keyboard.press('Escape')
 
     const submitButton = page.getByRole('button', {
