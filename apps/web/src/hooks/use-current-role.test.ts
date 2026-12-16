@@ -34,7 +34,6 @@ describe('isLabManagerRole', () => {
       'technician',
       'operator',
       'member',
-      'client_user',
       'weird',
       null,
       undefined,

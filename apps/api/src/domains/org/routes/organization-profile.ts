@@ -33,7 +33,6 @@ import {
   type AuthVariables,
   memberTimeZone,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
@@ -295,7 +294,7 @@ mount(
   organizationProfileRouter,
   PREFIX,
   organizationProfileEndpoints.get,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const organizationId = c.get("member").organizationId;
     return orgDb(organizationId).transaction(async (o) => {

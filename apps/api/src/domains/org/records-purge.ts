@@ -91,7 +91,6 @@ export async function evaluatePurgeCandidates(
       SELECT id, slug, deleted_at, retention_years, legal_hold
         FROM organization
        WHERE deleted_at IS NOT NULL
-         AND coalesce(type, 'LAB') = 'LAB'
          AND (${onlyOrganizationId}::text IS NULL OR id = ${onlyOrganizationId})
        ORDER BY deleted_at, id`),
     z.object({
@@ -217,15 +216,6 @@ async function executePurge(
         throw new PurgeSkipped(current?.verdict ?? "restored");
       }
 
-      const clientOrganizations = executeRows(
-        await tx.execute(sql`
-          SELECT DISTINCT auth_organization_id AS id
-            FROM customer
-           WHERE lab_organization_id = ${organizationId}
-             AND auth_organization_id IS NOT NULL`),
-        z.object({ id: z.string() }),
-      ).map((row) => row.id);
-
       const counts: Record<string, number> = {};
       for (const table of organizationErasureOrder()) {
         const scope = organizationScopeSql(table, organizationId);
@@ -243,15 +233,6 @@ async function executePurge(
       await tx.execute(
         sql`DELETE FROM organization WHERE id = ${organizationId} AND deleted_at IS NOT NULL AND NOT legal_hold`,
       );
-      for (const clientId of clientOrganizations) {
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        await tx.execute(sql`
-          DELETE FROM organization o
-           WHERE o.id = ${clientId}
-             AND o.type = 'CLIENT'
-             AND NOT EXISTS (
-               SELECT 1 FROM customer c WHERE c.auth_organization_id = o.id)`);
-      }
       return counts;
     });
 

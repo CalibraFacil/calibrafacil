@@ -8,8 +8,6 @@ import {
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
 import { resolveS3EndpointConfigFromProcess } from "@calibra-facil/shared/storage-endpoint";
 
-import { ensurePortalServiceUser } from "../domains/customers";
-
 const bootstrapScript = fileURLToPath(
   new URL("../../../../packages/db/scripts/bootstrap.mjs", import.meta.url),
 );
@@ -75,10 +73,6 @@ async function main() {
     // oxlint-disable-next-line eslint/no-await-in-loop
     await ensureBucket(s3, bucket);
   }
-
-  console.log("Portal service account");
-  const service = await ensurePortalServiceUser();
-  console.log(`  ${service.id}: ${service.created ? "created" : "exists"}`);
 
   console.log("Ready.");
 }

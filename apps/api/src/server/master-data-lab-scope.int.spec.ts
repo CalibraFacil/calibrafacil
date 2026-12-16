@@ -15,7 +15,6 @@ import {
   customerGroup,
   material,
   member,
-  organization,
   organizationEventLog,
   service,
   serviceAuditLog,
@@ -47,7 +46,6 @@ vi.mock("@calibra-facil/notifications", async (importOriginal) => ({
 }));
 
 const JSON_HEADERS = { "content-type": "application/json" };
-const NOW = new Date("2026-01-01T00:00:00.000Z");
 
 type Lab = Awaited<ReturnType<typeof seedLab>>;
 
@@ -74,22 +72,10 @@ async function seedLab(
   role: "owner" | "admin" | "technician" | "operator" | "member" = "admin",
 ) {
   const org = await seedOrg({ orgId, role });
-  const clientOrgId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: NOW,
-    }),
-  );
   const [customerRow] = await db
     .insert(customer)
     .values({
       name: `Customer ${orgId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: orgId,
     })
     .returning({ id: customer.id });
@@ -123,7 +109,6 @@ async function seedLab(
   if (!assetRow || !serviceRow) throw new Error("seedLab: insert failed");
   return {
     ...org,
-    clientOrgId,
     customerId: customerRow.id,
     assetTypeId: typeRow.id,
     assetId: assetRow.id,
@@ -160,7 +145,6 @@ async function seedRequest(lab: Lab) {
         organizationId: lab.orgId,
         unitId: lab.unitId,
         customerId: lab.customerId,
-        authOrganizationId: lab.clientOrgId,
         status: "PENDING",
         deliveryMethod: "dropoff",
         submittedBy: lab.userId,

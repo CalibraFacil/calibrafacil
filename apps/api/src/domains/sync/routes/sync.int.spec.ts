@@ -8,7 +8,6 @@ import {
   assetAuditLog,
   assetType,
   customer,
-  organization,
   organizationEventLog,
   referenceStandard,
   referenceStandardCertificateDocument,
@@ -26,25 +25,12 @@ const JSON_HEADERS = { "content-type": "application/json" };
 
 async function seedCustomerRow(params: {
   labOrgId: string;
-  clientOrgId: string;
   name: string;
 }): Promise<number> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Client ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customer.id });
@@ -217,7 +203,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const customerId = await seedCustomerRow({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
       name: "Acme",
     });
     const [type] = await db
@@ -320,12 +305,10 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     const orgB = await seedOrg({ orgId: "org-b", role: "operator" });
     const customerA = await seedCustomerRow({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a-tag-xorg",
       name: "Acme",
     });
     const customerB = await seedCustomerRow({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-tag-xorg",
       name: "Beta",
     });
     const typeId = await seedTagFixture("instrumento-tag-xorg");
@@ -366,7 +349,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const customerId = await seedCustomerRow({
       labOrgId: org.orgId,
-      clientOrgId: "client-a-tag-same",
       name: "Acme",
     });
     const typeId = await seedTagFixture("instrumento-tag-same");
@@ -406,12 +388,10 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
 
     const orgACustomerId = await seedCustomerRow({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Alpha Client",
     });
     await seedCustomerRow({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta Client",
     });
 
@@ -446,7 +426,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const customerId = await seedCustomerRow({
       labOrgId: org.orgId,
-      clientOrgId: "client-del",
       name: "Acme Del",
     });
     const [type] = await db
@@ -662,7 +641,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
   async function seedAssetCreateContext(orgId: string, suffix: string) {
     const customerId = await seedCustomerRow({
       labOrgId: orgId,
-      clientOrgId: `client-${suffix}`,
       name: "Acme",
     });
     const [type] = await db
@@ -927,7 +905,6 @@ describe("syncRouter — real DB + real middleware (tenant isolation cut-line)",
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const customerId = await seedCustomerRow({
       labOrgId: org.orgId,
-      clientOrgId: "client-busy",
       name: "Acme",
     });
     const [type] = await db

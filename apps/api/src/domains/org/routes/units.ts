@@ -18,7 +18,6 @@ import {
   type MemberData,
   getGovernanceAccess,
   requireLabProtected,
-  requireOrgType,
 } from "../../../middleware/permission";
 import { mount } from "../../../lib/endpoint-mount";
 import { addressColumnsDualWrite } from "../../../lib/party-address";
@@ -292,7 +291,7 @@ const PREFIX = "/api/units";
 
 export const unitsRouter = createRouter<{ Variables: AuthVariables }>();
 
-const labGovernance = [...requireLabProtected, requireOrgType("LAB")];
+const labGovernance = [...requireLabProtected];
 
 mount(unitsRouter, PREFIX, unitEndpoints.getDashboardUnits, async (c) => {
   const { memberData, viewer } = getViewerAccess(c);

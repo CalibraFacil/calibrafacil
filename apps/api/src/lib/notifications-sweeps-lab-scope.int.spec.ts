@@ -207,8 +207,6 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
       { recipientUserId: portalA, type: "CERTIFICATE_READY" },
     ]);
     expect(await notificationsIn(b.orgId)).toEqual([]);
-    expect(await notificationsIn(a.clientOrgId)).toEqual([]);
-    expect(await notificationsIn(b.clientOrgId)).toEqual([]);
     expect(
       await db
         .select({ id: notification.id })

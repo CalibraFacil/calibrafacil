@@ -54,7 +54,6 @@ export async function seedScheduledOrg(params?: {
       name: `Lab ${orgId}`,
       slug: orgId,
       createdAt: EPOCH,
-      type: "LAB",
       status: "ACTIVE",
     }),
   );
@@ -188,7 +187,6 @@ export async function seedScheduledAsset(params: {
     .insert(customer)
     .values({
       name: params.customerName ?? `Cliente ${params.tag}`,
-      authOrganizationId: params.organizationId,
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })

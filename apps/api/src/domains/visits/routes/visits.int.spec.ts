@@ -14,7 +14,6 @@ import {
   calibrationVisit,
   customer,
   jobAuditLog,
-  organization,
   service,
   visitAuditLog,
   visitRescheduleRequest,
@@ -28,32 +27,15 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   name?: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
 
@@ -100,12 +82,10 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     const custA = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Customer Alpha",
     });
     const custB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Customer Beta",
     });
 
@@ -149,7 +129,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     const custB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Secret Customer B",
     });
     const visitBId = await seedVisit({
@@ -174,7 +153,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: org.orgId,
@@ -203,7 +181,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "operator" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: org.orgId,
@@ -241,7 +218,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: org.orgId,
@@ -267,7 +243,6 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: org.orgId,
@@ -313,12 +288,10 @@ describe("visitsRouter — real DB + real RBAC middleware", () => {
 
     const custA = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Customer Alpha",
     });
     const custB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Customer Beta",
     });
 
@@ -465,7 +438,6 @@ async function seedVisitJobFixture(params: { orgId: string; userId: string }) {
   });
   const customerId = await seedCustomer({
     labOrgId: params.orgId,
-    clientOrgId: `client-${params.orgId}`,
   });
   const assetTypeId = await seedAssetType(`at-${params.orgId}`);
   const assetId = await seedAsset({
@@ -719,7 +691,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const custId = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
       name: "Customer Alpha",
     });
     const scheduledAt = new Date("2026-08-01T12:00:00.000Z");
@@ -874,7 +845,6 @@ describe("visitRescheduleRequestsRouter (#739) — real DB + real RBAC middlewar
     const org = await seedOrg({ orgId: "org-a", role: "member" });
     const custId = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: org.orgId,
@@ -1000,7 +970,6 @@ describe("visitsRouter — request-supplied technicianId is tenant-scoped", () =
     const orgB = await seedOrg({ orgId: "org-b", role: "admin" });
     const cust = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
     });
     const visitId = await seedVisit({
       organizationId: orgA.orgId,

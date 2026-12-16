@@ -120,7 +120,6 @@ async function seedBaseContext(): Promise<{
 }> {
   const ctx = await seedPortalContext({
     labOrgId: "lab-1",
-    clientOrgId: "client-a",
     portalUserId: "user-a",
     customerName: "Customer A",
   });
@@ -188,7 +187,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
 
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });
@@ -208,7 +206,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request(
       "/analytics/fleet?periodMonths=24&bucket=quarter",
@@ -264,7 +262,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request(`/assets/${assetId}/drift-series`, {
       headers: LOCAL_ORIGIN,
@@ -355,7 +353,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const listRes = await portalRouter.request("/oot-events?status=OPEN", {
@@ -438,7 +436,6 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
 
     await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });

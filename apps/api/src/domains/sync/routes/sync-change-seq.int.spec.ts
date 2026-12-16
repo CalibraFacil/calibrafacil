@@ -8,7 +8,6 @@ import {
   assetType,
   calibrationJob,
   customer,
-  organization,
   organizationUnit,
   service,
 } from "@calibra-facil/db/schema";
@@ -190,20 +189,6 @@ function holdTransaction(
 
 const openHolds: Array<{ rollback(): Promise<void> }> = [];
 
-async function newClientOrg(id: string) {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id,
-      name: id,
-      slug: id,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-  return id;
-}
-
 async function logRows(organizationId: string) {
   const result = await db.execute(
     sql`SELECT entity_type, entity_id, op, unit_id, organization_id
@@ -237,12 +222,9 @@ describe("sync change sequence (protocol 3)", () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     const start = await bootstrapCursor(org);
 
-    const clientA = await newClientOrg("client-late-a");
-    const clientB = await newClientOrg("client-late-b");
     const slow = holdTransaction(async (tx) => {
       await tx.insert(customer).values({
         name: "Escrito antes, confirmado depois",
-        authOrganizationId: clientA,
         labOrganizationId: org.orgId,
       });
     });
@@ -252,7 +234,6 @@ describe("sync change sequence (protocol 3)", () => {
       .insert(customer)
       .values({
         name: "Escrito depois, confirmado antes",
-        authOrganizationId: clientB,
         labOrganizationId: org.orgId,
       })
       .returning({ id: customer.id });
@@ -280,20 +261,16 @@ describe("sync change sequence (protocol 3)", () => {
   it("REQ-CS-1: a transaction that rolls back leaves nothing in the log and does not hold later commits back", async () => {
     const org = await seedOrg({ orgId: ORG, role: "admin" });
     const start = await bootstrapCursor(org);
-    const clientA = await newClientOrg("client-rb-a");
-    const clientB = await newClientOrg("client-rb-b");
 
     const doomed = holdTransaction(async (tx) => {
       await tx.insert(customer).values({
         name: "Desfeito",
-        authOrganizationId: clientA,
         labOrganizationId: org.orgId,
       });
     });
     await doomed.ready;
     await db.insert(customer).values({
       name: "Mantido",
-      authOrganizationId: clientB,
       labOrganizationId: org.orgId,
     });
     expect(labels((await pullOk(org, { cursor: start })).events)).toEqual([]);

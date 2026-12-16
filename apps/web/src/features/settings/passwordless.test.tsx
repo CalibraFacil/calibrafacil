@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AuthenticationSettingsPage } from './authentication-page'
@@ -17,6 +18,15 @@ vi.mock('@/contexts/settings-context', () => ({
 
 vi.mock('@calibra-facil/auth/client', () => ({
   useActiveOrganization: settingsMocks.useActiveOrganization,
+}))
+
+vi.mock('@/features/settings/queries', () => ({
+  useApiKeysData: () => ({ data: undefined, isLoading: true, isPending: true }),
+  useSsoSettingsData: () => ({
+    data: undefined,
+    isLoading: true,
+    isPending: true,
+  }),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -37,11 +47,15 @@ describe('SEC-09 lab settings — no password affordances', () => {
       isLoading: false,
     })
     settingsMocks.useActiveOrganization.mockReturnValue({
-      data: { id: 'org-1', type: 'CLIENT' },
+      data: { id: 'org-1' },
       isPending: false,
     })
 
-    render(<AuthenticationSettingsPage />)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthenticationSettingsPage />
+      </QueryClientProvider>,
+    )
 
     expect(screen.queryByText('Faça login com email e senha')).toBeNull()
     expect(screen.queryByText('Senha')).toBeNull()

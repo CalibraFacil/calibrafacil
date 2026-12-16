@@ -24,7 +24,6 @@ x-app-env: &app-env
   PORTAL_APP_URL: ${PORTAL_URL:?set PORTAL_URL in .env}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run ./setup.sh first}
   PORTAL_AUTH_SECRET: ${PORTAL_AUTH_SECRET:-}
-  PORTAL_SERVICE_USER_ID: portal-service
   R2_ENDPOINT: http://s3:7070
   R2_PUBLIC_ENDPOINT: ${FILES_URL:?set FILES_URL in .env}
   R2_REGION: us-east-1

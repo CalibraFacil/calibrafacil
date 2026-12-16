@@ -8,11 +8,6 @@ import {
   Trash2Icon,
   UsersIcon,
 } from 'lucide-react'
-import {
-  PORTAL_MANAGEABLE_MEMBER_ROLES,
-  isPortalManageableMemberRole,
-  isPortalVisibleMemberRole,
-} from '@calibra-facil/auth/access'
 
 import {
   useCancelGroupInvitationMutation,
@@ -32,7 +27,6 @@ import {
 } from '@calibra-facil/ui/table'
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { Button } from '@calibra-facil/ui/button'
-import { Badge } from '@calibra-facil/ui/badge'
 import { InvitationStatusBadge } from '@/components/invitation-status-badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Input } from '@calibra-facil/ui/input'
@@ -83,17 +77,13 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteError, setInviteError] = useState<string | null>(null)
-  const defaultPortalRole = PORTAL_MANAGEABLE_MEMBER_ROLES[0]
 
   const { data: members = [], isLoading: membersLoading } =
     useCustomerGroupMembersData(groupId)
   const { data: invitations = [], isLoading: invitationsLoading } =
     useCustomerGroupInvitationsData(groupId)
 
-  const inviteMutation = useInviteGroupManagerMutation(
-    groupId,
-    defaultPortalRole,
-  )
+  const inviteMutation = useInviteGroupManagerMutation(groupId)
   const resendMutation = useResendGroupInvitationMutation(groupId)
   const cancelInvitationMutation = useCancelGroupInvitationMutation(groupId)
   const removeMemberMutation = useRemoveGroupMemberMutation(groupId)
@@ -121,9 +111,6 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
       onError: (error) => toast.error(error.message),
     })
   }
-  const visibleMembers = members.filter((member) =>
-    isPortalVisibleMemberRole(member.role),
-  )
   const pendingInvitations = invitations.filter(
     (invitation) =>
       invitation.status === 'pending' &&
@@ -186,7 +173,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
         <ClientMetric
           icon={UsersIcon}
           label={t`Gestores ativos`}
-          value={String(visibleMembers.length)}
+          value={String(members.length)}
         />
         <ClientMetric
           icon={MailIcon}
@@ -208,7 +195,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
         >
           {membersLoading ? (
             <MembersTableSkeleton />
-          ) : visibleMembers.length === 0 ? (
+          ) : members.length === 0 ? (
             <TableState>
               <Empty className="py-10">
                 <EmptyHeader>
@@ -228,12 +215,11 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
                 <TableRow>
                   <TableHead>{t`Nome`}</TableHead>
                   <TableHead>{t`Email`}</TableHead>
-                  <TableHead>{t`Função`}</TableHead>
                   <TableHead className="w-20">{t`Ações`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visibleMembers.map((m) => {
+                {members.map((m) => {
                   const userName = m.userName
                   return (
                     <TableRow key={m.id}>
@@ -242,56 +228,47 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: string }) {
                       </TableCell>
                       <TableCell>{m.userEmail}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary">
-                          {isPortalVisibleMemberRole(m.role)
-                            ? t`Gestor`
-                            : m.role}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {isPortalManageableMemberRole(m.role) && (
-                          <AlertDialog>
-                            <AlertDialogTrigger
-                              render={
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  aria-label={t`Remover`}
-                                />
-                              }
-                              aria-label={t`Remover ${userName}`}
-                            >
-                              <Trash2Icon className="size-4 text-destructive" />
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  {t`Remover gestor`}
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {t`Tem certeza que deseja remover ${userName} do portal do grupo? Esta ação não pode ser desfeita.`}
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
-                                <AlertDialogAction
-                                  variant="destructive"
-                                  onClick={() =>
-                                    removeMemberMutation.mutate(m.id, {
-                                      onSuccess: () =>
-                                        toast.success(t`Gestor removido!`),
-                                      onError: (error) =>
-                                        toast.error(error.message),
-                                    })
-                                  }
-                                  disabled={removeMemberMutation.isPending}
-                                >
-                                  {t`Remover`}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        )}
+                        <AlertDialog>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={t`Remover`}
+                              />
+                            }
+                            aria-label={t`Remover ${userName}`}
+                          >
+                            <Trash2Icon className="size-4 text-destructive" />
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                {t`Remover gestor`}
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {t`Tem certeza que deseja remover ${userName} do portal do grupo? Esta ação não pode ser desfeita.`}
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
+                              <AlertDialogAction
+                                variant="destructive"
+                                onClick={() =>
+                                  removeMemberMutation.mutate(m.id, {
+                                    onSuccess: () =>
+                                      toast.success(t`Gestor removido!`),
+                                    onError: (error) =>
+                                      toast.error(error.message),
+                                  })
+                                }
+                                disabled={removeMemberMutation.isPending}
+                              >
+                                {t`Remover`}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </TableCell>
                     </TableRow>
                   )
@@ -434,7 +411,6 @@ function MembersTableSkeleton() {
         <TableRow>
           <TableHead>{t`Nome`}</TableHead>
           <TableHead>{t`Email`}</TableHead>
-          <TableHead>{t`Função`}</TableHead>
           <TableHead className="w-20">{t`Ações`}</TableHead>
         </TableRow>
       </TableHeader>
@@ -446,9 +422,6 @@ function MembersTableSkeleton() {
             </TableCell>
             <TableCell>
               <Skeleton className="h-4 w-40" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-5 w-16" />
             </TableCell>
             <TableCell>
               <Skeleton className="h-8 w-8" />

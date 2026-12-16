@@ -68,7 +68,6 @@ async function seedLab(params: {
   const { tag, assetTypeId, label } = params;
   const ctx = await seedPortalContext({
     labOrgId: `lab-${tag}`,
-    clientOrgId: `client-${tag}`,
     portalUserId: `user-${tag}`,
     customerName: `Customer ${label}`,
   });
@@ -139,7 +138,6 @@ async function seedLab(params: {
         organizationId: ctx.labOrgId,
         unitId: ctx.labUnitId,
         customerId: ctx.customerId,
-        authOrganizationId: ctx.clientOrgId,
         submittedBy: ctx.portalUserId,
         status: "PENDING",
         observations: `Pedido ${label}`,
@@ -217,7 +215,7 @@ async function seedLab(params: {
       .values({
         kind: "AUDIT_PACK",
         labOrganizationId: ctx.labOrgId,
-        authOrganizationId: ctx.clientOrgId,
+        customerId: ctx.customerId,
         requestedByUserId: ctx.portalUserId,
         params: {
           dateFrom: "2026-01-01",
@@ -316,7 +314,7 @@ let labB: Lab;
 function asLabAPortalUser() {
   loginAsPortal({
     userId: labA.ctx.portalUserId,
-    organizationId: labA.ctx.clientOrgId,
+    accessId: labA.ctx.accessId,
   });
 }
 

@@ -223,7 +223,6 @@ async function approve(a: BillingLab, jobId: number) {
         id: `member-${CHECKER}`,
         role: "admin",
         organizationId: a.orgId,
-        organizationType: "LAB",
         userId: CHECKER,
         activeUnitId: a.unitId,
         activeUnitName: "Matriz",

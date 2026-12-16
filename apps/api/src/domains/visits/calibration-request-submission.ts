@@ -11,7 +11,6 @@ export async function submitCalibrationRequest(
   params: {
     unitId: number;
     customerId: number;
-    authOrganizationId: string | null;
     assetIds: number[];
     observations: string | undefined;
     requestedDueDate: Date | null;
@@ -26,7 +25,6 @@ export async function submitCalibrationRequest(
       organizationId: ctx.org,
       unitId: params.unitId,
       customerId: params.customerId,
-      authOrganizationId: params.authOrganizationId,
       observations: params.observations || null,
       requestedDueDate: params.requestedDueDate,
       channel: params.channel,

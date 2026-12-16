@@ -288,7 +288,6 @@ mount(
         const [foundCustomer] = await ctx.o
           .select({
             id: customer.id,
-            authOrganizationId: customer.authOrganizationId,
           })
           .from(customer)
           .where(
@@ -369,7 +368,6 @@ mount(
         return submitCalibrationRequest(ctx, {
           unitId,
           customerId: foundCustomer.id,
-          authOrganizationId: foundCustomer.authOrganizationId,
           assetIds: body.assetIds,
           observations: body.observations,
           requestedDueDate: calendarDateFromInput(

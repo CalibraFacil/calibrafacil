@@ -312,10 +312,6 @@ export const portalExportJob = pgTable(
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    authOrganizationId: text("auth_organization_id").references(
-      () => organization.id,
-      { onDelete: "cascade" },
-    ),
     customerId: integer("customer_id"),
     customerGroupId: integer("customer_group_id"),
     requestedByUserId: text("requested_by_user_id")
@@ -340,10 +336,6 @@ export const portalExportJob = pgTable(
       .notNull(),
   },
   (table) => [
-    index("portal_export_job_auth_org_idx").on(
-      table.authOrganizationId,
-      table.createdAt,
-    ),
     index("portal_export_job_lab_org_idx").on(table.labOrganizationId),
     index("portal_export_job_customer_idx").on(
       table.customerId,

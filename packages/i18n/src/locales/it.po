@@ -40,10 +40,6 @@ msgid "A comunicar"
 msgstr "Da comunicare"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "A conta de um cliente só recebe acesso ao portal."
-msgstr "L’account di un cliente ha accesso solo al portale."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "A data de execução não pode estar no futuro"
 msgstr "La data di esecuzione non può essere nel futuro"
 
@@ -444,10 +440,6 @@ msgstr "Client ID obbligatorio"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Client Secret obrigatorio"
 msgstr "Client Secret obbligatorio"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Cliente"
-msgstr "Cliente"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Cliente é obrigatório"
@@ -1932,6 +1924,10 @@ msgstr "Scegli il tecnico"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escreva o comentário"
 msgstr "Scrivi il commento"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esse papel não existe no laboratório."
+msgstr "Questo ruolo non esiste nel laboratorio."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."

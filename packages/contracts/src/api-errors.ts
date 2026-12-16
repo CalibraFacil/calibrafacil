@@ -68,7 +68,6 @@ export const API_ERROR_CODES = [
   "portal_invitation_not_pending",
   "portal_invitation_already_pending",
   "portal_user_already_member",
-  "portal_service_user_not_configured",
   "portal_member_not_found",
   "portal_member_not_removable",
   "asset_not_found",

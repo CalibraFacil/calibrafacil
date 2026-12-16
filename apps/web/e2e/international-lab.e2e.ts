@@ -216,7 +216,6 @@ async function mockCustomerCreation(page: Page) {
         email: null,
         phone: null,
         address: body.address ?? null,
-        authOrganizationId: null,
         groupId: null,
         groupName: null,
         certificateLanguage: null,

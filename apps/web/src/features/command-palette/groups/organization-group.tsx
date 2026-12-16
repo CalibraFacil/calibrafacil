@@ -78,26 +78,20 @@ export function OrganizationGroup() {
       )}
       <CommandEmpty>{t`Nenhuma organização encontrada.`}</CommandEmpty>
       <CommandGroup heading={t`Organizações`}>
-        {organizations
-          ?.filter((item) => item.type !== 'CLIENT')
-          .map((item) => (
-            <CommandItem
-              key={item.id}
-              value={item.id}
-              keywords={[item.name, item.slug]}
-              disabled={
-                pendingId !== null || item.id === activeOrganization?.id
-              }
-              onSelect={() => void switchOrganization(item.id)}
-            >
-              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-              {item.id === activeOrganization?.id && (
-                <span className="text-xs text-muted-foreground">
-                  {t`Atual`}
-                </span>
-              )}
-            </CommandItem>
-          ))}
+        {organizations?.map((item) => (
+          <CommandItem
+            key={item.id}
+            value={item.id}
+            keywords={[item.name, item.slug]}
+            disabled={pendingId !== null || item.id === activeOrganization?.id}
+            onSelect={() => void switchOrganization(item.id)}
+          >
+            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+            {item.id === activeOrganization?.id && (
+              <span className="text-xs text-muted-foreground">{t`Atual`}</span>
+            )}
+          </CommandItem>
+        ))}
       </CommandGroup>
     </>
   )

@@ -70,7 +70,6 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
 
     const row = await profileOf(org.orgId);
     expect(row).toMatchObject({
-      type: "LAB",
       cnpj: CLAIM.cnpj,
       accreditationNumber: "0123",
       accreditationBody: "Cgcre",
@@ -163,14 +162,13 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
     expect(await db.select().from(organizationEventLog)).toHaveLength(0);
   });
 
-  it("REQ-P01-PROF-4: only the caller's laboratory changes, and type, id and slug in the body are ignored", async () => {
+  it("REQ-P01-PROF-4: only the caller's laboratory changes, and id and slug in the body are ignored", async () => {
     const a = await seedOrg({ orgId: "org-a", role: "admin" });
     const b = await seedOrg({ orgId: "org-b", role: "admin" });
     loginAs({ userId: a.userId, organizationId: a.orgId });
 
     const res = await patch({
       ...CLAIM,
-      type: "CLIENT",
       id: b.orgId,
       organizationId: b.orgId,
       slug: "tomada",
@@ -178,12 +176,10 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
     expect(res.status).toBe(200);
 
     const rowA = await profileOf(a.orgId);
-    expect(rowA.type).toBe("LAB");
     expect(rowA.slug).toBe("org-a");
     expect(rowA.accreditationActive).toBe(true);
     const rowB = await profileOf(b.orgId);
     expect(rowB).toMatchObject({
-      type: "LAB",
       slug: "org-b",
       cnpj: null,
       accreditationActive: false,

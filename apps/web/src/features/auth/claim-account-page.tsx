@@ -67,7 +67,7 @@ function statusMessage(status: string | undefined) {
     return t`Este acesso ainda não está vinculado ao laboratório. Solicite um novo link.`
   }
 
-  if (status === 'organization_invalid' || status === 'user_invalid') {
+  if (status === 'user_invalid') {
     return t`Não foi possível validar os dados deste acesso. Solicite um novo link.`
   }
 

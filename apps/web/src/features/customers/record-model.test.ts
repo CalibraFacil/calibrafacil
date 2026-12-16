@@ -61,8 +61,8 @@ describe('customerPrimaryCommand (per role)', () => {
     expect(primaryFor('technician')).toBe('new-calibration')
   })
 
-  it('never offers a client portal user a lab command', () => {
-    expect(primaryFor('client_user')).not.toBe('new-calibration')
+  it('never offers a member a command it cannot run', () => {
+    expect(primaryFor('member')).not.toBe('new-calibration')
   })
 })
 

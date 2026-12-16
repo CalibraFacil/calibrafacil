@@ -85,7 +85,6 @@ mount(customerGroupsRouter, PREFIX, customerGroupEndpoints.list, async (c) => {
         id: customerGroup.id,
         publicId: customerGroup.publicId,
         name: customerGroup.name,
-        authOrganizationId: customerGroup.authOrganizationId,
         createdAt: customerGroup.createdAt,
         branchCount: sql<number>`cast(count(${customer.id}) as int)`,
       })
@@ -113,7 +112,6 @@ mount(
           id: customerGroup.id,
           publicId: customerGroup.publicId,
           name: customerGroup.name,
-          authOrganizationId: customerGroup.authOrganizationId,
           createdAt: customerGroup.createdAt,
         })
         .from(customerGroup)
@@ -305,7 +303,6 @@ mount(
     return {
       id: inviteResult.id,
       email: inviteResult.email,
-      role: inviteResult.role,
     };
   },
 );

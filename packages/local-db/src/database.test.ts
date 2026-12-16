@@ -161,7 +161,6 @@ describe("local database", () => {
       },
       organization: {
         id: "org-1",
-        type: "LAB",
       },
       activeUnits: [
         {
@@ -290,7 +289,6 @@ WHERE id = 'customer:123'
       },
       organization: {
         id: "org-1",
-        type: "LAB",
       },
       activeUnits: [
         {

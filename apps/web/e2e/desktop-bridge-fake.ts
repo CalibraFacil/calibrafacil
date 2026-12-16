@@ -7,7 +7,6 @@ export type OrganizationFixture = {
   id: string
   name: string
   slug: string
-  type: 'LAB' | 'CLIENT'
   members: Array<{ role: string; userId?: string; user?: { id: string } }>
 }
 

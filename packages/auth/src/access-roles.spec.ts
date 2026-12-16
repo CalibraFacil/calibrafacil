@@ -1,69 +1,63 @@
 import { describe, expect, it } from "vitest";
 import {
-  type RoleName,
-  INTERNAL_ROLES,
-  PORTAL_ACCESS_ROLES,
-  isPortalManageableMemberRole,
-  isPortalVisibleMemberRole,
+  isRoleName,
+  portalPermissions,
+  roleLabels,
+  roleNameFromUnknown,
+  roles,
 } from "./access.js";
 
-const ORACLE_INTERNAL_ROLES: RoleName[] = [
-  "member",
-  "operator",
-  "technician",
-  "admin",
-  "owner",
-];
+const LAB_ROLES = ["owner", "admin", "technician", "operator", "member"];
 
-describe("REQ-ROLE-003: INTERNAL_ROLES and PORTAL_ACCESS_ROLES partition", () => {
-  it("INTERNAL_ROLES matches oracle (no client_user)", () => {
-    expect([...INTERNAL_ROLES]).toStrictEqual(ORACLE_INTERNAL_ROLES);
+describe("REQ-ROLE-003: member roles are laboratory roles only", () => {
+  it("the member roles are exactly the five laboratory roles", () => {
+    expect(new Set(Object.keys(roles))).toEqual(new Set(LAB_ROLES));
+    expect(new Set(Object.keys(roleLabels))).toEqual(new Set(LAB_ROLES));
   });
 
-  it("client_user is NOT in INTERNAL_ROLES", () => {
-    expect(INTERNAL_ROLES).not.toContain("client_user");
+  it("the old portal role is not a member role and reads as the least-privileged member", () => {
+    expect(isRoleName("client_user")).toBe(false);
+    expect(roleNameFromUnknown("client_user")).toBe("member");
   });
 
-  it("PORTAL_ACCESS_ROLES contains exactly [client_user]", () => {
-    expect([...PORTAL_ACCESS_ROLES]).toStrictEqual(["client_user"]);
-  });
-
-  it("no internal role appears in PORTAL_ACCESS_ROLES", () => {
-    for (const role of ORACLE_INTERNAL_ROLES) {
-      expect([...PORTAL_ACCESS_ROLES]).not.toContain(role);
+  it("the portal permission set is not one of the member roles", () => {
+    for (const role of Object.values(roles)) {
+      expect(role).not.toBe(portalPermissions);
     }
   });
 });
 
-describe("REQ-ROLE-004: portal access role predicates", () => {
-  const portalPredicates = [
-    {
-      name: "isPortalVisibleMemberRole",
-      fn: isPortalVisibleMemberRole,
-    },
-    {
-      name: "isPortalManageableMemberRole",
-      fn: isPortalManageableMemberRole,
-    },
-  ] satisfies Array<{ name: string; fn: (r: string) => boolean }>;
+describe("REQ-ROLE-004: the portal permission set", () => {
+  it("allows the customer-facing reads and the portal writes", () => {
+    expect(
+      portalPermissions.authorize({
+        equipment: ["read", "create", "update"],
+        calibration: ["read"],
+        request: ["create", "read"],
+        certificate: ["read", "download", "verify"],
+        billing: ["read"],
+        service: ["read"],
+        service_order: ["read"],
+      }).success,
+    ).toBe(true);
+  });
 
-  for (const { name, fn } of portalPredicates) {
-    it(`${name}("client_user") === true`, () => {
-      expect(fn("client_user")).toBe(true);
-    });
-
-    for (const role of ORACLE_INTERNAL_ROLES) {
-      it(`${name}("${role}") === false`, () => {
-        expect(fn(role)).toBe(false);
-      });
-    }
-
-    it(`${name}("unknown_role") === false`, () => {
-      expect(fn("unknown_role")).toBe(false);
-    });
-
-    it(`${name}("") === false`, () => {
-      expect(fn("")).toBe(false);
-    });
-  }
+  it.each([
+    { calibration: ["approve" as const] },
+    { calibration: ["execute" as const] },
+    { equipment: ["delete" as const] },
+    { request: ["convert" as const] },
+    { client: ["read" as const] },
+    { client: ["manage_portal" as const] },
+    { settings: ["read" as const] },
+    { billing: ["update" as const] },
+    { financial: ["read" as const] },
+    { report: ["read" as const] },
+    { audit: ["read" as const] },
+    { member: ["create" as const] },
+    { invitation: ["create" as const] },
+    { organization: ["update" as const] },
+  ])("refuses the laboratory action %j", (permission) => {
+    expect(portalPermissions.authorize(permission).success).toBe(false);
+  });
 });

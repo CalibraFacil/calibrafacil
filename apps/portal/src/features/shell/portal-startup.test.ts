@@ -149,7 +149,7 @@ describe("portal startup", () => {
     expect(setActiveAccess).not.toHaveBeenCalled();
     expect(requestedUrls()).toHaveLength(2);
     expect(startup.status === "ready" && startup.accessId).toBe(12);
-    expect(storage.getItem("portal-active-org")).toBe("12");
+    expect(storage.getItem("portal-active-access")).toBe("12");
   });
 
   it("REQ-PORTAL-START-003: with no active access the first one is activated exactly once, after session and accesses settle", async () => {
@@ -173,11 +173,11 @@ describe("portal startup", () => {
       startup.status === "ready" &&
         startup.accesses.find((access) => access.active)?.id,
     ).toBe(11);
-    expect(storage.getItem("portal-active-org")).toBe("11");
+    expect(storage.getItem("portal-active-access")).toBe("11");
   });
 
   it("REQ-PORTAL-START-004: the stored access preference wins over the active one", async () => {
-    const result = start(memoryStorage({ "portal-active-org": "12" }));
+    const result = start(memoryStorage({ "portal-active-access": "12" }));
     accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 11)));
     sessionRead.resolve({ data: sessionFor("u1", 11) });
 
@@ -187,19 +187,19 @@ describe("portal startup", () => {
   });
 
   it("REQ-PORTAL-START-009: an unreadable stored value or an access the person no longer has is ignored", async () => {
-    const legacy = memoryStorage({ "portal-active-org": "org-legacy" });
-    const first = start(legacy);
+    const stale = memoryStorage({ "portal-active-access": "not-an-id" });
+    const first = start(stale);
     accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));
     sessionRead.resolve({ data: sessionFor("u1", 12) });
     const startup = await first;
 
     expect(setActiveAccess).not.toHaveBeenCalled();
     expect(startup.status === "ready" && startup.accessId).toBe(12);
-    expect(legacy.getItem("portal-active-org")).toBe("12");
+    expect(stale.getItem("portal-active-access")).toBe("12");
   });
 
   it("REQ-PORTAL-START-010: a stored access that is no longer in the list falls back to the active one", async () => {
-    const storage = memoryStorage({ "portal-active-org": "99" });
+    const storage = memoryStorage({ "portal-active-access": "99" });
     const result = start(storage);
     accessesRead.resolve(jsonResponse(withActive([ACCESS_A, ACCESS_B], 12)));
     sessionRead.resolve({ data: sessionFor("u1", 12) });
@@ -207,7 +207,7 @@ describe("portal startup", () => {
 
     expect(setActiveAccess).not.toHaveBeenCalled();
     expect(startup.status === "ready" && startup.accessId).toBe(12);
-    expect(storage.getItem("portal-active-org")).toBe("12");
+    expect(storage.getItem("portal-active-access")).toBe("12");
   });
 
   it("REQ-PORTAL-START-011: a person with no access is ready with no access and nothing is stored", async () => {
@@ -219,7 +219,7 @@ describe("portal startup", () => {
 
     expect(startup.status === "ready" && startup.accessId).toBeNull();
     expect(setActiveAccess).not.toHaveBeenCalled();
-    expect(storage.getItem("portal-active-org")).toBeNull();
+    expect(storage.getItem("portal-active-access")).toBeNull();
   });
 
   it("REQ-PORTAL-START-005: a signed-out visitor is reported as signed-out without switching accesses", async () => {

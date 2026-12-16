@@ -9,11 +9,6 @@ import {
   Trash2Icon,
   UsersIcon,
 } from 'lucide-react'
-import {
-  PORTAL_MANAGEABLE_MEMBER_ROLES,
-  isPortalManageableMemberRole,
-  isPortalVisibleMemberRole,
-} from '@calibra-facil/auth/access'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -33,7 +28,6 @@ import { TruncatedText } from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
 import { FLEX_FILL } from '@/components/list/column-fit'
 import { Button } from '@calibra-facil/ui/button'
-import { Badge } from '@calibra-facil/ui/badge'
 import { InvitationStatusBadge } from '@/components/invitation-status-badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Input } from '@calibra-facil/ui/input'
@@ -86,7 +80,6 @@ export function ClientUsersTab({ id }: { id: string }) {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteError, setInviteError] = useState<string | null>(null)
-  const defaultPortalRole = PORTAL_MANAGEABLE_MEMBER_ROLES[0]
 
   const { data: members = [], isLoading: membersLoading } =
     useCustomerMembersData(id)
@@ -97,7 +90,7 @@ export function ClientUsersTab({ id }: { id: string }) {
     mutationFn: async (email: string) => {
       return calibraApi.customers.createInvitation({
         params: { id },
-        body: { email, role: defaultPortalRole },
+        body: { email },
       })
     },
     onSuccess: () => {
@@ -166,9 +159,6 @@ export function ClientUsersTab({ id }: { id: string }) {
 
     inviteMutation.mutate(inviteEmail.trim())
   }
-  const visibleMembers = members.filter((member) =>
-    isPortalVisibleMemberRole(member.role),
-  )
   const pendingInvitations = invitations.filter(
     (invitation) =>
       invitation.status === 'pending' &&
@@ -232,7 +222,7 @@ export function ClientUsersTab({ id }: { id: string }) {
         <ClientMetric
           icon={UsersIcon}
           label={t`Usuários ativos`}
-          value={String(visibleMembers.length)}
+          value={String(members.length)}
         />
         <ClientMetric
           icon={MailIcon}
@@ -254,7 +244,7 @@ export function ClientUsersTab({ id }: { id: string }) {
         >
           {membersLoading ? (
             <MembersTableSkeleton />
-          ) : visibleMembers.length === 0 ? (
+          ) : members.length === 0 ? (
             <TableState>
               <Empty className="py-10">
                 <EmptyHeader>
@@ -272,7 +262,7 @@ export function ClientUsersTab({ id }: { id: string }) {
             <TableFrame label={t`Usuários do portal`} density="default">
               <MembersTableHeader />
               <TableBody>
-                {visibleMembers.map((m) => {
+                {members.map((m) => {
                   const userName = m.userName
                   return (
                     <TableRow key={m.id}>
@@ -286,53 +276,44 @@ export function ClientUsersTab({ id }: { id: string }) {
                           {m.userEmail}
                         </TruncatedText>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">
-                          {isPortalVisibleMemberRole(m.role)
-                            ? t`Usuário`
-                            : m.role}
-                        </Badge>
-                      </TableCell>
                       <TableCell className="text-end">
-                        {isPortalManageableMemberRole(m.role) && (
-                          <AlertDialog>
-                            <AlertDialogTrigger
-                              render={
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  className={ROW_BUTTON_CLASS}
-                                  aria-label={t`Remover`}
-                                />
-                              }
-                              aria-label={t`Remover ${userName}`}
-                            >
-                              <Trash2Icon className="size-4 text-destructive" />
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  {t`Remover usuário`}
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {t`Tem certeza que deseja remover ${userName} do portal? Esta ação não pode ser desfeita.`}
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
-                                <AlertDialogAction
-                                  variant="destructive"
-                                  onClick={() =>
-                                    removeMemberMutation.mutate(m.id)
-                                  }
-                                  disabled={removeMemberMutation.isPending}
-                                >
-                                  {t`Remover`}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        )}
+                        <AlertDialog>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                className={ROW_BUTTON_CLASS}
+                                aria-label={t`Remover`}
+                              />
+                            }
+                            aria-label={t`Remover ${userName}`}
+                          >
+                            <Trash2Icon className="size-4 text-destructive" />
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                {t`Remover usuário`}
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {t`Tem certeza que deseja remover ${userName} do portal? Esta ação não pode ser desfeita.`}
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
+                              <AlertDialogAction
+                                variant="destructive"
+                                onClick={() =>
+                                  removeMemberMutation.mutate(m.id)
+                                }
+                                disabled={removeMemberMutation.isPending}
+                              >
+                                {t`Remover`}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </TableCell>
                     </TableRow>
                   )
@@ -463,7 +444,6 @@ function MembersTableHeader() {
       <TableRow>
         <TableHead className="w-1/2">{t`Nome`}</TableHead>
         <TableHead className="w-1/2">{t`Email`}</TableHead>
-        <TableHead>{t`Função`}</TableHead>
         <TableHead>
           <span className="sr-only">{t`Ações`}</span>
         </TableHead>
@@ -499,9 +479,6 @@ function MembersTableSkeleton() {
             </TableCell>
             <TableCell>
               <Skeleton className="h-4 w-40" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-5 w-16" />
             </TableCell>
             <TableCell>
               <Skeleton className="h-6 w-8" />

@@ -91,7 +91,6 @@ export async function mockLocalSession(page: Page) {
         },
         organization: {
           id: 'lab-1',
-          type: 'LAB',
         },
         activeUnits: [],
         permissions: {
@@ -129,23 +128,7 @@ export function labOrganization(
     id,
     name: overrides.name ?? 'Laboratório Central',
     slug: overrides.slug ?? id,
-    type: 'LAB',
     members: [{ role: 'admin' }],
-    ...overrides,
-  }
-}
-
-export function clientOrganization(
-  overrides: Partial<OrganizationFixture> = {},
-): OrganizationFixture {
-  const id = overrides.id ?? 'client-1'
-
-  return {
-    id,
-    name: overrides.name ?? 'Cliente Portal',
-    slug: overrides.slug ?? id,
-    type: 'CLIENT',
-    members: [{ role: 'member' }],
     ...overrides,
   }
 }

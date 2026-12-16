@@ -30,7 +30,6 @@ import { getStoredDashboardOrganizationId } from '@/lib/dashboard-scope-storage'
 import {
   DashboardLocalPartitionBlockedState,
   DashboardOnboardingState,
-  DashboardRestrictedState,
 } from './dashboard-access-states'
 import {
   resolveLocalPartitionGate,
@@ -80,7 +79,6 @@ export function DashboardLayout() {
     preferredDashboardOrganization,
     shouldBlockChildRoutes,
     shouldShowOnboarding,
-    shouldShowRestricted,
   } = bootstrapState
   const shouldBlockCloudOnlyRoute =
     !shouldBlockChildRoutes &&
@@ -114,10 +112,6 @@ export function DashboardLayout() {
 
   if (shouldShowOnboarding) {
     return <DashboardOnboardingState />
-  }
-
-  if (shouldShowRestricted) {
-    return <DashboardRestrictedState />
   }
 
   return (

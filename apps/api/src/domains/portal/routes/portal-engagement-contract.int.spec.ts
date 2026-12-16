@@ -83,7 +83,7 @@ function send(router: Requester, method: string, path: string, body?: unknown) {
 
 async function seedLab() {
   const ctx = await seedPortalContext();
-  loginAsPortal({ userId: ctx.portalUserId, organizationId: ctx.clientOrgId });
+  loginAsPortal({ userId: ctx.portalUserId, accessId: ctx.accessId });
   const [type] = await db
     .insert(assetType)
     .values({ name: "Balança", slug: "balanca-engagement", definition: [] })
@@ -201,7 +201,6 @@ describe("portal engagement endpoints: real responses honor the contract schemas
           organizationId: ctx.labOrgId,
           unitId: ctx.labUnitId,
           customerId: ctx.customerId,
-          authOrganizationId: ctx.clientOrgId,
           submittedBy: ctx.portalUserId,
           status: "PENDING",
           observations: "Calibração anual",

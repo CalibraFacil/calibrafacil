@@ -57,11 +57,6 @@ export function AuthenticationSettingsPage() {
     return <AuthenticationSkeleton />
   }
 
-  const organizationType =
-    activeOrg && 'type' in activeOrg && typeof activeOrg.type === 'string'
-      ? activeOrg.type
-      : 'LAB'
-
   return (
     <SettingsPage
       title={i18n._(PAGE_TITLE)}
@@ -102,25 +97,11 @@ export function AuthenticationSettingsPage() {
           </RowList>
         </SettingsSection>
 
-        {organizationType === 'LAB' ? (
-          <>
-            <SsoSettingsSection
-              key={activeOrg?.id ?? 'no-org'}
-              activeOrganizationKey={activeOrg?.id ?? null}
-            />
-            <ApiKeysSection />
-          </>
-        ) : (
-          <SettingsSection
-            id="sso"
-            title={t`SSO corporativo`}
-            description={t`O login corporativo está disponível só para organizações do tipo laboratório.`}
-          >
-            <p className="text-muted-foreground text-sm">
-              {t`Esta organização não é um laboratório.`}
-            </p>
-          </SettingsSection>
-        )}
+        <SsoSettingsSection
+          key={activeOrg?.id ?? 'no-org'}
+          activeOrganizationKey={activeOrg?.id ?? null}
+        />
+        <ApiKeysSection />
       </div>
     </SettingsPage>
   )

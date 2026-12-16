@@ -14,7 +14,6 @@ const customerGroupSchema = z.object({
   id: z.number(),
   publicId: z.string(),
   name: z.string(),
-  authOrganizationId: z.string().nullable(),
   createdAt: z.string(),
 });
 
@@ -124,7 +123,6 @@ export const customerGroupEndpoints = {
     response: z.object({
       id: z.string(),
       email: z.string(),
-      role: z.string(),
     }),
     status: 201,
     failure: uiText("Falha ao enviar convite"),

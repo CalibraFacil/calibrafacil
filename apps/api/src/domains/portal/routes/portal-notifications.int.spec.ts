@@ -4,11 +4,8 @@ import { db } from "@calibra-facil/db";
 import {
   customer,
   customerGroup,
-  member,
   notification,
   notificationPreference,
-  organization,
-  user,
   type NotificationType,
 } from "@calibra-facil/db/schema";
 import { portalNotificationsRouter } from "./portal-notifications";
@@ -19,6 +16,7 @@ import {
 } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import {
+  grantPortalAccess,
   seedPortalContext,
   seedPortalCustomer,
 } from "../../../../test/integration/seed";
@@ -68,7 +66,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext({});
     await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -107,7 +104,7 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const listRes = await portalNotificationsRouter.request("/", {
@@ -127,53 +124,23 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
   it("REQ-PORTALNOTIF-002: group user sees rows across member-unit orgs", async () => {
     const ctx = await seedPortalContext({});
-    const now = new Date("2026-01-01T00:00:00.000Z");
 
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: "portal-group-org",
-        name: "Group Org",
-        slug: "portal-group-org",
-        createdAt: now,
-        type: "CLIENT",
-        status: "ACTIVE",
-      }),
-    );
-    await db.insert(user).values({
-      id: "group-user",
-      name: "Group QM",
-      email: "group-user@client.test",
-    });
-    await db.insert(member).values({
-      id: "member-group-org-group-user",
-      organizationId: "portal-group-org",
-      userId: "group-user",
-      role: "client_user",
-      createdAt: now,
-    });
     const [group] = await db
       .insert(customerGroup)
       .values({
         name: "Group",
-        authOrganizationId: "portal-group-org",
         labOrganizationId: ctx.labOrgId,
       })
       .returning({ id: customerGroup.id });
     if (!group) throw new Error("group insert failed");
+    const groupAccessId = await grantPortalAccess({
+      labOrgId: ctx.labOrgId,
+      portalUserId: "group-user",
+      customerGroupId: group.id,
+    });
 
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: "portal-branch-org",
-        name: "Branch Org",
-        slug: "portal-branch-org",
-        createdAt: now,
-        type: "CLIENT",
-        status: "ACTIVE",
-      }),
-    );
     await db.insert(customer).values({
       name: "Branch",
-      authOrganizationId: "portal-branch-org",
       labOrganizationId: ctx.labOrgId,
       groupId: group.id,
     });
@@ -185,7 +152,7 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
       title: "Certificado da unidade",
     });
 
-    loginAsPortal({ userId: "group-user", organizationId: "portal-group-org" });
+    loginAsPortal({ userId: "group-user", accessId: groupAccessId });
 
     const res = await portalNotificationsRouter.request("/", {
       headers: LOCAL_ORIGIN,
@@ -201,7 +168,6 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext({});
     await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -219,7 +185,7 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalNotificationsRouter.request("/mark-read", {
@@ -254,7 +220,7 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalNotificationsRouter.request("/mark-all-read", {
@@ -301,7 +267,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/notification-preferences", {
@@ -322,7 +288,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/notification-preferences", {
@@ -349,7 +315,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/notification-preferences", {
@@ -381,7 +347,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/notification-preferences");
@@ -401,7 +367,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/notification-preferences", {
@@ -426,7 +392,7 @@ describe("portalRouter /notification-preferences — per-type map", () => {
     const ctx = await seedPortalContext({});
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const put = (body: unknown) =>
       portalRouter.request("/notification-preferences", {

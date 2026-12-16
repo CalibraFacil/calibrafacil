@@ -76,23 +76,10 @@ async function seedVerifiableLab(params: {
       id: orgId,
       name: labName,
       slug: orgId,
-      type: "LAB",
       status: "ACTIVE",
       accreditationActive,
       accreditationNumber,
       accreditationValidUntil: params.accreditationValidUntil ?? null,
-      createdAt: NOW,
-    }),
-  );
-
-  const clientOrgId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
       createdAt: NOW,
     }),
   );
@@ -116,7 +103,6 @@ async function seedVerifiableLab(params: {
     .insert(customer)
     .values({
       name: customerName,
-      authOrganizationId: clientOrgId,
       labOrganizationId: orgId,
     })
     .returning({ id: customer.id });

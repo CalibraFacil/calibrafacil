@@ -17,7 +17,6 @@ import {
   getEffectivePermissionRole,
   hasPermissionLocally,
   requireLabProtected,
-  requireOrgType,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
 import { createRouter } from "../../../server/router";
@@ -27,7 +26,7 @@ const MANAGE_LAB_VIEWS: PermissionCheck = { settings: ["update"] };
 
 export const listViewsRouter = createRouter<{ Variables: AuthVariables }>();
 
-const guards = [...requireLabProtected, requireOrgType("LAB")];
+const guards = [...requireLabProtected];
 
 function canManageLabViews(member: Pick<MemberData, "role" | "unitRole">) {
   return hasPermissionLocally(

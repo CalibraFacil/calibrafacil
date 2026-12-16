@@ -15,7 +15,6 @@ import {
   certificateReleasePolicy,
   customer,
   member,
-  organization,
   receivableInstallment,
   service,
   serviceOrder,
@@ -31,30 +30,12 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
-async function seedCustomer(params: {
-  labOrgId: string;
-  clientOrgId: string;
-}): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
+async function seedCustomer(params: { labOrgId: string }): Promise<number> {
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedCustomer: insert failed");
@@ -283,7 +264,6 @@ async function seedOrgFixture(params: {
 
   const customerId = await seedCustomer({
     labOrgId: org.orgId,
-    clientOrgId: `client-${org.orgId}`,
   });
 
   const suffix = params.tagSuffix ?? params.orgId;

@@ -176,7 +176,6 @@ export const organization = pgTable(
     logo: text("logo"),
     createdAt: timestamp("created_at").notNull(),
     metadata: text("metadata"),
-    type: text("type").default("LAB"),
     status: text("status")
       .$type<OrganizationStatus>()
       .default("ACTIVE")

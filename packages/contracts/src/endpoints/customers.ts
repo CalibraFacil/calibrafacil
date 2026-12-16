@@ -46,7 +46,6 @@ const customerSchema = z.object({
   email: nullableString,
   phone: nullableString,
   address: AddressSchema.nullable(),
-  authOrganizationId: nullableString,
   hasPortalAccess: z.boolean().optional(),
   groupId: nullableNumber.optional(),
   groupName: nullableString.optional(),
@@ -135,7 +134,6 @@ const customerCreatedSchema = customerSchema.extend({
 export const portalMemberSchema = z.object({
   id: z.string(),
   userId: z.string(),
-  role: z.string(),
   createdAt: z.string(),
   userName: z.string(),
   userEmail: z.string(),
@@ -146,7 +144,6 @@ export type CustomerPortalMember = z.infer<typeof portalMemberSchema>;
 export const portalInvitationSchema = z.object({
   id: z.string(),
   email: z.string(),
-  role: nullableString,
   status: z.string(),
   expiresAt: z.string(),
   createdAt: z.string(),
@@ -347,7 +344,6 @@ export const customerEndpoints = {
     response: z.object({
       id: z.string(),
       email: z.string(),
-      role: z.string(),
     }),
     status: 201,
     failure: uiText("Falha ao enviar convite"),

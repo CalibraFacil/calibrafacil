@@ -4121,10 +4121,6 @@ msgstr "Alle übernehmen"
 msgid "Aceitou"
 msgstr "Eingewilligt"
 
-#: apps/web/src/features/dashboard/dashboard-access-states.tsx
-msgid "Acessar Portal do Cliente"
-msgstr "Zum Kundenportal"
-
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Acesso"
 msgstr "Zugang"
@@ -4148,10 +4144,6 @@ msgstr "Globaler Zugriff"
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Acesso indisponível"
 msgstr "Zugang nicht verfügbar"
-
-#: apps/web/src/features/dashboard/dashboard-access-states.tsx
-msgid "Acesso restrito"
-msgstr "Eingeschränkter Zugriff"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Acesso, portabilidade e eliminação de dados pessoais"
@@ -9553,7 +9545,6 @@ msgstr "Kunde"
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
-#: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -16732,10 +16723,6 @@ msgstr "Diese Aktion legt einen Entwurf der Berichtigung mit dem gesamten techni
 msgid "Esta alteração não está no formato que a nuvem aceita. Atualize o aplicativo e, se persistir, descarte-a."
 msgstr "Diese Änderung liegt nicht in dem Format vor, das die Cloud akzeptiert. Aktualisieren Sie die App und verwerfen Sie die Änderung, wenn das Problem bestehen bleibt."
 
-#: apps/web/src/features/dashboard/dashboard-access-states.tsx
-msgid "Esta área é exclusiva para a equipe do laboratório. Se você é cliente, acompanhe suas calibrações pelo Portal do Cliente."
-msgstr "Dieser Bereich ist dem Laborteam vorbehalten. Wenn Sie Kunde sind, verfolgen Sie Ihre Kalibrierungen im Kundenportal."
-
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos."
 msgstr "Dieser Bereich benötigt eine Verbindung zur Cloud. Stellen Sie eine Internetverbindung her, um ihn zu nutzen. Ohne Verbindung können Sie in der Desktop-App zugewiesene Kalibrierungen durchführen, Serviceaufträge anlegen und Messgeräte erfassen sowie Kunden, Messgeräte, Normale und Methoden einsehen."
@@ -16834,10 +16821,6 @@ msgstr "Diesem Serviceauftrag fehlt noch:"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Esta organização ainda não tem uma unidade ativa para configurar."
 msgstr "Diese Organisation hat noch keinen aktiven Standort, der konfiguriert werden kann."
-
-#: apps/web/src/features/settings/authentication-page.tsx
-msgid "Esta organização não é um laboratório."
-msgstr "Diese Organisation ist kein Labor."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Esta OS não precisou de execução: seguiu para a etapa seguinte sem registro."
@@ -19488,8 +19471,6 @@ msgstr "Frequenz / Drehzahl"
 msgid "Frete"
 msgstr "Fracht"
 
-#: apps/web/src/features/customer-groups/gestor-page.tsx
-#: apps/web/src/features/customers/users-page.tsx
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Função"
@@ -19697,7 +19678,6 @@ msgstr "Leitung"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/detail-layout.tsx
-#: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "Gestor"
 msgstr "Verantwortliche"
 
@@ -27789,10 +27769,6 @@ msgstr "Die legalEntityId des sendenden Unternehmens in Storecove."
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "O Lexware Office só recebe documentos em euro."
 msgstr "Lexware Office nimmt nur Dokumente in Euro an."
-
-#: apps/web/src/features/settings/authentication-page.tsx
-msgid "O login corporativo está disponível só para organizações do tipo laboratório."
-msgstr "Das Unternehmens-Login ist nur für Organisationen vom Typ Labor verfügbar."
 
 #: apps/web/src/features/auth/sso-errors.ts
 msgid "O login por SSO expirou"
@@ -40025,10 +40001,6 @@ msgstr "Verwendung im Ist-Zustand"
 #: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 msgid "Uso do CFDI"
 msgstr "Verwendung des CFDI"
-
-#: apps/web/src/features/customers/users-page.tsx
-msgid "Usuário"
-msgstr "Benutzer"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Usuário convidado"

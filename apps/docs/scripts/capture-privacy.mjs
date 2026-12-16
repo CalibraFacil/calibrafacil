@@ -53,7 +53,6 @@ function labOf(country, timeZone) {
     id: "lab-1",
     name: "Laboratório Central",
     slug: "lab-1",
-    type: "LAB",
     country,
     countryConfirmed: true,
     enabledModules: [],

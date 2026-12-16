@@ -45,6 +45,7 @@ import { asApplicationRole } from "../../../test/integration/application-role";
 import { truncateAll } from "../../../test/integration/db";
 import {
   seedApiKey,
+  grantPortalAccess,
   seedOrg,
   type SeededOrg,
 } from "../../../test/integration/seed";
@@ -108,23 +109,11 @@ async function seedLab(options: LabOptions): Promise<LabFixture> {
   const { orgId } = options;
   const evidenceAt = options.evidenceAt ?? null;
   const org = await seedOrg({ orgId, userId: `user-${orgId}`, role: "admin" });
-  const clientId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientId,
-      name: `Client ${orgId}`,
-      slug: clientId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: `Customer ${orgId}`,
       labOrganizationId: orgId,
-      authOrganizationId: clientId,
     })
     .returning({ id: customer.id });
   const [type] = await db
@@ -159,7 +148,6 @@ async function seedLab(options: LabOptions): Promise<LabFixture> {
 
   const fixture: LabFixture = {
     ...org,
-    clientId,
     customerId: cust.id,
     assetId: instrument.id,
     serviceId: svc.id,
@@ -170,7 +158,6 @@ async function seedLab(options: LabOptions): Promise<LabFixture> {
 }
 
 type LabFixture = SeededOrg & {
-  clientId: string;
   customerId: number;
   assetId: number;
   serviceId: number;
@@ -535,13 +522,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     expect(await organizationExists("org-seed")).toBe(false);
   });
 
-  it("REQ-RET-3: a CLIENT organization can still be deleted without the hatch", async () => {
-    const lab = await seedLab({ orgId: "org-client" });
-    await db.delete(customer).where(eq(customer.id, lab.customerId));
-    await db.delete(organization).where(eq(organization.id, lab.clientId));
-    expect(await organizationExists(lab.clientId)).toBe(false);
-  });
-
   it("REQ-RET-3: soft delete stamps who/when/why, suspends the organization and keeps every row", async () => {
     const lab = await seedLab({
       orgId: "org-soft",
@@ -587,17 +567,7 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     expect(after?.by).toBe(lab.userId);
   });
 
-  it("REQ-RET-3: soft delete only applies to LAB organizations that exist", async () => {
-    const lab = await seedLab({ orgId: "org-kind" });
-    expect(
-      (
-        await softDeleteLabOrganization({
-          organizationId: lab.clientId,
-          deletedBy: null,
-          reason: "x",
-        })
-      ).status,
-    ).toBe("not_lab");
+  it("REQ-RET-3: soft delete answers not_found for an organization that does not exist", async () => {
     expect(
       (
         await softDeleteLabOrganization({
@@ -666,7 +636,7 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
       role: "admin",
       createdAt: new Date("2026-06-01T00:00:00.000Z"),
     });
-    expect(await findDefaultActiveOrganizationId(older.userId, "LAB")).toBe(
+    expect(await findDefaultActiveOrganizationId(older.userId)).toBe(
       "org-older",
     );
 
@@ -676,7 +646,7 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
       reason: "teste",
     });
 
-    expect(await findDefaultActiveOrganizationId(older.userId, "LAB")).toBe(
+    expect(await findDefaultActiveOrganizationId(older.userId)).toBe(
       "org-newer",
     );
   });
@@ -808,7 +778,6 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
       code: "customer_has_retained_records",
     });
     expect(await count("customer", sql`id = ${lab.customerId}`)).toBe(1);
-    expect(await organizationExists(lab.clientId)).toBe(true);
     expect(await count("asset", sql`id = ${lab.assetId}`)).toBe(1);
     expect(await count("calibration_job")).toBe(1);
     expect(
@@ -825,8 +794,13 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
     ).toBe(0);
   });
 
-  it("REQ-RET-3: DELETE /customers/:id still deletes a customer without evidence, with its client organization and an audit trail", async () => {
+  it("REQ-RET-3: DELETE /customers/:id still deletes a customer without evidence, with its portal access and an audit trail", async () => {
     const lab = await seedLab({ orgId: "org-del" });
+    await grantPortalAccess({
+      labOrgId: lab.orgId,
+      portalUserId: "portal-user-del",
+      customerId: lab.customerId,
+    });
     loginAs({ userId: lab.userId, organizationId: lab.orgId });
 
     const res = await customersRouter.request(`/${lab.customerId}`, {
@@ -835,7 +809,12 @@ describe("REQ-RET-3: a LAB organization is soft-deleted, never hard-deleted", ()
 
     expect(res.status).toBe(200);
     expect(await count("customer", sql`id = ${lab.customerId}`)).toBe(0);
-    expect(await organizationExists(lab.clientId)).toBe(false);
+    expect(
+      await count(
+        "customer_portal_access",
+        sql`portal_user_id = 'portal-user-del'`,
+      ),
+    ).toBe(0);
     expect(
       await count(
         "customer_audit_log",
@@ -1136,9 +1115,13 @@ describe(
       for (const orgId of ELIGIBLE) {
         expect(await organizationExists(orgId), orgId).toBe(false);
       }
-      expect(await organizationExists(labs.eligible.clientId)).toBe(false);
+      expect(
+        await count("customer", sql`id = ${labs.eligible.customerId}`),
+      ).toBe(0);
       expect(await snapshotCounts(UNTOUCHED)).toEqual(untouchedBefore);
-      expect(await organizationExists(labs.hold.clientId)).toBe(true);
+      expect(await count("customer", sql`id = ${labs.hold.customerId}`)).toBe(
+        1,
+      );
     });
 
     it("REQ-RET-5 [HIGH RISK]: execute mode purges exactly the eligible organizations, audit event first, and nobody else", async () => {
@@ -1165,7 +1148,9 @@ describe(
           await count("organization_unit", sql`organization_id = ${orgId}`),
         ).toBe(0);
       }
-      expect(await organizationExists(labs.eligible.clientId)).toBe(false);
+      expect(
+        await count("customer", sql`id = ${labs.eligible.customerId}`),
+      ).toBe(0);
       expect(
         await count("job_audit_log", sql`job_id = ${labs.eligible.jobId}`),
       ).toBe(0);
@@ -1180,7 +1165,9 @@ describe(
       for (const orgId of UNTOUCHED) {
         expect(await organizationExists(orgId), orgId).toBe(true);
       }
-      expect(await organizationExists(labs.hold.clientId)).toBe(true);
+      expect(await count("customer", sql`id = ${labs.hold.customerId}`)).toBe(
+        1,
+      );
       expect(
         await count("job_audit_log", sql`job_id = ${labs.hold.jobId}`),
       ).toBe(1);

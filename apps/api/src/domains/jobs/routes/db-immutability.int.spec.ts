@@ -96,22 +96,11 @@ type Status =
 
 async function seedFixture(orgId = "org-imm", userId = "user-imm") {
   const org = await seedOrg({ orgId, userId, role: "admin" });
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: `client-${orgId}`,
-      name: `Client ${orgId}`,
-      slug: `client-${orgId}`,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: `Customer ${orgId}`,
       labOrganizationId: orgId,
-      authOrganizationId: `client-${orgId}`,
     })
     .returning({ id: customer.id });
   const [type] = await db

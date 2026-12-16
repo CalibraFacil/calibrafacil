@@ -8,7 +8,6 @@ import {
   assetType,
   customer,
   customerAuditLog,
-  organization,
 } from "@calibra-facil/db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
@@ -18,37 +17,24 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-type SeededCustomer = { customerId: number; authOrgId: string };
+type SeededCustomer = { customerId: number };
 
 async function seedCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   name: string;
   email?: string;
 }): Promise<SeededCustomer> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Client Org ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name,
       email: params.email ?? null,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customer.id });
 
   if (!row) throw new Error("seedCustomer: insert failed");
-  return { customerId: row.id, authOrgId: params.clientOrgId };
+  return { customerId: row.id };
 }
 
 async function seedAsset(params: {
@@ -95,17 +81,14 @@ describe("customersRouter — real DB + real middleware", () => {
 
     await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme São Paulo",
     });
     await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a2",
       name: "Acme Rio",
     });
     await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta Industries",
     });
 
@@ -129,7 +112,6 @@ describe("customersRouter — real DB + real middleware", () => {
 
     const { customerId: bCustomerId } = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta Industries",
       email: "secret@beta.test",
     });
@@ -163,7 +145,6 @@ describe("customersRouter — real DB + real middleware", () => {
 
     const { customerId } = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
       name: "Original Name",
     });
 
@@ -183,7 +164,6 @@ describe("customersRouter — real DB + real middleware", () => {
 
     const { customerId } = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
       name: "Original Name",
     });
 
@@ -224,7 +204,6 @@ describe("customersRouter — real DB + real middleware", () => {
 
     const { customerId } = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
       name: "Protected Customer",
     });
 
@@ -244,12 +223,10 @@ describe("customersRouter — real DB + real middleware", () => {
 
     const { customerId: ownCustomerId } = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Own Customer",
     });
     const { customerId: foreignCustomerId } = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Foreign Customer",
     });
 
@@ -291,12 +268,10 @@ describe("customersRouter — real DB + real middleware", () => {
 
     await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Shared Name Corp",
     });
     await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Shared Name Corp",
     });
 
@@ -324,7 +299,6 @@ describe("customersRouter — real DB + real middleware", () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
     const seeded = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-aud",
       name: "Cliente Auditável",
     });
 
@@ -362,7 +336,6 @@ describe("customersRouter — real DB + real middleware", () => {
     const org = await seedOrg({ orgId: "org-aud-asset", role: "admin" });
     const { customerId } = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-aud-asset",
       name: "Cliente com Ativos",
     });
 

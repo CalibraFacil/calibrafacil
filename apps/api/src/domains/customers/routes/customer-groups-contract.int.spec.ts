@@ -6,14 +6,12 @@ import {
   customer,
   customerGroup,
   customerPortalAccess,
-  organization,
 } from "@calibra-facil/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { customerGroupsRouter } from "./customer-groups";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
-import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import {
   seedPortalAccess,
   seedPortalInvitation,
@@ -34,27 +32,11 @@ async function parsedBody<TSchema extends z.ZodType>(
   return schema.parse(body);
 }
 
-async function seedClientOrg(id: string) {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id,
-      name: `Client ${id}`,
-      slug: id,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-}
-
 async function seedLab() {
   const org = await seedOrg({ orgId: "org-groups-contract", role: "admin" });
   loginAs({ userId: org.userId, organizationId: org.orgId });
-  const groupOrgId = "client-group-contract";
-  await seedClientOrg(groupOrgId);
   const customerId = await seedCustomer({
     labOrganizationId: org.orgId,
-    authOrganizationId: "client-groups-contract-branch",
     name: "Filial Um",
     taxId: "12.345.678/0001-90",
   });
@@ -62,7 +44,6 @@ async function seedLab() {
     .insert(customerGroup)
     .values({
       name: "Rede Contrato",
-      authOrganizationId: groupOrgId,
       labOrganizationId: org.orgId,
     })
     .returning({ id: customerGroup.id });
@@ -143,15 +124,12 @@ describe("customer-groups endpoints: real responses honor the definitions' respo
     const { org, groupId, customerId } = await seedLab();
     const secondId = await seedCustomer({
       labOrganizationId: org.orgId,
-      authOrganizationId: "client-groups-contract-branch-2",
       name: "Filial Dois",
     });
-    await seedClientOrg("client-group-empty");
     const [emptyGroup] = await db
       .insert(customerGroup)
       .values({
         name: "Rede Vazia",
-        authOrganizationId: "client-group-empty",
         labOrganizationId: org.orgId,
       })
       .returning({ id: customerGroup.id });
@@ -225,12 +203,10 @@ describe("customer-groups endpoints: real responses honor the definitions' respo
   it("a group of another laboratory is not served, whichever endpoint asks", async () => {
     await seedLab();
     const other = await seedOrg({ orgId: "org-groups-other", role: "admin" });
-    await seedClientOrg("client-group-other");
     const [foreign] = await db
       .insert(customerGroup)
       .values({
         name: "Rede Alheia",
-        authOrganizationId: "client-group-other",
         labOrganizationId: other.orgId,
       })
       .returning({ id: customerGroup.id });

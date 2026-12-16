@@ -8,10 +8,12 @@ import {
   organizationApiKey,
   customer,
   customerGroup,
+  customerPortalAccess,
+  portalUser,
   asset,
   assetType,
 } from "@calibra-facil/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { createApiKeySecret } from "../../src/lib/api-keys";
 import { withStatusRepair } from "./state-fixtures";
 
@@ -45,7 +47,6 @@ export async function seedOrg(params?: {
       name: `Lab ${orgId}`,
       slug: orgId,
       createdAt: now,
-      type: "LAB",
       status: "ACTIVE",
     }),
   );
@@ -96,19 +97,17 @@ export type SeededPortalContext = {
   labOrgId: string;
   labUnitId: number;
   portalUserId: string;
-  clientOrgId: string;
   customerId: number;
+  accessId: number;
 };
 
 export async function seedPortalContext(params?: {
   labOrgId?: string;
-  clientOrgId?: string;
   portalUserId?: string;
   customerName?: string;
 }): Promise<SeededPortalContext> {
   const labOrgId = params?.labOrgId ?? "portal-lab-1";
-  const clientOrgId = params?.clientOrgId ?? "portal-client-a";
-  const portalUserId = params?.portalUserId ?? `portal-user-${clientOrgId}`;
+  const portalUserId = params?.portalUserId ?? `portal-user-${labOrgId}`;
   const customerName = params?.customerName ?? "Customer A";
   const now = new Date("2026-01-01T00:00:00.000Z");
 
@@ -118,7 +117,6 @@ export async function seedPortalContext(params?: {
       name: `Lab ${labOrgId}`,
       slug: labOrgId,
       createdAt: now,
-      type: "LAB",
       status: "ACTIVE",
     }),
   );
@@ -139,7 +137,6 @@ export async function seedPortalContext(params?: {
 
   const customerId = await seedPortalCustomer({
     labOrgId,
-    clientOrgId,
     portalUserId,
     customerName,
   });
@@ -148,8 +145,8 @@ export async function seedPortalContext(params?: {
     labOrgId,
     labUnitId: unit.id,
     portalUserId,
-    clientOrgId,
     customerId,
+    accessId: await portalAccessIdOf(portalUserId, { customerId }),
   };
 }
 
@@ -189,127 +186,134 @@ export async function seedPortalAsset(params: {
   return row.id;
 }
 
+export async function ensurePortalPerson(portalUserId: string): Promise<void> {
+  await db
+    .insert(portalUser)
+    .values({
+      id: portalUserId,
+      name: `Portal ${portalUserId}`,
+      email: `${portalUserId}@client.test`,
+      emailVerified: true,
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(user)
+    .values({
+      id: portalUserId,
+      name: `Portal ${portalUserId}`,
+      email: `${portalUserId}@portal-actor.invalid`,
+      emailVerified: true,
+    })
+    .onConflictDoNothing();
+}
+
+export async function grantPortalAccess(params: {
+  labOrgId: string;
+  portalUserId: string;
+  customerId?: number;
+  customerGroupId?: number;
+}): Promise<number> {
+  await ensurePortalPerson(params.portalUserId);
+  const [row] = await db
+    .insert(customerPortalAccess)
+    .values({
+      labOrganizationId: params.labOrgId,
+      portalUserId: params.portalUserId,
+      customerId: params.customerId ?? null,
+      customerGroupId: params.customerGroupId ?? null,
+      status: "active",
+      acceptedAt: new Date("2026-01-01T00:00:00.000Z"),
+    })
+    .returning({ id: customerPortalAccess.id });
+  if (!row) throw new Error("grantPortalAccess: insert failed");
+  return row.id;
+}
+
+export async function portalAccessIdOf(
+  portalUserId: string,
+  target: { customerId: number } | { customerGroupId: number },
+): Promise<number> {
+  const [row] = await db
+    .select({ id: customerPortalAccess.id })
+    .from(customerPortalAccess)
+    .where(
+      and(
+        eq(customerPortalAccess.portalUserId, portalUserId),
+        "customerId" in target
+          ? eq(customerPortalAccess.customerId, target.customerId)
+          : eq(customerPortalAccess.customerGroupId, target.customerGroupId),
+      ),
+    )
+    .limit(1);
+  if (!row) throw new Error(`portalAccessIdOf: no access for ${portalUserId}`);
+  return row.id;
+}
+
 export type SeededPortalGroup = {
   groupId: number;
-  groupOrgId: string;
   groupUserId: string;
-  branches: Array<{ customerId: number; clientOrgId: string }>;
+  accessId: number;
+  branches: Array<{ customerId: number }>;
 };
 
 export async function seedPortalGroup(params: {
   labOrgId: string;
-  groupOrgId?: string;
   groupUserId?: string;
   branches: Array<{ name: string; labOrgId?: string }>;
 }): Promise<SeededPortalGroup> {
-  const groupOrgId = params.groupOrgId ?? "portal-group-org";
   const groupUserId = params.groupUserId ?? "portal-group-user";
-  const now = new Date("2026-01-01T00:00:00.000Z");
 
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: groupOrgId,
-      name: `Group ${groupOrgId}`,
-      slug: groupOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-  await db.insert(user).values({
-    id: groupUserId,
-    name: `Group QM ${groupUserId}`,
-    email: `${groupUserId}@client.test`,
-  });
-  await db.insert(member).values({
-    id: `member-${groupOrgId}-${groupUserId}`,
-    organizationId: groupOrgId,
-    userId: groupUserId,
-    role: "client_user",
-    createdAt: now,
-  });
   const [group] = await db
     .insert(customerGroup)
     .values({
-      name: `Group ${groupOrgId}`,
-      authOrganizationId: groupOrgId,
+      name: `Group ${groupUserId}`,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customerGroup.id });
   if (!group) throw new Error("seedPortalGroup: group insert failed");
 
   const branches: SeededPortalGroup["branches"] = [];
-  for (const [index, branch] of params.branches.entries()) {
-    const clientOrgId = `${groupOrgId}-branch-${index + 1}`;
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: clientOrgId,
-        name: branch.name,
-        slug: clientOrgId,
-        createdAt: now,
-        type: "CLIENT",
-        status: "ACTIVE",
-      }),
-    );
+  for (const branch of params.branches) {
     // oxlint-disable-next-line eslint/no-await-in-loop
     const [row] = await db
       .insert(customer)
       .values({
         name: branch.name,
-        authOrganizationId: clientOrgId,
         labOrganizationId: branch.labOrgId ?? params.labOrgId,
         groupId: group.id,
       })
       .returning({ id: customer.id });
     if (!row) throw new Error("seedPortalGroup: branch insert failed");
-    branches.push({ customerId: row.id, clientOrgId });
+    branches.push({ customerId: row.id });
   }
 
-  return { groupId: group.id, groupOrgId, groupUserId, branches };
+  const accessId = await grantPortalAccess({
+    labOrgId: params.labOrgId,
+    portalUserId: groupUserId,
+    customerGroupId: group.id,
+  });
+
+  return { groupId: group.id, groupUserId, accessId, branches };
 }
 
 export async function seedPortalCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   portalUserId: string;
   customerName: string;
 }): Promise<number> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Client ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-
-  await db.insert(user).values({
-    id: params.portalUserId,
-    name: `Portal ${params.portalUserId}`,
-    email: `${params.portalUserId}@client.test`,
-  });
-  await db.insert(member).values({
-    id: `member-${params.clientOrgId}-${params.portalUserId}`,
-    organizationId: params.clientOrgId,
-    userId: params.portalUserId,
-    role: "client_user",
-    createdAt: now,
-  });
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.customerName,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedPortalCustomer: insert failed");
+  await grantPortalAccess({
+    labOrgId: params.labOrgId,
+    portalUserId: params.portalUserId,
+    customerId: row.id,
+  });
   return row.id;
 }
 
@@ -399,31 +403,13 @@ export async function seedApiKey(params: {
 export async function seedCustomer(params: {
   labOrganizationId: string;
   name: string;
-  authOrganizationId?: string;
   taxId?: string;
 }): Promise<number> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  const clientOrgId =
-    params.authOrganizationId ??
-    `client-${params.labOrganizationId}-${Math.random().toString(36).slice(2, 8)}`;
-
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: now,
-    }),
-  );
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name,
       taxId: params.taxId ?? null,
-      authOrganizationId: clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });

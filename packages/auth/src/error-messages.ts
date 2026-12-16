@@ -62,10 +62,7 @@ const AUTH_ERROR_MESSAGES = new Map([
       "Esta sessão entrou pelo login único de outro laboratório. Saia e entre de novo para acessar este.",
     ),
   ],
-  [
-    "client_organization_role",
-    uiText("A conta de um cliente só recebe acesso ao portal."),
-  ],
+  ["unknown_member_role", uiText("Esse papel não existe no laboratório.")],
   [
     "passkey_enrollment_closed",
     uiText(

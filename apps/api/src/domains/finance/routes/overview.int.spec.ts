@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { financeOverviewRouter } from "./overview";
 import { db } from "@calibra-facil/db";
-import {
-  billingDocument,
-  customer,
-  organization,
-} from "@calibra-facil/db/schema";
+import { billingDocument, customer } from "@calibra-facil/db/schema";
 import { inArray } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -14,32 +10,15 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   name?: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
 
@@ -94,12 +73,10 @@ describe("financeOverviewRouter — real DB + real RBAC + feature gate", () => {
 
     const custA = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme SP",
     });
     const custB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta Industries",
     });
 
@@ -182,7 +159,6 @@ describe("financeOverviewRouter — real DB + real RBAC + feature gate", () => {
     const org = await seedOrg({ orgId: "org-a", role: "admin" });
     const cust = await seedCustomer({
       labOrgId: org.orgId,
-      clientOrgId: "client-a1",
     });
     const base = {
       orgId: org.orgId,

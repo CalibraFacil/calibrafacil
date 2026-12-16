@@ -5,7 +5,6 @@ import { requireApiKeyAuth } from "../../../../middleware/api-key-auth";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../../middleware/permission";
 import { buildPublicApiV2OpenApiDocument } from "../public-api-v2.openapi";
@@ -29,7 +28,6 @@ export const publicApiV2Router = createRouter<PublicApiV2Env>();
 
 const requirePublicApiDocsAccess = [
   ...requireLabProtected,
-  requireOrgType("LAB"),
   requireRole(["admin", "owner"]),
 ] as const;
 

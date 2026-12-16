@@ -8,7 +8,6 @@ import {
   billingDocumentItem,
   customer,
   material,
-  organization,
   serviceOrder,
   serviceOrderQuote,
   serviceOrderQuoteItem,
@@ -21,27 +20,12 @@ import { createBillingDocumentFromServiceOrder } from "../../service-orders/serv
 import { loadBillingDocumentExportPayload } from "../finance";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedBillingContext(tag: string) {
   const org = await seedOrg({ orgId: `org-${tag}`, role: "admin" });
-  await seedClientOrg(`client-${tag}`);
   const [customerRow] = await db
     .insert(customer)
     .values({
       name: `Customer ${tag}`,
-      authOrganizationId: `client-${tag}`,
       labOrganizationId: org.orgId,
     })
     .returning({ id: customer.id });

@@ -11,7 +11,6 @@ import {
   calibrationJob,
   customer,
   jobAuditLog,
-  organization,
   organizationApiKey,
 } from "@calibra-facil/db/schema";
 import { eq, inArray, sql } from "drizzle-orm";
@@ -53,25 +52,12 @@ async function seedApiKey(params: {
 
 async function seedCustomer(params: {
   labOrgId: string;
-  clientOrgId: string;
   name: string;
 }): Promise<number> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: params.clientOrgId,
-      name: `Client Org ${params.clientOrgId}`,
-      slug: params.clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrgId,
     })
     .returning({ id: customer.id });
@@ -216,17 +202,14 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const idA1 = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme São Paulo",
     });
     const idA2 = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a2",
       name: "Acme Rio",
     });
     const idB1 = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta Industries",
     });
 
@@ -263,7 +246,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const idB1 = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Secret Beta Customer",
     });
 
@@ -306,7 +288,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
     });
     const customerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme São Paulo",
     });
     const [type] = await db
@@ -365,7 +346,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
     });
     const customerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme",
     });
     const typeId = await seedAssetTypeRow("type-post-same-org");
@@ -407,7 +387,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
     });
     const customerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme",
     });
     const typeId = await seedAssetTypeRow("type-put-same-org");
@@ -447,7 +426,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta",
     });
     const typeB = await seedAssetTypeRow("type-post-xorg-b");
@@ -460,7 +438,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerA = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme",
     });
     const typeA = await seedAssetTypeRow("type-post-xorg-a");
@@ -508,7 +485,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerB = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b1",
       name: "Beta",
     });
     const typeB = await seedAssetTypeRow("type-put-xorg-b");
@@ -521,7 +497,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerA = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-a1",
       name: "Acme",
     });
     const typeA = await seedAssetTypeRow("type-put-xorg-a");
@@ -564,7 +539,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-aud-papi",
       name: "Cliente Auditável (API)",
     });
 
@@ -648,7 +622,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
 
     const customerBId = await seedCustomer({
       labOrgId: orgB.orgId,
-      clientOrgId: "client-b-papi",
       name: "Beta Industries (API)",
     });
     const assetTypeId = await seedAssetType("balanca-b-papi");
@@ -761,7 +734,6 @@ describe("publicApiV2Router — real DB, API-key auth cut-line invariants", () =
     });
     const customerId = await seedCustomer({
       labOrgId: orgA.orgId,
-      clientOrgId: "client-jobcreate",
       name: "Acme",
     });
     const typeId = await seedAssetTypeRow("type-jobcreate");

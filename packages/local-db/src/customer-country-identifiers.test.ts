@@ -41,7 +41,7 @@ function buildBootstrap(
   return {
     serverTime: UPDATED_AT,
     user: { id: "user-1", name: "User One", email: "user@example.com" },
-    organization: { id: "org-1", type: "LAB" },
+    organization: { id: "org-1" },
     activeUnits: [{ id: 1, name: "Matriz", role: "technician" }],
     permissions: {
       role: "technician",

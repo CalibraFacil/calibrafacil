@@ -47,7 +47,6 @@ import {
   organizationUnit,
   integrationConnection,
   member as memberTable,
-  organization as organizationTable,
 } from "@calibra-facil/db/schema";
 import {
   getProviderCapabilities,
@@ -148,7 +147,6 @@ import {
   type AuthVariables,
   readLabSession,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
@@ -209,13 +207,8 @@ async function contaAzulOAuthCallbackMember(state: {
       .select({
         memberId: memberTable.id,
         memberRole: memberTable.role,
-        organizationType: organizationTable.type,
       })
       .from(memberTable)
-      .innerJoin(
-        organizationTable,
-        eq(organizationTable.id, memberTable.organizationId),
-      )
       .where(
         and(
           eq(memberTable.organizationId, state.organizationId),
@@ -224,7 +217,7 @@ async function contaAzulOAuthCallbackMember(state: {
       )
       .limit(1),
   );
-  if (!record || record.organizationType !== "LAB") return null;
+  if (!record) return null;
   return record.memberRole === "admin" || record.memberRole === "owner"
     ? { memberId: record.memberId }
     : null;
@@ -657,11 +650,7 @@ async function refuseScopeTaken(params: {
   });
 }
 
-const adminOnly = [
-  ...requireLabProtected,
-  requireOrgType("LAB"),
-  requireRole(["admin", "owner"]),
-];
+const adminOnly = [...requireLabProtected, requireRole(["admin", "owner"])];
 
 const CATALOG_FAILURE_MESSAGE: Record<ContaAzulCatalogKey, string> = {
   accounts: "Falha ao carregar contas financeiras",
@@ -2523,7 +2512,7 @@ mount(
   integrationsRouter,
   "/api/integrations",
   integrationEndpoints.listDrift,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c, { query }) => {
     const member = c.get("member");
     const { target } = query;
@@ -2656,7 +2645,6 @@ integrationsRouter.get("/conta-azul/oauth/callback", async (c) => {
 integrationsRouter.get(
   "/:id/overview",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   requireRole(["admin", "owner"]),
   async (c) => {
     const member = c.get("member");
@@ -2674,7 +2662,6 @@ integrationsRouter.get(
 integrationsRouter.get(
   "/:id/runs",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   requireRole(["admin", "owner"]),
   async (c) => {
     const member = c.get("member");
@@ -2702,7 +2689,6 @@ integrationsRouter.get(
 integrationsRouter.get(
   "/:id/events",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   requireRole(["admin", "owner"]),
   async (c) => {
     const member = c.get("member");

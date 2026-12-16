@@ -37,7 +37,6 @@ const HOST_B = "calibracao.lab-b.example.com";
 async function seedLab(tag: "a" | "b", assetTypeId: number) {
   const ctx = await seedPortalContext({
     labOrgId: `lab-${tag}`,
-    clientOrgId: `client-${tag}`,
     portalUserId: `user-${tag}`,
     customerName: `Customer ${tag}`,
   });
@@ -63,7 +62,7 @@ async function seedLab(tag: "a" | "b", assetTypeId: number) {
       .insert(notification)
       .values({
         recipientUserId: ctx.portalUserId,
-        organizationId: ctx.clientOrgId,
+        organizationId: ctx.labOrgId,
         type: "CERTIFICATE_READY",
         title: `Aviso ${tag}`,
         message: `Mensagem ${tag}`,
@@ -78,7 +77,7 @@ async function seedLab(tag: "a" | "b", assetTypeId: number) {
       .values({
         kind: "AUDIT_PACK",
         labOrganizationId: ctx.labOrgId,
-        authOrganizationId: ctx.clientOrgId,
+        customerId: ctx.customerId,
         requestedByUserId: ctx.portalUserId,
         params: {
           dateFrom: "2026-01-01",
@@ -309,9 +308,9 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
       expect(foreignDomain).toEqual([]);
     });
 
-    it("the CLIENT organization of the session names its own notification rows only", async () => {
+    it("the laboratory of a portal access names its own notification rows only", async () => {
       const app = openAppRoleDb();
-      const client = forOrg(app.db, labA.ctx.clientOrgId);
+      const client = forOrg(app.db, labA.ctx.labOrgId);
 
       const rows = await client.transaction((o) =>
         o.select({ id: notification.id }).from(notification),

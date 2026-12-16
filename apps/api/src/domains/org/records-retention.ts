@@ -1,4 +1,4 @@
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { systemDb } from "@calibra-facil/db";
 import {
   organization,
@@ -47,8 +47,7 @@ export async function evidenceTablesHoldingRecords(
 export type SoftDeleteOutcome =
   | { status: "soft_deleted"; deletedAt: Date }
   | { status: "already_deleted" }
-  | { status: "not_found" }
-  | { status: "not_lab" };
+  | { status: "not_found" };
 
 export async function softDeleteLabOrganization(input: {
   organizationId: string;
@@ -71,7 +70,6 @@ export async function softDeleteLabOrganization(input: {
       .where(
         and(
           eq(organization.id, input.organizationId),
-          or(eq(organization.type, "LAB"), isNull(organization.type)),
           isNull(organization.deletedAt),
         ),
       )
@@ -116,14 +114,11 @@ export async function softDeleteLabOrganization(input: {
     }
 
     const [existing] = await tx
-      .select({ type: organization.type })
+      .select({ id: organization.id })
       .from(organization)
       .where(eq(organization.id, input.organizationId))
       .limit(1);
     if (!existing) return { status: "not_found" };
-    if (existing.type !== null && existing.type !== "LAB") {
-      return { status: "not_lab" };
-    }
     return { status: "already_deleted" };
   });
 }
@@ -132,8 +127,7 @@ export type RemoveLabOrganizationOutcome =
   | { status: "hard_deleted" }
   | { status: "soft_deleted"; recordTables: string[] }
   | { status: "already_deleted" }
-  | { status: "not_found" }
-  | { status: "not_lab" };
+  | { status: "not_found" };
 
 export async function removeLabOrganization(input: {
   organizationId: string;
@@ -142,14 +136,11 @@ export async function removeLabOrganization(input: {
 }): Promise<RemoveLabOrganizationOutcome> {
   const hardDeleted = await systemDb.transaction(async (tx) => {
     const [locked] = await tx
-      .select({ type: organization.type })
+      .select({ id: organization.id })
       .from(organization)
       .where(eq(organization.id, input.organizationId))
       .for("update");
     if (!locked) return { status: "not_found" } as const;
-    if (locked.type !== null && locked.type !== "LAB") {
-      return { status: "not_lab" } as const;
-    }
 
     const recordTables = await evidenceTablesHoldingRecords(
       input.organizationId,

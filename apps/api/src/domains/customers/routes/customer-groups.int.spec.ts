@@ -287,13 +287,11 @@ describe("customerGroupsRouter — real DB + real middleware", () => {
     expect(row).toMatchObject({
       name: "Rede X",
       labOrganizationId: org.orgId,
-      authOrganizationId: null,
     });
-    const clientOrgs = await db
+    const organizations = await db
       .select({ id: organization.id })
-      .from(organization)
-      .where(eq(organization.type, "CLIENT"));
-    expect(clientOrgs).toEqual([]);
+      .from(organization);
+    expect(organizations).toEqual([{ id: org.orgId }]);
     const invitations = await db
       .select()
       .from(portalInvitation)

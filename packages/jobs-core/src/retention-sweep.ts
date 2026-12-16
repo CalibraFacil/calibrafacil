@@ -18,7 +18,7 @@ import {
   retentionDueBefore,
   type RetentionRecordClass,
 } from "@calibra-facil/shared/country/privacy";
-import { eq, sql, type SQL } from "drizzle-orm";
+import { eq, isNull, sql, type SQL } from "drizzle-orm";
 import { log } from "./log";
 
 type RawTransaction = Pick<
@@ -372,9 +372,7 @@ export async function processRetentionSweep(
   const labs = await connections.system
     .select({ id: organization.id })
     .from(organization)
-    .where(
-      sql`${organization.type} = 'LAB' AND ${organization.deletedAt} IS NULL`,
-    )
+    .where(isNull(organization.deletedAt))
     .orderBy(organization.id);
   let failures = 0;
   for (const lab of labs) {

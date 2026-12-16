@@ -51,7 +51,7 @@ function seedTenant(database: LocalDatabase) {
   applySyncBootstrap(database, {
     serverTime: "2026-01-15T10:00:00.000Z",
     user: { id: "user-1", name: "User One", email: "user@example.com" },
-    organization: { id: "org-1", type: "LAB" },
+    organization: { id: "org-1" },
     activeUnits: [{ id: 1, name: "Matriz", role: "technician" }],
     permissions: {
       role: "technician",

@@ -111,7 +111,7 @@ describe("the commit-ordered pull cursor (protocol 3)", () => {
     const header = {
       serverTime: "2026-10-01T10:00:00.000Z",
       user: { id: "u", name: null, email: null },
-      organization: { id: "o", type: "LAB" },
+      organization: { id: "o" },
       activeUnits: [],
       permissions: {
         role: "admin",

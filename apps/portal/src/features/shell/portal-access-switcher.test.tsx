@@ -43,7 +43,7 @@ vi.mock("@calibra-facil/ui/menu", () => {
   };
 });
 
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { useOverview } from "@/features/dashboard/queries";
 import { SidebarProvider } from "@calibra-facil/ui/sidebar";
 import { PortalOrgProvider } from "@/lib/portal-org-context";
@@ -132,7 +132,7 @@ describe("PortalAccessSwitcher", () => {
     server.activeId = 1;
     server.failSwitch = false;
     server.labs = { 1: "lab-1", 2: "lab-1" };
-    localStorage.removeItem(PORTAL_ORG_KEY);
+    localStorage.removeItem(PORTAL_ACCESS_KEY);
     toastError.mockClear();
     queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: 5 * 60_000, retry: false } },
@@ -237,7 +237,9 @@ describe("PortalAccessSwitcher", () => {
     expect(switchRequests).toEqual([{ accessId: 2 }]);
     expect(overviewRequests).toEqual([1, 2]);
     expect(seen).not.toContain("Painel 1");
-    await waitFor(() => expect(localStorage.getItem(PORTAL_ORG_KEY)).toBe("2"));
+    await waitFor(() =>
+      expect(localStorage.getItem(PORTAL_ACCESS_KEY)).toBe("2"),
+    );
   });
 
   it("drops the previous access's queries from the cache on switch", async () => {
@@ -284,7 +286,7 @@ describe("PortalAccessSwitcher", () => {
 
     expect(switchRequests).toHaveLength(1);
     expect(screen.getByTestId("overview").textContent).toBe("Painel 1");
-    expect(localStorage.getItem(PORTAL_ORG_KEY)).toBeNull();
+    expect(localStorage.getItem(PORTAL_ACCESS_KEY)).toBeNull();
     expect(
       queryClient
         .getQueryCache()

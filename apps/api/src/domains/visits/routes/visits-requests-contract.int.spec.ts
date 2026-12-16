@@ -54,7 +54,6 @@ async function seedLab() {
   loginAs({ userId: org.userId, organizationId: org.orgId });
   const customerId = await seedCustomer({
     labOrganizationId: org.orgId,
-    authOrganizationId: "client-visits-contract",
     name: "Cliente Visitas",
   });
   const technician = await seedExtraMember({
@@ -241,7 +240,6 @@ describe("calibration-requests endpoints: real responses honor the definitions' 
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const customerId = await seedCustomer({
       labOrganizationId: org.orgId,
-      authOrganizationId: "client-requests-contract",
       name: "Cliente Solicitações",
     });
     const [type] = await db
@@ -269,7 +267,6 @@ describe("calibration-requests endpoints: real responses honor the definitions' 
           organizationId: org.orgId,
           unitId: org.unitId,
           customerId,
-          authOrganizationId: "client-requests-contract",
           status: "PENDING",
           deliveryMethod: "dropoff",
           submittedBy: org.userId,
@@ -347,7 +344,6 @@ describe("calibration-requests endpoints: real responses honor the definitions' 
           organizationId: source.organizationId,
           unitId: source.unitId,
           customerId: source.customerId,
-          authOrganizationId: source.authOrganizationId,
           status: "PENDING",
           deliveryMethod: "dropoff",
           submittedBy: source.submittedBy,

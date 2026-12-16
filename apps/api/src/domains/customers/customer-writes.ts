@@ -3,7 +3,6 @@ import {
   asset,
   customer,
   customerGroup,
-  organization,
   type CustomerAddress,
 } from "@calibra-facil/db/schema";
 import type {
@@ -112,7 +111,6 @@ async function writeIdentifiers(
 export async function createLabCustomer(
   ctx: OrgContext,
   input: CreateCustomerInput,
-  authOrganizationId: string | null,
 ) {
   const taxId =
     input.identifiers !== undefined
@@ -136,7 +134,6 @@ export async function createLabCustomer(
       email: input.email || null,
       phone: input.phone || null,
       address: addressFor(input.address, country),
-      authOrganizationId,
       labOrganizationId: ctx.org,
       groupId: input.groupId ?? null,
       certificateLanguage: input.certificateLanguage ?? null,
@@ -313,9 +310,4 @@ export async function deleteLabCustomer(
         eq(customer.labOrganizationId, ctx.org),
       ),
     );
-  if (existing.authOrganizationId) {
-    await ctx.o
-      .delete(organization)
-      .where(eq(organization.id, existing.authOrganizationId));
-  }
 }

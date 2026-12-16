@@ -220,7 +220,7 @@ describe("certificate lifecycle over HTTP", () => {
     const { ctx } = await seedWorld();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const res = await portalRouter.request("/certificates", {
@@ -247,7 +247,7 @@ describe("certificate lifecycle over HTTP", () => {
     const { ctx, ids } = await seedWorld();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const detail = async (id: number) => {
       const res = await portalRouter.request(`/certificates/${id}`, {

@@ -5,7 +5,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   assetAuditLog,
   serviceOrder,
 } from "@calibra-facil/db/schema";
@@ -33,32 +32,14 @@ const LEGAL_FROM_INSTALL = {
   operationalizedByDelegate: false,
 };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
   name?: string;
 }): Promise<number> {
-  const clientOrgId = `client-org-for-${params.labOrganizationId}-${Date.now()}`;
-  await seedClientOrg(clientOrgId);
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrganizationId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });

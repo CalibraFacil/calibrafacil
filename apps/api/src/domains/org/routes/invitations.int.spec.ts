@@ -6,14 +6,12 @@ import {
   invitation,
   labAccountSetupToken,
   member,
-  organization,
   platformEventLog,
   user,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
-import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -37,19 +35,6 @@ async function seedInvitation(params: {
     inviterId: params.inviterId,
   });
   return id;
-}
-
-async function seedClientOrg(orgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: orgId,
-      name: `Client ${orgId}`,
-      slug: orgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
 }
 
 async function seedUser(params: { id: string; email: string }): Promise<void> {
@@ -213,7 +198,6 @@ describe("invitationsRouter — real DB (public router)", () => {
 
   it("REQ-INV-003 setup-link for a pending invite on a NON-LAB org -> 404, no token", async () => {
     await seedUser({ id: "client-inviter", email: "inviter@client.test" });
-    await seedClientOrg("client-org");
     const inviteEmail = "invitee@client.test";
     await seedUser({ id: "u-client-invitee", email: inviteEmail });
     const invId = await seedInvitation({

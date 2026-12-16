@@ -5,7 +5,6 @@ import { eq, and, isNull, desc } from "drizzle-orm";
 import { environmentalLimitEndpoints } from "@calibra-facil/contracts";
 import {
   requireLabProtected,
-  requireOrgType,
   type AuthVariables,
 } from "../../../middleware/permission";
 import {
@@ -25,7 +24,7 @@ export const environmentalLimitsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
 
-const labMiddleware = [...requireLabProtected, requireOrgType("LAB")];
+const labMiddleware = [...requireLabProtected];
 
 mount(
   environmentalLimitsRouter,

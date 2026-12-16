@@ -29,7 +29,7 @@ import {
   UpdateServiceOrderSettingsSchema,
 } from "@calibra-facil/schemas";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   withLabPermission,
   type AuthVariables,
@@ -777,7 +777,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.list,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { query }) => {
     const linkedCustomer = await getPortalCustomerForAccess(
       c.get("portalAccess"),
@@ -799,7 +802,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.financialSummary,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { params }) => {
     if (c.get("authSource") !== "portal") throw serviceOrderNotFound();
 
@@ -849,7 +855,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.nfse,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { params }) => {
     if (c.get("authSource") !== "portal") throw serviceOrderNotFound();
 
@@ -877,7 +886,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.get,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { params }) => {
     const linkedCustomer = await getPortalCustomerForAccess(
       c.get("portalAccess"),
@@ -906,7 +918,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.approveQuote,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { params, body }) => {
     const { id: publicId, quoteId } = params;
     const linkedCustomer = await getPortalCustomerForAccess(
@@ -934,7 +949,10 @@ mount(
   portalServiceOrdersRouter,
   PORTAL_PREFIX,
   portalServiceOrderEndpoints.rejectQuote,
-  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ service_order: ["read"] }),
+  ],
   async (c, { params, body }) => {
     const { id: publicId, quoteId } = params;
     const input = body;

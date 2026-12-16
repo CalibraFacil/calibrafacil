@@ -27,7 +27,6 @@ import { orgDb } from "../../../lib/org-db";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 
@@ -250,7 +249,6 @@ organizationMediaRouter.get("/logo/:key", async (c) => {
 organizationMediaRouter.get(
   "/accreditation-mark/:key",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   async (c) => {
     const env = c.env;
     const decodedKey = decodeAccreditationMarkAssetKey(c.req.param("key"));

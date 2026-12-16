@@ -2,7 +2,6 @@ import type { AccountingOptionsDto } from "@calibra-facil/contracts/einvoice-del
 import {
   einvoiceConnection,
   member as memberTable,
-  organization,
 } from "@calibra-facil/db/schema";
 import {
   DeliveryError,
@@ -86,10 +85,8 @@ async function callbackMember(
       .select({
         id: memberTable.id,
         role: memberTable.role,
-        type: organization.type,
       })
       .from(memberTable)
-      .innerJoin(organization, eq(organization.id, memberTable.organizationId))
       .where(
         and(
           eq(memberTable.organizationId, state.organizationId),
@@ -98,7 +95,7 @@ async function callbackMember(
       )
       .limit(1),
   );
-  if (!row || row.type !== "LAB") return null;
+  if (!row) return null;
   return row.role === "admin" || row.role === "owner" ? { id: row.id } : null;
 }
 

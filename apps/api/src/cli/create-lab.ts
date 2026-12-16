@@ -10,7 +10,6 @@ import { normalizeCountryCode } from "@calibra-facil/shared/country";
 import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
 import { isSupportedTimeZone } from "@calibra-facil/shared/calendar-date";
 
-import { ensurePortalServiceUser } from "../domains/customers";
 import { provisionLabAccount } from "../domains/org";
 
 const USAGE = `Usage: create-lab --name <laboratory name> --email <administrator e-mail>
@@ -62,11 +61,6 @@ async function main() {
   }
   const appUrl = process.env.APP_URL?.trim();
   if (!appUrl) fail("APP_URL is not set: it is where the claim link points.");
-
-  const service = await ensurePortalServiceUser();
-  if (service.created) {
-    console.log(`Created the portal service account (${service.id}).`);
-  }
 
   const provisioned = await provisionLabAccount({
     lab: {

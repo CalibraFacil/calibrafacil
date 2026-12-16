@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { assetTypesRouter } from "./asset-types";
 import { db } from "@calibra-facil/db";
-import { assetType, organization } from "@calibra-facil/db/schema";
+import { assetType } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -66,13 +66,8 @@ describe("assetTypesRouter — real DB + real middleware", () => {
     expect(body.data).toHaveLength(2);
   });
 
-  it("REQ-AT-001b: POST / from a CLIENT org -> 404 (write routes removed)", async () => {
+  it("REQ-AT-001b: POST / -> 404 (write routes removed)", async () => {
     const orgA = await seedOrg({ orgId: "org-a", role: "admin" });
-
-    await db
-      .update(organization)
-      .set({ type: "CLIENT" })
-      .where(eq(organization.id, orgA.orgId));
 
     loginAs({ userId: orgA.userId, organizationId: orgA.orgId });
     const res = await assetTypesRouter.request("/", {

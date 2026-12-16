@@ -155,23 +155,12 @@ async function seedFixture() {
     })
     .where(eq(organization.id, ORG));
 
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: "client-a",
-      name: "Client A",
-      slug: "client-a",
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: "Cliente SA",
       taxId: "98765432000100",
       labOrganizationId: ORG,
-      authOrganizationId: "client-a",
     })
     .returning({ id: customer.id });
   const [type] = await db

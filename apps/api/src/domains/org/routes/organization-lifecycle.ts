@@ -7,7 +7,6 @@ import { confirmationMatchesOrganizationName } from "@calibra-facil/schemas";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
@@ -24,7 +23,7 @@ mount(
   organizationLifecycleRouter,
   PREFIX,
   organizationLifecycleEndpoints.softDelete,
-  [...requireLabProtected, requireOrgType("LAB"), requireRole(["owner"])],
+  [...requireLabProtected, requireRole(["owner"])],
   async (c, { body }) => {
     const member = c.get("member");
     const session = c.get("session");
@@ -65,7 +64,6 @@ mount(
           "Esta organização já foi excluída",
         );
       case "not_found":
-      case "not_lab":
         throw notFound("not_found", "Organização não encontrada");
     }
   },

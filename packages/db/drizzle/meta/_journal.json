@@ -1275,6 +1275,13 @@
       "when": 1798300000000,
       "tag": "0182_legacy_sweep",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1798400000000,
+      "tag": "0183_drop_client_organizations",
+      "breakpoints": true
     }
   ]
 }

@@ -60,8 +60,7 @@ export async function processAuditPackJob(
       const result = await client.query<{
         id: number;
         lab_organization_id: string;
-        auth_organization_id: string;
-        auth_organization_name: string;
+        customer_name: string | null;
         organization_slug: string | null;
         lab_organization_name: string;
         lab_time_zone: string | null;
@@ -70,16 +69,17 @@ export async function processAuditPackJob(
         `
           update portal_export_job pe
           set status = 'PROCESSING', updated_at = now()
-          from organization lab, organization auth
+          from organization lab
           where pe.id = $1
             and lab.id = pe.lab_organization_id
-            and auth.id = pe.auth_organization_id
             and pe.status in ('PENDING', 'PROCESSING')
           returning
             pe.id,
             pe.lab_organization_id,
-            pe.auth_organization_id,
-            auth.name as auth_organization_name,
+            coalesce(
+              (select c.name from customer c where c.id = pe.customer_id),
+              (select g.name from customer_group g where g.id = pe.customer_group_id)
+            ) as customer_name,
             lab.slug as organization_slug,
             lab.name as lab_organization_name,
             lab.time_zone as lab_time_zone,
@@ -101,7 +101,7 @@ export async function processAuditPackJob(
     const generatedAtIso = new Date().toISOString();
     const labName = exportRow.lab_organization_name;
     const timeZone = resolveLabTimeZone(exportRow.lab_time_zone);
-    const customerName = exportRow.auth_organization_name;
+    const customerName = exportRow.customer_name ?? "";
     const showUnit = params.customerIds.length > 1;
 
     const wantsCertificateRows =

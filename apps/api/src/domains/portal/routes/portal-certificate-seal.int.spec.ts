@@ -106,10 +106,10 @@ async function freeze(
 }
 
 async function accreditationSeenByPortal(
-  ctx: { portalUserId: string; clientOrgId: string },
+  ctx: { portalUserId: string; accessId: number },
   jobRowId: number,
 ) {
-  loginAsPortal({ userId: ctx.portalUserId, organizationId: ctx.clientOrgId });
+  loginAsPortal({ userId: ctx.portalUserId, accessId: ctx.accessId });
   const res = await portalRouter.request(`/certificates/${jobRowId}`, {
     headers: LOCAL_ORIGIN,
   });

@@ -48,13 +48,6 @@ export const authGroup = defineGroup({
         "Slug of the one laboratory this instance serves: its verified SSO provider becomes a one-button sign-in (no slug or e-mail). Leave unset on an instance with several laboratories.",
       example: example.commented(""),
     }),
-    portalServiceUserId: text({
-      env: "PORTAL_SERVICE_USER_ID",
-      description:
-        "Legacy service account that owned the old client-portal organizations (created by init); kept until a later release removes them.",
-      requiredInProduction: ["api"],
-      example: example.active("portal-service"),
-    }),
     portalInvitationExpiresIn: integer({
       env: "PORTAL_INVITATION_EXPIRES_IN",
       description:

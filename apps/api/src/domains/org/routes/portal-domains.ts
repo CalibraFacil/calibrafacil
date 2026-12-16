@@ -17,7 +17,6 @@ import { requestActor } from "../../../middleware/request-actor";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { eq } from "drizzle-orm";
@@ -146,7 +145,7 @@ mount(
   portalDomainsRouter,
   PREFIX,
   portalDomainEndpoints.get,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const member = c.get("member");
     const record = await getOrganizationCustomDomain(member.organizationId);

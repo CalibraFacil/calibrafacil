@@ -58,7 +58,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["member"],
     kinds: ["select"],
     reason:
-      "System path (P2-18j, getSystemDb): session creation picks the user's default active organization (oldest non-deleted membership of the surface) by user_id, and the portal sign-in link checks the e-mail's own client memberships, both before an organization is active.",
+      "System path (P2-18j, getSystemDb): lab session creation picks the user's default active laboratory (oldest non-deleted membership) by user_id, before an organization is active.",
   },
   {
     category: "auth-session",
@@ -66,7 +66,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["invitation", "customer", "organization_custom_domain"],
     kinds: ["select"],
     reason:
-      "System path (P2-18j, getSystemDb): the portal magic-link sender finds the pending invitation of an e-mail (or by the invite id, the bearer secret) and the laboratory whose customer a CLIENT organization is (customer.auth_organization_id, for the e-mail brand); the CORS origin check asks whether a hostname is an active verified portal domain of ANY laboratory. All before an organization is known, one row each.",
+      "System path (P2-18j, getSystemDb): the portal magic-link sender finds the pending portal invitation of an e-mail (or by the invite id, the bearer secret) and the laboratory that sent it (for the e-mail brand); the CORS origin check asks whether a hostname is an active verified portal domain of ANY laboratory. All before an organization is known, one row each.",
   },
   {
     category: "auth-session",
@@ -131,15 +131,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     kinds: ["select"],
     reason:
       "System path (systemDb): the invitation page reads one invitation by its unguessable id before anyone is signed in; the row names the laboratory, and the acceptance then runs in orgDb(that laboratory).",
-  },
-  {
-    category: "cron-queue",
-    file: "apps/api/src/domains/org/records-purge.ts",
-    tables: ["customer"],
-    kinds: ["delete"],
-    sql: /delete from organization o where o\.id = \$1 and o\.type = '[^']*' and not exists \( select 1 from customer c where c\.auth_organization_id = o\.id\)/,
-    reason:
-      "Records purge (system path, systemDb, P2-18j): after a laboratory is erased, its portal-login CLIENT organizations are removed in the same transaction unless another customer still points at them (a cross-tenant existence check on customer.auth_organization_id, which no single laboratory can answer).",
   },
   {
     category: "cron-queue",
@@ -436,7 +427,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["member", "customer"],
     kinds: ["select"],
     reason:
-      "Resolves WHICH customers (and therefore which laboratory) a portal session belongs to: the user's CLIENT memberships by user_id, a group's branches by group_id. It produces the laboratory every other portal statement is then bound to.",
+      "Resolves WHICH customers (and therefore which laboratory) a portal session belongs to: the portal user's access rows by portal_user_id, a group's branches by group_id. It produces the laboratory every other portal statement is then bound to.",
   },
   {
     category: "portal-cross-org",
@@ -445,7 +436,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     kinds: ["select"],
     sql: /left join "customer_group" on/,
     reason:
-      "GET /organizations (the portal's organization switcher): the signed-in user's own CLIENT memberships by member.user_id. A person belongs to organizations of several laboratories, so this is cross-organization by design; it is the only portal endpoint that lists across laboratories on purpose.",
+      "GET /accesses (the portal's access switcher): the signed-in portal user's own access rows by portal_user_id, with the customer or group each one opens. A person can have access at several laboratories, so this is cross-organization by design; it is the only portal endpoint that lists across laboratories on purpose.",
   },
   {
     category: "portal-cross-org",
@@ -454,23 +445,6 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     kinds: ["select"],
     reason:
       "System path: the host name of a portal request is what LEARNS the laboratory (white-label domain), and a hostname is unique across the platform, so both the host lookup and the 'does another laboratory hold this hostname' check are cross-organization by design.",
-  },
-  {
-    category: "portal-cross-org",
-    file: "apps/api/src/domains/org/portal-domains.ts",
-    tables: ["customer"],
-    kinds: ["select"],
-    reason:
-      "System path: maps a CLIENT organization (customer.auth_organization_id) to the laboratory it belongs to, to build the portal link of an invitation; it runs before a laboratory can be named.",
-  },
-  {
-    category: "portal-cross-org",
-    file: "apps/api/src/domains/service-orders/service-order.list-queries.ts",
-    tables: ["customer"],
-    kinds: ["select"],
-    sql: /from "customer" where .*"auth_organization_id" = \$\d+/,
-    reason:
-      "getPortalCustomerForAuthOrganization: the portal service-order scope resolver. It maps the session's CLIENT organization (customer.auth_organization_id) to its customer and therefore to the laboratory every following portal service-order statement is bound to (forOrg), like portal-customer-scope.ts for the other portal routes.",
   },
   {
     category: "ownership-checked-in-code",

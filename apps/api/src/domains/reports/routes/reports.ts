@@ -26,7 +26,6 @@ import {
   getGovernanceAccess,
   memberTimeZone,
   requireLabProtected,
-  requireOrgType,
 } from "../../../middleware/permission";
 import { forbidden, invalid } from "../../../lib/domain-errors";
 import { mount } from "../../../lib/endpoint-mount";
@@ -152,11 +151,7 @@ mount(
   reportsRouter,
   PREFIX,
   reportEndpoints.getExecutiveOverview,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requireConsolidatedReportingAccess,
-  ],
+  [...requireLabProtected, requireConsolidatedReportingAccess],
   async (c, { query: input }) => {
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
@@ -334,7 +329,6 @@ mount(
 reportsRouter.get(
   "/consolidated/summary",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   requireConsolidatedReportingAccess,
   zValidator("query", ReportQuerySchema),
   async (c) => {
@@ -415,11 +409,7 @@ mount(
   reportsRouter,
   PREFIX,
   reportEndpoints.getComparison,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requireConsolidatedReportingAccess,
-  ],
+  [...requireLabProtected, requireConsolidatedReportingAccess],
   async (c, { query: input }) => {
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
@@ -508,11 +498,7 @@ mount(
   reportsRouter,
   PREFIX,
   reportEndpoints.getTrend,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requireConsolidatedReportingAccess,
-  ],
+  [...requireLabProtected, requireConsolidatedReportingAccess],
   async (c, { query: input }) => {
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");

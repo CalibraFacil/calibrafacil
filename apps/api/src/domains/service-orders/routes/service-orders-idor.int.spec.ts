@@ -7,7 +7,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   organizationUnit,
   serviceOrder,
   serviceOrderCertificateLink,
@@ -24,31 +23,14 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
-  clientOrgId: string;
   name?: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrganizationId}`,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
@@ -226,7 +208,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-001");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-001",
     });
     const assetB = await seedAsset({
       unitId: orgB.unitId,
@@ -279,7 +260,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-002");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-002",
     });
     const assetB = await seedAsset({
       unitId: orgB.unitId,
@@ -332,7 +312,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-003");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-003",
     });
     const assetB = await seedAsset({
       unitId: orgB.unitId,
@@ -393,7 +372,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-004a");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-004a",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -445,7 +423,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-004b");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-004b",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -491,7 +468,6 @@ describe("serviceOrdersRouter — SEC-01 cross-tenant IDORs (real DB + real RBAC
     const typeId = await seedAssetType("type-idor-004c");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-004c",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -559,11 +535,9 @@ describe("serviceOrdersRouter — request-supplied foreign ids are tenant-scoped
     const typeId = await seedAssetType("type-foreign-ids");
     const custA = await seedCustomer({
       labOrganizationId: orgA.orgId,
-      clientOrgId: "client-a-fid",
     });
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-fid",
     });
     const assetA = await seedAsset({
       unitId: orgA.unitId,

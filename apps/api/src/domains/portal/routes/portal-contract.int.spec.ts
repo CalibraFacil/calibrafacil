@@ -98,7 +98,7 @@ function methodSnapshot() {
 
 async function seedFleet() {
   const ctx = await seedPortalContext();
-  loginAsPortal({ userId: ctx.portalUserId, organizationId: ctx.clientOrgId });
+  loginAsPortal({ userId: ctx.portalUserId, accessId: ctx.accessId });
   const [type] = await db
     .insert(assetType)
     .values({

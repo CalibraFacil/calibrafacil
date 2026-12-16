@@ -77,13 +77,11 @@ async function signInToPortal(email: string, callbackPath = "/") {
 }
 
 async function seedCustomer(lab: string, name: string) {
-  await seedLab(`client-of-${lab}-${name}`, "CLIENT");
   const [row] = await db
     .insert(customer)
     .values({
       name,
       labOrganizationId: lab,
-      authOrganizationId: `client-of-${lab}-${name}`,
     })
     .returning({ id: customer.id });
   return row?.id ?? -1;

@@ -44,7 +44,7 @@ describe("resolvePortalCustomerScope", () => {
     const ctx = await seedPortalContext();
     const elsewhere = await seedPortalContext({
       labOrgId: "portal-lab-elsewhere",
-      clientOrgId: "portal-client-elsewhere",
+      portalUserId: "portal-user-portal-client-elsewhere",
     });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
@@ -81,7 +81,6 @@ describe("resolvePortalCustomerScope", () => {
 
     const empty = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
-      groupOrgId: "portal-group-empty",
       groupUserId: "portal-group-empty-user",
       branches: [],
     });
@@ -102,7 +101,7 @@ describe("resolvePortalCustomerScope", () => {
     const ctx = await seedPortalContext();
     const elsewhere = await seedPortalContext({
       labOrgId: "portal-lab-elsewhere",
-      clientOrgId: "portal-client-elsewhere",
+      portalUserId: "portal-user-portal-client-elsewhere",
     });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,

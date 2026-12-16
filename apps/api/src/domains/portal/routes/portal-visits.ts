@@ -12,7 +12,7 @@ import {
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { notify } from "@calibra-facil/notifications";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -76,7 +76,7 @@ mount(
   portalVisitsRouter,
   PREFIX,
   portalVisitEndpoints.list,
-  [...requirePortalProtected, requirePermission({ request: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["read"] })],
   async (c) => {
     const portalLabScope = await requirePortalLabScope(c);
 
@@ -184,7 +184,7 @@ mount(
   portalVisitsRouter,
   PREFIX,
   portalVisitEndpoints.confirm,
-  [...requirePortalProtected, requirePermission({ request: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["read"] })],
   async (c, { params }) => {
     const id = requireRouteId(params.id);
 
@@ -250,7 +250,7 @@ mount(
   portalVisitsRouter,
   PREFIX,
   portalVisitEndpoints.requestReschedule,
-  [...requirePortalProtected, requirePermission({ request: ["create"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["create"] })],
   async (c, { params, body }) => {
     const id = requireRouteId(params.id);
     const input = body;

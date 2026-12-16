@@ -34,14 +34,14 @@ describe("UpdateOrganizationProfileSchema", () => {
     ).toBe(false);
   });
 
-  it("does not carry fields it does not own (type, id, slug are not profile fields)", () => {
+  it("does not carry fields it does not own (status, id, slug are not profile fields)", () => {
     const parsed = UpdateOrganizationProfileSchema.parse({
-      type: "CLIENT",
+      status: "SUSPENDED",
       id: "other-org",
       slug: "x",
       cnpj: "11222333000181",
     });
-    expect(Object.keys(parsed)).not.toContain("type");
+    expect(Object.keys(parsed)).not.toContain("status");
     expect(Object.keys(parsed)).not.toContain("id");
     expect(Object.keys(parsed)).not.toContain("slug");
   });

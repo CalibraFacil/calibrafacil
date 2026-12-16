@@ -6,7 +6,6 @@ import {
   customer,
   member,
   memberUnitAssignment,
-  organization,
   service,
   user,
 } from "@calibra-facil/db/schema";
@@ -52,22 +51,10 @@ export async function seedJobForOrg(params: {
   unitId: number;
   createdBy: string;
 }): Promise<{ jobId: number; assetId: number; serviceId: number }> {
-  const clientOrgId = `client-${params.orgId}-job`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: `Customer ${params.orgId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: params.orgId,
     })
     .returning({ id: customer.id });

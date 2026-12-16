@@ -22,7 +22,6 @@ import { orgDb } from "../../../lib/org-db";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
@@ -58,11 +57,7 @@ export const omieIntegrationsRouter = createRouter<{
   Bindings: IntegrationsBindings;
 }>();
 
-const adminOnly = [
-  ...requireLabProtected,
-  requireOrgType("LAB"),
-  requireRole(["admin", "owner"]),
-];
+const adminOnly = [...requireLabProtected, requireRole(["admin", "owner"])];
 
 function omieFailure(error: unknown): unknown {
   if (isDatabaseError(error)) return error;

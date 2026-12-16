@@ -23,7 +23,6 @@ export async function resolveApiKeyApprover(
     .select({
       memberId: memberTable.id,
       memberRole: memberTable.role,
-      orgType: organizationTable.type,
       orgStatus: organizationTable.status,
     })
     .from(memberTable)
@@ -38,7 +37,7 @@ export async function resolveApiKeyApprover(
       ),
     )
     .limit(1);
-  if (!row || row.orgType !== "LAB" || row.orgStatus === "SUSPENDED") {
+  if (!row || row.orgStatus === "SUSPENDED") {
     return null;
   }
   const role = roleNameFromUnknown(row.memberRole);
@@ -95,7 +94,6 @@ export async function resolveApiKeyApprover(
     id: row.memberId,
     role,
     organizationId: params.organizationId,
-    organizationType: "LAB",
     userId: params.userId,
     activeUnitId: unitScope.activeUnitId,
     activeUnitName: unitScope.activeUnitName,

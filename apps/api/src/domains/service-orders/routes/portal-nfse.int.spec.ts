@@ -169,7 +169,6 @@ describe("portal: the NFS-e of the customer's own service order", () => {
   it("REQ-NFSE-PORTAL-1: lists the authorised note with links to its XML, its DANFSe and the public consultation", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "lab-nf",
-      clientOrgId: "client-nf",
       portalUserId: "user-nf",
       customerName: "Cliente NF",
     });
@@ -183,7 +182,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const { status, body } = await request(world.order.publicId);
@@ -213,7 +212,6 @@ describe("portal: the NFS-e of the customer's own service order", () => {
   it("REQ-NFSE-PORTAL-2: a test note, a draft, a note in transit, a rejected, a canceled and a note linked by its key alone are never shown", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "lab-nf",
-      clientOrgId: "client-nf",
       portalUserId: "user-nf",
       customerName: "Cliente NF",
     });
@@ -245,7 +243,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const { status, body } = await request(world.order.publicId);
@@ -270,7 +268,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const { status, body } = await request(world.order.publicId);
     expect(status).toBe(200);
@@ -289,7 +287,6 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     const otherCustomerId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "client-other",
       portalUserId: "user-other",
       customerName: "Outro Cliente do Mesmo Laboratório",
     });
@@ -299,7 +296,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
       .where(eq(billingDocument.id, world.billingDocumentId));
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const { status, body } = await request(world.order.publicId);
     expect(status).toBe(200);
@@ -309,13 +306,11 @@ describe("portal: the NFS-e of the customer's own service order", () => {
   it("REQ-NFSE-PORTAL-3: another customer's order, and an unknown one, are a 404", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "lab-nf",
-      clientOrgId: "client-nf",
       portalUserId: "user-nf",
       customerName: "Cliente NF",
     });
     const otherCustomerId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "client-other",
       portalUserId: "user-other",
       customerName: "Outro Cliente",
     });
@@ -331,7 +326,7 @@ describe("portal: the NFS-e of the customer's own service order", () => {
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     expect((await request(otherWorld.order.publicId)).status).toBe(404);

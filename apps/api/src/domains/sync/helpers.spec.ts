@@ -243,7 +243,6 @@ function memberFor(organizationId: string): MemberData {
     id: "member-1",
     role: "admin",
     organizationId,
-    organizationType: "LAB",
     userId: "user-1",
     activeUnitId: null,
     activeUnitName: null,

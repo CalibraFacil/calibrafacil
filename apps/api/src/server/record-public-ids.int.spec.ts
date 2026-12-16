@@ -6,7 +6,6 @@ import {
   calibrationRequest,
   calibrationRequestItem,
   customer,
-  organization,
   service,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
@@ -24,26 +23,13 @@ vi.mock("@calibra-facil/notifications", async (importOriginal) => ({
 }));
 
 const JSON_HEADERS = { "content-type": "application/json" };
-const NOW = new Date("2026-01-01T00:00:00.000Z");
 
 async function seedLab(orgId: string) {
   const org = await seedOrg({ orgId, role: "admin" });
-  const clientOrgId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: NOW,
-    }),
-  );
   const [customerRow] = await db
     .insert(customer)
     .values({
       name: `Customer ${orgId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: orgId,
     })
     .returning({ id: customer.id });
@@ -82,7 +68,6 @@ async function seedLab(orgId: string) {
         organizationId: orgId,
         unitId: org.unitId,
         customerId: customerRow.id,
-        authOrganizationId: clientOrgId,
         status: "PENDING",
         deliveryMethod: "dropoff",
         submittedBy: org.userId,

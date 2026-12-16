@@ -177,7 +177,6 @@ describe("session surfaces: a session works only on the surface that created it"
     await truncateAll();
     const staff = await seedUser("surface-staff");
     await seedLab("surface-lab");
-    await seedLab("surface-client", "CLIENT");
     await seedMember("surface-lab", staff.id, new Date("2021-01-01"), "owner");
     const customer = await seedPortalUser(
       "surface-customer",
@@ -188,7 +187,6 @@ describe("session surfaces: a session works only on the surface that created it"
       .values({
         name: "Cliente",
         labOrganizationId: "surface-lab",
-        authOrganizationId: "surface-client",
       })
       .returning({ id: customerTable.id });
     await seedPortalAccess({

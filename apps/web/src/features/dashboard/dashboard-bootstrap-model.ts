@@ -1,6 +1,5 @@
 type DashboardOrganizationLike = {
   id: string
-  type?: string | null
 }
 
 export type DashboardBootstrapInput = {
@@ -15,7 +14,6 @@ export type DashboardBootstrapInput = {
 export type DashboardBootstrapState = {
   activeLabOrganization: DashboardOrganizationLike | null
   effectiveActiveOrganizationId: string | null
-  hasAnyOrganizations: boolean
   hasLabAccess: boolean
   isBootstrappingContext: boolean
   isContextSwitching: boolean
@@ -24,7 +22,6 @@ export type DashboardBootstrapState = {
   preferredDashboardOrganization: DashboardOrganizationLike | null
   shouldBlockChildRoutes: boolean
   shouldShowOnboarding: boolean
-  shouldShowRestricted: boolean
   storedLabOrganization: DashboardOrganizationLike | null
 }
 
@@ -36,21 +33,16 @@ export function getDashboardBootstrapState({
   pathname,
   storedOrganizationId,
 }: DashboardBootstrapInput): DashboardBootstrapState {
-  const labOrganizations =
-    organizations?.filter((org) => org.type !== 'CLIENT') ?? []
+  const labOrganizations = organizations ?? []
   const storedLabOrganization = storedOrganizationId
     ? (labOrganizations.find((org) => org.id === storedOrganizationId) ?? null)
     : null
   const activeLabOrganization =
-    activeOrganization?.type !== 'CLIENT'
-      ? (labOrganizations.find((org) => org.id === activeOrganization?.id) ??
-        null)
-      : null
+    labOrganizations.find((org) => org.id === activeOrganization?.id) ?? null
 
   const isDashboardHome =
     pathname === '/dashboard' || pathname === '/dashboard/'
   const hasLabAccess = labOrganizations.length > 0
-  const hasAnyOrganizations = (organizations?.length ?? 0) > 0
   const hasLoadedOrganizations = !organizationsLoading
   const preferredDashboardOrganization =
     storedLabOrganization ??
@@ -70,15 +62,11 @@ export function getDashboardBootstrapState({
   const isContextSwitching = isBootstrappingContext
   const shouldBlockChildRoutes = !isDashboardHome && isContextSwitching
   const effectiveActiveOrganizationId = activeLabOrganization?.id ?? null
-  const shouldShowOnboarding =
-    !isBootstrappingContext && !hasLabAccess && !hasAnyOrganizations
-  const shouldShowRestricted =
-    !isBootstrappingContext && !hasLabAccess && hasAnyOrganizations
+  const shouldShowOnboarding = !isBootstrappingContext && !hasLabAccess
 
   return {
     activeLabOrganization,
     effectiveActiveOrganizationId,
-    hasAnyOrganizations,
     hasLabAccess,
     isBootstrappingContext,
     isContextSwitching,
@@ -87,7 +75,6 @@ export function getDashboardBootstrapState({
     preferredDashboardOrganization,
     shouldBlockChildRoutes,
     shouldShowOnboarding,
-    shouldShowRestricted,
     storedLabOrganization,
   }
 }

@@ -91,7 +91,7 @@ export async function findLabSsoProviderBySlug(slug: string) {
     })
     .from(organization)
     .leftJoin(ssoProvider, eq(ssoProvider.organizationId, organization.id))
-    .where(and(eq(organization.slug, slug), eq(organization.type, "LAB")))
+    .where(eq(organization.slug, slug))
     .limit(1);
   return row ?? null;
 }
@@ -139,7 +139,6 @@ export async function findLabInvitationForSetupLink(id: string) {
       expiresAt: invitation.expiresAt,
       organizationId: invitation.organizationId,
       organizationName: organization.name,
-      organizationType: organization.type,
     })
     .from(invitation)
     .innerJoin(organization, eq(invitation.organizationId, organization.id))
@@ -148,7 +147,6 @@ export async function findLabInvitationForSetupLink(id: string) {
         eq(invitation.id, id),
         eq(invitation.status, "pending"),
         gt(invitation.expiresAt, new Date()),
-        eq(organization.type, "LAB"),
       ),
     )
     .limit(1);
@@ -176,21 +174,12 @@ export async function setupLinkSentSince(input: {
   return Boolean(row);
 }
 
-export async function findUserPrimaryOrganization(
-  userId: string,
-  organizationType: "LAB" | "CLIENT",
-) {
+export async function findUserPrimaryOrganization(userId: string) {
   const [org] = await systemDb
     .select({ name: organization.name, logo: organization.logo })
     .from(member)
     .innerJoin(organization, eq(member.organizationId, organization.id))
-    .where(
-      and(
-        eq(member.userId, userId),
-        eq(organization.type, organizationType),
-        isNull(organization.deletedAt),
-      ),
-    )
+    .where(and(eq(member.userId, userId), isNull(organization.deletedAt)))
     .orderBy(asc(member.createdAt))
     .limit(1);
   return org ?? null;

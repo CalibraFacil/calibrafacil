@@ -7,7 +7,6 @@ import {
   assetType,
   customer,
   emailSuppression,
-  organization,
   organizationUnit,
   serviceOrder,
   serviceOrderEmailLog,
@@ -25,31 +24,14 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
-  clientOrgId: string;
   name?: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrganizationId}`,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
@@ -153,12 +135,10 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
 
     const custA = await seedCustomer({
       labOrganizationId: orgA.orgId,
-      clientOrgId: "client-a-001",
       name: "Customer Alpha",
     });
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-001",
       name: "Customer Beta",
     });
 
@@ -226,7 +206,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-002");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-002",
       name: "Secret Customer B",
     });
     const assetB = await seedAsset({
@@ -261,7 +240,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-003");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-003",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -299,7 +277,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-004");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-004",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -364,7 +341,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-005");
     const custA = await seedCustomer({
       labOrganizationId: orgA.orgId,
-      clientOrgId: "client-a-005",
       name: "Customer A",
     });
 
@@ -422,7 +398,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-006");
     const cust = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-006",
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -465,7 +440,6 @@ describe("serviceOrdersRouter — real DB + real RBAC middleware", () => {
     const typeId = await seedAssetType("type-so-007");
     const custId = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-007",
       name: "Customer Create Test",
     });
     const assetId = await seedAsset({
@@ -529,7 +503,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     const typeId = await seedAssetType(`type-${tag}`);
     const custId = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: `client-${tag}`,
     });
     const assetId = await seedAsset({
       unitId: org.unitId,
@@ -1071,7 +1044,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     const typeId = await seedAssetType("type-so-comm-001");
     const custId = await seedCustomer({
       labOrganizationId: org.orgId,
-      clientOrgId: "client-a-comm-001",
     });
     await db
       .update(customer)
@@ -1195,7 +1167,6 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     const typeId = await seedAssetType("type-so-comm-002");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-comm-002",
     });
     const assetB = await seedAsset({
       unitId: orgB.unitId,

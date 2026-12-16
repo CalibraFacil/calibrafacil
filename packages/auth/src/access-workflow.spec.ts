@@ -11,7 +11,6 @@ import {
 } from "./access.js";
 
 const ALL_ROLES: RoleName[] = [
-  "client_user",
   "member",
   "operator",
   "technician",
@@ -50,7 +49,6 @@ describe("REQ-CAL-011: allowed actions match the oracle", () => {
       technician: ["edit", "delete", "submit"],
       operator: ["edit", "submit"],
       member: [],
-      client_user: [],
     },
     REVIEW: {
       owner: ["delete", "approve", "reject"],
@@ -58,7 +56,6 @@ describe("REQ-CAL-011: allowed actions match the oracle", () => {
       technician: ["delete"],
       operator: [],
       member: [],
-      client_user: [],
     },
     REJECTED: {
       owner: ["edit", "delete", "submit"],
@@ -66,7 +63,6 @@ describe("REQ-CAL-011: allowed actions match the oracle", () => {
       technician: ["edit", "delete", "submit"],
       operator: ["edit", "submit"],
       member: [],
-      client_user: [],
     },
   };
 
@@ -148,8 +144,8 @@ describe("REQ-CAL-002: operator/technician cannot approve or reject in any state
   }
 });
 
-describe("REQ-CAL-003: member and client_user cannot perform any calibration action", () => {
-  const nonParticipants: RoleName[] = ["member", "client_user"];
+describe("REQ-CAL-003: member cannot perform any calibration action", () => {
+  const nonParticipants: RoleName[] = ["member"];
 
   for (const role of nonParticipants) {
     for (const action of ALL_ACTIONS) {

@@ -1087,7 +1087,6 @@ describe("the country and identifiers frozen at approval", () => {
     const [otherCustomer] = await db
       .insert(customer)
       .values({
-        authOrganizationId: org.orgId,
         labOrganizationId: org.orgId,
         name: "Autre Client",
         taxId: "FR40303265045",

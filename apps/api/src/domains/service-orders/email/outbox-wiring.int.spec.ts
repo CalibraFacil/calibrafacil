@@ -5,7 +5,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   serviceOrder,
   serviceOrderEmailOutbox,
   serviceOrderQuote,
@@ -27,22 +26,11 @@ const JSON_HEADERS = { "content-type": "application/json" };
 
 async function seedWorld(status: (typeof serviceOrder.$inferInsert)["status"]) {
   const org = await seedOrg({ orgId: "org-a", role: "admin" });
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: "client-a",
-      name: "Client A",
-      slug: "client-a",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: "Cliente Exemplo",
       email: "cliente@exemplo.test",
-      authOrganizationId: "client-a",
       labOrganizationId: org.orgId,
     })
     .returning({ id: customer.id });

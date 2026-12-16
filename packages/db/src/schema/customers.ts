@@ -61,10 +61,6 @@ export const customer = pgTable(
     email: text("email"),
     phone: text("phone"),
     address: jsonb("address").$type<CustomerAddress>(),
-    authOrganizationId: text("auth_organization_id").references(
-      () => organization.id,
-      { onDelete: "cascade" },
-    ),
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
@@ -91,7 +87,6 @@ export const customer = pgTable(
       .notNull(),
   },
   (table) => [
-    index("customer_auth_org_id_idx").on(table.authOrganizationId),
     index("customer_lab_org_id_idx").on(table.labOrganizationId),
     index("customer_group_id_idx").on(table.groupId),
     unique("customer_id_lab_org_uidx").on(table.id, table.labOrganizationId),
@@ -107,10 +102,6 @@ export const customerGroup = pgTable(
       .unique()
       .default(sql`gen_random_uuid()`),
     name: text("name").notNull(),
-    authOrganizationId: text("auth_organization_id").references(
-      () => organization.id,
-      { onDelete: "cascade" },
-    ),
     labOrganizationId: text("lab_organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
@@ -121,7 +112,6 @@ export const customerGroup = pgTable(
       .notNull(),
   },
   (table) => [
-    index("customer_group_auth_org_id_idx").on(table.authOrganizationId),
     index("customer_group_lab_org_id_idx").on(table.labOrganizationId),
   ],
 );

@@ -7,7 +7,6 @@ import {
   calibrationRequest,
   calibrationRequestItem,
   customer,
-  organization,
   service,
   user,
   member,
@@ -28,23 +27,11 @@ type Fixture = Awaited<ReturnType<typeof seedFixture>>;
 
 async function seedFixture(orgId: string) {
   const org = await seedOrg({ orgId, userId: `user-${orgId}`, role: "admin" });
-  const clientOrgId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: NOW,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [customerRow] = await db
     .insert(customer)
     .values({
       name: `Customer of ${orgId}`,
       labOrganizationId: orgId,
-      authOrganizationId: clientOrgId,
     })
     .returning({ id: customer.id });
   const [typeRow] = await db
@@ -67,7 +54,6 @@ async function seedFixture(orgId: string) {
     customerId: customerRow.id,
     assetTypeId: typeRow.id,
     serviceId: serviceRow.id,
-    clientOrgId,
   };
 }
 
@@ -165,7 +151,6 @@ async function seedConvertedRequest(
         organizationId: fixture.orgId,
         unitId: fixture.unitId,
         customerId: fixture.customerId,
-        authOrganizationId: fixture.clientOrgId,
         status: "CONVERTED",
         submittedBy: fixture.userId,
         requestedDueDate,

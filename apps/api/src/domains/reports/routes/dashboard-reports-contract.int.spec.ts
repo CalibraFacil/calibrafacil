@@ -46,7 +46,6 @@ async function seedLab() {
   loginAs({ userId: org.userId, organizationId: org.orgId });
   const customerId = await seedCustomer({
     labOrganizationId: org.orgId,
-    authOrganizationId: "client-dashboard-contract",
     name: "Cliente Painel",
   });
   const [type] = await db

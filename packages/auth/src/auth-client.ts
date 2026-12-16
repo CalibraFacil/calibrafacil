@@ -15,11 +15,6 @@ const organizationPluginConfig = organizationClient({
   schema: {
     organization: {
       additionalFields: {
-        type: {
-          type: "string",
-          defaultValue: "LAB",
-          input: false,
-        },
         cnpj: { type: "string", input: false },
         accreditationNumber: { type: "string", input: false },
         accreditationBodyCode: { type: "string", input: false },

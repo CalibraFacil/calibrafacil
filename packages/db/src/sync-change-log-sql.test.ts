@@ -12,6 +12,9 @@ function read(path: string): string {
 }
 
 const MIGRATION = read("../drizzle/0122_sync_change_log.sql");
+const FUNCTIONS_MIGRATION = read(
+  "../drizzle/0183_drop_client_organizations.sql",
+);
 const EXTRAS = read("../sql/schema-extras.sql");
 
 function block(text: string, name: string): string {
@@ -21,14 +24,14 @@ function block(text: string, name: string): string {
   return text.slice(begin, end + `-- END verbatim: ${name}`.length);
 }
 
-describe("sync change log SQL: migration 0122 and schema-extras.sql", () => {
-  it("REQ-CS-1: schema-extras.sql repeats the functions and the triggers of the migration verbatim", () => {
-    for (const name of [
-      "sync_change_log_functions",
-      "sync_change_log_triggers",
-    ]) {
-      expect(block(EXTRAS, name)).toBe(block(MIGRATION, name));
-    }
+describe("sync change log SQL: migrations 0122/0183 and schema-extras.sql", () => {
+  it("REQ-CS-1: schema-extras.sql repeats the functions of migration 0183 and the triggers of migration 0122 verbatim", () => {
+    expect(block(EXTRAS, "sync_change_log_functions")).toBe(
+      block(FUNCTIONS_MIGRATION, "sync_change_log_functions"),
+    );
+    expect(block(EXTRAS, "sync_change_log_triggers")).toBe(
+      block(MIGRATION, "sync_change_log_triggers"),
+    );
   });
 
   it("REQ-CS-1: the triggers are exactly the tables of the sync entity list, an insert/delete trigger and an update trigger each", () => {

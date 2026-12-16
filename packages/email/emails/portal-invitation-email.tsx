@@ -17,7 +17,6 @@ interface PortalInvitationEmailProps {
   recipientName?: string;
   organizationName: string;
   labName?: string | null;
-  role?: string;
   inviteUrl: string;
   logoSrc?: string;
   brand?: EmailBrand;
@@ -27,7 +26,6 @@ export function PortalInvitationEmail({
   recipientName = "usuário",
   organizationName = "Cliente",
   labName,
-  role = "viewer",
   inviteUrl = "https://app.example.com/portal/accept-invite",
   logoSrc,
   brand,
@@ -56,7 +54,6 @@ export function PortalInvitationEmail({
         <DetailBox>
           {labName && <DetailRow label="Laboratório" value={labName} />}
           <DetailRow label="Cliente" value={organizationName} />
-          <DetailRow label="Perfil" value={role} />
         </DetailBox>
 
         <ActionButton href={inviteUrl}>Aceitar convite</ActionButton>
@@ -75,7 +72,6 @@ PortalInvitationEmail.PreviewProps = {
   recipientName: "Ana",
   organizationName: "ACME Laboratórios",
   labName: "CalibraFácil Metrologia",
-  role: "viewer",
   inviteUrl: "https://app.example.com/portal/accept-invite?token=abc",
 } satisfies PortalInvitationEmailProps;
 
