@@ -154,7 +154,7 @@ describe("organizationMediaRouter -- real DB + real RBAC middleware", () => {
     });
     expect(anonymous.status).toBe(401);
 
-    loginAsPortal({ userId: lab.userId, organizationId: lab.orgId });
+    loginAsPortal({ userId: lab.userId });
     const portal = await organizationMediaRouter.request(markPath(key), {
       headers: unitHeader(lab.unitId),
     });
