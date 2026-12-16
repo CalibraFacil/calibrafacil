@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
+  migrationStatements,
+  withoutDroppedColumns,
+} from "@calibra-facil/db/migration-replay";
+import {
   accreditedScopeLine,
   calibrationMethod,
 } from "@calibra-facil/db/schema";
@@ -16,10 +20,9 @@ const MIGRATION = new URL(
 );
 
 async function runMigration() {
-  const statements = readFileSync(MIGRATION, "utf8")
-    .split("--> statement-breakpoint")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+  const statements = withoutDroppedColumns(
+    migrationStatements(readFileSync(MIGRATION, "utf8")),
+  );
   for (const statement of statements) {
     await db.execute(sql.raw(statement));
   }
