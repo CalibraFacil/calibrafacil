@@ -72,25 +72,26 @@ export async function loadPortalStartup({
   setActiveAccess,
   storage = browserAccessStorage() ?? undefined,
 }: StartupDependencies): Promise<PortalStartup> {
+  const storedId = readStoredAccessId(storage ?? null);
+  const readAccesses = () =>
+    queryClient.ensureQueryData(portalAccessesQueryOptions());
   const sessionRead = readSession();
-  const accessesRead = queryClient.ensureQueryData(
-    portalAccessesQueryOptions(),
-  );
+  const earlyAccessesRead = storedId === null ? null : readAccesses();
   void prefetchBranding(queryClient);
 
-  const [sessionResult, accessesResult] = await Promise.allSettled([
+  const [sessionResult, earlyAccessesResult] = await Promise.allSettled([
     sessionRead,
-    accessesRead,
+    earlyAccessesRead,
   ]);
 
   if (sessionResult.status === "rejected") throw sessionResult.reason;
   const session = sessionResult.value.data;
   if (!session) return { status: "signed-out" };
-  if (accessesResult.status === "rejected") {
-    throw accessesResult.reason;
+  if (earlyAccessesResult.status === "rejected") {
+    throw earlyAccessesResult.reason;
   }
 
-  let accesses = accessesResult.value;
+  let accesses = earlyAccessesResult.value ?? (await readAccesses());
 
   const previousUserId = lastUserByClient.get(queryClient);
   lastUserByClient.set(queryClient, session.user.id);
@@ -100,7 +101,6 @@ export async function loadPortalStartup({
     void prefetchBranding(queryClient);
   }
 
-  const storedId = readStoredAccessId(storage ?? null);
   const sessionAccessId = readSessionAccessId(session);
   const target =
     accesses.find((access) => access.id === storedId) ??
