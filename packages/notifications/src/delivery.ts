@@ -194,85 +194,131 @@ export async function getUserPreferences(userId: string): Promise<{
   };
 }
 
+type UserPreferences = Awaited<ReturnType<typeof getUserPreferences>>;
+
+export type StagedNotification = {
+  options: SendNotificationOptions;
+  notificationId: number | null;
+  email: boolean;
+};
+
+function notificationRow(
+  options: SendNotificationOptions,
+): typeof notification.$inferInsert {
+  return {
+    recipientUserId: options.recipientUserId,
+    organizationId: options.organizationId,
+    type: options.type,
+    priority: options.priority ?? "MEDIUM",
+    content: options.content,
+    relatedEntity: options.relatedEntity,
+    actionUrl: options.actionUrl,
+    channelsSent: ["IN_APP"],
+    status: "UNREAD",
+  };
+}
+
+export async function stageNotifications(
+  o: OrgDb,
+  list: readonly SendNotificationOptions[],
+): Promise<StagedNotification[]> {
+  const preferences = new Map<string, UserPreferences>();
+  for (const userId of new Set(list.map((item) => item.recipientUserId))) {
+    preferences.set(userId, await getUserPreferences(userId));
+  }
+  const planned = list.map((options) => {
+    const user = preferences.get(options.recipientUserId);
+    const typePrefs = user?.preferences[options.type] ?? {
+      inApp: true,
+      email: true,
+    };
+    return {
+      options,
+      inApp: typePrefs.inApp,
+      email: typePrefs.email && (user?.emailEnabled ?? true),
+    };
+  });
+  const inApp = planned.filter((plan) => plan.inApp);
+  const created =
+    inApp.length === 0
+      ? []
+      : await o
+          .insert(notification)
+          .values(inApp.map((plan) => notificationRow(plan.options)))
+          .returning({ id: notification.id });
+  const ids = new Map(
+    inApp.map((plan, index) => [plan, created[index]?.id ?? null]),
+  );
+  return planned.map((plan) => ({
+    options: plan.options,
+    notificationId: ids.get(plan) ?? null,
+    email: plan.email,
+  }));
+}
+
+export async function deliverStagedNotifications(
+  staged: readonly StagedNotification[],
+): Promise<NotificationResult[]> {
+  const results: NotificationResult[] = [];
+  const emailedByOrganization = new Map<string, number[]>();
+  const timeZones = new Map<string, string>();
+  for (const item of staged) {
+    const channels: NotificationChannel[] =
+      item.notificationId === null ? [] : ["IN_APP"];
+    let emailSent = false;
+    if (item.email) {
+      const organizationId = item.options.organizationId;
+      const timeZone =
+        timeZones.get(organizationId) ?? (await labTimeZoneOf(organizationId));
+      timeZones.set(organizationId, timeZone);
+      const { title, message } = notificationEmailText(
+        item.options.content,
+        timeZone,
+      );
+      emailSent = await sendNotificationEmail({
+        recipientUserId: item.options.recipientUserId,
+        type: item.options.type,
+        title,
+        message,
+        actionUrl: item.options.actionUrl,
+        emailContext: item.options.emailContext,
+        emailBrand: item.options.emailBrand,
+      });
+    }
+    if (emailSent) {
+      channels.push("EMAIL");
+      if (item.notificationId !== null) {
+        const ids =
+          emailedByOrganization.get(item.options.organizationId) ?? [];
+        ids.push(item.notificationId);
+        emailedByOrganization.set(item.options.organizationId, ids);
+      }
+    }
+    results.push({
+      notificationId: item.notificationId,
+      channels,
+      emailSent,
+    });
+  }
+  for (const [organizationId, ids] of emailedByOrganization) {
+    await inOrg(organizationId, async (o) => {
+      await o
+        .update(notification)
+        .set({ channelsSent: ["IN_APP", "EMAIL"] })
+        .where(inArray(notification.id, ids));
+    });
+  }
+  return results;
+}
+
 export async function sendNotification(
   options: SendNotificationOptions,
 ): Promise<NotificationResult> {
-  const {
-    recipientUserId,
-    organizationId,
-    type,
-    priority = "MEDIUM",
-    content,
-    relatedEntity,
-    actionUrl,
-    emailContext,
-    emailBrand,
-  } = options;
-
-  const { preferences, emailEnabled } =
-    await getUserPreferences(recipientUserId);
-  const typePrefs = preferences[type] ?? { inApp: true, email: true };
-
-  const channelsSent: NotificationChannel[] = [];
-  let notificationId: number | null = null;
-  let emailSent = false;
-
-  if (typePrefs.inApp) {
-    const [created] = await inOrg(organizationId, (o) =>
-      o
-        .insert(notification)
-        .values({
-          recipientUserId,
-          organizationId,
-          type,
-          priority,
-          content,
-          relatedEntity,
-          actionUrl,
-          channelsSent: ["IN_APP"],
-          status: "UNREAD",
-        })
-        .returning(),
-    );
-
-    if (created) {
-      notificationId = created.id;
-      channelsSent.push("IN_APP");
-    }
-  }
-
-  if (typePrefs.email && emailEnabled) {
-    const { title, message } = notificationEmailText(
-      content,
-      await labTimeZoneOf(organizationId),
-    );
-    const emailResult = await sendNotificationEmail({
-      recipientUserId,
-      type,
-      title,
-      message,
-      actionUrl,
-      emailContext,
-      emailBrand,
-    });
-
-    if (emailResult) {
-      channelsSent.push("EMAIL");
-      emailSent = true;
-
-      if (notificationId) {
-        const createdId = notificationId;
-        await inOrg(organizationId, async (o) => {
-          await o
-            .update(notification)
-            .set({ channelsSent })
-            .where(eq(notification.id, createdId));
-        });
-      }
-    }
-  }
-
-  return { notificationId, channels: channelsSent, emailSent };
+  const staged = await inOrg(options.organizationId, (o) =>
+    stageNotifications(o, [options]),
+  );
+  const [result] = await deliverStagedNotifications(staged);
+  return result ?? { notificationId: null, channels: [], emailSent: false };
 }
 
 async function labTimeZoneOf(organizationId: string): Promise<string> {

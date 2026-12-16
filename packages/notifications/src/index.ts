@@ -1,10 +1,15 @@
 export {
   notify,
+  planNotifications,
+  stageNotifications,
+  deliverStagedNotifications,
   getRecipientsByRole,
   sendPortalDueDigests,
   getLabEmailBrand,
   type NotificationPayloads,
   type PortalDigestRunResult,
+  type SendNotificationOptions,
+  type StagedNotification,
 } from "./service";
 
 export {
