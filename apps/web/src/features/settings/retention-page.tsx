@@ -26,9 +26,9 @@ import { SettingRow } from '@calibra-facil/ui/setting-rows'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Switch } from '@calibra-facil/ui/switch'
-import { Textarea } from '@calibra-facil/ui/textarea'
 
 import { countryDisplayName } from '@/shared/country/country-options'
+import { ReleaseHoldDialog } from '@/shared/privacy/release-hold-dialog'
 import {
   holdSubjectKindLabel,
   recordClassLabel,
@@ -345,76 +345,8 @@ function SweepReport({ run }: { run: RetentionSweepRun | null }) {
   )
 }
 
-function ReleaseHoldDialog({
-  hold,
-  onClose,
-}: {
-  hold: LegalHold
-  onClose: () => void
-}) {
-  const queryClient = useQueryClient()
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const release = useMutation({
-    mutationFn: () =>
-      calibraApi.privacy.releaseLegalHold({
-        params: { id: hold.id },
-        body: { reason },
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: settingsKeys.legalHolds })
-      toast.success(t`Retenção legal liberada`)
-      onClose()
-    },
-    onError: (failure) => toast.error(failure.message),
-  })
-  return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogPopup>
-        <form
-          className="flex min-h-0 flex-col"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (reason.trim().length < 3) {
-              setError(t`Explique por que a retenção pode ser liberada.`)
-              return
-            }
-            release.mutate()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t`Liberar a retenção legal?`}</DialogTitle>
-            <DialogDescription>
-              {t`Depois de liberada, a eliminação e a rotina de retenção voltam a valer para este registro.`}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogPanel>
-            <Field label={t`Motivo`} error={error}>
-              <Textarea
-                id="release-reason"
-                value={reason}
-                onChange={(event) => {
-                  setReason(event.target.value)
-                  setError(null)
-                }}
-              />
-            </Field>
-          </DialogPanel>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t`Cancelar`}
-            </Button>
-            <Button type="submit" loading={release.isPending}>
-              {t`Liberar`}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogPopup>
-    </Dialog>
-  )
-}
-
 function LegalHolds() {
+  const queryClient = useQueryClient()
   const holds = useLegalHoldsData()
   const [releasing, setReleasing] = useState<LegalHold | null>(null)
   if (holds.isLoading) return <Skeleton className="h-24 rounded-xl" />
@@ -474,7 +406,12 @@ function LegalHolds() {
       {releasing ? (
         <ReleaseHoldDialog
           key={releasing.id}
-          hold={releasing}
+          holdId={releasing.id}
+          onReleased={() =>
+            void queryClient.invalidateQueries({
+              queryKey: settingsKeys.legalHolds,
+            })
+          }
           onClose={() => setReleasing(null)}
         />
       ) : null}
