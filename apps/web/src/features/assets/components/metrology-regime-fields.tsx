@@ -34,6 +34,7 @@ import {
   regulationCatalogSecondaryCaveat,
   regulationCatalogToRegimePatch,
   regulationTechnologyPatch,
+  defaultRegulationForLegalRegime,
   type LegalMetrologyRegulationCatalogEntry,
   type MetrologyRegimeFormValues,
 } from '@/features/assets/forms'
@@ -136,9 +137,7 @@ export function MetrologyRegimeFields({
   const isLegal = values.metrologyRegime === 'LEGAL'
   const labCountry = useLabCountry()
   const inmetroEnabled = labCountry.isModuleEnabled('inmetro')
-  const catalogQuery = useLegalMetrologyRegulationsData(
-    isLegal && inmetroEnabled,
-  )
+  const catalogQuery = useLegalMetrologyRegulationsData(inmetroEnabled)
   const fullCatalog = inmetroEnabled ? (catalogQuery.data ?? []) : []
   const scopedCategory = regulationCategoryForAssetTypeSlug(assetTypeSlug)
   const catalog =
@@ -170,7 +169,20 @@ export function MetrologyRegimeFields({
           name="metrologyRegime"
           value={values.metrologyRegime}
           onValueChange={(value) => {
-            if (isMetrologyRegime(value)) onChange({ metrologyRegime: value })
+            if (!isMetrologyRegime(value)) return
+            const entry =
+              value === 'LEGAL' && !isLegal
+                ? defaultRegulationForLegalRegime(
+                    values,
+                    catalog,
+                    scopedCategory,
+                  )
+                : null
+            if (entry) {
+              applyRegulation(entry)
+              return
+            }
+            onChange({ metrologyRegime: value })
           }}
           options={METROLOGY_REGIMES.map((regime) => ({
             value: regime,

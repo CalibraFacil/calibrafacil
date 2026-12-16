@@ -206,9 +206,6 @@ function buildBalance(rng: Rng): Built {
     repeatability: variant.resolutionG,
     linearity: variant.resolutionG * 2,
   };
-  if (variant.capacityG >= 3000 && rng.chance(0.4)) {
-    specifications.portaria = "Portaria Inmetro nº 157/2022";
-  }
   return {
     name: `${variant.label} ${manufacturer} ${model}`,
     manufacturer,

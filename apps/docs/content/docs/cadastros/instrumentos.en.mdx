@@ -48,9 +48,11 @@ to the form). The form is organized in sections:
 4. **Metrological regime.** The instrument's legal classification. Under **Legal metrology**,
    choose the **Regulation (catalog)** and the **Technology (catalog)** to fill in the interval
    type, the **Regulation reference**, the **Interval (months)** and the **Count anchor**, which
-   you can adjust. The regime comes from the instrument's legal classification, not from a choice
-   by the lab; under legal metrology it enables sealing marks and the Repair Mark on the service
-   order.
+   you can adjust. When you switch the regime to **Legal metrology** and the catalog has a single
+   regulation for the instrument's type (scales: Portaria Inmetro nº 157/2022, 12 months counted
+   by calendar year), those fields come filled in. The regime comes from the instrument's legal
+   classification, not from a choice by the lab; under legal metrology it enables sealing marks and
+   the Repair Mark on the service order, including orders already open.
 
 5. **Calibration and status.** All optional, to complete later: **Last calibration**,
    **Installation date** (the anchor for legal verification when the regulation counts from
@@ -100,9 +102,12 @@ you to check against the plate, but it never becomes a number in the record (**C
 ### Model approval without an approval act
 
 The **Model approval** row shows the instrument's approval act, or **Not recorded**. Plate
-unreadable or missing the number: **Enter the approval act** takes you to the **Portaria** field;
+unreadable or missing the number: **Enter the approval act** takes you to the **Portaria de
+aprovação do modelo (PAM)** field;
 with a value, **Fix** does the same. Under legal metrology the note recalls that Portaria Inmetro
-457/2021 requires the model's approval act on the service order.
+457/2021 requires the model's approval act on the service order. That field holds only the model
+approval; the technical regulation (for example, Portaria Inmetro nº 157/2022 for scales) goes in
+**Regulation reference**.
 
 In the desktop app without internet the catalog search is not shown: **Manufacturer** and
 **Model** stay free text.
