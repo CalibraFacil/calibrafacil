@@ -142,6 +142,7 @@ describe('IdentifiersList', () => {
     )
     expect(screen.getByText(/Corrija para salvar/)).toBeTruthy()
     expect(screen.queryByText(/você ainda pode salvar/)).toBeNull()
+    expect(screen.queryByTestId('identifier-state')).toBeNull()
   })
 
   it('updates the state as the number is typed', () => {

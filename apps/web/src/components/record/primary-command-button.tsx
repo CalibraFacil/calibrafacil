@@ -135,12 +135,13 @@ function SlotNotes({
   reason: string
   slot: { note: HTMLElement | null; live: HTMLElement | null } | null
 }) {
+  const pointedAtField = kind === 'missing' && asked > 0
   return (
     <>
-      {slot?.note
+      {slot?.note && !pointedAtField
         ? createPortal(<CommandNote kind={kind} reason={reason} />, slot.note)
         : null}
-      {slot?.live && asked > 0
+      {slot?.live && kind === 'blocked' && asked > 0
         ? createPortal(<span key={asked}>{reason}</span>, slot.live)
         : null}
     </>

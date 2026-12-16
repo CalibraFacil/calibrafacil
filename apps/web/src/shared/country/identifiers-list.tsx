@@ -343,7 +343,9 @@ function IdentifierRow({
         {hint}
       </div>
       <div className="flex items-center gap-2 sm:justify-end sm:pt-1">
-        {evaluation.state === 'empty' ? null : (
+        {evaluation.state === 'empty' ||
+        evaluation.state === 'checksum_warning' ||
+        evaluation.state === 'format_warning' ? null : (
           <StatusBadge tone={evaluation.tone} data-testid="identifier-state">
             {verifiedAt
               ? t`Verificado · ${verifiedAt}`
