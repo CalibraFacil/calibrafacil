@@ -3,11 +3,16 @@ import { msg, plural, t } from '@lingui/core/macro'
 
 import type {
   JobActivityEntry,
+  JobActivityFact,
   JobActivityResponse,
   RecordComment,
 } from '@calibra-facil/contracts'
 import { OPEN_JOB_STATUSES } from '@calibra-facil/schemas'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import {
+  formatCalendarDate,
+  formatInstant,
+  formatList,
+} from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export type JobActivityIcon =
@@ -168,8 +173,66 @@ function positionOf(entry: Pick<JobActivityEntry, 'chainSeq'>) {
   return entry.chainSeq === null ? null : `#${entry.chainSeq}`
 }
 
+export function jobActivityFactText(fact: JobActivityFact): string {
+  switch (fact.key) {
+    case 'amendment_opened': {
+      const code = fact.amendmentCode
+      return t`Retificação ${code} aberta: o certificado original segue válido até a emissão da retificação`
+    }
+    case 'amendment_canceled': {
+      const code = fact.amendmentCode
+      return t`Retificação ${code} cancelada: o certificado original segue válido`
+    }
+    case 'superseded_by': {
+      const code = fact.replacementCode
+      return t`Certificado retificado. Novo: ${code}`
+    }
+    case 'approval_reverted':
+      return t`Falha ao enfileirar a geração do certificado`
+    case 'environment_out_of_limits':
+      return t`Enviado com condições ambientais fora dos limites`
+    case 'submitted_scope':
+      if (fact.verdict === 'partly_outside') {
+        return t`Enviado com parte dos pontos fora do escopo da acreditação`
+      }
+      if (fact.verdict === 'outside') {
+        return fact.belowCmc
+          ? t`Enviado com incerteza menor que a CMC: fora do escopo da acreditação`
+          : t`Enviado fora do escopo da acreditação`
+      }
+      return t`Escopo da acreditação não verificado por completo: o certificado será emitido sem o símbolo de acreditação`
+    case 'backdated': {
+      const days = plural(fact.days, {
+        0: 'Registro retroativo (0 dias)',
+        one: 'Registro retroativo (# dia)',
+        other: 'Registro retroativo (# dias)',
+      })
+      return days
+    }
+    case 'standards_judged_at_execution': {
+      const performedAt = formatInstant(fact.performedAt, 'date')
+      const standards = formatList(fact.standardNames)
+      return t`Padrões julgados na data de execução (${performedAt}): ${standards} venceu após essa data`
+    }
+    case 'approved_outside_scope':
+      if (fact.verdict === 'partly_outside') {
+        return t`Aprovado com parte dos pontos fora do escopo da acreditação`
+      }
+      if (fact.verdict === 'outside') {
+        return t`Aprovado fora do escopo da acreditação`
+      }
+      return t`Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo`
+    case 'render_abandoned': {
+      const minutes = fact.minutes
+      return fact.trigger === 'stuck-render' && minutes !== null
+        ? t`A geração não foi concluída em ${minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente.`
+        : t`A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente.`
+    }
+  }
+}
+
 function notesFor(entry: JobActivityEntry, job: ActivityJob): string | null {
-  const notes: string[] = []
+  const notes: string[] = entry.facts.map(jobActivityFactText)
   const channel = channelNote(entry.channel)
   if (channel) notes.push(channel)
   if (entry.action === 'approve') {

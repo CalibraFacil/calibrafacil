@@ -225,11 +225,12 @@ export async function amendJob(
     changes: {
       ...jobActorAuditFields(actor),
       amendedJobId: amendedJob.id,
+      amendedJobCode: amendedJob.jobId,
       amendmentNumber,
       reason: command.reason,
     },
     ipAddress: actor.ipAddress ?? null,
-    reason: `Retificação iniciada. Nova: ${amendedJob.jobId}. O certificado original segue válido até a emissão da retificação. Motivo: ${command.reason}`,
+    reason: command.reason,
   });
 
   await appendJobEvent(tx, {

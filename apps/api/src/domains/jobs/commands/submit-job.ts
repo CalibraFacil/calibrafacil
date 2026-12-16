@@ -74,7 +74,6 @@ import {
 } from "./standards-judgement";
 import { reportServerError } from "../../../lib/observability";
 
-const SUBMIT_BACKDATE_NOTE = "Registro retroativo";
 
 export type JobExecutionActor = JobActor;
 
@@ -709,36 +708,27 @@ async function runJobExecutionIn(
       jobId: existing.id,
       actor: { kind: "user" as const, userId: actor.userId },
       ipAddress: actor.ipAddress ?? null,
-      reason: isSubmit
-        ? [
-            nextEnvironmentalSnapshot && !nextEnvironmentalSnapshot.withinLimits
-              ? "Submetido com condições ambientais fora dos limites"
-              : null,
-            scopeVerdict === "partly_outside"
-              ? "Submetido com parte dos pontos fora do escopo da acreditação"
-              : scopeVerdict === "outside"
-                ? scopeCompliance?.status === "U_BELOW_CMC"
-                  ? "Submetido com incerteza menor que a CMC: fora do escopo da acreditação"
-                  : "Submetido fora do escopo da acreditação"
-                : scopeVerdict === "unverified"
-                  ? "Escopo da acreditação não verificado por completo: o certificado será emitido sem o símbolo de acreditação"
-                  : null,
-            backdated
-              ? `${SUBMIT_BACKDATE_NOTE} (${performed.backdateDays} dias): ${backdateReason}`
-              : null,
-            standardsJudgement?.reasonRequired
-              ? `Padrões julgados na data de execução (${(performedAt ?? now).toISOString()}): ${backdatedStandardNames.join(", ")} venceu após essa data`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" | ") || undefined
-        : undefined,
+      reason: isSubmit && backdated ? backdateReason : undefined,
     };
     if (isSubmit) {
       await appendJobEvent(tx, {
         action: "submit",
         ...eventBase,
-        changes: executionChanges,
+        changes: {
+          ...executionChanges,
+          submission: {
+            environmentOutOfLimits:
+              nextEnvironmentalSnapshot?.withinLimits === false,
+            scopeVerdict:
+              scopeVerdict === "outside" ||
+              scopeVerdict === "partly_outside" ||
+              scopeVerdict === "unverified"
+                ? scopeVerdict
+                : null,
+            belowCmc: scopeCompliance?.status === "U_BELOW_CMC",
+            backdateDays: backdated ? performed.backdateDays : null,
+          },
+        },
       });
     } else {
       await appendJobEvent(tx, {

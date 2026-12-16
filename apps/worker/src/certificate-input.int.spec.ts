@@ -230,7 +230,7 @@ async function recordApproval(
       ...(certificateInputSha256 ? { certificateInputSha256 } : {}),
     },
     ipAddress: null,
-    reason: "Aprovado - Gerando PDF",
+    reason: null,
   });
 }
 
