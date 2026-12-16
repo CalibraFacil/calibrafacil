@@ -3,10 +3,10 @@ import { organizationUnit } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { buildPublicApiError } from "../../public-api";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { orgDb } from "../../../../lib/org-db";
 
-export const unitRoutes = createRouter<PublicApiV2Env>()
+export const unitRoutes = createRouter<PublicApiRouteEnv>()
   .get("/units", requireApiScope("units:read"), async (c) => {
     const apiKey = c.get("apiKey");
     const units = await orgDb(apiKey.organizationId).transaction((o) =>

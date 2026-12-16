@@ -38,7 +38,7 @@ import { createRoleDatabase } from "@calibra-facil/db/role-connection";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { applyJobTimeline } from "../../../cli/seed-demo/timeline";
 import { jobsRouter } from "./jobs";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -1115,7 +1115,7 @@ describe("routes refuse writes to an issued certificate (migration 0115)", () =>
       createdBy: fixture.userId,
     });
 
-    const res = await publicApiV2Router.request(`/jobs/${id}`, {
+    const res = await publicApiRouter.request(`/jobs/${id}`, {
       method: "PATCH",
       headers: { "x-api-key": key, "content-type": "application/json" },
       body: JSON.stringify({ technicianId: tech.userId }),

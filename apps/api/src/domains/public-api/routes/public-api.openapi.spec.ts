@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildPublicApiV2OpenApiDocument } from "./public-api-v2.openapi";
+import { buildPublicApiOpenApiDocument } from "./public-api.openapi";
 
 const ORIGIN = "https://api.example.test";
 
-describe("buildPublicApiV2OpenApiDocument", () => {
+describe("buildPublicApiOpenApiDocument", () => {
   it("returns a valid OpenAPI 3.1 document with info, servers, and paths", () => {
-    const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
 
     expect(doc.openapi).toBe("3.1.0");
     expect(doc.info).toBeDefined();
@@ -16,17 +16,17 @@ describe("buildPublicApiV2OpenApiDocument", () => {
   });
 
   it("interpolates the request origin into servers[0].url (byte-identical behavior)", () => {
-    const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
     expect(doc.servers).toEqual([
       {
-        url: `${ORIGIN}/api/public/v2`,
+        url: `${ORIGIN}/api/v1`,
         description: "Current environment",
       },
     ]);
   });
 
   it("exposes the core resource collection paths", () => {
-    const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
     const paths = Object.keys(doc.paths);
 
     for (const expected of [
@@ -49,7 +49,7 @@ describe("buildPublicApiV2OpenApiDocument", () => {
   });
 
   it("declares the expected HTTP operations on representative paths", () => {
-    const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
 
     expect(doc.paths["/customers"]).toHaveProperty("get");
     expect(doc.paths["/customers"]).toHaveProperty("post");
@@ -62,7 +62,7 @@ describe("buildPublicApiV2OpenApiDocument", () => {
   });
 
   it("tags every operation with the security scheme and known tags", () => {
-    const doc = buildPublicApiV2OpenApiDocument(ORIGIN);
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
 
     expect(doc.security).toEqual([{ ApiKeyAuth: [] }]);
     expect(doc.components.securitySchemes.ApiKeyAuth.type).toBe("apiKey");

@@ -22,7 +22,7 @@ import { loginAs, loginAsPortal } from "../../../../test/integration/setup";
 import { createApiKeySecret } from "../../../lib/api-keys";
 import { jobsRouter } from "./jobs";
 import { portalRouter } from "../../portal/routes/portal";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -271,11 +271,11 @@ describe("certificate lifecycle over HTTP", () => {
     });
   });
 
-  it("REQ-B3-S2 [HIGH RISK]: the public API v2 list reports ISSUED (amendment in progress), WITHDRAWN with its date, and SUPERSEDED", async () => {
+  it("REQ-B3-S2 [HIGH RISK]: the public API list reports ISSUED (amendment in progress), WITHDRAWN with its date, and SUPERSEDED", async () => {
     const world = await seedWorld();
     const key = await seedApiKey(world);
 
-    const res = await publicApiV2Router.request("/certificates", {
+    const res = await publicApiRouter.request("/certificates", {
       headers: { "x-api-key": key },
     });
 
@@ -295,16 +295,13 @@ describe("certificate lifecycle over HTTP", () => {
     });
   });
 
-  it("REQ-B3-S2 [HIGH RISK]: the public API v2 detail reports the same three states, and never leaks the internal link", async () => {
+  it("REQ-B3-S2 [HIGH RISK]: the public API detail reports the same three states, and never leaks the internal link", async () => {
     const world = await seedWorld();
     const key = await seedApiKey(world);
     const detail = async (jobNumber: string) => {
-      const res = await publicApiV2Router.request(
-        `/certificates/${jobNumber}`,
-        {
-          headers: { "x-api-key": key },
-        },
-      );
+      const res = await publicApiRouter.request(`/certificates/${jobNumber}`, {
+        headers: { "x-api-key": key },
+      });
       expect(res.status).toBe(200);
       const body: unknown = await res.json();
       if (!isRecord(body) || !isRecord(body.data)) throw new Error("bad body");

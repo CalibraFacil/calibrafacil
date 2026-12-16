@@ -24,13 +24,13 @@ import {
   planAssetRegimeUpdate,
   normalizeAssetSpecificationsFromInput,
 } from "../../../assets";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { apiKeyActor } from "./actor";
 import { answeringRefusals } from "./refusals";
 import { resolveExternalResourceId } from "./resolvers";
 import { withIdempotentMutation } from "./idempotency";
 
-export const assetUpdateRoutes = createRouter<PublicApiV2Env>()
+export const assetUpdateRoutes = createRouter<PublicApiRouteEnv>()
   .put(
     "/assets/:id",
     requireApiScope("assets:write"),

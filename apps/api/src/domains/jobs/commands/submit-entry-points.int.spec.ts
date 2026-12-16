@@ -31,7 +31,7 @@ import {
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 import { auditActions, jobRow } from "../../../../test/integration/job-cas";
 import { jobsRouter } from "../routes/jobs";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { syncRouter } from "../../sync/routes";
 import { executeOfficialCompiledSnapshot } from "./official-execution";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -178,29 +178,24 @@ const publicApi: EntryPoint = {
   name: "public API",
   async run(world, call) {
     const path = call.command === "submit" ? "submit" : "results";
-    const res = await publicApiV2Router.request(
-      `/jobs/${world.jobId}/${path}`,
-      {
-        method: "POST",
-        headers: {
-          ...JSON_HEADERS,
-          "x-api-key": world.rawKey,
-          "idempotency-key": nextKey(),
-        },
-        body: JSON.stringify({
-          data: call.data ?? DATA,
-          results: call.results,
-          performedAt: call.performedAt,
-          ...(call.command === "submit"
-            ? { backdateReason: call.backdateReason }
-            : {}),
-          selectedStandardIds: call.standard ? [call.standard.id] : undefined,
-          ...(call.command === "submit"
-            ? { calibrationLocation: LOCATION }
-            : {}),
-        }),
+    const res = await publicApiRouter.request(`/jobs/${world.jobId}/${path}`, {
+      method: "POST",
+      headers: {
+        ...JSON_HEADERS,
+        "x-api-key": world.rawKey,
+        "idempotency-key": nextKey(),
       },
-    );
+      body: JSON.stringify({
+        data: call.data ?? DATA,
+        results: call.results,
+        performedAt: call.performedAt,
+        ...(call.command === "submit"
+          ? { backdateReason: call.backdateReason }
+          : {}),
+        selectedStandardIds: call.standard ? [call.standard.id] : undefined,
+        ...(call.command === "submit" ? { calibrationLocation: LOCATION } : {}),
+      }),
+    });
     if (res.status === 200) return { ok: true };
     const body: { error?: { code?: string } } = await res.json();
     return { ok: false, code: body.error?.code ?? `http_${res.status}` };
@@ -863,7 +858,7 @@ describe("public API: results and submit run the whole policy (REQ-SUB-5i)", () 
     const world = await seedWorld({ status: "IN_PROGRESS" });
     const before = await jobRow(world.jobId);
 
-    const res = await publicApiV2Router.request(`/jobs/${world.jobId}/submit`, {
+    const res = await publicApiRouter.request(`/jobs/${world.jobId}/submit`, {
       method: "POST",
       headers: {
         ...JSON_HEADERS,

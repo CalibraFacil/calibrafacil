@@ -6,7 +6,7 @@ import { sql } from "drizzle-orm";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedBillingLab } from "../../../../test/integration/billing-fixtures";
 import { seedApiKey } from "../../../../test/integration/seed";
-import { publicApiV2Router } from "./public-api-v2";
+import { publicApiRouter } from "./public-api";
 
 const ENV = { PUBLIC_API_MASTER_KEY: Buffer.alloc(32).toString("base64") };
 const LAB_ID = "lab-secret-7741";
@@ -32,7 +32,7 @@ describe("POST /jobs when the database fails", () => {
     await db.execute(sql`ALTER TABLE asset RENAME TO asset_away`);
     let response: Response;
     try {
-      response = await publicApiV2Router.request(
+      response = await publicApiRouter.request(
         "/jobs",
         {
           method: "POST",

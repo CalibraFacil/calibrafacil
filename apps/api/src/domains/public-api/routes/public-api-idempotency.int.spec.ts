@@ -20,11 +20,11 @@ import {
   setJobStatus,
 } from "../../../../test/integration/job-fixtures";
 import { seedApiKey } from "../../../../test/integration/seed";
-import { publicApiV2Router } from "./public-api-v2";
+import { publicApiRouter } from "./public-api";
 import {
   PublicCreateRequestSchema,
   WebhookSubscriptionSchema,
-} from "./public-api-v2/schemas";
+} from "./public-api/schemas";
 
 const ENV = { PUBLIC_API_MASTER_KEY: Buffer.alloc(32).toString("base64") };
 
@@ -35,7 +35,7 @@ async function send(
   body: unknown,
   idempotencyKey: string,
 ) {
-  return publicApiV2Router.request(
+  return publicApiRouter.request(
     path,
     {
       method,
@@ -193,7 +193,7 @@ async function slowWrites(table: string, onlyAction?: string) {
   );
 }
 
-describe("public API v2: idempotency record commits with the mutation (Q38)", () => {
+describe("public API: idempotency record commits with the mutation (Q38)", () => {
   beforeEach(async () => {
     await truncateAll();
     await dropFaults();

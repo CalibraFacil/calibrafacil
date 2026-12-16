@@ -4,7 +4,7 @@ import { organizationUnit } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
 import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ReportQuerySchema } from "./schemas";
 import {
   buildReportScopeSummary,
@@ -20,7 +20,7 @@ import {
 import { orgDb } from "../../../../lib/org-db";
 import { readLabTimeZone } from "../../../../lib/lab-time-zone";
 
-function v2Cutoffs(
+function reportCutoffs(
   range: ReturnType<typeof resolvePeriodRange>,
   timeZone: string,
 ): ConsolidatedCutoffs {
@@ -36,7 +36,7 @@ function v2Cutoffs(
   };
 }
 
-export const reportRoutes = createRouter<PublicApiV2Env>()
+export const reportRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/reports/consolidated/executive-overview",
     requireApiScope("reports:read"),
@@ -112,7 +112,7 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
         readConsolidatedUnitCounts(o, {
           organizationId: apiKey.organizationId,
           unitIds: selectedUnitIds,
-          cutoffs: v2Cutoffs(range, timeZone),
+          cutoffs: reportCutoffs(range, timeZone),
         }),
       );
       const createdByUnit = counts.createdInPeriod;
@@ -256,7 +256,7 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
         readConsolidatedUnitCounts(o, {
           organizationId: apiKey.organizationId,
           unitIds: selectedUnitIds,
-          cutoffs: v2Cutoffs(range, timeZone),
+          cutoffs: reportCutoffs(range, timeZone),
         }),
       );
       const createdByUnit = counts.createdInPeriod;

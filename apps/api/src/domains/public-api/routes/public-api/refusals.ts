@@ -3,7 +3,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { DomainError } from "../../../../lib/domain-errors";
 import { buildPublicApiError } from "../../public-api";
 
-const V2_REFUSALS: Partial<
+const PUBLIC_API_REFUSALS: Partial<
   Record<
     DomainError["code"],
     { status: ContentfulStatusCode; message?: string }
@@ -19,12 +19,12 @@ const V2_REFUSALS: Partial<
   asset_base_measurement_unit_required: { status: 400 },
 };
 
-export function v2Refusal(error: unknown): {
+export function publicApiRefusal(error: unknown): {
   status: ContentfulStatusCode;
   body: Record<string, unknown>;
 } | null {
   if (!(error instanceof DomainError)) return null;
-  const refusal = V2_REFUSALS[error.code];
+  const refusal = PUBLIC_API_REFUSALS[error.code];
   if (!refusal) return null;
   return {
     status: refusal.status,
@@ -42,7 +42,7 @@ export async function answeringRefusals<E extends Env>(
   try {
     return await run();
   } catch (error) {
-    const refusal = v2Refusal(error);
+    const refusal = publicApiRefusal(error);
     if (!refusal) throw error;
     return c.json(refusal.body, refusal.status);
   }

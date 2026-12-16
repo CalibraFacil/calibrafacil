@@ -17,12 +17,12 @@ import {
   getResourceExternalIdMap,
 } from "../../public-api";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { resolveCustomerId, resolveExternalResourceId } from "./resolvers";
 import { orgDb } from "../../../../lib/org-db";
 
-export const requestReadRoutes = createRouter<PublicApiV2Env>()
+export const requestReadRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/requests",
     requireApiScope("requests:read"),

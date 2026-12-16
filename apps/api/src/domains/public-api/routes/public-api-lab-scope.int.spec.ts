@@ -29,19 +29,10 @@ import {
 } from "../../../../test/integration/billing-fixtures";
 import { seedApiKey } from "../../../../test/integration/seed";
 import { publicApiRouter } from "./public-api";
-import { publicApiV2Router } from "./public-api-v2";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const ENV = {
   PUBLIC_API_MASTER_KEY: Buffer.alloc(32).toString("base64"),
-};
-
-type Router = {
-  request: (
-    path: string,
-    init?: RequestInit,
-    env?: unknown,
-  ) => Response | Promise<Response>;
 };
 
 async function send(
@@ -50,12 +41,11 @@ async function send(
   path: string,
   body?: unknown,
   idempotencyKey?: string,
-  router: Router = publicApiV2Router,
 ) {
   const headers: Record<string, string> = { "x-api-key": rawKey };
   if (body !== undefined) headers["content-type"] = "application/json";
   if (idempotencyKey) headers["idempotency-key"] = idempotencyKey;
-  return router.request(
+  return publicApiRouter.request(
     path,
     {
       method,
@@ -190,7 +180,7 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
     vi.unstubAllEnvs();
   });
 
-  it("REQ-18H-PAPI-1: v2 and v1 reads return only the key's laboratory, by list and by id", async () => {
+  it("REQ-18H-PAPI-1: reads return only the key's laboratory, by list and by id", async () => {
     const w = await seedWorld();
 
     const customers = listOf(
@@ -229,45 +219,6 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
       expect((await send(w.keyA, "GET", path)).status, path).toBe(404);
     }
     expect((await send(w.keyA, "GET", `/jobs/${w.jobA}`)).status).toBe(200);
-
-    const v1Customers = listOf(
-      await jsonOf(
-        await send(
-          w.keyA,
-          "GET",
-          "/customers",
-          undefined,
-          undefined,
-          publicApiRouter,
-        ),
-      ),
-    );
-    expect(v1Customers.map((row) => row.id)).toEqual([w.a.customerId]);
-    const v1Jobs = listOf(
-      await jsonOf(
-        await send(
-          w.keyA,
-          "GET",
-          "/jobs",
-          undefined,
-          undefined,
-          publicApiRouter,
-        ),
-      ),
-    );
-    expect(v1Jobs.map((row) => row.jobId)).toEqual(["CAL-A-0001"]);
-    expect(
-      (
-        await send(
-          w.keyA,
-          "GET",
-          "/jobs/CAL-B-0001",
-          undefined,
-          undefined,
-          publicApiRouter,
-        )
-      ).status,
-    ).toBe(404);
   });
 
   it("REQ-18H-PAPI-2: a key cannot write another laboratory's rows by id, and they stay as they were", async () => {

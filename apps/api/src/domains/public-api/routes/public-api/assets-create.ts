@@ -12,12 +12,12 @@ import {
   createLabAsset,
   denormalizeAssetSpecificationsForResponse,
 } from "../../../assets";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { AssetCreatePublicSchema } from "./schemas";
 import { withIdempotentMutation } from "./idempotency";
 import { resolveCustomerId, resolveUnitIdForWrite } from "./resolvers";
 
-export const assetCreateRoutes = createRouter<PublicApiV2Env>().post(
+export const assetCreateRoutes = createRouter<PublicApiRouteEnv>().post(
   "/assets",
   requireApiScope("assets:write"),
   zValidator("json", AssetCreatePublicSchema),

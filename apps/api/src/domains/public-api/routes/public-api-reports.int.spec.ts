@@ -21,13 +21,13 @@ import {
   setJobStatus,
 } from "../../../../test/integration/job-fixtures";
 import { seedApiKey, seedStandard } from "../../../../test/integration/seed";
-import { publicApiV2Router } from "./public-api-v2";
+import { publicApiRouter } from "./public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const ENV = { PUBLIC_API_MASTER_KEY: Buffer.alloc(32).toString("base64") };
 
 async function get(rawKey: string, path: string) {
-  return publicApiV2Router.request(
+  return publicApiRouter.request(
     path,
     { method: "GET", headers: { "x-api-key": rawKey } },
     ENV,
@@ -152,7 +152,7 @@ async function seedWorld(): Promise<World> {
   return { a, b, keyA: keyA.rawKey, filialId, bUnitId: b.unitId };
 }
 
-describe("public API v2: consolidated reports (Q37)", () => {
+describe("public API: consolidated reports (Q37)", () => {
   beforeEach(async () => {
     await truncateAll();
   });

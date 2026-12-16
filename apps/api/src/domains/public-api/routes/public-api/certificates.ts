@@ -11,12 +11,12 @@ import {
   generatePresignedUrl,
 } from "../../../../lib/storage";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { orgDb } from "../../../../lib/org-db";
 import { loadCertificateLifecycles, withdrawalOf } from "../../../jobs";
 
-export const certificateRoutes = createRouter<PublicApiV2Env>()
+export const certificateRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/certificates",
     requireApiScope("certificates:read"),

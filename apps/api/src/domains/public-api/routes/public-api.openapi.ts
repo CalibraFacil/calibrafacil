@@ -168,7 +168,7 @@ function buildMutationOperation(params: {
   };
 }
 
-export function buildPublicApiV2OpenApiDocument(origin: string) {
+export function buildPublicApiOpenApiDocument(origin: string) {
   return {
     openapi: "3.1.0",
     info: {
@@ -189,7 +189,7 @@ export function buildPublicApiV2OpenApiDocument(origin: string) {
     },
     servers: [
       {
-        url: `${origin}/api/public/v2`,
+        url: `${origin}/api/v1`,
         description: "Current environment",
       },
     ],

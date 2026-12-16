@@ -18,7 +18,7 @@ import {
   getResourceExternalIdMap,
 } from "../../public-api";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import {
   resolveAssetId,
@@ -27,7 +27,7 @@ import {
 } from "./resolvers";
 import { orgDb } from "../../../../lib/org-db";
 
-export const jobReadRoutes = createRouter<PublicApiV2Env>()
+export const jobReadRoutes = createRouter<PublicApiRouteEnv>()
   .get(
     "/jobs",
     requireApiScope("jobs:read"),

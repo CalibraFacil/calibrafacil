@@ -120,7 +120,7 @@ describe("origin guard (roadmap 2 D1)", () => {
       method: "POST",
       headers: foreign,
     });
-    const apiKey = await request(app, "/api/public/v2/jobs", {
+    const apiKey = await request(app, "/api/v1/jobs", {
       method: "POST",
       headers: { cookie: "s=1", "x-api-key": "ck_1", ...foreign },
     });

@@ -26,7 +26,7 @@ import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 import { jobRow } from "../../../../test/integration/job-cas";
 import { jobsRouter } from "../routes/jobs";
-import { publicApiV2Router } from "../../public-api/routes/public-api-v2";
+import { publicApiRouter } from "../../public-api/routes/public-api";
 import { syncRouter } from "../../sync/routes";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
@@ -222,21 +222,18 @@ const cloud: EntryPoint = {
 const publicApi: EntryPoint = {
   name: "public API",
   async save(world, call) {
-    const res = await publicApiV2Router.request(
-      `/jobs/${world.jobId}/results`,
-      {
-        method: "POST",
-        headers: {
-          ...JSON_HEADERS,
-          "x-api-key": world.rawKey,
-          "idempotency-key": nextKey(),
-        },
-        body: JSON.stringify({
-          data: call.data ?? FIRST_READING,
-          selectedStandardIds: call.standardIds,
-        }),
+    const res = await publicApiRouter.request(`/jobs/${world.jobId}/results`, {
+      method: "POST",
+      headers: {
+        ...JSON_HEADERS,
+        "x-api-key": world.rawKey,
+        "idempotency-key": nextKey(),
       },
-    );
+      body: JSON.stringify({
+        data: call.data ?? FIRST_READING,
+        selectedStandardIds: call.standardIds,
+      }),
+    });
     const body: { error?: { code?: string }; warnings?: unknown } =
       await res.json();
     return {
@@ -246,7 +243,7 @@ const publicApi: EntryPoint = {
     };
   },
   async submit(world, standardIds) {
-    const res = await publicApiV2Router.request(`/jobs/${world.jobId}/submit`, {
+    const res = await publicApiRouter.request(`/jobs/${world.jobId}/submit`, {
       method: "POST",
       headers: {
         ...JSON_HEADERS,

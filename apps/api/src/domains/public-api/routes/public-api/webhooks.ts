@@ -12,7 +12,7 @@ import {
   replayPublicApiWebhookDelivery,
 } from "../../public-api-webhooks";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { type PublicApiV2Env } from "./env";
+import { type PublicApiRouteEnv } from "./env";
 import { WebhookSubscriptionSchema } from "./schemas";
 import { withIdempotentMutation } from "./idempotency";
 import { orgDb } from "../../../../lib/org-db";
@@ -39,7 +39,7 @@ function mapWebhookSubscription(
   };
 }
 
-export const webhookRoutes = createRouter<PublicApiV2Env>()
+export const webhookRoutes = createRouter<PublicApiRouteEnv>()
   .get("/webhooks", requireApiScope("webhooks:manage"), async (c) => {
     const apiKey = c.get("apiKey");
     const subscriptions = await orgDb(apiKey.organizationId).transaction((o) =>

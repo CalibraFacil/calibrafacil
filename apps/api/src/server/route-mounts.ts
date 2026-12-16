@@ -86,9 +86,8 @@ import {
   portalRouter,
 } from "../domains/portal/routes";
 import {
+  publicApiDocsRouter,
   publicApiRouter,
-  publicApiV2DocsRouter,
-  publicApiV2Router,
 } from "../domains/public-api/routes";
 import {
   portalServiceOrdersRouter,
@@ -224,7 +223,6 @@ export function mountApiRoutes(
     .route("/api/profile-media", profileMediaRouter)
     .route("/api/public/oot-ack", ootAckRouter)
     .route("/api/public/service-order-access", publicServiceOrderAccessRouter)
-    .route("/api/public/v1", publicApiRouter)
-    .route("/api/public/v2", publicApiV2DocsRouter)
-    .route("/api/public/v2", publicApiV2Router);
+    .route("/api/v1", publicApiDocsRouter)
+    .route("/api/v1", publicApiRouter);
 }

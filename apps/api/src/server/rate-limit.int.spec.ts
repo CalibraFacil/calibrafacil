@@ -27,7 +27,7 @@ async function seedKey(orgId: string, userId: string, keyId: string) {
 
 function get(app: ReturnType<typeof createApiApp>, apiKey: string) {
   return app.request(
-    "/api/public/v2/customers",
+    "/api/v1/customers",
     { method: "GET", headers: { "x-api-key": apiKey } },
     ENV,
   );
