@@ -17,11 +17,11 @@ e do Administrador da unidade.
 
 Há três grandezas, todas opcionais, cada uma com **Mínimo** e **Máximo**:
 
-| Grandeza | Unidade |
-| :--- | :--- |
-| **Temperatura** | °C |
-| **Umidade relativa** | %UR |
-| **Pressão atmosférica** | hPa |
+| Grandeza                | Unidade |
+| :---------------------- | :------ |
+| **Temperatura**         | °C      |
+| **Umidade relativa**    | %UR     |
+| **Pressão atmosférica** | hPa     |
 
 Campo em branco não é verificado. O mínimo não pode ser maior que o máximo.
 
@@ -57,8 +57,8 @@ Calibrações já feitas não mudam.
 Na execução vale o limite do tipo de instrumento, se houver, e senão o padrão da unidade.
 
 <Aside type="note">
-  Sem nenhum limite, as calibrações da unidade são feitas sem verificação ambiental (exceto
-  os tipos com exceção própria).
+  Sem nenhum limite, as calibrações da unidade são feitas sem verificação
+  ambiental (exceto os tipos com exceção própria).
 </Aside>
 
 ## Registro durante a execução
@@ -67,12 +67,12 @@ Na tela de execução ([Execução na bancada](../calibracoes/execucao.mdx)), a 
 **Condições ambientais** recebe a temperatura, a umidade e a pressão do ambiente durante as
 leituras. O estado da etapa aparece no resumo:
 
-| Estado | Quando |
-| :--- | :--- |
-| **Pendente** | Nenhum valor foi informado. |
-| **Incompleto** | Há valores, mas falta alguma grandeza que tem limite. |
-| **Registrado** | Todas as grandezas com limite têm valor e nenhuma saiu da faixa. |
-| **Fora do limite** | Algum valor está fora da faixa. |
+| Estado             | Quando                                                           |
+| :----------------- | :--------------------------------------------------------------- |
+| **Pendente**       | Nenhum valor foi informado.                                      |
+| **Incompleto**     | Há valores, mas falta alguma grandeza que tem limite.            |
+| **Registrado**     | Todas as grandezas com limite têm valor e nenhuma saiu da faixa. |
+| **Fora do limite** | Algum valor está fora da faixa.                                  |
 
 Um valor fora da faixa gera um aviso na hora, por exemplo "Temperatura fora da faixa
 (18 – 25 °C)". O aviso não impede de continuar: a decisão fica para quem aprova.
@@ -106,8 +106,9 @@ houve justificativa, o quadro **Condições fora dos limites — justificativa**
 ([Certificados de calibração](../certificados/visao-geral.mdx)).
 
 <Aside type="note">
-  Se a aprovação for tentada sem a justificativa, o servidor recusa com a mensagem "Condições
-  ambientais fora dos limites. Forneça uma justificativa para aprovar."
+  Se a aprovação for tentada sem a justificativa, o servidor recusa com a
+  mensagem "Condições ambientais fora dos limites. Forneça uma justificativa
+  para aprovar."
 </Aside>
 
 ## Mais sobre a norma

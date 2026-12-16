@@ -63,8 +63,10 @@ const ORG_ID = "demo-lab";
 
 function party(name, country, subdivision, identifiers, registrations = []) {
   return {
+    version: 2,
     name,
     legalName: null,
+    tradeName: null,
     kind: "company",
     country,
     address: {
@@ -196,6 +198,8 @@ function buildDocument({
           })
         : [],
       notes: null,
+      buyerReference: null,
+      purchaseOrderReference: null,
       exportStatus: "NOT_EXPORTED",
       exportedAt: null,
       createdAt: at("2026-12-14T10:02:00-05:00"),
@@ -409,6 +413,13 @@ const TAX_SETTINGS = {
         text: null,
       },
     ],
+    einvoice: {
+      formats: [],
+      paymentIban: null,
+      paymentBic: null,
+      paymentAccountName: null,
+      einvoiceEndpoint: null,
+    },
   },
 };
 

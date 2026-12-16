@@ -16,11 +16,11 @@ to choose one. Administrators, Owners and Unit administrators set them.
 
 There are three quantities, all optional, each with a **Minimum** and a **Maximum**:
 
-| Quantity | Unit |
-| :--- | :--- |
-| **Temperature** | °C |
-| **Relative humidity** | %RH |
-| **Atmospheric pressure** | hPa |
+| Quantity                 | Unit |
+| :----------------------- | :--- |
+| **Temperature**          | °C   |
+| **Relative humidity**    | %RH  |
+| **Atmospheric pressure** | hPa  |
 
 A blank field is not checked. A minimum cannot be greater than the maximum.
 
@@ -56,8 +56,8 @@ Calibrations already done do not change.
 A run uses the instrument type's limit when there is one, and the unit default otherwise.
 
 <Aside type="note">
-  With no limits at all, the unit's calibrations are done without an environmental check (except
-  for types that have their own exception).
+  With no limits at all, the unit's calibrations are done without an
+  environmental check (except for types that have their own exception).
 </Aside>
 
 ## Recording during the run
@@ -66,12 +66,12 @@ On the run screen ([Running a calibration](../calibracoes/execucao.mdx)), the **
 conditions** step takes the ambient temperature, humidity and pressure during the readings. The
 step's state shows in the summary:
 
-| State | When |
-| :--- | :--- |
-| **Pending** | No value has been entered. |
-| **Incomplete** | There are values, but a quantity that has a limit is missing. |
-| **Recorded** | Every quantity with a limit has a value and none is out of range. |
-| **Out of limits** | A value is outside the range. |
+| State             | When                                                              |
+| :---------------- | :---------------------------------------------------------------- |
+| **Pending**       | No value has been entered.                                        |
+| **Incomplete**    | There are values, but a quantity that has a limit is missing.     |
+| **Recorded**      | Every quantity with a limit has a value and none is out of range. |
+| **Out of limits** | A value is outside the range.                                     |
 
 A value outside the range raises a warning right away, for example "Temperature out of range
 (18 – 25 °C)". The warning does not stop you from continuing: the decision is left to whoever
@@ -107,9 +107,9 @@ when there was a justification, the box **Condições fora dos limites — justi
 Portuguese, whatever the app's language.
 
 <Aside type="note">
-  If approval is attempted without the justification, the server refuses with the message
-  "Condições ambientais fora dos limites. Forneça uma justificativa para aprovar." (API messages are
-  still in Portuguese).
+  If approval is attempted without the justification, the server refuses with
+  the message "Condições ambientais fora dos limites. Forneça uma justificativa
+  para aprovar." (API messages are still in Portuguese).
 </Aside>
 
 ## More on the standard

@@ -158,7 +158,11 @@ const lotDetail = {
       actorName: "Ana Administradora",
       occurredAt: "2026-12-08T12:10:00.000Z",
       note: null,
-      markDisplayNumber: repair(FIRST_REPAIR + 20).display,
+      marks: {
+        first: repair(FIRST_REPAIR + 20).display,
+        last: repair(FIRST_REPAIR + 29).display,
+        count: 10,
+      },
     },
     {
       id: 2,
@@ -168,7 +172,11 @@ const lotDetail = {
       actorName: "Carla Nunes",
       occurredAt: "2026-12-10T14:30:00.000Z",
       note: "Rasgou ao destacar",
-      markDisplayNumber: repair(FIRST_REPAIR + 14).display,
+      marks: {
+        first: repair(FIRST_REPAIR + 14).display,
+        last: repair(FIRST_REPAIR + 14).display,
+        count: 1,
+      },
     },
     {
       id: 1,
@@ -178,7 +186,7 @@ const lotDetail = {
       actorName: "Ana Administradora",
       occurredAt: "2026-12-04T13:00:00.000Z",
       note: null,
-      markDisplayNumber: null,
+      marks: null,
     },
   ],
 };
@@ -194,7 +202,7 @@ const overview = {
       withTechnicians: 20,
       openLots: 2,
       usedLast90Days: 124,
-      weeksLeft: 10,
+      forecast: { kind: "weeks", weeks: 10 },
     },
     {
       authorizationId: 1,
@@ -204,7 +212,7 @@ const overview = {
       withTechnicians: 30,
       openLots: 2,
       usedLast90Days: 336,
-      weeksLeft: 5,
+      forecast: { kind: "weeks", weeks: 5 },
     },
     {
       authorizationId: 1,
@@ -214,7 +222,7 @@ const overview = {
       withTechnicians: 0,
       openLots: 1,
       usedLast90Days: 48,
-      weeksLeft: 22,
+      forecast: { kind: "weeks", weeks: 22 },
     },
   ],
   holders: [
@@ -383,7 +391,7 @@ const accountabilityDetail = {
       actorName: "Carla Nunes",
       occurredAt: "2026-11-18T19:40:00.000Z",
       note: null,
-      markDisplayNumber: null,
+      marks: null,
     },
   ],
 };
@@ -391,6 +399,8 @@ const accountabilityDetail = {
 const jobPack = contracts.markEndpoints.listForJob.response.parse({
   data: {
     applicable: true,
+    notApplicableReason: null,
+    allowedActions: ["removed", "applied"],
     job: {
       kind: "service_order",
       id: ORDER_ID,
@@ -479,6 +489,16 @@ const jobPack = contracts.markEndpoints.listForJob.response.parse({
 console.log("job pack matches the contract");
 
 const exact = (path) => new RegExp(`^${path.replaceAll("/", "\\/")}$`);
+for (const [name, data] of [
+  ["getOverview", overview],
+  ["listNotices", notices],
+  ["getLot", lotDetail],
+  ["listAccountability", accountabilityItems],
+  ["getAccountability", accountabilityDetail],
+]) {
+  contracts.markEndpoints[name].response.parse({ data });
+}
+
 const COMMON = [
   [exact("/api/marks/overview"), { data: overview }],
   [exact("/api/marks/notices"), { data: notices }],
@@ -603,6 +623,34 @@ const SHOTS = [
     name: "marcas-ordem-de-servico",
     url: `/dashboard/service-orders/${args.order}`,
     fixtures: [...COMMON, [exact("/api/marks/job"), { data: jobPack.data }]],
+    region: async (page) => {
+      const heading = page
+        .getByRole("heading", {
+          name: /^(Marcas de reparo e de selagem|Repair and sealing marks)$/,
+        })
+        .first();
+      await heading.waitFor();
+      return heading.locator("xpath=ancestor::section[1]");
+    },
+  },
+  {
+    name: "marcas-ordem-de-servico-sem-marcas",
+    url: `/dashboard/service-orders/${args.order}`,
+    fixtures: [
+      ...COMMON,
+      [
+        exact("/api/marks/job"),
+        {
+          data: {
+            ...jobPack.data,
+            applicable: false,
+            notApplicableReason: "category_not_covered",
+            allowedActions: [],
+            entries: [],
+          },
+        },
+      ],
+    ],
     region: async (page) => {
       const heading = page
         .getByRole("heading", {
