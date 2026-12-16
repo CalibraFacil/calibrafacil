@@ -36,6 +36,7 @@ const NOT_CARRIED: Record<string, string> = {
   rejectedBy: "review is done again",
   rejectedAt: "review is done again",
   rejectionReason: "review is done again",
+  renderFailure: "the amendment renders its own certificate",
   submittedBy: "the amendment is submitted again (roadmap 2 B5)",
   submittedAt: "the amendment is submitted again (roadmap 2 B5)",
   supersedesId: "set explicitly: the link to the original",
