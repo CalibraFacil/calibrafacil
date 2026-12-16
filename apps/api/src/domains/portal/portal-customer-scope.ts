@@ -1,11 +1,10 @@
 import { systemDb } from "@calibra-facil/db";
 import {
   customer,
-  customerGroup,
   customerPortalAccess,
   portalExportJob,
 } from "@calibra-facil/db/schema";
-import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 import type { PortalAccessData } from "../../lib/portal-access";
 
 type PortalScopeCustomer = {
@@ -117,61 +116,6 @@ export async function resolvePortalNotificationOrgIds(params: {
 }): Promise<string[]> {
   const rows = await activeAccessRows(params.userId, params.labScope);
   return [...new Set(rows.map((row) => row.labOrganizationId))];
-}
-
-export type PortalAccessibleCustomers = {
-  customerIds: number[];
-  labOrganizationIds: string[];
-};
-
-export async function resolvePortalAccessibleCustomers(params: {
-  userId: string;
-  labScope: string | null;
-}): Promise<PortalAccessibleCustomers> {
-  const rows = await activeAccessRows(params.userId, params.labScope);
-  const labByCustomerId = new Map<number, string>();
-
-  const directIds = rows
-    .map((row) => row.customerId)
-    .filter((id): id is number => id !== null);
-  if (directIds.length > 0) {
-    const direct = await systemDb
-      .select({
-        id: customer.id,
-        labOrganizationId: customer.labOrganizationId,
-      })
-      .from(customer)
-      .where(inArray(customer.id, directIds));
-    for (const row of direct)
-      labByCustomerId.set(row.id, row.labOrganizationId);
-  }
-
-  const groupIds = rows
-    .map((row) => row.customerGroupId)
-    .filter((id): id is number => id !== null);
-  if (groupIds.length > 0) {
-    const branches = await systemDb
-      .select({
-        id: customer.id,
-        labOrganizationId: customer.labOrganizationId,
-      })
-      .from(customer)
-      .innerJoin(customerGroup, eq(customerGroup.id, customer.groupId))
-      .where(
-        and(
-          inArray(customer.groupId, groupIds),
-          eq(customer.labOrganizationId, customerGroup.labOrganizationId),
-        ),
-      );
-    for (const row of branches) {
-      labByCustomerId.set(row.id, row.labOrganizationId);
-    }
-  }
-
-  return {
-    customerIds: [...labByCustomerId.keys()],
-    labOrganizationIds: [...new Set(labByCustomerId.values())],
-  };
 }
 
 export async function resolvePortalLinkedCustomer(params: {

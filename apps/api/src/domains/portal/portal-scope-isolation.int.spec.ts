@@ -14,7 +14,6 @@ import { seedPortalContext } from "../../../test/integration/seed";
 import { openAppRoleDb } from "../../../test/integration/rls";
 import { orgSetDb } from "../../lib/org-db";
 import {
-  resolvePortalAccessibleCustomers,
   resolvePortalCustomerScope,
   resolvePortalLinkedCustomer,
   resolvePortalNotificationOrgIds,
@@ -172,14 +171,12 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
     });
 
     it("a user of lab A reaches only lab A's customers, laboratories, accesses and notification orgs", async () => {
-      const accessible = await resolvePortalAccessibleCustomers({
-        userId: labA.ctx.portalUserId,
+      const scope = await resolvePortalCustomerScope({
+        access: labA.access,
         labScope: null,
       });
-      expect(accessible).toEqual({
-        customerIds: [labA.ctx.customerId],
-        labOrganizationIds: [labA.ctx.labOrgId],
-      });
+      expect(scope?.customerIds).toEqual([labA.ctx.customerId]);
+      expect(scope?.labOrganizationId).toBe(labA.ctx.labOrgId);
 
       const switcher = await listPortalAccesses({
         portalUserId: labA.ctx.portalUserId,
@@ -197,11 +194,11 @@ describe("portal scope resolvers and org-bound reads (P2-18a)", () => {
       ).toEqual([labA.ctx.labOrgId]);
 
       expect(
-        await resolvePortalAccessibleCustomers({
-          userId: labA.ctx.portalUserId,
+        await resolvePortalCustomerScope({
+          access: labA.access,
           labScope: labB.ctx.labOrgId,
         }),
-      ).toEqual({ customerIds: [], labOrganizationIds: [] });
+      ).toBeNull();
       expect(
         await listPortalAccesses({
           portalUserId: labA.ctx.portalUserId,
