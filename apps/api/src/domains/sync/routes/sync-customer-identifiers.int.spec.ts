@@ -173,10 +173,7 @@ describe("sync: customer country and identifiers", () => {
       display: "732 829 320 00074",
       isPrimary: true,
     });
-    await db
-      .update(customer)
-      .set({ country: "FR" })
-      .where(eq(customer.id, id));
+    await db.update(customer).set({ country: "FR" }).where(eq(customer.id, id));
 
     const body = await pull(org, start);
     const events = body.events.filter(

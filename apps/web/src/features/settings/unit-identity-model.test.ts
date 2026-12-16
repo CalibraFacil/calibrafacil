@@ -63,7 +63,7 @@ describe('unit identity', () => {
     )
     expect(draft.identifiers[0]).toMatchObject({
       scheme: 'BR_CNPJ',
-      value: '11222333000181',
+      value: '11.222.333/0001-81',
     })
   })
 

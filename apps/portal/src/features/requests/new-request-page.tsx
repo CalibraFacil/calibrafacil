@@ -712,8 +712,9 @@ export function NewRequestPage({
                           onChange={(event) =>
                             setAddressField(
                               "subdivision",
-                              subdivisionFromBrazilianState(event.target.value) ??
-                                event.target.value.toUpperCase(),
+                              subdivisionFromBrazilianState(
+                                event.target.value,
+                              ) ?? event.target.value.toUpperCase(),
                             )
                           }
                           className="w-16 uppercase"

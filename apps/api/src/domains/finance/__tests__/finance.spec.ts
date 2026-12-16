@@ -23,7 +23,10 @@ function makeCustomer(
   return {
     taxId: "12.345.678/0001-90",
     email: "financeiro@cliente.com",
-    address: { city: "São Paulo", subdivision: "BR-SP" } satisfies CustomerAddress,
+    address: {
+      city: "São Paulo",
+      subdivision: "BR-SP",
+    } satisfies CustomerAddress,
     ...overrides,
   };
 }
@@ -248,7 +251,9 @@ describe("evaluateOrderBlockers — REQ-BLK-*", () => {
 
   it("REQ-BLK-003: address with whitespace subdivision emits BLOCKED_BY_CUSTOMER_DATA", () => {
     const blockers = evaluateOrderBlockers({
-      customer: makeCustomer({ address: { city: "São Paulo", subdivision: "  " } }),
+      customer: makeCustomer({
+        address: { city: "São Paulo", subdivision: "  " },
+      }),
       certificateJobStatuses: ["APPROVED"],
       amountCents: 5000,
     });

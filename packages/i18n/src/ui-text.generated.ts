@@ -89,7 +89,6 @@ export const UI_TEXT_MESSAGES = [
   msg`CMC deve ser positiva`,
   msg`CMC fixa deve ser maior que zero`,
   msg`CMC linear exige o coeficiente por unidade de leitura`,
-  msg`CNPJ inválido`,
   msg`Cadastro de cliente`,
   msg`Cadastro de instrumento`,
   msg`Calibração em andamento`,

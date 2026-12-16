@@ -306,7 +306,7 @@ export function mirroredCustomerIdentifiers(
   });
 }
 
-export function primaryIdentifierDisplay(
+function primaryIdentifierDisplay(
   identifiers: readonly PartyIdentifier[] | null,
 ): string | null {
   if (!identifiers || identifiers.length === 0) return null;

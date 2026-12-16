@@ -54,22 +54,28 @@ vi.mock("@calibra-facil/db/schema", () => ({
     id: "id",
     name: "name",
     logo: "logo",
-    cnpj: "cnpj",
     accreditationNumber: "accreditationNumber",
     accreditationBody: "accreditationBody",
     street: "street",
     number: "number",
     complement: "complement",
-    neighbourhood: "neighbourhood",
+    locality: "locality",
     city: "city",
-    state: "state",
-    cep: "cep",
+    subdivision: "subdivision",
+    postalCode: "postalCode",
     phone: "phone",
     email: "email",
     website: "website",
   },
   organizationCustomDomain: {},
   customerGroup: {},
+  partyIdentifier: {
+    id: "id",
+    display: "display",
+    ownerKind: "ownerKind",
+    scheme: "scheme",
+    isPrimary: "isPrimary",
+  },
 }));
 
 const { dbMock } = vi.hoisted(() => ({
@@ -124,6 +130,7 @@ function makeChain(rowsFor: (condition: unknown) => unknown[] = () => []) {
     },
     innerJoin: () => chain,
     leftJoin: () => chain,
+    orderBy: () => chain,
     limit: async () => rowsFor(condition),
     values: () => chain,
     set: () => chain,
@@ -147,10 +154,10 @@ const VISIT_ROW = {
   address: {
     street: "Rua das Balanças",
     number: "100",
-    neighbourhood: "Centro",
+    locality: "Centro",
     city: "Porto Alegre",
-    state: "RS",
-    cep: "90000-000",
+    subdivision: "BR-RS",
+    postalCode: "90000-000",
   },
   customerName: "ACME Ltda",
   labName: "Lab Acme",
@@ -161,16 +168,15 @@ const VISIT_ROW = {
 const ORG_ROW = {
   name: "Lab Acme",
   logo: null,
-  cnpj: null,
   accreditationNumber: null,
   accreditationBody: null,
   street: null,
   number: null,
   complement: null,
-  neighbourhood: null,
+  locality: null,
   city: null,
-  state: null,
-  cep: null,
+  subdivision: null,
+  postalCode: null,
   phone: null,
   email: null,
   website: null,
@@ -186,7 +192,8 @@ function givenDatabase(world: { visit?: Row; users?: Record<string, Row> }) {
     if (columns.includes("scheduledAt")) {
       return makeChain(() => (world.visit ? [world.visit] : []));
     }
-    if (columns.includes("cnpj")) return makeChain(() => [ORG_ROW]);
+    if (columns.includes("accreditationNumber"))
+      return makeChain(() => [ORG_ROW]);
     return makeChain((condition) => {
       const entry = Object.entries(users).find(([id]) =>
         conditionMentions(condition, id),

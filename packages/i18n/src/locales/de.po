@@ -458,10 +458,6 @@ msgid "CMC linear exige o coeficiente por unidade de leitura"
 msgstr "Eine lineare CMC erfordert den Koeffizienten je Ableseeinheit"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "CNPJ inválido"
-msgstr "Ungültiger CNPJ"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Cobrança em duplicidade"
 msgstr "Doppelt berechnet"
 

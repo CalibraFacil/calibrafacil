@@ -260,10 +260,7 @@ function OrganizationForms({
           current.address.complement,
           result.address.complement,
         ),
-        locality: keepOrFill(
-          current.address.locality,
-          result.address.locality,
-        ),
+        locality: keepOrFill(current.address.locality, result.address.locality),
         city: keepOrFill(current.address.city, result.address.city),
         subdivision: keepOrFill(
           current.address.subdivision,
@@ -569,7 +566,6 @@ function OrganizationForms({
           country={lab.country}
           canManage
         />
-
 
         <SettingsSection
           id="endereco"
