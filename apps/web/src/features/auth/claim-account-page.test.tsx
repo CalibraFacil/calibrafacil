@@ -231,6 +231,31 @@ describe('ClaimAccountPage', () => {
     })
   })
 
+  it('completes an OTP claim once, even when the new session also mounts the completion', async () => {
+    const signedIn = {
+      data: { user: { id: 'user-1', email: 'owner@lab.test' } },
+      isPending: false,
+    }
+    claimMocks.signInEmailOtp.mockImplementation(async () => {
+      claimMocks.useSession.mockReturnValue(signedIn)
+      return { error: null }
+    })
+
+    renderClaimPage('setup-token')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Receber código' }),
+    )
+    fireEvent.change(await screen.findByLabelText('Código recebido'), {
+      target: { value: '123456' },
+    })
+
+    await waitFor(() =>
+      expect(claimMocks.navigate).toHaveBeenCalledWith({ to: '/dashboard' }),
+    )
+    await vi.advanceTimersByTimeAsync(50)
+    expect(claimMocks.completeSetup).toHaveBeenCalledTimes(1)
+  })
+
   it('completes the claim when a magic-link redirect returns with a session', async () => {
     claimMocks.useSession.mockReturnValue({
       data: {
