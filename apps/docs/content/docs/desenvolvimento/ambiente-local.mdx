@@ -77,19 +77,33 @@ O Postgres local tem dois papéis, como em produção: `calibra` é o dono das t
 (`DATABASE_URL`), que a segurança por linha (RLS) restringe. Veja
 [Isolamento por laboratório](./isolamento-por-laboratorio.mdx).
 
-## O laboratório de demonstração
+## Os laboratórios de demonstração
 
-O seed cria um laboratório com clientes, instrumentos, cerca de 130 calibrações em todas as
-etapas, registros da qualidade, ordens de serviço, solicitações e visitas. As 40 aprovações
-mais recentes têm o PDF do certificado. Tudo é fictício. Leva uns dois minutos;
-`pnpm --dir apps/api seed:demo` roda de novo mais tarde (`--quick` gera um histórico menor).
+O seed (`apps/api/src/cli/seed-demo.ts`) conta uma história em dois laboratórios fictícios, pela
+própria API, como um usuário faria:
+
+- **Laboratório Modelo** (Curitiba): seis clientes, 229 instrumentos com vencimentos (alguns
+  vencidos, outros vencendo nos próximos 30 dias) e cerca de 80 calibrações em todas as etapas:
+  rascunho, em execução, em revisão, reprovada e aprovada com o certificado emitido e o QR de
+  verificação. Um certificado foi retificado e reemitido em inglês. Há ordens de serviço com
+  opcionais no orçamento, um reparo de metrologia legal com a selagem anterior retirada e a marca
+  de reparo aposta, solicitações e visitas do portal, registros da qualidade e faturas paga, em
+  aberto, vencida e em rascunho.
+- **Kalibrierlabor Rheinland GmbH** (Colônia, Alemanha): em euros, com certificados em inglês,
+  clientes alemães com USt-IdNr., instrumentos vencidos e a vencer, uma fatura com nota de crédito
+  (série RK) e uma fatura em aberto.
+
+Leva cerca de um minuto, é determinístico (as datas acompanham o dia em que roda) e pode rodar de
+novo: `pnpm --dir apps/api seed:demo` continua de onde parou e não faz nada quando já terminou.
+`pnpm setup:dev --no-demo` cria só os laboratórios e as pessoas, sem o histórico.
 
 Abra http://localhost:5173 e entre como `admin@laboratorio.test`. Não há senha: a tela de
 entrada envia um código por e-mail ou um link de acesso, e todo e-mail que a aplicação manda
 chega ao Mailpit, em http://localhost:8025. O seed também cria `revisor@laboratorio.test`
 (administrador) e `tecnico@laboratorio.test` (técnico), para exercitar a revisão e a
-aprovação, que exigem duas pessoas. No portal (http://localhost:5174), cada contato de cliente
-de demonstração entra do mesmo jeito, por exemplo `qualidade@coxilhabranca.example`.
+aprovação, que exigem duas pessoas; no laboratório alemão, `leitung@kalibrierlabor.test`. No
+portal (http://localhost:5174), `compras@grupohorizonte.example` vê dois clientes, e cada contato
+de cliente entra do mesmo jeito, por exemplo `qualidade@coxilhabranca.example`.
 
 ## Rodar as aplicações
 

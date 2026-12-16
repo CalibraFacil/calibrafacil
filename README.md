@@ -1,179 +1,167 @@
 # Calibra Fácil
 
-Open-source management software for calibration laboratories working under
-**ISO/IEC 17025**: calibration workflow, GUM uncertainty calculations, certificates with
-review/approval and ICP-Brasil digital signatures, a client portal, and a desktop app that
-keeps working offline.
+Open-source management software for calibration laboratories working under **ISO/IEC 17025**:
+the calibration workflow from request to signed certificate, GUM uncertainty, legal metrology,
+billing, a client portal and a desktop app that keeps working offline.
 
 > **Em português:** o Calibra Fácil é um software de código aberto (licença MIT) para
-> laboratórios de calibração sob a ISO/IEC 17025 e oficinas permissionárias do Inmetro.
-> Cobre o fluxo de calibração, o cálculo de incerteza conforme o GUM, certificados com
-> revisão e aprovação assinados em ICP-Brasil, o portal do cliente e um aplicativo desktop
-> que funciona offline. A interface é em português; o código e a documentação técnica, em
-> inglês. Para rodar localmente, siga o [Quick start](#quick-start).
+> laboratórios de calibração sob a ISO/IEC 17025 e oficinas permissionárias do Inmetro: fluxo
+> de calibração, incerteza pelo GUM, certificados revisados, aprovados e assinados em ICP-Brasil,
+> metrologia legal, faturamento, portal do cliente e um aplicativo desktop que funciona offline.
+> A interface tem dez idiomas, com o português do Brasil como origem; o código e a documentação
+> técnica são em inglês. Para experimentar: `./deploy/demo.sh`.
 
-Calibra Fácil started as a commercial SaaS used in production by accredited laboratories in
-Brazil. It is now maintained as an open-source project, on a best-effort basis, by its
-community.
+![The lab's home: calibrations to review, due dates and the work of the week](./docs/readme/dashboard.png)
 
-> **No warranty.** The software is provided "as is" under the [MIT License](./LICENSE). Each
-> laboratory is solely responsible for validating it for its own use (ISO/IEC 17025:2017
-> §7.2.2 and §7.11) and for the results and certificates it issues. The
-> [validation dossiers](./validation/math-engine/) are technical references, not approvals.
+| A calibration record with its issued certificate                | The client portal, for a buyer who follows two companies  |
+| --------------------------------------------------------------- | --------------------------------------------------------- |
+| ![Calibration record](./docs/readme/calibration.png)            | ![Client portal](./docs/readme/portal.png)                |
+| **A legal-metrology repair: seal removed, repair mark applied** | **A German laboratory: invoice and credit note in euros** |
+| ![Service order with marks](./docs/readme/service-order.png)    | ![German invoice](./docs/readme/invoice-de.png)           |
+
+All screenshots come from the demo laboratories below; every name, document and number in them
+is made up.
+
+## Try it
+
+You need Docker with the Compose plugin and port 80 free. From a clone:
+
+```bash
+git clone https://github.com/CalibraFacil/calibrafacil.git
+cd calibrafacil
+./deploy/demo.sh
+```
+
+It generates secrets, builds the images from the checkout (5 to 15 minutes the first time),
+creates the database, fills two demo laboratories (about a minute) and starts everything. When it
+finishes it prints:
+
+```
+Calibra Fácil is running.
+
+  Lab app        http://app.localhost
+  Client portal  http://portal.localhost
+  Inbox          http://localhost:8025   (every e-mail lands here, sign-in links included)
+
+Sign-in is passwordless: type an address below, then open the link from the inbox.
+
+  Laboratório Modelo (Curitiba, Brazil)
+    admin@laboratorio.test           owner
+    revisor@laboratorio.test         reviewer (approves what the technician submits)
+    tecnico@laboratorio.test         technician
+  Kalibrierlabor Rheinland GmbH (Köln, Germany)
+    leitung@kalibrierlabor.test      owner
+  Client portal
+    compras@grupohorizonte.example   a buyer who sees two customers
+```
+
+Everything answers on this computer only. `./deploy/smoke.sh --demo` checks every part;
+`docker compose down` (in `deploy/`) stops it.
+
+### What the demo shows
+
+**Laboratório Modelo**, a lab in Curitiba, has six customers (a dairy, a metal works,
+a clinical lab, a pharma plant, a cooperative and a machine shop) and 229 of their instruments,
+some overdue and some due this month. About 80 calibrations sit in every state: drafted, in
+progress, waiting for review, rejected, and approved with an issued certificate and its
+verification QR. One certificate was amended and reissued in English for a foreign auditor.
+Service orders carry quotes with optional lines; a shop scale went through a legal-metrology
+repair, with the old seal removed and an Inmetro repair mark applied. Customers have filed
+requests and booked on-site visits through the portal, and invoices are paid, open, overdue and
+in draft.
+
+**Kalibrierlabor Rheinland GmbH** in Cologne shows the international side: euros, English
+certificates, German customers with VAT ids, and an invoice with its Rechnungskorrektur.
 
 ## Features
 
-- **Calibration workflow** — draft → execution → technical review → approval, with distinct
-  roles, an immutable approved version and amendments that keep the history.
-- **GUM uncertainty engine** ([`packages/math-engine`](./packages/math-engine)) — exact
-  decimal arithmetic, Type A/B evaluation, correlated inputs, Welch–Satterthwaite with
-  Student-t coverage, reproducible SHA-256 calculation fingerprints and versioned
-  validation dossiers.
-- **Method catalog** — draft method templates, one per quantity (weighing instruments,
-  force, frequency, electrical DC, volume, humidity), grounded in cited guides and compiled
-  from declarative definitions with dimensional checks; each one enters a lab as a draft
-  for its metrologist to review and publish.
-- **Certificates** — PDF certificates following ISO/IEC 17025 §7.8, PAdES signatures with an
-  ICP-Brasil A1 certificate, public verification page and QR codes.
-- **Traceability & quality** — reference standards with validity control, personnel
-  competence, non-conformities/CAPA, proficiency tests, SPC charts and calibration-interval
-  analysis.
-- **Legal metrology** — Inmetro regulation catalog, repair seals and delivery receipts for
-  "oficinas permissionárias".
-- **Operations** — customers, assets, service orders, quotes, on-site visits, thermal label
-  printing (ZPL/TSPL) and optional ERP integration (Conta Azul).
-- **Client portal** — customers see their instruments, due dates and certificates, request
-  calibrations and approve quotes; custom domains and lab branding.
-- **Desktop app** — Electron shell with a local SQLite server, an outbox and conflict
-  resolution, so field work continues offline and syncs later.
-
-## Architecture
-
-```
-            ┌───────────────┐   ┌───────────────┐   ┌──────────────────────────┐
-browser ──▶ │  apps/web     │   │  apps/portal  │   │  apps/desktop            │
-            │  lab app      │   │  client portal│   │  Electron + local-server │
-            └───────┬───────┘   └───────┬───────┘   │  (SQLite, offline sync)  │
-                    │                   │           └────────────┬─────────────┘
-                    └─────────┬─────────┴────────────────────────┘
-                              ▼
-                    ┌───────────────────┐        ┌──────────────────────┐
-                    │  apps/api (Hono)  │ ─────▶ │  apps/worker         │
-                    │  REST + auth      │  jobs  │  PDFs, e-mails, syncs│
-                    └─────────┬─────────┘        └──────────┬───────────┘
-                              │                             │
-          ┌───────────────────┼───────────────┬─────────────┴──────┐
-          ▼                   ▼               ▼                    ▼
-     PostgreSQL       S3-compatible      Gotenberg            SMTP or Resend
-     (Drizzle)        object storage     (HTML → PDF)         (e-mail)
-```
-
-| Path                   | What it is                                                        |
-| ---------------------- | ----------------------------------------------------------------- |
-| `apps/api`             | Hono API: REST routes, Better Auth, cron handlers                 |
-| `apps/web`             | Lab app (React 19, Vite, TanStack Router/Query, Tailwind 4)       |
-| `apps/portal`          | Client portal                                                     |
-| `apps/worker`          | Background jobs: certificate PDFs, signing, e-mails, integrations |
-| `apps/desktop`         | Electron desktop shell                                            |
-| `apps/local-server`    | Local API for the desktop app, backed by SQLite                   |
-| `apps/docs`            | User documentation (Fumadocs on Next.js)                          |
-| `apps/site`            | Project website (static Vite build, served by Cloudflare)         |
-| `packages/math-engine` | GUM uncertainty engine (versioned, with validation dossiers)      |
-| `packages/db`          | Drizzle schema, SQL migrations and seeds                          |
-| `packages/auth`        | Better Auth configuration, roles and permissions                  |
-| `packages/signing`     | PAdES/ICP-Brasil certificate signing                              |
-| `packages/local-db`    | Offline SQLite store, outbox and conflict records                 |
-| `packages/*`           | Contracts, client SDK, schemas, documents, e-mail, notifications… |
-
-Architecture rules worth reading before a first change:
-[`CLAUDE.md`](./CLAUDE.md) (big picture),
-[`docs/architecture/api-client-contract.md`](./docs/architecture/api-client-contract.md) and
-[`docs/architecture/web-frontend-architecture.md`](./docs/architecture/web-frontend-architecture.md).
+- **Calibration workflow**: request → execution → technical review → approval, with distinct
+  roles, an immutable approved record and amendments that keep the history.
+- **GUM uncertainty** ([`packages/math-engine`](./packages/math-engine)): exact decimal formula
+  evaluation, Type A/B, correlated inputs, Welch–Satterthwaite with Student-t coverage,
+  reproducible calculation fingerprints and versioned [validation dossiers](./validation/math-engine).
+- **Methods**: a catalog of method templates (weighing, force, frequency, electrical, volume,
+  humidity…) compiled from declarative definitions with dimensional checks; each one enters a lab
+  as a draft for its metrologist to review and publish.
+- **Certificates**: PDF certificates in seven languages (bilingual where a country asks for it),
+  PAdES signatures (ICP-Brasil and EU seals), a public verification page and QR codes.
+- **Quality**: reference standards with validity control, personnel competence, non-conformities
+  and CAPA, proficiency tests, control charts and calibration-interval analysis.
+- **Legal metrology**: Inmetro regulations and model approvals, repair and sealing marks with
+  their accountability, delivery receipts for "oficinas permissionárias".
+- **Operations and billing**: customers, instruments, service orders with quotes, on-site visits,
+  thermal labels (ZPL/TSPL), invoices with country tax rules, credit notes, NFS-e and e-invoices,
+  and optional ERP integrations (Conta Azul, Omie).
+- **Ten UI languages**: Brazilian Portuguese is the source; English, French (Canada and France),
+  Spanish, German, Italian, Dutch, Polish and European Portuguese follow from it.
+- **Client portal**: customers see their instruments, due dates and certificates, request
+  calibrations and approve quotes, under the lab's own brand and domain.
+- **Desktop app**: an Electron shell with a local SQLite server, so field work and intake continue
+  offline and sync later.
 
 ## Quick start
 
+To work on the code, with hot reload.
+
 Requirements: **Node.js 24**, **pnpm 11** (`corepack enable`), **Bun 1.x** and **Docker** with
-the Compose plugin. No cloud account is needed.
+the Compose plugin.
 
 ```bash
 git clone https://github.com/CalibraFacil/calibrafacil.git
 cd calibrafacil
 pnpm install
-pnpm setup:dev   # env files, Docker services, migrations, demo laboratory
-pnpm dev         # API :3000, lab app :5173, portal :5174
+pnpm setup:dev   # env files, Docker services, migrations, the same two demo laboratories
+pnpm dev         # API :3000, lab app :5173, portal :5174 (e-mails at http://localhost:8025)
 ```
-
-Then open <http://localhost:5173> and sign in as **`admin@laboratorio.test`**. Sign-in is
-passwordless: the magic link arrives in the local inbox at <http://localhost:8025>. The seed
-also creates `revisor@laboratorio.test` (admin) and `tecnico@laboratorio.test` (technician),
-so review and approval flows that need two people can be exercised. The client portal at
-<http://localhost:5174> signs in each demo customer's contact the same way, for example
-`qualidade@coxilhabranca.example`.
-
-The demo laboratory is not empty: setup fills it with a made-up customer base, instrument park,
-about 130 calibrations across every workflow stage, quality records, service orders, requests and
-visits, so the dashboard looks like a working lab. The 40 most recent approvals come with their
-certificate PDF (`--all-certificates` renders every one). It takes about two minutes
-(`pnpm setup:dev --no-demo` skips it; `pnpm --dir apps/api seed:demo` runs it later, `--quick` for
-a smaller history). All names, e-mails and documents are fictional.
-
-`docker-compose.yml` stands in for every cloud dependency:
-
-| Service     | Replaces                        | Address                                |
-| ----------- | ------------------------------- | -------------------------------------- |
-| `postgres`  | managed PostgreSQL              | `localhost:5442`                       |
-| `s3`        | Cloudflare R2 / S3              | `http://localhost:7070`                |
-| `mailpit`   | SMTP server + inbox for e-mails | <http://localhost:8025> (SMTP `:1025`) |
-| `gotenberg` | PDF rendering                   | `http://localhost:3001`                |
-
-`pnpm services:down` stops the containers (data is kept); `pnpm setup:dev --reset` wipes them
-and starts over.
 
 Or skip the local setup: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/CalibraFacil/calibrafacil)
 The dev container ([`.devcontainer/`](./.devcontainer)) installs everything and seeds the demo
-laboratory; run `pnpm dev` and open the forwarded port 5173.
+laboratories. [`CONTRIBUTING.md`](./CONTRIBUTING.md) has the checks to run before a pull request
+and the project's conventions.
 
-## Development
+## Architecture at a glance
 
-```bash
-pnpm dev              # API, lab app and portal
-pnpm dev:all          # every app with a dev script (docs, site, desktop, worker…)
-pnpm lint             # oxlint (architecture boundaries are lint rules too)
-pnpm format           # Prettier
-pnpm check-types      # TypeScript, with tsrs (Linux and macOS arm64)
-TZ=UTC pnpm turbo test                      # unit tests
-pnpm --dir apps/api test:integration        # real-Postgres integration tests (Docker)
-pnpm --dir apps/web test:stack              # browser checks against a running `pnpm dev`
+```
+ browser ─▶ apps/web (lab app)     apps/portal (client portal)    apps/desktop + local-server
+                    │                       │                         (SQLite, offline sync)
+                    └───────────┬───────────┴─────────────┬───────────────┘
+                                ▼                         ▼
+                      apps/api (Hono, Bun) ──queue──▶ apps/worker (PDFs, signing, e-mail)
+                                │                         │
+        PostgreSQL with row-level security · S3-compatible storage · Gotenberg · SMTP/Resend
 ```
 
-Database migrations are plain SQL in `packages/db/drizzle/`; apply them with
-`pnpm --dir packages/db db:bootstrap` (a new database is built from the schema; an existing one
-receives the pending migrations). The real-Postgres integration tests run in CI after every
-merge to `main` and nightly.
+A Turborepo + pnpm monorepo in TypeScript. Frontends talk to the API only through
+`packages/contracts` and `packages/client-runtime`; every status column is a state machine
+enforced in PostgreSQL; every statement runs as a role that row-level security binds to one
+laboratory. [`ARCHITECTURE.md`](./ARCHITECTURE.md) is the guided tour.
 
 ## Self-hosting
 
 One server with Docker runs the whole system, HTTPS included:
 
 ```bash
-git clone --depth 1 https://github.com/CalibraFacil/calibrafacil.git
-cd calibrafacil/deploy
+cd deploy
 ./setup.sh               # .env with fresh secrets; then set your domains and SMTP in it
 docker compose up -d
 docker compose exec api bun src/cli/create-lab.ts --name "Meu Laboratório" --email voce@example.com
 ```
 
-Images for x86-64 and ARM64 are published with every [release](https://github.com/CalibraFacil/calibrafacil/releases).
-[`DEPLOYMENT.md`](./DEPLOYMENT.md) covers updates, backups, hosted databases and storage, plain
-Bun servers.
+Images for x86-64 and ARM64 are published with every
+[release](https://github.com/CalibraFacil/calibrafacil/releases). [`DEPLOYMENT.md`](./DEPLOYMENT.md)
+covers updates, backups, hosted databases and storage.
 
-## Contributing
+> **No warranty.** Calibra Fácil is provided "as is". Each laboratory validates it for its own use
+> and answers for the results and certificates it issues; the validation dossiers are technical
+> references, not approvals.
 
-Bug reports, fixes, calibration methods and documentation are welcome. Read
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) first; questions go to
-[GitHub Discussions](https://github.com/CalibraFacil/calibrafacil/discussions). Security
-issues: see [`SECURITY.md`](./SECURITY.md).
+## Community
+
+Bug reports, fixes, calibration methods, translations and documentation are welcome: start with
+[`CONTRIBUTING.md`](./CONTRIBUTING.md). Questions go to
+[Discussions](https://github.com/CalibraFacil/calibrafacil/discussions); security problems to
+[`SECURITY.md`](./SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE) © 2025–2026 Pedro Seibel and the Calibra Fácil contributors.
+[MIT](./LICENSE).
