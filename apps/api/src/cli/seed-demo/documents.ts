@@ -7,7 +7,7 @@ import { processBackgroundJob } from "@calibra-facil/jobs-core";
 import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { createWorkerRuntimeEnv } from "../../lib/runtime-env";
-import { LAB_ID } from "./api";
+import { DEMO_LABS } from "./labs";
 import type { SeedContext } from "./context";
 
 const SERVICE_ORDER_DOCUMENTS: QueueJobType[] = [
@@ -25,7 +25,12 @@ export async function renderServiceOrderDocuments(
       await ownerDb
         .select({ id: serviceOrder.id })
         .from(serviceOrder)
-        .where(eq(serviceOrder.organizationId, LAB_ID))
+        .where(
+          inArray(
+            serviceOrder.organizationId,
+            DEMO_LABS.map((lab) => lab.id),
+          ),
+        )
     ).map((row) => row.id),
   );
   const queued = await ownerDb
