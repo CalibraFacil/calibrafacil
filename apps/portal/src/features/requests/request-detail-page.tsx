@@ -343,7 +343,7 @@ export function RequestDetailPage({ id }: { id: string }) {
                         />
                       </TableCell>
                       {hasConvertedItems ? (
-                        <TableCell>
+                        <TableCell empty={t`Sem calibração`}>
                           {item.convertedJobCode && itemState ? (
                             <TwoLineCell
                               primary={

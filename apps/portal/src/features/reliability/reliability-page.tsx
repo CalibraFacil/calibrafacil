@@ -322,11 +322,12 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
                       </TruncatedText>
                     </TableCell>
                     <TableCell numeric>{row.jobs}</TableCell>
-                    <TableCell numeric>
+                    <TableCell numeric empty={t`Sem parecer`}>
                       {row.known === 0 ? <EmptyValue /> : row.nonConforming}
                     </TableCell>
                     <TableCell
                       numeric
+                      empty={t`Sem parecer`}
                       className={cn(
                         row.known > 0 &&
                           row.ootRatePct !== null &&
@@ -401,7 +402,7 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
                         maxDecimals: 1,
                       })}
                     </TableCell>
-                    <TableCell numeric>
+                    <TableCell numeric empty={t`Sem data`}>
                       {offender.lastNonConformingAt ? (
                         formatInstant(
                           offender.lastNonConformingAt,
