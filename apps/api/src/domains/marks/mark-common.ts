@@ -27,6 +27,7 @@ export type Reader = Pick<
 
 export type MarkEventInput = {
   markId?: number | null;
+  markIds?: number[] | null;
   lotId?: number | null;
   accountabilityId?: number | null;
   noticeId?: number | null;
@@ -49,6 +50,7 @@ export async function writeMarkEvents(
       events.slice(start, start + 500).map((event) => ({
         organizationId: o.organizationId,
         markId: event.markId ?? null,
+        markIds: event.markIds ?? null,
         lotId: event.lotId ?? null,
         accountabilityId: event.accountabilityId ?? null,
         noticeId: event.noticeId ?? null,

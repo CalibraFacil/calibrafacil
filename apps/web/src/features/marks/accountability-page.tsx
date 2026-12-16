@@ -4,7 +4,10 @@ import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { MARK_ACCOUNTABILITY_STATUS } from '@calibra-facil/shared/mark-labels'
 import { labCalendarDayKey } from '@calibra-facil/shared/calendar-date'
-import type { MarkAccountabilityItemDto } from '@calibra-facil/contracts'
+import type {
+  MarkAccountabilityDetailDto,
+  MarkAccountabilityItemDto,
+} from '@calibra-facil/contracts'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
@@ -119,6 +122,30 @@ function Queue({
         ),
       )}
     </Card>
+  )
+}
+
+function ReportedFacts({ item }: { item: MarkAccountabilityDetailDto }) {
+  const when = item.reportedAt
+    ? formatDay(labCalendarDayKey(new Date(item.reportedAt)))
+    : '—'
+  const who = item.reportedByName ?? '—'
+  return (
+    <dl className="divide-y border-t px-5">
+      <div className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-3 py-2">
+        <dt className="text-muted-foreground text-sm">{t`Lançamento`}</dt>
+        <dd className="text-sm">{t`Lançada em ${when} por ${who}`}</dd>
+      </div>
+      <div className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-center gap-3 py-2">
+        <dt className="text-muted-foreground text-sm">
+          {t`Referência no sistema do órgão`}
+        </dt>
+        <dd className="min-w-0 truncate font-mono text-sm">
+          {item.authorityRef ?? '—'}
+        </dd>
+        {item.authorityRef ? <CopyValue value={item.authorityRef} /> : <span />}
+      </div>
+    </dl>
   )
 }
 
@@ -272,6 +299,7 @@ function Detail({
           </div>
         </div>
       ) : null}
+      {data.status === 'reported' ? <ReportedFacts item={data} /> : null}
       {data.status !== 'pending' && canReport ? (
         <div className="border-t px-5 py-4">
           <Button

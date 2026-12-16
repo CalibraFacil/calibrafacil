@@ -78,6 +78,7 @@
     "./lab-handoff": "./src/lab-handoff.ts",
     "./runtime-env": "./src/runtime-env.ts",
     "./marks": "./src/marks.ts",
+    "./mark-reporting": "./src/mark-reporting.ts",
     "./country/marks": "./src/country/marks.ts",
     "./mark-labels": "./src/mark-labels.ts",
     "./country/mark-ids": "./src/country/mark-ids.ts",

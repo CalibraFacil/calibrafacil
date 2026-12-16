@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core'
-import { msg } from '@lingui/core/macro'
+import { msg, plural, t } from '@lingui/core/macro'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { calendarDateFromKey } from '@calibra-facil/shared/calendar-date'
 import { formatCalendarDate, formatMoney } from '@calibra-facil/shared/format'
@@ -151,4 +151,30 @@ export function formatDay(key: string): string {
 
 export function formatCents(cents: number): string {
   return formatMoney(cents)
+}
+
+export function authorityNoticeText(input: {
+  job: string
+  asset: string
+  number: string
+  condition: string
+  photoCount: number
+}): string {
+  const { job, asset, number, condition, photoCount } = input
+  const base = t`Comunicamos que, no serviço ${job} (${asset}), a marca ${number} foi encontrada no estado: ${condition}.`
+  if (photoCount === 0) return base
+  const photos = plural(photoCount, {
+    one: 'A foto segue anexa.',
+    other: 'As # fotos seguem anexas.',
+  })
+  return `${base} ${photos}`
+}
+
+export function markSpanLabel(
+  span: { first: string; last: string; count: number } | null,
+): string | null {
+  if (span === null) return null
+  if (span.count === 1) return span.first
+  const { first, last, count } = span
+  return t`${first} a ${last} (${count})`
 }

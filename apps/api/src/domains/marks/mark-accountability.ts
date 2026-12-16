@@ -30,6 +30,12 @@ import type {
   MarkNoticeStatus,
 } from "@calibra-facil/shared/marks";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
+import {
+  MARK_ACCOUNTABILITY_STATUS,
+  MARK_STATUS,
+} from "@calibra-facil/shared/mark-labels";
+import { capacityWithUnit } from "@calibra-facil/shared/mark-reporting";
+import { translateUiText } from "@calibra-facil/shared/ui-text";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { conflict, notFound } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
@@ -307,7 +313,10 @@ export async function getAccountability(
     },
     {
       key: "max_capacity",
-      value: specValue(specs, ["maxCapacity", "capacity", "max"]),
+      value: capacityWithUnit(
+        specValue(specs, ["maxCapacity", "capacity", "max"]),
+        assetRow?.baseMeasurementUnit ?? null,
+      ),
       authorityWord: null,
     },
     {
@@ -381,7 +390,7 @@ export async function getAccountability(
         : null,
       occurredAt: event.occurredAt.toISOString(),
       note: event.note,
-      markDisplayNumber: null,
+      marks: null,
     })),
   };
 }
@@ -658,10 +667,13 @@ export async function exportAccountability(
       "cnpj_cpf",
       "data_do_servico",
       "marca",
+      "modelo",
       "numero_de_serie",
       "numero_do_orgao",
+      "capacidade_maxima",
       "marca_de_reparo",
       "situacao",
+      "referencia_do_lancamento",
       "ordem_de_servico",
     ].join(";"),
   ];
@@ -676,10 +688,13 @@ export async function exportAccountability(
         value("owner_id"),
         value("service_date"),
         value("make"),
+        value("model"),
         value("serial_number"),
         value("authority_instrument_number"),
+        value("max_capacity"),
         value("repair_mark"),
-        row.item.status,
+        MARK_ACCOUNTABILITY_STATUS.label(row.item.status),
+        row.item.authorityRef,
         value("service_order"),
       ]
         .map(csvCell)
@@ -725,9 +740,11 @@ export async function exportAccountability(
   for (const row of closed) {
     lines.push(
       [
-        row.markType,
+        isMarkTypeId(row.markType)
+          ? translateUiText(MARK_TYPE_REGISTRY[row.markType].label)
+          : row.markType,
         row.displayNumber,
-        row.status,
+        MARK_STATUS.label(row.status),
         dayOrNull(row.closedOn),
         row.closedReason,
         row.policeReportNumber,

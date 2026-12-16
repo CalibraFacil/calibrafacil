@@ -176,6 +176,27 @@ describe("sealing mark numbers", () => {
     });
   });
 
+  it("shows the check digit apart, the way it is printed on the seal", () => {
+    expect(parseMarkNumber("BR_SEAL_A7_DV", "A1000001-1")).toMatchObject({
+      valid: true,
+      canonical: "A10000011",
+      display: "A1000001-1",
+    });
+    const range = parseMarkRange(
+      "BR_SEAL_A7_DV",
+      "A1000001-1",
+      "A1000050-7",
+      50,
+    );
+    if (!range.valid) throw new Error(range.reason);
+    expect(range.last.display).toBe("A1000050-7");
+    expect(
+      expandMarkRange(range.first, range.last)
+        .slice(0, 3)
+        .map((n) => n.display),
+    ).toEqual(["A1000001-1", "A1000002-4", "A1000003-7"]);
+  });
+
   it("refuses a seal with eight digits and no check digit of its own", () => {
     expect(parseMarkNumber("BR_SEAL_A7_DV", "B07312601")).toMatchObject({
       valid: false,

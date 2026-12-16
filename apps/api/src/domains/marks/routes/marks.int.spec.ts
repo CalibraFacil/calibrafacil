@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
   asset,
+  assetType,
   legalMetrologyAuthorization,
   mark,
   markAccountability,
@@ -355,6 +356,12 @@ describe("marks", { timeout: 30_000 }, () => {
   it("REQ-MARK-053/054/080/081: reverts while pending; only a manager marks lançada; no revert after", async () => {
     const { lab, technicianId, authorizationId, serviceOrderId } =
       await seedMarksLab("report");
+    await withStatusRepair((tx) =>
+      tx
+        .update(asset)
+        .set({ specifications: { capacity: 15000 }, baseMeasurementUnit: "g" })
+        .where(eq(asset.id, lab.assetId)),
+    );
     loginAs({ userId: lab.userId, organizationId: lab.orgId });
     await json(await receiveRepairCartela(authorizationId), 201);
     const [first] = await markIds(lab, ["12345678"]);
@@ -447,7 +454,31 @@ describe("marks", { timeout: 30_000 }, () => {
     expect(reported).toMatchObject({
       status: "reported",
       reportedByName: `User ${lab.userId}`,
+      authorityRef: "PSIE 991",
     });
+
+    const exported = await send(
+      "GET",
+      "/accountability-export?from=2020-01-01&to=2100-12-31",
+    );
+    expect(exported.status).toBe(200);
+    const [header, row] = (await exported.text())
+      .replace(/^\uFEFF/, "")
+      .split("\r\n");
+    const columns = (header ?? "").split(";");
+    const cells = (row ?? "").split(";");
+    const cell = (name: string) => cells[columns.indexOf(name)];
+    expect(columns).toEqual(
+      expect.arrayContaining([
+        "modelo",
+        "capacidade_maxima",
+        "referencia_do_lancamento",
+      ]),
+    );
+    expect(cell("modelo")).toBe("Prix 3");
+    expect(cell("capacidade_maxima")).toBe("15 kg");
+    expect(cell("situacao")).toBe("Lançada");
+    expect(cell("referencia_do_lancamento")).toBe("PSIE 991");
 
     const late = await send("POST", `/entries/${again?.id ?? 0}/revert`, {
       reason: "Tarde demais",
@@ -581,6 +612,217 @@ describe("marks", { timeout: 30_000 }, () => {
         ),
       );
     expect(untouched?.status).toBe("available");
+  });
+
+  it("QA-001/024: coverage comes from the instrument categories, and the OS says why it has no marks", async () => {
+    const { lab, authorizationId, serviceOrderId } =
+      await seedMarksLab("coverage");
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    await db
+      .update(assetType)
+      .set({ slug: "peso-padrao" })
+      .where(eq(assetType.id, lab.assetTypeId));
+    const jobMarks = async () =>
+      dataOf(
+        await json(
+          await send("GET", `/job?serviceOrderId=${serviceOrderId}`),
+          200,
+        ),
+      );
+    const cover = (instrumentCategories: Array<"nawi" | "weights">) =>
+      db
+        .update(legalMetrologyAuthorization)
+        .set({
+          instrumentCategories,
+          scopeDescription: "Instrumentos de pesagem até 300 kg",
+        })
+        .where(eq(legalMetrologyAuthorization.id, authorizationId));
+
+    await cover([]);
+    expect(await jobMarks()).toMatchObject({
+      applicable: true,
+      notApplicableReason: null,
+    });
+
+    await cover(["nawi"]);
+    expect(await jobMarks()).toMatchObject({
+      applicable: false,
+      notApplicableReason: "category_not_covered",
+    });
+
+    await cover(["weights"]);
+    expect(await jobMarks()).toMatchObject({ applicable: true });
+
+    const refused = await db
+      .update(legalMetrologyAuthorization)
+      .set({ instrumentCategories: ["Instrumentos de pesagem até 300 kg"] })
+      .where(eq(legalMetrologyAuthorization.id, authorizationId))
+      .then(
+        () => null,
+        (error: unknown) =>
+          isRecord(error) && isRecord(error.cause) ? error.cause.code : null,
+      );
+    expect(refused).toBe("23514");
+
+    await withStatusRepair((tx) =>
+      tx
+        .update(asset)
+        .set({ metrologyRegime: "INDUSTRIAL" })
+        .where(eq(asset.id, lab.assetId)),
+    );
+    expect(await jobMarks()).toMatchObject({
+      applicable: false,
+      notApplicableReason: "not_legal",
+    });
+    await withStatusRepair((tx) =>
+      tx
+        .update(asset)
+        .set({ metrologyRegime: "LEGAL" })
+        .where(eq(asset.id, lab.assetId)),
+    );
+    expect(await jobMarks()).toMatchObject({ applicable: true });
+
+    await db
+      .delete(legalMetrologyAuthorization)
+      .where(eq(legalMetrologyAuthorization.id, authorizationId));
+    expect(await jobMarks()).toMatchObject({
+      applicable: false,
+      notApplicableReason: "no_authorization",
+    });
+  });
+
+  it("QA-028: marks follow the service order: none before evaluation, removals while evaluating, applications after the service", async () => {
+    const { lab, authorizationId, serviceOrderId } =
+      await seedMarksLab("phase");
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    await json(await receiveRepairCartela(authorizationId), 201);
+    const [first] = await markIds(lab, ["12345678"]);
+    await json(
+      await send("POST", "/distribute", {
+        markIds: [first],
+        holderUserId: lab.userId,
+      }),
+      200,
+    );
+    const setStatus = (
+      status: "awaiting_tech_evaluation" | "under_evaluation",
+    ) =>
+      withStatusRepair((tx) =>
+        tx
+          .update(serviceOrder)
+          .set({ status })
+          .where(eq(serviceOrder.id, serviceOrderId)),
+      );
+    const removed = () =>
+      entry({
+        action: "removed",
+        markType: "BR_OTHER_SHOP_SEAL",
+        numberText: "60007781",
+        foundCondition: "intact",
+      });
+    const applied = () =>
+      entry({
+        action: "applied",
+        markType: "BR_REPAIR_MARK",
+        numberText: repair("12345678").display,
+      });
+
+    await setStatus("awaiting_tech_evaluation");
+    expect(
+      dataOf(
+        await json(
+          await send("GET", `/job?serviceOrderId=${serviceOrderId}`),
+          200,
+        ),
+      ).allowedActions,
+    ).toEqual([]);
+    expect(
+      await json(
+        await send("POST", "/entries", {
+          serviceOrderId,
+          entries: [removed()],
+        }),
+        409,
+      ),
+    ).toMatchObject({ code: "mark_service_not_started" });
+
+    await setStatus("under_evaluation");
+    expect(
+      await json(
+        await send("POST", "/entries", {
+          serviceOrderId,
+          entries: [applied()],
+        }),
+        409,
+      ),
+    ).toMatchObject({ code: "mark_service_not_started" });
+    const evaluating = dataOf(
+      await json(
+        await send("POST", "/entries", {
+          serviceOrderId,
+          entries: [removed()],
+        }),
+        200,
+      ),
+    );
+    expect(evaluating.allowedActions).toEqual(["removed"]);
+    const [stillHeld] = await db
+      .select({ status: mark.status })
+      .from(mark)
+      .where(eq(mark.id, first ?? 0));
+    expect(stillHeld?.status).toBe("with_technician");
+  });
+
+  it("QA-052: handing out a batch writes one lot event with the whole range", async () => {
+    const { lab, authorizationId } = await seedMarksLab("range");
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    const lot = dataOf(
+      await json(
+        await receiveRepairCartela(authorizationId, "12345678", 10),
+        201,
+      ),
+    );
+    const ids = await markIds(lab, [
+      "12345678",
+      "12345679",
+      "12345680",
+      "12345681",
+    ]);
+    await json(
+      await send("POST", "/distribute", {
+        markIds: ids,
+        holderUserId: lab.userId,
+      }),
+      200,
+    );
+    const distributed = await db
+      .select({ markIds: markEvent.markIds, lotId: markEvent.lotId })
+      .from(markEvent)
+      .where(
+        and(
+          eq(markEvent.organizationId, lab.orgId),
+          eq(markEvent.command, "distribute"),
+        ),
+      );
+    expect(distributed).toHaveLength(1);
+    expect(distributed[0]?.markIds).toEqual([...ids].sort((a, b) => a - b));
+
+    const detail = dataOf(
+      await json(await send("GET", `/lots/${String(lot.publicId)}`), 200),
+    );
+    const events = Array.isArray(detail.events) ? detail.events : [];
+    const hanging = events.filter(
+      (event) => isRecord(event) && event.command === "distribute",
+    );
+    expect(hanging).toEqual([
+      expect.objectContaining({
+        marks: {
+          first: repair("12345678").display,
+          last: repair("12345681").display,
+          count: 4,
+        },
+      }),
+    ]);
   });
 
   it("REQ-MARK-023/025: the database refuses available → applied and edits to mark events", async () => {

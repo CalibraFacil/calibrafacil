@@ -663,6 +663,8 @@ export function composeMarkNumber(
   let display = canonical;
   if (scheme === "BR_REPAIR_8_DV") {
     display = `${number.slice(0, 2)}.${number.slice(2, 5)}.${number.slice(5, 8)}-${checkDigit ?? ""}`;
+  } else if (scheme === "BR_SEAL_A7_DV") {
+    display = `${prefix}${number}-${checkDigit ?? ""}`;
   } else if (scheme === "ES_PRECINTO") {
     display = `${prefix.slice(0, 2)}-${prefix.slice(2)}-${number}`;
   }
