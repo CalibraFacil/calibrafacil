@@ -2766,8 +2766,11 @@ describe("notifications runtime adapter", () => {
               type: "JOB_ASSIGNED",
               priority: "NORMAL",
               status: "UNREAD",
-              title: "Job atribuido",
-              message: "Um job foi atribuido a voce.",
+              content: {
+                key: "job.assigned",
+                actorName: "Ana Souza",
+                jobCode: "CAL-2026-0001",
+              },
               actionUrl: "/dashboard/jobs/1",
               createdAt: "2026-05-09T12:00:00.000Z",
             },
