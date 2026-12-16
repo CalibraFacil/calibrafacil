@@ -1321,6 +1321,10 @@ msgstr "{fields} Corrigez et compilez de nouveau."
 msgid "{first} a {last}"
 msgstr "{first} à {last}"
 
+#: apps/web/src/features/marks/display.ts
+msgid "{first} a {last} ({count})"
+msgstr "{first} à {last} ({count})"
+
 #: apps/web/src/features/methods/components/columns.tsx
 msgid "{formulas, plural, =0 {# fórmulas} one {# fórmula} other {# fórmulas}}"
 msgstr "{formulas, plural, =0 {# formule} one {# formule} other {# formules}}"
@@ -1496,8 +1500,8 @@ msgid "{lab}, autorização {authorization}, declara em {on} a situação das ma
 msgstr "{lab}, autorisation {authorization}, déclare le {on} la situation des marques ci-dessous."
 
 #: apps/web/src/features/marks/pending-page.tsx
-msgid "{label} · o texto e as fotos estão prontos"
-msgstr "{label} · le texte et les photos sont prêts"
+msgid "{label} · o texto está pronto"
+msgstr "{label} · le texte est prêt"
 
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "{label} · venceu em {due}"
@@ -1952,6 +1956,10 @@ msgstr "{pendingShort} sur {sent}"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "{periodFrom} até {periodTo}"
 msgstr "{periodFrom} au {periodTo}"
+
+#: apps/web/src/features/marks/display.ts
+msgid "{photoCount, plural, one {A foto segue anexa.} other {As # fotos seguem anexas.}}"
+msgstr "{photoCount, plural, one {La photo est jointe.} other {Les # photos sont jointes.}}"
 
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "{planOverdue, plural, =0 {0 itens do plano atrasados} one {# item do plano atrasado} other {# itens do plano atrasados}}"
@@ -2781,6 +2789,10 @@ msgstr "La signature demande une confirmation et est enregistrée avec votre nom
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "L’autorité configurée sur le serveur"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "A autorização do laboratório não cobre este tipo de instrumento, então esta OS não leva marcas. Confira os instrumentos marcados na autorização."
+msgstr "L’autorisation du laboratoire ne couvre pas ce type d’instrument, donc ce bon de travail ne porte pas de marques. Vérifiez les instruments cochés dans l’autorisation."
 
 #: apps/web/src/features/settings/integrations/accounting-model.ts
 msgid "A autorização expirou ou foi aberta em outra sessão. Conecte de novo a partir desta página."
@@ -6134,6 +6146,10 @@ msgstr "les marques de scellement retirées, ou la déclaration qu’aucune n’
 msgid "As marcas pertencem a uma autorização de metrologia legal. Cadastre-a em Configurações para receber marcas."
 msgstr "Les marques relèvent d’une autorisation de métrologie légale. Ajoutez-la dans Paramètres pour recevoir des marques."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "As marcas são registradas quando o técnico abre o instrumento, na avaliação ou no reparo."
+msgstr "Les marques sont enregistrées quand le technicien ouvre l’instrument, à l’évaluation ou à la réparation."
+
 #: apps/web/src/features/nfse/nfse-section.tsx
 msgid "As notas desta unidade são emitidas pela integração financeira"
 msgstr "Les notes de cette succursale sont émises par l’intégration financière"
@@ -6149,6 +6165,10 @@ msgstr "Les notes ont une valeur fiscale."
 #: apps/web/src/features/finance/operations-to-cash-page.tsx
 msgid "As ordens concluídas aparecem aqui conforme avançam até o recebimento."
 msgstr "Les bons de travail terminés apparaissent ici à mesure qu’ils avancent jusqu’à l’encaissement."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "As ordens de serviço desses instrumentos mostram as marcas de reparo e de selagem."
+msgstr "Les bons de travail de ces instruments affichent les marques de réparation et de scellement."
 
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 msgid "As ordens saem da fila de prontas, ganham um documento de cobrança e seguem para a integração financeira. Uma ordem que falhar continua na fila, selecionada, e o motivo aparece no aviso."
@@ -10561,9 +10581,9 @@ msgstr "Messages commerciaux : {name}"
 msgid "Comunicada ao órgão"
 msgstr "Communiquée à l’autorité"
 
-#: apps/web/src/features/marks/pending-page.tsx
-msgid "Comunicamos que, no serviço {job} ({asset}), a marca {number} foi encontrada no estado: {condition}. As fotos seguem anexas."
-msgstr "Nous signalons que, lors du service {job} ({asset}), la marque {number} a été trouvée dans cet état : {condition}. Les photos sont jointes."
+#: apps/web/src/features/marks/display.ts
+msgid "Comunicamos que, no serviço {job} ({asset}), a marca {number} foi encontrada no estado: {condition}."
+msgstr "Nous signalons que, lors du service {job} ({asset}), la marque {number} a été trouvée dans l’état suivant : {condition}."
 
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Comunicar ao órgão"
@@ -16592,7 +16612,6 @@ msgstr "portée"
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
-#: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Escopo"
 msgstr "Portée"
 
@@ -16658,6 +16677,10 @@ msgstr "Portée potentiellement touchée"
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "Escopo potencialmente afetado (opcional)"
 msgstr "Portée potentiellement touchée (facultatif)"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Escopo, como consta na autorização"
+msgstr "Portée, telle qu’elle figure dans l’autorisation"
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "Escopo, observações comerciais ou condições técnicas…"
@@ -21272,6 +21295,10 @@ msgstr "Instruments ({items})"
 msgid "Instrumentos ativos"
 msgstr "Instruments actifs"
 
+#: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Instrumentos de pesagem não automáticos"
+msgstr "Instruments de pesage à fonctionnement non automatique"
+
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/new-page.tsx
 #: apps/web/src/features/customers/assets-page.tsx
@@ -21281,6 +21308,10 @@ msgstr "Instruments du client"
 #: apps/web/src/features/service-orders/create-dialog/instrument-search.tsx
 msgid "Instrumentos encontrados"
 msgstr "Instruments trouvés"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Instrumentos que levam marcas"
+msgstr "Instruments qui portent des marques"
 
 #: apps/web/src/features/customers/overview-page.tsx
 msgid "Instrumentos que precisam de atenção"
@@ -21716,6 +21747,10 @@ msgid "Lançada"
 msgstr "Comptabilisée"
 
 #: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançada em {when} por {who}"
+msgstr "Saisie le {when} par {who}"
+
+#: apps/web/src/features/marks/accountability-page.tsx
 msgid "Lançada, ir para a próxima"
 msgstr "Saisie, passer à la suivante"
 
@@ -21726,6 +21761,10 @@ msgstr "Comptabilisé"
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Lançados e dispensados"
 msgstr "Saisies et dispensées"
+
+#: apps/web/src/features/marks/accountability-page.tsx
+msgid "Lançamento"
+msgstr "Saisie"
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Lançamento anulado na contabilidade"
@@ -22650,6 +22689,10 @@ msgstr "Marge de conformité"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Margens"
 msgstr "Marges"
+
+#: apps/web/src/features/settings/legal-metrology-form.ts
+msgid "Marque ao menos um tipo de instrumento, ou escolha todos"
+msgstr "Cochez au moins un type d’instrument, ou choisissez tous"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Marque para balanças/bombas/esfigmomanômetros — a data é indicativa (o Ipem agenda), não um prazo nacional fixo."
@@ -27657,6 +27700,10 @@ msgstr "l’instrument"
 msgid "O instrumento desta calibração não foi encontrado na nuvem."
 msgstr "L’instrument de cet étalonnage est introuvable dans le nuage."
 
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "O instrumento é de metrologia legal, mas o laboratório não tem autorização cadastrada para reparar ou selar. Cadastre-a para registrar as marcas desta OS."
+msgstr "L’instrument relève de la métrologie légale, mais le laboratoire n’a aucune autorisation enregistrée pour réparer ou sceller. Enregistrez-la pour consigner les marques de ce bon de travail."
+
 #: apps/web/src/features/service-orders/components/legal-repair-reminders.tsx
 msgid "O instrumento foi reparado em {since} sob a autorização de reparador. Ele só continua em uso se a nova verificação for pedida já e a autoridade for informada do reparo."
 msgstr "L’instrument a été réparé le {since} en vertu d’une autorisation de réparateur. Il ne reste en service que si la nouvelle vérification est demandée sans attendre et que l’autorité est informée de la réparation."
@@ -30840,6 +30887,10 @@ msgid "Peso individual"
 msgstr "Poids individuel"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
+msgid "Pesos"
+msgstr "Poids"
+
+#: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Pesos E1, E2 e F1: 4 anos depois do ano da verificação"
 msgstr "Poids E1, E2 et F1 : 4 ans après l’année de la vérification"
 
@@ -31791,6 +31842,10 @@ msgstr "Aperçu calculé"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Previsão de caixa"
 msgstr "Prévision de trésorerie"
+
+#: apps/web/src/features/marks/pending-page.tsx
+msgid "previsão depois de {minimum} usos em 4 semanas ({used} até agora)"
+msgstr "prévision après {minimum} utilisations sur 4 semaines ({used} jusqu’ici)"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Primeira seção da plataforma rodoviária"
@@ -33389,6 +33444,10 @@ msgid "Referência do regulamento"
 msgstr "Référence du règlement"
 
 #: apps/web/src/features/marks/accountability-page.tsx
+msgid "Referência no sistema do órgão"
+msgstr "Référence dans le système de l’autorité"
+
+#: apps/web/src/features/marks/accountability-page.tsx
 msgid "Referência no sistema do órgão (opcional)"
 msgstr "Référence dans le système de l’autorité (facultatif)"
 
@@ -33713,6 +33772,10 @@ msgstr "Enregistrez l’inscription à la ronde. Les résultats et les scores so
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "Registre a participação do laboratório em um ensaio de proficiência ou comparação interlaboratorial para acompanhar os escores."
 msgstr "Enregistrez la participation du laboratoire à un essai d’aptitude ou à une comparaison interlaboratoires pour suivre les scores."
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Registre agora as marcas retiradas. As novas marcas são apostas depois do serviço."
+msgstr "Enregistrez maintenant les marques retirées. Les nouvelles marques sont apposées après le service."
 
 #: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Registre aqui cada pedido de acesso, portabilidade ou eliminação que um contato ou usuário do portal fizer."
@@ -37492,6 +37555,10 @@ msgstr "Seulement avec consentement"
 msgid "Só é contado no relatório: nunca é alterado nem apagado."
 msgstr "Seulement compté dans le rapport : jamais modifié ni supprimé."
 
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Só estes tipos"
+msgstr "Seulement ces types"
+
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 msgid "Só instrumentos ativos deste cliente."
 msgstr "Seulement les instruments actifs de ce client."
@@ -37547,6 +37614,10 @@ msgstr "Seul le technicien qui reçoit les marques peut les apposer sur un servi
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Só os métodos escolhidos"
 msgstr "Seulement les méthodes choisies"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Só para consulta: não muda quais instrumentos levam marcas."
+msgstr "À titre indicatif : ne change pas les instruments qui portent des marques."
 
 #: apps/web/src/features/settings/nfse/ibs-cbs-fields.tsx
 msgid "Só para ME/EPP. O anexo do Simples em que a receita deste serviço é tributada."
@@ -38743,10 +38814,6 @@ msgstr "Type lié"
 msgid "Tipos de decisão"
 msgstr "Types de décision"
 
-#: apps/web/src/features/settings/legal-metrology-page.tsx
-msgid "Tipos de instrumento e capacidades cobertos, um por linha."
-msgstr "Types d’instruments et capacités visés, un par ligne."
-
 #: apps/web/src/features/settings/registry.ts
 msgid "titular"
 msgstr "personne concernée"
@@ -38884,6 +38951,14 @@ msgstr "Tous les clients"
 #: apps/web/src/features/jobs/verdict-presentation.ts
 msgid "Todos os critérios e pontos dentro da tolerância."
 msgstr "Tous les critères et points sont dans la tolérance."
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Todos os instrumentos"
+msgstr "Tous les instruments"
+
+#: apps/web/src/features/settings/legal-metrology-page.tsx
+msgid "Todos os instrumentos de metrologia legal"
+msgstr "Tous les instruments de métrologie légale"
 
 #: apps/web/src/features/intake/request-commands.ts
 #: apps/web/src/features/requests/detail-page.tsx
@@ -40737,6 +40812,10 @@ msgstr "Voir « {lane} »"
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 msgid "Ver a resposta completa"
 msgstr "Voir la réponse complète"
+
+#: apps/web/src/features/marks/components/job-marks-section.tsx
+msgid "Ver as autorizações de metrologia legal"
+msgstr "Voir les autorisations de métrologie légale"
 
 #: apps/web/src/features/customers/components/customer-peek.tsx
 msgid "Ver calibrações"
