@@ -49,6 +49,7 @@ import { calibraApi } from '@/utils/api'
 
 import {
   markEventLabel,
+  markSpanLabel,
   markTypeLabel,
   spoilReasonLabel,
   supplyModelLabel,
@@ -624,16 +625,19 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
             </Card>
             <RecordTimeline
               label={t`Histórico`}
-              entries={data.events.map((event) => ({
-                id: String(event.id),
-                type: 'status',
-                title: event.markDisplayNumber
-                  ? `${markEventLabel(event.command)} · ${event.markDisplayNumber}`
-                  : markEventLabel(event.command),
-                actor: event.actorName ?? undefined,
-                at: event.occurredAt,
-                quote: event.note ?? undefined,
-              }))}
+              entries={data.events.map((event) => {
+                const span = markSpanLabel(event.marks)
+                return {
+                  id: String(event.id),
+                  type: 'status',
+                  title: span
+                    ? `${markEventLabel(event.command)} · ${span}`
+                    : markEventLabel(event.command),
+                  actor: event.actorName ?? undefined,
+                  at: event.occurredAt,
+                  quote: event.note ?? undefined,
+                }
+              })}
             />
           </div>
           <DetailsSection title={t`De onde veio`}>

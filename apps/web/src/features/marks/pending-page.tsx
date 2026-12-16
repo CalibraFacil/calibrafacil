@@ -37,6 +37,7 @@ import { useIsLabManager } from '@/hooks/use-current-role'
 import { calibraApi } from '@/utils/api'
 
 import {
+  authorityNoticeText,
   foundConditionLabel,
   markTypeLabel,
   noticeKindLabel,
@@ -119,7 +120,7 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
         one: '# marca encontrada rompida, para comunicar ao órgão',
         other: '# marcas encontradas rompidas, para comunicar ao órgão',
       }),
-      detail: t`${label} · o texto e as fotos estão prontos`,
+      detail: t`${label} · o texto está pronto`,
       action: t`Ver`,
       link: (props) => (
         <Link to="/dashboard/marks" hash="comunicacoes" {...props} />
@@ -224,6 +225,28 @@ function TodoList({ items }: { items: TodoItem[] }) {
   )
 }
 
+function forecastText(
+  forecast: MarkOverviewDto['stock'][number]['forecast'],
+): string {
+  switch (forecast.kind) {
+    case 'no_use':
+      return t`sem uso nos últimos 90 dias`
+    case 'too_little_history': {
+      const used = forecast.used
+      const minimum = forecast.minimum
+      return t`previsão depois de ${minimum} usos em 4 semanas (${used} até agora)`
+    }
+    case 'weeks': {
+      const weeks = forecast.weeks
+      return plural(weeks, {
+        0: 'acaba esta semana',
+        one: 'cerca de # semana',
+        other: 'cerca de # semanas',
+      })
+    }
+  }
+}
+
 function StockSection({
   title,
   rows,
@@ -238,8 +261,8 @@ function StockSection({
         {rows.map((row) => {
           const total = row.available + row.withTechnicians
           const share = total === 0 ? 0 : row.withTechnicians / total
-          const low = row.weeksLeft !== null && row.weeksLeft < 5
-          const weeks = row.weeksLeft ?? 0
+          const forecast = row.forecast
+          const low = forecast.kind === 'weeks' && forecast.weeks < 5
           const lots = row.openLots
           const origin = row.supplyModel
             ? supplyModelLabel(row.supplyModel)
@@ -290,13 +313,7 @@ function StockSection({
                   low ? STATUS_TONE.warning.text : 'text-muted-foreground',
                 )}
               >
-                {row.weeksLeft === null
-                  ? t`sem uso nos últimos 90 dias`
-                  : plural(weeks, {
-                      0: 'acaba esta semana',
-                      one: 'cerca de # semana',
-                      other: 'cerca de # semanas',
-                    })}
+                {forecastText(forecast)}
               </span>
             </Link>
           )
@@ -336,7 +353,13 @@ function CommunicateNoticeDialog({
     ? foundConditionLabel(notice.foundCondition)
     : ''
   const asset = notice.assetLabel ?? ''
-  const text = t`Comunicamos que, no serviço ${job} (${asset}), a marca ${number} foi encontrada no estado: ${condition}. As fotos seguem anexas.`
+  const text = authorityNoticeText({
+    job,
+    asset,
+    number,
+    condition,
+    photoCount: notice.photoAttachmentIds.length,
+  })
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogPopup>

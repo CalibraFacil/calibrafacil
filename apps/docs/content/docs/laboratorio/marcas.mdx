@@ -20,6 +20,8 @@ está com ele e registra as marcas no serviço. Só o gestor marca um serviço c
 A página abre pelo que precisa de você: serviços com a prestação de contas atrasada ou vencendo,
 marcas encontradas rompidas para comunicar ao órgão e marcas inutilizadas para encaminhar. Depois
 vêm o estoque de cada tipo de marca, com a previsão de quanto tempo dura, e o que está com cada técnico.
+A previsão só aparece depois de pelo menos 5 marcas apostas ao longo de 4 semanas; antes disso a
+linha diz quantas foram usadas até agora.
 
 ![As pendências: uma prestação de contas atrasada, três vencendo, uma marca rompida a comunicar e uma inutilizada; depois o estoque e os técnicos](./marcas-pendencias.webp)
 
@@ -53,12 +55,27 @@ Shift, em outro para selecionar a faixa entre eles, ou use **Próximas 10 dispon
 
 ![Uma cartela de 70 marcas de reparo com dez disponíveis selecionadas, as situações com a contagem de cada uma e de onde veio a cartela](./marcas-cartela.webp)
 
-O histórico da cartela mostra quem recebeu, distribuiu e inutilizou cada número.
+O histórico da cartela mostra quem recebeu, distribuiu e inutilizou os números: uma linha por
+operação, com a faixa (“12.345.678-2 a 12.345.687-0 (10)”), e não uma linha por número.
+
+Os lacres e as etiquetas azuis mostram o dígito verificador separado, como vêm impressos:
+**A1000001-1**. O dígito é 11 menos o resto da soma ponderada por 11, e 0 quando o resto é 0 ou 1.
 
 ## No serviço
 
 Na ordem de serviço de um instrumento sob metrologia legal, a seção **Marcas de reparo e de
-selagem** fica abaixo das etapas. Numa calibração de verificação (México, Canadá, França, Espanha)
+selagem** fica abaixo das etapas. Ela aparece quando uma autorização de reparo ou selagem cobre o
+tipo do instrumento (veja os **instrumentos que levam marcas** em
+[Metrologia legal](./metrologia-legal.mdx)), também numa OS aberta antes de o instrumento passar a
+metrologia legal. Se o laboratório não tem a autorização, ou ela não cobre o tipo do instrumento, a
+seção diz isso e leva às autorizações.
+
+As marcas seguem a etapa da OS:
+
+- antes da avaliação técnica nada é registrado, porque o instrumento ainda não foi aberto;
+- na avaliação e enquanto o orçamento é decidido, registram-se só as marcas **retiradas**;
+- as marcas são **apostas** depois do serviço: no reparo, na calibração, na revisão final, na
+  entrega ou quando o orçamento foi recusado e o instrumento volta lacrado. Numa calibração de verificação (México, Canadá, França, Espanha)
 a mesma seção aparece no trabalho, com a marca de verificação no lugar da marca de reparo.
 
 - **Marca de reparo**: o campo já sugere o menor número que está com você e confere o dígito.
@@ -77,7 +94,7 @@ uma vez por modelo e eles valem para os próximos serviços. Sem plano, use **Ou
 
 Uma marca encontrada rompida, ilegível ou ausente, ou com indício de irregularidade, prepara a
 comunicação ao órgão: o texto, com o número e o serviço, fica em **Pendências**, e o gestor
-registra quando e como enviou. O sistema não envia nada sozinho.
+registra quando e como enviou. O texto só fala em fotos quando há fotos anexadas à marca. O sistema não envia nada sozinho.
 
 Sem internet, no aplicativo de desktop, o técnico registra as marcas do serviço atribuído a ele
 com o que tinha em mãos quando abriu o serviço pela última vez. Ao sincronizar, se um número já
@@ -98,10 +115,16 @@ mês seguinte para balanças e 20 dias para os demais instrumentos). A tela most
 com os campos na ordem do sistema do órgão e um botão de copiar em cada valor; ao lado de cada
 marca aparece a palavra que o sistema do órgão usa (Afixado, Rompido).
 
-- **Lançada, ir para a próxima** registra quem lançou e quando, com a referência opcional.
+- **Lançada, ir para a próxima** registra quem lançou e quando, com a referência opcional. Um
+  serviço lançado mostra a data, quem lançou e a referência no sistema do órgão.
 - **O sistema do órgão está fora do ar** guarda o registro da indisponibilidade e mantém o serviço
   a lançar.
-- **Exportar planilha** gera um período, com os serviços e, à parte, as marcas fechadas.
+- **Exportar planilha** gera um período, com os serviços e, à parte, as marcas fechadas. Cada
+  serviço traz marca, modelo, número de série, capacidade máxima com a unidade, marca de reparo, a
+  situação (A lançar, Lançada, Dispensada) e a referência do lançamento.
+
+A capacidade máxima vem da especificação do instrumento com a sua unidade; em gramas a partir de
+1.000 g ela aparece em quilogramas (15000 g vira 15 kg).
 
 ![A prestação de contas: a fila por prazo e o serviço atrasado com os campos na ordem do sistema do órgão](./marcas-prestacao-de-contas.webp)
 

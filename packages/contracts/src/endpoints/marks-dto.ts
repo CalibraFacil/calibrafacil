@@ -34,7 +34,15 @@ const markStockSchema = z.object({
   withTechnicians: z.number(),
   openLots: z.number(),
   usedLast90Days: z.number(),
-  weeksLeft: nullableNumber,
+  forecast: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("no_use") }),
+    z.object({
+      kind: z.literal("too_little_history"),
+      used: z.number(),
+      minimum: z.number(),
+    }),
+    z.object({ kind: z.literal("weeks"), weeks: z.number() }),
+  ]),
 });
 export type MarkStockDto = z.infer<typeof markStockSchema>;
 
@@ -126,7 +134,9 @@ const markEventSchema = z.object({
   actorName: nullableString,
   occurredAt: z.string(),
   note: nullableString,
-  markDisplayNumber: nullableString,
+  marks: z
+    .object({ first: z.string(), last: z.string(), count: z.number() })
+    .nullable(),
 });
 export type MarkEventDto = z.infer<typeof markEventSchema>;
 

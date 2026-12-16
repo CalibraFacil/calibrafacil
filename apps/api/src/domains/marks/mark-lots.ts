@@ -43,6 +43,10 @@ import {
 } from "@calibra-facil/shared/country/marks";
 import { isLegalMetrologyAuthorizationKind } from "@calibra-facil/shared/country/legal-metrology";
 import type { MarkStatus } from "@calibra-facil/shared/marks";
+import {
+  STOCK_FORECAST_WINDOW_DAYS,
+  stockForecast,
+} from "@calibra-facil/shared/mark-reporting";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import {
   and,
@@ -77,6 +81,7 @@ import {
   todayKey,
   userNames,
   writeMarkEvents,
+  type MarkEventInput,
   type Reader,
 } from "./mark-common";
 
@@ -299,10 +304,46 @@ async function lockMarks(o: OrgDb, markIds: readonly number[]) {
   return rows;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+type MarkCommand = Parameters<typeof MARK_MACHINE.targetOf>[1];
+
+function batchEvents(
+  rows: ReadonlyArray<
+    Pick<typeof mark.$inferSelect, "id" | "lotId" | "status">
+  >,
+  command: MarkCommand,
+  note: string | null,
+): MarkEventInput[] {
+  const groups = new Map<
+    string,
+    { lotId: number; from: MarkStatus; ids: number[] }
+  >();
+  for (const row of rows) {
+    const key = `${row.lotId}:${row.status}`;
+    const group = groups.get(key) ?? {
+      lotId: row.lotId,
+      from: row.status,
+      ids: [],
+    };
+    group.ids.push(row.id);
+    groups.set(key, group);
+  }
+  return [...groups.values()].map((group) => ({
+    lotId: group.lotId,
+    markId: group.ids.length === 1 ? (group.ids[0] ?? null) : null,
+    markIds: [...group.ids].sort((a, b) => a - b),
+    command,
+    fromStatus: group.from,
+    toStatus: MARK_MACHINE.requireTargetOf(group.from, command),
+    note,
+  }));
+}
+
 async function moveMarks(
   ctx: OrgContext,
   rows: ReadonlyArray<typeof mark.$inferSelect>,
-  command: Parameters<typeof MARK_MACHINE.targetOf>[1],
+  command: MarkCommand,
   set: Partial<typeof mark.$inferInsert>,
   note: string | null,
 ): Promise<number> {
@@ -314,7 +355,6 @@ async function moveMarks(
     byStatus.set(row.status, [...(byStatus.get(row.status) ?? []), row.id]);
   }
   let moved = 0;
-  const events = [];
   for (const [from, ids] of byStatus) {
     const to = MARK_MACHINE.requireTargetOf(from, command);
     const updated = await ctx.o
@@ -330,17 +370,12 @@ async function moveMarks(
       .returning({ id: mark.id });
     if (updated.length !== ids.length) statusConflict();
     moved += updated.length;
-    for (const id of ids) {
-      events.push({
-        markId: id,
-        command,
-        fromStatus: from,
-        toStatus: to,
-        note,
-      });
-    }
   }
-  await writeMarkEvents(ctx.o, ctx.actor.userId, events);
+  await writeMarkEvents(
+    ctx.o,
+    ctx.actor.userId,
+    batchEvents(rows, command, note),
+  );
   return moved;
 }
 
@@ -575,6 +610,22 @@ async function appliedJobs(
   );
 }
 
+function markSpan(
+  marks: ReadonlyArray<Pick<typeof mark.$inferSelect, "id" | "displayNumber">>,
+  ids: readonly number[],
+): { first: string; last: string; count: number } | null {
+  const wanted = new Set(ids);
+  const inLot = marks.filter((row) => wanted.has(row.id));
+  const first = inLot[0];
+  const last = inLot[inLot.length - 1];
+  if (!first || !last) return null;
+  return {
+    first: first.displayNumber,
+    last: last.displayNumber,
+    count: inLot.length,
+  };
+}
+
 export async function getLot(
   o: Reader,
   publicId: string,
@@ -609,7 +660,8 @@ export async function getLot(
       actorUserId: markEvent.actorUserId,
       occurredAt: markEvent.occurredAt,
       note: markEvent.note,
-      markDisplayNumber: mark.displayNumber,
+      markId: markEvent.markId,
+      markIds: markEvent.markIds,
     })
     .from(markEvent)
     .leftJoin(mark, eq(mark.id, markEvent.markId))
@@ -687,7 +739,10 @@ export async function getLot(
       actorName: row.actorUserId ? (names.get(row.actorUserId) ?? null) : null,
       occurredAt: row.occurredAt.toISOString(),
       note: row.note,
-      markDisplayNumber: row.markDisplayNumber,
+      marks: markSpan(
+        marks,
+        row.markIds ?? (row.markId === null ? [] : [row.markId]),
+      ),
     })),
   };
 }
@@ -750,16 +805,20 @@ export async function getOverview(
       ),
     )
     .groupBy(markLot.authorizationId, markLot.markType);
-  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const now = Date.now();
+  const since = new Date(now - STOCK_FORECAST_WINDOW_DAYS * DAY_MS);
   const usage = await o
-    .select({ markType: markEntry.markType, n: count() })
+    .select({
+      markType: markEntry.markType,
+      n: sql<number>`(count(*) filter (where ${gte(markEntry.performedAt, since)}))::int`,
+      firstUse: sql<Date | string | null>`min(${markEntry.performedAt})`,
+    })
     .from(markEntry)
     .where(
       and(
         eq(markEntry.organizationId, o.organizationId),
         eq(markEntry.action, "applied"),
         isNull(markEntry.revertedAt),
-        gte(markEntry.performedAt, since),
       ),
     )
     .groupBy(markEntry.markType);
@@ -781,7 +840,9 @@ export async function getOverview(
       const withTechnicians = ofType
         .filter((c) => c.status === "with_technician")
         .reduce((s, c) => s + c.n, 0);
-      const used = usage.find((u) => u.markType === info.id)?.n ?? 0;
+      const use = usage.find((u) => u.markType === info.id);
+      const used = use?.n ?? 0;
+      const firstUse = use?.firstUse ? new Date(use.firstUse) : null;
       const total = available + withTechnicians;
       stock.push({
         authorizationId: row.id,
@@ -796,7 +857,13 @@ export async function getOverview(
               )?.lots ?? 0)
             : (countLot?.lots ?? 0),
         usedLast90Days: used,
-        weeksLeft: used > 0 ? Math.floor(total / (used / 13)) : null,
+        forecast: stockForecast({
+          inStock: total,
+          usedInWindow: used,
+          daysSinceFirstUse: firstUse
+            ? Math.floor((now - firstUse.getTime()) / DAY_MS)
+            : null,
+        }),
       });
     }
   }

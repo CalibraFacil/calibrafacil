@@ -20,7 +20,8 @@ sees what they hold and records the marks on the service. Only a manager marks a
 
 The page opens on what needs you: services whose report is overdue or due soon, marks found broken
 to report to the authority and spoiled marks to send. Then come the stock of each mark type, with an
-estimate of how long it lasts, and what each technician holds.
+estimate of how long it lasts, and what each technician holds. The estimate appears only after at
+least 5 marks were affixed over 4 weeks; before that the row says how many were used so far.
 
 ![To do: one overdue report, three due soon, a broken mark to report and a spoiled one; then the stock and the technicians](./marcas-pendencias.en.webp)
 
@@ -53,13 +54,30 @@ select the range between them, or use **Next 10 available**.
 
 ![A card of 70 repair marks with ten available ones selected, the count per situation and where the card came from](./marcas-cartela.en.webp)
 
-The card's history shows who received, handed out and spoiled each number.
+The card's history shows who received, handed out and spoiled the numbers: one line per operation,
+with the range (“12.345.678-2 to 12.345.687-0 (10)”), not one line per number.
+
+Blue seals and labels show the check digit apart, the way it is printed: **A1000001-1**. The digit
+is 11 minus the remainder of the weighted sum by 11, and 0 when the remainder is 0 or 1.
 
 ## On the service
 
 On the service order of an instrument under legal metrology, the section **Repair and sealing
 marks** sits below the stages. On a verification calibration job (Mexico, Canada, France, Spain)
 the same section appears on the job, with the verification mark in place of the repair mark.
+
+The section appears when a repair or sealing authorization covers the instrument's type (see the
+**instruments that take marks** in [Legal metrology](./metrologia-legal.mdx)), also on a service
+order opened before the instrument became legal metrology. If the laboratory has no such
+authorization, or it does not cover the instrument's type, the section says so and links to the
+authorizations.
+
+Marks follow the stage of the service order:
+
+- before the technical evaluation nothing is recorded, because the instrument has not been opened;
+- during the evaluation and while the quote is decided, only **removed** marks are recorded;
+- marks are **affixed** after the service: in the repair, the calibration, the final review, at
+  delivery, or when the quote was rejected and the instrument goes back sealed.
 
 - **Repair mark**: the field suggests the lowest number you hold and checks the digit. If the
   service could not be performed, tick the option: the control number goes on the instrument and
@@ -77,7 +95,8 @@ once per model and they apply to the next services. Without a plan, use **Anothe
 
 A mark found broken, illegible or absent, or with a sign of irregularity, prepares the notice to
 the authority: the text, with the number and the service, waits in **To do**, and the manager
-records when and how it was sent. Nothing is sent by the product.
+records when and how it was sent. Nothing is sent by the product. The text mentions photos only
+when photos are attached to the mark.
 
 Offline, in the desktop app, the technician records the marks of the service assigned to them
 with what they held the last time they opened the service. On sync, if a number was no longer in
@@ -98,9 +117,15 @@ the 15th of the next month for scales and 20 days for other instruments). The sc
 service at a time, with the fields in the order of the authority's system and a copy button on each
 value; next to each mark is the word the authority's system uses (Afixado, Rompido).
 
-- **Filed, go to the next** records who filed it and when, with an optional reference.
+- **Filed, go to the next** records who filed it and when, with an optional reference. A filed
+  service shows the date, who filed it and the reference in the authority's system.
 - **The authority's system is down** keeps a record of the outage and leaves the service to file.
 - **Export spreadsheet** produces a period, with the services and, separately, the closed marks.
+  Each service carries make, model, serial number, maximum capacity with its unit, repair mark, the
+  status (To file, Filed, Waived) and the filing reference.
+
+The maximum capacity comes from the instrument's specification with its unit; in grams from
+1,000 g up it is shown in kilograms (15000 g becomes 15 kg).
 
 ![The report: the queue by deadline and the overdue service with its fields in the authority's order](./marcas-prestacao-de-contas.en.webp)
 
