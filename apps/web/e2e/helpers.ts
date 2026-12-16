@@ -60,6 +60,19 @@ export async function mockNotifications(page: Page) {
   await routeJson(page, '**/api/notifications?*', {
     body: { data: [], total: 0 },
   })
+  await mockNavCounts(page)
+}
+
+export async function mockNavCounts(page: Page) {
+  await page.route('**/api/dashboard/nav-counts', async (route) => {
+    const payload = await readJsonPayload(route.request().postData())
+    const lists = Array.isArray(payload.lists) ? payload.lists : []
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ lists: lists.map(() => null), stats: null }),
+    })
+  })
 }
 
 export async function installDesktopBridge(

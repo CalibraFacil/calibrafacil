@@ -42,8 +42,9 @@ export const getRouter = () => {
     queryCache: new QueryCache({ onError: onSessionExpired }),
     mutationCache: new MutationCache({
       onError: onSessionExpired,
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: navCountKeys.all }),
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: navCountKeys.all })
+      },
     }),
     defaultOptions: {
       queries: {
