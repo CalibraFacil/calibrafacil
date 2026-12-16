@@ -498,15 +498,15 @@ export const calibrationJob = pgTable(
     index("job_org_unit_created_idx").on(
       table.organizationId,
       table.unitId,
-      table.createdAt.desc(),
-      table.id.desc(),
+      table.createdAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
     ),
     index("job_org_unit_status_created_idx").on(
       table.organizationId,
       table.unitId,
       table.status,
-      table.createdAt.desc(),
-      table.id.desc(),
+      table.createdAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
     ),
     index("job_org_approved_at_idx").on(table.organizationId, table.approvedAt),
     index("job_open_org_due_idx")

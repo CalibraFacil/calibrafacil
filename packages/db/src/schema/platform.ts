@@ -126,7 +126,7 @@ export const notification = pgTable(
     index("notification_org_recipient_created_idx").on(
       table.organizationId,
       table.recipientUserId,
-      table.createdAt.desc(),
+      table.createdAt.desc().nullsFirst(),
     ),
   ],
 );
