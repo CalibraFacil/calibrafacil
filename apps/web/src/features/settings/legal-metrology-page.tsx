@@ -22,14 +22,16 @@ import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { authorizationValidity } from '@calibra-facil/shared/legal-reminders'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Badge } from '@calibra-facil/ui/badge'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
 import { Field } from '@calibra-facil/ui/field'
@@ -102,17 +104,19 @@ function ValidityBadge({ row }: { row: LegalMetrologyAuthorization }) {
   const until = row.validUntil ? formatCalendarDate(row.validUntil) : ''
   switch (validity.status) {
     case 'no_end':
-      return <Badge variant="outline">{t`Sem data de fim`}</Badge>
+      return <StatusBadge tone="neutral">{t`Sem data de fim`}</StatusBadge>
     case 'expired':
-      return <Badge variant="error">{t`Vencida em ${until}`}</Badge>
+      return <StatusBadge tone="critical">{t`Vencida em ${until}`}</StatusBadge>
     case 'renew_now': {
       const renewBy = validity.renewBy
         ? formatCalendarDate(validity.renewBy)
         : until
-      return <Badge variant="warning">{t`Renovar até ${renewBy}`}</Badge>
+      return (
+        <StatusBadge tone="warning">{t`Renovar até ${renewBy}`}</StatusBadge>
+      )
     }
     case 'valid':
-      return <Badge variant="outline">{t`Válida até ${until}`}</Badge>
+      return <StatusBadge tone="ok">{t`Válida até ${until}`}</StatusBadge>
   }
 }
 
@@ -194,9 +198,9 @@ function AuthorizationDialog({
         onOpenChange(next)
       }}
     >
-      <DialogContent className="sm:max-w-xl">
+      <DialogPopup className="sm:max-w-xl">
         <form
-          className="flex flex-col gap-4"
+          className="flex min-h-0 flex-col"
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -212,7 +216,7 @@ function AuthorizationDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto px-0.5">
+          <DialogPanel className="flex flex-col gap-5">
             <Field label={t`Tipo de autorização`}>
               <Select
                 value={form.kind}
@@ -392,7 +396,7 @@ function AuthorizationDialog({
                 }
               />
             </Field>
-          </div>
+          </DialogPanel>
 
           <DialogFooter>
             <Button
@@ -408,7 +412,7 @@ function AuthorizationDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -448,7 +452,9 @@ function IntervalRules({ country }: { country: string | null }) {
           title={legalPresetLabel(preset.id)}
           badges={
             preset.confidence === 'high' ? null : (
-              <Badge variant="warning">{t`Confirme com a autoridade`}</Badge>
+              <StatusBadge tone="warning">
+                {t`Confirme com a autoridade`}
+              </StatusBadge>
             )
           }
           subtitle={
@@ -580,7 +586,7 @@ export function LegalMetrologySettingsPage() {
                             capability === 'verify' ||
                             capability === 'repair' ||
                             capability === 'seal' ? (
-                              <Badge key={capability} variant="secondary">
+                              <Badge key={capability} variant="outline">
                                 {capabilityLabel(capability)}
                               </Badge>
                             ) : null,
@@ -591,7 +597,7 @@ export function LegalMetrologySettingsPage() {
                       actions={
                         <>
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
                             onClick={() => openDialog(row)}
                           >

@@ -38,10 +38,11 @@ import { Field } from '@calibra-facil/ui/field'
 import { DateInput } from '@/components/ui/date-input'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
 import {
@@ -428,9 +429,9 @@ export function AccreditedScopeSettingsPage() {
           setDialogOpen(next)
         }}
       >
-        <DialogContent>
+        <DialogPopup>
           <form
-            className="flex flex-col gap-4"
+            className="flex min-h-0 flex-col"
             noValidate
             onSubmit={(event) => {
               event.preventDefault()
@@ -450,7 +451,7 @@ export function AccreditedScopeSettingsPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-5">
+            <DialogPanel className="flex flex-col gap-5">
               <FormRow>
                 <Field label={t`Grandeza`}>
                   <Select
@@ -784,7 +785,7 @@ export function AccreditedScopeSettingsPage() {
                   />
                 </Field>
               </FormRow>
-            </div>
+            </DialogPanel>
 
             <DialogFooter>
               <Button
@@ -804,7 +805,7 @@ export function AccreditedScopeSettingsPage() {
               </Button>
             </DialogFooter>
           </form>
-        </DialogContent>
+        </DialogPopup>
       </Dialog>
 
       <ConfirmActionDialog
