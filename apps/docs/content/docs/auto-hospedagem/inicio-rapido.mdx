@@ -137,6 +137,27 @@ Se outro proxy ou balanceador fica na frente do Caddy, defina `TRUSTED_PROXY_HOP
 
 ## Experimentar no seu computador
 
+Com o Docker instalado, um comando sobe tudo a partir de um clone do repositório, já com dois
+laboratórios de demonstração:
+
+```bash
+./deploy/demo.sh
+```
+
+Ele grava o `deploy/.env` com segredos novos, constrói as imagens a partir do checkout (de 5 a 15
+minutos na primeira vez), cria o banco e os buckets, preenche os laboratórios (cerca de um minuto),
+sobe o app e imprime os endereços e quem usar para entrar: o app em http://app.localhost, o portal
+em http://portal.localhost e a caixa de teste em http://localhost:8025, onde chegam os links de
+acesso. Entre como `admin@laboratorio.test`. Tudo responde só neste computador (127.0.0.1) e
+precisa da porta 80 livre.
+
+`./deploy/smoke.sh --demo` confere que cada parte responde. Para parar, `docker compose down` em
+`deploy/`; para começar do zero, `docker compose down --volumes` e `./demo.sh` de novo. O
+`demo.sh` recusa um `.env` que não seja de teste local: os dados de demonstração não vão para uma
+instalação de verdade.
+
+Para um laboratório vazio, o seu, no lugar dos de demonstração:
+
 ```bash
 cd deploy
 ./setup.sh --local

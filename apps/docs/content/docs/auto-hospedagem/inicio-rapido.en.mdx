@@ -135,6 +135,26 @@ and `HTTPS_BIND`.
 
 ## Try it on your own computer
 
+With Docker installed, one command brings everything up from a clone of the repository, with two
+demo laboratories already filled in:
+
+```bash
+./deploy/demo.sh
+```
+
+It writes `deploy/.env` with fresh secrets, builds the images from the checkout (5 to 15 minutes
+the first time), creates the database and the buckets, fills the laboratories (about a minute),
+starts the app and prints the addresses and who to sign in as: the app at http://app.localhost, the
+portal at http://portal.localhost and the test inbox at http://localhost:8025, where the sign-in
+links arrive. Sign in as `admin@laboratorio.test`. Everything answers on this computer only
+(127.0.0.1) and needs port 80 free.
+
+`./deploy/smoke.sh --demo` checks that every part answers. To stop, run `docker compose down` in
+`deploy/`; to start over, `docker compose down --volumes` and `./demo.sh` again. `demo.sh` refuses an
+`.env` that is not a local trial: demo data never goes into a real installation.
+
+For an empty laboratory of your own instead of the demo ones:
+
 ```bash
 cd deploy
 ./setup.sh --local

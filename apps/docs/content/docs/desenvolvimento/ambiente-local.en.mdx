@@ -78,19 +78,32 @@ seeds, `DATABASE_OWNER_URL`) and the application connects as `calibra_app` (`DAT
 which row-level security (RLS) binds. See
 [Per-laboratory isolation](./isolamento-por-laboratorio.mdx).
 
-## The demo lab
+## The demo laboratories
 
-The seed creates a lab with customers, instruments, about 130 calibrations across every
-stage, quality records, service orders, calibration requests and visits. The 40 most recent
-approvals come with their certificate PDF. Everything is made up. It takes about two minutes;
-`pnpm --dir apps/api seed:demo` runs it again later (`--quick` for a smaller history).
+The seed (`apps/api/src/cli/seed-demo.ts`) tells a story in two made-up laboratories, through the
+API itself, as a user would:
+
+- **Laboratório Modelo** (Curitiba, Brazil): six customers, 229 instruments with due dates (some
+  overdue, some due within 30 days) and about 80 calibrations in every state: draft, in
+  progress, in review, rejected and approved with the certificate issued and its verification
+  QR. One certificate was amended and reissued in English. There are service orders with quote
+  optionals, a legal-metrology repair with the previous seal removed and the repair mark applied,
+  portal requests and visits, quality records, and invoices paid, open, overdue and in draft.
+- **Kalibrierlabor Rheinland GmbH** (Cologne, Germany): in euros, with English certificates,
+  German customers with VAT ids, instruments overdue and due, an invoice with a credit note (RK
+  series) and an open invoice.
+
+It takes about a minute, is deterministic (dates follow the day it runs) and can run again:
+`pnpm --dir apps/api seed:demo` picks up where it stopped and does nothing once it has finished.
+`pnpm setup:dev --no-demo` creates only the laboratories and their people, without the history.
 
 Open http://localhost:5173 and sign in as `admin@laboratorio.test`. There is no password: the
 sign-in page emails a code or a sign-in link, and every email the application sends lands in
 Mailpit at http://localhost:8025. The seed also creates `revisor@laboratorio.test` (admin) and
 `tecnico@laboratorio.test` (technician), so you can exercise review and approval, which need
-two people. In the customer portal (http://localhost:5174), each demo customer contact signs
-in the same way, for example `qualidade@coxilhabranca.example`.
+two people; in the German laboratory, `leitung@kalibrierlabor.test`. In the customer portal
+(http://localhost:5174), `compras@grupohorizonte.example` sees two customers, and each customer
+contact signs in the same way, for example `qualidade@coxilhabranca.example`.
 
 ## Running the apps
 
