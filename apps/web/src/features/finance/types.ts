@@ -13,7 +13,10 @@ export type ContractListItem = ContractContractListItem
 export type FinanceOverviewResponse = FinanceOverview
 export type ErpExportsResponse = { data: ErpExportRow[] }
 export type ReceiptRow = ContractReceiptRow
-export type FinanceReceiptsData = { data: ReceiptRow[] }
+export type FinanceReceiptsData = {
+  data: ReceiptRow[]
+  window: { total: number; limit: number; overdueCents: number }
+}
 
 export type FinanceSearchQueryInput = {
   search: string

@@ -427,7 +427,9 @@ export function FinanceReceivablesPage({
     setParam({ export: values.length > 0 ? values.join(',') : undefined })
   }
 
-  const documentsQuery = useFinanceDocumentsData({ search: '' })
+  const documentsQuery = useFinanceDocumentsData({
+    search: tab === 'documentos' ? (search.query ?? '') : '',
+  })
   const receiptsQuery = useFinanceReceiptsData()
 
   const bulkIssue = useBulkIssueDocumentsMutation()
@@ -494,14 +496,17 @@ export function FinanceReceivablesPage({
     }
   }
 
-  const overdueCents = installments
-    .filter((row) => row.installmentStatus === 'OVERDUE')
-    .reduce((sum, row) => sum + row.amountCents, 0)
+  const overdueCents = receiptsQuery.data?.window.overdueCents ?? 0
   const loaded =
     documentsQuery.data !== undefined && receiptsQuery.data !== undefined
   const overdueAmount = formatFinanceMoney(overdueCents, labCurrency)
-  const documentCount = documents.length
-  const installmentCount = installments.length
+  const documentCount = documentsQuery.data?.window.total ?? documents.length
+  const installmentCount =
+    receiptsQuery.data?.window.total ?? installments.length
+  const shownCount =
+    tab === 'documentos' ? documents.length : installments.length
+  const matchingCount = tab === 'documentos' ? documentCount : installmentCount
+  const shownLabel = formatNumber(shownCount)
   const meta: PageMetaItem[] | undefined = loaded
     ? [
         {
@@ -518,6 +523,9 @@ export function FinanceReceivablesPage({
             other: '# parcelas',
           }),
         },
+        ...(matchingCount > shownCount
+          ? [{ label: t`Exibindo os ${shownLabel} mais urgentes` }]
+          : []),
         ...(overdueCents > 0
           ? [
               {
@@ -556,12 +564,12 @@ export function FinanceReceivablesPage({
               {
                 value: 'documentos',
                 label: t`Documentos`,
-                count: documentsQuery.data ? documents.length : undefined,
+                count: documentsQuery.data ? documentCount : undefined,
               },
               {
                 value: 'recebimentos',
                 label: t`Parcelas`,
-                count: receiptsQuery.data ? installments.length : undefined,
+                count: receiptsQuery.data ? installmentCount : undefined,
               },
             ]}
           />
