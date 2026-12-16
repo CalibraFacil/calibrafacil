@@ -20,11 +20,28 @@ import {
 } from "@/lib/api-fetch";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { portalPublicKeys } from "@/lib/portal-keys";
+import { initialsOf } from "@calibra-facil/shared/initials";
 
 type MagicLinkPreview = MagicLinkPreviewResponse;
 
-async function fetchPreview(token: string): Promise<MagicLinkPreview> {
+export function invitationIdOf(callbackURL: string | undefined): string | null {
+  if (!callbackURL) return null;
+  try {
+    const url = new URL(callbackURL, "http://portal.invalid");
+    return url.pathname === "/accept-invite"
+      ? url.searchParams.get("token") || null
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPreview(
+  token: string,
+  invitationId: string | null,
+): Promise<MagicLinkPreview> {
   const params = new URLSearchParams({ surface: "portal", token });
+  if (invitationId) params.set("invitation", invitationId);
   const response = await fetchPortalResponse(
     `/api/magic-link/preview?${params.toString()}`,
   );
@@ -61,15 +78,6 @@ export function magicLinkVerifyUrl(
   return verifyUrl.toString();
 }
 
-function getInitials(value: string): string {
-  const parts = value.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1] ?? "") : "";
-  const initials = (first.charAt(0) + last.charAt(0)).trim();
-  return (initials || first.slice(0, 2)).toUpperCase();
-}
-
 export function MagicLinkPage({
   token,
   callbackURL,
@@ -79,9 +87,10 @@ export function MagicLinkPage({
 }) {
   const [entering, setEntering] = useState(false);
 
+  const invitationId = invitationIdOf(callbackURL);
   const previewQuery = useQuery({
-    queryKey: portalPublicKeys.magicLinkPreview(token),
-    queryFn: () => fetchPreview(token ?? ""),
+    queryKey: portalPublicKeys.magicLinkPreview(token, invitationId),
+    queryFn: () => fetchPreview(token ?? "", invitationId),
     enabled: Boolean(token),
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
@@ -125,7 +134,7 @@ export function MagicLinkPage({
           ) : null}
           <AvatarFallback className="rounded-2xl bg-primary/10 text-lg font-semibold text-primary">
             {preview ? (
-              getInitials(preview.name)
+              initialsOf(preview.name)
             ) : (
               <Spinner className="size-5" />
             )}
@@ -155,7 +164,7 @@ export function MagicLinkPage({
               />
             ) : (
               <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-semibold text-primary">
-                {getInitials(preview.organizationName)}
+                {initialsOf(preview.organizationName)}
               </div>
             )}
             <div className="min-w-0">

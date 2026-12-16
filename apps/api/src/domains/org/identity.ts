@@ -1,10 +1,13 @@
 import { db, systemDb } from "@calibra-facil/db";
 import {
+  customer,
+  customerGroup,
   invitation,
   labAccountSetupToken,
   member,
   organization,
   platformEventLog,
+  portalInvitation,
   portalUser,
   portalVerification,
   session as sessionTable,
@@ -44,6 +47,43 @@ export async function findPortalUserByExactEmail(email: string) {
     .where(eq(portalUser.email, email.trim().toLowerCase()))
     .limit(1);
   return person ?? null;
+}
+
+export async function findPendingPortalInvitationTarget(params: {
+  invitationId: string;
+  email: string;
+}): Promise<{ name: string; logo: string | null } | null> {
+  const [row] = await systemDb
+    .select({
+      email: portalInvitation.email,
+      customerName: customer.name,
+      groupName: customerGroup.name,
+      logo: organization.logo,
+    })
+    .from(portalInvitation)
+    .innerJoin(
+      organization,
+      eq(organization.id, portalInvitation.labOrganizationId),
+    )
+    .leftJoin(customer, eq(customer.id, portalInvitation.customerId))
+    .leftJoin(
+      customerGroup,
+      eq(customerGroup.id, portalInvitation.customerGroupId),
+    )
+    .where(
+      and(
+        eq(portalInvitation.id, params.invitationId),
+        eq(portalInvitation.status, "pending"),
+        gt(portalInvitation.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  const name = row?.customerName ?? row?.groupName ?? null;
+  if (!row || name === null) return null;
+  if (row.email.trim().toLowerCase() !== params.email.trim().toLowerCase()) {
+    return null;
+  }
+  return { name, logo: row.logo };
 }
 
 export async function findUserImage(userId: string) {

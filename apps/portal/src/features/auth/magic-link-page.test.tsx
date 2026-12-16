@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { magicLinkVerifyUrl } from "./magic-link-page";
+import { invitationIdOf, magicLinkVerifyUrl } from "./magic-link-page";
 
 describe("magicLinkVerifyUrl", () => {
   const origin = window.location.origin;
@@ -34,5 +34,20 @@ describe("magicLinkVerifyUrl", () => {
     expect(verify.searchParams.has("callbackURL")).toBe(false);
     expect(errorUrl.searchParams.get("error")).toBe("magic-link");
     expect(errorUrl.searchParams.has("redirect")).toBe(false);
+  });
+});
+
+describe("invitationIdOf", () => {
+  it("reads the invitation an invite link is going to", () => {
+    expect(
+      invitationIdOf("https://portal.example/accept-invite?token=inv-7"),
+    ).toBe("inv-7");
+    expect(invitationIdOf("/accept-invite?token=inv-8")).toBe("inv-8");
+  });
+
+  it("finds none for other destinations", () => {
+    expect(invitationIdOf(undefined)).toBeNull();
+    expect(invitationIdOf("/certificates?token=inv-9")).toBeNull();
+    expect(invitationIdOf("/accept-invite")).toBeNull();
   });
 });
