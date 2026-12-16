@@ -87,11 +87,8 @@ export async function classifyJobScopeCompliance(
         .limit(1)
     : [];
 
-  if (
-    !lab ||
-    getAccreditationStatus({ ...accreditation, ...lab }, input.atDate) !==
-      "active"
-  ) {
+  const profile = lab ? { ...accreditation, timeZone: lab.timeZone } : null;
+  if (!profile || getAccreditationStatus(profile, input.atDate) !== "active") {
     return {
       compliance: null,
       verdict: "not_accredited",
@@ -132,7 +129,7 @@ export async function classifyJobScopeCompliance(
           scopeLines,
           points,
           atDate: input.atDate,
-          timeZone: lab.timeZone,
+          timeZone: profile.timeZone,
           service: {
             assetTypeId: input.assetSnapshot?.assetTypeId ?? null,
             methodRootId: await methodRootIdOf(
@@ -148,7 +145,7 @@ export async function classifyJobScopeCompliance(
     compliance,
     matchedScopeLineIds: evaluated.matchedScopeLineIds,
     verdict: scopeVerdictOf({
-      lab,
+      lab: profile,
       atDate: input.atDate,
       scopeEvaluation: compliance,
     }),
