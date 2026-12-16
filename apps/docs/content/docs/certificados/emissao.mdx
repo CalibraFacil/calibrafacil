@@ -74,16 +74,24 @@ O que acontece com a assinatura depende da unidade que emite. Os detalhes estão
 Se a geração não termina, a calibração passa a **Falha na emissão**. A aprovação continua registrada e a
 entrada congelada continua valendo: só o PDF precisa ser refeito.
 
-Na tela da calibração, o painel mostra **A emissão falhou** e o motivo, que começa por
-`Erro ao gerar certificado:` e é sempre em português. As causas mais comuns:
+Na tela da calibração, o painel mostra **A emissão falhou** e a causa, no idioma da tela. O
+mesmo texto aparece no evento **A emissão do certificado falhou** da atividade. O sistema guarda
+só o tipo da falha e os dados dela (a data em que o certificado expirou, os minutos de espera, o
+que falta no método); o erro técnico do servidor fica só no registro do servidor, para quem opera
+a instalação.
 
-| Motivo (resumo) | O que fazer |
+![O painel A emissão falhou: o último certificado de assinatura da unidade expirou em 01/12/2026 e a emissão sem assinatura foi bloqueada, com os botões Tentar emitir de novo e Devolver para correção](./calibracao-falha-emissao.webp)
+
+As causas mais comuns:
+
+| Causa (resumo) | O que fazer |
 | :--- | :--- |
-| **Certificado de assinatura expirado/ausente** (a unidade já teve certificado e nenhum está válido) | Enviar um novo certificado A1 e defini-lo como padrão em **Configurações → Certificados ICP**. Os administradores e proprietários são avisados. |
+| **O último certificado de assinatura da unidade expirou** (ou foi revogado, ou nenhum está definido como padrão) | Enviar um novo certificado A1 e defini-lo como padrão em **Configurações → Certificados ICP**. Os administradores e proprietários são avisados. |
 | **Assinatura obrigatória para esta unidade** | Enviar um certificado A1 ou rever a política de assinatura. |
-| **Falha ao obter carimbo do tempo RFC 3161** | A autoridade de carimbo do tempo configurada pelo operador está fora do ar. Tentar de novo quando voltar. |
-| **Certificado não pode ser emitido:** seguido de uma lista | O método não declara o que o layout precisa (por exemplo, a fórmula da incerteza expandida) ou faltam dados. A lista diz o que falta: devolva a calibração para correção. |
-| Serviço de PDF ou armazenamento indisponível | Problema da instalação: avise quem opera o sistema. |
+| **Não foi possível obter o carimbo do tempo** | A autoridade de carimbo do tempo configurada está fora do ar. Tentar de novo quando voltar. |
+| **A assinatura falhou:** seguido da causa (certificado vencido, revogado, cadeia inválida, arquivo ou senha ilegíveis) | Corrigir o certificado de assinatura e tentar de novo. |
+| **O certificado não pode ser montado**, seguido do que falta | O método não declara o que o layout precisa (por exemplo, a fórmula da incerteza expandida) ou faltam dados. Devolva a calibração para correção. |
+| **O serviço de conversão para PDF não respondeu** ou **O PDF não pôde ser guardado** | Problema da instalação: tente de novo e, se persistir, avise quem opera o sistema. |
 
 Quem tem permissão de aprovar (administrador e proprietário) escolhe entre duas saídas no painel:
 
