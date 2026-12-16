@@ -23893,6 +23893,14 @@ msgstr "Non compensata con la fattura"
 msgid "Não abatida da fatura ({code})"
 msgstr "Non compensata con la fattura ({code})"
 
+#: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
+msgid "Não aprovada"
+msgstr "Non approvata"
+
+#: apps/web/src/features/certificates/components/columns.tsx
+msgid "Não aprovado"
+msgstr "Non approvato"
+
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Não atendido"
 msgstr "Non soddisfatto"
@@ -23901,6 +23909,10 @@ msgstr "Non soddisfatto"
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Não atribuído"
 msgstr "Non assegnato"
+
+#: apps/web/src/features/spc/components/spc-chart-columns.tsx
+msgid "Não avaliada"
+msgstr "Non valutata"
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Não avaliado"
@@ -23917,6 +23929,10 @@ msgstr "Non copre alcun metodo"
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Não compilado"
 msgstr "Non compilato"
+
+#: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
+msgid "Não concluída"
+msgstr "Non completata"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Não conectada"
@@ -24070,6 +24086,10 @@ msgstr "Non idonea alla fatturazione"
 msgid "Não emitida"
 msgstr "Non emessa"
 
+#: apps/web/src/features/assets/components/asset-calibration-history.tsx
+msgid "Não emitido"
+msgstr "Non emesso"
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Não encontramos a regra deste organismo para etiquetas. Confirme com ele antes de ligar."
 msgstr "Non abbiamo trovato la regola di questo ente per le etichette. Conferma con l’ente prima di attivare."
@@ -24078,7 +24098,6 @@ msgstr "Non abbiamo trovato la regola di questo ente per le etichette. Conferma 
 msgid "Não encontramos sessões abertas para esta conta."
 msgstr "Non abbiamo trovato sessioni aperte per questo account."
 
-#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Não enviado"
 msgstr "Non inviato"
@@ -24711,6 +24730,14 @@ msgstr "non necessaria"
 msgid "Não necessário"
 msgstr "Non necessario"
 
+#: apps/web/src/features/standards/components/standard-recall-panel.tsx
+msgid "Não notificado"
+msgstr "Non notificato"
+
+#: apps/web/src/features/service-orders/list-page.tsx
+msgid "Não orçada"
+msgstr "Senza preventivo"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 msgid "Não pode ser alterado após o cadastro."
 msgstr "Non può essere modificato dopo la registrazione."
@@ -24733,13 +24760,16 @@ msgstr "Non pronta"
 msgid "Não pronto"
 msgstr "Non pronto"
 
+#: apps/web/src/features/personnel/components/columns.tsx
+msgid "Não qualificada"
+msgstr "Non qualificata"
+
 #: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Não realizada"
 msgstr "Non eseguita"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Não recebida"
 msgstr "Non incassata"
 
@@ -34172,6 +34202,10 @@ msgstr "Mittente configurato"
 msgid "Remetente dos e-mails"
 msgstr "Mittente delle e-mail"
 
+#: apps/web/src/features/customers/orders-page.tsx
+msgid "Remetente não informado"
+msgstr "Mittente non indicato"
+
 #: apps/web/src/features/settings/summaries.tsx
 msgid "Remetente padrão"
 msgstr "Mittente predefinito"
@@ -36197,6 +36231,10 @@ msgstr "Nessuna assegnazione attiva in questo ambito."
 msgid "Sem autoridade de carimbo do tempo, a emissão falha neste perfil."
 msgstr "Senza un’autorità di marcatura temporale, l’emissione non riesce con questo profilo."
 
+#: apps/web/src/features/proficiency-tests/detail-page.tsx
+msgid "Sem avaliação"
+msgstr "Nessuna valutazione"
+
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem cálculos neste método"
 msgstr "nessun calcolo in questo metodo"
@@ -36213,8 +36251,10 @@ msgstr "nessuna taratura programmata"
 msgid "Sem calibração programada"
 msgstr "Nessuna taratura programmata"
 
+#: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/quality/chain-model.ts
 #: apps/web/src/features/quality/overview-page.tsx
+#: apps/web/src/features/spc/components/spc-chart-columns.tsx
 msgid "Sem CAPA"
 msgstr "Nessuna CAPA"
 
@@ -36230,6 +36270,10 @@ msgstr "Senza CAPA, nessuna verifica."
 msgid "Sem categoria"
 msgstr "Nessuna categoria"
 
+#: apps/web/src/features/customers/certificates-page.tsx
+msgid "Sem certificado"
+msgstr "Nessun certificato"
+
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "Sem certificado padrão válido, a emissão é bloqueada"
 msgstr "Senza un certificato predefinito valido, l’emissione è bloccata"
@@ -36243,6 +36287,7 @@ msgid "Sem certificado, o imposto do estado do cliente é aplicado."
 msgstr "Senza certificato si applica l’imposta dello stato del cliente."
 
 #: apps/web/src/features/search/sources.ts
+#: apps/web/src/features/service-orders/list-page.tsx
 msgid "Sem cliente"
 msgstr "Nessun cliente"
 
@@ -36250,6 +36295,11 @@ msgstr "Nessun cliente"
 msgid "Sem CNPJ"
 msgstr "Senza CNPJ"
 
+#: apps/web/src/features/customers/components/columns.tsx
+msgid "Sem CNPJ/CPF"
+msgstr "Nessun CNPJ/CPF"
+
+#: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Sem código"
@@ -36305,6 +36355,10 @@ msgstr "nessun criterio definito"
 msgid "Sem dados de margem ainda."
 msgstr "Ancora nessun dato sui margini."
 
+#: apps/web/src/features/standards/components/columns.tsx
+msgid "Sem dados metrológicos"
+msgstr "Nessun dato metrologico"
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 #: apps/web/src/lib/finance-formatters.ts
 msgid "Sem data"
@@ -36317,6 +36371,10 @@ msgstr "Senza data di scadenza"
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Sem data de fim"
 msgstr "Senza data di fine"
+
+#: apps/web/src/features/finance/revenue-leakage-page.tsx
+msgid "Sem data de início"
+msgstr "Nessuna data di inizio"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "sem data de validade"
@@ -36334,6 +36392,11 @@ msgstr "Nessuna data legale"
 msgid "Sem data legal: nenhum vencimento é calculado para este instrumento."
 msgstr "Nessuna data legale: per questo strumento non viene calcolata alcuna scadenza."
 
+#: apps/web/src/features/assets/components/columns.tsx
+#: apps/web/src/features/proficiency-tests/plan-page.tsx
+msgid "Sem data prevista"
+msgstr "Nessuna data prevista"
+
 #: apps/web/src/features/reports/page.tsx
 msgid "Sem decisões"
 msgstr "Nessuna decisione"
@@ -36345,6 +36408,10 @@ msgstr "Nessuna dichiarazione di conformità"
 #: apps/web/src/features/reports/page.tsx
 msgid "Sem destaque"
 msgstr "Nessuna in evidenza"
+
+#: apps/web/src/features/standards/components/standard-recall-panel.tsx
+msgid "Sem destinatário"
+msgstr "Nessun destinatario"
 
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Sem desvios do método"
@@ -36425,6 +36492,11 @@ msgstr "Senza formattazione"
 msgid "Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo."
 msgstr "Nessuna formula esplicita: il risultato deriva dal modello di misura (GUM) qui sotto."
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+#: apps/web/src/features/standards/detail-page.tsx
+msgid "Sem graus de liberdade"
+msgstr "Nessun grado di libertà"
+
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/list-page.tsx
@@ -36453,9 +36525,17 @@ msgstr "Senza imposta"
 msgid "Sem imposto no documento"
 msgstr "Nessuna imposta nel documento"
 
+#: apps/web/src/features/assets/components/asset-calibration-history.tsx
+msgid "Sem incerteza"
+msgstr "Nessuna incertezza"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Sem instalação (WebUSB / Web Serial)"
 msgstr "Senza installazione (WebUSB / Web Serial)"
+
+#: apps/web/src/features/jobs/components/review-readings-table.tsx
+msgid "Sem leitura"
+msgstr "Nessuna lettura"
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Sem leituras de ambiente."
@@ -36489,6 +36569,7 @@ msgstr "Senza righe registrate, nessuna taratura di questa sede rientra nello sc
 msgid "Sem marca disponível: apor depois"
 msgstr "Nessun marchio disponibile: apporre dopo"
 
+#: apps/web/src/features/certificates/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
 msgid "Sem método"
 msgstr "Senza metodo"
@@ -36530,6 +36611,10 @@ msgstr "Senza alcun limite, le tarature di questa sede restano senza verifica am
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Sem nenhum limite, as calibrações desta unidade ficam sem verificação ambiental."
 msgstr "Senza alcun limite, le tarature di questa sede restano senza verifica ambientale."
+
+#: apps/web/src/features/customers/assets-page.tsx
+msgid "Sem nº de série"
+msgstr "Nessun n. di serie"
 
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "sem número"
@@ -36623,12 +36708,15 @@ msgstr "Nessun atto collegato"
 
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/dashboard/home-insights.ts
+#: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
+#: apps/web/src/features/requests/list-page.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
+#: apps/web/src/features/services/components/columns.tsx
 msgid "Sem prazo"
 msgstr "Senza scadenza"
 
@@ -36660,6 +36748,10 @@ msgstr "Nessuna prossima taratura"
 msgid "Sem qualificação"
 msgstr "Nessuna qualificazione"
 
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+msgid "Sem quantidade"
+msgstr "Nessuna quantità"
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Sem reconhecimento MRA"
 msgstr "Senza riconoscimento MRA"
@@ -36689,6 +36781,10 @@ msgstr "Nessuna regola registrata per questo paese"
 msgid "Sem responsável"
 msgstr "Nessun responsabile"
 
+#: apps/web/src/features/proficiency-tests/plan-page.tsx
+msgid "Sem resultado satisfatório"
+msgstr "Nessun risultato soddisfacente"
+
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem resultados ainda"
 msgstr "ancora nessun risultato"
@@ -36716,6 +36812,15 @@ msgstr "Senza password: un codice via e-mail, un link di accesso o la passkey di
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Sem série, o Holded usa a série padrão da conta."
 msgstr "Senza serie, Holded usa la serie predefinita dell'account."
+
+#: apps/web/src/features/customers/calibrations-page.tsx
+#: apps/web/src/features/jobs/components/columns.tsx
+msgid "Sem serviço"
+msgstr "Nessun servizio"
+
+#: apps/web/src/features/spc/chart-page.tsx
+msgid "Sem sinal"
+msgstr "Nessun segnale"
 
 #: apps/web/src/features/methods/components/method-status-badge.tsx
 msgid "Sem status"
@@ -36751,6 +36856,14 @@ msgstr "senza data di fine definita"
 msgid "Sem término definido"
 msgstr "Senza data di fine definita"
 
+#: apps/web/src/features/methods/components/columns.tsx
+msgid "Sem tipo de instrumento"
+msgstr "Nessun tipo di strumento"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "Sem tolerância"
+msgstr "Nessuna tolleranza"
+
 #: apps/web/src/features/review/review-model.ts
 msgid "sem tolerância declarada"
 msgstr "nessuna tolleranza dichiarata"
@@ -36763,10 +36876,18 @@ msgstr "Nessuna tolleranza dichiarata"
 msgid "Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o método define critérios de aceitação, eles valem para a calibração inteira; o erro e a incerteza de cada ponto estão nos resultados calculados."
 msgstr "Nessuna tolleranza per punto: nessun punto ha un esito proprio. Se il metodo definisce criteri di accettazione, valgono per l’intera taratura; l’errore e l’incertezza di ogni punto sono nei risultati calcolati."
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+#: apps/web/src/features/proficiency-tests/detail-page.tsx
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+#: apps/web/src/features/standards/detail-page.tsx
+msgid "Sem unidade"
+msgstr "Nessuna unità"
+
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "sem uso nos últimos 90 dias"
 msgstr "non usato negli ultimi 90 giorni"
 
+#: apps/web/src/features/personnel/components/columns.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "Sem validade"
 msgstr "Senza validità"
@@ -36792,9 +36913,15 @@ msgid "sem vencimento"
 msgstr "senza scadenza"
 
 #: apps/web/src/features/dashboard/dashboard-model.ts
+#: apps/web/src/features/finance/console/operator-console-page.tsx
+#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Sem vencimento"
 msgstr "Senza scadenza"
+
+#: apps/web/src/features/assets/components/asset-calibration-history.tsx
+msgid "Sem veredito"
+msgstr "Nessun esito"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Sem verificação"
