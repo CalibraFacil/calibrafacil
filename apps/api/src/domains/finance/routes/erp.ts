@@ -12,7 +12,12 @@ import {
 } from "../finance";
 import type { IntegrationsEnv } from "../integrations";
 import { type AuthVariables } from "../../../middleware/permission";
-import { DomainError, forbidden, notFound } from "../../../lib/domain-errors";
+import {
+  DomainError,
+  forbidden,
+  invalid,
+  notFound,
+} from "../../../lib/domain-errors";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
@@ -76,6 +81,12 @@ mount(
       throw forbidden(
         "billing_document_outside_unit_scope",
         "Documento fora do escopo da unidade ativa",
+      );
+    }
+    if (payload.documentNumber === null) {
+      throw invalid(
+        "billing_document_not_issued",
+        "Só um documento emitido, já numerado, vai para o ERP",
       );
     }
 

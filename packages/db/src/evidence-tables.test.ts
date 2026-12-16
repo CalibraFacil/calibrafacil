@@ -213,7 +213,16 @@ describe("escape hatch is gated on role (migration 0130)", () => {
           .slice(Math.max(0, (use.index ?? 0) - 40), use.index)
           .includes("v_was text :="),
     );
-    expect(uses).toHaveLength(3 + STATUS_GUARDED_COLUMNS.length);
+    const numberGuards = [
+      "calibra_billing_document_number_guard",
+      "calibra_billing_credit_note_number_guard",
+    ];
+    for (const guard of numberGuards) {
+      expect(extras).toContain(`CREATE OR REPLACE FUNCTION ${guard}()`);
+    }
+    expect(uses).toHaveLength(
+      3 + STATUS_GUARDED_COLUMNS.length + numberGuards.length,
+    );
     for (const use of uses) {
       const before = extras.slice(
         Math.max(0, (use.index ?? 0) - 260),

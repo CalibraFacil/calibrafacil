@@ -35,19 +35,7 @@ import {
   type IntegrationBillingDocumentPayload,
   ISSUED_BILLING_DOCUMENT_STATUSES,
 } from "@calibra-facil/shared";
-import {
-  and,
-  desc,
-  eq,
-  gte,
-  ilike,
-  inArray,
-  isNull,
-  lte,
-  ne,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lte, ne, or } from "drizzle-orm";
 import { BILLING_DOCUMENT_MACHINE } from "@calibra-facil/schemas/machines";
 import type { IntegrationsEnv } from "./integrations/integrations-env";
 import { buildUnitScopeCondition } from "../../lib/units";
@@ -57,6 +45,7 @@ import {
   writeIntegrationEvent,
 } from "./integrations/records";
 import { pushBillingDocument } from "./integrations/billing-push";
+import { nextNumberInSeries, type NumberedSeries } from "./series-number";
 import {
   findUnitFinancialErp,
   unitScopeCondition,
@@ -773,33 +762,12 @@ export async function loadCustomerFinancialSummary(
   };
 }
 
-async function getNextBillingDocumentSequence(
-  organizationId: string,
-  year: number,
-  executor: FinanceRawExecutor,
-) {
-  const prefix = `FIN-${year}-`;
-  const sequenceSql = sql<number>`coalesce(cast(substring(${billingDocument.documentNumber} from '[0-9]+$') as integer), 0)`;
-
-  await executor.execute(
-    sql`select pg_advisory_xact_lock(hashtext(${organizationId}), ${year} + 1000)`,
-  );
-
-  const [result] = await executor
-    .select({ sequence: sequenceSql })
-    .from(billingDocument)
-    .where(
-      and(
-        eq(billingDocument.organizationId, organizationId),
-        ilike(billingDocument.documentNumber, `${prefix}%`),
-      ),
-    )
-    .orderBy(desc(sequenceSql))
-    .limit(1)
-    .for("update");
-
-  return (result?.sequence ?? 0) + 1;
-}
+const BILLING_DOCUMENT_SERIES: NumberedSeries = {
+  table: billingDocument,
+  organizationColumn: billingDocument.organizationId,
+  numberColumn: billingDocument.documentNumber,
+  kind: "billing-document",
+};
 
 export async function generateBillingDocumentNumber(
   organizationId: string,
@@ -809,13 +777,12 @@ export async function generateBillingDocumentNumber(
     new Date(),
     await readLabTimeZone(executor, organizationId),
   );
-  const sequence = await getNextBillingDocumentSequence(
+  const prefix = `FIN-${year}-`;
+  const sequence = await nextNumberInSeries(executor, BILLING_DOCUMENT_SERIES, {
     organizationId,
-    year,
-    executor,
-  );
-
-  return `FIN-${year}-${sequence.toString().padStart(4, "0")}`;
+    prefix,
+  });
+  return `${prefix}${sequence.toString().padStart(4, "0")}`;
 }
 
 export function loadBillingDocumentExportPayload(

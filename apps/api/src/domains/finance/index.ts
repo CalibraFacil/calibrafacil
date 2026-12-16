@@ -4,7 +4,6 @@ export {
 } from "./certificate-issued-send";
 export {
   ensureJobCommercialSnapshot,
-  generateBillingDocumentNumber,
   loadCustomerActiveCommercialAgreement,
   loadCustomerFinancialSummary,
   loadJobFinancialContexts,
@@ -13,7 +12,7 @@ export {
   syncComplianceWithActiveAgreement,
 } from "./finance";
 export { buildServiceOrderFinancialStatus } from "./financial-timeline";
-export { applyDocumentTaxes, freezeDocumentTaxes } from "./billing-taxes";
+export { applyDocumentTaxes } from "./billing-taxes";
 export { readLabCurrency } from "./lab-currency";
 export {
   assertJobNotBilledAlone,
