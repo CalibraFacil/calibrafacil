@@ -1,6 +1,7 @@
 import {
   assetAuditLog,
   calibrationJob,
+  certificateInput,
   issuedCertificateSnapshot,
   jobAuditLog,
   jobCommercialSnapshot,
@@ -8,7 +9,8 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 
-import { withHistoryRewrite } from "./history-rewrite";
+import { redatedCertificateInput } from "./certificate-date";
+import { withHistoryRewrite, type HistoryRewriteTx } from "./history-rewrite";
 import type { PlannedJob } from "./job-plan";
 
 const MINUTE_MS = 60_000;
@@ -115,6 +117,7 @@ export async function applyJobTimeline(
       .where(eq(jobStandard.jobId, jobId));
 
     if (approved && decided) {
+      await redateCertificateInput(tx, jobId, decided);
       await tx
         .update(issuedCertificateSnapshot)
         .set({
@@ -134,4 +137,36 @@ export async function applyJobTimeline(
         );
     }
   });
+}
+
+async function redateCertificateInput(
+  tx: HistoryRewriteTx,
+  jobId: number,
+  decided: Date,
+): Promise<void> {
+  const [frozen] = await tx
+    .select({ id: certificateInput.id, input: certificateInput.input })
+    .from(certificateInput)
+    .where(eq(certificateInput.jobId, jobId))
+    .limit(1);
+  const redated = frozen
+    ? redatedCertificateInput(frozen.input, decided)
+    : null;
+  if (!frozen || !redated) return;
+  await tx
+    .update(certificateInput)
+    .set({ input: redated.input, sha256: redated.sha256, createdAt: decided })
+    .where(eq(certificateInput.id, frozen.id));
+  await tx
+    .update(jobAuditLog)
+    .set({
+      changes: sql`jsonb_set(${jobAuditLog.changes}, '{certificateInputSha256}', to_jsonb(${redated.sha256}::text))`,
+    })
+    .where(
+      and(
+        eq(jobAuditLog.jobId, jobId),
+        eq(jobAuditLog.action, "approve"),
+        sql`${jobAuditLog.changes} ? 'certificateInputSha256'`,
+      ),
+    );
 }
