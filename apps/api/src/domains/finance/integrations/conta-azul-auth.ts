@@ -63,7 +63,7 @@ async function refreshContaAzulTokenForConnection(params: {
         {
           integrationId: params.record.integration.id,
           organizationId: params.record.integration.organizationId,
-          message: failure.message,
+          failure: failure.failure,
           details: {
             reason: failure.reason,
           },
@@ -72,7 +72,7 @@ async function refreshContaAzulTokenForConnection(params: {
       ),
     );
 
-    throw new ContaAzulReconnectRequiredError(failure.message);
+    throw new ContaAzulReconnectRequiredError(failure.failure, failure.message);
   }
   const encrypted = encryptIntegrationSecret(
     serializeContaAzulTokenBundle(refreshed),
@@ -103,7 +103,7 @@ async function refreshContaAzulTokenForConnection(params: {
           organizationId: params.record.integration.organizationId,
           level: "info",
           event: "integration.conta_azul.token_refreshed",
-          message: "Token OAuth da Conta Azul renovado",
+          content: { key: "oauth_token_refreshed", provider: "conta_azul" },
           details: {
             provider: "conta_azul",
             source: "automatic",

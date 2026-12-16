@@ -40,8 +40,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_RECEIVABLES_CURSOR_TYPE,
     target: "billing_document",
     intervalMs: DEFAULT_CONTA_AZUL_PAYMENT_POLLING_INTERVAL_MS,
-    disabledMessage: "Polling de pagamentos da Conta Azul está desativado",
-    failedMessage: "Falha no polling de pagamentos da Conta Azul",
     eventPrefix: "integration.conta_azul.payment_poll",
   },
   {
@@ -49,8 +47,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_PAYABLES_CURSOR_TYPE,
     target: "payable",
     intervalMs: DEFAULT_CONTA_AZUL_PAYMENT_POLLING_INTERVAL_MS,
-    disabledMessage: "Polling de contas a pagar da Conta Azul está desativado",
-    failedMessage: "Falha no polling de contas a pagar da Conta Azul",
     eventPrefix: "integration.conta_azul.payable_poll",
   },
   {
@@ -58,8 +54,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_FISCAL_DOCUMENTS_CURSOR_TYPE,
     target: "billing_document",
     intervalMs: DEFAULT_CONTA_AZUL_FISCAL_POLLING_INTERVAL_MS,
-    disabledMessage: "Sincronização fiscal da Conta Azul está desativada",
-    failedMessage: "Falha no polling fiscal da Conta Azul",
     eventPrefix: "integration.conta_azul.fiscal_poll",
   },
   {
@@ -67,8 +61,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_PROTOCOLS_CURSOR_TYPE,
     target: "service_order",
     intervalMs: DEFAULT_CONTA_AZUL_PROTOCOL_POLLING_INTERVAL_MS,
-    disabledMessage: "Polling de protocolos da Conta Azul está desativado",
-    failedMessage: "Falha no polling de protocolos da Conta Azul",
     eventPrefix: "integration.conta_azul.protocol_poll",
   },
   {
@@ -76,8 +68,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_DRIFT_CURSOR_TYPE,
     target: "billing_document",
     intervalMs: DEFAULT_CONTA_AZUL_DRIFT_POLLING_INTERVAL_MS,
-    disabledMessage: "Verificação de drift da Conta Azul está desativada",
-    failedMessage: "Falha na verificação de drift da Conta Azul",
     eventPrefix: "integration.conta_azul.drift_poll",
   },
   {
@@ -85,8 +75,6 @@ export const CONTA_AZUL_POLL_DEFINITIONS = [
     cursorType: CONTA_AZUL_PRODUCT_STOCK_CURSOR_TYPE,
     target: "catalog_item",
     intervalMs: DEFAULT_CONTA_AZUL_PRODUCT_STOCK_POLLING_INTERVAL_MS,
-    disabledMessage: "Sincronização de produtos da Conta Azul está desativada",
-    failedMessage: "Falha no polling de estoque de produtos da Conta Azul",
     eventPrefix: "integration.conta_azul.product_stock_poll",
   },
 ] as const satisfies readonly ContaAzulPollDefinition[];

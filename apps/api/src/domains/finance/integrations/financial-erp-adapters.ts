@@ -1,4 +1,9 @@
 import {
+  IntegrationFailureError,
+  integrationFailure,
+  remoteResponseFailure,
+} from "@calibra-facil/jobs-core/integration-failure";
+import {
   applyIntegrationMappings,
   normalizeContaAzulConnectionConfig,
   normalizeGenericFinancialErpConfig,
@@ -175,7 +180,10 @@ export type FinancialErpAdapterOptions =
 function extractContaAzulRemoteId(data: unknown): string {
   const remoteId = extractRemoteId(data);
   if (!remoteId) {
-    throw new Error("Resposta da Conta Azul não retornou id remoto");
+    throw new IntegrationFailureError(
+      integrationFailure("invalid_response"),
+      "Resposta da Conta Azul não retornou id remoto",
+    );
   }
 
   return remoteId;
@@ -903,7 +911,10 @@ function mapGenericPayload(
   );
 
   if (issues.length > 0) {
-    throw new Error(`Payload inválido para ${target}: ${issues.join(" ")}`);
+    throw new IntegrationFailureError(
+      integrationFailure("mapping_invalid"),
+      `Payload inválido para ${target}: ${issues.join(" ")}`,
+    );
   }
 
   return mappedPayload;
@@ -935,7 +946,7 @@ class GenericHttpFinancialErpAdapter implements FinancialErpAdapter {
     );
 
     if (!result.ok) {
-      throw new Error(`Conector remoto respondeu ${result.status}`);
+      throw remoteResponseFailure(result);
     }
 
     return {
@@ -990,9 +1001,7 @@ class GenericHttpFinancialErpAdapter implements FinancialErpAdapter {
     );
 
     if (!result.ok) {
-      throw new Error(
-        `Falha ao sincronizar ${target}: remoto respondeu ${result.status}`,
-      );
+      throw remoteResponseFailure(result);
     }
 
     const remoteEntityId = extractRemoteId(result.data) ?? existingRemoteId;
@@ -1480,7 +1489,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     }
 
     if (this.config.exportMode !== "receivable_event") {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
         "Este modo de exportação da Conta Azul não exporta documentos financeiros diretamente; use venda, venda + recebível ou recebível conforme o fluxo configurado.",
       );
     }
@@ -1499,7 +1509,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     }
 
     if (!payload.customerExternalId) {
-      throw new Error("Documento financeiro sem cliente vinculado");
+      throw new IntegrationFailureError(
+        integrationFailure("record_incomplete"),
+        "Documento financeiro sem cliente vinculado",
+      );
     }
 
     const remoteCustomerId =
@@ -1508,7 +1521,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         localEntityId: payload.customerExternalId,
       })) ?? null;
     if (!remoteCustomerId) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("customer_not_synced"),
         "Cliente precisa ser sincronizado com a Conta Azul antes do faturamento",
       );
     }
@@ -1599,7 +1613,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     }
 
     if (!payload.supplierExternalId) {
-      throw new Error("Conta a pagar sem fornecedor vinculado");
+      throw new IntegrationFailureError(
+        integrationFailure("record_incomplete"),
+        "Conta a pagar sem fornecedor vinculado",
+      );
     }
 
     const remoteSupplierId =
@@ -1608,7 +1625,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         localEntityId: payload.supplierExternalId,
       })) ?? null;
     if (!remoteSupplierId) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("supplier_not_synced"),
         "Fornecedor precisa ser sincronizado com a Conta Azul antes da conta a pagar",
       );
     }
@@ -1741,7 +1759,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     }
 
     if (!payload.customerExternalId) {
-      throw new Error("Orçamento sem cliente vinculado");
+      throw new IntegrationFailureError(
+        integrationFailure("record_incomplete"),
+        "Orçamento sem cliente vinculado",
+      );
     }
 
     const remoteCustomerId =
@@ -1750,7 +1771,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         localEntityId: payload.customerExternalId,
       })) ?? null;
     if (!remoteCustomerId) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("customer_not_synced"),
         "Cliente precisa ser sincronizado com a Conta Azul antes de vincular orçamento",
       );
     }
@@ -1760,7 +1782,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
       remoteCustomerId,
     );
     if (!budgetSale) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
         "Orçamentos são domínio obrigatório da integração Conta Azul, mas a documentação/FAQ oficial informa que não há endpoint de integração de orçamentos no momento. A OpenAPI atual de Vendas v1 permite consulta por situações de orçamento; nenhum orçamento remoto compatível foi encontrado para vínculo.",
       );
     }
@@ -1802,7 +1825,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
 
   async exportSale(payload: IntegrationSalePayload): Promise<RemoteEntityRef> {
     if (!payload.customerExternalId) {
-      throw new Error("Venda sem cliente vinculado");
+      throw new IntegrationFailureError(
+        integrationFailure("record_incomplete"),
+        "Venda sem cliente vinculado",
+      );
     }
 
     const remoteCustomerId =
@@ -1811,7 +1837,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         localEntityId: payload.customerExternalId,
       })) ?? null;
     if (!remoteCustomerId) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("customer_not_synced"),
         "Cliente precisa ser sincronizado com a Conta Azul antes da venda",
       );
     }
@@ -1871,7 +1898,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     payload: IntegrationContractPayload,
   ): Promise<RemoteEntityRef> {
     if (!payload.customerExternalId) {
-      throw new Error("Contrato sem cliente vinculado");
+      throw new IntegrationFailureError(
+        integrationFailure("record_incomplete"),
+        "Contrato sem cliente vinculado",
+      );
     }
 
     const remoteCustomerId =
@@ -1880,7 +1910,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
         localEntityId: payload.customerExternalId,
       })) ?? null;
     if (!remoteCustomerId) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("customer_not_synced"),
         "Cliente precisa ser sincronizado com a Conta Azul antes do contrato",
       );
     }
@@ -1969,7 +2000,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     const response = await this.client.getNextContractNumber();
     const remoteNumber = extractContaAzulSaleNumber(response);
     if (remoteNumber === null) {
-      throw new Error("Conta Azul não retornou próximo número de contrato");
+      throw new IntegrationFailureError(
+        integrationFailure("invalid_response"),
+        "Conta Azul não retornou próximo número de contrato",
+      );
     }
 
     return remoteNumber;
@@ -1984,7 +2018,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     const response = await this.client.getNextSaleNumber();
     const remoteNumber = extractContaAzulSaleNumber(response);
     if (remoteNumber === null) {
-      throw new Error("Conta Azul não retornou próximo número de venda");
+      throw new IntegrationFailureError(
+        integrationFailure("invalid_response"),
+        "Conta Azul não retornou próximo número de venda",
+      );
     }
 
     return remoteNumber;
@@ -2064,7 +2101,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
       return payloadNumber;
     }
 
-    throw new Error("Venda vinculada na Conta Azul não retornou número remoto");
+    throw new IntegrationFailureError(
+      integrationFailure("invalid_response"),
+      "Venda vinculada na Conta Azul não retornou número remoto",
+    );
   }
 
   private async syncSalePdfRemoteDocument(params: {
@@ -2128,7 +2168,8 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     cursor: IntegrationSyncCursor,
   ): Promise<RemoteStatusPollResult> {
     if (!this.config.enabledTargets.payables) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
         "Polling de contas a pagar da Conta Azul está desativado",
       );
     }
@@ -2275,7 +2316,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     cursor: IntegrationSyncCursor,
   ): Promise<RemoteStatusPollResult> {
     if (!this.config.enabledTargets.fiscalDocuments) {
-      throw new Error("Sincronização fiscal da Conta Azul está desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização fiscal da Conta Azul está desativada",
+      );
     }
 
     const requestedLimit = Math.max(
@@ -2379,7 +2423,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     cursor: IntegrationSyncCursor,
   ): Promise<RemoteStatusPollResult> {
     if (!this.config.enabledTargets.protocols) {
-      throw new Error("Polling de protocolos da Conta Azul está desativado");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Polling de protocolos da Conta Azul está desativado",
+      );
     }
 
     if (this.config.protocolMode !== "api_lookup_verified") {
@@ -2515,10 +2562,16 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     payload: IntegrationMdfeLinkPayload,
   ): Promise<RemoteEntityRef> {
     if (!this.config.enabledTargets.fiscalDocuments) {
-      throw new Error("Sincronização fiscal da Conta Azul está desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização fiscal da Conta Azul está desativada",
+      );
     }
     if (this.config.fiscalMode === "disabled") {
-      throw new Error("Modo fiscal da Conta Azul está desativado");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Modo fiscal da Conta Azul está desativado",
+      );
     }
 
     const mappedPayload = mapMdfeLinkToContaAzulPayload(payload);
@@ -2555,7 +2608,10 @@ class ContaAzulFinancialErpAdapter implements FinancialErpAdapter {
     cursor: IntegrationSyncCursor,
   ): Promise<RemoteStatusPollResult> {
     if (!this.config.enabledTargets.driftChecks) {
-      throw new Error("Verificação de drift da Conta Azul está desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Verificação de drift da Conta Azul está desativada",
+      );
     }
 
     const requestedLimit = Math.max(

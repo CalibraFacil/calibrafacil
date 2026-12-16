@@ -131,7 +131,12 @@ describe("integration endpoint definitions (cloud)", () => {
         operation: "upsert",
         status: "FAILED",
         attemptCount: 1,
-        lastErrorMessage: "Documento inválido",
+        lastFailure: {
+          code: "rejected",
+          httpStatus: 422,
+          providerCode: null,
+          providerMessage: "Documento inválido",
+        },
       }),
     );
 

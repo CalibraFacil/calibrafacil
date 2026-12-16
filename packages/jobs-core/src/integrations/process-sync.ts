@@ -1,4 +1,5 @@
 import { decryptPassword } from "@calibra-facil/signing";
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
 import type {
   GenericFinancialErpConnectionConfig,
   IntegrationSyncStatus,
@@ -22,6 +23,8 @@ import {
 } from "./payloads.js";
 import { buildDependencyWarnings, buildRunSummary } from "./summary.js";
 import { pushRecord } from "./push.js";
+import { integrationFailureOf } from "./failure.js";
+import { reportWorkerError } from "../observability.js";
 
 type SyncPlan =
   | { kind: "blocked" }
@@ -68,7 +71,7 @@ export async function processIntegrationSync(
         }
 
         const validated =
-          Boolean(runtime.lastValidatedAt) && !runtime.lastValidationError;
+          Boolean(runtime.lastValidatedAt) && !runtime.validationFailed;
         const coverageSummaries = await Promise.all(
           INTEGRATION_TARGETS.map(async (target) => {
             const [localCount, linkedCount] = await Promise.all([
@@ -117,14 +120,13 @@ export async function processIntegrationSync(
         }).filter((warning) => warning.severity === "error");
 
         if (blockingWarnings.length > 0) {
-          const blockedMessage =
-            blockingWarnings[0]?.message ?? "Sincronização bloqueada";
+          const warning = blockingWarnings[0]?.code ?? null;
 
           await updateRun(client, {
             runId: message.runId,
             command: "fail",
             status: "FAILED",
-            errorSummary: blockedMessage,
+            failure: { code: "blocked", warning },
             summary: buildRunSummary({
               target: message.target,
               requestedLimit: message.limit,
@@ -139,7 +141,7 @@ export async function processIntegrationSync(
             runId: message.runId,
             level: "warning",
             event: "sync.blocked",
-            message: blockedMessage,
+            content: { key: "sync_blocked", target: message.target, warning },
             details: {
               target: message.target,
               warnings: blockingWarnings,
@@ -174,7 +176,7 @@ export async function processIntegrationSync(
 
       let successCount = 0;
       let errorCount = 0;
-      let errorSummary: string | null = null;
+      let lastFailure: IntegrationFailure | null = null;
 
       for (const payload of payloads) {
         try {
@@ -189,9 +191,13 @@ export async function processIntegrationSync(
           successCount += 1;
         } catch (error) {
           errorCount += 1;
-          const failure =
-            error instanceof Error ? error.message : "Falha desconhecida";
-          errorSummary = failure;
+          const failure = integrationFailureOf(error);
+          lastFailure = failure;
+          reportWorkerError(error, {
+            jobType: "INTEGRATION_SYNC",
+            integrationId: message.integrationId,
+            failure: failure.code,
+          });
 
           await lab.transaction((client) =>
             insertEvent(client, {
@@ -200,7 +206,12 @@ export async function processIntegrationSync(
               runId: message.runId,
               level: "error",
               event: "sync.record_failed",
-              message: failure,
+              content: {
+                key: "sync_record_failed",
+                target: message.target,
+                recordId: payload.externalId,
+                failure,
+              },
               details: {
                 target: message.target,
                 localEntityId: payload.externalId,
@@ -226,7 +237,7 @@ export async function processIntegrationSync(
           processedCount,
           successCount,
           errorCount,
-          errorSummary,
+          failure: lastFailure,
           summary: buildRunSummary({
             target: message.target,
             requestedLimit: message.limit,
@@ -243,10 +254,13 @@ export async function processIntegrationSync(
           runId: message.runId,
           level: status === "COMPLETED" ? "info" : "warning",
           event: "sync.completed",
-          message:
-            status === "COMPLETED"
-              ? "Sincronização concluída"
-              : "Sincronização concluída com ressalvas",
+          content: {
+            key: "sync_completed",
+            target: message.target,
+            processedCount,
+            successCount,
+            errorCount,
+          },
           details: {
             target: message.target,
             processedCount,
@@ -256,17 +270,14 @@ export async function processIntegrationSync(
         });
       });
     } catch (error) {
-      const messageText =
-        error instanceof Error
-          ? error.message
-          : "Falha ao processar integração";
+      const failure = integrationFailureOf(error);
 
       await lab.transaction(async (client) => {
         await updateRun(client, {
           runId: message.runId,
           command: "fail",
           status: "FAILED",
-          errorSummary: messageText,
+          failure,
           summary: buildRunSummary({
             target: message.target,
             requestedLimit: message.limit,
@@ -280,7 +291,7 @@ export async function processIntegrationSync(
           runId: message.runId,
           level: "error",
           event: "sync.failed",
-          message: messageText,
+          content: { key: "sync_failed", target: message.target, failure },
           details: {
             target: message.target,
           },

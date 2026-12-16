@@ -59,6 +59,7 @@ export {
   summarizeRemoteDocumentLinks,
 } from "./reference-links";
 export { getRequestedLimitFromRun } from "./run-summary";
+export { recordIntegrationFailure } from "./failure";
 export {
   getTargetScheduleConfig,
   updateTargetScheduleConfig,

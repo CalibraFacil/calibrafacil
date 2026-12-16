@@ -1,3 +1,4 @@
+import { integrationEventFailure } from "@calibra-facil/contracts/integration-events";
 import { toRecord } from "@calibra-facil/shared/record";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
@@ -69,7 +70,7 @@ function buildEmptyScheduleRow(): ContaAzulScheduleRow {
     enabled: false,
     lastSuccessAt: null,
     lastErrorAt: null,
-    lastErrorMessage: null,
+    lastFailure: null,
     nextDueAt: null,
     intervalMinutes: 0,
   };
@@ -158,8 +159,11 @@ export async function getContaAzulScheduleState(
       enabled,
       lastSuccessAt,
       lastErrorAt,
-      lastErrorMessage:
-        lastFailedRun?.errorSummary ?? lastErrorEvent?.message ?? null,
+      lastFailure:
+        lastFailedRun?.failure ??
+        (lastErrorEvent
+          ? integrationEventFailure(lastErrorEvent.content)
+          : null),
       nextDueAt,
       intervalMinutes: Math.round(definition.intervalMs / 60_000),
     };

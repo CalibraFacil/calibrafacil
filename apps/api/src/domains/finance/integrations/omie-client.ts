@@ -4,6 +4,11 @@ import {
   toRecordArray,
 } from "@calibra-facil/shared/record";
 import { OMIE_API_BASE_URL } from "@calibra-facil/shared";
+import type {
+  IntegrationFailure,
+  IntegrationFailureCode,
+} from "@calibra-facil/contracts/integration-events";
+import { integrationFailure } from "@calibra-facil/jobs-core/integration-failure";
 
 const OMIE_MIN_REQUEST_INTERVAL_MS = 350;
 const OMIE_REQUEST_TIMEOUT_MS = 30_000;
@@ -20,12 +25,26 @@ export type OmieErrorKind =
   | "validation"
   | "unavailable";
 
+const OMIE_FAILURE_CODES: Record<OmieErrorKind, IntegrationFailureCode> = {
+  auth: "credentials_refused",
+  rate_limited: "rate_limited",
+  redundant: "repeated_call",
+  blocked: "temporarily_blocked",
+  addon_missing: "api_not_enabled",
+  not_found: "not_found",
+  duplicate: "duplicate",
+  validation: "rejected",
+  unavailable: "unavailable",
+};
+
 export class OmieApiError extends Error {
   readonly kind: OmieErrorKind;
   readonly status: number;
   readonly faultCode: string | null;
   readonly retryable: boolean;
   readonly code: string;
+  readonly providerMessage: string | null;
+  readonly interrupted: boolean;
 
   constructor(params: {
     kind: OmieErrorKind;
@@ -33,6 +52,8 @@ export class OmieApiError extends Error {
     message: string;
     faultCode?: string | null;
     retryable?: boolean;
+    providerMessage?: string | null;
+    interrupted?: boolean;
   }) {
     super(params.message);
     this.name = "OmieApiError";
@@ -41,6 +62,19 @@ export class OmieApiError extends Error {
     this.faultCode = params.faultCode ?? null;
     this.retryable = params.retryable ?? false;
     this.code = `OMIE_${params.kind.toUpperCase()}`;
+    this.providerMessage = params.providerMessage ?? null;
+    this.interrupted = params.interrupted ?? false;
+  }
+
+  get failure(): IntegrationFailure {
+    return integrationFailure(
+      this.interrupted ? "interrupted" : OMIE_FAILURE_CODES[this.kind],
+      {
+        httpStatus: this.status > 0 ? this.status : null,
+        providerCode: this.faultCode,
+        providerMessage: this.providerMessage,
+      },
+    );
   }
 }
 
@@ -87,6 +121,7 @@ export function classifyOmieFailure(params: {
       kind: "blocked",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message: `O Omie bloqueou temporariamente as chamadas deste aplicativo (até 30 minutos): ${message ?? "consumo indevido"}`,
     });
   }
@@ -95,6 +130,7 @@ export function classifyOmieFailure(params: {
       kind: "redundant",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message:
         `O Omie recusou uma chamada repetida em menos de 60 segundos; ela será refeita na próxima execução. ${message ?? ""}`.trim(),
     });
@@ -107,6 +143,7 @@ export function classifyOmieFailure(params: {
       kind: "rate_limited",
       status: params.status,
       faultCode,
+      providerMessage: message,
       retryable: true,
       message: `Limite de chamadas do Omie atingido: ${message ?? "too many requests"}`,
     });
@@ -116,6 +153,7 @@ export function classifyOmieFailure(params: {
       kind: "addon_missing",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message:
         "A API do Omie não está contratada ou ativa para este aplicativo. Ative o add-on de API no Omie.",
     });
@@ -131,6 +169,7 @@ export function classifyOmieFailure(params: {
       kind: "auth",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message: `O Omie recusou a app key / app secret: ${message ?? "credenciais inválidas"}`,
     });
   }
@@ -139,6 +178,7 @@ export function classifyOmieFailure(params: {
       kind: "duplicate",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message: message ?? "Registro já cadastrado no Omie",
     });
   }
@@ -147,6 +187,7 @@ export function classifyOmieFailure(params: {
       kind: "not_found",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message: message ?? "Registro não encontrado no Omie",
     });
   }
@@ -157,6 +198,8 @@ export function classifyOmieFailure(params: {
         kind: "unavailable",
         status: params.status,
         faultCode,
+        providerMessage: message,
+        interrupted: true,
         message: `O Omie interrompeu a chamada (PROTO_BYEBYE); confira o registro no Omie antes de reenviar. ${message}`,
       });
     }
@@ -164,6 +207,7 @@ export function classifyOmieFailure(params: {
       kind: "validation",
       status: params.status,
       faultCode,
+      providerMessage: message,
       message,
     });
   }
@@ -171,6 +215,7 @@ export function classifyOmieFailure(params: {
     kind: "unavailable",
     status: params.status,
     faultCode,
+    providerMessage: message,
     retryable: params.status >= 500 || params.status === 0,
     message: `O Omie respondeu ${params.status} sem detalhes`,
   });

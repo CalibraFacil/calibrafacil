@@ -1366,6 +1366,13 @@
       "when": 1799301001000,
       "tag": "0195_search_trigrams_per_organization",
       "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1799500001000,
+      "tag": "0196_integration_event_codes",
+      "breakpoints": true
     }
   ]
 }

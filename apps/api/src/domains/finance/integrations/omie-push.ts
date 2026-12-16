@@ -152,7 +152,7 @@ async function ensureCustomerSynced(params: {
         organizationId,
         level: "info",
         event: "integration.omie.customer_auto_synced",
-        message: "Cliente enviado ao Omie antes do faturamento",
+        content: { key: "customer_sent_before_billing", provider: "omie" },
         details: {
           customerExternalId: params.customerExternalId,
           billingDocumentExternalId: params.billingDocumentExternalId,
@@ -243,8 +243,7 @@ export async function pushOmieTargetRecord(params: {
           {
             integrationId: params.record.integration.id,
             organizationId: params.record.integration.organizationId,
-            message:
-              "O Omie recusou a app key / app secret. Atualize as credenciais em Configurações → Integrações.",
+            failure: error.failure,
           },
           o,
         ),

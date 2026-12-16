@@ -5,6 +5,10 @@ import type {
   GenericFinancialErpConnectionConfig,
   IntegrationSyncStatus,
 } from "@calibra-facil/shared";
+import type {
+  IntegrationEventContent,
+  IntegrationFailure,
+} from "@calibra-facil/contracts/integration-events";
 import { toIso } from "./helpers.js";
 
 export async function insertEvent(
@@ -15,15 +19,15 @@ export async function insertEvent(
     runId?: string | null;
     level: "info" | "warning" | "error";
     event: string;
-    message: string;
+    content: IntegrationEventContent;
     details?: Record<string, unknown> | null;
   },
 ) {
   await client.query(
     `
         INSERT INTO integration_event_log
-          (integration_id, organization_id, run_id, level, event, message, details)
-        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+          (integration_id, organization_id, run_id, level, event, content, details)
+        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)
         `,
     [
       params.integrationId,
@@ -31,7 +35,7 @@ export async function insertEvent(
       params.runId ?? null,
       params.level,
       params.event,
-      params.message,
+      JSON.stringify(params.content),
       params.details ? JSON.stringify(params.details) : null,
     ],
   );
@@ -46,7 +50,7 @@ export async function updateRun(
     processedCount?: number;
     successCount?: number;
     errorCount?: number;
-    errorSummary?: string | null;
+    failure?: IntegrationFailure | null;
     summary?: Record<string, unknown> | null;
     startedAt?: Date;
     finishedAt?: Date;
@@ -74,7 +78,7 @@ export async function updateRun(
           processed_count = COALESCE($3, processed_count),
           success_count = COALESCE($4, success_count),
           error_count = COALESCE($5, error_count),
-          error_summary = COALESCE($6, error_summary),
+          failure = COALESCE($6::jsonb, failure),
           summary = COALESCE($7::jsonb, summary),
           started_at = COALESCE($8, started_at),
           finished_at = COALESCE($9, finished_at),
@@ -87,7 +91,7 @@ export async function updateRun(
       params.processedCount ?? null,
       params.successCount ?? null,
       params.errorCount ?? null,
-      params.errorSummary ?? null,
+      params.failure ? JSON.stringify(params.failure) : null,
       params.summary ? JSON.stringify(params.summary) : null,
       params.startedAt ?? null,
       params.finishedAt ?? null,
@@ -126,7 +130,7 @@ export async function fetchRuntime(
   status: "ACTIVE" | "DISABLED";
   unitId: number | null;
   lastValidatedAt: string | null;
-  lastValidationError: string | null;
+  validationFailed: boolean;
 } | null> {
   const result = await client.query(
     `
@@ -137,7 +141,7 @@ export async function fetchRuntime(
           oi.status,
           oi.unit_id,
           oi.last_validated_at,
-          oi.last_validation_error
+          oi.last_validation_failure IS NOT NULL AS validation_failed
         FROM organization_integration oi
         INNER JOIN integration_connection ic ON ic.integration_id = oi.id
         WHERE oi.id = $1
@@ -158,6 +162,6 @@ export async function fetchRuntime(
     status: row.status,
     unitId: typeof row.unit_id === "number" ? row.unit_id : null,
     lastValidatedAt: toIso(row.last_validated_at),
-    lastValidationError: row.last_validation_error ?? null,
+    validationFailed: row.validation_failed === true,
   };
 }

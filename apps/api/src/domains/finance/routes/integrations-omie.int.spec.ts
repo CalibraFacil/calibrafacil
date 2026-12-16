@@ -188,7 +188,7 @@ describe("Omie integration — real DB", () => {
       provider: "omie",
       type: "financial_erp",
       status: "ACTIVE",
-      lastValidationError: null,
+      lastValidationFailure: null,
     });
     const [connection] = await db
       .select()

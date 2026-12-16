@@ -1,3 +1,4 @@
+import { IntegrationFailureError, integrationFailure } from "./failure.js";
 import {
   applyIntegrationMappings,
   validateIntegrationMappings,
@@ -107,7 +108,10 @@ export function assertValidMappings(
 ) {
   const issues = getMappingValidationIssues(config, target);
   if (issues.length === 0) return;
-  throw new Error(issues.map((issue) => issue.message).join(" "));
+  throw new IntegrationFailureError(
+    integrationFailure("mapping_invalid"),
+    issues.map((issue) => issue.message).join(" "),
+  );
 }
 
 export function buildMappedTargetPayload(

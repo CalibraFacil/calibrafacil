@@ -1,3 +1,4 @@
+import { integrationFailure } from "@calibra-facil/jobs-core/integration-failure";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { isDatabaseError } from "../../../lib/db-errors";
 import { reportServerError } from "../../../lib/observability";
@@ -97,6 +98,7 @@ import {
   hasActiveSyncRun,
   getTargetScheduleConfig,
   markContaAzulReconnectRequired,
+  recordIntegrationFailure,
   updateTargetScheduleConfig,
   listOrganizationIntegrations,
   listContaAzulCatalog,
@@ -187,8 +189,7 @@ async function requireContaAzulReconnectAfterAppChange(params: {
           {
             integrationId: integration.id,
             organizationId: params.organizationId,
-            message:
-              "O aplicativo Conta Azul mudou. Reconecte a conta para continuar sincronizando.",
+            failure: integrationFailure("oauth_app_changed"),
             details: { reason: "app_changed" },
           },
           o,
@@ -258,7 +259,16 @@ async function buildListPayload(organizationId: string) {
           .limit(5);
 
         const recentEvents = await o
-          .select()
+          .select({
+            id: integrationEventLog.id,
+            integrationId: integrationEventLog.integrationId,
+            organizationId: integrationEventLog.organizationId,
+            runId: integrationEventLog.runId,
+            level: integrationEventLog.level,
+            event: integrationEventLog.event,
+            content: integrationEventLog.content,
+            createdAt: integrationEventLog.createdAt,
+          })
           .from(integrationEventLog)
           .where(
             and(
@@ -284,7 +294,6 @@ async function buildListPayload(organizationId: string) {
                 validationRequired: true,
                 canSync: false,
                 lastValidatedAt: null,
-                lastValidationError: integration.lastValidationError,
                 dependencyWarnings: [],
               },
               targets: [],
@@ -318,7 +327,7 @@ async function buildListPayload(organizationId: string) {
                 units: [],
               },
           lastValidatedAt: integration.lastValidatedAt,
-          lastValidationError: integration.lastValidationError,
+          lastValidationFailure: integration.lastValidationFailure,
           createdAt: integration.createdAt,
           updatedAt: integration.updatedAt,
           connection: {
@@ -397,7 +406,11 @@ export async function dispatchSyncRun(params: {
         organizationId: params.organizationId,
         runId: params.runId,
         target: params.target,
-        message,
+        failure: recordIntegrationFailure(error, {
+          integrationId: params.integrationId,
+          surface: "integration-sync-dispatch",
+          fallback: "queue_unavailable",
+        }),
         details: { phase: "queue_send", trigger: params.trigger },
       });
       throw new Error(message, { cause: error });
@@ -424,7 +437,11 @@ export async function dispatchSyncRun(params: {
         organizationId: params.organizationId,
         runId: params.runId,
         target: params.target,
-        message,
+        failure: recordIntegrationFailure(error, {
+          integrationId: params.integrationId,
+          surface: "integration-sync-dispatch",
+          fallback: "queue_unavailable",
+        }),
         details: {
           phase: "queue_send",
           trigger: params.trigger,
@@ -455,7 +472,11 @@ export async function dispatchSyncRun(params: {
       organizationId: params.organizationId,
       runId: params.runId,
       target: params.target,
-      message,
+      failure: recordIntegrationFailure(error, {
+        integrationId: params.integrationId,
+        surface: "integration-sync-dispatch",
+        fallback: "queue_unavailable",
+      }),
       details: {
         phase: "queue_send",
         trigger: params.trigger,
@@ -545,7 +566,7 @@ async function upsertContaAzulConnection(params: {
           .set({
             name: existing.name || "Conta Azul",
             status: "ACTIVE",
-            lastValidationError: null,
+            lastValidationFailure: null,
             disabledAt: null,
             updatedBy: params.actorUserId,
             updatedAt: new Date(),
@@ -971,7 +992,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.created",
-          message: "Integração criada",
+          content: { key: "integration_created", provider: "generic_http" },
           details: {
             provider: "generic_http",
             type: "financial_erp",
@@ -1084,7 +1105,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.updated",
-          message: "Integração atualizada",
+          content: { key: "integration_updated" },
         },
         o,
       );
@@ -1195,7 +1216,7 @@ mount(
                   "recover",
                 )
               : record.integration.status,
-            lastValidationError: null,
+            lastValidationFailure: null,
             updatedBy: session.user.id,
             updatedAt: new Date(),
           })
@@ -1207,7 +1228,7 @@ mount(
             organizationId: member.organizationId,
             level: "info",
             event: "integration.conta_azul.token_refreshed",
-            message: "Token OAuth da Conta Azul renovado",
+            content: { key: "oauth_token_refreshed", provider: "conta_azul" },
             details: {
               provider: "conta_azul",
               accessTokenExpiresAt: refreshed.expiresAt,
@@ -1229,7 +1250,7 @@ mount(
           .update(organizationIntegration)
           .set({
             status: failure.status,
-            lastValidationError: failure.message,
+            lastValidationFailure: failure.failure,
             updatedBy: session.user.id,
             updatedAt: new Date(),
           })
@@ -1241,7 +1262,11 @@ mount(
             organizationId: member.organizationId,
             level: "error",
             event: "integration.conta_azul.refresh_failed",
-            message: failure.message,
+            content: {
+              key: "oauth_refresh_failed",
+              provider: "conta_azul",
+              failure: failure.failure,
+            },
             details: {
               provider: "conta_azul",
               reason: failure.reason,
@@ -1285,7 +1310,7 @@ mount(
         .set({
           status: "DISABLED",
           disabledAt: new Date(),
-          lastValidationError: null,
+          lastValidationFailure: null,
           updatedBy: session.user.id,
           updatedAt: new Date(),
         })
@@ -1297,7 +1322,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.conta_azul.disconnected",
-          message: "Conta Azul desconectada",
+          content: { key: "provider_disconnected", provider: "conta_azul" },
           details: {
             provider: "conta_azul",
           },
@@ -1445,7 +1470,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.conta_azul.config_updated",
-          message: "Configuração da Conta Azul atualizada",
+          content: { key: "provider_config_updated", provider: "conta_azul" },
           details: {
             provider: "conta_azul",
             exportMode: nextConfig.exportMode,
@@ -1524,7 +1549,15 @@ async function runContaAzulPoll<
           organizationId: member.organizationId,
           level: "error",
           event: events.failed,
-          message,
+          content: {
+            key: "poll_failed",
+            provider: "conta_azul",
+            poll: params.kind,
+            failure: recordIntegrationFailure(error, {
+              integrationId,
+              surface: "conta-azul-poll",
+            }),
+          },
           details: { provider: "conta_azul" },
         },
         o,
@@ -1664,7 +1697,14 @@ mount(
             organizationId: member.organizationId,
             level: "error",
             event: "integration.conta_azul.mdfe_link.failed",
-            message,
+            content: {
+              key: "mdfe_link_failed",
+              provider: "conta_azul",
+              failure: recordIntegrationFailure(error, {
+                integrationId: id,
+                surface: "conta-azul-mdfe-link",
+              }),
+            },
             details: {
               provider: "conta_azul",
             },
@@ -1774,7 +1814,7 @@ mount(
                 )
               : record.integration.status,
             lastValidatedAt: new Date(),
-            lastValidationError: null,
+            lastValidationFailure: null,
             updatedBy: session.user.id,
             updatedAt: new Date(),
           })
@@ -1786,7 +1826,10 @@ mount(
             organizationId: member.organizationId,
             level: "info",
             event: "integration.validation_succeeded",
-            message: "Conexão validada com sucesso",
+            content: {
+              key: "connection_validated",
+              provider: record.integration.provider,
+            },
             details: {
               provider: record.integration.provider,
             },
@@ -1809,12 +1852,16 @@ mount(
       return { success: true };
     } catch (error) {
       const message = errorMessage(error);
+      const failure = recordIntegrationFailure(error, {
+        integrationId: id,
+        surface: "integration-validation",
+      });
 
       await withOrg(member.organizationId, requestActor(c), async ({ o }) => {
         await o
           .update(organizationIntegration)
           .set({
-            lastValidationError: message,
+            lastValidationFailure: failure,
             updatedBy: session.user.id,
             updatedAt: new Date(),
           })
@@ -1826,7 +1873,11 @@ mount(
             organizationId: member.organizationId,
             level: "error",
             event: "integration.validation_failed",
-            message,
+            content: {
+              key: "connection_validation_failed",
+              provider: record.integration.provider,
+              failure,
+            },
           },
           o,
         );
@@ -1950,7 +2001,11 @@ mount(
             runId: created,
             level: "info",
             event: "sync.requested",
-            message: "Sincronização solicitada",
+            content: {
+              key: "sync_requested",
+              target: input.target,
+              trigger: "manual",
+            },
             details: {
               target: input.target,
               limit: input.limit,
@@ -2037,7 +2092,15 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.schedule_updated",
-          message: "Agendamento do alvo atualizado",
+          content: {
+            key: "schedule_updated",
+            target: input.target,
+            scheduled: input.mode === "scheduled",
+            frequency:
+              input.mode === "scheduled"
+                ? updatedConfig.schedules[input.target].frequency
+                : null,
+          },
           details: {
             target: input.target,
             mode: input.mode,
@@ -2131,9 +2194,9 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: input.enabled ? "integration.enabled" : "integration.disabled",
-          message: input.enabled
-            ? "Integração ativada"
-            : "Integração desativada",
+          content: {
+            key: input.enabled ? "integration_enabled" : "integration_disabled",
+          },
         },
         o,
       );
@@ -2220,16 +2283,17 @@ mount(
                 ),
               ),
             );
-          const message = unit
-            ? `Integração limitada à unidade ${unit.name}`
-            : "Integração vale para todas as unidades";
+
           await writeIntegrationEvent(
             {
               integrationId: id,
               organizationId: member.organizationId,
               level: "info",
               event: "integration.unit_changed",
-              message,
+              content: {
+                key: "integration_unit_changed",
+                unitName: unit?.name ?? null,
+              },
               details: {
                 previousUnitId: record.integration.unitId,
                 unitId,
@@ -2411,6 +2475,7 @@ mount(
       const message =
         preview.warnings[0]?.message ??
         "A integração ainda não está pronta para este alvo";
+      const warning = preview.warnings[0]?.code ?? null;
 
       await orgDb(member.organizationId).transaction((o) =>
         failSyncRunAsBlocked(
@@ -2420,7 +2485,7 @@ mount(
             runId: retryRunId,
             target: originalRun.target,
             requestedLimit,
-            message,
+            warning,
           },
           o,
         ),
@@ -2442,7 +2507,11 @@ mount(
           runId: retryRunId,
           level: "info",
           event: "sync.retry_requested",
-          message: "Reprocessamento solicitado",
+          content: {
+            key: "sync_requested",
+            target: originalRun.target,
+            trigger: "retry",
+          },
           details: {
             target: originalRun.target,
             requestedLimit,
@@ -2612,7 +2681,11 @@ integrationsRouter.get("/conta-azul/oauth/callback", async (c) => {
         organizationId: state.organizationId,
         level: "info",
         event: "integration.conta_azul.connected",
-        message: "Conta Azul conectada via OAuth",
+        content: {
+          key: "provider_connected",
+          provider: "conta_azul",
+          companyName: null,
+        },
         details: {
           provider: "conta_azul",
           accessTokenExpiresAt: connection.accessTokenExpiresAt,
@@ -2697,7 +2770,16 @@ integrationsRouter.get(
 
     const events = await orgDb(member.organizationId).transaction((o) =>
       o
-        .select()
+        .select({
+          id: integrationEventLog.id,
+          integrationId: integrationEventLog.integrationId,
+          organizationId: integrationEventLog.organizationId,
+          runId: integrationEventLog.runId,
+          level: integrationEventLog.level,
+          event: integrationEventLog.event,
+          content: integrationEventLog.content,
+          createdAt: integrationEventLog.createdAt,
+        })
         .from(integrationEventLog)
         .where(
           and(

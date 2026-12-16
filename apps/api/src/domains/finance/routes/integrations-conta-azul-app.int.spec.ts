@@ -137,7 +137,7 @@ async function integrationStatus(integrationId: string) {
   const [row] = await db
     .select({
       status: organizationIntegration.status,
-      lastValidationError: organizationIntegration.lastValidationError,
+      lastValidationFailure: organizationIntegration.lastValidationFailure,
     })
     .from(organizationIntegration)
     .where(eq(organizationIntegration.id, integrationId));
@@ -502,14 +502,18 @@ describe("Conta Azul application per laboratory — real DB", () => {
     ).toBe(200);
     expect(await integrationStatus(integrationId)).toEqual({
       status: "ACTION_REQUIRED",
-      lastValidationError:
-        "O aplicativo Conta Azul mudou. Reconecte a conta para continuar sincronizando.",
+      lastValidationFailure: {
+        code: "oauth_app_changed",
+        httpStatus: null,
+        providerCode: null,
+        providerMessage: null,
+      },
     });
 
     await withStatusRepair((tx) =>
       tx
         .update(organizationIntegration)
-        .set({ status: "ACTIVE", lastValidationError: null })
+        .set({ status: "ACTIVE", lastValidationFailure: null })
         .where(eq(organizationIntegration.id, integrationId)),
     );
     const removed = await integrationsRouter.request(

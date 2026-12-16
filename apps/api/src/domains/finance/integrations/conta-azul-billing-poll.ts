@@ -395,7 +395,14 @@ export async function pollContaAzulBillingStatus(params: {
         organizationId: params.organizationId,
         level: warnings.length > 0 ? "warning" : "info",
         event: contaAzulPollEvents("paymentStatusPolling").completed,
-        message: "Polling de pagamentos da Conta Azul concluído",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "paymentStatusPolling",
+          processedCount: items.length,
+          updatedCount: updatedCount,
+          warningCount: warnings.length,
+        },
         details: {
           processedCount: items.length,
           updatedCount,

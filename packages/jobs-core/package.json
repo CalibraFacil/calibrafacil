@@ -15,6 +15,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./integrations": "./src/integrations.ts",
+    "./integration-failure": "./src/integrations/failure.ts",
     "./scheduled": "./src/scheduled.ts",
     "./spc-recompute": "./src/spc-recompute.ts",
     "./email-domain-health": "./src/email-domain-health.ts",

@@ -1,3 +1,8 @@
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
+import {
+  httpStatusFailureCode,
+  integrationFailure,
+} from "@calibra-facil/jobs-core/integration-failure";
 import { CONTA_AZUL_API_BASE_URL } from "@calibra-facil/shared";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -456,18 +461,35 @@ export class ContaAzulApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: Record<string, unknown> | null;
+  readonly providerMessage: string | null;
 
   constructor(params: {
     status: number;
     code: string;
     message: string;
     details?: Record<string, unknown> | null;
+    providerMessage?: string | null;
   }) {
     super(params.message);
     this.name = "ContaAzulApiError";
     this.status = params.status;
     this.code = params.code;
     this.details = params.details ?? null;
+    this.providerMessage = params.providerMessage ?? null;
+  }
+
+  get failure(): IntegrationFailure {
+    const ours = this.code.startsWith("CONTA_AZUL_");
+    return integrationFailure(
+      this.code === "CONTA_AZUL_INVALID_RESPONSE"
+        ? "invalid_response"
+        : httpStatusFailureCode(this.status),
+      {
+        httpStatus: this.status > 0 ? this.status : null,
+        providerCode: ours ? null : this.code,
+        providerMessage: this.providerMessage,
+      },
+    );
   }
 }
 
@@ -555,6 +577,20 @@ function redactString(value: string) {
     .replace(/\b\d{44}\b/g, "[fiscal-key-redacted]")
     .replace(/\b\d{14}\b/g, "[cnpj-redacted]")
     .replace(/\b\d{11}\b/g, "[cpf-redacted]");
+}
+
+function extractProviderMessage(body: unknown): string | null {
+  if (typeof body === "string" && body.trim()) {
+    return redactString(body.trim()).slice(0, 500);
+  }
+  if (!isRecord(body)) return null;
+  for (const key of ["message", "error_description", "error"]) {
+    const value = body[key];
+    if (typeof value === "string" && value.trim()) {
+      return redactString(value.trim()).slice(0, 500);
+    }
+  }
+  return null;
 }
 
 function extractErrorMessage(body: unknown, status: number) {
@@ -760,6 +796,7 @@ export class ContaAzulClient {
           status: response.status,
           code: extractErrorCode(body, "CONTA_AZUL_API_ERROR"),
           message: extractErrorMessage(body, response.status),
+          providerMessage: extractProviderMessage(body),
           details: sanitizeErrorDetails(body),
         });
       }

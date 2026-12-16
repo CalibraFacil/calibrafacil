@@ -1,3 +1,9 @@
+import {
+  IntegrationFailureError,
+  integrationFailure,
+  integrationFailureOf,
+  remoteResponseFailure,
+} from "@calibra-facil/jobs-core/integration-failure";
 import { orgDb } from "../../../lib/org-db";
 import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import {
@@ -85,13 +91,22 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de catálogo inválido para Conta Azul");
     }
     if (params.payload.kind === "service" && !config.enabledTargets.services) {
-      throw new Error("Sincronização de serviços Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de serviços Conta Azul desativada",
+      );
     }
     if (params.payload.kind === "product" && !config.enabledTargets.products) {
-      throw new Error("Sincronização de produtos Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de produtos Conta Azul desativada",
+      );
     }
     if (!adapter.upsertCatalogItem) {
-      throw new Error("Provider Conta Azul sem suporte a catálogo");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a catálogo",
+      );
     }
     return adapter.upsertCatalogItem(params.payload);
   }
@@ -101,10 +116,16 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de contrato inválido para Conta Azul");
     }
     if (!config.enabledTargets.contracts) {
-      throw new Error("Sincronização de contratos Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de contratos Conta Azul desativada",
+      );
     }
     if (!adapter.upsertContract) {
-      throw new Error("Provider Conta Azul sem suporte a contratos");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a contratos",
+      );
     }
     return adapter.upsertContract(params.payload);
   }
@@ -114,7 +135,10 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de cliente inválido para Conta Azul");
     }
     if (!config.enabledTargets.customers) {
-      throw new Error("Sincronização de clientes Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de clientes Conta Azul desativada",
+      );
     }
     return adapter.upsertCustomer(params.payload);
   }
@@ -127,10 +151,16 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de fornecedor inválido para Conta Azul");
     }
     if (!config.enabledTargets.suppliers) {
-      throw new Error("Sincronização de fornecedores Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de fornecedores Conta Azul desativada",
+      );
     }
     if (!adapter.upsertSupplier) {
-      throw new Error("Provider Conta Azul sem suporte a fornecedores");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a fornecedores",
+      );
     }
     return adapter.upsertSupplier(params.payload);
   }
@@ -143,10 +173,16 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de transportadora inválido para Conta Azul");
     }
     if (!config.enabledTargets.transporters) {
-      throw new Error("Sincronização de transportadoras Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de transportadoras Conta Azul desativada",
+      );
     }
     if (!adapter.upsertTransporter) {
-      throw new Error("Provider Conta Azul sem suporte a transportadoras");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a transportadoras",
+      );
     }
     return adapter.upsertTransporter(params.payload);
   }
@@ -162,10 +198,16 @@ export async function pushContaAzulTargetRecord(params: {
 
     if (config.exportMode === "budget_to_sale") {
       if (!config.enabledTargets.budgets) {
-        throw new Error("Sincronização de orçamentos Conta Azul desativada");
+        throw new IntegrationFailureError(
+          integrationFailure("target_disabled"),
+          "Sincronização de orçamentos Conta Azul desativada",
+        );
       }
       if (!adapter.exportBudget) {
-        throw new Error("Provider Conta Azul sem suporte a orçamentos");
+        throw new IntegrationFailureError(
+          integrationFailure("target_unsupported"),
+          "Provider Conta Azul sem suporte a orçamentos",
+        );
       }
       const budget = await adapter.exportBudget(
         mapServiceOrderToBudgetPayload(params.payload, timeZone),
@@ -196,10 +238,16 @@ export async function pushContaAzulTargetRecord(params: {
     }
 
     if (!config.enabledTargets.sales) {
-      throw new Error("Sincronização de vendas Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de vendas Conta Azul desativada",
+      );
     }
     if (!adapter.exportSale) {
-      throw new Error("Provider Conta Azul sem suporte a vendas");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a vendas",
+      );
     }
     const sale = await adapter.exportSale(
       mapServiceOrderToSalePayload(params.payload, timeZone),
@@ -233,15 +281,22 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Payload de conta a pagar inválido para Conta Azul");
     }
     if (!config.enabledTargets.payables && !config.enabledTargets.expenses) {
-      throw new Error("Sincronização de contas a pagar Conta Azul desativada");
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
+        "Sincronização de contas a pagar Conta Azul desativada",
+      );
     }
     if (!config.enabledTargets.suppliers) {
-      throw new Error(
+      throw new IntegrationFailureError(
+        integrationFailure("target_disabled"),
         "Habilite fornecedores da Conta Azul antes de exportar contas a pagar",
       );
     }
     if (!adapter.exportPayable) {
-      throw new Error("Provider Conta Azul sem suporte a contas a pagar");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Provider Conta Azul sem suporte a contas a pagar",
+      );
     }
     return adapter.exportPayable(params.payload);
   }
@@ -250,15 +305,17 @@ export async function pushContaAzulTargetRecord(params: {
     throw new Error("Payload de faturamento inválido para Conta Azul");
   }
   if (!config.enabledTargets.billingDocuments) {
-    throw new Error("Sincronização de faturamento Conta Azul desativada");
+    throw new IntegrationFailureError(
+      integrationFailure("target_disabled"),
+      "Sincronização de faturamento Conta Azul desativada",
+    );
   }
 
   try {
     return await adapter.exportBillingDocument(params.payload);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
     if (
-      !message.includes("Cliente precisa ser sincronizado") ||
+      integrationFailureOf(error).code !== "customer_not_synced" ||
       !params.payload.customerExternalId
     ) {
       throw error;
@@ -291,7 +348,10 @@ export async function pushContaAzulTargetRecord(params: {
           organizationId: params.record.integration.organizationId,
           level: "info",
           event: "integration.conta_azul.customer_auto_synced",
-          message: "Cliente sincronizado automaticamente antes do faturamento",
+          content: {
+            key: "customer_sent_before_billing",
+            provider: "conta_azul",
+          },
           details: {
             customerExternalId: customerPayload.externalId,
             billingDocumentExternalId: params.payload.externalId,
@@ -317,7 +377,10 @@ function getTargetPath(
     case "supplier":
     case "transporter":
     case "payable":
-      throw new Error("Este alvo é suportado apenas pelo provider Conta Azul");
+      throw new IntegrationFailureError(
+        integrationFailure("target_unsupported"),
+        "Este alvo é suportado apenas pelo provider Conta Azul",
+      );
     case "service_order":
       return config.serviceOrderPath;
     case "billing_document":
@@ -349,7 +412,8 @@ export async function pushTargetRecord(params: {
   });
 
   if (issues.length > 0) {
-    throw new Error(
+    throw new IntegrationFailureError(
+      integrationFailure("mapping_invalid"),
       `Payload inválido para ${params.target}: ${issues.join(" ")}`,
     );
   }
@@ -377,9 +441,7 @@ export async function pushTargetRecord(params: {
   });
 
   if (!result.ok) {
-    throw new Error(
-      `Falha ao sincronizar ${params.target}: remoto respondeu ${result.status}`,
-    );
+    throw remoteResponseFailure(result);
   }
 
   const resolvedRemoteId = extractRemoteId(result.data) ?? remoteEntityId;

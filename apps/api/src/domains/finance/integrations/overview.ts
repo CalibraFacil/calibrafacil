@@ -211,7 +211,6 @@ export async function buildIntegrationOverview(
     canSync,
     lastValidatedAt:
       record.integration.lastValidatedAt?.toISOString?.() ?? null,
-    lastValidationError: record.integration.lastValidationError,
     dependencyWarnings,
   };
   const lastRun = recentRuns[0] ?? null;

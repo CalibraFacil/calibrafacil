@@ -1,3 +1,4 @@
+import { recordIntegrationFailure } from "./failure";
 import { integrationConnection } from "@calibra-facil/db/schema";
 import {
   OMIE_SYNC_TARGETS,
@@ -6,7 +7,6 @@ import {
   type IntegrationSyncTrigger,
   type OmieConnectionConfig,
 } from "@calibra-facil/shared";
-import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { eq } from "drizzle-orm";
 import { reportServerError } from "../../../lib/observability";
 import { orgDb } from "../../../lib/org-db";
@@ -151,7 +151,7 @@ async function scheduleDueSyncs(params: {
           runId: created,
           level: "info",
           event: "sync.scheduled_requested",
-          message: "Sincronização agendada do Omie solicitada",
+          content: { key: "sync_requested", target, trigger: "scheduled" },
           details: { provider: "omie", target, trigger: "scheduled" },
         },
         o,
@@ -176,7 +176,11 @@ async function scheduleDueSyncs(params: {
         organizationId: row.organizationId,
         runId,
         target,
-        message: errorMessage(error),
+        failure: recordIntegrationFailure(error, {
+          integrationId: row.integrationId,
+          surface: "omie-scheduled-sync",
+          fallback: "queue_unavailable",
+        }),
         details: { trigger: "scheduled", phase: "dispatch" },
       });
     }
@@ -243,7 +247,15 @@ export async function processScheduledOmieWork(params: {
               organizationId: row.organizationId,
               level: "error",
               event: OMIE_POLL_EVENTS.failed,
-              message: `Falha na consulta de recebimentos do Omie: ${errorMessage(error)}`,
+              content: {
+                key: "poll_failed",
+                provider: "omie",
+                poll: "paymentStatusPolling",
+                failure: recordIntegrationFailure(error, {
+                  integrationId: row.integrationId,
+                  surface: "omie-payment-poll",
+                }),
+              },
               details: { provider: "omie", trigger: "scheduled" },
             },
             o,

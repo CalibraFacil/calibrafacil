@@ -344,8 +344,7 @@ export async function pollOmieReceivables(params: {
           {
             integrationId: params.integrationId,
             organizationId: params.organizationId,
-            message:
-              "O Omie recusou a app key / app secret. Atualize as credenciais em Configurações → Integrações.",
+            failure: error.failure,
           },
           o,
         ),
@@ -491,7 +490,14 @@ export async function pollOmieReceivables(params: {
         organizationId: params.organizationId,
         level: warnings.length > 0 ? "warning" : "info",
         event: OMIE_POLL_EVENTS.completed,
-        message: "Consulta de recebimentos do Omie concluída",
+        content: {
+          key: "poll_completed",
+          provider: "omie",
+          poll: "paymentStatusPolling",
+          processedCount: items.length,
+          updatedCount,
+          warningCount: warnings.length,
+        },
         details: {
           provider: "omie",
           processedCount: items.length,

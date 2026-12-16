@@ -13,6 +13,11 @@ import {
   mappingSendsCurrency,
 } from "@calibra-facil/shared/currency";
 import { type SyncPayload, buildMappedTargetPayload } from "./helpers.js";
+import {
+  IntegrationFailureError,
+  integrationFailure,
+  remoteResponseFailure,
+} from "./failure.js";
 
 function getTargetPath(
   config: GenericFinancialErpConnectionConfig,
@@ -26,7 +31,7 @@ function getTargetPath(
     target === "transporter" ||
     target === "payable"
   ) {
-    throw new Error("Este alvo é suportado apenas pelo provider Conta Azul");
+    throw new IntegrationFailureError(integrationFailure("target_unsupported"));
   }
   if (target === "service_order") return config.serviceOrderPath;
   return config.billingDocumentPath;
@@ -142,7 +147,12 @@ export async function pushRecord(
       : null,
     mappingSendsCurrency(params.config.mappings[params.target].fields),
   );
-  if (refusal !== null) throw new Error(refusal);
+  if (refusal !== null) {
+    throw new IntegrationFailureError(
+      integrationFailure("currency_unsupported"),
+      refusal,
+    );
+  }
 
   const { mappedPayload, issues } = buildMappedTargetPayload(
     params.config,
@@ -151,8 +161,9 @@ export async function pushRecord(
   );
 
   if (issues.length > 0) {
-    throw new Error(
-      `Payload inválido para ${params.target}: ${issues.join(" ")}`,
+    throw new IntegrationFailureError(
+      integrationFailure("mapping_invalid"),
+      `invalid payload for ${params.target}: ${issues.join(" ")}`,
     );
   }
 
@@ -177,7 +188,7 @@ export async function pushRecord(
   });
 
   if (!result.ok) {
-    throw new Error(`Remoto respondeu ${result.status}`);
+    throw remoteResponseFailure(result);
   }
 
   const remoteId = extractRemoteId(result.data) ?? existingRemoteId;

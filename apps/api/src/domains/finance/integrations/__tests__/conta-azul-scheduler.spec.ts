@@ -8,6 +8,20 @@ import {
 } from "..";
 import { isRecord } from "@calibra-facil/shared/record";
 
+const TIMEOUT_FAILURE = {
+  code: "unavailable" as const,
+  httpStatus: null,
+  providerCode: "timeout",
+  providerMessage: null,
+};
+
+const PROTOCOL_FAILURE = {
+  code: "rejected" as const,
+  httpStatus: 422,
+  providerCode: null,
+  providerMessage: "protocolo inválido",
+};
+
 const mocks = vi.hoisted(() => {
   const operations: Array<{
     kind: "insert" | "update";
@@ -316,7 +330,7 @@ describe("Conta Azul scheduler", () => {
         expect.objectContaining({
           kind: "update",
           value: expect.objectContaining({
-            errorSummary: "schedule update failed",
+            failure: expect.objectContaining({ code: "unexpected" }),
             status: "FAILED",
           }),
         }),
@@ -782,7 +796,7 @@ describe("Conta Azul schedule state", () => {
         enabled: true,
         intervalMinutes: 15,
         lastErrorAt: null,
-        lastErrorMessage: null,
+        lastFailure: null,
         lastSuccessAt: "2026-05-24T12:01:00.000Z",
         nextDueAt: "2026-05-24T12:16:00.000Z",
       },
@@ -835,7 +849,7 @@ describe("Conta Azul schedule state", () => {
       },
       {
         createdAt: new Date("2026-05-24T12:20:00.000Z"),
-        errorSummary: "timeout",
+        failure: TIMEOUT_FAILURE,
         finishedAt: new Date("2026-05-24T12:21:00.000Z"),
         status: "FAILED",
         summary: {
@@ -861,7 +875,7 @@ describe("Conta Azul schedule state", () => {
         enabled: true,
         intervalMinutes: 15,
         lastErrorAt: "2026-05-24T12:21:00.000Z",
-        lastErrorMessage: "timeout",
+        lastFailure: TIMEOUT_FAILURE,
         lastSuccessAt: "2026-05-24T12:01:00.000Z",
         nextDueAt: null,
       },
@@ -877,7 +891,14 @@ describe("Conta Azul schedule state", () => {
         details: {
           provider: "conta_azul",
         },
-        message: `unrelated error ${index}`,
+        content: {
+          key: "sync_failed",
+          target: "customer",
+          failure: {
+            ...TIMEOUT_FAILURE,
+            providerMessage: `unrelated ${index}`,
+          },
+        },
       })),
       {
         createdAt: new Date("2026-05-24T12:21:00.000Z"),
@@ -885,7 +906,12 @@ describe("Conta Azul schedule state", () => {
           pollKind: "protocols",
           provider: "conta_azul",
         },
-        message: "protocol poll failed",
+        content: {
+          key: "poll_failed",
+          provider: "conta_azul",
+          poll: "protocols",
+          failure: PROTOCOL_FAILURE,
+        },
       },
     ]);
 
@@ -903,7 +929,7 @@ describe("Conta Azul schedule state", () => {
     ).resolves.toMatchObject({
       protocols: {
         lastErrorAt: "2026-05-24T12:21:00.000Z",
-        lastErrorMessage: "protocol poll failed",
+        lastFailure: PROTOCOL_FAILURE,
       },
     });
   });

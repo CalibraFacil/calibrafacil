@@ -53,7 +53,12 @@ describe("markContaAzulReconnectRequired — tenant scope", () => {
         {
           integrationId,
           organizationId: orgA.orgId,
-          message: "reconnect",
+          failure: {
+            code: "reconnect_required",
+            httpStatus: 400,
+            providerCode: "invalid_grant",
+            providerMessage: null,
+          },
         },
         o,
       ),
@@ -78,7 +83,12 @@ describe("markContaAzulReconnectRequired — tenant scope", () => {
           {
             integrationId: foreignId,
             organizationId: orgA.orgId,
-            message: "reconnect",
+            failure: {
+              code: "reconnect_required",
+              httpStatus: 400,
+              providerCode: "invalid_grant",
+              providerMessage: null,
+            },
           },
           o,
         ),

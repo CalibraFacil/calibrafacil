@@ -15,6 +15,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
 import type {
+  IntegrationEventContent,
+  IntegrationFailure,
+} from "@calibra-facil/contracts/integration-events";
+import type {
   BillingDocumentExportStatus,
   BillingDocumentStatus,
   CommercialAgreementStatus,
@@ -70,7 +74,9 @@ export const organizationIntegration = pgTable(
       onDelete: "set null",
     }),
     lastValidatedAt: timestamp("last_validated_at"),
-    lastValidationError: text("last_validation_error"),
+    lastValidationFailure: jsonb(
+      "last_validation_failure",
+    ).$type<IntegrationFailure>(),
     disabledAt: timestamp("disabled_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -252,7 +258,7 @@ export const integrationSyncRun = pgTable(
     successCount: integer("success_count").default(0).notNull(),
     errorCount: integer("error_count").default(0).notNull(),
     summary: jsonb("summary").$type<Record<string, unknown>>(),
-    errorSummary: text("error_summary"),
+    failure: jsonb("failure").$type<IntegrationFailure>(),
     startedAt: timestamp("started_at"),
     finishedAt: timestamp("finished_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -301,8 +307,7 @@ export const integrationSyncItem = pgTable(
       .default("RUNNING")
       .notNull(),
     attemptCount: integer("attempt_count").default(0).notNull(),
-    lastErrorCode: text("last_error_code"),
-    lastErrorMessage: text("last_error_message"),
+    lastFailure: jsonb("last_failure").$type<IntegrationFailure>(),
     requestFingerprint: text("request_fingerprint"),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -399,7 +404,7 @@ export const integrationEventLog = pgTable(
       .default("info")
       .notNull(),
     event: text("event").notNull(),
-    message: text("message").notNull(),
+    content: jsonb("content").$type<IntegrationEventContent>().notNull(),
     details: jsonb("details").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

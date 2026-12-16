@@ -246,7 +246,7 @@ export async function countLinkedTargetRecords(
 export function hasRemoteValidation(record: GenericConnectionRecord) {
   return Boolean(
     record.integration.lastValidatedAt &&
-    !record.integration.lastValidationError,
+    !record.integration.lastValidationFailure,
   );
 }
 

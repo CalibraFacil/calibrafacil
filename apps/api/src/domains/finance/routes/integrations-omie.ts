@@ -41,10 +41,10 @@ import {
   writeIntegrationEvent,
   writeOrganizationIntegrationEvent,
 } from "../integrations/records";
+import { recordIntegrationFailure } from "../integrations/failure";
 import type { IntegrationsBindings } from "../integrations/conta-azul-route";
 import {
   buildCompanyCheck,
-  companyMismatchMessage,
   listIntegrationLabUnits,
 } from "../integrations/unit-coverage";
 import {
@@ -202,7 +202,7 @@ mount(
                 "reconnect",
               ),
               lastValidatedAt: new Date(),
-              lastValidationError: null,
+              lastValidationFailure: null,
               disabledAt: null,
               updatedBy: session.user.id,
               updatedAt: new Date(),
@@ -254,9 +254,11 @@ mount(
             organizationId,
             level: "info",
             event: "integration.omie.connected",
-            message: company.companyName
-              ? `Omie conectado: ${company.companyName}`
-              : "Omie conectado",
+            content: {
+              key: "provider_connected",
+              provider: "omie",
+              companyName: company.companyName,
+            },
             details: {
               provider: "omie",
               appKeyLast4: config.appKeyLast4,
@@ -291,7 +293,14 @@ mount(
               organizationId,
               level: "warning",
               event: "integration.company_mismatch",
-              message: companyMismatchMessage(companyCheck),
+              content: {
+                key: "company_mismatch",
+                provider: "omie",
+                accountTaxId: companyCheck.accountCnpj,
+                units: companyCheck.units
+                  .filter((unit) => unit.matches === false)
+                  .map((unit) => ({ name: unit.unitName, taxId: unit.cnpj })),
+              },
               details: {
                 provider: "omie",
                 accountCnpj: companyCheck.accountCnpj,
@@ -358,7 +367,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.omie.config_updated",
-          message: "Configuração do Omie atualizada",
+          content: { key: "provider_config_updated", provider: "omie" },
           details: { provider: "omie", fields: Object.keys(body) },
         },
         o,
@@ -441,7 +450,15 @@ mount(
               organizationId: member.organizationId,
               level: "error",
               event: "integration.omie.payment_poll.failed",
-              message: errorMessage(error),
+              content: {
+                key: "poll_failed",
+                provider: "omie",
+                poll: "paymentStatusPolling",
+                failure: recordIntegrationFailure(error, {
+                  integrationId: params.id,
+                  surface: "omie-payment-poll",
+                }),
+              },
               details: { provider: "omie", trigger: "manual" },
             },
             o,
@@ -479,7 +496,7 @@ mount(
         .set({
           status: "DISABLED",
           disabledAt: new Date(),
-          lastValidationError: null,
+          lastValidationFailure: null,
           updatedBy: session.user.id,
           updatedAt: new Date(),
         })
@@ -490,7 +507,7 @@ mount(
           organizationId: member.organizationId,
           level: "info",
           event: "integration.omie.disconnected",
-          message: "Omie desconectado",
+          content: { key: "provider_disconnected", provider: "omie" },
           details: { provider: "omie" },
         },
         o,

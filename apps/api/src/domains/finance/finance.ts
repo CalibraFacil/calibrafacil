@@ -44,6 +44,7 @@ import {
   getIntegrationRecord,
   writeIntegrationEvent,
 } from "./integrations/records";
+import { recordIntegrationFailure } from "./integrations/failure";
 import { pushBillingDocument } from "./integrations/billing-push";
 import { nextNumberInSeries, type NumberedSeries } from "./series-number";
 import {
@@ -969,6 +970,10 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
       env: params.env,
     });
   } catch (error) {
+    const failure = recordIntegrationFailure(error, {
+      integrationId: record.integration.id,
+      surface: "billing-document-export",
+    });
     await orgDb(params.organizationId).transaction(async (o) => {
       await o
         .update(billingDocument)
@@ -983,11 +988,15 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
           organizationId: params.organizationId,
           level: "error",
           event: "finance.document_export.failed",
-          message: `Falha ao exportar documento financeiro ${payload.externalId}`,
+          content: {
+            key: "document_export_failed",
+            provider: record.integration.provider,
+            documentNumber: payload.documentNumber ?? payload.externalId,
+            failure,
+          },
           details: {
             documentId: params.documentId,
             provider: record.integration.provider,
-            error: errorMessage(error),
           },
         },
         o,
@@ -1011,7 +1020,11 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
         organizationId: params.organizationId,
         level: "info",
         event: "finance.document_export.completed",
-        message: `Documento financeiro ${payload.externalId} exportado com sucesso`,
+        content: {
+          key: "document_exported",
+          provider: record.integration.provider,
+          documentNumber: payload.documentNumber ?? payload.externalId,
+        },
         details: { documentId: params.documentId, remoteEntityId },
       },
       o,
