@@ -31,6 +31,10 @@ updated. Select a calibration to see the evidence and, beside it, the decision; 
 to the next and previous one. After each decision the next calibration in the queue opens on its
 own. **There is no bulk approval**: each calibration is decided on its own.
 
+A link to an item that is no longer in the queue (already decided, returned or in another queue)
+opens the tab with the notice **CAL-… is not in this queue** and nothing selected: the queue never
+opens another calibration in its place. **Open the queue** selects the first one.
+
 The same content is on the calibration page (under **Calibrations**, on the **Your decision**
 card). The queue just saves the trips back and forth. Opened from the **In review** list, the
 calibration page also moves to the next one with **J** and **K** (see [The calibration page](./visao-geral.mdx#the-calibration-page)).
@@ -100,12 +104,12 @@ In an accredited laboratory, the dialog also shows whether the result is **insid
 inside, tick **I checked the points and confirm issuing outside the scope of accreditation** and click
 **Approve outside the scope** (see [Scope of accreditation](../laboratorio/escopo-acreditado.mdx)).
 
-On confirmation the calibration moves to **Generating PDF**. The certificate is generated and
-signed according to the lab's signing policy; what happens next is in [Issuing a
-certificate](../certificados/emissao.mdx) and [Digital signature](../certificados/assinatura-digital.mdx).
+On confirmation the calibration moves to **Generating PDF**. The certificate is generated, and it
+carries a digital signature only if the unit has a valid signing certificate; what happens next is
+in [Issuing a certificate](../certificados/emissao.mdx) and [Digital signature](../certificados/assinatura-digital.mdx).
 In the queue, the **Last decision** notice follows the issuance: **Issuing the certificate** and,
-once the server confirms, **Certificate ready: issued and signed**, with the **Download PDF**
-button.
+once the server confirms, the PDF's actual state, with the **Download PDF** button: **Certificate
+ready: issued and signed** or **Certificate ready: issued without a digital signature**.
 
 ## Returning for correction
 
