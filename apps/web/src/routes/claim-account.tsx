@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { ClaimAccountPage } from '@/features/auth/claim-account-page'
+import { pageTitle } from '@/app/router/page-title'
 
 type ClaimAccountSearch = {
   token?: string
@@ -14,8 +15,8 @@ export const Route = createFileRoute('/claim-account')({
   }),
   head: () => ({
     meta: [
+      { title: pageTitle(t`Configurar acesso`) },
       {
-        title: t`Configurar acesso | CalibraFácil`,
         name: 'description',
         content: t`Configurar acesso ao dashboard CalibraFácil`,
       },

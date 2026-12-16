@@ -1,4 +1,7 @@
+import { t } from '@lingui/core/macro'
 import { createFileRoute, redirect } from '@tanstack/react-router'
+
+import { pageTitle } from '@/app/router/page-title'
 import { hasRuntimeSession } from '@/app/session/runtime-session'
 import { OrganizationOnboardingPage } from '@/features/onboarding/organization-page'
 
@@ -15,6 +18,9 @@ export const Route = createFileRoute('/onboarding/organization')({
       throw redirect({ to: '/sign-in' })
     }
   },
+  head: () => ({
+    meta: [{ title: pageTitle(t`Configuração do laboratório`) }],
+  }),
   component: OrganizationOnboardingRoute,
 })
 
