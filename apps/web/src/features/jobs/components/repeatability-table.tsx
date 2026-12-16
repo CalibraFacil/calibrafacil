@@ -11,7 +11,7 @@ import {
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 
 import {
-  formatReviewValue,
+  formatCapturedReviewValue,
   PHASE_DISPLAY_LABELS,
   type ReviewMethodColumn,
 } from '../detail-model'
@@ -88,7 +88,7 @@ export function buildRepeatabilityGroups(
     }
 
     const conditionParts = conditionColumns
-      .map((column) => formatReviewValue(row[column.key]))
+      .map((column) => formatCapturedReviewValue(row[column.key]))
       .filter((part) => part !== '-')
 
     return {
@@ -166,11 +166,11 @@ export function RepeatabilityTable({
                       {reading.label}
                     </TableCell>
                     <TableCell numeric className="font-mono">
-                      {formatReviewValue(reading.before)}
+                      {formatCapturedReviewValue(reading.before)}
                     </TableCell>
                     {hasAfter && (
                       <TableCell numeric className="font-mono">
-                        {formatReviewValue(reading.after)}
+                        {formatCapturedReviewValue(reading.after)}
                       </TableCell>
                     )}
                   </TableRow>

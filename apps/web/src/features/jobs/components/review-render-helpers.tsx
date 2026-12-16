@@ -9,7 +9,7 @@ import { RepeatabilityTable } from '@/features/jobs/components/repeatability-tab
 import { ReviewReadingsTable } from '@/features/jobs/components/review-readings-table'
 import {
   buildJobReviewModel,
-  formatReviewValue,
+  formatCapturedReviewValue,
   type ReviewFormula,
   type ReviewMethodField,
 } from '@/features/jobs/detail-model'
@@ -65,7 +65,7 @@ export function renderReviewFieldValue(
 
   return (
     <p className="font-mono text-sm tabular-nums">
-      {formatReviewValue(value, displayUnitForReview(field.unit))}
+      {formatCapturedReviewValue(value, displayUnitForReview(field.unit))}
     </p>
   )
 }
