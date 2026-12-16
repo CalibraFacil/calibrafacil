@@ -118,7 +118,8 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
 }
 
 function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
-  if (!result.ok) throw new Error(`expected ok: ${result.reasons.join("; ")}`);
+  if (!result.ok)
+    throw new Error(`expected ok: ${JSON.stringify(result.reasons)}`);
   return result.data;
 }
 

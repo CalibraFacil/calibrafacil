@@ -53,16 +53,15 @@ describe('job activity (QA-042)', () => {
       jobActivityFactText({ key: 'backdated', days: 1 }),
       jobActivityFactText({ key: 'backdated', days: 10 }),
       jobActivityFactText({
-        key: 'render_abandoned',
-        trigger: 'stuck-render',
-        minutes: 15,
+        key: 'render_failed',
+        failure: { code: 'render_stuck', minutes: 15 },
       }),
     ]).toEqual([
       'Enviado com condições ambientais fora dos limites',
       'Enviado com incerteza menor que a CMC: fora do escopo da acreditação',
       'Registro retroativo (1 dia)',
       'Registro retroativo (10 dias)',
-      'A geração não foi concluída em 15 min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente.',
+      'A geração não foi concluída em 15 min e não havia trabalho de geração pendente na fila. Tente emitir de novo.',
     ])
   })
 })

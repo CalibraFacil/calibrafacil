@@ -41,6 +41,7 @@ import {
   SigningPolicyError,
   type CertificateLapse,
 } from "./signing-policy.js";
+import { signingFailureCause } from "./certificate/render-failure.js";
 import { notify } from "@calibra-facil/notifications";
 import {
   jobEventTransaction,
@@ -604,7 +605,8 @@ function timestampAuthorityFor(
     const check = checkTimestampAuthorityUrl(labTsaUrl);
     if (!check.ok) {
       throw new SigningPolicyError(
-        `A autoridade de carimbo do tempo configurada no laboratório não é aceita: ${check.reason}`,
+        { code: "timestamp_authority_refused" },
+        `The laboratory's timestamp authority URL is refused: ${check.reason}`,
       );
     }
     return { url: labTsaUrl };
@@ -690,8 +692,9 @@ export async function signPdfWithUnitCertificate(
     profile,
   });
   if (policy.action === "FAIL") {
+    const detail = `Signing policy refused the issuance: ${JSON.stringify(policy.failure)}`;
     if (policy.code === "SIGNING_CERTIFICATE_LAPSED") {
-      log.error(`[JOB ${jobId}] ${policy.reason}`);
+      log.error(`[JOB ${jobId}] ${detail}`);
       try {
         await notify("SIGNING_CERTIFICATE_LAPSED", {
           jobId,
@@ -704,7 +707,7 @@ export async function signPdfWithUnitCertificate(
         );
       }
     }
-    throw new SigningPolicyError(policy.reason);
+    throw new SigningPolicyError(policy.failure, detail);
   }
   if (policy.action === "EMIT_UNSIGNED" || !signingCert) {
     log.warn(
@@ -722,7 +725,8 @@ export async function signPdfWithUnitCertificate(
     const keyring = signingKeyringFromEnv(env);
     if (!keyring) {
       throw new SigningPolicyError(
-        "Assinatura digital não configurada no servidor: chave de custódia ausente",
+        { code: "signing_custody_key_missing" },
+        "Signing custody keyring is not configured on the server",
         { permanent: false },
       );
     }
@@ -751,7 +755,8 @@ export async function signPdfWithUnitCertificate(
       const authority = timestampAuthorityFor(env, labSigning?.tsaUrl ?? null);
       if (!authority) {
         throw new SigningPolicyError(
-          "O perfil de assinatura do laboratório exige carimbo do tempo: configure a autoridade de carimbo do tempo (TSA) em Configurações > Assinatura",
+          { code: "timestamp_authority_missing" },
+          "The laboratory's signing profile needs a timestamp authority and none is configured",
         );
       }
       result = await signPades(pdfBuffer, {
@@ -807,10 +812,10 @@ export async function signPdfWithUnitCertificate(
     if (signError instanceof SigningPolicyError) {
       throw signError;
     }
-    const detail = errorMessage(signError);
     throw new SigningPolicyError(
-      `Falha na assinatura digital do certificado: ${detail}`,
-      { permanent: false },
+      { code: "signing_failed", cause: signingFailureCause(signError) },
+      `PDF signing failed: ${errorMessage(signError)}`,
+      { permanent: false, cause: signError },
     );
   }
 }

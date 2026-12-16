@@ -38,6 +38,7 @@ import {
   CertificateLanguageSchema,
 } from "@calibra-facil/schemas";
 import { scopeVerdictSchema } from "./common";
+import { certificateRenderFailureSchema } from "./certificate-render-failure";
 
 export type ServerShape<T> = T extends string
   ? string extends T
@@ -648,6 +649,7 @@ export const jobDetailSchema = z.object({
   rejectedBy: nullableString,
   rejectedAt: nullableTimestamp,
   rejectionReason: nullableString,
+  renderFailure: certificateRenderFailureSchema.nullable(),
   supersedesId: nullableNumber,
   supersedesPublicId: nullableString,
   supersededById: nullableNumber,
@@ -741,6 +743,7 @@ export const jobRowSchema = z.object({
   rejectedBy: nullableString,
   rejectedAt: nullableTimestamp,
   rejectionReason: nullableString,
+  renderFailure: certificateRenderFailureSchema.nullable(),
   supersedesId: nullableNumber,
   supersededById: nullableNumber,
   amendmentNumber: nullableNumber,
@@ -945,9 +948,8 @@ export const jobActivityFactSchema = z.discriminatedUnion("key", [
     verdict: z.enum(submissionScopeVerdicts),
   }),
   z.object({
-    key: z.literal("render_abandoned"),
-    trigger: z.enum(["dead-lettered", "stuck-render"]),
-    minutes: z.number().nullable(),
+    key: z.literal("render_failed"),
+    failure: certificateRenderFailureSchema,
   }),
 ]);
 export type JobActivityFact = z.infer<typeof jobActivityFactSchema>;

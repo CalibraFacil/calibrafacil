@@ -184,7 +184,8 @@ function massJob(
 }
 
 function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
-  if (!result.ok) throw new Error(`expected ok: ${result.reasons.join("; ")}`);
+  if (!result.ok)
+    throw new Error(`expected ok: ${JSON.stringify(result.reasons)}`);
   return result.data;
 }
 
@@ -365,10 +366,12 @@ describe("buildCertificateLayoutData", () => {
     const result = buildCertificateLayoutData(job);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
-    const why = result.reasons.join(" ");
-    expect(why).toContain("media_apos");
-    expect(why).toContain("erro_apos");
-    expect(why).toContain("Reexecute");
+    expect(result.reasons).toHaveLength(1);
+    const [gap] = result.reasons;
+    expect(gap?.gap).toBe("ambiguous_formulas");
+    const columns = gap?.gap === "ambiguous_formulas" ? gap.columns : [];
+    expect(columns.join(" ")).toContain("media_apos");
+    expect(columns.join(" ")).toContain("erro_apos");
   });
 
   it("refuses to build when the method declares no reported uncertainty", () => {
@@ -379,16 +382,22 @@ describe("buildCertificateLayoutData", () => {
     const result = buildCertificateLayoutData(job);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
-    expect(result.reasons.join(" ")).toContain("expanded_uncertainty");
+    expect(result.reasons).toEqual([{ gap: "no_results_table" }]);
   });
 
   it("refuses to build without an approver or an approval date", () => {
     const noApprover = buildCertificateLayoutData(
       massJob({ approverName: null }),
     );
-    expect(noApprover.ok).toBe(false);
+    expect(noApprover).toEqual({
+      ok: false,
+      reasons: [{ gap: "missing_approver" }],
+    });
     const noDate = buildCertificateLayoutData(massJob({ approvedAt: null }));
-    expect(noDate.ok).toBe(false);
+    expect(noDate).toEqual({
+      ok: false,
+      reasons: [{ gap: "missing_approval_date" }],
+    });
   });
 
   it("prints the repeatability dispersion the method computed", () => {

@@ -42,7 +42,7 @@ function field(row: unknown, key: string): unknown {
 async function jobColumns(jobId: number) {
   const row = toRows(
     await db.execute(
-      sql`SELECT status, certificate_url, label_url, rejection_reason
+      sql`SELECT status, certificate_url, label_url, render_failure
           FROM calibration_job WHERE id = ${jobId}`,
     ),
   )[0];
@@ -50,7 +50,7 @@ async function jobColumns(jobId: number) {
     status: String(field(row, "status")),
     certificateUrl: field(row, "certificate_url"),
     labelUrl: field(row, "label_url"),
-    rejectionReason: field(row, "rejection_reason"),
+    renderFailure: field(row, "render_failure"),
   };
 }
 
@@ -144,9 +144,7 @@ describe("certificate worker as calibra_app (P2-18f)", () => {
 
     const after = await jobColumns(job.jobId);
     expect(after.status).toBe("RENDER_FAILED");
-    expect(String(after.rejectionReason)).toContain(
-      "Erro ao gerar certificado",
-    );
+    expect(after.renderFailure).toEqual({ code: "pdf_conversion_failed" });
     expect(await auditActions(job.jobId)).toContain("certificate_error");
     expect(await snapshotCount(job.jobId)).toBe(0);
   });
@@ -202,7 +200,7 @@ describe("certificate worker as calibra_app (P2-18f)", () => {
 
     const after = await jobColumns(job.jobId);
     expect(after.status).toBe("GENERATING_PDF");
-    expect(after.rejectionReason).toBeNull();
+    expect(after.renderFailure).toBeNull();
     expect(await snapshotCount(job.jobId)).toBe(0);
     expect(await auditActions(job.jobId)).toEqual([]);
 

@@ -295,7 +295,7 @@ function render(
     verificationUrl: "https://verify.example.com/v/tok-country",
     ...(options.language ? { language: options.language } : {}),
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   return `${renderToString(
     React.createElement(CalibrationCertificateHtml, { data: layout.data }),
   )}\n`;
@@ -311,7 +311,7 @@ function layoutOf(
     accredited: false,
     qrCodeDataUrl: QR,
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   return layout.data;
 }
 

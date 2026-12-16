@@ -56,6 +56,7 @@ const JOB_DETAIL_GAPS = [
   "rejectedBy",
   "rejectorName",
   "rejectionReason",
+  "renderFailure",
   "amendmentNumber",
   "amendmentReason",
   "supersededAt",

@@ -63,7 +63,7 @@ function field(row: unknown, key: string): unknown {
 
 async function jobRow(jobId: number) {
   const result = await db.execute(
-    sql`SELECT status, certificate_url, signature_metadata, rejection_reason
+    sql`SELECT status, certificate_url, signature_metadata, render_failure
         FROM calibration_job WHERE id = ${jobId}`,
   );
   const row = toRows(result)[0];
@@ -71,7 +71,7 @@ async function jobRow(jobId: number) {
     status: String(field(row, "status")),
     certificateUrl: field(row, "certificate_url"),
     signatureMetadata: field(row, "signature_metadata"),
-    rejectionReason: field(row, "rejection_reason"),
+    renderFailure: field(row, "render_failure"),
   };
 }
 
@@ -200,13 +200,17 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     await insertCertificate(org, { name: "A1 vencido", validUntil: LONG_AGO });
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /expirado\/ausente/,
+      /certificate_expired/,
     );
 
     const after = await jobRow(job.jobId);
     expect(after.status).toBe("RENDER_FAILED");
-    expect(String(after.rejectionReason)).toMatch(/expirado\/ausente/);
-    expect(String(after.rejectionReason)).toMatch(/expirou em 01\/01\/2024/);
+    expect(after.renderFailure).toEqual({
+      code: "signing_certificate_lapsed",
+      lapse: "certificate_expired",
+      expiredOn: "2024-01-01",
+      icpBrasil: true,
+    });
     expect(after.certificateUrl).toBeNull();
     expect(after.signatureMetadata).toBeNull();
     expect(stored.size).toBe(0);
@@ -239,9 +243,15 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
       revoked: true,
     });
 
-    await expect(issue(env, org, job.jobId)).rejects.toThrow(/revogado/);
+    await expect(issue(env, org, job.jobId)).rejects.toThrow(
+      /certificate_revoked/,
+    );
 
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
+    expect((await jobRow(job.jobId)).renderFailure).toMatchObject({
+      code: "signing_certificate_lapsed",
+      lapse: "certificate_revoked",
+    });
     expect(stored.size).toBe(0);
     expect(await snapshotCount(job.jobId)).toBe(0);
   });
@@ -256,7 +266,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     await insertCertificate(org, { name: "A1 vencido", validUntil: LONG_AGO });
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /expirado\/ausente/,
+      /certificate_expired/,
     );
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
   });

@@ -876,6 +876,9 @@ importers:
       '@calibra-facil/config':
         specifier: workspace:^
         version: link:../config
+      '@calibra-facil/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@calibra-facil/db':
         specifier: workspace:^
         version: link:../db
@@ -1273,6 +1276,9 @@ importers:
       '@calibra-facil/config':
         specifier: workspace:^
         version: link:../config
+      '@calibra-facil/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@calibra-facil/db':
         specifier: workspace:^
         version: link:../db

@@ -74,7 +74,7 @@ describe("resolveSigningPolicy (#644 / CMP-01)", () => {
     expect(decision.action).toBe("EMIT_UNSIGNED");
   });
 
-  it("never had a certificate + assinatura obrigatória => FAIL with a named pt-BR reason", () => {
+  it("never had a certificate + assinatura obrigatória => FAIL with the signature_required code, no sentence", () => {
     const decision = resolveSigningPolicy({
       hasMasterKey: true,
       hasCertificate: false,
@@ -83,8 +83,11 @@ describe("resolveSigningPolicy (#644 / CMP-01)", () => {
     });
     expect(decision.action).toBe("FAIL");
     if (decision.action === "FAIL") {
-      expect(decision.reason).toContain("Assinatura obrigatória");
-      expect(decision.reason).toContain("nenhum certificado");
+      expect(decision.failure).toEqual({
+        code: "signature_required",
+        cause: "no_active_certificate",
+      });
+      expect(decision).not.toHaveProperty("reason");
       expect(decision.code).toBeUndefined();
     }
   });
@@ -130,9 +133,12 @@ describe("resolveSigningPolicy — an expired/revoked certificate fails closed (
             icpBrasil: true,
           });
         }
-        expect(decision.reason).toContain("expirado/ausente");
-        expect(decision.reason).toContain("12/03/2026");
-        expect(decision.reason).toContain("bloqueada");
+        expect(decision.failure).toEqual({
+          code: "signing_certificate_lapsed",
+          lapse: "certificate_expired",
+          expiredOn: "2026-03-12",
+          icpBrasil: true,
+        });
       }
     },
   );
@@ -150,7 +156,10 @@ describe("resolveSigningPolicy — an expired/revoked certificate fails closed (
       if (decision.code === "SIGNING_CERTIFICATE_LAPSED") {
         expect(decision.lapse.kind).toBe("master_key_missing");
       }
-      expect(decision.reason).toContain("chave de assinatura da plataforma");
+      expect(decision.failure).toMatchObject({
+        code: "signing_certificate_lapsed",
+        lapse: "master_key_missing",
+      });
     }
   });
 

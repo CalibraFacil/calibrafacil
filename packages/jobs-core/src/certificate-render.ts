@@ -3,7 +3,12 @@ import { renderToString } from "react-dom/server";
 import { canTransition } from "@calibra-facil/schemas/job-transitions";
 import React from "react";
 import QRCode from "qrcode";
-import { SigningPolicyError } from "./signing-policy.js";
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
+import {
+  CertificateRenderError,
+  failingAs,
+  renderFailureOf,
+} from "./certificate/render-failure.js";
 import {
   CalibrationCertificateHtml,
   certificateFooterHtml,
@@ -89,6 +94,7 @@ export async function processJob(
   success: boolean;
   certificateUrl?: string;
   error?: string;
+  failure?: CertificateRenderFailure;
   skipped?: string;
   permanent?: boolean;
 }> {
@@ -228,18 +234,25 @@ export async function processJob(
       );
       return {
         success: false,
-        error: `Entrada congelada do certificado inválida: ${source.reason}`,
+        error: `The frozen certificate input cannot be trusted: ${source.reason}`,
+        failure: { code: "frozen_input_invalid" },
         permanent: true,
       };
     }
     const job: CertificateJobData | null =
       source.status === "ok" ? source.input.job : source.job;
     if (!job)
-      return { success: false, error: "Job not found", permanent: true };
+      return {
+        success: false,
+        error: "Job not found",
+        failure: { code: "job_data_missing" },
+        permanent: true,
+      };
     if (!job.organizationId) {
       return {
         success: false,
         error: "Missing organization_id",
+        failure: { code: "job_data_missing" },
         permanent: true,
       };
     }
@@ -306,7 +319,8 @@ export async function processJob(
     if (!layout.ok) {
       return {
         success: false,
-        error: `Certificado não pode ser emitido: ${layout.reasons.join(" ")}`,
+        error: `The certificate layout is incomplete: ${JSON.stringify(layout.reasons)}`,
+        failure: { code: "layout_incomplete", gaps: layout.reasons },
         permanent: true,
       };
     }
@@ -314,10 +328,12 @@ export async function processJob(
     const html = renderToString(
       React.createElement(CalibrationCertificateHtml, { data: layout.data }),
     );
-    const rendered = await generatePdfFromHtml(env, html, {
-      headerHtml: certificateHeaderHtmlFor(layout.data),
-      footerHtml: certificateFooterHtml(language),
-    });
+    const rendered = await failingAs({ code: "pdf_conversion_failed" }, () =>
+      generatePdfFromHtml(env, html, {
+        headerHtml: certificateHeaderHtmlFor(layout.data),
+        footerHtml: certificateFooterHtml(language),
+      }),
+    );
 
     const signed = await signPdfWithUnitCertificate(
       env,
@@ -345,9 +361,11 @@ export async function processJob(
       assetTag: job.asset.tag,
       brand: job.asset.manufacturer,
     });
-    await bucketBinding(env, pdf.bucket).put(pdf.key, pdfBuffer, {
-      contentType: "application/pdf",
-    });
+    await failingAs({ code: "storage_failed" }, () =>
+      bucketBinding(env, pdf.bucket).put(pdf.key, pdfBuffer, {
+        contentType: "application/pdf",
+      }),
+    );
 
     const renderPolicy = {
       converter: "gotenberg-chromium",
@@ -510,7 +528,8 @@ export async function processJob(
     return {
       success: false,
       error: errorMessage(error),
-      permanent: error instanceof SigningPolicyError && error.permanent,
+      failure: renderFailureOf(error),
+      permanent: error instanceof CertificateRenderError && error.permanent,
     };
   }
 }

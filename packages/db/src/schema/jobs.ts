@@ -3,6 +3,7 @@ import type {
   CalibrationPhaseSnapshot,
 } from "@calibra-facil/shared/calibration-record";
 import { sql } from "drizzle-orm";
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
 import type { MethodMeasurementModel } from "@calibra-facil/schemas";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
@@ -424,6 +425,7 @@ export const calibrationJob = pgTable(
     }),
     rejectedAt: timestamp("rejected_at"),
     rejectionReason: text("rejection_reason"),
+    renderFailure: jsonb("render_failure").$type<CertificateRenderFailure>(),
     supersedesId: integer("supersedes_id"),
     supersededById: integer("superseded_by_id"),
     amendmentNumber: integer("amendment_number"),

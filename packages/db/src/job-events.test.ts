@@ -577,29 +577,34 @@ describe("appendJobEvent worker and backstop events (REQ-AUD-2)", () => {
     });
   });
 
-  it("REQ-AUD-2: certificate_error from the worker stores the status move and the error as reason", async () => {
+  it("REQ-AUD-2: certificate_error from the worker stores the status move and the failure code, never the error text", async () => {
     const row = await storedRow({
       action: "certificate_error",
       organizationId: ORG,
       jobId: 7,
       actor: workerActor,
       performedAt: at,
-      reason: "gotenberg timeout",
-      changes: { status: { old: "GENERATING_PDF", new: "REJECTED" } },
+      changes: {
+        status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "pdf_conversion_failed" },
+      },
     });
     expect(row).toEqual({
       organizationId: ORG,
       jobId: 7,
       action: "certificate_error",
-      changes: { status: { old: "GENERATING_PDF", new: "REJECTED" } },
+      changes: {
+        status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "pdf_conversion_failed" },
+      },
       performedBy: USER,
       performedAt: at,
       ipAddress: null,
-      reason: "gotenberg timeout",
+      reason: null,
     });
   });
 
-  it("REQ-AUD-2: certificate_error from the queue backstop also stores its source, trigger and queue row", async () => {
+  it("REQ-AUD-2: certificate_error from the queue backstop also stores its source, failure code and queue row", async () => {
     const row = await storedRow({
       action: "certificate_error",
       organizationId: ORG,
@@ -610,11 +615,10 @@ describe("appendJobEvent worker and backstop events (REQ-AUD-2)", () => {
         onBehalfOf: USER,
       },
       performedAt: at,
-      reason: null,
       changes: {
-        status: { old: "GENERATING_PDF", new: "REJECTED" },
+        status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "render_abandoned" },
         source: "queue-backstop",
-        reason: "dead-lettered",
         queueJobId: 55,
       },
     });
@@ -623,9 +627,9 @@ describe("appendJobEvent worker and backstop events (REQ-AUD-2)", () => {
       jobId: 7,
       action: "certificate_error",
       changes: {
-        status: { old: "GENERATING_PDF", new: "REJECTED" },
+        status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "render_abandoned" },
         source: "queue-backstop",
-        reason: "dead-lettered",
         queueJobId: 55,
       },
       performedBy: USER,

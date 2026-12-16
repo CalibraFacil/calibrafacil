@@ -53,7 +53,7 @@ function field(row: unknown, key: string): unknown {
 async function jobRow(jobId: number) {
   const row = toRows(
     await db.execute(
-      sql`SELECT status, certificate_url, signature_metadata, rejection_reason
+      sql`SELECT status, certificate_url, signature_metadata, render_failure
           FROM calibration_job WHERE id = ${jobId}`,
     ),
   )[0];
@@ -61,7 +61,7 @@ async function jobRow(jobId: number) {
     status: String(field(row, "status")),
     certificateUrl: field(row, "certificate_url"),
     signatureMetadata: field(row, "signature_metadata"),
-    rejectionReason: field(row, "rejection_reason"),
+    renderFailure: field(row, "render_failure"),
   };
 }
 
@@ -247,14 +247,12 @@ describe("signing with enveloped credentials (REQ-B4A-1)", () => {
 
     await expect(
       issue(env, org, job.jobId, { attempt: 3, maxAttempts: 3 }),
-    ).rejects.toThrow(/assinatura digital/);
+    ).rejects.toThrow(/PDF signing failed: .*"k1"/);
 
     const after = await jobRow(job.jobId);
     expect(after.status).toBe("RENDER_FAILED");
-    expect(String(after.rejectionReason)).toMatch(
-      /Falha na assinatura digital/,
-    );
-    expect(String(after.rejectionReason)).toContain('"k1"');
+    expect(after.renderFailure).toMatchObject({ code: "signing_failed" });
+    expect(JSON.stringify(after.renderFailure)).not.toContain("k1");
     expect(after.certificateUrl).toBeNull();
     expect(stored.size).toBe(0);
   }, 60_000);
@@ -273,10 +271,11 @@ describe("signing with enveloped credentials (REQ-B4A-1)", () => {
 
     await expect(
       issue(env, org, job.jobId, { attempt: 3, maxAttempts: 3 }),
-    ).rejects.toThrow(/assinatura digital/);
+    ).rejects.toThrow(/PDF signing failed/);
 
     const after = await jobRow(job.jobId);
     expect(after.status).toBe("RENDER_FAILED");
+    expect(after.renderFailure).toMatchObject({ code: "signing_failed" });
     expect(after.certificateUrl).toBeNull();
     expect(stored.size).toBe(0);
   }, 60_000);

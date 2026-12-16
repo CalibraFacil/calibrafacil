@@ -134,7 +134,7 @@ describe("jobActivityFacts (QA-042)", () => {
     ).toEqual([{ key: "superseded_by", replacementCode: "CAL-3" }]);
   });
 
-  it("reads an approval outside the scope and an abandoned render", () => {
+  it("reads an approval outside the scope and a failed render's code", () => {
     expect(
       jobActivityFacts("approve", {
         outsideScopeConfirmed: true,
@@ -144,14 +144,34 @@ describe("jobActivityFacts (QA-042)", () => {
     expect(jobActivityFacts("approve", { scopeVerdict: "inside" })).toEqual([]);
     expect(
       jobActivityFacts("certificate_error", {
-        reason: "stuck-render",
-        stuckAfterMinutes: 15,
+        failure: { code: "render_stuck", minutes: 15 },
+        source: "queue-backstop",
       }),
     ).toEqual([
-      { key: "render_abandoned", trigger: "stuck-render", minutes: 15 },
+      { key: "render_failed", failure: { code: "render_stuck", minutes: 15 } },
     ]);
-    expect(jobActivityFacts("certificate_error", { reason: "boom" })).toEqual(
-      [],
-    );
+    expect(
+      jobActivityFacts("certificate_error", {
+        failure: {
+          code: "signing_certificate_lapsed",
+          lapse: "certificate_expired",
+          expiredOn: "2026-03-12",
+          icpBrasil: true,
+        },
+      }),
+    ).toEqual([
+      {
+        key: "render_failed",
+        failure: {
+          code: "signing_certificate_lapsed",
+          lapse: "certificate_expired",
+          expiredOn: "2026-03-12",
+          icpBrasil: true,
+        },
+      },
+    ]);
+    expect(
+      jobActivityFacts("certificate_error", { failure: { code: "boom" } }),
+    ).toEqual([]);
   });
 });

@@ -70,7 +70,7 @@ function asString(value: unknown): string {
 async function jobRow(jobId: number) {
   const result = await db.execute(
     sql`SELECT status, certificate_url, signature_metadata, signature_verdict,
-               rejection_reason
+               rejection_reason, render_failure
         FROM calibration_job WHERE id = ${jobId}`,
   );
   const row = toRows(result)[0];
@@ -80,6 +80,7 @@ async function jobRow(jobId: number) {
     signature_metadata: field(row, "signature_metadata"),
     signature_verdict: field(row, "signature_verdict"),
     rejection_reason: field(row, "rejection_reason"),
+    render_failure: field(row, "render_failure"),
   };
 }
 
@@ -339,7 +340,11 @@ describe("fixed-layout certificate issuance (worker real-DB integration)", () =>
     expect(await issuedSnapshotRows(job.jobId)).toHaveLength(0);
     const after = await jobRow(job.jobId);
     expect(after.status).toBe("RENDER_FAILED");
-    expect(asString(after.rejection_reason)).toContain("expanded_uncertainty");
+    expect(after.render_failure).toMatchObject({
+      code: "layout_incomplete",
+      gaps: expect.arrayContaining([{ gap: "no_results_table" }]),
+    });
+    expect(after.rejection_reason).toBeNull();
   });
 
   describe("status guards (compare-and-set on GENERATING_PDF)", () => {
@@ -449,7 +454,7 @@ describe("fixed-layout certificate issuance (worker real-DB integration)", () =>
 
       const afterFailure = await jobRow(job.jobId);
       expect(afterFailure.status).toBe("GENERATING_PDF");
-      expect(afterFailure.rejection_reason).toBeNull();
+      expect(afterFailure.render_failure).toBeNull();
       expect(await issuedSnapshotRows(job.jobId)).toHaveLength(0);
       expect((await auditRows(job.jobId)).map((e) => e.action)).not.toContain(
         "certificate_error",
@@ -489,13 +494,15 @@ describe("fixed-layout certificate issuance (worker real-DB integration)", () =>
 
       const after = await jobRow(job.jobId);
       expect(after.status).toBe("RENDER_FAILED");
-      expect(asString(after.rejection_reason)).toContain(
-        "Erro ao gerar certificado",
-      );
+      expect(after.render_failure).toEqual({ code: "pdf_conversion_failed" });
+      expect(after.rejection_reason).toBeNull();
       const errors = (await auditRows(job.jobId)).filter(
         (entry) => entry.action === "certificate_error",
       );
       expect(errors).toHaveLength(1);
+      expect(errors[0]?.changes).toMatchObject({
+        failure: { code: "pdf_conversion_failed" },
+      });
     });
 
     it("REQ-WRETRY-003 a permanent error (method cannot be rendered) REJECTS immediately, without waiting for the final attempt", async () => {
@@ -515,9 +522,10 @@ describe("fixed-layout certificate issuance (worker real-DB integration)", () =>
 
       const after = await jobRow(job.jobId);
       expect(after.status).toBe("RENDER_FAILED");
-      expect(asString(after.rejection_reason)).toContain(
-        "expanded_uncertainty",
-      );
+      expect(after.render_failure).toMatchObject({
+        code: "layout_incomplete",
+        gaps: expect.arrayContaining([{ gap: "no_results_table" }]),
+      });
     });
 
     it("REQ-WRETRY-004 a non-final delivery that fails throws (the queue retries it) and keeps GENERATING_PDF", async () => {

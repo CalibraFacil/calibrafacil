@@ -3,6 +3,7 @@ import type {
   JobActivityEntry,
   JobActivityFact,
 } from "@calibra-facil/contracts";
+import { readCertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
 import { isRecord } from "@calibra-facil/shared/record";
 
 type Summary = Pick<
@@ -238,18 +239,8 @@ export function jobActivityFacts(
       return replacementCode ? [{ key: "superseded_by", replacementCode }] : [];
     }
     case "certificate_error": {
-      const trigger = changes.reason;
-      if (trigger !== "dead-lettered" && trigger !== "stuck-render") return [];
-      return [
-        {
-          key: "render_abandoned",
-          trigger,
-          minutes:
-            typeof changes.stuckAfterMinutes === "number"
-              ? changes.stuckAfterMinutes
-              : null,
-        },
-      ];
+      const failure = readCertificateRenderFailure(changes.failure);
+      return failure ? [{ key: "render_failed", failure }] : [];
     }
     default:
       return [];

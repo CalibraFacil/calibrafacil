@@ -9,7 +9,7 @@ import {
   requireTargetOf,
 } from "@calibra-facil/schemas/job-transitions";
 import { log } from "./log";
-import { errorMessage } from "@calibra-facil/shared/telemetry";
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
 
 async function inTransaction<T>(
   client: Client,
@@ -67,7 +67,7 @@ export async function setJobError(
   client: Client,
   organizationId: string,
   jobId: number,
-  error: string,
+  failure: CertificateRenderFailure,
   userId: string,
 ): Promise<void> {
   const now = new Date();
@@ -79,18 +79,15 @@ export async function setJobError(
       `
       UPDATE calibration_job
       SET
-        status = $5,
-        rejection_reason = $2,
-        rejected_by = $3,
-        rejected_at = $4,
-        updated_at = $4
-      WHERE id = $1 AND status = ANY($6::text[])
+        status = $4,
+        render_failure = $2::jsonb,
+        updated_at = $3
+      WHERE id = $1 AND status = ANY($5::text[])
       RETURNING id, organization_id
       `,
       [
         jobId,
-        `Erro ao gerar certificado: ${error}`,
-        userId,
+        JSON.stringify(failure),
         now,
         failedStatus,
         allowedFrom("fail_render"),
@@ -98,7 +95,7 @@ export async function setJobError(
     );
     if (updated.rows.length === 0) {
       log.warn(
-        `[JOB ${jobId}] Not marking ${failedStatus}: job is no longer GENERATING_PDF (error was: ${errorMessage(error)})`,
+        `[JOB ${jobId}] Not marking ${failedStatus}: job is no longer GENERATING_PDF (failure was: ${failure.code})`,
       );
       return;
     }
@@ -109,8 +106,10 @@ export async function setJobError(
       jobId,
       actor: workerJobActor(userId),
       performedAt: now,
-      reason: error,
-      changes: { status: { old: renderingStatus, new: failedStatus } },
+      changes: {
+        status: { old: renderingStatus, new: failedStatus },
+        failure,
+      },
     });
   });
 }

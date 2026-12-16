@@ -87,7 +87,7 @@ async function render(input, language, documents, certificateData) {
     accredited: input.seal.accredited,
     verificationUrl,
   });
-  if (!layout.ok) throw new Error(layout.reasons.join(" "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   const html = renderToString(
     React.createElement(documents.CalibrationCertificateHtml, {
       data: layout.data,

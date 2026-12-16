@@ -1,0 +1,72 @@
+import { SIGNING_LAPSE_KINDS } from "@calibra-facil/schemas/notification-payloads";
+import { z } from "zod";
+
+export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
+  z.object({ gap: z.literal("no_results_table") }),
+  z.object({
+    gap: z.literal("ambiguous_formulas"),
+    columns: z.array(z.string()),
+  }),
+  z.object({ gap: z.literal("no_result_points"), tableKey: z.string() }),
+  z.object({ gap: z.literal("missing_approval_date") }),
+  z.object({ gap: z.literal("missing_approver") }),
+  z.object({ gap: z.literal("invalid_dates") }),
+]);
+export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
+
+export const SIGNING_FAILURE_CAUSES = [
+  "timestamp",
+  "certificate_expired",
+  "certificate_not_yet_valid",
+  "certificate_revoked",
+  "invalid_chain",
+  "credential_unreadable",
+  "other",
+] as const;
+export type SigningFailureCause = (typeof SIGNING_FAILURE_CAUSES)[number];
+
+export const SIGNATURE_REQUIRED_CAUSES = [
+  "master_key_missing",
+  "no_active_certificate",
+] as const;
+
+export const certificateRenderFailureSchema = z.discriminatedUnion("code", [
+  z.object({ code: z.literal("frozen_input_invalid") }),
+  z.object({ code: z.literal("job_data_missing") }),
+  z.object({
+    code: z.literal("layout_incomplete"),
+    gaps: z.array(certificateLayoutGapSchema),
+  }),
+  z.object({ code: z.literal("pdf_conversion_failed") }),
+  z.object({ code: z.literal("storage_failed") }),
+  z.object({
+    code: z.literal("signing_certificate_lapsed"),
+    lapse: z.enum(SIGNING_LAPSE_KINDS),
+    expiredOn: z.iso.date().nullable(),
+    icpBrasil: z.boolean(),
+  }),
+  z.object({
+    code: z.literal("signature_required"),
+    cause: z.enum(SIGNATURE_REQUIRED_CAUSES),
+  }),
+  z.object({ code: z.literal("timestamp_authority_refused") }),
+  z.object({ code: z.literal("timestamp_authority_missing") }),
+  z.object({ code: z.literal("signing_custody_key_missing") }),
+  z.object({
+    code: z.literal("signing_failed"),
+    cause: z.enum(SIGNING_FAILURE_CAUSES),
+  }),
+  z.object({ code: z.literal("render_stuck"), minutes: z.number().int() }),
+  z.object({ code: z.literal("render_abandoned") }),
+  z.object({ code: z.literal("unexpected") }),
+]);
+export type CertificateRenderFailure = z.infer<
+  typeof certificateRenderFailureSchema
+>;
+
+export function readCertificateRenderFailure(
+  value: unknown,
+): CertificateRenderFailure | null {
+  const parsed = certificateRenderFailureSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}

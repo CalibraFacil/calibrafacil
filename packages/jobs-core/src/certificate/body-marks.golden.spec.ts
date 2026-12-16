@@ -142,7 +142,7 @@ function render(
     ...(options.language ? { language: options.language } : {}),
     ...(options.paper ? { paper: options.paper } : {}),
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   return {
     data: layout.data,
     html: `${renderToString(
@@ -426,7 +426,7 @@ describe("layout 1.4.0: the marks and legends of each accreditation", () => {
       accredited: false,
       qrCodeDataUrl: QR,
     });
-    if (!layout.ok) throw new Error(layout.reasons.join("; "));
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     expect(layout.data.accreditationBlock).toBeUndefined();
   });
 });

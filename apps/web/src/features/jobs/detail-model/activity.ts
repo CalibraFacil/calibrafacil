@@ -15,6 +15,8 @@ import {
 } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
+import { renderFailureText } from '../render-failure-text'
+
 export type JobActivityIcon =
   | 'created'
   | 'edited'
@@ -222,12 +224,8 @@ export function jobActivityFactText(fact: JobActivityFact): string {
         return t`Aprovado fora do escopo da acreditação`
       }
       return t`Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo`
-    case 'render_abandoned': {
-      const minutes = fact.minutes
-      return fact.trigger === 'stuck-render' && minutes !== null
-        ? t`A geração não foi concluída em ${minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente.`
-        : t`A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente.`
-    }
+    case 'render_failed':
+      return renderFailureText(fact.failure)
   }
 }
 
