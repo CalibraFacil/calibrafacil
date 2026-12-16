@@ -112,6 +112,40 @@ async function mockComments(context, locale) {
   });
 }
 
+const RENDER_FAILURE = {
+  code: "signing_certificate_lapsed",
+  lapse: "certificate_expired",
+  expiredOn: "2026-12-01",
+  icpBrasil: true,
+};
+
+async function mockRenderFailure(context, publicId) {
+  await context.route(`**/api/jobs/${publicId}`, async (route) => {
+    if (route.request().method() !== "GET") return route.abort();
+    const response = await route.fetch();
+    const job = await response.json();
+    if (!job || typeof job.status !== "string" || !job.allowedActions) {
+      throw new Error("unexpected job detail response");
+    }
+    const allowed = { allowed: true };
+    const failed = {
+      ...job,
+      status: "RENDER_FAILED",
+      approvedAt: job.approvedAt ?? job.updatedAt,
+      approverName: job.approverName ?? "Rui Revisor",
+      certificateUrl: null,
+      renderFailure: RENDER_FAILURE,
+      allowedActions: {
+        ...job.allowedActions,
+        approve: { allowed: false, reason: "status" },
+        retry_render: allowed,
+        reject: allowed,
+      },
+    };
+    await route.fulfill({ response, json: failed });
+  });
+}
+
 async function newContext(browser, { locale, storageState }) {
   const context = await browser.newContext({
     viewport: { width: WIDTH, height: HEIGHT },
@@ -169,6 +203,12 @@ const SHOTS = [
     element: '[data-slot="record-timeline"]',
   },
   {
+    name: "calibracao-falha-emissao",
+    path: `/dashboard/jobs/${IN_REVIEW}`,
+    element: '[data-slot="next-action-card"]',
+    renderFailure: IN_REVIEW,
+  },
+  {
     name: "calibracao-bancada",
     path: `/dashboard/jobs/${args.bench}/execute`,
     action: async (page) => {
@@ -180,6 +220,7 @@ const SHOTS = [
 
 async function capture(browser, storageState, locale, shot) {
   const context = await newContext(browser, { locale, storageState });
+  if (shot.renderFailure) await mockRenderFailure(context, shot.renderFailure);
   const page = await context.newPage();
   await page.goto(`${args.web}${shot.path}`, { waitUntil: "load" });
   await page

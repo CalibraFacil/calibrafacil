@@ -20,6 +20,7 @@ const { values: args } = parseArgs({
     web: { type: "string", default: "http://localhost:5173" },
     mailpit: { type: "string", default: "http://localhost:8025" },
     only: { type: "string" },
+    clock: { type: "string" },
     explore: { type: "boolean", default: false },
   },
 });
@@ -34,9 +35,9 @@ const ONLY = args.only ? new Set(args.only.split(",")) : null;
 const wanted = (shot) => !ONLY || ONLY.has(shot);
 
 const LAB_EMAIL = "admin@laboratorio.test";
-const CALIBRATION = "CAL-2026-0093";
+const INSTRUMENT_TAG = "LCB-BAL-018";
 const MONTREAL = "America/Toronto";
-const CLOCK = new Date("2026-12-12T13:00:00.000Z");
+const CLOCK = args.clock ? new Date(args.clock) : new Date();
 const SCALE = 2;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -158,8 +159,27 @@ async function openZoneSection(page) {
   return section;
 }
 
+async function calibrationPublicId(page) {
+  for (let pageNumber = 1; pageNumber <= 20; pageNumber += 1) {
+    const response = await page.request.get(
+      `${args.web}/api/jobs?status=APPROVED&limit=100&page=${pageNumber}`,
+    );
+    if (!response.ok()) {
+      throw new Error(`listing approved calibrations answered ${response.status()}`);
+    }
+    const { data = [], pagination } = await response.json();
+    const job = data.find((row) => row.assetTag === INSTRUMENT_TAG);
+    if (job?.publicId) return job.publicId;
+    if (!pagination || pageNumber >= pagination.totalPages) break;
+  }
+  throw new Error(
+    `no approved calibration of ${INSTRUMENT_TAG}: run the story demo seed`,
+  );
+}
+
 async function activity(page) {
-  await page.goto(`${args.web}/dashboard/jobs/${CALIBRATION}`, {
+  const publicId = await calibrationPublicId(page);
+  await page.goto(`${args.web}/dashboard/jobs/${publicId}`, {
     waitUntil: "load",
   });
   const list = page.getByRole("list", {
