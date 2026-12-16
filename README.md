@@ -11,7 +11,7 @@ billing, a client portal and a desktop app that keeps working offline.
 > A interface tem dez idiomas, com o português do Brasil como origem; o código e a documentação
 > técnica são em inglês. Para experimentar: `./deploy/demo.sh`.
 
-![The lab's home: calibrations to review, due dates and the work of the week](./docs/readme/dashboard.png)
+![The lab's home: decisions waiting, calibrations in review and the latest portal requests](./docs/readme/dashboard.png)
 
 | A calibration record with its issued certificate                | The client portal, for a buyer who follows two companies  |
 | --------------------------------------------------------------- | --------------------------------------------------------- |
@@ -32,7 +32,7 @@ cd calibrafacil
 ./deploy/demo.sh
 ```
 
-It generates secrets, builds the images from the checkout (5 to 15 minutes the first time),
+It generates secrets, builds the images from the checkout (10 to 20 minutes the first time),
 creates the database, fills two demo laboratories (about a minute) and starts everything. When it
 finishes it prints:
 
