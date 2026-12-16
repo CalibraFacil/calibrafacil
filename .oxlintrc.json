@@ -203,6 +203,75 @@
       }
     },
     {
+      "files": [
+        "apps/web/src/main.tsx",
+        "apps/web/src/router.tsx",
+        "apps/web/src/routes/__root.tsx",
+        "apps/web/src/app/i18n.ts",
+        "apps/web/src/app/session-expiry.ts",
+        "apps/web/src/app/session/**",
+        "apps/web/src/app/router/route-registry.ts",
+        "apps/web/src/app/router/route-boundaries.tsx",
+        "apps/web/src/lib/auth-session.ts",
+        "apps/web/src/runtime/desktop.ts",
+        "apps/web/src/runtime/desktop-auth.ts",
+        "apps/web/src/runtime/desktop-lifecycle.tsx",
+        "apps/web/src/runtime/register-pwa.ts",
+        "apps/web/src/runtime/sync-status.tsx",
+        "apps/web/src/runtime/sync-status-model.ts",
+        "apps/web/src/runtime/sync-dead-events.ts",
+        "apps/web/src/runtime/sync-conflict-return-search.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["useEffect"],
+                "message": "Direct useEffect is banned. Use derived state, event handlers, data-fetching hooks, keyed remounts, or useMountEffect (@calibra-facil/ui/use-mount-effect)."
+              },
+              {
+                "name": "@calibra-facil/client-runtime",
+                "message": "The client-runtime barrel builds calibraApi with every endpoint group and its zod schemas, and the lab app's first load (index.html) runs this module on every page. Use @calibra-facil/client-runtime/desktop-runtime, or load @/utils/api with import() where it is called."
+              },
+              {
+                "name": "@calibra-facil/contracts",
+                "allowTypeImports": true,
+                "message": "The contracts barrel pulls every endpoint group and zod into the lab app's first load. Import a zod-free subpath (e.g. @calibra-facil/contracts/sync-operations); a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/contracts/sync-protocol",
+                "allowTypeImports": true,
+                "message": "sync-protocol builds zod schemas, and the lab app's first load (index.html) runs this module on every page. The labels and operation catalogue live in @calibra-facil/contracts/sync-operations."
+              },
+              {
+                "name": "@calibra-facil/schemas",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas is a barrel of zod schemas, and the lab app's first load (index.html) runs this module on every page. Import the module by subpath; a type-only import is fine."
+              },
+              {
+                "name": "@calibra-facil/schemas/machines",
+                "allowTypeImports": true,
+                "message": "@calibra-facil/schemas/machines is a barrel of every state machine, and the lab app's first load (index.html) runs this module on every page. Import the machine by subpath (e.g. @calibra-facil/schemas/machines/visits)."
+              },
+              {
+                "name": "@calibra-facil/ui/tooltip",
+                "message": "The tooltip brings floating-ui into the lab app's first load. Put the component that needs it in a module the lazy shell imports (see runtime/sync-status-controls.tsx)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@calibra-facil/db/testing"],
+                "message": "@calibra-facil/db/testing holds test seams for the transaction scope: tests and test harnesses only (the override below lists them), never production code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/ui/src/hooks/use-mount-effect.ts"],
       "rules": {
         "no-restricted-imports": "off",
