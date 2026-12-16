@@ -9077,10 +9077,6 @@ msgstr "digital certificate"
 msgid "Certificado digital"
 msgstr "Digital certificate"
 
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Certificado disponível"
-msgstr "Certificate available"
-
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Certificado do CSD (.cer)"
 msgstr "CSD certificate (.cer)"
@@ -9111,6 +9107,7 @@ msgid "certificado emitido"
 msgstr "certificate issued"
 
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado emitido"
 msgstr "Certificate issued"
 
@@ -28952,6 +28949,7 @@ msgid "Orçamento aprovado manualmente"
 msgstr "Quote approved manually"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento aprovado pelo cliente"
 msgstr "Quote approved by the customer"
 
@@ -28998,6 +28996,7 @@ msgid "Orçamento recusado manualmente"
 msgstr "Quote rejected manually"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento recusado pelo cliente"
 msgstr "Quote rejected by the customer"
 
@@ -32483,6 +32482,10 @@ msgid "Quando houver membros nas unidades que você governa, as atribuições ap
 msgstr "When there are members in the units you govern, their assignments appear here."
 
 #: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando o certificado de uma calibração sua é emitido"
+msgstr "When the certificate of one of your calibrations is issued"
+
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando o cliente confirma pelo portal que receberá a visita in loco"
 msgstr "When the customer confirms in the portal that they will receive the on-site visit"
 
@@ -32535,12 +32538,16 @@ msgid "Quando um certificado emitido precisar ser alterado, cada alteração dev
 msgstr "When an issued certificate needs to be changed, each change must be identified and reference the original."
 
 #: apps/web/src/features/settings/notifications-page.tsx
-msgid "Quando um certificado está pronto para download"
-msgstr "When a certificate is ready to download"
+msgid "Quando um cliente aprova o orçamento de uma ordem de serviço"
+msgstr "When a customer approves the quote of a service order"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um cliente envia uma nova solicitação pelo portal"
 msgstr "When a customer submits a new request through the portal"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando um cliente recusa o orçamento de uma ordem de serviço"
+msgstr "When a customer rejects the quote of a service order"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um instrumento do cliente está próximo da recalibração"

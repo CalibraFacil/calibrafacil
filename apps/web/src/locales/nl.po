@@ -9077,10 +9077,6 @@ msgstr "digitaal certificaat"
 msgid "Certificado digital"
 msgstr "Digitaal certificaat"
 
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Certificado disponível"
-msgstr "Certificaat beschikbaar"
-
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Certificado do CSD (.cer)"
 msgstr "CSD-certificaat (.cer)"
@@ -9111,6 +9107,7 @@ msgid "certificado emitido"
 msgstr "certificaat uitgegeven"
 
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado emitido"
 msgstr "Certificaat uitgegeven"
 
@@ -28952,6 +28949,7 @@ msgid "Orçamento aprovado manualmente"
 msgstr "Offerte handmatig goedgekeurd"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento aprovado pelo cliente"
 msgstr "Offerte goedgekeurd door de klant"
 
@@ -28998,6 +28996,7 @@ msgid "Orçamento recusado manualmente"
 msgstr "Offerte handmatig afgewezen"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento recusado pelo cliente"
 msgstr "Offerte afgewezen door de klant"
 
@@ -32483,6 +32482,10 @@ msgid "Quando houver membros nas unidades que você governa, as atribuições ap
 msgstr "Zodra er leden zijn in de vestigingen die u beheert, verschijnen de toewijzingen hier."
 
 #: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando o certificado de uma calibração sua é emitido"
+msgstr "Wanneer het certificaat van een van uw kalibraties is uitgegeven"
+
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando o cliente confirma pelo portal que receberá a visita in loco"
 msgstr "Wanneer de klant via het portaal bevestigt dat hij het bezoek op locatie ontvangt"
 
@@ -32535,12 +32538,16 @@ msgid "Quando um certificado emitido precisar ser alterado, cada alteração dev
 msgstr "Wanneer een uitgegeven certificaat moet worden gewijzigd, moet elke wijziging worden geïdentificeerd en naar het origineel verwijzen."
 
 #: apps/web/src/features/settings/notifications-page.tsx
-msgid "Quando um certificado está pronto para download"
-msgstr "Wanneer een certificaat klaar is om te downloaden"
+msgid "Quando um cliente aprova o orçamento de uma ordem de serviço"
+msgstr "Wanneer een klant de offerte van een werkorder goedkeurt"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um cliente envia uma nova solicitação pelo portal"
 msgstr "Wanneer een klant via het portaal een nieuwe aanvraag indient"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando um cliente recusa o orçamento de uma ordem de serviço"
+msgstr "Wanneer een klant de offerte van een werkorder afwijst"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um instrumento do cliente está próximo da recalibração"

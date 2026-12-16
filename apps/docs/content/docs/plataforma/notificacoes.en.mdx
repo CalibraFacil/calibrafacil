@@ -64,9 +64,9 @@ with the five most recent. Opening a notice expands it, shows the **Open** butto
 notice has no linked page.") and marks it as read. **View all in the bell** opens the history.
 
 <Aside type="note" title="Notice text is always in Portuguese">
-  The titles and messages of notices, and the emails, are written by the server in Portuguese,
-  whichever language the interface is in
-  ([Language and preferences](../primeiros-passos/idioma-e-preferencias.mdx)).
+  The titles and messages of notices, and the emails, are written by the server
+  in Portuguese, whichever language the interface is in ([Language and
+  preferences](../primeiros-passos/idioma-e-preferencias.mdx)).
 </Aside>
 
 ## Preferences
@@ -79,16 +79,16 @@ Changes take effect right away, with no save button.
 
 At the top of the page, two switches apply to every event:
 
-| Switch                                | What it does                                                                                       |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------- |
-| **Receive email notifications**       | When off, no notification email is sent, not even the ones you turned on per event. On by default. |
-| **Notify me about my own actions**    | Notifies you when you assign a calibration or visit to yourself. Off by default.                   |
+| Switch                             | What it does                                                                                       |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------- |
+| **Receive email notifications**    | When off, no notification email is sent, not even the ones you turned on per event. On by default. |
+| **Notify me about my own actions** | Notifies you when you assign a calibration or visit to yourself. Off by default.                   |
 
 ### By event
 
 Below, each event has two switches: **In the app** (the bell) and **Email**. By default both
-start on, except the email for **Calibration assigned**, **On-site visit scheduled** and
-**Customer confirmed attendance**, which starts off. Email only arrives with the general
+start on, except the email for **Calibration assigned**, **Certificate issued**, **On-site
+visit scheduled** and **Customer confirmed attendance**, which starts off. Email only arrives with the general
 switch on.
 
 The events appear in three groups, under the names the screen uses. The **Who receives it**
@@ -98,26 +98,28 @@ with **Notify me about my own actions** on.
 
 #### Operational
 
-| Event                                     | When it notifies                                                       | Who receives it                                                  |
-| :---------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| **Calibration submitted for review**      | When a calibration is sent for approval                                | Owners and administrators, except whoever sent it                |
-| **Calibration approved**                  | When your calibration is approved                                      | The assigned technician (or whoever created it), except whoever approved it |
-| **Calibration rejected**                  | When your calibration is rejected (returned)                           | The assigned technician (or whoever created it), except whoever returned it |
-| **Calibration assigned**                  | When a calibration is assigned to you                                  | The assigned technician                                          |
-| **Certificate available**                 | When a certificate is ready to download                                | The customer's users, in the portal                              |
-| **Certificate amended**                   | When a certificate is amended                                          | The customer's users, in the portal, and the owners and administrators |
-| **Calibration request submitted**         | When a customer submits a new request through the portal               | Owners, administrators and operators                             |
-| **Request under review**                  | When the laboratory starts reviewing a request                         | The customer who submitted the request                           |
-| **Request approved**                      | When a request is approved                                             | The customer who submitted the request                           |
-| **Request rejected**                      | When a request is declined, with the reason                            | The customer who submitted the request                           |
-| **Request converted into calibrations**   | When a request becomes calibrations, one per item                      | The customer who submitted the request                           |
-| **On-site visit scheduled**               | When an on-site visit is assigned to you                               | The assigned technician                                          |
-| **On-site visit confirmed**               | When the laboratory confirms an on-site visit                          | The customer who submitted the request                           |
-| **On-site visit rescheduled**             | When a visit's date changes                                            | The technician and the customer, except whoever made the change  |
-| **On-site visit canceled**                | When a visit is canceled                                               | The technician and the customer, except whoever canceled it      |
-| **On-site visit reminder**                | Before a scheduled on-site visit                                       | The technician and the customer                                  |
-| **Customer confirmed attendance**         | When the customer confirms in the portal that they will receive the visit | Owners, administrators and operators                          |
-| **Customer requested rescheduling**       | When the customer asks in the portal to change a visit's date          | Owners, administrators and operators                             |
+| Event                                   | When it notifies                                                                                                         | Who receives it                                                             |
+| :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| **Calibration submitted for review**    | When a calibration is sent for approval                                                                                  | Owners and administrators, except whoever sent it                           |
+| **Calibration approved**                | When your calibration is approved                                                                                        | The assigned technician (or whoever created it), except whoever approved it |
+| **Calibration rejected**                | When your calibration is rejected (returned)                                                                             | The assigned technician (or whoever created it), except whoever returned it |
+| **Calibration assigned**                | When a calibration is assigned to you                                                                                    | The assigned technician                                                     |
+| **Certificate issued**                  | When the certificate of one of your calibrations is issued                                                               | The assigned technician (or whoever created the calibration)                |
+| **Certificate amended**                 | When a certificate is amended                                                                                            | The customer's users, in the portal, and the owners and administrators      |
+| **Quote approved by the customer**      | When a customer approves the quote of a service order, in the portal or through the quote link, with the approved amount | Owners, administrators and operators                                        |
+| **Quote rejected by the customer**      | When a customer rejects the quote of a service order, with the reason                                                    | Owners, administrators and operators                                        |
+| **Calibration request submitted**       | When a customer submits a new request through the portal                                                                 | Owners, administrators and operators                                        |
+| **Request under review**                | When the laboratory starts reviewing a request                                                                           | The customer who submitted the request                                      |
+| **Request approved**                    | When a request is approved                                                                                               | The customer who submitted the request                                      |
+| **Request rejected**                    | When a request is declined, with the reason                                                                              | The customer who submitted the request                                      |
+| **Request converted into calibrations** | When a request becomes calibrations, one per item                                                                        | The customer who submitted the request                                      |
+| **On-site visit scheduled**             | When an on-site visit is assigned to you                                                                                 | The assigned technician                                                     |
+| **On-site visit confirmed**             | When the laboratory confirms an on-site visit                                                                            | The customer who submitted the request                                      |
+| **On-site visit rescheduled**           | When a visit's date changes                                                                                              | The technician and the customer, except whoever made the change             |
+| **On-site visit canceled**              | When a visit is canceled                                                                                                 | The technician and the customer, except whoever canceled it                 |
+| **On-site visit reminder**              | Before a scheduled on-site visit                                                                                         | The technician and the customer                                             |
+| **Customer confirmed attendance**       | When the customer confirms in the portal that they will receive the visit                                                | Owners, administrators and operators                                        |
+| **Customer requested rescheduling**     | When the customer asks in the portal to change a visit's date                                                            | Owners, administrators and operators                                        |
 
 The request and visit events that notify the customer appear in this list for the whole team,
 but laboratory staff do not receive them: the customer controls them in the portal's
@@ -126,23 +128,23 @@ preferences. See [Calibration requests](../operacao/solicitacoes.mdx) and
 
 #### Compliance
 
-| Event                                 | When it notifies                                             | Who receives it                                  |
-| :------------------------------------ | :----------------------------------------------------------- | :----------------------------------------------- |
-| **Instrument calibration coming due** | When a customer's instrument is close to recalibration       | Owners and administrators                        |
-| **Reference standard coming due**     | When a reference standard is close to its due date           | Owners and administrators                        |
-| **Reference standard overdue**        | When a reference standard goes past its due date             | Owners and administrators                        |
-| **Calibration overdue**               | When a calibration goes past its delivery date               | The technician, whoever created it, owners and administrators |
-| **Competence requested**              | When a new competence request is created                    | Owners and administrators, except whoever asked  |
-| **Competence approved**               | When a competence is approved                                | The person whose competence was approved         |
-| **Competence expiring**               | When a competence is close to expiring                       | Owners and administrators                        |
-| **Competence expired**                | When a competence expires                                    | Owners and administrators                        |
+| Event                                 | When it notifies                                       | Who receives it                                               |
+| :------------------------------------ | :----------------------------------------------------- | :------------------------------------------------------------ |
+| **Instrument calibration coming due** | When a customer's instrument is close to recalibration | Owners and administrators                                     |
+| **Reference standard coming due**     | When a reference standard is close to its due date     | Owners and administrators                                     |
+| **Reference standard overdue**        | When a reference standard goes past its due date       | Owners and administrators                                     |
+| **Calibration overdue**               | When a calibration goes past its delivery date         | The technician, whoever created it, owners and administrators |
+| **Competence requested**              | When a new competence request is created               | Owners and administrators, except whoever asked               |
+| **Competence approved**               | When a competence is approved                          | The person whose competence was approved                      |
+| **Competence expiring**               | When a competence is close to expiring                 | Owners and administrators                                     |
+| **Competence expired**                | When a competence expires                              | Owners and administrators                                     |
 
 #### Quality
 
-| Event                          | When it notifies                             | Who receives it                                          |
-| :----------------------------- | :------------------------------------------- | :------------------------------------------------------- |
-| **Nonconformity recorded**     | When a new NC is recorded                    | Owners and administrators, except whoever recorded it    |
-| **NC escalated to CAPA**       | When an NC is escalated to corrective action | Owners and administrators, except whoever escalated it   |
+| Event                      | When it notifies                             | Who receives it                                        |
+| :------------------------- | :------------------------------------------- | :----------------------------------------------------- |
+| **Nonconformity recorded** | When a new NC is recorded                    | Owners and administrators, except whoever recorded it  |
+| **NC escalated to CAPA**   | When an NC is escalated to corrective action | Owners and administrators, except whoever escalated it |
 
 Other system notices have no switch of their own on this page. They reach owners and
 administrators at the bell (and by email, when the notice has an email, while the general
@@ -152,6 +154,10 @@ plan that is due, legal metrological verification of instruments, a customer's
 acknowledgment of an out-of-tolerance notice, and a break in the audit chain.
 
 ## By email
+
+Notifications go out right after the action, in a background job: approving a request,
+sending a calibration for review or answering a quote in the portal finishes as soon as the
+record is saved, without waiting for the emails. If sending fails, the job tries again.
 
 Notification emails go out through the laboratory's own mail server, the same one that sends
 sign-in codes and invitations, with the laboratory's name and branding. They follow the same

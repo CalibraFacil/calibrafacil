@@ -64,9 +64,9 @@ A coluna lateral de [Meu trabalho](../primeiros-passos/meu-trabalho.mdx) tem uma
 histórico.
 
 <Aside type="note" title="O texto dos avisos é sempre em português">
-  Os títulos e as mensagens dos avisos, e os e-mails, são escritos pelo servidor em
-  português, qualquer que seja o idioma da interface
-  ([Idioma e preferências](../primeiros-passos/idioma-e-preferencias.mdx)).
+  Os títulos e as mensagens dos avisos, e os e-mails, são escritos pelo servidor
+  em português, qualquer que seja o idioma da interface ([Idioma e
+  preferências](../primeiros-passos/idioma-e-preferencias.mdx)).
 </Aside>
 
 ## As preferências
@@ -79,16 +79,16 @@ mudanças valem na hora, sem botão de salvar.
 
 No alto da página, duas chaves valem para todos os eventos:
 
-| Chave                                 | O que faz                                                                                          |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------- |
-| **Receber notificações por email**    | Desligada, nenhum e-mail de notificação é enviado, nem os que você ativou por evento. Ligada por padrão. |
-| **Notificar minhas próprias ações**   | Avisa você quando você mesmo atribui a si uma calibração ou uma visita. Desligada por padrão.      |
+| Chave                               | O que faz                                                                                                |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| **Receber notificações por email**  | Desligada, nenhum e-mail de notificação é enviado, nem os que você ativou por evento. Ligada por padrão. |
+| **Notificar minhas próprias ações** | Avisa você quando você mesmo atribui a si uma calibração ou uma visita. Desligada por padrão.            |
 
 ### Por evento
 
 Abaixo, cada evento tem duas chaves: **No app** (o sino) e **Email**. Por padrão as duas
-começam ligadas, menos o e-mail de **Calibração atribuída**, de **Visita no local agendada** e
-de **Cliente confirmou presença**, que começa desligado. O e-mail só chega com a chave geral
+começam ligadas, menos o e-mail de **Calibração atribuída**, de **Certificado emitido**, de
+**Visita no local agendada** e de **Cliente confirmou presença**, que começa desligado. O e-mail só chega com a chave geral
 ligada.
 
 Os eventos aparecem em três grupos, com o nome que a tela usa. A coluna **Quem recebe** diz
@@ -98,26 +98,28 @@ próprias ações**.
 
 #### Operacionais
 
-| Evento                                    | Quando avisa                                                           | Quem recebe                                                      |
-| :---------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| **Calibração submetida para revisão**     | Quando uma calibração é enviada para aprovação                         | Proprietários e administradores, menos quem a enviou             |
-| **Calibração aprovada**                   | Quando a sua calibração é aprovada                                     | O técnico atribuído (ou quem a criou), menos quem aprovou        |
-| **Calibração rejeitada**                  | Quando a sua calibração é rejeitada (devolvida)                        | O técnico atribuído (ou quem a criou), menos quem a devolveu     |
-| **Calibração atribuída**                  | Quando uma calibração é atribuída a você                               | O técnico atribuído                                              |
-| **Certificado disponível**                | Quando um certificado está pronto para download                        | Os usuários do cliente, no portal                                |
-| **Certificado retificado**                | Quando um certificado é retificado                                     | Os usuários do cliente, no portal, e os proprietários e administradores |
-| **Solicitação de calibração enviada**     | Quando um cliente envia uma nova solicitação pelo portal               | Proprietários, administradores e operadores                      |
-| **Solicitação em análise**                | Quando o laboratório começa a analisar uma solicitação                 | O cliente que enviou a solicitação                               |
-| **Solicitação aprovada**                  | Quando uma solicitação é aprovada                                      | O cliente que enviou a solicitação                               |
-| **Solicitação recusada**                  | Quando uma solicitação é recusada, com o motivo                        | O cliente que enviou a solicitação                               |
-| **Solicitação convertida em calibrações** | Quando uma solicitação vira calibrações, uma por item                  | O cliente que enviou a solicitação                               |
-| **Visita no local agendada**              | Quando uma visita in loco é atribuída a você                           | O técnico atribuído                                              |
-| **Visita no local confirmada**            | Quando o laboratório confirma uma visita in loco                       | O cliente que enviou a solicitação                               |
-| **Visita no local reagendada**            | Quando a data de uma visita muda                                       | O técnico e o cliente, menos quem fez a mudança                  |
-| **Visita no local cancelada**             | Quando uma visita é cancelada                                          | O técnico e o cliente, menos quem cancelou                       |
-| **Lembrete de visita no local**           | Antes de uma visita in loco agendada                                   | O técnico e o cliente                                            |
-| **Cliente confirmou presença**            | Quando o cliente confirma pelo portal que receberá a visita            | Proprietários, administradores e operadores                      |
-| **Cliente solicitou reagendamento**       | Quando o cliente pede pelo portal para mudar a data de uma visita      | Proprietários, administradores e operadores                      |
+| Evento                                    | Quando avisa                                                                                                              | Quem recebe                                                             |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------- |
+| **Calibração submetida para revisão**     | Quando uma calibração é enviada para aprovação                                                                            | Proprietários e administradores, menos quem a enviou                    |
+| **Calibração aprovada**                   | Quando a sua calibração é aprovada                                                                                        | O técnico atribuído (ou quem a criou), menos quem aprovou               |
+| **Calibração rejeitada**                  | Quando a sua calibração é rejeitada (devolvida)                                                                           | O técnico atribuído (ou quem a criou), menos quem a devolveu            |
+| **Calibração atribuída**                  | Quando uma calibração é atribuída a você                                                                                  | O técnico atribuído                                                     |
+| **Certificado emitido**                   | Quando o certificado de uma calibração sua é emitido                                                                      | O técnico atribuído (ou quem criou a calibração)                        |
+| **Certificado retificado**                | Quando um certificado é retificado                                                                                        | Os usuários do cliente, no portal, e os proprietários e administradores |
+| **Orçamento aprovado pelo cliente**       | Quando um cliente aprova o orçamento de uma ordem de serviço, pelo portal ou pelo link do orçamento, com o valor aprovado | Proprietários, administradores e operadores                             |
+| **Orçamento recusado pelo cliente**       | Quando um cliente recusa o orçamento de uma ordem de serviço, com o motivo                                                | Proprietários, administradores e operadores                             |
+| **Solicitação de calibração enviada**     | Quando um cliente envia uma nova solicitação pelo portal                                                                  | Proprietários, administradores e operadores                             |
+| **Solicitação em análise**                | Quando o laboratório começa a analisar uma solicitação                                                                    | O cliente que enviou a solicitação                                      |
+| **Solicitação aprovada**                  | Quando uma solicitação é aprovada                                                                                         | O cliente que enviou a solicitação                                      |
+| **Solicitação recusada**                  | Quando uma solicitação é recusada, com o motivo                                                                           | O cliente que enviou a solicitação                                      |
+| **Solicitação convertida em calibrações** | Quando uma solicitação vira calibrações, uma por item                                                                     | O cliente que enviou a solicitação                                      |
+| **Visita no local agendada**              | Quando uma visita in loco é atribuída a você                                                                              | O técnico atribuído                                                     |
+| **Visita no local confirmada**            | Quando o laboratório confirma uma visita in loco                                                                          | O cliente que enviou a solicitação                                      |
+| **Visita no local reagendada**            | Quando a data de uma visita muda                                                                                          | O técnico e o cliente, menos quem fez a mudança                         |
+| **Visita no local cancelada**             | Quando uma visita é cancelada                                                                                             | O técnico e o cliente, menos quem cancelou                              |
+| **Lembrete de visita no local**           | Antes de uma visita in loco agendada                                                                                      | O técnico e o cliente                                                   |
+| **Cliente confirmou presença**            | Quando o cliente confirma pelo portal que receberá a visita                                                               | Proprietários, administradores e operadores                             |
+| **Cliente solicitou reagendamento**       | Quando o cliente pede pelo portal para mudar a data de uma visita                                                         | Proprietários, administradores e operadores                             |
 
 Os eventos de solicitação e de visita que avisam o cliente aparecem nesta lista para toda a
 equipe, mas a equipe do laboratório não os recebe: o cliente os controla nas preferências do
@@ -126,23 +128,23 @@ portal. Veja [Solicitações de calibração](../operacao/solicitacoes.mdx) e
 
 #### Conformidade
 
-| Evento                              | Quando avisa                                                | Quem recebe                                      |
-| :---------------------------------- | :---------------------------------------------------------- | :----------------------------------------------- |
-| **Instrumento vencendo calibração** | Quando um instrumento do cliente está perto da recalibração | Proprietários e administradores                  |
-| **Padrão de referência vencendo**   | Quando um padrão está perto do vencimento                   | Proprietários e administradores                  |
-| **Padrão de referência vencido**    | Quando um padrão passa do vencimento                        | Proprietários e administradores                  |
+| Evento                              | Quando avisa                                                | Quem recebe                                              |
+| :---------------------------------- | :---------------------------------------------------------- | :------------------------------------------------------- |
+| **Instrumento vencendo calibração** | Quando um instrumento do cliente está perto da recalibração | Proprietários e administradores                          |
+| **Padrão de referência vencendo**   | Quando um padrão está perto do vencimento                   | Proprietários e administradores                          |
+| **Padrão de referência vencido**    | Quando um padrão passa do vencimento                        | Proprietários e administradores                          |
 | **Calibração atrasada**             | Quando uma calibração passa da data de entrega              | O técnico, quem a criou, proprietários e administradores |
-| **Competência solicitada**          | Quando uma nova solicitação de competência é criada         | Proprietários e administradores, menos quem a pediu |
-| **Competência aprovada**            | Quando uma competência é aprovada                           | A pessoa cuja competência foi aprovada           |
-| **Competência expirando**           | Quando uma competência está perto de expirar                | Proprietários e administradores                  |
-| **Competência expirada**            | Quando uma competência expira                               | Proprietários e administradores                  |
+| **Competência solicitada**          | Quando uma nova solicitação de competência é criada         | Proprietários e administradores, menos quem a pediu      |
+| **Competência aprovada**            | Quando uma competência é aprovada                           | A pessoa cuja competência foi aprovada                   |
+| **Competência expirando**           | Quando uma competência está perto de expirar                | Proprietários e administradores                          |
+| **Competência expirada**            | Quando uma competência expira                               | Proprietários e administradores                          |
 
 #### Qualidade
 
-| Evento                          | Quando avisa                                 | Quem recebe                                         |
-| :------------------------------ | :------------------------------------------- | :-------------------------------------------------- |
+| Evento                          | Quando avisa                                 | Quem recebe                                             |
+| :------------------------------ | :------------------------------------------- | :------------------------------------------------------ |
 | **Não conformidade registrada** | Quando uma nova NC é registrada              | Proprietários e administradores, menos quem a registrou |
-| **NC escalada para CAPA**       | Quando uma NC é escalada para ação corretiva | Proprietários e administradores, menos quem a escalou |
+| **NC escalada para CAPA**       | Quando uma NC é escalada para ação corretiva | Proprietários e administradores, menos quem a escalou   |
 
 Outros avisos do sistema não têm chave própria nesta página. Eles chegam aos proprietários e
 administradores no sino (e por e-mail, quando o aviso tem e-mail, enquanto a chave geral de
@@ -153,6 +155,10 @@ de instrumentos, a confirmação do cliente de um aviso de fora de tolerância e
 cadeia de auditoria.
 
 ## Por e-mail
+
+Os avisos saem logo depois da ação, numa tarefa em segundo plano: aprovar uma solicitação,
+enviar uma calibração para revisão ou responder a um orçamento no portal termina assim que o
+registro é salvo, sem esperar os e-mails. Se o envio falhar, a tarefa tenta de novo.
 
 Os e-mails de notificação saem pelo servidor de e-mail do próprio laboratório, o mesmo que
 envia os códigos de acesso e os convites, com o nome e a marca do laboratório. Eles seguem as
