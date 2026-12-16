@@ -15,6 +15,11 @@ msgstr " il {date}"
 msgid " nº {number}"
 msgstr " n. {number}"
 
+#. placeholder {0}: content.jobCount
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{0, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
+msgstr "{0, plural, =0 {0 tarature} one {# taratura} other {# tarature}}"
+
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "{available, plural, =0 {0 certificados disponíveis} one {# certificado disponível} other {# certificados disponíveis}}"
 msgstr "{available, plural, =0 {0 certificati disponibili} one {# certificato disponibile} other {# certificati disponibili}}"
@@ -127,6 +132,50 @@ msgstr "{issued} su {total} certificati sono già stati emessi; gli altri strume
 #: apps/portal/src/features/requests/requests-page.tsx
 msgid "{itemCount, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
 msgstr "{itemCount, plural, =0 {0 strumenti} one {# strumento} other {# strumenti}}"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} aprovou a solicitação #{request}."
+msgstr "{lab} ha approvato la richiesta n. {request}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} cancelou sua visita de calibração no local."
+msgstr "{lab} ha annullato il suo intervento di taratura in sede."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} cancelou sua visita de calibração no local. Motivo: {reason}"
+msgstr "{lab} ha annullato il suo intervento di taratura in sede. Motivo: {reason}"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} começou a analisar a solicitação #{request}."
+msgstr "{lab} ha iniziato a esaminare la richiesta n. {request}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} confirmou a visita de calibração no local para {date} com o técnico {technician}."
+msgstr "{lab} ha confermato l’intervento di taratura in sede per il {date} con il tecnico {technician}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} confirmou a visita de calibração no local para {date}."
+msgstr "{lab} ha confermato l’intervento di taratura in sede per il {date}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} converteu a solicitação #{request} em {calibrations}."
+msgstr "{lab} ha convertito la richiesta n. {request} in {calibrations}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} não pôde reagendar a visita de {date}: {reason}"
+msgstr "{lab} non ha potuto riprogrammare l’intervento del {date}: {reason}"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} não pôde reagendar a visita de {date}. A data original está mantida."
+msgstr "{lab} non ha potuto riprogrammare l’intervento del {date}. La data originale resta valida."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} reagendou sua visita de calibração no local para {date}."
+msgstr "{lab} ha riprogrammato il suo intervento di taratura in sede al {date}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "{lab} recusou a solicitação #{request}. Motivo: {reason}"
+msgstr "{lab} ha rifiutato la richiesta n. {request}. Motivo: {reason}"
 
 #: apps/portal/src/features/reliability/reliability-page.tsx
 msgid "{legalExcluded} calibrações de instrumentos em regime legal (Inmetro) não entram nos indicadores."
@@ -325,6 +374,10 @@ msgstr "Apri la verifica"
 #: apps/portal/src/features/reliability/oot-assessment-panel.tsx
 msgid "Ação requerida"
 msgstr "Azione richiesta"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Ação requerida: avaliar impacto"
+msgstr "Azione richiesta: valutare l’impatto"
 
 #: apps/portal/src/features/invitations/accept-invite-page.tsx
 msgid "Aceitar convite"
@@ -1003,6 +1056,14 @@ msgstr "Certificato {jobId}"
 msgid "Certificado autêntico"
 msgstr "Certificato autentico"
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Certificado de calibração disponível"
+msgstr "Certificato di taratura disponibile"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Certificado de calibração retificado"
+msgstr "Certificato di taratura rettificato"
+
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Certificado disponível"
 msgstr "Certificato disponibile"
@@ -1370,6 +1431,10 @@ msgstr "Dati insufficienti"
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Data"
 msgstr "Data"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "data a confirmar"
+msgstr "data da confermare"
 
 #: apps/portal/src/features/visits/visits-panel.tsx
 msgid "Data a confirmar"
@@ -2451,6 +2516,14 @@ msgstr "Lettura per giro"
 msgid "Lembrete de visita"
 msgstr "Promemoria dell’intervento"
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Lembrete de visita no local"
+msgstr "Promemoria di intervento in sede"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Lembrete: {lab} fará a visita de calibração no local em {date}."
+msgstr "Promemoria: {lab} effettuerà l’intervento di taratura in sede il {date}."
+
 #: apps/portal/src/features/dashboard/attention.ts
 msgid "Ler e confirmar"
 msgstr "Leggi e conferma"
@@ -3163,6 +3236,18 @@ msgstr "Il file è identico al documento emesso."
 msgid "O arquivo não traz a assinatura registrada. O registro do laboratório existe."
 msgstr "Il file non contiene la firma registrata. La registrazione del laboratorio esiste."
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}."
+msgstr "Il certificato {original} è stato rettificato. Nuovo certificato: {amended}."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}. Motivo: {reason}"
+msgstr "Il certificato {original} è stato rettificato. Nuovo certificato: {amended}. Motivo: {reason}"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "O certificado da calibração {jobCode} está pronto para download no portal."
+msgstr "Il certificato della taratura {jobCode} è pronto da scaricare nel portale."
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "O certificado de assinatura encadeia a uma autoridade certificadora reconhecida."
 msgstr "Il certificato di firma risale a un’autorità di certificazione riconosciuta."
@@ -3202,6 +3287,10 @@ msgstr "L’indirizzo potrebbe essere cambiato o il contenuto non è più dispon
 #: apps/portal/src/components/route-boundaries.tsx
 msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
 msgstr "L’errore è stato registrato. Riprova; se il problema persiste, torna alla home."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "O instrumento {asset} foi reprovado na condição “como recebido” na calibração {jobCode}. Avalie o impacto sobre medições anteriores no portal."
+msgstr "Lo strumento {asset} è risultato non conforme nella condizione «come ricevuto» nella taratura {jobCode}. Valuti nel portale l’impatto sulle misure precedenti."
 
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "O instrumento deu entrada e aguarda a avaliação técnica."
@@ -3334,6 +3423,10 @@ msgstr "Il link non contiene il codice dell’invito. Apri il link completo dell
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "O orçamento está pronto. O serviço começa depois que você aprovar."
 msgstr "Il preventivo è pronto. Il servizio inizia dopo la tua approvazione."
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "O pacote de auditoria do período {from} a {to} está pronto para download no portal."
+msgstr "Il pacchetto di audit del periodo dal {from} al {to} è pronto da scaricare nel portale."
 
 #: apps/portal/src/features/notifications/lib.ts
 msgid "O pacote de certificados solicitado está pronto."
@@ -3574,6 +3667,10 @@ msgstr "Altro"
 msgid "Pacote de auditoria"
 msgstr "Pacchetto per audit"
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Pacote de auditoria disponível"
+msgstr "Pacchetto di audit disponibile"
+
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Pacote de auditoria pronto"
 msgstr "Pacchetto per audit pronto"
@@ -3766,8 +3863,8 @@ msgid "Portal do cliente"
 msgstr "Portale clienti"
 
 #: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Portaria"
-msgstr "Portaria"
+msgid "Portaria de aprovação do modelo (PAM)"
+msgstr "Decreto di approvazione del modello (PAM)"
 
 #: apps/portal/src/features/requests/new-request-page.tsx
 #: apps/portal/src/features/requests/request-detail-page.tsx
@@ -3958,6 +4055,10 @@ msgstr "Riaperta"
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Reagendamento não atendido"
 msgstr "Riprogrammazione non accolta"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Reagendamento não foi possível"
+msgstr "Non è stato possibile riprogrammare"
 
 #: apps/portal/src/features/visits/visits-panel.tsx
 msgid "Reagendamento solicitado"
@@ -4475,11 +4576,24 @@ msgstr "Richiesta accettata"
 msgid "Solicitação aprovada"
 msgstr "Richiesta approvata"
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Solicitação convertida em calibrações"
+msgstr "Richiesta convertita in tarature"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Solicitação de calibração aprovada"
+msgstr "Richiesta di taratura approvata"
+
 #: apps/portal/src/features/assets/instrument-timeline.ts
 msgid "Solicitação de calibração enviada"
 msgstr "Richiesta di taratura inviata"
 
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Solicitação de calibração recusada"
+msgstr "Richiesta di taratura rifiutata"
+
 #: apps/portal/src/features/notifications/lib.ts
+#: apps/portal/src/features/notifications/notification-text.ts
 msgid "Solicitação em análise"
 msgstr "Richiesta in analisi"
 
@@ -5065,6 +5179,18 @@ msgstr "Intervento annullato"
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Visita confirmada"
 msgstr "Intervento confermato"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Visita no local cancelada"
+msgstr "Intervento in sede annullato"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Visita no local confirmada"
+msgstr "Intervento in sede confermato"
+
+#: apps/portal/src/features/notifications/notification-text.ts
+msgid "Visita no local reagendada"
+msgstr "Intervento in sede riprogrammato"
 
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Visita remarcada"
