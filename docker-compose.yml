@@ -44,6 +44,11 @@ services:
 
   gotenberg:
     image: gotenberg/gotenberg:9.13.0
+    command:
+      - gotenberg
+      - --chromium-auto-start=true
+      - --chromium-start-timeout=40s
+      - --api-timeout=55s
     ports:
       - "${CALIBRA_GOTENBERG_PORT:-3001}:3000"
 
