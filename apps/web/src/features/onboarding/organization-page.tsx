@@ -196,7 +196,11 @@ function OnboardingFlow({
     if (step === 'country') setStep('identity')
     else if (step === 'identity') {
       if (!payload.ok) {
-        setBlocked(true)
+        const invalid = document.querySelector<HTMLElement>(
+          '[data-testid="identifier-row"] [aria-invalid="true"]',
+        )
+        if (invalid) invalid.focus()
+        else setBlocked(true)
         return
       }
       setStep('contacts')

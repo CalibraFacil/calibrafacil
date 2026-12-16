@@ -72,6 +72,8 @@ describe('NextActionCard and PrimaryCommandButton', () => {
     fireEvent.click(button)
     expect(point).toHaveBeenCalledTimes(1)
     expect(run).not.toHaveBeenCalled()
+    expect(note()?.textContent).toBe('')
+    expect(live()?.textContent).toBe('')
   })
 
   it('a runnable command has no note', () => {
