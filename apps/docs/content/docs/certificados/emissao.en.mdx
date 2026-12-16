@@ -8,12 +8,6 @@ and what approval requires, is covered in [Review and approval](../calibracoes/r
 This page starts the moment after: the PDF does not exist yet, and the system produces it in the
 background.
 
-<Aside type="note" title="Error messages are in Portuguese">
-  The certificate is issued in the language decided at approval (see
-  [Certificate language](./idioma.mdx)); the failure reasons the server writes onto a calibration are
-  always in Brazilian Portuguese. Where you will read one, this page quotes it in Portuguese.
-</Aside>
-
 ## What approval does
 
 On approval, the system does the following in a single transaction:
@@ -82,16 +76,24 @@ What happens with the signature depends on the unit that issues. The details are
 If generation does not finish, the calibration moves to **Issuance failed**. The approval stays recorded
 and the frozen input stays valid: only the PDF has to be produced again.
 
-On the calibration page, the side panel shows **Issuance failed** and the reason, which starts with
-`Erro ao gerar certificado:` and is always in Portuguese. The most common causes:
+On the calibration page, the side panel shows **Issuance failed** and the cause, in the screen's
+language. The same text shows on the **Certificate issuance failed** event in the activity. The
+system keeps only the kind of failure and its data (the day the certificate expired, the minutes it
+waited, what the method lacks); the server's technical error stays in the server log, for whoever
+runs the installation.
 
-| Reason (summary) | What to do |
+![The Issuance failed panel: the unit's last signing certificate expired on 12/01/2026 and issuing without a signature was blocked, with the Try issuing again and Return for correction buttons](./calibracao-falha-emissao.en.webp)
+
+The most common causes:
+
+| Cause (summary) | What to do |
 | :--- | :--- |
-| **Certificado de assinatura expirado/ausente** (the unit had a certificate and none is valid now) | Upload a new A1 certificate and make it the default in **Settings → ICP certificates**. Admins and owners are notified. |
-| **Assinatura obrigatória para esta unidade** | Upload an A1 certificate or review the signing policy. |
-| **Falha ao obter carimbo do tempo RFC 3161** | The time-stamp authority the operator configured is down. Try again when it is back. |
-| **Certificado não pode ser emitido:** followed by a list | The method does not declare what the layout needs (for example, the expanded uncertainty formula), or data are missing. The list says what is missing: return the calibration for correction. |
-| PDF service or storage unavailable | An installation problem: tell whoever runs the system. |
+| **The unit's last signing certificate expired** (or was revoked, or none is set as the default) | Upload a new A1 certificate and make it the default in **Settings → ICP certificates**. Admins and owners are notified. |
+| **This unit requires a signature** | Upload an A1 certificate or review the signing policy. |
+| **The timestamp could not be obtained** | The configured timestamp authority is down. Try again when it is back. |
+| **Signing failed:** followed by the cause (expired or revoked certificate, invalid chain, unreadable file or password) | Fix the signing certificate and try again. |
+| **The certificate cannot be assembled**, followed by what is missing | The method does not declare what the layout needs (for example, the expanded uncertainty formula), or data are missing. Return the calibration for correction. |
+| **The PDF conversion service did not respond** or **The PDF could not be saved** | An installation problem: try again and, if it persists, tell whoever runs the system. |
 
 People who can approve (admins and owners) have two ways out in the panel:
 
