@@ -30,9 +30,11 @@ import {
   MARK_MACHINE,
   MARK_NOTICE_MACHINE,
 } from "@calibra-facil/schemas/machines/marks";
+import { serviceOrderMarkActions } from "@calibra-facil/schemas/machines/service-order";
 import {
   isLegalMetrologyAuthorizationKind,
   legalInstrumentCategoryForAssetType,
+  type LegalInstrumentCategory,
   type LegalMetrologyCapability,
 } from "@calibra-facil/shared/country/legal-metrology";
 import {
@@ -46,9 +48,12 @@ import {
   schemeHasCheckDigit,
   type MarkTypeId,
 } from "@calibra-facil/shared/country/marks";
-import type {
-  MarkDeliveryWarning,
-  MarkNoticeKind,
+import {
+  MARK_ENTRY_ACTIONS,
+  type MarkDeliveryWarning,
+  type MarkEntryAction,
+  type MarkJobNotApplicableReason,
+  type MarkNoticeKind,
 } from "@calibra-facil/shared/marks";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import {
@@ -83,7 +88,7 @@ type ResolvedJob = {
   label: string;
   unitId: number;
   assetId: number;
-  closed: boolean;
+  allowedActions: readonly MarkEntryAction[];
 };
 
 type JobContext = {
@@ -95,6 +100,7 @@ type JobContext = {
     row: typeof legalMetrologyAuthorization.$inferSelect;
     dto: MarkAuthorizationDto;
   } | null;
+  notApplicableReason: MarkJobNotApplicableReason | null;
   modelKey: string | null;
   modelLabel: string | null;
 };
@@ -168,7 +174,7 @@ async function resolveJob(
       label: row.label,
       unitId: row.unitId,
       assetId: row.assetId,
-      closed: row.status === "closed" || row.status === "canceled",
+      allowedActions: serviceOrderMarkActions(row.status),
     };
   }
   const conditions = [
@@ -197,7 +203,7 @@ async function resolveJob(
     label: row.label,
     unitId: row.unitId,
     assetId: row.assetId,
-    closed: row.status === "CANCELED",
+    allowedActions: row.status === "CANCELED" ? [] : MARK_ENTRY_ACTIONS,
   };
 }
 
@@ -216,13 +222,17 @@ function modelKeyOf(row: {
   return `text:${normalizeModelPart(row.manufacturer)}|${model}`;
 }
 
-function authorizationCovers(
+function authorizationAllows(
   row: typeof legalMetrologyAuthorization.$inferSelect,
   capabilities: readonly LegalMetrologyCapability[],
-  category: string | null,
 ): boolean {
-  const caps = row.capabilities;
-  if (!capabilities.some((cap) => caps.includes(cap))) return false;
+  return capabilities.some((cap) => row.capabilities.includes(cap));
+}
+
+function authorizationCoversCategory(
+  row: typeof legalMetrologyAuthorization.$inferSelect,
+  category: LegalInstrumentCategory | null,
+): boolean {
   if (row.instrumentCategories.length === 0 || category === null) return true;
   return row.instrumentCategories.includes(category);
 }
@@ -250,15 +260,25 @@ async function jobContext(
   const capabilities: LegalMetrologyCapability[] =
     ref.kind === "service_order" ? ["repair", "seal"] : ["verify"];
   const authorizations = legal ? await loadAuthorizations(o) : [];
+  const allowing = authorizations.filter(
+    ({ row: auth, dto }) =>
+      authorizationAllows(auth, capabilities) &&
+      (ref.kind === "service_order" ||
+        marksForAuthorizationKind(dto.kind).types.some(
+          (id) => MARK_TYPE_REGISTRY[id].role === "verification",
+        )),
+  );
   const authorization =
-    authorizations.find(
-      ({ row: auth, dto }) =>
-        authorizationCovers(auth, capabilities, category) &&
-        (ref.kind === "service_order" ||
-          marksForAuthorizationKind(dto.kind).types.some(
-            (id) => MARK_TYPE_REGISTRY[id].role === "verification",
-          )),
+    allowing.find(({ row: auth }) =>
+      authorizationCoversCategory(auth, category),
     ) ?? null;
+  const notApplicableReason: MarkJobNotApplicableReason | null = !legal
+    ? "not_legal"
+    : authorization
+      ? null
+      : allowing.length > 0
+        ? "category_not_covered"
+        : "no_authorization";
   const modelLabel =
     [row.asset.manufacturer, row.asset.model].filter(Boolean).join(" ") || null;
   return {
@@ -267,6 +287,7 @@ async function jobContext(
     assetTypeSlug: row.slug,
     category,
     authorization,
+    notApplicableReason,
     modelKey: modelKeyOf(row.asset),
     modelLabel,
   };
@@ -473,6 +494,8 @@ export async function getJobMarks(
   if (!authorization) {
     return {
       applicable: false,
+      notApplicableReason: context.notApplicableReason,
+      allowedActions: [],
       job: {
         ...context.job.ref,
         publicId: context.job.publicId,
@@ -525,6 +548,8 @@ export async function getJobMarks(
   const noSeal = account?.noSealRemovedDeclared ?? false;
   return {
     applicable: true,
+    notApplicableReason: null,
+    allowedActions: [...context.job.allowedActions],
     job: {
       ...context.job.ref,
       publicId: context.job.publicId,
@@ -601,6 +626,15 @@ export async function getJobMarks(
     })),
     deliveryWarnings: warningsFor(context, entries, noSeal),
   };
+}
+
+function refuseBeforeService(action: MarkEntryAction): never {
+  throw conflict(
+    "mark_service_not_started",
+    action === "applied"
+      ? "As marcas só são apostas depois do serviço"
+      : "Registre as marcas retiradas quando o técnico abrir o instrumento",
+  );
 }
 
 function refuseNumber(reason: string): never {
@@ -790,6 +824,11 @@ async function recordOne(
       "Este serviço não leva marcas de metrologia legal",
     );
   }
+  let conflictReason: string | null = null;
+  if (!context.job.allowedActions.includes(entry.action)) {
+    if (origin !== "desktop") refuseBeforeService(entry.action);
+    conflictReason = "service_not_started";
+  }
   if (!authorizationKindHasMarkType(authorization.dto.kind, entry.markType)) {
     throw invalid(
       "mark_type_not_in_authorization",
@@ -804,7 +843,6 @@ async function recordOne(
   let markRow: typeof mark.$inferSelect | null = null;
   let entryOrigin: "own_stock" | "own_unlisted" | "other" = "other";
   let lotId: number | null = null;
-  let conflictReason: string | null = null;
   if (entry.action === "applied") {
     if (!canApply(memberData)) {
       throw forbidden("forbidden", "Você não pode apor marcas");
@@ -1009,6 +1047,15 @@ export async function recordEntries(
   const fresh = input.entries.filter(
     (entry) => !existing.has(entry.clientEntryId),
   );
+  const declares =
+    input.noSealRemovedDeclared !== null || input.serviceNotPerformed !== null;
+  if (
+    origin !== "desktop" &&
+    declares &&
+    context.job.allowedActions.length === 0
+  ) {
+    refuseBeforeService("removed");
+  }
   for (const entry of fresh) {
     await recordOne(ctx, memberData, context, entry, origin, result);
   }

@@ -14,6 +14,7 @@ import {
   type MarkTypeId,
 } from '@calibra-facil/shared/country/marks'
 import type {
+  MarkEntryAction,
   MarkFoundCondition,
   MarkNumberMissingReason,
   SupplyModel,
@@ -249,8 +250,13 @@ function newClientEntryId(): string {
 export function buildJobEntriesPayload(
   job: { serviceOrderId: number | null; calibrationJobId: number | null },
   values: JobSectionValues,
-  initial: { noSealRemovedDeclared: boolean; servicePerformed: boolean },
+  initial: {
+    noSealRemovedDeclared: boolean
+    servicePerformed: boolean
+    allowedActions: readonly MarkEntryAction[]
+  },
 ): ParsedForm<RecordMarkEntriesInput> {
+  const canApply = initial.allowedActions.includes('applied')
   const refused: Record<string, string> = {}
   const check = (key: string, markType: MarkTypeId | '', raw: string) => {
     if (!markType) return
@@ -266,7 +272,7 @@ export function buildJobEntriesPayload(
   })
   if (Object.keys(refused).length > 0) return { ok: false, errors: refused }
   const entries: Array<Partial<MarkEntryInput>> = []
-  if (values.repairType && values.repairNumber.trim()) {
+  if (canApply && values.repairType && values.repairNumber.trim()) {
     entries.push({
       clientEntryId: newClientEntryId(),
       action: 'applied',
@@ -300,7 +306,11 @@ export function buildJobEntriesPayload(
         ...point,
       })
     }
-    if (row.appliedType && (row.appliedNumber.trim() || row.pendingSupply)) {
+    if (
+      canApply &&
+      row.appliedType &&
+      (row.appliedNumber.trim() || row.pendingSupply)
+    ) {
       entries.push({
         clientEntryId: newClientEntryId(),
         action: 'applied',

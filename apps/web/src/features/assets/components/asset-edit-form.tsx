@@ -41,8 +41,10 @@ import {
 } from '@/components/eccentricity-indicator'
 import { isMassAssetTypeDefinition } from '@calibra-facil/shared'
 import type { UpdateAssetInput } from '@calibra-facil/schemas'
-import { assetKeys } from '@/features/assets/keys'
-import { useAssetModelApprovalsData } from '@/features/assets/queries'
+import {
+  invalidateAfterAssetSave,
+  useAssetModelApprovalsData,
+} from '@/features/assets/queries'
 import type { CatalogOption } from '@calibra-facil/contracts'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { useInstrumentCatalogModel } from '@/features/assets/queries'
@@ -179,8 +181,7 @@ export function AssetEditForm({
     mutationFn: (data: UpdateAssetInput) =>
       calibraApi.assets.update({ params: { id: assetId }, body: data }),
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: assetKeys.all })
-      queryClient.invalidateQueries({ queryKey: assetKeys.detail(assetId) })
+      void invalidateAfterAssetSave(queryClient, assetId)
       toast.success(t`Instrumento atualizado com sucesso!`)
       onSaved({
         ...asset,

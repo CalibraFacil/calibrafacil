@@ -2,6 +2,7 @@ import {
   SERVICE_ORDER_STATUSES,
   type ServiceOrderStatus,
 } from "@calibra-facil/shared/service-orders";
+import type { MarkEntryAction } from "@calibra-facil/shared/marks";
 import { defineStateMachine, type Transition } from "../state-machine";
 
 const SERVICE_ORDER_COMMANDS = [
@@ -207,4 +208,34 @@ export function isServiceOrderWorkInProgressStatus(
   status: ServiceOrderStatus,
 ): boolean {
   return SERVICE_ORDER_WORK_IN_PROGRESS_STATUSES.some((s) => s === status);
+}
+
+const REMOVE_ONLY: readonly MarkEntryAction[] = ["removed"];
+const REMOVE_AND_APPLY: readonly MarkEntryAction[] = ["removed", "applied"];
+
+const MARK_ACTIONS_BY_STATUS: Record<
+  ServiceOrderStatus,
+  readonly MarkEntryAction[]
+> = {
+  opened: [],
+  awaiting_tech_evaluation: [],
+  warranty_return: [],
+  under_evaluation: REMOVE_ONLY,
+  awaiting_quote_approval: REMOVE_ONLY,
+  quote_approved: REMOVE_ONLY,
+  quote_rejected: REMOVE_AND_APPLY,
+  repair_in_progress: REMOVE_AND_APPLY,
+  awaiting_calibration: REMOVE_AND_APPLY,
+  calibration_in_progress: REMOVE_AND_APPLY,
+  awaiting_final_review: REMOVE_AND_APPLY,
+  ready_for_pickup: REMOVE_AND_APPLY,
+  delivered: REMOVE_AND_APPLY,
+  closed: [],
+  canceled: [],
+};
+
+export function serviceOrderMarkActions(
+  status: ServiceOrderStatus,
+): readonly MarkEntryAction[] {
+  return MARK_ACTIONS_BY_STATUS[status];
 }

@@ -1,6 +1,25 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { assetsListQueryInputFromUrl, assetsListQueryOptions } from './queries'
+import {
+  assetsListQueryInputFromUrl,
+  assetsListQueryOptions,
+  invalidateAfterAssetSave,
+} from './queries'
+
+describe('saving an instrument', () => {
+  it('refreshes the service orders and marks that show its regime', async () => {
+    const invalidateQueries = vi.fn(
+      (_filters: { queryKey: readonly unknown[] }) => Promise.resolve(),
+    )
+    await invalidateAfterAssetSave({ invalidateQueries }, 'asset-uuid')
+    const keys = invalidateQueries.mock.calls.map(
+      ([filters]) => filters.queryKey,
+    )
+    expect(keys).toEqual(
+      expect.arrayContaining([['service-orders'], ['marks'], ['assets']]),
+    )
+  })
+})
 
 describe('assets feature queries', () => {
   it('derives list input from URL filters', () => {

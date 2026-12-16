@@ -32,6 +32,8 @@ afterEach(() => {
 
 const PACK: JobMarksDto = {
   applicable: true,
+  notApplicableReason: null,
+  allowedActions: ["removed", "applied"],
   job: { kind: "calibration_job", id: 7, publicId: "job-7", label: "CAL-7" },
   authorization: {
     id: 1,
@@ -61,7 +63,7 @@ const PACK: JobMarksDto = {
       id: 12,
       markType: "BR_SEALING_SEAL",
       number: "C12345676",
-      displayNumber: "C12345676",
+      displayNumber: "C1234567-6",
     },
   ],
   noSealRemovedDeclared: false,
