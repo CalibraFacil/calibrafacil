@@ -6,16 +6,18 @@ import {
   dashboardModulePrefixes,
   dashboardNavModules,
   dashboardNavViews,
-  getDashboardNavTitle,
-  getDashboardRouteCountryModule,
-  getSettingsNavGroups,
-  listTitledDashboardRoutes,
-  toRouteTo,
   type DashboardAudience,
   type DashboardIconId,
   type DashboardModuleId,
   type DashboardNavCountSource,
   type DashboardNavViewKind,
+} from './nav-registry'
+import {
+  getDashboardNavTitle,
+  getDashboardRouteCountryModule,
+  getSettingsNavGroups,
+  listTitledDashboardRoutes,
+  toRouteTo,
   type DashboardRouteId,
 } from './route-registry'
 

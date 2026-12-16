@@ -11,8 +11,8 @@ import {
   type DashboardAudience,
   type NavAccess,
 } from './route-meta'
+import { dashboardNavModules } from './nav-registry'
 import {
-  dashboardNavModules,
   getDashboardRouteTitle,
   listDashboardRouteIds,
   listTitledDashboardRoutes,

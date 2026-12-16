@@ -6,7 +6,7 @@ import {
   resolveNavViews,
   type NavAccess,
 } from '@/app/router/route-meta'
-import { dashboardNavModules } from '@/app/router/route-registry'
+import { dashboardNavModules } from '@/app/router/nav-registry'
 
 import {
   chainOriginLabel,
