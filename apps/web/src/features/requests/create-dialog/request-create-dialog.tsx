@@ -15,6 +15,7 @@ import {
   XIcon,
 } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
@@ -169,12 +170,16 @@ export function RequestCreateDialog({
     if (pending) return
     const parsed = parseLabRequestForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        null,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
     setErrors({})

@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import { CircleAlertIcon, RefreshCwIcon } from 'lucide-react'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -166,12 +167,16 @@ function EditStandardForm({
 
     const parsed = parseStandardEditForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        event.currentTarget,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 
@@ -203,12 +208,16 @@ function EditStandardForm({
 
     const parsed = parseStandardRenewForm(renewFormData)
     if (!parsed.success) {
-      setRenewErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        event.currentTarget,
+        () =>
+          setRenewErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 

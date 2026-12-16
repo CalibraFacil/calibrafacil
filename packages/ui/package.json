@@ -11,6 +11,7 @@
     "./panel-styles": "./src/lib/panel-styles.ts",
     "./button-variants": "./src/lib/button-variants.ts",
     "./toast-facade": "./src/lib/toast-facade.ts",
+    "./field-errors": "./src/lib/field-errors.ts",
     "./use-mobile": "./src/hooks/use-mobile.ts",
     "./use-mount-effect": "./src/hooks/use-mount-effect.ts",
     "./use-clamped-page": "./src/hooks/use-clamped-page.tsx",
