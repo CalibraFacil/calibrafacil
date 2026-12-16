@@ -262,6 +262,11 @@ type EntryPoint = {
   approvedStatus: "GENERATING_PDF";
 };
 
+const REFUSAL_CODES: Record<string, string> = {
+  approval_requires_signatory: "APPROVER_NOT_AUTHORIZED_SIGNATORY",
+  environmental_justification_required: "ENVIRONMENTAL_JUSTIFICATION_REQUIRED",
+};
+
 const cloud: EntryPoint = {
   name: "cloud route",
   approvedStatus: "GENERATING_PDF",
@@ -273,16 +278,12 @@ const cloud: EntryPoint = {
       body: JSON.stringify({}),
     });
     if (res.status === 200) return { approved: true };
-    const body: {
-      code?: string;
-      environmentalSnapshot?: unknown;
-      error?: string;
-    } = await res.json();
-    if (body.environmentalSnapshot !== undefined) {
-      return { approved: false, code: "ENVIRONMENTAL_JUSTIFICATION_REQUIRED" };
-    }
-    if (body.code) return { approved: false, code: body.code };
-    return { approved: false, code: "INVALID_STATUS" };
+    const body: { code?: string } = await res.json();
+    if (!body.code) return { approved: false, code: "INVALID_STATUS" };
+    return {
+      approved: false,
+      code: REFUSAL_CODES[body.code] ?? body.code,
+    };
   },
 };
 
@@ -335,14 +336,9 @@ const publicApi: EntryPoint = {
     );
     if (res.status === 200) return { approved: true };
     const body: { error: { code: string } } = await res.json();
-    const codes: Record<string, string> = {
-      approval_requires_signatory: "APPROVER_NOT_AUTHORIZED_SIGNATORY",
-      environmental_justification_required:
-        "ENVIRONMENTAL_JUSTIFICATION_REQUIRED",
-    };
     return {
       approved: false,
-      code: codes[body.error.code] ?? body.error.code,
+      code: REFUSAL_CODES[body.error.code] ?? body.error.code,
     };
   },
 };
