@@ -47,10 +47,8 @@ import {
   RecordTimeline,
   type TimelineEvent,
 } from '@calibra-facil/ui/record-timeline'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { StandardRecallCallout } from '@/features/spc/components/standard-recall-callout'
 import { PtResultBadge } from '@/features/proficiency-tests/components/pt-columns'
 import { RecordResultsSection } from '@/features/proficiency-tests/components/record-results-section'

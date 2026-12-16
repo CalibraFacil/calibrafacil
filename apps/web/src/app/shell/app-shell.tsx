@@ -31,11 +31,13 @@ import { useUnreadNotificationsData } from '@/features/notifications/queries'
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import {
-  DesktopDataSourceIndicator,
-  DesktopSyncButton,
   useDesktopCloudOnlyUnavailable,
   useSyncStatus,
 } from '@/runtime/sync-status'
+import {
+  DesktopDataSourceIndicator,
+  DesktopSyncButton,
+} from '@/runtime/sync-status-controls'
 
 import { AccountMenu } from './account-menu'
 import { ConnectionStatus } from './connection-status'

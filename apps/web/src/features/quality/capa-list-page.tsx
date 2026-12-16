@@ -56,10 +56,8 @@ import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { IconTile } from '@/shared/icon-tile'
 import {
   StackedRow,

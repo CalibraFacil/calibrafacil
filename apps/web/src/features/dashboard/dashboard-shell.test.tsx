@@ -74,8 +74,10 @@ vi.mock('@/features/command-palette/command-palette', () => ({
 }))
 
 vi.mock('@/runtime/sync-status', () => ({
-  CloudOnlyOfflineState: ({ title }: { title: string }) => <div>{title}</div>,
   useDesktopCloudOnlyUnavailable: () => syncMocks.cloudOnlyUnavailable,
+}))
+vi.mock('@/runtime/sync-status-controls', () => ({
+  CloudOnlyOfflineState: ({ title }: { title: string }) => <div>{title}</div>,
 }))
 
 vi.mock('./dashboard-performance', () => ({

@@ -39,10 +39,8 @@ import {
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { IconTile } from '@/shared/icon-tile'
 import {
   RecordActionDialog,

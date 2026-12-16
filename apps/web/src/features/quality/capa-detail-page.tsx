@@ -43,10 +43,8 @@ import {
 import { RecordLayout, RecordStages } from '@/components/record/record-layout'
 import { RecordSection } from '@/components/record/record-section'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { dashboardKeys } from '@/features/dashboard/keys'
 import { buildCapaChain } from '@/features/quality/chain-model'
 import {

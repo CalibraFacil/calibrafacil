@@ -14,10 +14,8 @@ import { CreateDialogsProvider } from '@/features/create-flows/create-dialogs'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { DashboardContextStateContext } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { isDesktopOfflineRoute } from '@/runtime/desktop-offline-routes'
 import {
   CrossTabScopeSync,

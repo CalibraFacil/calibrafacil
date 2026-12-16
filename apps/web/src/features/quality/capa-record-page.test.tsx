@@ -65,6 +65,8 @@ vi.mock('@/components/record/use-record-comments', () => ({
 }))
 vi.mock('@/runtime/sync-status', () => ({
   useDesktopCloudOnlyUnavailable: () => false,
+}))
+vi.mock('@/runtime/sync-status-controls', () => ({
   CloudOnlyOfflineState: () => null,
 }))
 

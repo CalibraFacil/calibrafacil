@@ -38,10 +38,8 @@ import { RecordTitle } from '@/components/record/record-title'
 import { RecordTopBar } from '@/components/record/record-top-bar'
 import { isLabManagerRole, useCurrentRole } from '@/hooks/use-current-role'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { dashboardKeys } from '@/features/dashboard/keys'
 import { buildNcChain } from '@/features/quality/chain-model'
 import { ImpactAssessmentCard } from '@/features/quality/components/impact-assessment-card'

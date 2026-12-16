@@ -45,8 +45,10 @@ vi.mock('@/contexts/dashboard-context', () => ({
 }))
 
 vi.mock('@/runtime/sync-status', () => ({
-  CloudOnlyOfflineState: () => null,
   useDesktopCloudOnlyUnavailable: () => false,
+}))
+vi.mock('@/runtime/sync-status-controls', () => ({
+  CloudOnlyOfflineState: () => null,
 }))
 
 vi.mock('@/utils/api', () => ({

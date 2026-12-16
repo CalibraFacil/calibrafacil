@@ -35,10 +35,8 @@ import { Toggle } from '@calibra-facil/ui/toggle'
 import { formatAddress } from '@calibra-facil/shared/address'
 import { formatLocale, formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { RecordIconTile } from '@/shared/related-records'
 import {
   StackedRow,

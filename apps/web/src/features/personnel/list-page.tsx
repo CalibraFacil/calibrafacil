@@ -46,10 +46,8 @@ import {
 import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { IconTile } from '@/shared/icon-tile'
 import {
   StackedRow,
