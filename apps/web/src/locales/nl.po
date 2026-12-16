@@ -1016,6 +1016,10 @@ msgstr "{count, plural, =0 {Geen} one {# passkey} other {# passkeys}}"
 msgid "{count, plural, =0 {padrões} one {padrão} other {padrões}}"
 msgstr "{count, plural, =0 {normalen} one {normaal} other {normalen}}"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "{count, plural, =0 {Recall aprovado: nenhum certificado notificado.} one {Recall aprovado: # certificado notificado.} other {Recall aprovado: # certificados notificados.}}"
+msgstr "{count, plural, =0 {Terugroepactie goedgekeurd: geen certificaat gemeld.} one {Terugroepactie goedgekeurd: # certificaat gemeld.} other {Terugroepactie goedgekeurd: # certificaten gemeld.}}"
+
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "{count, plural, =0 {Reenviar 0 documentos ao ERP?} one {Reenviar # documento ao ERP?} other {Reenviar # documentos ao ERP?}}"
 msgstr "{count, plural, =0 {0 documenten opnieuw naar het ERP sturen?} one {# document opnieuw naar het ERP sturen?} other {# documenten opnieuw naar het ERP sturen?}}"
@@ -1391,6 +1395,10 @@ msgstr "{fields, plural, =0 {# velden} one {# veld} other {# velden}}"
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "{fields} {where} Corrija e compile de novo."
 msgstr "{fields} {where} Corrigeer en compileer opnieuw."
+
+#: apps/web/src/components/record/audit-events.ts
+msgid "{fields} alterados"
+msgstr "{fields} gewijzigd"
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "{fields} Corrija e compile de novo."
@@ -2820,6 +2828,10 @@ msgstr "nog aan te brengen"
 msgid "A app key e o app secret não têm espaços. Copie os dois de novo do Omie."
 msgstr "De app key en het app secret bevatten geen spaties. Kopieer ze beide opnieuw uit Omie."
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "A aprovação da calibração {code} foi revertida antes da emissão do certificado."
+msgstr "De goedkeuring van kalibratie {code} is teruggedraaid voordat het certificaat werd uitgegeven."
+
 #: apps/web/src/features/methods/record-model.ts
 msgid "A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica."
 msgstr "De vrijgave door kwaliteit gebeurt door de accounteigenaar, als andere gebruiker dan degene die de technische beoordeling heeft vastgelegd."
@@ -2853,6 +2865,14 @@ msgstr "Ondertekenen bevriest de beoordeling: daarna kan het record niet meer wo
 msgid "A assinatura congela o registro: a avaliação não poderá ser editada nem a assinatura desfeita. Ela passa a constar no histórico da NC."
 msgstr "Ondertekenen bevriest het record: de beoordeling kan niet meer worden bewerkt en de ondertekening niet ongedaan gemaakt. Ze wordt onderdeel van de geschiedenis van de afwijking."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura digital do certificado falhou."
+msgstr "De digitale handtekening van het certificaat is mislukt."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura digital não está configurada no servidor: falta a chave de custódia. Avise quem administra o servidor."
+msgstr "Digitale ondertekening is niet ingesteld op de server: de bewaarsleutel ontbreekt. Laat het weten aan wie de server beheert."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "De elektronische handtekening is op deze vestiging weer verplicht"
@@ -2860,6 +2880,26 @@ msgstr "De elektronische handtekening is op deze vestiging weer verplicht"
 #: apps/web/src/features/nfse/forms.ts
 msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
 msgstr "De ondertekening van de geüploade XML kon niet worden geverifieerd. De NFS-e wordt bewaard, maar verschijnt pas in het klantportaal nadat ze in het nationale systeem is gecontroleerd."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: a cadeia do certificado de assinatura não é válida."
+msgstr "Ondertekenen mislukt: de keten van het ondertekeningscertificaat is ongeldig."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o arquivo ou a senha do certificado de assinatura não puderam ser lidos."
+msgstr "Ondertekenen mislukt: het bestand of het wachtwoord van het ondertekeningscertificaat kon niet worden gelezen."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura ainda não é válido."
+msgstr "Ondertekenen mislukt: het ondertekeningscertificaat is nog niet geldig."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura está vencido."
+msgstr "Ondertekenen mislukt: het ondertekeningscertificaat is verlopen."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura foi revogado."
+msgstr "Ondertekenen mislukt: het ondertekeningscertificaat is ingetrokken."
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
@@ -2872,6 +2912,10 @@ msgstr "De Simples Nacional-activiteit past niet bij de nationale belastingcode 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "De op de server ingestelde dienst"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A autoridade de carimbo do tempo configurada no laboratório não é aceita. Corrija o endereço em Configurações > Assinatura."
+msgstr "De tijdstempeldienst die voor het laboratorium is ingesteld, wordt niet geaccepteerd. Corrigeer het adres onder Instellingen > Handtekening."
 
 #: apps/web/src/features/marks/components/job-marks-section.tsx
 msgid "A autorização do laboratório não cobre este tipo de instrumento, então esta OS não leva marcas. Confira os instrumentos marcados na autorização."
@@ -2944,6 +2988,14 @@ msgstr "de kalibratie is zonder normaal uitgevoerd en is niet herleidbaar"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A calibração já criada não é removida."
 msgstr "De reeds aangemaakte kalibratie wordt niet verwijderd."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A calibração não tem aprovador, que o certificado identifica como quem o autoriza."
+msgstr "De kalibratie heeft geen goedkeurder, die het certificaat noemt als degene die het autoriseert."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A calibração não tem data de aprovação, que o certificado traz como data de emissão."
+msgstr "De kalibratie heeft geen goedkeuringsdatum, die het certificaat als uitgiftedatum vermeldt."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "A calibração não tem padrão vinculado."
@@ -3293,13 +3345,13 @@ msgstr "De zin over herleidbaarheid tot de SI wordt alleen op het certificaat ge
 msgid "A geração está demorando mais que o esperado..."
 msgstr "Het genereren duurt langer dan verwacht..."
 
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente."
-msgstr "Het genereren is bij de laatste poging onverwacht onderbroken en de wachtrij heeft de taak opgegeven. Stuur het certificaat opnieuw ter vrijgave."
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Tente emitir de novo."
+msgstr "Het genereren is bij de laatste poging onverwacht gestopt en de wachtrij heeft de taak opgegeven. Probeer opnieuw uit te geven."
 
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "A geração não foi concluída em {minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente."
-msgstr "Het genereren is niet binnen {minutes} min afgerond en er staat geen generatietaak in de wachtrij. Stuur het certificaat opnieuw ter vrijgave."
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A geração não foi concluída em {minutes} min e não havia trabalho de geração pendente na fila. Tente emitir de novo."
+msgstr "Het genereren is niet binnen {minutes} min voltooid en er stond geen generatietaak in de wachtrij. Probeer opnieuw uit te geven."
 
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
@@ -6322,6 +6374,10 @@ msgstr "de privacyinstellingen"
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "De fiscale instellingen van de NFS-e zijn voor deze vestiging nog niet ingevuld."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "As datas de calibração ou de emissão são inválidas."
+msgstr "De kalibratie- of uitgiftedatum is ongeldig."
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "As decisões (aprovar calibrações, publicar métodos, dispor NC, verificar CAPA e avaliar competências) são do administrador ou do proprietário do laboratório."
 msgstr "De beslissingen (kalibraties vrijgeven, methoden publiceren, dispositie van afwijkingen bepalen, CAPA’s verifiëren en bekwaamheden beoordelen) zijn aan de beheerder of de eigenaar van het laboratorium."
@@ -6542,6 +6598,14 @@ msgstr "Ondertekening niet geverifieerd"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"
 msgstr "Handtekening verplicht"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Assinatura obrigatória para esta unidade, mas a chave de assinatura da plataforma não está configurada. Avise quem administra o servidor."
+msgstr "Deze vestiging vereist een handtekening, maar de ondertekeningssleutel van het platform is niet ingesteld. Laat het weten aan wie de server beheert."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Assinatura obrigatória para esta unidade, mas nenhum certificado de assinatura está ativo. Envie um certificado em Configurações > Assinatura ou reveja a política de assinatura da unidade."
+msgstr "Deze vestiging vereist een handtekening, maar er is geen ondertekeningscertificaat actief. Upload een certificaat onder Instellingen > Handtekening of herzie het ondertekeningsbeleid van de vestiging."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "assinatura opcional"
@@ -9325,6 +9389,10 @@ msgstr "NFS-e-certificaat"
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Certificado de assinatura expirando"
 msgstr "Handtekeningcertificaat verloopt binnenkort"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Certificado de assinatura indisponível: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
+msgstr "Ondertekeningscertificaat niet beschikbaar: de ondertekeningssleutel van het platform is niet ingesteld. Uitgifte zonder handtekening is geblokkeerd."
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificado de isenção removido"
@@ -16340,10 +16408,12 @@ msgstr "Stuur per e-mail een uitnodiging naar een manager van het geconsolideerd
 msgid "Envie um convite por email para um novo usuário do portal."
 msgstr "Stuur een uitnodiging per e-mail naar een nieuwe portaalgebruiker."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura."
 msgstr "Upload een nieuw A1 ICP-Brasil-certificaat onder Instellingen > Handtekening."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Envie um novo certificado de assinatura para o perfil do laboratório em Configurações > Assinatura."
 msgstr "Upload een nieuw handtekeningcertificaat voor het profiel van het laboratorium onder Instellingen > Handtekening."
@@ -21622,6 +21692,10 @@ msgstr "Meetinstrument ontvangen, wacht tot een technicus beoordeelt wat er moet
 msgid "Instrumento removido da visita"
 msgstr "Meetinstrument verwijderd uit het bezoek"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Instrumento removido da visita #{visit}"
+msgstr "Instrument verwijderd uit bezoek #{visit}"
+
 #: apps/web/src/features/certificates/components/columns.tsx
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -23230,6 +23304,10 @@ msgstr "Lid verwijderd"
 msgid "Membro removido com sucesso"
 msgstr "Lid verwijderd"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Membro removido do laboratório."
+msgstr "Lid verwijderd uit het laboratorium."
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Membros"
 msgstr "Leden"
@@ -23951,6 +24029,10 @@ msgstr "Reden of opmerking"
 #: apps/web/src/features/jobs/components/job-amendment-banner.tsx
 msgid "Motivo:"
 msgstr "Reden:"
+
+#: apps/web/src/components/record/audit-events.ts
+msgid "Motivo: {reason}"
+msgstr "Reden: {reason}"
 
 #: apps/web/src/features/methods/components/method-record-header.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
@@ -24946,6 +25028,10 @@ msgstr "De meldingen konden niet als gelezen worden gemarkeerd. Probeer het opni
 msgid "Não foi possível mudar a situação."
 msgstr "De status kon niet worden gewijzigd."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Não foi possível obter o carimbo do tempo da autoridade configurada. Tente emitir de novo quando ela voltar a responder."
+msgstr "Het tijdstempel kon niet bij de ingestelde tijdstempeldienst worden opgehaald. Probeer opnieuw uit te geven zodra die weer reageert."
+
 #: apps/web/src/runtime/use-local-partition.ts
 msgid "Não foi possível preparar os dados locais desta conta neste computador."
 msgstr "De lokale gegevens van dit account kunnen niet op deze computer worden voorbereid."
@@ -25326,6 +25412,10 @@ msgstr "Geen certificaat komt overeen met de zoekopdracht."
 msgid "Nenhum certificado de {target} passa a esperar fatura ou pagamento."
 msgstr "Geen enkel certificaat van {target} gaat wachten op een factuur of betaling."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhum certificado de assinatura está definido como padrão na unidade e a emissão sem assinatura foi bloqueada."
+msgstr "Er is geen ondertekeningscertificaat als standaard voor de vestiging ingesteld en uitgifte zonder handtekening is geblokkeerd."
+
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Nenhum certificado de isenção"
 msgstr "Geen vrijstellingscertificaat"
@@ -25673,6 +25763,10 @@ msgstr "Geen punten toegevoegd"
 #: apps/web/src/features/jobs/verdict-presentation.ts
 msgid "Nenhum ponto com tolerância e nenhum critério de aceitação foram avaliados. Confira as leituras antes de aprovar."
 msgstr "Er is geen punt met tolerantie en geen acceptatiecriterium beoordeeld. Controleer de aflezingen voordat u vrijgeeft."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhum ponto de resultado foi encontrado na tabela {table}."
+msgstr "Er is geen resultaatpunt gevonden in tabel {table}."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Nenhum ponto está no escopo, ou a incerteza é menor que a CMC: o certificado sai sem o símbolo e sem menção à acreditação. Quem aprova confirma."
@@ -27736,6 +27830,10 @@ msgstr "Het certificaat is geen elektronisch zegel van een organisatie. Het onde
 msgid "O certificado não encadeia a uma autoridade certificadora reconhecida por este perfil de assinatura."
 msgstr "Het certificaat leidt niet naar een certificatiedienstverlener die dit ondertekeningsprofiel erkent."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O certificado não pode ser montado. Devolva a calibração para correção."
+msgstr "Het certificaat kan niet worden samengesteld. Stuur de kalibratie terug voor correctie."
+
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "O certificado não traz o identificador da organização (por exemplo, o número de IVA)."
 msgstr "Het certificaat bevat de identificatie van de organisatie niet (bijvoorbeeld het btw-nummer)."
@@ -28402,6 +28500,10 @@ msgstr "Dezelfde Duitse standaard in de andere syntaxis (CII), voor wie daarom v
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
 msgstr "De kalibratiemethode die met deze uitvoering is opgeslagen, is niet geldig voor de cloud."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O método declara mais de uma fórmula para a mesma coluna ({columns}). Reexecute a calibração para congelar o método atualizado."
+msgstr "De methode declareert meer dan één formule voor dezelfde kolom ({columns}). Voer de kalibratie opnieuw uit om de bijgewerkte methode vast te leggen."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
 msgstr "De methode wordt niet meer aangeboden bij nieuwe kalibraties. Kalibraties en certificaten die er al mee zijn uitgegeven, veranderen niet; later kan er een nieuwe revisie van worden gemaakt."
@@ -28417,6 +28519,10 @@ msgstr "De methode gaf “{verdict}”, een oordeel dat het voorbeeld niet inter
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
 msgstr "De methode berekent geen resultaat per punt."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O método não declara a fórmula da incerteza expandida sobre uma tabela de pontos, então não há tabela de resultados a montar."
+msgstr "De methode declareert geen formule voor de uitgebreide meetonzekerheid over een puntentabel, dus er is geen resultatentabel om samen te stellen."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "O método não declara a regra de decisão: vale a aceitação simples, como na aprovação."
@@ -28682,6 +28788,10 @@ msgstr "De pdf van de DANFSe mag maximaal 2 MB zijn"
 msgid "O PDF emitido, como o cliente o recebe. Clique na página para ver todas."
 msgstr "De uitgegeven pdf, zoals de klant die ontvangt. Klik op de pagina om alle te zien."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O PDF não foi gerado por um erro inesperado."
+msgstr "De pdf is niet gegenereerd door een onverwachte fout."
+
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção."
 msgstr "De pdf is niet gegenereerd. De vrijgave blijft vastgelegd: geef het certificaat opnieuw uit of stuur de kalibratie terug voor correctie."
@@ -28689,6 +28799,10 @@ msgstr "De pdf is niet gegenereerd. De vrijgave blijft vastgelegd: geef het cert
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção."
 msgstr "De pdf is niet gegenereerd. De vrijgave blijft vastgelegd: probeer opnieuw uit te geven of stuur de kalibratie terug voor correctie."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O PDF não pôde ser guardado no armazenamento."
+msgstr "De pdf kon niet in de opslag worden bewaard."
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
@@ -28717,6 +28831,10 @@ msgstr "Het ondertekeningsprofiel van het laboratorium heeft geen digitaal certi
 #: apps/web/src/features/onboarding/steps.ts
 msgid "O perfil de assinatura do laboratório dispensa certificado digital: quem aprova assina eletronicamente, e o registro fica na trilha de auditoria."
 msgstr "Het ondertekeningsprofiel van het laboratorium heeft geen digitaal certificaat nodig: wie vrijgeeft ondertekent elektronisch, en het bewijs blijft in het audittrail."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O perfil de assinatura do laboratório exige carimbo do tempo: configure a autoridade de carimbo do tempo (TSA) em Configurações > Assinatura."
+msgstr "Het ondertekeningsprofiel van het laboratorium vereist een tijdstempel: stel de tijdstempeldienst (TSA) in onder Instellingen > Handtekening."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "o perfil de numeração"
@@ -29011,6 +29129,10 @@ msgstr "Het ILAC MRA-merk maakt plaats voor het Global ACI-merk vanaf {GLOBAL_AC
 msgid "O separador decimal segue o idioma"
 msgstr "Het decimaalteken volgt de taal"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O serviço de conversão para PDF não respondeu."
+msgstr "De pdf-conversiedienst reageerde niet."
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O serviço de envio ainda não confirmou os registros DNS."
 msgstr "De verzenddienst heeft de DNS-records nog niet bevestigd."
@@ -29146,6 +29268,18 @@ msgstr "het gevonden TXT-record {position} van {total}"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O TXT publicado não é o esperado"
 msgstr "Het gepubliceerde TXT-record is niet het verwachte"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade expirou e a emissão sem assinatura foi bloqueada."
+msgstr "Het laatste ondertekeningscertificaat van de vestiging is verlopen en uitgifte zonder handtekening is geblokkeerd."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade expirou em {expiredOn} e a emissão sem assinatura foi bloqueada."
+msgstr "Het laatste ondertekeningscertificaat van de vestiging is op {expiredOn} verlopen en uitgifte zonder handtekening is geblokkeerd."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade foi revogado e a emissão sem assinatura foi bloqueada."
+msgstr "Het laatste ondertekeningscertificaat van de vestiging is ingetrokken en uitgifte zonder handtekening is geblokkeerd."
 
 #: apps/web/src/features/marks/display.ts
 msgid "O último número vem antes do primeiro"
@@ -29993,6 +30127,14 @@ msgstr "WO aangemaakt"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "OS criada com comprovante e etiqueta em processamento"
 msgstr "WO aangemaakt, ontvangstbewijs en label worden verwerkt"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Os dados congelados na aprovação não conferem com o seu resumo e não podem ser usados. Devolva a calibração para correção e aprove-a de novo."
+msgstr "De bij goedkeuring vastgelegde gegevens komen niet overeen met hun hash en kunnen niet worden gebruikt. Stuur de kalibratie terug voor correctie en keur haar opnieuw goed."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Os dados da calibração não foram encontrados para gerar o certificado. Avise quem administra o servidor."
+msgstr "De gegevens van de kalibratie zijn niet gevonden om het certificaat te genereren. Laat het weten aan wie de server beheert."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Os dados desta alteração estão incompletos ou inválidos para a nuvem."
@@ -35124,6 +35266,10 @@ msgstr "Variabele verwijderen"
 msgid "Removido do grupo"
 msgstr "Uit de groep verwijderd"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Removido junto com o cliente."
+msgstr "Samen met de klant verwijderd."
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Removido na nuvem"
 msgstr "Verwijderd in de cloud"
@@ -39311,6 +39457,10 @@ msgstr "Poging {attempts}; de volgende is op {nextAttempt}."
 msgid "Tente de novo ou entre com código ou passkey."
 msgstr "Probeer het opnieuw of log in met een code of passkey."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Tente emitir de novo; se persistir, avise quem administra o servidor."
+msgstr "Probeer opnieuw uit te geven; als het blijft gebeuren, laat het weten aan wie de server beheert."
+
 #: apps/web/src/features/command-palette/palette-root.tsx
 msgid "Tente o código completo (CAL-2026-0125), o número de série ou parte do nome."
 msgstr "Probeer de volledige code (CAL-2026-0125), het serienummer of een deel van de naam."
@@ -40875,6 +41025,10 @@ msgstr "Portaalgebruiker"
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Usuário e senha"
 msgstr "Gebruiker en wachtwoord"
+
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Usuário excluído."
+msgstr "Gebruiker verwijderd."
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Usuário não encontrado"
