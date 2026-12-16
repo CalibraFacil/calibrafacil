@@ -83,16 +83,15 @@ const ALLOWED_RECIPIENT: Recipient = {
 const ORG_ROW = {
   name: "Lab Exemplo",
   logo: null,
-  cnpj: null,
   accreditationNumber: null,
   accreditationBody: null,
   street: null,
   number: null,
   complement: null,
-  neighbourhood: null,
+  locality: null,
   city: null,
-  state: null,
-  cep: null,
+  subdivision: null,
+  postalCode: null,
   phone: null,
   email: null,
   website: null,
@@ -117,7 +116,8 @@ function givenDueRecipients(recipients: Recipient[]) {
         },
       ]);
     }
-    if (columns.includes("cnpj")) return queryResolvingTo([ORG_ROW]);
+    if (columns.includes("accreditationNumber"))
+      return queryResolvingTo([ORG_ROW]);
     return queryResolvingTo([]);
   };
 }

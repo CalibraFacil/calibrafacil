@@ -271,20 +271,20 @@ describe("customers client", () => {
 
   it("returns the registry data of a found CNPJ", async () => {
     const found = {
-      taxId: "12.345.678/0001-90",
+      cnpj: "12.345.678/0001-90",
       name: "Alfa Ltda",
       tradeName: null,
       email: null,
       phone: null,
       status: "ATIVA",
       address: {
-        cep: null,
+        postalCode: "01310-100",
         street: null,
         number: null,
         complement: null,
-        neighbourhood: null,
+        locality: null,
         city: null,
-        state: null,
+        subdivision: "BR-SP",
       },
     };
     const customers = customersWith(() => Response.json(found));

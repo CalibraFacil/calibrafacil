@@ -317,10 +317,7 @@ describe("local customer search by identifier", () => {
     applySyncBootstrap(
       database,
       buildBootstrap({
-        customers: [
-          frenchCustomer(),
-          brazilianCustomer(),
-        ],
+        customers: [frenchCustomer(), brazilianCustomer()],
         assetTypes: [{ id: 3, name: "Balança", definition: [] }],
         assets: [
           {

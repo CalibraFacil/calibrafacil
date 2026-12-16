@@ -223,7 +223,9 @@ function NfseSettingsForm({
   const emitterCnpj = data.emitter.cnpj ? formatCnpj(data.emitter.cnpj) : null
   const emitterPlace = [
     data.emitter.city,
-    data.emitter.subdivision ? subdivisionShort(data.emitter.subdivision) : null,
+    data.emitter.subdivision
+      ? subdivisionShort(data.emitter.subdivision)
+      : null,
   ]
     .filter(Boolean)
     .join(' / ')

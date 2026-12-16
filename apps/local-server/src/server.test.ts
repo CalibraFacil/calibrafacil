@@ -1699,7 +1699,6 @@ INSERT INTO sync_conflicts (
         {
           id: 123,
           name: "Synced Customer",
-          taxId: "12345678000199",
           email: "sync@example.com",
         },
       ],

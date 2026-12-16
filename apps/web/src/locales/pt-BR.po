@@ -6814,11 +6814,6 @@ msgstr "Autorização {number}"
 msgid "Autorização {number} · válida até {validUntil}"
 msgstr "Autorização {number} · válida até {validUntil}"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-#: apps/web/src/features/settings/registry.ts
-msgid "Autorização de reparo"
-msgstr "Autorização de reparo"
-
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "Autorização de serviços de pagamento"
 msgstr "Autorização de serviços de pagamento"
@@ -9839,7 +9834,6 @@ msgstr "CNPJ próprio da unidade"
 
 #: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/list-page.tsx
-#: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "CNPJ/CPF"
 msgstr "CNPJ/CPF"
 
@@ -10951,6 +10945,10 @@ msgstr "Confira na placa"
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Confira no QuickBooks se o imposto automático está ligado e se o serviço de calibração é tributável em cada estado onde a unidade tem registro."
 msgstr "Confira no QuickBooks se o imposto automático está ligado e se o serviço de calibração é tributável em cada estado onde a unidade tem registro."
+
+#: apps/web/src/features/customers/forms.ts
+msgid "Confira o CNPJ ou CPF: o número não confere."
+msgstr "Confira o CNPJ ou CPF: o número não confere."
 
 #: apps/web/src/features/marks/receive-page.tsx
 msgid "Confira os campos destacados."
@@ -21067,10 +21065,6 @@ msgstr "Início do exercício (mês, 1 a 12)"
 msgid "Início: {agreementStart}"
 msgstr "Início: {agreementStart}"
 
-#: apps/web/src/features/settings/registry.ts
-msgid "inmetro"
-msgstr "inmetro"
-
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Input repetido"
 msgstr "Input repetido"
@@ -26020,10 +26014,6 @@ msgstr "No cliente, no laboratório ou em outro local. O endereço é congelado 
 msgid "Nº da marca de selagem retirada"
 msgstr "Nº da marca de selagem retirada"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Nº de autorização"
-msgstr "Nº de autorização"
-
 #: apps/web/src/features/assets/components/asset-peek.tsx
 #: apps/web/src/features/assets/components/columns.tsx
 #: apps/web/src/features/assets/list-page.tsx
@@ -28728,10 +28718,6 @@ msgstr "Oficial"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Oficina autorizada pela rede Inmetro/Ipem a reparar e selar instrumentos regulamentados."
 msgstr "Oficina autorizada pela rede Inmetro/Ipem a reparar e selar instrumentos regulamentados."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
-msgstr "Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
 
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
 msgid "ok"

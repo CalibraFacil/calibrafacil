@@ -257,7 +257,7 @@ export function cnpjFromIdentifiers(
   return cnpj?.value ?? null;
 }
 
-export function brazilianTaxIdFrom(
+function brazilianTaxIdFrom(
   records: readonly PartyIdentifierRecord[],
 ): string | null {
   const brazilian =
@@ -268,7 +268,7 @@ export function brazilianTaxIdFrom(
   return brazilian.display || brazilian.value;
 }
 
-export function primaryIdentifierDisplay(
+function primaryIdentifierDisplay(
   records: readonly PartyIdentifierRecord[],
 ): string | null {
   const primary = records.find((record) => record.isPrimary) ?? records[0];
@@ -290,7 +290,7 @@ export async function readUnitCnpj(
   );
 }
 
-export function customerTaxIdFrom(
+function customerTaxIdFrom(
   records: readonly PartyIdentifierRecord[],
 ): string | null {
   return brazilianTaxIdFrom(records) ?? primaryIdentifierDisplay(records);

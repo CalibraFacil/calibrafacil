@@ -41,25 +41,29 @@ describe("normalizeIntegrationBaseUrl (early validation at save time)", () => {
 });
 
 describe("integrationCustomerAddressParts", () => {
-  it("sends only the keys the ERPs know, plus a non-Brazilian country", () => {
+  it("sends the postal keys, plus a non-Brazilian country", () => {
     expect(
       integrationCustomerAddressParts({
-        cep: "01310-100",
         street: "Av. Paulista",
-        state: "SP",
         postalCode: "01310-100",
         subdivision: "BR-SP",
+        locality: "Bela Vista",
         country: "BR",
+        cityCode: "3550308",
       }),
-    ).toEqual({ cep: "01310-100", street: "Av. Paulista", state: "SP" });
+    ).toEqual({
+      street: "Av. Paulista",
+      postalCode: "01310-100",
+      subdivision: "BR-SP",
+      locality: "Bela Vista",
+    });
     expect(
       integrationCustomerAddressParts({
         city: "Braunschweig",
-        cep: "38116",
         postalCode: "38116",
         country: "DE",
       }),
-    ).toEqual({ city: "Braunschweig", cep: "38116", country: "DE" });
+    ).toEqual({ city: "Braunschweig", postalCode: "38116", country: "DE" });
     expect(integrationCustomerAddressParts(null)).toBeNull();
   });
 });

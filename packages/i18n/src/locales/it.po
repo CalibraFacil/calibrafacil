@@ -458,10 +458,6 @@ msgid "CMC linear exige o coeficiente por unidade de leitura"
 msgstr "La CMC lineare richiede il coefficiente per unità di lettura"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "CNPJ inválido"
-msgstr "CNPJ non valido"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Cobrança em duplicidade"
 msgstr "Fatturazione doppia"
 

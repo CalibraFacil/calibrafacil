@@ -31,7 +31,12 @@ import {
   insertJob,
   setJobStatus,
 } from "../../../../test/integration/job-fixtures";
-import { seedOrg, setCustomerTaxId, setOrganizationCnpj, setUnitCnpj } from "../../../../test/integration/seed";
+import {
+  seedOrg,
+  setCustomerTaxId,
+  setOrganizationCnpj,
+  setUnitCnpj,
+} from "../../../../test/integration/seed";
 import { jobsRouter } from "../routes/jobs";
 import { certificateLanguageRouter } from "../../org/routes/certificate-language";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";

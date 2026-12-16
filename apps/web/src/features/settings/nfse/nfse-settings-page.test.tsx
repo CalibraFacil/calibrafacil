@@ -101,7 +101,7 @@ function settings(overrides: Record<string, unknown> = {}) {
       cnpj: '11222333000181',
       legalName: 'Laboratório Teste Ltda',
       city: 'São Paulo',
-      state: 'SP',
+      subdivision: 'BR-SP',
     },
     profile: PROFILE,
     certificates: [ECNPJ, ECPF],

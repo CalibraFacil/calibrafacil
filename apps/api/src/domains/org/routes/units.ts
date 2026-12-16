@@ -430,8 +430,8 @@ mount(
       throw invalid("invalid_request", "ID inválido");
     }
 
-    const existing = await orgDb(memberData.organizationId).transaction(
-      (o) => requireLabUnit(id, memberData.organizationId, o),
+    const existing = await orgDb(memberData.organizationId).transaction((o) =>
+      requireLabUnit(id, memberData.organizationId, o),
     );
 
     if (input.status === "ARCHIVED" && existing.isDefault) {

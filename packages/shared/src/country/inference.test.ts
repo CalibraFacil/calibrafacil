@@ -123,7 +123,9 @@ describe("inferPartyCountry", () => {
 
   it("returns BR for a Brazilian CEP", () => {
     expect(inferPartyCountry({ postalCode: "01310-100" })).toBe("BR");
-    expect(inferPartyCountry({ taxId: null, postalCode: " 01310100 " })).toBe("BR");
+    expect(inferPartyCountry({ taxId: null, postalCode: " 01310100 " })).toBe(
+      "BR",
+    );
   });
 
   it("returns null otherwise, never guessing", () => {

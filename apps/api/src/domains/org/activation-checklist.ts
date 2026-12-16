@@ -59,7 +59,8 @@ export function organizationProfileIsComplete(
     : identifierSchemes.length > 0;
   const regionDone =
     present(row.subdivision) ||
-    (!brazilian && getAddressFormat(row.country)?.subdivision?.required !== true);
+    (!brazilian &&
+      getAddressFormat(row.country)?.subdivision?.required !== true);
   return (
     [row.name, row.email, row.phone, row.city].every(present) &&
     identified &&

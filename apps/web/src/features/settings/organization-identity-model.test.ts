@@ -48,6 +48,8 @@ describe('lab identity draft', () => {
     const draft = createLabIdentityDraft(
       { city: 'Curitiba', subdivision: 'BR-PR' },
       profile({
+        city: 'Curitiba',
+        subdivision: 'BR-PR',
         identifiers: [
           {
             id: 1,

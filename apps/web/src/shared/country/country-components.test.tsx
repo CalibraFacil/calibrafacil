@@ -133,15 +133,15 @@ describe('IdentifiersList', () => {
     ).toBe('true')
   })
 
-  it('treats a lone invalid CNPJ as a warning, as today', () => {
+  it('blocks a lone CNPJ whose check digits do not match', () => {
     render(
       <IdentifiersHarness
         country="BR"
         initial={[newIdentifierDraft('BR_CNPJ', '11.222.333/0001-82', true)]}
       />,
     )
-    expect(screen.getByText(/você ainda pode salvar/)).toBeTruthy()
-    expect(screen.queryByText(/Corrija para salvar/)).toBeNull()
+    expect(screen.getByText(/Corrija para salvar/)).toBeTruthy()
+    expect(screen.queryByText(/você ainda pode salvar/)).toBeNull()
   })
 
   it('updates the state as the number is typed', () => {
