@@ -1,3 +1,4 @@
+import { methodListCondition } from "../method-list-condition";
 import { createRouter } from "../../../server/router";
 import { methodEndpoints } from "@calibra-facil/contracts";
 import { zValidator } from "@hono/zod-validator";
@@ -36,7 +37,7 @@ import {
   type MethodDiagnostic,
   type MethodPreviewResult,
 } from "@calibra-facil/method-definition";
-import { eq, and, ilike, or, count, desc, ne, inArray } from "drizzle-orm";
+import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
 import {
   conflict,
   invalid,
@@ -453,36 +454,11 @@ mount(
   methodsRouter,
   PREFIX,
   methodEndpoints.list,
-  async (
-    c,
-    { query: { page, limit, status, assetTypeId, query, includeArchived } },
-  ) => {
+  async (c, { query: filters }) => {
     const member = c.get("member");
+    const { page, limit } = filters;
     const offset = (page - 1) * limit;
-    const conditions = [
-      eq(calibrationMethod.organizationId, member.organizationId),
-    ];
-
-    if (status) {
-      conditions.push(eq(calibrationMethod.status, status));
-    } else if (!includeArchived) {
-      conditions.push(ne(calibrationMethod.status, "ARCHIVED"));
-    }
-
-    if (assetTypeId) {
-      conditions.push(eq(calibrationMethod.assetTypeId, assetTypeId));
-    }
-
-    if (query) {
-      conditions.push(
-        or(
-          ilike(calibrationMethod.name, `%${query}%`),
-          ilike(calibrationMethod.description, `%${query}%`),
-        )!,
-      );
-    }
-
-    const whereCondition = and(...conditions);
+    const whereCondition = methodListCondition(member.organizationId, filters);
 
     return await orgDb(member.organizationId).transaction(async (tx) => {
       const [countResult] = await tx

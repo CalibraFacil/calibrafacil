@@ -3,3 +3,4 @@ export {
   createInitialServiceOrderRecords,
   recordServiceOrderEvent,
 } from "./service-order-workflow";
+export { countServiceOrdersForLab } from "./service-order.list-queries";

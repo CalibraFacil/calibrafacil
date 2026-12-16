@@ -1,3 +1,4 @@
+import { capaListCondition } from "../nc-capa-list-conditions";
 import { createRouter } from "../../../server/router";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import { entityLabelEndpoints, capaEndpoints } from "@calibra-facil/contracts";
@@ -25,7 +26,7 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { assessCapaVerifierIndependence } from "../capa-verification-independence";
-import { eq, and, or, ilike, desc, count, sql } from "drizzle-orm";
+import { eq, and, or, desc, count, sql } from "drizzle-orm";
 import {
   CORRECTIVE_ACTION_MACHINE,
   isCapaOverdue,
@@ -38,138 +39,78 @@ const PREFIX = "/api/capa";
 
 export const capaRouter = createRouter<{ Variables: AuthVariables }>();
 
-mount(
-  capaRouter,
-  PREFIX,
-  capaEndpoints.list,
-  async (
-    c,
-    {
-      query: {
+mount(capaRouter, PREFIX, capaEndpoints.list, async (c, { query: filters }) => {
+  const { page, limit } = filters;
+  return orgDb(c.get("member").organizationId).transaction(async (o) => {
+    const member = c.get("member");
+    const offset = (page - 1) * limit;
+    const whereCondition = capaListCondition(
+      member.organizationId,
+      filters,
+      memberTimeZone(member),
+    );
+
+    const [countResult] = await o
+      .select({ total: count() })
+      .from(correctiveAction)
+      .where(whereCondition);
+
+    const capas = await o
+      .select({
+        id: correctiveAction.id,
+        publicId: correctiveAction.publicId,
+        capaNumber: correctiveAction.capaNumber,
+        source: correctiveAction.source,
+        sourceReference: correctiveAction.sourceReference,
+        title: correctiveAction.title,
+        description: correctiveAction.description,
+        detectionDate: correctiveAction.detectionDate,
+        type: correctiveAction.type,
+        severity: correctiveAction.severity,
+        category: correctiveAction.category,
+        status: correctiveAction.status,
+        responsibleId: correctiveAction.responsibleId,
+        dueDate: correctiveAction.dueDate,
+        implementedAt: correctiveAction.implementedAt,
+        verifiedAt: correctiveAction.verifiedAt,
+        closedAt: correctiveAction.closedAt,
+        effectivenessConfirmed: correctiveAction.effectivenessConfirmed,
+        createdAt: correctiveAction.createdAt,
+        updatedAt: correctiveAction.updatedAt,
+        responsibleName: user.name,
+      })
+      .from(correctiveAction)
+      .leftJoin(user, eq(correctiveAction.responsibleId, user.id))
+      .where(whereCondition)
+      .orderBy(desc(correctiveAction.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    const now = new Date();
+    const capasWithAge = capas.map((capa) => ({
+      ...capa,
+      ageDays: capa.detectionDate
+        ? Math.ceil(
+            (now.getTime() - capa.detectionDate.getTime()) /
+              (1000 * 60 * 60 * 24),
+          )
+        : Math.ceil(
+            (now.getTime() - capa.createdAt.getTime()) / (1000 * 60 * 60 * 24),
+          ),
+      isOverdue: isCapaOverdue(capa, now, memberTimeZone(member)),
+    }));
+
+    return {
+      data: capasWithAge,
+      pagination: {
         page,
         limit,
-        query,
-        status,
-        severity,
-        category,
-        source,
-        type,
-        responsibleId,
-        overdue,
+        total: countResult?.total ?? 0,
+        totalPages: Math.ceil((countResult?.total ?? 0) / limit),
       },
-    },
-  ) => {
-    return orgDb(c.get("member").organizationId).transaction(async (o) => {
-      const member = c.get("member");
-      const offset = (page - 1) * limit;
-
-      const conditions = [
-        eq(correctiveAction.organizationId, member.organizationId),
-      ];
-
-      if (query) {
-        conditions.push(
-          or(
-            ilike(correctiveAction.capaNumber, `%${query}%`),
-            ilike(correctiveAction.title, `%${query}%`),
-            ilike(correctiveAction.description, `%${query}%`),
-          )!,
-        );
-      }
-
-      if (status) {
-        conditions.push(eq(correctiveAction.status, status));
-      }
-
-      if (severity) {
-        conditions.push(eq(correctiveAction.severity, severity));
-      }
-
-      if (category) {
-        conditions.push(eq(correctiveAction.category, category));
-      }
-
-      if (source) {
-        conditions.push(eq(correctiveAction.source, source));
-      }
-
-      if (type) {
-        conditions.push(eq(correctiveAction.type, type));
-      }
-
-      if (responsibleId) {
-        conditions.push(eq(correctiveAction.responsibleId, responsibleId));
-      }
-
-      if (overdue) {
-        conditions.push(capaOverdueCondition(memberTimeZone(member)));
-      }
-
-      const whereCondition = and(...conditions);
-
-      const [countResult] = await o
-        .select({ total: count() })
-        .from(correctiveAction)
-        .where(whereCondition);
-
-      const capas = await o
-        .select({
-          id: correctiveAction.id,
-          publicId: correctiveAction.publicId,
-          capaNumber: correctiveAction.capaNumber,
-          source: correctiveAction.source,
-          sourceReference: correctiveAction.sourceReference,
-          title: correctiveAction.title,
-          description: correctiveAction.description,
-          detectionDate: correctiveAction.detectionDate,
-          type: correctiveAction.type,
-          severity: correctiveAction.severity,
-          category: correctiveAction.category,
-          status: correctiveAction.status,
-          responsibleId: correctiveAction.responsibleId,
-          dueDate: correctiveAction.dueDate,
-          implementedAt: correctiveAction.implementedAt,
-          verifiedAt: correctiveAction.verifiedAt,
-          closedAt: correctiveAction.closedAt,
-          effectivenessConfirmed: correctiveAction.effectivenessConfirmed,
-          createdAt: correctiveAction.createdAt,
-          updatedAt: correctiveAction.updatedAt,
-          responsibleName: user.name,
-        })
-        .from(correctiveAction)
-        .leftJoin(user, eq(correctiveAction.responsibleId, user.id))
-        .where(whereCondition)
-        .orderBy(desc(correctiveAction.createdAt))
-        .limit(limit)
-        .offset(offset);
-
-      const now = new Date();
-      const capasWithAge = capas.map((capa) => ({
-        ...capa,
-        ageDays: capa.detectionDate
-          ? Math.ceil(
-              (now.getTime() - capa.detectionDate.getTime()) /
-                (1000 * 60 * 60 * 24),
-            )
-          : Math.ceil(
-              (now.getTime() - capa.createdAt.getTime()) /
-                (1000 * 60 * 60 * 24),
-            ),
-        isOverdue: isCapaOverdue(capa, now, memberTimeZone(member)),
-      }));
-
-      return {
-        data: capasWithAge,
-        pagination: {
-          page,
-          limit,
-          total: countResult?.total ?? 0,
-          totalPages: Math.ceil((countResult?.total ?? 0) / limit),
-        },
-      };
-    });
-  },
-);
+    };
+  });
+});
 
 mount(capaRouter, PREFIX, capaEndpoints.summary, async (c) => {
   return orgDb(c.get("member").organizationId).transaction(async (o) => {

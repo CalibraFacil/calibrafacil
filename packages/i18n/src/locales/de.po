@@ -2606,6 +2606,10 @@ msgid "Falha ao carregar os comentários"
 msgstr "Kommentare konnten nicht geladen werden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contadores do menu"
+msgstr "Die Zähler des Menüs konnten nicht geladen werden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os contatos"
 msgstr "Die Ansprechpersonen konnten nicht geladen werden"
 

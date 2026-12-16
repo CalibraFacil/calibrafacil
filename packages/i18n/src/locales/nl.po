@@ -2606,6 +2606,10 @@ msgid "Falha ao carregar os comentários"
 msgstr "Het laden van de opmerkingen is mislukt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contadores do menu"
+msgstr "Het laden van de menutellers is mislukt"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os contatos"
 msgstr "Het laden van de contacten is mislukt"
 

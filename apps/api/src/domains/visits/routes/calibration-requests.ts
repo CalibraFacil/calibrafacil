@@ -1,3 +1,4 @@
+import { calibrationRequestListCondition } from "../calibration-request-list-condition";
 import { createRouter } from "../../../server/router";
 import { calibrationRequestEndpoints } from "@calibra-facil/contracts";
 import { alias } from "drizzle-orm/pg-core";
@@ -13,7 +14,7 @@ import {
   service,
   user,
 } from "@calibra-facil/db/schema";
-import { and, count, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   AWAITING_CONVERSION_CALIBRATION_REQUEST_STATUSES,
   CALIBRATION_REQUEST_MACHINE,
@@ -182,32 +183,9 @@ mount(
   calibrationRequestEndpoints.list,
   async (c, { query: filters }) => {
     const member = c.get("member");
-    const { page, limit, query, status, customerId } = filters;
+    const { page, limit } = filters;
     const offset = (page - 1) * limit;
-
-    const conditions = [
-      eq(calibrationRequest.organizationId, member.organizationId),
-      buildUnitScopeCondition(calibrationRequest.unitId, member),
-    ];
-
-    if (query) {
-      conditions.push(
-        sql`(
-            ${calibrationRequest.id}::text ilike ${`%${query}%`}
-            or coalesce(${calibrationRequest.observations}, '') ilike ${`%${query}%`}
-          )`,
-      );
-    }
-
-    if (status) {
-      conditions.push(eq(calibrationRequest.status, status));
-    }
-
-    if (customerId) {
-      conditions.push(eq(calibrationRequest.customerId, customerId));
-    }
-
-    const whereCondition = and(...conditions);
+    const whereCondition = calibrationRequestListCondition(member, filters);
 
     return await orgDb(member.organizationId).transaction(async (o) => {
       const [countResult] = await o

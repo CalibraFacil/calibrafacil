@@ -2606,6 +2606,10 @@ msgid "Falha ao carregar os comentários"
 msgstr "Falha ao carregar os comentários"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contadores do menu"
+msgstr "Falha ao carregar os contadores do menu"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os contatos"
 msgstr "Falha ao carregar os contactos"
 

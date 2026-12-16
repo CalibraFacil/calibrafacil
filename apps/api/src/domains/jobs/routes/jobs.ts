@@ -20,6 +20,7 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { loadJobFinancialContexts } from "../../finance";
 import { loadJobRecordPublicIds } from "../job-record-public-ids";
+import { jobListCondition } from "../job-list-condition";
 import type { IntegrationsEnv } from "../../finance";
 import {
   calibrationJob,
@@ -69,26 +70,8 @@ import {
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
-import {
-  addCalendarDays,
-  isCalendarDatePast,
-  labDaysUntil,
-  labToday,
-} from "@calibra-facil/shared";
-import {
-  eq,
-  and,
-  ilike,
-  desc,
-  count,
-  lte,
-  gte,
-  inArray,
-  lt,
-  ne,
-  or,
-  sql,
-} from "drizzle-orm";
+import { isCalendarDatePast, labDaysUntil } from "@calibra-facil/shared";
+import { eq, and, desc, count, ne, sql } from "drizzle-orm";
 import { assignableMemberCondition } from "../../../lib/tenant-refs";
 import {
   createR2Client,
@@ -188,68 +171,10 @@ export const jobsRouter = createRouter<{
 
 mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   const memberData = c.get("member");
-  const {
-    page,
-    limit,
-    query,
-    status,
-    customerId,
-    assetId,
-    serviceId,
-    technicianId,
-    dueSoon,
-    overdue,
-  } = filters;
+  const { page, limit } = filters;
   const offset = (page - 1) * limit;
   const timeZone = memberTimeZone(memberData);
-
-  const conditions = [
-    eq(calibrationJob.organizationId, memberData.organizationId),
-    buildUnitScopeCondition(calibrationJob.unitId, memberData),
-  ];
-
-  if (query) {
-    conditions.push(
-      or(
-        ilike(calibrationJob.jobId, `%${query}%`),
-        ilike(calibrationJob.certificateName, `%${query}%`),
-      )!,
-    );
-  }
-
-  if (status) {
-    conditions.push(eq(calibrationJob.status, status));
-  }
-
-  if (customerId) {
-    conditions.push(eq(calibrationJob.customerId, customerId));
-  }
-
-  if (assetId) {
-    conditions.push(eq(calibrationJob.assetId, assetId));
-  }
-
-  if (serviceId) {
-    conditions.push(eq(calibrationJob.serviceId, serviceId));
-  }
-
-  if (technicianId) {
-    conditions.push(eq(calibrationJob.technicianId, technicianId));
-  }
-
-  if (dueSoon) {
-    const today = labToday(new Date(), timeZone);
-    conditions.push(gte(calibrationJob.dueDate, today));
-    conditions.push(lte(calibrationJob.dueDate, addCalendarDays(today, 7)));
-    conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
-  }
-
-  if (overdue) {
-    conditions.push(lt(calibrationJob.dueDate, labToday(new Date(), timeZone)));
-    conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
-  }
-
-  const whereCondition = and(...conditions);
+  const whereCondition = jobListCondition(memberData, filters, timeZone);
 
   const { countResult, jobs, financialContexts } = await orgDb(
     memberData.organizationId,

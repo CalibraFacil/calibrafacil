@@ -1,3 +1,4 @@
+import { nonConformanceListCondition } from "../nc-capa-list-conditions";
 import { createRouter } from "../../../server/router";
 import { calendarDateFromInput } from "@calibra-facil/shared/calendar-date";
 import {
@@ -33,11 +34,9 @@ import {
   desc,
   eq,
   gte,
-  ilike,
   inArray,
   isNull,
   lte,
-  or,
   sql,
 } from "drizzle-orm";
 import {
@@ -63,37 +62,15 @@ mount(
   nonConformancesRouter,
   PREFIX,
   nonConformanceEndpoints.list,
-  async (c, { query: { page, limit, query, status, type, jobId } }) => {
+  async (c, { query: filters }) => {
+    const { page, limit } = filters;
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const member = c.get("member");
       const offset = (page - 1) * limit;
-
-      const conditions = [
-        eq(nonConformance.organizationId, member.organizationId),
-      ];
-
-      if (query) {
-        conditions.push(
-          or(
-            ilike(nonConformance.ncNumber, `%${query}%`),
-            ilike(nonConformance.description, `%${query}%`),
-          )!,
-        );
-      }
-
-      if (status) {
-        conditions.push(eq(nonConformance.status, status));
-      }
-
-      if (type) {
-        conditions.push(eq(nonConformance.type, type));
-      }
-
-      if (jobId) {
-        conditions.push(eq(nonConformance.jobId, jobId));
-      }
-
-      const whereCondition = and(...conditions);
+      const whereCondition = nonConformanceListCondition(
+        member.organizationId,
+        filters,
+      );
 
       const [countResult] = await o
         .select({ total: count() })

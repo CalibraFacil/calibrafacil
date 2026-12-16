@@ -21,7 +21,9 @@ import {
   isNotNull,
   isNull,
   or,
+  type SQL,
 } from "drizzle-orm";
+import type { OrgDb } from "@calibra-facil/db/for-org";
 import type { ServiceOrderScope } from "./service-order-scope";
 import { buildUnitScopeCondition } from "../../lib/units";
 import { orgDb } from "../../lib/org-db";
@@ -82,13 +84,15 @@ export async function resolvePortalServiceOrderIdByPublicId(
   return row?.id ?? null;
 }
 
-export async function listServiceOrdersForLab(
+export type ServiceOrderListFilter = Omit<
+  ServiceOrdersListQuery,
+  "page" | "limit"
+>;
+
+function serviceOrderListCondition(
   member: ServiceOrderScope,
-  query: ServiceOrdersListQuery,
-) {
-  const page = query.page;
-  const limit = query.limit;
-  const offset = (page - 1) * limit;
+  query: ServiceOrderListFilter,
+): SQL | undefined {
   const conditions = [
     eq(serviceOrder.organizationId, member.organizationId),
     buildUnitScopeCondition(serviceOrder.unitId, member),
@@ -118,15 +122,34 @@ export async function listServiceOrdersForLab(
     if (searchCondition) conditions.push(searchCondition);
   }
 
-  const whereCondition = and(...conditions);
+  return and(...conditions);
+}
+
+export async function countServiceOrdersForLab(
+  o: OrgDb,
+  member: ServiceOrderScope,
+  query: ServiceOrderListFilter,
+): Promise<number> {
+  const [row] = await o
+    .select({ total: count() })
+    .from(serviceOrder)
+    .innerJoin(customer, eq(serviceOrder.customerId, customer.id))
+    .innerJoin(asset, eq(serviceOrder.assetId, asset.id))
+    .where(serviceOrderListCondition(member, query));
+  return row?.total ?? 0;
+}
+
+export async function listServiceOrdersForLab(
+  member: ServiceOrderScope,
+  query: ServiceOrdersListQuery,
+) {
+  const page = query.page;
+  const limit = query.limit;
+  const offset = (page - 1) * limit;
+  const whereCondition = serviceOrderListCondition(member, query);
   const { total, rows } = await orgDb(member.organizationId).transaction(
     async (o) => {
-      const [totalRow] = await o
-        .select({ total: count() })
-        .from(serviceOrder)
-        .innerJoin(customer, eq(serviceOrder.customerId, customer.id))
-        .innerJoin(asset, eq(serviceOrder.assetId, asset.id))
-        .where(whereCondition);
+      const total = await countServiceOrdersForLab(o, member, query);
 
       const pageRows = await o
         .select({
@@ -160,7 +183,7 @@ export async function listServiceOrdersForLab(
         .limit(limit)
         .offset(offset);
 
-      return { total: totalRow, rows: pageRows };
+      return { total, rows: pageRows };
     },
   );
 
@@ -172,8 +195,8 @@ export async function listServiceOrdersForLab(
     pagination: {
       page,
       limit,
-      total: total?.total ?? 0,
-      totalPages: Math.ceil((total?.total ?? 0) / limit),
+      total,
+      totalPages: Math.ceil(total / limit),
     },
   };
 }
