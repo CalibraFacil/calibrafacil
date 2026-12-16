@@ -812,9 +812,14 @@ describe("the order bills its calibrations (spec §3.6)", () => {
 
     const eligible = await call({ path: "/documents/eligible-jobs" });
     expect(eligible.status).toBe(200);
-    expect(eligible.body.data.map((row: { id: number }) => row.id)).toEqual([
-      original,
-    ]);
+    expect(
+      eligible.body.data.map(
+        (row: { id: number; amendedBy: string | null }) => [
+          row.id,
+          row.amendedBy,
+        ],
+      ),
+    ).toEqual([[original, "CAL-ORIG-R1"]]);
 
     for (const [jobIds, amendmentNumber, originalNumber] of [
       [[amendment], "CAL-ORIG-R1", "CAL-ORIG"],

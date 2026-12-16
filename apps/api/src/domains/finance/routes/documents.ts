@@ -6,6 +6,7 @@ import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
 import { parseNumericRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   BILLING_DOCUMENT_MACHINE,
   RECEIVABLE_INSTALLMENT_MACHINE,
@@ -140,6 +141,8 @@ mount(
     return { data: documents };
   },
 );
+const amendmentJob = alias(calibrationJob, "amendment_job");
+
 mount(
   financeDocumentsRouter,
   PREFIX,
@@ -176,8 +179,16 @@ mount(
             servicePrice: service.price,
             currency: service.currency,
             approvedAt: calibrationJob.approvedAt,
+            amendedBy: amendmentJob.jobId,
           })
           .from(calibrationJob)
+          .leftJoin(
+            amendmentJob,
+            and(
+              eq(amendmentJob.id, calibrationJob.supersededById),
+              eq(amendmentJob.organizationId, calibrationJob.organizationId),
+            ),
+          )
           .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
           .innerJoin(
             organizationUnit,
