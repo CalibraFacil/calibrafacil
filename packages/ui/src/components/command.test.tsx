@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -22,13 +21,14 @@ Element.prototype.scrollIntoView ??= function scrollIntoView() {};
 
 afterEach(cleanup);
 
-let openPalette: () => void = () => undefined;
-
 function Palette() {
   const [open, setOpen] = useState(false);
-  openPalette = () => setOpen(true);
   return (
-    <>
+    <div
+      onKeyDown={(event) => {
+        if (event.ctrlKey && event.key === "k") setOpen(true);
+      }}
+    >
       <button type="button">Clientes</button>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
@@ -36,7 +36,7 @@ function Palette() {
           <CommandList />
         </Command>
       </CommandDialog>
-    </>
+    </div>
   );
 }
 
@@ -46,7 +46,7 @@ describe("CommandDialog", () => {
     const origin = screen.getByRole("button", { name: "Clientes" });
     origin.focus();
 
-    act(() => openPalette());
+    fireEvent.keyDown(origin, { key: "k", ctrlKey: true });
     const input = await screen.findByPlaceholderText("Buscar");
     await waitFor(() => expect(document.activeElement).toBe(input));
 
