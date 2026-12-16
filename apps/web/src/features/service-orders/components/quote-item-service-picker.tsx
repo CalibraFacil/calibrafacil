@@ -50,12 +50,12 @@ export function QuoteItemServicePicker({
         showClear={search.length > 0}
       />
       <ComboboxContent>
+        <ComboboxEmpty>
+          {isLoading
+            ? t`Carregando serviços...`
+            : t`Nenhum serviço do catálogo para este instrumento`}
+        </ComboboxEmpty>
         <ComboboxList>
-          <ComboboxEmpty>
-            {isLoading
-              ? t`Carregando serviços...`
-              : t`Nenhum serviço do catálogo para este instrumento`}
-          </ComboboxEmpty>
           {services.map((service) => {
             const subtitle = [
               service.assetTypeName,

@@ -360,8 +360,8 @@ export function AssetCreateForm({
           aria-invalid={errors.assetTypeId ? true : undefined}
         />
         <ComboboxContent>
+          <ComboboxEmpty>{t`Nenhum tipo encontrado`}</ComboboxEmpty>
           <ComboboxList>
-            <ComboboxEmpty>{t`Nenhum tipo encontrado`}</ComboboxEmpty>
             {filteredAssetTypes.map((type) => (
               <ComboboxItem key={type.id} value={String(type.id)}>
                 {type.name}
@@ -427,12 +427,12 @@ export function AssetCreateForm({
                   aria-invalid={errors.customerId ? true : undefined}
                 />
                 <ComboboxContent>
+                  <ComboboxEmpty>
+                    {customersLoading
+                      ? t`Carregando…`
+                      : t`Nenhum cliente encontrado`}
+                  </ComboboxEmpty>
                   <ComboboxList>
-                    <ComboboxEmpty>
-                      {customersLoading
-                        ? t`Carregando…`
-                        : t`Nenhum cliente encontrado`}
-                    </ComboboxEmpty>
                     {customersData?.data?.map((customer) => (
                       <ComboboxItem
                         key={customer.id}

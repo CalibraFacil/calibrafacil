@@ -6,11 +6,11 @@ import { FileTextIcon, Link2OffIcon, PencilLineIcon } from 'lucide-react'
 import {
   Combobox,
   ComboboxContent,
-  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
   ComboboxSeparator,
+  ComboboxStatus,
 } from '@calibra-facil/ui/combobox'
 import { Button } from '@calibra-facil/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
@@ -133,14 +133,14 @@ export function InstrumentModelPicker({
             spellCheck={false}
           />
           <ComboboxContent>
+            <ComboboxStatus>
+              {query.trim().length >= 2 && options.length === 0
+                ? search.isFetching
+                  ? t`Buscando no catálogo…`
+                  : t`Nada no catálogo com esse nome`
+                : null}
+            </ComboboxStatus>
             <ComboboxList>
-              {query.trim().length >= 2 && options.length === 0 ? (
-                <ComboboxEmpty>
-                  {search.isFetching
-                    ? t`Buscando no catálogo…`
-                    : t`Nada no catálogo com esse nome`}
-                </ComboboxEmpty>
-              ) : null}
               {options.map((option) => {
                 const reason = optionReason(option)
                 return (

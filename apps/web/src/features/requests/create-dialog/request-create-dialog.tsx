@@ -277,12 +277,12 @@ export function RequestCreateDialog({
                   value={customerName || customerSearch}
                 />
                 <ComboboxContent>
+                  <ComboboxEmpty>
+                    {customers.isLoading
+                      ? t`Carregando clientes…`
+                      : t`Nenhum cliente encontrado`}
+                  </ComboboxEmpty>
                   <ComboboxList>
-                    <ComboboxEmpty>
-                      {customers.isLoading
-                        ? t`Carregando clientes…`
-                        : t`Nenhum cliente encontrado`}
-                    </ComboboxEmpty>
                     {customerOptions.map((customer) => (
                       <ComboboxItem
                         key={customer.id}

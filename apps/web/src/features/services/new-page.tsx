@@ -272,12 +272,12 @@ export function ServiceFormFields({
                 showClear={Boolean(formData.methodId)}
               />
               <ComboboxContent>
+                <ComboboxEmpty>
+                  {methodsLoading
+                    ? t`Carregando…`
+                    : t`Nenhum método publicado encontrado`}
+                </ComboboxEmpty>
                 <ComboboxList>
-                  <ComboboxEmpty>
-                    {methodsLoading
-                      ? t`Carregando…`
-                      : t`Nenhum método publicado encontrado`}
-                  </ComboboxEmpty>
                   {methods.map((method) => (
                     <ComboboxItem key={method.id} value={String(method.id)}>
                       <div className="flex min-w-0 flex-col">
@@ -324,12 +324,12 @@ export function ServiceFormFields({
                 showClear={Boolean(formData.assetTypeId)}
               />
               <ComboboxContent>
+                <ComboboxEmpty>
+                  {assetTypesLoading
+                    ? t`Carregando…`
+                    : t`Nenhum tipo encontrado`}
+                </ComboboxEmpty>
                 <ComboboxList>
-                  <ComboboxEmpty>
-                    {assetTypesLoading
-                      ? t`Carregando…`
-                      : t`Nenhum tipo encontrado`}
-                  </ComboboxEmpty>
                   {assetTypes.map((assetType) => (
                     <ComboboxItem
                       key={assetType.id}
