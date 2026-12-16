@@ -31,7 +31,14 @@ import {
   FieldError,
   FieldLabel,
 } from '@calibra-facil/ui/field'
-import { Input } from '@calibra-facil/ui/input'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@calibra-facil/ui/combobox'
 import {
   Select,
   SelectContent,
@@ -44,6 +51,7 @@ import { Textarea } from '@calibra-facil/ui/textarea'
 
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { LegalHoldDialog } from '@/shared/privacy/legal-hold-dialog'
+import { ReleaseHoldDialog } from '@/shared/privacy/release-hold-dialog'
 import { saveTextFile } from '@/shared/privacy/download'
 import {
   keptReasonLabel,
@@ -80,6 +88,10 @@ function requestTitle(kind: DataSubjectRequestKind): string {
     case 'erasure':
       return t`Pedido de eliminação`
   }
+}
+
+function subjectKey(subject: DataSubject): string {
+  return `${subject.subjectKind}:${subject.subjectId}`
 }
 
 function subjectName(subject: DataSubject): string {
@@ -122,6 +134,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
         .subjects,
     enabled: query.trim().length >= 2 && subject === null,
   })
+  const candidates = subject === null ? (search.data ?? []) : [subject]
   const create = useMutation({
     mutationFn: (picked: DataSubject) =>
       calibraApi.privacy.createRequest({
@@ -151,6 +164,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
             event.preventDefault()
             if (!subject) {
               setSubjectError(t`Escolha o titular do pedido.`)
+              document.getElementById('request-subject')?.focus()
               return
             }
             create.mutate(subject)
@@ -188,68 +202,62 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="request-subject">{t`Titular`}</FieldLabel>
-              {subject ? (
-                <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-1.5 text-sm">
-                  <span className="min-w-0 truncate">
-                    {subjectName(subject)}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSubject(null)}
-                  >
-                    {t`Trocar`}
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <Input
-                    id="request-subject"
-                    placeholder={t`Nome ou e-mail`}
-                    value={query}
-                    aria-invalid={subjectError !== null || undefined}
-                    onChange={(event) => {
-                      setQuery(event.target.value)
-                      setSubjectError(null)
-                    }}
-                  />
-                  <FieldDescription>
-                    {t`Contatos dos clientes e usuários do portal deste laboratório.`}
-                  </FieldDescription>
-                  {subjectError ? (
-                    <FieldError>{subjectError}</FieldError>
-                  ) : null}
-                  {(search.data ?? []).length > 0 ? (
-                    <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
-                      {(search.data ?? []).map((candidate) => (
-                        <li
-                          key={`${candidate.subjectKind}:${candidate.subjectId}`}
-                        >
-                          <button
-                            type="button"
-                            className="flex w-full flex-col items-start px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                            onClick={() => {
-                              setSubject(candidate)
-                              setSubjectError(null)
-                            }}
-                          >
-                            <span className="font-medium">
-                              {subjectName(candidate)}
-                            </span>
-                            <span className="text-muted-foreground text-xs">
-                              {candidate.subjectKind === 'portal_user'
-                                ? t`Usuário do portal`
-                                : t`Contato`}
-                              {candidate.email ? ` · ${candidate.email}` : ''}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </>
-              )}
+              <Combobox
+                value={subject ? subjectKey(subject) : ''}
+                filter={null}
+                onValueChange={(next) => {
+                  const match = candidates.find(
+                    (candidate) => subjectKey(candidate) === next,
+                  )
+                  setSubject(match ?? null)
+                  setSubjectError(null)
+                }}
+              >
+                <ComboboxInput
+                  id="request-subject"
+                  placeholder={t`Nome ou e-mail`}
+                  autoComplete="off"
+                  value={subject ? subjectName(subject) : query}
+                  aria-invalid={subjectError !== null || undefined}
+                  onChange={(event) => {
+                    setQuery(event.target.value)
+                    setSubject(null)
+                    setSubjectError(null)
+                  }}
+                  showClear={subject !== null}
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>
+                    {search.isFetching
+                      ? t`Buscando…`
+                      : t`Nenhum titular encontrado.`}
+                  </ComboboxEmpty>
+                  <ComboboxList>
+                    {candidates.map((candidate) => (
+                      <ComboboxItem
+                        key={subjectKey(candidate)}
+                        value={subjectKey(candidate)}
+                      >
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate font-medium">
+                            {subjectName(candidate)}
+                          </span>
+                          <span className="truncate text-muted-foreground text-xs">
+                            {candidate.subjectKind === 'portal_user'
+                              ? t`Usuário do portal`
+                              : t`Contato`}
+                            {candidate.email ? ` · ${candidate.email}` : ''}
+                          </span>
+                        </span>
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+              <FieldDescription>
+                {t`Contatos dos clientes e usuários do portal deste laboratório.`}
+              </FieldDescription>
+              {subjectError ? <FieldError>{subjectError}</FieldError> : null}
             </Field>
             <Field>
               <FieldLabel htmlFor="request-channel">{t`Recebido por`}</FieldLabel>
@@ -295,7 +303,13 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-function PlanList({ detail }: { detail: DataSubjectRequestDetail }) {
+function PlanList({
+  detail,
+  onReleaseHold,
+}: {
+  detail: DataSubjectRequestDetail
+  onReleaseHold?: (holdId: number) => void
+}) {
   const plan = detail.outcome
     ? { erase: detail.outcome.erased, keep: detail.outcome.kept }
     : detail.plan
@@ -307,7 +321,25 @@ function PlanList({ detail }: { detail: DataSubjectRequestDetail }) {
           <ShieldAlertIcon aria-hidden />
           <AlertTitle>{t`Retenção legal ativa`}</AlertTitle>
           <AlertDescription>
-            {detail.plan.holds.map((hold) => hold.reason).join(' · ')}
+            <ul className="flex flex-col gap-2">
+              {detail.plan.holds.map((hold) => (
+                <li
+                  key={hold.id}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span>{hold.reason}</span>
+                  {onReleaseHold ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onReleaseHold(hold.id)}
+                    >
+                      {t`Liberar`}
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </AlertDescription>
         </Alert>
       ) : null}
@@ -358,6 +390,7 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const [reasonError, setReasonError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [holding, setHolding] = useState(false)
+  const [releasingHoldId, setReleasingHoldId] = useState<number | null>(null)
   const refresh = () => {
     void queryClient.invalidateQueries({
       queryKey: settingsKeys.privacyRequests,
@@ -450,7 +483,10 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
                   <AlertDescription>{data.rejectionReason}</AlertDescription>
                 </Alert>
               ) : null}
-              <PlanList detail={data} />
+              <PlanList
+                detail={data}
+                onReleaseHold={open ? setReleasingHoldId : undefined}
+              />
               {data.subject.anonymised ? null : (
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -536,6 +572,14 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
             pending={hold.isPending}
             onSubmit={(holdReason) => hold.mutate(holdReason)}
             onClose={() => setHolding(false)}
+          />
+        ) : null}
+        {releasingHoldId !== null ? (
+          <ReleaseHoldDialog
+            key={releasingHoldId}
+            holdId={releasingHoldId}
+            onReleased={refresh}
+            onClose={() => setReleasingHoldId(null)}
           />
         ) : null}
         <ConfirmActionDialog
