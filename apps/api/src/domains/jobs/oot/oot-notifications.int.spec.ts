@@ -20,6 +20,13 @@ vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn(async () => undefined),
 }));
 
+function queuedTypes(): string[] {
+  return vi
+    .mocked(enqueueBackgroundJob)
+    .mock.calls.map(([message]) => message.type)
+    .toSorted();
+}
+
 async function seedApprovedJob(params: {
   customerEmail: string | null;
   margins?: number[];
@@ -124,7 +131,7 @@ describe("flagJobOutOfTolerance", () => {
     expect(result.ok).toBe(true);
     expect(await db.select().from(ootNotification)).toHaveLength(1);
     expect(await db.select().from(ootEmailOutbox)).toHaveLength(0);
-    expect(enqueueBackgroundJob).toHaveBeenCalledTimes(1);
+    expect(queuedTypes()).toEqual(["NOTIFICATION", "OOT_NOTIFICATION"]);
   });
 
   it("REQ-OOT-FLAG-2: notifyCustomer false opens the NC only: no notification, no outbox, no PDF", async () => {
@@ -137,7 +144,7 @@ describe("flagJobOutOfTolerance", () => {
     expect(result).toMatchObject({ ok: true, notification: null });
     expect(await db.select().from(nonConformance)).toHaveLength(1);
     expect(await db.select().from(ootNotification)).toHaveLength(0);
-    expect(enqueueBackgroundJob).not.toHaveBeenCalled();
+    expect(queuedTypes()).toEqual(["NOTIFICATION"]);
   });
 
   it("REQ-OOT-FLAG-3: refuses an unknown job, a job still in execution and a second flag", async () => {

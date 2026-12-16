@@ -117,6 +117,12 @@ async function seedApprovedCertificate(params: {
   return jobId;
 }
 
+function queuedOfType(type: string): number {
+  return vi
+    .mocked(enqueueBackgroundJob)
+    .mock.calls.filter(([message]) => message.type === type).length;
+}
+
 describe("standards router: search, profiles, renew, audit and recall (P2-18d)", () => {
   beforeEach(async () => {
     await truncateAll();
@@ -373,7 +379,7 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(beforeBody.data.status).toBe("DRAFT");
     expect(beforeBody.data.notifications).toEqual([]);
 
-    expect(enqueueBackgroundJob).not.toHaveBeenCalled();
+    expect(queuedOfType("OOT_NOTIFICATION")).toBe(0);
     const visibleAtEnqueue: number[] = [];
     vi.mocked(enqueueBackgroundJob).mockImplementation(async (message) => {
       if (message.type === "OOT_NOTIFICATION") {
@@ -407,7 +413,7 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(notifications).toEqual([
       { jobId: certificate, recallId: recall?.id },
     ]);
-    expect(enqueueBackgroundJob).toHaveBeenCalledTimes(1);
+    expect(queuedOfType("OOT_NOTIFICATION")).toBe(1);
     expect(visibleAtEnqueue).toEqual([1]);
     expect(await auditActions(standardA)).toEqual(
       expect.arrayContaining(["status_change", "recall_send"]),
