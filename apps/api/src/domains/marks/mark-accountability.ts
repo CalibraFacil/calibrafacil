@@ -34,7 +34,10 @@ import {
   MARK_ACCOUNTABILITY_STATUS,
   MARK_STATUS,
 } from "@calibra-facil/shared/mark-labels";
-import { capacityWithUnit } from "@calibra-facil/shared/mark-reporting";
+import {
+  capacityWithUnit,
+  instrumentAuthorityNumber,
+} from "@calibra-facil/shared/mark-reporting";
 import { translateUiText } from "@calibra-facil/shared/ui-text";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { conflict, notFound } from "../../lib/domain-errors";
@@ -308,7 +311,7 @@ export async function getAccountability(
     },
     {
       key: "authority_instrument_number",
-      value: specValue(specs, ["inmetroNumber", "authorityNumber"]),
+      value: instrumentAuthorityNumber(specs),
       authorityWord: null,
     },
     {

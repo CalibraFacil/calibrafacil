@@ -67,3 +67,15 @@ export function capacityWithUnit(
   }
   return `${plain(amount)} ${mass ?? unit}`;
 }
+
+export const AUTHORITY_REGISTRATION_SPEC_KEY = "inmetroRegistration";
+
+export function instrumentAuthorityNumber(
+  specifications: Record<string, unknown> | null,
+): string | null {
+  const value = specifications?.[AUTHORITY_REGISTRATION_SPEC_KEY];
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text === "" ? null : text;
+}
