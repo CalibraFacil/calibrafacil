@@ -3,16 +3,15 @@ import {
   asset,
   assetType,
   billingDocument,
-  billingDocumentItem,
   customer,
   partyIdentifier,
 } from "@calibra-facil/db/schema";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { numberField, recordOf, stringField } from "./api";
 import type { SeedContext } from "./context";
 import { calendarDay } from "./dates";
-import { defaultUnitId, GERMAN_LAB } from "./labs";
+import { GERMAN_LAB } from "./labs";
 
 const DAY_MS = 86_400_000;
 const LAB = GERMAN_LAB.id;
@@ -289,52 +288,115 @@ async function ensureInstruments(
   }
 }
 
-async function draftInvoice(
+async function invoiceFromServiceOrder(
   ctx: SeedContext,
   entry: GermanCustomer,
   customerId: number,
-  unitId: number,
 ): Promise<number> {
-  const subtotal = entry.invoice.reduce(
-    (sum, line) => sum + line.quantity * line.unitPriceCents,
-    0,
-  );
-  const owner = GERMAN_LAB.people.owner.userId;
-  const [document] = await ownerDb
-    .insert(billingDocument)
-    .values({
-      organizationId: LAB,
+  const [first] = entry.instruments;
+  const [instrument] = first
+    ? await ownerDb
+        .select({ id: asset.id })
+        .from(asset)
+        .where(and(eq(asset.labOrganizationId, LAB), eq(asset.tag, first.tag)))
+        .limit(1)
+    : [];
+  if (!instrument) throw new Error(`${entry.name} has no instrument`);
+  const technicianId = GERMAN_LAB.people.technician.userId;
+  const order = payload(
+    await ctx.api.call("owner", "POST", "/api/service-orders", {
       customerId,
-      unitId,
-      dueDate: new Date(ctx.now.getTime() + 30 * DAY_MS),
-      currency: "EUR",
-      subtotalCents: subtotal,
-      totalCents: subtotal,
-      notes: `Bestellnummer ${entry.buyerReference}`,
-      createdBy: owner,
-      updatedBy: owner,
-    })
-    .returning({ id: billingDocument.id });
-  if (!document) throw new Error("German invoice insert failed");
-  await ownerDb.insert(billingDocumentItem).values(
-    entry.invoice.map((line, sortOrder) => ({
-      organizationId: LAB,
-      documentId: document.id,
-      description: line.description,
-      quantity: line.quantity,
-      unitPriceCents: line.unitPriceCents,
-      totalCents: line.quantity * line.unitPriceCents,
-      sortOrder,
-    })),
+      assetId: instrument.id,
+      intakeType: "counter",
+      priority: "normal",
+      claimedDefect: `Kalibrierauftrag ${entry.buyerReference}: Prüfmittel gemäß Bestellung kalibrieren.`,
+      intakeCondition: "Prüfmittel sauber und vollständig angeliefert.",
+      accessories: "Transportkoffer",
+      deliveryMethod: "pickup_at_lab",
+      clientContactSnapshot: {
+        name: entry.name,
+        email: entry.email,
+        phone: entry.phone,
+      },
+    }),
   );
-  await ctx.api.call("owner", "PUT", `/api/finance/documents/${document.id}`, {
-    resetTaxes: true,
+  const base = `/api/service-orders/${numberField(order, "id")}`;
+  await ctx.api.call("owner", "POST", `${base}/assign-technician`, {
+    technicianId,
+  });
+  await ctx.api.call("technician", "POST", `${base}/evaluations`, {
+    diagnosis: "Prüfmittel funktionsfähig; Kalibrierung ohne Justage möglich.",
+    recommendedAction: "repair",
+    requiresQuote: true,
+    requiresClientApproval: true,
+    calibrationRecommended: false,
+  });
+  const quote = payload(
+    await ctx.api.call("owner", "POST", `${base}/quotes`, {
+      validUntil: new Date(ctx.now.getTime() + 30 * DAY_MS).toISOString(),
+      paymentTerms: "Zahlbar innerhalb von 30 Tagen ohne Abzug.",
+      deliveryEstimate: "5 Arbeitstage nach Auftragseingang.",
+      clientMessage: "Angebot gemäß Ihrer Bestellung.",
+      items: entry.invoice.map((line) => ({
+        type: "service",
+        description: line.description,
+        quantity: line.quantity,
+        unitPriceCents: line.unitPriceCents,
+        unit: "Stk",
+        taxable: true,
+        optional: false,
+      })),
+    }),
+  );
+  const quoteId = numberField(quote, "id");
+  await ctx.api.call("owner", "POST", `${base}/quotes/${quoteId}/send`, {});
+  await ctx.api.call(
+    "owner",
+    "POST",
+    `${base}/quotes/${quoteId}/approve-manually`,
+    {
+      approvedByName: entry.name,
+      manualApprovalEvidenceType: "email",
+      manualApprovalEvidenceText: `Bestellung ${entry.buyerReference} per E-Mail erhalten.`,
+    },
+  );
+  await ctx.api.call("technician", "POST", `${base}/execution/start`, {
+    notes: "Kalibrierung begonnen.",
+  });
+  await ctx.api.call("technician", "POST", `${base}/execution/finish`, {
+    servicePerformed: "Prüfmittel kalibriert; Kalibrierscheine ausgestellt.",
+    result: "repaired",
+    calibrationRequiredAfterRepair: false,
+  });
+  await ctx.api.call("owner", "PATCH", base, { status: "ready_for_pickup" });
+  await ctx.api.call("owner", "POST", `${base}/deliver`, {
+    deliveryMethod: "pickup_at_lab",
+    deliveredToName: entry.name,
+  });
+  await ctx.api.call("owner", "POST", `${base}/close`, {
+    closingReason: "completed_repaired",
+    createBillingDocument: true,
     dueDate: calendarDay(new Date(ctx.now.getTime() + 30 * DAY_MS)),
   });
+  const [document] = await ownerDb
+    .select({ id: billingDocument.id })
+    .from(billingDocument)
+    .where(
+      and(
+        eq(billingDocument.organizationId, LAB),
+        eq(billingDocument.customerId, customerId),
+      ),
+    )
+    .orderBy(desc(billingDocument.id))
+    .limit(1);
+  if (!document) throw new Error(`No invoice for ${entry.name}`);
   return document.id;
 }
 
 async function issue(ctx: SeedContext, documentId: number): Promise<string> {
+  await ctx.api.call("owner", "PUT", `/api/finance/documents/${documentId}`, {
+    resetTaxes: true,
+  });
   const issued = payload(
     await ctx.api.call(
       "owner",
@@ -347,11 +409,13 @@ async function issue(ctx: SeedContext, documentId: number): Promise<string> {
 }
 
 export async function seedGermanLab(ctx: SeedContext): Promise<void> {
+  for (const actor of ["owner", "reviewer", "technician"] as const) {
+    await ctx.api.call(actor, "GET", "/api/customers");
+  }
   const types = await ownerDb
     .select({ id: assetType.id, slug: assetType.slug })
     .from(assetType);
   const typeIds = new Map(types.map((row) => [row.slug, row.id]));
-  const unitId = await defaultUnitId(GERMAN_LAB);
 
   const ids = new Map<string, number>();
   for (const entry of CUSTOMERS) {
@@ -375,7 +439,7 @@ export async function seedGermanLab(ctx: SeedContext): Promise<void> {
     throw new Error("German customers missing");
   }
 
-  const invoiceId = await draftInvoice(ctx, credited, creditedId, unitId);
+  const invoiceId = await invoiceFromServiceOrder(ctx, credited, creditedId);
   const invoiceNumber = await issue(ctx, invoiceId);
   const detail = payload(
     await ctx.api.call("owner", "GET", `/api/finance/documents/${invoiceId}`),
@@ -409,6 +473,6 @@ export async function seedGermanLab(ctx: SeedContext): Promise<void> {
     `  invoice ${invoiceNumber} with credit note ${String(issuedNote.creditNoteNumber)}`,
   );
 
-  const openInvoice = await draftInvoice(ctx, open, openId, unitId);
+  const openInvoice = await invoiceFromServiceOrder(ctx, open, openId);
   ctx.log(`  invoice ${await issue(ctx, openInvoice)} open`);
 }

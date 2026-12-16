@@ -23,6 +23,7 @@ import {
 } from "./seed-demo/labs";
 import { seedLegalMetrologyOrder } from "./seed-demo/marks";
 import { seedMethods } from "./seed-demo/methods";
+import { settleOutboxes } from "./seed-demo/outboxes";
 import { createRng } from "./seed-demo/prng";
 import { seedQuality } from "./seed-demo/quality";
 import { seedRequests } from "./seed-demo/requests";
@@ -190,7 +191,6 @@ async function main() {
     await seedServiceOrders(ctx, assets, customerIds);
     await seedLegalMetrologyOrder(ctx, refs, customerIds);
     await seedRequests(ctx, assets, customerIds, serviceIds);
-    await renderServiceOrderDocuments(ctx);
 
     console.log("Invoices");
     await seedInvoices(ctx, jobs, customerIds);
@@ -205,6 +205,8 @@ async function main() {
 
     console.log(`Seeding ${GERMAN_LAB.name}`);
     await seedGermanLab({ ...ctx, api: germanApi, rng: ctx.rng.fork("de") });
+    await renderServiceOrderDocuments(ctx);
+    await settleOutboxes(ctx);
 
     await ownerDb
       .update(organization)
