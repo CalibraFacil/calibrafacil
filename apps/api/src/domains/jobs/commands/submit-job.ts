@@ -74,7 +74,6 @@ import {
 } from "./standards-judgement";
 import { reportServerError } from "../../../lib/observability";
 
-
 export type JobExecutionActor = JobActor;
 
 export type FrozenExecutionSnapshots = {

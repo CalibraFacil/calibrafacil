@@ -90,9 +90,7 @@ it('marks a notification read and refreshes the organization inbox', async () =>
   const { client } = setup()
   const invalidate = vi.spyOn(client, 'invalidateQueries')
   await open()
-  fireEvent.click(
-    screen.getByRole('button', { name: /Certificado emitido/ }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: /Certificado emitido/ }))
   await waitFor(() =>
     expect(mocks.markRead).toHaveBeenCalledWith({
       body: { notificationIds: [1] },

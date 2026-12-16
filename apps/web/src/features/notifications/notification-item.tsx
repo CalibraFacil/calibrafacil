@@ -257,7 +257,9 @@ export function NotificationNoticeRow({
         hidden={!open}
         className="flex flex-col items-start gap-2 px-4 pb-3 ps-8 text-muted-foreground text-sm"
       >
-        <p className="text-pretty">{notificationText(notification.content).message}</p>
+        <p className="text-pretty">
+          {notificationText(notification.content).message}
+        </p>
         {notification.actionUrl ? (
           <Link
             to={notification.actionUrl}

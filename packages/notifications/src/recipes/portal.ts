@@ -49,7 +49,10 @@ export const portalRecipes = {
         organizationId: job.organizationId,
         type: "CERTIFICATE_READY",
         priority: "HIGH",
-        content: { key: "portal.certificate.ready", jobCode: job.jobIdentifier },
+        content: {
+          key: "portal.certificate.ready",
+          jobCode: job.jobIdentifier,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: jobId,

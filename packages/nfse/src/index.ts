@@ -83,10 +83,7 @@ export {
   findMunicipalityByName,
 } from "./municipalities";
 export type { Municipality } from "./municipalities";
-export {
-  NFSE_PLAN_BLOCKERS,
-  planNfse,
-} from "./plan";
+export { NFSE_PLAN_BLOCKERS, planNfse } from "./plan";
 export type {
   NfseBillingLine,
   NfsePlan,

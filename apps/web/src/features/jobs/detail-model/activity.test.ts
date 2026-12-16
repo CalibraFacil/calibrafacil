@@ -43,23 +43,21 @@ describe('job activity (QA-042)', () => {
   })
 
   it('names every submission fact', () => {
-    expect(
-      [
-        jobActivityFactText({ key: 'environment_out_of_limits' }),
-        jobActivityFactText({
-          key: 'submitted_scope',
-          verdict: 'outside',
-          belowCmc: true,
-        }),
-        jobActivityFactText({ key: 'backdated', days: 1 }),
-        jobActivityFactText({ key: 'backdated', days: 10 }),
-        jobActivityFactText({
-          key: 'render_abandoned',
-          trigger: 'stuck-render',
-          minutes: 15,
-        }),
-      ],
-    ).toEqual([
+    expect([
+      jobActivityFactText({ key: 'environment_out_of_limits' }),
+      jobActivityFactText({
+        key: 'submitted_scope',
+        verdict: 'outside',
+        belowCmc: true,
+      }),
+      jobActivityFactText({ key: 'backdated', days: 1 }),
+      jobActivityFactText({ key: 'backdated', days: 10 }),
+      jobActivityFactText({
+        key: 'render_abandoned',
+        trigger: 'stuck-render',
+        minutes: 15,
+      }),
+    ]).toEqual([
       'Enviado com condições ambientais fora dos limites',
       'Enviado com incerteza menor que a CMC: fora do escopo da acreditação',
       'Registro retroativo (1 dia)',

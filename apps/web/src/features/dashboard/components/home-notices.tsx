@@ -166,7 +166,9 @@ function HomeNoticeRow({
             {notificationText(notification.content).message}
           </span>
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="min-w-0 truncate">{notificationText(notification.content).title}</span>
+            <span className="min-w-0 truncate">
+              {notificationText(notification.content).title}
+            </span>
             <Middot />
             <time
               dateTime={notification.createdAt}
