@@ -103,7 +103,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
       String(now.getDate()).padStart(2, '0'),
     ].join('-')
     openBenchPill(BENCH_PILL.date)
-    fireEvent.change(screen.getByLabelText('Data'), {
+    fireEvent.change(screen.getByLabelText('Data realizada'), {
       target: { value: today },
     })
   }

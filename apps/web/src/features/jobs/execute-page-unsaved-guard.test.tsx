@@ -282,7 +282,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       renderExecutePage()
       typeLoad('12.5')
       openBenchPill(BENCH_PILL.date)
-      fireEvent.change(screen.getByLabelText('Data'), {
+      fireEvent.change(screen.getByLabelText('Data realizada'), {
         target: { value: today() },
       })
       expect(wouldBlock()).toBe(true)
@@ -474,7 +474,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       renderExecutePage({ withScope: true })
       typeLoad('12.5')
       openBenchPill(BENCH_PILL.date)
-      fireEvent.change(screen.getByLabelText('Data'), {
+      fireEvent.change(screen.getByLabelText('Data realizada'), {
         target: { value: today() },
       })
       act(() => {
