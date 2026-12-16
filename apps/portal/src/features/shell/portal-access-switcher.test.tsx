@@ -33,7 +33,6 @@ vi.mock("@calibra-facil/ui/menu", () => {
     MenuPopup: Passthrough,
     MenuGroup: Passthrough,
     MenuGroupLabel: Passthrough,
-    MenuShortcut: ({ children }: Props) => <span>{children}</span>,
     MenuTrigger: ({ render }: Props) => render ?? null,
     MenuItem: ({ children, onClick }: Props & { onClick?: () => void }) => (
       <button type="button" data-menu-item onClick={onClick}>
@@ -203,6 +202,17 @@ describe("PortalAccessSwitcher", () => {
     expect(screen.getAllByText("Cliente B").length).toBe(1);
     expect(screen.getAllByText("Laboratório Um")).toHaveLength(1);
     expect(screen.queryByText("Laboratório Dois")).toBeNull();
+  });
+
+  it("advertises no keyboard shortcut it does not handle", async () => {
+    renderHarness();
+    await waitForOverview("Painel 1");
+
+    const items = document.querySelectorAll("[data-menu-item]");
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      expect(item.textContent).not.toMatch(/Ctrl|⌘/);
+    }
   });
 
   it("shows each access's laboratory when the accesses span more than one", async () => {

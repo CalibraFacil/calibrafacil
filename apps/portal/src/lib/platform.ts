@@ -4,10 +4,6 @@ const isMacOS =
 
 const MOD_KEY = isMacOS ? "⌘" : "Ctrl";
 
-export function shortcutLabel(key: string): string {
-  return isMacOS ? `${MOD_KEY}${key}` : `${MOD_KEY} ${key}`;
-}
-
 export function isMacPlatform(): boolean {
   return isMacOS;
 }
