@@ -96,15 +96,15 @@ async function scheduledNotificationRows(filters?: {
     });
 }
 
-async function legalVerificationMessages(assetId: number): Promise<string[]> {
+async function legalVerificationContents(assetId: number): Promise<unknown[]> {
   const result = await db.execute(
-    sql`SELECT message
+    sql`SELECT content
         FROM notification
         WHERE type = 'ASSET_DUE_FOR_LEGAL_VERIFICATION'
           AND (related_entity->>'entityId')::int = ${assetId}
         ORDER BY id`,
   );
-  return toRows(result).map((row) => asString(field(row, "message")));
+  return toRows(result).map((row) => field(row, "content"));
 }
 
 beforeEach(async () => {
@@ -468,13 +468,13 @@ describe("processScheduledNotifications — legal-verification recall (REQ-LVREC
     const result = await processScheduledNotifications(buildEnv());
     expect(result.legalVerificationsProcessed).toBe(1);
 
-    const messages = await legalVerificationMessages(assetId);
-    expect(messages).toHaveLength(1);
-    expect(messages[0]).toContain("operacionalizada pelo Ipem");
-    expect(messages[0]).toContain("indicativa");
-    expect(messages[0]).toContain("não é um prazo nacional fixo");
-    expect(messages[0]).toContain("Portaria Inmetro nº 157/2022");
-    expect(messages[0]).not.toContain("vencendo em");
+    const contents = await legalVerificationContents(assetId);
+    expect(contents).toHaveLength(1);
+    expect(contents[0]).toMatchObject({
+      key: "asset.legal_verification_due",
+      operationalizedByDelegate: true,
+      regulationReference: "Portaria Inmetro nº 157/2022",
+    });
   });
 });
 
@@ -584,13 +584,19 @@ describe("processScheduledNotifications — accredited-scope line expiry (REQ-CM
     await processScheduledNotifications(buildEnv());
 
     const result = await db.execute(
-      sql`SELECT message, action_url, priority
+      sql`SELECT content, action_url, priority
           FROM notification
           WHERE type = 'ACCREDITED_SCOPE_LINE_EXPIRING'`,
     );
     const rows = toRows(result);
     expect(rows).toHaveLength(1);
-    expect(asString(field(rows[0], "message"))).toContain("Massa 0 a 500 g");
+    expect(field(rows[0], "content")).toMatchObject({
+      key: "accredited_scope_line.expiring",
+      quantityKind: "mass",
+      rangeMin: 0,
+      rangeMax: 500,
+      rangeUnit: "g",
+    });
     expect(asString(field(rows[0], "action_url"))).toBe(
       "/dashboard/settings/accredited-scope",
     );
