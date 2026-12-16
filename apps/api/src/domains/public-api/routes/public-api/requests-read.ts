@@ -9,7 +9,7 @@ import {
   organizationUnit,
 } from "@calibra-facil/db/schema";
 import { CalibrationRequestStatusSchema } from "@calibra-facil/schemas";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import {
   buildListMeta,
   buildPublicApiError,
@@ -21,6 +21,7 @@ import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { resolveCustomerId, resolveExternalResourceId } from "./resolvers";
 import { orgDb } from "../../../../lib/org-db";
+import { calibrationRequestTextSearchCondition } from "../../../visits";
 
 export const requestReadRoutes = createRouter<PublicApiRouteEnv>()
   .get(
@@ -69,9 +70,7 @@ export const requestReadRoutes = createRouter<PublicApiRouteEnv>()
         resolvedCustomerId
           ? eq(calibrationRequest.customerId, resolvedCustomerId)
           : undefined,
-        query
-          ? sql`(${calibrationRequest.id}::text ilike ${`%${query}%`} or coalesce(${calibrationRequest.observations}, '') ilike ${`%${query}%`})`
-          : undefined,
+        calibrationRequestTextSearchCondition(query),
       ];
 
       const [countResult, rows] = await orgDb(

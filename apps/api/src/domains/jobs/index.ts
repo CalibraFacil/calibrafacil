@@ -50,4 +50,4 @@ export {
   ensureStandardRecall,
   type RecallStandardIdentity,
 } from "./oot/oot-notifications";
-export { jobListCondition } from "./job-list-condition";
+export { jobListCondition, jobTextSearch } from "./job-list-condition";

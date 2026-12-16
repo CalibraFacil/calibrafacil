@@ -16,7 +16,12 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { z } from "zod";
-import { textSearchCondition, type TextSearch } from "../../lib/search";
+import type { OrgDb } from "@calibra-facil/db/for-org";
+import {
+  resolveTextSearch,
+  textSearchCondition,
+  type TextSearch,
+} from "../../lib/search";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 export type JobListFilter = Pick<
@@ -34,6 +39,26 @@ export type JobListScope = Parameters<typeof buildUnitScopeCondition>[1] & {
   organizationId: string;
 };
 
+function jobTextSearchCondition(
+  search: TextSearch | undefined,
+): SQL | undefined {
+  return textSearchCondition(search, calibrationJob.id, (pattern) =>
+    or(
+      ilike(calibrationJob.jobId, pattern),
+      ilike(calibrationJob.certificateName, pattern),
+    ),
+  );
+}
+
+export async function jobTextSearch(
+  o: OrgDb,
+  query: string | undefined,
+): Promise<SQL | undefined> {
+  return jobTextSearchCondition(
+    await resolveTextSearch(o, "calibration_job", query),
+  );
+}
+
 export function jobListCondition(
   scope: JobListScope,
   filter: JobListFilter,
@@ -45,15 +70,7 @@ export function jobListCondition(
     buildUnitScopeCondition(calibrationJob.unitId, scope),
   ];
 
-  const search = textSearchCondition(
-    filter.search,
-    calibrationJob.id,
-    (pattern) =>
-      or(
-        ilike(calibrationJob.jobId, pattern),
-        ilike(calibrationJob.certificateName, pattern),
-      ),
-  );
+  const search = jobTextSearchCondition(filter.search);
   if (search) conditions.push(search);
   if (filter.status) conditions.push(eq(calibrationJob.status, filter.status));
   if (filter.customerId) {

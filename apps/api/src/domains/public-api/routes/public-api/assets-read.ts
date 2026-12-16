@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { asset, assetType, customer } from "@calibra-facil/db/schema";
 import { AssetStatusSchema } from "@calibra-facil/schemas";
-import { and, count, eq, ilike, isNull, or } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import {
   buildListMeta,
   buildPublicApiError,
@@ -11,7 +11,10 @@ import {
   getResourceExternalIdMap,
 } from "../../public-api";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
-import { denormalizeAssetSpecificationsForResponse } from "../../../assets";
+import {
+  assetTextSearch,
+  denormalizeAssetSpecificationsForResponse,
+} from "../../../assets";
 import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { resolveCustomerId, resolveExternalResourceId } from "./resolvers";
@@ -63,24 +66,18 @@ export const assetReadRoutes = createRouter<PublicApiRouteEnv>()
         AssetStatusSchema.safeParse(status).success
           ? eq(asset.status, AssetStatusSchema.parse(status))
           : undefined,
-        query
-          ? or(
-              ilike(asset.name, `%${query}%`),
-              ilike(asset.tag, `%${query}%`),
-              ilike(asset.serialNumber, `%${query}%`),
-            )
-          : undefined,
       ];
 
       const [countResult, rows] = await orgDb(
         apiKey.organizationId,
-      ).transaction((o) =>
-        Promise.all([
+      ).transaction(async (o) => {
+        const where = and(...conditions, await assetTextSearch(o, query));
+        return Promise.all([
           o
             .select({ total: count() })
             .from(asset)
             .innerJoin(customer, eq(asset.customerId, customer.id))
-            .where(and(...conditions)),
+            .where(where),
           o
             .select({
               id: asset.id,
@@ -105,12 +102,12 @@ export const assetReadRoutes = createRouter<PublicApiRouteEnv>()
             .from(asset)
             .innerJoin(customer, eq(asset.customerId, customer.id))
             .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
-            .where(and(...conditions))
+            .where(where)
             .orderBy(asset.name)
             .limit(limit)
             .offset(offset),
-        ]),
-      );
+        ]);
+      });
 
       const externalIds = await orgDb(apiKey.organizationId).transaction((o) =>
         getResourceExternalIdMap(

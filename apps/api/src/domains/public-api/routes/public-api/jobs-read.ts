@@ -10,7 +10,7 @@ import {
   user,
 } from "@calibra-facil/db/schema";
 import { JobStatusSchema } from "@calibra-facil/schemas";
-import { and, count, desc, eq, ilike } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import {
   buildListMeta,
   buildPublicApiError,
@@ -26,6 +26,7 @@ import {
   resolveExternalResourceId,
 } from "./resolvers";
 import { orgDb } from "../../../../lib/org-db";
+import { jobTextSearch } from "../../../jobs";
 
 export const jobReadRoutes = createRouter<PublicApiRouteEnv>()
   .get(
@@ -92,17 +93,14 @@ export const jobReadRoutes = createRouter<PublicApiRouteEnv>()
           ? eq(calibrationJob.assetId, resolvedAssetId)
           : undefined,
         serviceId ? eq(calibrationJob.serviceId, serviceId) : undefined,
-        query ? ilike(calibrationJob.jobId, `%${query}%`) : undefined,
       ];
 
       const [countResult, rows] = await orgDb(
         apiKey.organizationId,
-      ).transaction((o) =>
-        Promise.all([
-          o
-            .select({ total: count() })
-            .from(calibrationJob)
-            .where(and(...conditions)),
+      ).transaction(async (o) => {
+        const where = and(...conditions, await jobTextSearch(o, query));
+        return Promise.all([
+          o.select({ total: count() }).from(calibrationJob).where(where),
           o
             .select({
               id: calibrationJob.id,
@@ -131,12 +129,12 @@ export const jobReadRoutes = createRouter<PublicApiRouteEnv>()
               organizationUnit,
               eq(calibrationJob.unitId, organizationUnit.id),
             )
-            .where(and(...conditions))
+            .where(where)
             .orderBy(desc(calibrationJob.createdAt))
             .limit(limit)
             .offset(offset),
-        ]),
-      );
+        ]);
+      });
 
       const externalIds = await orgDb(apiKey.organizationId).transaction((o) =>
         getResourceExternalIdMap(

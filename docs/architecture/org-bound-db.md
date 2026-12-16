@@ -117,6 +117,10 @@ A new search entity is a branch in the function (with its trigram indexes) and a
 every entity has a branch that names its organization column, and `apps/api/src/lib/search.int.spec.ts` that
 another laboratory's rows never come back.
 
+Each searched list builds its condition through its domain's helper (`jobTextSearch`, `assetTextSearch`,
+`customerTextSearch`), and every surface that lists the same records calls the same one: the lab app's lists and
+the public API (`/api/v1`) match the same fields with the same fallback.
+
 ## The write door today
 
 Everything below the "Row-level security" heading is the migration log (P2-18c to P2-18k); it names helpers
@@ -259,10 +263,10 @@ added or removed without a migration.
     rolls back as a whole.
 - **Integrations, public API, webhooks, API keys, notifications (P2-18h).** The ERP integration routes and
   modules (`modules/integrations/*`, `domains/finance/integrations/conta-azul-app.ts`, `domains/finance/integrations/integration-drift.ts`, material stock adjustment),
-  the API-key routes, the public API v1 and v2 (including webhook delivery and replay), the notification routes and
+  the API-key routes, the public API (including webhook delivery and replay), the notification routes and
   `packages/notifications`, the e-mail sender resolution (`packages/email-sender/src/sender.ts`) and the e-mail drains
   run every statement in a transaction that names an organization; the `routes/**` raw-`db` entries for these files
-  are gone (`api-keys`, `integrations`, `notifications`, `public-api`, `webhooks` and every `public-api-v2/*`).
+  are gone (`api-keys`, `integrations`, `notifications`, `public-api`, `webhooks` and every `public-api/*`).
   Details worth knowing:
   - The integration libs take an optional org-bound handle (`executor`) and otherwise open a short transaction of
     their own (`inOrgTransaction`), so a handler can put a change and its events in one transaction
@@ -289,7 +293,7 @@ added or removed without a migration.
   - `flagJobOutOfTolerance` / `ensureOotNotificationForNc` without a caller's scope now run the whole workflow in one
     organization-bound transaction (PDF job after the commit) instead of the plain `db`.
   - Not in this slice (done in P2-18j, below): the raw-`pg` compliance sweep of `packages/jobs-core/src/scheduled/*`
-    and the e-mail-domain settings routes (`domains/org/routes/email-domains.ts`, `lib/email-domain*.ts`); the job modules the v2
+    and the e-mail-domain settings routes (`domains/org/routes/email-domains.ts`, `lib/email-domain*.ts`); the job modules the public API's
     job endpoints call were P2-18f.
   - Specs: `public-api-lab-scope`, `integrations-lab-scope` and `notifications-sweeps-lab-scope` (the sweeps and
     senders run as `calibra_app`) cover the success paths the per-router specs do not reach, each with a
@@ -350,7 +354,7 @@ added or removed without a migration.
     assertions of the specs are unchanged.
   - **Not done here (other slices).** The jobs specs that go through the public API or the desktop sync apply
     still break as `calibra_app` on `middleware/api-key-auth.ts`, `domains/public-api/api-key-approver.ts`,
-    `domains/public-api/public-api.ts` (idempotency), `lib/audit.ts`, `domains/public-api/routes/public-api-v2/jobs-decisions.ts` and
+    `domains/public-api/public-api.ts` (idempotency), `lib/audit.ts`, `domains/public-api/routes/public-api/jobs-decisions.ts` and
     `modules/sync/*`: the integrations / public API and desktop sync slices.
   - Specs: `jobs-lab-scope.int.spec.ts` (success paths the other job specs do not reach, each with a
     cross-laboratory negative, plus the flag-oot atomicity) and `apps/worker`

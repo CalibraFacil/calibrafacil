@@ -9,6 +9,18 @@ export type CalibrationRequestListFilter = Pick<
   "query" | "status" | "customerId"
 >;
 
+export function calibrationRequestTextSearchCondition(
+  query: string | undefined,
+): SQL | undefined {
+  const text = query?.trim();
+  if (!text) return undefined;
+  const pattern = `%${text}%`;
+  return sql`(
+    ${calibrationRequest.id}::text ilike ${pattern}
+    or coalesce(${calibrationRequest.observations}, '') ilike ${pattern}
+  )`;
+}
+
 export function calibrationRequestListCondition(
   scope: Parameters<typeof buildUnitScopeCondition>[1] & {
     organizationId: string;
@@ -19,14 +31,8 @@ export function calibrationRequestListCondition(
     eq(calibrationRequest.organizationId, scope.organizationId),
     buildUnitScopeCondition(calibrationRequest.unitId, scope),
   ];
-  if (filter.query) {
-    conditions.push(
-      sql`(
-            ${calibrationRequest.id}::text ilike ${`%${filter.query}%`}
-            or coalesce(${calibrationRequest.observations}, '') ilike ${`%${filter.query}%`}
-          )`,
-    );
-  }
+  const search = calibrationRequestTextSearchCondition(filter.query);
+  if (search) conditions.push(search);
   if (filter.status) {
     conditions.push(eq(calibrationRequest.status, filter.status));
   }

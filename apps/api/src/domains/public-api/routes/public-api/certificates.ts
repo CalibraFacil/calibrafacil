@@ -3,7 +3,7 @@ import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { asset, calibrationJob, customer } from "@calibra-facil/db/schema";
-import { and, count, desc, eq, ilike, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { buildListMeta, buildPublicApiError } from "../../public-api";
 import {
   createR2Client,
@@ -14,7 +14,11 @@ import { requireApiScope } from "../../../../middleware/api-key-auth";
 import { type PublicApiRouteEnv } from "./env";
 import { ListQuerySchema } from "./schemas";
 import { orgDb } from "../../../../lib/org-db";
-import { loadCertificateLifecycles, withdrawalOf } from "../../../jobs";
+import {
+  jobTextSearch,
+  loadCertificateLifecycles,
+  withdrawalOf,
+} from "../../../jobs";
 
 export const certificateRoutes = createRouter<PublicApiRouteEnv>()
   .get(
@@ -32,17 +36,14 @@ export const certificateRoutes = createRouter<PublicApiRouteEnv>()
         eq(calibrationJob.organizationId, apiKey.organizationId),
         inArray(calibrationJob.status, CERTIFICATE_ISSUED_JOB_STATUSES),
         unitId ? eq(calibrationJob.unitId, unitId) : undefined,
-        query ? ilike(calibrationJob.jobId, `%${query}%`) : undefined,
       ];
 
       const [countResult, rows, lifecycles] = await orgDb(
         apiKey.organizationId,
       ).transaction(async (o) => {
+        const where = and(...conditions, await jobTextSearch(o, query));
         const [total, pageRows] = await Promise.all([
-          o
-            .select({ total: count() })
-            .from(calibrationJob)
-            .where(and(...conditions)),
+          o.select({ total: count() }).from(calibrationJob).where(where),
           o
             .select({
               id: calibrationJob.id,
@@ -60,7 +61,7 @@ export const certificateRoutes = createRouter<PublicApiRouteEnv>()
             .from(calibrationJob)
             .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
             .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
-            .where(and(...conditions))
+            .where(where)
             .orderBy(desc(calibrationJob.approvedAt))
             .limit(limit)
             .offset(offset),

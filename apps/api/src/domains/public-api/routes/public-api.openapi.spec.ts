@@ -10,12 +10,12 @@ describe("buildPublicApiOpenApiDocument", () => {
     expect(doc.openapi).toBe("3.1.0");
     expect(doc.info).toBeDefined();
     expect(doc.info.title).toBe("CalibraFácil Public API");
-    expect(doc.info.version).toBe("2.0.0");
+    expect(doc.info.version).toBe("1.0.0");
     expect(doc.paths).toBeDefined();
     expect(typeof doc.paths).toBe("object");
   });
 
-  it("interpolates the request origin into servers[0].url (byte-identical behavior)", () => {
+  it("serves the single version at /api/v1 from the request origin", () => {
     const doc = buildPublicApiOpenApiDocument(ORIGIN);
     expect(doc.servers).toEqual([
       {
@@ -72,5 +72,35 @@ describe("buildPublicApiOpenApiDocument", () => {
     expect(tagNames).toContain("Customers");
     expect(tagNames).toContain("Jobs");
     expect(tagNames).toContain("Certificates");
+  });
+
+  it("documents what every list's query searches", () => {
+    const doc = buildPublicApiOpenApiDocument(ORIGIN);
+    const searched = {
+      "/customers": "identificadores fiscais",
+      "/assets": "fabricante e modelo",
+      "/jobs": "nome do certificado",
+      "/certificates": "nome do certificado",
+      "/requests": "observações",
+      "/services": "descrição",
+    } as const;
+
+    for (const [path, fields] of Object.entries(searched)) {
+      const operation: unknown = Reflect.get(Object(doc.paths), path);
+      const parameters: unknown = Reflect.get(
+        Object(Reflect.get(Object(operation), "get")),
+        "parameters",
+      );
+      const query = Array.isArray(parameters)
+        ? parameters.find(
+            (parameter: unknown) =>
+              Reflect.get(Object(parameter), "name") === "query",
+          )
+        : undefined;
+      expect(String(Reflect.get(Object(query), "description")), path).toContain(
+        fields,
+      );
+    }
+    expect(doc.info.description).toContain("/api/v1");
   });
 });

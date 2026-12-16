@@ -9,6 +9,7 @@ export {
   resolveAssetBaseMeasurementUnit,
 } from "./asset-measurement";
 export { resolveAssetRegimeWrite } from "./asset-regime";
+export { assetTextSearch } from "./asset-search";
 export {
   assertAssetTagFree,
   createLabAsset,
