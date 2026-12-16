@@ -55,7 +55,9 @@ import {
   listPortalMembers,
   revokePortalAccess,
 } from "../portal-access-admin";
+import type { OrgDb } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../../lib/org-db";
+import { resolveTextSearch, textSearchCondition } from "../../../lib/search";
 import { reportServerError } from "../../../lib/observability";
 
 const CommandPaletteCustomerSearchQuerySchema = z.object({
@@ -80,6 +82,14 @@ function customerSearchCondition(query: string, organizationId: string) {
     identifierQuery.length >= IDENTIFIER_SEARCH_MIN_LENGTH
       ? sql`${customer.id} in (select ${partyIdentifier.customerId} from ${partyIdentifier} where ${partyIdentifier.organizationId} = ${organizationId} and ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.value} like ${`%${identifierQuery}%`})`
       : undefined,
+  );
+}
+
+async function customerSearch(o: OrgDb, query: string, organizationId: string) {
+  return textSearchCondition(
+    await resolveTextSearch(o, "customer", query),
+    customer.id,
+    () => customerSearchCondition(query, organizationId),
   );
 }
 
@@ -140,23 +150,24 @@ customersRouter.get(
     const memberData = c.get("member");
     const { query, limit } = c.req.valid("query");
 
-    const results = await orgDb(memberData.organizationId).transaction((o) =>
-      o
-        .select({
-          id: customer.id,
-          name: customer.name,
-          email: customer.email,
-          taxId: customerPrimaryIdentifier,
-        })
-        .from(customer)
-        .where(
-          and(
-            eq(customer.labOrganizationId, memberData.organizationId),
-            customerSearchCondition(query, memberData.organizationId)!,
-          ),
-        )
-        .orderBy(customer.name)
-        .limit(limit),
+    const results = await orgDb(memberData.organizationId).transaction(
+      async (o) =>
+        o
+          .select({
+            id: customer.id,
+            name: customer.name,
+            email: customer.email,
+            taxId: customerPrimaryIdentifier,
+          })
+          .from(customer)
+          .where(
+            and(
+              eq(customer.labOrganizationId, memberData.organizationId),
+              await customerSearch(o, query, memberData.organizationId),
+            ),
+          )
+          .orderBy(customer.name)
+          .limit(limit),
     );
 
     return c.json(results);
@@ -198,21 +209,19 @@ mount(
 
     const offset = (page - 1) * limit;
 
-    const conditions = [
-      eq(customer.labOrganizationId, memberData.organizationId),
-    ];
-
-    if (query) {
-      const searchCondition = customerSearchCondition(
-        query,
-        memberData.organizationId,
-      );
-      if (searchCondition) {
-        conditions.push(searchCondition);
-      }
-    }
-
     return await orgDb(memberData.organizationId).transaction(async (o) => {
+      const conditions = [
+        eq(customer.labOrganizationId, memberData.organizationId),
+      ];
+      if (query) {
+        const searchCondition = await customerSearch(
+          o,
+          query,
+          memberData.organizationId,
+        );
+        if (searchCondition) conditions.push(searchCondition);
+      }
+
       const customers = await o
         .select()
         .from(customer)

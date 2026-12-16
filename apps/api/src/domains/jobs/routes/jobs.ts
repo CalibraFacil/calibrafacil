@@ -21,6 +21,7 @@ import { requestActor } from "../../../middleware/request-actor";
 import { loadJobFinancialContexts } from "../../finance";
 import { loadJobRecordPublicIds } from "../job-record-public-ids";
 import { jobListCondition } from "../job-list-condition";
+import { resolveTextSearch } from "../../../lib/search";
 import type { IntegrationsEnv } from "../../finance";
 import {
   calibrationJob,
@@ -174,11 +175,16 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   const { page, limit } = filters;
   const offset = (page - 1) * limit;
   const timeZone = memberTimeZone(memberData);
-  const whereCondition = jobListCondition(memberData, filters, timeZone);
 
   const { countResult, jobs, financialContexts } = await orgDb(
     memberData.organizationId,
   ).transaction(async (o) => {
+    const search = await resolveTextSearch(o, "calibration_job", filters.query);
+    const whereCondition = jobListCondition(
+      memberData,
+      { ...filters, search },
+      timeZone,
+    );
     const [countResult] = await o
       .select({ total: count() })
       .from(calibrationJob)

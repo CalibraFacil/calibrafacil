@@ -16,11 +16,11 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { z } from "zod";
+import { textSearchCondition, type TextSearch } from "../../lib/search";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 export type JobListFilter = Pick<
   z.output<typeof ListJobsQuerySchema>,
-  | "query"
   | "status"
   | "customerId"
   | "assetId"
@@ -28,7 +28,7 @@ export type JobListFilter = Pick<
   | "technicianId"
   | "dueSoon"
   | "overdue"
->;
+> & { search?: TextSearch };
 
 export type JobListScope = Parameters<typeof buildUnitScopeCondition>[1] & {
   organizationId: string;
@@ -45,13 +45,16 @@ export function jobListCondition(
     buildUnitScopeCondition(calibrationJob.unitId, scope),
   ];
 
-  if (filter.query) {
-    const search = or(
-      ilike(calibrationJob.jobId, `%${filter.query}%`),
-      ilike(calibrationJob.certificateName, `%${filter.query}%`),
-    );
-    if (search) conditions.push(search);
-  }
+  const search = textSearchCondition(
+    filter.search,
+    calibrationJob.id,
+    (pattern) =>
+      or(
+        ilike(calibrationJob.jobId, pattern),
+        ilike(calibrationJob.certificateName, pattern),
+      ),
+  );
+  if (search) conditions.push(search);
   if (filter.status) conditions.push(eq(calibrationJob.status, filter.status));
   if (filter.customerId) {
     conditions.push(eq(calibrationJob.customerId, filter.customerId));

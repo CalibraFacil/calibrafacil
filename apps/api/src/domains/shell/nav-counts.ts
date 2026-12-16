@@ -21,6 +21,7 @@ import {
   type MemberData,
 } from "../../middleware/permission";
 import { orgDb } from "../../lib/org-db";
+import { resolveTextSearch } from "../../lib/search";
 import { jobListCondition } from "../jobs";
 import { methodListCondition } from "../methods";
 import { capaListCondition, nonConformanceListCondition } from "../quality";
@@ -63,7 +64,7 @@ async function countWhere(
   return row?.total ?? 0;
 }
 
-function countOne(
+async function countOne(
   o: OrgDb,
   member: NavCountMember,
   request: NavCountRequestInput,
@@ -78,7 +79,11 @@ function countOne(
         jobListCondition(
           member,
           {
-            query: request.query,
+            search: await resolveTextSearch(
+              o,
+              "calibration_job",
+              request.query,
+            ),
             status: request.status,
             dueSoon: request.dueSoon,
             overdue: request.overdue,
@@ -90,7 +95,7 @@ function countOne(
       );
     case "serviceOrders":
       return countServiceOrdersForLab(o, member, {
-        query: request.query,
+        search: await resolveTextSearch(o, "service_order", request.query),
         status: request.status,
         technicianId: request.mine ? member.userId : undefined,
       });
