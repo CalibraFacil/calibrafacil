@@ -10,9 +10,9 @@ import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
   shouldReturnToSyncConflicts,
-  SyncConflictReturnNotice,
   type SyncConflictReturnSearch,
-} from '@/runtime/sync-conflict-return'
+} from '@/runtime/sync-conflict-return-search'
+import { SyncConflictReturnNotice } from '@/runtime/sync-conflict-return'
 
 export function EditAssetPage({
   id,

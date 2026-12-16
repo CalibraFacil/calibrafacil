@@ -142,9 +142,9 @@ import { InstallmentsBlock } from '@/features/finance/installments-block'
 import { BillingLinesList } from '@/features/finance/billing-lines'
 import {
   shouldReturnToSyncConflicts,
-  SyncConflictReturnNotice,
   type SyncConflictReturnSearch,
-} from '@/runtime/sync-conflict-return'
+} from '@/runtime/sync-conflict-return-search'
+import { SyncConflictReturnNotice } from '@/runtime/sync-conflict-return'
 import { serviceOrderKeys } from '@/features/service-orders/keys'
 
 function openServiceOrderIntakePreview(order: ServiceOrderDetail) {

@@ -33,9 +33,9 @@ import { useLabCountry } from '@/hooks/use-lab-country'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import {
   shouldReturnToSyncConflicts,
-  SyncConflictReturnNotice,
   type SyncConflictReturnSearch,
-} from '@/runtime/sync-conflict-return'
+} from '@/runtime/sync-conflict-return-search'
+import { SyncConflictReturnNotice } from '@/runtime/sync-conflict-return'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { useCustomerGroupsList } from '@/features/customer-groups/queries'
 
