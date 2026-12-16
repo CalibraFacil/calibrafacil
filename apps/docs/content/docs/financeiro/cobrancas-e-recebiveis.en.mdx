@@ -17,8 +17,8 @@ installment to collect. Documents come from two places:
 The page has two tabs, **Documents** and **Installments**, and the **New charge** button. The
 header counts the documents and installments and adds up what is overdue.
 
-**Documents** lists each document with its number (or **Draft #** and its id, while it has no
-number), the customer, the **Status**, the **ERP export**, the due date and the amount. You can
+**Documents** lists each document with its number (or **Draft** and a short reference, while it
+has no number), the customer, the **Status**, the **ERP export**, the due date and the amount. You can
 filter by status and search by customer or number. Select rows to act in bulk:
 
 - **Issue (N)** issues the selected drafts. Once issued, the due date, discount and items can no
@@ -80,6 +80,25 @@ The **ERP export** is a separate state next to it: **Not exported**, **Exported*
   reactivated.
 
 Admins and owners issue and void documents.
+
+### Numbering
+
+Each issued document gets the next number of the laboratory's series for the year: `FIN-2026-0001`,
+`FIN-2026-0002`… with no gaps and no repeats, as Germany, France, Spain, Italy, Portugal, Poland and
+other countries require for invoices.
+
+- The number is assigned once, when the document is issued. A draft has no number: it shows as
+  **Draft** followed by a short reference that is not part of the series. A voided draft leaves no
+  gap, and the document created when an SO is closed is also a draft with no number until it is
+  issued.
+- An issued document never changes its number. If it is voided, it stays in the series with the
+  number it had.
+- Documents issued at the same time, by different people or by a bulk send, get consecutive numbers
+  and never the same one.
+- The series starts again each year, counted in the laboratory's time zone.
+- Only an issued document records a payment and goes to the ERP.
+- Credit notes follow the same rule, in their own series: see
+  [Credit notes](./notas-de-credito.mdx).
 
 ### The timeline
 
