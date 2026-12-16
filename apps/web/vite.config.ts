@@ -126,7 +126,6 @@ export default defineConfig({
               test: /\/@tanstack\/(?:react-table|table-core)\//,
               priority: 40,
             },
-            { name: 'vendor-motion', test: /\/motion\//, priority: 40 },
             {
               name: 'vendor-math-engine',
               test: /\/@calibra-facil\/math-engine\//,
