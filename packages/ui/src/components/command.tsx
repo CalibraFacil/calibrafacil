@@ -3,6 +3,7 @@ import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { SearchIcon } from "lucide-react";
 import { Command as CommandPrimitive } from "cmdk";
 import type React from "react";
+import { useState } from "react";
 
 import { cn } from "../lib/utils";
 
@@ -91,9 +92,23 @@ export function CommandDialog({
   className?: string;
   children: React.ReactNode;
 }): React.ReactElement {
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const [wasOpen, setWasOpen] = useState(props.open ?? false);
+  const open = props.open ?? false;
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      const active =
+        typeof document === "undefined" ? null : document.activeElement;
+      setOpener(active instanceof HTMLElement ? active : null);
+    }
+  }
   return (
     <CommandDialogPrimitive.Root {...props}>
-      <CommandDialogPopup className={className}>
+      <CommandDialogPopup
+        className={className}
+        finalFocus={() => (opener?.isConnected ? opener : true)}
+      >
         <CommandDialogPrimitive.Title className="sr-only">
           {title}
         </CommandDialogPrimitive.Title>
