@@ -50,7 +50,6 @@ async function seedJob(
     .insert(customer)
     .values({
       name: `Cliente ${params.jobNumber}`,
-      taxId: "11111111000111",
       labOrganizationId: org.orgId,
       createdAt: EPOCH,
     })

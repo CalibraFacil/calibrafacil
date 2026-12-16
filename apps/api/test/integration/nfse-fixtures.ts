@@ -4,7 +4,6 @@ import {
   billingDocument,
   billingDocumentItem,
   nfseFiscalProfile,
-  organization,
   organizationSigningCertificate,
 } from "@calibra-facil/db/schema";
 import {
@@ -17,7 +16,6 @@ import {
   type IcpFixtureOptions,
 } from "@calibra-facil/nfse/testing";
 import { makeFixtureCa } from "@calibra-facil/signing/testing";
-import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
 
 export const NFSE_MASTER_KEY = Buffer.alloc(32, 9).toString("base64");
@@ -39,9 +37,7 @@ export const PERSON_CPF = "52998224725";
 
 const fixtureCa = makeFixtureCa();
 
-export async function setOrganizationCnpj(orgId: string, cnpj: string | null) {
-  await db.update(organization).set({ cnpj }).where(eq(organization.id, orgId));
-}
+export { setOrganizationCnpj, setUnitCnpj } from "./seed";
 
 export async function seedWalletCertificate(params: {
   orgId: string;

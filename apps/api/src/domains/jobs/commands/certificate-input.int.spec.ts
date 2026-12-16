@@ -31,7 +31,7 @@ import {
   insertJob,
   setJobStatus,
 } from "../../../../test/integration/job-fixtures";
-import { seedOrg } from "../../../../test/integration/seed";
+import { seedOrg, setCustomerTaxId, setOrganizationCnpj, setUnitCnpj } from "../../../../test/integration/seed";
 import { jobsRouter } from "../routes/jobs";
 import { certificateLanguageRouter } from "../../org/routes/certificate-language";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -140,7 +140,6 @@ async function seedFixture() {
     .update(organization)
     .set({
       name: "Laboratório Um",
-      cnpj: "12345678000199",
       accreditationNumber: "0123",
       accreditationBodyCode: "cgcre",
       accreditationBody: "Cgcre",
@@ -148,21 +147,22 @@ async function seedFixture() {
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
       accreditationValidUntil: new Date("2099-12-31T00:00:00.000Z"),
       city: "Curitiba",
-      state: "PR",
+      subdivision: "BR-PR",
       technicalManagerName: "Maria Responsável",
       technicalManagerTitle: "Gerente Técnica",
       logo: buildOrganizationLogoUrl(LOGO_KEY, "https://api.example.com"),
     })
     .where(eq(organization.id, ORG));
+  await setOrganizationCnpj(ORG, "12345678000199");
 
   const [cust] = await db
     .insert(customer)
     .values({
       name: "Cliente SA",
-      taxId: "98765432000100",
       labOrganizationId: ORG,
     })
     .returning({ id: customer.id });
+  if (cust) await setCustomerTaxId(ORG, cust.id, "98765432000100");
   const [type] = await db
     .insert(assetType)
     .values({ name: "AT", slug: "at-a", definition: [] })
@@ -341,7 +341,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     const job = field(input, "job");
     expect(field(job, "lab")).toMatchObject({
       name: "Laboratório Um",
-      cnpj: "12345678000199",
+      cnpj: "12.345.678/0001-99",
       accreditationNumber: "0123",
       accreditationBody: "Cgcre",
       accreditationActive: true,
@@ -353,7 +353,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     expect(job).not.toHaveProperty("approverSignatureUrl");
     expect(field(job, "customer")).toMatchObject({
       name: "Cliente SA",
-      taxId: "98765432000100",
+      taxId: "98.765.432/0001-00",
     });
     expect(field(job, "asset")).toMatchObject({
       name: "Balança Analítica",
@@ -681,13 +681,13 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
       .update(organizationUnit)
       .set({
         legalName: "Laboratório Um Filial Sul Ltda",
-        cnpj: "98765432000155",
         street: "Av. da Filial",
         number: "200",
         city: "Pelotas",
-        state: "RS",
+        subdivision: "BR-RS",
       })
       .where(eq(organizationUnit.id, fixture.unitId));
+    await setUnitCnpj(ORG, fixture.unitId, "98765432000155");
     const jobId = await seedReviewJob(fixture);
     expect((await approve(jobId)).status).toBe(200);
 

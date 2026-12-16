@@ -90,7 +90,7 @@ describe("customers endpoints: real responses honor the definitions' response sc
         headers: JSON_HEADERS,
         body: JSON.stringify({
           tradeName: "Contrato",
-          address: { city: "Campinas", state: "SP" },
+          address: { city: "Campinas", subdivision: "BR-SP" },
         }),
       }),
       customerEndpoints.update.response,

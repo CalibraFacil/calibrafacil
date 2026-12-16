@@ -131,6 +131,7 @@ vi.mock("../nfse/provider-factory", () => ({
 }));
 
 import { financeRouter } from "./index";
+import { setCustomerTaxId } from "../../../../test/integration/seed";
 
 async function call(
   target: BillingLab,
@@ -251,17 +252,17 @@ async function seedIssuingLab(
     .update(customer)
     .set({
       name: "Cliente Fixture SA",
-      taxId: "45.997.418/0001-53",
       address: {
-        cep: "13010-000",
+        postalCode: "13010-000",
         street: "Avenida Brasil",
         number: "200",
-        neighbourhood: "Centro",
+        locality: "Centro",
         city: "Campinas",
-        state: "SP",
+        subdivision: "BR-SP",
       },
     })
     .where(eq(customer.id, lab.customerId));
+  await setCustomerTaxId(lab.orgId, lab.customerId, "45.997.418/0001-53");
   if (options.withCodes !== false) {
     await db.insert(serviceFiscalCode).values({
       organizationId: lab.orgId,
@@ -391,10 +392,7 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
       .update(billingDocumentItem)
       .set({ materialId: part.id })
       .where(eq(billingDocumentItem.id, partLine));
-    await db
-      .update(customer)
-      .set({ taxId: "11.111.111/1111-11" })
-      .where(eq(customer.id, lab.customerId));
+    await setCustomerTaxId(lab.orgId, lab.customerId, "11.111.111/1111-11");
     await call(lab, "/documents/link", {
       method: "POST",
       body: {
@@ -588,7 +586,7 @@ describe("preparing the drafts", () => {
     const document = await seedIssuedBillingDocument(lab);
     await db
       .update(customer)
-      .set({ address: { city: "Campinass", state: "SP" } })
+      .set({ address: { city: "Campinass", subdivision: "BR-SP" } })
       .where(eq(customer.id, lab.customerId));
 
     const atCustomer = await call(lab, "/documents/prepare", {
@@ -1476,12 +1474,12 @@ describe("what else stops a second note for the same service", () => {
       .update(customer)
       .set({
         address: {
-          cep: "01310-100",
+          postalCode: "01310-100",
           street: "Avenida Paulista",
           number: "1000",
-          neighbourhood: "Bela Vista",
+          locality: "Bela Vista",
           city: "São Paulo",
-          state: "SP",
+          subdivision: "BR-SP",
         },
       })
       .where(eq(customer.id, lab.customerId));

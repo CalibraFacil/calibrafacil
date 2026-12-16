@@ -461,7 +461,7 @@ INSERT INTO customers (
   organization_id,
   unit_id,
   name,
-  tax_id,
+  identifiers_json,
   email,
   phone,
   updated_at,
@@ -472,7 +472,7 @@ INSERT INTO customers (
   'org-1',
   1,
   'Cliente Smoke Offline',
-  '12345678000199',
+  @identifiers,
   'smoke@example.test',
   '51999999999',
   @now,
@@ -481,7 +481,21 @@ INSERT INTO customers (
 ON CONFLICT(id) DO NOTHING
 `,
       )
-      .run({ now });
+      .run({
+        now,
+        identifiers: JSON.stringify([
+          {
+            id: 1,
+            scheme: "BR_CNPJ",
+            value: "12345678000199",
+            display: "12345678000199",
+            issuingCountry: "BR",
+            isPrimary: true,
+            validationState: "unchecked",
+            verification: null,
+          },
+        ]),
+      });
   } finally {
     database.close();
   }

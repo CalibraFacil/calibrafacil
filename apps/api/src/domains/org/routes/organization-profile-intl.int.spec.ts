@@ -87,10 +87,10 @@ describe("organization profile: international laboratories", () => {
       country: "FR",
       countryConfirmed: true,
       postalCode: "69003",
-      cep: "69003",
       city: "LYON",
-      cnpj: null,
     });
+    expect(saved).not.toHaveProperty("cnpj");
+    expect(saved).not.toHaveProperty("cep");
 
     const read = await getProfile();
     expect(read.status).toBe(200);
@@ -104,7 +104,6 @@ describe("organization profile: international laboratories", () => {
       postalCode: "69003",
       city: "LYON",
       street: "Rue de la Métrologie",
-      cnpj: null,
     });
     expect(body.identifiers).toEqual([
       expect.objectContaining({
@@ -127,9 +126,7 @@ describe("organization profile: international laboratories", () => {
     expect(row).toMatchObject({
       country: "FR",
       countryConfirmed: true,
-      cnpj: null,
       postalCode: "69003",
-      cep: "69003",
       subdivision: null,
     });
 
@@ -168,10 +165,9 @@ describe("organization profile: international laboratories", () => {
     });
     expect(res.status).toBe(200);
     const unit = await res.json();
+    expect(unit).not.toHaveProperty("cnpj");
     expect(unit).toMatchObject({
-      cnpj: null,
       postalCode: "69003",
-      cep: "69003",
       identifiers: [
         expect.objectContaining({
           scheme: "FR_SIRET",
@@ -194,28 +190,28 @@ describe("organization profile: international laboratories", () => {
     ]);
   });
 
-  it("a Brazilian unit keeps writing its CNPJ through the old field and gets the identifier row", async () => {
+  it("a Brazilian unit writes its CNPJ as an identifier and its state as a subdivision", async () => {
     const org = await seedOrg({ orgId: "lab-br", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
     const res = await patchUnit(org.unitId, {
       calibratingBody: {
-        cnpj: "11.222.333/0001-81",
-        state: "SP",
-        cep: "01310-100",
+        identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
+        subdivision: "br-sp",
+        postalCode: "01310-100",
       },
     });
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({
-      cnpj: "11222333000181",
-      state: "SP",
-      cep: "01310-100",
+    const unit = await res.json();
+    expect(unit).toMatchObject({
       subdivision: "BR-SP",
       postalCode: "01310-100",
       identifiers: [
         expect.objectContaining({ scheme: "BR_CNPJ", value: "11222333000181" }),
       ],
     });
+    expect(unit).not.toHaveProperty("cnpj");
+    expect(unit).not.toHaveProperty("state");
   });
 
   it("a German VAT number with a wrong check digit is refused and nothing is written", async () => {
@@ -272,35 +268,35 @@ describe("organization profile: international laboratories", () => {
     });
   });
 
-  it("a Brazilian laboratory's legacy payload keeps its response fields and dual writes the new ones", async () => {
+  it("a Brazilian laboratory saves its CNPJ as an identifier and its address on the postal columns", async () => {
     const org = await seedOrg({ orgId: "lab-br", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    const legacy = {
-      cnpj: "11.222.333/0001-81",
+    const res = await patch({
+      identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
       street: "Rua das Flores",
       number: "100",
-      neighbourhood: "Centro",
+      locality: "Centro",
       city: "São Paulo",
-      state: "SP",
-      cep: "01310-100",
-      permissionariaAuthorizationNumber: "RBMLQ-77",
-      permissionariaAuthorizationState: "SP",
-    };
-    const res = await patch(legacy);
+      subdivision: "BR-SP",
+      postalCode: "01310-100",
+    });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({
-      ...legacy,
+      street: "Rua das Flores",
+      locality: "Centro",
+      subdivision: "BR-SP",
+      postalCode: "01310-100",
       accreditationActive: false,
-      accreditationValidFrom: null,
-      accreditationValidUntil: null,
       timeZone: "America/Sao_Paulo",
     });
+    for (const key of ["cnpj", "cep", "state", "neighbourhood"]) {
+      expect(body).not.toHaveProperty(key);
+    }
 
     const row = await labRow(org.orgId);
     expect(row).toMatchObject({
-      cnpj: "11.222.333/0001-81",
       postalCode: "01310-100",
       locality: "Centro",
       subdivision: "BR-SP",
@@ -315,25 +311,23 @@ describe("organization profile: international laboratories", () => {
         isPrimary: true,
       }),
     ]);
-    const authorizations = await db
-      .select()
-      .from(legalMetrologyAuthorization)
-      .where(eq(legalMetrologyAuthorization.organizationId, org.orgId));
-    expect(authorizations).toEqual([
-      expect.objectContaining({
-        kind: "BR_PERMISSIONARIA",
-        number: "RBMLQ-77",
-        region: "BR-SP",
-        unitId: null,
-      }),
-    ]);
 
-    const cleared = await patch({
-      cnpj: null,
-      permissionariaAuthorizationNumber: null,
-    });
+    const cleared = await patch({ identifiers: [] });
     expect(cleared.status).toBe(200);
-    expect((await cleared.json()).cnpj).toBeNull();
+    expect((await cleared.json()).identifiers).toEqual([]);
+    expect(await identifiersOf(org.orgId)).toHaveLength(0);
+  });
+
+  it("the old CNPJ and permissionária fields are not written by the profile", async () => {
+    const org = await seedOrg({ orgId: "lab-br", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+
+    const res = await patch({
+      cnpj: "11.222.333/0001-81",
+      permissionariaAuthorizationNumber: "RBMLQ-77",
+      permissionariaAuthorizationState: "SP",
+    });
+    expect(res.status).toBe(200);
     expect(await identifiersOf(org.orgId)).toHaveLength(0);
     expect(
       await db
@@ -341,24 +335,6 @@ describe("organization profile: international laboratories", () => {
         .from(legalMetrologyAuthorization)
         .where(eq(legalMetrologyAuthorization.organizationId, org.orgId)),
     ).toHaveLength(0);
-  });
-
-  it("the CNPJ column follows the BR_CNPJ identifier and keeps the stored formatting", async () => {
-    const org = await seedOrg({ orgId: "lab-br", role: "admin" });
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    expect((await patch({ cnpj: "11.222.333/0001-81" })).status).toBe(200);
-
-    const same = await patch({
-      identifiers: [{ scheme: "BR_CNPJ", value: "11222333000181" }],
-    });
-    expect(same.status).toBe(200);
-    expect((await same.json()).cnpj).toBe("11.222.333/0001-81");
-
-    const other = await patch({
-      identifiers: [{ scheme: "EU_VAT", value: "DE136695976" }],
-    });
-    expect(other.status).toBe(200);
-    expect((await other.json()).cnpj).toBeNull();
   });
 
   it("the country changes freely before anything is issued", async () => {

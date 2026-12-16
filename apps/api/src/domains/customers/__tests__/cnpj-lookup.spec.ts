@@ -31,20 +31,20 @@ describe("mapOpenCnpj", () => {
     );
 
     expect(result).toEqual({
-      taxId: FORMATTED,
+      cnpj: FORMATTED,
       name: "CONSTRUTORA MODELO LTDA",
       tradeName: "MODELO",
       email: "COMPRAS@CONSTRUTORA.EXAMPLE",
       phone: "(51) 3000-0001",
       status: "Ativa",
       address: {
-        cep: "90000-000",
+        postalCode: "90000-000",
         street: "RUA DAS INDUSTRIAS",
         number: "100",
         complement: "SALA 01 BLOCO B ANDAR 2",
-        neighbourhood: "CENTRO",
+        locality: "CENTRO",
         city: "CIDADE MODELO",
-        state: "RS",
+        subdivision: "BR-RS",
       },
     });
   });
@@ -95,20 +95,20 @@ describe("mapBrasilApi", () => {
     );
 
     expect(result).toEqual({
-      taxId: FORMATTED,
+      cnpj: FORMATTED,
       name: "CONSTRUTORA MODELO LTDA",
       tradeName: "MODELO",
       email: null,
       phone: "(51) 3000-0001",
       status: "ATIVA",
       address: {
-        cep: "90000-000",
+        postalCode: "90000-000",
         street: "RUA DAS INDUSTRIAS",
         number: "100",
         complement: "SALA 01 BLOCO B ANDAR 2",
-        neighbourhood: "CENTRO",
+        locality: "CENTRO",
         city: "CIDADE MODELO",
-        state: "RS",
+        subdivision: "BR-RS",
       },
     });
   });
@@ -118,6 +118,6 @@ describe("mapBrasilApi", () => {
       { razao_social: "ACME LTDA", cep: 90000000 },
       CNPJ14,
     );
-    expect(result?.address.cep).toBe("90000-000");
+    expect(result?.address.postalCode).toBe("90000-000");
   });
 });

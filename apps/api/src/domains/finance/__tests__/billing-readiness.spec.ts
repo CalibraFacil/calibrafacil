@@ -77,7 +77,7 @@ import {
 const completeCustomer = {
   taxId: "12345678000190",
   email: "financeiro@cliente.com",
-  address: { city: "São Paulo", state: "SP" },
+  address: { city: "São Paulo", subdivision: "BR-SP" },
 };
 
 function useDbResults(...results: unknown[][]) {
@@ -197,7 +197,7 @@ describe("evaluateOrderBlockers", () => {
       customer: {
         taxId: "12345678900",
         email: "cliente@example.com",
-        address: { city: "São Paulo", state: "SP" },
+        address: { city: "São Paulo", subdivision: "BR-SP" },
       },
       certificateJobStatuses: ["APPROVED"],
       amountCents: 1_000,
@@ -239,7 +239,7 @@ describe("computeBillingReadinessQueue", () => {
           customerName: "Cliente A",
           taxId: "12345678000190",
           email: "financeiro@cliente.test",
-          address: { city: "Sao Paulo", state: "SP" },
+          address: { city: "Sao Paulo", subdivision: "BR-SP" },
           unitId: 7,
           unitName: "Matriz",
           amountApprovedCents: 120_00,
@@ -294,7 +294,7 @@ describe("computeBillingReadinessQueue", () => {
           customerName: "Cliente A",
           taxId: "12345678000190",
           email: "financeiro@cliente.test",
-          address: { city: "Sao Paulo", state: "SP" },
+          address: { city: "Sao Paulo", subdivision: "BR-SP" },
           unitId: 7,
           unitName: "Matriz",
           amountApprovedCents: 120_00,
@@ -352,7 +352,7 @@ describe("computeBillingReadinessQueue", () => {
           customerName: "Cliente A",
           taxId: "12345678000190",
           email: "financeiro@cliente.test",
-          address: { city: "Sao Paulo", state: "SP" },
+          address: { city: "Sao Paulo", subdivision: "BR-SP" },
           unitId: 7,
           unitName: "Matriz",
           amountApprovedCents: 120_00,

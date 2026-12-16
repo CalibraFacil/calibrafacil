@@ -12,7 +12,12 @@ import {
   portalUser,
   asset,
   assetType,
+  partyIdentifier,
 } from "@calibra-facil/db/schema";
+import {
+  checkIdentifier,
+  detectBrazilianTaxIdScheme,
+} from "@calibra-facil/shared/country";
 import { and, eq, sql } from "drizzle-orm";
 import { createApiKeySecret } from "../../src/lib/api-keys";
 import { withStatusRepair } from "./state-fixtures";
@@ -409,10 +414,111 @@ export async function seedCustomer(params: {
     .insert(customer)
     .values({
       name: params.name,
-      taxId: params.taxId ?? null,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedCustomer: insert failed");
+  if (params.taxId) {
+    await seedCustomerTaxId(params.labOrganizationId, row.id, params.taxId);
+  }
   return row.id;
+}
+
+function identifierRow(raw: string) {
+  const scheme = detectBrazilianTaxIdScheme(raw);
+  if (!scheme) {
+    return {
+      scheme: "UNSPECIFIED",
+      value: raw.trim(),
+      display: raw.trim(),
+      issuingCountry: null,
+      validationState: "unchecked" as const,
+    };
+  }
+  const check = checkIdentifier(scheme, raw);
+  return {
+    scheme: check.scheme,
+    value: check.value,
+    display: check.display || check.value,
+    issuingCountry: check.issuingCountry,
+    validationState: check.state,
+  };
+}
+
+export async function seedCustomerTaxId(
+  organizationId: string,
+  customerId: number,
+  raw: string,
+): Promise<void> {
+  await db.insert(partyIdentifier).values({
+    organizationId,
+    ownerKind: "customer",
+    customerId,
+    isPrimary: true,
+    ...identifierRow(raw),
+  });
+}
+
+export async function setCustomerTaxId(
+  organizationId: string,
+  customerId: number,
+  raw: string | null,
+): Promise<void> {
+  await db
+    .delete(partyIdentifier)
+    .where(
+      and(
+        eq(partyIdentifier.organizationId, organizationId),
+        eq(partyIdentifier.ownerKind, "customer"),
+        eq(partyIdentifier.customerId, customerId),
+      ),
+    );
+  if (raw) await seedCustomerTaxId(organizationId, customerId, raw);
+}
+
+export async function setOrganizationCnpj(
+  organizationId: string,
+  cnpj: string | null,
+): Promise<void> {
+  await db
+    .delete(partyIdentifier)
+    .where(
+      and(
+        eq(partyIdentifier.organizationId, organizationId),
+        eq(partyIdentifier.ownerKind, "organization"),
+        eq(partyIdentifier.scheme, "BR_CNPJ"),
+      ),
+    );
+  if (!cnpj) return;
+  await db.insert(partyIdentifier).values({
+    organizationId,
+    ownerKind: "organization",
+    isPrimary: true,
+    ...identifierRow(cnpj),
+  });
+}
+
+export async function setUnitCnpj(
+  organizationId: string,
+  unitId: number,
+  cnpj: string | null,
+): Promise<void> {
+  await db
+    .delete(partyIdentifier)
+    .where(
+      and(
+        eq(partyIdentifier.organizationId, organizationId),
+        eq(partyIdentifier.ownerKind, "unit"),
+        eq(partyIdentifier.unitId, unitId),
+        eq(partyIdentifier.scheme, "BR_CNPJ"),
+      ),
+    );
+  if (!cnpj) return;
+  await db.insert(partyIdentifier).values({
+    organizationId,
+    ownerKind: "unit",
+    unitId,
+    isPrimary: true,
+    ...identifierRow(cnpj),
+  });
 }

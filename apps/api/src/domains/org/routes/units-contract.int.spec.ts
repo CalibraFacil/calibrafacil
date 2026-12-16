@@ -79,7 +79,7 @@ describe("units endpoints: real responses honor the definitions' response schema
         headers,
         body: JSON.stringify({
           name: "Filial Centro II",
-          calibratingBody: { city: "Campinas", state: "SP" },
+          calibratingBody: { city: "Campinas", subdivision: "BR-SP" },
         }),
       }),
       unitEndpoints.updateAdminUnit.response,

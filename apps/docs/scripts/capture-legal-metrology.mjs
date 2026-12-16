@@ -117,7 +117,7 @@ const CUSTOMER = {
   publicId: "6a2a5d8a-3f1e-4c2a-9f0e-1b2c3d4e5f60",
   name: "Mercado Central",
   tradeName: null,
-  taxId: null,
+  identifiers: [],
   email: null,
   phone: null,
   address: null,

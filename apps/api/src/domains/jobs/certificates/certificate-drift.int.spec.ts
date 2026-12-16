@@ -29,7 +29,6 @@ async function seedSnapshot(orgId: string, userId: string, unitId: number) {
     .insert(customer)
     .values({
       name: "Cliente Drift",
-      taxId: "11111111000111",
       labOrganizationId: orgId,
       createdAt: EPOCH,
     })

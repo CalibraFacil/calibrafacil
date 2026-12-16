@@ -1246,7 +1246,7 @@ LIMIT 10
               customers: readOptionalRows(
                 database,
                 `
-SELECT id, remote_id, name, tax_id, email, sync_state, updated_at
+SELECT id, remote_id, name, identifiers_json, email, sync_state, updated_at
 FROM customers
 ORDER BY updated_at DESC
 LIMIT 10

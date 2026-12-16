@@ -20,7 +20,6 @@ type Org = Awaited<ReturnType<typeof seedOrg>>;
 
 const customerPayloadSchema = z.object({
   id: z.number(),
-  taxId: z.string().nullable(),
   country: z.string().nullable(),
   identifiers: z.array(PartyIdentifierSchema),
 });
@@ -107,9 +106,8 @@ describe("sync: customer country and identifiers", () => {
     const french = await seedCustomer({
       labOrganizationId: org.orgId,
       name: "Métrologie Lyon",
-      taxId: "732 829 320 00074",
     });
-    const legacy = await seedCustomer({
+    const brazilian = await seedCustomer({
       labOrganizationId: org.orgId,
       name: "Balanças Sul",
       taxId: "12345678000195",
@@ -149,11 +147,17 @@ describe("sync: customer country and identifiers", () => {
       isPrimary: true,
       validationState: "valid",
     });
-    expect(customers.find((row) => row.id === legacy)).toMatchObject({
-      taxId: "12345678000195",
+    expect(customers.find((row) => row.id === brazilian)).toMatchObject({
       country: null,
-      identifiers: [],
+      identifiers: [
+        expect.objectContaining({ scheme: "BR_CNPJ", value: "12345678000195" }),
+      ],
     });
+    expect(
+      page.customers.every(
+        (row) => typeof row === "object" && row !== null && !("taxId" in row),
+      ),
+    ).toBe(true);
   });
 
   it("a pull reads the customer's identifiers as they are when it is served, not as they were when the row changed", async () => {
@@ -171,7 +175,7 @@ describe("sync: customer country and identifiers", () => {
     });
     await db
       .update(customer)
-      .set({ taxId: "732 829 320 00074", country: "FR" })
+      .set({ country: "FR" })
       .where(eq(customer.id, id));
 
     const body = await pull(org, start);
@@ -181,7 +185,6 @@ describe("sync: customer country and identifiers", () => {
     expect(events).toHaveLength(1);
     expect(customerPayloadSchema.parse(events[0]?.payload)).toMatchObject({
       id,
-      taxId: "732 829 320 00074",
       country: "FR",
       identifiers: [
         expect.objectContaining({ scheme: "FR_SIRET", isPrimary: true }),

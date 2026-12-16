@@ -378,7 +378,7 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
     expect(await sessionRowFor("lab-owner")).toBeUndefined();
   });
 
-  it("REQ-P01-4: organization/update renames the laboratory but cannot set CNPJ or the accreditation claim", async () => {
+  it("REQ-P01-4: organization/update renames the laboratory but cannot set the accreditation claim", async () => {
     const app = mounted();
 
     const res = await call(app, "lab", "POST", "/organization/update", {
@@ -403,7 +403,6 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
       .from(organization)
       .where(eq(organization.id, "lab-a"));
     expect(row?.name).toBe("Lab A renomeado");
-    expect(row?.cnpj).toBeNull();
     expect(row?.accreditationActive).toBe(false);
     expect(row?.accreditationNumber).toBeNull();
     expect(row?.accreditationBody).toBeNull();
@@ -442,7 +441,6 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
     const created = await asApplicationRole(() =>
       provisionOrganization(
         {
-          cnpj: "11222333000181",
           phone: "11999990000",
           email: "contato@lab.test",
         },
@@ -459,7 +457,6 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
       .where(eq(organization.id, created.id));
     expect(row).toMatchObject({
       slug: "lab-novo",
-      cnpj: "11222333000181",
       phone: "11999990000",
       email: "contato@lab.test",
       accreditationActive: false,
