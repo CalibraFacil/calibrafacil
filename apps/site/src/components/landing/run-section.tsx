@@ -143,7 +143,7 @@ export function RunSection() {
           <p className={cn(LEDE, "mt-4")}>
             <Trans>
               Código aberto sob a licença MIT. Não há versão hospedada: cinco
-              comandos sobem um laboratório de demonstração com cerca de 130
+              comandos sobem um laboratório de demonstração com cerca de 80
               calibrações em todas as etapas, como as desta página.
             </Trans>
           </p>
