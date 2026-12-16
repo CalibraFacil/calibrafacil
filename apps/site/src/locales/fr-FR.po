@@ -49,7 +49,7 @@ msgstr "<0>ν</0>, échelle logarithmique"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029."
-msgstr "La liste des instruments dans le portail client de Laticínios Coxilha Branca Ltda, par prochain étalonnage, les instruments échus en premier : le thermomètre LCB-TDG-001, le tachymètre LCB-TAC-001, la balance LCB-BAL-030, les thermohygromètres LCB-THG-001 et LCB-THG-002 et la balance LCB-BAL-029."
+msgstr "La liste des instruments dans le portail client de Laticínios Coxilha Branca Ltda, par prochain étalonnage, les instruments échus en premier : le thermomètre LCB-TDG-001, le tachymètre LCB-TAC-001, la balance LCB-BAL-030, les thermohygromètres LCB-THG-001 et LCB-THG-002 et la balance LCB-BAL-029."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "A moeda e o fuso horário do laboratório"
