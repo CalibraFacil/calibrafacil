@@ -13,7 +13,8 @@ import { seedCustomers } from "./seed-demo/customers";
 import { renderServiceOrderDocuments } from "./seed-demo/documents";
 import { seedInvoices } from "./seed-demo/invoices";
 import { seedGermanLab } from "./seed-demo/german-lab";
-import { seedJobs, tidyNotifications } from "./seed-demo/jobs";
+import { seedJobs } from "./seed-demo/jobs";
+import { deliverOpenWorkNotifications } from "./seed-demo/inbox";
 import {
   BRAZIL_LAB,
   defaultUnitId,
@@ -185,7 +186,6 @@ async function main() {
 
     console.log("Quality records");
     await seedQuality(ctx, jobs);
-    await tidyNotifications(jobs);
 
     console.log("Service orders, marks, requests and visits");
     await seedServiceOrders(ctx, assets, customerIds);
@@ -206,6 +206,7 @@ async function main() {
     console.log(`Seeding ${GERMAN_LAB.name}`);
     await seedGermanLab({ ...ctx, api: germanApi, rng: ctx.rng.fork("de") });
     await renderServiceOrderDocuments(ctx);
+    await deliverOpenWorkNotifications(ctx, jobs);
     await settleOutboxes(ctx);
 
     await ownerDb
