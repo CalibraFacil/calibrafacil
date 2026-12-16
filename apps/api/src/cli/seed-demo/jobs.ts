@@ -1,9 +1,9 @@
 import { isRecord } from "@calibra-facil/shared/record";
 import { systemDb as ownerDb } from "@calibra-facil/db";
-import { calibrationJob, notification } from "@calibra-facil/db/schema";
+import { calibrationJob } from "@calibra-facil/db/schema";
 import { forceCompleteQueueJob } from "@calibra-facil/db/queue";
 import { processBackgroundJob } from "@calibra-facil/jobs-core";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { createWorkerRuntimeEnv } from "../../lib/runtime-env";
 import {
@@ -450,35 +450,5 @@ export async function renderCertificate(
     throw new Error(
       `Certificate for job ${jobId} did not issue after ${RENDER_ATTEMPTS} attempts (status ${status}); is Gotenberg reachable?`,
     );
-  }
-}
-
-export async function tidyNotifications(
-  seeded: readonly SeedJob[],
-): Promise<void> {
-  const openJobIds = new Set(
-    seeded
-      .filter((job) =>
-        ["REVIEW", "IN_PROGRESS", "DRAFT"].includes(job.planned.final),
-      )
-      .map((job) => job.jobId),
-  );
-  const all = await ownerDb
-    .select({ id: notification.id, related: notification.relatedEntity })
-    .from(notification)
-    .where(eq(notification.organizationId, LAB_ID));
-  const keep = new Set<number>();
-  for (const row of all) {
-    const related = row.related;
-    const entityId =
-      related && typeof related === "object"
-        ? Reflect.get(related, "id")
-        : undefined;
-    if (typeof entityId === "number" && openJobIds.has(entityId))
-      keep.add(row.id);
-  }
-  const drop = all.filter((row) => !keep.has(row.id)).map((row) => row.id);
-  if (drop.length > 0) {
-    await ownerDb.delete(notification).where(inArray(notification.id, drop));
   }
 }
