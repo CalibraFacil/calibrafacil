@@ -52,6 +52,8 @@ async function ensureAuthorization(ctx: SeedContext): Promise<number> {
       number: "PR-0417",
       region: "BR-PR",
       instrumentCategories: ["nawi"],
+      scopeDescription:
+        "Instrumentos de pesagem não automáticos de classes III e IIII.",
       capabilities: ["repair", "seal"],
       validFrom: calendarDay(new Date(ctx.now.getTime() - 400 * DAY_MS)),
       validUntil: calendarDay(new Date(ctx.now.getTime() + 330 * DAY_MS)),
@@ -136,7 +138,6 @@ async function ensureScale(
       resolution: 5,
       repeatability: 5,
       linearity: 10,
-      portaria: "Portaria Inmetro nº 157/2022",
     },
   });
   return numberField(created, "id");

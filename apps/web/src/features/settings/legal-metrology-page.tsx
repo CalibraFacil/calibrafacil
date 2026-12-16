@@ -25,6 +25,7 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
+import { Radio, RadioGroup } from '@calibra-facil/ui/radio-group'
 import {
   Dialog,
   DialogDescription,
@@ -53,6 +54,7 @@ import {
   authorizationKindDescription,
   authorizationKindName,
   capabilityLabel,
+  legalInstrumentCategoryLabel,
   legalPresetLabel,
   modelApprovalKindName,
 } from '@/shared/legal-metrology/labels'
@@ -64,6 +66,7 @@ import {
   changeAuthorizationKind,
   emptyAuthorizationForm,
   parseAuthorizationForm,
+  toggleInstrumentCategory,
   type AuthorizationFormField,
   type AuthorizationFormState,
 } from './legal-metrology-form'
@@ -360,17 +363,73 @@ function AuthorizationDialog({
               </Field>
             </div>
 
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 font-medium text-sm">
+                {t`Instrumentos que levam marcas`}
+              </legend>
+              <RadioGroup
+                value={form.coverage}
+                onValueChange={(value) => {
+                  if (value === 'all' || value === 'categories')
+                    setForm((current) => ({ ...current, coverage: value }))
+                }}
+                className="gap-2"
+              >
+                <label className="flex items-center gap-2 text-sm">
+                  <Radio value="all" />
+                  {t`Todos os instrumentos de metrologia legal`}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Radio value="categories" />
+                  {t`Só estes tipos`}
+                </label>
+              </RadioGroup>
+              {form.coverage === 'categories' ? (
+                <div className="flex flex-wrap gap-4 ps-6">
+                  {LEGAL_INSTRUMENT_CATEGORIES.map((category) => (
+                    <label
+                      key={category}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox
+                        checked={form.instrumentCategories.includes(category)}
+                        onCheckedChange={(checked) =>
+                          setForm((current) =>
+                            toggleInstrumentCategory(
+                              current,
+                              category,
+                              Boolean(checked),
+                            ),
+                          )
+                        }
+                      />
+                      {legalInstrumentCategoryLabel(category)}
+                    </label>
+                  ))}
+                </div>
+              ) : null}
+              {errors.instrumentCategories ? (
+                <p className="text-destructive-foreground text-sm">
+                  {errors.instrumentCategories}
+                </p>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  {t`As ordens de serviço desses instrumentos mostram as marcas de reparo e de selagem.`}
+                </p>
+              )}
+            </fieldset>
+
             <Field
-              label={t`Escopo`}
-              description={t`Tipos de instrumento e capacidades cobertos, um por linha.`}
+              label={t`Escopo, como consta na autorização`}
+              description={t`Só para consulta: não muda quais instrumentos levam marcas.`}
             >
               <Textarea
                 className="min-h-20"
-                value={form.instrumentCategories}
+                value={form.scopeDescription}
                 onChange={(event) =>
                   setForm((current) => ({
                     ...current,
-                    instrumentCategories: event.target.value,
+                    scopeDescription: event.target.value,
                   }))
                 }
               />
@@ -566,11 +625,15 @@ export function LegalMetrologySettingsPage() {
                   const kind = kindOf(row.kind)
                   const info = legalMetrologyAuthorizationKindInfo(kind)
                   const name = authorizationKindName(kind, info.localName)
-                  const details = [
-                    row.authority,
-                    row.region,
-                    row.instrumentCategories.join(', '),
-                  ].filter((item) => item !== null && item !== '')
+                  const covers =
+                    row.instrumentCategories.length === 0
+                      ? t`Todos os instrumentos`
+                      : row.instrumentCategories
+                          .map(legalInstrumentCategoryLabel)
+                          .join(', ')
+                  const details = [row.authority, row.region, covers].filter(
+                    (item) => item !== null && item !== '',
+                  )
                   return (
                     <SettingsRow
                       key={row.id}

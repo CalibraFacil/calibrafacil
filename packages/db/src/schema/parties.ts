@@ -10,6 +10,7 @@ import {
   integer,
   unique,
 } from "drizzle-orm/pg-core";
+import type { LegalInstrumentCategory } from "@calibra-facil/shared/country/legal-metrology-ids";
 import { calendarDate } from "../calendar-date";
 import { organization, organizationUnit, user } from "./identity";
 import { customer } from "./customers";
@@ -111,9 +112,10 @@ export const legalMetrologyAuthorization = pgTable(
     number: text("number").notNull(),
     region: text("region"),
     instrumentCategories: jsonb("instrument_categories")
-      .$type<string[]>()
+      .$type<LegalInstrumentCategory[]>()
       .default([])
       .notNull(),
+    scopeDescription: text("scope_description"),
     validFrom: calendarDate("valid_from"),
     validUntil: calendarDate("valid_until"),
     capabilities: jsonb("capabilities").$type<string[]>().default([]).notNull(),

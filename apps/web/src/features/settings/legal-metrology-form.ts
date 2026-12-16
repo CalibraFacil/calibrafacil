@@ -3,10 +3,12 @@ import {
   LegalMetrologyAuthorizationInputSchema,
   type LegalMetrologyAuthorizationInput,
 } from '@calibra-facil/schemas'
+import { t } from '@lingui/core/macro'
 import {
   isLegalMetrologyAuthorizationKind,
   LEGAL_METROLOGY_CAPABILITIES,
   legalMetrologyAuthorizationKindInfo,
+  type LegalInstrumentCategory,
   type LegalMetrologyCapability,
 } from '@calibra-facil/shared/country/legal-metrology'
 import type { LegalMetrologyAuthorizationKind } from '@calibra-facil/shared/country/types'
@@ -18,7 +20,9 @@ export type AuthorizationFormState = {
   authority: string
   number: string
   region: string
-  instrumentCategories: string
+  coverage: AuthorizationCoverage
+  instrumentCategories: LegalInstrumentCategory[]
+  scopeDescription: string
   capabilities: LegalMetrologyCapability[]
   validFrom: string
   validUntil: string
@@ -26,11 +30,14 @@ export type AuthorizationFormState = {
   notes: string
 }
 
+type AuthorizationCoverage = 'all' | 'categories'
+
 export type AuthorizationFormField =
   | 'number'
   | 'capabilities'
   | 'validUntil'
   | 'region'
+  | 'instrumentCategories'
   | 'form'
 
 export function emptyAuthorizationForm(
@@ -43,7 +50,9 @@ export function emptyAuthorizationForm(
     authority: info.defaultAuthority ?? '',
     number: '',
     region: '',
-    instrumentCategories: '',
+    coverage: 'all',
+    instrumentCategories: [],
+    scopeDescription: '',
     capabilities: [...info.capabilities],
     validFrom: '',
     validUntil: '',
@@ -66,7 +75,9 @@ export function authorizationFormFrom(
     authority: row.authority ?? '',
     number: row.number,
     region: row.region ?? '',
-    instrumentCategories: row.instrumentCategories.join('\n'),
+    coverage: row.instrumentCategories.length === 0 ? 'all' : 'categories',
+    instrumentCategories: [...row.instrumentCategories],
+    scopeDescription: row.scopeDescription ?? '',
     capabilities: row.capabilities.filter(isCapability),
     validFrom: row.validFrom ?? '',
     validUntil: row.validUntil ?? '',
@@ -94,12 +105,15 @@ export function changeAuthorizationKind(
   }
 }
 
-export function splitList(value: string): string[] {
-  const items = value
-    .split(/[\n,;]/)
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0)
-  return [...new Set(items)]
+export function toggleInstrumentCategory(
+  form: AuthorizationFormState,
+  category: LegalInstrumentCategory,
+  on: boolean,
+): AuthorizationFormState {
+  const instrumentCategories = on
+    ? [...new Set([...form.instrumentCategories, category])]
+    : form.instrumentCategories.filter((item) => item !== category)
+  return { ...form, instrumentCategories }
 }
 
 export type AuthorizationFormResult =
@@ -112,6 +126,7 @@ function fieldOf(path: PropertyKey | undefined): AuthorizationFormField {
     case 'capabilities':
     case 'validUntil':
     case 'region':
+    case 'instrumentCategories':
       return path
     default:
       return 'form'
@@ -121,21 +136,29 @@ function fieldOf(path: PropertyKey | undefined): AuthorizationFormField {
 export function parseAuthorizationForm(
   form: AuthorizationFormState,
 ): AuthorizationFormResult {
+  const categories = form.coverage === 'all' ? [] : form.instrumentCategories
   const parsed = LegalMetrologyAuthorizationInputSchema.safeParse({
     kind: form.kind,
     unitId: form.unitId,
     authority: form.authority,
     number: form.number,
     region: form.region,
-    instrumentCategories: splitList(form.instrumentCategories),
+    instrumentCategories: categories,
+    scopeDescription: form.scopeDescription,
     capabilities: form.capabilities,
     validFrom: form.validFrom || null,
     validUntil: form.validUntil || null,
     markSupply: form.markSupply,
     notes: form.notes,
   })
-  if (parsed.success) return { ok: true, payload: parsed.data }
   const errors: Partial<Record<AuthorizationFormField, string>> = {}
+  if (form.coverage === 'categories' && categories.length === 0) {
+    errors.instrumentCategories = t`Marque ao menos um tipo de instrumento, ou escolha todos`
+  }
+  if (parsed.success && Object.keys(errors).length === 0) {
+    return { ok: true, payload: parsed.data }
+  }
+  if (parsed.success) return { ok: false, errors }
   for (const issue of parsed.error.issues) {
     const field = fieldOf(issue.path[0])
     errors[field] ??= translateUiText(issue.message)

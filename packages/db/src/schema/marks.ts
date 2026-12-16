@@ -567,6 +567,7 @@ export const markEvent = pgTable(
     }),
     serviceOrderId: integer("service_order_id"),
     calibrationJobId: integer("calibration_job_id"),
+    markIds: integer("mark_ids").array(),
     note: text("note"),
     occurredAt: timestamp("occurred_at").defaultNow().notNull(),
   },

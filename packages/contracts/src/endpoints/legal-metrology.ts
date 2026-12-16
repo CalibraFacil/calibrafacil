@@ -1,3 +1,4 @@
+import { LEGAL_INSTRUMENT_CATEGORIES } from "@calibra-facil/shared/country/legal-metrology-ids";
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
@@ -15,7 +16,8 @@ export const legalMetrologyAuthorizationSchema = z.object({
   authority: nullableString,
   number: z.string(),
   region: nullableString,
-  instrumentCategories: z.array(z.string()),
+  instrumentCategories: z.array(z.enum(LEGAL_INSTRUMENT_CATEGORIES)),
+  scopeDescription: nullableString,
   capabilities: z.array(z.string()),
   validFrom: nullableString,
   validUntil: nullableString,

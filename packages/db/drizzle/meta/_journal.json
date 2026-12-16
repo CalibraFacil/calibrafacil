@@ -1310,6 +1310,13 @@
       "when": 1798800000000,
       "tag": "0187_gap_free_billing_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1798900000000,
+      "tag": "0188_authorization_scope_and_mark_ranges",
+      "breakpoints": true
     }
   ]
 }

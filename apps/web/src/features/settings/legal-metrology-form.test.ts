@@ -5,7 +5,7 @@ import {
   changeAuthorizationKind,
   emptyAuthorizationForm,
   parseAuthorizationForm,
-  splitList,
+  toggleInstrumentCategory,
 } from './legal-metrology-form'
 
 describe('authorization form', () => {
@@ -33,12 +33,39 @@ describe('authorization form', () => {
     expect(changeAuthorizationKind(form, 'CA_ASP').region).toBe('')
   })
 
-  it('splits lists on lines, commas and semicolons, without repeats', () => {
-    expect(splitList('H-001, H-002\nH-003; H-001\n\n')).toEqual([
-      'H-001',
-      'H-002',
-      'H-003',
-    ])
+  it('keeps the scope text apart from the instruments it covers', () => {
+    const result = parseAuthorizationForm({
+      ...emptyAuthorizationForm('BR_PERMISSIONARIA'),
+      number: 'PERM-RS-0042',
+      region: 'BR-RS',
+      scopeDescription: 'Instrumentos de pesagem não automáticos até 300 kg',
+    })
+    expect(result.ok && result.payload).toMatchObject({
+      instrumentCategories: [],
+      scopeDescription: 'Instrumentos de pesagem não automáticos até 300 kg',
+    })
+  })
+
+  it('covers only the instrument types picked, and asks for one when none is', () => {
+    const base = {
+      ...emptyAuthorizationForm('BR_PERMISSIONARIA'),
+      number: 'PERM-RS-0042',
+      coverage: 'categories' as const,
+    }
+    const none = parseAuthorizationForm(base)
+    expect(none.ok).toBe(false)
+    if (!none.ok)
+      expect(Object.keys(none.errors)).toEqual(['instrumentCategories'])
+    const picked = toggleInstrumentCategory(
+      toggleInstrumentCategory(base, 'nawi', true),
+      'nawi',
+      true,
+    )
+    const result = parseAuthorizationForm(picked)
+    expect(result.ok && result.payload.instrumentCategories).toEqual(['nawi'])
+    expect(
+      toggleInstrumentCategory(picked, 'nawi', false).instrumentCategories,
+    ).toEqual([])
   })
 
   it('builds the payload for a US registered service agency', () => {
@@ -47,7 +74,9 @@ describe('authorization form', () => {
       authority: 'CDFA Division of Measurement Standards',
       number: 'RSA-12345',
       region: 'US-CA',
-      instrumentCategories: 'Scales, Vehicle scales',
+      coverage: 'categories',
+      instrumentCategories: ['nawi'],
+      scopeDescription: 'Scales, vehicle scales',
       validFrom: '2026-07-01',
       validUntil: '2027-06-30',
     })
@@ -59,7 +88,8 @@ describe('authorization form', () => {
         authority: 'CDFA Division of Measurement Standards',
         number: 'RSA-12345',
         region: 'US-CA',
-        instrumentCategories: ['Scales', 'Vehicle scales'],
+        instrumentCategories: ['nawi'],
+        scopeDescription: 'Scales, vehicle scales',
         capabilities: ['repair', 'seal'],
         validFrom: '2026-07-01',
         validUntil: '2027-06-30',
@@ -93,7 +123,8 @@ describe('authorization form', () => {
       authority: 'Inmetro',
       number: '0123',
       region: 'BR-RS',
-      instrumentCategories: [],
+      instrumentCategories: ['weights'],
+      scopeDescription: 'Pesos de classe M1',
       capabilities: ['repair', 'seal', 'unknown'],
       validFrom: null,
       validUntil: '2027-03-01',
@@ -104,6 +135,9 @@ describe('authorization form', () => {
     expect(form).toMatchObject({
       kind: 'BR_PERMISSIONARIA',
       region: 'BR-RS',
+      coverage: 'categories',
+      instrumentCategories: ['weights'],
+      scopeDescription: 'Pesos de classe M1',
       capabilities: ['repair', 'seal'],
       validUntil: '2027-03-01',
       markSupply: { BR_REPAIR_MARK: 'approved_supplier' },

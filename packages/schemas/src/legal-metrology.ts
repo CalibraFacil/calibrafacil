@@ -2,6 +2,7 @@ import { z } from "zod";
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { isCalendarDayKey } from "@calibra-facil/shared/calendar-date";
 import {
+  LEGAL_INSTRUMENT_CATEGORIES,
   LEGAL_METROLOGY_CAPABILITIES,
   MODEL_APPROVAL_KINDS,
 } from "@calibra-facil/shared/country/legal-metrology-ids";
@@ -63,9 +64,10 @@ export const LegalMetrologyAuthorizationInputSchema = z
       .max(120),
     region: optionalText(12),
     instrumentCategories: z
-      .array(z.string().trim().min(1).max(120))
-      .max(30)
-      .default([]),
+      .array(z.enum(LEGAL_INSTRUMENT_CATEGORIES))
+      .default([])
+      .transform((values) => [...new Set(values)]),
+    scopeDescription: optionalText(2000),
     capabilities: z
       .array(LegalMetrologyCapabilitySchema)
       .min(1, uiText("Marque o que a autorização permite"))

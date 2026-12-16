@@ -25,9 +25,14 @@ Each authorization records:
 - the **valid from** and **valid until** dates. When the type has a renewal lead, the list shows
   **Renew by** from the day the renewal must be requested (30 days before the end for the
   permissionária and the Registered Service Agency), and **Expired** after the end;
-- the **scope** (instrument types and capacities, one per line), **how the shop obtains each
-  mark** (from the authority against a GRU, from an approved supplier and so on) and notes. The
-  marks themselves are in [Repair and sealing marks](./marcas.mdx).
+- the **instruments that take marks**: **All legal-metrology instruments** or **Only these
+  types** (non-automatic weighing instruments, weights). This choice decides which service orders
+  show the repair and sealing marks;
+- the **scope, as stated in the authorization**, as free text (for example, “Non-automatic
+  weighing instruments up to 300 kg”). It is for reference only and does not change which
+  instruments take marks;
+- **how the shop obtains each mark** (from the authority against a GRU, from an approved supplier
+  and so on) and notes. The marks themselves are in [Repair and sealing marks](./marcas.mdx).
 
 ![The Legal metrology page of a laboratory in Germany, with the Instandsetzer authorization and the interval rules, each with its source](./metrologia-legal-autorizacoes.en.webp)
 
@@ -64,8 +69,9 @@ they serve as a deadline.
 
 ## Model approval
 
-Outside Brazil, no model-approval register can be read automatically. The section shows where to
-look up each kind of certificate of the country (NTEP in the United States, Measurement Canada's
-Notices of Approval, PTBCert and MI-CERT for European certificates, OIML-CS, the GUM register in
-Poland). On the instrument, note the certificate number and link. In Brazil the catalog of
+The section shows where to look up model approvals in the laboratory's country, plus OIML-CS
+certificates, which apply everywhere: in Brazil, Inmetro's model-evaluation page (the Portarias de
+Aprovação de Modelo, PAM); in the United States, NTEP; in Canada, Measurement Canada's Notices of
+Approval; in European Union countries, PTBCert and MI-CERT; in Poland, the GUM register.
+Certificates of other countries are not listed. On the instrument, note the certificate number and link. In Brazil the catalog of
 manufacturers and models stays as it is (see [Manufacturers and models](./fabricantes-e-modelos.mdx)).
