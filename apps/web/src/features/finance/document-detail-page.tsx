@@ -643,7 +643,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                                   : ''
                               }`
                             ) : (
-                              <EmptyValue />
+                              <EmptyValue label={t`Não recebida`} />
                             )}
                           </TableCell>
                           <TableCell numeric>

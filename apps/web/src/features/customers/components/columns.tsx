@@ -21,7 +21,7 @@ export type Client = CustomerListItem
 
 function QualificationBadge({ status }: { status: string | null | undefined }) {
   const qualification = qualificationPresentation(status)
-  if (!qualification) return <EmptyValue />
+  if (!qualification) return <EmptyValue label={t`Sem qualificação`} />
   return (
     <StatusBadge tone={qualification.tone}>{qualification.label}</StatusBadge>
   )
@@ -87,20 +87,21 @@ export const clientsColumns: ColumnDef<Client>[] = [
                 {row.original.email}
               </TruncatedText>
             ) : (
-              <EmptyValue />
+              <EmptyValue label={t`Sem e-mail`} />
             )
           }
           secondary={row.original.phone}
         />
       ) : (
-        <EmptyValue />
+        <EmptyValue label={t`Sem contato`} />
       ),
   },
   {
     accessorKey: 'groupName',
     header: () => t`Grupo`,
     meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
-    cell: ({ row }) => row.original.groupName ?? <EmptyValue />,
+    cell: ({ row }) =>
+      row.original.groupName ?? <EmptyValue label={t`Sem grupo`} />,
   },
   {
     id: 'qualification',

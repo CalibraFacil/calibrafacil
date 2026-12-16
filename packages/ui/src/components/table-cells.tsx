@@ -16,11 +16,11 @@ export const truncateMaxWidthClassName: Record<TruncateSize, string> = {
 
 export const EMPTY_TABLE_VALUE = "—";
 
-export function EmptyValue(): ReactElement {
+export function EmptyValue({ label }: { label?: string }): ReactElement {
   return (
     <span data-slot="empty-value" className="text-muted-foreground">
       <span aria-hidden>{EMPTY_TABLE_VALUE}</span>
-      <span className="sr-only">{t`sem valor`}</span>
+      <span className="sr-only">{label ?? t`sem valor`}</span>
     </span>
   );
 }

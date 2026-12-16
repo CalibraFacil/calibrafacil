@@ -37,7 +37,7 @@ function CapaDueDate({
   dueDate: string | null
   isOverdue: boolean | null
 }) {
-  if (!dueDate) return <EmptyValue />
+  if (!dueDate) return <EmptyValue label={t`Sem prazo`} />
   const formatted = formatCalendarDate(dueDate, 'date')
   if (!isOverdue) {
     return <span className="tabular-nums">{formatted}</span>
@@ -103,7 +103,8 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
     accessorKey: 'responsibleName',
     header: () => t`Responsável`,
     meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
-    cell: ({ row }) => row.original.responsibleName ?? <EmptyValue />,
+    cell: ({ row }) =>
+      row.original.responsibleName ?? <EmptyValue label={t`Sem responsável`} />,
   },
   {
     accessorKey: 'dueDate',

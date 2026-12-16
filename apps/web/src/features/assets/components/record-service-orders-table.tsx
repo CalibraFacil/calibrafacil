@@ -64,7 +64,9 @@ function orderColumns(
       header: t`Técnico`,
       meta: { truncate: 'xs' },
       cell: ({ row }) =>
-        row.original.responsibleTechnicianName || <EmptyValue />,
+        row.original.responsibleTechnicianName || (
+          <EmptyValue label={t`Sem técnico`} />
+        ),
     },
   ]
 }
