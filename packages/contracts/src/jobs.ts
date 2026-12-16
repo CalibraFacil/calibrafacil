@@ -947,6 +947,7 @@ export const jobActivityFactSchema = z.discriminatedUnion("key", [
     key: z.literal("approved_outside_scope"),
     verdict: z.enum(submissionScopeVerdicts),
   }),
+  z.object({ key: z.literal("removed_from_visit"), visitId: z.number() }),
   z.object({
     key: z.literal("render_failed"),
     failure: certificateRenderFailureSchema,

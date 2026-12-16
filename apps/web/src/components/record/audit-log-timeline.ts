@@ -8,6 +8,8 @@ import type {
   TimelineEventType,
 } from '@calibra-facil/ui/record-timeline'
 
+import { auditFactNote } from './audit-fact-text'
+
 export interface AuditLogRecord {
   id: number
   action: string
@@ -134,7 +136,7 @@ export function auditLogTimelineEvents(
       actor:
         log.performerName ?? log.performedByName ?? log.performedBy ?? null,
       quote: log.reason || null,
-      meta: describeAuditChanges(log) ?? null,
+      meta: describeAuditChanges(log) ?? auditFactNote(log.changes),
     }
   })
 }

@@ -224,6 +224,10 @@ export function jobActivityFactText(fact: JobActivityFact): string {
         return t`Aprovado fora do escopo da acreditação`
       }
       return t`Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo`
+    case 'removed_from_visit': {
+      const visit = fact.visitId
+      return t`Instrumento removido da visita #${visit}`
+    }
     case 'render_failed':
       return renderFailureText(fact.failure)
   }

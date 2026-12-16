@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   asset,
@@ -243,8 +244,10 @@ export async function deleteLabCustomer(
     // oxlint-disable-next-line eslint/no-await-in-loop
     await ctx.audit("asset", assetRow.id, {
       action: "delete",
-      changes: { asset: { old: assetRow, new: null } },
-      reason: "Cliente excluído",
+      changes: {
+        asset: { old: assetRow, new: null },
+        fact: { key: "customer_deleted" } satisfies AuditFact,
+      },
     });
   }
 

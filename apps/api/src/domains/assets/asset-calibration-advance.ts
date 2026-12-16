@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { asset, assetAuditLog } from "@calibra-facil/db/schema";
 import { RegulatedIntervalSchema } from "@calibra-facil/schemas";
@@ -156,7 +157,7 @@ export async function advanceAssetCalibrationDates(
 export async function revertAssetCalibrationAdvance(
   o: OrgDb,
   applied: AssetCalibrationAdvanceApplied,
-  params: { performedBy: string; reason: string },
+  params: { performedBy: string; fact: AuditFact },
 ): Promise<void> {
   const restored = await o
     .update(asset)
@@ -186,6 +187,7 @@ export async function revertAssetCalibrationAdvance(
     action: "update",
     changes: {
       source: "job_approval_reverted",
+      fact: params.fact,
       lastCalibrationDate: {
         old: applied.next.lastCalibrationDate,
         new: applied.previous.lastCalibrationDate,
@@ -196,6 +198,5 @@ export async function revertAssetCalibrationAdvance(
       },
     },
     performedBy: params.performedBy,
-    reason: params.reason,
   });
 }

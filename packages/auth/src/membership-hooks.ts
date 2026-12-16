@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import { tryGetCurrentAuthEndpointContext } from "@better-auth/core/context";
 import { APIError } from "better-auth/api";
 import { getDb, getSystemDb } from "@calibra-facil/db";
@@ -162,9 +163,11 @@ async function revokeSignatoryAuthorizations(
         organizationId,
         signatoryId: row.id,
         action: "revoke",
-        changes: { status: { old: "ACTIVE", new: "REVOKED" } },
+        changes: {
+          status: { old: "ACTIVE", new: "REVOKED" },
+          fact: { key: "member_removed" } satisfies AuditFact,
+        },
         performedBy: actorUserId ?? removed.userId,
-        reason: "Membro removido do laboratório",
       });
     }
   });

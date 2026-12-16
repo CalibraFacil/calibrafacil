@@ -174,4 +174,25 @@ describe("jobActivityFacts (QA-042)", () => {
       jobActivityFacts("certificate_error", { failure: { code: "boom" } }),
     ).toEqual([]);
   });
+
+  it("names the visit a canceled calibration was removed from, as a fact, not a sentence", () => {
+    expect(
+      jobActivityFacts("cancel", {
+        status: { old: "DRAFT", new: "CANCELED" },
+        removedFromVisitId: 12,
+      }),
+    ).toEqual([{ key: "removed_from_visit", visitId: 12 }]);
+    expect(
+      jobActivityFacts("amendment_canceled", {
+        amendedJobCode: "CAL-2",
+        removedFromVisitId: 12,
+      }),
+    ).toEqual([
+      { key: "amendment_canceled", amendmentCode: "CAL-2" },
+      { key: "removed_from_visit", visitId: 12 },
+    ]);
+    expect(
+      jobActivityFacts("cancel", { status: { old: "DRAFT", new: "CANCELED" } }),
+    ).toEqual([]);
+  });
 });

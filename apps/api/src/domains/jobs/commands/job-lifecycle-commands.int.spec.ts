@@ -398,7 +398,8 @@ describe("job lifecycle commands (real Postgres)", () => {
         jobId,
         organizationId: ORG,
         unitScope: null,
-        reason: "Instrumento removido da visita #1",
+        reason: null,
+        removedFromVisitId: 1,
         expectedStatus: "DRAFT",
       });
 

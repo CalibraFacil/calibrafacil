@@ -686,7 +686,8 @@ mount(
           jobId,
           organizationId: member.organizationId,
           unitScope: null,
-          reason: `Instrumento removido da visita #${id}`,
+          reason: null,
+          removedFromVisitId: id,
           expectedStatus: foundJob.status,
         });
         switch (result.status) {

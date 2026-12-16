@@ -208,6 +208,15 @@ function submissionFacts(changes: Record<string, unknown>): JobActivityFact[] {
   return facts;
 }
 
+function visitRemovalFacts(
+  changes: Record<string, unknown>,
+): JobActivityFact[] {
+  const visitId = changes.removedFromVisitId;
+  return typeof visitId === "number" && Number.isInteger(visitId)
+    ? [{ key: "removed_from_visit", visitId }]
+    : [];
+}
+
 export function jobActivityFacts(
   action: string,
   changes: unknown,
@@ -228,11 +237,16 @@ export function jobActivityFacts(
       const amendmentCode = stringOf(changes.amendedJobCode);
       return amendmentCode ? [{ key: "amendment_opened", amendmentCode }] : [];
     }
+    case "cancel":
+      return visitRemovalFacts(changes);
     case "amendment_canceled": {
       const amendmentCode = stringOf(changes.amendedJobCode);
-      return amendmentCode
-        ? [{ key: "amendment_canceled", amendmentCode }]
-        : [];
+      return [
+        ...(amendmentCode
+          ? [{ key: "amendment_canceled" as const, amendmentCode }]
+          : []),
+        ...visitRemovalFacts(changes),
+      ];
     }
     case "supersede": {
       const replacementCode = stringOf(changes.supersededByJobCode);

@@ -418,6 +418,22 @@ describe("standards router: search, profiles, renew, audit and recall (P2-18d)",
     expect(await auditActions(standardA)).toEqual(
       expect.arrayContaining(["status_change", "recall_send"]),
     );
+    const [recallAudit] = await db
+      .select({
+        changes: referenceStandardAuditLog.changes,
+        reason: referenceStandardAuditLog.reason,
+      })
+      .from(referenceStandardAuditLog)
+      .where(
+        and(
+          eq(referenceStandardAuditLog.standardId, standardA),
+          eq(referenceStandardAuditLog.action, "recall_send"),
+        ),
+      );
+    expect(recallAudit?.reason).toBeNull();
+    expect(recallAudit?.changes).toMatchObject({
+      fact: { key: "standard_recall_sent", certificateCount: 1 },
+    });
 
     expect(
       await db

@@ -103,7 +103,6 @@ export async function upsertRemotePaymentReceipt(
       receivedAt: params.receivedAt.toISOString(),
     },
     performedBy: params.recordedBy,
-    reason: params.note,
   });
 
   return created?.id ?? null;
