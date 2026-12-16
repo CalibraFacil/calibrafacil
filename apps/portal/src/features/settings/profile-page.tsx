@@ -14,16 +14,7 @@ import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
 
 import { portalAccessesQueryOptions } from "@/features/shell/portal-startup";
-
-function getInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
+import { initialsOf } from "@calibra-facil/shared/initials";
 
 async function handleSignOut() {
   await portalSignOut({
@@ -70,7 +61,7 @@ export function ProfileSettingsPage() {
           <Avatar className="size-14 rounded-xl">
             <AvatarImage src={user.image ?? ""} alt={user.name} />
             <AvatarFallback className="rounded-xl text-base font-semibold">
-              {getInitials(user.name)}
+              {initialsOf(user.name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">

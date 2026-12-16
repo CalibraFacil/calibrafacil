@@ -25,19 +25,11 @@ import {
 } from "@calibra-facil/ui/sidebar";
 import { LanguageMenuGroup } from "@calibra-facil/ui/language-menu";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { initialsOf } from "@calibra-facil/shared/initials";
 
 export function PortalNavUser() {
   const { isMobile } = useSidebar();
   const { data: session, isPending } = usePortalSession();
-
-  const getInitials = (name: string) =>
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase();
 
   const handleSignOut = async () => {
     await portalSignOut({
@@ -80,7 +72,7 @@ export function PortalNavUser() {
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.image ?? ""} alt={user.name} />
                 <AvatarFallback className="rounded-lg">
-                  {getInitials(user.name)}
+                  {initialsOf(user.name)}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -102,7 +94,7 @@ export function PortalNavUser() {
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src={user.image ?? ""} alt={user.name} />
                     <AvatarFallback className="rounded-lg">
-                      {getInitials(user.name)}
+                      {initialsOf(user.name)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
