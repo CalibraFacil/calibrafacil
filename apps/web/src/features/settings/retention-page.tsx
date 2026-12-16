@@ -13,15 +13,18 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
+import { SettingRow } from '@calibra-facil/ui/setting-rows'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Switch } from '@calibra-facil/ui/switch'
 import { Textarea } from '@calibra-facil/ui/textarea'
 
@@ -105,8 +108,9 @@ function RetentionDialog({
       : t`Registros regulados são guardados por no mínimo ${minimumYears}: o prazo só pode ser aumentado.`
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogPopup>
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             const parsed = parseRetentionYears(
@@ -127,51 +131,49 @@ function RetentionDialog({
               {minimumSentence ? ` ${minimumSentence}` : null}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-5 py-4">
-            <Field>
-              <FieldLabel htmlFor="retention-years">{t`Prazo em anos`}</FieldLabel>
+          <DialogPanel className="flex flex-col gap-5">
+            <Field
+              label={t`Prazo em anos`}
+              description={t`Deixe vazio para usar o padrão do país.`}
+              error={error}
+            >
               <Input
                 id="retention-years"
                 inputMode="numeric"
                 placeholder={String(setting.defaultYears)}
                 value={years}
-                aria-invalid={error !== null || undefined}
                 onChange={(event) => {
                   setYears(event.target.value)
                   setError(null)
                 }}
               />
-              <FieldDescription>
-                {error ?? t`Deixe vazio para usar o padrão do país.`}
-              </FieldDescription>
             </Field>
             {canAlter ? (
-              <Field>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-0.5">
-                    <FieldLabel htmlFor="retention-sweep">
-                      {setting.sweepAction === 'delete'
-                        ? t`Apagar quando o prazo vencer`
-                        : t`Anonimizar quando o prazo vencer`}
-                    </FieldLabel>
-                    <FieldDescription>
-                      {recordClassSweepDescription(setting.recordClass)}{' '}
-                      {t`Registros sob retenção legal nunca são alterados.`}
-                    </FieldDescription>
-                  </div>
+              <SettingRow
+                inline
+                className="px-0 py-0"
+                htmlFor="retention-sweep"
+                label={
+                  setting.sweepAction === 'delete'
+                    ? t`Apagar quando o prazo vencer`
+                    : t`Anonimizar quando o prazo vencer`
+                }
+                help={`${recordClassSweepDescription(setting.recordClass)} ${t`Registros sob retenção legal nunca são alterados.`}`}
+                control={({ helpId }) => (
                   <Switch
                     id="retention-sweep"
+                    aria-describedby={helpId}
                     checked={sweepEnabled}
                     onCheckedChange={setSweepEnabled}
                   />
-                </div>
-              </Field>
+                )}
+              />
             ) : (
               <p className="text-muted-foreground text-sm">
                 {recordClassSweepDescription(setting.recordClass)}
               </p>
             )}
-          </div>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t`Cancelar`}
@@ -181,7 +183,7 @@ function RetentionDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -219,18 +221,18 @@ function RetentionRows({
                     <Badge variant="secondary">{t`Regulado`}</Badge>
                   ) : null}
                   {setting.sweepEnabled ? (
-                    <Badge variant="info">
+                    <StatusBadge tone="info">
                       {setting.sweepAction === 'delete'
                         ? t`Apaga ao vencer`
                         : t`Anonimiza ao vencer`}
-                    </Badge>
+                    </StatusBadge>
                   ) : null}
                 </>
               }
               subtitle={details.join(' · ')}
               actions={
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   onClick={() => setEditing(setting)}
                 >
@@ -352,6 +354,7 @@ function ReleaseHoldDialog({
 }) {
   const queryClient = useQueryClient()
   const [reason, setReason] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const release = useMutation({
     mutationFn: () =>
       calibraApi.privacy.releaseLegalHold({
@@ -367,12 +370,13 @@ function ReleaseHoldDialog({
   })
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogPopup>
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             if (reason.trim().length < 3) {
-              toast.error(t`Explique por que a retenção pode ser liberada.`)
+              setError(t`Explique por que a retenção pode ser liberada.`)
               return
             }
             release.mutate()
@@ -384,14 +388,18 @@ function ReleaseHoldDialog({
               {t`Depois de liberada, a eliminação e a rotina de retenção voltam a valer para este registro.`}
             </DialogDescription>
           </DialogHeader>
-          <Field className="py-4">
-            <FieldLabel htmlFor="release-reason">{t`Motivo`}</FieldLabel>
-            <Textarea
-              id="release-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </Field>
+          <DialogPanel>
+            <Field label={t`Motivo`} error={error}>
+              <Textarea
+                id="release-reason"
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value)
+                  setError(null)
+                }}
+              />
+            </Field>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t`Cancelar`}
@@ -401,7 +409,7 @@ function ReleaseHoldDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -442,16 +450,16 @@ function LegalHolds() {
               title={`${holdSubjectKindLabel(hold.subjectKind)}: ${subject}`}
               badges={
                 hold.status === 'active' ? (
-                  <Badge variant="warning">{t`Ativa`}</Badge>
+                  <StatusBadge tone="warning">{t`Ativa`}</StatusBadge>
                 ) : (
-                  <Badge variant="outline">{t`Liberada`}</Badge>
+                  <StatusBadge tone="neutral">{t`Liberada`}</StatusBadge>
                 )
               }
               subtitle={`${hold.reason} · ${t`por ${placedBy} em ${placedAt}`}`}
               actions={
                 hold.status === 'active' ? (
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setReleasing(hold)}
                   >
@@ -491,7 +499,7 @@ export function RetentionSettingsPage() {
           retrying={settings.isFetching}
         />
       ) : (
-        <div className="flex flex-col divide-y">
+        <div className="flex flex-col">
           <SettingsSection
             id="prazos"
             title={t`Prazos por tipo de registro`}
