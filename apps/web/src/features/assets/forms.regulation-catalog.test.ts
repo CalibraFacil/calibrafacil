@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  defaultRegulationForLegalRegime,
   isSecondaryRegulationProvenance,
   REGULATION_CATALOG_SECONDARY_CAVEAT,
   regulationCatalogToRegimePatch,
@@ -152,5 +153,42 @@ describe('secondary-provenance caveat — REQ-CATALOG-005', () => {
     expect(REGULATION_CATALOG_SECONDARY_CAVEAT).toBe(
       '(verificar artigo no DOU)',
     )
+  })
+})
+
+describe('switching an instrument to legal metrology', () => {
+  const catalog = [TAXIMETRO, BALANCA, HIDROMETRO]
+
+  it("fills the regulation of the instrument's category", () => {
+    expect(
+      defaultRegulationForLegalRegime(
+        { regulationReference: '' },
+        catalog,
+        'Balanças (IPNA)',
+      ),
+    ).toBe(BALANCA)
+    expect(regulationCatalogToRegimePatch(BALANCA)).toMatchObject({
+      metrologyRegime: 'LEGAL',
+      regulationReference: 'Portaria Inmetro nº 157, de 30 de março de 2022',
+      regulatedValueMonths: '12',
+      regulatedAnchor: 'calendar_year',
+    })
+  })
+
+  it('keeps a reference already typed, and guesses nothing without a category', () => {
+    expect(
+      defaultRegulationForLegalRegime(
+        { regulationReference: 'Portaria própria' },
+        catalog,
+        'Balanças (IPNA)',
+      ),
+    ).toBeNull()
+    expect(
+      defaultRegulationForLegalRegime(
+        { regulationReference: '' },
+        catalog,
+        null,
+      ),
+    ).toBeNull()
   })
 })

@@ -198,6 +198,7 @@ describe("suggestLegalInterval", () => {
 
 describe("model approval kinds", () => {
   it("lists the country's own kinds first, EU certificates for EU members", () => {
+    expect(modelApprovalKindsForCountry("BR")[0]).toBe("BR_INMETRO_PAM");
     expect(modelApprovalKindsForCountry("US")[0]).toBe("US_NTEP_CC");
     expect(modelApprovalKindsForCountry("CA")[0]).toBe("CA_NOA");
     expect(modelApprovalKindsForCountry("DE")[0]).toBe("EU_TYPE_EXAMINATION");
@@ -206,9 +207,16 @@ describe("model approval kinds", () => {
       "EU_TYPE_EXAMINATION",
       "PL_ZATWIERDZENIE_TYPU",
     ]);
-    expect(modelApprovalKindsForCountry("JP")).toHaveLength(
-      MODEL_APPROVAL_KINDS.length,
-    );
+  });
+
+  it("leaves out other countries' approvals", () => {
+    expect(modelApprovalKindsForCountry("BR")).toEqual([
+      "BR_INMETRO_PAM",
+      "OIML_CS",
+      "OTHER",
+    ]);
+    expect(modelApprovalKindsForCountry("JP")).toEqual(["OIML_CS", "OTHER"]);
+    expect(modelApprovalKindsForCountry("FR")).not.toContain("US_NTEP_CC");
   });
 
   it("lookups are deep links over https, never a register to scrape", () => {

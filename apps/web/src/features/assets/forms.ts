@@ -245,6 +245,18 @@ export function regulationCatalogToRegimePatch(
   return patch
 }
 
+export function defaultRegulationForLegalRegime(
+  values: Pick<MetrologyRegimeFormValues, 'regulationReference'>,
+  catalog: readonly LegalMetrologyRegulationCatalogEntry[],
+  category: string | null,
+): LegalMetrologyRegulationCatalogEntry | null {
+  if (values.regulationReference.trim() !== '' || category === null) {
+    return null
+  }
+  const matching = catalog.filter((entry) => entry.category === category)
+  return matching.length === 1 ? (matching[0] ?? null) : null
+}
+
 export function regulationTechnologyPatch(
   entry: LegalMetrologyRegulationCatalogEntry,
   technology: string,

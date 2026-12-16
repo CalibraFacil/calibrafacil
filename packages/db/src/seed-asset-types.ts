@@ -66,7 +66,7 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
       },
       {
         key: "portaria",
-        label: "Portaria",
+        label: "Portaria de aprovação do modelo (PAM)",
         type: "text",
         required: false,
       },

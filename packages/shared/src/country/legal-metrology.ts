@@ -6,10 +6,16 @@ import {
 } from "./types";
 
 export {
+  isLegalInstrumentCategory,
+  LEGAL_INSTRUMENT_CATEGORIES,
   LEGAL_METROLOGY_CAPABILITIES,
+  type LegalInstrumentCategory,
   type LegalMetrologyCapability,
 } from "./legal-metrology-ids";
-import type { LegalMetrologyCapability } from "./legal-metrology-ids";
+import type {
+  LegalInstrumentCategory,
+  LegalMetrologyCapability,
+} from "./legal-metrology-ids";
 
 export type ResearchConfidence = "high" | "medium" | "low";
 
@@ -297,10 +303,6 @@ export function authorizationKindsForCountry(
   );
   return [...own, "OTHER"];
 }
-
-export const LEGAL_INSTRUMENT_CATEGORIES = ["nawi", "weights"] as const;
-export type LegalInstrumentCategory =
-  (typeof LEGAL_INSTRUMENT_CATEGORIES)[number];
 
 const CATEGORY_BY_ASSET_TYPE_SLUG: Readonly<
   Record<string, LegalInstrumentCategory>
@@ -769,6 +771,19 @@ export const MODEL_APPROVAL_REGISTRY: Record<
   ModelApprovalKind,
   ModelApprovalKindInfo
 > = {
+  BR_INMETRO_PAM: {
+    kind: "BR_INMETRO_PAM",
+    jurisdiction: "BR",
+    localName: "Portaria de Aprovação de Modelo (PAM)",
+    defaultIssuer: "Inmetro",
+    numberExample: "Portaria Inmetro/Dimel nº 0123/2024",
+    lookups: [
+      {
+        title: "Inmetro — Avaliação de modelo",
+        url: "https://www.gov.br/inmetro/pt-br/assuntos/metrologia-legal/controle-legal-de-instrumentos-de-medicao/modalidades/avaliacao-de-modelo",
+      },
+    ],
+  },
   US_NTEP_CC: {
     kind: "US_NTEP_CC",
     jurisdiction: "US",
@@ -922,13 +937,16 @@ export function modelApprovalKindsForCountry(
   country: string | null | undefined,
 ): ModelApprovalKind[] {
   const code = country ?? "";
-  const first = MODEL_APPROVAL_KINDS.filter((kind) => {
+  const own = MODEL_APPROVAL_KINDS.filter((kind) => {
     const jurisdiction = MODEL_APPROVAL_REGISTRY[kind].jurisdiction;
     if (jurisdiction === code) return true;
     return jurisdiction === "EU" && EU_MEMBERS.has(code);
   });
-  const rest = MODEL_APPROVAL_KINDS.filter((kind) => !first.includes(kind));
-  return [...first, ...rest];
+  const shared = MODEL_APPROVAL_KINDS.filter((kind) => {
+    const jurisdiction = MODEL_APPROVAL_REGISTRY[kind].jurisdiction;
+    return jurisdiction === "INT" || jurisdiction === null;
+  });
+  return [...own, ...shared];
 }
 
 const SAFE_URL = /^https:\/\/[^\s]+$/;
