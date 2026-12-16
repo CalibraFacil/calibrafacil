@@ -1330,7 +1330,9 @@ async function generateBilling(
         created_at: "d.created_at",
         updated_at: "d.updated_at",
       },
-      `billing_document d where d.organization_id = ${lab} and d.status <> 'DRAFT' order by d.id`,
+      `billing_document d where d.organization_id = ${lab} and d.status <> 'DRAFT'
+         and not exists (select 1 from receivable_installment r where r.document_id = d.id)
+       order by d.id`,
     ),
   );
 }
