@@ -6,6 +6,7 @@ import { db } from "@calibra-facil/db";
 import {
   member,
   organization,
+  portalInvitation,
   portalVerification,
   user,
   verification,
@@ -266,5 +267,61 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       `/preview?token=${encodeURIComponent(expiredToken)}`,
     );
     expect((await reRes.json()).found).toBe(true);
+  });
+
+  it("REQ-ML-004: an invitation link names the invited customer, never the person's current one", async () => {
+    const lab = await seedOrg({ orgId: "lab-invite", role: "admin" });
+    const current = await seedCustomer({
+      labOrganizationId: lab.orgId,
+      name: "Metalúrgica Atual",
+    });
+    const invited = await seedCustomer({
+      labOrganizationId: lab.orgId,
+      name: "Laticínios Convidante",
+    });
+    await seedPortalUser("u-inv", "convidado@portal.test");
+    await seedPortalAccess({
+      labOrganizationId: lab.orgId,
+      portalUserId: "u-inv",
+      customerId: current,
+    });
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await db.insert(portalInvitation).values([
+      {
+        id: "invite-for-person",
+        labOrganizationId: lab.orgId,
+        customerId: invited,
+        email: "Convidado@Portal.test",
+        expiresAt,
+      },
+      {
+        id: "invite-for-someone-else",
+        labOrganizationId: lab.orgId,
+        customerId: invited,
+        email: "outra@portal.test",
+        expiresAt,
+      },
+    ]);
+    const token = await seedMagicToken({
+      email: "convidado@portal.test",
+      surface: "portal",
+    });
+    const preview = async (invitation?: string) =>
+      (
+        await magicLinkRouter.request(
+          `/preview?surface=portal&token=${encodeURIComponent(token)}${
+            invitation ? `&invitation=${invitation}` : ""
+          }`,
+        )
+      ).json();
+
+    expect((await preview("invite-for-person")).organizationName).toBe(
+      "Laticínios Convidante",
+    );
+    expect((await preview()).organizationName).toBe("Metalúrgica Atual");
+    expect(
+      (await preview("invite-for-someone-else")).organizationName,
+    ).toBeNull();
+    expect((await preview("no-such-invite")).organizationName).toBeNull();
   });
 });

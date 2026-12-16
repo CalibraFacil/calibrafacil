@@ -114,8 +114,8 @@ export const portalPublicKeys = {
   accesses: ["portal-accesses"] as const,
   invitation: (token: string | undefined) =>
     ["portal-invitation", token] as const,
-  magicLinkPreview: (token: string | undefined) =>
-    ["portal-magic-link-preview", token] as const,
+  magicLinkPreview: (token: string | undefined, invitationId: string | null) =>
+    ["portal-magic-link-preview", token, invitationId] as const,
   publicServiceOrder: (token: string) =>
     ["public-service-order", token] as const,
   verification: (token: string) => ["verification", token] as const,

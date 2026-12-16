@@ -3,6 +3,7 @@ import { magicLinkVerificationIdentifier } from "@calibra-facil/auth/surfaces";
 import { listPortalAccesses } from "../../../lib/portal-access";
 import {
   findLiveVerificationValue,
+  findPendingPortalInvitationTarget,
   findPortalUserByExactEmail,
   findUserByExactEmail,
   findUserPrimaryOrganization,
@@ -34,17 +35,18 @@ export const magicLinkRouter = createRouter().get("/preview", async (c) => {
     if (!person) {
       return c.json({ found: false });
     }
-    const [access] = await listPortalAccesses({
+    const company = await portalPreviewCompany({
       portalUserId: person.id,
-      labScope: null,
+      email,
+      invitationId: c.req.query("invitation"),
     });
     return c.json({
       found: true,
       name: person.name,
       email: person.email,
       image: person.image,
-      organizationName: access?.name ?? null,
-      organizationLogo: access?.labLogo ?? null,
+      organizationName: company?.name ?? null,
+      organizationLogo: company?.logo ?? null,
     });
   }
 
@@ -64,6 +66,24 @@ export const magicLinkRouter = createRouter().get("/preview", async (c) => {
     organizationLogo: org?.logo ?? null,
   });
 });
+
+async function portalPreviewCompany(params: {
+  portalUserId: string;
+  email: string;
+  invitationId: string | undefined;
+}): Promise<{ name: string; logo: string | null } | null> {
+  if (params.invitationId) {
+    return findPendingPortalInvitationTarget({
+      invitationId: params.invitationId,
+      email: params.email,
+    });
+  }
+  const [access] = await listPortalAccesses({
+    portalUserId: params.portalUserId,
+    labScope: null,
+  });
+  return access ? { name: access.name, logo: access.labLogo } : null;
+}
 
 function parseTokenEmail(value: string): string | null {
   try {
