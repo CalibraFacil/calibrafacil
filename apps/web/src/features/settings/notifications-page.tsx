@@ -54,15 +54,27 @@ const getNotificationSettings = (): NotificationSetting[] => [
     category: 'operational',
   },
   {
-    id: 'CERTIFICATE_READY',
-    title: t`Certificado disponível`,
-    description: t`Quando um certificado está pronto para download`,
+    id: 'CERTIFICATE_ISSUED',
+    title: t`Certificado emitido`,
+    description: t`Quando o certificado de uma calibração sua é emitido`,
     category: 'operational',
   },
   {
     id: 'CERTIFICATE_AMENDED',
     title: t`Certificado retificado`,
     description: t`Quando um certificado é retificado`,
+    category: 'operational',
+  },
+  {
+    id: 'SERVICE_ORDER_QUOTE_APPROVED',
+    title: t`Orçamento aprovado pelo cliente`,
+    description: t`Quando um cliente aprova o orçamento de uma ordem de serviço`,
+    category: 'operational',
+  },
+  {
+    id: 'SERVICE_ORDER_QUOTE_REJECTED',
+    title: t`Orçamento recusado pelo cliente`,
+    description: t`Quando um cliente recusa o orçamento de uma ordem de serviço`,
     category: 'operational',
   },
   {

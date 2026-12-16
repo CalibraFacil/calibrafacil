@@ -9077,10 +9077,6 @@ msgstr "certificat numérique"
 msgid "Certificado digital"
 msgstr "Certificat numérique"
 
-#: apps/web/src/features/settings/notifications-page.tsx
-msgid "Certificado disponível"
-msgstr "Certificat disponible"
-
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Certificado do CSD (.cer)"
 msgstr "Certificat du CSD (.cer)"
@@ -9111,6 +9107,7 @@ msgid "certificado emitido"
 msgstr "certificat émis"
 
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado emitido"
 msgstr "Certificat émis"
 
@@ -28952,6 +28949,7 @@ msgid "Orçamento aprovado manualmente"
 msgstr "Soumission approuvée manuellement"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento aprovado pelo cliente"
 msgstr "Soumission approuvée par le client"
 
@@ -28998,6 +28996,7 @@ msgid "Orçamento recusado manualmente"
 msgstr "Soumission refusée manuellement"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento recusado pelo cliente"
 msgstr "Soumission refusée par le client"
 
@@ -32483,6 +32482,10 @@ msgid "Quando houver membros nas unidades que você governa, as atribuições ap
 msgstr "Lorsqu’il y aura des membres dans les succursales que vous gouvernez, leurs affectations apparaîtront ici."
 
 #: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando o certificado de uma calibração sua é emitido"
+msgstr "Lorsque le certificat d’un de vos étalonnages est émis"
+
+#: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando o cliente confirma pelo portal que receberá a visita in loco"
 msgstr "Lorsque le client confirme dans le portail qu’il recevra la visite sur place"
 
@@ -32535,12 +32538,16 @@ msgid "Quando um certificado emitido precisar ser alterado, cada alteração dev
 msgstr "Lorsqu’un certificat émis doit être modifié, chaque modification doit être identifiée et faire référence à l’original."
 
 #: apps/web/src/features/settings/notifications-page.tsx
-msgid "Quando um certificado está pronto para download"
-msgstr "Lorsqu’un certificat est prêt à télécharger"
+msgid "Quando um cliente aprova o orçamento de uma ordem de serviço"
+msgstr "Lorsqu’un client approuve la soumission d’un bon de travail"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um cliente envia uma nova solicitação pelo portal"
 msgstr "Lorsqu’un client soumet une nouvelle demande dans le portail"
+
+#: apps/web/src/features/settings/notifications-page.tsx
+msgid "Quando um cliente recusa o orçamento de uma ordem de serviço"
+msgstr "Lorsqu’un client refuse la soumission d’un bon de travail"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando um instrumento do cliente está próximo da recalibração"
