@@ -74,7 +74,7 @@ async function seedLab(params: {
   const serviceId = await seedService({
     organizationId: ctx.labOrgId,
     unitId: ctx.labUnitId,
-    name: `Servico ${label}`,
+    name: `Serviço ${label}`,
   });
   const [assetRow] = await withStatusRepair((tx) =>
     tx
@@ -267,7 +267,7 @@ async function seedLab(params: {
         customerId: ctx.customerId,
         assetId: assetRow.id,
         openedByUserId: ctx.portalUserId,
-        claimedDefect: "Nao liga",
+        claimedDefect: "Não liga",
         intakeCondition: "Riscos",
         status: "awaiting_quote_approval",
       })
@@ -391,7 +391,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
       expectNotFound(
         await call(portalRouter, "PUT", `/assets/${param}/interval`, {
           intervalMonths: 6,
-          rationale: "Tentativa de alterar o instrumento de outro laboratorio.",
+          rationale: "Tentativa de alterar o instrumento de outro laboratório.",
         }),
       );
     }
@@ -582,7 +582,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
         `/oot-events/${labB.ootEventId}/assessment`,
         {
           decision: "NO_IMPACT",
-          rationale: "Tentativa de avaliar o evento de outro laboratorio.",
+          rationale: "Tentativa de avaliar o evento de outro laboratório.",
         },
       ),
     );
@@ -654,7 +654,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
         "POST",
         `/${labB.visitId}/reschedule-request`,
         {
-          reason: "Quero mexer na visita de outro laboratorio",
+          reason: "Quero mexer na visita de outro laboratório",
           preferredWindows: [{ date: "2026-12-01", period: "ANY" }],
         },
       ),
@@ -710,7 +710,7 @@ describe("portal: lab B's identifiers in lab A's session (REQ-ORGDB-4)", () => {
         portalServiceOrdersRouter,
         "POST",
         `/${labB.orderPublicId}/quotes/${labB.quoteId}/${action}`,
-        action === "reject" ? { rejectionReason: "Nao quero" } : {},
+        action === "reject" ? { rejectionReason: "Não quero" } : {},
       );
       expect(result.status, action).toBe(404);
     }

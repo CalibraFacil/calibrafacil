@@ -30,7 +30,7 @@ export async function insertWithSequentialNumber<Row>(
       if (!isUniqueViolation(err) || attempt === MAX_SEQ_RETRIES - 1) throw err;
     }
   }
-  throw new Error(`Falha ao gerar o numero ${numbering.prefix}`);
+  throw new Error(`Falha ao gerar o número ${numbering.prefix}`);
 }
 
 async function nextSequentialNumber(

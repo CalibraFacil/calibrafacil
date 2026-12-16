@@ -109,7 +109,7 @@ export async function seedTenant(orgId: string): Promise<Tenant> {
         customerId: job.customerId,
         assetId,
         openedByUserId: org.userId,
-        claimedDefect: "Nao liga",
+        claimedDefect: "Não liga",
         intakeCondition: "Riscos",
       })
       .returning({ id: serviceOrder.id }),

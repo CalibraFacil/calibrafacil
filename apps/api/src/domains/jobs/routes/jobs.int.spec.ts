@@ -1595,7 +1595,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({
       error:
-        "O status do job mudou durante a operacao. Recarregue e tente novamente.",
+        "O status do job mudou durante a operação. Recarregue e tente novamente.",
       code: "job_status_conflict",
       details: { currentStatus: "REJECTED" },
     });
@@ -1604,12 +1604,12 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
   it.each([
     [
       "GENERATING_PDF",
-      "Nao e possivel cancelar um job com status GENERATING_PDF.",
+      "Não é possível cancelar um job com status GENERATING_PDF.",
     ],
-    ["CANCELED", "Job ja foi cancelado"],
+    ["CANCELED", "Job já foi cancelado"],
     [
       "APPROVED",
-      "Nao e possivel cancelar um job aprovado. Jobs aprovados sao imutaveis para conformidade ISO 17025.",
+      "Não é possível cancelar um job aprovado. Jobs aprovados são imutáveis para conformidade ISO 17025.",
     ],
   ] as const)(
     "REQ-DE-3: cancel a %s job keeps its 400 + error text and gains code job_not_cancelable",
@@ -1747,7 +1747,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       jobsRouter.request(`/${id}/amend`, {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ reason: "Correcao do valor de referencia" }),
+        body: JSON.stringify({ reason: "Correção do valor de referência" }),
       });
     const [first, second] = await Promise.all([amend(), amend()]);
 
@@ -1826,7 +1826,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
           organizationId: "org-q12",
           unitId: fixture.unitId,
           createdBy: fixture.userId,
-          name: "Massa Padrao",
+          name: "Massa Padrão",
           kind: "generic_scalar",
           serialNumber: "SN-Q12",
           certificateNumber: "CERT-Q12",
@@ -1886,14 +1886,14 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
     });
   }
 
-  it("REQ-CAL-004 [HIGH RISK]: submit accepts the standard for work performed on its last valid day at 23:30 in Sao Paulo", async () => {
+  it("REQ-CAL-004 [HIGH RISK]: submit accepts the standard for work performed on its last valid day at 23:30 in São Paulo", async () => {
     const { id, standardId } = await seedJobWithStandard("IN_PROGRESS");
 
     const res = await submit(
       id,
       standardId,
       lastEvening,
-      "Lancamento tardio do dia da execucao",
+      "Lancamento tardio do dia da execução",
     );
 
     expect(res.status).toBe(200);
@@ -1945,8 +1945,8 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
     const refused = await submit(id, standardId, lastEvening);
     expect(refused.status).toBe(400);
     const message: string = (await refused.json()).error;
-    expect(message).toContain("Massa Padrao");
-    expect(message).toContain("venceu apos a data de execucao");
+    expect(message).toContain("Massa Padrão");
+    expect(message).toContain("venceu após a data de execução");
     expect(message).toContain("justific");
     expect(await statusOf(id)).toBe("IN_PROGRESS");
 
@@ -1954,7 +1954,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       id,
       standardId,
       lastEvening,
-      "Registro do dia da calibracao",
+      "Registro do dia da calibração",
     );
     expect(accepted.status).toBe(200);
 
@@ -1967,9 +1967,9 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       .from(jobAuditLog)
       .where(eq(jobAuditLog.jobId, id));
     const row = auditRows.find((entry) => entry.action === "submit");
-    expect(row?.reason).toContain("Registro do dia da calibracao");
-    expect(row?.reason).toContain("Massa Padrao");
-    expect(row?.reason).toContain("julgados na data de execucao");
+    expect(row?.reason).toContain("Registro do dia da calibração");
+    expect(row?.reason).toContain("Massa Padrão");
+    expect(row?.reason).toContain("julgados na data de execução");
     expect(JSON.stringify(row?.changes)).toContain("standardsJudgedAt");
   });
 

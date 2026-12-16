@@ -19,7 +19,7 @@ describe("formatCalendarDate", () => {
     expect(formatCalendarDate(stored)).toBe("15/10/2026");
   });
 
-  it("reads a value stored at another hour by the same rule (Sao Paulo day)", () => {
+  it("reads a value stored at another hour by the same rule (São Paulo day)", () => {
     expect(formatCalendarDate(new Date("2026-10-15T15:00:00.000Z"))).toBe(
       "15/10/2026",
     );

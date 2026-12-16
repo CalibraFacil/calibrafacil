@@ -125,7 +125,7 @@ mount(
         "invalid_request",
         error instanceof Error
           ? error.message
-          : "Configuracao de numeracao invalida",
+          : "Configuração de numeração invalida",
       );
     }
 
@@ -191,7 +191,7 @@ mount(
     );
 
     return {
-      message: "Perfil de numeracao atualizado",
+      message: "Perfil de numeração atualizado",
       profile,
     };
   },

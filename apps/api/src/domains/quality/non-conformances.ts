@@ -90,7 +90,7 @@ export async function requireLabNonConformance(
   if (!found) {
     throw notFound(
       "non_conformance_not_found",
-      "Nao conformidade nao encontrada",
+      "Não conformidade não encontrada",
     );
   }
   return found;

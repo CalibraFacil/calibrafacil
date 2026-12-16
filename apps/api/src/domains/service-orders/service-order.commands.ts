@@ -123,7 +123,7 @@ export async function createServiceOrder(
   ) {
     throw invalid(
       "service_order_invalid_asset",
-      "Ativo ou cliente invalido para esta OS",
+      "Ativo ou cliente inválido para esta OS",
     );
   }
 

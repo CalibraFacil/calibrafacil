@@ -557,7 +557,7 @@ mount(
   assetEndpoints.update,
   async (c, { params, body: input }) => {
     const member = c.get("member");
-    const id = await requireAssetId(params.id, member, "ID invalido");
+    const id = await requireAssetId(params.id, member, "ID inválido");
 
     try {
       const updated = await withOrg(
@@ -601,7 +601,7 @@ mount(
             .limit(1);
 
           if (!existingAsset) {
-            throw notFound("asset_not_found", "Ativo nao encontrado");
+            throw notFound("asset_not_found", "Ativo não encontrado");
           }
 
           if (input.tag && input.tag !== existingAsset.tag) {
@@ -609,7 +609,7 @@ mount(
               ctx.o,
               member.organizationId,
               input.tag,
-              "Tag ja esta em uso",
+              "Tag já está em uso",
             );
           }
 
@@ -709,7 +709,7 @@ mount(
             .returning();
 
           if (!updatedAsset) {
-            throw notFound("asset_not_found", "Ativo nao encontrado");
+            throw notFound("asset_not_found", "Ativo não encontrado");
           }
 
           if (Object.keys(changes).length > 0) {
@@ -730,7 +730,7 @@ mount(
       return updated;
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw invalid("asset_tag_conflict", "Tag ja esta em uso");
+        throw invalid("asset_tag_conflict", "Tag já está em uso");
       }
       throw error;
     }
@@ -742,7 +742,7 @@ assetsRouter.delete(
   ...withLabPermission({ equipment: ["delete"] }),
   async (c) => {
     const member = c.get("member");
-    const id = await requireAssetId(c.req.param("id"), member, "ID invalido");
+    const id = await requireAssetId(c.req.param("id"), member, "ID inválido");
 
     await withOrg(member.organizationId, requestActor(c), async (ctx) => {
       const [existingAsset] = await ctx.o
@@ -758,7 +758,7 @@ assetsRouter.delete(
         .limit(1);
 
       if (!existingAsset) {
-        throw notFound("asset_not_found", "Ativo nao encontrado");
+        throw notFound("asset_not_found", "Ativo não encontrado");
       }
 
       await deleteLabAsset(ctx, existingAsset, getAssetScopeCondition(member));

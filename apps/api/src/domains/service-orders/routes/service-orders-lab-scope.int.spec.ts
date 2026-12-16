@@ -77,7 +77,7 @@ function intakeBody(lab: BillingLab, overrides: Record<string, unknown> = {}) {
   return {
     customerId: lab.customerId,
     assetId: lab.assetId,
-    claimedDefect: "Nao liga",
+    claimedDefect: "Não liga",
     intakeCondition: "Riscos na carcaca",
     ...overrides,
   };
@@ -495,7 +495,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       path: `/${opened.id}/quotes/${quoteId}`,
       method: "PATCH",
       body: {
-        clientMessage: "Valido por 15 dias",
+        clientMessage: "Válido por 15 dias",
         items: [
           {
             type: "service",
@@ -509,7 +509,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     expect(redrafted.status).toBe(200);
     expect(redrafted.body.data).toMatchObject({
       totalCents: 18_000,
-      clientMessage: "Valido por 15 dias",
+      clientMessage: "Válido por 15 dias",
     });
     const quoteItems = await db
       .select({ totalPriceCents: serviceOrderQuoteItem.totalPriceCents })
@@ -579,7 +579,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     const started = await call({
       path: `/${opened.id}/execution/start`,
       method: "POST",
-      body: { notes: "Inicio do reparo" },
+      body: { notes: "Início do reparo" },
     });
     expect(started.status).toBe(200);
     expect((await orderRow(opened.id))?.status).toBe("repair_in_progress");
@@ -900,7 +900,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
         organizationId: b.orgId,
         serviceOrderId: orderB,
         technicianId: b.userId,
-        diagnosis: "Diagnostico B",
+        diagnosis: "Diagnóstico B",
         recommendedAction: "repair",
       })
       .returning({ id: serviceOrderEvaluation.id });

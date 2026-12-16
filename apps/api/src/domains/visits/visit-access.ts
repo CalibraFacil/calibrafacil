@@ -21,6 +21,6 @@ export async function requireScopedVisit(
       ),
     )
     .limit(1);
-  if (!visit) throw notFound("visit_not_found", "Visita nao encontrada");
+  if (!visit) throw notFound("visit_not_found", "Visita não encontrada");
   return visit;
 }

@@ -244,7 +244,7 @@ describe("calendar-date columns (migration 0116)", () => {
       expect(Array.from(raw)[0]?.day).toBe("2026-10-15");
     });
 
-    it("REQ-CAL-001: 01:30Z (22:30 in Sao Paulo) is stored as the previous day", async () => {
+    it("REQ-CAL-001: 01:30Z (22:30 in São Paulo) is stored as the previous day", async () => {
       const { id } = await seedStandardWithDates(
         new Date("2026-10-16T01:30:00.000Z"),
       );

@@ -80,7 +80,7 @@ describe("jobsRouter — laboratory scope (P2-18f)", () => {
     const foreign = await get(`/${b.jobId}/label-commands?lang=zpl`);
     expect(foreign.status).toBe(404);
     expect(await foreign.json()).toEqual({
-      error: "Job nao encontrado",
+      error: "Job não encontrado",
       code: "job_not_found",
     });
   });
@@ -91,13 +91,13 @@ describe("jobsRouter — laboratory scope (P2-18f)", () => {
     const noCertificate = await get(`/${a.jobId}/download`);
     expect(noCertificate.status).toBe(400);
     expect(await noCertificate.json()).toEqual({
-      error: "Certificado ainda nao foi gerado",
+      error: "Certificado ainda não foi gerado",
       code: "certificate_not_ready",
     });
     const noLabel = await get(`/${a.jobId}/download-label`);
     expect(noLabel.status).toBe(400);
     expect(await noLabel.json()).toEqual({
-      error: "Etiqueta ainda nao foi gerada",
+      error: "Etiqueta ainda não foi gerada",
       code: "invalid_request",
     });
 

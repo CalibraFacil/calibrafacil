@@ -99,7 +99,7 @@ export async function withdrawCertificateIn(
       status: "already_withdrawn",
       error: conflict(
         "certificate_already_withdrawn",
-        "Este certificado ja foi retirado",
+        "Este certificado já foi retirado",
       ),
     };
   }

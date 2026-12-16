@@ -663,7 +663,7 @@ export async function exportAccountability(
   const lines = [
     [
       "proprietario",
-      "endereco",
+      "endereço",
       "cnpj_cpf",
       "data_do_servico",
       "marca",
@@ -730,7 +730,7 @@ export async function exportAccountability(
   lines.push(
     [
       "tipo",
-      "numero",
+      "número",
       "situacao",
       "data",
       "motivo",

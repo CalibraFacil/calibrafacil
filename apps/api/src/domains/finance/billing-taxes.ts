@@ -500,7 +500,7 @@ export async function applyDocumentTaxes(
     .where(eq(billingDocument.id, params.documentId))
     .limit(1);
   if (!document)
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
 
   const context = await loadDocumentTaxContext(o, {
     organizationId: document.organizationId,

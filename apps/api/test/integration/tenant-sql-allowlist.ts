@@ -452,7 +452,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["asset", "customer", "job_commercial_snapshot"],
     kinds: ["select"],
     reason:
-      "createCalibrationJob: asset read by id, then customer.lab_organization_id !== organizationId -> 'Ativo nao encontrado' (REQ-TENANT-JOB-001); the commercial snapshot is read for the job id just created.",
+      "createCalibrationJob: asset read by id, then customer.lab_organization_id !== organizationId -> 'Ativo não encontrado' (REQ-TENANT-JOB-001); the commercial snapshot is read for the job id just created.",
   },
   {
     category: "ownership-checked-in-code",

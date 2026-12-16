@@ -133,7 +133,7 @@ describe("syncComplianceWithActiveAgreement", () => {
         {
           id: 99,
           agreementCode: null,
-          title: "Contrato sem codigo",
+          title: "Contrato sem código",
           effectiveFrom: "2026-04-09T00:00:00.000Z",
           effectiveTo: null,
           currency: "BRL",

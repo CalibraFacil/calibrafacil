@@ -254,7 +254,7 @@ export async function deleteLabAsset(
     .set({ deletedAt: new Date() })
     .where(and(eq(asset.id, existing.id), scope, isNull(asset.deletedAt)))
     .returning();
-  if (!deleted) throw notFound("asset_not_found", "Ativo nao encontrado");
+  if (!deleted) throw notFound("asset_not_found", "Ativo não encontrado");
 
   await assertNoOpenWork(ctx, existing);
   await ctx.audit("asset", existing.id, {

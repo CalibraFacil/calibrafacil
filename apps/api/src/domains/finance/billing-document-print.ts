@@ -37,7 +37,7 @@ export async function billingDocumentPrintInput(
   const seller = document.sellerSnapshot ?? live?.sellerSnapshot;
   const buyer = document.buyerSnapshot ?? live?.buyerSnapshot;
   if (!seller || !buyer) {
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
   }
   const mentions =
     document.status === "DRAFT" && live

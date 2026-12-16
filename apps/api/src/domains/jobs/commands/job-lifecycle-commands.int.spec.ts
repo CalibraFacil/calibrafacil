@@ -126,7 +126,7 @@ const COMMANDS = {
       jobId,
       organizationId,
       unitScope: null,
-      reason: "Erro de digitacao no certificado",
+      reason: "Erro de digitação no certificado",
     }),
 } as const;
 
@@ -219,7 +219,7 @@ describe("job lifecycle commands (real Postgres)", () => {
             jobId,
             organizationId: ORG,
             unitScope: scopedElsewhere(org.unitId),
-            reason: "Erro de digitacao no certificado",
+            reason: "Erro de digitação no certificado",
           }),
       }[name];
 
@@ -357,7 +357,7 @@ describe("job lifecycle commands (real Postgres)", () => {
           code: "job_not_cancelable",
           status: 400,
           message:
-            "Nao e possivel cancelar um job aprovado. Jobs aprovados sao imutaveis para conformidade ISO 17025.",
+            "Não é possível cancelar um job aprovado. Jobs aprovados são imutáveis para conformidade ISO 17025.",
         },
       });
 
@@ -365,7 +365,7 @@ describe("job lifecycle commands (real Postgres)", () => {
       const canceled = await seedWorld("CANCELED");
       expect(await COMMANDS.cancel(canceled.jobId)).toMatchObject({
         status: "illegal_transition",
-        error: { code: "job_not_cancelable", message: "Job ja foi cancelado" },
+        error: { code: "job_not_cancelable", message: "Job já foi cancelado" },
       });
 
       await truncateAll();
@@ -374,7 +374,7 @@ describe("job lifecycle commands (real Postgres)", () => {
         status: "illegal_transition",
         error: {
           code: "job_not_cancelable",
-          message: "Nao e possivel cancelar um job com status GENERATING_PDF.",
+          message: "Não é possível cancelar um job com status GENERATING_PDF.",
         },
       });
     });
@@ -471,7 +471,7 @@ describe("job lifecycle commands (real Postgres)", () => {
           error: {
             code: "job_not_assignable",
             status: 400,
-            message: `Nao e possivel atribuir tecnico a um job com status ${status}`,
+            message: `Não é possível atribuir técnico a um job com status ${status}`,
           },
         });
         expect(await jobRow(jobId)).toEqual(before);
@@ -495,7 +495,7 @@ describe("job lifecycle commands (real Postgres)", () => {
         error: {
           code: "technician_not_found",
           status: 400,
-          message: "Tecnico nao encontrado ou sem permissao",
+          message: "Técnico não encontrado ou sem permissão",
         },
       });
       expect((await jobRow(jobId)).technicianId).toBeNull();
@@ -824,7 +824,7 @@ describe("job lifecycle commands (real Postgres)", () => {
       expect(result.amendedJob).toMatchObject({
         status: "DRAFT",
         supersedesId: jobId,
-        amendmentReason: "Erro de digitacao no certificado",
+        amendmentReason: "Erro de digitação no certificado",
       });
       const original = await jobRow(jobId);
       expect(original).toMatchObject({

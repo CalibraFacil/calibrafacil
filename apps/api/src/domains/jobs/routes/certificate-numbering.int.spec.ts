@@ -168,7 +168,7 @@ describe("certificateNumberingRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body.error).toMatch(/[Tt]okens? nao suportados?/);
+    expect(body.error).toMatch(/[Tt]okens? não suportados?/);
   });
 
   it("REQ-CNUM-002: PUT / with a numberTemplate missing {seq} returns 400", async () => {

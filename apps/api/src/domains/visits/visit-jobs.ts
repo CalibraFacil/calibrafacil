@@ -46,7 +46,7 @@ export function assertAssetBelongsToVisitCustomer(
       ok: false,
       status: 400,
       code: "invalid_request",
-      body: "Ativo nao pertence ao cliente da visita",
+      body: "Ativo não pertence ao cliente da visita",
     };
   }
   return { ok: true };
@@ -75,7 +75,7 @@ export function resolveVisitJobRemoval({
       ok: false,
       status: 404,
       code: "job_not_found",
-      body: "Job nao encontrado nesta visita",
+      body: "Job não encontrado nesta visita",
     };
   }
 

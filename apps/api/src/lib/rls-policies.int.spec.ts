@@ -215,7 +215,7 @@ describe("row-level security policies", () => {
       .select({ claimedDefect: serviceOrder.claimedDefect })
       .from(serviceOrder)
       .where(eq(serviceOrder.id, b.serviceOrderId));
-    expect(order?.claimedDefect).toBe("Nao liga");
+    expect(order?.claimedDefect).toBe("Não liga");
   });
 
   it("REQ-RLS-3 [HIGH RISK]: with org A set, an own-organization write goes through", async () => {

@@ -19,7 +19,7 @@ export function approvalRefusalError(
     case "invalid_status":
       return invalid(
         "job_not_approvable",
-        `Nao e possivel aprovar um job com status ${result.currentStatus}. O job deve estar em REVIEW.`,
+        `Não é possível aprovar um job com status ${result.currentStatus}. O job deve estar em REVIEW.`,
       );
     case "approval_requires_signatory":
       return forbidden(

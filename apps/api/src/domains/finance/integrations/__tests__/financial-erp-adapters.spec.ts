@@ -1111,7 +1111,7 @@ describe("financial ERP adapters", () => {
     ]);
   });
 
-  it("upserts Conta Azul services through /v1/servicos with codigo dedupe", async () => {
+  it("upserts Conta Azul services through /v1/servicos with código dedupe", async () => {
     const requests: Array<{
       url: string;
       method: string | undefined;

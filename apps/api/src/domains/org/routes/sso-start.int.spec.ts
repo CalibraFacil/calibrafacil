@@ -254,7 +254,7 @@ describe("POST /api/sso/start with the real Better Auth", () => {
     expect(answers[0]).toEqual({
       status: 404,
       body: {
-        error: "O SSO nao esta disponivel para esta organizacao.",
+        error: "O SSO não está disponível para esta organização.",
         code: "sso_unavailable",
       },
       cookies: [],

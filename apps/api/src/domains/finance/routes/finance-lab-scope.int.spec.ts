@@ -284,7 +284,7 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
         items: [
           {
             id: itemA?.id,
-            description: "Calibracao com desconto",
+            description: "Calibração com desconto",
             quantity: 2,
             unitPriceCents: 6_000,
           },

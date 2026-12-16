@@ -148,7 +148,7 @@ export const authorizedSignatoriesRouter = createRouter<{
       const memberData = c.get("member");
       const id = Number(c.req.param("id"));
       if (!Number.isInteger(id)) {
-        throw invalid("invalid_request", "ID invalido");
+        throw invalid("invalid_request", "ID inválido");
       }
       const input = c.req.valid("json");
 
@@ -214,7 +214,7 @@ export const authorizedSignatoriesRouter = createRouter<{
       const session = c.get("session");
       const id = Number(c.req.param("id"));
       if (!Number.isInteger(id)) {
-        throw invalid("invalid_request", "ID invalido");
+        throw invalid("invalid_request", "ID inválido");
       }
       const input = c.req.valid("json");
 

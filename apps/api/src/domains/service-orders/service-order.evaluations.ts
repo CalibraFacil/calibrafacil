@@ -58,13 +58,13 @@ export async function createServiceOrderEvaluation(
   if (existingEvaluation) {
     throw conflict(
       "service_order_evaluation_exists",
-      "Avaliacao ja registrada. Edite a avaliacao existente.",
+      "Avaliação já registrada. Edite a avaliação existente.",
     );
   }
   if (!SERVICE_ORDER_MACHINE.canTransition(order.status, "evaluate")) {
     throw conflict(
       "status_transition_conflict",
-      "A OS nao esta em uma etapa que aceite avaliacao",
+      "A OS não está em uma etapa que aceite avaliação",
     );
   }
 
@@ -104,7 +104,7 @@ export async function createServiceOrderEvaluation(
   if (!moved) {
     throw conflict(
       "status_transition_conflict",
-      "A OS nao esta em uma etapa que aceite avaliacao",
+      "A OS não está em uma etapa que aceite avaliação",
     );
   }
 
@@ -167,7 +167,7 @@ export async function updateServiceOrderEvaluation(
   revisionReason?: string | null,
 ) {
   const evaluationNotFound = () =>
-    notFound("service_order_evaluation_not_found", "Avaliacao nao encontrada");
+    notFound("service_order_evaluation_not_found", "Avaliação não encontrada");
 
   const [existingEvaluation] = await ctx.o
     .select({
@@ -207,7 +207,7 @@ export async function updateServiceOrderEvaluation(
   if (locked && !reason) {
     throw conflict(
       "service_order_evaluation_reason_required",
-      "Informe o motivo da revisao: o orcamento enviado ao cliente se baseia nesta avaliacao",
+      "Informe o motivo da revisão: o orçamento enviado ao cliente se baseia nesta avaliação",
     );
   }
 

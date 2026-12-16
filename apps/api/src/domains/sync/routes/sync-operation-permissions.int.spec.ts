@@ -111,7 +111,7 @@ function payloadFor(world: World, operation: string): Record<string, unknown> {
       return {
         customerId: world.customerId,
         assetId: world.assetId,
-        claimedDefect: "Nao liga",
+        claimedDefect: "Não liga",
         intakeCondition: "Riscos na carcaca",
       };
     default:

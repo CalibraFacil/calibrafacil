@@ -277,7 +277,7 @@ export async function requireLabDocument(
 ) {
   const document = await getDocumentById(o, member.organizationId, id);
   if (!document) {
-    throw notFound("billing_document_not_found", "Documento nao encontrado");
+    throw notFound("billing_document_not_found", "Documento não encontrado");
   }
   requireDocumentInUnitScope(member, document.unitId);
   return document;

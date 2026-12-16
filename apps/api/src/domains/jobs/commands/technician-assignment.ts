@@ -140,6 +140,6 @@ export function technicianCompetenceMissing() {
 export function technicianNotFound() {
   return invalid(
     "technician_not_found",
-    "Tecnico nao encontrado ou sem permissao",
+    "Técnico não encontrado ou sem permissão",
   );
 }

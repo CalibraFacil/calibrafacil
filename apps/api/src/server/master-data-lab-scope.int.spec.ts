@@ -514,7 +514,7 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
         headers: JSON_HEADERS,
         body: JSON.stringify({
           compliance: { qualificationStatus: "qualified" },
-          reason: "Auditoria de qualificacao",
+          reason: "Auditoria de qualificação",
         }),
       });
       expect(res.status).toBe(200);
@@ -531,7 +531,7 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
       const body = await log.json();
       expect(body.pagination.total).toBe(1);
       expect(body.data[0].action).toBe("compliance_change");
-      expect(body.data[0].reason).toBe("Auditoria de qualificacao");
+      expect(body.data[0].reason).toBe("Auditoria de qualificação");
 
       const cross = await customersRouter.request(
         `/${b.customerId}/compliance`,
@@ -737,7 +737,7 @@ describe("master data — success paths and the laboratory boundary (P2-18c)", (
         {
           method: "POST",
           headers: JSON_HEADERS,
-          body: JSON.stringify({ internalNotes: "Em analise" }),
+          body: JSON.stringify({ internalNotes: "Em análise" }),
         },
       );
       expect(review.status).toBe(200);

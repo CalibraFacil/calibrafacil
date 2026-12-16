@@ -674,7 +674,7 @@ methodsRouter.get(
         .limit(1);
 
       if (!method) {
-        throw notFound("method_not_found", "Método nao encontrado");
+        throw notFound("method_not_found", "Método não encontrado");
       }
 
       return c.json(method);
@@ -737,7 +737,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
       .limit(1);
 
     if (!method) {
-      throw notFound("method_not_found", "Método nao encontrado");
+      throw notFound("method_not_found", "Método não encontrado");
     }
 
     return normalizeMethodRecord(method);
@@ -770,7 +770,7 @@ mount(
         if (existing) {
           throw invalid(
             "method_name_taken",
-            "Ja existe um método com este nome",
+            "Já existe um método com este nome",
           );
         }
 
@@ -876,7 +876,7 @@ mount(
         if (existing) {
           throw invalid(
             "method_name_taken",
-            "Ja existe um método com este nome",
+            "Já existe um método com este nome",
           );
         }
 
@@ -971,7 +971,7 @@ mount(
           if (duplicate) {
             throw invalid(
               "method_name_taken",
-              "Ja existe um método com este nome",
+              "Já existe um método com este nome",
             );
           }
         }
@@ -1111,7 +1111,7 @@ mount(
         ) {
           throw invalid(
             "method_not_submittable",
-            "Apenas rascunhos podem ser enviados para aprovacao",
+            "Apenas rascunhos podem ser enviados para aprovação",
           );
         }
 
@@ -1298,14 +1298,14 @@ mount(
         if (!existing.technicalReviewedBy) {
           throw invalid(
             "method_review_required",
-            "Revisao tecnica obrigatoria antes da aprovacao",
+            "Revisão técnica obrigatória antes da aprovação",
           );
         }
 
         if (existing.technicalReviewedBy === session.user.id) {
           throw invalid(
             "self_approval_blocked",
-            "Revisao tecnica e aprovacao de qualidade devem ser feitas por usuarios diferentes",
+            "Revisão técnica e aprovação de qualidade devem ser feitas por usuários diferentes",
           );
         }
 
@@ -1445,7 +1445,7 @@ mount(
         if (!METHOD_MACHINE.canTransition(existing.status, "return_to_draft")) {
           throw invalid(
             "method_not_returnable",
-            "Apenas métodos em aprovacao podem retornar ao rascunho",
+            "Apenas métodos em aprovação podem retornar ao rascunho",
           );
         }
 
@@ -1523,14 +1523,14 @@ mount(
         if (!existing.technicalReviewedBy) {
           throw invalid(
             "method_review_required",
-            "Revisao tecnica obrigatoria antes da publicacao",
+            "Revisão técnica obrigatória antes da publicação",
           );
         }
 
         if (existing.technicalReviewedBy === session.user.id) {
           throw invalid(
             "self_approval_blocked",
-            "Revisao tecnica e publicacao devem ser feitas por usuarios diferentes",
+            "Revisão técnica e publicação devem ser feitas por usuários diferentes",
           );
         }
 
@@ -1721,7 +1721,7 @@ mount(
         if (existing.status !== "PUBLISHED") {
           throw invalid(
             "method_not_versionable",
-            "Novas versoes so podem ser criadas a partir de métodos publicados",
+            "Novas versões so podem ser criadas a partir de métodos publicados",
           );
         }
 
@@ -1740,7 +1740,7 @@ mount(
         if (existingDraft) {
           throw invalid(
             "method_draft_exists",
-            "Ja existe um rascunho para este método. Edite o rascunho existente ou exclua-o antes de criar uma nova versão.",
+            "Já existe um rascunho para este método. Edite o rascunho existente ou exclua-o antes de criar uma nova versão.",
             { details: { existingDraftId: existingDraft.id } },
           );
         }
@@ -1865,7 +1865,7 @@ methodsRouter.get(
         .limit(1);
 
       if (!method) {
-        throw notFound("method_not_found", "Método nao encontrado");
+        throw notFound("method_not_found", "Método não encontrado");
       }
 
       const versions = await tx
@@ -1909,7 +1909,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.audit, async (c, { params }) => {
       .limit(1);
 
     if (!method) {
-      throw notFound("method_not_found", "Método nao encontrado");
+      throw notFound("method_not_found", "Método não encontrado");
     }
 
     const logs = await tx

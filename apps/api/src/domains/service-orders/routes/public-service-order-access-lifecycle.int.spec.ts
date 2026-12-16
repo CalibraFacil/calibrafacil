@@ -500,7 +500,7 @@ describe("public quote-access token lifecycle (real DB)", () => {
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(body).toEqual({
-      error: "Link invalido ou expirado",
+      error: "Link inválido ou expirado",
       code: "public_link_invalid",
     });
     expect(JSON.stringify(body)).not.toContain("OS-exp404");

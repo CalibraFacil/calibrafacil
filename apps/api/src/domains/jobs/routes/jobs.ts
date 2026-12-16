@@ -677,7 +677,7 @@ mount(
     }
 
     return {
-      message: "Job submetido para revisao",
+      message: "Job submetido para revisão",
       data: result.job,
     };
   },
@@ -868,7 +868,7 @@ mount(
     );
 
     return {
-      message: "Nao conformidade registrada",
+      message: "Não conformidade registrada",
       data: { nc: flagged.nc, notification: flagged.notification },
     };
   },
@@ -943,7 +943,7 @@ mount(
     );
 
     return {
-      message: "Retificacao criada com sucesso",
+      message: "Retificação criada com sucesso",
       originalJob: {
         id: originalJob.id,
         jobId: originalJob.jobId,
@@ -1062,7 +1062,7 @@ mount(
     if (!job.certificateUrl) {
       throw invalid(
         "certificate_not_ready",
-        "Certificado ainda nao foi gerado",
+        "Certificado ainda não foi gerado",
       );
     }
 
@@ -1149,7 +1149,7 @@ mount(
     }
 
     if (!job.labelUrl) {
-      throw invalid("invalid_request", "Etiqueta ainda nao foi gerada");
+      throw invalid("invalid_request", "Etiqueta ainda não foi gerada");
     }
 
     const env = r2EnvFromUnknown(c.env);

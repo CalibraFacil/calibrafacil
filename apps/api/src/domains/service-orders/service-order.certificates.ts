@@ -17,7 +17,7 @@ import { recordServiceOrderEvent } from "./service-order-workflow";
 function orderOrCertificateNotFound() {
   return notFound(
     "service_order_certificate_not_found",
-    "OS ou certificado nao encontrado",
+    "OS ou certificado não encontrado",
   );
 }
 
@@ -58,7 +58,7 @@ export async function linkServiceOrderCertificate(
   ) {
     throw invalid(
       "service_order_certificate_incompatible",
-      "Certificado incompativel com a OS",
+      "Certificado incompatível com a OS",
     );
   }
 

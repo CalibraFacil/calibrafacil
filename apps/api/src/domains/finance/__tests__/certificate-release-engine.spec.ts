@@ -439,7 +439,7 @@ describe("resolveCertificateReleasePolicy", () => {
         mode: "release_after_first_installment",
         customerId: null,
         commercialAgreementId: null,
-        serviceCategory: "Calibracao de Paquimetro",
+        serviceCategory: "Calibração de Paquimetro",
         priority: 0,
       },
       {
@@ -457,7 +457,7 @@ describe("resolveCertificateReleasePolicy", () => {
           organizationId: "org_1",
           customerId: null,
           commercialAgreementId: 99,
-          serviceName: "Calibracao de Paquimetro",
+          serviceName: "Calibração de Paquimetro",
         },
         o,
       ),

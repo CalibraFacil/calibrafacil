@@ -78,7 +78,7 @@ async function editJobIn(
       currentStatus: existing.status,
       error: invalid(
         "job_not_editable",
-        `Nao e possivel atualizar um job com status ${existing.status}`,
+        `Não é possível atualizar um job com status ${existing.status}`,
       ),
     };
   }

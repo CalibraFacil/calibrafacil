@@ -259,7 +259,7 @@ async function findInstanceSsoProvider() {
 function ssoUnavailable() {
   return notFound(
     "sso_unavailable",
-    "O SSO nao esta disponivel para esta organizacao.",
+    "O SSO não está disponível para esta organização.",
   );
 }
 
@@ -301,7 +301,7 @@ function identityProviderName(issuer: string): string {
 }
 
 function ssoProviderNotFound() {
-  return notFound("sso_provider_not_found", "Provedor SSO nao encontrado");
+  return notFound("sso_provider_not_found", "Provedor SSO não encontrado");
 }
 
 function writeSsoAuditEvent(
@@ -349,7 +349,7 @@ mount(
     const normalizedDomain = normalizeDomain(input.domain);
 
     if (!normalizedDomain) {
-      throw invalid("invalid_request", "Dominio invalido");
+      throw invalid("invalid_request", "Dominio inválido");
     }
 
     const existingProvider = await getOrganizationProvider(
@@ -359,7 +359,7 @@ mount(
     if (existingProvider) {
       throw conflict(
         "conflict",
-        "Esta organizacao ja possui um provedor SSO configurado.",
+        "Esta organização já possui um provedor SSO configurado.",
       );
     }
 
@@ -399,7 +399,7 @@ mount(
         code: "sso_provider_reload_failed",
         status: 500,
         message:
-          "Provedor criado, mas nao foi possivel recarregar a configuracao.",
+          "Provedor criado, mas não foi possível recarregar a configuração.",
       });
     }
 
@@ -452,7 +452,7 @@ mount(
     if (!response.ok) {
       throw await betterAuthFailure(
         response,
-        "Falha ao gerar novo token de verificacao",
+        "Falha ao gerar novo token de verificação",
       );
     }
 
@@ -519,7 +519,7 @@ mount(
         code: "sso_provider_reload_failed",
         status: 500,
         message:
-          "Dominio verificado, mas o provedor nao foi encontrado apos a atualizacao.",
+          "Dominio verificado, mas o provedor não foi encontrado após a atualização.",
       });
     }
 
@@ -599,7 +599,7 @@ mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
   const organizationSlug = input.organizationSlug ?? instanceOrganizationSlug();
 
   if (!organizationSlug) {
-    throw invalid("invalid_request", "Informe o slug do laboratorio.");
+    throw invalid("invalid_request", "Informe o slug do laboratório.");
   }
 
   const provider = await findUsableSsoProvider(organizationSlug);

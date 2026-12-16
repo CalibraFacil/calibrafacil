@@ -31,7 +31,7 @@ const GOTENBERG_URL = "http://gotenberg.test";
 const MASTER_KEY = Buffer.alloc(32, 11).toString("base64");
 const P12_PASSWORD = "senha-do-certificado";
 const USER_ID = "user-org-1";
-const SIGN_REASON = "Certificado de Calibracao - CalibraFacil";
+const SIGN_REASON = "Certificado de Calibração - CalibraFacil";
 const CERT_PDF = makeMinimalPdf();
 
 function stubGotenberg() {

@@ -88,7 +88,7 @@ describe("withOrg", () => {
         ctx.afterCommit(() => {
           ran = true;
         });
-        throw notFound("customer_not_found", "Cliente nao encontrado");
+        throw notFound("customer_not_found", "Cliente não encontrado");
       }),
     ).rejects.toMatchObject({ status: 404 });
 

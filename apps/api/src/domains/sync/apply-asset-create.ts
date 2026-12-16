@@ -74,7 +74,7 @@ export async function applyCreateLocalAsset(
     return {
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
-      reason: "Cliente nao encontrado",
+      reason: "Cliente não encontrado",
     };
   }
 
@@ -88,7 +88,7 @@ export async function applyCreateLocalAsset(
     return {
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
-      reason: "Tipo de instrumento nao encontrado",
+      reason: "Tipo de instrumento não encontrado",
     };
   }
 
@@ -117,7 +117,7 @@ export async function applyCreateLocalAsset(
         return {
           ok: false,
           code: "DOMAIN_VALIDATION_FAILED",
-          reason: `Campo obrigatorio: ${field.label}`,
+          reason: `Campo obrigatório: ${field.label}`,
         };
       }
     }
@@ -138,7 +138,7 @@ export async function applyCreateLocalAsset(
     return {
       ok: false,
       code: "TAG_ALREADY_EXISTS",
-      reason: "Tag ja esta em uso",
+      reason: "Tag já está em uso",
     };
   }
 

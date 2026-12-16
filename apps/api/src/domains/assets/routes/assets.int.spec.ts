@@ -722,7 +722,7 @@ describe("assetsRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body.error).toBe("Tag ja esta em uso");
+    expect(body.error).toBe("Tag já está em uso");
   });
 
   it("REQ-SEC-TAG-001: POST / with a tag used ONLY by another org → 201 (both orgs hold the tag)", async () => {

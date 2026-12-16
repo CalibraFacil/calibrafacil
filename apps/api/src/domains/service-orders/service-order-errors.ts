@@ -1,34 +1,34 @@
 import { invalid, notFound } from "../../lib/domain-errors";
 
 export function serviceOrderNotFound() {
-  return notFound("service_order_not_found", "OS nao encontrada");
+  return notFound("service_order_not_found", "OS não encontrada");
 }
 
 export function serviceOrderInvalidTransition() {
   return invalid(
     "service_order_invalid_transition",
-    "Transicao de status invalida",
+    "Transição de status invalida",
   );
 }
 
 export function serviceOrderTechnicianRefused() {
   return invalid(
     "technician_not_found",
-    "Tecnico nao encontrado ou sem permissao",
+    "Técnico não encontrado ou sem permissão",
   );
 }
 
 export function serviceOrderSourceRefused() {
   return invalid(
     "service_order_source_not_found",
-    "OS de origem nao encontrada",
+    "OS de origem não encontrada",
   );
 }
 
 export function serviceOrderPdfUnavailable() {
-  return notFound("service_order_pdf_unavailable", "PDF indisponivel");
+  return notFound("service_order_pdf_unavailable", "PDF indisponível");
 }
 
 export function serviceOrderQuoteNotFound() {
-  return notFound("service_order_quote_not_found", "Orcamento nao encontrado");
+  return notFound("service_order_quote_not_found", "Orçamento não encontrado");
 }

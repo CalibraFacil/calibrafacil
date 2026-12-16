@@ -244,7 +244,7 @@ mount(
     );
     const exemptionId = Number(params.exemptionId);
     if (!Number.isInteger(exemptionId) || exemptionId <= 0) {
-      throw invalid("invalid_request", "ID invalido");
+      throw invalid("invalid_request", "ID inválido");
     }
     const removed = await withOrg(
       member.organizationId,

@@ -16,7 +16,7 @@ describe("service order workflow helpers", () => {
     const result = calculatePricedItems([
       {
         type: "service",
-        description: "Servico de reparo",
+        description: "Serviço de reparo",
         quantity: 2,
         unitPriceCents: 12_500,
       },

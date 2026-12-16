@@ -48,7 +48,7 @@ async function issueEverything(lab: BillingLab) {
   const opened = await call("/", "POST", {
     customerId: lab.customerId,
     assetId: lab.assetId,
-    claimedDefect: "Nao liga",
+    claimedDefect: "Não liga",
     intakeCondition: "Riscos na carcaca",
   });
   expect(opened.status).toBe(201);

@@ -761,7 +761,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         organizationId: organizationOf("service_order", orderId),
         serviceOrderId: orderId,
         technicianId,
-        diagnosis: "Diagnostico original",
+        diagnosis: "Diagnóstico original",
         recommendedAction: "repair",
         requiresQuote: true,
         requiresClientApproval: true,
@@ -805,7 +805,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       {
         method: "PATCH",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ diagnosis: "Diagnostico corrigido" }),
+        body: JSON.stringify({ diagnosis: "Diagnóstico corrigido" }),
       },
     );
 
@@ -835,7 +835,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ diagnosis: serviceOrderEvaluation.diagnosis })
       .from(serviceOrderEvaluation)
       .where(eq(serviceOrderEvaluation.id, evaluationId));
-    expect(row.diagnosis).toBe("Diagnostico original");
+    expect(row.diagnosis).toBe("Diagnóstico original");
   });
 
   it("REQ-TST-SO-005: PATCH evaluation after a quote was sent, WITH a motivo → 200, reason recorded in the event log", async () => {
@@ -853,7 +853,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
         method: "PATCH",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          diagnosis: "Diagnostico revisado",
+          diagnosis: "Diagnóstico revisado",
           revisionReason: "Novo teste na bancada",
         }),
       },
@@ -865,7 +865,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ diagnosis: serviceOrderEvaluation.diagnosis })
       .from(serviceOrderEvaluation)
       .where(eq(serviceOrderEvaluation.id, evaluationId));
-    expect(row.diagnosis).toBe("Diagnostico revisado");
+    expect(row.diagnosis).toBe("Diagnóstico revisado");
 
     const events = await db
       .select({
@@ -885,7 +885,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       revisionReason: "Novo teste na bancada",
     });
     expect(revision?.oldValue).toMatchObject({
-      diagnosis: "Diagnostico original",
+      diagnosis: "Diagnóstico original",
     });
   });
 
@@ -1016,7 +1016,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     const res = await serviceOrdersRouter.request(`/${orderId}/reopen`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ reason: "Nao deveria funcionar" }),
+      body: JSON.stringify({ reason: "Não deveria funcionar" }),
     });
 
     expect(res.status).toBe(409);
@@ -1030,7 +1030,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
     const res = await serviceOrdersRouter.request(`/${orderId}/reopen`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ reason: "Sem historico anterior" }),
+      body: JSON.stringify({ reason: "Sem histórico anterior" }),
     });
 
     expect(res.status).toBe(200);

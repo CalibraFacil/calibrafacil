@@ -250,7 +250,7 @@ describe("REQ-18I-PUSH: a device pushes only into its own laboratory", () => {
         payload: {
           customerId: b.customerId,
           assetId: b.assetId,
-          claimedDefect: "Nao liga",
+          claimedDefect: "Não liga",
           intakeCondition: "Riscos na carcaca",
         },
       }),

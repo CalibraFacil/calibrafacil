@@ -122,7 +122,7 @@ async function seedWorld() {
         customerId: ctx.customerId,
         assetId: assetRow.id,
         openedByUserId: ctx.portalUserId,
-        claimedDefect: "Nao liga",
+        claimedDefect: "Não liga",
         intakeCondition: "Riscos",
         status: "awaiting_quote_approval",
         billingDocumentId: document.id,
@@ -244,7 +244,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
     const result = await request(
       "POST",
       `/${world.order.publicId}/quotes/${world.quoteId}/reject`,
-      { rejectionReason: "Fora do orcamento" },
+      { rejectionReason: "Fora do orçamento" },
     );
 
     expect(result.status).toBe(200);
@@ -256,7 +256,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
       })
       .from(serviceOrderQuote)
       .where(eq(serviceOrderQuote.id, world.quoteId));
-    expect(quote).toEqual({ status: "rejected", reason: "Fora do orcamento" });
+    expect(quote).toEqual({ status: "rejected", reason: "Fora do orçamento" });
     const outbox = await db
       .select({
         eventKey: serviceOrderEmailOutbox.eventKey,
@@ -271,7 +271,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
     expect(rejected[0]?.payload).toMatchObject({
       serviceOrderId: world.order.id,
       quoteId: world.quoteId,
-      rejectionReason: "Fora do orcamento",
+      rejectionReason: "Fora do orçamento",
     });
     const [order] = await db
       .select({ status: serviceOrder.status })
@@ -290,7 +290,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
     const result = await request(
       "POST",
       `/${world.order.publicId}/quotes/${world.quoteId}/reject`,
-      { rejectionReason: "Fora do orcamento" },
+      { rejectionReason: "Fora do orçamento" },
     );
     expect(result.status).toBe(200);
 
@@ -311,7 +311,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
             recipient: "lab-admin-sa",
             type: "SERVICE_ORDER_QUOTE_REJECTED",
             title: "Orçamento recusado pelo cliente",
-            message: `Cliente SA recusou o orçamento da OS-SA-1. Motivo: Fora do orcamento`,
+            message: `Cliente SA recusou o orçamento da OS-SA-1. Motivo: Fora do orçamento`,
             actionUrl: `/dashboard/service-orders/${world.order.publicId}`,
           },
         ]);

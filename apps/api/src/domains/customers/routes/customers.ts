@@ -101,7 +101,7 @@ mount(
         groupBelongsToLab(groupId, memberData.organizationId, o),
       ))
     ) {
-      throw invalid("invalid_request", "Grupo invalido");
+      throw invalid("invalid_request", "Grupo inválido");
     }
 
     const newCustomer = await withOrg(
@@ -173,17 +173,17 @@ mount(
       case "ok":
         return outcome.result;
       case "invalid":
-        throw unprocessable("cnpj_invalid", "CNPJ invalido");
+        throw unprocessable("cnpj_invalid", "CNPJ inválido");
       case "not-found":
         throw notFound(
           "cnpj_not_found",
-          "CNPJ nao encontrado na Receita Federal",
+          "CNPJ não encontrado na Receita Federal",
         );
       case "error":
         throw new DomainError({
           code: "cnpj_lookup_unavailable",
           status: 502,
-          message: "Nao foi possivel consultar o CNPJ agora. Tente novamente.",
+          message: "Não foi possível consultar o CNPJ agora. Tente novamente.",
         });
     }
   },
@@ -307,7 +307,7 @@ customersRouter.get(
         .limit(1);
 
       if (!foundCustomer) {
-        throw notFound("customer_not_found", "Cliente nao encontrado");
+        throw notFound("customer_not_found", "Cliente não encontrado");
       }
 
       return c.json(foundCustomer);
@@ -335,7 +335,7 @@ mount(
         )
         .limit(1);
       if (!foundCustomer) {
-        throw notFound("customer_not_found", "Cliente nao encontrado");
+        throw notFound("customer_not_found", "Cliente não encontrado");
       }
 
       const events = await o
@@ -399,7 +399,7 @@ mount(
       (ctx) => updateLabCustomer(ctx, existingCustomer, input),
     );
     if (!updatedCustomer) {
-      throw notFound("customer_not_found", "Cliente nao encontrado");
+      throw notFound("customer_not_found", "Cliente não encontrado");
     }
 
     return updatedCustomer;
@@ -668,7 +668,7 @@ mount(
       },
     );
     if (!updatedCustomer) {
-      throw notFound("customer_not_found", "Cliente nao encontrado");
+      throw notFound("customer_not_found", "Cliente não encontrado");
     }
 
     return updatedCustomer;

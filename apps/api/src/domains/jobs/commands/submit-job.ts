@@ -280,11 +280,11 @@ async function runJobExecutionIn(
       error: isSubmit
         ? invalid(
             "job_not_submittable",
-            `Nao e possivel submeter um job com status ${existing.status}`,
+            `Não é possível submeter um job com status ${existing.status}`,
           )
         : invalid(
             "job_not_executable",
-            `Nao e possivel executar um job com status ${existing.status}`,
+            `Não é possível executar um job com status ${existing.status}`,
           ),
     };
   }
@@ -297,7 +297,7 @@ async function runJobExecutionIn(
       expectedStatus: nextStatus,
       error: invalid(
         "job_status_payload_mismatch",
-        `O status enviado (${command.claimedStatus}) diverge do status que a operacao produz (${nextStatus}) para um job em ${existing.status}`,
+        `O status enviado (${command.claimedStatus}) diverge do status que a operação produz (${nextStatus}) para um job em ${existing.status}`,
       ),
     };
   }
@@ -727,7 +727,7 @@ async function runJobExecutionIn(
               ? `${SUBMIT_BACKDATE_NOTE} (${performed.backdateDays} dias): ${backdateReason}`
               : null,
             standardsJudgement?.reasonRequired
-              ? `Padroes julgados na data de execucao (${(performedAt ?? now).toISOString()}): ${backdatedStandardNames.join(", ")} venceu apos essa data`
+              ? `Padrões julgados na data de execução (${(performedAt ?? now).toISOString()}): ${backdatedStandardNames.join(", ")} venceu após essa data`
               : null,
           ]
             .filter(Boolean)

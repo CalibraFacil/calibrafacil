@@ -316,7 +316,7 @@ export async function getOrCreateServiceOrderSettings(
     .where(eq(serviceOrderSettings.organizationId, organizationId))
     .limit(1);
 
-  if (!concurrent) throw new Error("Falha ao carregar configuracoes de OS");
+  if (!concurrent) throw new Error("Falha ao carregar configurações de OS");
   return concurrent;
 }
 
@@ -354,7 +354,7 @@ async function buildServiceOrderAssetSnapshot(
     .limit(1);
 
   if (!row) {
-    throw new Error("Ativo nao encontrado");
+    throw new Error("Ativo não encontrado");
   }
 
   const specifications = row.specifications ?? {};
@@ -700,7 +700,7 @@ export async function createBillingDocumentFromServiceOrder(
     .limit(1)
     .for("update");
 
-  if (!order) throw new Error("OS nao encontrada");
+  if (!order) throw new Error("OS não encontrada");
   if (order.billingDocumentId !== null) {
     const [live] = await tx
       .select({ id: billingDocument.id })
@@ -774,7 +774,7 @@ export async function createBillingDocumentFromServiceOrder(
             organizationId: order.organizationId,
             documentId: document.id,
             serviceOrderId: order.id,
-            description: `Taxa de avaliacao - ${order.serviceOrderNumber}`,
+            description: `Taxa de avaliação - ${order.serviceOrderNumber}`,
             quantity: 1,
             unitPriceCents: order.evaluationFeeCents,
             totalCents: order.evaluationFeeCents,

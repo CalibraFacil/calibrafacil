@@ -75,13 +75,13 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidRegex.test(token)) {
-      throw invalid("invalid_verification_token", "Token invalido");
+      throw invalid("invalid_verification_token", "Token inválido");
     }
 
     const job = await findCertificateByVerificationToken(token);
 
     if (!job) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const lifecycle = (
@@ -191,13 +191,13 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
   .get("/:token/signature", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
-      throw invalid("invalid_verification_token", "Token invalido");
+      throw invalid("invalid_verification_token", "Token inválido");
     }
 
     const job = await findCertificateSignatureByToken(token);
 
     if (!job) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     if (!job.signatureMetadata) {
@@ -238,7 +238,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
 
     try {
       if (!job.certificateUrl) {
-        throw new Error("Documento ainda nao disponivel");
+        throw new Error("Documento ainda não disponível");
       }
       const env = c.env;
       const key = extractKeyFromUrl(job.certificateUrl);
@@ -311,13 +311,13 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
   .post("/:token/match", async (c) => {
     const token = c.req.param("token");
     if (!UUID_REGEX.test(token)) {
-      throw invalid("invalid_verification_token", "Token invalido");
+      throw invalid("invalid_verification_token", "Token inválido");
     }
 
     const job = await findCertificateIntegrityByToken(token);
 
     if (!job) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     const expectedSha256 =
@@ -333,15 +333,15 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     try {
       file = (await c.req.formData()).get("file");
     } catch {
-      throw invalid("invalid_request", "Envio invalido");
+      throw invalid("invalid_request", "Envio inválido");
     }
     if (!(file instanceof File)) {
-      throw invalid("invalid_request", "Arquivo nao enviado");
+      throw invalid("invalid_request", "Arquivo não enviado");
     }
     if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
       throw invalid(
         "invalid_request",
-        `Arquivo invalido ou maior que ${MAX_UPLOAD_BYTES / (1024 * 1024)}MB.`,
+        `Arquivo inválido ou maior que ${MAX_UPLOAD_BYTES / (1024 * 1024)}MB.`,
       );
     }
 
@@ -370,17 +370,17 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidRegex.test(token)) {
-      throw invalid("invalid_verification_token", "Token invalido");
+      throw invalid("invalid_verification_token", "Token inválido");
     }
 
     const job = await findCertificateDownloadByToken(token);
 
     if (!job) {
-      throw notFound("certificate_not_found", "Certificado nao encontrado");
+      throw notFound("certificate_not_found", "Certificado não encontrado");
     }
 
     if (!job.certificateUrl) {
-      throw invalid("certificate_not_ready", "Documento ainda nao disponivel");
+      throw invalid("certificate_not_ready", "Documento ainda não disponível");
     }
 
     const env = c.env;

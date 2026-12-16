@@ -5,7 +5,7 @@ import { orgDb } from "../../lib/org-db";
 
 export function requireGroupRouteId(routeIdentifier: string): number {
   const id = Number.parseInt(routeIdentifier, 10);
-  if (Number.isNaN(id)) throw invalid("invalid_request", "ID invalido");
+  if (Number.isNaN(id)) throw invalid("invalid_request", "ID inválido");
   return id;
 }
 
@@ -29,7 +29,7 @@ export async function requireLabGroup(
       .limit(1),
   );
   if (!group) {
-    throw notFound("customer_group_not_found", "Grupo nao encontrado");
+    throw notFound("customer_group_not_found", "Grupo não encontrado");
   }
   return group;
 }

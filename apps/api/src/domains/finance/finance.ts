@@ -368,7 +368,7 @@ function toLowerBillingDocumentStatus(
       return "void";
   }
 
-  throw new Error(`Status de documento financeiro invalido: ${status}`);
+  throw new Error(`Status de documento financeiro inválido: ${status}`);
 }
 
 export async function loadCustomerActiveCommercialAgreement(
@@ -523,7 +523,7 @@ async function ensureSnapshotOn(
     .limit(1);
 
   if (!serviceData) {
-    throw new Error("Servico nao encontrado para snapshot comercial");
+    throw new Error("Serviço não encontrado para snapshot comercial");
   }
 
   const agreementResolution = await resolveApplicableAgreement(
@@ -615,7 +615,7 @@ async function ensureSnapshotFromJobOn(
     .limit(1);
 
   if (!job) {
-    throw new Error("Job nao encontrado para snapshot comercial");
+    throw new Error("Job não encontrado para snapshot comercial");
   }
 
   return ensureJobCommercialSnapshot(
@@ -958,7 +958,7 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
     throw new NoActiveErpIntegration();
   }
   if (!payload) {
-    throw new Error("Documento financeiro nao encontrado");
+    throw new Error("Documento financeiro não encontrado");
   }
 
   let remoteEntityId: string | null;

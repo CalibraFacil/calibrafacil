@@ -68,7 +68,7 @@ export async function retryRenderIn(
       currentStatus: existing.status,
       error: invalid(
         "job_render_not_retryable",
-        `Nao e possivel reemitir o certificado de um job com status ${existing.status}. O job deve estar em RENDER_FAILED.`,
+        `Não é possível reemitir o certificado de um job com status ${existing.status}. O job deve estar em RENDER_FAILED.`,
       ),
     };
   }

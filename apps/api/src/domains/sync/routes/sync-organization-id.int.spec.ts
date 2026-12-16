@@ -52,7 +52,7 @@ async function seedPublishedMethod(params: {
       .values({
         organizationId: params.organizationId,
         assetTypeId: params.assetTypeId,
-        name: `Metodo ${params.organizationId}`,
+        name: `Método ${params.organizationId}`,
         version: 1,
         status: "PUBLISHED",
         dataFields: [],
@@ -162,7 +162,7 @@ async function seedWorld() {
         organizationId: lab.org.orgId,
         unitId: lab.org.unitId,
         createdBy: lab.org.userId,
-        name: "Massa Padrao",
+        name: "Massa Padrão",
         kind: "generic_scalar",
         serialNumber: "SN-STD-SYNC",
         certificateNumber: "CERT-SYNC",
@@ -261,7 +261,7 @@ async function expectOnlyLab(table: string, where = sql`true`) {
 const SERVICE_ORDER_PAYLOAD = (world: World) => ({
   customerId: world.customerId,
   assetId: world.assetId,
-  claimedDefect: "Nao liga",
+  claimedDefect: "Não liga",
   intakeCondition: "Riscos na carcaca",
 });
 
@@ -310,7 +310,7 @@ describe("REQ-ORG-5: desktop sync operations write the lab organization on tenan
         standardsSnapshot: [
           {
             id: world.standardId,
-            name: "Massa Padrao",
+            name: "Massa Padrão",
             certificateNumber: "CERT-SYNC",
             calibrationDate: "2026-01-10T00:00:00.000Z",
             nextCalibrationDate: "2030-01-10T00:00:00.000Z",

@@ -183,15 +183,15 @@ function standardsRefusalMessage(refusal: StandardsRefusal): string {
   const names = refusal.standardNames.join(", ");
   switch (refusal.code) {
     case "standard_not_found":
-      return `Padroes nao encontrados ou nao pertencem a organizacao: ${refusal.standardIds.join(", ")}`;
+      return `Padrões não encontrados ou não pertencem a organização: ${refusal.standardIds.join(", ")}`;
     case "standard_deleted":
-      return `Os seguintes padroes foram excluidos: ${names}`;
+      return `Os seguintes padrões foram excluidos: ${names}`;
     case "standard_inactive":
-      return `Os seguintes padroes nao estao ativos: ${names}`;
+      return `Os seguintes padrões não estão ativos: ${names}`;
     case "standard_expired":
-      return `Os seguintes padroes estao com certificado vencido: ${names}`;
+      return `Os seguintes padrões estão com certificado vencido: ${names}`;
     case "standard_backdate_reason_required":
-      return `O certificado de ${names} venceu apos a data de execucao; e necessario justificar o lancamento retroativo (motivo do registro retroativo)`;
+      return `O certificado de ${names} venceu após a data de execução; é necessário justificar o lanÃ§amento retroativo (motivo do registro retroativo)`;
   }
 }
 

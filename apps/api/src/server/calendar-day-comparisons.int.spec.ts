@@ -358,7 +358,7 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       return row?.day ?? "";
     }
 
-    it("REQ-CAL-003: names the Sao Paulo day at 23:30, at 00:10 and across a month end", async () => {
+    it("REQ-CAL-003: names the São Paulo day at 23:30, at 00:10 and across a month end", async () => {
       expect(await labTodayAt("2026-10-16T02:30:00Z")).toBe("2026-10-15");
       expect(await labTodayAt("2026-10-16T03:10:00Z")).toBe("2026-10-16");
       expect(await labTodayAt("2026-11-01T01:00:00Z")).toBe("2026-10-31");

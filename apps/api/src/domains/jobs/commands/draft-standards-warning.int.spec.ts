@@ -87,7 +87,7 @@ async function addStandard(
         organizationId: ORG,
         unitId: world.org.unitId,
         createdBy: TECHNICIAN,
-        name: options.name ?? `Massa Padrao ${standardSequence}`,
+        name: options.name ?? `Massa Padrão ${standardSequence}`,
         kind: "generic_scalar",
         serialNumber: `SN-STD-P111-${standardSequence}`,
         certificateNumber: `CERT-P111-${standardSequence}`,

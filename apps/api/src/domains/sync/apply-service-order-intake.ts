@@ -90,7 +90,7 @@ export async function applyCreateLocalServiceOrderIntake(
     return {
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
-      reason: "Ativo ou cliente invalido para esta OS",
+      reason: "Ativo ou cliente inválido para esta OS",
     };
   }
 
@@ -108,7 +108,7 @@ export async function applyCreateLocalServiceOrderIntake(
     return {
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
-      reason: "Tecnico nao encontrado ou sem permissao",
+      reason: "Técnico não encontrado ou sem permissão",
     };
   }
   if (
@@ -122,7 +122,7 @@ export async function applyCreateLocalServiceOrderIntake(
     return {
       ok: false,
       code: "DOMAIN_VALIDATION_FAILED",
-      reason: "OS de origem nao encontrada",
+      reason: "OS de origem não encontrada",
     };
   }
 

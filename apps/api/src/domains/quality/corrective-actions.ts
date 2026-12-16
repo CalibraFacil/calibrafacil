@@ -104,6 +104,6 @@ export async function requireLabCapa(
       ),
     )
     .limit(1);
-  if (!found) throw notFound("capa_not_found", "CAPA nao encontrada");
+  if (!found) throw notFound("capa_not_found", "CAPA não encontrada");
   return found;
 }

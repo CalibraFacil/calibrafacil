@@ -104,7 +104,7 @@ describe("evaluateRevenueLeakage", () => {
     ).toContain("LONG_OVERDUE");
   });
 
-  it("ages issue and due dates in laboratory days, also between 21:00 and 24:00 in Sao Paulo", () => {
+  it("ages issue and due dates in laboratory days, also between 21:00 and 24:00 in São Paulo", () => {
     const lateEvening = new Date("2026-05-27T02:30:00.000Z");
     const invoiced = (issuedAt: Date) =>
       evaluateRevenueLeakage(

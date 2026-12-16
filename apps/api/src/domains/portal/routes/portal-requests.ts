@@ -40,7 +40,7 @@ import { isRecordPublicId } from "@calibra-facil/shared/route-identifiers";
 function requestAlreadyActive() {
   return invalid(
     "request_already_active",
-    "Um ou mais ativos ja possuem uma solicitacao ativa",
+    "Um ou mais ativos já possuem uma solicitação ativa",
   );
 }
 
@@ -195,7 +195,7 @@ mount(
     });
 
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("request_not_found", "Solicitacao nao encontrada");
+      throw notFound("request_not_found", "Solicitação não encontrada");
     }
 
     return await orgDb(scope.labOrganizationId).transaction(async (o) => {
@@ -235,7 +235,7 @@ mount(
         .limit(1);
 
       if (!request) {
-        throw notFound("request_not_found", "Solicitacao nao encontrada");
+        throw notFound("request_not_found", "Solicitação não encontrada");
       }
 
       const items = await getRequestItems(o, [request.id]);
@@ -276,7 +276,7 @@ portalRequestsRouter.post(
     });
 
     if (!linkedCustomer) {
-      throw notFound("customer_not_found", "Cliente vinculado nao encontrado");
+      throw notFound("customer_not_found", "Cliente vinculado não encontrado");
     }
 
     const lab = orgDb(linkedCustomer.labOrganizationId);
@@ -301,7 +301,7 @@ portalRequestsRouter.post(
     if (assets.length !== input.assetIds.length) {
       throw invalid(
         "invalid_assets",
-        "Um ou mais ativos selecionados nao pertencem ao cliente",
+        "Um ou mais ativos selecionados não pertencem ao cliente",
       );
     }
 
@@ -309,7 +309,7 @@ portalRequestsRouter.post(
     if (unitIds.length !== 1) {
       throw invalid(
         "multi_unit_request_not_allowed",
-        "Selecione ativos da mesma unidade para enviar a solicitacao",
+        "Selecione ativos da mesma unidade para enviar a solicitação",
       );
     }
 
@@ -420,7 +420,7 @@ mount(
       labScope: portalLabScope,
     });
     if (!scope || scope.customerIds.length === 0) {
-      throw notFound("customer_not_found", "Cliente vinculado nao encontrado");
+      throw notFound("customer_not_found", "Cliente vinculado não encontrado");
     }
 
     const lab = orgDb(scope.labOrganizationId);
@@ -447,7 +447,7 @@ mount(
     if (assets.length !== input.assetIds.length) {
       throw invalid(
         "invalid_assets",
-        "Um ou mais ativos selecionados nao pertencem a este acesso",
+        "Um ou mais ativos selecionados não pertencem a este acesso",
       );
     }
 

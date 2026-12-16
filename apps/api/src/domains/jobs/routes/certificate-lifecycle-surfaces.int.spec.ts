@@ -120,7 +120,7 @@ async function seedWorld() {
     approvedAt: null,
     supersedesId: issued.id,
     amendmentNumber: 1,
-    amendmentReason: "Correcao em andamento",
+    amendmentReason: "Correção em andamento",
   });
 
   const [withdrawn] = await insertJobs({
@@ -135,7 +135,7 @@ async function seedWorld() {
     certificateId: withdrawnCertificateId,
     jobId: withdrawn.id,
     event: "WITHDRAWN",
-    reason: "Padrao de referencia recolhido",
+    reason: "Padrão de referência recolhido",
     source: "api",
     occurredAt: WITHDRAWN_AT,
   });
@@ -153,7 +153,7 @@ async function seedWorld() {
     status: "SUPERSEDED",
     supersededById: replacement.id,
     supersededAt: new Date("2026-03-20T00:00:00.000Z"),
-    amendmentReason: "Erro de digitacao",
+    amendmentReason: "Erro de digitação",
   });
   if (!superseded) throw new Error("job seed failed");
   const supersededCertificateId = await issue(superseded.id, "CAL-SUPERSEDED");
@@ -344,7 +344,7 @@ describe("certificate lifecycle over HTTP", () => {
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ reason: "Tentativa de outro laboratorio" }),
+        body: JSON.stringify({ reason: "Tentativa de outro laboratório" }),
       },
     );
 

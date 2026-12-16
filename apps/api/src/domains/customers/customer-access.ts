@@ -67,7 +67,7 @@ export async function requireLabCustomerId(
   const id = await orgDb(labOrganizationId).transaction((o) =>
     resolveCustomerRouteId(routeIdentifier, labOrganizationId, o),
   );
-  if (id === null) throw invalid("invalid_request", "ID invalido");
+  if (id === null) throw invalid("invalid_request", "ID inválido");
   return id;
 }
 
@@ -79,6 +79,6 @@ export async function requireLabCustomer(
   const found = await orgDb(labOrganizationId).transaction((o) =>
     getLabCustomerById(id, labOrganizationId, o),
   );
-  if (!found) throw notFound("customer_not_found", "Cliente nao encontrado");
+  if (!found) throw notFound("customer_not_found", "Cliente não encontrado");
   return found;
 }

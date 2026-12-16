@@ -191,7 +191,7 @@ notificationsRouter.delete("/:id", ...requireLabProtected, async (c) => {
   const id = parseInt(c.req.param("id"), 10);
 
   if (isNaN(id)) {
-    throw invalid("invalid_request", "ID invalido");
+    throw invalid("invalid_request", "ID inválido");
   }
 
   const [updated] = await withOrg(
@@ -212,10 +212,10 @@ notificationsRouter.delete("/:id", ...requireLabProtected, async (c) => {
   );
 
   if (!updated) {
-    throw notFound("notification_not_found", "Notificacao nao encontrada");
+    throw notFound("notification_not_found", "Notificação não encontrada");
   }
 
-  return c.json({ message: "Notificacao arquivada", data: updated });
+  return c.json({ message: "Notificação arquivada", data: updated });
 });
 
 mount(

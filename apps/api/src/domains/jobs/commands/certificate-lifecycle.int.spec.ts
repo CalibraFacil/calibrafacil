@@ -39,8 +39,8 @@ const ADMIN = "user-b3-admin";
 const OWNER = "user-b3-owner";
 const TECH = "user-b3-tech";
 const JSON_HEADERS = { "content-type": "application/json" };
-const AMEND_REASON = "Erro de digitacao no certificado";
-const WITHDRAW_REASON = "Padrao de referencia recolhido pelo fabricante";
+const AMEND_REASON = "Erro de digitação no certificado";
+const WITHDRAW_REASON = "Padrão de referência recolhido pelo fabricante";
 
 const admin: JobLifecycleActor = {
   kind: "user",
@@ -81,7 +81,7 @@ async function seedApprovedOriginal() {
       standardsSnapshot: [
         {
           id: 77,
-          name: "Massa padrao 1 kg",
+          name: "Massa padrão 1 kg",
           certificateNumber: "PAD-0001",
           calibrationDate: "2026-02-01",
           nextCalibrationDate: null,
@@ -342,7 +342,7 @@ describe("certificate lifecycle (real Postgres)", () => {
         jobId: first.amendedJob.id,
         organizationId: ORG,
         unitScope: null,
-        reason: "Retificacao aberta por engano",
+        reason: "Retificação aberta por engano",
       });
 
       expect(canceled.status).toBe("ok");
