@@ -50,6 +50,14 @@ export function MarksLayout({
             : undefined
         }
         primaryAction={primaryAction}
+        back={
+          active === null
+            ? {
+                label: marksPageName(kind),
+                render: <Link to="/dashboard/marks" />,
+              }
+            : undefined
+        }
         tabs={
           active === null ? undefined : (
             <PageTabs

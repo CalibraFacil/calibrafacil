@@ -15,6 +15,7 @@ import type { MarkNoticeDto, MarkOverviewDto } from '@calibra-facil/contracts'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
+import { DetailsSection } from '@calibra-facil/ui/details-list'
 import {
   Dialog,
   DialogDescription,
@@ -28,7 +29,9 @@ import { EmptyState } from '@calibra-facil/ui/empty'
 import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { cn } from '@calibra-facil/ui/utils'
 
 import { useIsLabManager } from '@/hooks/use-current-role'
 import { calibraApi } from '@/utils/api'
@@ -175,11 +178,8 @@ function todoItems(data: MarkOverviewDto): TodoItem[] {
   return items
 }
 
-const TONE_CLASS = {
-  critical: 'border-destructive/40 text-destructive-foreground',
-  warning: 'border-warning/45 text-warning-foreground',
-  neutral: 'text-muted-foreground',
-} as const
+const LINK_ROW =
+  'outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
 function TodoList({ items }: { items: TodoItem[] }) {
   if (items.length === 0) {
@@ -194,10 +194,15 @@ function TodoList({ items }: { items: TodoItem[] }) {
       {items.map((item) => (
         <item.link
           key={item.key}
-          className="flex items-center gap-3 px-4 py-3 hover:bg-accent/50"
+          className={cn('flex items-center gap-3 px-4 py-3', LINK_ROW)}
         >
           <span
-            className={`grid size-8 shrink-0 place-items-center rounded-lg border ${TONE_CLASS[item.tone]}`}
+            aria-hidden
+            className={cn(
+              'grid size-8 shrink-0 place-items-center rounded-lg border',
+              STATUS_TONE[item.tone].tile,
+              STATUS_TONE[item.tone].icon,
+            )}
           >
             <item.icon className="size-4" />
           </span>
@@ -211,7 +216,7 @@ function TodoList({ items }: { items: TodoItem[] }) {
           </span>
           <span className="inline-flex items-center gap-1 text-muted-foreground text-sm">
             {item.action}
-            <ChevronRightIcon className="size-4" />
+            <ChevronRightIcon aria-hidden className="size-4 rtl:rotate-180" />
           </span>
         </item.link>
       ))}
@@ -228,9 +233,8 @@ function StockSection({
 }) {
   if (rows.length === 0) return null
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-medium text-sm">{title}</h2>
-      <Card className="divide-y p-0">
+    <DetailsSection title={title}>
+      <Card className="divide-y overflow-hidden p-0">
         {rows.map((row) => {
           const total = row.available + row.withTechnicians
           const share = total === 0 ? 0 : row.withTechnicians / total
@@ -250,7 +254,10 @@ function StockSection({
                     ? 'repair'
                     : 'sealing',
               }}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-accent/50 sm:grid-cols-[minmax(0,16rem)_4rem_minmax(0,1fr)_12rem]"
+              className={cn(
+                'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[minmax(0,16rem)_4rem_minmax(0,1fr)_12rem]',
+                LINK_ROW,
+              )}
             >
               <span className="min-w-0">
                 <span className="block text-sm">
@@ -278,7 +285,10 @@ function StockSection({
                 />
               </span>
               <span
-                className={`hidden text-right text-xs sm:block ${low ? 'text-warning-foreground' : 'text-muted-foreground'}`}
+                className={cn(
+                  'hidden text-end text-xs sm:block',
+                  low ? STATUS_TONE.warning.text : 'text-muted-foreground',
+                )}
               >
                 {row.weeksLeft === null
                   ? t`sem uso nos últimos 90 dias`
@@ -292,7 +302,7 @@ function StockSection({
           )
         })}
       </Card>
-    </section>
+    </DetailsSection>
   )
 }
 
@@ -384,9 +394,8 @@ function NoticesSection({ canReport }: { canReport: boolean }) {
   const rows = notices.data?.data ?? []
   if (rows.length === 0) return null
   return (
-    <section id="comunicacoes" className="flex flex-col gap-2">
-      <h2 className="font-medium text-sm">{t`Comunicar ao órgão`}</h2>
-      <Card className="divide-y p-0">
+    <DetailsSection id="comunicacoes" title={t`Comunicar ao órgão`}>
+      <Card className="divide-y overflow-hidden p-0">
         {rows.map((notice) => {
           const job = notice.job.label
           const customer = notice.customerName ?? ''
@@ -419,7 +428,7 @@ function NoticesSection({ canReport }: { canReport: boolean }) {
         })}
       </Card>
       <CommunicateNoticeDialog notice={open} onClose={() => setOpen(null)} />
-    </section>
+    </DetailsSection>
   )
 }
 
@@ -457,11 +466,10 @@ export function MarksPendingPage() {
           }}
         />
       ) : (
-        <div className="flex flex-col gap-8">
-          <section className="flex flex-col gap-2">
-            <h2 className="font-medium text-sm">{t`Precisa de você`}</h2>
+        <div className="flex flex-col gap-6">
+          <DetailsSection title={t`Precisa de você`}>
             <TodoList items={todoItems(data)} />
-          </section>
+          </DetailsSection>
           <StockSection
             title={t`Marcas de reparo`}
             rows={data.stock.filter(
@@ -482,8 +490,7 @@ export function MarksPendingPage() {
             })}
           />
           <NoticesSection canReport={isManager} />
-          <section id="tecnicos" className="flex flex-col gap-2">
-            <h2 className="font-medium text-sm">{t`Com os técnicos`}</h2>
+          <DetailsSection id="tecnicos" title={t`Com os técnicos`}>
             {data.holders.length === 0 ? (
               <Card className="p-4 text-muted-foreground text-sm">
                 {t`Nenhuma marca distribuída. Uma marca só pode ser aposta depois de distribuída a um técnico.`}
@@ -523,7 +530,7 @@ export function MarksPendingPage() {
                 })}
               </Card>
             )}
-          </section>
+          </DetailsSection>
         </div>
       )}
     </MarksLayout>

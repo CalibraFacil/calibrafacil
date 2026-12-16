@@ -5,6 +5,7 @@ import { t } from '@lingui/core/macro'
 import { MARK_ACCOUNTABILITY_STATUS } from '@calibra-facil/shared/mark-labels'
 import { labCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import type { MarkAccountabilityItemDto } from '@calibra-facil/contracts'
+import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
 import { EmptyState } from '@calibra-facil/ui/empty'
@@ -14,6 +15,8 @@ import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 
 import { useIsLabManager } from '@/hooks/use-current-role'
 import { calibraApi } from '@/utils/api'
@@ -89,7 +92,7 @@ function Queue({
                   type="button"
                   onClick={() => onPick(item.publicId)}
                   aria-current={current === item.publicId ? 'true' : undefined}
-                  className={`flex w-full items-center gap-3 border-b px-4 py-2.5 text-left last:border-b-0 hover:bg-accent/50 ${current === item.publicId ? 'bg-accent' : ''}`}
+                  className="flex w-full items-center gap-3 border-b px-4 py-2.5 text-start outline-none transition-colors last:border-b-0 hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-select-bg aria-[current=true]:shadow-[inset_2px_0_0_var(--select)]"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-mono text-sm">
@@ -100,7 +103,12 @@ function Queue({
                     </span>
                   </span>
                   <span
-                    className={`text-xs tabular-nums ${item.overdue ? 'text-destructive-foreground' : 'text-muted-foreground'}`}
+                    className={cn(
+                      'text-xs tabular-nums',
+                      item.overdue
+                        ? STATUS_TONE.critical.text
+                        : 'text-muted-foreground',
+                    )}
                   >
                     {due}
                   </span>
@@ -185,7 +193,7 @@ function Detail({
             ? t`Atrasada`
             : MARK_ACCOUNTABILITY_STATUS.label(data.status)}
         </StatusBadge>
-        <span className="ml-auto text-muted-foreground text-sm">{t`Prazo: ${due}`}</span>
+        <span className="ms-auto text-muted-foreground text-sm">{t`Prazo: ${due}`}</span>
       </div>
       <dl className="divide-y px-5">
         {data.fields.map((field) => (
@@ -216,12 +224,11 @@ function Detail({
               key={`${seal.action}-${index}`}
               className="flex flex-wrap items-center gap-2 text-sm"
             >
-              <span className="rounded border px-1.5 text-xs">
+              <Badge variant="outline">
                 {seal.action === 'applied' ? t`Aposta` : t`Retirada`}
-                <span className="text-muted-foreground">
-                  {' '}
-                  ({t`no sistema do órgão:`} {authorityActionWord(seal.action)})
-                </span>
+              </Badge>
+              <span className="text-muted-foreground text-xs">
+                ({t`no sistema do órgão:`} {authorityActionWord(seal.action)})
               </span>
               <span>{markTypeLabel(seal.markType)}</span>
               <span className="font-mono">
