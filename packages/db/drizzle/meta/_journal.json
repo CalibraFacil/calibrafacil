@@ -1324,6 +1324,13 @@
       "when": 1798900001000,
       "tag": "0189_service_order_quote_wait_needs_a_quote",
       "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1799000001000,
+      "tag": "0190_scale_list_indexes",
+      "breakpoints": true
     }
   ]
 }

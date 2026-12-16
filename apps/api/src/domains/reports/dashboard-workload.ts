@@ -16,7 +16,7 @@ import {
   customer,
   user,
 } from "@calibra-facil/db/schema";
-import { and, eq, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, lte, or, sql, type SQL } from "drizzle-orm";
 
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
@@ -67,6 +67,10 @@ export async function loadWorkload(
     sql`${calibrationJob.approvedAt} is not null`,
     sql`${approvedLabDay} >= ${dayParam(recentStart)}`,
   );
+  const approvedSince = gte(
+    calibrationJob.approvedAt,
+    addCalendarDays(recentStart, -1),
+  );
 
   const [days, totals, technicians] = await Promise.all([
     o
@@ -84,7 +88,7 @@ export async function loadWorkload(
         approvedRecent: countWhere(approvedRecent),
       })
       .from(calibrationJob)
-      .where(jobScope),
+      .where(and(jobScope, or(open, approvedSince))),
     o
       .select({
         technicianId: calibrationJob.technicianId,
@@ -99,6 +103,7 @@ export async function loadWorkload(
       .where(
         and(
           jobScope,
+          or(statusIn(BENCH_JOB_STATUSES), approvedSince),
           sql`(${statusIn(BENCH_JOB_STATUSES)} or ${approvedRecent})`,
         ),
       )

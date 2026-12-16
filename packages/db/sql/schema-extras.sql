@@ -39,6 +39,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS organization_integration_unit_active_uidx
   ON public.organization_integration USING btree (organization_id, type, unit_id)
   WHERE ((status = 'ACTIVE') AND (unit_id IS NOT NULL));
 
+CREATE INDEX IF NOT EXISTS job_open_org_due_idx
+  ON public.calibration_job (organization_id, due_date)
+  WHERE status IN ('DRAFT', 'IN_PROGRESS', 'REVIEW');
+
 CREATE INDEX IF NOT EXISTS accredited_scope_line_valid_until_idx
   ON public.accredited_scope_line USING btree (valid_until)
   WHERE (valid_until IS NOT NULL);
