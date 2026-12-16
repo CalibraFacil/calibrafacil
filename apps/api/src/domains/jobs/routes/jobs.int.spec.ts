@@ -1088,7 +1088,7 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       scopeVerdict: "outside",
       outsideScopeConfirmed: true,
     });
-    expect(event?.reason).toContain("fora do escopo da acreditação");
+    expect(event?.reason).toBeNull();
   });
 
   it("an API client's scopeOverrideJustification still counts as the confirmation, and is kept as the note", async () => {
@@ -1967,10 +1967,13 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       .from(jobAuditLog)
       .where(eq(jobAuditLog.jobId, id));
     const row = auditRows.find((entry) => entry.action === "submit");
-    expect(row?.reason).toContain("Registro do dia da calibração");
-    expect(row?.reason).toContain("Massa Padrão");
-    expect(row?.reason).toContain("julgados na data de execução");
-    expect(JSON.stringify(row?.changes)).toContain("standardsJudgedAt");
+    expect(row?.reason).toBe("Registro do dia da calibração");
+    expect(row?.changes).toMatchObject({
+      standardsJudgedAt: {
+        standardIds: [standardId],
+        validOnlyBecauseBackdated: [expect.stringContaining("Massa Padrão")],
+      },
+    });
   });
 
   it("REQ-CAL-004 A2: a standard still valid today needs no reason within 7 days", async () => {
