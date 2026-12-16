@@ -2,6 +2,7 @@ import {
   legalMetrologyAuthorizationEndpoints,
   type LegalMetrologyAuthorization,
 } from "@calibra-facil/contracts";
+import { isLegalInstrumentCategory } from "@calibra-facil/shared/country/legal-metrology-ids";
 import {
   authorizationKindHasMarkType,
   invalidMarkSupplyEntries,
@@ -54,7 +55,10 @@ function serializeAuthorization(row: Row): LegalMetrologyAuthorization {
     authority: row.authority,
     number: row.number,
     region: row.region,
-    instrumentCategories: stringList(row.instrumentCategories),
+    instrumentCategories: row.instrumentCategories.filter(
+      isLegalInstrumentCategory,
+    ),
+    scopeDescription: row.scopeDescription,
     capabilities: stringList(row.capabilities),
     validFrom: dayOrNull(row.validFrom),
     validUntil: dayOrNull(row.validUntil),
@@ -95,6 +99,7 @@ function valuesOf(input: LegalMetrologyAuthorizationInput) {
     number: input.number,
     region: input.region,
     instrumentCategories: input.instrumentCategories,
+    scopeDescription: input.scopeDescription,
     capabilities: input.capabilities,
     validFrom: input.validFrom ? calendarDateFromKey(input.validFrom) : null,
     validUntil: input.validUntil ? calendarDateFromKey(input.validUntil) : null,

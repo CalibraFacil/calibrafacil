@@ -323,6 +323,9 @@ ALTER TABLE legal_metrology_authorization
 ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_validity_order;
 ALTER TABLE legal_metrology_authorization
   ADD CONSTRAINT legal_metrology_authorization_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);
+ALTER TABLE legal_metrology_authorization DROP CONSTRAINT IF EXISTS legal_metrology_authorization_instrument_categories_known;
+ALTER TABLE legal_metrology_authorization
+  ADD CONSTRAINT legal_metrology_authorization_instrument_categories_known CHECK (jsonb_typeof(instrument_categories) = 'array' AND instrument_categories <@ '["nawi", "weights"]'::jsonb);
 ALTER TABLE customer_contact DROP CONSTRAINT IF EXISTS customer_contact_name_present;
 ALTER TABLE customer_contact
   ADD CONSTRAINT customer_contact_name_present CHECK (anonymised_at IS NOT NULL OR btrim(coalesce(name, '')) <> '');

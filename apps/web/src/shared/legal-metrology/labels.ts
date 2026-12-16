@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
 import type {
+  LegalInstrumentCategory,
   LegalMetrologyCapability,
   LegalIntervalSuggestionReason,
   ModelApprovalKind,
@@ -15,6 +16,17 @@ export function capabilityLabel(capability: LegalMetrologyCapability): string {
       return t`Reparar`
     case 'seal':
       return t`Selar`
+  }
+}
+
+export function legalInstrumentCategoryLabel(
+  category: LegalInstrumentCategory,
+): string {
+  switch (category) {
+    case 'nawi':
+      return t`Instrumentos de pesagem não automáticos`
+    case 'weights':
+      return t`Pesos`
   }
 }
 

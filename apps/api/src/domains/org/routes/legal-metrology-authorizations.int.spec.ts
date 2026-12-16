@@ -39,7 +39,8 @@ const RSA = {
   authority: "CDFA Division of Measurement Standards",
   number: "RSA-20931",
   region: "US-CA",
-  instrumentCategories: ["Scales up to 10,000 lb"],
+  instrumentCategories: ["nawi"],
+  scopeDescription: "Scales up to 10,000 lb",
   capabilities: ["repair", "seal"],
   validFrom: "2026-01-10",
   validUntil: "2027-01-09",
@@ -94,6 +95,8 @@ describe("legal-metrology authorizations", () => {
       kind: "US_RSA",
       number: "RSA-20931",
       region: "US-CA",
+      instrumentCategories: ["nawi"],
+      scopeDescription: "Scales up to 10,000 lb",
       capabilities: ["repair", "seal"],
       validFrom: "2026-01-10",
       validUntil: "2027-01-09",
@@ -135,6 +138,29 @@ describe("legal-metrology authorizations", () => {
     expect((await send("/", "POST", { ...RSA, capabilities: [] })).status).toBe(
       400,
     );
+  });
+
+  it("takes coverage only from the instrument categories, never from the scope text", async () => {
+    const org = await seedOrg({ orgId: "lab-scope", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    expect(
+      (
+        await send("/", "POST", {
+          ...RSA,
+          instrumentCategories: ["Instrumentos de pesagem até 300 kg"],
+        })
+      ).status,
+    ).toBe(400);
+    const created = await send("/", "POST", {
+      ...RSA,
+      instrumentCategories: [],
+      scopeDescription: "Instrumentos de pesagem não automáticos até 300 kg",
+    });
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({
+      instrumentCategories: [],
+      scopeDescription: "Instrumentos de pesagem não automáticos até 300 kg",
+    });
   });
 
   it("Brazil: the lab's permissionária lives only in the authorization list and stays single", async () => {
