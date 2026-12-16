@@ -26,7 +26,7 @@ rejected:  canEdit[operator,technician,admin,owner] canDelete[technician,admin,o
            canSubmit[operator,technician,admin,owner] canApprove[] canReject[]
 ```
 
-Roles never appearing in ANY list: `member`, `client_user`.
+Roles never appearing in ANY list: `member`.
 
 ## Acceptance Criteria
 
@@ -36,9 +36,9 @@ Roles never appearing in ANY list: `member`, `client_user`.
 - REQ-CAL-002: The system SHALL NOT permit `operator` or `technician` to `approve` or
   `reject` in ANY state (separation of duties): `canPerformCalibrationAction` SHALL return
   `false` for {operator,technician} × {approve,reject} × every CalibrationState. [HIGH RISK]
-- REQ-CAL-003: The system SHALL NOT permit `member` or `client_user` to perform ANY
-  calibration action in ANY state: `canPerformCalibrationAction` SHALL return `false` for
-  {member,client_user} × every action × every state. [HIGH RISK]
+- REQ-CAL-003: The system SHALL NOT permit `member` to perform ANY calibration action in ANY
+  state: `canPerformCalibrationAction` SHALL return `false` for member × every action × every
+  state. [HIGH RISK]
 - REQ-CAL-004: IF a calibration is `submitted`, THEN `canPerformCalibrationAction(role,
 "submitted","edit")` SHALL return `false` for EVERY role (no edits after submission).
   [HIGH RISK]

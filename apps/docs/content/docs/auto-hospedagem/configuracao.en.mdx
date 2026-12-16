@@ -135,7 +135,6 @@ outside production too.
 | `PASSKEY_RP_ID` | string | — | API | no | Passkeys: relying-party id (derived from APP_URL when unset). |
 | `PASSKEY_EXTRA_ORIGINS` | list | — | API | no | Passkeys: extra origins, comma-separated. |
 | `SSO_DEFAULT_ORGANIZATION` | string | — | API | no | Slug of the one laboratory the installation serves: its SSO provider (domain verified) becomes one button on the sign-in screen, **Sign in with** and the provider's name, with no slug or email. Leave unset on an installation with several laboratories. |
-| `PORTAL_SERVICE_USER_ID` | string | — | API | API | Legacy: the service account that owned the old customer-portal organizations (`init` creates it). Unused until a later release removes it; keep it set until then. |
 | `PORTAL_INVITATION_EXPIRES_IN` | integer | `604800` (7 d) | API | no | Seconds a customer-portal invitation stays valid. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | string | — | API | API | Pepper for the quote approval codes. Changing it voids the outstanding codes. |
 

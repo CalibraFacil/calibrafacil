@@ -114,7 +114,7 @@ columns, foreign keys, unique constraints and indexes are all expressed in
 | `instrument_model_approval`   | Links between global catalog models and public Inmetro acts, written only on the owner path.                                                                         |
 | `legal_metrology_regulation`  | Global regulatory catalog (Inmetro regimes by category), read-only for laboratories.                                                                                 |
 | `notification_preference`     | Per-user preference (`user_id`, unique): follows the person across organizations.                                                                                    |
-| `organization`                | The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).                                                             |
+| `organization`                | The tenant root itself: every organization is a laboratory, and its id is the tenant.                                                                                |
 | `passkey`                     | Identity (Better Auth): credentials of a user, shared by all their memberships.                                                                                      |
 | `platform_event_log`          | Platform-level evidence (sign-ups, impersonation, sign-in events): never purged with an organization.                                                                |
 | `portal_session`              | Identity (Better Auth, portal surface). Only a pointer (`active_access_id`) to the access row chosen, which carries the laboratory.                                  |

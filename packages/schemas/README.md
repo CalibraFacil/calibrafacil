@@ -34,7 +34,7 @@ if (!result.success) {
 
 ### Portal Users
 
-- `CreatePortalInvitationSchema` - email, role
+- `CreatePortalInvitationSchema` - email
 - `UpdateMemberRoleSchema`
 
 ### Compliance

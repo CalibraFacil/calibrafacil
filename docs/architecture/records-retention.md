@@ -16,15 +16,15 @@ pnpm --dir packages/db retention:inventory
 
 ## Model
 
-| Piece                                            | Where                                             | What it does                                                                                                                                                                                                                        |
-| ------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `organization.retention_years`                   | schema.ts, migration 0117                         | Retention period, default 10, `CHECK (retention_years >= 5)`.                                                                                                                                                                       |
-| `organization.legal_hold` (+ `_reason`)          | schema.ts, migration 0117                         | While true the purge job never touches the organization.                                                                                                                                                                            |
-| `organization.deleted_at/_by`, `deletion_reason` | schema.ts, migration 0117                         | Soft delete of a LAB organization. `CHECK (deleted_at IS NULL OR status = 'SUSPENDED')`, so `requireOrganization` refuses every member.                                                                                             |
-| `calibra_retain_until(org, record_date)`         | migration 0117, `sql/schema-extras.sql`           | `record_date + retention_years` of that organization: the first date a record may be purged.                                                                                                                                        |
-| `organization_lab_delete_guard` trigger          | migration 0117, `sql/schema-extras.sql`           | `DELETE` of a LAB organization raises, unless `calibra.allow_org_purge = 'on'` (purge job, empty-org cleanup) or the seed hatch `calibra.allow_audit_rewrite` is set for the transaction, by the table owner only (migration 0130). |
-| Evidence foreign keys                            | schema.ts, migration 0117                         | Every FK that cascaded a delete into evidence is `RESTRICT`.                                                                                                                                                                        |
-| Purge job `records-purge`                        | `apps/api/src/domains/org/records-purge.ts`, cron | Disabled unless `RECORDS_PURGE_ENABLED=true`; dry-run unless `RECORDS_PURGE_MODE=execute`. See `DEPLOYMENT.md`.                                                                                                                     |
+| Piece                                            | Where                                             | What it does                                                                                                                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `organization.retention_years`                   | schema.ts, migration 0117                         | Retention period, default 10, `CHECK (retention_years >= 5)`.                                                                                                                                                                     |
+| `organization.legal_hold` (+ `_reason`)          | schema.ts, migration 0117                         | While true the purge job never touches the organization.                                                                                                                                                                          |
+| `organization.deleted_at/_by`, `deletion_reason` | schema.ts, migration 0117                         | Soft delete of a laboratory. `CHECK (deleted_at IS NULL OR status = 'SUSPENDED')`, so `requireOrganization` refuses every member.                                                                                                 |
+| `calibra_retain_until(org, record_date)`         | migration 0117, `sql/schema-extras.sql`           | `record_date + retention_years` of that organization: the first date a record may be purged.                                                                                                                                      |
+| `organization_lab_delete_guard` trigger          | migrations 0117/0183, `sql/schema-extras.sql`     | `DELETE` of any organization raises, unless `calibra.allow_org_purge = 'on'` (purge job, empty-org cleanup) or the seed hatch `calibra.allow_audit_rewrite` is set for the transaction, by the table owner only (migration 0130). |
+| Evidence foreign keys                            | schema.ts, migration 0117                         | Every FK that cascaded a delete into evidence is `RESTRICT`.                                                                                                                                                                      |
+| Purge job `records-purge`                        | `apps/api/src/domains/org/records-purge.ts`, cron | Disabled unless `RECORDS_PURGE_ENABLED=true`; dry-run unless `RECORDS_PURGE_MODE=execute`. See `DEPLOYMENT.md`.                                                                                                                   |
 
 ### Rules
 
@@ -36,7 +36,7 @@ pnpm --dir packages/db retention:inventory
    `OWNED_PART_EDGES` with a reason, and the owner itself cannot be reached by a
    cascade. `SET NULL` stays on actor columns (`created_by`, `performed_by`, ...):
    the row survives, only the reference to the person is cleared.
-2. **A LAB organization is soft-deleted, not deleted.** Soft delete sets
+2. **A laboratory is soft-deleted, not deleted.** Soft delete sets
    `deleted_at`, `deleted_by`, `deletion_reason` and `status = 'SUSPENDED'` in
    one statement (`softDeleteLabOrganization` in `apps/api/src/domains/org/records-retention.ts`).
    The sign-in and membership lookups ignore a soft-deleted organization
@@ -51,10 +51,12 @@ pnpm --dir packages/db retention:inventory
    with 403 `organization_suspended` / `organization_deleted`, revoked or not.
    Issued certificates stay verifiable at `/verify`: that route does not look at
    the organization's lifecycle.
-3. **A CLIENT organization** (the system-owned organization behind a portal
-   customer) is still hard-deleted with its customer, because the customer's
-   foreign keys are RESTRICT: a customer that has jobs, service orders, billing
+3. **A customer** is hard-deleted only while no evidence names it: its foreign
+   keys are RESTRICT, so a customer that has jobs, service orders, billing
    documents, requests or visits cannot be deleted, and the routes answer `409`.
+   Deleting one removes its portal accesses and invitations with it (CASCADE).
+   Every organization is a laboratory (migration 0183 removed the organizations
+   that stood behind portal customers), so the delete guard has no exception.
 4. **Provisioning cleanup** (`cleanupFailedLabProvisioning`) may hard-delete a
    just-created organization only after proving, in the same transaction and
    under a lock on the organization row, that no evidence table holds a row of
@@ -88,7 +90,7 @@ under "Nulled".
 
 ## Evidence tables
 
-88 evidence tables out of 185; 571 foreign keys in schema.ts, 161 of them ON DELETE CASCADE.
+88 evidence tables out of 185; 567 foreign keys in schema.ts, 158 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -323,7 +325,6 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
   - `customer_id` to `customer`: RESTRICT. blocks the delete of the parent.
-  - `auth_organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `submitted_by` to `user`: RESTRICT. blocks the delete of the parent.
   - `reviewed_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
   - `approved_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
@@ -554,7 +555,7 @@ Rows Postgres deletes along with it (66 tables by CASCADE): `accounting_contact_
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **119**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **118**.
 
 Nulled:
 
@@ -574,35 +575,34 @@ Refused by:
 - `organization` ⇒ `asset_audit_log.organization_id` RESTRICT (`asset_audit_log`)
 - `organization` ⇒ `asset_oot_audit_log.organization_id` RESTRICT (`asset_oot_audit_log`)
 - `organization` → `asset` (`lab_organization_id`) ⇒ `asset_oot_event.asset_id` RESTRICT (`asset_oot_event`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `asset_oot_event.customer_id` RESTRICT (`asset_oot_event`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `asset_oot_event.customer_id` RESTRICT (`asset_oot_event`)
 - `organization` ⇒ `asset_oot_event.lab_organization_id` RESTRICT (`asset_oot_event`)
 - `organization` ⇒ `asset_oot_impact_assessment.organization_id` RESTRICT (`asset_oot_impact_assessment`)
 - `organization` ⇒ `authorized_signatory.organization_id` RESTRICT (`authorized_signatory`)
 - `organization` ⇒ `authorized_signatory_audit_log.organization_id` RESTRICT (`authorized_signatory_audit_log`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `billing_credit_note.customer_id` RESTRICT (`billing_credit_note`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `billing_credit_note.customer_id` RESTRICT (`billing_credit_note`)
 - `organization` ⇒ `billing_credit_note.organization_id` RESTRICT (`billing_credit_note`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `billing_credit_note.unit_id` RESTRICT (`billing_credit_note`)
 - `organization` ⇒ `billing_credit_note_item.organization_id` RESTRICT (`billing_credit_note_item`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `billing_document.customer_id` RESTRICT (`billing_document`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `billing_document.customer_id` RESTRICT (`billing_document`)
 - `organization` ⇒ `billing_document.organization_id` RESTRICT (`billing_document`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `billing_document.unit_id` RESTRICT (`billing_document`)
 - `organization` ⇒ `billing_document_item.organization_id` RESTRICT (`billing_document_item`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `billing_group.customer_id` RESTRICT (`billing_group`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `billing_group.customer_id` RESTRICT (`billing_group`)
 - `organization` ⇒ `billing_group.organization_id` RESTRICT (`billing_group`)
 - `organization` ⇒ `billing_group_service_order.organization_id` RESTRICT (`billing_group_service_order`)
 - `organization` → `asset` (`lab_organization_id`) ⇒ `calibration_job.asset_id` RESTRICT (`calibration_job`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `calibration_job.customer_id` RESTRICT (`calibration_job`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `calibration_job.customer_id` RESTRICT (`calibration_job`)
 - `organization` ⇒ `calibration_job.organization_id` RESTRICT (`calibration_job`)
 - `organization` → `service` (`organization_id`) ⇒ `calibration_job.service_id` RESTRICT (`calibration_job`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `calibration_job.unit_id` RESTRICT (`calibration_job`)
-- `organization` ⇒ `calibration_request.auth_organization_id` RESTRICT (`calibration_request`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `calibration_request.customer_id` RESTRICT (`calibration_request`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `calibration_request.customer_id` RESTRICT (`calibration_request`)
 - `organization` ⇒ `calibration_request.organization_id` RESTRICT (`calibration_request`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `calibration_request.unit_id` RESTRICT (`calibration_request`)
 - `organization` ⇒ `calibration_request_audit_log.organization_id` RESTRICT (`calibration_request_audit_log`)
 - `organization` → `asset` (`lab_organization_id`) ⇒ `calibration_request_item.asset_id` RESTRICT (`calibration_request_item`)
 - `organization` ⇒ `calibration_request_item.organization_id` RESTRICT (`calibration_request_item`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `calibration_visit.customer_id` RESTRICT (`calibration_visit`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `calibration_visit.customer_id` RESTRICT (`calibration_visit`)
 - `organization` ⇒ `calibration_visit.organization_id` RESTRICT (`calibration_visit`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `calibration_visit.unit_id` RESTRICT (`calibration_visit`)
 - `organization` ⇒ `certificate_input.organization_id` RESTRICT (`certificate_input`)
@@ -611,7 +611,7 @@ Refused by:
 - `organization` ⇒ `certificate_release.organization_id` RESTRICT (`certificate_release`)
 - `organization` ⇒ `check_standard_reading.organization_id` RESTRICT (`check_standard_reading`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `check_standard_reading.unit_id` RESTRICT (`check_standard_reading`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `commercial_agreement.customer_id` RESTRICT (`commercial_agreement`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `commercial_agreement.customer_id` RESTRICT (`commercial_agreement`)
 - `organization` ⇒ `commercial_agreement.organization_id` RESTRICT (`commercial_agreement`)
 - `organization` ⇒ `control_chart.organization_id` RESTRICT (`control_chart`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `control_chart.unit_id` RESTRICT (`control_chart`)
@@ -625,7 +625,7 @@ Refused by:
 - `organization` ⇒ `issued_certificate_snapshot.organization_id` RESTRICT (`issued_certificate_snapshot`)
 - `organization` ⇒ `issued_certificate_status_event.organization_id` RESTRICT (`issued_certificate_status_event`)
 - `organization` ⇒ `job_audit_log.organization_id` RESTRICT (`job_audit_log`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `job_commercial_snapshot.customer_id` RESTRICT (`job_commercial_snapshot`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `job_commercial_snapshot.customer_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` ⇒ `job_commercial_snapshot.organization_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` → `service` (`organization_id`) ⇒ `job_commercial_snapshot.service_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `job_commercial_snapshot.unit_id` RESTRICT (`job_commercial_snapshot`)
@@ -667,7 +667,7 @@ Refused by:
 - `organization` → `organization_unit` (`organization_id`) ⇒ `reference_standard_certificate_document.unit_id` RESTRICT (`reference_standard_certificate_document`)
 - `organization` ⇒ `service_audit_log.organization_id` RESTRICT (`service_audit_log`)
 - `organization` → `asset` (`lab_organization_id`) ⇒ `service_order.asset_id` RESTRICT (`service_order`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `service_order.customer_id` RESTRICT (`service_order`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `service_order.customer_id` RESTRICT (`service_order`)
 - `organization` ⇒ `service_order.organization_id` RESTRICT (`service_order`)
 - `organization` → `organization_unit` (`organization_id`) ⇒ `service_order.unit_id` RESTRICT (`service_order`)
 - `organization` → `asset` (`lab_organization_id`) ⇒ `service_order_asset_snapshot.asset_id` RESTRICT (`service_order_asset_snapshot`)
@@ -688,7 +688,7 @@ Refused by:
 - `organization` ⇒ `training_record.organization_id` RESTRICT (`training_record`)
 - `organization` ⇒ `training_record_audit_log.organization_id` RESTRICT (`training_record_audit_log`)
 - `organization` ⇒ `visit_audit_log.organization_id` RESTRICT (`visit_audit_log`)
-- `organization` → `customer` (`auth_organization_id`) ⇒ `visit_reschedule_request.customer_id` RESTRICT (`visit_reschedule_request`)
+- `organization` → `customer` (`lab_organization_id`) ⇒ `visit_reschedule_request.customer_id` RESTRICT (`visit_reschedule_request`)
 - `organization` ⇒ `visit_reschedule_request.organization_id` RESTRICT (`visit_reschedule_request`)
 
 ### Deleting a `customer` row

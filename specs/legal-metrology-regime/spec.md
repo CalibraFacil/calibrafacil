@@ -123,7 +123,7 @@ not_nationally_fixed}`, each member requiring a trimmed non-empty `regulationRef
 
 ### Mini-spec L5 — Portal calibration interval available for all regimes — `REQ-MLR` [HIGH RISK]
 
-- REQ-MLR-040: WHEN a portal `client_user` PUTs `/api/portal/assets/:id/interval` for an
+- REQ-MLR-040: WHEN a portal user PUTs `/api/portal/assets/:id/interval` for an
   in-tenant asset with a valid body, the API SHALL set `calibration_interval_months` and
   recompute `next_calibration_date` **regardless of `metrology_regime`** (a legal asset is
   NOT rejected with `409`). [HIGH RISK]

@@ -72,8 +72,8 @@ Quem opera a instância responde por ela: infraestrutura, backups, atualizaçõe
    ```
 
    O Caddy obtém os certificados HTTPS sozinho (Let's Encrypt). A cada subida, o serviço `init`
-   atualiza o esquema do banco, carrega os catálogos de referência e cria os dois buckets e a
-   conta de serviço do portal; só então a API e o worker sobem. `docker compose ps` mostra o
+   atualiza o esquema do banco, carrega os catálogos de referência e cria os dois buckets; só
+   então a API e o worker sobem. `docker compose ps` mostra o
    estado de cada serviço.
 
 5. **Criar o primeiro laboratório**

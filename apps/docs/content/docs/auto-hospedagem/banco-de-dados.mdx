@@ -99,8 +99,7 @@ pnpm --dir apps/api init
 ```
 
 `init` prepara o banco, carrega os catálogos de referência (tipos de instrumento e regulamentos de
-metrologia legal), cria os dois buckets quando faltam e a conta de serviço do portal. Para só o
-banco, use `pnpm --dir packages/db db:bootstrap`. A imagem da API roda o mesmo `init` com
+metrologia legal), cria os dois buckets quando faltam. Para só o banco, use `pnpm --dir packages/db db:bootstrap`. A imagem da API roda o mesmo `init` com
 `bun src/cli/init.ts`.
 
 Para conferir, conectado como `calibra_app`: `select count(*) from calibration_job;` devolve `0`.
