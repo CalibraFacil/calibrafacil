@@ -44,6 +44,8 @@ if [ "${1:-}" = "--local" ]; then
   set_value SMTP_HOST mailpit
   set_value SMTP_PORT 1025
   set_value COMPOSE_PROFILES mailpit
+  set_value HTTP_BIND 127.0.0.1:80
+  set_value HTTPS_BIND 127.0.0.1:443
 fi
 
 mv .env.tmp .env
@@ -57,6 +59,8 @@ Next:
   docker compose exec api bun src/cli/create-lab.ts --name "Meu Laboratório" --email voce@example.com
 
 Then open the printed link (http://app.localhost/…). E-mails: http://localhost:8025
+The trial answers on this computer only (127.0.0.1). ./demo.sh does all of this
+and fills two demo laboratories.
 NEXT
 else
   cat <<'NEXT'
