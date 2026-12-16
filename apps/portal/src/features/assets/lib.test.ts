@@ -125,7 +125,11 @@ describe("specificationRows", () => {
     ).toEqual([
       { key: "capacity", label: "Capacidade máxima", value: "620 g" },
       { key: "resolution", label: "Resolução (d)", value: "0,001 g" },
-      { key: "portaria", label: "Portaria", value: "Portaria 157" },
+      {
+        key: "portaria",
+        label: "Portaria de aprovação do modelo (PAM)",
+        value: "Portaria 157",
+      },
     ]);
   });
 
