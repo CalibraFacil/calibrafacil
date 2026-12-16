@@ -111,4 +111,26 @@ describe("Factur-X hybrid PDF", () => {
     expect(next).toContain("<pdfaSchema:prefix>fx</pdfaSchema:prefix>");
     expect(next).toContain("<rdf:li>other</rdf:li>");
   });
+
+  it("replaces the dc:title text and leaves the rest of the packet alone", () => {
+    const xmp = [
+      "<x:xmpmeta><rdf:RDF>",
+      '<rdf:Description rdf:about=""><pdfaid:part>3</pdfaid:part>',
+      '<dc:title>\n <rdf:Alt>\n  <rdf:li xml:lang="x-default">Old</rdf:li></rdf:Alt></dc:title>',
+      "</rdf:Description></rdf:RDF></x:xmpmeta>",
+    ].join("");
+    const next = withFacturXMetadata(xmp, "Fatura <1> & Co");
+    expect(next).toContain(
+      '<rdf:li xml:lang="x-default">Fatura &lt;1&gt; &amp; Co</rdf:li>',
+    );
+    expect(next).not.toContain(">Old<");
+  });
+
+  it("reads an adversarial dc:title packet in linear time", () => {
+    const repeated = "<dc:title><rdf:Alt><rdf:li>".repeat(40_000);
+    const xmp = `<rdf:RDF><pdfaid:part>3</pdfaid:part>${repeated}</rdf:RDF>`;
+    const started = performance.now();
+    withFacturXMetadata(xmp, "T");
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
 });

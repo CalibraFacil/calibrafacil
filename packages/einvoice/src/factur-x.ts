@@ -66,6 +66,24 @@ const FACTUR_X_DESCRIPTION = [
   "</rdf:Description>",
 ].join("");
 
+const TITLE_OPENING = /<dc:title>\s*<rdf:Alt>\s*<rdf:li[^>]*>/y;
+
+function replaceTitle(xmp: string, title: string): string {
+  let from = xmp.indexOf("<dc:title>");
+  while (from !== -1) {
+    TITLE_OPENING.lastIndex = from;
+    const opening = TITLE_OPENING.exec(xmp);
+    if (opening) {
+      const start = from + opening[0].length;
+      const end = xmp.indexOf("</rdf:li>", start);
+      if (end === -1) return xmp;
+      return xmp.slice(0, start) + title + xmp.slice(end);
+    }
+    from = xmp.indexOf("<dc:title>", from + 1);
+  }
+  return xmp;
+}
+
 export function withFacturXMetadata(xmp: string, title: string): string {
   if (!/<pdfaid:part>\s*3\s*<\/pdfaid:part>|pdfaid:part="3"/.test(xmp)) {
     throw new FacturXError("The PDF is not PDF/A-3.");
@@ -73,10 +91,7 @@ export function withFacturXMetadata(xmp: string, title: string): string {
   if (!xmp.includes("</rdf:RDF>")) {
     throw new FacturXError("The PDF has no XMP RDF packet.");
   }
-  let next = xmp.replace(
-    /(<dc:title>\s*<rdf:Alt>\s*<rdf:li[^>]*>)[\s\S]*?(<\/rdf:li>)/,
-    `$1${escapeXml(title)}$2`,
-  );
+  let next = replaceTitle(xmp, escapeXml(title));
   const bag = /<pdfaExtension:schemas>\s*<rdf:Bag>/.exec(next);
   if (bag) {
     const at = bag.index + bag[0].length;
