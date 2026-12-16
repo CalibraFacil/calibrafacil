@@ -44,6 +44,7 @@ export const COMMERCIAL_AGREEMENT_MACHINE = defineStateMachine({
 });
 
 const DOCUMENT_LIVE = LIVE_BILLING_DOCUMENT_STATUSES;
+const DOCUMENT_ISSUED = ISSUED_BILLING_DOCUMENT_STATUSES;
 export const BILLING_DOCUMENT_MACHINE = defineStateMachine({
   name: "billing document",
   states: BILLING_DOCUMENT_STATUSES,
@@ -52,7 +53,7 @@ export const BILLING_DOCUMENT_MACHINE = defineStateMachine({
     { from: null, command: "create", to: "DRAFT" },
     { from: null, command: "create", to: "ISSUED" },
     { from: "DRAFT", command: "issue", to: "ISSUED" },
-    ...DOCUMENT_LIVE.map((from) => ({
+    ...DOCUMENT_ISSUED.map((from) => ({
       from,
       command: "record_payment" as const,
       to: "PAID" as const,
@@ -62,7 +63,7 @@ export const BILLING_DOCUMENT_MACHINE = defineStateMachine({
       command: "void" as const,
       to: "VOID" as const,
     })),
-    ...moves(DOCUMENT_LIVE, "sync_remote", [
+    ...moves(DOCUMENT_ISSUED, "sync_remote", [
       "ISSUED",
       "PAID",
       "OVERDUE",

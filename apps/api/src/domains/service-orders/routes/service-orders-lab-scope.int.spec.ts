@@ -666,7 +666,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       subtotalCents: 18_000,
       totalCents: 18_000,
     });
-    expect(document?.documentNumber).toMatch(/^FIN-\d{4}-0001$/);
+    expect(document?.documentNumber).toBeNull();
     const [item] = await db
       .select({
         organizationId: billingDocumentItem.organizationId,
@@ -680,11 +680,12 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       serviceOrderId: opened.id,
       totalCents: 18_000,
     });
-    const [installment] = await db
-      .select({ amountCents: receivableInstallment.amountCents })
-      .from(receivableInstallment)
-      .where(eq(receivableInstallment.documentId, document?.id ?? 0));
-    expect(installment?.amountCents).toBe(18_000);
+    expect(
+      await db
+        .select({ id: receivableInstallment.id })
+        .from(receivableInstallment)
+        .where(eq(receivableInstallment.documentId, document?.id ?? 0)),
+    ).toEqual([]);
 
     expect(await eventTypes(opened.id)).toEqual([
       "service_order.created",

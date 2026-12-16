@@ -9,7 +9,6 @@ import {
   customer,
   financialAuditLog,
   material,
-  receivableInstallment,
   serviceOrder,
   serviceOrderAssetSnapshot,
   serviceOrderEmailOutbox,
@@ -41,8 +40,6 @@ import {
 } from "./service-order-numbering";
 import {
   applyDocumentTaxes,
-  freezeDocumentTaxes,
-  generateBillingDocumentNumber,
   planServiceOrderBilling,
   readLabCurrency,
   settleAutomaticSendsOnManualBilling,
@@ -684,14 +681,13 @@ export async function replaceExecutionItems(
 }
 
 export async function createBillingDocumentFromServiceOrder(
-  ctx: Pick<OrgContext, "org" | "actor" | "o" | "tx">,
+  ctx: Pick<OrgContext, "org" | "actor" | "o">,
   params: {
     dueDate?: Date;
     serviceOrderId: number;
   },
 ) {
   const tx = ctx.o;
-  const rawTx = ctx.tx;
   const [order] = await tx
     .select()
     .from(serviceOrder)
@@ -766,16 +762,6 @@ export async function createBillingDocumentFromServiceOrder(
 
   if (!document) throw new Error("Falha ao criar documento financeiro");
 
-  const documentNumber = await generateBillingDocumentNumber(
-    order.organizationId,
-    rawTx,
-  );
-
-  await tx
-    .update(billingDocument)
-    .set({ documentNumber })
-    .where(eq(billingDocument.id, document.id));
-
   const billingItems =
     plan.lines.length > 0
       ? plan.lines.map((line) => ({
@@ -800,18 +786,6 @@ export async function createBillingDocumentFromServiceOrder(
   await applyDocumentTaxes(tx, {
     documentId: document.id,
     mode: { kind: "defaults" },
-  });
-  const frozen = await freezeDocumentTaxes(tx, {
-    documentId: document.id,
-    enforceBlockingWarnings: false,
-  });
-  await tx.insert(receivableInstallment).values({
-    organizationId: order.organizationId,
-    documentId: document.id,
-    installmentNumber: 1,
-    dueDate,
-    amountCents: frozen.totals.totalCents,
-    currency: plan.currency,
   });
   await tx.insert(financialAuditLog).values({
     organizationId: order.organizationId,

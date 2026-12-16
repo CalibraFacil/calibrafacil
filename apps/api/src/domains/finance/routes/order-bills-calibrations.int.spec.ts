@@ -175,6 +175,14 @@ async function billAlone(jobId: number): Promise<number> {
   return id;
 }
 
+async function documentNumberOrNull(documentId: number) {
+  const [row] = await db
+    .select({ documentNumber: billingDocument.documentNumber })
+    .from(billingDocument)
+    .where(eq(billingDocument.id, documentId));
+  return row?.documentNumber ?? null;
+}
+
 async function documentNumberOf(documentId: number) {
   const [row] = await db
     .select({ documentNumber: billingDocument.documentNumber })
@@ -763,6 +771,15 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     const second = await seedBillableOrder(a, { number: "OS-72" });
     await linkDirectly(a, second, job);
     const firstDocumentId = await closeWithBilling(a, first);
+    expect(await documentNumberOrNull(firstDocumentId)).toBeNull();
+    expect(
+      (
+        await call({
+          path: `/documents/${firstDocumentId}/issue`,
+          method: "POST",
+        })
+      ).status,
+    ).toBe(200);
     const documentNumber = await documentNumberOf(firstDocumentId);
 
     expect(await readinessRow(first)).toMatchObject({
@@ -866,6 +883,10 @@ describe("the order bills its calibrations (spec §3.6)", () => {
     });
     const before = await openCalibrationFromOrder(a, order);
     const documentId = await closeWithBilling(a, order);
+    expect(
+      (await call({ path: `/documents/${documentId}/issue`, method: "POST" }))
+        .status,
+    ).toBe(200);
     const documentNumber = await documentNumberOf(documentId);
     const jobsBefore = await jobCount(a.orgId);
 

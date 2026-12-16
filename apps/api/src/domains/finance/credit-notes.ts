@@ -48,6 +48,7 @@ import {
 } from "drizzle-orm";
 import { conflict, invalid, notFound } from "../../lib/domain-errors";
 import { readLabTimeZone } from "../../lib/lab-time-zone";
+import { nextNumberInSeries, type NumberedSeries } from "./series-number";
 import type { OrgContext } from "../../lib/org-context";
 import { buildUnitScopeCondition } from "../../lib/units";
 import type { MemberData } from "../../middleware/permission";
@@ -719,6 +720,13 @@ export async function createCreditNote(
   return created.id;
 }
 
+const CREDIT_NOTE_SERIES: NumberedSeries = {
+  table: billingCreditNote,
+  organizationColumn: billingCreditNote.organizationId,
+  numberColumn: billingCreditNote.creditNoteNumber,
+  kind: "credit-note",
+};
+
 async function nextCreditNoteNumber(
   ctx: OrgContext,
   series: string,
@@ -727,23 +735,11 @@ async function nextCreditNoteNumber(
     new Date(),
     await readLabTimeZone(ctx.o, ctx.org),
   );
-  const prefix = creditNoteNumberPrefix(series, year);
-  await ctx.tx.execute(
-    sql`select pg_advisory_xact_lock(hashtext(${`${ctx.org}:credit-note:${series}`}), ${year})`,
-  );
-  const sequenceSql = sql<number>`coalesce(cast(substring(${billingCreditNote.creditNoteNumber} from '[0-9]+$') as integer), 0)`;
-  const [last] = await ctx.o
-    .select({ sequence: sequenceSql })
-    .from(billingCreditNote)
-    .where(
-      and(
-        eq(billingCreditNote.organizationId, ctx.org),
-        sql`starts_with(${billingCreditNote.creditNoteNumber}, ${prefix})`,
-      ),
-    )
-    .orderBy(desc(sequenceSql))
-    .limit(1);
-  return creditNoteNumber(series, year, (last?.sequence ?? 0) + 1);
+  const sequence = await nextNumberInSeries(ctx.tx, CREDIT_NOTE_SERIES, {
+    organizationId: ctx.org,
+    prefix: creditNoteNumberPrefix(series, year),
+  });
+  return creditNoteNumber(series, year, sequence);
 }
 
 export async function issueCreditNote(

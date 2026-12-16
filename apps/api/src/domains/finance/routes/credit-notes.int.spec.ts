@@ -445,6 +445,67 @@ describe("credit notes against an issued billing document", () => {
     });
   });
 
+  it("numbers credit notes issued in parallel with every number of the series exactly once, and never renumbers one", async () => {
+    const lab = await seedLab("race", "DE");
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    const originals = [];
+    for (let index = 0; index < 4; index += 1) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      originals.push(await issuedDocument(lab));
+    }
+    expect(originals.map((original) => original.documentNumber)).toEqual(
+      ["0001", "0002", "0003", "0004"].map((sequence) =>
+        expect.stringMatching(new RegExp(`^FIN-\\d{4}-${sequence}$`)),
+      ),
+    );
+    const created = await Promise.all(
+      originals.map(async (original) =>
+        parsedBody(
+          await send("POST", `/documents/${original.id}/credit-notes`, {
+            scope: "full",
+            reasonCode: "duplicate_billing",
+            reason: "Doppelt berechnet",
+          }),
+          creditNoteEndpoints.createCreditNote.response,
+          201,
+        ),
+      ),
+    );
+    expect(created.map((draft) => draft.data.creditNoteNumber)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    const drafts = created.map((draft) => draft.data.id);
+
+    const issued = await Promise.all(
+      drafts.map(async (id) =>
+        parsedBody(
+          await send("POST", `/credit-notes/${id}/issue`),
+          creditNoteEndpoints.issueCreditNote.response,
+        ),
+      ),
+    );
+    const numbers = issued.map((note) => note.data.creditNoteNumber ?? "");
+    const year = /^RK-(\d{4})-/.exec(numbers[0] ?? "")?.[1] ?? "";
+    expect(numbers.toSorted()).toEqual(
+      ["0001", "0002", "0003", "0004"].map(
+        (sequence) => `RK-${year}-${sequence}`,
+      ),
+    );
+
+    const [first] = drafts;
+    expect(
+      await sqlStateOf(() =>
+        db
+          .update(billingCreditNote)
+          .set({ creditNoteNumber: `RK-${year}-0099` })
+          .where(eq(billingCreditNote.id, first ?? 0)),
+      ),
+    ).toBe("P0001");
+  });
+
   it("refuses a credit note in Brazil, where an NFS-e is cancelled or substituted", async () => {
     const lab = await seedLab("br", "BR");
     loginAs({ userId: lab.userId, organizationId: lab.orgId });

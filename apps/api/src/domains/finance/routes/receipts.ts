@@ -137,8 +137,8 @@ mount(
           )
         ) {
           throw invalid(
-            "installment_document_void",
-            "Documento anulado nao pode receber baixa",
+            "installment_document_not_issued",
+            "Só um documento emitido e não anulado recebe baixa",
           );
         }
 
