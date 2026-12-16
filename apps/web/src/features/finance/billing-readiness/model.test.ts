@@ -29,6 +29,7 @@ function job(
     servicePrice: 250,
     currency: 'BRL',
     approvedAt: '2026-12-01T10:00:00.000Z',
+    amendedBy: null,
     priceCents: 25_000,
     paymentTermDays: 30,
     snapshotId: id,

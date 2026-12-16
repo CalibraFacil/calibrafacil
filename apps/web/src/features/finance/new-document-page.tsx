@@ -77,7 +77,7 @@ export function NewFinanceDocumentPage() {
   const createMutation = useMutation({
     mutationFn: async () => {
       if (selectedJobIds.length === 0) {
-        throw new Error(t`Selecione pelo menos uma OS elegível`)
+        throw new Error(t`Selecione pelo menos uma calibração`)
       }
       return calibraApi.finance.createDocument({
         body: {
@@ -125,15 +125,18 @@ export function NewFinanceDocumentPage() {
   }
 
   const count = selectedJobIds.length
-  const countLabel = formatNumber(count)
   const totalAmount = formatFinanceMoney(documentTotal, documentCurrency)
   const discountAmount = formatFinanceMoney(discountCents, documentCurrency)
   const eligibleLimit = ELIGIBLE_JOBS_LIMIT
   const selectedCountLabel = formatNumber(selectedJobIds.length)
   const summary =
     count === 0
-      ? t`Selecione ao menos uma OS`
-      : t`${countLabel} OS · total ${totalAmount}`
+      ? t`Selecione ao menos uma calibração`
+      : plural(count, {
+          0: `0 calibrações · total ${totalAmount}`,
+          one: `# calibração · total ${totalAmount}`,
+          other: `# calibrações · total ${totalAmount}`,
+        })
 
   return (
     <PageContainer>
@@ -143,7 +146,7 @@ export function NewFinanceDocumentPage() {
           render: <Link to="/dashboard/finance/receivables" />,
         }}
         title={t`Nova cobrança`}
-        description={t`Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho.`}
+        description={t`Escolha as calibrações a cobrar: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho. As OS são cobradas em Pronto para faturar.`}
       />
 
       <form
@@ -164,7 +167,7 @@ export function NewFinanceDocumentPage() {
       >
         <FormSection
           title={t`Tipo de cobrança`}
-          description={t`Uma cobrança por OS, ou várias OS consolidadas em um só documento.`}
+          description={t`Uma cobrança por calibração, ou várias calibrações consolidadas em um só documento.`}
         >
           <Field>
             <span id="billing-mode-label" className="font-medium text-sm">
@@ -176,7 +179,7 @@ export function NewFinanceDocumentPage() {
               value={mode}
               onValueChange={requestModeChange}
               options={[
-                { value: 'single', label: t`Por OS` },
+                { value: 'single', label: t`Por calibração` },
                 { value: 'consolidated', label: t`Consolidada` },
               ]}
             />
@@ -184,13 +187,13 @@ export function NewFinanceDocumentPage() {
         </FormSection>
 
         <FormSection
-          title={t`OS elegíveis`}
-          description={t`Calibrações aprovadas ou retificadas, sem documento ativo.`}
+          title={t`Calibrações a cobrar`}
+          description={t`Calibrações aprovadas fora de OS e sem documento ativo. Uma calibração retificada é cobrada pela original.`}
         >
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder={t`Buscar pelo número da OS…`}
+            placeholder={t`Buscar pelo código da calibração…`}
             className="sm:w-full"
           />
 
@@ -198,7 +201,7 @@ export function NewFinanceDocumentPage() {
             <Alert variant="error">
               <TriangleAlertIcon />
               <AlertTitle>
-                {t`Não foi possível carregar as OS elegíveis.`}
+                {t`Não foi possível carregar as calibrações a cobrar.`}
               </AlertTitle>
               <AlertDescription>
                 {eligibleJobsQuery.error.message}
@@ -226,12 +229,14 @@ export function NewFinanceDocumentPage() {
                 size="sm"
                 icon={ReceiptTextIcon}
                 title={
-                  eligibleQuery ? t`Nenhum resultado` : t`Nenhuma OS elegível`
+                  eligibleQuery
+                    ? t`Nenhum resultado`
+                    : t`Nenhuma calibração a cobrar`
                 }
                 description={
                   eligibleQuery
-                    ? t`Nenhuma OS elegível corresponde à busca.`
-                    : t`Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui.`
+                    ? t`Nenhuma calibração a cobrar corresponde à busca.`
+                    : t`Assim que houver calibrações aprovadas fora de OS e sem documento ativo, elas aparecem aqui.`
                 }
                 actions={
                   eligibleQuery ? (
@@ -252,7 +257,7 @@ export function NewFinanceDocumentPage() {
           ) : (
             <>
               <ul
-                aria-label={t`OS elegíveis`}
+                aria-label={t`Calibrações a cobrar`}
                 tabIndex={0}
                 className="flex max-h-[26rem] flex-col divide-y overflow-y-auto rounded-xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -302,6 +307,11 @@ export function NewFinanceDocumentPage() {
                               ? t`aprovada em ${approvedOn}`
                               : t`processamento concluído`}
                           </span>
+                          {job.amendedBy ? (
+                            <span className="text-muted-foreground text-xs">
+                              {t`Retificada por ${job.amendedBy}: a cobrança é desta calibração, a original.`}
+                            </span>
+                          ) : null}
                         </span>
                         <span className="flex shrink-0 flex-col items-end">
                           <span className="font-medium text-sm tabular-nums">
@@ -322,7 +332,7 @@ export function NewFinanceDocumentPage() {
               </ul>
               {eligibleJobs.length >= ELIGIBLE_JOBS_LIMIT ? (
                 <p className="text-muted-foreground text-xs">
-                  {t`Mostrando as ${eligibleLimit} primeiras OS: busque pelo número para encontrar outras.`}
+                  {t`Mostrando as ${eligibleLimit} primeiras calibrações: busque pelo código para encontrar outras.`}
                 </p>
               ) : null}
             </>
@@ -392,8 +402,8 @@ export function NewFinanceDocumentPage() {
         title={t`Trocar o modo da cobrança?`}
         description={
           selectedJobIds.length === 1
-            ? t`Alternar entre cobrança por OS e consolidada limpa a OS já selecionada. Você escolhe de novo depois da troca.`
-            : t`Alternar entre cobrança por OS e consolidada limpa as ${selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca.`
+            ? t`Alternar entre cobrança por calibração e consolidada limpa a calibração já selecionada. Você escolhe de novo depois da troca.`
+            : t`Alternar entre cobrança por calibração e consolidada limpa as ${selectedCountLabel} calibrações já selecionadas. Você escolhe de novo depois da troca.`
         }
         confirmLabel={t`Trocar e limpar seleção`}
         onConfirm={() => {

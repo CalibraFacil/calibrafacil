@@ -492,7 +492,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t`Descrição`}</TableHead>
-                  <TableHead>{t`OS`}</TableHead>
+                  <TableHead>{t`Calibração`}</TableHead>
                   <TableHead numeric>{t`Qtd.`}</TableHead>
                   <TableHead numeric>{t`Unitário`}</TableHead>
                   {showTaxes ? <TableHead>{t`Imposto`}</TableHead> : null}
