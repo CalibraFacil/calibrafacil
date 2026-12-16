@@ -11,6 +11,7 @@ declare module "@tanstack/react-table" {
     minWidth?: number | string;
     headerClassName?: string;
     cellClassName?: string;
+    empty?: () => string;
   }
 }
 

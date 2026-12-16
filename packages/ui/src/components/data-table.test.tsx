@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { DataTable } from "./data-table";
+import { EmptyValue } from "./table-cells";
 
 type Row = {
   id: number;
@@ -305,5 +306,33 @@ describe("DataTable footer (table system T5)", () => {
     expect(screen.getByText("26–50 de 142 ordens")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
     expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("DataTable empty cells", () => {
+  it("reads an empty cell in its column's own words", () => {
+    render(
+      <DataTable<Row & { technician: string | null }, unknown>
+        columns={[
+          { accessorKey: "name", header: "Nome" },
+          {
+            accessorKey: "technician",
+            header: "Técnico",
+            meta: { empty: () => "Sem técnico" },
+            cell: ({ row }) => row.original.technician ?? <EmptyValue />,
+          },
+          {
+            id: "note",
+            header: "Nota",
+            cell: () => <EmptyValue />,
+          },
+        ]}
+        data={[{ id: 1, name: "OS-001", technician: null }]}
+      />,
+    );
+
+    const cells = screen.getByText("OS-001").closest("tr")!.cells;
+    expect(cells[1]!.textContent).toBe("—Sem técnico");
+    expect(cells[2]!.textContent).toBe("—sem valor");
   });
 });

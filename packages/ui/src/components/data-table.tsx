@@ -348,6 +348,7 @@ export function DataTable<TData, TValue>({
             <TableCell
               key={cell.id}
               numeric={columnMeta?.numeric}
+              empty={columnMeta?.empty?.()}
               className={cn(
                 alignClassName(columnMeta),
                 columnMeta?.cellClassName,
