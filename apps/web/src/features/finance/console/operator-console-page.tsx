@@ -31,6 +31,7 @@ import {
 } from '@/features/finance/console/console-vitals'
 import {
   Money,
+  billingDocumentLabel,
   billingDocumentToneOf,
 } from '@/features/finance/finance-display'
 import {
@@ -63,10 +64,6 @@ const AGING_BUCKETS: Array<{
   { key: '90_plus', label: msg`Mais de 90 dias`, tone: 'critical' },
 ]
 
-function draftLabel(id: number) {
-  return t`Rascunho #${id}`
-}
-
 function dueFact(dueDate: string | null | undefined) {
   const date = formatFinanceDate(dueDate)
   return t`vence ${date}`
@@ -87,7 +84,7 @@ function makeRecentDocumentColumns(): ColumnDef<RecentDocument, unknown>[] {
               tabIndex={-1}
               className="font-medium font-mono hover:underline"
             >
-              {row.original.documentNumber ?? draftLabel(row.original.id)}
+              {billingDocumentLabel(row.original)}
             </Link>
           }
           secondary={
@@ -333,7 +330,7 @@ export function FinanceOperatorConsolePage() {
                           icon={ReceiptTextIcon}
                           title={
                             <span className="font-mono text-[0.8125rem]">
-                              {doc.documentNumber ?? draftLabel(doc.id)}
+                              {billingDocumentLabel(doc)}
                             </span>
                           }
                           subtitle={doc.customerName}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import {
   BILLING_DOCUMENT_EXPORT_STATUS,
@@ -21,6 +22,15 @@ export function billingReadinessTone(
   status: BillingReadinessStatus,
 ): SignalTone {
   return BILLING_READINESS_TONE[status]
+}
+
+export function billingDocumentLabel(document: {
+  documentNumber: string | null | undefined
+  publicId: string
+}): string {
+  if (document.documentNumber) return document.documentNumber
+  const reference = document.publicId.slice(0, 8)
+  return t`Rascunho ${reference}`
 }
 
 export function billingDocumentToneOf(status: string): SignalTone {

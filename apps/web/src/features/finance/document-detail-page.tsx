@@ -23,7 +23,11 @@ import {
   ExportStatusBadge,
 } from '@/features/finance/components/finance-status-badges'
 import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
-import { Money, installmentToneOf } from '@/features/finance/finance-display'
+import {
+  Money,
+  billingDocumentLabel,
+  installmentToneOf,
+} from '@/features/finance/finance-display'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { CurrencyInput } from '@/components/ui/currency-input'
@@ -90,8 +94,7 @@ type DialogKind = 'issue' | 'export' | 'void'
 const MIN_VOID_REASON = 3
 
 function documentTitle(document: BillingDocumentDetails) {
-  const id = document.id
-  return document.documentNumber ?? t`Rascunho #${id}`
+  return billingDocumentLabel(document)
 }
 
 function DocumentDetailSkeleton() {

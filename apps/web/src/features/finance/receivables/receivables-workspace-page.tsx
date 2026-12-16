@@ -24,6 +24,7 @@ import {
 import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
 import {
   Money,
+  billingDocumentLabel,
   billingDocumentToneOf,
   installmentToneOf,
 } from '@/features/finance/finance-display'
@@ -188,10 +189,6 @@ function dueFact(dueDate: string | null | undefined) {
   return t`vence ${date}`
 }
 
-function draftLabel(id: number) {
-  return t`Rascunho #${id}`
-}
-
 function documentLabel(documentId: number | string) {
   return t`Documento #${documentId}`
 }
@@ -212,7 +209,7 @@ function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
               tabIndex={-1}
               className="font-medium font-mono hover:underline"
             >
-              {row.original.documentNumber ?? draftLabel(row.original.id)}
+              {billingDocumentLabel(row.original)}
             </Link>
           }
           secondary={
@@ -645,7 +642,7 @@ export function FinanceReceivablesPage({
               icon={ReceiptTextIcon}
               title={
                 <span className="font-mono text-[0.8125rem]">
-                  {doc.documentNumber ?? draftLabel(doc.id)}
+                  {billingDocumentLabel(doc)}
                 </span>
               }
               subtitle={doc.customerName}

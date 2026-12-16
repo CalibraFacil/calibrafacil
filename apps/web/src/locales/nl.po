@@ -4702,7 +4702,7 @@ msgstr "Wacht op vrijgave"
 msgid "Aguardando as leituras deste ponto."
 msgstr "Wacht op de aflezingen van dit punt."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Aguardando avaliação"
@@ -4713,7 +4713,7 @@ msgstr "Wacht op beoordeling"
 msgid "Aguardando avaliação técnica"
 msgstr "Wacht op technische beoordeling"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
@@ -6551,7 +6551,7 @@ msgstr "Te laat"
 msgid "Atrasada · prazo {dueOn}"
 msgstr "Achterstallig · termijn {dueOn}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/dashboard/home-model.ts
@@ -6921,7 +6921,7 @@ msgstr "Beoordeling vastgelegd: de technicus gaat terug naar training"
 msgid "Avaliação técnica"
 msgstr "Technische evaluatie"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Avaliações de OS"
 msgstr "Beoordelingen van WO"
@@ -7590,7 +7590,7 @@ msgstr "Cache niet beschikbaar"
 msgid "Cache local"
 msgstr "Lokale cache"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Cache local sincronizado."
 msgstr "Lokale cache gesynchroniseerd."
 
@@ -7823,7 +7823,7 @@ msgstr "Minimale gegevens: het meetinstrument is bij het opslaan al geselecteerd
 msgid "Cadastro Nacional da Pessoa Jurídica"
 msgstr "Cadastro Nacional da Pessoa Jurídica"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Cadastros"
 msgstr "Stamgegevens"
 
@@ -8086,7 +8086,7 @@ msgstr "kalibraties"
 #: apps/web/src/features/onboarding/interface-tour.ts
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/search/types.ts
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Calibrações"
 msgstr "Kalibraties"
 
@@ -8162,7 +8162,7 @@ msgstr "Lopende kalibraties met dit normaal"
 msgid "Calibrações em execução"
 msgstr "Kalibraties in uitvoering"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Calibrações em revisão"
@@ -8541,7 +8541,7 @@ msgstr "CAPA #{capaId}"
 msgid "CAPA aberta"
 msgstr "CAPA geopend"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "CAPA atrasadas"
@@ -8551,7 +8551,7 @@ msgstr "Achterstallige CAPA"
 msgid "CAPA criada a partir da NC"
 msgstr "CAPA aangemaakt vanuit de afwijking"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/review/review-model.ts
@@ -9238,6 +9238,7 @@ msgstr "Certificaat: {certificateNumber}"
 msgid "certificados"
 msgstr "certificaten"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/certificates/register-page.tsx
@@ -9741,6 +9742,7 @@ msgstr "Klant, type en basiseenheid liggen bij de registratie vast om de herleid
 msgid "clientes"
 msgstr "klanten"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
@@ -9751,7 +9753,7 @@ msgstr "klanten"
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 #: apps/web/src/features/settings/integrations/omie-card.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Clientes"
 msgstr "Klanten"
 
@@ -10384,7 +10386,7 @@ msgstr "bekwaamheden"
 msgid "Competências"
 msgstr "Competenties"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Competências a avaliar"
 msgstr "Te beoordelen competenties"
@@ -10833,7 +10835,7 @@ msgstr "Adres van de klant controleren"
 msgid "Conferir no sistema nacional"
 msgstr "Controleren in het nationale systeem"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Config."
 msgstr "Instell."
 
@@ -10862,6 +10864,7 @@ msgstr "Omie-configuratie opgeslagen"
 msgid "Configuração removida. Os e-mails voltam ao remetente padrão."
 msgstr "Configuratie verwijderd. E-mails gaan weer via de standaardafzender."
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/settings/landing-page.tsx
@@ -12755,6 +12758,7 @@ msgstr "Beslissing"
 msgid "Decisão deliberada, com justificativa"
 msgstr "Bewuste beslissing, met motivering"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/review/review-page.tsx
 msgid "Decisões"
@@ -13682,7 +13686,7 @@ msgstr "Teruggestuurd voor correctie"
 msgid "Devolvida para correção: {rejectionReason}"
 msgstr "Teruggestuurd voor correctie: {rejectionReason}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/components/home-management.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
@@ -13849,7 +13853,7 @@ msgid "Disponível"
 msgstr "Beschikbaar"
 
 #: apps/web/src/features/dashboard/dashboard-shell.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Disponível apenas online"
 msgstr "Alleen online beschikbaar"
 
@@ -13889,7 +13893,7 @@ msgstr "Beschikbaar zodra de implementatie is vastgelegd."
 msgid "Disponível no aplicativo desktop"
 msgstr "Beschikbaar in de desktopapp"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Disponível offline"
 msgstr "Beschikbaar offline"
 
@@ -14727,7 +14731,7 @@ msgstr "Wordt uitgegeven"
 msgid "Em espera: {lowered}. {description}"
 msgstr "In de wacht: {lowered}. {description}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
@@ -14791,7 +14795,7 @@ msgstr "In welke taal het laboratorium de kalibratiecertificaten uitgeeft. Een k
 msgid "Em que o laboratório vai participar e como a rodada é identificada."
 msgstr "Waaraan het laboratorium gaat deelnemen en hoe de ronde wordt geïdentificeerd."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/list-page.tsx
@@ -15480,7 +15484,7 @@ msgstr "Intake"
 msgid "Entrada · {lane}"
 msgstr "Intake · {lane}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Entrada · triagem"
 msgstr "Intake · triage"
 
@@ -16611,7 +16615,7 @@ msgstr "Getroffen scope: {unitName}."
 msgid "Escopo ativo"
 msgstr "Actieve scope"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Escopo da acreditação"
 msgstr "Accreditatiescope"
 
@@ -16721,7 +16725,7 @@ msgstr "Deze actie maakt een conceptcorrectie aan met het volledige technische d
 msgid "Esta alteração não está no formato que a nuvem aceita. Atualize o aplicativo e, se persistir, descarte-a."
 msgstr "Deze wijziging heeft niet het formaat dat de cloud accepteert. Werk de app bij en verwerp de wijziging als het probleem blijft."
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos."
 msgstr "Dit onderdeel heeft een verbinding met de cloud nodig. Maak verbinding met internet om het te gebruiken. Zonder verbinding kunt u op de desktop toegewezen kalibraties uitvoeren, werkorders openen en meetinstrumenten vastleggen, en klanten, meetinstrumenten, normalen en methoden raadplegen."
 
@@ -18518,8 +18522,8 @@ msgstr "Modules opslaan mislukt"
 msgid "Falha ao salvar remetente"
 msgstr "Afzender opslaan mislukt"
 
+#: apps/web/src/runtime/sync-status-controls.tsx
 #: apps/web/src/runtime/sync-status-model.ts
-#: apps/web/src/runtime/sync-status.tsx
 msgid "Falha ao sincronizar cache local."
 msgstr "Synchroniseren van de lokale cache is mislukt."
 
@@ -18554,7 +18558,7 @@ msgstr "Het controleren van de drift van Conta Azul is mislukt"
 msgid "Falha de um instrumento ou item fora de tolerância."
 msgstr "Defect van een meetinstrument of een item buiten tolerantie."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/review/review-model.ts
@@ -18585,7 +18589,7 @@ msgstr "Tijdelijke fout"
 msgid "Falhando"
 msgstr "Mislukt"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Falhas de emissão"
@@ -19111,6 +19115,7 @@ msgstr "Uitvoering afronden"
 msgid "financeiro"
 msgstr "financiën"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/finance/console/operator-console-page.tsx
@@ -21020,7 +21025,7 @@ msgstr "Uitvoering starten"
 msgid "Iniciar treinamento"
 msgstr "Training starten"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Início"
 msgstr "Start"
 
@@ -21258,7 +21263,7 @@ msgstr "meetinstrumenten"
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Instrumentos"
 msgstr "Meetinstrumenten"
 
@@ -21649,6 +21654,7 @@ msgstr "KSeF (Polen)"
 msgid "laboratório"
 msgstr "laboratorium"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
@@ -22998,7 +23004,7 @@ msgstr "Kalibratiemethoden"
 msgid "Métodos de calibração, padrões de referência e competências do pessoal: a base técnica que a ISO/IEC 17025 pede."
 msgstr "Kalibratiemethoden, referentienormalen en bekwaamheden van het personeel: de technische basis die ISO/IEC 17025 vraagt."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Métodos em aprovação"
@@ -23023,6 +23029,7 @@ msgstr "Wettelijke metrologie (Inmetro)"
 msgid "Meu perfil"
 msgstr "Mijn profiel"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Meu trabalho"
@@ -23925,6 +23932,7 @@ msgstr "Gekoppelde afwijking: <0>{ncNumber}</0>"
 msgid "não conformidades"
 msgstr "afwijkingen"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
@@ -24784,7 +24792,7 @@ msgstr "Afwijking vastgelegd"
 msgid "NC resolvida"
 msgstr "Afwijking opgelost"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "NC sem disposição"
@@ -27090,7 +27098,7 @@ msgstr "het dienstartikel"
 msgid "O artigo do Moloni usado em cada linha. O CalibraFácil procura pela referência ao salvar."
 msgstr "Het Moloni-artikel op elke regel. CalibraFácil zoekt het bij het opslaan op via de referentie."
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "O cache local ainda não foi baixado. Sincronize ao menos uma vez com conexão para usar o modo offline."
 msgstr "De lokale cache is nog niet gedownload. Synchroniseer minstens één keer met verbinding om de offlinemodus te gebruiken."
 
@@ -28900,7 +28908,7 @@ msgstr "Opties van de rekenmotor"
 msgid "openid, email, profile"
 msgstr "openid, email, profile"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Operação"
@@ -29078,7 +29086,7 @@ msgstr "werkorders"
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Ordens de serviço"
 msgstr "Werkorders"
@@ -29246,7 +29254,7 @@ msgstr "WO {serviceOrderNumber} geopend"
 msgid "OS / Cliente"
 msgstr "WO / Klant"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "OS abertas"
 msgstr "Open werkorders"
@@ -29893,7 +29901,7 @@ msgctxt "default item"
 msgid "Padrões"
 msgstr "Standaardwaarden"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões a vencer"
 msgstr "Normalen die binnenkort verlopen"
@@ -29920,7 +29928,7 @@ msgstr "Referentienormalen"
 msgid "Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade."
 msgstr "Normalen en referentieapparatuur van het laboratorium, met geldigheid van het certificaat en herleidbaarheid."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões fora de tolerância"
 msgstr "Normalen buiten tolerantie"
@@ -30894,7 +30902,7 @@ msgstr "Personen met actieve toegang tot het klantportaal."
 msgid "Pessoas usadas pelos fluxos do laboratório."
 msgstr "Personen die in de workflows van het laboratorium worden gebruikt."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Pipeline de calibrações"
 msgstr "Kalibratiepijplijn"
@@ -30939,7 +30947,7 @@ msgstr "Actieplan is verplicht"
 msgid "Plano de contas"
 msgstr "Rekeningschema"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Plano de EP"
 msgstr "PT-plan"
 
@@ -31912,7 +31920,7 @@ msgstr "Klaar voor ophalen of verzending. De expeditie registreert de aflevering
 msgid "Prontas"
 msgstr "Gereed"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Prontas para retirada"
@@ -32354,6 +32362,7 @@ msgstr "Welk deel van het scope van het laboratorium deze ronde dekt."
 msgid "qualidade"
 msgstr "kwaliteit"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
@@ -32739,11 +32748,9 @@ msgstr "Concept"
 msgid "Rascunho — exige a verificação do seu laboratório antes do uso."
 msgstr "Concept — uw laboratorium moet het verifiëren vóór gebruik."
 
-#: apps/web/src/features/finance/console/operator-console-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
-msgid "Rascunho #{id}"
-msgstr "Concept #{id}"
+#: apps/web/src/features/finance/finance-display.tsx
+msgid "Rascunho {reference}"
+msgstr "Concept {reference}"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Rascunho atualizado"
@@ -32795,7 +32802,7 @@ msgstr "Concept opgeslagen"
 msgid "Rascunho: revise e emita"
 msgstr "Concept: controleer en geef uit"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "Rascunhos"
@@ -34034,6 +34041,7 @@ msgstr "Rapport van {reportedOn}"
 msgid "Relatório gerado"
 msgstr "Rapport gemaakt"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/reports/page.tsx
 msgid "Relatórios"
@@ -37267,7 +37275,7 @@ msgstr "Synchroniseren…"
 msgid "Sincronizar agora"
 msgstr "Nu synchroniseren"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Sincronizar cache local"
 msgstr "Lokale cache synchroniseren"
 
@@ -37803,7 +37811,7 @@ msgstr "Aanvragen in behandeling"
 msgid "Solicitações indisponíveis offline"
 msgstr "Aanvragen offline niet beschikbaar"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Solicitações para triar"
 msgstr "Aanvragen om te triëren"
@@ -38472,7 +38480,7 @@ msgstr "Opnieuw proberen"
 msgid "Tentar novamente com local"
 msgstr "Opnieuw proberen met lokaal"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Tentar sincronizar"
 msgstr "Synchronisatie proberen"
 
@@ -38795,7 +38803,7 @@ msgstr "Alle"
 msgid "Todas as atividades"
 msgstr "Alle activiteiten"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Todas as calibrações"
 msgstr "Alle kalibraties"
@@ -38813,7 +38821,7 @@ msgstr "Alle afwijkingen zijn opgelost."
 msgid "Todas as notificações foram marcadas como lidas."
 msgstr "Alle meldingen zijn als gelezen gemarkeerd."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Todas as OS"
 msgstr "Alle werkorders"
 
@@ -38821,7 +38829,7 @@ msgstr "Alle werkorders"
 msgid "Todas as OS seguem a regra padrão."
 msgstr "Alle WO’s volgen de standaardregel."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Todas as solicitações"
 msgstr "Alle aanvragen"
 
@@ -39333,11 +39341,11 @@ msgstr "Laatste bevredigende deelname (optioneel)"
 msgid "Última satisfatória"
 msgstr "Laatste bevredigende"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Última sincronização local: {lastSynced}"
 msgstr "Laatste lokale synchronisatie: {lastSynced}"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Última sincronização: {lastSynced}"
 msgstr "Laatste synchronisatie: {lastSynced}"
 
@@ -41246,6 +41254,7 @@ msgstr "Weergave van het laboratorium: iedereen in het team ziet deze."
 msgid "Visão executiva multiunidade."
 msgstr "Managementoverzicht over meerdere vestigingen."
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
