@@ -11,7 +11,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const appDir = path.resolve(scriptDir, '..')
 const distDir = path.join(appDir, 'dist')
 
-const jsBudget = Number(process.env.WEB_BUNDLE_BUDGET_JS ?? 650_000)
+const jsBudget = Number(process.env.WEB_BUNDLE_BUDGET_JS ?? 197_000)
 const cssBudget = Number(process.env.WEB_BUNDLE_BUDGET_CSS ?? 307_000)
 const jsChunkBudget = Number(process.env.WEB_BUNDLE_BUDGET_JS_CHUNK ?? 850_000)
 const appChunkBudget = Number(
@@ -19,10 +19,10 @@ const appChunkBudget = Number(
 )
 const failAppChunkBudget = process.env.WEB_BUNDLE_FAIL_APP_CHUNKS === 'true'
 const initialJsBudget = Number(
-  process.env.WEB_BUNDLE_BUDGET_INITIAL_JS ?? 1_662_000,
+  process.env.WEB_BUNDLE_BUDGET_INITIAL_JS ?? 700_000,
 )
 const initialJsGzipBudget = Number(
-  process.env.WEB_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 493_000,
+  process.env.WEB_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 212_000,
 )
 const forbiddenInitialChunks = ['vendor-charts', 'vendor-table']
 const forbiddenInitialModules = [

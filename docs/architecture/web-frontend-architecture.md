@@ -253,6 +253,36 @@ Preserve behavior for:
 - cloud-only blocking in desktop/offline mode
 - command palette, sidebar, header, unit banner, and outlet layout
 
+## First Load
+
+`index.html` loads the entry chunk and every chunk it imports on every page,
+before any route renders. Code splitting moves a route's `component` and
+`loader` out of it, but the route file itself (`validateSearch`, `beforeLoad`,
+`head`) stays in, and so does everything `main.tsx`, `router.tsx`,
+`routes/__root.tsx`, the session check and the runtime modules they mount
+import. Keep that graph small:
+
+- A first-load module reads only the narrow subpath it needs:
+  `@calibra-facil/client-runtime/desktop-runtime`,
+  `@calibra-facil/contracts/sync-operations`, a
+  `@calibra-facil/schemas/machines/<name>` machine. `calibraApi` is loaded
+  with `import()` where a first-load module calls it.
+- A route's search parser lives in its own `.ts` module, never beside a
+  component (`runtime/sync-conflict-return-search.ts`).
+- A component the lazy shell renders does not share a module with something
+  the root mounts (`runtime/sync-status-controls.tsx`, `app/router/nav-registry.ts`).
+- A `codeSplitting` group in `vite.config.ts` becomes one chunk: if the first
+  load needs one module of it, it loads all of it. Groups hold only what the
+  first load needs (react-dom without its server renderers, the router and
+  query); lazy-only libraries get their own group (`vendor-table`) or none.
+
+`scripts/check-bundle-size.mjs` (CI's `Bundle budgets` step) fails when the
+first load passes its budgets or contains a marker of a lazy-only module
+(react-dom/server, table-core, zod, motion's layout projection), and an
+oxlint override refuses the API barrels in the first-load modules. When it
+trips, find the import edge (`vite build --sourcemap`, then the chunk's
+modules) instead of raising the budget.
+
 ## Telemetry and Privacy
 
 The web runtime has no third-party telemetry: no error-tracking SDK, no session
