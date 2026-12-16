@@ -11,6 +11,7 @@
     "./accreditation-marks": "./src/accreditation-marks.ts",
     "./paper-size": "./src/paper-size.ts",
     "./initials": "./src/initials.ts",
+    "./network-failure": "./src/network-failure.ts",
     "./scope-verdict": "./src/scope-verdict.ts",
     "./certificate-language": "./src/certificate-language.ts",
     "./document-language": "./src/document-language.ts",

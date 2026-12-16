@@ -36,7 +36,7 @@ function Broken() {
 
 function renderApp(
   initialPath: string,
-  options: { loaderFails?: boolean } = {},
+  options: { loaderFails?: boolean; offline?: boolean } = {},
 ) {
   const rootRoute = createRootRoute({ component: Outlet })
   const brokenRoute = createRoute({
@@ -48,6 +48,7 @@ function renderApp(
     getParentRoute: () => rootRoute,
     path: '/carga',
     loader: () => {
+      if (options.offline) throw new TypeError('Failed to fetch')
       if (options.loaderFails) throw new Error('falha no loader')
       return null
     },
@@ -103,6 +104,17 @@ describe('router boundaries (web)', () => {
     await waitFor(() => expect(mocks.reportClientError).toHaveBeenCalled())
     const [reported] = mocks.reportClientError.mock.calls[0] ?? []
     expect(reported.message).toBe('falha no loader')
+  })
+
+  it('REQ-FE-BOUNDARY-015: an unreachable server reads as no connection, with a retry, and claims no report', async () => {
+    renderApp('/carga', { offline: true })
+
+    expect(await screen.findByText('Sem conexão com o servidor')).toBeTruthy()
+    expect(screen.queryByText(/O erro foi registrado/)).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Tentar novamente' }),
+    ).toBeTruthy()
+    expect(mocks.reportClientError).not.toHaveBeenCalled()
   })
 
   it('REQ-FE-BOUNDARY-012: the retry action resets the boundary and re-renders the route', async () => {

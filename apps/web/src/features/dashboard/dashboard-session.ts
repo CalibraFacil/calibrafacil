@@ -3,6 +3,18 @@ import { redirect } from '@tanstack/react-router'
 import { hasRuntimeSession } from '@/app/session/runtime-session'
 import { setStoredDashboardOrganizationId } from '@/lib/dashboard-scope-storage'
 import { readLabHandoffOrganizationId } from '@calibra-facil/shared/lab-handoff'
+import { isNetworkFailure } from '@calibra-facil/shared/network-failure'
+
+let sessionConfirmed = false
+
+async function sessionStillHeld(): Promise<boolean> {
+  try {
+    sessionConfirmed = await hasRuntimeSession()
+  } catch (error) {
+    if (!sessionConfirmed || !isNetworkFailure(error)) throw error
+  }
+  return sessionConfirmed
+}
 
 function continuationHref(location: {
   pathname: string
@@ -27,7 +39,7 @@ export async function dashboardBeforeLoad({
 }) {
   if (preload) return
 
-  if (!(await hasRuntimeSession())) {
+  if (!(await sessionStillHeld())) {
     throw redirect({
       to: '/sign-in',
       search: { redirect: continuationHref(location) },
