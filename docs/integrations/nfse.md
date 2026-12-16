@@ -192,7 +192,6 @@ docker run -d --name nfse-docs-s3 -e ROOT_ACCESS_KEY=calibra -e ROOT_SECRET_KEY=
 # in apps/api/.env (a local copy): DATABASE_OWNER_URL, DATABASE_URL (calibra_app), R2_ENDPOINT and
 # R2_PUBLIC_ENDPOINT pointing at the two containers; the runner does not pass these from the shell
 pnpm --dir packages/db db:bootstrap
-(cd packages/db && bun src/seed-asset-types.ts && DATABASE_URL="$DATABASE_OWNER_URL" bun scripts/seed-dev-lab.ts)
 pnpm --dir apps/api seed:demo
 pnpm dev:isolated
 node apps/docs/scripts/capture-nfse.mjs --web http://localhost:<web> --portal http://localhost:<portal>

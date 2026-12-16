@@ -195,3 +195,7 @@ export function labTimeOnDay(now: Date, dayOffset: number, hour: number): Date {
     Math.round((hour % 1) * 60),
   );
 }
+
+export function calendarDay(date: Date): string {
+  return labClock(date).toISOString().slice(0, 10);
+}

@@ -46,15 +46,10 @@ export type PlanSize = {
   minThisMonth: number;
 };
 
-export const FULL_PLAN: PlanSize = {
-  approved: 112,
-  inLast30Days: 88,
-  minThisMonth: 12,
-};
-export const QUICK_PLAN: PlanSize = {
-  approved: 30,
-  inLast30Days: 24,
-  minThisMonth: 6,
+export const DEMO_PLAN: PlanSize = {
+  approved: 60,
+  inLast30Days: 42,
+  minThisMonth: 10,
 };
 
 export const OPEN_PIPELINE = {

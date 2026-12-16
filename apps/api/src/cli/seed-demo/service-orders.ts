@@ -30,7 +30,9 @@ type OrderSpec = {
     description: string;
     quantity: number;
     unitPriceCents: number;
+    optional?: boolean;
   }>;
+  acceptOptionals?: readonly string[];
 };
 
 const ORDERS: readonly OrderSpec[] = [
@@ -83,6 +85,20 @@ const ORDERS: readonly OrderSpec[] = [
         quantity: 1,
         unitPriceCents: 21000,
       },
+      {
+        type: "part",
+        description: "Jogo completo de pés niveladores (quatro unidades)",
+        quantity: 1,
+        unitPriceCents: 11800,
+        optional: true,
+      },
+      {
+        type: "service",
+        description: "Higienização da plataforma e troca da capa de teclado",
+        quantity: 1,
+        unitPriceCents: 6500,
+        optional: true,
+      },
     ],
   },
   {
@@ -106,7 +122,22 @@ const ORDERS: readonly OrderSpec[] = [
         quantity: 1,
         unitPriceCents: 9000,
       },
+      {
+        type: "service",
+        description: "Calibração em três pontos após a troca da sonda",
+        quantity: 1,
+        unitPriceCents: 16500,
+        optional: true,
+      },
+      {
+        type: "part",
+        description: "Estojo de transporte com espuma",
+        quantity: 1,
+        unitPriceCents: 7900,
+        optional: true,
+      },
     ],
+    acceptOptionals: ["Calibração em três pontos após a troca da sonda"],
   },
   {
     typeSlug: "paquimetro",
@@ -242,6 +273,7 @@ export async function seedServiceOrders(
             "Segue o orçamento do reparo conforme avaliação técnica.",
           items: spec.quoteItems.map((item) => ({
             ...item,
+            optional: item.optional ?? false,
             unit: "un",
             taxable: true,
           })),
@@ -259,15 +291,26 @@ export async function seedServiceOrders(
       }
       if (spec.stage === "repairing" || spec.stage === "delivered") {
         const list = Array.isArray(detail.quotes) ? detail.quotes : [];
+        const quote = recordOf(list[0], "quote");
+        const lines = Array.isArray(quote.items) ? quote.items : [];
+        const accepted = new Set(spec.acceptOptionals ?? []);
         await ctx.api.call(
           "owner",
           "POST",
-          `${base}/quotes/${numberField(list[0], "id")}/approve-manually`,
+          `${base}/quotes/${numberField(quote, "id")}/approve-manually`,
           {
             approvedByName: customerLabel || "Responsável do cliente",
             manualApprovalEvidenceType: "email",
             manualApprovalEvidenceText:
               "Aprovação recebida por e-mail do responsável pela qualidade.",
+            optionalItemIds: lines
+              .filter(
+                (line) =>
+                  isRecord(line) &&
+                  line.optional === true &&
+                  accepted.has(String(line.description)),
+              )
+              .map((line) => numberField(line, "id")),
           },
         );
         await ctx.api.call("technician", "POST", `${base}/execution/start`, {

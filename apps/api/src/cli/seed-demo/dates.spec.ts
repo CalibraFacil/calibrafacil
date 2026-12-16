@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calendarDay,
   isLabWeekday,
   labMonthStart,
   labTimeOnDay,
@@ -99,6 +100,17 @@ describe("labTimeOnDay", () => {
   it("builds a due date at a fixed lab hour", () => {
     expect(labTimeOnDay(MIDWEEK, 2, 12).toISOString()).toBe(
       "2026-10-16T15:00:00.000Z",
+    );
+  });
+});
+
+describe("calendarDay", () => {
+  it("names the lab's local day, not the UTC one", () => {
+    expect(calendarDay(new Date("2026-10-15T01:30:00.000Z"))).toBe(
+      "2026-10-14",
+    );
+    expect(calendarDay(new Date("2026-10-15T03:30:00.000Z"))).toBe(
+      "2026-10-15",
     );
   });
 });
