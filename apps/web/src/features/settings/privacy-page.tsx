@@ -113,9 +113,10 @@ function OfficerSection({ settings }: { settings: PrivacySettings }) {
     },
     onError: (failure) => toast.error(failure.message),
   })
+  const errorFor = (key: keyof OfficerForm) =>
+    error?.field === key ? error.message : undefined
   const field = (key: keyof OfficerForm) => ({
     value: form[key],
-    'aria-invalid': error?.field === key || undefined,
     onChange: (event: { target: { value: string } }) => {
       setForm({ ...form, [key]: event.target.value })
       setError(null)
@@ -151,18 +152,15 @@ function OfficerSection({ settings }: { settings: PrivacySettings }) {
           </Alert>
         ) : null}
         <SettingsFormRow>
-          <Field>
-            <FieldLabel htmlFor="officer-name">{t`Nome`}</FieldLabel>
+          <Field label={t`Nome`} error={errorFor('name')}>
             <Input id="officer-name" autoComplete="off" {...field('name')} />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="officer-title">{t`Cargo`}</FieldLabel>
+          <Field label={t`Cargo`} error={errorFor('title')}>
             <Input id="officer-title" autoComplete="off" {...field('title')} />
           </Field>
         </SettingsFormRow>
         <SettingsFormRow>
-          <Field>
-            <FieldLabel htmlFor="officer-email">{t`E-mail`}</FieldLabel>
+          <Field label={t`E-mail`} error={errorFor('email')}>
             <Input
               id="officer-email"
               type="email"
@@ -170,16 +168,10 @@ function OfficerSection({ settings }: { settings: PrivacySettings }) {
               {...field('email')}
             />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="officer-phone">{t`Telefone`}</FieldLabel>
+          <Field label={t`Telefone`} error={errorFor('phone')}>
             <Input id="officer-phone" autoComplete="off" {...field('phone')} />
           </Field>
         </SettingsFormRow>
-        {error ? (
-          <p role="alert" className="text-destructive-foreground text-sm">
-            {error.message}
-          </p>
-        ) : null}
         <SettingsFormActions
           dirty={dirty}
           pending={save.isPending}
@@ -414,7 +406,7 @@ export function PrivacySettingsPage() {
           retrying={settings.isFetching}
         />
       ) : (
-        <div className="flex flex-col divide-y">
+        <div className="flex flex-col">
           <SettingsSection
             id="regras"
             title={t`Regras do país`}

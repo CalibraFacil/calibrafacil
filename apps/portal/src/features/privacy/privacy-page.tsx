@@ -65,7 +65,10 @@ export function PrivacyPage() {
                   {officerLines.map((line) => (
                     <li key={line}>
                       {line.includes("@") ? (
-                        <a className="underline" href={`mailto:${line}`}>
+                        <a
+                          className="text-link underline-offset-2 hover:underline"
+                          href={`mailto:${line}`}
+                        >
                           {line}
                         </a>
                       ) : (

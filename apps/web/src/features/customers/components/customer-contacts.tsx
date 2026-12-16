@@ -11,21 +11,26 @@ import {
   type MarketingConsentSource,
   type MarketingConsentStatus,
 } from '@calibra-facil/shared/country/privacy-vocabulary'
-import { formatInstant } from '@calibra-facil/shared/format'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
 import { EmptyState } from '@calibra-facil/ui/empty'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
   Select,
@@ -33,6 +38,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
+import { RecordTimeline } from '@calibra-facil/ui/record-timeline'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { LegalHoldDialog } from '@/shared/privacy/legal-hold-dialog'
@@ -95,8 +102,9 @@ function ContactDialog({
   })
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogPopup>
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             const parsed = parseContactForm(form)
@@ -115,7 +123,7 @@ function ContactDialog({
               {t`Uma pessoa do cliente. Os e-mails de serviço (ordem recebida, certificado pronto, vencimento) não dependem do consentimento para comunicações comerciais.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4 sm:grid-cols-2">
+          <DialogPanel className="grid gap-4 sm:grid-cols-2">
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor="contact-name">{t`Nome`}</FieldLabel>
               <Input
@@ -172,14 +180,9 @@ function ContactDialog({
               </label>
             </Field>
             {error ? (
-              <p
-                role="alert"
-                className="text-destructive-foreground text-sm sm:col-span-2"
-              >
-                {error}
-              </p>
+              <FieldError className="sm:col-span-2">{error}</FieldError>
             ) : null}
-          </div>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t`Cancelar`}
@@ -189,7 +192,7 @@ function ContactDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -238,8 +241,9 @@ function ConsentDialog({
   const name = contact.name ?? ''
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogPopup>
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             record.mutate()
@@ -251,7 +255,7 @@ function ConsentDialog({
               {t`Registre de onde veio a decisão e quando. Cada registro fica no histórico; e-mails de serviço não mudam.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4 py-4">
+          <DialogPanel className="flex flex-col gap-4">
             <Field>
               <FieldLabel htmlFor="consent-status">{t`Decisão`}</FieldLabel>
               <Select
@@ -335,24 +339,23 @@ function ConsentDialog({
               </FieldDescription>
             </Field>
             {(history.data?.events ?? []).length > 0 ? (
-              <div className="text-sm">
-                <p className="font-medium">{t`Histórico`}</p>
-                <ul className="mt-1 flex flex-col gap-1 text-muted-foreground">
-                  {(history.data?.events ?? []).map((event) => (
-                    <li key={event.id} className="tabular-nums">
-                      {formatInstant(new Date(event.recordedAt), 'date-time')} ·{' '}
-                      {consentStatusLabel(event.status)}
-                      {event.basis
-                        ? ` · ${consentBasisLabel(event.basis)}`
-                        : ''}
-                      {` · ${consentSourceLabel(event.source)}`}
-                      {event.recordedBy ? ` · ${event.recordedBy}` : ''}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <RecordTimeline
+                label={t`Histórico`}
+                title={t`Histórico`}
+                className="border-t pt-4"
+                entries={(history.data?.events ?? []).map((event) => ({
+                  id: String(event.id),
+                  type: 'status',
+                  title: event.basis
+                    ? `${consentStatusLabel(event.status)} · ${consentBasisLabel(event.basis)}`
+                    : consentStatusLabel(event.status),
+                  actor: event.recordedBy ?? undefined,
+                  at: event.recordedAt,
+                  meta: consentSourceLabel(event.source),
+                }))}
+              />
             ) : null}
-          </div>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t`Cancelar`}
@@ -362,7 +365,7 @@ function ConsentDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -370,15 +373,21 @@ function ConsentDialog({
 function marketingBadge(contact: CustomerContact) {
   if (contact.anonymisedAt) return null
   if (contact.marketingAllowed) {
-    return <Badge variant="success">{t`Aceita comunicações comerciais`}</Badge>
+    return (
+      <StatusBadge tone="ok">{t`Aceita comunicações comerciais`}</StatusBadge>
+    )
   }
   if (
     contact.marketingStatus === 'withdrawn' ||
     contact.marketingStatus === 'refused'
   ) {
-    return <Badge variant="outline">{t`Sem comunicações comerciais`}</Badge>
+    return (
+      <StatusBadge tone="neutral">{t`Sem comunicações comerciais`}</StatusBadge>
+    )
   }
-  return <Badge variant="outline">{t`Sem consentimento registrado`}</Badge>
+  return (
+    <StatusBadge tone="neutral">{t`Sem consentimento registrado`}</StatusBadge>
+  )
 }
 
 export function CustomerContactsPanel({
@@ -490,14 +499,14 @@ export function CustomerContactsPanel({
                       ? t`Contato anonimizado`
                       : contact.name}
                     {contact.isPrimary ? (
-                      <Badge variant="secondary">{t`Principal`}</Badge>
+                      <Badge variant="outline">{t`Principal`}</Badge>
                     ) : null}
                     {marketingBadge(contact)}
                     {contact.onLegalHold ? (
-                      <Badge variant="warning">{t`Retenção legal`}</Badge>
+                      <StatusBadge tone="warning">{t`Retenção legal`}</StatusBadge>
                     ) : null}
                   </div>
-                  <div className="text-muted-foreground text-xs">
+                  <div className="mt-0.5 text-muted-foreground text-xs tabular-nums">
                     {[contact.jobTitle, contact.email, contact.phone]
                       .filter(Boolean)
                       .join(' · ')}
@@ -513,7 +522,7 @@ export function CustomerContactsPanel({
                       {t`Consentimento`}
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={() => setEditing(contact)}
                     >

@@ -15,17 +15,22 @@ import {
 import { formatInstant } from '@calibra-facil/shared/format'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
-import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
   Select,
@@ -34,6 +39,7 @@ import {
   SelectTrigger,
 } from '@calibra-facil/ui/select'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
 
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -84,15 +90,21 @@ function subjectName(subject: DataSubject): string {
 
 function statusBadge(request: DataSubjectRequest, now: Date) {
   if (request.status === 'completed') {
-    return <Badge variant="success">{requestStatusLabel('completed')}</Badge>
+    return (
+      <StatusBadge tone="ok">{requestStatusLabel('completed')}</StatusBadge>
+    )
   }
   if (request.status === 'rejected') {
-    return <Badge variant="outline">{requestStatusLabel('rejected')}</Badge>
+    return (
+      <StatusBadge tone="neutral">{requestStatusLabel('rejected')}</StatusBadge>
+    )
   }
   if (new Date(request.dueAt) < now) {
-    return <Badge variant="error">{t`Prazo vencido`}</Badge>
+    return <StatusBadge tone="critical">{t`Prazo vencido`}</StatusBadge>
   }
-  return <Badge variant="warning">{requestStatusLabel('received')}</Badge>
+  return (
+    <StatusBadge tone="warning">{requestStatusLabel('received')}</StatusBadge>
+  )
 }
 
 function NewRequestDialog({ onClose }: { onClose: () => void }) {
@@ -102,6 +114,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const [subject, setSubject] = useState<DataSubject | null>(null)
   const [channel, setChannel] = useState<Channel>('email')
   const [notes, setNotes] = useState('')
+  const [subjectError, setSubjectError] = useState<string | null>(null)
   const search = useQuery({
     queryKey: settingsKeys.privacySubjects(query.trim()),
     queryFn: async () =>
@@ -131,12 +144,13 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   })
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogPopup>
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             if (!subject) {
-              toast.error(t`Escolha o titular do pedido.`)
+              setSubjectError(t`Escolha o titular do pedido.`)
               return
             }
             create.mutate(subject)
@@ -148,7 +162,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
               {t`Registre o pedido quando ele chega. O prazo de resposta começa a contar agora.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-5 py-4">
+          <DialogPanel className="flex flex-col gap-5">
             <Field>
               <FieldLabel htmlFor="request-kind">{t`Tipo de pedido`}</FieldLabel>
               <Select
@@ -175,7 +189,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
             <Field>
               <FieldLabel htmlFor="request-subject">{t`Titular`}</FieldLabel>
               {subject ? (
-                <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">
+                <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-1.5 text-sm">
                   <span className="min-w-0 truncate">
                     {subjectName(subject)}
                   </span>
@@ -194,21 +208,31 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
                     id="request-subject"
                     placeholder={t`Nome ou e-mail`}
                     value={query}
-                    onChange={(event) => setQuery(event.target.value)}
+                    aria-invalid={subjectError !== null || undefined}
+                    onChange={(event) => {
+                      setQuery(event.target.value)
+                      setSubjectError(null)
+                    }}
                   />
                   <FieldDescription>
                     {t`Contatos dos clientes e usuários do portal deste laboratório.`}
                   </FieldDescription>
+                  {subjectError ? (
+                    <FieldError>{subjectError}</FieldError>
+                  ) : null}
                   {(search.data ?? []).length > 0 ? (
-                    <ul className="mt-2 divide-y overflow-hidden rounded-lg border">
+                    <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
                       {(search.data ?? []).map((candidate) => (
                         <li
                           key={`${candidate.subjectKind}:${candidate.subjectId}`}
                         >
                           <button
                             type="button"
-                            className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-accent"
-                            onClick={() => setSubject(candidate)}
+                            className="flex w-full flex-col items-start px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                            onClick={() => {
+                              setSubject(candidate)
+                              setSubjectError(null)
+                            }}
                           >
                             <span className="font-medium">
                               {subjectName(candidate)}
@@ -256,7 +280,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
                 onChange={(event) => setNotes(event.target.value)}
               />
             </Field>
-          </div>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               {t`Cancelar`}
@@ -266,7 +290,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -297,7 +321,7 @@ function PlanList({ detail }: { detail: DataSubjectRequestDetail }) {
           {plan.erase.length === 0 ? (
             <p className="text-muted-foreground">{t`Nada.`}</p>
           ) : (
-            <ul className="list-disc pl-5">
+            <ul className="list-disc ps-5">
               {plan.erase.map((item) => (
                 <li key={item.record}>
                   {recordLabel(item.record)} ({item.count})
@@ -310,7 +334,7 @@ function PlanList({ detail }: { detail: DataSubjectRequestDetail }) {
       {plan.keep.length > 0 ? (
         <div>
           <p className="font-medium">{done ? t`Mantido` : t`Será mantido`}</p>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {plan.keep.map((item) => (
               <li key={`${item.record}:${item.reason}`}>
                 {recordLabel(item.record)} ({item.count}):{' '}
@@ -331,6 +355,7 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const detail = usePrivacyRequestData(id)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [holding, setHolding] = useState(false)
   const refresh = () => {
@@ -400,7 +425,7 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const dueAt = data ? formatInstant(new Date(data.dueAt), 'date') : ''
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogPopup className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
             {data ? requestTitle(data.kind) : t`Pedido`}
@@ -411,62 +436,67 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
               : null}
           </DialogDescription>
         </DialogHeader>
-        {detail.isLoading || !data ? (
-          <Skeleton className="h-40 rounded-xl" />
-        ) : (
-          <div className="flex flex-col gap-4 py-2">
-            {data.notes ? (
-              <p className="whitespace-pre-wrap text-sm">{data.notes}</p>
-            ) : null}
-            {data.rejectionReason ? (
-              <Alert variant="info">
-                <AlertTitle>{t`Motivo da recusa`}</AlertTitle>
-                <AlertDescription>{data.rejectionReason}</AlertDescription>
-              </Alert>
-            ) : null}
-            <PlanList detail={data} />
-            {rejecting ? (
-              <Field>
-                <FieldLabel htmlFor="reject-reason">{t`Motivo da recusa`}</FieldLabel>
-                <Textarea
-                  id="reject-reason"
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-                <FieldDescription>
-                  {t`O motivo fica no registro do pedido e pode ser informado ao titular.`}
-                </FieldDescription>
-              </Field>
-            ) : null}
-          </div>
-        )}
-        <DialogFooter className="flex-wrap">
-          {data && !data.subject.anonymised ? (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={exportData.isPending}
-                onClick={() => exportData.mutate('json')}
-              >
-                {t`Exportar JSON`}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={exportData.isPending}
-                onClick={() => exportData.mutate('html')}
-              >
-                {t`Exportar HTML`}
-              </Button>
-            </>
-          ) : null}
+        <DialogPanel>
+          {detail.isLoading || !data ? (
+            <Skeleton className="h-40 rounded-xl" />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {data.notes ? (
+                <p className="whitespace-pre-wrap text-sm">{data.notes}</p>
+              ) : null}
+              {data.rejectionReason ? (
+                <Alert variant="info">
+                  <AlertTitle>{t`Motivo da recusa`}</AlertTitle>
+                  <AlertDescription>{data.rejectionReason}</AlertDescription>
+                </Alert>
+              ) : null}
+              <PlanList detail={data} />
+              {data.subject.anonymised ? null : (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={exportData.isPending}
+                    onClick={() => exportData.mutate('json')}
+                  >
+                    {t`Exportar JSON`}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={exportData.isPending}
+                    onClick={() => exportData.mutate('html')}
+                  >
+                    {t`Exportar HTML`}
+                  </Button>
+                </div>
+              )}
+              {rejecting ? (
+                <Field
+                  label={t`Motivo da recusa`}
+                  description={t`O motivo fica no registro do pedido e pode ser informado ao titular.`}
+                  error={reasonError}
+                >
+                  <Textarea
+                    id="reject-reason"
+                    value={reason}
+                    onChange={(event) => {
+                      setReason(event.target.value)
+                      setReasonError(null)
+                    }}
+                  />
+                </Field>
+              ) : null}
+            </div>
+          )}
+        </DialogPanel>
+        <DialogFooter>
           {open && data && data.plan.holds.length === 0 ? (
             <Button
               variant="ghost"
-              size="sm"
               disabled={hold.isPending}
               onClick={() => setHolding(true)}
+              className="sm:me-auto"
             >
               {t`Colocar retenção legal`}
             </Button>
@@ -474,11 +504,10 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
           {open && rejecting ? (
             <Button
               variant="outline"
-              size="sm"
               loading={reject.isPending}
               onClick={() => {
                 if (reason.trim().length < 3) {
-                  toast.error(t`Explique o motivo da recusa.`)
+                  setReasonError(t`Explique o motivo da recusa.`)
                   return
                 }
                 reject.mutate()
@@ -487,17 +516,12 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
               {t`Confirmar recusa`}
             </Button>
           ) : open ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setRejecting(true)}
-            >
+            <Button variant="outline" onClick={() => setRejecting(true)}>
               {t`Recusar`}
             </Button>
           ) : null}
           {open && data ? (
             <Button
-              size="sm"
               variant={data.kind === 'erasure' ? 'destructive' : 'default'}
               disabled={data.kind === 'erasure' && data.plan.holds.length > 0}
               onClick={() => setConfirming(true)}
@@ -532,7 +556,7 @@ function RequestDialog({ id, onClose }: { id: string; onClose: () => void }) {
           pending={complete.isPending}
           onConfirm={() => complete.mutate()}
         />
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   )
 }
@@ -542,16 +566,16 @@ export function PrivacyRequestsSettingsPage() {
   const [creating, setCreating] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const now = new Date()
-  const addButton = (
-    <Button size="sm" onClick={() => setCreating(true)}>
-      <PlusIcon aria-hidden />
-      {t`Novo pedido`}
-    </Button>
-  )
   return (
     <SettingsPage
       title={i18n._(PAGE_TITLE)}
       description={i18n._(PAGE_DESCRIPTION)}
+      primaryAction={
+        <Button onClick={() => setCreating(true)}>
+          <PlusIcon aria-hidden />
+          {t`Novo pedido`}
+        </Button>
+      }
     >
       <SettingsSection
         id="pedidos"
@@ -571,34 +595,35 @@ export function PrivacyRequestsSettingsPage() {
           <SettingsEmpty
             title={t`Nenhum pedido`}
             description={t`Registre aqui cada pedido de acesso, portabilidade ou eliminação que um contato ou usuário do portal fizer.`}
-            actions={addButton}
+            actions={
+              <Button variant="outline" onClick={() => setCreating(true)}>
+                {t`Novo pedido`}
+              </Button>
+            }
           />
         ) : (
-          <>
-            <RowList aria-label={t`Pedidos de titulares`}>
-              {(requests.data ?? []).map((request) => {
-                const dueAt = formatInstant(new Date(request.dueAt), 'date')
-                return (
-                  <SettingsRow
-                    key={request.id}
-                    title={`${requestKindLabel(request.kind)}: ${subjectName(request.subject)}`}
-                    badges={statusBadge(request, now)}
-                    subtitle={`${requestChannelLabel(request.channel)} · ${t`prazo ${dueAt}`}`}
-                    actions={
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setOpenId(request.id)}
-                      >
-                        {t`Abrir`}
-                      </Button>
-                    }
-                  />
-                )
-              })}
-            </RowList>
-            <div>{addButton}</div>
-          </>
+          <RowList aria-label={t`Pedidos de titulares`}>
+            {(requests.data ?? []).map((request) => {
+              const dueAt = formatInstant(new Date(request.dueAt), 'date')
+              return (
+                <SettingsRow
+                  key={request.id}
+                  title={`${requestKindLabel(request.kind)}: ${subjectName(request.subject)}`}
+                  badges={statusBadge(request, now)}
+                  subtitle={`${requestChannelLabel(request.channel)} · ${t`prazo ${dueAt}`}`}
+                  actions={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setOpenId(request.id)}
+                    >
+                      {t`Abrir`}
+                    </Button>
+                  }
+                />
+              )
+            })}
+          </RowList>
         )}
       </SettingsSection>
       {creating ? (
