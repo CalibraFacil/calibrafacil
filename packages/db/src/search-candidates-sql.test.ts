@@ -58,7 +58,11 @@ describe("search candidates SQL: migration 0193 and schema-extras.sql", () => {
     for (const branch of branches) {
       const selects = branch.split(/\bSELECT\b/).slice(2);
       for (const select of selects) {
-        expect(select).toMatch(/(organization_id|lab_organization_id) = p_org/);
+        const alias = /FROM public\.[a-z_]+ ([a-z]+)/.exec(select)?.[1];
+        expect(alias, select).toBeDefined();
+        expect(select).toMatch(
+          new RegExp(`WHERE ${alias}\\.(lab_)?organization_id = p_org`),
+        );
       }
     }
   });

@@ -3,6 +3,7 @@ import { sql, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 const SEARCH_CANDIDATE_LIMIT = 50_000;
+const MIN_CANDIDATE_QUERY_LENGTH = 3;
 
 export type TextSearch =
   | { kind: "candidates"; ids: readonly number[] }
@@ -16,6 +17,9 @@ export async function resolveTextSearch(
 ): Promise<TextSearch | undefined> {
   const text = query?.trim();
   if (!text) return undefined;
+  if (text.replaceAll(/[%_]/g, "").length < MIN_CANDIDATE_QUERY_LENGTH) {
+    return { kind: "broad", pattern: `%${text}%` };
+  }
   const ids = await o.searchCandidates(entity, text, limit);
   return ids === null
     ? { kind: "broad", pattern: `%${text}%` }
