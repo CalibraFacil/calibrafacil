@@ -75,8 +75,8 @@ Everything else derives from the definition:
 In the lab app, call the product-level method, never an HTTP path:
 
 ```ts title="apps/web/src/features/*/queries.ts"
-calibraApi.assets.list({ query: { page, limit } })
-calibraApi.customers.get({ params: { id } })
+calibraApi.assets.list({ query: { page, limit } });
+calibraApi.customers.get({ params: { id } });
 ```
 
 The input is one object, `{ params, query, body }` (each key only when the endpoint has it),
@@ -99,7 +99,7 @@ A client decides what to do with a failure by its **code**, never by the Portugu
   `c.json({ error })` for a domain failure.
 - On the client, `CalibraApiError.code` carries the code. Compare `error.code`, never
   `error.message`.
-- Public API v2 keeps its `{ error: { code, message, details } }` envelope and uses the same
+- The public API keeps its `{ error: { code, message, details } }` envelope and uses the same
   registry.
 
 ## Validated responses

@@ -118,25 +118,25 @@ As regras de arquitetura são do plugin
 Algumas carregam uma lista de casos antigos congelados por arquivo: um arquivo nunca ganha um
 caso novo, e uma entrada que permite mais do que o arquivo tem também falha.
 
-| Regra                                     | O que recusa                                                                                   |
-| :---------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| `no-api-import-in-frontend`               | import de `@calibra-facil/api` ou `apps/api/*` nos frontends                                   |
-| `no-api-domain-boundary-violations`       | import profundo no domínio de outro (só pelo `domains/<d>/index.ts`) e camadas fora de ordem  |
-| `no-raw-db-in-routes`                     | `db`, `getDb`, `systemDb` nas rotas da API: use o handle da organização                        |
-| `no-json-error-body-in-routes`            | `c.json({ error })` nas rotas: lance um `DomainError`                                          |
-| `no-error-response-in-transaction`        | devolver uma resposta de erro de dentro de uma transação (gravaria o que já foi escrito)       |
-| `no-calibration-job-update-outside-owner` | `update(calibrationJob)` fora do módulo de calibrações                                         |
-| `no-job-audit-insert-outside-owner`       | insert em `job_audit_log` fora de `appendJobEvent`                                             |
-| `no-console-error-on-server`              | `console.error`/`console.warn` no servidor: use o logger ou o reporter                         |
-| `no-process-env`                          | ler `process.env` fora de `packages/config`                                                    |
-| `no-raw-locale-formatting`                | `toLocale*String` e `Intl.*Format` fora de `@calibra-facil/shared/format`                      |
-| `no-unlocalized-strings`                  | texto em português fora do Lingui nos frontends ([Tradução](./traduzindo.mdx))                 |
-| `no-router-coupling-in-features`          | `createFileRoute`, `useParams`, `useSearch` em `apps/web/src/features`                         |
-| `no-features-import-from-low-layers`      | `components`, `lib`, `utils`, `hooks` importando `features/*`                                  |
-| `no-literal-query-keys`                   | chave de query literal: use as fábricas de chaves                                              |
-| `no-app-ui-primitive-recreation`          | recriar no app um componente que já existe em `@calibra-facil/ui`                              |
-| `no-raw-palette-color-classes`            | classe de cor crua do Tailwind (`text-red-500`) nas features: use `status-tone`                |
-| `no-unparsed-portal-fetch`                | `fetch` e `.json()` no portal fora do módulo de transporte                                     |
+| Regra                                     | O que recusa                                                                                 |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `no-api-import-in-frontend`               | import de `@calibra-facil/api` ou `apps/api/*` nos frontends                                 |
+| `no-api-domain-boundary-violations`       | import profundo no domínio de outro (só pelo `domains/<d>/index.ts`) e camadas fora de ordem |
+| `no-raw-db-in-routes`                     | `db`, `getDb`, `systemDb` nas rotas da API: use o handle da organização                      |
+| `no-json-error-body-in-routes`            | `c.json({ error })` nas rotas: lance um `DomainError`                                        |
+| `no-error-response-in-transaction`        | devolver uma resposta de erro de dentro de uma transação (gravaria o que já foi escrito)     |
+| `no-calibration-job-update-outside-owner` | `update(calibrationJob)` fora do módulo de calibrações                                       |
+| `no-job-audit-insert-outside-owner`       | insert em `job_audit_log` fora de `appendJobEvent`                                           |
+| `no-console-error-on-server`              | `console.error`/`console.warn` no servidor: use o logger ou o reporter                       |
+| `no-process-env`                          | ler `process.env` fora de `packages/config`                                                  |
+| `no-raw-locale-formatting`                | `toLocale*String` e `Intl.*Format` fora de `@calibra-facil/shared/format`                    |
+| `no-unlocalized-strings`                  | texto em português fora do Lingui nos frontends ([Tradução](./traduzindo.mdx))               |
+| `no-router-coupling-in-features`          | `createFileRoute`, `useParams`, `useSearch` em `apps/web/src/features`                       |
+| `no-features-import-from-low-layers`      | `components`, `lib`, `utils`, `hooks` importando `features/*`                                |
+| `no-literal-query-keys`                   | chave de query literal: use as fábricas de chaves                                            |
+| `no-app-ui-primitive-recreation`          | recriar no app um componente que já existe em `@calibra-facil/ui`                            |
+| `no-raw-palette-color-classes`            | classe de cor crua do Tailwind (`text-red-500`) nas features: use `status-tone`              |
+| `no-unparsed-portal-fetch`                | `fetch` e `.json()` no portal fora do módulo de transporte                                   |
 
 Além do lint, `pnpm knip` recusa arquivos e dependências sem uso, e `pnpm check:cycles`
 recusa ciclos de import.
@@ -174,7 +174,7 @@ O Calibra Fácil produz registros regulados. Mudanças nestas áreas recebem rev
 
 ### Mudanças na API pública
 
-Uma mudança de comportamento na API pública v2 que pode fazer uma chamada que antes passava
+Uma mudança de comportamento na API pública que pode fazer uma chamada que antes passava
 ser recusada, ou mudar o que ela devolve, ganha uma entrada datada em
 [Mudanças da API](../integracoes/api/mudancas.mdx), nas duas línguas, no mesmo pull request.
 

@@ -46,12 +46,12 @@ For a key with **write scopes** (`customers:write`, `assets:write`, `requests:wr
 uses the same route the screen uses: `POST /api/api-keys`, called with the session of an
 administrator or owner. The body accepts:
 
-| Field | Value |
-| :--- | :--- |
-| `name` | The key's name, 3 to 80 characters. |
-| `scopes` | A list of 1 to 12 scopes from the table below. Without it, the read scopes above apply. |
-| `expiresInDays` | Validity in days, 1 to 730. Default 365. |
-| `allowedIps` | Up to 20 IP addresses or CIDR ranges the key is accepted from. Without the list, any address works. |
+| Field           | Value                                                                                               |
+| :-------------- | :-------------------------------------------------------------------------------------------------- |
+| `name`          | The key's name, 3 to 80 characters.                                                                 |
+| `scopes`        | A list of 1 to 12 scopes from the table below. Without it, the read scopes above apply.             |
+| `expiresInDays` | Validity in days, 1 to 730. Default 365.                                                            |
+| `allowedIps`    | Up to 20 IP addresses or CIDR ranges the key is accepted from. Without the list, any address works. |
 
 The secret comes back in the response, once. This route is not part of the public API: it belongs
 to the application and uses the session cookie, not a key.
@@ -60,43 +60,43 @@ to the application and uses the session cookie, not a key.
 
 Each scope has the format `<resource>:<action>`. Grant only what the integration uses.
 
-| Scope | Allows |
-| :--- | :--- |
-| `customers:read` | List and read customers. |
-| `customers:write` | Create, update and delete customers. |
-| `assets:read` | List and read assets (instruments). |
-| `assets:write` | Create, update and delete assets. |
-| `requests:read` | List and read calibration requests. |
-| `requests:write` | Create, update and cancel requests. |
-| `jobs:read` | List and read calibrations. |
-| `jobs:write` | Create and update calibrations, record results, submit for review, **approve**, reject and cancel. |
-| `services:read` | List the service catalog. |
-| `units:read` | List the laboratory's units. |
-| `reports:read` | Read the consolidated reports. |
-| `certificates:read` | List issued certificates and download the PDF. |
-| `webhooks:manage` | Create, change, test and delete webhooks, and see deliveries. |
+| Scope               | Allows                                                                                             |
+| :------------------ | :------------------------------------------------------------------------------------------------- |
+| `customers:read`    | List and read customers.                                                                           |
+| `customers:write`   | Create, update and delete customers.                                                               |
+| `assets:read`       | List and read assets (instruments).                                                                |
+| `assets:write`      | Create, update and delete assets.                                                                  |
+| `requests:read`     | List and read calibration requests.                                                                |
+| `requests:write`    | Create, update and cancel requests.                                                                |
+| `jobs:read`         | List and read calibrations.                                                                        |
+| `jobs:write`        | Create and update calibrations, record results, submit for review, **approve**, reject and cancel. |
+| `services:read`     | List the service catalog.                                                                          |
+| `units:read`        | List the laboratory's units.                                                                       |
+| `reports:read`      | Read the consolidated reports.                                                                     |
+| `certificates:read` | List issued certificates and download the PDF.                                                     |
+| `webhooks:manage`   | Create, change, test and delete webhooks, and see deliveries.                                      |
 
 ## Using the key
 
 Send the key on **every request**, in one of two headers:
 
 ```bash title="x-api-key header"
-curl "https://app.yourlab.com/api/public/v2/customers?limit=5" \
+curl "https://app.yourlab.com/api/v1/customers?limit=5" \
   -H "x-api-key: cf_live_..."
 ```
 
 ```bash title="Authorization: Bearer"
-curl "https://app.yourlab.com/api/public/v2/customers?limit=5" \
+curl "https://app.yourlab.com/api/v1/customers?limit=5" \
   -H "Authorization: Bearer cf_live_..."
 ```
 
 The answer depends on the problem:
 
-| Status | Reason |
-| :--- | :--- |
-| `401` | Key missing, invalid, **revoked** or **expired**; or its creator left the laboratory or lost the administrator role. |
-| `403` | The key lacks the route's scope (`Escopo "jobs:write" não permitido para esta chave`, in Portuguese), the request comes from an address the key does not accept, or the organization is suspended or deleted. |
-| `429` | Request limit (see [API concepts](./conceitos.mdx)). |
+| Status | Reason                                                                                                                                                                                                        |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `401`  | Key missing, invalid, **revoked** or **expired**; or its creator left the laboratory or lost the administrator role.                                                                                          |
+| `403`  | The key lacks the route's scope (`Escopo "jobs:write" não permitido para esta chave`, in Portuguese), the request comes from an address the key does not accept, or the organization is suspended or deleted. |
+| `429`  | Request limit (see [API concepts](./conceitos.mdx)).                                                                                                                                                          |
 
 ### The key acts as its creator
 

@@ -11,25 +11,23 @@ events, see [Webhooks](./webhooks.mdx).
 
 ## Base address
 
-The API lives at the same address as the laboratory's app, under `/api/public/v2`. In the standard
+The API lives at the same address as the laboratory's app, under `/api/v1`. In the standard
 Docker install, that is the app's address, for example:
 
 ```text title="Base address"
-https://app.yourlab.com/api/public/v2
+https://app.yourlab.com/api/v1
 ```
 
 Every instance has its own address: use the one the laboratory (or whoever hosts the instance)
 gives you. There is no central server.
 
-**Version 2** is the current one. **Version 1** (`/api/public/v1`) stays up as read-only access
-for existing users and gets no new features: `GET /customers`, `GET /assets`, `GET /jobs`,
-`GET /jobs/{jobId}`, `GET /certificates` and `GET /certificates/{jobId}/download`. New
-integrations should use v2.
+There is one version of the API, `v1`. Behavior changes are dated in
+[API changelog](./mudancas.mdx).
 
 ## Interactive reference
 
-The instance publishes the OpenAPI 3.1 specification for v2 and a reference screen with each
-route's fields. They open at `/api/public/v2/openapi` and `/api/public/v2/reference`, but only for
+The instance publishes the OpenAPI 3.1 specification for the API and a reference screen with each
+route's fields. They open at `/api/v1/openapi` and `/api/v1/reference`, but only for
 **someone signed in to the laboratory as an administrator or owner**: in
 **Settings → Authentication**, the **Open reference** button takes you there. The reference is the
 source for the fields of each body and response. This page explains what holds for every route.
@@ -38,17 +36,17 @@ source for the fields of each body and response. This page explains what holds f
 
 Each route requires a key **scope** (see [API authentication](./autenticacao.mdx)).
 
-| Resource | Routes | Scope |
-| :--- | :--- | :--- |
-| **Customers** | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` | `customers:read`, `customers:write` |
-| **Assets** (instruments) | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}` | `assets:read`, `assets:write` |
-| **Requests** | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel` | `requests:read`, `requests:write` |
-| **Calibrations** (`jobs`) | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancels), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write` |
-| **Services** | `GET /services`, `GET /services/{id}` | `services:read` |
-| **Units** | `GET /units`, `GET /units/{id}` | `units:read` |
-| **Certificates** | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download` | `certificates:read` |
-| **Reports** | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison` | `reports:read` |
-| **Webhooks** | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay` | `webhooks:manage` |
+| Resource                  | Routes                                                                                                                                                                                                   | Scope                               |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| **Customers**             | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}`                                                                                              | `customers:read`, `customers:write` |
+| **Assets** (instruments)  | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}`                                                                                                             | `assets:read`, `assets:write`       |
+| **Requests**              | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel`                                                                                            | `requests:read`, `requests:write`   |
+| **Calibrations** (`jobs`) | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancels), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write`           |
+| **Services**              | `GET /services`, `GET /services/{id}`                                                                                                                                                                    | `services:read`                     |
+| **Units**                 | `GET /units`, `GET /units/{id}`                                                                                                                                                                          | `units:read`                        |
+| **Certificates**          | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download`                                                                                                                   | `certificates:read`                 |
+| **Reports**               | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison`                                                                                                                   | `reports:read`                      |
+| **Webhooks**              | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay`    | `webhooks:manage`                   |
 
 Some notes:
 
@@ -84,11 +82,11 @@ and to the resource type.
 
 Lists accept:
 
-| Parameter | Use |
-| :--- | :--- |
-| `page` | Page, starting at 1 (default 1). |
-| `limit` | Items per page, 1 to 100 (default 20). |
-| `query` | Text search (name, tax ID, email, tag, depending on the resource). |
+| Parameter        | Use                                                                                                                                 |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `page`           | Page, starting at 1 (default 1).                                                                                                    |
+| `limit`          | Items per page, 1 to 100 (default 20).                                                                                              |
+| `query`          | Search by fragment; see [What `query` searches](#what-query-searches).                                                              |
 | resource filters | For example `status`, `unitId`, `customerId`, `customerExternalId`, `assetId`, `serviceId`, `isActive`. See each route's reference. |
 
 The response has `data` (the list) and `meta`:
@@ -131,6 +129,22 @@ The response has `data` (the list) and `meta`:
 
 Details (`GET /customers/{id}`) answer `{ "data": { ... } }`.
 
+### What `query` searches
+
+`query` looks for the fragment anywhere in the field, ignoring case, in the same fields and by the
+same rule as the matching list in the laboratory app:
+
+| List                                | Fields                                                                                                                                                           |
+| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /customers`                    | Name and trade name (ignoring accents: `sao` finds "São"), email and tax identifiers, with or without punctuation (`00000000000100` finds "00.000.000/0001-00"). |
+| `GET /assets`                       | Name, tag, serial number, manufacturer and model.                                                                                                                |
+| `GET /jobs` and `GET /certificates` | Calibration code and certificate name.                                                                                                                           |
+| `GET /requests`                     | Request number and observations.                                                                                                                                 |
+| `GET /services`                     | Name and description.                                                                                                                                            |
+
+The search combines with the other filters and with paging, and `meta.total` counts only what it
+found. It never returns another laboratory's rows.
+
 ## Idempotency
 
 Routes that **create, delete or run a command** require the `Idempotency-Key` header:
@@ -141,7 +155,7 @@ do not use the key. Without the header, the answer is `400` with the code
 `missing_idempotency_key`.
 
 ```text title="Example"
-POST /api/public/v2/customers
+POST /api/v1/customers
 x-api-key: cf_live_...
 Idempotency-Key: 6f1b7e0e-2a52-4c8f-9d56-8f2f4d3a9b10
 ```
@@ -158,7 +172,7 @@ Use one UUID per logical operation and reuse the same key on every attempt of it
 
 ## Errors
 
-The v2 routes answer failures in this format:
+The routes answer failures in this format:
 
 ```json title="404"
 {
@@ -174,15 +188,15 @@ Other failures (missing or invalid key, scope, validation, request limit) answer
 `{ "error": "<message>", "code": "<code>" }`. A failed validation carries the `code`
 `invalid_request` and `details.issues`, with the `path` and the `message` of each field.
 
-| Status | When |
-| :--- | :--- |
-| `400` | Invalid body or parameter; missing `Idempotency-Key`. |
-| `401` | Key missing, invalid, revoked or expired. |
-| `403` | The key lacks the scope, comes from a blocked address, or the organization is suspended or deleted. |
-| `404` | The resource does not exist in that laboratory. |
-| `409` | A state or idempotency conflict (for example, approving a calibration that is not in review). |
-| `422` | A laboratory rule refused the operation (expired standard, technician without competence, result outside the scope of accreditation without the confirmation). |
-| `429` | Request limit. |
+| Status | When                                                                                                                                                           |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | Invalid body or parameter; missing `Idempotency-Key`.                                                                                                          |
+| `401`  | Key missing, invalid, revoked or expired.                                                                                                                      |
+| `403`  | The key lacks the scope, comes from a blocked address, or the organization is suspended or deleted.                                                            |
+| `404`  | The resource does not exist in that laboratory.                                                                                                                |
+| `409`  | A state or idempotency conflict (for example, approving a calibration that is not in review).                                                                  |
+| `422`  | A laboratory rule refused the operation (expired standard, technician without competence, result outside the scope of accreditation without the confirmation). |
+| `429`  | Request limit.                                                                                                                                                 |
 
 The `code` is stable: handle it, not the text, which is **always in Portuguese** and may change.
 The full list of codes is in `packages/contracts/src/api-errors.ts` in the
