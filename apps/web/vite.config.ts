@@ -116,7 +116,16 @@ export default defineConfig({
               test: /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)\/(?!server|cjs\/react-dom-server)/,
               priority: 50,
             },
-            { name: 'vendor-tanstack', test: /\/@tanstack\//, priority: 40 },
+            {
+              name: 'vendor-tanstack',
+              test: /\/@tanstack\/(?!react-table|table-core|react-virtual|virtual-core)/,
+              priority: 40,
+            },
+            {
+              name: 'vendor-table',
+              test: /\/@tanstack\/(?:react-table|table-core)\//,
+              priority: 40,
+            },
             { name: 'vendor-motion', test: /\/motion\//, priority: 40 },
             {
               name: 'vendor-math-engine',
