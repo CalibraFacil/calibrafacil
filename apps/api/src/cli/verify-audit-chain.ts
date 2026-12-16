@@ -5,7 +5,9 @@ import { eq } from "drizzle-orm";
 
 import { verifyAuditChains } from "../domains/jobs";
 
-const USAGE = `Usage: verify-audit-chain [--org <organization id> | --slug <laboratory slug>] [--record]`;
+const USAGE = `Usage: verify-audit-chain [--org <organization id> | --slug <laboratory slug>] [--record] [--since-checkpoint]
+
+Without --since-checkpoint every link is recomputed from the start of each chain.`;
 
 function fail(message: string): never {
   console.error(`${message}\n\n${USAGE}`);
@@ -18,6 +20,7 @@ async function main(): Promise<number> {
       org: { type: "string" },
       slug: { type: "string" },
       record: { type: "boolean", default: false },
+      "since-checkpoint": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
   });
@@ -52,6 +55,7 @@ async function main(): Promise<number> {
 
   const report = await verifyAuditChains({
     record: values.record,
+    scope: values["since-checkpoint"] ? "since-checkpoint" : "full",
     ...(organizationId === undefined ? {} : { organizationId }),
   });
 

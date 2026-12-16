@@ -36,14 +36,20 @@ Migration `0130_evidence_privileges_owner_hatch` (roadmap 2, B1) makes that a pr
   audit row for the same laboratory run one after the other from that insert on; write the audit row last in a
   transaction (a row lock taken after it, against another transaction that takes it before, is a deadlock that
   Postgres detects and aborts). The migration chains the existing rows per organization in id order. The
-  **`audit-chain-verify` cron** (daily, 04:45 UTC) recomputes every laboratory's chain, records a checkpoint of
+  **`audit-chain-verify` cron** (daily, 04:45 UTC) checks that each laboratory's last checkpoint still holds (the
+  link it names is there with the same hash) and recomputes only the links written after it (migration 0192:
+  `calibra_audit_chain_verify(table, org, after_seq, after_hash)`), records a checkpoint of
   each intact head in `platform_event_log` (`audit.chain.verified`; this is the hook for an external timestamp,
   roadmap 2 B4) and, on a break (`row_hash_mismatch`, `prev_hash_mismatch`, `sequence_gap`, `unchained_row`,
   or `checkpoint_missing` / `checkpoint_mismatch` for a deleted or replaced tail), writes `audit.chain.broken`
   to `platform_event_log`, `audit.chain_broken` to the laboratory's event log and notifies its admins, once per
-  distinct break; the run itself fails until a human resolves it. On demand:
-  `pnpm --dir apps/api verify-audit-chain [--org <organization id> | --slug <slug>] [--record]` (read-only
-  unless `--record`; exit code 1 on a break). Nothing is repaired automatically. The demo seed re-seals the
+  distinct break; the run itself fails until a human resolves it. A link edited before the last checkpoint
+  without re-hashing the chain is not seen by the daily run; the full verify finds it. On demand:
+  `pnpm --dir apps/api verify-audit-chain [--org <organization id> | --slug <slug>] [--record] [--since-checkpoint]`
+  recomputes every link from the start of each chain (read-only unless `--record`; exit code 1 on a break;
+  `--since-checkpoint` does what the daily run does). Run the full verify after every restore and on a
+  schedule of your own (for example monthly): at about 4 minutes per million links it outgrows the cron's
+  15-minute lease near 4 million links, which is why the daily run is incremental. Nothing is repaired automatically. The demo seed re-seals the
   chain after back-dating (`calibra_audit_chain_backfill(..., p_rebuild => true)`, owner only); do not use it on
   real data except as a deliberate, documented repair.
 

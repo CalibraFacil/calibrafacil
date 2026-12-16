@@ -25,6 +25,8 @@ function chainBlock(text: string): string {
 }
 
 const MIGRATION = "../drizzle/0131_audit_hash_chain.sql";
+const LATEST_FUNCTIONS =
+  "../drizzle/0192_audit_chain_verify_from_checkpoint.sql";
 
 function code(text: string): string {
   return text
@@ -35,10 +37,23 @@ function code(text: string): string {
     .trim();
 }
 
-describe("audit hash chain SQL: migration 0131 and schema-extras.sql", () => {
-  it("REQ-CHAIN-1: schema-extras.sql repeats the functions of the migration verbatim", () => {
+describe("audit hash chain SQL: migrations 0131/0192 and schema-extras.sql", () => {
+  it("REQ-CHAIN-1: schema-extras.sql repeats the functions of the latest migration that defines them verbatim", () => {
     expect(chainBlock(read("../sql/schema-extras.sql"))).toBe(
-      chainBlock(read(MIGRATION)),
+      chainBlock(read(LATEST_FUNCTIONS)),
+    );
+  });
+
+  it("REQ-CHAIN-9: the verifier starts after a checkpoint and replaces the signature without one", () => {
+    const block = chainBlock(read(LATEST_FUNCTIONS));
+    expect(block).toContain(
+      "DROP FUNCTION IF EXISTS calibra_audit_chain_verify(text, text);",
+    );
+    expect(block).toContain(
+      "p_after_seq bigint DEFAULT 0, p_after_hash bytea DEFAULT NULL",
+    );
+    expect(block).toContain(
+      "lag(t.chain_seq, 1, $2) OVER w AS lag_seq, lag(t.row_hash, 1, $3) OVER w AS lag_hash",
     );
   });
 

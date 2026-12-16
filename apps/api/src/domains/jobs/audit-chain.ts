@@ -72,11 +72,16 @@ function stringOrNull(value: unknown): string | null {
 
 type Executor = Pick<typeof systemDb, "execute">;
 
+type Anchor = { headSeq: number; headHash: string };
+
 async function firstBreakOf(
   executor: Executor,
   table: ChainedAuditTable,
   organizationId: string,
+  after: Anchor | null,
 ): Promise<AuditChainBreak | null> {
+  const afterSeq = after?.headSeq ?? 0;
+  const afterHash = after?.headHash ?? null;
   const rows = executeRows(
     await executor.execute(sql`
       select out_row_id::text as row_id,
@@ -84,7 +89,7 @@ async function firstBreakOf(
              out_kind as kind,
              encode(out_expected, 'hex') as expected,
              encode(out_actual, 'hex') as actual
-        from calibra_audit_chain_verify(${table}, ${organizationId})`),
+        from calibra_audit_chain_verify(${table}, ${organizationId}, ${afterSeq}::bigint, decode(${afterHash}::text, 'hex'))`),
     z.object({
       row_id: z.string().nullable(),
       chain_seq: z.string().nullable(),
@@ -155,7 +160,7 @@ function entityIdOf(table: ChainedAuditTable, organizationId: string): string {
 async function lastCheckpoint(
   table: ChainedAuditTable,
   organizationId: string,
-): Promise<{ headSeq: number; headHash: string } | null> {
+): Promise<Anchor | null> {
   const [event] = await systemDb
     .select({ details: platformEventLog.details })
     .from(platformEventLog)
@@ -270,7 +275,43 @@ async function organizationsToVerify(
 export type VerifyAuditChainsOptions = {
   organizationId?: string;
   record: boolean;
+  scope: "since-checkpoint" | "full";
 };
+
+async function checkpointBreak(
+  table: ChainedAuditTable,
+  organizationId: string,
+  checkpoint: Anchor,
+  head: Head | null,
+): Promise<AuditChainBreak | null> {
+  if (head === null || head.chainSeq < checkpoint.headSeq) {
+    return {
+      table,
+      organizationId,
+      kind: "checkpoint_missing",
+      chainSeq: checkpoint.headSeq,
+      rowId: null,
+      expectedHash: checkpoint.headHash,
+      actualHash: null,
+    };
+  }
+  const now = await linkHashOf(
+    systemDb,
+    table,
+    organizationId,
+    checkpoint.headSeq,
+  );
+  if (now === checkpoint.headHash) return null;
+  return {
+    table,
+    organizationId,
+    kind: "checkpoint_mismatch",
+    chainSeq: checkpoint.headSeq,
+    rowId: null,
+    expectedHash: checkpoint.headHash,
+    actualHash: now,
+  };
+}
 
 export async function verifyAuditChains(
   options: VerifyAuditChainsOptions,
@@ -292,43 +333,20 @@ export async function verifyAuditChains(
     );
     for (const organizationId of organizations) {
       report.chains += 1;
-      let found = await firstBreakOf(systemDb, table, organizationId);
       const head = await headOf(systemDb, table, organizationId);
       report.links += head?.links ?? 0;
-
+      const checkpoint = await lastCheckpoint(table, organizationId);
+      let found =
+        checkpoint === null
+          ? null
+          : await checkpointBreak(table, organizationId, checkpoint, head);
       if (found === null) {
-        const checkpoint = await lastCheckpoint(table, organizationId);
-        if (checkpoint !== null) {
-          if (head === null || head.chainSeq < checkpoint.headSeq) {
-            found = {
-              table,
-              organizationId,
-              kind: "checkpoint_missing",
-              chainSeq: checkpoint.headSeq,
-              rowId: null,
-              expectedHash: checkpoint.headHash,
-              actualHash: null,
-            };
-          } else {
-            const now = await linkHashOf(
-              systemDb,
-              table,
-              organizationId,
-              checkpoint.headSeq,
-            );
-            if (now !== checkpoint.headHash) {
-              found = {
-                table,
-                organizationId,
-                kind: "checkpoint_mismatch",
-                chainSeq: checkpoint.headSeq,
-                rowId: null,
-                expectedHash: checkpoint.headHash,
-                actualHash: now,
-              };
-            }
-          }
-        }
+        found = await firstBreakOf(
+          systemDb,
+          table,
+          organizationId,
+          options.scope === "full" ? null : checkpoint,
+        );
         if (found === null) {
           report.intact += 1;
           if (
@@ -373,13 +391,16 @@ export async function verifyAuditChains(
   }
 
   console.log(
-    `[audit-chain] chains=${report.chains} links=${report.links} intact=${report.intact} broken=${report.broken.length} announced=${report.announced.length}`,
+    `[audit-chain] scope=${options.scope} chains=${report.chains} links=${report.links} intact=${report.intact} broken=${report.broken.length} announced=${report.announced.length}`,
   );
   return report;
 }
 
 export async function runAuditChainVerification(): Promise<AuditChainReport> {
-  const report = await verifyAuditChains({ record: true });
+  const report = await verifyAuditChains({
+    record: true,
+    scope: "since-checkpoint",
+  });
   if (report.broken.length > 0) throw new AuditChainBrokenError(report);
   return report;
 }
