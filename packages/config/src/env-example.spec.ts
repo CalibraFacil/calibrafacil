@@ -75,6 +75,16 @@ describe("REQ-CFG-4 generated .env.example files", () => {
     expect(() => loadApiConfig(env)).not.toThrow();
   });
 
+  it("QA-025: a development setup schedules the cron jobs in-process, as the Docker install does, so the e-mail outboxes drain", () => {
+    const env = parseEnvFile(read("apps/api/.env.example"));
+    expect(loadApiConfig(env).jobs.cronScheduler).toBe("internal");
+    expect(read("deploy/compose.yaml")).toMatch(/CRON_SCHEDULER: internal/);
+    const cronSecret = catalogFor("api")
+      .flatMap((section) => section.entries)
+      .find((entry) => entry.meta.env === "CRON_SECRET");
+    expect(cronSecret?.meta.example?.state).toBe("generated");
+  });
+
   it("REQ-CFG-4: every variable of the API example is a schema variable", () => {
     const known = variableNames("api");
     for (const name of Object.keys(
