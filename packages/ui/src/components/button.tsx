@@ -4,6 +4,7 @@ import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "../lib/utils";
 import { buttonVariants } from "../lib/button-variants";
+import { inferNativeButton } from "../lib/native-button";
 import { Spinner } from "./spinner";
 
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
@@ -39,8 +40,7 @@ const Button = forwardRef<ComponentRef<typeof ButtonPrimitive>, ButtonProps>(
     },
     ref,
   ) => {
-    const nativeButton =
-      props.nativeButton ?? (props.render == null ? undefined : false);
+    const nativeButton = inferNativeButton(props.render, props.nativeButton);
 
     return (
       <ButtonPrimitive

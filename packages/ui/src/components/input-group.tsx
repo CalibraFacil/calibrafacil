@@ -2,6 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, MouseEvent, ReactElement } from "react";
 import { buttonVariants } from "../lib/button-variants";
+import { inferNativeButton } from "../lib/native-button";
 import { cn } from "../lib/utils";
 import { Input, type InputProps } from "./input";
 import { Textarea, type TextareaProps } from "./textarea";
@@ -133,8 +134,7 @@ export function InputGroupButton({
   variant?: VariantProps<typeof buttonVariants>["variant"];
   size?: "xs" | "sm" | "icon-xs" | "icon-sm";
 }): ReactElement {
-  const nativeButton =
-    props.nativeButton ?? (props.render == null ? undefined : false);
+  const nativeButton = inferNativeButton(props.render, props.nativeButton);
   return (
     <ButtonPrimitive
       data-slot="input-group-button"
