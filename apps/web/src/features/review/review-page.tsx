@@ -71,7 +71,12 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
     () => (queue ? queue.items.map((entry) => entry.id) : []),
     [queue],
   )
-  const selectedId = resolveSelectedItem(ids, item)
+  const selection = resolveSelectedItem(
+    ids,
+    item,
+    queue ? !queue.isLoading && queue.error === null : false,
+  )
+  const selectedId = selection.id
   const selected = queue?.items.find((entry) => entry.id === selectedId) ?? null
   const selectedJob = selected?.ref.kind === 'job' ? selected.ref.job : null
 
@@ -146,7 +151,9 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   ) : null
 
   const evidence = !selected ? (
-    <p className="p-6 text-muted-foreground text-sm">{def.empty}</p>
+    selection.missing ? null : (
+      <p className="p-6 text-muted-foreground text-sm">{def.empty}</p>
+    )
   ) : selected.ref.kind === 'job' ? (
     job && review ? (
       <>
@@ -235,6 +242,28 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
             setDecision(null)
           }}
         />
+      ) : null}
+      {selection.missing ? (
+        <Alert
+          variant="warning"
+          role="status"
+          className="rounded-none border-x-0 border-t-0"
+        >
+          <AlertTitle>{t`${selection.missing} não está nesta fila`}</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-2">
+            <Trans>
+              O link aponta para um item que já foi decidido, saiu da fila ou
+              não pertence a ela. Nenhum outro item foi aberto no lugar.
+            </Trans>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => onChange({ tab: activeTab }, { replace: true })}
+            >
+              <Trans>Abrir a fila</Trans>
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : null}
       <p
         id="review-announcer"

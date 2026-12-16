@@ -118,10 +118,30 @@ describe('the URL', () => {
     expect(validateReviewSearch({ item: 7 })).toEqual({})
   })
 
-  it('selects the URL item while it is queued, else the first', () => {
-    expect(resolveSelectedItem(['A', 'B'], 'B')).toBe('B')
-    expect(resolveSelectedItem(['A', 'B'], 'gone')).toBe('A')
-    expect(resolveSelectedItem([], 'gone')).toBeNull()
+  it('selects the URL item while it is queued, and the first when none is asked', () => {
+    expect(resolveSelectedItem(['A', 'B'], 'B', true)).toEqual({
+      id: 'B',
+      missing: null,
+    })
+    expect(resolveSelectedItem(['A', 'B'], undefined, true)).toEqual({
+      id: 'A',
+      missing: null,
+    })
+    expect(resolveSelectedItem([], undefined, true)).toEqual({
+      id: null,
+      missing: null,
+    })
+  })
+
+  it('never selects another item for a link to one that is not queued', () => {
+    expect(resolveSelectedItem(['A', 'B'], 'gone', true)).toEqual({
+      id: null,
+      missing: 'gone',
+    })
+    expect(resolveSelectedItem([], 'gone', false)).toEqual({
+      id: null,
+      missing: null,
+    })
   })
 })
 

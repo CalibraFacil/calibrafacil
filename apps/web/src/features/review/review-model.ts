@@ -352,12 +352,16 @@ export function nextItemAfter(
   return ids[index + 1] ?? ids[index - 1] ?? null
 }
 
+export type ReviewSelection = { id: string | null; missing: string | null }
+
 export function resolveSelectedItem(
   ids: readonly string[],
   asked: string | undefined,
-): string | null {
-  if (asked && ids.includes(asked)) return asked
-  return ids[0] ?? null
+  settled: boolean,
+): ReviewSelection {
+  if (!asked) return { id: ids[0] ?? null, missing: null }
+  if (ids.includes(asked)) return { id: asked, missing: null }
+  return { id: null, missing: settled ? asked : null }
 }
 
 export function jobPageId(job: { publicId: string }): string {

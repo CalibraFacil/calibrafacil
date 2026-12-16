@@ -31,6 +31,10 @@ calibração para ver a evidência à esquerda e a decisão à direita; **J** e 
 próxima e a anterior. Depois de cada decisão, a próxima calibração da fila abre sozinha. **Não há
 aprovação em lote**: cada calibração é decidida por si.
 
+Um link para um item que não está mais na fila (já decidido, devolvido ou de outra fila) abre a
+aba com o aviso **CAL-… não está nesta fila** e nenhum item selecionado: a fila nunca abre outra
+calibração no lugar. **Abrir a fila** seleciona a primeira.
+
 O mesmo conteúdo existe na página da calibração (em **Calibrações**, no cartão **Sua decisão**).
 A fila só poupa a ida e volta entre elas. Aberta a partir da lista **Em revisão**, a página da
 calibração também passa para a próxima com **J** e **K** (veja [A página da calibração](./visao-geral.mdx#a-página-da-calibração)).
@@ -101,11 +105,12 @@ Num laboratório acreditado, a janela também mostra se o resultado está **dent
 inteiramente dentro, marque **Conferi os pontos e confirmo a emissão fora do escopo da acreditação**
 e clique em **Aprovar fora do escopo** (veja [Escopo da acreditação](../laboratorio/escopo-acreditado.mdx)).
 
-Ao confirmar, a calibração vai para **Gerando PDF**. O certificado é gerado e assinado conforme a
-política de assinatura do laboratório; o que acontece depois está em [Emissão do
-certificado](../certificados/emissao.mdx) e [Assinatura digital](../certificados/assinatura-digital.mdx).
+Ao confirmar, a calibração vai para **Gerando PDF**. O certificado é gerado e só sai com assinatura
+digital se a unidade tiver um certificado de assinatura válido; o que acontece depois está em
+[Emissão do certificado](../certificados/emissao.mdx) e [Assinatura digital](../certificados/assinatura-digital.mdx).
 Na fila, o aviso **Última decisão** acompanha a emissão: **Emitindo o certificado** e, quando o
-servidor confirma, **Certificado pronto: emitido e assinado**, com o botão **Baixar PDF**.
+servidor confirma, o estado real do PDF, com o botão **Baixar PDF**: **Certificado pronto: emitido e
+assinado** ou **Certificado pronto: emitido sem assinatura digital**.
 
 ## Devolver para correção
 

@@ -322,6 +322,28 @@ describe('Decisões', () => {
     ).toBeGreaterThan(0)
   })
 
+  it('says a linked calibration is not queued and opens no other in its place', async () => {
+    renderPage({ tab: 'calibrations', item: 'CAL-0055' })
+    expect(await screen.findByText('CAL-0055 não está nesta fila')).toBeTruthy()
+    expect(within(await panel()).queryAllByRole('button')).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /Aprovar/ })).toBeNull()
+    expect(api.jobsGet).not.toHaveBeenCalled()
+    const list = screen.getByRole('listbox')
+    expect(
+      within(list).queryAllByRole('option', { selected: true }),
+    ).toHaveLength(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir a fila' }))
+    expect(onChangeSpy).toHaveBeenLastCalledWith(
+      { tab: 'calibrations' },
+      { replace: true },
+    )
+    await within(await panel()).findByRole('button', {
+      name: /Aprovar e assinar CAL-0001/,
+    })
+    expect(screen.queryByText('CAL-0055 não está nesta fila')).toBeNull()
+  })
+
   it('offers no bulk approval and no control inside a queue row', async () => {
     renderPage()
     const aside = await panel()
