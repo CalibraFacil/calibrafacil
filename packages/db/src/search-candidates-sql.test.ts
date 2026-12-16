@@ -22,10 +22,13 @@ function block(text: string): string {
     .trim();
 }
 
-const MIGRATION = read("../drizzle/0193_search_candidates.sql");
+const MIGRATION_FILE = read(
+  "../drizzle/0195_search_trigrams_per_organization.sql",
+);
+const MIGRATION = MIGRATION_FILE;
 const EXTRAS = read("../sql/schema-extras.sql");
 
-describe("search candidates SQL: migration 0193 and schema-extras.sql", () => {
+describe("search candidates SQL: migration 0195 and schema-extras.sql", () => {
   it("REQ-SEARCH-1: schema-extras.sql repeats the function and the trigram indexes of the migration verbatim", () => {
     expect(block(EXTRAS)).toBe(block(MIGRATION));
   });
@@ -61,9 +64,83 @@ describe("search candidates SQL: migration 0193 and schema-extras.sql", () => {
         const alias = /FROM public\.[a-z_]+ ([a-z]+)/.exec(select)?.[1];
         expect(alias, select).toBeDefined();
         expect(select).toMatch(
-          new RegExp(`WHERE ${alias}\\.(lab_)?organization_id = p_org`),
+          new RegExp(
+            `WHERE ${alias}\\.(lab_)?organization_id (=|IS NOT DISTINCT FROM) p_org`,
+          ),
         );
       }
     }
+  });
+
+  it("REQ-SEARCH-7 [HIGH RISK]: every trigram index the function reads keys its entries by the organization, so a scan never reads another laboratory's postings", () => {
+    const sql = block(MIGRATION);
+    const extras = readFileSync(
+      new URL("../sql/schema-extras.sql", import.meta.url),
+      "utf8",
+    );
+    expect(extras).not.toContain("gin_trgm_ops");
+    expect(sql).toContain(
+      "CREATE OR REPLACE FUNCTION calibra_org_trigrams(p_org text, p_texts text[]) RETURNS text[] LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$ SELECT coalesce(array_agg(DISTINCT p_org || ':' || t.trigram), '{}')",
+    );
+    const indexes = new Map(
+      Array.from(
+        sql.matchAll(
+          /CREATE INDEX IF NOT EXISTS ([a-z_]+) ON ([a-z_]+) USING gin \((calibra_org_trigrams\(((?:lab_)?organization_id), ARRAY\[[^\]]+\]\))\) WITH \(fastupdate = off\);/g,
+        ),
+        (match) => [match[2], match[3]],
+      ),
+    );
+    expect([...indexes.keys()].sort()).toEqual([
+      "asset",
+      "calibration_job",
+      "customer",
+      "service_order",
+    ]);
+    const selection = sql.slice(
+      sql.indexOf("CASE p_entity WHEN 'calibration_job' THEN SELECT"),
+    );
+    for (const select of selection.split(/\bSELECT\b/).slice(1)) {
+      if (/^ (array_agg|p\.customer_id)/.test(select)) continue;
+      expect(select).toMatch(
+        /calibra_org_trigrams\([a-z]\.(lab_)?organization_id, ARRAY\[[^\]]+\]\) @> v_(name_)?trigrams/,
+      );
+      expect(select).not.toMatch(/organization_id = p_org/);
+    }
+    for (const predicate of Array.from(
+      sql.matchAll(
+        /calibra_org_trigrams\(([a-z])\.([a-z_]+), (ARRAY\[[^\]]+\])\) @> v_(name_)?trigrams/g,
+      ),
+    )) {
+      const [, alias, column, array, name] = predicate;
+      const expression = `calibra_org_trigrams(${column}, ${array?.replaceAll(`${alias}.`, "")})`;
+      const table = [...indexes.entries()].find(
+        ([, indexed]) => indexed === expression,
+      )?.[0];
+      expect(table, predicate[0]).toBeDefined();
+      expect(name === "name_", predicate[0]).toBe(table === "customer");
+    }
+    for (const dropped of [
+      "job_job_id_trgm_idx",
+      "job_certificate_name_trgm_idx",
+      "asset_name_trgm_idx",
+      "asset_tag_trgm_idx",
+      "asset_serial_number_trgm_idx",
+      "asset_manufacturer_trgm_idx",
+      "asset_model_trgm_idx",
+      "service_order_number_trgm_idx",
+      "customer_name_unaccent_trgm_idx",
+      "customer_trade_name_unaccent_trgm_idx",
+    ]) {
+      expect(MIGRATION_FILE).toContain(`DROP INDEX IF EXISTS ${dropped};`);
+    }
+  });
+
+  it("REQ-SEARCH-9 [HIGH RISK]: the too-broad cut-off comes from the limit alone, never from platform-wide statistics", () => {
+    const sql = block(MIGRATION);
+    expect(sql).not.toMatch(
+      /reltuples|relpages|pg_class|pg_stat|pg_statistic|count\(/i,
+    );
+    expect(sql).toContain("LIMIT p_limit + 1");
+    expect(sql).toContain("IF cardinality(v_ids) > p_limit THEN RETURN NULL;");
   });
 });
