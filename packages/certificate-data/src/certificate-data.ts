@@ -31,6 +31,7 @@ import type {
 } from "./frozen-content.js";
 import { toRecord } from "@calibra-facil/shared/record";
 import { parseNumericValue } from "@calibra-facil/shared/units";
+import { formatEffectiveDegreesOfFreedom } from "@calibra-facil/shared/measurement-report";
 
 export type CertificateJobData = {
   jobId: string;
@@ -390,22 +391,12 @@ function isEffectiveDegreesOfFreedomKey(key: string): boolean {
   return key === "veff" || key.startsWith("veff_");
 }
 
-function formatEffectiveDegreesOfFreedom(value: unknown): unknown {
+function formatReportedDegreesOfFreedom(value: unknown): unknown {
   if (value === null || value === undefined || value === "") return "";
   if (Array.isArray(value)) {
-    return value.map((item) => formatEffectiveDegreesOfFreedom(item));
+    return value.map((item) => formatReportedDegreesOfFreedom(item));
   }
-
-  const raw = typeof value === "string" ? value.trim() : "";
-  if (raw.toLowerCase() === "infinito" || raw === "Infinity") {
-    return "infinito";
-  }
-
-  const numeric = parseNumericValue(value);
-  if (numeric === null) return value;
-  return numeric >= 1_000_000_000
-    ? "infinito"
-    : formatDecimalPtBr(Math.trunc(numeric), 0);
+  return formatEffectiveDegreesOfFreedom(value) ?? value;
 }
 
 function formatAssetMeasurement(
@@ -514,7 +505,7 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
       .map(([key, value]) => [
         key,
         isEffectiveDegreesOfFreedomKey(key)
-          ? formatEffectiveDegreesOfFreedom(value)
+          ? formatReportedDegreesOfFreedom(value)
           : formatResultValue(value, formulaUnits.get(key)),
       ]),
   );

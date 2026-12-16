@@ -36,6 +36,7 @@ function buildJobRecordModel(job: JobDetailData) {
     displayUnitFor: review.displayUnitForReview,
     adjustmentRows: review.adjustmentSummaryRows,
     pointDecisions: review.verdict.pointDecisions,
+    assetResolution: review.assetResolution,
   })
   const pointsRecorded = pointResults?.rows.length ?? 0
   const checks = buildRecordChecks({

@@ -71,7 +71,7 @@ describe('results per point', () => {
     expect(table?.columns.find((c) => c.key === 'uncertainty')?.unit).toBe('g')
     expect(table?.rows.map((row) => row.cells)).toEqual([
       {
-        point: '5 g',
+        point: '5,00000 g',
         reference: '5,00000',
         indication: `5${P}${F.repeat(4)}`,
         error: '0,00000',
@@ -79,7 +79,7 @@ describe('results per point', () => {
         k: '2,07',
       },
       {
-        point: '20 g',
+        point: '20,00000 g',
         reference: '20,00000',
         indication: '19,9998',
         error: '-0,00020',
@@ -172,6 +172,52 @@ describe('results per point', () => {
       '200,0000',
     ])
     expect(cells('k')).toEqual(['2,02', '2,01', '2,00', '2,00', '2,00'])
+    expect(cells('point')).toEqual([
+      '10,0000 g',
+      '20,0000 g',
+      '50,0000 g',
+      '100,0000 g',
+      '200,0000 g',
+    ])
+  })
+
+  it('labels a point at the instrument resolution, as the certificate does (not 20 g, not 19,999998 g)', () => {
+    const table = buildPointResults({
+      dataFields: [
+        {
+          ...NAWI_TABLE,
+          columns: [
+            ...(NAWI_TABLE.columns ?? []),
+            {
+              key: 'resolucao',
+              label: 'Resolução (d)',
+              type: 'number',
+              unit: 'g',
+              quantityKind: 'resolution',
+            },
+          ],
+        },
+      ],
+      formulas: FORMULAS,
+      displayData: {
+        pontos_pesagem: [
+          { m_ref: 19.9999976, indicacao: 20.001, resolucao: 0.001 },
+          { m_ref: 100.000012, indicacao: 100, resolucao: 0.001 },
+        ],
+      },
+      displayResults: {
+        erro: ['0.001', '0'],
+        u_expandida: ['0.0014', '0.0026'],
+        fator_k: ['2.18', '2.07'],
+      },
+      displayUnitFor: unit,
+      adjustmentRows: [],
+      pointDecisions: [],
+    })
+    expect(table?.rows.map((row) => row.cells.point)).toEqual([
+      '20,000 g',
+      '100,000 g',
+    ])
   })
 
   it('keeps the engine digits of a row without U: no zero is padded', () => {
@@ -281,7 +327,7 @@ describe('results per point', () => {
       'Veredito',
     ])
     expect(table?.rows[0]?.cells).toMatchObject({
-      point: '100',
+      point: '100,000',
       before: '+0,200',
       after: '+0,010',
       uncertainty: '0,020',

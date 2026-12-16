@@ -13,8 +13,10 @@ export {
   PRIORITY_REVIEW_FORMULA_KEYS,
   REVIEW_ACTION_BUTTON_CLASS,
   REVIEW_SURFACE_CLASS,
+  formatCapturedReviewValue,
   formatDate,
   formatDateTime,
+  formatPointLabel,
   formatReviewValue,
   reviewColumnDisplayLabel,
 } from './display'

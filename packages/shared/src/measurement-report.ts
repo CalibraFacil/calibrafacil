@@ -8,6 +8,8 @@ export const COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS =
 
 export const INFINITE_DEGREES_OF_FREEDOM = 1e6;
 
+export const REPORTED_DEGREES_OF_FREEDOM_CAP = 100;
+
 const MAX_NATURAL_DECIMALS = 6;
 
 const MAX_RESOLUTION_DECIMALS = 12;
@@ -127,14 +129,41 @@ export function formatCombinedUncertainty(
   return formatAtDecimalPlaces(rounded, Math.max(0, -exponent));
 }
 
+function degreesOfFreedomOf(value: unknown): number | null {
+  if (typeof value === "number") return Number.isNaN(value) ? null : value;
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (/^(?:\+?infinity|infinito|∞)$/i.test(trimmed)) {
+    return Number.POSITIVE_INFINITY;
+  }
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number(trimmed.replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function formatEffectiveDegreesOfFreedom(
-  effectiveDegreesOfFreedom: number | null | undefined,
+  effectiveDegreesOfFreedom: unknown,
 ): string | null {
-  if (typeof effectiveDegreesOfFreedom !== "number") return null;
-  if (Number.isNaN(effectiveDegreesOfFreedom)) return null;
-  if (effectiveDegreesOfFreedom >= INFINITE_DEGREES_OF_FREEDOM) return "∞";
-  if (!(effectiveDegreesOfFreedom > 0)) return null;
-  return String(Math.trunc(effectiveDegreesOfFreedom));
+  const dof = degreesOfFreedomOf(effectiveDegreesOfFreedom);
+  if (dof === null) return null;
+  if (dof >= INFINITE_DEGREES_OF_FREEDOM) return "∞";
+  if (dof > REPORTED_DEGREES_OF_FREEDOM_CAP) {
+    return `>${REPORTED_DEGREES_OF_FREEDOM_CAP}`;
+  }
+  if (!(dof > 0)) return null;
+  return String(Math.trunc(dof));
+}
+
+export function formatNominalPoint(
+  value: number | null | undefined,
+  options: { resolution?: number | null; grid?: ReportGrid | null } = {},
+): string | null {
+  if (!isUsable(value)) return null;
+  const decimals = resolutionDecimalPlaces(options.resolution);
+  if (decimals !== null) return formatAtDecimalPlaces(value, decimals);
+  return formatOnReportGrid(value, options.grid ?? null);
 }
 
 export function formatCoverageFactorValue(

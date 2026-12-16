@@ -224,17 +224,17 @@ describe("buildCertificateLayoutData", () => {
           media_apos: ["10", "50.0001"],
           erro_apos: ["0.0000012", "0.000094"],
           u_apos: ["0.00021904478702420659", "0.0008998411255682143"],
-          veff_apos: ["138.741287691084", "40972.10211211111"],
-          k_apos: ["2.018280349205883", "2.000063463197792"],
+          veff_apos: ["38.741287691084", "40972.10211211111"],
+          k_apos: ["2.072980349205883", "2.000063463197792"],
         },
       }),
     );
     const rows = data.resultTables[0]?.rows ?? [];
     expect(rows.map((row) => row.effectiveDegreesOfFreedom)).toEqual([
-      "138",
-      "40972",
+      "38",
+      ">100",
     ]);
-    expect(rows.map((row) => row.coverageFactor)).toEqual(["2,02", "2,00"]);
+    expect(rows.map((row) => row.coverageFactor)).toEqual(["2,07", "2,00"]);
     expect(rows.map((row) => row.expandedUncertainty)).toEqual([
       "0,00022",
       "0,00090",
@@ -257,6 +257,78 @@ describe("buildCertificateLayoutData", () => {
     expect(data.resultTables[0]?.rows.map((row) => row.error)).toEqual([
       "0,00000",
       "-0,00010",
+    ]);
+  });
+
+  it("prints ∞ for an engine's Infinity, not a dash", () => {
+    const job = massJob();
+    const data = unwrap(
+      buildCertificateLayoutData({
+        ...job,
+        results: { ...job.results, veff_apos: ["Infinity", "1314.2"] },
+      }),
+    );
+    expect(
+      data.resultTables[0]?.rows.map((row) => row.effectiveDegreesOfFreedom),
+    ).toEqual(["∞", ">100"]);
+  });
+
+  it("labels a point at the instrument's resolution, not at the reference mass's digits", () => {
+    const job = massJob();
+    const [points] = job.methodSnapshot.dataFields ?? [];
+    points?.columns?.push({
+      key: "resolucao",
+      label: "Resolução",
+      type: "number",
+      unit: "g",
+      quantityKind: "resolution",
+    });
+    const data = unwrap(
+      buildCertificateLayoutData({
+        ...job,
+        data: {
+          ...job.data,
+          pontos: [
+            { carga_nominal: "19.9999976", resolucao: "0.001" },
+            { carga_nominal: "100.000012", resolucao: "0.001" },
+          ],
+        },
+      }),
+    );
+    expect(data.resultTables[0]?.rows.map((row) => row.point)).toEqual([
+      "20,000 g",
+      "100,000 g",
+    ]);
+  });
+
+  it("labels a point at the asset's division when the row records none", () => {
+    const job = massJob();
+    const data = unwrap(
+      buildCertificateLayoutData({
+        ...job,
+        assetSnapshot: {
+          assetId: 1,
+          assetTypeId: 1,
+          assetTypeName: "Balança",
+          assetTypeSlug: "balanca-digital",
+          baseMeasurementUnit: "g",
+          name: "Balança",
+          tag: "TAG-1",
+          serialNumber: "SN-1",
+          manufacturer: null,
+          model: null,
+          specifications: { resolution: 0.001, resolutionUnit: "g" },
+          capturedAt: "2026-06-25T12:00:00.000Z",
+        },
+        data: {
+          ...job.data,
+          pontos: [{ carga_nominal: "19.9999976" }, { carga_nominal: "50" }],
+        },
+      }),
+    );
+    expect(data.resultTables[0]?.rows.map((row) => row.point)).toEqual([
+      "20,000 g",
+      "50,000 g",
     ]);
   });
 

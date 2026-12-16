@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ambiguousNumberMessage,
   formatCalibrationNumber,
+  formatCapturedValue,
   formatCalibrationValue,
   isPartialMeasurementInput,
   isPartialPtBrMeasurementInput,
@@ -258,5 +259,38 @@ describe("measurement values in pt-BR (roadmap 2 F3, Q47)", () => {
   it("puts the comma into a machine-formatted number", () => {
     expect(withDecimalComma("12.5")).toBe("12,5");
     expect(withDecimalComma("1e-7")).toBe("1e-7");
+  });
+});
+
+describe("readings shown as captured", () => {
+  it("keeps every digit the technician entered, past six decimals", () => {
+    expect(formatCapturedValue(0.0000072)).toBe("0,0000072");
+    expect(formatCapturedValue(0.0000333)).toBe("0,0000333");
+    expect(formatCapturedValue(19.9999976)).toBe("19,9999976");
+    expect(formatCalibrationValue(0.0000072)).not.toBe("0,0000072");
+  });
+
+  it("keeps a captured string's own digits, trailing zeros included", () => {
+    expect(formatCapturedValue("20.000")).toBe("20,000");
+    expect(formatCapturedValue("0.0000072", { decimalSeparator: "." })).toBe(
+      "0.0000072",
+    );
+  });
+
+  it("writes exponent notation out as plain decimals", () => {
+    expect(formatCapturedValue(1e-7)).toBe("0,0000001");
+    expect(formatCapturedValue("-7.2e-6")).toBe("-0,0000072");
+    expect(formatCapturedValue("1.5e3")).toBe("1500");
+  });
+
+  it("drops only the float noise of a unit conversion", () => {
+    expect(formatCapturedValue(0.0072 / 1000)).toBe("0,0000072");
+    expect(formatCapturedValue(0.1 + 0.2)).toBe("0,3");
+  });
+
+  it("joins a list and leaves text and empties alone", () => {
+    expect(formatCapturedValue([0.0000072, 20])).toBe("0,0000072; 20");
+    expect(formatCapturedValue("OK")).toBe("OK");
+    expect(formatCapturedValue(null)).toBe("-");
   });
 });

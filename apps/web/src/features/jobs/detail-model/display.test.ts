@@ -47,11 +47,11 @@ describe('the uncertainty budget as the record lists it', () => {
     })
   })
 
-  it('prints ν_eff truncated, the ν k was computed with (138, not 138,74 or 139)', () => {
+  it('prints ν_eff truncated (38, not 38,74 or 39), and one above 100 as >100', () => {
     expect(
       formatReportedReviewValue(
         [
-          '138.741287691084',
+          '38.741287691084',
           '241.0325947404267',
           '40972.10211211111',
           '285944.169545989',
@@ -59,7 +59,7 @@ describe('the uncertainty budget as the record lists it', () => {
         ],
         kinds.get('veff'),
       ),
-    ).toBe('138; 241; 40972; 285944; ∞')
+    ).toBe('38; >100; >100; >100; ∞')
   })
 
   it('prints U at two significant digits with its zeros', () => {

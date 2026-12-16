@@ -18,6 +18,7 @@ import {
 import {
   PRIORITY_REVIEW_FIELD_KEYS,
   formatDateTime,
+  formatCapturedReviewValue,
   formatReviewValue,
 } from './display'
 import { numericValues } from './job-values'
@@ -123,7 +124,7 @@ export function buildReviewSupportContextItems({
       return {
         key: field.key,
         label: field.label,
-        value: formatReviewValue(value, displayUnitFor(field.unit)),
+        value: formatCapturedReviewValue(value, displayUnitFor(field.unit)),
       }
     })
     .filter((item): item is ReviewContextItem => Boolean(item))
