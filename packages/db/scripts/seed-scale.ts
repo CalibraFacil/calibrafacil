@@ -1473,10 +1473,9 @@ async function generateNotifications(
       {
         recipient_user_id: `(${users})[1 + (g.i % 3)]`,
         organization_id: lab,
-        type: `case g.i % 4 when 0 then 'JOB_APPROVED' when 1 then 'JOB_SUBMITTED_FOR_REVIEW' when 2 then 'ASSET_DUE_FOR_RECALIBRATION' else 'CERTIFICATE_READY' end`,
+        type: `case g.i % 4 when 0 then 'JOB_APPROVED' when 1 then 'JOB_SUBMITTED_FOR_REVIEW' when 2 then 'JOB_ASSIGNED' else 'CERTIFICATE_ISSUED' end`,
         priority: `case when g.i % 10 = 0 then 'HIGH' else 'NORMAL' end`,
-        title: `case g.i % 4 when 0 then 'Calibração aprovada' when 1 then 'Calibração enviada para revisão' when 2 then 'Calibração vencendo' else 'Certificado pronto' end`,
-        message: "'Registro ' || j.job_id",
+        content: `case g.i % 4 when 0 then jsonb_build_object('key', 'job.approved', 'actorName', null, 'jobCode', c.job_id) when 1 then jsonb_build_object('key', 'job.submitted_for_review', 'actorName', null, 'jobCode', c.job_id) when 2 then jsonb_build_object('key', 'job.assigned_self', 'jobCode', c.job_id) else jsonb_build_object('key', 'job.certificate_issued', 'jobCode', c.job_id) end`,
         related_entity:
           "jsonb_build_object('entityId', j.id, 'entityType', 'job')",
         action_url: "'/dashboard/jobs/' || c.public_id",
