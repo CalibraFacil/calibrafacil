@@ -27,6 +27,10 @@ import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
 import { summarizeMarkNumbers } from "@calibra-facil/shared/country/marks";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
+import {
+  customerPrimaryIdentifier,
+  labCnpjDisplay,
+} from "../../lib/party-identifiers";
 
 const MODEL_APPROVAL_SPEC_KEY = "portaria";
 
@@ -56,22 +60,22 @@ export async function getServiceOrderDetail(
       publicId: serviceOrder.publicId,
       organizationId: serviceOrder.organizationId,
       organizationName: organization.name,
-      organizationCnpj: organization.cnpj,
+      organizationCnpj: labCnpjDisplay,
       organizationPhone: organization.phone,
       organizationEmail: organization.email,
       organizationStreet: organization.street,
       organizationNumber: organization.number,
-      organizationNeighbourhood: organization.neighbourhood,
+      organizationLocality: organization.locality,
       organizationCity: organization.city,
-      organizationState: organization.state,
-      organizationCep: organization.cep,
+      organizationSubdivision: organization.subdivision,
+      organizationPostalCode: organization.postalCode,
       unitId: serviceOrder.unitId,
       unitName: organizationUnit.name,
       serviceOrderNumber: serviceOrder.serviceOrderNumber,
       customerId: serviceOrder.customerId,
       customerPublicId: customer.publicId,
       customerName: customer.name,
-      customerTaxId: customer.taxId,
+      customerTaxId: customerPrimaryIdentifier,
       customerEmail: customer.email,
       customerPhone: customer.phone,
       assetId: serviceOrder.assetId,

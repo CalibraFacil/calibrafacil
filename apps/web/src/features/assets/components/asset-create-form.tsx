@@ -78,6 +78,7 @@ import {
   CatalogSuggestions,
   ModelApprovalRow,
 } from '@/features/assets/components/catalog-suggestions'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export type CreatedAsset = Awaited<
   ReturnType<typeof calibraApi.assets.create>
@@ -438,9 +439,9 @@ export function AssetCreateForm({
                         value={String(customer.id)}
                       >
                         {customer.name}
-                        {customer.taxId && (
+                        {primaryIdentifierText(customer.identifiers) && (
                           <span className="ml-2 text-xs text-muted-foreground">
-                            {customer.taxId}
+                            {primaryIdentifierText(customer.identifiers)}
                           </span>
                         )}
                       </ComboboxItem>

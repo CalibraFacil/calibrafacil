@@ -54,6 +54,7 @@ import type {
   ServiceOrderQuoteItem,
   ServiceOrderRecommendedAction,
 } from './types'
+import { subdivisionShort } from '@calibra-facil/shared/country'
 
 export type MaterialOption = MaterialsListData['data'][number]
 
@@ -969,10 +970,12 @@ export function buildServiceOrderIntakeHtml(
   const organizationAddress = [
     order.organizationStreet,
     order.organizationNumber,
-    order.organizationNeighbourhood,
+    order.organizationLocality,
     order.organizationCity,
-    order.organizationState,
-    order.organizationCep,
+    order.organizationSubdivision
+      ? subdivisionShort(order.organizationSubdivision)
+      : null,
+    order.organizationPostalCode,
   ]
     .filter(Boolean)
     .join(', ')

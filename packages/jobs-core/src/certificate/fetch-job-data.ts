@@ -1,7 +1,11 @@
 import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   assembleCertificateJobData,
+  brazilianCnpjDisplay,
+  brazilianPrintAddress,
+  primaryIdentifierDisplay,
   postalAddressOf,
+  withBrazilianPrintKeys,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
 import type { Client, QueryResultRow } from "pg";
@@ -53,7 +57,6 @@ const JOB_QUERY = `
     -- §7.8.2.1(n)
     cj.method_deviations,
     o.name as lab_name,
-    o.cnpj as lab_cnpj,
     o.accreditation_number as lab_accreditation_number,
     o.accreditation_body as lab_accreditation_body,
     o.accreditation_active as lab_accreditation_active,
@@ -62,10 +65,7 @@ const JOB_QUERY = `
     o.street as lab_street,
     o.number as lab_number,
     o.complement as lab_complement,
-    o.neighbourhood as lab_neighbourhood,
     o.city as lab_city,
-    o.state as lab_state,
-    o.cep as lab_cep,
     o.country as lab_country,
     o.postal_code as lab_postal_code,
     o.subdivision as lab_subdivision,
@@ -80,7 +80,6 @@ const JOB_QUERY = `
     o.technical_manager_name as lab_technical_manager_name,
     o.technical_manager_title as lab_technical_manager_title,
     c.name as customer_name,
-    c.tax_id as customer_tax_id,
     c.phone as customer_phone,
     c.email as customer_email,
     c.address as customer_address,
@@ -173,6 +172,13 @@ export async function resolveCertificateJobData(
   deps: FetchJobDataDeps,
 ): Promise<CertificateJobData> {
   const labLogoUrl = await deps.resolveLogoDataUrl(row.lab_logo ?? null);
+  const labIdentifiers = identifiersOwnedBy(identifierRows, "organization");
+  const customerIdentifiers = identifiersOwnedBy(identifierRows, "customer");
+  const labPrint = brazilianPrintAddress({
+    locality: row.lab_locality,
+    subdivision: row.lab_subdivision,
+    postalCode: row.lab_postal_code,
+  });
 
   return assembleCertificateJobData({
     jobId: row.job_id,
@@ -200,7 +206,7 @@ export async function resolveCertificateJobData(
     amendmentReason: row.amendment_reason,
     lab: {
       name: row.lab_name,
-      cnpj: row.lab_cnpj,
+      cnpj: brazilianCnpjDisplay(labIdentifiers),
       accreditationNumber: row.lab_accreditation_number,
       accreditationBody: row.lab_accreditation_body,
       accreditationActive: row.lab_accreditation_active,
@@ -209,10 +215,10 @@ export async function resolveCertificateJobData(
       street: row.lab_street,
       number: row.lab_number,
       complement: row.lab_complement,
-      neighbourhood: row.lab_neighbourhood,
+      neighbourhood: labPrint.neighbourhood,
       city: row.lab_city,
-      state: row.lab_state,
-      cep: row.lab_cep,
+      state: labPrint.state,
+      cep: labPrint.cep,
       phone: row.lab_phone,
       email: row.lab_email,
       website: row.lab_website,
@@ -227,23 +233,23 @@ export async function resolveCertificateJobData(
         unitDetail: row.lab_unit_detail,
         complement: row.lab_complement,
         locality: row.lab_locality,
-        neighbourhood: row.lab_neighbourhood,
         city: row.lab_city,
         cityCode: row.lab_city_code,
         subdivision: row.lab_subdivision,
         postalCode: row.lab_postal_code,
-        cep: row.lab_cep,
       }),
-      identifiers: identifiersOwnedBy(identifierRows, "organization"),
+      identifiers: labIdentifiers,
     },
     customer: {
       name: row.customer_name,
-      taxId: row.customer_tax_id,
+      taxId: primaryIdentifierDisplay(customerIdentifiers),
       phone: row.customer_phone,
       email: row.customer_email,
-      address: row.customer_address,
+      address: row.customer_address
+        ? withBrazilianPrintKeys(row.customer_address)
+        : null,
       country: row.customer_country ?? null,
-      identifiers: identifiersOwnedBy(identifierRows, "customer"),
+      identifiers: customerIdentifiers,
     },
     asset: {
       name: row.asset_name,

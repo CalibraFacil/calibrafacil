@@ -465,7 +465,7 @@ export const IDENTIFIER_SCHEMES: Record<IdentifierSchemeKey, IdentifierScheme> =
       hasChecksum: false,
       example: null,
       lookup: null,
-      source: "SPEC §1.4 (migration of legacy tax_id values)",
+      source: "SPEC §1.4 (identifier without a known scheme)",
     },
   };
 
@@ -1442,24 +1442,4 @@ export function detectBrazilianTaxIdScheme(
   if (/^[0-9A-Z]{12}\d{2}$/.test(normalized)) return "BR_CNPJ";
   if (/^\d{11}$/.test(normalized)) return "BR_CPF";
   return null;
-}
-
-export function identifierFromLegacyTaxId(
-  raw: string | null | undefined,
-): IdentifierCheck | null {
-  const trimmed = (raw ?? "").trim();
-  if (!trimmed) return null;
-  const scheme = detectBrazilianTaxIdScheme(trimmed);
-  if (scheme) {
-    return { ...checkIdentifier(scheme, trimmed), blocking: false };
-  }
-  return {
-    scheme: "UNSPECIFIED",
-    value: trimmed,
-    display: trimmed,
-    issuingCountry: null,
-    state: "unchecked",
-    blocking: false,
-    note: null,
-  };
 }

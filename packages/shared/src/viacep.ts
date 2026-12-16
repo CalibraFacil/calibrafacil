@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Address } from "./address";
+import { subdivisionFromBrazilianState } from "./country/subdivision-code";
 
 export function getCepDigits(value: string): string {
   return value.replace(/\D/g, "");
@@ -23,7 +24,7 @@ export const ViaCepResponseSchema = z.looseObject({
 export type ViaCepResponse = z.infer<typeof ViaCepResponseSchema>;
 
 export type ViaCepAddress = Required<
-  Pick<Address, "cep" | "street" | "neighbourhood" | "city" | "state">
+  Pick<Address, "postalCode" | "street" | "locality" | "city" | "subdivision">
 >;
 
 export function mapViaCepResponse(
@@ -34,11 +35,11 @@ export function mapViaCepResponse(
   }
 
   return {
-    cep: response.cep ?? "",
+    postalCode: response.cep ?? "",
     street: response.logradouro ?? "",
-    neighbourhood: response.bairro ?? "",
+    locality: response.bairro ?? "",
     city: response.localidade ?? "",
-    state: response.uf ?? "",
+    subdivision: subdivisionFromBrazilianState(response.uf) ?? "",
   };
 }
 
@@ -47,10 +48,10 @@ export function mergeViaCepAddress<TAddress extends Address>(
   viaCepAddress: ViaCepAddress,
 ): TAddress {
   return Object.assign({}, currentAddress, {
-    cep: viaCepAddress.cep || currentAddress.cep,
+    postalCode: viaCepAddress.postalCode || currentAddress.postalCode,
     street: viaCepAddress.street,
-    neighbourhood: viaCepAddress.neighbourhood,
+    locality: viaCepAddress.locality,
     city: viaCepAddress.city,
-    state: viaCepAddress.state,
+    subdivision: viaCepAddress.subdivision,
   });
 }

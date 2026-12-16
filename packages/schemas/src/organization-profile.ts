@@ -1,6 +1,5 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
-import { isValidCnpj } from "@calibra-facil/shared/cnpj";
 import {
   ACCREDITATION_BODY_NAME_MAX_LENGTH,
   ACCREDITATION_NUMBER_MAX_LENGTH,
@@ -67,10 +66,6 @@ const profileInstant = z
 
 export const UpdateOrganizationProfileSchema = z
   .object({
-    cnpj: profileText(32).refine(
-      (value) => !value || isValidCnpj(value),
-      uiText("CNPJ inválido"),
-    ),
     accreditationNumber: profileText(ACCREDITATION_NUMBER_MAX_LENGTH).refine(
       (value) => !value || accreditationNumberProblem(value) === null,
       uiText(
@@ -82,15 +77,10 @@ export const UpdateOrganizationProfileSchema = z
     accreditationActive: z.boolean().optional(),
     accreditationValidFrom: profileInstant,
     accreditationValidUntil: profileInstant,
-    permissionariaAuthorizationNumber: profileText(64),
-    permissionariaAuthorizationState: profileText(2),
     street: profileText(200),
     number: profileText(32),
     complement: profileText(120),
-    neighbourhood: profileText(120),
     city: profileText(120),
-    state: profileText(64),
-    cep: profileText(16),
     country: CountryCodeSchema.optional(),
     confirmCountry: z.boolean().optional(),
     postalCode: profileText(16),

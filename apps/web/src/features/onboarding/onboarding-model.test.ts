@@ -91,9 +91,9 @@ describe('onboarding payload', () => {
     })
   })
 
-  it('keeps a Brazilian laboratory’s CNPJ as before', () => {
-    expect(onboardingIdentifiers('BR', '11222333000181')).toMatchObject([
-      { scheme: 'BR_CNPJ', value: '11222333000181' },
+  it('asks a Brazilian laboratory for its CNPJ', () => {
+    expect(onboardingIdentifiers('BR')).toMatchObject([
+      { scheme: 'BR_CNPJ', value: '' },
     ])
     const result = buildOnboardingPayload({
       country: 'BR',

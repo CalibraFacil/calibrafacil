@@ -12,7 +12,20 @@ import {
   customerWorkInProgress,
 } from './record-model'
 
-const customer = { taxId: '44.718.903/0001-88' }
+const customer = {
+  identifiers: [
+    {
+      id: 1,
+      scheme: 'BR_CNPJ',
+      value: '44718903000188',
+      display: '44.718.903/0001-88',
+      issuingCountry: 'BR',
+      isPrimary: true,
+      validationState: 'valid' as const,
+      verification: null,
+    },
+  ],
+}
 
 describe('customer tabs', () => {
   it('keeps at most four tabs: views never needed together', () => {
@@ -84,7 +97,7 @@ describe('customerSecondaryCommands', () => {
 
   it('has no "Copiar CNPJ" without a CNPJ', () => {
     const can = roleCan('admin')
-    const commands = customerSecondaryCommands(can, { taxId: null }, null)
+    const commands = customerSecondaryCommands(can, { identifiers: [] }, null)
     expect(commands.some((command) => command.id === 'copy-tax-id')).toBe(false)
   })
 })

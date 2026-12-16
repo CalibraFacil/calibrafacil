@@ -2,6 +2,7 @@ import { systemDb as ownerDb } from "@calibra-facil/db";
 import {
   customer,
   customerPortalAccess,
+  partyIdentifier,
   portalUser,
   user,
 } from "@calibra-facil/db/schema";
@@ -19,13 +20,13 @@ export type DemoCustomer = {
   email: string;
   phone: string;
   address: {
-    cep: string;
+    postalCode: string;
     street: string;
     number: string;
     complement?: string;
-    neighbourhood: string;
+    locality: string;
     city: string;
-    state: string;
+    subdivision: string;
   };
   weight: number;
 };
@@ -39,12 +40,12 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "qualidade@coxilhabranca.example",
     phone: "(41) 3322-1840",
     address: {
-      cep: "83040-170",
+      postalCode: "83040-170",
       street: "Rodovia do Café",
       number: "4800",
-      neighbourhood: "Distrito Industrial",
+      locality: "Distrito Industrial",
       city: "São José dos Pinhais",
-      state: "PR",
+      subdivision: "BR-PR",
     },
     weight: 26,
   },
@@ -56,13 +57,13 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "metrologia@horizonteazul.example",
     phone: "(47) 3431-7712",
     address: {
-      cep: "89219-510",
+      postalCode: "89219-510",
       street: "Rua Ferreira de Andrade",
       number: "915",
       complement: "Galpão 2",
-      neighbourhood: "Boa Vista",
+      locality: "Boa Vista",
       city: "Joinville",
-      state: "SC",
+      subdivision: "BR-SC",
     },
     weight: 22,
   },
@@ -74,13 +75,13 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "controle@estreladosul.example",
     phone: "(19) 3255-0934",
     address: {
-      cep: "13015-130",
+      postalCode: "13015-130",
       street: "Avenida Anchieta",
       number: "372",
       complement: "Conjunto 41",
-      neighbourhood: "Centro",
+      locality: "Centro",
       city: "Campinas",
-      state: "SP",
+      subdivision: "BR-SP",
     },
     weight: 18,
   },
@@ -92,12 +93,12 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "garantiadaqualidade@iperoxo.example",
     phone: "(62) 3311-4586",
     address: {
-      cep: "75094-080",
+      postalCode: "75094-080",
       street: "Via Industrial Norte",
       number: "1500",
-      neighbourhood: "Distrito Agroindustrial",
+      locality: "Distrito Agroindustrial",
       city: "Anápolis",
-      state: "GO",
+      subdivision: "BR-GO",
     },
     weight: 16,
   },
@@ -109,12 +110,12 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "laboratorio@coopersereno.example",
     phone: "(42) 3220-6107",
     address: {
-      cep: "84016-210",
+      postalCode: "84016-210",
       street: "Rua Doutor Colares",
       number: "2210",
-      neighbourhood: "Uvaranas",
+      locality: "Uvaranas",
       city: "Ponta Grossa",
-      state: "PR",
+      subdivision: "BR-PR",
     },
     weight: 11,
   },
@@ -126,12 +127,12 @@ export const DEMO_CUSTOMERS: readonly DemoCustomer[] = [
     email: "ferramentaria@precisaotupa.example",
     phone: "(54) 3028-3391",
     address: {
-      cep: "95012-290",
+      postalCode: "95012-290",
       street: "Rua Os Dezoito do Forte",
       number: "640",
-      neighbourhood: "São Pelegrino",
+      locality: "São Pelegrino",
       city: "Caxias do Sul",
-      state: "RS",
+      subdivision: "BR-RS",
     },
     weight: 7,
   },
@@ -216,8 +217,19 @@ export async function seedCustomers(ctx: SeedContext): Promise<CustomerIds> {
     const [existing] = await ownerDb
       .select({ id: customer.id })
       .from(customer)
+      .innerJoin(
+        partyIdentifier,
+        and(
+          eq(partyIdentifier.customerId, customer.id),
+          eq(partyIdentifier.ownerKind, "customer"),
+        ),
+      )
       .where(
-        and(eq(customer.labOrganizationId, LAB_ID), eq(customer.taxId, taxId)),
+        and(
+          eq(customer.labOrganizationId, LAB_ID),
+          eq(partyIdentifier.scheme, "BR_CNPJ"),
+          eq(partyIdentifier.display, taxId),
+        ),
       )
       .limit(1);
     if (existing) {
@@ -228,7 +240,7 @@ export async function seedCustomers(ctx: SeedContext): Promise<CustomerIds> {
     const created = await ctx.api.call("owner", "POST", "/api/customers", {
       name: entry.name,
       tradeName: entry.tradeName,
-      taxId,
+      identifiers: [{ scheme: "BR_CNPJ", value: taxId, isPrimary: true }],
       country: "BR",
       phone: entry.phone,
       address: entry.address,

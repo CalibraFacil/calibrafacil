@@ -78,9 +78,17 @@ function inferKind(
 
 export type CustomerPartySource = {
   country?: string | null
-  taxId?: string | null
   identifiers?: ReadonlyArray<PartyIdentifier> | null
   address?: AddressRecord | null
+}
+
+function brazilianTaxIdOf(
+  identifiers: ReadonlyArray<PartyIdentifier> | null | undefined,
+): PartyIdentifier | null {
+  const rows = (identifiers ?? []).filter(
+    (row) => row.scheme === 'BR_CNPJ' || row.scheme === 'BR_CPF',
+  )
+  return rows.find((row) => row.isPrimary) ?? rows[0] ?? null
 }
 
 export function createCustomerPartyDraft(
@@ -88,10 +96,11 @@ export function createCustomerPartyDraft(
   labCountry: string | null,
 ): CustomerPartyDraft {
   const saved = normalizeCountryCode(customer?.country ?? null)
+  const brazilianTaxId = brazilianTaxIdOf(customer?.identifiers)
   const inferred = customer
     ? inferPartyCountry({
-        taxId: customer.taxId ?? null,
-        cep: customer.address?.cep ?? customer.address?.postalCode ?? null,
+        taxId: brazilianTaxId?.value ?? null,
+        postalCode: customer.address?.postalCode ?? null,
       })
     : null
   const country = saved ?? inferred ?? normalizeCountryCode(labCountry) ?? 'BR'
@@ -99,29 +108,21 @@ export function createCustomerPartyDraft(
   const ownRows = rows.filter((draft) => schemeBelongsTo(draft.scheme, country))
   const brazilian = usesBrazilianTaxIdField(country)
   const kind = brazilian
-    ? detectBrazilianTaxIdScheme(customer?.taxId) === 'BR_CPF'
+    ? brazilianTaxId?.scheme === 'BR_CPF'
       ? 'person'
       : 'company'
     : inferKind(country, ownRows)
-  const legacyTaxId = (customer?.taxId ?? '').trim()
   const identifiers =
-    ownRows.length > 0
-      ? ownRows
-      : !brazilian && legacyTaxId
-        ? [
-            {
-              ...newIdentifierDraft('TAX_ID', legacyTaxId, true),
-              savedValue: legacyTaxId,
-            },
-          ]
-        : defaultIdentifiers(country, kind)
+    ownRows.length > 0 ? ownRows : defaultIdentifiers(country, kind)
   return {
     country,
     countrySuggested: customer !== null && saved === null,
     kind,
-    taxId: brazilian ? legacyTaxId : '',
+    taxId: brazilian
+      ? (brazilianTaxId?.display ?? brazilianTaxId?.value ?? '')
+      : '',
     identifiersByCountry: brazilian ? {} : { [country]: identifiers },
-    address: addressDraftFromRecord(customer?.address ?? null, country),
+    address: addressDraftFromRecord(customer?.address ?? null),
   }
 }
 
@@ -229,7 +230,6 @@ export function removedPartyFields(
 
 export type CustomerPartyPayload = {
   country: string
-  taxId?: string
   identifiers?: PartyIdentifierInput[]
   address?: ReturnType<typeof customerAddressPayload>
 }
@@ -262,12 +262,11 @@ export function buildCustomerPartyPayload(
         ok: true,
         payload: {
           ...base,
-          taxId,
           identifiers: [{ scheme, value: check.value, isPrimary: true }],
         },
       }
     }
-    return { ok: true, payload: { ...base, taxId } }
+    return { ok: false, blockedKeys: ['taxId'] }
   }
   const submission = buildIdentifierSubmission(
     currentIdentifiers(draft),
@@ -275,9 +274,6 @@ export function buildCustomerPartyPayload(
   )
   if (submission.kind === 'blocked') {
     return { ok: false, blockedKeys: submission.keys }
-  }
-  if (submission.kind === 'legacy') {
-    return { ok: true, payload: { ...base, taxId: submission.value } }
   }
   if (submission.identifiers.length === 0 && !hadIdentifiers) {
     return { ok: true, payload: base }

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import type { PartyIdentifier } from '@calibra-facil/schemas'
+import { checkIdentifier } from '@calibra-facil/shared/country'
+
 import { newIdentifierDraft } from '@/shared/country/identifiers-model'
 
 import {
@@ -11,6 +14,23 @@ import {
   withIdentifiers,
   withKind,
 } from './party-model'
+
+function identifier(scheme: string, value: string): PartyIdentifier {
+  const check = checkIdentifier(
+    scheme === 'BR_CPF' ? 'BR_CPF' : 'BR_CNPJ',
+    value,
+  )
+  return {
+    id: 1,
+    scheme,
+    value: check.value,
+    display: check.display,
+    issuingCountry: 'BR',
+    isPrimary: true,
+    validationState: 'valid',
+    verification: null,
+  }
+}
 
 describe('createCustomerPartyDraft', () => {
   it('starts a new customer in the laboratory’s country', () => {
@@ -28,7 +48,7 @@ describe('createCustomerPartyDraft', () => {
 
   it('suggests Brazil for a customer without a country but with a valid CPF', () => {
     const draft = createCustomerPartyDraft(
-      { country: null, taxId: '529.982.247-25' },
+      { country: null, identifiers: [identifier('BR_CPF', '52998224725')] },
       'FR',
     )
     expect(draft).toMatchObject({
@@ -39,14 +59,15 @@ describe('createCustomerPartyDraft', () => {
     })
   })
 
-  it('keeps an unknown tax ID of a foreign customer as a generic identifier', () => {
+  it('fills the Brazilian tax ID field from the saved CNPJ', () => {
     const draft = createCustomerPartyDraft(
-      { country: 'US', taxId: '12-3456789' },
+      { country: 'BR', identifiers: [identifier('BR_CNPJ', '11222333000181')] },
       'BR',
     )
-    expect(currentIdentifiers(draft)).toMatchObject([
-      { scheme: 'TAX_ID', value: '12-3456789', isPrimary: true },
-    ])
+    expect(draft).toMatchObject({
+      kind: 'company',
+      taxId: '11.222.333/0001-81',
+    })
   })
 })
 
@@ -97,6 +118,33 @@ describe('switching country', () => {
 })
 
 describe('buildCustomerPartyPayload', () => {
+  it('sends a Brazilian CNPJ as an identifier', () => {
+    const draft = {
+      ...createCustomerPartyDraft(null, 'BR'),
+      taxId: '11.222.333/0001-81',
+    }
+    expect(buildCustomerPartyPayload(draft)).toEqual({
+      ok: true,
+      payload: {
+        country: 'BR',
+        identifiers: [
+          { scheme: 'BR_CNPJ', value: '11222333000181', isPrimary: true },
+        ],
+      },
+    })
+  })
+
+  it('refuses a CNPJ whose check digits do not match', () => {
+    const draft = {
+      ...createCustomerPartyDraft(null, 'BR'),
+      taxId: '11.222.333/0001-82',
+    }
+    expect(buildCustomerPartyPayload(draft)).toEqual({
+      ok: false,
+      blockedKeys: ['taxId'],
+    })
+  })
+
   it('clears a removed identifier of a customer that had one', () => {
     const draft = createCustomerPartyDraft(null, 'BR')
     expect(buildCustomerPartyPayload(draft, { hadIdentifiers: true })).toEqual({

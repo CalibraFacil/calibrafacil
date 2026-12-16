@@ -47,6 +47,10 @@ import {
   ViaCepResponseSchema,
   viaCepUrl,
 } from "@calibra-facil/shared/viacep";
+import {
+  subdivisionFromBrazilianState,
+  subdivisionShort,
+} from "@calibra-facil/shared/country/subdivision-code";
 
 type PortalAsset = PortalFleetAsset;
 
@@ -651,9 +655,9 @@ export function NewRequestPage({
                           aria-label="CEP"
                           inputMode="numeric"
                           placeholder="CEP"
-                          value={onsiteAddress.cep}
+                          value={onsiteAddress.postalCode}
                           onChange={(event) =>
-                            setAddressField("cep", event.target.value)
+                            setAddressField("postalCode", event.target.value)
                           }
                           onBlur={(event) => void lookupCep(event.target.value)}
                           className="font-mono"
@@ -687,9 +691,9 @@ export function NewRequestPage({
                         <Input
                           aria-label={t`Bairro`}
                           placeholder={t`Bairro`}
-                          value={onsiteAddress.neighbourhood}
+                          value={onsiteAddress.locality}
                           onChange={(event) =>
-                            setAddressField("neighbourhood", event.target.value)
+                            setAddressField("locality", event.target.value)
                           }
                         />
                         <Input
@@ -704,11 +708,12 @@ export function NewRequestPage({
                           aria-label="UF"
                           placeholder="UF"
                           maxLength={2}
-                          value={onsiteAddress.state}
+                          value={subdivisionShort(onsiteAddress.subdivision)}
                           onChange={(event) =>
                             setAddressField(
-                              "state",
-                              event.target.value.toUpperCase(),
+                              "subdivision",
+                              subdivisionFromBrazilianState(event.target.value) ??
+                                event.target.value.toUpperCase(),
                             )
                           }
                           className="w-16 uppercase"

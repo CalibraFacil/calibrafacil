@@ -75,6 +75,7 @@ import { useIsMacPlatform } from '@/app/shell/use-mac-platform'
 import { serviceOrderKeys } from '@/features/service-orders/keys'
 import { customerKeys } from '@/features/customers/keys'
 import { assetKeys } from '@/features/assets/keys'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 type EntitySheetKind =
   | 'customer-create'
@@ -174,7 +175,7 @@ export function NewServiceOrderPage({
         {
           id: prefillCustomer.id,
           name: prefillCustomer.name,
-          taxId: prefillCustomer.taxId,
+          taxId: primaryIdentifierText(prefillCustomer.identifiers),
           email: prefillCustomer.email,
           phone: prefillCustomer.phone,
           compliance: prefillCustomer.compliance,
@@ -285,7 +286,7 @@ export function NewServiceOrderPage({
     setPendingCustomerOption({
       id: customer.id,
       name: customer.name,
-      taxId: customer.taxId,
+      taxId: primaryIdentifierText(customer.identifiers),
       email: customer.email,
       phone: customer.phone ?? null,
       compliance: customer.compliance,
@@ -319,7 +320,7 @@ export function NewServiceOrderPage({
     setPendingCustomerOption({
       id: customer.id,
       name: customer.name ?? '',
-      taxId: customer.taxId ?? null,
+      taxId: primaryIdentifierText(customer.identifiers),
       email: customer.email ?? null,
       phone: customer.phone ?? null,
       compliance: customer.compliance,

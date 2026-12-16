@@ -7,6 +7,7 @@ import {
   organizationIntegration,
   integrationConnection,
   integrationSyncRun,
+  partyIdentifier,
 } from "@calibra-facil/db/schema";
 import { encryptPassword } from "@calibra-facil/signing";
 import { normalizeGenericFinancialErpConfig } from "@calibra-facil/shared";
@@ -116,14 +117,39 @@ export async function seedCustomer(params: {
     .insert(customer)
     .values({
       name: params.name,
-      taxId: params.taxId ?? null,
       email: params.email ?? null,
       labOrganizationId: params.labOrganizationId,
       createdAt: EPOCH,
     })
     .returning();
   if (!row) throw new Error("seedCustomer: insert failed");
+  if (params.taxId) {
+    await seedCustomerTaxId({
+      organizationId: params.labOrganizationId,
+      customerId: row.id,
+      value: params.taxId,
+    });
+  }
   return row.id;
+}
+
+export async function seedCustomerTaxId(params: {
+  organizationId: string;
+  customerId: number;
+  value: string;
+}): Promise<void> {
+  const digits = params.value.replace(/\D/g, "");
+  await db.insert(partyIdentifier).values({
+    organizationId: params.organizationId,
+    ownerKind: "customer",
+    customerId: params.customerId,
+    scheme: digits.length === 11 ? "BR_CPF" : "BR_CNPJ",
+    value: digits,
+    display: params.value,
+    issuingCountry: "BR",
+    isPrimary: true,
+    validationState: "unchecked",
+  });
 }
 
 export async function seedSyncRun(params: {

@@ -11,39 +11,30 @@ import {
 } from './address-model'
 
 describe('addressDraftFromRecord', () => {
-  it('reads today’s Brazilian columns', () => {
+  it('reads the postal columns', () => {
     expect(
-      addressDraftFromRecord(
-        {
-          cep: '80010-000',
-          street: 'Rua Exemplo',
-          number: '123',
-          neighbourhood: 'Centro',
-          city: 'Curitiba',
-          state: 'PR',
-        },
-        'BR',
-      ),
+      addressDraftFromRecord({
+        postalCode: '80010-000',
+        street: 'Rua Exemplo',
+        number: '123',
+        locality: 'Centro',
+        city: 'Curitiba',
+        subdivision: 'BR-PR',
+      }),
     ).toMatchObject({
       postalCode: '80010-000',
+      street: 'Rua Exemplo',
       locality: 'Centro',
       subdivision: 'BR-PR',
     })
   })
 
-  it('prefers the postal keys when present', () => {
-    expect(
-      addressDraftFromRecord(
-        { cep: 'old', postalCode: '69003', city: 'Lyon' },
-        'FR',
-      ).postalCode,
-    ).toBe('69003')
+  it('reads the unit detail into the unit field', () => {
+    expect(addressDraftFromRecord({ unitDetail: 'Apt 4' }).unit).toBe('Apt 4')
   })
 
-  it('treats a lab without a country as Brazilian', () => {
-    expect(addressDraftFromRecord({ state: 'SP' }, null).subdivision).toBe(
-      'BR-SP',
-    )
+  it('is empty without a record', () => {
+    expect(addressDraftFromRecord(null)).toEqual(EMPTY_ADDRESS_DRAFT)
   })
 })
 
@@ -103,7 +94,7 @@ describe('postal addresses by country', () => {
 })
 
 describe('payloads', () => {
-  it('writes the postal keys and the old Brazilian columns together', () => {
+  it('writes the postal keys', () => {
     const draft = {
       ...EMPTY_ADDRESS_DRAFT,
       postalCode: '80010000',
@@ -117,10 +108,7 @@ describe('payloads', () => {
       organizationAddressPayload(draft, 'BR', EMPTY_ADDRESS_DRAFT, 'BR'),
     ).toEqual({
       street: 'Rua Exemplo',
-      neighbourhood: 'Centro',
       city: 'Curitiba',
-      state: 'PR',
-      cep: '80010-000',
       postalCode: '80010-000',
       subdivision: 'BR-PR',
       locality: 'Centro',
@@ -139,7 +127,7 @@ describe('payloads', () => {
     expect(customerAddressPayload(EMPTY_ADDRESS_DRAFT, 'US')).toBeUndefined()
   })
 
-  it('sends a customer address in both shapes', () => {
+  it('sends a customer address on the postal keys', () => {
     expect(
       customerAddressPayload(
         {
@@ -156,9 +144,7 @@ describe('payloads', () => {
       street: '1234 Main St',
       city: 'Springfield',
       subdivision: 'US-IL',
-      state: 'IL',
       postalCode: '62701',
-      cep: '62701',
     })
   })
 })

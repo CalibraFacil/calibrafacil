@@ -47,7 +47,6 @@ import {
   addIdentifier,
   addableIdentifierSchemes,
   evaluateIdentifier,
-  isBrazilianLegacyScheme,
   identifierPlaceholder,
   identifierPrintTargets,
   neverCollectIdentifiers,
@@ -109,7 +108,6 @@ export function IdentifiersList({
     drafts,
   })
   const neverCollect = neverCollectIdentifiers(code)
-  const filledCount = drafts.filter((draft) => draft.value.trim()).length
 
   return (
     <div className="flex flex-col gap-3" data-testid="identifiers-list">
@@ -134,7 +132,6 @@ export function IdentifiersList({
               }
               onRemove={() => onChange(removeIdentifier(drafts, draft.key))}
               hint={rowHint?.(draft)}
-              soften={filledCount <= 1 && isBrazilianLegacyScheme(draft.scheme)}
             />
           ))}
         </ul>
@@ -229,7 +226,6 @@ function IdentifierRow({
   onPrimary,
   onRemove,
   hint,
-  soften,
 }: {
   idPrefix: string
   draft: IdentifierDraft
@@ -242,15 +238,10 @@ function IdentifierRow({
   onPrimary: () => void
   onRemove: () => void
   hint?: ReactNode
-  soften: boolean
 }) {
   const name = identifierSchemeName(draft.scheme, country)
   const description = identifierSchemeDescription(draft.scheme)
-  const evaluated = evaluateIdentifier(draft, country)
-  const evaluation: IdentifierEvaluation =
-    soften && evaluated.blocking
-      ? { ...evaluated, blocking: false, tone: 'warning' }
-      : evaluated
+  const evaluation = evaluateIdentifier(draft, country)
   const targets = identifierPrintTargets(draft.scheme, country, owner)
   const inputId = `${idPrefix}-${draft.key}`
   const messageId = `${inputId}-message`

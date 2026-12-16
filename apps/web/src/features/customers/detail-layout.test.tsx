@@ -68,7 +68,18 @@ vi.mock('@/features/customers/queries', () => ({
     data: {
       id: 2,
       name: 'Cooperativa Agroindustrial Planalto Sereno',
-      taxId: '08.573.926/0001-88',
+      identifiers: [
+        {
+          id: 1,
+          scheme: 'BR_CNPJ',
+          value: '08573926000188',
+          display: '08.573.926/0001-88',
+          issuingCountry: 'BR',
+          isPrimary: true,
+          validationState: 'valid',
+          verification: null,
+        },
+      ],
       email: 'laboratorio@coopersereno.example',
       compliance: { qualificationStatus: 'qualified' },
       financialSummary: null,

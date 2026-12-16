@@ -42,6 +42,7 @@ import {
   writeMarkEvents,
   type Reader,
 } from "./mark-common";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 
 type JobLink = MarkAccountabilityItemDto["job"];
 
@@ -271,10 +272,10 @@ export async function getAccountability(
     ? [
         place.street,
         place.number,
-        place.neighbourhood,
+        place.locality,
         place.city,
-        place.state ?? place.subdivision,
-        place.cep ?? place.postalCode,
+        place.subdivision ? subdivisionShort(place.subdivision) : null,
+        place.postalCode,
       ]
         .filter((part): part is string => Boolean(part && part.trim()))
         .join(", ") || null

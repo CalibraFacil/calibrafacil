@@ -16,7 +16,22 @@ export async function loadPayloads(
   if (target === "customer") {
     const result = await client.query(
       `
-            SELECT id, name, tax_id, email, phone, address, created_at, updated_at
+            SELECT
+              id,
+              name,
+              (
+                SELECT pi.display
+                FROM party_identifier pi
+                WHERE pi.owner_kind = 'customer'
+                  AND pi.customer_id = customer.id
+                ORDER BY pi.scheme IN ('BR_CNPJ', 'BR_CPF') DESC, pi.is_primary DESC, pi.id
+                LIMIT 1
+              ) AS tax_id,
+              email,
+              phone,
+              address,
+              created_at,
+              updated_at
             FROM customer
             WHERE lab_organization_id = $1
               AND (

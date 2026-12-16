@@ -55,6 +55,7 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { assertLinkableCatalogModel } from "../instrument-catalog";
 import { toRecord } from "@calibra-facil/shared/record";
+import { customerPrimaryIdentifier } from "../../../lib/party-identifiers";
 
 const CommandPaletteAssetSearchQuerySchema = z.object({
   query: z.string().trim().min(2),
@@ -219,7 +220,7 @@ assetsRouter.get(
           assetTypeName: assetType.name,
           customerPublicId: customer.publicId,
           customerName: customer.name,
-          customerTaxId: customer.taxId,
+          customerTaxId: customerPrimaryIdentifier,
         })
         .from(asset)
         .innerJoin(customer, eq(asset.customerId, customer.id))
@@ -298,7 +299,7 @@ mount(
           customerId: asset.customerId,
           customerPublicId: customer.publicId,
           customerName: customer.name,
-          customerTaxId: customer.taxId,
+          customerTaxId: customerPrimaryIdentifier,
           assetTypeId: asset.assetTypeId,
           assetTypeName: assetType.name,
           assetTypeSlug: assetType.slug,
@@ -415,7 +416,7 @@ mount(
           customerId: customer.id,
           customerPublicId: customer.publicId,
           customerName: customer.name,
-          customerTaxId: customer.taxId,
+          customerTaxId: customerPrimaryIdentifier,
           customerSuspended: sql<boolean>`coalesce(${customer.compliance}->>'qualificationStatus' = 'suspended', false)`,
         })
         .from(asset)
@@ -506,7 +507,7 @@ mount(assetsRouter, PREFIX, assetEndpoints.get, async (c, { params }) => {
         customerId: asset.customerId,
         customerPublicId: customer.publicId,
         customerName: customer.name,
-        customerTaxId: customer.taxId,
+        customerTaxId: customerPrimaryIdentifier,
         assetTypeId: asset.assetTypeId,
         assetTypeName: assetType.name,
         assetTypeSlug: assetType.slug,

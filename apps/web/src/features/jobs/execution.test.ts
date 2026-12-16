@@ -147,7 +147,7 @@ describe('job execution feature model', () => {
         street: 'Rua Um',
         number: '123',
         city: 'Curitiba',
-        state: 'PR',
+        subdivision: 'BR-PR',
       }),
     ).toBe('Rua Um, 123, Curitiba, PR')
 
@@ -157,7 +157,7 @@ describe('job execution feature model', () => {
         labStreet: 'Av. Laboratório',
         labNumber: '45',
         labCity: 'São Paulo',
-        labState: 'SP',
+        labSubdivision: 'BR-SP',
       }),
     ).toBe('Av. Laboratório, 45, São Paulo, SP')
   })

@@ -261,7 +261,7 @@ mount(
       const lab = await loadLabPrivacy(ctx.o, ctx.org);
       const subprocessors = await detectSubprocessors(ctx.o);
       const policies = await loadRetentionPolicies(ctx.o);
-      const identifiers = await labIdentifierLines(ctx.o, lab);
+      const identifiers = await labIdentifierLines(ctx.o);
       const input = {
         lab: {
           name: lab.name,

@@ -3,6 +3,7 @@ import { classifyParsedIp, parseIp } from "./net/ip-range";
 import { trimTrailingSlashes } from "./public-urls";
 import { defineStatusVocabulary } from "./status-vocabulary";
 import { isRecord, toRecord } from "./record";
+import { subdivisionShort } from "./country/subdivision-code";
 
 export type IntegrationType = "financial_erp";
 
@@ -1123,24 +1124,24 @@ export function normalizeIntegrationBaseUrl(baseUrl: string): string {
 }
 
 export type IntegrationCustomerAddress = {
-  cep?: string;
+  postalCode?: string;
   number?: string;
   street?: string;
   complement?: string;
-  neighbourhood?: string;
+  locality?: string;
   city?: string;
-  state?: string;
+  subdivision?: string;
   country?: string;
 } | null;
 
-const LEGACY_INTEGRATION_ADDRESS_KEYS = [
-  "cep",
+const INTEGRATION_ADDRESS_KEYS = [
+  "postalCode",
   "number",
   "street",
   "complement",
-  "neighbourhood",
+  "locality",
   "city",
-  "state",
+  "subdivision",
 ] as const;
 
 export function integrationCustomerAddressParts(
@@ -1151,7 +1152,7 @@ export function integrationCustomerAddressParts(
 ): IntegrationCustomerAddress {
   if (!address || typeof address !== "object") return null;
   const parts: NonNullable<IntegrationCustomerAddress> = {};
-  for (const key of LEGACY_INTEGRATION_ADDRESS_KEYS) {
+  for (const key of INTEGRATION_ADDRESS_KEYS) {
     const value = address[key];
     if (typeof value === "string") parts[key] = value;
   }
@@ -1170,10 +1171,10 @@ export function formatIntegrationCustomerAddress(
     address.street,
     address.number,
     address.complement,
-    address.neighbourhood,
+    address.locality,
     address.city,
-    address.state,
-    address.cep,
+    address.subdivision ? subdivisionShort(address.subdivision) : undefined,
+    address.postalCode,
   ].filter(
     (value): value is string =>
       typeof value === "string" && value.trim().length > 0,

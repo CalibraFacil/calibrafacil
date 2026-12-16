@@ -122,16 +122,16 @@ describe("inferPartyCountry", () => {
   });
 
   it("returns BR for a Brazilian CEP", () => {
-    expect(inferPartyCountry({ cep: "01310-100" })).toBe("BR");
-    expect(inferPartyCountry({ taxId: null, cep: " 01310100 " })).toBe("BR");
+    expect(inferPartyCountry({ postalCode: "01310-100" })).toBe("BR");
+    expect(inferPartyCountry({ taxId: null, postalCode: " 01310100 " })).toBe("BR");
   });
 
   it("returns null otherwise, never guessing", () => {
     expect(inferPartyCountry({ taxId: "11.222.333/0001-82" })).toBeNull();
     expect(
-      inferPartyCountry({ taxId: "FR64443061841", cep: "69003" }),
+      inferPartyCountry({ taxId: "FR64443061841", postalCode: "69003" }),
     ).toBeNull();
-    expect(inferPartyCountry({ cep: "SW1A 1AA" })).toBeNull();
+    expect(inferPartyCountry({ postalCode: "SW1A 1AA" })).toBeNull();
     expect(inferPartyCountry({})).toBeNull();
   });
 });

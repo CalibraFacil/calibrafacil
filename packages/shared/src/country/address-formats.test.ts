@@ -5,9 +5,7 @@ import {
   formatPostalAddressLines,
   GENERIC_ADDRESS_FORMAT,
   getAddressFormat,
-  legacyAddressFromPostal,
   normalizePostalCode,
-  postalAddressFromLegacy,
 } from "./address-formats";
 import { SUPPORTED_COUNTRIES } from "./types";
 
@@ -140,71 +138,6 @@ describe("normalizePostalCode", () => {
     expect(normalizePostalCode("PL", "30-701")).toBe("30-701");
     expect(normalizePostalCode("GB", "  ec1a   1bb ")).toBe("EC1A 1BB");
     expect(normalizePostalCode(null, null)).toBe("");
-  });
-});
-
-describe("legacy Brazilian address", () => {
-  const legacy = {
-    cep: "80010-000",
-    street: "Rua Exemplo",
-    number: "123",
-    complement: "Sala 4",
-    neighbourhood: "Centro",
-    city: "Curitiba",
-    state: "PR",
-  };
-
-  it("maps the old keys into a PostalAddress", () => {
-    expect(postalAddressFromLegacy(legacy, "BR")).toEqual({
-      country: "BR",
-      street: "Rua Exemplo",
-      number: "123",
-      complement: "Sala 4",
-      locality: "Centro",
-      city: "Curitiba",
-      subdivision: "BR-PR",
-      postalCode: "80010-000",
-    });
-  });
-
-  it("round-trips back to the old shape", () => {
-    expect(
-      legacyAddressFromPostal(postalAddressFromLegacy(legacy, "BR")),
-    ).toEqual(legacy);
-  });
-
-  it("omits empty keys and trims values", () => {
-    expect(
-      postalAddressFromLegacy(
-        { cep: " ", street: " Rua A ", number: null, state: "sp " },
-        "BR",
-      ),
-    ).toEqual({ country: "BR", street: "Rua A", subdivision: "BR-SP" });
-  });
-
-  it("leaves the subdivision out when the state is not a UF", () => {
-    expect(postalAddressFromLegacy({ state: "XX" }, "BR")).toEqual({
-      country: "BR",
-    });
-  });
-
-  it("derives a subdivision only for Brazil and keeps a null country out", () => {
-    expect(
-      postalAddressFromLegacy({ city: "Springfield", state: "IL" }, "US"),
-    ).toEqual({ country: "US", city: "Springfield" });
-    expect(postalAddressFromLegacy({ state: "SP" }, null)).toEqual({});
-    expect(postalAddressFromLegacy(null, null)).toEqual({});
-  });
-
-  it("maps a non-Brazilian subdivision to its short form", () => {
-    expect(
-      legacyAddressFromPostal({
-        country: "US",
-        subdivision: "US-IL",
-        postalCode: "62701",
-        unit: "Ste 200",
-      }),
-    ).toEqual({ state: "IL", cep: "62701" });
   });
 });
 

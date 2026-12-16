@@ -50,6 +50,7 @@ import {
 } from "./job-billing-ownership";
 import { loadServiceOrderBillingPreviews } from "./order-billing-preview";
 import { buildUnitScopeCondition } from "../../lib/units";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 type UnitScope = Parameters<typeof buildUnitScopeCondition>[1];
 type FinancialTimelineScope = UnitScope & {
@@ -460,7 +461,7 @@ export async function buildServiceOrderFinancialStatus(params: {
       number: serviceOrder.serviceOrderNumber,
       customerId: serviceOrder.customerId,
       customerName: customer.name,
-      taxId: customer.taxId,
+      taxId: customerPrimaryIdentifier,
       email: customer.email,
       address: customer.address,
       unitId: serviceOrder.unitId,

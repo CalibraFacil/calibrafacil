@@ -129,7 +129,6 @@ export {
 export const CreateCustomerSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   tradeName: z.string().optional(),
-  taxId: z.string().optional(),
   email: z
     .string()
     .email(uiText("Email inválido"))

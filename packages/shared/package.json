@@ -34,6 +34,7 @@
     "./country": "./src/country/index.ts",
     "./country/identifier-schemes": "./src/country/identifier-schemes.ts",
     "./country/types": "./src/country/types.ts",
+    "./country/subdivision-code": "./src/country/subdivision-code.ts",
     "./tax": "./src/tax/index.ts",
     "./einvoice-delivery": "./src/einvoice-delivery.ts",
     "./accounting-sync": "./src/accounting-sync.ts",

@@ -10,22 +10,16 @@ import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
 export const organizationProfileResponseSchema = z.object({
-  cnpj: nullableString,
   accreditationNumber: nullableString,
   accreditationBodyCode: nullableString,
   accreditationBody: nullableString,
   accreditationActive: z.boolean(),
   accreditationValidFrom: nullableString,
   accreditationValidUntil: nullableString,
-  permissionariaAuthorizationNumber: nullableString,
-  permissionariaAuthorizationState: nullableString,
   street: nullableString,
   number: nullableString,
   complement: nullableString,
-  neighbourhood: nullableString,
   city: nullableString,
-  state: nullableString,
-  cep: nullableString,
   phone: nullableString,
   email: nullableString,
   website: nullableString,
@@ -38,12 +32,12 @@ export const organizationProfileResponseSchema = z.object({
   countryConfirmed: z.boolean().optional(),
   countryLocked: z.boolean().optional(),
   enabledModules: z.array(CountryModuleSchema).optional(),
-  postalCode: nullableString.optional(),
-  subdivision: nullableString.optional(),
-  locality: nullableString.optional(),
-  cityCode: nullableString.optional(),
-  unitDetail: nullableString.optional(),
-  identifiers: z.array(PartyIdentifierSchema).optional(),
+  postalCode: nullableString,
+  subdivision: nullableString,
+  locality: nullableString,
+  cityCode: nullableString,
+  unitDetail: nullableString,
+  identifiers: z.array(PartyIdentifierSchema),
 });
 export type OrganizationProfileResponse = z.infer<
   typeof organizationProfileResponseSchema

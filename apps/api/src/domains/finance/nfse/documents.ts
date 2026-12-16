@@ -322,19 +322,7 @@ export async function prepareNfseLink(
 
   const warnings: NfseLinkWarning[] = [];
   if (parsed) {
-    const [billed] = await o
-      .select({ taxId: customer.taxId })
-      .from(customer)
-      .where(
-        and(
-          eq(customer.id, document.customerId),
-          eq(customer.labOrganizationId, member.organizationId),
-        ),
-      )
-      .limit(1);
-    const billedTaxId = billed
-      ? await readCustomerTaxId(o, document.customerId, billed.taxId)
-      : null;
+    const billedTaxId = await readCustomerTaxId(o, document.customerId);
     const billedId = (billedTaxId ?? "").replace(/[^0-9A-Za-z]/g, "");
     if (parsed.customer.id && billedId && parsed.customer.id !== billedId) {
       warnings.push("customer_differs");

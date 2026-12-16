@@ -1334,7 +1334,7 @@ describe("desktop hybrid runtime adapter", () => {
         name: "Cliente",
         email: "cliente@example.test",
         phone: "555",
-        taxId: "123",
+        identifiers: [{ scheme: "UNSPECIFIED", value: "123" }],
       },
     });
     await client.customers.update({

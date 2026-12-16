@@ -1,5 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
-import { organization, organizationUnit } from "@calibra-facil/db/schema";
+import { organizationUnit } from "@calibra-facil/db/schema";
 import type {
   FinancialErpConnectionConfig,
   IntegrationProvider,
@@ -8,6 +8,11 @@ import type {
 import { formatCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { erpIssuesServiceInvoices } from "../nfse/erp-issuing";
+import {
+  cnpjFromIdentifiers,
+  listIdentifiersByOwner,
+  readLabCnpj,
+} from "../../../lib/party-identifiers";
 
 export type IntegrationLabUnit = {
   id: number;
@@ -23,14 +28,8 @@ export async function listIntegrationLabUnits(
     .select({
       id: organizationUnit.id,
       name: organizationUnit.name,
-      unitCnpj: organizationUnit.cnpj,
-      orgCnpj: organization.cnpj,
     })
     .from(organizationUnit)
-    .innerJoin(
-      organization,
-      eq(organization.id, organizationUnit.organizationId),
-    )
     .where(
       and(
         eq(organizationUnit.organizationId, organizationId),
@@ -39,9 +38,15 @@ export async function listIntegrationLabUnits(
       ),
     )
     .orderBy(asc(organizationUnit.name));
+  const byUnit = await listIdentifiersByOwner(
+    o,
+    "unit",
+    rows.map((row) => row.id),
+  );
+  const labCnpj = await readLabCnpj(o);
   return rows.map((row) => {
     const cnpj = normalizeCnpj(
-      row.unitCnpj?.trim() ? row.unitCnpj : row.orgCnpj,
+      cnpjFromIdentifiers(byUnit.get(row.id) ?? []) ?? labCnpj,
     );
     return { id: row.id, name: row.name, cnpj: cnpj === "" ? null : cnpj };
   });

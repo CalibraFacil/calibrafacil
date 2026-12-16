@@ -5,7 +5,18 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import { getDb, getSystemDb } from "@calibra-facil/db";
 import * as schema from "@calibra-facil/db/schema";
-import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  sql,
+} from "drizzle-orm";
+import { forOrg } from "@calibra-facil/db/for-org";
 import { organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -468,17 +479,16 @@ async function findLabBrand(
     .select({
       name: schema.organization.name,
       logo: schema.organization.logo,
-      cnpj: schema.organization.cnpj,
       accreditationNumber: schema.organization.accreditationNumber,
       accreditationBodyCode: schema.organization.accreditationBodyCode,
       accreditationBody: schema.organization.accreditationBody,
       street: schema.organization.street,
       number: schema.organization.number,
       complement: schema.organization.complement,
-      neighbourhood: schema.organization.neighbourhood,
+      locality: schema.organization.locality,
       city: schema.organization.city,
-      state: schema.organization.state,
-      cep: schema.organization.cep,
+      subdivision: schema.organization.subdivision,
+      postalCode: schema.organization.postalCode,
       phone: schema.organization.phone,
       email: schema.organization.email,
       website: schema.organization.website,
@@ -487,8 +497,29 @@ async function findLabBrand(
     .where(eq(schema.organization.id, customerData.labOrganizationId))
     .limit(1);
 
+  const cnpj = labOrganization
+    ? await forOrg(getDb(), customerData.labOrganizationId).transaction(
+        async (o) => {
+          const [row] = await o
+            .select({ display: schema.partyIdentifier.display })
+            .from(schema.partyIdentifier)
+            .where(
+              and(
+                eq(schema.partyIdentifier.ownerKind, "organization"),
+                eq(schema.partyIdentifier.scheme, "BR_CNPJ"),
+              ),
+            )
+            .orderBy(
+              desc(schema.partyIdentifier.isPrimary),
+              asc(schema.partyIdentifier.id),
+            )
+            .limit(1);
+          return row?.display ?? null;
+        },
+      )
+    : null;
   const brand = labOrganization
-    ? createLabEmailBrand(labOrganization)
+    ? createLabEmailBrand({ ...labOrganization, cnpj })
     : undefined;
   if (!brand) return undefined;
 
@@ -845,7 +876,6 @@ function formatVigenciaOutput(value: unknown): string | null {
 }
 
 export type OrganizationProvisioning = {
-  cnpj?: string;
   phone?: string;
   email?: string;
   country?: string;
@@ -873,7 +903,6 @@ function createOrganizationPlugin() {
     schema: {
       organization: {
         additionalFields: {
-          cnpj: { type: "string", input: false },
           accreditationNumber: { type: "string", input: false },
           accreditationBodyCode: { type: "string", input: false },
           accreditationBody: { type: "string", input: false },
@@ -899,23 +928,10 @@ function createOrganizationPlugin() {
               output: formatVigenciaOutput,
             },
           },
-          permissionariaAuthorizationNumber: {
-            type: "string",
-            input: false,
-            required: false,
-          },
-          permissionariaAuthorizationState: {
-            type: "string",
-            input: false,
-            required: false,
-          },
           street: { type: "string", input: false },
           number: { type: "string", input: false },
           complement: { type: "string", input: false },
-          neighbourhood: { type: "string", input: false },
           city: { type: "string", input: false },
-          state: { type: "string", input: false },
-          cep: { type: "string", input: false },
           phone: { type: "string", input: false },
           email: { type: "string", input: false },
           website: { type: "string", input: false },
@@ -949,9 +965,6 @@ function createOrganizationPlugin() {
 
         return {
           data: {
-            ...(provisioning.cnpj !== undefined
-              ? { cnpj: provisioning.cnpj }
-              : {}),
             ...(provisioning.phone !== undefined
               ? { phone: provisioning.phone }
               : {}),

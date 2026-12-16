@@ -82,7 +82,7 @@ const nfseSettingsResponseSchemaShape = z.object({
     cnpj: nullableString,
     legalName: nullableString,
     city: nullableString,
-    state: nullableString,
+    subdivision: nullableString,
   }),
   profile: fiscalProfileSchema.nullable(),
   certificates: z.array(certificateOptionSchema),

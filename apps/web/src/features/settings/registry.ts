@@ -277,13 +277,6 @@ export const SETTINGS_PAGES: Record<
         regulated: true,
       },
       {
-        anchor: 'autorizacao-de-reparo',
-        label: msg`Autorização de reparo`,
-        keywords: [msg`inmetro`, msg`portaria`],
-        save: 'save',
-        regulated: true,
-      },
-      {
         anchor: 'endereco',
         label: msg`Endereço do laboratório`,
         keywords: ['cep', msg`cidade`, msg`rua`],

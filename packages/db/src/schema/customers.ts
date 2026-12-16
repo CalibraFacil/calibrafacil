@@ -17,13 +17,10 @@ import type {
 import { organization, portalUser, user } from "./identity";
 
 export type CustomerAddress = {
-  cep?: string;
   number?: string;
   street?: string;
   complement?: string;
-  neighbourhood?: string;
   city?: string;
-  state?: string;
   country?: string;
   unit?: string;
   locality?: string;
@@ -56,7 +53,6 @@ export const customer = pgTable(
       .default(sql`gen_random_uuid()`),
     name: text("name").notNull(),
     tradeName: text("trade_name"),
-    taxId: text("tax_id"),
     country: text("country"),
     email: text("email"),
     phone: text("phone"),

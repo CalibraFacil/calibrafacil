@@ -57,6 +57,7 @@ import type {
 } from "./email/email-outbox-payloads";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { resolveQuoteApproval } from "./service-order.quote-optionals";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 type ServiceOrderRowStatus = (typeof serviceOrder.$inferSelect)["status"];
 
@@ -421,7 +422,7 @@ export async function sendServiceOrderQuote(
         .select({
           name: customer.name,
           email: customer.email,
-          taxId: customer.taxId,
+          taxId: customerPrimaryIdentifier,
         })
         .from(customer)
         .where(

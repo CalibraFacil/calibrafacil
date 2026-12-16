@@ -50,10 +50,10 @@ export function formatLabAddress(job: JobData) {
     street: job.labStreet,
     number: job.labNumber,
     complement: job.labComplement,
-    neighbourhood: job.labNeighbourhood,
+    locality: job.labLocality,
     city: job.labCity,
-    state: job.labState,
-    cep: job.labCep,
+    subdivision: job.labSubdivision,
+    postalCode: job.labPostalCode,
   })
 }
 

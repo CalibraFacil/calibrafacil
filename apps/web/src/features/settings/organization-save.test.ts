@@ -14,7 +14,6 @@ const identity = createOrganizationIdentityDraft({
   slug: 'lab-novo',
 })
 const iso = createOrganizationIsoDraft({
-  cnpj: '11.222.333/0001-81',
   email: 'contato@lab.test',
 })
 

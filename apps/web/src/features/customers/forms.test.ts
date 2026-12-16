@@ -35,7 +35,7 @@ describe('customer feature forms', () => {
     })
   })
 
-  it('builds a Brazilian customer as before, plus the country and the postal keys', () => {
+  it('builds a Brazilian customer with its CNPJ as an identifier and the postal keys', () => {
     const form = validCustomerForm()
     const result = parseCustomerForm({
       ...form,
@@ -65,7 +65,6 @@ describe('customer feature forms', () => {
         name: 'Empresa ACME',
         tradeName: 'ACME',
         country: 'BR',
-        taxId: '11.222.333/0001-81',
         identifiers: [
           { scheme: 'BR_CNPJ', value: '11222333000181', isPrimary: true },
         ],
@@ -73,35 +72,32 @@ describe('customer feature forms', () => {
         phone: '(11) 99999-9999',
         address: {
           country: 'BR',
-          cep: '01001-000',
           postalCode: '01001-000',
           street: 'Praca da Se',
           number: '100',
           complement: 'Sala 4',
-          neighbourhood: 'Se',
           locality: 'Se',
           city: 'Sao Paulo',
-          state: 'SP',
           subdivision: 'BR-SP',
         },
       },
     })
   })
 
-  it('still saves a Brazilian tax ID whose check digit does not match, as typed', () => {
+  it('refuses a Brazilian tax ID whose check digit does not match', () => {
     const form = validCustomerForm()
     const result = parseCustomerForm({
       ...form,
       party: { ...form.party, taxId: '12.345.678/0001-90' },
     })
-    expect(result).toEqual({
-      success: true,
-      data: {
-        name: 'Empresa ACME',
-        country: 'BR',
-        taxId: '12.345.678/0001-90',
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.fieldErrors).toEqual([
+      {
+        field: 'taxId',
+        message: 'Confira o CNPJ ou CPF: o número não confere.',
       },
-    })
+    ])
   })
 
   it('builds a German customer with a VAT ID and a German address', () => {
@@ -136,7 +132,6 @@ describe('customer feature forms', () => {
           street: 'Industriestraße',
           number: '5',
           postalCode: '38116',
-          cep: '38116',
           city: 'Braunschweig',
         },
       },
@@ -187,9 +182,7 @@ describe('customer feature forms', () => {
           street: '1234 Main St',
           city: 'Springfield',
           subdivision: 'US-IL',
-          state: 'IL',
           postalCode: '62701',
-          cep: '62701',
         },
       },
     })

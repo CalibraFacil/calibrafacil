@@ -31,6 +31,7 @@ import {
 } from "./job-billing-ownership";
 import { loadServiceOrderBillingPreviews } from "./order-billing-preview";
 import { buildUnitScopeCondition } from "../../lib/units";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 type UnitScope = Parameters<typeof buildUnitScopeCondition>[1];
 
@@ -154,7 +155,7 @@ async function readBillingReadinessQueue(
       closingReason: serviceOrder.closingReason,
       customerId: customer.id,
       customerName: customer.name,
-      taxId: customer.taxId,
+      taxId: customerPrimaryIdentifier,
       email: customer.email,
       address: customer.address,
       unitId: organizationUnit.id,

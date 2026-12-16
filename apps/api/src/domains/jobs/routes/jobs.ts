@@ -138,6 +138,7 @@ import {
 import { allowedJobActions } from "../commands/allowed-actions";
 import { requireFreshSession } from "../../../middleware/fresh-session";
 import { reportServerError } from "../../../lib/observability";
+import { customerPrimaryIdentifier } from "../../../lib/party-identifiers";
 const approverUser = alias(user, "approverUser");
 const rejectorUser = alias(user, "rejectorUser");
 const supersedesJob = alias(calibrationJob, "supersedesJob");
@@ -388,16 +389,16 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           customerId: calibrationJob.customerId,
           customerPublicId: customer.publicId,
           customerName: customer.name,
-          customerTaxId: customer.taxId,
+          customerTaxId: customerPrimaryIdentifier,
           customerAddress: customer.address,
           labName: organization.name,
           labStreet: organization.street,
           labNumber: organization.number,
           labComplement: organization.complement,
-          labNeighbourhood: organization.neighbourhood,
+          labLocality: organization.locality,
           labCity: organization.city,
-          labState: organization.state,
-          labCep: organization.cep,
+          labSubdivision: organization.subdivision,
+          labPostalCode: organization.postalCode,
           assetId: calibrationJob.assetId,
           assetPublicId: asset.publicId,
           assetName: asset.name,

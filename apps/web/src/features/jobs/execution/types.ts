@@ -205,10 +205,10 @@ export interface JobData {
   labStreet?: string | null
   labNumber?: string | null
   labComplement?: string | null
-  labNeighbourhood?: string | null
+  labLocality?: string | null
   labCity?: string | null
-  labState?: string | null
-  labCep?: string | null
+  labSubdivision?: string | null
+  labPostalCode?: string | null
   assetName: string | null
   assetTag: string | null
   unitId?: number | null

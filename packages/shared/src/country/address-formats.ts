@@ -1,7 +1,6 @@
 import {
   findSubdivision,
   SUBDIVISIONS,
-  subdivisionFromBrazilianState,
   subdivisionShort,
 } from "./subdivisions";
 import {
@@ -450,71 +449,9 @@ export function checkPostalCode(
   };
 }
 
-export type LegacyAddress = {
-  cep?: string;
-  street?: string;
-  number?: string;
-  complement?: string;
-  neighbourhood?: string;
-  city?: string;
-  state?: string;
-};
-
-export type LegacyAddressInput = {
-  [Key in keyof LegacyAddress]?: string | null;
-};
-
 function clean(value: string | null | undefined): string | undefined {
   const trimmed = (value ?? "").trim();
   return trimmed ? trimmed : undefined;
-}
-
-function compactRecord<T extends Record<string, string | undefined>>(
-  record: T,
-): { [Key in keyof T]?: string } {
-  const result: { [Key in keyof T]?: string } = {};
-  for (const key of Object.keys(record)) {
-    const value = record[key];
-    if (value !== undefined) {
-      Object.assign(result, { [key]: value });
-    }
-  }
-  return result;
-}
-
-export function postalAddressFromLegacy(
-  address: LegacyAddressInput | null | undefined,
-  country: string | null,
-): PostalAddress {
-  const code = clean(country)?.toUpperCase();
-  const source = address ?? {};
-  const subdivision =
-    code === "BR"
-      ? (subdivisionFromBrazilianState(source.state) ?? undefined)
-      : undefined;
-  const result: PostalAddress = compactRecord({
-    street: clean(source.street),
-    number: clean(source.number),
-    complement: clean(source.complement),
-    locality: clean(source.neighbourhood),
-    city: clean(source.city),
-    subdivision,
-    postalCode: clean(source.cep),
-  });
-  return code ? { country: code, ...result } : result;
-}
-
-export function legacyAddressFromPostal(postal: PostalAddress): LegacyAddress {
-  const subdivision = clean(postal.subdivision);
-  return compactRecord({
-    cep: clean(postal.postalCode),
-    street: clean(postal.street),
-    number: clean(postal.number),
-    complement: clean(postal.complement),
-    neighbourhood: clean(postal.locality),
-    city: clean(postal.city),
-    state: subdivision ? subdivisionShort(subdivision) : undefined,
-  });
 }
 
 function join(parts: readonly (string | undefined)[], separator = " "): string {

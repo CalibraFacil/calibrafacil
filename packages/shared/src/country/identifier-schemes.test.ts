@@ -5,7 +5,6 @@ import {
   euVatPrefixForCountry,
   formatIdentifier,
   IDENTIFIER_SCHEMES,
-  identifierFromLegacyTaxId,
   normalizeIdentifier,
 } from "./identifier-schemes";
 import {
@@ -730,50 +729,5 @@ describe("detectBrazilianTaxIdScheme", () => {
     expect(detectBrazilianTaxIdScheme("B12345674")).toBeNull();
     expect(detectBrazilianTaxIdScheme("1122233300018")).toBeNull();
     expect(detectBrazilianTaxIdScheme("5299822472A")).toBeNull();
-  });
-});
-
-describe("identifierFromLegacyTaxId", () => {
-  it("returns null for empty input", () => {
-    expect(identifierFromLegacyTaxId(null)).toBeNull();
-    expect(identifierFromLegacyTaxId(undefined)).toBeNull();
-    expect(identifierFromLegacyTaxId("   ")).toBeNull();
-  });
-
-  it("maps a CNPJ and a CPF with their real validation state", () => {
-    expect(identifierFromLegacyTaxId("11222333000181")).toEqual({
-      scheme: "BR_CNPJ",
-      value: "11222333000181",
-      display: "11.222.333/0001-81",
-      issuingCountry: "BR",
-      state: "valid",
-      blocking: false,
-      note: null,
-    });
-    const cpf = identifierFromLegacyTaxId("529.982.247-25");
-    expect(cpf?.scheme).toBe("BR_CPF");
-    expect(cpf?.state).toBe("valid");
-  });
-
-  it("never blocks legacy data, even an invalid CNPJ or CPF", () => {
-    const cnpj = identifierFromLegacyTaxId("11.222.333/0001-82");
-    expect(cnpj?.scheme).toBe("BR_CNPJ");
-    expect(cnpj?.state).toBe("checksum_warning");
-    expect(cnpj?.blocking).toBe(false);
-    const cpf = identifierFromLegacyTaxId("111.111.111-11");
-    expect(cpf?.scheme).toBe("BR_CPF");
-    expect(cpf?.blocking).toBe(false);
-  });
-
-  it("keeps anything else as UNSPECIFIED and unchecked", () => {
-    expect(identifierFromLegacyTaxId("  FR64443061841 ")).toEqual({
-      scheme: "UNSPECIFIED",
-      value: "FR64443061841",
-      display: "FR64443061841",
-      issuingCountry: null,
-      state: "unchecked",
-      blocking: false,
-      note: null,
-    });
   });
 });

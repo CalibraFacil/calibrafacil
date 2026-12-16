@@ -1,7 +1,13 @@
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../src/db";
-import { member, organization, organizationUnit, user } from "../src/schema";
+import {
+  member,
+  organization,
+  organizationUnit,
+  partyIdentifier,
+  user,
+} from "../src/schema";
 
 const LAB_ID = "demo-lab";
 
@@ -71,7 +77,20 @@ async function seed() {
       slug: "laboratorio-demonstracao",
       createdAt: now,
       status: "ACTIVE",
-      cnpj: "11.222.333/0001-81",
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(partyIdentifier)
+    .values({
+      organizationId: LAB_ID,
+      ownerKind: "organization",
+      scheme: "BR_CNPJ",
+      value: "11222333000181",
+      display: "11.222.333/0001-81",
+      issuingCountry: "BR",
+      isPrimary: true,
+      validationState: "valid",
     })
     .onConflictDoNothing();
 

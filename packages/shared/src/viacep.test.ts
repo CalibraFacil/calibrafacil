@@ -14,7 +14,7 @@ describe("ViaCEP helpers", () => {
     expect(getCepDigits(" 01.001 000 ")).toBe("01001000");
   });
 
-  it("maps a ViaCEP response to customer address fields", () => {
+  it("maps a ViaCEP response to postal address fields", () => {
     expect(
       mapViaCepResponse({
         cep: "01001-000",
@@ -25,11 +25,11 @@ describe("ViaCEP helpers", () => {
         uf: "SP",
       }),
     ).toEqual({
-      cep: "01001-000",
+      postalCode: "01001-000",
       street: "Praça da Sé",
-      neighbourhood: "Sé",
+      locality: "Sé",
       city: "São Paulo",
-      state: "SP",
+      subdivision: "BR-SP",
     });
   });
 
@@ -37,63 +37,63 @@ describe("ViaCEP helpers", () => {
     expect(mapViaCepResponse({ erro: true })).toBeNull();
   });
 
-  it("replaces address fields while normalizing the CEP", () => {
+  it("replaces address fields while normalizing the postal code", () => {
     const merged = mergeViaCepAddress(
       {
-        cep: "01001000",
+        postalCode: "01001000",
         street: "Rua digitada manualmente",
         complement: "",
-        neighbourhood: "",
+        locality: "",
         city: "Cidade manual",
-        state: "",
+        subdivision: "",
       },
       {
-        cep: "01001-000",
+        postalCode: "01001-000",
         street: "Praça da Sé",
-        neighbourhood: "Sé",
+        locality: "Sé",
         city: "São Paulo",
-        state: "SP",
+        subdivision: "BR-SP",
       },
     );
 
     expect(merged).toEqual({
-      cep: "01001-000",
+      postalCode: "01001-000",
       street: "Praça da Sé",
       complement: "",
-      neighbourhood: "Sé",
+      locality: "Sé",
       city: "São Paulo",
-      state: "SP",
+      subdivision: "BR-SP",
     });
   });
 
   it("replaces address fields when the CEP changes", () => {
     const secondLookup = {
-      cep: "92200-000",
+      postalCode: "92200-000",
       street: "Rua Dois",
-      neighbourhood: "Bairro Dois",
+      locality: "Bairro Dois",
       city: "Canoas",
-      state: "RS",
+      subdivision: "BR-RS",
     };
 
     expect(
       mergeViaCepAddress(
         {
-          cep: "90000000",
+          postalCode: "90000000",
           street: "Rua Um",
           complement: "",
-          neighbourhood: "Bairro Um",
+          locality: "Bairro Um",
           city: "Canoas",
-          state: "RS",
+          subdivision: "BR-RS",
         },
         secondLookup,
       ),
     ).toEqual({
-      cep: "92200-000",
+      postalCode: "92200-000",
       street: "Rua Dois",
       complement: "",
-      neighbourhood: "Bairro Dois",
+      locality: "Bairro Dois",
       city: "Canoas",
-      state: "RS",
+      subdivision: "BR-RS",
     });
   });
 
@@ -101,19 +101,19 @@ describe("ViaCEP helpers", () => {
     expect(
       mergeViaCepAddress(
         {
-          cep: "90000000",
+          postalCode: "90000000",
           street: "",
           complement: "Sala 101",
-          neighbourhood: "",
+          locality: "",
           city: "",
-          state: "",
+          subdivision: "",
         },
         {
-          cep: "90000-000",
+          postalCode: "90000-000",
           street: "Rua Exemplo",
-          neighbourhood: "Centro",
+          locality: "Centro",
           city: "Porto Alegre",
-          state: "RS",
+          subdivision: "BR-RS",
         },
       ).complement,
     ).toBe("Sala 101");

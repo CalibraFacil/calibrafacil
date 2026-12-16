@@ -7,7 +7,6 @@ import { plural, t } from '@lingui/core/macro'
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
 import type { OrganizationProfileResponse } from '@calibra-facil/contracts'
-import { subdivisionFromBrazilianState } from '@calibra-facil/shared/country'
 import { calibraApi } from '@/utils/api'
 import {
   keepOrFill,
@@ -18,7 +17,6 @@ import { useDashboardUnitsData } from '@/features/settings/queries'
 import { useLabCurrencyQuery } from '@/hooks/use-lab-currency'
 import {
   labUsesAllModules,
-  useCountryModuleEnabled,
   useOrganizationProfileQuery,
 } from '@/hooks/use-lab-country'
 import { sessionKeys } from '@/lib/query-keys'
@@ -215,7 +213,6 @@ function OrganizationForms({
   }))
   const [lab, setLab] = useState<LabIdentityDraft>(baseline.lab)
   const [blockedIdentifiers, setBlockedIdentifiers] = useState(false)
-  const inmetroEnabled = useCountryModuleEnabled('inmetro')
   const currencyQuery = useLabCurrencyQuery()
   const labCountry = lab.country ?? 'BR'
   const brazilianContact = labUsesAllModules(lab.country)
@@ -253,7 +250,10 @@ function OrganizationForms({
       ...current,
       address: {
         ...current.address,
-        postalCode: keepOrFill(current.address.postalCode, result.address.cep),
+        postalCode: keepOrFill(
+          current.address.postalCode,
+          result.address.postalCode,
+        ),
         street: keepOrFill(current.address.street, result.address.street),
         number: keepOrFill(current.address.number, result.address.number),
         complement: keepOrFill(
@@ -262,12 +262,12 @@ function OrganizationForms({
         ),
         locality: keepOrFill(
           current.address.locality,
-          result.address.neighbourhood,
+          result.address.locality,
         ),
         city: keepOrFill(current.address.city, result.address.city),
         subdivision: keepOrFill(
           current.address.subdivision,
-          subdivisionFromBrazilianState(result.address.state),
+          result.address.subdivision,
         ),
       },
     }))
@@ -570,47 +570,6 @@ function OrganizationForms({
           canManage
         />
 
-        {inmetroEnabled ? (
-          <SettingsSection
-            id="autorizacao-de-reparo"
-            title={t`Autorização de reparo`}
-            description={t`Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo.`}
-          >
-            <SettingsFormCard>
-              <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
-                <Field label={t`Nº de autorização`}>
-                  <Input
-                    className="font-mono"
-                    value={iso.permissionariaAuthorizationNumber}
-                    onChange={(e) =>
-                      setField(
-                        'permissionariaAuthorizationNumber',
-                        e.target.value,
-                      )
-                    }
-                    placeholder="0123"
-                  />
-                </Field>
-                <Field label="UF">
-                  <Input
-                    maxLength={2}
-                    value={iso.permissionariaAuthorizationState}
-                    onChange={(e) =>
-                      setField(
-                        'permissionariaAuthorizationState',
-                        e.target.value
-                          .toUpperCase()
-                          .replace(/[^A-Z]/g, '')
-                          .slice(0, 2),
-                      )
-                    }
-                    placeholder="RS"
-                  />
-                </Field>
-              </div>
-            </SettingsFormCard>
-          </SettingsSection>
-        ) : null}
 
         <SettingsSection
           id="endereco"

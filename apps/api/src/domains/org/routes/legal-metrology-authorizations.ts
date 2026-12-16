@@ -10,7 +10,6 @@ import {
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   legalMetrologyAuthorization,
-  organization,
   organizationUnit,
 } from "@calibra-facil/db/schema";
 import type { LegalMetrologyAuthorizationInput } from "@calibra-facil/schemas";
@@ -18,7 +17,6 @@ import {
   calendarDateFromKey,
   calendarDateKey,
 } from "@calibra-facil/shared/calendar-date";
-import { subdivisionShort } from "@calibra-facil/shared/country";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
 import { createRouter } from "../../../server/router";
@@ -152,26 +150,6 @@ async function assertSinglePermissionaria(
   }
 }
 
-function isLabPermissionaria(row: Pick<Row, "kind" | "unitId">): boolean {
-  return row.kind === "BR_PERMISSIONARIA" && row.unitId === null;
-}
-
-async function mirrorPermissionaria(
-  o: Pick<OrgDb, "update">,
-  organizationId: string,
-  row: Pick<Row, "number" | "region"> | null,
-) {
-  await o
-    .update(organization)
-    .set({
-      permissionariaAuthorizationNumber: row?.number ?? null,
-      permissionariaAuthorizationState: row?.region
-        ? subdivisionShort(row.region)
-        : null,
-    })
-    .where(eq(organization.id, organizationId));
-}
-
 async function audit(
   ctx: OrgContext,
   memberId: string,
@@ -231,9 +209,6 @@ mount(
         })
         .returning();
       if (!created) throw invalid("invalid_request", "Falha ao salvar");
-      if (isLabPermissionaria(created)) {
-        await mirrorPermissionaria(ctx.o, ctx.org, created);
-      }
       const serialized = serializeAuthorization(created);
       await audit(
         ctx,
@@ -278,11 +253,6 @@ mount(
         )
         .returning();
       if (!updated) throw notFound("not_found", "Autorização não encontrada");
-      if (isLabPermissionaria(updated)) {
-        await mirrorPermissionaria(ctx.o, ctx.org, updated);
-      } else if (isLabPermissionaria(before)) {
-        await mirrorPermissionaria(ctx.o, ctx.org, null);
-      }
       const serialized = serializeAuthorization(updated);
       await audit(
         ctx,
@@ -313,9 +283,6 @@ mount(
         )
         .returning();
       if (!deleted) throw notFound("not_found", "Autorização não encontrada");
-      if (isLabPermissionaria(deleted)) {
-        await mirrorPermissionaria(ctx.o, ctx.org, null);
-      }
       await audit(
         ctx,
         member.id,

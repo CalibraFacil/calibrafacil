@@ -1,16 +1,22 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
-import { organization, partyIdentifier } from "@calibra-facil/db/schema";
+import { customer, partyIdentifier } from "@calibra-facil/db/schema";
 import type { PartyIdentifierInput } from "@calibra-facil/schemas";
 import {
   checkIdentifier,
-  IDENTIFIER_SCHEME_KEYS,
   IDENTIFIER_SCHEMES,
-  identifierFromLegacyTaxId,
   type IdentifierCheck,
-  type IdentifierSchemeKey,
 } from "@calibra-facil/shared/country";
 import { invalid } from "./domain-errors";
-import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 export type PartyOwner =
   | { kind: "organization" }
@@ -237,74 +243,12 @@ export function replacePartyIdentifiers(
   return writeChecks(o, owner, checksFromInputs(inputs), createdBy);
 }
 
-function legacyCheck(
-  owner: PartyOwner,
-  raw: string | null | undefined,
-): IdentifierCheck | null {
-  if (!raw || !raw.trim()) return null;
-  if (owner.kind === "organization" || owner.kind === "unit") {
-    return checkIdentifier("BR_CNPJ", raw);
-  }
-  return identifierFromLegacyTaxId(raw);
-}
-
-const LEGACY_SCHEMES: ReadonlySet<string> = new Set([
+const BRAZILIAN_TAX_SCHEMES: ReadonlySet<string> = new Set([
   "BR_CNPJ",
   "BR_CPF",
-  "UNSPECIFIED",
 ]);
 
-export async function syncLegacyIdentifier(
-  o: Writer,
-  owner: PartyOwner,
-  raw: string | null | undefined,
-  createdBy: string | null,
-): Promise<PartyIdentifierRecord[]> {
-  const existing = await listPartyIdentifiers(o, owner);
-  const kept = existing.filter(
-    (record) =>
-      !(owner.kind === "organization" || owner.kind === "unit"
-        ? record.scheme === "BR_CNPJ"
-        : record.isPrimary || LEGACY_SCHEMES.has(record.scheme)),
-  );
-  const check = legacyCheck(owner, raw);
-  const next: Array<IdentifierCheck & { isPrimary: boolean }> = [
-    ...(check && check.value ? [{ ...check, isPrimary: true }] : []),
-    ...kept.map((record) => ({
-      scheme: schemeKey(record.scheme),
-      value: record.value,
-      display: record.display,
-      issuingCountry: record.issuingCountry,
-      state: record.validationState,
-      blocking: false,
-      note: null,
-      isPrimary: check?.value ? false : record.isPrimary,
-    })),
-  ];
-  if (next.length > 0 && !next.some((entry) => entry.isPrimary)) {
-    const [first, ...rest] = next;
-    if (first)
-      return writeChecks(
-        o,
-        owner,
-        [{ ...first, isPrimary: true }, ...rest],
-        createdBy,
-      );
-  }
-  return writeChecks(o, owner, next, createdBy);
-}
-
-const KNOWN_SCHEMES: ReadonlySet<string> = new Set(IDENTIFIER_SCHEME_KEYS);
-
-function isSchemeKey(value: string): value is IdentifierSchemeKey {
-  return KNOWN_SCHEMES.has(value);
-}
-
-function schemeKey(scheme: string): IdentifierSchemeKey {
-  return isSchemeKey(scheme) ? scheme : "UNSPECIFIED";
-}
-
-export function legacyCnpjFromIdentifiers(
+export function cnpjFromIdentifiers(
   records: readonly PartyIdentifierRecord[],
 ): string | null {
   const cnpj =
@@ -313,85 +257,59 @@ export function legacyCnpjFromIdentifiers(
   return cnpj?.value ?? null;
 }
 
-export function legacyTaxIdFromIdentifiers(
+export function brazilianTaxIdFrom(
   records: readonly PartyIdentifierRecord[],
-): string | null {
-  const primary = records.find((record) => record.isPrimary) ?? records[0];
-  return primary?.display ?? null;
-}
-
-function compactIdentifier(raw: string): string {
-  return raw.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
-}
-
-export function brazilianCnpjFor(
-  records: readonly PartyIdentifierRecord[],
-  legacyCnpj: string | null,
-): string | null {
-  const value = legacyCnpjFromIdentifiers(records);
-  if (value === null) return legacyCnpj;
-  if (legacyCnpj && compactIdentifier(legacyCnpj) === value) return legacyCnpj;
-  return value;
-}
-
-const BRAZILIAN_TAX_SCHEMES: ReadonlySet<string> = new Set([
-  "BR_CNPJ",
-  "BR_CPF",
-]);
-
-export function brazilianTaxIdFor(
-  records: readonly PartyIdentifierRecord[],
-  legacyTaxId: string | null,
 ): string | null {
   const brazilian =
     records.find(
       (record) => record.isPrimary && BRAZILIAN_TAX_SCHEMES.has(record.scheme),
     ) ?? records.find((record) => BRAZILIAN_TAX_SCHEMES.has(record.scheme));
-  if (!brazilian) return legacyTaxId;
-  if (legacyTaxId && compactIdentifier(legacyTaxId) === brazilian.value) {
-    return legacyTaxId;
-  }
+  if (!brazilian) return null;
   return brazilian.display || brazilian.value;
 }
 
-export async function readLabCnpj(
-  o: Reader,
-  organizationId: string,
-): Promise<string | null> {
-  const [row] = await o
-    .select({ cnpj: organization.cnpj })
-    .from(organization)
-    .where(eq(organization.id, organizationId))
-    .limit(1);
-  const records = await listPartyIdentifiers(o, { kind: "organization" });
-  return brazilianCnpjFor(records, row?.cnpj ?? null);
+export function primaryIdentifierDisplay(
+  records: readonly PartyIdentifierRecord[],
+): string | null {
+  const primary = records.find((record) => record.isPrimary) ?? records[0];
+  return primary ? primary.display || primary.value : null;
+}
+
+export async function readLabCnpj(o: Reader): Promise<string | null> {
+  return cnpjFromIdentifiers(
+    await listPartyIdentifiers(o, { kind: "organization" }),
+  );
 }
 
 export async function readUnitCnpj(
   o: Reader,
   unitId: number,
-  legacyCnpj: string | null,
 ): Promise<string | null> {
-  const records = await listPartyIdentifiers(o, { kind: "unit", unitId });
-  return brazilianCnpjFor(records, legacyCnpj);
+  return cnpjFromIdentifiers(
+    await listPartyIdentifiers(o, { kind: "unit", unitId }),
+  );
+}
+
+export function customerTaxIdFrom(
+  records: readonly PartyIdentifierRecord[],
+): string | null {
+  return brazilianTaxIdFrom(records) ?? primaryIdentifierDisplay(records);
 }
 
 export async function readCustomerTaxId(
   o: Reader,
   customerId: number,
-  legacyTaxId: string | null,
 ): Promise<string | null> {
-  const records = await listPartyIdentifiers(o, {
-    kind: "customer",
-    customerId,
-  });
-  return brazilianTaxIdFor(records, legacyTaxId);
+  return customerTaxIdFrom(
+    await listPartyIdentifiers(o, { kind: "customer", customerId }),
+  );
 }
 
-export async function readCustomerTaxIds<
-  T extends { id: number; taxId: string | null },
->(o: Reader, rows: readonly T[]): Promise<T[]> {
-  if (rows.length === 0) return [...rows];
+export async function readCustomerTaxIds<T extends { id: number }>(
+  o: Reader,
+  rows: readonly T[],
+): Promise<Array<T & { taxId: string | null }>> {
+  if (rows.length === 0) return [];
   const byCustomer = await listIdentifiersByOwner(
     o,
     "customer",
@@ -399,6 +317,18 @@ export async function readCustomerTaxIds<
   );
   return rows.map((row) => ({
     ...row,
-    taxId: brazilianTaxIdFor(byCustomer.get(row.id) ?? [], row.taxId),
+    taxId: customerTaxIdFrom(byCustomer.get(row.id) ?? []),
   }));
 }
+
+export const customerPrimaryIdentifier = sql<
+  string | null
+>`(select ${partyIdentifier.display} from ${partyIdentifier} where ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.customerId} = ${customer.id} order by ${partyIdentifier.isPrimary} desc, ${partyIdentifier.id} asc limit 1)`;
+
+export function customerIdentifierLike(pattern: string): SQL {
+  return sql`exists (select 1 from ${partyIdentifier} where ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.customerId} = ${customer.id} and (${partyIdentifier.display} ilike ${pattern} or ${partyIdentifier.value} ilike ${pattern}))`;
+}
+
+export const labCnpjDisplay = sql<
+  string | null
+>`(select ${partyIdentifier.display} from ${partyIdentifier} where ${partyIdentifier.ownerKind} = 'organization' and ${partyIdentifier.scheme} = 'BR_CNPJ' order by ${partyIdentifier.isPrimary} desc, ${partyIdentifier.id} asc limit 1)`;

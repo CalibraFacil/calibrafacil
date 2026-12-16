@@ -33,6 +33,7 @@ import type {
   ContaAzulServicoPayload,
 } from "./conta-azul-client";
 import { toRecord } from "@calibra-facil/shared/record";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 
 type PessoaRoleConfig = {
   label: string;
@@ -121,11 +122,13 @@ function buildPessoaAddress(payload: IntegrationCustomerPayload) {
   if (!address) return null;
 
   const mapped = {
-    bairro: optionalTrimmed(address.neighbourhood),
-    cep: onlyDigits(address.cep),
+    bairro: optionalTrimmed(address.locality),
+    cep: onlyDigits(address.postalCode),
     cidade: optionalTrimmed(address.city),
     complemento: optionalTrimmed(address.complement),
-    estado: optionalUpperState(address.state),
+    estado: optionalUpperState(
+      address.subdivision ? subdivisionShort(address.subdivision) : null,
+    ),
     logradouro: optionalTrimmed(address.street),
     numero: optionalTrimmed(address.number),
   };

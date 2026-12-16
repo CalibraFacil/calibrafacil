@@ -45,12 +45,10 @@ export type LabPrivacyRow = {
   privacyOfficerPhone: string | null;
   privacyNotice: string | null;
   privacyNoticeUpdatedAt: Date | null;
-  cnpj: string | null;
   street: string | null;
   number: string | null;
   city: string | null;
   postalCode: string | null;
-  cep: string | null;
   email: string | null;
   phone: string | null;
 };
@@ -70,12 +68,10 @@ export async function loadLabPrivacy(
       privacyOfficerPhone: organization.privacyOfficerPhone,
       privacyNotice: organization.privacyNotice,
       privacyNoticeUpdatedAt: organization.privacyNoticeUpdatedAt,
-      cnpj: organization.cnpj,
       street: organization.street,
       number: organization.number,
       city: organization.city,
       postalCode: organization.postalCode,
-      cep: organization.cep,
       email: organization.email,
       phone: organization.phone,
     })
@@ -88,7 +84,7 @@ export async function loadLabPrivacy(
 
 export function labAddress(lab: LabPrivacyRow): string | null {
   const street = [lab.street, lab.number].filter(Boolean).join(", ");
-  const parts = [street, lab.postalCode ?? lab.cep, lab.city].filter(
+  const parts = [street, lab.postalCode, lab.city].filter(
     (part): part is string => Boolean(part),
   );
   return parts.length > 0 ? parts.join(" · ") : null;
@@ -212,7 +208,6 @@ export async function loadPrivacySettings(
 
 export async function labIdentifierLines(
   o: Pick<OrgDb, "select">,
-  lab: Pick<LabPrivacyRow, "cnpj">,
 ): Promise<string[]> {
   const rows = await o
     .select({
@@ -234,6 +229,5 @@ export async function labIdentifierLines(
     const label = key ? IDENTIFIER_SCHEMES[key].localName : row.scheme;
     return `${label} ${row.display}`;
   });
-  if (lines.length === 0 && lab.cnpj) return [`CNPJ ${lab.cnpj}`];
   return lines;
 }

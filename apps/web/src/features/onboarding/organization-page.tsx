@@ -167,7 +167,7 @@ function OnboardingFlow({
   )
   const [name, setName] = useState(organization.name)
   const [identifiers, setIdentifiers] = useState<IdentifierDraft[]>(() =>
-    onboardingIdentifiers(initial.country, organization.cnpj ?? null),
+    onboardingIdentifiers(initial.country),
   )
   const [email, setEmail] = useState(organization.email ?? '')
   const [phone, setPhone] = useState(organization.phone ?? '')
@@ -180,7 +180,7 @@ function OnboardingFlow({
   const changeCountry = (next: string) => {
     setCountry(next)
     setTimeZone(regionalSummary(next, browserTimeZone()).timeZone)
-    setIdentifiers(onboardingIdentifiers(next, organization.cnpj ?? null))
+    setIdentifiers(onboardingIdentifiers(next))
     setBlocked(false)
   }
 

@@ -65,6 +65,7 @@ import {
 import { LegalReferenceHint } from './legal-reference-hint'
 import { NfseReadiness } from './nfse-readiness'
 import { ServiceFiscalCodesSection } from './service-codes-section'
+import { subdivisionShort } from '@calibra-facil/shared/country'
 
 const PAGE_TITLE = msg`NFS-e`
 const PAGE_DESCRIPTION = msg`Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nenhum código sozinho.`
@@ -220,7 +221,10 @@ function NfseSettingsForm({
     (row) => String(row.serviceId) === form.fallbackServiceId,
   )
   const emitterCnpj = data.emitter.cnpj ? formatCnpj(data.emitter.cnpj) : null
-  const emitterPlace = [data.emitter.city, data.emitter.state]
+  const emitterPlace = [
+    data.emitter.city,
+    data.emitter.subdivision ? subdivisionShort(data.emitter.subdivision) : null,
+  ]
     .filter(Boolean)
     .join(' / ')
   const productionSince = data.profile?.productionEnabledAt

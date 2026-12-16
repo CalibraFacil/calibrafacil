@@ -47,9 +47,8 @@ export function createUnitIdentityDraft(
       identifiers: unit.identifiers,
       country: effective,
       partyKind: 'unit',
-      legacyValue: effective === 'BR' ? unit.cnpj : null,
     }),
-    address: addressDraftFromRecord(unit, effective),
+    address: addressDraftFromRecord(unit),
   }
 }
 

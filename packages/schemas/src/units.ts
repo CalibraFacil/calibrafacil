@@ -1,6 +1,5 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
-import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 
 export const CreateUnitSchema = z.object({
@@ -18,18 +17,10 @@ const bodyText = (max: number) =>
 
 export const CalibratingBodySchema = z.object({
   legalName: bodyText(200),
-  cnpj: bodyText(32)
-    .refine((value) => !value || isValidCnpj(value), {
-      message: uiText("CNPJ inválido"),
-    })
-    .transform((value) => (value ? normalizeCnpj(value) : value)),
   street: bodyText(200),
   number: bodyText(30),
   complement: bodyText(120),
-  neighbourhood: bodyText(120),
   city: bodyText(120),
-  state: bodyText(2),
-  cep: bodyText(20),
   country: CountryCodeSchema.nullable().optional(),
   postalCode: bodyText(16),
   subdivision: bodyText(16),

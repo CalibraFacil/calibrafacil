@@ -10,13 +10,16 @@ import {
   portalUser,
   user,
   organization,
+  partyIdentifier,
   type NotificationType,
   type NotificationPriority,
   type NotificationChannel,
   type NotificationRelatedEntity,
   type NotificationPreferenceMap,
 } from "@calibra-facil/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, asc, desc, inArray } from "drizzle-orm";
+import { subdivisionShort } from "@calibra-facil/shared/country";
+import type { OrgDb } from "@calibra-facil/db/for-org";
 
 import { readEmailConfig, readOriginsConfig } from "@calibra-facil/config";
 
@@ -363,25 +366,42 @@ export function getPortalBaseUrl(): string {
   return portalBaseUrl();
 }
 
+async function labCnpjDisplay(o: OrgDb): Promise<string | null> {
+  const [row] = await o
+    .select({ display: partyIdentifier.display })
+    .from(partyIdentifier)
+    .where(
+      and(
+        eq(partyIdentifier.ownerKind, "organization"),
+        eq(partyIdentifier.scheme, "BR_CNPJ"),
+      ),
+    )
+    .orderBy(desc(partyIdentifier.isPrimary), asc(partyIdentifier.id))
+    .limit(1);
+  return row?.display ?? null;
+}
+
 function formatLabAddress(
   lab: Pick<
     typeof organization.$inferSelect,
     | "street"
     | "number"
     | "complement"
-    | "neighbourhood"
+    | "locality"
     | "city"
-    | "state"
-    | "cep"
+    | "subdivision"
+    | "postalCode"
   >,
 ): string | undefined {
   const streetLine = [lab.street, lab.number, lab.complement]
     .filter(Boolean)
     .join(", ");
   const cityLine = [
-    lab.neighbourhood,
-    [lab.city, lab.state].filter(Boolean).join(" - "),
-    lab.cep ? `CEP ${lab.cep}` : undefined,
+    lab.locality,
+    [lab.city, lab.subdivision ? subdivisionShort(lab.subdivision) : null]
+      .filter(Boolean)
+      .join(" - "),
+    lab.postalCode ? `CEP ${lab.postalCode}` : undefined,
   ]
     .filter(Boolean)
     .join(", ");
@@ -395,22 +415,23 @@ function createLabEmailBrand(
     typeof organization.$inferSelect,
     | "name"
     | "logo"
-    | "cnpj"
     | "accreditationNumber"
     | "accreditationBodyCode"
     | "accreditationBody"
     | "street"
     | "number"
     | "complement"
-    | "neighbourhood"
+    | "locality"
     | "city"
-    | "state"
-    | "cep"
+    | "subdivision"
+    | "postalCode"
     | "phone"
     | "email"
     | "website"
   > &
-    Partial<Pick<typeof organization.$inferSelect, "timeZone">>,
+    Partial<Pick<typeof organization.$inferSelect, "timeZone">> & {
+      cnpj: string | null;
+    },
 ): EmailBrand {
   const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
@@ -440,17 +461,16 @@ export async function getLabEmailBrand(
     .select({
       name: organization.name,
       logo: organization.logo,
-      cnpj: organization.cnpj,
       accreditationNumber: organization.accreditationNumber,
       accreditationBodyCode: organization.accreditationBodyCode,
       accreditationBody: organization.accreditationBody,
       street: organization.street,
       number: organization.number,
       complement: organization.complement,
-      neighbourhood: organization.neighbourhood,
+      locality: organization.locality,
       city: organization.city,
-      state: organization.state,
-      cep: organization.cep,
+      subdivision: organization.subdivision,
+      postalCode: organization.postalCode,
       phone: organization.phone,
       email: organization.email,
       website: organization.website,
@@ -460,7 +480,8 @@ export async function getLabEmailBrand(
     .where(eq(organization.id, organizationId))
     .limit(1);
 
-  const brand = lab ? createLabEmailBrand(lab) : undefined;
+  const cnpj = lab ? await inOrg(organizationId, labCnpjDisplay) : null;
+  const brand = lab ? createLabEmailBrand({ ...lab, cnpj }) : undefined;
   if (!brand) return undefined;
 
   const sender = await resolveLabEmailSender(organizationId);

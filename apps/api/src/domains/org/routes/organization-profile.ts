@@ -1,18 +1,15 @@
 import { createRouter } from "../../../server/router";
 import { organizationProfileEndpoints } from "@calibra-facil/contracts";
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import {
   billingDocument,
   issuedCertificateSnapshot,
-  legalMetrologyAuthorization,
   organization,
 } from "@calibra-facil/db/schema";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { ISSUED_BILLING_DOCUMENT_STATUSES } from "@calibra-facil/shared";
-import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import {
   COUNTRY_MODULES,
-  subdivisionFromBrazilianState,
   type CountryModule,
 } from "@calibra-facil/shared/country";
 import { writeOrganizationAuditEvent } from "../../../lib/audit";
@@ -20,12 +17,10 @@ import { writeComplianceAuditEvent } from "../../../lib/compliance-audit";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
-import { addressColumnsDualWrite } from "../../../lib/party-address";
+import { addressColumns } from "../../../lib/party-address";
 import {
-  legacyCnpjFromIdentifiers,
   listPartyIdentifiers,
   replacePartyIdentifiers,
-  syncLegacyIdentifier,
   type PartyIdentifierRecord,
 } from "../../../lib/party-identifiers";
 import { requestActor } from "../../../middleware/request-actor";
@@ -40,24 +35,16 @@ import { mount } from "../../../lib/endpoint-mount";
 import { syncPrimaryAccreditationFromProfile } from "../accreditations";
 
 const PROFILE_COLUMNS = {
-  cnpj: organization.cnpj,
   accreditationNumber: organization.accreditationNumber,
   accreditationBodyCode: organization.accreditationBodyCode,
   accreditationBody: organization.accreditationBody,
   accreditationActive: organization.accreditationActive,
   accreditationValidFrom: organization.accreditationValidFrom,
   accreditationValidUntil: organization.accreditationValidUntil,
-  permissionariaAuthorizationNumber:
-    organization.permissionariaAuthorizationNumber,
-  permissionariaAuthorizationState:
-    organization.permissionariaAuthorizationState,
   street: organization.street,
   number: organization.number,
   complement: organization.complement,
-  neighbourhood: organization.neighbourhood,
   city: organization.city,
-  state: organization.state,
-  cep: organization.cep,
   phone: organization.phone,
   email: organization.email,
   website: organization.website,
@@ -85,8 +72,6 @@ const TEXT_FIELDS = [
   "accreditationNumber",
   "accreditationBodyCode",
   "accreditationBody",
-  "permissionariaAuthorizationNumber",
-  "permissionariaAuthorizationState",
   "street",
   "number",
   "complement",
@@ -101,7 +86,6 @@ const TEXT_FIELDS = [
 ] as const satisfies readonly ProfileField[];
 
 const CLAIM_FIELDS = [
-  "cnpj",
   "country",
   "accreditationNumber",
   "accreditationBodyCode",
@@ -109,8 +93,6 @@ const CLAIM_FIELDS = [
   "accreditationActive",
   "accreditationValidFrom",
   "accreditationValidUntil",
-  "permissionariaAuthorizationNumber",
-  "permissionariaAuthorizationState",
   "timeZone",
   "paperSize",
 ] as const satisfies readonly ProfileField[];
@@ -232,58 +214,6 @@ function countryLockedError() {
   );
 }
 
-async function syncPermissionaria(
-  o: Pick<OrgDb, "select" | "insert" | "update" | "delete">,
-  organizationId: string,
-  row: ProfileRow,
-  createdBy: string | null,
-) {
-  const number = row.permissionariaAuthorizationNumber?.trim() ?? "";
-  const rawState = row.permissionariaAuthorizationState?.trim() ?? "";
-  const region = rawState
-    ? (subdivisionFromBrazilianState(rawState) ?? rawState)
-    : null;
-  const scope = and(
-    eq(legalMetrologyAuthorization.organizationId, organizationId),
-    eq(legalMetrologyAuthorization.kind, "BR_PERMISSIONARIA"),
-    isNull(legalMetrologyAuthorization.unitId),
-  );
-  if (!number) {
-    await o.delete(legalMetrologyAuthorization).where(scope);
-    return;
-  }
-  const [existing] = await o
-    .select({ id: legalMetrologyAuthorization.id })
-    .from(legalMetrologyAuthorization)
-    .where(scope)
-    .limit(1);
-  if (existing) {
-    await o
-      .update(legalMetrologyAuthorization)
-      .set({ number, region })
-      .where(eq(legalMetrologyAuthorization.id, existing.id));
-    return;
-  }
-  await o.insert(legalMetrologyAuthorization).values({
-    organizationId,
-    kind: "BR_PERMISSIONARIA",
-    authority: "Inmetro",
-    number,
-    region,
-    capabilities: ["repair", "seal"],
-    createdBy,
-  });
-}
-
-function keepLegacyCnpj(
-  before: string | null,
-  identifierValue: string | null,
-): string | null {
-  if (identifierValue === null) return null;
-  if (before && normalizeCnpj(before) === identifierValue) return before;
-  return identifierValue;
-}
-
 const PREFIX = "/api/organization";
 
 export const organizationProfileRouter = createRouter<{
@@ -351,9 +281,6 @@ mount(
     if (input.enabledModules !== undefined) {
       set.enabledModules = [...input.enabledModules];
     }
-    if (input.cnpj !== undefined && input.identifiers === undefined) {
-      set.cnpj = input.cnpj;
-    }
 
     const outcome = await withOrg(
       member.organizationId,
@@ -366,17 +293,11 @@ mount(
 
         Object.assign(
           set,
-          addressColumnsDualWrite(
-            {
-              cep: input.cep,
-              neighbourhood: input.neighbourhood,
-              state: input.state,
-              postalCode: input.postalCode,
-              locality: input.locality,
-              subdivision: input.subdivision,
-            },
-            set.country ?? before.country,
-          ),
+          addressColumns({
+            postalCode: input.postalCode,
+            locality: input.locality,
+            subdivision: input.subdivision,
+          }),
         );
 
         const locked = await labHasIssuedDocuments(
@@ -397,17 +318,6 @@ mount(
             ctx.o,
             { kind: "organization" },
             input.identifiers,
-            ctx.actor.userId,
-          );
-          set.cnpj = keepLegacyCnpj(
-            before.cnpj,
-            legacyCnpjFromIdentifiers(identifiersAfter),
-          );
-        } else if (input.cnpj !== undefined) {
-          identifiersAfter = await syncLegacyIdentifier(
-            ctx.o,
-            { kind: "organization" },
-            input.cnpj,
             ctx.actor.userId,
           );
         }
@@ -452,18 +362,6 @@ mount(
 
         if (ACCREDITATION_FIELDS.some((field) => fields.includes(field))) {
           await syncPrimaryAccreditationFromProfile(
-            ctx.o,
-            member.organizationId,
-            after,
-            ctx.actor.userId,
-          );
-        }
-
-        if (
-          fields.includes("permissionariaAuthorizationNumber") ||
-          fields.includes("permissionariaAuthorizationState")
-        ) {
-          await syncPermissionaria(
             ctx.o,
             member.organizationId,
             after,

@@ -88,15 +88,11 @@ export function modulesNotUsedIn(country: string): CountryModule[] {
   return hiddenCountryModules(normalizeCountryCode(country), [])
 }
 
-export function onboardingIdentifiers(
-  country: string,
-  existingCnpj: string | null,
-): IdentifierDraft[] {
+export function onboardingIdentifiers(country: string): IdentifierDraft[] {
   return initialIdentifierDrafts({
     identifiers: [],
     country,
     partyKind: 'lab',
-    legacyValue: country === 'BR' ? existingCnpj : null,
   }).slice(0, 1)
 }
 
@@ -142,11 +138,9 @@ export function buildOnboardingPayload(
       country: draft.country,
       confirmCountry: true,
       timeZone: draft.timeZone,
-      ...(submission.kind === 'legacy'
-        ? { cnpj: submission.value }
-        : submission.identifiers.length > 0
-          ? { identifiers: submission.identifiers }
-          : {}),
+      ...(submission.identifiers.length > 0
+        ? { identifiers: submission.identifiers }
+        : {}),
       ...(email ? { email } : {}),
       ...(phone ? { phone } : {}),
     },

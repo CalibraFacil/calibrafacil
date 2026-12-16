@@ -4,19 +4,20 @@ import {
   isValidCnpj,
   normalizeCnpj,
 } from "@calibra-facil/shared/cnpj";
+import { subdivisionFromBrazilianState } from "@calibra-facil/shared/country";
 
 type CnpjAddress = {
-  cep: string | null;
+  postalCode: string | null;
   street: string | null;
   number: string | null;
   complement: string | null;
-  neighbourhood: string | null;
+  locality: string | null;
   city: string | null;
-  state: string | null;
+  subdivision: string | null;
 };
 
 export type CnpjLookupResult = {
-  taxId: string;
+  cnpj: string;
   name: string;
   tradeName: string | null;
   email: string | null;
@@ -108,20 +109,20 @@ export function mapOpenCnpj(
   const phoneDigits = voice ? `${voice.ddd ?? ""}${voice.numero ?? ""}` : null;
 
   return {
-    taxId: formatCnpj(cnpj14),
+    cnpj: formatCnpj(cnpj14),
     name,
     tradeName: cleanText(data.nome_fantasia),
     email: cleanText(data.email),
     phone: formatPhone(phoneDigits),
     status: cleanText(data.situacao_cadastral),
     address: {
-      cep: formatCep(data.cep),
+      postalCode: formatCep(data.cep),
       street: joinStreet(data.tipo_logradouro, data.logradouro),
       number: cleanText(data.numero),
       complement: normalizeWhitespace(data.complemento),
-      neighbourhood: cleanText(data.bairro),
+      locality: cleanText(data.bairro),
       city: cleanText(data.municipio),
-      state: cleanText(data.uf),
+      subdivision: subdivisionFromBrazilianState(cleanText(data.uf)),
     },
   };
 }
@@ -153,20 +154,20 @@ export function mapBrasilApi(
   if (!name) return null;
 
   return {
-    taxId: formatCnpj(cnpj14),
+    cnpj: formatCnpj(cnpj14),
     name,
     tradeName: cleanText(data.nome_fantasia),
     email: cleanText(data.email),
     phone: formatPhone(data.ddd_telefone_1),
     status: cleanText(data.descricao_situacao_cadastral),
     address: {
-      cep: formatCep(data.cep),
+      postalCode: formatCep(data.cep),
       street: joinStreet(data.descricao_tipo_de_logradouro, data.logradouro),
       number: cleanText(data.numero),
       complement: normalizeWhitespace(data.complemento),
-      neighbourhood: cleanText(data.bairro),
+      locality: cleanText(data.bairro),
       city: cleanText(data.municipio),
-      state: cleanText(data.uf),
+      subdivision: subdivisionFromBrazilianState(cleanText(data.uf)),
     },
   };
 }

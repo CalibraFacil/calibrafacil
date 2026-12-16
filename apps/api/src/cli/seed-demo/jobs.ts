@@ -24,6 +24,7 @@ import type { StandardIds } from "./standards";
 import { applyJobTimeline } from "./timeline";
 import type { DemoCustomer } from "./customers";
 import { DEMO_CUSTOMERS } from "./customers";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 
 function standardKeysFor(
   templateKey: PlannedJob["templateKey"],
@@ -78,7 +79,7 @@ function serviceNameFor(templateKey: PlannedJob["templateKey"]): string {
 
 function customerAddress(entry: DemoCustomer): string {
   const a = entry.address;
-  return `${entry.name}, ${a.street}, ${a.number}, ${a.neighbourhood}, ${a.city}/${a.state}`;
+  return `${entry.name}, ${a.street}, ${a.number}, ${a.locality}, ${a.city}/${subdivisionShort(a.subdivision)}`;
 }
 
 async function findJobForAsset(assetId: number) {

@@ -5,13 +5,13 @@ import { UpdateOrganizationProfileSchema } from "./organization-profile";
 describe("UpdateOrganizationProfileSchema", () => {
   it("trims text, keeps absent fields absent and clears on null or empty", () => {
     const parsed = UpdateOrganizationProfileSchema.parse({
-      cnpj: "  12.345.678/0001-95 ",
+      postalCode: "  80010-000 ",
       accreditationBody: "",
       website: null,
       accreditationActive: true,
     });
 
-    expect(parsed.cnpj).toBe("12.345.678/0001-95");
+    expect(parsed.postalCode).toBe("80010-000");
     expect(parsed.accreditationBody).toBeNull();
     expect(parsed.website).toBeNull();
     expect(parsed.accreditationActive).toBe(true);
@@ -42,6 +42,7 @@ describe("UpdateOrganizationProfileSchema", () => {
       cnpj: "11222333000181",
     });
     expect(Object.keys(parsed)).not.toContain("status");
+    expect(Object.keys(parsed)).not.toContain("cnpj");
     expect(Object.keys(parsed)).not.toContain("id");
     expect(Object.keys(parsed)).not.toContain("slug");
   });
@@ -49,7 +50,7 @@ describe("UpdateOrganizationProfileSchema", () => {
   it("refuses text beyond its bound and a boolean that is not one", () => {
     expect(
       UpdateOrganizationProfileSchema.safeParse({
-        permissionariaAuthorizationState: "SPX",
+        subdivision: "BR-SP-TOO-LONG-CODE",
       }).success,
     ).toBe(false);
     expect(
@@ -59,19 +60,7 @@ describe("UpdateOrganizationProfileSchema", () => {
     ).toBe(false);
   });
 
-  it("validates the CNPJ with the shared validator (masked or bare), email and website", () => {
-    for (const cnpj of ["11.222.333/0001-81", "11222333000181", "", null]) {
-      expect(
-        UpdateOrganizationProfileSchema.safeParse({ cnpj }).success,
-        String(cnpj),
-      ).toBe(true);
-    }
-    for (const cnpj of ["11.222.333/0001-82", "123", "abc"]) {
-      expect(
-        UpdateOrganizationProfileSchema.safeParse({ cnpj }).success,
-        cnpj,
-      ).toBe(false);
-    }
+  it("validates the email and website", () => {
     for (const email of ["contato@lab.com.br", "", null]) {
       expect(
         UpdateOrganizationProfileSchema.safeParse({ email }).success,

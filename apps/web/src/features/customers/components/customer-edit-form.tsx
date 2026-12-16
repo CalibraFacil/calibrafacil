@@ -115,8 +115,7 @@ export function CustomerEditForm({
     { form: initial.form, groupId: initial.groupId },
     { form: formData, groupId },
   )
-  const hadIdentifiers =
-    (customer.identifiers?.length ?? 0) > 0 || Boolean(customer.taxId)
+  const hadIdentifiers = customer.identifiers.length > 0
 
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateCustomerBody) =>

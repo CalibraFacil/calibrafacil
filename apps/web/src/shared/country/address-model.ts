@@ -2,9 +2,7 @@ import {
   checkPostalCode,
   findSubdivision,
   getAddressFormat,
-  legacyAddressFromPostal,
   normalizeCountryCode,
-  subdivisionFromBrazilianState,
   type AddressFieldKey,
   type AddressFormat,
   type PostalAddress,
@@ -38,10 +36,7 @@ export type AddressRecord = {
   street?: string | null
   number?: string | null
   complement?: string | null
-  neighbourhood?: string | null
   city?: string | null
-  state?: string | null
-  cep?: string | null
   unit?: string | null
   unitDetail?: string | null
   locality?: string | null
@@ -54,24 +49,8 @@ function text(value: string | null | undefined): string {
   return (value ?? '').trim()
 }
 
-function subdivisionFromRecord(
-  record: AddressRecord,
-  country: string | null,
-): string {
-  const stored = text(record.subdivision)
-  if (stored) return stored
-  const state = text(record.state)
-  if (!state) return ''
-  const code = normalizeCountryCode(country)
-  if (code === null || code === 'BR') {
-    return subdivisionFromBrazilianState(state) ?? state
-  }
-  return findSubdivision(code, state)?.code ?? state
-}
-
 export function addressDraftFromRecord(
   record: AddressRecord | null | undefined,
-  country: string | null,
 ): AddressDraft {
   if (!record) return EMPTY_ADDRESS_DRAFT
   return {
@@ -79,11 +58,11 @@ export function addressDraftFromRecord(
     number: text(record.number),
     unit: text(record.unit ?? record.unitDetail),
     complement: text(record.complement),
-    locality: text(record.locality) || text(record.neighbourhood),
+    locality: text(record.locality),
     city: text(record.city),
     cityCode: text(record.cityCode),
-    subdivision: subdivisionFromRecord(record, country),
-    postalCode: text(record.postalCode) || text(record.cep),
+    subdivision: text(record.subdivision),
+    postalCode: text(record.postalCode),
   }
 }
 
@@ -145,10 +124,7 @@ export type OrganizationAddressPayload = {
   street?: string
   number?: string
   complement?: string
-  neighbourhood?: string
   city?: string
-  state?: string
-  cep?: string
   postalCode?: string
   subdivision?: string
   locality?: string
@@ -161,15 +137,11 @@ function flatAddress(
   country: string | null,
 ): Record<keyof OrganizationAddressPayload, string> {
   const postal = postalAddressFromDraft(draft, country)
-  const legacy = legacyAddressFromPostal(postal)
   return {
     street: postal.street ?? '',
     number: postal.number ?? '',
     complement: postal.complement ?? '',
-    neighbourhood: legacy.neighbourhood ?? '',
     city: postal.city ?? '',
-    state: legacy.state ?? '',
-    cep: legacy.cep ?? '',
     postalCode: postal.postalCode ?? '',
     subdivision: postal.subdivision ?? '',
     locality: postal.locality ?? '',
@@ -199,10 +171,7 @@ const ADDRESS_PAYLOAD_KEYS = [
   'street',
   'number',
   'complement',
-  'neighbourhood',
   'city',
-  'state',
-  'cep',
   'postalCode',
   'subdivision',
   'locality',
@@ -215,9 +184,7 @@ export function customerAddressPayload(
   country: string | null,
 ) {
   if (addressDraftIsEmpty(draft)) return undefined
-  const postal = postalAddressFromDraft(draft, country)
-  const legacy = legacyAddressFromPostal(postal)
-  return stripUndefinedRecord({ ...legacy, ...postal })
+  return stripUndefinedRecord(postalAddressFromDraft(draft, country))
 }
 
 function stripUndefinedRecord<T extends Record<string, string | undefined>>(

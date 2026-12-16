@@ -1,3 +1,4 @@
+import { subdivisionShort } from "@calibra-facil/shared/country";
 import type { CreateEmailOptions } from "resend";
 import {
   formatFromEmail,
@@ -51,18 +52,20 @@ function formatLabAddress(lab: {
   street: string | null;
   number: string | null;
   complement: string | null;
-  neighbourhood: string | null;
+  locality: string | null;
   city: string | null;
-  state: string | null;
-  cep: string | null;
+  subdivision: string | null;
+  postalCode: string | null;
 }): string | undefined {
   const streetLine = [lab.street, lab.number, lab.complement]
     .filter(Boolean)
     .join(", ");
   const cityLine = [
-    lab.neighbourhood,
-    [lab.city, lab.state].filter(Boolean).join(" - "),
-    lab.cep ? `CEP ${lab.cep}` : undefined,
+    lab.locality,
+    [lab.city, lab.subdivision ? subdivisionShort(lab.subdivision) : null]
+      .filter(Boolean)
+      .join(" - "),
+    lab.postalCode ? `CEP ${lab.postalCode}` : undefined,
   ]
     .filter(Boolean)
     .join(", ");
@@ -81,10 +84,10 @@ export function createLabEmailBrand(lab: {
   street: string | null;
   number: string | null;
   complement: string | null;
-  neighbourhood: string | null;
+  locality: string | null;
   city: string | null;
-  state: string | null;
-  cep: string | null;
+  subdivision: string | null;
+  postalCode: string | null;
   phone: string | null;
   email: string | null;
   website: string | null;
