@@ -24,11 +24,11 @@ grep -q '^APP_URL=http://app.localhost$' .env ||
 
 export COMPOSE_FILE=compose.yaml:compose.build.yaml
 
-step "Building the images from this checkout (the first time takes 5 to 15 minutes)"
+step "Building the images from this checkout (the first time takes 10 to 20 minutes)"
 docker compose build
 
 step "Starting PostgreSQL, the object store, Gotenberg and the test inbox"
-docker compose up --detach --wait --wait-timeout 300 postgres s3 gotenberg mailpit
+docker compose up --detach --wait --wait-timeout 300 --quiet-pull postgres s3 gotenberg mailpit
 
 step "Creating the database schema and the storage buckets"
 docker compose run --rm -T init
@@ -37,7 +37,7 @@ step "Filling two demo laboratories (about a minute)"
 docker compose run --rm -T --no-deps api bun src/cli/seed-demo.ts
 
 step "Starting the app"
-docker compose up --detach --wait --wait-timeout 600
+docker compose up --detach --wait --wait-timeout 600 --quiet-pull
 
 cat <<'DONE'
 
