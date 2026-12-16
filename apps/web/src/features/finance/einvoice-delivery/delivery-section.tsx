@@ -407,7 +407,7 @@ function ChannelRow({
           </span>
         ) : null}
         {problems.length > 0 ? (
-          <ul className="list-disc pl-4 text-muted-foreground text-xs">
+          <ul className="list-disc ps-4 text-muted-foreground text-xs">
             {problems.map((text) => (
               <li key={text}>{text}</li>
             ))}

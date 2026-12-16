@@ -17,9 +17,7 @@ export function MetricTile({
 }) {
   return (
     <div className="rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60">
-      <p className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-label text-muted-foreground">{label}</p>
       <p
         className={cn(
           'mt-1.5 text-sm font-semibold tabular-nums text-foreground',
