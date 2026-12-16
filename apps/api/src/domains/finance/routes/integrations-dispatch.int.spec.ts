@@ -243,12 +243,12 @@ describe("REQ-INTD-2: dispatching a run", () => {
     const [run] = await db
       .select({
         status: integrationSyncRun.status,
-        message: integrationSyncRun.errorSummary,
+        failure: integrationSyncRun.failure,
       })
       .from(integrationSyncRun)
       .where(eq(integrationSyncRun.id, "run-1"));
     expect(run?.status).toBe("FAILED");
-    expect(run?.message).toMatch(/Refusing to start invalid Conta Azul sync/);
+    expect(run?.failure).toMatchObject({ code: "queue_unavailable" });
     const events = await db
       .select({ details: integrationEventLog.details })
       .from(integrationEventLog)
@@ -315,8 +315,14 @@ describe("REQ-INTD-3: the items of a run", () => {
           operation: "upsert",
           status,
           attemptCount: 1,
-          lastErrorCode: error ? "VALIDATION_ERROR" : null,
-          lastErrorMessage: error,
+          lastFailure: error
+            ? {
+                code: "rejected",
+                httpStatus: 422,
+                providerCode: "VALIDATION_ERROR",
+                providerMessage: error,
+              }
+            : null,
         }),
       );
     }
@@ -339,7 +345,7 @@ describe("REQ-INTD-3: the items of a run", () => {
     ).toMatchObject({
       status: "FAILED",
       localEntityId: "bill-item-2",
-      lastErrorCode: "VALIDATION_ERROR",
+      lastFailure: { code: "rejected", providerCode: "VALIDATION_ERROR" },
     });
 
     const missing = await call("/int-missing/runs/run-1/items");

@@ -961,7 +961,11 @@ describe("evidence outlives its parent (migration 0115)", () => {
         organizationId: orgId,
         runId: "run-gone",
         event: "sync.started",
-        message: "started",
+        content: {
+          key: "sync_requested",
+          target: "customer",
+          trigger: "manual",
+        },
       })
       .returning({ id: integrationEventLog.id });
     const [orderEvent] = await db

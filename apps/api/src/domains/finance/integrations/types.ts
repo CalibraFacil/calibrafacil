@@ -1,3 +1,4 @@
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
 import {
   integrationConnection,
   organizationIntegration,
@@ -24,7 +25,7 @@ export interface IntegrationRunExecutionResult {
   processedCount: number;
   successCount: number;
   errorCount: number;
-  errorSummary: string | null;
+  failure: IntegrationFailure | null;
 }
 
 export type GenericConnectionRecord = {
@@ -69,8 +70,6 @@ export type ContaAzulPollDefinition = {
   cursorType: string;
   target: IntegrationSyncTarget;
   intervalMs: number;
-  disabledMessage: string;
-  failedMessage: string;
   eventPrefix: string;
 };
 
@@ -78,7 +77,7 @@ export type ContaAzulScheduleRow = {
   enabled: boolean;
   lastSuccessAt: string | null;
   lastErrorAt: string | null;
-  lastErrorMessage: string | null;
+  lastFailure: IntegrationFailure | null;
   nextDueAt: string | null;
   intervalMinutes: number;
 };

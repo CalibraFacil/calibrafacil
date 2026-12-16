@@ -108,7 +108,14 @@ export async function pollContaAzulPayableStatus(params: {
         organizationId: params.organizationId,
         level: result.warnings.length > 0 ? "warning" : "info",
         event: contaAzulPollEvents("payables").completed,
-        message: "Polling de contas a pagar da Conta Azul concluído",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "payables",
+          processedCount: result.processedCount,
+          updatedCount: result.updatedCount,
+          warningCount: result.warnings.length,
+        },
         details: {
           processedCount: result.processedCount,
           updatedCount: result.updatedCount,

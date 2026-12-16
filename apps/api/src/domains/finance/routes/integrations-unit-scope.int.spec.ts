@@ -540,7 +540,7 @@ describe(
         ["Matriz", true],
       ]);
       const warnings = await db
-        .select({ message: integrationEventLog.message })
+        .select({ content: integrationEventLog.content })
         .from(integrationEventLog)
         .where(
           and(
@@ -549,7 +549,11 @@ describe(
           ),
         );
       expect(warnings).toHaveLength(1);
-      expect(warnings[0]?.message).toContain("Filial Sul");
+      expect(warnings[0]?.content).toMatchObject({
+        key: "company_mismatch",
+        provider: "omie",
+        units: [expect.objectContaining({ name: "Filial Sul" })],
+      });
 
       const narrowed = await integrationsRouter.request(
         `/${integrationId}/unit`,

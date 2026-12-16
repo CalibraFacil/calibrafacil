@@ -5,7 +5,7 @@ import type {
   IntegrationProvider,
   IntegrationStatus,
 } from "@calibra-facil/shared";
-import { formatCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { erpIssuesServiceInvoices } from "../nfse/erp-issuing";
 import {
@@ -119,19 +119,6 @@ export function buildCompanyCheck(
       ? "match"
       : "unknown";
   return { status, accountCnpj, units: checked };
-}
-
-export function companyMismatchMessage(check: CompanyCheck): string {
-  const units = check.units
-    .filter((unit) => unit.matches === false)
-    .map((unit) =>
-      unit.cnpj ? `${unit.unitName} (${formatCnpj(unit.cnpj)})` : unit.unitName,
-    )
-    .join(", ");
-  const account = check.accountCnpj
-    ? ` (${formatCnpj(check.accountCnpj)})`
-    : "";
-  return `A conta do ERP é de outra empresa${account} que não a de ${units}: as cobranças dessas unidades seriam lançadas no CNPJ errado. Conecte a conta da empresa certa ou limite a integração à unidade desse CNPJ.`;
 }
 
 export type UnitErpCoverage = {

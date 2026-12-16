@@ -38,7 +38,7 @@ const record: GenericConnectionRecord = {
     createdBy: "user-1",
     updatedBy: null,
     lastValidatedAt: null,
-    lastValidationError: null,
+    lastValidationFailure: null,
     disabledAt: null,
     createdAt: now,
     updatedAt: now,

@@ -108,7 +108,14 @@ export async function pollContaAzulFiscalDocuments(params: {
         organizationId: params.organizationId,
         level: result.warnings.length > 0 ? "warning" : "info",
         event: contaAzulPollEvents("fiscalDocuments").completed,
-        message: "Polling fiscal da Conta Azul concluído",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "fiscalDocuments",
+          processedCount: result.processedCount,
+          updatedCount: result.updatedCount,
+          warningCount: result.warnings.length,
+        },
         details: {
           processedCount: result.processedCount,
           updatedCount: result.updatedCount,
@@ -158,7 +165,11 @@ export async function linkContaAzulFiscalDocumentsToMdfe(params: {
         organizationId: params.organizationId,
         level: "info",
         event: "integration.conta_azul.mdfe_link.completed",
-        message: "Vínculo MDF-e da Conta Azul concluído",
+        content: {
+          key: "mdfe_link_completed",
+          provider: "conta_azul",
+          accessKeyCount: params.payload.fiscalDocumentAccessKeys.length,
+        },
         details: {
           remoteEntityId: result.remoteEntityId,
           remoteEntityType: result.remoteEntityType,
@@ -259,7 +270,14 @@ export async function pollContaAzulProtocols(params: {
         organizationId: params.organizationId,
         level: result.warnings.length > 0 ? "warning" : "info",
         event: contaAzulPollEvents("protocols").completed,
-        message: "Polling de protocolos da Conta Azul concluído",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "protocols",
+          processedCount: result.processedCount,
+          updatedCount: result.updatedCount,
+          warningCount: result.warnings.length,
+        },
         details: {
           processedCount: result.processedCount,
           updatedCount: result.updatedCount,

@@ -14,6 +14,10 @@ import {
 import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { INTEGRATION_SYNC_RUN_MACHINE } from "@calibra-facil/schemas/machines";
 import { type GenericConnectionRecord } from "./types";
+import type {
+  IntegrationEventContent,
+  IntegrationFailure,
+} from "@calibra-facil/contracts/integration-events";
 
 async function selectIntegrationsWithConnection(
   o: OrgDb,
@@ -86,7 +90,7 @@ export async function writeIntegrationEvent(
     runId?: string | null;
     level: "info" | "warning" | "error";
     event: string;
-    message: string;
+    content: IntegrationEventContent;
     details?: Record<string, unknown> | null;
   },
   executor: OrgDb,
@@ -97,7 +101,7 @@ export async function writeIntegrationEvent(
     runId: params.runId ?? null,
     level: params.level,
     event: params.event,
-    message: params.message,
+    content: params.content,
     details: params.details ?? null,
   });
 }
@@ -106,7 +110,7 @@ export async function markContaAzulReconnectRequired(
   params: {
     integrationId: string;
     organizationId: string;
-    message: string;
+    failure: IntegrationFailure;
     details?: Record<string, unknown> | null;
   },
   executor: OrgDb,
@@ -115,7 +119,7 @@ export async function markContaAzulReconnectRequired(
     .update(organizationIntegration)
     .set({
       status: "ACTION_REQUIRED",
-      lastValidationError: params.message,
+      lastValidationFailure: params.failure,
       updatedAt: new Date(),
     })
     .where(
@@ -130,7 +134,11 @@ export async function markContaAzulReconnectRequired(
       organizationId: params.organizationId,
       level: "error",
       event: "integration.conta_azul.reconnect_required",
-      message: params.message,
+      content: {
+        key: "action_required",
+        provider: "conta_azul",
+        failure: params.failure,
+      },
       details: {
         provider: "conta_azul",
         ...params.details,
@@ -167,7 +175,7 @@ export async function failIntegrationSyncRun(params: {
   organizationId: string;
   runId: string;
   target: IntegrationSyncTarget;
-  message: string;
+  failure: IntegrationFailure;
   details?: Record<string, unknown> | null;
 }) {
   await orgDb(params.organizationId).transaction(async (o) => {
@@ -175,7 +183,7 @@ export async function failIntegrationSyncRun(params: {
       .update(integrationSyncRun)
       .set({
         status: "FAILED",
-        errorSummary: params.message,
+        failure: params.failure,
         finishedAt: new Date(),
         updatedAt: new Date(),
       })
@@ -196,7 +204,11 @@ export async function failIntegrationSyncRun(params: {
         runId: params.runId,
         level: "error",
         event: "sync.failed",
-        message: params.message,
+        content: {
+          key: "sync_failed",
+          target: params.target,
+          failure: params.failure,
+        },
         details: {
           target: params.target,
           ...params.details,

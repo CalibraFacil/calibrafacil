@@ -1,4 +1,4 @@
-import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { recordIntegrationFailure } from "./failure";
 import { orgDb } from "../../../lib/org-db";
 import { integrationSyncRun } from "@calibra-facil/db/schema";
 import {
@@ -128,7 +128,11 @@ export async function runContaAzulScheduledPoll(params: {
         runId,
         level: "info",
         event: "sync.scheduled.dispatched",
-        message: "Polling Conta Azul agendado iniciado",
+        content: {
+          key: "poll_started",
+          provider: "conta_azul",
+          poll: params.kind,
+        },
         details: {
           provider: "conta_azul",
           pollKind: params.kind,
@@ -168,7 +172,7 @@ export async function runContaAzulScheduledPoll(params: {
           processedCount: result.processedCount,
           successCount: result.processedCount,
           errorCount: 0,
-          errorSummary: null,
+          failure: null,
           summary: buildRunSummary({
             target: definition.target,
             requestedLimit,
@@ -200,7 +204,14 @@ export async function runContaAzulScheduledPoll(params: {
           runId,
           level: result.warnings.length > 0 ? "warning" : "info",
           event: "sync.completed",
-          message: "Polling Conta Azul agendado concluído",
+          content: {
+            key: "poll_completed",
+            provider: "conta_azul",
+            poll: params.kind,
+            processedCount: result.processedCount,
+            updatedCount: result.updatedCount,
+            warningCount: result.warnings.length,
+          },
           details: {
             provider: "conta_azul",
             pollKind: params.kind,
@@ -217,13 +228,15 @@ export async function runContaAzulScheduledPoll(params: {
 
     return result;
   } catch (error) {
-    const message = errorMessage(error);
     await failIntegrationSyncRun({
       integrationId: params.integrationId,
       organizationId: params.organizationId,
       runId,
       target: definition.target,
-      message,
+      failure: recordIntegrationFailure(error, {
+        integrationId: params.integrationId,
+        surface: "conta-azul-poll",
+      }),
       details: {
         provider: "conta_azul",
         pollKind: params.kind,
@@ -261,7 +274,12 @@ async function processScheduledContaAzulPollKind(params: {
             organizationId: row.organizationId,
             level: "info",
             event: "sync.skipped.disabled",
-            message: params.definition.disabledMessage,
+            content: {
+              key: "poll_skipped",
+              provider: "conta_azul",
+              poll: params.definition.kind,
+              reason: "disabled",
+            },
             details: {
               provider: "conta_azul",
               pollKind: params.definition.kind,
@@ -315,7 +333,12 @@ async function processScheduledContaAzulPollKind(params: {
             organizationId: row.organizationId,
             level: "info",
             event: "sync.skipped.locked",
-            message: "Polling Conta Azul já está em execução",
+            content: {
+              key: "poll_skipped",
+              provider: "conta_azul",
+              poll: params.definition.kind,
+              reason: "running",
+            },
             details: {
               provider: "conta_azul",
               pollKind: params.definition.kind,

@@ -102,7 +102,14 @@ export async function pollContaAzulRemoteDrift(params: {
         organizationId: params.organizationId,
         level: result.warnings.length > 0 ? "warning" : "info",
         event: contaAzulPollEvents("driftChecks").completed,
-        message: "Verificação de drift da Conta Azul concluída",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "driftChecks",
+          processedCount: result.processedCount,
+          updatedCount: result.updatedCount,
+          warningCount: result.warnings.length,
+        },
         details: {
           processedCount: result.processedCount,
           updatedCount: result.updatedCount,

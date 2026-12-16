@@ -1,3 +1,7 @@
+import {
+  IntegrationFailureError,
+  integrationFailure,
+} from "@calibra-facil/jobs-core/integration-failure";
 import { toRecord } from "@calibra-facil/shared/record";
 import { labCalendarDayKey } from "@calibra-facil/shared/calendar-date";
 import {
@@ -34,7 +38,10 @@ export function assertValidMappings(
   const issues = getMappingValidationIssues(config, target);
   if (issues.length === 0) return;
 
-  throw new Error(issues.map((issue) => issue.message).join(" "));
+  throw new IntegrationFailureError(
+    integrationFailure("mapping_invalid"),
+    issues.map((issue) => issue.message).join(" "),
+  );
 }
 
 export function buildMappedTargetPayload(params: {

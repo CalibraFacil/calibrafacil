@@ -339,6 +339,12 @@ describe("Conta Azul OAuth helpers", () => {
       message:
         "Conta Azul revogou ou expirou o refresh token. Reconecte a integração.",
       reason: "invalid_grant",
+      failure: {
+        code: "reconnect_required",
+        httpStatus: 400,
+        providerCode: "invalid_grant",
+        providerMessage: null,
+      },
     });
 
     expect(
@@ -350,6 +356,12 @@ describe("Conta Azul OAuth helpers", () => {
       message:
         "Falha ao renovar token OAuth da Conta Azul. Reconecte a integração.",
       reason: "refresh_failed",
+      failure: {
+        code: "oauth_refresh_failed",
+        httpStatus: null,
+        providerCode: null,
+        providerMessage: null,
+      },
     });
   });
 
@@ -482,6 +494,12 @@ describe("Conta Azul OAuth helpers", () => {
       reason: "app_missing",
       message:
         "Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret em Configurações → Integrações. Depois, reconecte a integração.",
+      failure: {
+        code: "oauth_app_missing",
+        httpStatus: null,
+        providerCode: null,
+        providerMessage: null,
+      },
     });
   });
 });

@@ -1,4 +1,5 @@
-import { errorMessage } from "@calibra-facil/shared/telemetry";
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
+import { recordIntegrationFailure } from "./failure";
 import { orgDb } from "../../../lib/org-db";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
@@ -9,6 +10,7 @@ import {
   DEFAULT_INTEGRATION_SCHEDULE_FREQUENCY,
   normalizeContaAzulConnectionConfig,
   normalizeGenericFinancialErpConfig,
+  type IntegrationDependencyWarningCode,
   type IntegrationScheduleFrequency,
   type IntegrationSyncStatus,
   type IntegrationSyncTarget,
@@ -56,18 +58,6 @@ function getSyncItemOperation(target: IntegrationSyncTarget) {
   }
 
   return "upsert" as const;
-}
-
-function getIntegrationErrorCode(error: unknown) {
-  if (error && typeof error === "object" && "code" in error) {
-    const code = error.code;
-    if (typeof code === "string" && code.trim()) return code.trim();
-  }
-  if (error && typeof error === "object" && "name" in error) {
-    const name = error.name;
-    if (typeof name === "string" && name.trim()) return name.trim();
-  }
-  return "INTEGRATION_RECORD_ERROR";
 }
 
 async function getNextSyncItemAttempt(
@@ -145,8 +135,7 @@ async function markSyncItemSucceeded(params: {
       .set({
         remoteEntityId: params.remoteEntityId,
         status: "SUCCEEDED",
-        lastErrorCode: null,
-        lastErrorMessage: null,
+        lastFailure: null,
         updatedAt: new Date(),
       })
       .where(
@@ -165,17 +154,14 @@ async function markSyncItemFailed(params: {
   organizationId: string;
   itemId: string;
   attemptCount: number;
-  error: unknown;
+  failure: IntegrationFailure;
 }) {
-  const message = errorMessage(params.error);
-
   await orgDb(params.organizationId).transaction(async (o) => {
     await o
       .update(integrationSyncItem)
       .set({
         status: params.attemptCount >= 3 ? "DEAD_LETTER" : "FAILED",
-        lastErrorCode: getIntegrationErrorCode(params.error),
-        lastErrorMessage: message.slice(0, 1000),
+        lastFailure: params.failure,
         updatedAt: new Date(),
       })
       .where(
@@ -272,7 +258,7 @@ export async function runIntegrationSync(params: {
 
     let successCount = 0;
     let errorCount = 0;
-    let errorSummary: string | null = null;
+    let lastFailure: IntegrationFailure | null = null;
 
     for (const payload of payloads) {
       const syncItem = await createRunningSyncItem({
@@ -317,11 +303,15 @@ export async function runIntegrationSync(params: {
         });
         successCount += 1;
       } catch (error) {
+        const failure = recordIntegrationFailure(error, {
+          integrationId: params.integrationId,
+          surface: "integration-sync-record",
+        });
         await markSyncItemFailed({
           organizationId: params.organizationId,
           itemId: syncItem.id,
           attemptCount: syncItem.attemptCount,
-          error,
+          failure,
         });
 
         if (
@@ -332,8 +322,7 @@ export async function runIntegrationSync(params: {
         }
 
         errorCount += 1;
-        const failure = errorMessage(error);
-        errorSummary = failure;
+        lastFailure = failure;
 
         await orgDb(params.organizationId).transaction((o) =>
           writeIntegrationEvent(
@@ -343,7 +332,12 @@ export async function runIntegrationSync(params: {
               runId: params.runId,
               level: "error",
               event: "sync.record_failed",
-              message: failure,
+              content: {
+                key: "sync_record_failed",
+                target: params.target,
+                recordId: payload.externalId,
+                failure,
+              },
               details: {
                 target: params.target,
                 localEntityId: payload.externalId,
@@ -371,7 +365,7 @@ export async function runIntegrationSync(params: {
           processedCount,
           successCount,
           errorCount,
-          errorSummary,
+          failure: lastFailure,
           summary: buildRunSummary({
             target: params.target,
             processedCount,
@@ -399,10 +393,13 @@ export async function runIntegrationSync(params: {
           runId: params.runId,
           level: status === "COMPLETED" ? "info" : "warning",
           event: "sync.completed",
-          message:
-            status === "COMPLETED"
-              ? "Sincronização concluída"
-              : "Sincronização concluída com ressalvas",
+          content: {
+            key: "sync_completed",
+            target: params.target,
+            processedCount,
+            successCount,
+            errorCount,
+          },
           details: {
             target: params.target,
             processedCount,
@@ -419,17 +416,18 @@ export async function runIntegrationSync(params: {
       processedCount,
       successCount,
       errorCount,
-      errorSummary,
+      failure: lastFailure,
     };
   } catch (error) {
-    const message = errorMessage(error);
-
     await failIntegrationSyncRun({
       integrationId: params.integrationId,
       organizationId: params.organizationId,
       runId: params.runId,
       target: params.target,
-      message,
+      failure: recordIntegrationFailure(error, {
+        integrationId: params.integrationId,
+        surface: "integration-sync",
+      }),
       details: {
         phase: "runtime",
       },
@@ -482,7 +480,7 @@ export async function failSyncRunAsBlocked(
     runId: string;
     target: IntegrationSyncTarget;
     requestedLimit: number;
-    message: string;
+    warning: IntegrationDependencyWarningCode | null;
   },
   executor: OrgDb,
 ) {
@@ -490,7 +488,7 @@ export async function failSyncRunAsBlocked(
     .update(integrationSyncRun)
     .set({
       status: "FAILED",
-      errorSummary: params.message,
+      failure: { code: "blocked", warning: params.warning },
       finishedAt: new Date(),
       summary: buildRunSummary({
         target: params.target,
@@ -515,7 +513,11 @@ export async function failSyncRunAsBlocked(
       runId: params.runId,
       level: "warning",
       event: "sync.blocked",
-      message: params.message,
+      content: {
+        key: "sync_blocked",
+        target: params.target,
+        warning: params.warning,
+      },
       details: {
         target: params.target,
         blocked: true,

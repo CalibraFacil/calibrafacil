@@ -1,3 +1,4 @@
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { organizationIntegration } from "@calibra-facil/db/schema";
 import type { ContaAzulReferencePage } from "@calibra-facil/shared";
@@ -98,7 +99,7 @@ export async function markOmieActionRequired(
   params: {
     integrationId: string;
     organizationId: string;
-    message: string;
+    failure: IntegrationFailure;
   },
   executor: OrgDb,
 ) {
@@ -106,7 +107,7 @@ export async function markOmieActionRequired(
     .update(organizationIntegration)
     .set({
       status: "ACTION_REQUIRED",
-      lastValidationError: params.message,
+      lastValidationFailure: params.failure,
       updatedAt: new Date(),
     })
     .where(
@@ -125,7 +126,11 @@ export async function markOmieActionRequired(
       organizationId: params.organizationId,
       level: "error",
       event: "integration.omie.action_required",
-      message: params.message,
+      content: {
+        key: "action_required",
+        provider: "omie",
+        failure: params.failure,
+      },
       details: { provider: "omie" },
     },
     executor,

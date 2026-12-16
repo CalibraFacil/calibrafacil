@@ -7,7 +7,12 @@ import { subdivisionShort } from "./country/subdivision-code";
 
 export type IntegrationType = "financial_erp";
 
-export type IntegrationProvider = "generic_http" | "conta_azul" | "omie";
+export const INTEGRATION_PROVIDERS = [
+  "generic_http",
+  "conta_azul",
+  "omie",
+] as const;
+export type IntegrationProvider = (typeof INTEGRATION_PROVIDERS)[number];
 
 export const INTEGRATION_PROVIDER_CAPABILITY_FLAGS = [
   "canCreateCustomers",
@@ -378,14 +383,17 @@ export type IntegrationMappingFormatter =
   | "iso_datetime"
   | "currency_major";
 
+export const INTEGRATION_DEPENDENCY_WARNING_CODES = [
+  "CATALOG_NOT_ENABLED",
+  "CUSTOMERS_NOT_SYNCED",
+  "SUPPLIERS_NOT_SYNCED",
+  "SERVICE_ORDERS_NOT_SYNCED",
+  "VALIDATION_REQUIRED",
+  "REMOTE_CONFIG_MISSING",
+  "INTEGRATION_DISABLED",
+] as const;
 export type IntegrationDependencyWarningCode =
-  | "CATALOG_NOT_ENABLED"
-  | "CUSTOMERS_NOT_SYNCED"
-  | "SUPPLIERS_NOT_SYNCED"
-  | "SERVICE_ORDERS_NOT_SYNCED"
-  | "VALIDATION_REQUIRED"
-  | "REMOTE_CONFIG_MISSING"
-  | "INTEGRATION_DISABLED";
+  (typeof INTEGRATION_DEPENDENCY_WARNING_CODES)[number];
 
 const DEFAULT_GENERIC_ERP_PATHS = {
   health: "/health",
@@ -853,7 +861,6 @@ export interface IntegrationReadinessSummary {
   validationRequired: boolean;
   canSync: boolean;
   lastValidatedAt: string | null;
-  lastValidationError: string | null;
   dependencyWarnings: IntegrationDependencyWarning[];
 }
 

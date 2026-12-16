@@ -224,7 +224,13 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
         organizationId: org.orgId,
         level: "info",
         event: "sync.completed",
-        message: `Concluída ${org.orgId}`,
+        content: {
+          key: "sync_completed",
+          target: "customer",
+          processedCount: org.orgId === "lab-a" ? 1 : 2,
+          successCount: 1,
+          errorCount: 0,
+        },
       });
     }
 
@@ -241,8 +247,11 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
     ]);
     const events = await (await call(`/${integrationA}/events`)).json();
     expect(
-      events.data.map((event: { message: string }) => event.message),
-    ).toEqual(["Concluída lab-a"]);
+      events.data.map(
+        (event: { content: { processedCount: number } }) =>
+          event.content.processedCount,
+      ),
+    ).toEqual([1]);
     expect((await call(`/${integrationA}/runs/run-lab-b/items`)).status).toBe(
       404,
     );

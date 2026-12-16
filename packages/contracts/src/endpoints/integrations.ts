@@ -1,6 +1,11 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
+import {
+  integrationEventContentSchema,
+  integrationFailureSchema,
+} from "../integration-events";
+
 import { ContaAzulAppCredentialsSchema } from "@calibra-facil/schemas";
 import {
   CONTA_AZUL_API_BASE_URL,
@@ -443,7 +448,6 @@ const readinessSummarySchema = z.object({
   validationRequired: z.boolean(),
   canSync: z.boolean(),
   lastValidatedAt: nullableString,
-  lastValidationError: nullableString,
   dependencyWarnings: z.array(dependencyWarningSchema),
 });
 
@@ -582,13 +586,14 @@ const syncRunSchema = z.object({
   successCount: z.number(),
   errorCount: z.number(),
   summary: z.record(z.string(), z.unknown()).nullable(),
-  errorSummary: nullableString,
+  failure: integrationFailureSchema.nullable(),
   startedAt: nullableString,
   finishedAt: nullableString,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 export type IntegrationRun = z.infer<typeof syncRunSchema>;
+export type IntegrationEvent = z.infer<typeof eventSchema>;
 
 const eventSchema = z.object({
   id: z.number(),
@@ -597,8 +602,7 @@ const eventSchema = z.object({
   runId: nullableString,
   level: z.enum(["info", "warning", "error"]),
   event: z.string(),
-  message: z.string(),
-  details: z.record(z.string(), z.unknown()).nullable(),
+  content: integrationEventContentSchema,
   createdAt: z.string(),
 });
 
@@ -644,7 +648,7 @@ const integrationSummarySchema = z.object({
   unitName: nullableString,
   companyCheck: companyCheckSchema,
   lastValidatedAt: nullableString,
-  lastValidationError: nullableString,
+  lastValidationFailure: integrationFailureSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   connection: z.object({
@@ -750,7 +754,7 @@ const scheduleRowSchema = z.object({
   enabled: z.boolean(),
   lastSuccessAt: nullableString,
   lastErrorAt: nullableString,
-  lastErrorMessage: nullableString,
+  lastFailure: integrationFailureSchema.nullable(),
   nextDueAt: nullableString,
   intervalMinutes: z.number(),
 });
@@ -819,8 +823,7 @@ const syncItemSchema = z.object({
   ]),
   status: syncItemStatusSchema,
   attemptCount: z.number(),
-  lastErrorCode: nullableString,
-  lastErrorMessage: nullableString,
+  lastFailure: integrationFailureSchema.nullable(),
   requestFingerprint: nullableString,
   metadata: z.record(z.string(), z.unknown()).nullable(),
   createdAt: z.string(),

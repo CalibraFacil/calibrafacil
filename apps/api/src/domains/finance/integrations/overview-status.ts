@@ -41,7 +41,7 @@ export function buildSetupStatus(params: {
     return "NOT_CONFIGURED";
   }
 
-  if (params.record.integration.lastValidationError) {
+  if (params.record.integration.lastValidationFailure) {
     return "ACTION_REQUIRED";
   }
 

@@ -13,6 +13,7 @@
     "./fixtures": "./src/fixtures.ts",
     "./audit-facts": "./src/audit-facts.ts",
     "./certificate-render-failure": "./src/certificate-render-failure.ts",
+    "./integration-events": "./src/integration-events.ts",
     "./nfse-blockers": "./src/nfse-blockers.ts",
     "./notification-content": "./src/notification-content.ts",
     "./portal-client": "./src/portal-client.ts",

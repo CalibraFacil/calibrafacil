@@ -1,3 +1,5 @@
+import type { IntegrationFailure } from "@calibra-facil/contracts/integration-events";
+import { integrationFailure } from "@calibra-facil/jobs-core/integration-failure";
 import { DEFAULT_API_URL } from "@calibra-facil/config/origin-defaults";
 import { DEFAULT_CONTA_AZUL_SCOPES } from "@calibra-facil/shared";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
@@ -122,6 +124,19 @@ export class ContaAzulOAuthError extends Error {
     this.code = params.code ?? null;
     this.description = params.description ?? null;
   }
+
+  get failure(): IntegrationFailure {
+    return this.code === "invalid_grant"
+      ? integrationFailure("reconnect_required", {
+          httpStatus: this.status,
+          providerCode: this.code,
+        })
+      : integrationFailure("oauth_refresh_failed", {
+          httpStatus: this.status,
+          providerCode: this.code,
+          providerMessage: this.description,
+        });
+  }
 }
 
 export const CONTA_AZUL_APP_MISSING_MESSAGE =
@@ -132,9 +147,15 @@ export class ContaAzulAppMissingError extends Error {
     super(CONTA_AZUL_APP_MISSING_MESSAGE);
     this.name = "ContaAzulAppMissingError";
   }
+
+  get failure(): IntegrationFailure {
+    return integrationFailure("oauth_app_missing");
+  }
 }
 
-export function isContaAzulInvalidGrantError(error: unknown) {
+export function isContaAzulInvalidGrantError(
+  error: unknown,
+): error is ContaAzulOAuthError {
   return error instanceof ContaAzulOAuthError && error.code === "invalid_grant";
 }
 
@@ -147,6 +168,7 @@ export interface ContaAzulRefreshFailurePolicy {
   status: "ACTION_REQUIRED";
   message: string;
   reason: ContaAzulRefreshFailureReason;
+  failure: IntegrationFailure;
 }
 
 export function buildContaAzulRefreshFailurePolicy(
@@ -158,6 +180,7 @@ export function buildContaAzulRefreshFailurePolicy(
       message:
         "Conta Azul revogou ou expirou o refresh token. Reconecte a integração.",
       reason: "invalid_grant",
+      failure: error.failure,
     };
   }
 
@@ -166,6 +189,7 @@ export function buildContaAzulRefreshFailurePolicy(
       status: "ACTION_REQUIRED",
       message: `${CONTA_AZUL_APP_MISSING_MESSAGE} Depois, reconecte a integração.`,
       reason: "app_missing",
+      failure: error.failure,
     };
   }
 
@@ -174,6 +198,10 @@ export function buildContaAzulRefreshFailurePolicy(
     message:
       "Falha ao renovar token OAuth da Conta Azul. Reconecte a integração.",
     reason: "refresh_failed",
+    failure:
+      error instanceof ContaAzulOAuthError
+        ? error.failure
+        : integrationFailure("oauth_refresh_failed"),
   };
 }
 

@@ -126,7 +126,7 @@ describe("ERP connectors and currency (REQ-CUR-ERP)", () => {
       createdBy: "user-1",
       updatedBy: null,
       lastValidatedAt: null,
-      lastValidationError: null,
+      lastValidationFailure: null,
       disabledAt: null,
       createdAt: now,
       updatedAt: now,

@@ -1,4 +1,4 @@
-import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { recordIntegrationFailure } from "./failure";
 import { orgDb } from "../../../lib/org-db";
 import { integrationConnection } from "@calibra-facil/db/schema";
 import {
@@ -108,7 +108,7 @@ export async function processScheduledContaAzulIntegrationSyncs(params: {
             runId: created,
             level: "info",
             event: "sync.scheduled_requested",
-            message: "Sincronização Conta Azul agendada solicitada",
+            content: { key: "sync_requested", target, trigger: "scheduled" },
             details: {
               target,
               trigger: "scheduled",
@@ -172,14 +172,17 @@ export async function processScheduledContaAzulIntegrationSyncs(params: {
         }
       } catch (error) {
         failedRuns += 1;
-        const message = errorMessage(error);
+        const failure = recordIntegrationFailure(error, {
+          integrationId: row.integrationId,
+          surface: "conta-azul-scheduled-sync",
+        });
         if (!syncStarted) {
           await failIntegrationSyncRun({
             integrationId: row.integrationId,
             organizationId: row.organizationId,
             runId,
             target,
-            message,
+            failure,
             details: {
               trigger: "scheduled",
             },
@@ -193,7 +196,7 @@ export async function processScheduledContaAzulIntegrationSyncs(params: {
               runId,
               level: "error",
               event: "sync.scheduled_failed",
-              message,
+              content: { key: "sync_failed", target, failure },
               details: {
                 target,
                 trigger: "scheduled",

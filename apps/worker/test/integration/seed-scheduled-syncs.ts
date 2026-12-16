@@ -72,7 +72,7 @@ export async function seedScheduledIntegration(params: {
       status: "ACTIVE",
       createdBy: params.createdBy,
       lastValidatedAt: EPOCH,
-      lastValidationError: null,
+      lastValidationFailure: null,
       createdAt: EPOCH,
     }),
   );

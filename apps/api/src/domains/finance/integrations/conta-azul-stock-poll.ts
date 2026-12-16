@@ -153,7 +153,11 @@ export async function adjustMaterialErpStock(params: {
         organizationId: params.organizationId,
         level: "info",
         event: "integration.conta_azul.product_stock_adjusted",
-        message: "Ajuste de estoque enviado à Conta Azul",
+        content: {
+          key: "stock_adjustment_sent",
+          provider: "conta_azul",
+          quantity: params.quantity,
+        },
         details: {
           materialId: params.materialId,
           quantity: params.quantity,
@@ -282,7 +286,14 @@ export async function pollContaAzulProductStock(params: {
         organizationId: params.organizationId,
         level: warnings.length > 0 ? "warning" : "info",
         event: "integration.conta_azul.product_stock_poll.completed",
-        message: "Polling de estoque de produtos da Conta Azul concluído",
+        content: {
+          key: "poll_completed",
+          provider: "conta_azul",
+          poll: "productStock",
+          processedCount: result.processedCount,
+          updatedCount: result.updatedCount,
+          warningCount: result.warnings.length,
+        },
         details: {
           processedCount: result.processedCount,
           updatedCount: result.updatedCount,
