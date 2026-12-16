@@ -84,7 +84,7 @@ The laboratory's Brazilian permissionária authorization lives only here (Settin
 `party_identifier` is the only place a tax identifier is stored, and the postal columns
 (`postal_code`, `locality`, `subdivision`, `city_code`, `unit_detail`; the same keys in the customer,
 calibration request and visit address JSON) are the only place for the address parts that differ by
-country. Migration `0183_party_identifiers_single_source` dropped the Brazil-only columns (`cnpj`,
+country. Migration `0185_party_identifiers_single_source` dropped the Brazil-only columns (`cnpj`,
 `cep`, `neighbourhood`, `state` on the laboratory and units, `tax_id` on customers and suppliers,
 `permissionaria_*` on the laboratory) and the `cep` / `neighbourhood` / `state` JSON keys; the
 desktop mirror dropped `customers.tax_id` (local migration 31) and reads `identifiers_json`.

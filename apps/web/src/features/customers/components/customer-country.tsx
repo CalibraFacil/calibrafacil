@@ -33,24 +33,15 @@ export function customerCountryName(customer: {
 
 export function primaryIdentifierOf(customer: {
   country?: string | null
-  taxId?: string | null
   identifiers?: ReadonlyArray<PartyIdentifier> | null
 }): { label: string; value: string } | null {
   const rows = customer.identifiers ?? []
   const primary = rows.find((row) => row.isPrimary) ?? rows[0]
-  if (primary && isIdentifierSchemeKey(primary.scheme)) {
-    return {
-      label: identifierSchemeName(primary.scheme, customer.country ?? null),
-      value: primary.display || primary.value,
-    }
-  }
-  const taxId = (customer.taxId ?? '').trim()
-  if (!taxId) return null
+  if (!primary) return null
   return {
-    label:
-      customer.country && customer.country !== 'BR'
-        ? t`Identificador fiscal`
-        : 'CNPJ / CPF',
-    value: taxId,
+    label: isIdentifierSchemeKey(primary.scheme)
+      ? identifierSchemeName(primary.scheme, customer.country ?? null)
+      : t`Identificador fiscal`,
+    value: primary.display || primary.value,
   }
 }
