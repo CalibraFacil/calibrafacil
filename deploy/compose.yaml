@@ -237,6 +237,11 @@ services:
   gotenberg:
     image: gotenberg/gotenberg:9.13.0
     restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-auto-start=true
+      - --chromium-start-timeout=40s
+      - --api-timeout=55s
     logging: *logging
     mem_limit: ${MEM_LIMIT_GOTENBERG:-1536m}
     healthcheck:
