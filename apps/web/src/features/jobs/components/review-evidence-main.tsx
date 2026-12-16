@@ -17,6 +17,8 @@ import {
 } from '@calibra-facil/ui/accordion'
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import {
+  formatCapturedReviewValue,
+  formatPointLabel,
   formatReviewValue,
   PHASE_DISPLAY_LABELS,
   REVIEW_SURFACE_CLASS,
@@ -57,7 +59,7 @@ export function ReviewEvidenceMain({
   const withUnit = (label: string) =>
     summaryUnit ? `${label} (${summaryUnit})` : label
   const formatReadings = (readings: readonly unknown[]) =>
-    readings.map((reading) => formatReviewValue(reading)).join(' / ')
+    readings.map((reading) => formatCapturedReviewValue(reading)).join(' / ')
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -134,7 +136,11 @@ export function ReviewEvidenceMain({
                 {adjustmentSummaryRows.map((row) => (
                   <TableRow key={row.key}>
                     <TableCell numeric className="font-medium font-mono">
-                      {formatReviewValue(row.point)}
+                      {formatPointLabel(row.point, {
+                        resolution: review.assetResolution,
+                        uncertainty:
+                          row.afterUncertainty ?? row.beforeUncertainty,
+                      })}
                     </TableCell>
                     <TableCell
                       numeric

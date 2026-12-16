@@ -17,7 +17,7 @@ import {
 
 import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
 import {
-  formatReviewValue,
+  formatCapturedReviewValue,
   reviewColumnDisplayLabel,
   type ReviewMethodColumn,
 } from '@/features/jobs/detail-model'
@@ -115,7 +115,7 @@ export function ReviewReadingsTable({
                     wrap
                     className="min-w-44 max-w-72"
                   >
-                    {formatReviewValue(cellValue)}
+                    {formatCapturedReviewValue(cellValue)}
                   </TableCell>
                 )
               }
@@ -125,7 +125,7 @@ export function ReviewReadingsTable({
                   numeric={column.type === 'number'}
                   className="font-mono"
                 >
-                  {formatReviewValue(cellValue)}
+                  {formatCapturedReviewValue(cellValue)}
                 </TableCell>
               )
             })}
