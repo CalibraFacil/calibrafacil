@@ -23,4 +23,12 @@ describe("resolveTextSearch", () => {
     ).toEqual({ kind: "candidates", ids: [7, 9] });
     expect(searchCandidates).toHaveBeenCalledOnce();
   });
+
+  it("passes the same fixed candidate limit for every laboratory, whatever the size of the tables", async () => {
+    const searchCandidates = vi.fn(async () => null);
+    expect(
+      await resolveTextSearch({ searchCandidates }, "asset", "Balança"),
+    ).toEqual({ kind: "broad", pattern: "%Balança%" });
+    expect(searchCandidates).toHaveBeenCalledWith("asset", "Balança", 20_000);
+  });
 });

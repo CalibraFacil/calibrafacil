@@ -2,7 +2,7 @@ import type { OrgDb, SearchEntity } from "@calibra-facil/db/for-org";
 import { sql, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
-const SEARCH_CANDIDATE_LIMIT = 50_000;
+const SEARCH_CANDIDATE_LIMIT = 20_000;
 const MIN_CANDIDATE_QUERY_LENGTH = 3;
 
 export type TextSearch =
