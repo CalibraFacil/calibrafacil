@@ -9,7 +9,6 @@ import {
   MenuGroup,
   MenuItem,
   MenuGroupLabel,
-  MenuShortcut,
   MenuTrigger,
 } from "@calibra-facil/ui/menu";
 import {
@@ -19,7 +18,6 @@ import {
   useSidebar,
 } from "@calibra-facil/ui/sidebar";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
-import { shortcutLabel } from "@/lib/platform";
 import { portalShellApi } from "@/lib/portal-clients/shell";
 import { storeActiveAccessId } from "@/lib/portal-access-storage";
 import { adoptActiveAccess } from "@/lib/portal-access-sync";
@@ -102,7 +100,7 @@ export function PortalAccessSwitcher() {
                 <MenuGroupLabel className="text-muted-foreground text-xs">
                   {t`Clientes`}
                 </MenuGroupLabel>
-                {accesses.map((access, index) => (
+                {accesses.map((access) => (
                   <MenuItem
                     key={access.id}
                     onClick={() => void handleSwitch(access.id)}
@@ -119,11 +117,6 @@ export function PortalAccessSwitcher() {
                         </span>
                       ) : null}
                     </div>
-                    {index < 9 && (
-                      <MenuShortcut>
-                        {shortcutLabel(String(index + 1))}
-                      </MenuShortcut>
-                    )}
                   </MenuItem>
                 ))}
               </MenuGroup>
