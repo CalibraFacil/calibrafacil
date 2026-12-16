@@ -71,10 +71,10 @@ const JOB_DETAIL_GAPS = [
   "labStreet",
   "labNumber",
   "labComplement",
-  "labNeighbourhood",
+  "labLocality",
   "labCity",
-  "labState",
-  "labCep",
+  "labSubdivision",
+  "labPostalCode",
   "customerAddress",
   "servicePrice",
   "serviceTat",
@@ -216,7 +216,7 @@ function cloudBootstrap(): SyncBootstrapResponse {
         id: 123,
         name: "Acme Lab",
         tradeName: "Acme",
-        taxId: "00.000.000/0001-00",
+        identifiers: [],
         email: "contato@acme.test",
         phone: null,
         address: null,
@@ -561,7 +561,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
         {
           id: 124,
           name: "Métrologie Lyon",
-          taxId: siret.display,
           country: "FR",
           identifiers: [siret],
           email: null,
@@ -580,7 +579,6 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     expect(list.data).toHaveLength(1);
     expect(list.data[0]).toMatchObject({
       id: 124,
-      taxId: siret.display,
       country: "FR",
       identifiers: [siret],
     });
@@ -589,12 +587,11 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
       customerEndpoints.get.response,
     );
     expect(detail.identifiers).toEqual([siret]);
-    const legacy = await parsedBody(
+    const withoutIdentifiers = await parsedBody(
       await app.request("/api/customers/123"),
       customerEndpoints.get.response,
     );
-    expect(legacy).toMatchObject({
-      taxId: "00.000.000/0001-00",
+    expect(withoutIdentifiers).toMatchObject({
       country: null,
       identifiers: [],
     });

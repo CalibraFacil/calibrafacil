@@ -446,14 +446,12 @@ describe("createLocalSyncRuntime", () => {
     await runtime.runPushSync();
     expect(getLocalCustomerDetail(database, "7")).toMatchObject({
       name: "Métrologie Lyon",
-      taxId: siret.display,
       country: "FR",
       identifiers: [siret],
     });
 
     await runtime.runPushSync();
     expect(getLocalCustomerDetail(database, "7")).toMatchObject({
-      taxId: vat.display,
       identifiers: [vat],
     });
     expect(
@@ -837,7 +835,6 @@ function frenchCustomerEvent(
     payload: {
       id: 7,
       name: "Métrologie Lyon",
-      taxId: identifier.display,
       country: "FR",
       identifiers: [identifier],
       updatedAt,

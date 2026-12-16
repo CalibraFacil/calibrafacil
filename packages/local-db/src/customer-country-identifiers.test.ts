@@ -91,11 +91,21 @@ const VAT = {
   verification: null,
 };
 
-function legacyCustomer(id: number, name: string, taxId: string | null) {
+const CNPJ = {
+  id: 43,
+  scheme: "BR_CNPJ",
+  value: "12345678000195",
+  display: "12.345.678/0001-95",
+  issuingCountry: "BR",
+  isPrimary: true,
+  validationState: "valid",
+  verification: null,
+};
+
+function mirroredCustomer(id: number, name: string) {
   return {
     id,
     name,
-    taxId,
     email: null,
     phone: null,
     address: null,
@@ -106,9 +116,17 @@ function legacyCustomer(id: number, name: string, taxId: string | null) {
 
 function frenchCustomer() {
   return {
-    ...legacyCustomer(7, "Métrologie Lyon", SIRET.display),
+    ...mirroredCustomer(7, "Métrologie Lyon"),
     country: "FR",
     identifiers: [SIRET, VAT],
+  };
+}
+
+function brazilianCustomer() {
+  return {
+    ...mirroredCustomer(9, "Acme"),
+    country: "BR",
+    identifiers: [CNPJ],
   };
 }
 
@@ -116,12 +134,8 @@ function readMirror(database: LocalDatabase, id: string) {
   return database
     .prepare<
       [string],
-      {
-        tax_id: string | null;
-        country: string | null;
-        identifiers_json: string | null;
-      }
-    >("SELECT tax_id, country, identifiers_json FROM customers WHERE id = ?")
+      { country: string | null; identifiers_json: string | null }
+    >("SELECT country, identifiers_json FROM customers WHERE id = ?")
     .get(id);
 }
 
@@ -134,13 +148,14 @@ function customerColumns(database: LocalDatabase) {
   );
 }
 
-describe("migration 0029: customer country and identifiers", () => {
-  it("is registered under id 29 and a fresh mirror has the columns", () => {
+describe("migration 0031: the customer mirror keeps identifiers only", () => {
+  it("is registered under id 31 and a fresh mirror has no tax_id column", () => {
     expect(
-      localDbMigrations.find((migration) => migration.id === 29)?.name,
-    ).toBe("customer_country_identifiers");
+      localDbMigrations.find((migration) => migration.id === 31)?.name,
+    ).toBe("drop_customer_tax_id");
     const database = openLocalDatabase({ filePath: databasePath() });
     const columns = customerColumns(database);
+    expect(columns.has("tax_id")).toBe(false);
     expect(columns.has("country")).toBe(true);
     expect(columns.has("identifiers_json")).toBe(true);
     database.close();
@@ -160,22 +175,22 @@ CREATE TABLE local_schema_migrations (
       "INSERT INTO local_schema_migrations (id, name, applied_at) VALUES (?, ?, ?)",
     );
     for (const migration of localDbMigrations.filter(
-      (candidate) => candidate.id < 29,
+      (candidate) => candidate.id < 31,
     )) {
       database.exec(migration.sql);
       record.run(migration.id, migration.name, UPDATED_AT);
     }
-    expect(customerColumns(database).has("country")).toBe(false);
+    expect(customerColumns(database).has("tax_id")).toBe(true);
     database
       .prepare(
-        `INSERT INTO customers (id, remote_id, organization_id, unit_id, name, tax_id, updated_at, sync_state)
-         VALUES ('customer:5', 5, 'org-1', 1, 'Balanças Sul', '12.345.678/0001-95', @updatedAt, 'synced')`,
+        `INSERT INTO customers (id, remote_id, organization_id, unit_id, name, tax_id, country, identifiers_json, updated_at, sync_state)
+         VALUES ('customer:5', 5, 'org-1', 1, 'Balanças Sul', '12.345.678/0001-95', 'BR', @identifiers, @updatedAt, 'synced')`,
       )
-      .run({ updatedAt: UPDATED_AT });
+      .run({ identifiers: JSON.stringify([CNPJ]), updatedAt: UPDATED_AT });
 
     runLocalMigrations(database);
 
-    expect(customerColumns(database).has("identifiers_json")).toBe(true);
+    expect(customerColumns(database).has("tax_id")).toBe(false);
     const [customer] = listLocalCustomers(database, {
       page: 1,
       limit: 20,
@@ -183,9 +198,8 @@ CREATE TABLE local_schema_migrations (
     expect(customer).toMatchObject({
       id: 5,
       name: "Balanças Sul",
-      taxId: "12.345.678/0001-95",
-      country: null,
-      identifiers: [],
+      country: "BR",
+      identifiers: [CNPJ],
     });
     expect(
       listLocalCustomers(database, { page: 1, limit: 20, query: "0001-95" })
@@ -204,40 +218,31 @@ describe("the customer mirror writer", () => {
     );
 
     const row = readMirror(database, "customer:7");
-    expect(row?.tax_id).toBe("732 829 320 00074");
     expect(row?.country).toBe("FR");
     expect(JSON.parse(row?.identifiers_json ?? "null")).toEqual([SIRET, VAT]);
     expect(getLocalCustomerDetail(database, "7")).toMatchObject({
-      taxId: "732 829 320 00074",
       country: "FR",
       identifiers: [SIRET, VAT],
     });
     database.close();
   });
 
-  it("tolerates an older cloud that sends neither key", () => {
+  it("resolves a customer by its CNPJ, masked or bare", () => {
     const database = openLocalDatabase({ filePath: databasePath() });
     applySyncBootstrap(
       database,
-      buildBootstrap({
-        customers: [legacyCustomer(9, "Acme", "12345678000195")],
-      }),
+      buildBootstrap({ customers: [brazilianCustomer()] }),
     );
-
-    expect(readMirror(database, "customer:9")).toEqual({
-      tax_id: "12345678000195",
-      country: null,
-      identifiers_json: null,
-    });
-    expect(getLocalCustomerDetail(database, "9")).toMatchObject({
-      taxId: "12345678000195",
-      country: null,
-      identifiers: [],
-    });
+    expect(getLocalCustomerDetail(database, "12345678000195")?.name).toBe(
+      "Acme",
+    );
+    expect(getLocalCustomerDetail(database, "12.345.678/0001-95")?.name).toBe(
+      "Acme",
+    );
     database.close();
   });
 
-  it("ignores keys it does not know, as an older desktop ignores country and identifiers", () => {
+  it("ignores keys it does not know", () => {
     const payload = {
       ...frenchCustomer(),
       tradingNames: ["ML"],
@@ -260,7 +265,7 @@ describe("the customer mirror writer", () => {
       buildBootstrap({
         customers: [
           {
-            ...legacyCustomer(11, "Partial", null),
+            ...mirroredCustomer(11, "Partial"),
             country: "France",
             identifiers: [SIRET, { scheme: "FR_SIREN" }, "garbage"],
           },
@@ -271,7 +276,6 @@ describe("the customer mirror writer", () => {
     const customer = getLocalCustomerDetail(database, "11");
     expect(customer?.country).toBeNull();
     expect(customer?.identifiers).toEqual([SIRET]);
-    expect(customer?.taxId).toBe(SIRET.display);
     database.close();
   });
 
@@ -289,7 +293,6 @@ describe("the customer mirror writer", () => {
       occurredAt: "2026-12-14T11:00:00.000Z",
       payload: {
         ...frenchCustomer(),
-        taxId: VAT.display,
         identifiers: [{ ...VAT, isPrimary: true }],
         updatedAt: "2026-12-14T11:00:00.000Z",
       },
@@ -302,7 +305,6 @@ describe("the customer mirror writer", () => {
     });
 
     expect(getLocalCustomerDetail(database, "7")).toMatchObject({
-      taxId: VAT.display,
       identifiers: [{ ...VAT, isPrimary: true }],
     });
     database.close();
@@ -317,7 +319,7 @@ describe("local customer search by identifier", () => {
       buildBootstrap({
         customers: [
           frenchCustomer(),
-          legacyCustomer(9, "Acme", "12.345.678/0001-95"),
+          brazilianCustomer(),
         ],
         assetTypes: [{ id: 3, name: "Balança", definition: [] }],
         assets: [
@@ -352,7 +354,7 @@ describe("local customer search by identifier", () => {
     database.close();
   });
 
-  it("still matches the legacy tax id and does not match identifier metadata", () => {
+  it("matches a CNPJ display and does not match identifier metadata", () => {
     const database = seeded();
     expect(names(database, "0001-95")).toEqual(["Acme"]);
     expect(names(database, "FR_SIRET")).toEqual([]);

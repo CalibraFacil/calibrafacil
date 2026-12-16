@@ -90,7 +90,6 @@ const EMPTY = {
 const customer = (id: number) => ({
   id,
   name: `Cliente ${id}`,
-  taxId: null,
   email: null,
   phone: null,
   address: null,

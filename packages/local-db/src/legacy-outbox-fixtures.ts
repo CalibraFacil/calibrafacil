@@ -78,7 +78,6 @@ export function createLocalCustomer(
     organizationId: string;
     unitId: number;
     name: string;
-    taxId?: string | null;
     email?: string | null;
     phone?: string | null;
     address?: Record<string, unknown> | null;
@@ -92,8 +91,8 @@ export function createLocalCustomer(
     database
       .prepare(
         `
-INSERT INTO customers (id, organization_id, unit_id, name, tax_id, email, phone, address_json, updated_at, sync_state)
-VALUES (@id, @organizationId, @unitId, @name, @taxId, @email, @phone, @addressJson, @updatedAt, 'local')
+INSERT INTO customers (id, organization_id, unit_id, name, email, phone, address_json, updated_at, sync_state)
+VALUES (@id, @organizationId, @unitId, @name, @email, @phone, @addressJson, @updatedAt, 'local')
 `,
       )
       .run({
@@ -101,7 +100,6 @@ VALUES (@id, @organizationId, @unitId, @name, @taxId, @email, @phone, @addressJs
         organizationId: input.organizationId,
         unitId: input.unitId,
         name: input.name,
-        taxId: input.taxId || null,
         email: input.email || null,
         phone: input.phone || null,
         addressJson: JSON.stringify(input.address ?? null),
@@ -113,7 +111,6 @@ VALUES (@id, @organizationId, @unitId, @name, @taxId, @email, @phone, @addressJs
       operation: "create_local_customer",
       payload: {
         name: input.name,
-        ...(input.taxId ? { taxId: input.taxId } : {}),
         ...(input.email ? { email: input.email } : {}),
         ...(input.phone ? { phone: input.phone } : {}),
         ...(input.address ? { address: input.address } : {}),

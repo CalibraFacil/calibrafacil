@@ -214,7 +214,6 @@ function getEntityConflictFields(entityType: string): ConflictField[] {
       return [
         field('operation', t`Operação`),
         field('name', t`Nome`),
-        field('taxId', t`CNPJ/CPF`),
         field('email', t`Email`),
         field('phone', t`Telefone`),
         field('status', t`Status`),
