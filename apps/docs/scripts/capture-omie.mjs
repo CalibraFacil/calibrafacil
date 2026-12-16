@@ -111,6 +111,13 @@ function targetSummary(target, coverage, scheduleSummary, lastRun) {
   };
 }
 
+const REFUSAL = {
+  code: "rejected",
+  httpStatus: 500,
+  providerCode: "SOAP-ENV:Client-102",
+  providerMessage: "O preenchimento da tag [cCodCateg] é obrigatório.",
+};
+
 const RUNS = [
   {
     id: "run-billing-1",
@@ -124,8 +131,7 @@ const RUNS = [
     successCount: 4,
     errorCount: 1,
     summary: { requestedLimit: 50, target: "billing_document" },
-    errorSummary:
-      "O Omie recusou uma chamada repetida em menos de 60 segundos; ela será refeita na próxima execução.",
+    failure: REFUSAL,
     startedAt: at("2026-12-12T14:21:03-03:00"),
     finishedAt: at("2026-12-12T14:21:09-03:00"),
     createdAt: at("2026-12-12T14:21:02-03:00"),
@@ -143,7 +149,7 @@ const RUNS = [
     successCount: 3,
     errorCount: 0,
     summary: { requestedLimit: 50, target: "customer" },
-    errorSummary: null,
+    failure: null,
     startedAt: at("2026-12-12T06:00:04-03:00"),
     finishedAt: at("2026-12-12T06:00:07-03:00"),
     createdAt: at("2026-12-12T06:00:03-03:00"),
@@ -161,7 +167,7 @@ const RUNS = [
     successCount: 12,
     errorCount: 0,
     summary: { requestedLimit: 50, target: "catalog_item" },
-    errorSummary: null,
+    failure: null,
     startedAt: at("2026-12-08T06:00:05-03:00"),
     finishedAt: at("2026-12-08T06:00:11-03:00"),
     createdAt: at("2026-12-08T06:00:04-03:00"),
@@ -173,46 +179,59 @@ const EVENTS = [
   {
     event: "integration.omie.payment_poll.completed",
     level: "info",
-    message: "Consulta de recebimentos do Omie concluída",
+    content: {
+      key: "poll_completed",
+      provider: "omie",
+      poll: "paymentStatusPolling",
+      processedCount: 6,
+      updatedCount: 2,
+      warningCount: 0,
+    },
     runId: null,
     at: "2026-12-12T14:30:00-03:00",
-    details: { provider: "omie", processedCount: 6, updatedCount: 2 },
   },
   {
     event: "sync.completed",
     level: "warning",
-    message: "Sincronização concluída com ressalvas",
+    content: {
+      key: "sync_completed",
+      target: "billing_document",
+      processedCount: 5,
+      successCount: 4,
+      errorCount: 1,
+    },
     runId: "run-billing-1",
     at: "2026-12-12T14:21:09-03:00",
-    details: { target: "billing_document", processedCount: 5 },
   },
   {
     event: "sync.record_failed",
     level: "error",
-    message:
-      "O Omie recusou uma chamada repetida em menos de 60 segundos; ela será refeita na próxima execução.",
+    content: {
+      key: "sync_record_failed",
+      target: "billing_document",
+      recordId: "billing_document:61",
+      failure: REFUSAL,
+    },
     runId: "run-billing-1",
     at: "2026-12-12T14:21:08-03:00",
-    details: {
-      target: "billing_document",
-      localEntityId: "billing_document:61",
-    },
   },
   {
     event: "integration.omie.customer_auto_synced",
     level: "info",
-    message: "Cliente enviado ao Omie antes do faturamento",
+    content: { key: "customer_sent_before_billing", provider: "omie" },
     runId: null,
     at: "2026-12-12T14:21:04-03:00",
-    details: { customerExternalId: "customer:31" },
   },
   {
     event: "integration.omie.connected",
     level: "info",
-    message: `Omie conectado: ${COMPANY}`,
+    content: {
+      key: "provider_connected",
+      provider: "omie",
+      companyName: COMPANY,
+    },
     runId: null,
     at: "2026-12-01T10:12:00-03:00",
-    details: { provider: "omie", appKeyLast4: "4821" },
   },
 ].map((event, index) => ({
   id: 9000 - index,
@@ -221,8 +240,7 @@ const EVENTS = [
   runId: event.runId,
   level: event.level,
   event: event.event,
-  message: event.message,
-  details: event.details,
+  content: event.content,
   createdAt: at(event.at),
 }));
 
@@ -263,7 +281,7 @@ function omieIntegration({ billingMode }) {
     name: "Omie",
     status: "ACTIVE",
     lastValidatedAt,
-    lastValidationError: null,
+    lastValidationFailure: null,
     createdAt: at("2026-12-01T10:12:00-03:00"),
     updatedAt: at("2026-12-12T14:30:00-03:00"),
     connection: { id: "conn-omie", credentialType: "bearer", config },
@@ -277,7 +295,6 @@ function omieIntegration({ billingMode }) {
         validationRequired: false,
         canSync: true,
         lastValidatedAt,
-        lastValidationError: null,
         dependencyWarnings: [],
       },
       targets: [
@@ -395,10 +412,7 @@ const RUN_ITEMS = {
       operation: "create",
       status: failed ? "FAILED" : "SUCCEEDED",
       attemptCount: 1,
-      lastErrorCode: failed ? "OMIE_REDUNDANT" : null,
-      lastErrorMessage: failed
-        ? "O Omie recusou uma chamada repetida em menos de 60 segundos; ela será refeita na próxima execução."
-        : null,
+      lastFailure: failed ? REFUSAL : null,
       requestFingerprint: null,
       metadata: { providerTarget: "billing_document" },
       createdAt: at("2026-12-12T14:21:04-03:00"),
@@ -468,7 +482,24 @@ const DOCUMENT = {
       unitPriceCents: unit,
       totalCents: quantity * unit,
       sortOrder: index,
+      taxes: [],
     })),
+    taxCents: 0,
+    taxTreatment: "none",
+    taxJurisdiction: null,
+    taxCurrency: null,
+    taxCurrencyRate: null,
+    taxCurrencyRateSource: null,
+    taxCurrencyTaxCents: null,
+    sellerCountry: "BR",
+    sellerSnapshot: null,
+    buyerSnapshot: null,
+    legalMentions: [],
+    buyerReference: null,
+    purchaseOrderReference: null,
+    taxSummary: [],
+    taxWarnings: [],
+    taxCodes: [],
     installments: [1, 2].map((number) => ({
       id: 810 + number,
       documentId: DOCUMENT_ID,
@@ -746,7 +777,7 @@ const SHOTS = [
         .getByRole("button", { name: /^(Itens|Items)$/ })
         .first()
         .click();
-      await card.getByText("OMIE_REDUNDANT").first().waitFor();
+      await card.getByText("SOAP-ENV:Client-102").first().waitFor();
       return card;
     },
   },

@@ -114,7 +114,24 @@ const DOCUMENT = {
       unitPriceCents: unit,
       totalCents: quantity * unit,
       sortOrder: index,
+      taxes: [],
     })),
+    taxCents: 0,
+    taxTreatment: "none",
+    taxJurisdiction: null,
+    taxCurrency: null,
+    taxCurrencyRate: null,
+    taxCurrencyRateSource: null,
+    taxCurrencyTaxCents: null,
+    sellerCountry: "BR",
+    sellerSnapshot: null,
+    buyerSnapshot: null,
+    legalMentions: [],
+    buyerReference: null,
+    purchaseOrderReference: null,
+    taxSummary: [],
+    taxWarnings: [],
+    taxCodes: [],
     installments: [
       {
         id: 901,
@@ -135,7 +152,13 @@ const DOCUMENT = {
 };
 
 const INTEGRATION_ID = "5d0f6c2e-8a41-4e0b-9f3a-2c7d1b6e4a90";
-const REFUSAL = currency.erpCurrencyRefusal("O Omie", "CAD");
+const CURRENCY_FAILURE = {
+  code: "currency_unsupported",
+  httpStatus: null,
+  providerCode: null,
+  providerMessage: null,
+};
+
 const RUN = {
   id: "run-billing-cad",
   integrationId: INTEGRATION_ID,
@@ -148,7 +171,7 @@ const RUN = {
   successCount: 2,
   errorCount: 1,
   summary: { requestedLimit: 50, target: "billing_document" },
-  errorSummary: REFUSAL,
+  failure: CURRENCY_FAILURE,
   startedAt: at("2026-12-12T14:21:03-03:00"),
   finishedAt: at("2026-12-12T14:21:07-03:00"),
   createdAt: at("2026-12-12T14:21:02-03:00"),
@@ -172,7 +195,7 @@ function omieIntegration() {
     name: "Omie",
     status: "ACTIVE",
     lastValidatedAt: at("2026-12-12T09:12:00-03:00"),
-    lastValidationError: null,
+    lastValidationFailure: null,
     createdAt: at("2026-12-01T10:12:00-03:00"),
     updatedAt: at("2026-12-12T14:30:00-03:00"),
     connection: { id: "conn-omie", credentialType: "bearer", config },
@@ -197,8 +220,7 @@ const RUN_ITEMS = {
       operation: "create",
       status: refused ? "FAILED" : "SUCCEEDED",
       attemptCount: 1,
-      lastErrorCode: refused ? "erp_currency_unsupported" : null,
-      lastErrorMessage: refused ? REFUSAL : null,
+      lastFailure: refused ? CURRENCY_FAILURE : null,
       requestFingerprint: null,
       metadata: { providerTarget: "billing_document" },
       createdAt: at("2026-12-12T14:21:04-03:00"),
@@ -453,7 +475,12 @@ const SHOTS = [
         .getByRole("button", { name: /^(Itens|Items)$/ })
         .first()
         .click();
-      await card.getByText("erp_currency_unsupported").first().waitFor();
+      await card
+        .getByText(
+          /^(O ERP não aceita a moeda deste registro\.|The ERP does not accept this record's currency\.)/,
+        )
+        .first()
+        .waitFor();
       return card;
     },
   },
