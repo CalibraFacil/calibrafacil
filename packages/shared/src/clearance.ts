@@ -186,7 +186,9 @@ export function cfdiOptionsProblems(
 }
 
 export function sha256Base64Url(base64: string): string {
-  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  let end = base64.length;
+  while (end > 0 && base64[end - 1] === "=") end -= 1;
+  return base64.slice(0, end).replaceAll("+", "-").replaceAll("/", "_");
 }
 
 function crc8(text: string): number {
