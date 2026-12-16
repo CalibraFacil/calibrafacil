@@ -38,6 +38,7 @@
     "db:studio": "drizzle-kit studio --port 4000",
     "db:seed:legal-metrology-regulations": "tsx ./src/seed-legal-metrology-regulations.ts",
     "db:seed:instrument-catalog": "tsx ./src/seed-instrument-catalog.ts",
+    "seed:scale": "tsx ./scripts/seed-scale.ts",
     "db:audit:method-dimensions": "tsx ./scripts/audit-method-dimensions.mjs",
     "lint": "oxlint",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",
