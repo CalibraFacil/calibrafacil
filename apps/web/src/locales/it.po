@@ -1016,6 +1016,10 @@ msgstr "{count, plural, =0 {Nessuna} one {# passkey} other {# passkey}}"
 msgid "{count, plural, =0 {padrões} one {padrão} other {padrões}}"
 msgstr "{count, plural, =0 {campioni} one {campione} other {campioni}}"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "{count, plural, =0 {Recall aprovado: nenhum certificado notificado.} one {Recall aprovado: # certificado notificado.} other {Recall aprovado: # certificados notificados.}}"
+msgstr "{count, plural, =0 {Richiamo approvato: nessun certificato notificato.} one {Richiamo approvato: # certificato notificato.} other {Richiamo approvato: # certificati notificati.}}"
+
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "{count, plural, =0 {Reenviar 0 documentos ao ERP?} one {Reenviar # documento ao ERP?} other {Reenviar # documentos ao ERP?}}"
 msgstr "{count, plural, =0 {Reinviare 0 documenti all’ERP?} one {Reinviare # documento all’ERP?} other {Reinviare # documenti all’ERP?}}"
@@ -1391,6 +1395,10 @@ msgstr "{fields, plural, =0 {# campi} one {# campo} other {# campi}}"
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "{fields} {where} Corrija e compile de novo."
 msgstr "{fields} {where} Correggi e compila di nuovo."
+
+#: apps/web/src/components/record/audit-events.ts
+msgid "{fields} alterados"
+msgstr "{fields} modificati"
 
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "{fields} Corrija e compile de novo."
@@ -2820,6 +2828,10 @@ msgstr "da apporre"
 msgid "A app key e o app secret não têm espaços. Copie os dois de novo do Omie."
 msgstr "La app key e l’app secret non contengono spazi. Copiali di nuovo da Omie."
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "A aprovação da calibração {code} foi revertida antes da emissão do certificado."
+msgstr "L’approvazione della taratura {code} è stata annullata prima dell’emissione del certificato."
+
 #: apps/web/src/features/methods/record-model.ts
 msgid "A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica."
 msgstr "L’approvazione della qualità spetta al titolare dell’account, con un utente diverso da quello che ha registrato il riesame tecnico."
@@ -2853,6 +2865,14 @@ msgstr "La firma congela la valutazione: dopo di essa il record non può essere 
 msgid "A assinatura congela o registro: a avaliação não poderá ser editada nem a assinatura desfeita. Ela passa a constar no histórico da NC."
 msgstr "La firma congela il record: la valutazione non potrà più essere modificata e la firma non potrà essere annullata. Entra a far parte dello storico della NC."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura digital do certificado falhou."
+msgstr "La firma digitale del certificato non è riuscita."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura digital não está configurada no servidor: falta a chave de custódia. Avise quem administra o servidor."
+msgstr "La firma digitale non è configurata sul server: manca la chiave di custodia. Avvisi chi amministra il server."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "A assinatura digital voltou a ser exigida nesta unidade"
 msgstr "La firma digitale è di nuovo obbligatoria in questa sede"
@@ -2860,6 +2880,26 @@ msgstr "La firma digitale è di nuovo obbligatoria in questa sede"
 #: apps/web/src/features/nfse/forms.ts
 msgid "A assinatura do XML enviado não pôde ser verificada. A nota fica guardada, mas só aparece no portal do cliente depois de conferida no sistema nacional."
 msgstr "Non è stato possibile verificare la firma dell’XML caricato. La nota viene conservata, ma compare nel portale clienti solo dopo il controllo sul sistema nazionale."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: a cadeia do certificado de assinatura não é válida."
+msgstr "La firma non è riuscita: la catena del certificato di firma non è valida."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o arquivo ou a senha do certificado de assinatura não puderam ser lidos."
+msgstr "La firma non è riuscita: non è stato possibile leggere il file o la password del certificato di firma."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura ainda não é válido."
+msgstr "La firma non è riuscita: il certificato di firma non è ancora valido."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura está vencido."
+msgstr "La firma non è riuscita: il certificato di firma è scaduto."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A assinatura falhou: o certificado de assinatura foi revogado."
+msgstr "La firma non è riuscita: il certificato di firma è stato revocato."
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
@@ -2872,6 +2912,10 @@ msgstr "L’attività del Simples Nacional non corrisponde al codice tributario 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "L’autorità configurata sul server"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A autoridade de carimbo do tempo configurada no laboratório não é aceita. Corrija o endereço em Configurações > Assinatura."
+msgstr "L’autorità di marcatura temporale configurata nel laboratorio non è accettata. Corregga l’indirizzo in Impostazioni > Firma."
 
 #: apps/web/src/features/marks/components/job-marks-section.tsx
 msgid "A autorização do laboratório não cobre este tipo de instrumento, então esta OS não leva marcas. Confira os instrumentos marcados na autorização."
@@ -2944,6 +2988,14 @@ msgstr "la taratura è stata eseguita senza campione e non ha riferibilità"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A calibração já criada não é removida."
 msgstr "La taratura già creata non viene rimossa."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A calibração não tem aprovador, que o certificado identifica como quem o autoriza."
+msgstr "La taratura non ha un approvatore, che il certificato indica come chi lo autorizza."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A calibração não tem data de aprovação, que o certificado traz como data de emissão."
+msgstr "La taratura non ha una data di approvazione, che il certificato riporta come data di emissione."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "A calibração não tem padrão vinculado."
@@ -3293,13 +3345,13 @@ msgstr "La frase di riferibilità al SI viene stampata sul certificato solo quan
 msgid "A geração está demorando mais que o esperado..."
 msgstr "La generazione sta richiedendo più tempo del previsto..."
 
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente."
-msgstr "La generazione si è interrotta in modo imprevisto all’ultimo tentativo e la coda ha rinunciato al lavoro. Invii di nuovo il certificato per l’approvazione."
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Tente emitir de novo."
+msgstr "La generazione si è interrotta in modo imprevisto all’ultimo tentativo e la coda ha rinunciato al lavoro. Riprovi l’emissione."
 
-#: apps/web/src/features/jobs/detail-model/activity.ts
-msgid "A geração não foi concluída em {minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente."
-msgstr "La generazione non si è conclusa in {minutes} min e non c’è alcun lavoro di generazione in coda. Invii di nuovo il certificato per l’approvazione."
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "A geração não foi concluída em {minutes} min e não havia trabalho de geração pendente na fila. Tente emitir de novo."
+msgstr "La generazione non si è conclusa entro {minutes} min e non c’era alcun lavoro di generazione in attesa nella coda. Riprovi l’emissione."
 
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
@@ -6322,6 +6374,10 @@ msgstr "le impostazioni della privacy"
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "Le impostazioni fiscali della NFS-e non sono ancora state compilate per questa sede."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "As datas de calibração ou de emissão são inválidas."
+msgstr "Le date di taratura o di emissione non sono valide."
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "As decisões (aprovar calibrações, publicar métodos, dispor NC, verificar CAPA e avaliar competências) são do administrador ou do proprietário do laboratório."
 msgstr "Le decisioni (approvare tarature, pubblicare metodi, definire la disposizione delle NC, verificare le CAPA e valutare le competenze) spettano all’amministratore o al titolare del laboratorio."
@@ -6542,6 +6598,14 @@ msgstr "Firma non verificata"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Assinatura obrigatória"
 msgstr "Firma obbligatoria"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Assinatura obrigatória para esta unidade, mas a chave de assinatura da plataforma não está configurada. Avise quem administra o servidor."
+msgstr "Questa unità richiede la firma, ma la chiave di firma della piattaforma non è configurata. Avvisi chi amministra il server."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Assinatura obrigatória para esta unidade, mas nenhum certificado de assinatura está ativo. Envie um certificado em Configurações > Assinatura ou reveja a política de assinatura da unidade."
+msgstr "Questa unità richiede la firma, ma nessun certificato di firma è attivo. Carichi un certificato in Impostazioni > Firma o riveda la politica di firma dell’unità."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "assinatura opcional"
@@ -9325,6 +9389,10 @@ msgstr "Certificato della NFS-e"
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Certificado de assinatura expirando"
 msgstr "Certificato di firma in scadenza"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Certificado de assinatura indisponível: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
+msgstr "Certificato di firma non disponibile: la chiave di firma della piattaforma non è configurata. L’emissione senza firma è stata bloccata."
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificado de isenção removido"
@@ -16340,10 +16408,12 @@ msgstr "Invia un invito via e-mail a un responsabile del portale consolidato del
 msgid "Envie um convite por email para um novo usuário do portal."
 msgstr "Invia un invito via e-mail a un nuovo utente del portale."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura."
 msgstr "Carichi un nuovo certificato A1 ICP-Brasil in Impostazioni > Firma."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "Envie um novo certificado de assinatura para o perfil do laboratório em Configurações > Assinatura."
 msgstr "Carichi un nuovo certificato di firma per il profilo del laboratorio in Impostazioni > Firma."
@@ -21622,6 +21692,10 @@ msgstr "Strumento ricevuto, in attesa che un tecnico valuti cosa fare."
 msgid "Instrumento removido da visita"
 msgstr "Strumento rimosso dall’intervento"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Instrumento removido da visita #{visit}"
+msgstr "Strumento rimosso dalla visita n. {visit}"
+
 #: apps/web/src/features/certificates/components/columns.tsx
 #: apps/web/src/features/certificates/register-page.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
@@ -23230,6 +23304,10 @@ msgstr "Membro rimosso"
 msgid "Membro removido com sucesso"
 msgstr "Membro rimosso"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Membro removido do laboratório."
+msgstr "Membro rimosso dal laboratorio."
+
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Membros"
 msgstr "Membri"
@@ -23951,6 +24029,10 @@ msgstr "Motivo o commento"
 #: apps/web/src/features/jobs/components/job-amendment-banner.tsx
 msgid "Motivo:"
 msgstr "Motivo:"
+
+#: apps/web/src/components/record/audit-events.ts
+msgid "Motivo: {reason}"
+msgstr "Motivo: {reason}"
 
 #: apps/web/src/features/methods/components/method-record-header.tsx
 #: apps/web/src/features/methods/from-template-page.tsx
@@ -24946,6 +25028,10 @@ msgstr "Impossibile segnare le notifiche come lette. Riprova."
 msgid "Não foi possível mudar a situação."
 msgstr "Impossibile cambiare lo stato."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Não foi possível obter o carimbo do tempo da autoridade configurada. Tente emitir de novo quando ela voltar a responder."
+msgstr "Non è stato possibile ottenere la marca temporale dall’autorità configurata. Riprovi l’emissione quando tornerà a rispondere."
+
 #: apps/web/src/runtime/use-local-partition.ts
 msgid "Não foi possível preparar os dados locais desta conta neste computador."
 msgstr "Impossibile preparare i dati locali di questo account su questo computer."
@@ -25326,6 +25412,10 @@ msgstr "Nessun certificato corrisponde alla ricerca."
 msgid "Nenhum certificado de {target} passa a esperar fatura ou pagamento."
 msgstr "Nessun certificato di {target} resta in attesa di fattura o pagamento."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhum certificado de assinatura está definido como padrão na unidade e a emissão sem assinatura foi bloqueada."
+msgstr "Nessun certificato di firma è impostato come predefinito nell’unità e l’emissione senza firma è stata bloccata."
+
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Nenhum certificado de isenção"
 msgstr "Nessun certificato di esenzione"
@@ -25673,6 +25763,10 @@ msgstr "Nessun punto aggiunto"
 #: apps/web/src/features/jobs/verdict-presentation.ts
 msgid "Nenhum ponto com tolerância e nenhum critério de aceitação foram avaliados. Confira as leituras antes de aprovar."
 msgstr "Nessun punto con tolleranza e nessun criterio di accettazione sono stati valutati. Controlla le letture prima di approvare."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhum ponto de resultado foi encontrado na tabela {table}."
+msgstr "Nessun punto di risultato è stato trovato nella tabella {table}."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Nenhum ponto está no escopo, ou a incerteza é menor que a CMC: o certificado sai sem o símbolo e sem menção à acreditação. Quem aprova confirma."
@@ -27736,6 +27830,10 @@ msgstr "Il certificato non è un sigillo elettronico dell’organizzazione. Un c
 msgid "O certificado não encadeia a uma autoridade certificadora reconhecida por este perfil de assinatura."
 msgstr "Il certificato non risale a un’autorità di certificazione riconosciuta da questo profilo di firma."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O certificado não pode ser montado. Devolva a calibração para correção."
+msgstr "Il certificato non può essere composto. Restituisca la taratura per correzione."
+
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "O certificado não traz o identificador da organização (por exemplo, o número de IVA)."
 msgstr "Il certificato non riporta l’identificativo dell’organizzazione (per esempio la partita IVA)."
@@ -28402,6 +28500,10 @@ msgstr "Lo stesso standard tedesco nell’altra sintassi (CII), per chi la richi
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
 msgstr "Il metodo di taratura salvato con questa esecuzione non è valido per il cloud."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O método declara mais de uma fórmula para a mesma coluna ({columns}). Reexecute a calibração para congelar o método atualizado."
+msgstr "Il metodo dichiara più di una formula per la stessa colonna ({columns}). Esegua di nuovo la taratura per congelare il metodo aggiornato."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
 msgstr "Il metodo non sarà più disponibile per le nuove tarature. Le tarature e i certificati già emessi con esso non cambiano, e in seguito se ne potrà creare una nuova revisione."
@@ -28417,6 +28519,10 @@ msgstr "Il metodo ha indicato «{verdict}», un esito che l’anteprima non inte
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
 msgstr "Il metodo non calcola un risultato per punto."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O método não declara a fórmula da incerteza expandida sobre uma tabela de pontos, então não há tabela de resultados a montar."
+msgstr "Il metodo non dichiara la formula dell’incertezza estesa su una tabella di punti, quindi non c’è una tabella dei risultati da comporre."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "O método não declara a regra de decisão: vale a aceitação simples, como na aprovação."
@@ -28682,6 +28788,10 @@ msgstr "Il PDF del DANFSe ha al massimo 2 MB"
 msgid "O PDF emitido, como o cliente o recebe. Clique na página para ver todas."
 msgstr "Il PDF emesso, come lo riceve il cliente. Fai clic sulla pagina per vederle tutte."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O PDF não foi gerado por um erro inesperado."
+msgstr "Il PDF non è stato generato a causa di un errore imprevisto."
+
 #: apps/web/src/features/review/components/calibration-decision.tsx
 msgid "O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção."
 msgstr "Il PDF non è stato generato. L’approvazione resta registrata: emetti di nuovo o restituisci la taratura per correzione."
@@ -28689,6 +28799,10 @@ msgstr "Il PDF non è stato generato. L’approvazione resta registrata: emetti 
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção."
 msgstr "Il PDF non è stato generato. L’approvazione resta registrata: riprova a emettere o restituisci la taratura per correzione."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O PDF não pôde ser guardado no armazenamento."
+msgstr "Il PDF non ha potuto essere salvato nell’archivio."
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
@@ -28717,6 +28831,10 @@ msgstr "Il profilo di firma del laboratorio non richiede un certificato digitale
 #: apps/web/src/features/onboarding/steps.ts
 msgid "O perfil de assinatura do laboratório dispensa certificado digital: quem aprova assina eletronicamente, e o registro fica na trilha de auditoria."
 msgstr "Il profilo di firma del laboratorio non richiede un certificato digitale: chi approva firma elettronicamente e la registrazione resta nella traccia di audit."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O perfil de assinatura do laboratório exige carimbo do tempo: configure a autoridade de carimbo do tempo (TSA) em Configurações > Assinatura."
+msgstr "Il profilo di firma del laboratorio richiede la marca temporale: configuri l’autorità di marcatura temporale (TSA) in Impostazioni > Firma."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "o perfil de numeração"
@@ -29011,6 +29129,10 @@ msgstr "Il marchio ILAC MRA lascia il posto al marchio Global ACI a partire dal 
 msgid "O separador decimal segue o idioma"
 msgstr "Il separatore decimale segue la lingua"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O serviço de conversão para PDF não respondeu."
+msgstr "Il servizio di conversione in PDF non ha risposto."
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O serviço de envio ainda não confirmou os registros DNS."
 msgstr "Il servizio di invio non ha ancora confermato i record DNS."
@@ -29146,6 +29268,18 @@ msgstr "il TXT trovato {position} di {total}"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "O TXT publicado não é o esperado"
 msgstr "Il TXT pubblicato non è quello atteso"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade expirou e a emissão sem assinatura foi bloqueada."
+msgstr "L’ultimo certificato di firma dell’unità è scaduto e l’emissione senza firma è stata bloccata."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade expirou em {expiredOn} e a emissão sem assinatura foi bloqueada."
+msgstr "L’ultimo certificato di firma dell’unità è scaduto il {expiredOn} e l’emissione senza firma è stata bloccata."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O último certificado de assinatura da unidade foi revogado e a emissão sem assinatura foi bloqueada."
+msgstr "L’ultimo certificato di firma dell’unità è stato revocato e l’emissione senza firma è stata bloccata."
 
 #: apps/web/src/features/marks/display.ts
 msgid "O último número vem antes do primeiro"
@@ -29993,6 +30127,14 @@ msgstr "OdL creato"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "OS criada com comprovante e etiqueta em processamento"
 msgstr "OdL creato, con ricevuta ed etichetta in elaborazione"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Os dados congelados na aprovação não conferem com o seu resumo e não podem ser usados. Devolva a calibração para correção e aprove-a de novo."
+msgstr "I dati congelati all’approvazione non corrispondono alla loro impronta e non possono essere usati. Restituisca la taratura per correzione e la approvi di nuovo."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Os dados da calibração não foram encontrados para gerar o certificado. Avise quem administra o servidor."
+msgstr "I dati della taratura non sono stati trovati per generare il certificato. Avvisi chi amministra il server."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Os dados desta alteração estão incompletos ou inválidos para a nuvem."
@@ -35124,6 +35266,10 @@ msgstr "Rimuovi variabile"
 msgid "Removido do grupo"
 msgstr "Rimosso dal gruppo"
 
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Removido junto com o cliente."
+msgstr "Rimosso insieme al cliente."
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Removido na nuvem"
 msgstr "Rimosso nel cloud"
@@ -39311,6 +39457,10 @@ msgstr "Tentativo {attempts}; il prossimo è il {nextAttempt}."
 msgid "Tente de novo ou entre com código ou passkey."
 msgstr "Riprova, oppure accedi con un codice o una passkey."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Tente emitir de novo; se persistir, avise quem administra o servidor."
+msgstr "Riprovi l’emissione; se persiste, avvisi chi amministra il server."
+
 #: apps/web/src/features/command-palette/palette-root.tsx
 msgid "Tente o código completo (CAL-2026-0125), o número de série ou parte do nome."
 msgstr "Prova il codice completo (CAL-2026-0125), il numero di serie o parte del nome."
@@ -40875,6 +41025,10 @@ msgstr "Utente del portale"
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "Usuário e senha"
 msgstr "Utente e password"
+
+#: apps/web/src/components/record/audit-fact-text.ts
+msgid "Usuário excluído."
+msgstr "Utente eliminato."
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Usuário não encontrado"
