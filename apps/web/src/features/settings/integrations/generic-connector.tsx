@@ -65,6 +65,7 @@ import {
   scopeConflictMessage,
   type UnitOption,
 } from './unit-scope-model'
+import { IntegrationFailureNote } from './failure-note'
 
 export function NewGenericConnectorForm({
   integrations = [],
@@ -338,9 +339,14 @@ export function GenericConnectorCard({
         units={units}
       />
 
-      {integration.lastValidationError ? (
+      {integration.lastValidationFailure ? (
         <Alert variant="destructive">
-          <AlertDescription>{integration.lastValidationError}</AlertDescription>
+          <AlertDescription>
+            <IntegrationFailureNote
+              failure={integration.lastValidationFailure}
+              tone="inherit"
+            />
+          </AlertDescription>
         </Alert>
       ) : null}
 

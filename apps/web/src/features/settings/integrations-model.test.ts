@@ -38,7 +38,7 @@ function createIntegrationSummary(): IntegrationSummary {
     unitName: null,
     companyCheck: { status: 'unavailable', accountCnpj: null, units: [] },
     lastValidatedAt: null,
-    lastValidationError: null,
+    lastValidationFailure: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-02T00:00:00.000Z',
     connection: {
@@ -63,7 +63,6 @@ function createIntegrationSummary(): IntegrationSummary {
         validationRequired: false,
         canSync: true,
         lastValidatedAt: null,
-        lastValidationError: null,
         dependencyWarnings: [],
       },
       targets: [],
@@ -227,7 +226,12 @@ describe('integrations-model', () => {
 
   it('builds the readiness checklist from integration state', () => {
     const integration = createIntegrationSummary()
-    integration.lastValidationError = 'Health endpoint indisponível'
+    integration.lastValidationFailure = {
+      code: 'unavailable',
+      httpStatus: 503,
+      providerCode: null,
+      providerMessage: 'Health endpoint indisponível',
+    }
     integration.overview.targets = [
       {
         ...fallbackIntegrationTargetSummary('customer'),
@@ -261,7 +265,7 @@ describe('integrations-model', () => {
       {
         label: 'Conexão validada',
         done: false,
-        help: 'Health endpoint indisponível',
+        help: 'O ERP não respondeu ou está indisponível.',
       },
       { label: 'Clientes com vínculo remoto', done: true },
       { label: 'Ordens liberadas para sync', done: true },

@@ -15,6 +15,7 @@ import {
   type IntegrationTargetSyncSummary,
 } from '@calibra-facil/shared'
 
+import { integrationFailureText } from './integrations/failure-text'
 import type {
   IntegrationRun,
   IntegrationSummary,
@@ -378,9 +379,9 @@ export function buildIntegrationChecklist(integration: IntegrationSummary) {
       label: t`Conexão validada`,
       done:
         Boolean(integration.lastValidatedAt) &&
-        !integration.lastValidationError,
-      help: integration.lastValidationError
-        ? integration.lastValidationError
+        !integration.lastValidationFailure,
+      help: integration.lastValidationFailure
+        ? integrationFailureText(integration.lastValidationFailure)
         : integration.lastValidatedAt
           ? t`Validada em ${validatedAt}`
           : t`Execute a validação do health endpoint.`,

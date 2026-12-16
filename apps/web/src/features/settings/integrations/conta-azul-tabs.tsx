@@ -51,6 +51,7 @@ import {
 } from './conta-azul-fields'
 import { IntegrationTargetList } from './target-list'
 import { ChecklistRow, MetricTile, SectionTitle } from './shared'
+import { integrationFailureText } from './failure-text'
 
 type ConfigChange = (input: ContaAzulConfigInput) => void
 
@@ -272,7 +273,7 @@ function getScheduleRow(
       enabled: false,
       intervalMinutes: 0,
       lastErrorAt: null,
-      lastErrorMessage: null,
+      lastFailure: null,
       lastSuccessAt: null,
       nextDueAt: null,
     }
@@ -292,6 +293,9 @@ function AutomaticSyncRow({
   const meta = automaticSyncStateMeta()[state]
   const lastRun = formatScheduleTimestamp(schedule.lastSuccessAt)
   const nextRun = formatScheduleTimestamp(schedule.nextDueAt, true)
+  const failureText = schedule.lastFailure
+    ? integrationFailureText(schedule.lastFailure)
+    : null
 
   return (
     <li
@@ -324,12 +328,12 @@ function AutomaticSyncRow({
         <p title={schedule.nextDueAt ?? undefined}>
           {t`Próxima execução: ${nextRun}`}
         </p>
-        {schedule.lastErrorMessage ? (
+        {failureText ? (
           <p
             className="truncate text-destructive-foreground"
-            title={schedule.lastErrorMessage}
+            title={failureText}
           >
-            {schedule.lastErrorMessage}
+            {failureText}
           </p>
         ) : null}
       </div>
