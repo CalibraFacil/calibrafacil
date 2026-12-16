@@ -13,6 +13,23 @@ e quem integra por API, as mudanças de comportamento em [Mudanças da API](./in
 A lista completa, commit a commit, fica no
 [`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md).
 
+## 2026-12-16: formulários e leitores de tela
+
+- A aba do navegador traz o nome de cada página, e o histórico guarda o mesmo nome. Veja
+  [Navegação](./primeiros-passos/navegacao.mdx).
+- Nos campos de busca com lista (país, cliente, instrumento, tipo), digitar substitui o que estava
+  escolhido, **Enter** escolhe a opção destacada (a primeira que combina com o que você digitou) e
+  nunca envia o formulário, e **Nenhum … encontrado** só aparece quando a lista está vazia.
+- Um formulário com erro leva o cursor ao primeiro campo a corrigir e mostra a mensagem ao lado
+  dele, sem o aviso no canto da tela que cobria o botão de salvar.
+- Quando o servidor recusa uma ação porque o registro mudou (por exemplo, uma solicitação já
+  aprovada em outra aba), o aviso de erro aparece e a página recarrega os dados.
+- Para quem usa leitor de tela: os avisos são anunciados como mensagens de status, cada campo de
+  data leva o nome do seu rótulo, cada leitura da grade de execução diz a coluna, a etapa e o
+  ponto, as células vazias dizem o que falta (por exemplo, **Não recebida** ou **Sem contato**), e
+  **Esc** na [paleta de comandos](./primeiros-passos/paleta-de-comandos.mdx) devolve o cursor para
+  onde ele estava.
+
 ## 2026-12-15: sem imagem de assinatura
 
 A página **Configurações → Assinatura digital**, onde cada pessoa enviava a imagem da própria assinatura,
