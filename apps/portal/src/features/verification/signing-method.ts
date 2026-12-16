@@ -71,6 +71,6 @@ export function unsignedMethod(data: VerificationData): UnsignedMethod {
   }
   return {
     kind: "none",
-    sentence: t`Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem.`,
+    sentence: t`Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado.`,
   };
 }

@@ -305,14 +305,17 @@ describe("VerificationPage", () => {
     expect(screen.queryByText("Certificado autêntico")).toBeNull();
   });
 
-  it("shows the cloud-only note for an unsigned certificate", async () => {
+  it("says an unsigned certificate was issued without a signing certificate, not that it came from outside the cloud", async () => {
     stubFetch(validPayload({ digitalSignature: { signed: false } }));
 
     renderPage();
 
     expect(
-      await screen.findByText(/não possui assinatura digital/),
+      await screen.findByText(
+        "Este certificado foi emitido sem assinatura digital: o laboratório não tinha um certificado de assinatura digital configurado.",
+      ),
     ).toBeTruthy();
+    expect(screen.queryByText(/nuvem/)).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Registro encontrado" }),
     ).toBeTruthy();
