@@ -138,6 +138,15 @@ describe.each(CATALOGS)("%s", (catalog) => {
     expect(broken.map(({ id }) => id)).toEqual([]);
   });
 
+  it("never puts a preposition straight before a country name", () => {
+    const glued = source.filter(({ id }) =>
+      /(?:^|\s)(?:em|no|na|nos|nas|de|do|da|dos|das|para|ao) \{countryName\}/iu.test(
+        id,
+      ),
+    );
+    expect(glued.map(({ id }) => id)).toEqual([]);
+  });
+
   it("gives every pt-BR plural with a one form an exact 0 form", () => {
     const missingZero: string[] = [];
     const visit = (message: CompiledMessage, id: string) => {

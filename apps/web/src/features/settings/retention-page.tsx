@@ -127,7 +127,7 @@ function RetentionDialog({
           <DialogHeader>
             <DialogTitle>{recordClassLabel(setting.recordClass)}</DialogTitle>
             <DialogDescription>
-              {t`Padrão para ${countryName}: ${defaultYears}.`}
+              {t`Padrão do país (${countryName}): ${defaultYears}.`}
               {minimumSentence ? ` ${minimumSentence}` : null}
             </DialogDescription>
           </DialogHeader>
@@ -205,7 +205,7 @@ function RetentionRows({
             retentionBasisLabel(setting.basis),
             minimum,
             setting.overrideYears === null
-              ? t`padrão para ${countryName}`
+              ? t`padrão do país (${countryName})`
               : t`personalizado`,
           ].filter((item): item is string => item !== null)
           return (

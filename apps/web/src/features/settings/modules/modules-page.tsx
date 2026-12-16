@@ -138,7 +138,7 @@ function ModulesSection() {
                       className="mt-1 block"
                       data-testid={`module-reason-${row.module}`}
                     >
-                      {t`Indisponível em ${countryName}:`}{' '}
+                      {t`Indisponível no país (${countryName}):`}{' '}
                       {countryModuleReason(row.module)}
                     </span>
                   )}

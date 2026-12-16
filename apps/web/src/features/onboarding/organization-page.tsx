@@ -297,7 +297,7 @@ function OnboardingFlow({
           {step === 'country'
             ? t`Isso define seus identificadores fiscais, o formato do endereço, a moeda, o papel e os módulos que você vê. Os padrões regionais podem mudar depois.`
             : step === 'identity'
-              ? t`O nome e o identificador principal em ${countryName}. Os demais números ficam em Configurações.`
+              ? t`O nome e o identificador principal do laboratório (país: ${countryName}). Os demais números ficam em Configurações.`
               : t`Endereço, acreditação e responsável técnico ficam em Configurações.`}
         </p>
       </div>

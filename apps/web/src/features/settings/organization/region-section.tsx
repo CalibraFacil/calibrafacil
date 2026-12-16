@@ -69,7 +69,7 @@ export function RegionSection({
   const effective = country ?? 'BR'
   const countryName = countryDisplayName(effective)
   const defaults = regionDefaults(effective)
-  const defaultHint = t`Padrão para ${countryName}`
+  const defaultHint = t`Padrão do país (${countryName})`
   const zoneFits = timeZoneFitsCountry(timeZone, effective)
   const hidden = hiddenModulesAfterCountryChange(country)
   const countryChanged = country !== savedCountry
@@ -110,7 +110,7 @@ export function RegionSection({
               <DefaultHint>{defaultHint}</DefaultHint>
             ) : (
               <DefaultHint>
-                {t`O padrão para ${countryName} é ${defaultCurrency}; mude em Moeda, abaixo.`}
+                {t`O padrão do país (${countryName}) é ${defaultCurrency}; mude em Moeda, abaixo.`}
               </DefaultHint>
             )}
           </RegionRow>
@@ -154,7 +154,7 @@ export function RegionSection({
                 ? t`Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão.`
                 : zoneFits
                   ? t`O dia a que cada registro pertence e os horários mostrados seguem este fuso. ${defaultHint}.`
-                  : t`Este fuso não é de ${countryName}.`
+                  : t`Este fuso não é do país (${countryName}).`
             }
           >
             <div className="flex w-full flex-wrap items-center gap-2">
@@ -189,8 +189,8 @@ export function RegionSection({
             data-testid="region-hidden-modules"
           >
             {hidden.length > 0
-              ? t`Indisponíveis em ${countryName} e escondidos: ${hiddenNames}. Ative em Configurações → Módulos se precisar.`
-              : t`Todos os módulos ficam visíveis em ${countryName}.`}
+              ? t`Indisponíveis no país (${countryName}) e escondidos: ${hiddenNames}. Ative em Configurações → Módulos se precisar.`
+              : t`Todos os módulos ficam visíveis no país (${countryName}).`}
           </p>
         ) : null}
       </SettingsFormCard>
