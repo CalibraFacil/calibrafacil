@@ -21,7 +21,7 @@ export type Client = CustomerListItem
 
 function QualificationBadge({ status }: { status: string | null | undefined }) {
   const qualification = qualificationPresentation(status)
-  if (!qualification) return <EmptyValue label={t`Sem qualificação`} />
+  if (!qualification) return <EmptyValue />
   return (
     <StatusBadge tone={qualification.tone}>{qualification.label}</StatusBadge>
   )
@@ -65,6 +65,7 @@ export const clientsColumns: ColumnDef<Client>[] = [
     id: 'taxId',
     accessorFn: (customer) => primaryIdentifierText(customer.identifiers),
     header: () => t`CNPJ/CPF`,
+    meta: { empty: () => t`Sem CNPJ/CPF` },
     cell: ({ row }) => {
       const identifier = primaryIdentifierText(row.original.identifiers)
       return identifier ? (
@@ -77,7 +78,10 @@ export const clientsColumns: ColumnDef<Client>[] = [
   {
     accessorKey: 'email',
     header: () => t`Contato`,
-    meta: columnFit({ flex: 'half', showFrom: 'xl' }),
+    meta: {
+      ...columnFit({ flex: 'half', showFrom: 'xl' }),
+      empty: () => t`Sem contato`,
+    },
     cell: ({ row }) =>
       row.original.email || row.original.phone ? (
         <TwoLineCell
@@ -93,19 +97,23 @@ export const clientsColumns: ColumnDef<Client>[] = [
           secondary={row.original.phone}
         />
       ) : (
-        <EmptyValue label={t`Sem contato`} />
+        <EmptyValue />
       ),
   },
   {
     accessorKey: 'groupName',
     header: () => t`Grupo`,
-    meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
-    cell: ({ row }) =>
-      row.original.groupName ?? <EmptyValue label={t`Sem grupo`} />,
+    meta: {
+      truncate: 'sm',
+      ...columnFit({ showFrom: '1440' }),
+      empty: () => t`Sem grupo`,
+    },
+    cell: ({ row }) => row.original.groupName ?? <EmptyValue />,
   },
   {
     id: 'qualification',
     header: () => t`Qualificação`,
+    meta: { empty: () => t`Sem qualificação` },
     cell: ({ row }) => (
       <QualificationBadge
         status={row.original.compliance?.qualificationStatus}

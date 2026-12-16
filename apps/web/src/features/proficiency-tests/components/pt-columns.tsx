@@ -75,6 +75,7 @@ export const ptColumns: ColumnDef<PtRound>[] = [
   {
     accessorKey: 'capaId',
     header: () => t`CAPA`,
+    meta: { empty: () => t`Sem CAPA` },
     cell: ({ row }) => {
       const capaId = row.original.capaId
       return capaId ? (

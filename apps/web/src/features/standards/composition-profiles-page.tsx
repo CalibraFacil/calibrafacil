@@ -317,7 +317,10 @@ function ProfileTable({
               {fmtNum(profile.uncertainty)}
             </TableCell>
             {unit === undefined ? (
-              <TableCell className="text-muted-foreground">
+              <TableCell
+                empty={t`Sem unidade`}
+                className="text-muted-foreground"
+              >
                 {profile.unit || <EmptyValue />}
               </TableCell>
             ) : null}
@@ -335,7 +338,11 @@ function ProfileTable({
                 {fmtNum(profile.coverageFactor)}
               </TableCell>
             ) : null}
-            <TableCell numeric className={NUMERIC_CELL}>
+            <TableCell
+              empty={t`Sem quantidade`}
+              numeric
+              className={NUMERIC_CELL}
+            >
               {profile.quantityAvailable ?? <EmptyValue />}
             </TableCell>
             <TableCell>

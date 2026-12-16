@@ -104,7 +104,7 @@ const columns: ColumnDef<VisitRow>[] = [
   {
     accessorKey: 'technicianName',
     header: () => t`Técnico`,
-    meta: { truncate: 'sm' },
+    meta: { truncate: 'sm', empty: () => t`Sem técnico` },
     cell: ({ row }) => row.original.technicianName ?? <EmptyValue />,
   },
   {

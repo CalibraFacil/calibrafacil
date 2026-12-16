@@ -107,7 +107,7 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
     {
       accessorKey: 'tat',
       header: t({ message: 'Prazo', context: 'service turnaround' }),
-      meta: { numeric: true },
+      meta: { numeric: true, empty: () => t`Sem prazo` },
       cell: ({ row }) => formatTat(row.original.tat) ?? <EmptyValue />,
     },
     {

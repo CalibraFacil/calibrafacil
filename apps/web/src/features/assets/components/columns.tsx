@@ -220,6 +220,7 @@ export const assetsColumns: ColumnDef<Asset>[] = [
   {
     accessorKey: 'nextCalibrationDate',
     header: () => t`Próx. calibração`,
+    meta: { empty: () => t`Sem data prevista` },
     cell: ({ row }) => (
       <NextCalibrationCell asset={row.original} showDue={false} />
     ),

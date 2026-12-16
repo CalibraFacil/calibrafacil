@@ -94,7 +94,7 @@ function JobDropdownLink({
 
 export function JobDueCell({ job }: { job: Job }) {
   const signal = jobDueSignal(job)
-  if (!job.dueDate) return <EmptyValue label={t`Sem prazo`} />
+  if (!job.dueDate) return <EmptyValue />
   return (
     <TwoLineCell
       primary={formatCalendarDate(job.dueDate, 'date')}
@@ -221,7 +221,7 @@ export const jobsColumns: ColumnDef<Job>[] = [
   {
     accessorKey: 'serviceName',
     header: () => t`Serviço`,
-    meta: columnFit({ showFrom: '1440' }),
+    meta: { ...columnFit({ showFrom: '1440' }), empty: () => t`Sem serviço` },
     cell: ({ row }) => (
       <TwoLineCell
         truncate="sm"
@@ -237,13 +237,17 @@ export const jobsColumns: ColumnDef<Job>[] = [
   {
     accessorKey: 'technicianName',
     header: () => t`Técnico`,
-    meta: { truncate: 'xs', ...columnFit({ showFrom: '2xl' }) },
-    cell: ({ row }) =>
-      row.original.technicianName || <EmptyValue label={t`Sem técnico`} />,
+    meta: {
+      truncate: 'xs',
+      ...columnFit({ showFrom: '2xl' }),
+      empty: () => t`Sem técnico`,
+    },
+    cell: ({ row }) => row.original.technicianName || <EmptyValue />,
   },
   {
     accessorKey: 'dueDate',
     header: () => t`Prazo`,
+    meta: { empty: () => t`Sem prazo` },
     cell: ({ row }) => <JobDueCell job={row.original} />,
   },
   {

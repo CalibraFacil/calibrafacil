@@ -88,7 +88,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'qualifiedAt',
     header: () => t`Qualificada em`,
-    meta: columnFit({ showFrom: 'xl' }),
+    meta: { ...columnFit({ showFrom: 'xl' }), empty: () => t`Não qualificada` },
     cell: ({ row }) =>
       row.original.qualifiedAt ? (
         formatInstant(row.original.qualifiedAt, 'date')
@@ -99,6 +99,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'expiresAt',
     header: () => t`Validade`,
+    meta: { empty: () => t`Sem validade` },
     cell: ({ row }) => (
       <CompetenceValidity
         status={row.original.status}

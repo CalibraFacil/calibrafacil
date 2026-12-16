@@ -445,6 +445,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
   {
     id: 'capa',
     header: () => t`CAPA`,
+    meta: { empty: () => t`Sem CAPA` },
     cell: ({ row }) => {
       const capa = row.original.capa
       if (!capa) {
@@ -483,6 +484,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
   {
     id: 'effectiveness',
     header: () => t`Eficácia`,
+    meta: { empty: () => t`Sem CAPA` },
     cell: ({ row }) => {
       const capa = row.original.capa
       if (!capa) return <EmptyValue />

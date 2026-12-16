@@ -726,7 +726,10 @@ function CertifiedValuesTable({
                 <AlignedCell value={cols.uncertainty[index] ?? ''} />
               </TableCell>
               {unit === undefined ? (
-                <TableCell className="text-muted-foreground">
+                <TableCell
+                  empty={t`Sem unidade`}
+                  className="text-muted-foreground"
+                >
                   {cv.unit || <EmptyValue />}
                 </TableCell>
               ) : null}
@@ -818,7 +821,10 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
                 <TableCell className="font-mono text-muted-foreground">
                   {channel.key}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell
+                  empty={t`Sem unidade`}
+                  className="text-muted-foreground"
+                >
                   {channel.unit || <EmptyValue />}
                 </TableCell>
                 {show.value ? (
@@ -988,7 +994,10 @@ function ChannelPointsTable({
                 </TableCell>
               ) : null}
               {unit === undefined ? (
-                <TableCell className="text-muted-foreground">
+                <TableCell
+                  empty={t`Sem unidade`}
+                  className="text-muted-foreground"
+                >
                   {point.unit || <EmptyValue />}
                 </TableCell>
               ) : null}
@@ -998,7 +1007,11 @@ function ChannelPointsTable({
                 </TableCell>
               ) : null}
               {show.dof ? (
-                <TableCell numeric className={NUMERIC_CELL}>
+                <TableCell
+                  empty={t`Sem graus de liberdade`}
+                  numeric
+                  className={NUMERIC_CELL}
+                >
                   {formatDegreesOfFreedom(point)}
                 </TableCell>
               ) : null}

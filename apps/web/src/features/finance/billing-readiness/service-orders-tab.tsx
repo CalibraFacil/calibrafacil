@@ -219,7 +219,7 @@ function makeReadinessColumns({
       header: ({ column }) => (
         <SortHeader column={column} title={t`Concluída`} />
       ),
-      meta: { label: t`Concluída` },
+      meta: { label: t`Concluída`, empty: () => t`Não concluída` },
       cell: ({ row }) => <FinanceDateCell value={row.original.completedAt} />,
     },
     {

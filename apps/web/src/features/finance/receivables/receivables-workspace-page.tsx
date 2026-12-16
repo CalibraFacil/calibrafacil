@@ -246,7 +246,7 @@ function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
       meta: { label: t`Envio ao ERP` },
       cell: ({ row }) =>
         row.original.status === 'DRAFT' || row.original.status === 'VOID' ? (
-          <EmptyValue label={t`Não enviado`} />
+          <EmptyValue />
         ) : (
           <ExportStatusBadge status={row.original.exportStatus} />
         ),
@@ -257,7 +257,7 @@ function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
       header: ({ column }) => (
         <SortHeader column={column} title={t`Vencimento`} />
       ),
-      meta: { label: t`Vencimento` },
+      meta: { label: t`Vencimento`, empty: () => t`Sem vencimento` },
       cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
     },
     {
@@ -325,7 +325,7 @@ function makeInstallmentColumns(
       header: ({ column }) => (
         <SortHeader column={column} title={t`Vencimento`} />
       ),
-      meta: { label: t`Vencimento` },
+      meta: { label: t`Vencimento`, empty: () => t`Sem vencimento` },
       cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
     },
     {
@@ -358,7 +358,7 @@ function makeInstallmentColumns(
               : ''}
           </span>
         ) : (
-          <EmptyValue label={t`Não recebida`} />
+          <EmptyValue />
         ),
     },
     {

@@ -33,6 +33,7 @@ const columns: ColumnDef<JobListItem>[] = [
   {
     accessorKey: 'certificateName',
     header: () => t`Certificado`,
+    meta: { empty: () => t`Sem certificado` },
     cell: ({ row }) =>
       row.original.certificateName ? (
         <Link

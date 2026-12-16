@@ -159,7 +159,7 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   {
     accessorKey: 'serviceName',
     header: () => t`Serviço`,
-    meta: columnFit({ showFrom: '1440' }),
+    meta: { ...columnFit({ showFrom: '1440' }), empty: () => t`Sem serviço` },
     cell: ({ row }) => (
       <TwoLineCell
         truncate="sm"

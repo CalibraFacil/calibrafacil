@@ -125,7 +125,11 @@ function makeAlertColumns(): ColumnDef<AlertItem, unknown>[] {
       header: ({ column }) => (
         <SortHeader column={column} title={t`Parada há`} />
       ),
-      meta: { label: t`Tempo na etapa`, numeric: true },
+      meta: {
+        label: t`Tempo na etapa`,
+        numeric: true,
+        empty: () => t`Sem data de início`,
+      },
       cell: ({ row }) =>
         row.original.ageInDays !== null ? (
           <span className="text-muted-foreground">

@@ -271,7 +271,7 @@ export function ProficiencyTestPlanPage() {
                         />
                       </TableCell>
                       <TableCell numeric>{item.frequencyMonths}</TableCell>
-                      <TableCell>
+                      <TableCell empty={t`Sem resultado satisfatório`}>
                         {item.lastSatisfactoryAt ? (
                           formatCalendarDate(item.lastSatisfactoryAt, 'date')
                         ) : (
@@ -279,6 +279,7 @@ export function ProficiencyTestPlanPage() {
                         )}
                       </TableCell>
                       <TableCell
+                        empty={t`Sem data prevista`}
                         className={
                           state === 'overdue'
                             ? 'font-medium text-destructive-foreground'
