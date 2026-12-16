@@ -46,8 +46,10 @@ async function seedNotification(params: {
         recipientUserId: params.recipientUserId,
         organizationId: params.organizationId,
         type: params.type,
-        title: params.title ?? params.type,
-        message: `msg ${params.type}`,
+        content: {
+          key: "portal.certificate.ready",
+          jobCode: params.title ?? params.type,
+        },
         status: params.status ?? "UNREAD",
         ...(params.createdAt ? { createdAt: params.createdAt } : {}),
         ...(params.expiresAt ? { expiresAt: params.expiresAt } : {}),

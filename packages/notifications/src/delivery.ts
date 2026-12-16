@@ -1,4 +1,5 @@
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
+import type { NotificationContent } from "@calibra-facil/contracts/notification-content";
 
 import { db } from "@calibra-facil/db";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { eq, and, asc, desc, inArray } from "drizzle-orm";
 import { subdivisionShort } from "@calibra-facil/shared/country";
+import { resolveLabTimeZone } from "@calibra-facil/shared";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 
 import { readEmailConfig, readOriginsConfig } from "@calibra-facil/config";
@@ -60,6 +62,7 @@ import { appBaseUrl, portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
+import { notificationEmailText } from "./email-text";
 
 let emailMisconfigWarningLogged = false;
 
@@ -152,8 +155,7 @@ export interface SendNotificationOptions {
   organizationId: string;
   type: NotificationType;
   priority?: NotificationPriority;
-  title: string;
-  message: string;
+  content: NotificationContent;
   relatedEntity?: NotificationRelatedEntity;
   actionUrl?: string;
   emailContext?: EmailContext;
@@ -200,8 +202,7 @@ export async function sendNotification(
     organizationId,
     type,
     priority = "MEDIUM",
-    title,
-    message,
+    content,
     relatedEntity,
     actionUrl,
     emailContext,
@@ -225,8 +226,7 @@ export async function sendNotification(
           organizationId,
           type,
           priority,
-          title,
-          message,
+          content,
           relatedEntity,
           actionUrl,
           channelsSent: ["IN_APP"],
@@ -242,6 +242,10 @@ export async function sendNotification(
   }
 
   if (typePrefs.email && emailEnabled) {
+    const { title, message } = notificationEmailText(
+      content,
+      await labTimeZoneOf(organizationId),
+    );
     const emailResult = await sendNotificationEmail({
       recipientUserId,
       type,
@@ -269,6 +273,15 @@ export async function sendNotification(
   }
 
   return { notificationId, channels: channelsSent, emailSent };
+}
+
+async function labTimeZoneOf(organizationId: string): Promise<string> {
+  const [row] = await db
+    .select({ timeZone: organization.timeZone })
+    .from(organization)
+    .where(eq(organization.id, organizationId))
+    .limit(1);
+  return resolveLabTimeZone(row?.timeZone);
 }
 
 const JOB_EMAIL_TYPES = {

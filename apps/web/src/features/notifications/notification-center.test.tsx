@@ -33,8 +33,10 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 const notification = {
   id: 1,
-  title: 'Certificado disponível',
-  message: 'O certificado CAL-2026-0142 está pronto.',
+  content: {
+    key: 'job.certificate_issued' as const,
+    jobCode: 'CAL-2026-0142',
+  },
   type: 'CERTIFICATE_READY',
   status: 'UNREAD',
   priority: 'HIGH',
@@ -65,7 +67,7 @@ function setup() {
 }
 async function open() {
   fireEvent.click(screen.getByRole('button', { name: /Notificações/ }))
-  await screen.findByText(notification.title)
+  await screen.findByText('Certificado emitido')
 }
 it('loads on open, filters on the server and pages through history', async () => {
   setup()
@@ -89,7 +91,7 @@ it('marks a notification read and refreshes the organization inbox', async () =>
   const invalidate = vi.spyOn(client, 'invalidateQueries')
   await open()
   fireEvent.click(
-    screen.getByRole('button', { name: /Certificado disponível/ }),
+    screen.getByRole('button', { name: /Certificado emitido/ }),
   )
   await waitFor(() =>
     expect(mocks.markRead).toHaveBeenCalledWith({
@@ -109,7 +111,7 @@ it('recovers from a load failure without showing an empty inbox', async () => {
   fireEvent.click(
     await screen.findByRole('button', { name: 'Tentar novamente' }),
   )
-  await screen.findByText(notification.title)
+  await screen.findByText('Certificado emitido')
 })
 it('closes and disables the inbox while changing organizations', async () => {
   const { rerender, client } = setup()
@@ -120,7 +122,7 @@ it('closes and disables the inbox while changing organizations', async () => {
       <NotificationCenter />
     </QueryClientProvider>,
   )
-  expect(screen.queryByText(notification.title)).toBeNull()
+  expect(screen.queryByText('Certificado emitido')).toBeNull()
   expect(
     screen
       .getByRole('button', { name: 'Notificações' })
@@ -151,7 +153,7 @@ it('home notice: one line, expands on click and reports the open once', () => {
       onOpen={onOpen}
     />,
   )
-  const row = screen.getByRole('button', { name: /Certificado disponível/ })
+  const row = screen.getByRole('button', { name: /Certificado emitido/ })
   expect(row.getAttribute('aria-expanded')).toBe('false')
   const body = document.getElementById(`notice-${notification.id}-body`)
   expect(body?.hidden).toBe(true)
@@ -169,5 +171,5 @@ it('home notice: one line, expands on click and reports the open once', () => {
 it('"Ver todos no sino" opens the bell the shell renders', async () => {
   setup()
   openNotificationCenter()
-  expect(await screen.findByText(notification.title)).toBeTruthy()
+  expect(await screen.findByText('Certificado emitido')).toBeTruthy()
 })

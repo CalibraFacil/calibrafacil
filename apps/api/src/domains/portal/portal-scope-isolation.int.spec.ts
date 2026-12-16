@@ -63,8 +63,7 @@ async function seedLab(tag: "a" | "b", assetTypeId: number) {
         recipientUserId: ctx.portalUserId,
         organizationId: ctx.labOrgId,
         type: "CERTIFICATE_READY",
-        title: `Aviso ${tag}`,
-        message: `Mensagem ${tag}`,
+        content: { key: "portal.certificate.ready", jobCode: `Aviso ${tag}` },
       })
       .returning({ id: notification.id }),
   );

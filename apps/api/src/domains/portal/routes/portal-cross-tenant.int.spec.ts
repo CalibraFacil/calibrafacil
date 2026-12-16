@@ -244,8 +244,10 @@ async function seedLab(params: {
         recipientUserId: ctx.portalUserId,
         organizationId: ctx.labOrgId,
         type: "CERTIFICATE_READY",
-        title: `Aviso ${label}`,
-        message: `Mensagem ${label}`,
+        content: {
+          key: "portal.certificate.ready",
+          jobCode: `Aviso ${label}`,
+        },
       })
       .returning({ id: notification.id }),
   );

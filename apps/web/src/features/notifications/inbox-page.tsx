@@ -33,6 +33,7 @@ import { calibraApi } from '@/utils/api'
 
 import { notificationKeys } from './keys'
 import { notificationVisual } from './notification-item'
+import { notificationText } from './notification-text'
 import type { InboxFilter, InboxSearch } from './inbox-search'
 import { useUnreadNotificationsData } from './queries'
 import { Middot } from '@calibra-facil/ui/spoken-separator'
@@ -230,7 +231,7 @@ export function InboxPage({
                       unreadRow ? 'font-medium' : 'text-muted-foreground',
                     )}
                   >
-                    {notification.title}
+                    {notificationText(notification.content).title}
                   </span>
                   <time
                     dateTime={notification.createdAt}
@@ -241,7 +242,7 @@ export function InboxPage({
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-muted-foreground text-xs">
-                    {notification.message}
+                    {notificationText(notification.content).message}
                   </span>
                   {unreadRow ? (
                     <>
@@ -411,7 +412,7 @@ function NotificationReader({
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="font-semibold text-lg leading-snug tracking-tight">
-            {notification.title}
+            {notificationText(notification.content).title}
           </h2>
           <p className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
             <time dateTime={notification.createdAt}>{when}</time>
@@ -424,7 +425,7 @@ function NotificationReader({
         </div>
       </header>
       <p className="text-pretty text-sm leading-relaxed">
-        {notification.message}
+        {notificationText(notification.content).message}
       </p>
       {notification.actionUrl ? (
         <div>

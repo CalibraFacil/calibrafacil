@@ -7,6 +7,7 @@ import { dateFnsLocale } from "@calibra-facil/ui/date-fns-locale";
 import { cn } from "@calibra-facil/ui/utils";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { getNotificationTypeMeta, normalizeActionUrl } from "./lib";
+import { notificationText } from "./notification-text";
 import {
   useMarkNotificationsRead,
   type PortalNotificationItem,
@@ -24,6 +25,7 @@ export function NotificationItem({
   const meta = getNotificationTypeMeta(notification.type);
   const isUnread = notification.status === "UNREAD";
   const target = normalizeActionUrl(notification.actionUrl);
+  const text = notificationText(notification.content);
 
   function handleClick() {
     if (isUnread) {
@@ -63,7 +65,7 @@ export function NotificationItem({
               isUnread ? "font-semibold" : "font-medium",
             )}
           >
-            {notification.title}
+            {text.title}
           </span>
           {isUnread ? (
             <span className="bg-primary size-1.5 shrink-0 rounded-full">
@@ -72,7 +74,7 @@ export function NotificationItem({
           ) : null}
         </span>
         <span className="text-muted-foreground line-clamp-2 block text-xs">
-          {notification.message}
+          {text.message}
         </span>
         <span className="text-muted-foreground block pt-0.5 text-xs">
           {formatDistanceToNow(new Date(notification.createdAt), {

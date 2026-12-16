@@ -11,6 +11,7 @@
     "./desktop-bridge": "./src/desktop-bridge.ts",
     "./endpoint-client": "./src/endpoint-client.ts",
     "./fixtures": "./src/fixtures.ts",
+    "./notification-content": "./src/notification-content.ts",
     "./portal-client": "./src/portal-client.ts",
     "./portal-shell": "./src/portal-shell-client.ts",
     "./sync": "./src/sync.ts",

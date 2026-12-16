@@ -1,5 +1,6 @@
 import { createRouter } from "../../../server/router";
 import { notificationEndpoints } from "@calibra-facil/contracts";
+import { isLabNotificationContent } from "@calibra-facil/contracts/notification-content";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   ListNotificationsQuerySchema,
@@ -74,7 +75,9 @@ mount(
     );
 
     return {
-      data: notifications,
+      data: notifications.flatMap(({ content, ...row }) =>
+        isLabNotificationContent(content) ? [{ ...row, content }] : [],
+      ),
       pagination: {
         page,
         limit,

@@ -19,14 +19,15 @@ import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { formatInstant } from '@calibra-facil/shared/format'
+import type { LabNotificationContent } from '@calibra-facil/contracts/notification-content'
+import { notificationText } from './notification-text'
 
 interface Notification {
   id: number
   type: string
   priority: string
   status: string
-  title: string
-  message: string
+  content: LabNotificationContent
   actionUrl?: string | null
   createdAt: string
 }
@@ -124,7 +125,7 @@ export function NotificationItem({
               isUnread ? 'font-medium' : 'text-muted-foreground',
             )}
           >
-            {notification.title}
+            {notificationText(notification.content).title}
           </p>
           {isUnread && (
             <span
@@ -134,7 +135,7 @@ export function NotificationItem({
           )}
         </div>
         <p className="line-clamp-2 text-sm text-muted-foreground">
-          {notification.message}
+          {notificationText(notification.content).message}
         </p>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <time
@@ -223,13 +224,13 @@ export function NotificationNoticeRow({
             isUnread ? 'font-medium' : 'text-muted-foreground',
           )}
         >
-          {notification.title}
+          {notificationText(notification.content).title}
         </span>
         {open ? (
           <span className="min-w-0 flex-1" />
         ) : (
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {notification.message}
+            {notificationText(notification.content).message}
           </span>
         )}
         {notification.priority === 'URGENT' ? (
@@ -256,7 +257,7 @@ export function NotificationNoticeRow({
         hidden={!open}
         className="flex flex-col items-start gap-2 px-4 pb-3 ps-8 text-muted-foreground text-sm"
       >
-        <p className="text-pretty">{notification.message}</p>
+        <p className="text-pretty">{notificationText(notification.content).message}</p>
         {notification.actionUrl ? (
           <Link
             to={notification.actionUrl}

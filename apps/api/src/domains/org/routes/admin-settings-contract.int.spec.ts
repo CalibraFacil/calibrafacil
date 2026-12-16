@@ -71,8 +71,7 @@ describe("notifications endpoints: real responses honor the definitions' respons
             recipientUserId: org.userId,
             organizationId: org.orgId,
             type: "JOB_APPROVED",
-            title,
-            message: `${title} mensagem`,
+            content: { key: "job.certificate_issued", jobCode: title },
           })
           .returning({ id: notification.id }),
       );

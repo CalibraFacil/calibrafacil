@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import type { ComponentProps } from 'react'
+import type { LabNotificationContent } from '@calibra-facil/contracts/notification-content'
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -34,11 +35,14 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
-function notice(id: number, title: string, status = 'UNREAD') {
+function notice(
+  id: number,
+  content: LabNotificationContent,
+  status = 'UNREAD',
+) {
   return {
     id,
-    title,
-    message: `Mensagem ${id}`,
+    content,
     type: 'CERTIFICATE_READY',
     status,
     priority: 'HIGH',
@@ -51,7 +55,14 @@ beforeEach(() => {
   vi.resetAllMocks()
   mocks.getUnreadCount.mockResolvedValue({ count: 1 })
   mocks.listRecent.mockResolvedValue({
-    data: [notice(1, 'Certificado pronto'), notice(2, 'Lida', 'READ')],
+    data: [
+      notice(1, { key: 'job.certificate_issued', jobCode: 'CAL-1' }),
+      notice(
+        2,
+        { key: 'job.approved', actorName: 'Ana', jobCode: 'CAL-2' },
+        'READ',
+      ),
+    ],
     pagination: { page: 1, limit: 30, total: 2, totalPages: 1 },
   })
   mocks.markRead.mockResolvedValue({ message: 'ok', updatedIds: [1] })
@@ -99,10 +110,10 @@ describe('InboxPage', () => {
     setup()
     const list = await screen.findByRole('listbox', { name: 'Notificações' })
     expect(screen.getByText('Nenhuma notificação selecionada')).toBeTruthy()
-    fireEvent.click(within(list).getByText('Certificado pronto'))
+    fireEvent.click(within(list).getByText('Certificado emitido'))
     const article = await screen.findByRole('article')
     expect(within(article).getByRole('heading').textContent).toBe(
-      'Certificado pronto',
+      'Certificado emitido',
     )
     expect(
       within(article)
@@ -120,7 +131,7 @@ describe('InboxPage', () => {
   it('does not mark a notice that is already read', async () => {
     setup()
     const list = await screen.findByRole('listbox', { name: 'Notificações' })
-    fireEvent.click(within(list).getByText('Lida'))
+    fireEvent.click(within(list).getByText('Calibração aprovada'))
     await screen.findByRole('article')
     expect(mocks.markRead).not.toHaveBeenCalled()
   })
@@ -135,7 +146,7 @@ describe('InboxPage', () => {
     mocks.markRead.mockRejectedValue(new Error('offline'))
     setup()
     const list = await screen.findByRole('listbox', { name: 'Notificações' })
-    fireEvent.click(within(list).getByText('Certificado pronto'))
+    fireEvent.click(within(list).getByText('Certificado emitido'))
     await waitFor(() => expect(mocks.markRead).toHaveBeenCalled())
     await waitFor(() =>
       expect(within(list).getAllByText('Não lida')).toHaveLength(1),

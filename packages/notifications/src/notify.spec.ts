@@ -171,8 +171,22 @@ vi.mock("@calibra-facil/email-sender", () => ({
   stripBrandSender: (brand: unknown) => brand,
 }));
 
+import type { NotificationContent } from "@calibra-facil/contracts/notification-content";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
+import { notificationEmailText } from "./email-text";
 import { notify } from "./service";
 import { NOTIFICATION_RECIPES } from "./recipes";
+
+function isContent(value: unknown): value is NotificationContent {
+  return typeof value === "object" && value !== null && "key" in value;
+}
+
+function textOf(insert: Insert): { title: string; message: string } | null {
+  const content = insert["content"];
+  return isContent(content)
+    ? notificationEmailText(content, resolveLabTimeZone(undefined))
+    : null;
+}
 
 interface ExpectedRow {
   to: string[];
@@ -618,30 +632,6 @@ const CASES: readonly {
         organizationId: "org-lab",
         context: {
           table: "t",
-          kind: "weird",
-          chainSeq: null,
-          rowId: 3,
-        },
-      }),
-    emails: 2,
-    rows: [
-      {
-        to: ["u1", "u2"],
-        type: "AUDIT_CHAIN_BROKEN",
-        organizationId: "org-lab",
-        priority: "HIGH",
-        title: "Trilha de auditoria com inconsistência",
-        message:
-          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: a trilha não confere (registro 3). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.",
-      },
-    ],
-  },
-  {
-    run: () =>
-      notify("AUDIT_CHAIN_BROKEN", {
-        organizationId: "org-lab",
-        context: {
-          table: "t",
           kind: "sequence_gap",
           chainSeq: 4,
           rowId: null,
@@ -686,7 +676,14 @@ const CASES: readonly {
   },
   {
     run: () =>
-      notify("SIGNING_CERTIFICATE_LAPSED", { jobId: 7, reason: "expirou" }),
+      notify("SIGNING_CERTIFICATE_LAPSED", {
+        jobId: 7,
+        lapse: {
+          kind: "certificate_expired",
+          expiredOn: "2026-06-01",
+          icpBrasil: true,
+        },
+      }),
     emails: 2,
     rows: [
       {
@@ -695,7 +692,8 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "HIGH",
         title: "Certificado não emitido: assinatura digital indisponível",
-        message: "O certificado OS-100 não foi emitido: expirou",
+        message:
+          "O certificado OS-100 não foi emitido: o último certificado de assinatura da unidade expirou em 01/06/2026. A emissão sem assinatura foi bloqueada; envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/settings/certificates",
       },
@@ -988,7 +986,7 @@ const CASES: readonly {
         type: "COMPETENCE_EXPIRED",
         organizationId: "org-lab",
         priority: "HIGH",
-        title: "Competência EXPIRADA",
+        title: "Competência expirada",
         message:
           "A competência de Nome (Escopo X) expirou. Atribuições com este escopo estão bloqueadas.",
         relatedEntity: { entityType: "competence", entityId: 3 },
@@ -1493,8 +1491,8 @@ describe("notify", () => {
         type: insert["type"],
         organizationId: insert["organizationId"],
         priority: insert["priority"],
-        title: insert["title"],
-        message: insert["message"],
+        title: textOf(insert)?.title,
+        message: textOf(insert)?.message,
         relatedEntity: insert["relatedEntity"],
         actionUrl: insert["actionUrl"],
       }));
@@ -1510,6 +1508,33 @@ describe("notify", () => {
       expect(recorded.emails).toHaveLength(emails);
     },
   );
+
+  it("QA-042: stores the message key and its values, never a finished sentence", async () => {
+    await notify("CALIBRATION_REQUEST_SUBMITTED", { requestId: 42 });
+
+    expect(recorded.inserts.length).toBeGreaterThan(0);
+    for (const insert of recorded.inserts) {
+      expect(insert).not.toHaveProperty("title");
+      expect(insert).not.toHaveProperty("message");
+      expect(insert["content"]).toEqual({
+        key: "request.submitted",
+        customerName: "ACME",
+        requestId: 42,
+        itemCount: 2,
+      });
+    }
+  });
+
+  it("QA-042: dates travel as ISO days for the reader's locale to format", async () => {
+    await notify("JOB_OVERDUE", { jobId: 7 });
+
+    expect(recorded.inserts[0]?.["content"]).toEqual({
+      key: "job.overdue",
+      jobCode: "OS-100",
+      daysOverdue: 20,
+      dueDate: "2026-06-30",
+    });
+  });
 
   it("is what a notifyXxx wrapper calls", async () => {
     await notify("JOB_APPROVED", { jobId: 7, approvedByUserId: "boss" });
@@ -1538,12 +1563,19 @@ describe("notify", () => {
     } finally {
       fakeDb.select = originalSelect;
     }
-    expect(recorded.inserts.map((insert) => insert["message"])).toEqual([
+    expect(recorded.inserts.map((insert) => textOf(insert)?.message)).toEqual([
       "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
       "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
     ]);
     for (const insert of recorded.inserts) {
-      expect(String(insert["message"])).not.toMatch(/Cgcre|selo/);
+      expect(String(textOf(insert)?.message)).not.toMatch(/Cgcre|selo/);
+      expect(insert["content"]).toMatchObject({
+        key: "accreditation.expiring",
+        bodyName: "A2LA",
+        usesSeal: false,
+        daysRemaining: 30,
+        validUntil: "2026-07-10",
+      });
     }
   });
 
@@ -1593,8 +1625,9 @@ describe("notify", () => {
     const brandRead = order.findIndex((query) =>
       query.startsWith("name,logo,"),
     );
-    expect(order.slice(brandRead - 2, brandRead)).toEqual([
+    expect(order.slice(brandRead - 3, brandRead)).toEqual([
       "preferences",
+      "timeZone",
       "email,name",
     ]);
   });

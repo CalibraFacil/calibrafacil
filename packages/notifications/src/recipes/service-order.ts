@@ -4,7 +4,6 @@ import {
   serviceOrderQuote,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
-import { formatMoney } from "@calibra-facil/shared/format";
 import { getRecipientsByRole } from "../delivery";
 import { inOrg } from "../lab-scope";
 import { recordPath } from "./record-paths";
@@ -66,7 +65,6 @@ export const serviceOrderRecipes = {
       "service-orders",
       serviceOrderId,
     );
-    const total = formatMoney(decision.totalApprovedCents, decision.currency);
 
     for (const recipientUserId of recipients) {
       yield {
@@ -74,8 +72,13 @@ export const serviceOrderRecipes = {
         organizationId,
         type: "SERVICE_ORDER_QUOTE_APPROVED",
         priority: "HIGH",
-        title: "Orçamento aprovado pelo cliente",
-        message: `${decision.customerName} aprovou o orçamento da ${decision.serviceOrderNumber} (${total}).`,
+        content: {
+          key: "service_order.quote_approved",
+          customerName: decision.customerName,
+          serviceOrderNumber: decision.serviceOrderNumber,
+          totalCents: decision.totalApprovedCents,
+          currency: decision.currency,
+        },
         relatedEntity: {
           entityType: "service_order",
           entityId: serviceOrderId,
@@ -106,7 +109,7 @@ export const serviceOrderRecipes = {
       "service-orders",
       serviceOrderId,
     );
-    const reason = decision.rejectionReason?.trim();
+    const reason = decision.rejectionReason?.trim() || null;
 
     for (const recipientUserId of recipients) {
       yield {
@@ -114,10 +117,12 @@ export const serviceOrderRecipes = {
         organizationId,
         type: "SERVICE_ORDER_QUOTE_REJECTED",
         priority: "HIGH",
-        title: "Orçamento recusado pelo cliente",
-        message: reason
-          ? `${decision.customerName} recusou o orçamento da ${decision.serviceOrderNumber}. Motivo: ${reason}`
-          : `${decision.customerName} recusou o orçamento da ${decision.serviceOrderNumber}.`,
+        content: {
+          key: "service_order.quote_rejected",
+          customerName: decision.customerName,
+          serviceOrderNumber: decision.serviceOrderNumber,
+          reason,
+        },
         relatedEntity: {
           entityType: "service_order",
           entityId: serviceOrderId,

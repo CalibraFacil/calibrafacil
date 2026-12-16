@@ -28,8 +28,7 @@ async function seedNotification(params: {
         recipientUserId: params.recipientUserId,
         organizationId: params.organizationId,
         type: params.type ?? "JOB_APPROVED",
-        title: params.title,
-        message: `${params.title} body`,
+        content: { key: "job.certificate_issued", jobCode: params.title },
         status: params.status ?? "UNREAD",
       })
       .returning({ id: notification.id }),
@@ -123,7 +122,9 @@ describe("notificationsRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    const titles = body.data.map((n: { title: string }) => n.title);
+    const titles = body.data.map(
+      (n: { content: { jobCode: string } }) => n.content.jobCode,
+    );
     expect(titles).toContain("Mine");
     expect(titles).not.toContain("OtherUserSameOrg");
     expect(titles).not.toContain("MyUserOtherOrg");

@@ -8,7 +8,7 @@ import { eq, and } from "drizzle-orm";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { inOrg, findCalibrationRequestLaboratory } from "../lab-scope";
 import { getLabEmailBrand, getRecipientsByRole } from "../delivery";
-import { getUserName } from "./lookups";
+import { findUserName } from "./lookups";
 import type { CalibrationRequestEmailContext } from "../delivery";
 import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
@@ -110,8 +110,12 @@ export const calibrationRequestRecipes = {
         organizationId: details.organizationId,
         type: "CALIBRATION_REQUEST_SUBMITTED",
         priority: "HIGH",
-        title: "Nova solicitação de calibração",
-        message: `${details.customerName} enviou a solicitação #${requestId} com ${details.itemCount} ${details.itemCount === 1 ? "item" : "itens"}.`,
+        content: {
+          key: "request.submitted",
+          customerName: details.customerName,
+          requestId,
+          itemCount: details.itemCount,
+        },
         relatedEntity: {
           entityType: "request",
           entityId: requestId,
@@ -134,7 +138,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = await getUserName(actorUserId, "Um usuário");
+    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -142,8 +146,11 @@ export const calibrationRequestRecipes = {
       organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_UNDER_REVIEW",
       priority: "MEDIUM",
-      title: "Solicitação em análise",
-      message: `${details.labName} começou a analisar a solicitação #${requestId}.`,
+      content: {
+        key: "portal.request.under_review",
+        labName: details.labName,
+        requestId,
+      },
       relatedEntity: {
         entityType: "request",
         entityId: requestId,
@@ -162,7 +169,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = await getUserName(actorUserId, "Um usuário");
+    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -170,8 +177,11 @@ export const calibrationRequestRecipes = {
       organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_APPROVED",
       priority: "HIGH",
-      title: "Solicitação de calibração aprovada",
-      message: `${details.labName} aprovou a solicitação #${requestId}.`,
+      content: {
+        key: "portal.request.approved",
+        labName: details.labName,
+        requestId,
+      },
       relatedEntity: {
         entityType: "request",
         entityId: requestId,
@@ -190,7 +200,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = await getUserName(actorUserId, "Um usuário");
+    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -198,8 +208,12 @@ export const calibrationRequestRecipes = {
       organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_REJECTED",
       priority: "HIGH",
-      title: "Solicitação de calibração recusada",
-      message: `${details.labName} recusou a solicitação #${requestId}. Motivo: ${reason}`,
+      content: {
+        key: "portal.request.rejected",
+        labName: details.labName,
+        requestId,
+        reason,
+      },
       relatedEntity: {
         entityType: "request",
         entityId: requestId,
@@ -221,7 +235,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = await getUserName(actorUserId, "Um usuário");
+    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -229,8 +243,12 @@ export const calibrationRequestRecipes = {
       organizationId: details.organizationId,
       type: "CALIBRATION_REQUEST_CONVERTED",
       priority: "HIGH",
-      title: "Solicitação convertida em calibrações",
-      message: `${details.labName} converteu a solicitação #${requestId} em ${jobCodes.length} ${jobCodes.length === 1 ? "calibração" : "calibrações"}.`,
+      content: {
+        key: "portal.request.converted",
+        labName: details.labName,
+        requestId,
+        jobCount: jobCodes.length,
+      },
       relatedEntity: {
         entityType: "request",
         entityId: requestId,

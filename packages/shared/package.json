@@ -62,6 +62,7 @@
     "./telemetry": "./src/telemetry/index.ts",
     "./units": "./src/units/index.ts",
     "./format": "./src/format.ts",
+    "./scope-compliance": "./src/scope-compliance.ts",
     "./money": "./src/money.ts",
     "./currency": "./src/currency.ts",
     "./graceful-shutdown": "./src/graceful-shutdown.ts",

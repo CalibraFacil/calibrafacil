@@ -24,6 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "@calibra-facil/config": "workspace:^",
+    "@calibra-facil/contracts": "workspace:^",
     "@calibra-facil/db": "workspace:*",
     "@calibra-facil/email": "workspace:*",
     "@calibra-facil/email-sender": "workspace:*",

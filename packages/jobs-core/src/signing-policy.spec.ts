@@ -117,12 +117,19 @@ describe("resolveSigningPolicy — an expired/revoked certificate fails closed (
         hasMasterKey: true,
         hasCertificate: false,
         hadCertificate: true,
-        lapse: "o último certificado expirou em 12/03/2026",
+        lapse: { kind: "certificate_expired", expiredOn: "2026-03-12" },
         requireSignature,
       });
       expect(decision.action).toBe("FAIL");
       if (decision.action === "FAIL") {
         expect(decision.code).toBe("SIGNING_CERTIFICATE_LAPSED");
+        if (decision.code === "SIGNING_CERTIFICATE_LAPSED") {
+          expect(decision.lapse).toEqual({
+            kind: "certificate_expired",
+            expiredOn: "2026-03-12",
+            icpBrasil: true,
+          });
+        }
         expect(decision.reason).toContain("expirado/ausente");
         expect(decision.reason).toContain("12/03/2026");
         expect(decision.reason).toContain("bloqueada");
@@ -140,6 +147,9 @@ describe("resolveSigningPolicy — an expired/revoked certificate fails closed (
     expect(decision.action).toBe("FAIL");
     if (decision.action === "FAIL") {
       expect(decision.code).toBe("SIGNING_CERTIFICATE_LAPSED");
+      if (decision.code === "SIGNING_CERTIFICATE_LAPSED") {
+        expect(decision.lapse.kind).toBe("master_key_missing");
+      }
       expect(decision.reason).toContain("chave de assinatura da plataforma");
     }
   });

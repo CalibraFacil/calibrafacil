@@ -12,8 +12,11 @@ function notification(
     type: 'JOB_SUBMITTED_FOR_REVIEW',
     priority: 'NORMAL',
     status: 'UNREAD',
-    title: `Job ${id}`,
-    message: 'Aguardando revisão',
+    content: {
+      key: 'job.submitted_for_review',
+      actorName: 'Ana',
+      jobCode: `CAL-${id}`,
+    },
     actionUrl: `/dashboard/jobs/${id}`,
     createdAt: '2026-09-10T10:00:00.000Z',
     ...overrides,
@@ -25,8 +28,8 @@ describe('toPublishedEntries', () => {
     expect(toPublishedEntries([notification(1)])).toEqual([
       {
         id: 1,
-        title: 'Job 1',
-        message: 'Aguardando revisão',
+        title: 'Calibração aguardando revisão',
+        message: 'Ana enviou a calibração CAL-1 para revisão.',
         status: 'UNREAD',
         actionUrl: '/dashboard/jobs/1',
       },

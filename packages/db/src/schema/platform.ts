@@ -1,4 +1,5 @@
 import type { NotificationType, QueueJobType } from "@calibra-facil/schemas";
+import type { NotificationContent } from "@calibra-facil/contracts/notification-content";
 import type {
   PortalExportJobStatus,
   QueueJobReceiptStatus,
@@ -101,8 +102,7 @@ export const notification = pgTable(
       .$type<NotificationPriority>()
       .default("MEDIUM")
       .notNull(),
-    title: text("title").notNull(),
-    message: text("message").notNull(),
+    content: jsonb("content").$type<NotificationContent>().notNull(),
     relatedEntity: jsonb("related_entity").$type<NotificationRelatedEntity>(),
     actionUrl: text("action_url"),
     channelsSent: jsonb("channels_sent")

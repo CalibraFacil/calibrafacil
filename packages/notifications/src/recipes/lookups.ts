@@ -67,17 +67,14 @@ export async function getAssetDetails(
   return assetData ?? null;
 }
 
-export async function getUserName(
-  userId: string,
-  fallback: string,
-): Promise<string> {
+export async function findUserName(userId: string): Promise<string | null> {
   const [row] = await db
     .select({ name: user.name })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
 
-  return row?.name ?? fallback;
+  return row?.name ?? null;
 }
 
 export function adminsAndOwners(organizationId: string): Promise<string[]> {

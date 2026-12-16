@@ -49,8 +49,7 @@ export const portalRecipes = {
         organizationId: job.organizationId,
         type: "CERTIFICATE_READY",
         priority: "HIGH",
-        title: "Certificado de calibração disponível",
-        message: `O certificado da calibração ${job.jobIdentifier} está pronto para download no portal.`,
+        content: { key: "portal.certificate.ready", jobCode: job.jobIdentifier },
         relatedEntity: {
           entityType: "job",
           entityId: jobId,
@@ -98,8 +97,11 @@ export const portalRecipes = {
         organizationId: job.organizationId,
         type: "ASSET_FOUND_OUT_OF_TOLERANCE",
         priority: "HIGH",
-        title: "Ação requerida: avaliar impacto",
-        message: `O instrumento ${assetTag} foi reprovado na condição "como recebido" na calibração ${job.jobIdentifier}. Avalie o impacto sobre medições anteriores no portal.`,
+        content: {
+          key: "portal.asset.out_of_tolerance",
+          assetTag,
+          jobCode: job.jobIdentifier,
+        },
         relatedEntity: {
           entityType: "asset",
           entityId: job.assetId,
@@ -185,8 +187,11 @@ export const portalRecipes = {
         organizationId: exportRow.labOrganizationId,
         type: "AUDIT_PACK_READY",
         priority: "HIGH",
-        title: "Pacote de auditoria disponível",
-        message: `O pacote de auditoria do período ${periodLabel} está pronto para download no portal.`,
+        content: {
+          key: "portal.audit_pack.ready",
+          dateFrom: exportRow.params.dateFrom.slice(0, 10),
+          dateTo: exportRow.params.dateTo.slice(0, 10),
+        },
         relatedEntity: {
           entityType: "audit_pack",
           entityId: exportId,
@@ -241,8 +246,12 @@ export const portalRecipes = {
         organizationId: originalJob.organizationId,
         type: "CERTIFICATE_AMENDED",
         priority: "HIGH",
-        title: "Certificado de calibração retificado",
-        message: `O certificado ${originalJob.jobIdentifier} foi retificado. Novo certificado: ${amendedJob.jobIdentifier}. Motivo: ${reason}`,
+        content: {
+          key: "portal.certificate.amended",
+          originalJobCode: originalJob.jobIdentifier,
+          amendedJobCode: amendedJob.jobIdentifier,
+          reason,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: amendedJobId,
@@ -256,7 +265,7 @@ export const portalRecipes = {
             originalJobId: originalJob.jobIdentifier,
             assetName: assetData?.name,
             customerName: customerData.name,
-            reason,
+            reason: reason ?? undefined,
             portalUrl,
           },
         },
@@ -272,8 +281,12 @@ export const portalRecipes = {
         organizationId: originalJob.organizationId,
         type: "CERTIFICATE_AMENDED",
         priority: "HIGH",
-        title: "Certificado retificado",
-        message: `O certificado ${originalJob.jobIdentifier} foi retificado. Novo: ${amendedJob.jobIdentifier}. Motivo: ${reason}`,
+        content: {
+          key: "certificate.amended",
+          originalJobCode: originalJob.jobIdentifier,
+          amendedJobCode: amendedJob.jobIdentifier,
+          reason,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: amendedJobId,
@@ -291,7 +304,7 @@ export const portalRecipes = {
             originalJobId: originalJob.jobIdentifier,
             assetName: assetData?.name,
             customerName: customerData.name,
-            reason,
+            reason: reason ?? undefined,
             portalUrl: await recordPath(
               originalJob.organizationId,
               "jobs",

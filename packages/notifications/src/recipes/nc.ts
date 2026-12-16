@@ -1,4 +1,4 @@
-import { getUserName, adminsAndOwners } from "./lookups";
+import { findUserName, adminsAndOwners } from "./lookups";
 import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
 
@@ -11,15 +11,7 @@ export const ncRecipes = {
     organizationId,
     createdByUserId,
   }) {
-    const creatorName = await getUserName(createdByUserId, "Um usuário");
-    const typeLabel =
-      ncType === "work"
-        ? "trabalho"
-        : ncType === "equipment"
-          ? "equipamento"
-          : ncType === "out_of_tolerance"
-            ? "fora de tolerância"
-            : "documentação";
+    const creatorName = await findUserName(createdByUserId);
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -31,8 +23,12 @@ export const ncRecipes = {
         organizationId,
         type: "NC_CREATED",
         priority: "HIGH",
-        title: "Nova não conformidade registrada",
-        message: `${creatorName} registrou a ${ncNumber} (${typeLabel}).`,
+        content: {
+          key: "nc.created",
+          actorName: creatorName,
+          ncNumber,
+          ncKind: ncType,
+        },
         relatedEntity: {
           entityType: "nc",
           entityId: ncId,
@@ -44,7 +40,7 @@ export const ncRecipes = {
             ncNumber,
             ncType,
             description,
-            actorName: creatorName,
+            actorName: creatorName ?? "Um usuário",
           },
         },
       };
@@ -65,8 +61,7 @@ export const ncRecipes = {
         organizationId,
         type: "OOT_NOTIFICATION_ACKNOWLEDGED",
         priority: "MEDIUM",
-        title: "Notificação de fora de tolerância confirmada pelo cliente",
-        message: `O cliente confirmou o recebimento da notificação de fora de tolerância da ${ncNumber} (notificação #${notificationId}).`,
+        content: { key: "nc.oot_acknowledged", ncNumber, notificationId },
         relatedEntity: {
           entityType: "nc",
           entityId: ncId,
@@ -84,7 +79,7 @@ export const ncRecipes = {
     organizationId,
     escalatedByUserId,
   }) {
-    const escalatorName = await getUserName(escalatedByUserId, "Um usuário");
+    const escalatorName = await findUserName(escalatedByUserId);
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -96,8 +91,12 @@ export const ncRecipes = {
         organizationId,
         type: "NC_ESCALATED_TO_CAPA",
         priority: "HIGH",
-        title: "NC escalada para CAPA",
-        message: `${escalatorName} escalou a ${ncNumber} para ${capaNumber}.`,
+        content: {
+          key: "nc.escalated_to_capa",
+          actorName: escalatorName,
+          ncNumber,
+          capaNumber,
+        },
         relatedEntity: {
           entityType: "capa",
           entityId: capaId,
@@ -109,7 +108,7 @@ export const ncRecipes = {
             ncNumber,
             description,
             capaNumber,
-            actorName: escalatorName,
+            actorName: escalatorName ?? "Um usuário",
           },
         },
       };

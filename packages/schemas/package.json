@@ -50,6 +50,10 @@
       "types": "./src/job-transitions.ts",
       "default": "./src/job-transitions.ts"
     },
+    "./notification-payloads": {
+      "types": "./src/notification-payloads.ts",
+      "default": "./src/notification-payloads.ts"
+    },
     "./notification-types": {
       "types": "./src/notification-types.ts",
       "default": "./src/notification-types.ts"

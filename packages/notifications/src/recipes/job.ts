@@ -1,14 +1,13 @@
-import { user, calibrationJob } from "@calibra-facil/db/schema";
+import { calibrationJob } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
-import { db } from "@calibra-facil/db";
 import { OPEN_JOB_STATUSES } from "@calibra-facil/schemas";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
+import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import { inOrg, findJobLaboratory } from "../lab-scope";
 import { getUserPreferences } from "../delivery";
 import {
   getJobDetails,
-  getUserName,
+  findUserName,
   getDaysRemaining,
   adminsAndOwners,
   getLabTimeZone,
@@ -21,7 +20,7 @@ export const jobRecipes = {
     const job = await getJobDetails(jobId);
     if (!job) return;
 
-    const submitterName = await getUserName(submittedByUserId, "Um técnico");
+    const submitterName = await findUserName(submittedByUserId);
 
     const recipients = await adminsAndOwners(job.organizationId);
 
@@ -33,8 +32,11 @@ export const jobRecipes = {
         organizationId: job.organizationId,
         type: "JOB_SUBMITTED_FOR_REVIEW",
         priority: "HIGH",
-        title: "Calibração aguardando revisão",
-        message: `${submitterName} enviou a calibração ${job.jobIdentifier} para revisão.`,
+        content: {
+          key: "job.submitted_for_review",
+          actorName: submitterName,
+          jobCode: job.jobIdentifier,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: jobId,
@@ -46,7 +48,7 @@ export const jobRecipes = {
           data: {
             jobId: job.jobIdentifier,
             jobInternalId: jobId,
-            actorName: submitterName,
+            actorName: submitterName ?? "Um técnico",
           },
         },
       };
@@ -57,7 +59,7 @@ export const jobRecipes = {
     const job = await getJobDetails(jobId);
     if (!job) return;
 
-    const approverName = await getUserName(approvedByUserId, "Um gestor");
+    const approverName = await findUserName(approvedByUserId);
 
     const recipientId = job.technicianId ?? job.createdBy;
 
@@ -68,8 +70,11 @@ export const jobRecipes = {
       organizationId: job.organizationId,
       type: "JOB_APPROVED",
       priority: "HIGH",
-      title: "Calibração aprovada",
-      message: `${approverName} aprovou a calibração ${job.jobIdentifier}.`,
+      content: {
+        key: "job.approved",
+        actorName: approverName,
+        jobCode: job.jobIdentifier,
+      },
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -81,7 +86,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: approverName,
+          actorName: approverName ?? "Um gestor",
         },
       },
     };
@@ -96,8 +101,7 @@ export const jobRecipes = {
       organizationId: job.organizationId,
       type: "CERTIFICATE_ISSUED",
       priority: "MEDIUM",
-      title: "Certificado emitido",
-      message: `O certificado da calibração ${job.jobIdentifier} foi emitido.`,
+      content: { key: "job.certificate_issued", jobCode: job.jobIdentifier },
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -111,7 +115,7 @@ export const jobRecipes = {
     const job = await getJobDetails(jobId);
     if (!job) return;
 
-    const rejectorName = await getUserName(rejectedByUserId, "Um gestor");
+    const rejectorName = await findUserName(rejectedByUserId);
 
     const recipientId = job.technicianId ?? job.createdBy;
 
@@ -122,8 +126,12 @@ export const jobRecipes = {
       organizationId: job.organizationId,
       type: "JOB_REJECTED",
       priority: "HIGH",
-      title: "Calibração rejeitada",
-      message: `${rejectorName} rejeitou a calibração ${job.jobIdentifier}. Motivo: ${reason}`,
+      content: {
+        key: "job.rejected",
+        actorName: rejectorName,
+        jobCode: job.jobIdentifier,
+        reason,
+      },
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -135,7 +143,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: rejectorName,
+          actorName: rejectorName ?? "Um gestor",
           reason,
         },
       },
@@ -153,25 +161,22 @@ export const jobRecipes = {
       if (!notifySelfActions) return;
     }
 
-    const [assigner] = await db
-      .select({ name: user.name })
-      .from(user)
-      .where(eq(user.id, assignedByUserId))
-      .limit(1);
-
     const assignerName = isSelfAssignment
-      ? "Você"
-      : (assigner?.name ?? "Um gestor");
+      ? null
+      : await findUserName(assignedByUserId);
 
     yield {
       recipientUserId: technicianId,
       organizationId: job.organizationId,
       type: "JOB_ASSIGNED",
       priority: "MEDIUM",
-      title: "Nova calibração atribuída",
-      message: isSelfAssignment
-        ? `Você atribuiu a calibração ${job.jobIdentifier} a si mesmo.`
-        : `${assignerName} atribuiu a calibração ${job.jobIdentifier} a você.`,
+      content: isSelfAssignment
+        ? { key: "job.assigned_self", jobCode: job.jobIdentifier }
+        : {
+            key: "job.assigned",
+            actorName: assignerName,
+            jobCode: job.jobIdentifier,
+          },
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -183,7 +188,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: assignerName,
+          actorName: isSelfAssignment ? "Você" : (assignerName ?? "Um gestor"),
         },
       },
     };
@@ -214,7 +219,7 @@ export const jobRecipes = {
 
     const timeZone = await getLabTimeZone(jobData.organizationId);
     const daysOverdue = Math.abs(getDaysRemaining(jobData.dueDate, timeZone));
-    const dueDate = formatCalendarDate(jobData.dueDate, "date", { timeZone });
+    const dueDate = calendarDateKey(jobData.dueDate, timeZone);
 
     const recipientIds = new Set<string>();
 
@@ -232,8 +237,12 @@ export const jobRecipes = {
         organizationId: jobData.organizationId,
         type: "JOB_OVERDUE",
         priority: "HIGH",
-        title: "Calibração atrasada",
-        message: `A calibração ${jobData.jobIdentifier} está atrasada há ${daysOverdue} ${daysOverdue === 1 ? "dia" : "dias"} (vencimento: ${dueDate}).`,
+        content: {
+          key: "job.overdue",
+          jobCode: jobData.jobIdentifier,
+          daysOverdue,
+          dueDate,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: jobId,
@@ -251,7 +260,7 @@ export const jobRecipes = {
     }
   },
 
-  async *SIGNING_CERTIFICATE_LAPSED({ jobId, reason }) {
+  async *SIGNING_CERTIFICATE_LAPSED({ jobId, lapse }) {
     const job = await getJobDetails(jobId);
     if (!job) return;
 
@@ -263,8 +272,13 @@ export const jobRecipes = {
         organizationId: job.organizationId,
         type: "SIGNING_CERTIFICATE_LAPSED",
         priority: "HIGH",
-        title: "Certificado não emitido: assinatura digital indisponível",
-        message: `O certificado ${job.jobIdentifier} não foi emitido: ${reason}`,
+        content: {
+          key: "job.signing_certificate_lapsed",
+          jobCode: job.jobIdentifier,
+          lapse: lapse.kind,
+          expiredOn: lapse.expiredOn,
+          icpBrasil: lapse.icpBrasil,
+        },
         relatedEntity: {
           entityType: "job",
           entityId: jobId,

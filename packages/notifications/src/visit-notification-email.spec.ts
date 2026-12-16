@@ -247,8 +247,12 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       recipientUserId: "user-123",
       organizationId: "org-abc",
       type: "VISIT_CONFIRMED",
-      title: "Visita confirmada",
-      message: "Sua visita foi confirmada.",
+      content: {
+        key: "portal.visit.confirmed",
+        labName: "Lab Acme",
+        scheduledAt: "2026-06-25T13:00:00.000Z",
+        technicianName: "João Técnico",
+      },
       actionUrl: "https://calibrafacil.com/portal/requests/1",
       emailBrand: { name: "Lab Acme", isWhiteLabel: true },
       emailContext: {
@@ -279,8 +283,11 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       recipientUserId: "user-123",
       organizationId: "org-abc",
       type: "VISIT_RESCHEDULED",
-      title: "Visita reagendada",
-      message: "Sua visita foi reagendada.",
+      content: {
+        key: "portal.visit.rescheduled",
+        labName: "Lab Acme",
+        scheduledAt: "2026-06-30T13:00:00.000Z",
+      },
       emailBrand: { name: "Lab Acme", isWhiteLabel: true },
       emailContext: {
         type: "visit",
@@ -303,8 +310,11 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       recipientUserId: "user-123",
       organizationId: "org-abc",
       type: "VISIT_CANCELLED",
-      title: "Visita cancelada",
-      message: "Sua visita foi cancelada.",
+      content: {
+        key: "portal.visit.cancelled",
+        labName: "Lab Acme",
+        reason: null,
+      },
       emailBrand: { name: "Lab Acme", isWhiteLabel: true },
       emailContext: {
         type: "visit",
@@ -331,8 +341,11 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       recipientUserId: "user-123",
       organizationId: "org-abc",
       type: "VISIT_REMINDER",
-      title: "Lembrete de visita",
-      message: "Lembrete da sua visita.",
+      content: {
+        key: "portal.visit.reminder",
+        labName: "Lab Acme",
+        scheduledAt: "2026-06-25T13:00:00.000Z",
+      },
       emailBrand: { name: "Lab Acme", isWhiteLabel: true },
       emailContext: {
         type: "visit",
@@ -355,8 +368,12 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       recipientUserId: "user-123",
       organizationId: "org-abc",
       type: "VISIT_CONFIRMED",
-      title: "Visita confirmada",
-      message: "Sua visita foi confirmada.",
+      content: {
+        key: "portal.visit.confirmed",
+        labName: "Lab Acme",
+        scheduledAt: "2026-06-25T13:00:00.000Z",
+        technicianName: "João Técnico",
+      },
     });
     expect(visitEmailSpy).not.toHaveBeenCalled();
   });

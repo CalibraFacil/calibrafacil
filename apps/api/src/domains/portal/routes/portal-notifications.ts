@@ -1,6 +1,7 @@
 import { createRouter } from "../../../server/router";
 import { requirePortalLabScope } from "../portal-lab-scope";
 import { portalNotificationEndpoints } from "@calibra-facil/contracts/portal-client";
+import { isPortalNotificationContent } from "@calibra-facil/contracts/notification-content";
 import { notification } from "@calibra-facil/db/schema";
 import { PORTAL_NOTIFICATION_TYPES } from "@calibra-facil/schemas";
 import {
@@ -81,8 +82,7 @@ mount(
         type: notification.type,
         priority: notification.priority,
         status: notification.status,
-        title: notification.title,
-        message: notification.message,
+        content: notification.content,
         actionUrl: notification.actionUrl,
         createdAt: notification.createdAt,
         readAt: notification.readAt,
@@ -93,11 +93,13 @@ mount(
       .limit(limit + 1);
 
     const hasMore = rows.length > limit;
-    const data = hasMore ? rows.slice(0, limit) : rows;
-    const lastRow = data.at(-1);
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const lastRow = page.at(-1);
 
     return {
-      data,
+      data: page.flatMap(({ content, ...row }) =>
+        isPortalNotificationContent(content) ? [{ ...row, content }] : [],
+      ),
       nextCursor: hasMore && lastRow ? lastRow.id : null,
     };
   },
