@@ -1,6 +1,14 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
-import { JobStatusSchema } from "@calibra-facil/schemas";
+import {
+  JobStatusSchema,
+  ListCalibrationRequestsQuerySchema,
+  ListCorrectiveActionsQuerySchema,
+  ListJobsQuerySchema,
+  ListMethodsQuerySchema,
+  ListNonConformancesQuerySchema,
+} from "@calibra-facil/schemas";
+import { ListServiceOrdersQuerySchema } from "@calibra-facil/schemas/service-orders";
 
 import { endpoint, type EndpointGroup } from "./define";
 
@@ -109,6 +117,58 @@ export type DashboardRequestProgressData = z.infer<
   typeof dashboardRequestProgressSchema
 >;
 
+export const navCountRequestSchema = z.discriminatedUnion("list", [
+  ListJobsQuerySchema.pick({
+    query: true,
+    status: true,
+    dueSoon: true,
+    overdue: true,
+  }).extend({ list: z.literal("jobs"), mine: z.boolean().optional() }),
+  ListServiceOrdersQuerySchema.pick({ query: true, status: true }).extend({
+    list: z.literal("serviceOrders"),
+    mine: z.boolean().optional(),
+  }),
+  ListCalibrationRequestsQuerySchema.pick({ query: true, status: true }).extend(
+    { list: z.literal("requests") },
+  ),
+  ListNonConformancesQuerySchema.pick({
+    query: true,
+    status: true,
+    type: true,
+  }).extend({ list: z.literal("nonConformances") }),
+  ListCorrectiveActionsQuerySchema.pick({
+    query: true,
+    status: true,
+    severity: true,
+    category: true,
+    overdue: true,
+  }).extend({ list: z.literal("capas") }),
+  ListMethodsQuerySchema.pick({ query: true, status: true }).extend({
+    list: z.literal("methods"),
+  }),
+]);
+export type NavCountRequest = z.input<typeof navCountRequestSchema>;
+
+export const navCountsQuerySchema = z.object({
+  lists: z.array(navCountRequestSchema).max(40),
+});
+
+export const navStatsSchema = dashboardStatsSchema.pick({
+  overdueJobs: true,
+  expiringStandards: true,
+  capasOverdue: true,
+  ptPlanOverdue: true,
+  competencesPendingEvaluation: true,
+  statusBreakdown: true,
+});
+export type NavStats = z.infer<typeof navStatsSchema>;
+
+export const navCountsSchema = z.object({
+  lists: z.array(z.number().nullable()),
+  stats: navStatsSchema.nullable(),
+});
+export type NavCounts = z.infer<typeof navCountsSchema>;
+
 export const dashboardEndpoints = {
   getStats: endpoint({
     method: "get",
@@ -118,6 +178,15 @@ export const dashboardEndpoints = {
     policy: "cloud-only",
     desktopLabel: "Painel",
     permission: { calibration: ["read"] },
+  }),
+  getNavCounts: endpoint({
+    method: "post",
+    path: "/api/dashboard/nav-counts",
+    body: navCountsQuerySchema,
+    response: navCountsSchema,
+    failure: uiText("Falha ao carregar os contadores do menu"),
+    policy: "cloud-only",
+    desktopLabel: "Painel",
   }),
   getWorkload: endpoint({
     method: "get",

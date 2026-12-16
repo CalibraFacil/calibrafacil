@@ -11,3 +11,4 @@ export {
   sumCounts,
   type ConsolidatedCutoffs,
 } from "./consolidated-counts";
+export { navStatsWindow, readNavStats } from "./nav-stats";

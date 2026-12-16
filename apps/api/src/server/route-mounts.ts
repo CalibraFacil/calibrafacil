@@ -61,6 +61,7 @@ import {
   privacySettingsRouter,
 } from "../domains/privacy/routes";
 import { dashboardRouter, reportsRouter } from "../domains/reports/routes";
+import { navCountsRouter } from "../domains/shell/routes";
 import {
   accountingOAuthCallbackRouter,
   einvoiceDeliveryRouter,
@@ -176,6 +177,7 @@ export function mountApiRoutes(
     .route("/api/verify", verifyRouter)
     .route("/api/magic-link", magicLinkRouter)
     .route("/api/dashboard", dashboardRouter)
+    .route("/api/dashboard", navCountsRouter)
     .route("/api/reports", reportsRouter)
     .route("/api/onboarding", onboardingRouter)
     .route("/api/finance", financeRouter)

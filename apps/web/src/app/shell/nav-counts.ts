@@ -8,13 +8,13 @@ import type {
   NavView,
 } from '@/app/router/route-meta'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  dashboardStatsQueryOptions,
-  type DashboardStats,
-} from '@/features/dashboard/queries'
+import type { NavStats } from '@calibra-facil/contracts'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 
+import { calibraApi } from '@/utils/api'
+
 import { useListCountsModule } from './list-counts-loader'
+import { navCountKeys } from './nav-count-keys'
 import { isNavViewAvailableOffline } from './offline-views'
 
 export type NavCount = {
@@ -23,7 +23,7 @@ export type NavCount = {
 }
 
 export type NavCountInputs = {
-  stats?: DashboardStats
+  stats?: NavStats
   lists: ReadonlyMap<string, number>
 }
 
@@ -111,35 +111,39 @@ export function useNavCountState(views: readonly NavView[]): {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const { data: session } = useSession()
-  const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
+  const offline = useDesktopCloudOnlyUnavailable()
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
   const organizationId = activeOrganizationId ?? 'no-org'
-  const usesStats = views.some(
-    (view) => view.count?.from === 'stats' || view.count?.from === 'jobStatus',
-  )
-  const { data: stats } = useQuery({
-    ...dashboardStatsQueryOptions(organizationId),
-    refetchInterval: false,
-    staleTime: 5 * 60_000,
-    enabled: enabled && usesStats && !cloudOnlyUnavailable,
+  const listCounts = useListCountsModule()
+  const counted = listCountedViews(views, offline)
+
+  const batch =
+    listCounts && !offline ? listCounts.navCountBatch(counted) : null
+  const batchLists = batch?.lists ?? []
+  const { data: navCounts } = useQuery({
+    queryKey: navCountKeys.batch(organizationId, batchLists),
+    queryFn: () =>
+      calibraApi.dashboard.getNavCounts({ body: { lists: batchLists } }),
+    staleTime: 30_000,
+    enabled: enabled && batch !== null,
   })
 
-  const listCounts = useListCountsModule()
-  const counted = listCounts
-    ? listCountedViews(views, cloudOnlyUnavailable).flatMap((view) => {
-        const request = listCounts.listCountRequest(view)
-        const options = request
-          ? listCounts.listCountQueryOptions(
-              request,
-              organizationId,
-              session?.user.id,
-            )
-          : null
-        return options ? [{ id: view.id, options }] : []
-      })
-    : []
-  const distinct = new Map<string, (typeof counted)[number]['options']>()
-  for (const { options } of counted) {
+  const offlineCounted =
+    listCounts && offline
+      ? counted.flatMap((view) => {
+          const request = listCounts.listCountRequest(view)
+          const options = request
+            ? listCounts.listCountQueryOptions(
+                request,
+                organizationId,
+                session?.user.id,
+              )
+            : null
+          return options ? [{ id: view.id, options }] : []
+        })
+      : []
+  const distinct = new Map<string, (typeof offlineCounted)[number]['options']>()
+  for (const { options } of offlineCounted) {
     const key = JSON.stringify(options.queryKey)
     if (!distinct.has(key)) distinct.set(key, options)
   }
@@ -150,15 +154,21 @@ export function useNavCountState(views: readonly NavView[]): {
       enabled,
     })),
   })
+
   const lists = new Map<string, number>()
-  counted.forEach(({ id, options }) => {
+  if (batch && listCounts && navCounts) {
+    for (const [id, total] of listCounts.navCountTotals(batch, navCounts)) {
+      lists.set(id, total)
+    }
+  }
+  offlineCounted.forEach(({ id, options }) => {
     const total =
       results[distinctKeys.indexOf(JSON.stringify(options.queryKey))]?.data
     if (typeof total === 'number') lists.set(id, total)
   })
 
   const inputs = {
-    stats: cloudOnlyUnavailable ? undefined : stats,
+    stats: offline ? undefined : (navCounts?.stats ?? undefined),
     lists,
   }
   return {

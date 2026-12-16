@@ -2606,6 +2606,10 @@ msgid "Falha ao carregar os comentários"
 msgstr "Nie udało się wczytać komentarzy"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar os contadores do menu"
+msgstr "Nie udało się wczytać liczników menu"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar os contatos"
 msgstr "Nie udało się wczytać kontaktów"
 

@@ -1,0 +1,79 @@
+import { calibrationJob } from "@calibra-facil/db/schema";
+import {
+  OPEN_JOB_STATUSES,
+  type ListJobsQuerySchema,
+} from "@calibra-facil/schemas";
+import { addCalendarDays, labToday } from "@calibra-facil/shared";
+import {
+  and,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lt,
+  lte,
+  or,
+  type SQL,
+} from "drizzle-orm";
+import type { z } from "zod";
+import { buildUnitScopeCondition } from "../../lib/units";
+
+export type JobListFilter = Pick<
+  z.output<typeof ListJobsQuerySchema>,
+  | "query"
+  | "status"
+  | "customerId"
+  | "assetId"
+  | "serviceId"
+  | "technicianId"
+  | "dueSoon"
+  | "overdue"
+>;
+
+export type JobListScope = Parameters<typeof buildUnitScopeCondition>[1] & {
+  organizationId: string;
+};
+
+export function jobListCondition(
+  scope: JobListScope,
+  filter: JobListFilter,
+  timeZone: string,
+  now: Date = new Date(),
+): SQL | undefined {
+  const conditions = [
+    eq(calibrationJob.organizationId, scope.organizationId),
+    buildUnitScopeCondition(calibrationJob.unitId, scope),
+  ];
+
+  if (filter.query) {
+    const search = or(
+      ilike(calibrationJob.jobId, `%${filter.query}%`),
+      ilike(calibrationJob.certificateName, `%${filter.query}%`),
+    );
+    if (search) conditions.push(search);
+  }
+  if (filter.status) conditions.push(eq(calibrationJob.status, filter.status));
+  if (filter.customerId) {
+    conditions.push(eq(calibrationJob.customerId, filter.customerId));
+  }
+  if (filter.assetId)
+    conditions.push(eq(calibrationJob.assetId, filter.assetId));
+  if (filter.serviceId) {
+    conditions.push(eq(calibrationJob.serviceId, filter.serviceId));
+  }
+  if (filter.technicianId) {
+    conditions.push(eq(calibrationJob.technicianId, filter.technicianId));
+  }
+  if (filter.dueSoon) {
+    const today = labToday(now, timeZone);
+    conditions.push(gte(calibrationJob.dueDate, today));
+    conditions.push(lte(calibrationJob.dueDate, addCalendarDays(today, 7)));
+    conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
+  }
+  if (filter.overdue) {
+    conditions.push(lt(calibrationJob.dueDate, labToday(now, timeZone)));
+    conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
+  }
+
+  return and(...conditions);
+}

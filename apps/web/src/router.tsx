@@ -5,6 +5,8 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
+
+import { navCountKeys } from '@/app/shell/nav-count-keys'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { routeTree } from './routeTree.gen'
 import { isDesktopRuntime } from './runtime/desktop'
@@ -38,7 +40,11 @@ export const getRouter = () => {
   })
   const queryClient = new QueryClient({
     queryCache: new QueryCache({ onError: onSessionExpired }),
-    mutationCache: new MutationCache({ onError: onSessionExpired }),
+    mutationCache: new MutationCache({
+      onError: onSessionExpired,
+      onSuccess: () =>
+        queryClient.invalidateQueries({ queryKey: navCountKeys.all }),
+    }),
     defaultOptions: {
       queries: {
         staleTime: 60 * 5000,

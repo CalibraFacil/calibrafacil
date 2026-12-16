@@ -643,6 +643,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Falha ao carregar os certificados`,
   msg`Falha ao carregar os certificados de isenção`,
   msg`Falha ao carregar os comentários`,
+  msg`Falha ao carregar os contadores do menu`,
   msg`Falha ao carregar os contatos`,
   msg`Falha ao carregar os indicadores de confiabilidade`,
   msg`Falha ao carregar os pedidos de titulares`,

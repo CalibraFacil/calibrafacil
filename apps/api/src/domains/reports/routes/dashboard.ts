@@ -1,9 +1,6 @@
 import { createRouter } from "../../../server/router";
 import { dashboardEndpoints } from "@calibra-facil/contracts";
-import {
-  IN_FLIGHT_JOB_STATUSES,
-  OPEN_JOB_STATUSES,
-} from "@calibra-facil/schemas";
+import { OPEN_JOB_STATUSES } from "@calibra-facil/schemas";
 import { OPEN_CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
 import { labToday, toCalendarDate } from "@calibra-facil/shared/calendar-date";
@@ -21,7 +18,6 @@ import {
   personnelCompetence,
   serviceOrder,
   calibrationRequest,
-  ptPlanItem,
   proficiencyTest,
   controlChart,
 } from "@calibra-facil/db/schema";
@@ -37,7 +33,6 @@ import {
   count,
   sql,
   gte,
-  lt,
   lte,
   inArray,
   notInArray,
@@ -47,6 +42,15 @@ import {
   or,
 } from "drizzle-orm";
 import { getDashboardWindows } from "../dashboard-windows";
+import {
+  capasOverdueQuery,
+  competencesPendingEvaluationQuery,
+  expiringStandardsQuery,
+  jobStatusBreakdownQuery,
+  navStatsWindow,
+  overdueJobsQuery,
+  ptPlanOverdueQuery,
+} from "../nav-stats";
 import { loadRequestProgress, loadWorkload } from "../dashboard-workload";
 import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { mount } from "../../../lib/endpoint-mount";
@@ -67,6 +71,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     const { startOfMonth, thirtyDaysFromNow, sevenDaysFromNow, ninetyDaysAgo } =
       getDashboardWindows(now, timeZone);
     const today = labToday(now, timeZone);
+    const navWindow = navStatsWindow(memberData, timeZone, now);
     const sevenDaysFromToday = toCalendarDate(sevenDaysFromNow, timeZone);
     const thirtyDaysFromToday = toCalendarDate(thirtyDaysFromNow, timeZone);
     const jobUnitScopeCondition = buildUnitScopeCondition(
@@ -152,31 +157,9 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        o
-          .select({ count: count() })
-          .from(referenceStandard)
-          .where(
-            and(
-              eq(referenceStandard.organizationId, memberData.organizationId),
-              standardUnitScopeCondition,
-              isNull(referenceStandard.deletedAt),
-              eq(referenceStandard.status, "ACTIVE"),
-              lte(referenceStandard.nextCalibrationDate, thirtyDaysFromToday),
-              gte(referenceStandard.nextCalibrationDate, today),
-            ),
-          ),
+        expiringStandardsQuery(o, navWindow),
 
-        o
-          .select({ count: count() })
-          .from(calibrationJob)
-          .where(
-            and(
-              eq(calibrationJob.organizationId, memberData.organizationId),
-              jobUnitScopeCondition,
-              lt(calibrationJob.dueDate, today),
-              inArray(calibrationJob.status, OPEN_JOB_STATUSES),
-            ),
-          ),
+        overdueJobsQuery(o, navWindow),
 
         o
           .select({ count: count() })
@@ -203,20 +186,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        o
-          .select({
-            status: calibrationJob.status,
-            count: count(),
-          })
-          .from(calibrationJob)
-          .where(
-            and(
-              eq(calibrationJob.organizationId, memberData.organizationId),
-              jobUnitScopeCondition,
-              inArray(calibrationJob.status, IN_FLIGHT_JOB_STATUSES),
-            ),
-          )
-          .groupBy(calibrationJob.status),
+        jobStatusBreakdownQuery(o, navWindow),
 
         o
           .select({
@@ -351,15 +321,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        o
-          .select({ count: count() })
-          .from(correctiveAction)
-          .where(
-            and(
-              eq(correctiveAction.organizationId, memberData.organizationId),
-              capaOverdueCondition(timeZone),
-            ),
-          ),
+        capasOverdueQuery(o, navWindow),
 
         o
           .select({ count: count() })
@@ -401,15 +363,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        o
-          .select({ count: count() })
-          .from(personnelCompetence)
-          .where(
-            and(
-              eq(personnelCompetence.organizationId, memberData.organizationId),
-              eq(personnelCompetence.status, "PENDING_EVALUATION"),
-            ),
-          ),
+        competencesPendingEvaluationQuery(o, navWindow),
 
         o
           .select({
@@ -439,15 +393,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .orderBy(asc(calibrationJob.dueDate), desc(calibrationJob.createdAt))
           .limit(6),
 
-        o
-          .select({ count: count() })
-          .from(ptPlanItem)
-          .where(
-            and(
-              eq(ptPlanItem.organizationId, memberData.organizationId),
-              lte(ptPlanItem.nextDueAt, today),
-            ),
-          ),
+        ptPlanOverdueQuery(o, navWindow),
 
         o
           .select({ count: count() })
