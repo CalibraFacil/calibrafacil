@@ -308,6 +308,59 @@ describe("processScheduledNotifications (worker real-DB integration)", () => {
   });
 });
 
+describe("processScheduledNotifications — one transaction per sweep page (REQ-WSN-004)", () => {
+  async function scalar(query: ReturnType<typeof sql>) {
+    const rows = toRows(await db.execute(query));
+    return asNumber(field(rows[0], "n"));
+  }
+
+  it("REQ-WSN-004: 101 assets due in two pages are recorded in two transactions (one per page), with their notifications, and a rerun adds nothing", async () => {
+    const org = await seedScheduledOrg({ orgId: "org-1", userId: "owner-1" });
+    await seedMember({
+      memberId: "member-owner-1",
+      organizationId: org.orgId,
+      userId: org.ownerUserId,
+      role: "owner",
+    });
+    for (let index = 0; index < 101; index += 1) {
+      await seedScheduledAsset({
+        organizationId: org.orgId,
+        unitId: org.unitId,
+        tag: `TAG-${String(index).padStart(3, "0")}`,
+        nextCalibrationDate: daysFromNow(3),
+      });
+    }
+
+    const first = await processScheduledNotifications(buildEnv());
+    expect(first.assetsProcessed).toBe(101);
+    expect(
+      await scheduledNotificationRows({ type: "ASSET_DUE_FOR_RECALIBRATION" }),
+    ).toHaveLength(101);
+    expect(
+      await scalar(
+        sql`SELECT count(DISTINCT sent_at)::int AS n FROM scheduled_notification WHERE type = 'ASSET_DUE_FOR_RECALIBRATION'`,
+      ),
+    ).toBe(2);
+    const notifications = toRows(
+      await db.execute(
+        sql`SELECT count(*)::int AS total, count(DISTINCT created_at)::int AS n
+              FROM notification
+             WHERE type = 'ASSET_DUE_FOR_RECALIBRATION' AND recipient_user_id = ${org.ownerUserId}`,
+      ),
+    )[0];
+    expect(asNumber(field(notifications, "total"))).toBe(101);
+    expect(asNumber(field(notifications, "n"))).toBe(2);
+
+    const second = await processScheduledNotifications(buildEnv());
+    expect(second.assetsProcessed).toBe(0);
+    expect(
+      await scalar(
+        sql`SELECT count(*)::int AS n FROM notification WHERE type = 'ASSET_DUE_FOR_RECALIBRATION'`,
+      ),
+    ).toBe(101);
+  }, 240_000);
+});
+
 describe("processScheduledNotifications — legal-verification recall (REQ-LVRECALL)", () => {
   const fixedInterval = {
     kind: "fixed_months",

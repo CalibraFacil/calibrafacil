@@ -176,7 +176,8 @@ export type ScheduledNotificationEntityType =
   | "visit"
   | "signing_certificate"
   | "organization_accreditation"
-  | "accredited_scope_line";
+  | "accredited_scope_line"
+  | "pt_plan_item";
 
 export const scheduledNotification = pgTable(
   "scheduled_notification",

@@ -126,12 +126,18 @@ function queryResolvingTo(rows: unknown[]) {
 
 fakeDb.select = (fields) => queryResolvingTo(rowsFor(fields));
 fakeDb.insert = () => {
+  let count = 0;
   const insert = {
-    values: (values: Insert) => {
-      recorded.inserts.push(values);
+    values: (values: Insert | Insert[]) => {
+      const rows = Array.isArray(values) ? values : [values];
+      recorded.inserts.push(...rows);
+      count = rows.length;
       return insert;
     },
-    returning: () => Promise.resolve([{ id: ++recorded.nextId }]),
+    returning: () =>
+      Promise.resolve(
+        Array.from({ length: count }, () => ({ id: ++recorded.nextId })),
+      ),
   };
   return insert;
 };
