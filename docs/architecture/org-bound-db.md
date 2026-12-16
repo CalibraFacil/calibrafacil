@@ -95,14 +95,22 @@ measure plans as `calibra_app`). Equality and range comparisons on scalars (`int
 Searches therefore run in two steps, through one helper (`apps/api/src/lib/search.ts`):
 
 1. **Candidates.** `o.searchCandidates(entity, query, limit)` on the org-bound handle calls
-   `calibra_search_candidates(entity, handle organization, query, limit)` (migration 0193), the one
+   `calibra_search_candidates(entity, handle organization, query, limit)` (migrations 0193 and 0195), the one
    `SECURITY DEFINER` function of the schema. It runs as the owner, so the trigram indexes work, and returns the
    ids of the rows whose searched columns match `%query%`. Its rules: it answers only for the organization its
    argument names, and refuses (`42501`) any organization other than the transaction's
    `calibra.organization_id`, so it is no oracle into another laboratory; every query it runs names that
    organization's column; it returns ids only, never row content; `search_path` is pinned; `EXECUTE` is revoked
-   from `PUBLIC` and granted to `calibra_app`. When more rows match than a quarter of the table (at most the
-   limit, 50,000) it returns `NULL`.
+   from `PUBLIC` and granted to `calibra_app`. When more rows match than the limit the API passes (a constant,
+   20,000) it returns `NULL`; nothing platform-wide (table statistics, other laboratories' row counts) shapes that
+   answer. Its timing must not depend on other laboratories either, so its indexes have no platform-wide posting
+   lists: each searched table has one GIN index over `calibra_org_trigrams(org_column, ARRAY[searched_columns])`,
+   the `pg_trgm` trigrams of those columns each prefixed with the organization (`demo-lab:cal`), and the function
+   asks for `@> calibra_org_trigrams(org, ARRAY[query])`. A key belongs to one laboratory, so the scan reads only
+   that laboratory's postings (a plain `gin_trgm_ops` index, or a `btree_gin` pair of `organization_id` and
+   a `gin_trgm_ops` column, reads each trigram's postings across every laboratory before the organization filter).
+   Only the trigrams of three plain letters or digits in a row count, on both sides; a query without one returns
+   `NULL`. The indexes are built with `fastupdate = off`, so no shared pending list is scanned either.
 2. **The list query stays RLS-bound.** `textSearchCondition(search, table.id, broad)` turns the candidates into
    `id = any($ids)` (leakproof, index-backed) inside the list's own `orgDb(...).transaction`, with every other
    filter, the sort, the page and the count. When the function returned `NULL` (the pattern matches most of the
@@ -112,7 +120,7 @@ Searches therefore run in two steps, through one helper (`apps/api/src/lib/searc
 The ids travel as one array literal parameter (`'{1,2,3}'`, typed `int4[]` by Postgres from `id = any($1)`):
 an explicit `::int[]` cast of a text parameter is not folded and is re-parsed for every row scanned.
 
-A new search entity is a branch in the function (with its trigram indexes) and a value in
+A new search entity is a branch in the function (with its per-organization trigram index) and a value in
 `SEARCH_ENTITIES` (`packages/db/src/for-org.ts`); `packages/db/src/search-candidates-sql.test.ts` checks that
 every entity has a branch that names its organization column, and `apps/api/src/lib/search.int.spec.ts` that
 another laboratory's rows never come back.

@@ -69,18 +69,28 @@ async function candidatesAsApp(
   settingOrg: string,
   entity: string,
   askedOrg: string,
-): Promise<number[]> {
+  query: string = TERM,
+): Promise<number[] | null> {
   const app = openAppRoleDb();
   return app.db.transaction(async (tx) => {
     await tx.execute(
       sql`select set_config('calibra.organization_id', ${settingOrg}, true)`,
     );
     const rows = await tx.execute<{ ids: string | null }>(
-      sql`select array_to_string(calibra_search_candidates(${entity}, ${askedOrg}, ${TERM}, 100), ',') as ids`,
+      sql`select array_to_string(calibra_search_candidates(${entity}, ${askedOrg}, ${query}, 100), ',') as ids`,
     );
-    const ids = Array.from(rows)[0]?.ids ?? "";
+    const ids = Array.from(rows)[0]?.ids;
+    if (ids === null || ids === undefined) return null;
     return ids === "" ? [] : ids.split(",").map(Number);
   });
+}
+
+function candidatesFor(
+  org: string,
+  entity: string,
+  query: string,
+): Promise<number[] | null> {
+  return candidatesAsApp(org, entity, org, query);
 }
 
 describe("search candidates under row-level security", () => {
@@ -271,5 +281,70 @@ describe("search candidates under row-level security", () => {
     expect(rows.map((row) => row.id).sort((x, y) => x - y)).toEqual(
       [a.jobId, second.id].sort((x, y) => x - y),
     );
+  });
+
+  it("REQ-SEARCH-7 [HIGH RISK], REQ-SEARCH-9: the searched tables have only per-organization trigram indexes and the function reads no table statistics", async () => {
+    const indexes = await db.execute<{ table: string; definition: string }>(sql`
+      select tablename as table, indexdef as definition from pg_indexes
+       where schemaname = 'public'
+         and tablename in ('calibration_job', 'asset', 'customer', 'service_order')
+         and (indexdef like '%gin_trgm_ops%' or indexdef like '%calibra_org_trigrams%')
+       order by tablename`);
+    const rows = Array.from(indexes);
+    expect(rows.map((row) => row.table)).toEqual([
+      "asset",
+      "calibration_job",
+      "customer",
+      "service_order",
+    ]);
+    for (const row of rows) {
+      expect(row.definition, row.table).not.toContain("gin_trgm_ops");
+      expect(row.definition, row.table).toMatch(
+        /USING gin \(calibra_org_trigrams\((lab_)?organization_id, ARRAY\[/,
+      );
+    }
+
+    const keys = await db.execute<{ key: string }>(
+      sql`select unnest(calibra_org_trigrams(${a.orgId}, array['CAL-2024 Zebrafino', null])) as key`,
+    );
+    const list = Array.from(keys).map((row) => row.key);
+    expect(list).toContain(`${a.orgId}:zeb`);
+    expect(list.every((key) => key.startsWith(`${a.orgId}:`))).toBe(true);
+
+    const source = await db.execute<{ source: string }>(sql`
+      select prosrc as source from pg_proc where proname = 'calibra_search_candidates'`);
+    expect(Array.from(source)[0]?.source).not.toMatch(/reltuples|pg_class/);
+  });
+
+  it("REQ-SEARCH-8: candidates follow the plain match for letter case, LIKE wildcards and accents, and a query without three plain letters in a row falls back", async () => {
+    const own: Record<string, number> = {
+      calibration_job: a.jobId,
+      asset: a.assetId,
+      asset_code: a.assetId,
+      asset_intake: a.assetId,
+      customer: a.customerId,
+      service_order: a.serviceOrderId,
+    };
+    for (const query of ["zEBRAFINO", "Zebra_ino", "ebrafi"]) {
+      for (const entity of SEARCH_ENTITIES) {
+        expect(await candidatesFor(a.orgId, entity, query), entity).toEqual([
+          own[entity],
+        ]);
+      }
+    }
+
+    await db
+      .update(customer)
+      .set({ name: "Açougue Zebrafino" })
+      .where(eq(customer.id, a.customerId));
+    expect(await candidatesFor(a.orgId, "customer", "acougue")).toEqual([
+      a.customerId,
+    ]);
+    expect(await candidatesFor(a.orgId, "asset_intake", "Açougue")).toEqual([
+      a.assetId,
+    ]);
+    expect(await candidatesFor(b.orgId, "customer", "acougue")).toEqual([]);
+
+    expect(await candidatesFor(a.orgId, "calibration_job", "Z-e-b")).toBe(null);
   });
 });
