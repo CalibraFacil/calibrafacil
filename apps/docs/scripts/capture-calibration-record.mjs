@@ -18,6 +18,9 @@ const { values: args } = parseArgs({
     mailpit: { type: "string", default: "http://localhost:8025" },
     only: { type: "string" },
     out: { type: "string" },
+    queue: { type: "string" },
+    approved: { type: "string" },
+    bench: { type: "string" },
   },
 });
 
@@ -70,11 +73,18 @@ async function guard(context) {
 }
 
 const QUEUE_LABEL = { "pt-BR": "Em revisão", en: "In review" };
-const REVIEW_QUEUE = ["CAL-2026-0123", "CAL-2026-0117", "CAL-2026-0122"];
+for (const name of ["queue", "approved", "bench"]) {
+  if (!args[name]) throw new Error(`--${name} <public id> is required`);
+}
+const REVIEW_QUEUE = args.queue.split(",");
+if (REVIEW_QUEUE.length !== 3) {
+  throw new Error("--queue takes three public ids of jobs in review");
+}
+const IN_REVIEW = REVIEW_QUEUE[1];
 const COMMENT = {
   "pt-BR":
-    "O ponto de 100 g foi repetido: a primeira série pegou corrente de ar da porta. Ficou valendo a segunda.",
-  en: "The 100 g point was repeated: the first series caught a draught from the door. The second one stands.",
+    "O ponto de 1000 g foi repetido: a primeira série pegou corrente de ar da porta. Ficou valendo a segunda.",
+  en: "The 1000 g point was repeated: the first series caught a draught from the door. The second one stands.",
 };
 
 async function mockComments(context, locale) {
@@ -151,16 +161,16 @@ async function labSession(browser) {
 }
 
 const SHOTS = [
-  { name: "calibracao-revisao", path: "/dashboard/jobs/CAL-2026-0117" },
-  { name: "calibracao-emitida", path: "/dashboard/jobs/CAL-2026-0102" },
+  { name: "calibracao-revisao", path: `/dashboard/jobs/${IN_REVIEW}` },
+  { name: "calibracao-emitida", path: `/dashboard/jobs/${args.approved}` },
   {
     name: "calibracao-atividade",
-    path: "/dashboard/jobs/CAL-2026-0117",
+    path: `/dashboard/jobs/${IN_REVIEW}`,
     element: '[data-slot="record-timeline"]',
   },
   {
     name: "calibracao-bancada",
-    path: "/dashboard/jobs/CAL-2026-0097/execute",
+    path: `/dashboard/jobs/${args.bench}/execute`,
     action: async (page) => {
       await page.locator('[data-slot="bench-setup-pill"]').first().click();
       await sleep(500);
@@ -171,8 +181,11 @@ const SHOTS = [
 async function capture(browser, storageState, locale, shot) {
   const context = await newContext(browser, { locale, storageState });
   const page = await context.newPage();
-  await page.goto(`${args.web}${shot.path}`, { waitUntil: "networkidle" });
-  await sleep(1200);
+  await page.goto(`${args.web}${shot.path}`, { waitUntil: "load" });
+  await page
+    .waitForLoadState("networkidle", { timeout: 15_000 })
+    .catch(() => {});
+  await sleep(2000);
   if (shot.action) {
     await shot.action(page);
   }
