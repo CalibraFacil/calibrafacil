@@ -249,7 +249,7 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       jobId: 7,
       actor,
       ipAddress: null,
-      reason: "Aprovado - Gerando PDF",
+      reason: "Conferido pelo gestor",
       changes: {
         status: { old: "UNDER_REVIEW", new: "GENERATING_PDF" },
         approvedVia: {
@@ -279,7 +279,7 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       },
       performedBy: USER,
       ipAddress: null,
-      reason: "Aprovado - Gerando PDF",
+      reason: "Conferido pelo gestor",
     });
   });
 
@@ -291,7 +291,7 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       jobId: 7,
       actor,
       ipAddress: null,
-      reason: "Aprovado - Gerando PDF",
+      reason: "Conferido pelo gestor",
       changes: {
         status: { old: "REVIEW", new: "GENERATING_PDF" },
         certificateInputSha256: sha256,
@@ -303,24 +303,30 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
     });
   });
 
-  it("REQ-AUD-2: approve_reverted stores only the status move", async () => {
+  it("REQ-AUD-2: approve_reverted stores the status move and the dispatch error", async () => {
     const row = await storedRow({
       action: "approve_reverted",
       organizationId: ORG,
       jobId: 7,
       actor,
       ipAddress: "10.0.0.3",
-      reason: "Aprovação revertida: falha ao enfileirar",
-      changes: { status: { old: "GENERATING_PDF", new: "UNDER_REVIEW" } },
+      reason: null,
+      changes: {
+        status: { old: "GENERATING_PDF", new: "UNDER_REVIEW" },
+        dispatchError: "queue down",
+      },
     });
     expect(row).toEqual({
       organizationId: ORG,
       jobId: 7,
       action: "approve_reverted",
-      changes: { status: { old: "GENERATING_PDF", new: "UNDER_REVIEW" } },
+      changes: {
+        status: { old: "GENERATING_PDF", new: "UNDER_REVIEW" },
+        dispatchError: "queue down",
+      },
       performedBy: USER,
       ipAddress: "10.0.0.3",
-      reason: "Aprovação revertida: falha ao enfileirar",
+      reason: null,
     });
   });
 
@@ -382,10 +388,11 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       organizationId: ORG,
       jobId: 7,
       actor,
-      reason: "Certificado retificado. Novo: CAL-2026-0002. Motivo: erro",
+      reason: "erro",
       changes: {
         status: { old: "APPROVED", new: "SUPERSEDED" },
         supersededById: 8,
+        supersededByJobCode: "CAL-2026-0002",
       },
     });
     expect(row).toEqual({
@@ -395,10 +402,11 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       changes: {
         status: { old: "APPROVED", new: "SUPERSEDED" },
         supersededById: 8,
+        supersededByJobCode: "CAL-2026-0002",
       },
       performedBy: USER,
       ipAddress: null,
-      reason: "Certificado retificado. Novo: CAL-2026-0002. Motivo: erro",
+      reason: "erro",
     });
   });
 
@@ -430,17 +438,27 @@ describe("appendJobEvent certificate lifecycle events (REQ-AUD-2, roadmap 2 B3)"
       organizationId: ORG,
       jobId: 7,
       actor,
-      reason: "Retificacao iniciada",
-      changes: { amendedJobId: 8, amendmentNumber: 1, reason: "erro" },
+      reason: "erro",
+      changes: {
+        amendedJobId: 8,
+        amendedJobCode: "CAL-2026-0002",
+        amendmentNumber: 1,
+        reason: "erro",
+      },
     });
     expect(row).toEqual({
       organizationId: ORG,
       jobId: 7,
       action: "amendment_started",
-      changes: { amendedJobId: 8, amendmentNumber: 1, reason: "erro" },
+      changes: {
+        amendedJobId: 8,
+        amendedJobCode: "CAL-2026-0002",
+        amendmentNumber: 1,
+        reason: "erro",
+      },
       performedBy: USER,
       ipAddress: null,
-      reason: "Retificacao iniciada",
+      reason: "erro",
     });
   });
 
@@ -452,6 +470,7 @@ describe("appendJobEvent certificate lifecycle events (REQ-AUD-2, roadmap 2 B3)"
       actor,
       changes: {
         amendedJobId: 8,
+        amendedJobCode: "CAL-2026-0002",
         amendmentStatus: { old: "DRAFT", new: "CANCELED" },
       },
     });
@@ -591,7 +610,7 @@ describe("appendJobEvent worker and backstop events (REQ-AUD-2)", () => {
         onBehalfOf: USER,
       },
       performedAt: at,
-      reason: "a fila desistiu do trabalho",
+      reason: null,
       changes: {
         status: { old: "GENERATING_PDF", new: "REJECTED" },
         source: "queue-backstop",
@@ -612,7 +631,7 @@ describe("appendJobEvent worker and backstop events (REQ-AUD-2)", () => {
       performedBy: USER,
       performedAt: at,
       ipAddress: null,
-      reason: "a fila desistiu do trabalho",
+      reason: null,
     });
   });
 

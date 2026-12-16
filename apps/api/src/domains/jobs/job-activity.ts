@@ -4,6 +4,7 @@ import { jobAuditLog, user } from "@calibra-facil/db/schema";
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import {
+  jobActivityFacts,
   judgeJobAuditChain,
   summarizeJobAuditChanges,
 } from "./job-activity-summary";
@@ -57,6 +58,7 @@ export async function loadJobActivity(
       actor: { id: row.performedBy, name: row.performerName },
       reason: row.reason,
       ...summarizeJobAuditChanges(row.changes),
+      facts: jobActivityFacts(row.action, row.changes),
     })),
     chain: judgeJobAuditChain(rows),
   };

@@ -1173,9 +1173,7 @@ describe("syncRouter", () => {
       const body = syncPushResponseSchema.parse(await response.json());
 
       expect(body.rejected).toEqual([]);
-      expect(auditReasonWritten()).toBe(
-        "Registro retroativo (10 dias): Sem sinal no cliente",
-      );
+      expect(auditReasonWritten()).toBe("Sem sinal no cliente");
     });
 
     it("REQ-SYNC-PERFORMED-AT-009: an entry made the same day is not backdated just because it synced days later", async () => {

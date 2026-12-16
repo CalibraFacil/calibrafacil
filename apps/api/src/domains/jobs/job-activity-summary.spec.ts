@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   judgeJobAuditChain,
+  jobActivityFacts,
   summarizeJobAuditChanges,
 } from "./job-activity-summary";
 
@@ -90,5 +91,67 @@ describe("judgeJobAuditChain", () => {
         },
       ]),
     ).toEqual({ state: "unchained", links: 0, firstBreakSeq: null });
+  });
+});
+
+describe("jobActivityFacts (QA-042)", () => {
+  it("turns a submission's flags into typed facts, not a Portuguese sentence", () => {
+    expect(
+      jobActivityFacts("submit", {
+        submission: {
+          environmentOutOfLimits: true,
+          scopeVerdict: "outside",
+          belowCmc: true,
+          backdateDays: 10,
+        },
+        standardsJudgedAt: {
+          performedAt: "2026-06-01T12:00:00.000Z",
+          standardIds: [3],
+          validOnlyBecauseBackdated: ["Massa 1 kg"],
+        },
+      }),
+    ).toEqual([
+      { key: "environment_out_of_limits" },
+      { key: "submitted_scope", verdict: "outside", belowCmc: true },
+      { key: "backdated", days: 10 },
+      {
+        key: "standards_judged_at_execution",
+        performedAt: "2026-06-01T12:00:00.000Z",
+        standardNames: ["Massa 1 kg"],
+      },
+    ]);
+  });
+
+  it("names the amendment and the replacement by code", () => {
+    expect(
+      jobActivityFacts("amendment_started", { amendedJobCode: "CAL-2" }),
+    ).toEqual([{ key: "amendment_opened", amendmentCode: "CAL-2" }]);
+    expect(
+      jobActivityFacts("amendment_canceled", { amendedJobCode: "CAL-2" }),
+    ).toEqual([{ key: "amendment_canceled", amendmentCode: "CAL-2" }]);
+    expect(
+      jobActivityFacts("supersede", { supersededByJobCode: "CAL-3" }),
+    ).toEqual([{ key: "superseded_by", replacementCode: "CAL-3" }]);
+  });
+
+  it("reads an approval outside the scope and an abandoned render", () => {
+    expect(
+      jobActivityFacts("approve", {
+        outsideScopeConfirmed: true,
+        scopeVerdict: "partly_outside",
+      }),
+    ).toEqual([{ key: "approved_outside_scope", verdict: "partly_outside" }]);
+    expect(
+      jobActivityFacts("approve", { scopeVerdict: "inside" }),
+    ).toEqual([]);
+    expect(
+      jobActivityFacts("certificate_error", {
+        reason: "stuck-render",
+        stuckAfterMinutes: 15,
+      }),
+    ).toEqual([{ key: "render_abandoned", trigger: "stuck-render", minutes: 15 }]);
+    expect(jobActivityFacts("certificate_error", { reason: "boom" })).toEqual(
+      [],
+    );
   });
 });

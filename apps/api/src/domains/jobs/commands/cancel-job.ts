@@ -111,10 +111,11 @@ export async function cancelJob(
       changes: {
         ...jobActorAuditFields(actor),
         amendedJobId: existing.id,
+        amendedJobCode: existing.jobId,
         amendmentStatus: { old: existing.status, new: canceledStatus },
       },
       ipAddress: actor.ipAddress ?? null,
-      reason: `Retificação ${existing.jobId} cancelada: o certificado original segue válido. ${command.reason}`,
+      reason: command.reason,
     });
   }
 

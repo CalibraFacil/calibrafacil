@@ -21,8 +21,11 @@ const RENDER_REJECTION_SOURCE = "queue-backstop";
 const DEAD_LETTER_REASON =
   "o processo de geração foi interrompido de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente.";
 
-function stuckRenderReason(stuckAfterMs: number): string {
-  const minutes = Math.max(1, Math.round(stuckAfterMs / 60_000));
+function stuckMinutes(stuckAfterMs: number): number {
+  return Math.max(1, Math.round(stuckAfterMs / 60_000));
+}
+
+function stuckRenderReason(minutes: number): string {
   return `a geração não foi concluída em ${minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente.`;
 }
 
@@ -45,6 +48,7 @@ export async function rejectCertificateRender(params: {
   rejectedBy: string;
   reason: string;
   trigger: RenderRejectionTrigger;
+  stuckAfterMinutes?: number;
   queueJobId?: number;
   notUpdatedSince?: Date;
 }): Promise<boolean> {
@@ -90,12 +94,14 @@ export async function rejectCertificateRender(params: {
         status: { old: renderingStatus, new: failedStatus },
         source: RENDER_REJECTION_SOURCE,
         reason: params.trigger,
+        ...(params.stuckAfterMinutes === undefined
+          ? {}
+          : { stuckAfterMinutes: params.stuckAfterMinutes }),
         ...(params.queueJobId === undefined
           ? {}
           : { queueJobId: params.queueJobId }),
       },
       performedAt: now,
-      reason: params.reason,
     });
     return true;
   });
@@ -191,6 +197,7 @@ export async function rejectStuckCertificateRenders(
   stuckAfterMs: number,
 ): Promise<number> {
   const stuckBefore = new Date(Date.now() - stuckAfterMs);
+  const minutes = stuckMinutes(stuckAfterMs);
 
   const candidates = await systemDb.execute(sql`
     select
@@ -222,8 +229,9 @@ export async function rejectStuckCertificateRenders(
         jobId: candidate.id,
         organizationId: candidate.organizationId,
         rejectedBy: candidate.actor,
-        reason: stuckRenderReason(stuckAfterMs),
+        reason: stuckRenderReason(minutes),
         trigger: "stuck-render",
+        stuckAfterMinutes: minutes,
         notUpdatedSince: stuckBefore,
       });
       if (done) rejected += 1;

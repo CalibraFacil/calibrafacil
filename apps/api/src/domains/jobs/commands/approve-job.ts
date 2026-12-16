@@ -227,15 +227,6 @@ function needsOutsideScopeConfirmation(verdict: ScopeVerdict): boolean {
   );
 }
 
-const OUTSIDE_SCOPE_APPROVAL_REASON: Record<ScopeVerdict, string | null> = {
-  inside: null,
-  not_accredited: null,
-  outside: "Aprovado fora do escopo da acreditação",
-  partly_outside: "Aprovado com parte dos pontos fora do escopo da acreditação",
-  unverified:
-    "Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo",
-};
-
 export async function approveJob(
   input: ApproveJobCommand,
 ): Promise<ApproveJobResult> {
@@ -387,9 +378,6 @@ export async function approveJob(
         }
       : {};
   const appliedScopeOverride = evaluation.appliedScopeOverride;
-  const outsideScopeReason = evaluation.outsideScopeConfirmed
-    ? OUTSIDE_SCOPE_APPROVAL_REASON[evaluation.scopeVerdict]
-    : null;
 
   const approvedVia: Pick<JobApprovedChanges, "approvedVia"> =
     actor.kind === "api_key"
@@ -479,16 +467,7 @@ export async function approveJob(
             : {}),
         },
         ipAddress: input.metadata.ipAddress ?? null,
-        reason: outsideScopeReason
-          ? [
-              appliedScopeOverride
-                ? `${outsideScopeReason}: ${appliedScopeOverride}`
-                : outsideScopeReason,
-              values.reason?.trim() || null,
-            ]
-              .filter(Boolean)
-              .join(" | ")
-          : values.reason || "Aprovado - Gerando PDF",
+        reason: values.reason?.trim() || null,
       });
 
       const ootEvent =
@@ -646,9 +625,9 @@ async function revertApprovalAfterDispatchFailure(params: {
         actor: { kind: "user", userId: approverId },
         changes: {
           status: { old: approvedStatus, new: revertedStatus },
+          dispatchError: message,
         },
         ipAddress: params.ipAddress,
-        reason: `Aprovação revertida: falha ao enfileirar a geração do certificado (${message})`,
       });
 
       const undone = `Aprovação do job ${existing.id} revertida antes da emissão`;

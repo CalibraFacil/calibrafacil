@@ -21,6 +21,15 @@ export type JobEventActor =
 
 export type RenderRejectionTrigger = "dead-lettered" | "stuck-render";
 
+export type SubmissionScopeVerdict = "outside" | "partly_outside" | "unverified";
+
+export type JobSubmissionFacts = {
+  environmentOutOfLimits: boolean;
+  scopeVerdict: SubmissionScopeVerdict | null;
+  belowCmc: boolean;
+  backdateDays: number | null;
+};
+
 type JobEventBase = {
   organizationId: string;
   jobId: number;
@@ -53,6 +62,7 @@ export type JobUpdatedChanges = JobActorAuditFields & {
 };
 
 export type JobExecutionChanges = JobActorAuditFields & {
+  submission?: JobSubmissionFacts;
   methodSnapshotEngine?: Change<{
     engineVersion?: string | null;
     methodFingerprint?: string | null;
@@ -121,7 +131,7 @@ export type JobEvent =
   | (JobEventBase & { action: "approve"; changes: JobApprovedChanges })
   | (JobEventBase & {
       action: "approve_reverted";
-      changes: { status: Change<string> };
+      changes: { status: Change<string>; dispatchError: string };
     })
   | (JobEventBase & {
       action: "reject";
@@ -143,6 +153,7 @@ export type JobEvent =
       changes: JobActorAuditFields & {
         status: Change<string>;
         supersededById: number;
+        supersededByJobCode: string;
       };
     })
   | (JobEventBase & {
@@ -159,6 +170,7 @@ export type JobEvent =
       action: "amendment_started";
       changes: JobActorAuditFields & {
         amendedJobId: number;
+        amendedJobCode: string;
         amendmentNumber: number;
         reason: string;
       };
@@ -167,6 +179,7 @@ export type JobEvent =
       action: "amendment_canceled";
       changes: JobActorAuditFields & {
         amendedJobId: number;
+        amendedJobCode: string;
         amendmentStatus: Change<string>;
       };
     })
@@ -199,6 +212,7 @@ export type JobEvent =
         status: Change<string>;
         source?: string;
         reason?: RenderRejectionTrigger;
+        stuckAfterMinutes?: number;
         queueJobId?: number;
       };
     })

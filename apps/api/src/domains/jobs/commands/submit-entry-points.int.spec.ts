@@ -408,7 +408,15 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
     expect(job.status).toBe("REVIEW");
     expect(job.scopeComplianceStatus).toBe("OUT_OF_SCOPE");
     const [audit] = await auditRows(world.jobId);
-    expect(audit?.reason).toContain("Submetido fora do escopo da acreditação");
+    expect(audit?.reason).toBeNull();
+    expect(audit?.changes).toMatchObject({
+      submission: {
+        environmentOutOfLimits: false,
+        scopeVerdict: "outside",
+        belowCmc: false,
+        backdateDays: null,
+      },
+    });
   });
 
   describe("technician competence (REQ-SUB-5c)", () => {
@@ -517,9 +525,10 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
       const job = await jobRow(world.jobId);
       expect(job.performedAt?.toISOString()).toBe(TEN_DAYS_AGO);
       const [audit] = await auditRows(world.jobId);
-      expect(audit?.reason).toBe(
-        "Registro retroativo (10 dias): Sem sinal no cliente",
-      );
+      expect(audit?.reason).toBe("Sem sinal no cliente");
+      expect(audit?.changes).toMatchObject({
+        submission: { backdateDays: 10 },
+      });
     });
   });
 

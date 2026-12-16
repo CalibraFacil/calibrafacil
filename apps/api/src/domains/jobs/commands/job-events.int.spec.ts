@@ -267,12 +267,13 @@ describe("job lifecycle audit rows through appendJobEvent (real Postgres)", () =
         action: "amendment_started",
         changes: {
           amendedJobId: amendedJob.id,
+          amendedJobCode: amendedJob.jobId,
           amendmentNumber,
           reason: "Erro de digitação no certificado",
         },
         performedBy: USER,
         ipAddress: IP,
-        reason: `Retificação iniciada. Nova: ${amendedJob.jobId}. O certificado original segue válido até a emissão da retificação. Motivo: Erro de digitação no certificado`,
+        reason: "Erro de digitação no certificado",
       },
     ]);
     expect(await storedRows(amendedJob.id)).toEqual([

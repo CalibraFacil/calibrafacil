@@ -497,8 +497,9 @@ async function supersedeOriginalOnIssuance(
       changes: {
         status: { old: row.status, new: supersededStatus },
         supersededById: params.replacementJobId,
+        supersededByJobCode: params.replacementNumber,
       },
-      reason: `Certificado retificado. Novo: ${params.replacementNumber}. Motivo: ${params.reason ?? "não informado"}`,
+      reason: params.reason,
     });
   } else if (
     !(

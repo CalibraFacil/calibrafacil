@@ -914,6 +914,44 @@ export const jobActivityChangeSchema = z.object({
 });
 export type JobActivityChange = z.infer<typeof jobActivityChangeSchema>;
 
+const submissionScopeVerdicts = [
+  "outside",
+  "partly_outside",
+  "unverified",
+] as const;
+
+export const jobActivityFactSchema = z.discriminatedUnion("key", [
+  z.object({ key: z.literal("amendment_opened"), amendmentCode: z.string() }),
+  z.object({
+    key: z.literal("amendment_canceled"),
+    amendmentCode: z.string(),
+  }),
+  z.object({ key: z.literal("superseded_by"), replacementCode: z.string() }),
+  z.object({ key: z.literal("approval_reverted") }),
+  z.object({ key: z.literal("environment_out_of_limits") }),
+  z.object({
+    key: z.literal("submitted_scope"),
+    verdict: z.enum(submissionScopeVerdicts),
+    belowCmc: z.boolean(),
+  }),
+  z.object({ key: z.literal("backdated"), days: z.number() }),
+  z.object({
+    key: z.literal("standards_judged_at_execution"),
+    performedAt: z.string(),
+    standardNames: z.array(z.string()),
+  }),
+  z.object({
+    key: z.literal("approved_outside_scope"),
+    verdict: z.enum(submissionScopeVerdicts),
+  }),
+  z.object({
+    key: z.literal("render_abandoned"),
+    trigger: z.enum(["dead-lettered", "stuck-render"]),
+    minutes: z.number().nullable(),
+  }),
+]);
+export type JobActivityFact = z.infer<typeof jobActivityFactSchema>;
+
 export const jobActivityEntrySchema = z.object({
   id: z.number(),
   chainSeq: z.number().nullable(),
@@ -926,6 +964,7 @@ export const jobActivityEntrySchema = z.object({
     .nullable(),
   changes: z.array(jobActivityChangeSchema),
   changedFields: z.array(z.string()),
+  facts: z.array(jobActivityFactSchema),
   channel: z.enum(JOB_ACTIVITY_CHANNELS).nullable(),
   certificateInputSha256: z.string().nullable(),
   signed: z.boolean().nullable(),
