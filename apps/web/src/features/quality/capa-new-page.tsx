@@ -27,10 +27,8 @@ import {
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { calibraApi } from '@/utils/api'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { dashboardKeys } from '@/features/dashboard/keys'
 import {
   parseCapaForm,

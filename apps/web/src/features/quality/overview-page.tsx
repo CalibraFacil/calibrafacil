@@ -68,10 +68,8 @@ import {
   spcSignalHref,
 } from '@/features/quality/overview-model'
 import { nonConformanceListQueryOptions } from '@/features/quality/queries'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { IconTile } from '@/shared/icon-tile'
 import {
   StackedRow,

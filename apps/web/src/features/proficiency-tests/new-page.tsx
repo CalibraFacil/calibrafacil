@@ -20,10 +20,8 @@ import {
 } from '@calibra-facil/ui/select'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import {
   parsePtRoundForm,
   type PtRoundFormData,

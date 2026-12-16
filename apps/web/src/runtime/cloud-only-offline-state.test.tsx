@@ -17,7 +17,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 import { isDesktopOfflineRoute } from './desktop-offline-routes'
-import { CloudOnlyOfflineState, SyncStatusProvider } from './sync-status'
+import { SyncStatusProvider } from './sync-status'
+import { CloudOnlyOfflineState } from './sync-status-controls'
 
 function renderState(title: string) {
   const queryClient = new QueryClient({

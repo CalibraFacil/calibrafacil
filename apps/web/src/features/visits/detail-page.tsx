@@ -63,10 +63,8 @@ import { useSession } from '@calibra-facil/auth/client'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import {
   RecordIconTile,
   RelatedRecords,

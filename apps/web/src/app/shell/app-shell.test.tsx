@@ -100,6 +100,8 @@ vi.mock('@/features/notifications/notification-center', () => ({
 vi.mock('@/runtime/sync-status', () => ({
   useDesktopCloudOnlyUnavailable: () => world.offline,
   useSyncStatus: () => ({ isDesktop: false }),
+}))
+vi.mock('@/runtime/sync-status-controls', () => ({
   DesktopDataSourceIndicator: () => null,
   DesktopSyncButton: () => null,
 }))

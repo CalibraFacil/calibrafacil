@@ -39,10 +39,8 @@ import { TableState } from '@calibra-facil/ui/table'
 import { TruncatedText, TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import { setStoredDashboardActiveUnitIdForOrganization } from '@/lib/dashboard-scope-storage'
 import {
   useComparisonReportData,

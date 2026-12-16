@@ -48,10 +48,8 @@ import { numberExamplePlaceholder } from '@/lib/number-input'
 import { cn } from '@calibra-facil/ui/utils'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import {
   ControlChart,
   signalSeverityByIndex,

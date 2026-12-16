@@ -62,10 +62,8 @@ import { ListDisplayOptions } from '@calibra-facil/ui/list-display-options'
 import { StatusGlyph } from '@calibra-facil/ui/status-glyph'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import {
   CALIBRATION_REQUESTS_LIST_LIMIT,
   calibrationRequestDetailQueryOptions,

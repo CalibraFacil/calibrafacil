@@ -63,10 +63,8 @@ import {
   focusPageHeaderAfterRender,
   pageHeaderFocusTarget,
 } from '@/shared/page-header-focus'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
+import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
+import { CloudOnlyOfflineState } from '@/runtime/sync-status-controls'
 import {
   RecordIconTile,
   RelatedRecords,

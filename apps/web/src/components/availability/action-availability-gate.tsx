@@ -11,10 +11,8 @@ import {
   TooltipTrigger,
 } from '@calibra-facil/ui/tooltip'
 import { cn } from '@calibra-facil/ui/utils'
-import {
-  useDesktopManualSyncAction,
-  useOptionalSyncStatus,
-} from '@/runtime/sync-status'
+import { useOptionalSyncStatus } from '@/runtime/sync-status'
+import { useDesktopManualSyncAction } from '@/runtime/sync-status-controls'
 
 export function ActionAvailabilityGate({
   availability,
