@@ -199,13 +199,13 @@ describe("the verification page's description", () => {
 describe("the certificate's caption", () => {
   it("names the page's language and the other three", () => {
     expect(text(section(FR, "certificado"))).toContain(
-      "Le certificat CAL-2026-0093 en français canadien,",
+      "Le certificat CAL-2026-0054 en français canadien,",
     );
     expect(text(section(FR, "certificado"))).toContain(
       "en portugais, en anglais et en espagnol",
     );
     expect(text(section(ES, "certificado"))).toContain(
-      "El certificado CAL-2026-0093 en español de México,",
+      "El certificado CAL-2026-0054 en español de México,",
     );
     expect(text(section(ES, "certificado"))).toContain(
       "en portugués, inglés y francés",

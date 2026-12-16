@@ -1,17 +1,15 @@
 import { t } from "@lingui/core/macro";
 
-import {
-  decimalSeparator,
-  formatCalendarDate,
-} from "@calibra-facil/shared/format";
+import { formatCalendarDate } from "@calibra-facil/shared/format";
 
-import { POINTS, fixed } from "./calibration-example";
+import { EXAMPLE_INPUTS, POINTS, fixed } from "./calibration-example";
 import { percent } from "./drawing";
 import {
   formatCertificateError,
   formatGrams,
+  formatPointGrams,
   formatUncertaintyGrams,
-  truncatedDof,
+  reportedDof,
 } from "./report-format";
 import type { ShotSpec } from "./shot";
 
@@ -19,9 +17,13 @@ const WIDE_SIZES = "(min-width: 1200px) 1136px, calc(100vw - 64px)";
 const TABLET_SIZES = "calc(100vw - 48px)";
 const PHONE_SIZES = "calc(100vw - 32px)";
 
+function pointLabel(referenceGrams: number): string {
+  return formatPointGrams(referenceGrams, EXAMPLE_INPUTS.resolution);
+}
+
 function recordResults(): string {
   return POINTS.map((point) => {
-    const nominal = point.nominal;
+    const nominal = pointLabel(point.mRef);
     const error = formatGrams(point.error, point.expanded, true);
     const expanded = formatUncertaintyGrams(point.expanded);
     const k = fixed(point.k, 2);
@@ -36,13 +38,13 @@ function day(isoDate: string, style: "date" | "date-long" = "date"): string {
 export function recordShot(): ShotSpec {
   const largestPoint = POINTS[POINTS.length - 1];
   const largest = formatUncertaintyGrams(largestPoint?.expanded ?? 0);
-  const largestNominal = largestPoint?.nominal ?? 0;
+  const largestNominal = pointLabel(largestPoint?.mRef ?? 0);
   const factors = POINTS.map((point) => point.k);
   const kMin = fixed(Math.min(...factors), 2);
   const kMax = fixed(Math.max(...factors), 2);
   const results = recordResults();
   return {
-    alt: t`O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±${largest} g, no ponto de ${largestNominal} g, com k de ${kMin} a ${kMax}. Resultados por ponto: ${results}.`,
+    alt: t`O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±${largest} g, no ponto de ${largestNominal} g, com k de ${kMin} a ${kMax}. Resultados por ponto: ${results}.`,
     ...RECORD_VARIANTS,
   };
 }
@@ -51,22 +53,23 @@ const RECORD_VARIANTS = {
   desktop: {
     name: "record",
     width: 2272,
-    height: 1474,
+    height: 1652,
     widths: [1136, 2272],
     sizes: WIDE_SIZES,
   },
   tablet: {
     name: "record-tablet",
     width: 1440,
-    height: 1894,
+    height: 2116,
+    heights: { "pt-BR": 2068 },
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
   phone: {
     name: "record-phone",
     width: 1029,
-    height: 3138,
-    heights: { "fr-CA": 3186, es: 3186 },
+    height: 3297,
+    heights: { es: 3237 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -74,7 +77,7 @@ const RECORD_VARIANTS = {
 
 export function portalShot(): ShotSpec {
   return {
-    alt: t`A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002.`,
+    alt: t`A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029.`,
     ...PORTAL_VARIANTS,
   };
 }
@@ -97,19 +100,19 @@ const PORTAL_VARIANTS = {
   phone: {
     name: "portal-phone",
     width: 1029,
-    height: 1389,
+    height: 1443,
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
 } satisfies Omit<ShotSpec, "alt">;
 
-const CALIBRATED_ON = "2026-12-03";
-const ISSUED_ON = "2026-12-04";
+const CALIBRATED_ON = "2026-12-09";
+const ISSUED_ON = "2026-12-09";
 
 export function verificationShot(): ShotSpec {
   const date = day(CALIBRATED_ON);
   return {
-    alt: t`A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de ${date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito).`,
+    alt: t`A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0054, emitido pelo Laboratório Modelo, calibração de ${date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Ohaus PX224, LCB-BAL-018, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito).`,
     ...VERIFICATION_VARIANTS,
   };
 }
@@ -144,12 +147,12 @@ const VERIFICATION_VARIANTS = {
 export function portalCertificateShot(): ShotSpec {
   const date = day(ISSUED_ON, "date-long");
   return {
-    alt: t`No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de ${date}, com os botões para baixar o PDF e copiar o link de verificação.`,
+    alt: t`No portal, a linha do tempo da balança LCB-BAL-018: certificado emitido CAL-2026-0054, de ${date}, com os botões para baixar o PDF e copiar o link de verificação.`,
     desktop: {
       name: "portal-cert",
       width: 724,
-      height: 368,
-      heights: { en: 304, "fr-CA": 328 },
+      height: 284,
+      heights: { "fr-CA": 348, es: 348 },
       widths: [362, 724],
       sizes: "362px",
     },
@@ -164,16 +167,12 @@ export function certificateResults(): readonly {
   veff: string;
 }[] {
   return POINTS.map((point) => ({
-    point: `${formatReferenceMass(point.mRef)} g`,
+    point: `${pointLabel(point.mRef)} g`,
     error: formatCertificateError(point.error, point.expanded),
     expanded: formatUncertaintyGrams(point.expanded),
     k: fixed(point.k, 2),
-    veff: truncatedDof(point.veff),
+    veff: reportedDof(point.veff),
   }));
-}
-
-function formatReferenceMass(grams: number): string {
-  return String(grams).replace(".", decimalSeparator());
 }
 
 const SHEET_SIZES = "600px";
@@ -181,16 +180,16 @@ const PHONE_SHEET_SIZES = "calc(100vw - 64px)";
 
 export function certificatePage(): ShotSpec {
   const date = day(CALIBRATED_ON);
-  const validUntil = day("2027-08-13");
-  const temperature = fixed(22.6, 1);
-  const humidity = percent("43");
+  const validUntil = day("2027-08-20");
+  const temperature = 22;
+  const humidity = percent("53");
   const results = certificateResults()
     .map(({ point, error, expanded, k, veff }) => {
       return t`${point}, erro ${error}, U ${expanded}, k ${k}, ν(eff) ${veff}`;
     })
     .join("; ");
   return {
-    alt: t`A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em ${date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a ${temperature} °C e ${humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até ${validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: ${results}.`,
+    alt: t`A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em ${date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a ${temperature} °C e ${humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até ${validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e a seção 7, resultados da calibração em gramas: ${results}.`,
     ...CERTIFICATE_PAGE_VARIANTS,
   };
 }
@@ -209,7 +208,7 @@ const CERTIFICATE_PAGE_VARIANTS = {
 
 export function certificatePhoneTitle(): ShotSpec {
   return {
-    alt: t`Título do certificado: Certificado de Calibração, CAL-2026-0093.`,
+    alt: t`Título do certificado: Certificado de Calibração, CAL-2026-0054.`,
     themed: false,
     desktop: {
       name: "cert-title-phone",
@@ -233,7 +232,7 @@ export function certificatePhoneResults(): ShotSpec {
     desktop: {
       name: "cert-results-phone",
       width: 933,
-      height: 320,
+      height: 308,
       widths: [622, 933],
       sizes: PHONE_SHEET_SIZES,
     },

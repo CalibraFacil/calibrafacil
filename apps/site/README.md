@@ -8,7 +8,7 @@ The home page is published in pt-BR at `/`, in English at `/en/`, in Canadian Fr
 and in Spanish at `/es/` (see "Languages" below). It follows the "Turno" design (dark graphite with a
 light theme, Schibsted Grotesk and IBM Plex Mono, both self-hosted; depth only from surface steps
 and 1px rules, no background ornaments). In order: the hero with the record of one calibration
-(CAL-2026-0093) as the lab app shows it; the uncertainty budget of one of its points, with the
+(CAL-2026-0054, the Ohaus PX224 balance LCB-BAL-018 of the story demo seed) as the lab app shows it; the uncertainty budget of one of its points, with the
 engine pin and GUM Table G.2; the certificate beside the public page its QR code opens; the client
 portal with the offline desktop and the database isolation; what a lab in Brazil or abroad sets
 (the four languages, numbers per locale, any accrediting body, currency and time zone, SSO, and the
@@ -73,31 +73,53 @@ reader came from, and it never guesses from the browser.
 `public/shots` holds the app as the pt-BR page shows it, and `public/shots/en`, `/fr` and `/es` as
 the English, French and Spanish pages show it, under the same names
 (`src/components/landing/shots.ts`, which records each language's capture height where it
-differs). Point the dev stack at a throwaway copy of the seeded demo database, never the shared
-one: both `DATABASE_URL` and `DATABASE_OWNER_URL` name the copy, and you drop it by name
-afterwards. `scripts/capture-shots.mjs` captures the app from it, one language per run
+differs). They show the story demo seed (`apps/api/src/cli/seed-demo.ts`, the one `deploy/demo.sh`
+runs) in a throwaway database, never the shared one: start your own Postgres (and S3, Gotenberg
+and Mailpit) containers, point the worktree's own `apps/api/.env`, `apps/worker/.env` and
+`packages/db/.env` at them (turbo does not pass a `DATABASE_URL` from the shell), run
+`pnpm --dir packages/db db:bootstrap` and `bun src/cli/seed-demo.ts` in `apps/api`, and remove the
+containers and their volumes by name afterwards. The seed dates its history back from the day it
+runs, so the calibration's number, its public id and its verification token come from that run:
+
+```bash
+docker exec <your-postgres> psql -U calibra -d calibra -Atc \
+  "select j.public_id, j.verification_token from calibration_job j join asset a on a.id = j.asset_id
+   where a.tag = 'LCB-BAL-018' and j.status = 'APPROVED'"
+```
+
+`scripts/capture-shots.mjs` captures the app from it, one language per run
 (`--locale pt-BR|en|fr-CA|es`, `--only record,portal,verify,portal-cert,og`): it signs in through
-Mailpit, aborts every other request that is not a GET and freezes the clock. On the public
-verification page it sets the response's certificate language to the one the page's certificate
-crops show, since the demo record predates certificate languages. The pt-BR run also
-writes `public/og-image.jpg`, the lab app's home at 1200×630, shared by every language.
+Mailpit, aborts every other request that is not a GET and freezes the clock at `--clock` (by
+default, now). `--job` takes the record's public id, `--token` the verification token. On the
+public verification page it sets the response's certificate language to the one the page's
+certificate crops show. The pt-BR run also writes `public/og-image.jpg`, the lab app's home at
+1200×630, shared by every language.
 
 ```bash
-docker exec calibra-facil-postgres-1 createdb -U calibra -T calibra calibra_shots
-pnpm services:up && pnpm dev:isolated        # with both database URLs on calibra_shots
-node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5193 --portal http://localhost:5194
+pnpm dev:isolated
+node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5193 \
+  --portal http://localhost:5194 --mailpit http://localhost:8025 \
+  --job <public id> --token <verification token> --clock 2026-12-16T16:00:00-03:00
 ```
 
-The certificate crops (`cert-*`) come from the demo calibration's frozen certificate input, rendered
-through the certificate layout in each page's language (`es-MX` for the Spanish page) and converted by Gotenberg, with no write
-anywhere. `scripts/capture-certificate.mjs` writes all four languages:
+The certificate crops (`cert-*`) come from the calibration's frozen certificate input, rendered
+through the certificate layout in each page's language (`es-MX` for the Spanish page) and converted
+by Gotenberg, with no write anywhere. The crops are found from the PDF's own words: the number in
+the title, section 7 and the right border of its U column. `scripts/capture-certificate.mjs`
+writes all four languages:
 
 ```bash
-docker exec calibra-facil-postgres-1 psql -U calibra -d calibra_shots -Atc \
-  "select input from certificate_input where job_id = (select id from calibration_job where job_id = 'CAL-2026-0093')" > /tmp/certificate-input.json
-node apps/site/scripts/capture-certificate.mjs --input /tmp/certificate-input.json
-docker exec calibra-facil-postgres-1 dropdb -U calibra calibra_shots
+docker exec <your-postgres> psql -U calibra -d calibra -Atc \
+  "select input from certificate_input where job_id = (select j.id from calibration_job j
+   join asset a on a.id = j.asset_id where a.tag = 'LCB-BAL-018' and j.status = 'APPROVED')" \
+  > /tmp/certificate-input.json
+node apps/site/scripts/capture-certificate.mjs --input /tmp/certificate-input.json \
+  --gotenberg http://localhost:3001
 ```
+
+The uncertainty walkthrough (`src/components/landing/calibration-example.ts`) holds the same
+calibration's inputs and results; the walkthrough truncates ν_eff (141) to teach where k comes
+from, while the certificate's description prints it as the certificate does (>100).
 
 ## Tests
 

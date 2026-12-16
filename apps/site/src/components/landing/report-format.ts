@@ -1,7 +1,9 @@
 import {
   INFINITE_DEGREES_OF_FREEDOM,
   formatCombinedUncertainty,
+  formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
+  formatNominalPoint,
   formatOnReportGrid,
   reportGrid,
 } from "@calibra-facil/shared/measurement-report";
@@ -49,4 +51,15 @@ export function formatGrams(
 export function truncatedDof(veff: number): string {
   if (!(veff > 0)) throw new Error("no report value for ν_eff");
   return veff >= INFINITE_DEGREES_OF_FREEDOM ? "∞" : String(Math.trunc(veff));
+}
+
+export function formatPointGrams(referenceGrams: number, resolution: number) {
+  return required(
+    formatNominalPoint(referenceGrams, { resolution }),
+    "the point",
+  );
+}
+
+export function reportedDof(veff: number): string {
+  return required(formatEffectiveDegreesOfFreedom(veff), "ν_eff");
 }
