@@ -155,7 +155,10 @@ certificate is not issued. Monitor the authority as well.
 
 The daily `certificate-drift` job (06:00 UTC) flags PDFs whose bytes in storage differ from what
 was issued, and `audit-chain-verify` (04:45 UTC) checks the audit trails' hash chains: a break fails
-the run, with an error line in the log, and counts toward `failingCrons`.
+the run, with an error line in the log, and counts toward `failingCrons`. The daily run checks the
+links written since its last checkpoint; `pnpm --dir apps/api verify-audit-chain` recomputes every
+link from the start. Run that full check after a restore and on a schedule of your own, for example
+once a month.
 
 ## Runbooks
 

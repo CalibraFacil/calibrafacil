@@ -1823,7 +1823,10 @@ BEGIN
   RETURN v_hash;
 END
 $$;
-CREATE OR REPLACE FUNCTION calibra_audit_chain_verify(p_table text, p_org text)
+DROP FUNCTION IF EXISTS calibra_audit_chain_verify(text, text);
+CREATE OR REPLACE FUNCTION calibra_audit_chain_verify(
+  p_table text, p_org text, p_after_seq bigint DEFAULT 0, p_after_hash bytea DEFAULT NULL
+)
 RETURNS TABLE (
   out_row_id integer,
   out_chain_seq bigint,
@@ -1841,26 +1844,26 @@ BEGIN
   RETURN QUERY EXECUTE format(
     'WITH chained AS (
        SELECT t.id AS row_id, t.chain_seq AS seq, t.prev_hash, t.row_hash,
-              lag(t.chain_seq) OVER w AS lag_seq,
-              lag(t.row_hash) OVER w AS lag_hash,
+              lag(t.chain_seq, 1, $2) OVER w AS lag_seq,
+              lag(t.row_hash, 1, $3) OVER w AS lag_hash,
               public.calibra_audit_chain_hash(%2$L, t.chain_seq, t.prev_hash, to_jsonb(t)) AS recomputed
          FROM public.%1$I t
-        WHERE t.organization_id = $1 AND t.chain_seq IS NOT NULL
+        WHERE t.organization_id = $1 AND t.chain_seq IS NOT NULL AND ($2 = 0 OR t.chain_seq > $2)
        WINDOW w AS (ORDER BY t.chain_seq)
      ), breaks AS (
        SELECT c.row_id, c.seq,
               CASE
-                WHEN c.seq IS DISTINCT FROM coalesce(c.lag_seq, 0) + 1 THEN ''sequence_gap''
+                WHEN c.seq IS DISTINCT FROM c.lag_seq + 1 THEN ''sequence_gap''
                 WHEN c.prev_hash IS DISTINCT FROM c.lag_hash THEN ''prev_hash_mismatch''
                 WHEN c.row_hash IS DISTINCT FROM c.recomputed THEN ''row_hash_mismatch''
               END AS kind,
               CASE
-                WHEN c.seq IS DISTINCT FROM coalesce(c.lag_seq, 0) + 1 THEN NULL
+                WHEN c.seq IS DISTINCT FROM c.lag_seq + 1 THEN NULL
                 WHEN c.prev_hash IS DISTINCT FROM c.lag_hash THEN c.lag_hash
                 ELSE c.recomputed
               END AS expected,
               CASE
-                WHEN c.seq IS DISTINCT FROM coalesce(c.lag_seq, 0) + 1 THEN NULL
+                WHEN c.seq IS DISTINCT FROM c.lag_seq + 1 THEN NULL
                 WHEN c.prev_hash IS DISTINCT FROM c.lag_hash THEN c.prev_hash
                 ELSE c.row_hash
               END AS actual
@@ -1874,7 +1877,7 @@ BEGIN
      HAVING count(*) > 0
      ORDER BY 2 NULLS LAST
      LIMIT 1', p_table, p_table)
-    USING p_org;
+    USING p_org, p_after_seq, p_after_hash;
 END
 $$;
 CREATE OR REPLACE FUNCTION calibra_audit_chain_backfill(

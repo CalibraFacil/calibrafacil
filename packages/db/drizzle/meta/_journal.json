@@ -1338,6 +1338,13 @@
       "when": 1799000002000,
       "tag": "0191_notification_content_key",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1799100001000,
+      "tag": "0192_audit_chain_verify_from_checkpoint",
+      "breakpoints": true
     }
   ]
 }

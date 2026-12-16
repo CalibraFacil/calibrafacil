@@ -160,7 +160,9 @@ responde, o certificado não é emitido. Monitore a autoridade também.
 A tarefa diária `certificate-drift` (06:00 UTC) aponta PDFs cujo conteúdo no armazenamento difere
 do que foi emitido, e `audit-chain-verify` (04:45 UTC) verifica as cadeias de hash das trilhas de
 auditoria: uma quebra faz a execução falhar, com uma linha de erro no log, e conta para
-`failingCrons`.
+`failingCrons`. A execução diária confere os registros gravados desde o último ponto de controle;
+`pnpm --dir apps/api verify-audit-chain` recalcula a cadeia inteira desde o início. Rode essa
+verificação completa depois de uma restauração e numa rotina sua, por exemplo uma vez por mês.
 
 ## Runbooks
 

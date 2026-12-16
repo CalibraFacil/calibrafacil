@@ -343,7 +343,10 @@ describe("audit hash chain (migration 0131)", () => {
     await insertRows(a, 3);
     await insertRows(b, 1);
 
-    const first = await verifyAuditChains({ record: true });
+    const first = await verifyAuditChains({
+      record: true,
+      scope: "since-checkpoint",
+    });
     expect(first).toMatchObject({
       chains: 2,
       links: 4,
@@ -352,11 +355,17 @@ describe("audit hash chain (migration 0131)", () => {
     });
     expect(first.broken).toEqual([]);
 
-    const second = await verifyAuditChains({ record: true });
+    const second = await verifyAuditChains({
+      record: true,
+      scope: "since-checkpoint",
+    });
     expect(second).toMatchObject({ intact: 2, checkpoints: 0 });
 
     await insertRows(a, 1);
-    const third = await verifyAuditChains({ record: true });
+    const third = await verifyAuditChains({
+      record: true,
+      scope: "since-checkpoint",
+    });
     expect(third).toMatchObject({ intact: 2, checkpoints: 1 });
 
     const checkpoints = await systemDb
@@ -369,7 +378,10 @@ describe("audit hash chain (migration 0131)", () => {
     ]);
 
     await insertRows(a, 1);
-    const readOnly = await verifyAuditChains({ record: false });
+    const readOnly = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
     expect(readOnly).toMatchObject({ intact: 2, checkpoints: 0 });
     expect(
       await systemDb
@@ -390,11 +402,12 @@ describe("audit hash chain (migration 0131)", () => {
       userId: "user-b",
       role: "admin",
     });
-    const ids = await insertRows(a, 4);
+    await insertRows(a, 4);
     await insertRows(b, 2);
-    await verifyAuditChains({ record: true });
+    await verifyAuditChains({ record: true, scope: "since-checkpoint" });
+    const ids = await insertRows(a, 2);
 
-    const victim = ids[1];
+    const victim = ids[0];
     if (victim === undefined) throw new Error("no row");
     await asOwnerRewriting((tx) =>
       tx
@@ -403,14 +416,17 @@ describe("audit hash chain (migration 0131)", () => {
         .where(eq(jobAuditLog.id, victim)),
     );
 
-    const first = await verifyAuditChains({ record: true });
+    const first = await verifyAuditChains({
+      record: true,
+      scope: "since-checkpoint",
+    });
     expect(first.intact).toBe(1);
     expect(first.broken).toHaveLength(1);
     expect(first.broken[0]).toMatchObject({
       table: "job_audit_log",
       organizationId: a.orgId,
       kind: "row_hash_mismatch",
-      chainSeq: 2,
+      chainSeq: 5,
       rowId: victim,
     });
     expect(first.announced).toHaveLength(1);
@@ -423,7 +439,7 @@ describe("audit hash chain (migration 0131)", () => {
     expect(platform).toHaveLength(1);
     expect(platform[0]?.details).toMatchObject({
       kind: "row_hash_mismatch",
-      chainSeq: 2,
+      chainSeq: 5,
       rowId: victim,
     });
 
@@ -461,7 +477,10 @@ describe("audit hash chain (migration 0131)", () => {
       (error: unknown) => error,
     );
     expect(failure).toBeInstanceOf(AuditChainBrokenError);
-    const rerun = await verifyAuditChains({ record: true });
+    const rerun = await verifyAuditChains({
+      record: true,
+      scope: "since-checkpoint",
+    });
     expect(rerun.broken).toHaveLength(1);
     expect(rerun.announced).toEqual([]);
     expect(
@@ -478,10 +497,86 @@ describe("audit hash chain (migration 0131)", () => {
     ).toHaveLength(1);
   });
 
+  it("REQ-CHAIN-9 [HIGH RISK]: the daily run walks only the links after the last checkpoint; a link edited before it is found by the full verify, one edited after it by the daily run", async () => {
+    const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
+    const before = await insertRows(a, 3);
+    expect(
+      await verifyAuditChains({ record: true, scope: "since-checkpoint" }),
+    ).toMatchObject({ intact: 1, checkpoints: 1 });
+
+    const edited = before[1];
+    if (edited === undefined) throw new Error("no row");
+    await asOwnerRewriting((tx) =>
+      tx
+        .update(jobAuditLog)
+        .set({ reason: "edited before the checkpoint" })
+        .where(eq(jobAuditLog.id, edited)),
+    );
+
+    const daily = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
+    expect(daily).toMatchObject({ intact: 1, links: 3 });
+    expect(daily.broken).toEqual([]);
+
+    const full = await verifyAuditChains({ record: false, scope: "full" });
+    expect(full.broken).toEqual([
+      expect.objectContaining({
+        organizationId: a.orgId,
+        kind: "row_hash_mismatch",
+        chainSeq: 2,
+        rowId: edited,
+      }),
+    ]);
+
+    const after = await insertRows(a, 2);
+    const late = after[1];
+    if (late === undefined) throw new Error("no row");
+    await asOwnerRewriting((tx) =>
+      tx
+        .update(jobAuditLog)
+        .set({ reason: "edited after the checkpoint" })
+        .where(eq(jobAuditLog.id, late)),
+    );
+    const next = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
+    expect(next.broken).toEqual([
+      expect.objectContaining({
+        kind: "row_hash_mismatch",
+        chainSeq: 5,
+        rowId: late,
+      }),
+    ]);
+  });
+
+  it("REQ-CHAIN-9: the daily run still finds a link removed right after the checkpoint", async () => {
+    const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
+    await insertRows(a, 2);
+    await verifyAuditChains({ record: true, scope: "since-checkpoint" });
+    const after = await insertRows(a, 3);
+
+    const removed = after[0];
+    if (removed === undefined) throw new Error("no row");
+    await asOwnerRewriting((tx) =>
+      tx.delete(jobAuditLog).where(eq(jobAuditLog.id, removed)),
+    );
+    const gap = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
+    expect(gap.broken[0]).toMatchObject({ kind: "sequence_gap", chainSeq: 4 });
+  });
+
   it("REQ-CHAIN-6: a deleted tail, which the chain alone cannot show, is found through the checkpoint of the previous run", async () => {
     const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
     const ids = await insertRows(a, 4);
-    expect((await verifyAuditChains({ record: true })).intact).toBe(1);
+    expect(
+      (await verifyAuditChains({ record: true, scope: "since-checkpoint" }))
+        .intact,
+    ).toBe(1);
 
     const [, , third, fourth] = ids;
     if (third === undefined || fourth === undefined) throw new Error("no row");
@@ -489,7 +584,10 @@ describe("audit hash chain (migration 0131)", () => {
       tx.delete(jobAuditLog).where(eq(jobAuditLog.id, fourth)),
     );
     expect(await firstBreak(a.orgId)).toBeNull();
-    const report = await verifyAuditChains({ record: false });
+    const report = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
     expect(report.broken).toHaveLength(1);
     expect(report.broken[0]).toMatchObject({
       kind: "checkpoint_missing",
@@ -499,7 +597,10 @@ describe("audit hash chain (migration 0131)", () => {
     await asOwnerRewriting((tx) =>
       tx.delete(jobAuditLog).where(eq(jobAuditLog.organizationId, a.orgId)),
     );
-    const emptied = await verifyAuditChains({ record: false });
+    const emptied = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
     expect(emptied.broken[0]).toMatchObject({
       organizationId: a.orgId,
       kind: "checkpoint_missing",
@@ -509,7 +610,7 @@ describe("audit hash chain (migration 0131)", () => {
   it("REQ-CHAIN-6: a replaced row at the checkpoint position is found (the chain was recomputed after it)", async () => {
     const a = await seedOrg({ orgId: "org-a", userId: "user-a" });
     await insertRows(a, 3);
-    await verifyAuditChains({ record: true });
+    await verifyAuditChains({ record: true, scope: "since-checkpoint" });
 
     await asOwnerRewriting((tx) =>
       tx
@@ -521,7 +622,10 @@ describe("audit hash chain (migration 0131)", () => {
       sql`select calibra_audit_chain_backfill('job_audit_log', ${a.orgId}, true)`,
     );
     expect(await firstBreak(a.orgId)).toBeNull();
-    const report = await verifyAuditChains({ record: false });
+    const report = await verifyAuditChains({
+      record: false,
+      scope: "since-checkpoint",
+    });
     expect(report.broken[0]).toMatchObject({
       kind: "checkpoint_mismatch",
       chainSeq: 3,
