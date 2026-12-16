@@ -43,6 +43,12 @@ describe('NFS-e profile form', () => {
     expect(empty.environment).toBe('restricted_production')
   })
 
+  it("fills the municipality from the emitter's city when none is saved, never over a saved one", () => {
+    expect(profileFormFrom(null, '4106902').municipalityCode).toBe('4106902')
+    expect(profileFormFrom(null, null).municipalityCode).toBe('')
+    expect(profileFormFrom(SAVED, '4106902').municipalityCode).toBe('3550308')
+  })
+
   it('refuses to save until the Simples Nacional situation is chosen', () => {
     const parsed = parseProfileForm(
       { ...profileFormFrom(null), municipalityCode: '3550308' },

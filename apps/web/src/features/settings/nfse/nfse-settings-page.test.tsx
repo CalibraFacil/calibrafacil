@@ -102,6 +102,7 @@ function settings(overrides: Record<string, unknown> = {}) {
       legalName: 'Laboratório Teste Ltda',
       city: 'São Paulo',
       subdivision: 'BR-SP',
+      municipalityCode: '3550308',
     },
     profile: PROFILE,
     certificates: [ECNPJ, ECPF],
