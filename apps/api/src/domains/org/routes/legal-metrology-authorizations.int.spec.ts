@@ -7,7 +7,6 @@ import {
   assetModelApproval,
   assetType,
   legalMetrologyAuthorization,
-  organization,
   organizationEventLog,
 } from "@calibra-facil/db/schema";
 import { loginAs } from "../../../../test/integration/setup";
@@ -138,7 +137,7 @@ describe("legal-metrology authorizations", () => {
     );
   });
 
-  it("Brazil: the lab's permissionária stays mirrored on the organization and stays single", async () => {
+  it("Brazil: the lab's permissionária lives only in the authorization list and stays single", async () => {
     const org = await seedOrg({ orgId: "lab-br", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const body = {
@@ -150,23 +149,20 @@ describe("legal-metrology authorizations", () => {
       validUntil: "2027-03-01",
     };
     const created = await (await send("/", "POST", body)).json();
-    const [mirrored] = await db
-      .select({
-        number: organization.permissionariaAuthorizationNumber,
-        state: organization.permissionariaAuthorizationState,
-      })
-      .from(organization)
-      .where(eq(organization.id, org.orgId));
-    expect(mirrored).toEqual({ number: "0123", state: "RS" });
+    const stored = () =>
+      db
+        .select({
+          number: legalMetrologyAuthorization.number,
+          region: legalMetrologyAuthorization.region,
+        })
+        .from(legalMetrologyAuthorization)
+        .where(eq(legalMetrologyAuthorization.organizationId, org.orgId));
+    expect(await stored()).toEqual([{ number: "0123", region: "BR-RS" }]);
 
     expect((await send("/", "POST", body)).status).toBe(409);
 
     await send(`/${created.id}`, "DELETE");
-    const [cleared] = await db
-      .select({ number: organization.permissionariaAuthorizationNumber })
-      .from(organization)
-      .where(eq(organization.id, org.orgId));
-    expect(cleared?.number).toBeNull();
+    expect(await stored()).toEqual([]);
   });
 
   it("another laboratory neither sees nor edits the authorization", async () => {

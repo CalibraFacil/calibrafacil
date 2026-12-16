@@ -43,6 +43,7 @@ vi.mock("../nfse/storage", async (importOriginal) => ({
 }));
 
 import { financeRouter } from "./index";
+import { setCustomerTaxId } from "../../../../test/integration/seed";
 
 async function call(
   target: BillingLab,
@@ -126,10 +127,7 @@ describe("linking an NFS-e issued elsewhere", () => {
   it("REQ-NFSE-LINK-2: with the XML, the record carries the note's own data and the file is stored", async () => {
     const a = await seedLab();
     const document = await seedIssuedBillingDocument(a);
-    await db
-      .update(customer)
-      .set({ taxId: "45.997.418/0001-53" })
-      .where(eq(customer.id, a.customerId));
+    await setCustomerTaxId(a.orgId, a.customerId, "45.997.418/0001-53");
 
     const linked = await call(a, "/documents/link", {
       method: "POST",

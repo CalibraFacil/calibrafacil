@@ -6,22 +6,16 @@ type Json = Record<string, unknown>
 
 function profile(overrides: Json = {}): Json {
   return {
-    cnpj: null,
     accreditationNumber: null,
     accreditationBodyCode: null,
     accreditationBody: null,
     accreditationActive: false,
     accreditationValidFrom: null,
     accreditationValidUntil: null,
-    permissionariaAuthorizationNumber: null,
-    permissionariaAuthorizationState: null,
     street: null,
     number: null,
     complement: null,
-    neighbourhood: null,
     city: null,
-    state: null,
-    cep: null,
     phone: null,
     email: null,
     website: null,
@@ -210,7 +204,6 @@ async function mockCustomerCreation(page: Page) {
         id: creates.length,
         name: body.name,
         tradeName: null,
-        taxId: null,
         country: body.country ?? null,
         identifiers: [],
         email: null,
@@ -300,7 +293,6 @@ test('a laboratory creates a German and a US customer in their own formats', asy
       street: '1234 Main St',
       city: 'Springfield',
       subdivision: 'US-IL',
-      state: 'IL',
       postalCode: '62701-1234',
     },
   })

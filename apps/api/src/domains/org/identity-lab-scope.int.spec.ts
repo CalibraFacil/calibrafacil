@@ -333,7 +333,6 @@ describe("identity as calibra_app (P2-18j)", () => {
     await seedOrg({ orgId: "lab-b", userId: "user-lab-b" });
     await db.insert(customer).values({
       name: "Cliente A",
-      taxId: "11111111000111",
       labOrganizationId: labA.orgId,
     });
 

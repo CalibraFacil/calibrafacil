@@ -123,10 +123,10 @@ describe("mapCustomerToOmieCliente", () => {
         addressParts: {
           street: "Rua das Flores",
           number: "100",
-          neighbourhood: "Centro",
+          locality: "Centro",
           city: "São Paulo",
-          state: "sp",
-          cep: "01001-000",
+          subdivision: "BR-SP",
+          postalCode: "01001-000",
         },
         createdAt: null,
         updatedAt: null,

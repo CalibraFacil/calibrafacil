@@ -49,10 +49,9 @@ for DE, AT and PL, and `ES_NIF` for individuals (DNI, NIE). Everything else warn
 documentation example fails the UK VAT check, the CRA's sample BN fails Luhn, post-2020 Dutch numbers
 fail the elfproef, old RFCs may not follow the algorithm, new Belgian numbers start with `1`.
 
-`PartyIdentifiersInputSchema` (`packages/schemas/src/parties.ts`) refuses a blocking check, a
-duplicate and more than one primary, so the API enforces what the form shows. The Brazilian legacy
-path keeps today's behaviour: a lone CNPJ or CPF with a wrong check digit is sent in the old `cnpj` /
-`taxId` field and saved with a warning.
+`PartyIdentifiersInputSchema` (`packages/schemas/src/parties.ts`) refuses a duplicate and more than
+one primary, and the API refuses a blocking check, so the API enforces what the form shows. A CNPJ or
+CPF with a wrong check digit is refused like any other blocking identifier.
 
 No check calls an external service (the existing Brazilian CNPJ lookup fills address data; it does
 not decide the state). `verification` (below) is the place for a future lookup result
@@ -78,32 +77,24 @@ Migration `0165_country_and_identifiers` (expand only; the CHECKs and partial in
 
 `legal_metrology_authorization` (tenant table): `kind` (`BR_PERMISSIONARIA`, `MX_UNIDAD_VERIFICACION`,
 `DE_INSTANDSETZER`…), `authority`, `number`, `region` (ISO 3166-2), `instrument_categories`, `unit_id`.
-0165 copies `organization.permissionaria_authorization_number` / `_state` into it.
+The laboratory's Brazilian permissionária authorization lives only here (Settings → Legal metrology).
 
-### Dual write
+### One source
 
-The old columns stay (`cnpj`, `cep`, `neighbourhood`, `state` on the laboratory and units; `tax_id` on
-customers and suppliers; `permissionaria_*`). Old clients (an older desktop local server, an ERP
-adapter, a self-hoster's script) read and write them, so every API writer keeps both shapes in step:
-
-- New-shape input wins; old-shape input still works and `syncLegacyIdentifier` updates the
-  identifier rows from it.
-- `organization.cnpj` and `organization_unit.cnpj` hold the `BR_CNPJ` identifier's normalized value
-  or null, never another scheme (legacy code prints that column as "CNPJ"). `customer.tax_id` and
-  `supplier.tax_id` hold the primary identifier's display value, whatever the scheme, so search and
-  the desktop mirror keep working.
-- Address: postal keys in also write `cep` (= `postalCode`), `neighbourhood` (= `locality`) and
-  `state` (= the subdivision's short form); legacy keys in also write the postal keys (the
-  subdivision only when the country is BR or null and the state is a UF).
-- `permissionaria_*` and the `BR_PERMISSIONARIA` row are written together.
+`party_identifier` is the only place a tax identifier is stored, and the postal columns
+(`postal_code`, `locality`, `subdivision`, `city_code`, `unit_detail`; the same keys in the customer,
+calibration request and visit address JSON) are the only place for the address parts that differ by
+country. Migration `0183_party_identifiers_single_source` dropped the Brazil-only columns (`cnpj`,
+`cep`, `neighbourhood`, `state` on the laboratory and units, `tax_id` on customers and suppliers,
+`permissionaria_*` on the laboratory) and the `cep` / `neighbourhood` / `state` JSON keys; the
+desktop mirror dropped `customers.tax_id` (local migration 31) and reads `identifiers_json`.
 
 API helpers: `apps/api/src/lib/party-identifiers.ts` (`listPartyIdentifiers`,
-`replacePartyIdentifiers`, `syncLegacyIdentifier`, `legacyCnpjFromIdentifiers`,
-`legacyTaxIdFromIdentifiers`, `readLabCnpj`). Finance (NFS-e, Conta Azul, Omie) reads the CNPJ and CPF
-through them.
-
-Dropping the old columns is a later contract step, once the desktop minimum version reads the new
-shape; until then they cost little.
+`replacePartyIdentifiers`, `readLabCnpj`, `readUnitCnpj`, `readCustomerTaxId(s)`,
+`customerPrimaryIdentifier` for read models). A customer's tax id in a read model or an ERP payload is
+the Brazilian CNPJ or CPF when there is one, else the primary identifier's display. Finance (NFS-e,
+Conta Azul, Omie) reads the CNPJ and CPF through them; the NFS-e DPS, the Omie and Conta Azul payloads
+keep their own Brazilian fields (CNPJ, CEP, bairro, UF), filled from the identifier and postal keys.
 
 ## Gates
 
@@ -131,7 +122,7 @@ fields.
 `packages/certificate-data/src/party-identity.ts` decides what prints:
 
 - A Brazilian laboratory (or one with no country) prints as before: the CNPJ, and the customer's
-  `tax_id`, labelled by its scheme only when it is not a CNPJ or CPF (`USt-IdNr.`).
+  primary identifier, labelled by its scheme only when it is not a CNPJ or CPF (`USt-IdNr.`).
 - Any other laboratory prints, on the certificate, the identifiers in its profile's
   `certificateLab` / `certificateCustomer` lists (today Belgium's enterprise number for the
   laboratory, Mexico's RFC for the customer), and on business documents (service order, out-of-tolerance

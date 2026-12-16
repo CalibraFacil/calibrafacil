@@ -169,7 +169,6 @@ describe("row-level security policies", () => {
       await tx.insert(customer).values({
         labOrganizationId: B,
         name: "intruder",
-        taxId: "99",
       });
     });
     expect(await sqlStateOf(insertForeign)).toBe("42501");
@@ -228,7 +227,6 @@ describe("row-level security policies", () => {
         .values({
           labOrganizationId: A,
           name: "own",
-          taxId: "55",
         })
         .returning({ id: customer.id });
     });
@@ -257,7 +255,6 @@ describe("row-level security policies", () => {
     const insert = app.db.insert(customer).values({
       labOrganizationId: A,
       name: "nowhere",
-      taxId: "77",
     });
     expect(await sqlStateOf(insert)).toBe("42501");
     await app.db.transaction(async (tx) => {
@@ -281,7 +278,6 @@ describe("row-level security policies", () => {
         .values({
           labOrganizationId: o.organizationId,
           name: "via handle",
-          taxId: "88",
         })
         .returning({ id: customer.id });
       const renamed = await o

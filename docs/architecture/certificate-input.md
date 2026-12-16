@@ -59,10 +59,13 @@ and identifiers (see [countries.md](countries.md)). All the new fields are optio
   object, which now may also hold the postal keys (`country`, `postalCode`, `locality`,
   `subdivision`, `cityCode`, `unit`, `addressLanguage`) next to `cep`, `neighbourhood` and `state`.
 
-The legacy fields stay in every input: `cnpj`, `cep`, `neighbourhood`, `state` on the laboratory and
-the calibrating body, `taxId` on the customer. The renderer uses the new fields when they are present
-and falls back to the legacy ones otherwise, which is the only path for an input frozen before 0165
-(or by a laboratory with no country). A Brazilian laboratory renders exactly as before: the golden
+The Brazilian print fields stay in every input: `cnpj`, `cep`, `neighbourhood`, `state` on the
+laboratory and the calibrating body, `taxId` on the customer (and `cep`, `neighbourhood`, `state` in
+the customer address). They are part of the document format, not database columns: the builder fills
+them from `party_identifier` (the `BR_CNPJ` display; the customer's primary identifier) and the postal
+columns (`postal_code`, `locality`, the subdivision's short form). The renderer uses the new fields
+when they are present and falls back to the print fields otherwise, which is the only path for an
+input frozen before 0165 (or by a laboratory with no country). A Brazilian laboratory renders exactly as before: the golden
 `every-block.html` files are byte-identical. **Frozen JSON is never rewritten** to add the new
 fields; an amendment of an old certificate carries the original's frozen record as it is.
 

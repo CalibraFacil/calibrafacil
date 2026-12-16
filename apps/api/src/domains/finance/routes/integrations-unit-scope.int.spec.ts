@@ -30,6 +30,7 @@ import {
   seedBillingLab,
   type BillingLab,
 } from "../../../../test/integration/billing-fixtures";
+import { setUnitCnpj } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 const MASTER_KEY = Buffer.alloc(32, 9).toString("base64");
@@ -85,8 +86,9 @@ async function seedTwoUnitLab(orgId = "org-a"): Promise<TwoUnitLab> {
   const lab = await seedBillingLab(orgId);
   await db
     .update(organizationUnit)
-    .set({ cnpj: ACCOUNT_CNPJ, legalName: "Laboratório Alfa LTDA" })
+    .set({ legalName: "Laboratório Alfa LTDA" })
     .where(eq(organizationUnit.id, lab.unitId));
+  await setUnitCnpj(lab.orgId, lab.unitId, ACCOUNT_CNPJ);
   const [other] = await withStatusRepair((tx) =>
     tx
       .insert(organizationUnit)
@@ -96,13 +98,13 @@ async function seedTwoUnitLab(orgId = "org-a"): Promise<TwoUnitLab> {
         slug: "filial-sul",
         status: "ACTIVE",
         isDefault: false,
-        cnpj: OTHER_CNPJ,
         legalName: "Alfa Sul LTDA",
         createdBy: lab.userId,
       })
       .returning({ id: organizationUnit.id }),
   );
   if (!other) throw new Error("seedTwoUnitLab: unit insert failed");
+  await setUnitCnpj(lab.orgId, other.id, OTHER_CNPJ);
   return { ...lab, otherUnitId: other.id };
 }
 

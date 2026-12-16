@@ -81,7 +81,7 @@ async function seedVisit(
         createdBy: org.userId,
         status: "PROPOSED",
         scheduledAt,
-        address: { city: "Campinas", state: "SP" },
+        address: { city: "Campinas", subdivision: "BR-SP" },
       })
       .returning({ id: calibrationVisit.id }),
   );

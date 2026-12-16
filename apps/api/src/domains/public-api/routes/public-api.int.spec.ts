@@ -124,15 +124,21 @@ describe("publicApiRouter (v1) — real DB, api-key auth cut-line invariants", (
     const [row] = body.data;
     expect(row.id).toBe(customerId);
     expect(row.name).toBe("Acme Metrologia");
-    expect(row.taxId).toBe("33333333000133");
+    expect(row.identifiers).toEqual([
+      expect.objectContaining({
+        scheme: "BR_CNPJ",
+        value: "33333333000133",
+        isPrimary: true,
+      }),
+    ]);
     expect(Object.keys(row).sort()).toEqual(
       [
         "createdAt",
         "email",
         "id",
+        "identifiers",
         "name",
         "phone",
-        "taxId",
         "updatedAt",
       ].sort(),
     );

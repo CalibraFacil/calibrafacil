@@ -3,6 +3,7 @@ import { unitsRouter } from "./units";
 import { db } from "@calibra-facil/db";
 import {
   organizationUnit,
+  partyIdentifier,
   memberUnitAssignment,
 } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -178,18 +179,20 @@ describe("unitsRouter — real DB + real middleware", () => {
       });
 
     const bad = await patch({
-      calibratingBody: { cnpj: "11.222.333/0001-82" },
+      calibratingBody: {
+        identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-82" }],
+      },
     });
     expect(bad.status).toBe(400);
 
     const ok = await patch({
       calibratingBody: {
         legalName: "  Lab Filial Ltda ",
-        cnpj: "11.222.333/0001-81",
+        identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
         street: "Av. da Filial",
         number: "200",
         city: "Pelotas",
-        state: "RS",
+        subdivision: "BR-RS",
         complement: "",
       },
     });
@@ -201,21 +204,32 @@ describe("unitsRouter — real DB + real middleware", () => {
       .where(eq(organizationUnit.id, org.unitId));
     expect(row).toMatchObject({
       legalName: "Lab Filial Ltda",
-      cnpj: "11222333000181",
       street: "Av. da Filial",
       number: "200",
       city: "Pelotas",
-      state: "RS",
+      subdivision: "BR-RS",
       complement: null,
     });
+    const unitCnpj = () =>
+      db
+        .select({ value: partyIdentifier.value })
+        .from(partyIdentifier)
+        .where(
+          and(
+            eq(partyIdentifier.ownerKind, "unit"),
+            eq(partyIdentifier.unitId, org.unitId),
+          ),
+        );
+    expect(await unitCnpj()).toEqual([{ value: "11222333000181" }]);
 
-    const cleared = await patch({ calibratingBody: { cnpj: null } });
+    const cleared = await patch({ calibratingBody: { identifiers: [] } });
     expect(cleared.status).toBe(200);
+    expect(await unitCnpj()).toEqual([]);
     const [after] = await db
-      .select({ cnpj: organizationUnit.cnpj, city: organizationUnit.city })
+      .select({ city: organizationUnit.city })
       .from(organizationUnit)
       .where(eq(organizationUnit.id, org.unitId));
-    expect(after).toEqual({ cnpj: null, city: "Pelotas" });
+    expect(after).toEqual({ city: "Pelotas" });
 
     const list = await unitsRouter.request("/admin/units", {
       headers: { "x-active-unit-id": String(org.unitId) },

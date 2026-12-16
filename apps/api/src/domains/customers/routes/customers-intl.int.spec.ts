@@ -82,13 +82,11 @@ describe("customers: country and identifiers", () => {
     const germanBody = await german.json();
     expect(germanBody).toMatchObject({
       country: "DE",
-      taxId: "DE136695976",
       address: {
         country: "DE",
         street: "Industriestraße",
         number: "5",
         postalCode: "38116",
-        cep: "38116",
         city: "Braunschweig",
       },
       identifiers: [
@@ -107,6 +105,8 @@ describe("customers: country and identifiers", () => {
       ],
     });
     expect(germanBody.address.subdivision).toBeUndefined();
+    expect(germanBody).not.toHaveProperty("taxId");
+    expect(germanBody.address).not.toHaveProperty("cep");
 
     const us = await post(US_CUSTOMER);
     expect(us.status).toBe(201);
@@ -125,12 +125,9 @@ describe("customers: country and identifiers", () => {
     const readUs = await customersRouter.request(`/${usBody.id}`);
     expect(await readUs.json()).toMatchObject({
       country: "US",
-      taxId: "12-3456789",
       address: {
         subdivision: "US-IL",
-        state: "IL",
         postalCode: "60601",
-        cep: "60601",
         city: "Chicago",
       },
       identifiers: [
@@ -180,36 +177,32 @@ describe("customers: country and identifiers", () => {
     expect(await db.select().from(customer)).toHaveLength(0);
   });
 
-  it("a Brazilian legacy create with only taxId keeps tax_id and gets a BR_CNPJ identifier and country BR", async () => {
+  it("a Brazilian create with a CNPJ identifier gets country BR, the BR_CNPJ row and the postal address", async () => {
     const org = await seedOrg({ orgId: "lab-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
     const res = await post({
       name: "Metalúrgica Paulista",
-      taxId: "11.222.333/0001-81",
-      address: { cep: "01310-100", state: "SP", neighbourhood: "Bela Vista" },
+      identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
+      address: {
+        postalCode: "01310-100",
+        subdivision: "BR-SP",
+        locality: "Bela Vista",
+      },
     });
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body).toMatchObject({
-      taxId: "11.222.333/0001-81",
       country: "BR",
       address: {
-        cep: "01310-100",
-        state: "SP",
-        neighbourhood: "Bela Vista",
         postalCode: "01310-100",
         locality: "Bela Vista",
         subdivision: "BR-SP",
         country: "BR",
       },
     });
+    expect(body).not.toHaveProperty("taxId");
 
-    const [row] = await db
-      .select()
-      .from(customer)
-      .where(eq(customer.id, body.id));
-    expect(row?.taxId).toBe("11.222.333/0001-81");
     const identifiers = await db
       .select()
       .from(partyIdentifier)
@@ -220,16 +213,31 @@ describe("customers: country and identifiers", () => {
         ownerKind: "customer",
         scheme: "BR_CNPJ",
         value: "11222333000181",
+        display: "11.222.333/0001-81",
         isPrimary: true,
         validationState: "valid",
       }),
     ]);
   });
 
+  it("refuses a CNPJ whose check digits do not match", async () => {
+    const org = await seedOrg({ orgId: "lab-a", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const res = await post({
+      name: "Metalúrgica Paulista",
+      identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-82" }],
+    });
+    expect(res.status).toBe(400);
+    expect(await db.select().from(customer)).toHaveLength(0);
+  });
+
   it("never guesses a country from a foreign tax ID", async () => {
     const org = await seedOrg({ orgId: "lab-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
-    const res = await post({ name: "Unknown Ltd", taxId: "ABC-123" });
+    const res = await post({
+      name: "Unknown Ltd",
+      identifiers: [{ scheme: "UNSPECIFIED", value: "ABC-123" }],
+    });
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.country).toBeNull();
@@ -241,11 +249,14 @@ describe("customers: country and identifiers", () => {
     ]);
   });
 
-  it("an update with identifiers rewrites tax_id from the primary and audits the change", async () => {
+  it("an update with identifiers replaces them and audits the change", async () => {
     const org = await seedOrg({ orgId: "lab-a", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const created = await (
-      await post({ name: "Cliente", taxId: "11.222.333/0001-81" })
+      await post({
+        name: "Cliente",
+        identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
+      })
     ).json();
 
     const res = await put(created.id, {
@@ -255,7 +266,6 @@ describe("customers: country and identifiers", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       country: "DE",
-      taxId: "DE136695976",
       identifiers: [expect.objectContaining({ scheme: "EU_VAT" })],
     });
 
@@ -265,7 +275,6 @@ describe("customers: country and identifiers", () => {
       .where(eq(customerAuditLog.customerId, created.id));
     const update = audits.find((entry) => entry.action === "update");
     expect(update?.changes).toMatchObject({
-      taxId: { old: "11.222.333/0001-81", new: "DE136695976" },
       country: { old: "BR", new: "DE" },
       identifiers: {
         old: [expect.objectContaining({ scheme: "BR_CNPJ" })],
@@ -274,27 +283,7 @@ describe("customers: country and identifiers", () => {
     });
   });
 
-  it("an old-shape update of taxId keeps the identifier rows in step", async () => {
-    const org = await seedOrg({ orgId: "lab-a", role: "admin" });
-    loginAs({ userId: org.userId, organizationId: org.orgId });
-    const created = await (
-      await post({ name: "Cliente", taxId: "11.222.333/0001-81" })
-    ).json();
-
-    const res = await put(created.id, { taxId: "529.982.247-25" });
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.taxId).toBe("529.982.247-25");
-    expect(body.identifiers).toEqual([
-      expect.objectContaining({
-        scheme: "BR_CPF",
-        value: "52998224725",
-        isPrimary: true,
-      }),
-    ]);
-  });
-
-  it("search finds customers by identifier value, by tax_id, and never across laboratories", async () => {
+  it("search finds customers by identifier value and display, and never across laboratories", async () => {
     const a = await seedOrg({ orgId: "lab-a", role: "admin" });
     const b = await seedOrg({
       orgId: "lab-b",
@@ -308,7 +297,12 @@ describe("customers: country and identifiers", () => {
     const germanId: number = (await german.json()).id;
     expect((await post(US_CUSTOMER)).status).toBe(201);
     expect(
-      (await post({ name: "Paulista", taxId: "11.222.333/0001-81" })).status,
+      (
+        await post({
+          name: "Paulista",
+          identifiers: [{ scheme: "BR_CNPJ", value: "11.222.333/0001-81" }],
+        })
+      ).status,
     ).toBe(201);
 
     expect(

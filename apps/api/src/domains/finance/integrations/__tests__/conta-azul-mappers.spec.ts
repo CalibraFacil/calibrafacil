@@ -214,10 +214,10 @@ describe("Conta Azul mappers", () => {
           street: " Rua das Flores ",
           number: "123",
           complement: "",
-          neighbourhood: "Centro",
+          locality: "Centro",
           city: "São Paulo",
-          state: "sp",
-          cep: "12345-678",
+          subdivision: "BR-SP",
+          postalCode: "12345-678",
         },
       }),
     ).toMatchObject({
@@ -720,7 +720,7 @@ describe("Conta Azul mappers", () => {
     const exterior = mapCustomerToContaAzulPessoa({
       ...customerPayload,
       addressParts: {
-        cep: "12345678",
+        postalCode: "12345678",
         street: "123 Main St",
         city: "Lisboa",
         country: "Portugal",
@@ -731,7 +731,7 @@ describe("Conta Azul mappers", () => {
     const domestic = mapCustomerToContaAzulPessoa({
       ...customerPayload,
       addressParts: {
-        cep: "01000000",
+        postalCode: "01000000",
         street: "Av. Paulista",
         city: "São Paulo",
       },

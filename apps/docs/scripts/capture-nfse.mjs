@@ -85,7 +85,7 @@ const SETTINGS = {
     cnpj: LAB_CNPJ,
     legalName: LAB,
     city: "Novo Hamburgo",
-    state: "RS",
+    subdivision: "BR-RS",
   },
   profile: {
     municipalRegistration: "48291",

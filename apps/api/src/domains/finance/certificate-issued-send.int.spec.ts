@@ -42,6 +42,7 @@ import {
   type IssuedCertificateOrderSend,
 } from "./certificate-issued-send";
 import { financeRouter } from "./routes/index";
+import { setCustomerTaxId } from "../../../test/integration/seed";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(async () => ({ messageId: "test-job" })),
@@ -998,10 +999,7 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
   it("REQ-AUTOSEND-ISSUED-11: a refusal a person fixes (the customer has no CNPJ) is deferred, not final: once the tax id is filled in, the cron sends the order", async () => {
     const a = await lab();
     const order = await readyOrder(a, "OS-AS-11");
-    await db
-      .update(customer)
-      .set({ taxId: null })
-      .where(eq(customer.id, a.customerId));
+    await setCustomerTaxId(a.orgId, a.customerId, null);
     const jobId = await openForReview(a, order);
     await approve(a, jobId);
     await completeRender(a, jobId);
@@ -1024,10 +1022,7 @@ describe("the automatic send fires on the certificate's issuance (spec §3.6)", 
       failures: 0,
     });
 
-    await db
-      .update(customer)
-      .set({ taxId: "12345678000190" })
-      .where(eq(customer.id, a.customerId));
+    await setCustomerTaxId(a.orgId, a.customerId, "12345678000190");
     expect(await sweep()).toEqual({
       candidates: 1,
       evaluated: 1,

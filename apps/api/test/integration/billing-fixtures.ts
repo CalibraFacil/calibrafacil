@@ -9,7 +9,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { insertJobs } from "./job-fixtures";
 import { organizationOf } from "./organization-of";
-import { seedOrg } from "./seed";
+import { seedCustomerTaxId, seedOrg } from "./seed";
 import { withStatusRepair } from "./state-fixtures";
 
 export const SERVICE_PRICE_CENTS = 15_000;
@@ -26,11 +26,13 @@ export async function seedBillingLab(
     .values({
       name: `Customer ${orgId}`,
       labOrganizationId: orgId,
-      taxId: "12345678000190",
       email: `financeiro@${orgId}.test`,
-      address: { city: "Sao Paulo", state: "SP" },
+      address: { city: "Sao Paulo", subdivision: "BR-SP" },
     })
     .returning({ id: customer.id });
+  if (customerRow) {
+    await seedCustomerTaxId(orgId, customerRow.id, "12345678000190");
+  }
   const [typeRow] = await db
     .insert(assetType)
     .values({ name: `Type ${orgId}`, slug: `type-${orgId}`, definition: [] })
