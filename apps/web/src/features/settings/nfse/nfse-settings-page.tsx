@@ -156,7 +156,10 @@ function NfseSettingsForm({
   const canSave = useHasPermission({ financial: ['document_issue'] })
   const services = useQuery(serviceFiscalCodesQueryOptions(unitId))
 
-  const baseline = useMemo(() => profileFormFrom(data.profile), [data.profile])
+  const baseline = useMemo(
+    () => profileFormFrom(data.profile, data.emitter.municipalityCode),
+    [data.profile, data.emitter.municipalityCode],
+  )
   const [form, setForm] = useState<NfseProfileForm>(baseline)
   const [seenBaseline, setSeenBaseline] = useState(baseline)
   if (seenBaseline !== baseline) {
@@ -302,7 +305,6 @@ function NfseSettingsForm({
                 onChange={(event) =>
                   set('municipalityCode', event.target.value)
                 }
-                placeholder="3550308"
               />
             </Field>
             <Field

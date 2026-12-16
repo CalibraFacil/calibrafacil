@@ -61,10 +61,12 @@ function idOrNull(text: string): number | null {
 
 export function profileFormFrom(
   profile: NfseFiscalProfile | null,
+  emitterMunicipalityCode: string | null = null,
 ): NfseProfileForm {
   return {
     municipalRegistration: profile?.municipalRegistration ?? '',
-    municipalityCode: profile?.municipalityCode ?? '',
+    municipalityCode:
+      profile?.municipalityCode || emitterMunicipalityCode || '',
     simplesOption: profile?.simplesOption ?? '',
     simplesTaxRegime: profile?.simplesTaxRegime ?? '',
     ibsCbsSimplesRegime: profile?.ibsCbsSimplesRegime ?? '',

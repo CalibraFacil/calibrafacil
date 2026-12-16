@@ -5,6 +5,7 @@ import {
   financialAuditLog,
   nfseDocument,
   nfseFiscalProfile,
+  organization,
   organizationUnit,
   serviceFiscalCode,
 } from "@calibra-facil/db/schema";
@@ -72,6 +73,21 @@ describe("NFS-e fiscal settings", () => {
     expect(body.blockers.map((b: { code: string }) => b.code)).toEqual([
       "profile_missing",
     ]);
+  });
+
+  it("REQ-NFSE-SET-1: the emitter's city and state name its IBGE municipality code", async () => {
+    const a = await lab();
+    await withStatusRepair((tx) =>
+      tx
+        .update(organization)
+        .set({ city: "Curitiba", subdivision: "BR-PR" })
+        .where(eq(organization.id, a.orgId)),
+    );
+    const { body } = await call(a, "/settings");
+    expect(body.emitter).toMatchObject({
+      city: "Curitiba",
+      municipalityCode: "4106902",
+    });
   });
 
   it("REQ-NFSE-SET-1: a laboratory without a CNPJ is told so before anything else", async () => {

@@ -15,6 +15,8 @@ import {
   type NfseProfileBlocker,
 } from "@calibra-facil/schemas";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { findMunicipalityByName } from "@calibra-facil/nfse";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 import { loadErpIssuingNotes, type ErpIssuingNotes } from "./erp-issuing";
 import { invalid } from "../../../lib/domain-errors";
 import type { MemberData } from "../../../middleware/permission";
@@ -246,6 +248,11 @@ export function toNfseSettingsResponse(
       legalName: emitter?.legalName ?? null,
       city: emitter?.city ?? null,
       subdivision: emitter?.subdivision ?? null,
+      municipalityCode:
+        findMunicipalityByName(
+          emitter?.city,
+          emitter?.subdivision ? subdivisionShort(emitter.subdivision) : null,
+        )?.code ?? null,
     },
     profile: profile
       ? {
