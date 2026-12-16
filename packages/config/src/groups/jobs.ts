@@ -73,11 +73,11 @@ export const jobsGroup = defineGroup({
     cronScheduler: choice({
       env: "CRON_SCHEDULER",
       description:
-        "`internal` runs the cron schedule inside the API process, for installs without an external scheduler (the Docker setup turns it on). Any other value leaves scheduling to an external trigger.",
+        "`internal` runs the cron schedule inside the API process, for installs without an external scheduler (the Docker setup and the development setup turn it on). Any other value leaves scheduling to an external trigger.",
       values: ["internal", "external"],
       default: "external",
       tolerant: true,
-      example: example.commented("internal"),
+      example: example.active("internal"),
     }),
     cronSecret: text({
       env: "CRON_SECRET",

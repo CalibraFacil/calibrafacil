@@ -105,6 +105,11 @@ two people; in the German laboratory, `leitung@kalibrierlabor.test`. In the cust
 (http://localhost:5174), `compras@grupohorizonte.example` sees two customers, and each customer
 contact signs in the same way, for example `qualidade@coxilhabranca.example`.
 
+Scheduled jobs run inside the API, as in the Docker install (`CRON_SCHEDULER=internal` in the
+`apps/api/.env` that `pnpm setup:dev` creates). The service-order emails to customers go out
+through one of them, every 30 minutes; staff notifications go out right after each action,
+through the background job queue.
+
 ## Running the apps
 
 | Command             | What it starts                                                        |

@@ -105,6 +105,11 @@ aprovação, que exigem duas pessoas; no laboratório alemão, `leitung@kalibrie
 portal (http://localhost:5174), `compras@grupohorizonte.example` vê dois clientes, e cada contato
 de cliente entra do mesmo jeito, por exemplo `qualidade@coxilhabranca.example`.
 
+As tarefas agendadas rodam dentro da API, como na instalação com Docker (`CRON_SCHEDULER=internal`
+no `apps/api/.env` que o `pnpm setup:dev` cria). Os e-mails das ordens de serviço ao cliente saem
+por uma delas, a cada 30 minutos; as notificações da equipe saem logo depois de cada ação, pela
+fila de tarefas em segundo plano.
+
 ## Rodar as aplicações
 
 | Comando             | O que sobe                                                         |
