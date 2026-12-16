@@ -42,6 +42,7 @@ interface MeasurementNumberCellProps {
   disabled?: boolean
   className?: string
   title?: string
+  'aria-label'?: string
   onRestore?: (value: unknown) => void
   presentation?: 'cell' | 'field'
   certifiedValueOptions?: MeasurementPickerOption[]
@@ -61,6 +62,7 @@ export function MeasurementNumberCell({
   disabled = false,
   className,
   title,
+  'aria-label': ariaLabel,
   onRestore,
   presentation = 'cell',
   certifiedValueOptions,
@@ -154,6 +156,7 @@ export function MeasurementNumberCell({
     <Input
       type="text"
       inputMode="decimal"
+      aria-label={ariaLabel}
       value={inputValue}
       onFocus={() => {
         const seed = restingText
