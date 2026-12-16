@@ -83,16 +83,16 @@ export function QuoteItemsTable({
       <TableFrame
         label={t`Itens do orçamento`}
         density="entry"
-        className="min-w-168"
+        className="min-w-180 table-fixed"
       >
         <TableHeader>
           <TableRow>
             <TableHead className="w-36">{t`Tipo`}</TableHead>
-            <TableHead className="min-w-40">{t`Descrição`}</TableHead>
-            <TableHead numeric className="w-20">
+            <TableHead>{t`Descrição`}</TableHead>
+            <TableHead numeric className="w-18">
               {t`Qtd.`}
             </TableHead>
-            <TableHead className="w-20">{t`Un.`}</TableHead>
+            <TableHead className="w-18">{t`Un.`}</TableHead>
             <TableHead numeric className="w-32">
               {t`Valor unit.`}
             </TableHead>
