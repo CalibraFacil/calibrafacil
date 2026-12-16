@@ -1282,6 +1282,13 @@
       "when": 1798400000000,
       "tag": "0183_drop_client_organizations",
       "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0184_unify_signing_subject_identifier",
+      "breakpoints": true
     }
   ]
 }

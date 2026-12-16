@@ -85,7 +85,6 @@ const LABS = {
         serialNumber: "4F2A19C0D3E7B6A1",
         issuerCn: "Prestataire Qualifié Cachets CA",
         subjectCn: "Laboratoire Exemple SAS",
-        subjectCpfCnpj: null,
         subjectIdentifier: {
           scheme: "EU_VAT",
           value: "FR40303265045",
@@ -173,7 +172,11 @@ const VERIFICATIONS = {
         signed: true,
         signedAt: "2026-12-11T14:21:07.000Z",
         signerName: "Laboratoire Exemple SAS",
-        signerCpfCnpj: null,
+        signerIdentifier: {
+          scheme: "EU_VAT",
+          value: "FR40303265045",
+          country: "FR",
+        },
         certificateSerial: "4F2A19C0D3E7B6A1",
         pdfHash: "9d4f",
         ltvEnabled: true,
@@ -215,7 +218,11 @@ const VERIFICATIONS = {
         validationDataEmbedded: true,
         signer: {
           commonName: "Laboratoire Exemple SAS",
-          cpfCnpj: null,
+          identifier: {
+            scheme: "EU_VAT",
+            value: "FR40303265045",
+            country: "FR",
+          },
           certificateSerial: "4F2A19C0D3E7B6A1",
         },
         overall: "VALID",

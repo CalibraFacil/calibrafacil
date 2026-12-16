@@ -6,11 +6,6 @@ import { validateCredentialForProfile } from "./profile-validation.js";
 import { readQcStatements } from "./qualified-certificate.js";
 import { parsePkcs12 } from "./signer.js";
 import {
-  extractSubjectIdentifier,
-  formatSubjectIdentifier,
-  parseOrganizationIdentifier,
-} from "./subject-identifier.js";
-import {
   makeFixtureCa,
   makeFixtureSigner,
   type FixtureCa,
@@ -79,11 +74,6 @@ describe("eu_seal_qualified_certificate", () => {
     });
     expect(result).toEqual({
       ok: true,
-      subjectIdentifier: {
-        scheme: "EU_VAT",
-        value: "FR12345678901",
-        country: "FR",
-      },
       qualifiedService: {
         list: "eu",
         territory: "FR",
@@ -119,6 +109,33 @@ describe("eu_seal_qualified_certificate", () => {
       ok: false,
       code: "MISSING_ORGANIZATION_IDENTIFIER",
     });
+  });
+
+  it("refuses a seal whose only identifier is an ICP-Brasil CNPJ", async () => {
+    const result = await validateCredentialForProfile(
+      info(sealCa, {
+        ...SEAL,
+        organizationIdentifier: undefined,
+        cnpj: "12345678000195",
+      }),
+      { profile: "eu_seal_qualified_certificate", trustListAnchors: euAnchors },
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      code: "MISSING_ORGANIZATION_IDENTIFIER",
+    });
+  });
+
+  it("accepts a seal that carries the organization identifier in serialNumber", async () => {
+    const result = await validateCredentialForProfile(
+      info(sealCa, {
+        ...SEAL,
+        organizationIdentifier: undefined,
+        serialNumber: "VATFR-12345678901",
+      }),
+      { profile: "eu_seal_qualified_certificate", trustListAnchors: euAnchors },
+    );
+    expect(result.ok).toBe(true);
   });
 
   it("refuses a seal from a provider that is not on the EU trusted list", async () => {
@@ -229,11 +246,7 @@ describe("pades_advanced", { timeout: 30_000 }, () => {
         trustAnchors: parsePemCertificates(strangerCa.pem),
       },
     );
-    expect(result).toEqual({
-      ok: true,
-      subjectIdentifier: null,
-      qualifiedService: null,
-    });
+    expect(result).toEqual({ ok: true, qualifiedService: null });
   });
 
   it("refuses a certificate that chains to no known root", async () => {
@@ -249,20 +262,12 @@ describe("pades_advanced", { timeout: 30_000 }, () => {
 });
 
 describe("icp_brasil", () => {
-  it("keeps today's ICP-Brasil validation and reads the CNPJ as the identifier", async () => {
+  it("keeps today's ICP-Brasil validation", async () => {
     const result = await validateCredentialForProfile(
-      info(root, { commonName: "LAB TESTE:12345678000195" }),
+      info(root, { cnpj: "12345678000195" }),
       { profile: "icp_brasil", trustAnchors: parsePemCertificates(root.pem) },
     );
-    expect(result).toEqual({
-      ok: true,
-      subjectIdentifier: {
-        scheme: "BR_CNPJ",
-        value: "12345678000195",
-        country: "BR",
-      },
-      qualifiedService: null,
-    });
+    expect(result).toEqual({ ok: true, qualifiedService: null });
   });
 });
 
@@ -277,56 +282,5 @@ describe("readQcStatements", () => {
     expect(
       readQcStatements(info(sealCa, { commonName: "x" }).certificate).present,
     ).toBe(false);
-  });
-});
-
-describe("subject identifiers", () => {
-  it("reads the semantics of organizationIdentifier", () => {
-    expect(parseOrganizationIdentifier("VATDE-123456789")).toEqual({
-      scheme: "EU_VAT",
-      value: "DE123456789",
-      country: "DE",
-    });
-    expect(parseOrganizationIdentifier("VATEL-094014201")).toEqual({
-      scheme: "EU_VAT",
-      value: "EL094014201",
-      country: "GR",
-    });
-    expect(parseOrganizationIdentifier("VATGB-123456789")).toEqual({
-      scheme: "GB_VAT",
-      value: "GB123456789",
-      country: "GB",
-    });
-    expect(parseOrganizationIdentifier("NTRDE-HRB12345")).toEqual({
-      scheme: "NTR",
-      value: "HRB12345",
-      country: "DE",
-    });
-    expect(parseOrganizationIdentifier("LEIXG-254900ZNYA1FLUQ9U393")).toEqual({
-      scheme: "LEI",
-      value: "254900ZNYA1FLUQ9U393",
-      country: null,
-    });
-    expect(parseOrganizationIdentifier("PSDBE-NBB-0123456789")).toMatchObject({
-      scheme: "PSD",
-      country: "BE",
-    });
-    expect(parseOrganizationIdentifier("12345678901")).toBeNull();
-    expect(parseOrganizationIdentifier("ABCFR-1")).toBeNull();
-  });
-
-  it("keeps a repeated country prefix out of the VAT number", () => {
-    expect(parseOrganizationIdentifier("VATFR-FR12345678901")?.value).toBe(
-      "FR12345678901",
-    );
-  });
-
-  it("formats Brazilian identifiers with their masks", () => {
-    const identifier = extractSubjectIdentifier(
-      info(root, { commonName: "LAB TESTE:12345678000195" }).certificate,
-    );
-    expect(identifier && formatSubjectIdentifier(identifier)).toBe(
-      "12.345.678/0001-95",
-    );
   });
 });

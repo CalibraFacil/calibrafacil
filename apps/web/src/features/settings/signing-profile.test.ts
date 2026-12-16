@@ -65,7 +65,11 @@ describe('signing profile copy', () => {
       }),
     ).toBe('Registro comercial (DE) HRB12345')
     expect(
-      subjectIdentifierText({ scheme: 'LEI', value: '254900ZNYA1FLUQ9U393' }),
+      subjectIdentifierText({
+        scheme: 'LEI',
+        value: '254900ZNYA1FLUQ9U393',
+        country: null,
+      }),
     ).toBe('LEI 254900ZNYA1FLUQ9U393')
   })
 })

@@ -78,7 +78,7 @@ export function checkOpenedCertificate(
 ) {
   const inspection = inspectNfseCertificate(opened.p12, opened.password);
   const check = checkNfseCertificate({
-    holderId: inspection.holder.cnpj ?? inspection.holder.cpf,
+    holder: opened.certificate.subjectIdentifier,
     emitterCnpj,
     validFrom: opened.certificate.validFrom,
     validUntil: opened.certificate.validUntil,

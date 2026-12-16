@@ -5,6 +5,7 @@ import type {
 import { sql } from "drizzle-orm";
 import type { MethodMeasurementModel } from "@calibra-facil/schemas";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import {
   pgTable,
   text,
@@ -435,7 +436,7 @@ export const calibrationJob = pgTable(
       signedAt: string;
       signerCertificateSerial: string;
       signerName: string;
-      signerCpfCnpj: string | null;
+      subjectIdentifier: SubjectIdentifier | null;
       pdfHash: string;
       ltvEnabled: boolean;
       timestamped?: boolean;
@@ -455,7 +456,7 @@ export const calibrationJob = pgTable(
       revocationTime?: string | null;
       signer: {
         commonName: string | null;
-        cpfCnpj: string | null;
+        identifier: SubjectIdentifier | null;
         certificateSerial: string | null;
       };
       trustList?: {

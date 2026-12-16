@@ -54,6 +54,7 @@ import {
   unsignedMethod,
 } from "./signing-method";
 import { formatInstant } from "@calibra-facil/shared/format";
+import { isBrazilianTaxId } from "@calibra-facil/shared/subject-identifier";
 import type { CertificateLifecycleStatus } from "@calibra-facil/schemas";
 
 function Notice({
@@ -483,9 +484,12 @@ export function VerificationPage({ token }: { token: string }) {
   const data = query.data;
   const signature = data.digitalSignature;
   const unsigned = unsignedMethod(data);
+  const brazilianSigner =
+    signature.signed && isBrazilianTaxId(signature.signerIdentifier)
+      ? signature.signerIdentifier
+      : null;
   const showsCpfCnpj =
-    signingProfileOf(data) === "icp_brasil" ||
-    Boolean(signature.signed && signature.signerCpfCnpj);
+    signingProfileOf(data) === "icp_brasil" || brazilianSigner !== null;
 
   return (
     <PublicShell
@@ -623,7 +627,7 @@ export function VerificationPage({ token }: { token: string }) {
                 </DetailsItem>
                 {showsCpfCnpj ? (
                   <DetailsItem label="CPF/CNPJ" mono>
-                    {signature.signerCpfCnpj ?? null}
+                    {brazilianSigner?.value ?? null}
                   </DetailsItem>
                 ) : null}
                 <DetailsItem label={t`Assinado em`}>

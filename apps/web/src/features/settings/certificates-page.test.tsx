@@ -10,6 +10,7 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { SubjectIdentifier } from '@calibra-facil/shared/subject-identifier'
 
 const mocks = vi.hoisted(() => ({
   useSigningCertificatesData: vi.fn(),
@@ -49,11 +50,7 @@ import { CertificatesSettingsPage } from './certificates-page'
 const FUTURE = '2030-01-01T00:00:00.000Z'
 const PAST = '2020-01-01T00:00:00.000Z'
 
-const noIdentifier: {
-  scheme: string
-  value: string
-  country: string | null
-} | null = null
+const noIdentifier: SubjectIdentifier | null = null
 
 function certificate(
   overrides: Partial<{
@@ -62,7 +59,7 @@ function certificate(
     status: 'valid' | 'expired' | 'not_yet_valid' | 'revoked'
     isDefault: boolean
     validUntil: string
-    subjectIdentifier: { scheme: string; value: string; country: string | null }
+    subjectIdentifier: SubjectIdentifier
     qualifiedService: {
       list?: 'eu' | 'uk'
       territory: string
@@ -78,7 +75,6 @@ function certificate(
     serialNumber: '01',
     issuerCn: 'AC Teste',
     subjectCn: 'Laboratório Exemplo',
-    subjectCpfCnpj: null,
     validFrom: PAST,
     validUntil: FUTURE,
     isActive: true,
@@ -502,6 +498,40 @@ describe('CertificatesSettingsPage signing profiles', () => {
     ).toBeTruthy()
   })
 
+  it('a Brazilian certificate names its CNPJ in the details, with the mask, and nowhere in the row', async () => {
+    load([
+      certificate({
+        isDefault: true,
+        subjectIdentifier: {
+          scheme: 'BR_CNPJ',
+          value: '12345678000195',
+          country: 'BR',
+        },
+      }),
+    ])
+    renderPage()
+
+    expect(screen.queryByTestId('subject-identifier')).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Visualizar Certificado principal' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('CNPJ')).toBeTruthy()
+    expect(within(dialog).getByText('12.345.678/0001-95')).toBeTruthy()
+  })
+
+  it('a certificate with no identifier says so in the details', async () => {
+    load([certificate({ isDefault: true })])
+    renderPage()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Visualizar Certificado principal' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('CPF/CNPJ')).toBeTruthy()
+    expect(within(dialog).getByText('Não informado')).toBeTruthy()
+  })
+
   it('an EU seal lab sees the seal wallet, the TSA it needs and the trusted list it is checked against', () => {
     useProfile('eu_seal_qualified_certificate', {
       country: 'FR',
@@ -548,6 +578,11 @@ describe('CertificatesSettingsPage signing profiles', () => {
     load([
       certificate({
         isDefault: true,
+        subjectIdentifier: {
+          scheme: 'GB_VAT',
+          value: 'GB123456789',
+          country: 'GB',
+        },
         qualifiedService: {
           list: 'eu',
           territory: 'IE',
@@ -558,6 +593,9 @@ describe('CertificatesSettingsPage signing profiles', () => {
     ])
     renderPage()
 
+    expect(screen.getByTestId('subject-identifier').textContent).toBe(
+      'Número de VAT (Reino Unido) GB123456789',
+    )
     const uk = screen.getByTestId('signing-uk-trust-list')
     expect(
       within(uk).getByText('Lista de confiança do Reino Unido'),

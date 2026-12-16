@@ -11,11 +11,6 @@ import { importRsaSigningKey } from "./keys.js";
 import type { TimestampTransport } from "./outbound.js";
 import { parsePkcs12, validateCertificateValidity } from "./signer.js";
 import {
-  extractSubjectIdentifier,
-  formatSubjectIdentifier,
-  type SubjectIdentifier,
-} from "./subject-identifier.js";
-import {
   OID_SHA256,
   requestTimestampToken,
   type TimestampAuthority,
@@ -190,12 +185,6 @@ class CadesDetachedSigner extends Signer {
   }
 }
 
-function subjectIdentifierText(
-  identifier: SubjectIdentifier | null,
-): string | null {
-  return identifier ? formatSubjectIdentifier(identifier) : null;
-}
-
 export async function signPades(
   pdf: Uint8Array | Buffer,
   options: PadesSigningOptions,
@@ -205,7 +194,6 @@ export async function signPades(
   const certificate = forgeCertificateToPkijs(info.certificate);
   const chain = info.chain.map(forgeCertificateToPkijs);
   const key = await importRsaSigningKey(info.privateKey);
-  const identifier = extractSubjectIdentifier(info.certificate);
 
   const document = await PDFDocument.load(pdf);
   pdflibAddPlaceholder({
@@ -282,17 +270,13 @@ export async function signPades(
       signedAt: timestamp.genTime.toISOString(),
       signerCertificateSerial: info.serialNumber,
       signerName: info.subjectCn,
-      signerCpfCnpj:
-        identifier?.scheme === "BR_CNPJ" || identifier?.scheme === "BR_CPF"
-          ? subjectIdentifierText(identifier)
-          : null,
+      subjectIdentifier: info.subjectIdentifier,
       pdfHash: sha256Hex(signed),
       ltvEnabled,
       timestamped: true,
       timestampIcpBrasilConformant: false,
       profile: options.profile,
       level: options.level,
-      ...(identifier ? { subjectIdentifier: identifier } : {}),
       ...(validationDataComplete !== undefined
         ? { validationDataComplete }
         : {}),

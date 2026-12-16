@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { checkNfseCertificate } from "@calibra-facil/schemas";
+import { parsePkcs12 } from "@calibra-facil/signing";
 import {
   makeFixtureCa,
   makeFixtureSigner,
@@ -9,54 +11,94 @@ import { makeIcpFixtureCertificate } from "./testing";
 const ca = makeFixtureCa();
 const password = "secret";
 
-describe("the ICP-Brasil holder of a certificate", () => {
-  it("reads the CNPJ of an e-CNPJ from the subjectAltName otherName", () => {
-    const fixture = makeIcpFixtureCertificate(ca, {
-      password,
-      cnpj: "11222333000181",
-    });
-    expect(inspectNfseCertificate(fixture.p12, password).holder).toEqual({
-      cnpj: "11222333000181",
-      cpf: null,
-    });
+const LAB_CNPJ = "11222333000181";
+const NOW = new Date();
+
+function holderCheck(
+  fixture: { p12: Buffer; password: string },
+  emitterCnpj: string | null = LAB_CNPJ,
+) {
+  const info = parsePkcs12(fixture.p12, fixture.password);
+  return checkNfseCertificate({
+    holder: info.subjectIdentifier,
+    emitterCnpj,
+    validFrom: info.validFrom,
+    validUntil: info.validUntil,
+    revoked: false,
+    now: NOW,
+  });
+}
+
+describe("the NFS-e holder check on the subject identifier read from the certificate", () => {
+  it("passes the laboratory's own e-CNPJ", () => {
+    expect(
+      holderCheck(makeIcpFixtureCertificate(ca, { password, cnpj: LAB_CNPJ })),
+    ).toEqual({ ok: true });
   });
 
-  it("reads an alphanumeric CNPJ", () => {
-    const fixture = makeIcpFixtureCertificate(ca, {
-      password,
-      cnpj: "12ABC34501DE35",
-    });
-    expect(inspectNfseCertificate(fixture.p12, password).holder.cnpj).toBe(
-      "12ABC34501DE35",
-    );
+  it("passes an e-CNPJ of the same root (head office and branch)", () => {
+    expect(
+      holderCheck(
+        makeIcpFixtureCertificate(ca, { password, cnpj: "11222333000262" }),
+      ),
+    ).toEqual({ ok: true });
   });
 
-  it("reads the CPF of an e-CPF, which has no CNPJ", () => {
-    const fixture = makeIcpFixtureCertificate(ca, {
-      password,
-      cpf: "52998224725",
-    });
-    expect(inspectNfseCertificate(fixture.p12, password).holder).toEqual({
-      cnpj: null,
-      cpf: "52998224725",
-    });
+  it("passes an alphanumeric e-CNPJ of the emitter", () => {
+    expect(
+      holderCheck(
+        makeIcpFixtureCertificate(ca, { password, cnpj: "12ABC34501DE35" }),
+        "12.ABC.345/01DE-35",
+      ),
+    ).toEqual({ ok: true });
   });
 
-  it("finds no holder in a certificate without the ICP-Brasil extension, whatever its name says", () => {
-    const named = makeIcpFixtureCertificate(ca, {
-      password,
-      cnpj: "11222333000181",
-      withoutHolderExtension: true,
-    });
-    expect(inspectNfseCertificate(named.p12, password).holder).toEqual({
-      cnpj: null,
-      cpf: null,
-    });
-    const plain = makeFixtureSigner(ca, { password });
-    expect(inspectNfseCertificate(plain.p12, password).holder).toEqual({
-      cnpj: null,
-      cpf: null,
-    });
+  it("refuses another company's e-CNPJ", () => {
+    expect(
+      holderCheck(
+        makeIcpFixtureCertificate(ca, { password, cnpj: "45997418000153" }),
+      ),
+    ).toMatchObject({ ok: false, code: "certificate_of_another_company" });
+  });
+
+  it("refuses an e-CPF", () => {
+    expect(
+      holderCheck(
+        makeIcpFixtureCertificate(ca, { password, cpf: "52998224725" }),
+      ),
+    ).toMatchObject({ ok: false, code: "certificate_is_ecpf" });
+  });
+
+  it("refuses a certificate without the ICP-Brasil extension, whatever its name says", () => {
+    expect(
+      holderCheck(
+        makeIcpFixtureCertificate(ca, {
+          password,
+          cnpj: LAB_CNPJ,
+          withoutHolderExtension: true,
+        }),
+      ),
+    ).toMatchObject({ ok: false, code: "certificate_without_holder_id" });
+    expect(
+      holderCheck(
+        makeFixtureSigner(ca, {
+          password,
+          commonName: `LAB TESTE:${LAB_CNPJ}`,
+        }),
+      ),
+    ).toMatchObject({ ok: false, code: "certificate_without_holder_id" });
+  });
+
+  it("refuses a European seal: its VAT number is not a CNPJ", () => {
+    expect(
+      holderCheck(
+        makeFixtureSigner(ca, {
+          password,
+          commonName: "Laboratoire Exemple",
+          organizationIdentifier: "VATFR-12345678901",
+        }),
+      ),
+    ).toMatchObject({ ok: false, code: "certificate_without_holder_id" });
   });
 });
 

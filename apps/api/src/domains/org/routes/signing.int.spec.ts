@@ -66,7 +66,11 @@ async function seedSigningCert(params: {
       serialNumber: params.serialNumber ?? "SN-A-1",
       issuerCn: "AC Test",
       subjectCn: "LAB A",
-      subjectCpfCnpj: "00000000000",
+      subjectIdentifier: {
+        scheme: "BR_CPF",
+        value: "00000000000",
+        country: "BR",
+      },
       validFrom,
       validUntil,
       encryptedP12: SENTINEL_P12,

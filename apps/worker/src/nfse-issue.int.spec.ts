@@ -288,7 +288,7 @@ async function seedSentRecord(
         serialNumber: info.serialNumber,
         issuerCn: info.issuerCn,
         subjectCn: info.subjectCn,
-        subjectCpfCnpj: info.subjectCpfCnpj,
+        subjectIdentifier: info.subjectIdentifier,
         validFrom: info.validFrom,
         validUntil: info.validUntil,
         encryptedP12: sealed.encryptedP12,

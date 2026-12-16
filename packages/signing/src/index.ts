@@ -41,15 +41,7 @@ export {
   validateSigningCredential,
 } from "./credential-validation.js";
 
-export {
-  extractSubjectIdentifier,
-  formatSubjectIdentifier,
-  parseOrganizationIdentifier,
-} from "./subject-identifier.js";
-export type {
-  SubjectIdentifier,
-  SubjectIdentifierScheme,
-} from "./subject-identifier.js";
+export { extractSubjectIdentifier } from "./subject-identifier.js";
 
 export { validateCredentialForProfile } from "./profile-validation.js";
 export type {

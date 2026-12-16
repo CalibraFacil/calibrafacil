@@ -1,6 +1,8 @@
-import type { FixtureCa } from "@calibra-facil/signing/testing";
+import {
+  icpBrasilHolderExtension,
+  type FixtureCa,
+} from "@calibra-facil/signing/testing";
 import forge from "node-forge";
-import { ICP_OID_COMPANY_CNPJ, ICP_OID_PERSON_DATA } from "./certificate";
 
 export interface IcpFixtureOptions {
   password: string;
@@ -29,22 +31,6 @@ const DAY_MS = 86_400_000;
 let nextSerial = 5000 + Math.floor(Math.random() * 1_000_000);
 let leafKeys: forge.pki.rsa.KeyPair | undefined;
 
-const { asn1 } = forge;
-
-function otherName(oid: string, text: string): forge.asn1.Asn1 {
-  return asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
-    asn1.create(
-      asn1.Class.UNIVERSAL,
-      asn1.Type.OID,
-      false,
-      asn1.oidToDer(oid).getBytes(),
-    ),
-    asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
-      asn1.create(asn1.Class.UNIVERSAL, asn1.Type.OCTETSTRING, false, text),
-    ]),
-  ]);
-}
-
 export function makeIcpFixtureCertificate(
   ca: FixtureCa,
   options: IcpFixtureOptions,
@@ -65,19 +51,6 @@ export function makeIcpFixtureCertificate(
   cert.setSubject([{ name: "commonName", value: subjectCn }]);
   cert.setIssuer(ca.cert.subject.attributes);
 
-  const names: forge.asn1.Asn1[] = [];
-  if (!options.withoutHolderExtension) {
-    if (options.cnpj) {
-      names.push(otherName(ICP_OID_COMPANY_CNPJ, options.cnpj));
-    } else if (options.cpf) {
-      names.push(
-        otherName(
-          ICP_OID_PERSON_DATA,
-          `01011980${options.cpf}00000000000000000000000000SSPSP`,
-        ),
-      );
-    }
-  }
   const extended =
     options.extendedKeyUsage === undefined
       ? { clientAuth: true, emailProtection: true }
@@ -93,23 +66,9 @@ export function makeIcpFixtureCertificate(
       }),
     },
     ...(extended === null ? [] : [{ name: "extKeyUsage", ...extended }]),
-    ...(names.length === 0
+    ...(options.withoutHolderExtension
       ? []
-      : [
-          {
-            id: "2.5.29.17",
-            value: asn1
-              .toDer(
-                asn1.create(
-                  asn1.Class.UNIVERSAL,
-                  asn1.Type.SEQUENCE,
-                  true,
-                  names,
-                ),
-              )
-              .getBytes(),
-          },
-        ]),
+      : icpBrasilHolderExtension(options)),
   ]);
   cert.sign(ca.key, forge.md.sha256.create());
 

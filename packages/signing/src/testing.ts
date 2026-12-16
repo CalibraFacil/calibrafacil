@@ -5,6 +5,10 @@ import * as pkijs from "pkijs";
 
 import { forgeCertificateToPkijs } from "./chain-validation.js";
 import { importRsaSigningKey } from "./keys.js";
+import {
+  ICP_BRASIL_OID_COMPANY_CNPJ,
+  ICP_BRASIL_OID_PERSON_DATA,
+} from "./subject-identifier.js";
 import type { TimestampTransport } from "./outbound.js";
 import type { RevocationSource } from "./validation-data.js";
 
@@ -26,6 +30,9 @@ export interface FixtureSignerOptions {
   includeChain?: boolean;
   commonName?: string;
   organizationIdentifier?: string;
+  serialNumber?: string;
+  cnpj?: string;
+  cpf?: string;
   qcTypes?: ("esign" | "eseal")[];
   qcCompliance?: boolean;
   crlUrl?: string;
@@ -122,6 +129,49 @@ function qcStatementsExtension(
   };
 }
 
+function icpBrasilOtherName(oid: string, text: string): forge.asn1.Asn1 {
+  const { asn1 } = forge;
+  return asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
+    asn1.create(
+      asn1.Class.UNIVERSAL,
+      asn1.Type.OID,
+      false,
+      asn1.oidToDer(oid).getBytes(),
+    ),
+    asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
+      asn1.create(asn1.Class.UNIVERSAL, asn1.Type.OCTETSTRING, false, text),
+    ]),
+  ]);
+}
+
+export function icpBrasilHolderExtension(holder: {
+  cnpj?: string;
+  cpf?: string;
+}): { id: string; value: string }[] {
+  const { asn1 } = forge;
+  const names = holder.cnpj
+    ? [icpBrasilOtherName(ICP_BRASIL_OID_COMPANY_CNPJ, holder.cnpj)]
+    : holder.cpf
+      ? [
+          icpBrasilOtherName(
+            ICP_BRASIL_OID_PERSON_DATA,
+            `01011980${holder.cpf}00000000000000000000000000SSPSP`,
+          ),
+        ]
+      : [];
+  if (names.length === 0) return [];
+  return [
+    {
+      id: "2.5.29.17",
+      value: asn1
+        .toDer(
+          asn1.create(asn1.Class.UNIVERSAL, asn1.Type.SEQUENCE, true, names),
+        )
+        .getBytes(),
+    },
+  ];
+}
+
 export function makeFixtureSigner(
   ca: FixtureCa,
   options: FixtureSignerOptions,
@@ -141,6 +191,9 @@ export function makeFixtureSigner(
     ...(options.organizationIdentifier
       ? [{ type: "2.5.4.97", value: options.organizationIdentifier }]
       : []),
+    ...(options.serialNumber
+      ? [{ type: "2.5.4.5", value: options.serialNumber }]
+      : []),
   ]);
   cert.setIssuer(ca.cert.subject.attributes);
   const usage =
@@ -156,6 +209,7 @@ export function makeFixtureSigner(
     ...(qcCompliance || qcTypes.length > 0
       ? [qcStatementsExtension(qcCompliance, qcTypes)]
       : []),
+    ...icpBrasilHolderExtension(options),
   ]);
   cert.sign(ca.key, forge.md.sha256.create());
 

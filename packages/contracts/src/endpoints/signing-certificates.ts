@@ -6,7 +6,11 @@ import {
   SIGNING_TRUST_LISTS,
 } from "@calibra-facil/shared/signing-profile";
 
-import { nullableString, unitContextSchema } from "../common";
+import {
+  nullableString,
+  subjectIdentifierSchema,
+  unitContextSchema,
+} from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
 export const UploadSigningCertificateSchema = z.object({
@@ -32,12 +36,6 @@ export const SetSigningProfileSchema = z.object({
     .max(500)
     .regex(/^https?:\/\/\S+$/)
     .nullable(),
-});
-
-const subjectIdentifierSchema = z.object({
-  scheme: z.string(),
-  value: z.string(),
-  country: nullableString.optional(),
 });
 
 const qualifiedServiceSchema = z.object({
@@ -74,8 +72,7 @@ const signingCertificateSchema = z.object({
   serialNumber: z.string(),
   issuerCn: z.string(),
   subjectCn: z.string(),
-  subjectCpfCnpj: nullableString.optional(),
-  subjectIdentifier: subjectIdentifierSchema.nullable().optional(),
+  subjectIdentifier: subjectIdentifierSchema.nullable(),
   signingProfile: SigningProfileSchema.nullable().optional(),
   qualifiedService: qualifiedServiceSchema.nullable().optional(),
   validFrom: z.string(),
@@ -137,7 +134,7 @@ export const signingCertificateEndpoints = {
         serialNumber: z.string(),
         issuerCn: z.string(),
         subjectCn: z.string(),
-        subjectIdentifier: subjectIdentifierSchema.nullable().optional(),
+        subjectIdentifier: subjectIdentifierSchema.nullable(),
         signingProfile: SigningProfileSchema.nullable().optional(),
         qualifiedService: qualifiedServiceSchema.nullable().optional(),
         validFrom: z.string(),

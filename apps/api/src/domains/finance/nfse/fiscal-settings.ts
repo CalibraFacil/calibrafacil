@@ -11,7 +11,6 @@ import {
   checkNfseCertificate,
   evaluateNfseProfile,
   lc116ItemOf,
-  storedCertificateHolderId,
   type NfseCertificateCheck,
   type NfseProfileBlocker,
 } from "@calibra-facil/schemas";
@@ -168,7 +167,7 @@ export async function listNfseCertificateOptions(
       name: organizationSigningCertificate.name,
       serialNumber: organizationSigningCertificate.serialNumber,
       subjectCn: organizationSigningCertificate.subjectCn,
-      subjectCpfCnpj: organizationSigningCertificate.subjectCpfCnpj,
+      subjectIdentifier: organizationSigningCertificate.subjectIdentifier,
       validFrom: organizationSigningCertificate.validFrom,
       validUntil: organizationSigningCertificate.validUntil,
       isActive: organizationSigningCertificate.isActive,
@@ -186,7 +185,7 @@ export async function listNfseCertificateOptions(
   return rows.map((row) => ({
     ...row,
     check: checkNfseCertificate({
-      holderId: storedCertificateHolderId(row),
+      holder: row.subjectIdentifier,
       emitterCnpj,
       validFrom: row.validFrom,
       validUntil: row.validUntil,
@@ -279,7 +278,6 @@ export function toNfseSettingsResponse(
       id: certificate.id,
       name: certificate.name,
       subjectCn: certificate.subjectCn,
-      subjectCpfCnpj: certificate.subjectCpfCnpj,
       validUntil: certificate.validUntil,
       eligible: certificate.check.ok,
       refusalCode: certificate.check.ok ? null : certificate.check.code,
