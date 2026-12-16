@@ -265,6 +265,11 @@ msgstr "{0, plural, =0 {0 przyrządów} one {# przyrząd} few {# przyrządy} man
 msgid "{0, plural, =0 {0 items} one {# item} other {# items}}"
 msgstr "{0, plural, =0 {0 elementów} one {# element} few {# elementy} many {# elementów} other {# elementu}}"
 
+#. placeholder {0}: content.itemCount
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{0, plural, =0 {0 itens} one {# item} other {# itens}}"
+msgstr "{0, plural, =0 {0 pozycji} one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}"
+
 #. placeholder {0}: markIds.length
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "{0, plural, =0 {0 marcas selecionadas. Uma declaração com os números fica pronta para imprimir.} one {# marca selecionada. Uma declaração com o número fica pronta para imprimir.} other {# marcas selecionadas. Uma declaração com os números fica pronta para imprimir.}}"
@@ -367,6 +372,11 @@ msgstr "{0, plural, =0 {brak pozycji zakresu} one {# pozycja zakresu} few {# poz
 msgid "{0, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}"
 msgstr "{0, plural, =0 {Nic nie wybrano} one {# wybrana} few {# wybrane} many {# wybranych} other {# wybranej}}"
 
+#. placeholder {0}: fact.days
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "{0, plural, =0 {Registro retroativo (0 dias)} one {Registro retroativo (# dia)} other {Registro retroativo (# dias)}}"
+msgstr "{0, plural, =0 {Wpis z datą wsteczną (0 dni)} one {Wpis z datą wsteczną (# dzień)} few {Wpis z datą wsteczną (# dni)} many {Wpis z datą wsteczną (# dni)} other {Wpis z datą wsteczną (# dnia)}}"
+
 #. placeholder {0}: unit.integrationName ?? PROVIDER_NAMES[unit.provider]
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "{0} (todas as unidades)"
@@ -413,6 +423,42 @@ msgstr "{activeCount, plural, =0 {Brak aktywnych} one {# aktywny} few {# aktywne
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "{activeLabel} de {unitTotal}. Cada unidade tem seus próprios registros e equipe."
 msgstr "{activeLabel} z {unitTotal}. Każdy oddział ma własne rekordy i zespół."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} agendou uma visita ao cliente {customer} ({date}) para você."
+msgstr "{actor} zaplanował dla Ciebie wizytę u klienta {customer} ({date})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} aprovou a calibração {jobCode}."
+msgstr "{actor} zatwierdził wzorcowanie {jobCode}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} aprovou sua qualificação: {scope}."
+msgstr "{actor} zatwierdził Twoje kwalifikacje: {scope}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} atribuiu a calibração {jobCode} a você."
+msgstr "{actor} przypisał Ci wzorcowanie {jobCode}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} enviou a calibração {jobCode} para revisão."
+msgstr "{actor} przesłał wzorcowanie {jobCode} do przeglądu."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} escalou a {ncNumber} para {capaNumber}."
+msgstr "{actor} przekazał {ncNumber} do {capaNumber}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} registrou a {ncNumber} ({kind})."
+msgstr "{actor} zarejestrował {ncNumber} ({kind})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} rejeitou a calibração {jobCode}. Motivo: {reason}"
+msgstr "{actor} odrzucił wzorcowanie {jobCode}. Powód: {reason}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{actor} solicitou qualificação para {technician}: {scope}."
+msgstr "{actor} poprosił o kwalifikacje dla {technician}: {scope}."
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "{acts} portarias"
@@ -785,6 +831,10 @@ msgstr "{count, plural, =0 {0 warunkowych} one {# warunkowy} few {# warunkowe} m
 msgid "{count, plural, =0 {0 conformes} one {# conforme} other {# conformes}}"
 msgstr "{count, plural, =0 {0 zgodnych} one {# zgodny} few {# zgodne} many {# zgodnych} other {# zgodnego}}"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{count, plural, =0 {0 dias} one {# dia} other {# dias}}"
+msgstr "{count, plural, =0 {0 dni} one {# dzień} few {# dni} many {# dni} other {# dnia}}"
+
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "{count, plural, =0 {0 documentos emitidos} one {# documento emitido} other {# documentos emitidos}}"
 msgstr "{count, plural, =0 {0 dokumentów wystawionych} one {# dokument wystawiony} few {# dokumenty wystawione} many {# dokumentów wystawionych} other {# dokumentu wystawionego}}"
@@ -1013,6 +1063,30 @@ msgstr "Skorygowano {credited} z {total}; pozostało {remaining}."
 #: apps/web/src/features/onboarding/tour.ts
 msgid "{current} de {total}"
 msgstr "{current} z {total}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} aprovou o orçamento da {order} ({total})."
+msgstr "{customer} zaakceptował ofertę do {order} ({total})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} confirmou que estará pronto para receber o técnico em {date}."
+msgstr "{customer} potwierdził gotowość na przyjęcie technika w dniu {date}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} enviou a solicitação #{request} com {items}."
+msgstr "{customer} wysłał zapytanie nr {request} ({items})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} recusou o orçamento da {order}."
+msgstr "{customer} odrzucił ofertę do {order}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} recusou o orçamento da {order}. Motivo: {reason}"
+msgstr "{customer} odrzucił ofertę do {order}. Powód: {reason}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "{customer} solicitou o reagendamento da visita de {date}. Aceite ou recuse a solicitação."
+msgstr "{customer} poprosił o przełożenie wizyty z dnia {date}. Zaakceptuj lub odrzuć prośbę."
 
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-record-model.ts
@@ -2791,6 +2865,10 @@ msgstr "Nie udało się zweryfikować podpisu wysłanego XML. Nota zostaje zacho
 msgid "A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
 msgstr "Podpisanie wymaga potwierdzenia i zostaje zapisane z Twoim imieniem i nazwiskiem oraz datą. Osoba przeglądająca nie zatwierdza."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A atividade do Simples Nacional não combina com o código de tributação nacional do serviço. Confira os códigos fiscais do serviço com o contador."
+msgstr "Działalność w Simples Nacional nie pasuje do krajowego kodu podatkowego usługi. Sprawdź kody podatkowe usługi z księgowym."
+
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "A autoridade configurada no servidor"
 msgstr "Usługa skonfigurowana na serwerze"
@@ -2834,6 +2912,10 @@ msgstr "Co miesiąc"
 #: apps/web/src/features/finance/billing-readiness/calibrations-tab.tsx
 msgid "a calibração"
 msgstr "wzorcowanie"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A calibração {jobCode} está atrasada há {days} (vencimento: {dueDate})."
+msgstr "Wzorcowanie {jobCode} jest opóźnione o {days} (termin: {dueDate})."
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "A calibração <0>{openJobId}</0> já está aberta ({openStatusLabel})."
@@ -2948,6 +3030,14 @@ msgstr "Wklejenie objęłoby kolumnę „{columnLabel}”, która nie jest widoc
 msgid "A colagem chegaria às leituras \"{sectionTitle}\", fora desta visualização. Nada foi colado."
 msgstr "Wklejenie objęłoby odczyty „{sectionTitle}”, poza tym widokiem. Nic nie wklejono."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A competência de {technician} ({scope}) expirou. Atribuições com este escopo estão bloqueadas."
+msgstr "Kompetencje {technician} ({scope}) wygasły. Przypisania w tym zakresie są zablokowane."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A competência de {technician} ({scope}) vence em {days} ({dueDate})."
+msgstr "Kompetencje {technician} ({scope}) wygasają za {days} ({dueDate})."
+
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "A competência passa a “Suspensa”: o técnico deixa de constar como qualificado neste escopo até uma renovação. O histórico é mantido."
 msgstr "Kompetencja otrzymuje status „Zawieszona”: technik przestaje być wykazany jako wykwalifikowany w tym zakresie do czasu odnowienia. Historia zostaje zachowana."
@@ -3020,6 +3110,14 @@ msgstr "Zastosowana korekcja jest wymagana."
 msgid "A correção tomada fecha a NC; depois dela o registro não aceita alterações."
 msgstr "Zastosowana korekcja zamyka NZ; potem zapis nie przyjmuje zmian."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A data de competência é inválida."
+msgstr "Data świadczenia jest nieprawidłowa."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A data de competência não pode ser posterior à data de emissão."
+msgstr "Data świadczenia nie może być późniejsza niż data wystawienia."
+
 #: apps/web/src/features/jobs/forms.ts
 msgid "A data de execução não pode estar no futuro"
 msgstr "Data wykonania nie może być w przyszłości"
@@ -3072,6 +3170,10 @@ msgstr "Deklaracja otrzymuje następny numer serii."
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A definir"
 msgstr "Do ustalenia"
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A descrição do serviço está em branco."
+msgstr "Opis usługi jest pusty."
 
 #: apps/web/src/features/assets/forms.ts
 msgid "A determinar"
@@ -3191,6 +3293,14 @@ msgstr "Zdanie o spójności pomiarowej z SI jest drukowane na świadectwie tylk
 msgid "A geração está demorando mais que o esperado..."
 msgstr "Generowanie trwa dłużej, niż oczekiwano..."
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "A geração foi interrompida de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente."
+msgstr "Generowanie zostało nieoczekiwanie przerwane przy ostatniej próbie i kolejka zrezygnowała z zadania. Prześlij świadectwo ponownie do zatwierdzenia."
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "A geração não foi concluída em {minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente."
+msgstr "Generowanie nie zakończyło się w ciągu {minutes} min, a w kolejce nie czeka żadne zadanie generowania. Prześlij świadectwo ponownie do zatwierdzenia."
+
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
 msgstr "ICP-Brasil to brazylijska hierarchia certyfikatów cyfrowych; poza Brazylią obowiązuje certyfikat podpisu z danego kraju."
@@ -3222,6 +3332,10 @@ msgstr "Instalacja nie korzysta z usług przechowywania, poczty, PDF ani ERP pod
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "A integração com {channel} está desativada ou pede uma nova chave. Veja em Configurações → Integrações."
 msgstr "Integracja z {channel} jest wyłączona albo wymaga nowego klucza. Zobacz Ustawienia → Integracje."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A integração com o {erp} vale para todas as unidades: as cobranças vão para o {erp} como venda ou ordem de serviço, e é lá que a NFS-e é emitida. Emitir também por aqui geraria duas notas para o mesmo serviço. Para emitir por aqui, limite a integração às unidades que emitem no {erp}, mude-a para enviar só contas a receber ou desative-a; se a nota é emitida no {erp}, vincule-a a este documento."
+msgstr "Integracja z {erp} obejmuje wszystkie oddziały: rozliczenia trafiają do {erp} jako sprzedaż lub zlecenie, i tam wystawiana jest NFS-e. Wystawienie także tutaj utworzyłoby dwie noty za tę samą usługę. Aby wystawiać tutaj, ogranicz integrację do oddziałów wystawiających w {erp}, ustaw ją tak, by wysyłała tylko należności, lub ją wyłącz; jeśli nota jest wystawiana w {erp}, powiąż ją z tym dokumentem."
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "A integração é consultada em segundo plano porque não há webhooks ativos."
@@ -3282,6 +3396,10 @@ msgstr "NZ przechodzi do statusu „Rozwiązana” i przestaje przyjmować zmian
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A NFS-e é a nota fiscal de serviço municipal brasileira."
 msgstr "NFS-e to brazylijska miejska elektroniczna faktura za usługi."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A NFS-e é emitida em reais e este documento está em outra moeda. A conversão é uma decisão fiscal do contador: emita pelo emissor nacional e vincule a nota."
+msgstr "NFS-e wystawia się w realach, a ten dokument jest w innej walucie. Przeliczenie to decyzja podatkowa księgowego: wystaw przez krajowy system i powiąż notę."
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "A nota ainda não foi conferida no sistema nacional."
@@ -3415,6 +3533,14 @@ msgstr "Nie udało się załadować strony. Sprawdź połączenie i spróbuj pon
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
 msgstr "Strona wczyta się ponownie w wybranym języku. Świadectwa i e-maile do klientów pozostają po portugalsku."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
+msgstr "Od daty świadczenia 01.01.2027 NFS-e firmy z Simples Nacional musi deklarować IBS i CBS, a brakuje do tego danych. Uzupełnij pola IBS i CBS w Ustawienia → NFS-e albo wystaw tę notę przez Emissor Nacional, a następnie użyj „Powiąż NFS-e” w tym dokumencie."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A partir da data de competência 01/01/2027, a NFS-e precisa declarar IBS e CBS. Complete as configurações de IBS e CBS em Configurações → NFS-e (falta {missing}), ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
+msgstr "Od daty świadczenia 01.01.2027 NFS-e musi deklarować IBS i CBS. Uzupełnij ustawienia IBS i CBS w Ustawienia → NFS-e (brakuje: {missing}) albo wystaw tę notę przez Emissor Nacional, a następnie użyj „Powiąż NFS-e” w tym dokumencie."
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "A partir da próxima execução, esse tipo de instrumento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam."
 msgstr "Od następnego wykonania ten typ przyrządu znów używa limitów domyślnych oddziału. Wykonane już wzorcowania się nie zmieniają."
@@ -3480,6 +3606,10 @@ msgstr "Kwalifikowanie zostaje przerwane, a kompetencja pozostaje w historii jak
 msgid "A quantidade passa do que ainda resta na linha."
 msgstr "Ilość przekracza to, co pozostało w pozycji."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A razão social (ou o nome) do cliente está em branco."
+msgstr "Nazwa firmy (lub imię i nazwisko) klienta jest pusta."
+
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "a receber"
 msgstr "do otrzymania"
@@ -3528,6 +3658,10 @@ msgstr "Rewizja v{version} zostanie opublikowana i będzie oferowana w nowych wz
 msgid "A seleção do instrumento filtra os serviços compatíveis."
 msgstr "Wybór przyrządu filtruje zgodne usługi."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A série da DPS deve ficar entre 1 e 49999."
+msgstr "Seria DPS musi mieścić się w przedziale od 1 do 49999."
+
 #: apps/web/src/features/settings/integrations/legal-invoice-model.ts
 msgid "a série das faturas"
 msgstr "serię faktur"
@@ -3564,9 +3698,17 @@ msgstr "Synchronizacja wymaga uwagi."
 msgid "a sincronizar"
 msgstr "do synchronizacji"
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A situação tributária do IBS e da CBS tem 3 dígitos e a classificação tributária tem 6, começando pelos 3 da situação. Confira os códigos fiscais do serviço."
+msgstr "Sytuacja podatkowa IBS i CBS ma 3 cyfry, a klasyfikacja podatkowa 6, zaczynając od 3 cyfr sytuacji. Sprawdź kody podatkowe usługi."
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A solicitação foi aprovada e continua aprovada, em “Pronto para a bancada”. Nenhuma calibração foi criada: {partialFailure}. Tente converter de novo ou ajuste a conversão na página da solicitação."
 msgstr "Zapytanie zostało zatwierdzone i pozostaje zatwierdzone, w „Gotowe na stanowisko”. Nie utworzono żadnego wzorcowania: {partialFailure}. Spróbuj przekonwertować ponownie lub dostosuj konwersję na stronie zapytania."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A soma das notas preparadas não fecha com o total do documento de cobrança. Nada foi preparado: confira os itens e o desconto do documento."
+msgstr "Suma przygotowanych not nie zgadza się z sumą dokumentu rozliczeniowego. Nic nie przygotowano: sprawdź pozycje i rabat dokumentu."
 
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
@@ -3603,6 +3745,10 @@ msgstr "Oddział przestaje należeć do grupy i znika ze zbiorczego widoku opiek
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "A unidade deste documento ainda não conectou este canal ({channel}). Conecte em Configurações → Integrações."
 msgstr "Oddział tego dokumentu nie połączył jeszcze tego kanału ({channel}). Połącz go w Ustawienia → Integracje."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "A unidade está em produção sem a confirmação de um administrador. Confirme o ambiente em Configurações → NFS-e."
+msgstr "Oddział działa w środowisku produkcyjnym bez potwierdzenia administratora. Potwierdź środowisko w Ustawienia → NFS-e."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "A unidade fica fora do território do IVA espanhol (IGIC/IPSI); o imposto local não é calculado aqui."
@@ -3657,6 +3803,22 @@ msgstr "Zbliża się termin"
 msgid "A vencer em 30 dias"
 msgstr "Termin w ciągu 30 dni"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}, registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what} (pozycja {position}, rekord {row}). Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what} (pozycja {position}). Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what} (rekord {row}). Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what}. Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
+
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "A verificar"
 msgstr "Do zweryfikowania"
@@ -3668,6 +3830,26 @@ msgstr "Do zweryfikowania przed użyciem"
 #: apps/web/src/runtime/sync-conflict-discard.ts
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "Wersja z chmury zostaje zachowana, a ta zmiana opuszcza kolejkę: nie zostanie wysłana ponownie. Odrzucenie jest zapisywane wraz z Twoim imieniem i datą."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "Akredytacja Cgcre/RBC laboratorium wygasa za {days} ({validUntil}). Po tym terminie świadectwa metod z zakresu akredytacji będą wydawane bez symbolu akredytacji. Po odnowieniu zaktualizuj okres ważności w ustawieniach."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A vigência da acreditação do laboratório ({body}) termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "Akredytacja laboratorium ({body}) wygasa za {days} ({validUntil}). Po tym terminie świadectwa metod z zakresu akredytacji będą wydawane bez akredytacji. Po odnowieniu zaktualizuj okres ważności w ustawieniach."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A vigência da acreditação do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "Akredytacja laboratorium wygasa za {days} ({validUntil}). Po tym terminie świadectwa metod z zakresu akredytacji będą wydawane bez akredytacji. Po odnowieniu zaktualizuj okres ważności w ustawieniach."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} ({description}) na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "Pozycja {kind} {min}–{max} {unit} ({description}) w oddziale {unitName} wygasa za {days} ({validUntil}). Po tym terminie punkty z tego zakresu przestają pasować do zakresu akredytacji, a wydawanie akredytowane klasyfikuje je jako poza zakresem. Po odnowieniu zakresu zaktualizuj pozycję w ustawieniach."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "Pozycja {kind} {min}–{max} {unit} w oddziale {unitName} wygasa za {days} ({validUntil}). Po tym terminie punkty z tego zakresu przestają pasować do zakresu akredytacji, a wydawanie akredytowane klasyfikuje je jako poza zakresem. Po odnowieniu zakresu zaktualizuj pozycję w ustawieniach."
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
@@ -3684,6 +3866,18 @@ msgstr "Aktywny jest widok zbiorczy. Wybierz oddział w selektorze na pasku bocz
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para revisar, enviar ou trocar o certificado padrão."
 msgstr "Aktywny jest widok zbiorczy. Wybierz oddział w selektorze na pasku bocznym, aby przejrzeć, przesłać lub zmienić certyfikat domyślny."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A visita ao cliente {customer} foi cancelada."
+msgstr "Wizyta u klienta {customer} została odwołana."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A visita ao cliente {customer} foi cancelada. Motivo: {reason}"
+msgstr "Wizyta u klienta {customer} została odwołana. Powód: {reason}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "A visita ao cliente {customer} foi reagendada para {date}."
+msgstr "Wizyta u klienta {customer} została przełożona na {date}."
 
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A visita continua na data atual e o cliente será notificado com o motivo abaixo."
@@ -4381,6 +4575,10 @@ msgstr "Akredytacja aktywna. Symbol akredytacji zostanie umieszczony na świadec
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
 msgstr "Akredytacja aktywna. Świadectwa dla metod objętych zakresem akredytacji zawierają ten blok z jednostką i numerem w brzmieniu wpisanym w ustawieniach."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Acreditação com vigência expirando"
+msgstr "Akredytacja wkrótce wygasa"
 
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
@@ -5796,6 +5994,10 @@ msgstr "Zatwierdzona"
 msgid "Aprovado (Qualidade)"
 msgstr "Zatwierdzone (Jakość)"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Aprovado com parte dos pontos fora do escopo da acreditação"
+msgstr "Zatwierdzono z częścią punktów poza zakresem akredytacji"
+
 #: apps/web/src/features/certificates/components/certificate-peek.tsx
 #: apps/web/src/features/certificates/components/columns.tsx
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
@@ -5806,6 +6008,10 @@ msgstr "Zatwierdzono"
 msgid "Aprovado em {approvedOn}"
 msgstr "Zatwierdzono {approvedOn}"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Aprovado fora do escopo da acreditação"
+msgstr "Zatwierdzono poza zakresem akredytacji"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Aprovado pelo cliente; o serviço pode seguir."
 msgstr "Zatwierdzona przez klienta; usługa może być realizowana."
@@ -5814,6 +6020,10 @@ msgstr "Zatwierdzona przez klienta; usługa może być realizowana."
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Aprovado por"
 msgstr "Zatwierdzone przez"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Aprovado sem o símbolo de acreditação: escopo da acreditação não verificado por completo"
+msgstr "Zatwierdzono bez symbolu akredytacji: zakres akredytacji nie został w pełni sprawdzony"
 
 #: apps/web/src/features/service-orders/components/quote-version-details.tsx
 msgid "Aprovado, com os opcionais aceitos"
@@ -6076,6 +6286,10 @@ msgstr "Klucze API są unieważniane"
 msgid "As chaves que você criar aparecem aqui, com o último uso e a validade."
 msgstr "Utworzone klucze pojawią się tutaj, z ostatnim użyciem i terminem ważności."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "As cobranças da unidade {unit} vão para o {erp} como venda ou ordem de serviço, e é lá que a NFS-e desta unidade é emitida. Emitir também por aqui geraria duas notas para o mesmo serviço. Para emitir por aqui, mude a integração desta unidade para enviar só contas a receber, ou desative-a; se a nota é emitida no {erp}, vincule-a a este documento."
+msgstr "Rozliczenia oddziału {unit} trafiają do {erp} jako sprzedaż lub zlecenie, i tam wystawiana jest NFS-e tego oddziału. Wystawienie także tutaj utworzyłoby dwie noty za tę samą usługę. Aby wystawiać tutaj, ustaw integrację tego oddziału tak, by wysyłała tylko należności, lub ją wyłącz; jeśli nota jest wystawiana w {erp}, powiąż ją z tym dokumentem."
+
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "As cobranças de todas as unidades vão para esta conta."
 msgstr "Rozliczenia wszystkich oddziałów trafiają na to konto."
@@ -6083,6 +6297,10 @@ msgstr "Rozliczenia wszystkich oddziałów trafiają na to konto."
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "As cobranças desta unidade vão para esta conta. Use Todas as unidades só quando todas emitem pelo mesmo CNPJ."
 msgstr "Rozliczenia tego oddziału trafiają na to konto. Użyj opcji Wszystkie oddziały tylko wtedy, gdy wszystkie wystawiają na ten sam CNPJ."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "As cobranças desta unidade vão para o {erp} como venda ou ordem de serviço, e é lá que a NFS-e desta unidade é emitida. Emitir também por aqui geraria duas notas para o mesmo serviço. Para emitir por aqui, mude a integração desta unidade para enviar só contas a receber, ou desative-a; se a nota é emitida no {erp}, vincule-a a este documento."
+msgstr "Rozliczenia tego oddziału trafiają do {erp} jako sprzedaż lub zlecenie, i tam wystawiana jest NFS-e tego oddziału. Wystawienie także tutaj utworzyłoby dwie noty za tę samą usługę. Aby wystawiać tutaj, ustaw integrację tego oddziału tak, by wysyłała tylko należności, lub ją wyłącz; jeśli nota jest wystawiana w {erp}, powiąż ją z tym dokumentem."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "As cobranças emitidas podem seguir para o seu ERP sem redigitação."
@@ -6099,6 +6317,10 @@ msgstr "ustawienia NFS-e"
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "as configurações de privacidade"
 msgstr "ustawień prywatności"
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
+msgstr "Ustawienia podatkowe NFS-e nie zostały jeszcze uzupełnione dla tego oddziału."
 
 #: apps/web/src/features/review/review-page.tsx
 msgid "As decisões (aprovar calibrações, publicar métodos, dispor NC, verificar CAPA e avaliar competências) são do administrador ou do proprietário do laboratório."
@@ -7981,16 +8203,22 @@ msgstr "Wzorcowanie {jobId}: {statusLabel}"
 msgid "Calibração #{jobId}"
 msgstr "Wzorcowanie #{jobId}"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Calibração aguardando revisão"
+msgstr "Wzorcowanie czeka na przegląd"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Calibração após reparo"
 msgstr "Wzorcowanie po naprawie"
 
 #: apps/web/src/features/jobs/detail-page.tsx
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/review/components/calibration-decision.tsx
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração aprovada"
 msgstr "Wzorcowanie zatwierdzone"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração atrasada"
 msgstr "Wzorcowanie po terminie"
@@ -8068,6 +8296,7 @@ msgstr "Nie znaleziono wzorcowania."
 msgid "Calibração não tributável"
 msgstr "Wzorcowanie nieopodatkowane"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Calibração rejeitada"
 msgstr "Wzorcowanie odrzucone"
@@ -9093,6 +9322,10 @@ msgstr "Świadectwo zatwierdzone"
 msgid "Certificado da NFS-e"
 msgstr "Certyfikat NFS-e"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Certificado de assinatura expirando"
+msgstr "Certyfikat podpisu wkrótce wygasa"
+
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 msgid "Certificado de isenção removido"
 msgstr "Zaświadczenie o zwolnieniu usunięte"
@@ -9148,6 +9381,7 @@ msgid "certificado emitido"
 msgstr "świadectwo wystawione"
 
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado emitido"
 msgstr "Świadectwo wystawione"
@@ -9176,6 +9410,10 @@ msgstr "Świadectwo udostępnione z wyjątkiem"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Certificado marcado como substituído"
 msgstr "Świadectwo oznaczone jako zastąpione"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Certificado não emitido: assinatura digital indisponível"
+msgstr "Świadectwo nie zostało wydane: podpis elektroniczny niedostępny"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Certificado não encontrado."
@@ -9215,6 +9453,7 @@ msgid "Certificado renovado com sucesso."
 msgstr "Świadectwo zostało odnowione."
 
 #: apps/web/src/components/record/audit-log-timeline.ts
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Certificado retificado"
 msgstr "Świadectwo skorygowane"
@@ -9222,6 +9461,10 @@ msgstr "Świadectwo skorygowane"
 #: apps/web/src/features/jobs/components/approved-record-amendment-banner.tsx
 msgid "Certificado Retificado"
 msgstr "Świadectwo skorygowane"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Certificado retificado. Novo: {code}"
+msgstr "Świadectwo skorygowane. Nowe: {code}"
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 #: apps/web/src/features/certificates/record-page.tsx
@@ -9664,6 +9907,10 @@ msgstr "Klient potwierdził"
 msgid "Cliente confirmou presença"
 msgstr "Klient potwierdził obecność"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Cliente confirmou presença na visita"
+msgstr "Klient potwierdził wizytę"
+
 #: apps/web/src/features/customers/new-page.tsx
 msgid "Cliente criado com sucesso"
 msgstr "Klient został utworzony"
@@ -9753,6 +10000,10 @@ msgstr "wybrany klient"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cliente solicitou reagendamento"
 msgstr "Klient poprosił o zmianę terminu"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Cliente solicitou reagendamento de visita"
+msgstr "Klient poprosił o przełożenie wizyty"
 
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
 msgid "cliente suspenso"
@@ -10195,6 +10446,14 @@ msgstr "U techników"
 msgid "com problema"
 msgstr "z problemem"
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Com retenção do ISS pelo tomador, a alíquota do ISS do serviço é obrigatória (a alíquota efetiva do prestador do Simples Nacional)."
+msgstr "Przy potrąceniu ISS przez klienta stawka ISS usługi jest obowiązkowa (efektywna stawka usługodawcy z Simples Nacional)."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Com retenção do ISS pelo tomador, o endereço completo do cliente é obrigatório na nota."
+msgstr "Przy potrąceniu ISS przez klienta pełny adres klienta jest obowiązkowy na nocie."
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Com unidades diferentes, converta a fração percentual para essas unidades antes de preencher b."
 msgstr "Przy różnych jednostkach przelicz ułamek procentowy na te jednostki przed wpisaniem b."
@@ -10381,6 +10640,7 @@ msgstr "udostępnij"
 msgid "Competência"
 msgstr "Kompetencja"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Competência aprovada"
 msgstr "Kompetencja zatwierdzona"
@@ -10393,6 +10653,7 @@ msgstr "Kompetencja anulowana"
 msgid "Competência excluída"
 msgstr "Kompetencja usunięta"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/personnel/detail-page.tsx
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Competência expirada"
@@ -10414,6 +10675,10 @@ msgstr "Kompetencja zgłoszona"
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "Competência suspensa"
 msgstr "Kompetencja zawieszona"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Competência vencendo"
+msgstr "Kompetencje wkrótce wygasają"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "competências"
@@ -12577,6 +12842,10 @@ msgstr "data"
 msgid "Data"
 msgstr "Data"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "data a confirmar"
+msgstr "termin do potwierdzenia"
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Data da acreditação"
 msgstr "Data akredytacji"
@@ -14066,6 +14335,11 @@ msgstr "Systemowy"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Docs remotos"
 msgstr "Dokumenty zdalne"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgctxt "non-conformity kind"
+msgid "documentação"
+msgstr "dokumentacja"
 
 #: apps/web/src/app/shell/account-menu.tsx
 #: apps/web/src/features/onboarding/interface-tour.ts
@@ -15809,9 +16083,25 @@ msgstr "Wysłane do finansów"
 msgid "Enviado ao financeiro sem fatura emitida"
 msgstr "Wysłane do finansów bez wystawionej faktury"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Enviado com condições ambientais fora dos limites"
+msgstr "Przesłano z warunkami środowiskowymi poza granicami"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Enviado com incerteza menor que a CMC: fora do escopo da acreditação"
+msgstr "Przesłano z niepewnością mniejszą niż CMC: poza zakresem akredytacji"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Enviado com parte dos pontos fora do escopo da acreditação"
+msgstr "Przesłano z częścią punktów poza zakresem akredytacji"
+
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "enviado em {exportedOn}"
 msgstr "wysłano {exportedOn}"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Enviado fora do escopo da acreditação"
+msgstr "Przesłano poza zakresem akredytacji"
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Enviado para revisão"
@@ -16050,6 +16340,14 @@ msgstr "Wyślij e-mailem zaproszenie dla opiekuna portalu zbiorczego grupy."
 msgid "Envie um convite por email para um novo usuário do portal."
 msgstr "Wyślij zaproszenie e-mailem do nowego użytkownika portalu."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura."
+msgstr "Prześlij nowy certyfikat A1 ICP-Brasil w Ustawienia > Podpis."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Envie um novo certificado de assinatura para o perfil do laboratório em Configurações > Assinatura."
+msgstr "Prześlij nowy certyfikat podpisu dla profilu laboratorium w Ustawienia > Podpis."
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -16124,6 +16422,11 @@ msgstr "wysłano do przeglądu"
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "EP"
 msgstr "PT"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgctxt "non-conformity kind"
+msgid "equipamento"
+msgstr "wyposażenie"
 
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Equipamento"
@@ -16657,6 +16960,10 @@ msgstr "Zakres akredytacji (CMC)"
 msgid "Escopo da acreditação não verificado"
 msgstr "Zakres akredytacji niezweryfikowany"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Escopo da acreditação não verificado por completo: o certificado será emitido sem o símbolo de acreditação"
+msgstr "Zakres akredytacji nie został w pełni sprawdzony: świadectwo zostanie wydane bez symbolu akredytacji"
+
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Escopo das visitas"
 msgstr "Zakres wizyt"
@@ -16900,6 +17207,10 @@ msgstr "Ta wersja aplikacji nie wysyła plików załączników. Zaktualizuj apli
 msgid "Esta versão do Calibra Fácil Desktop não pode mais sincronizar. Atualize para a versão {minimumVersion} ou posterior. Suas alterações pendentes foram mantidas e serão enviadas depois da atualização."
 msgstr "Ta wersja Calibra Fácil Desktop nie może już synchronizować. Zaktualizuj do wersji {minimumVersion} lub nowszej. Oczekujące zmiany zostały zachowane i zostaną wysłane po aktualizacji."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Esta versão emite NFS-e apenas para prestadores do Simples Nacional (MEI ou ME/EPP). Um prestador não optante precisa destacar IBS e CBS na nota, o que ainda não é feito aqui: emita pelo emissor nacional e vincule a nota."
+msgstr "Ta wersja wystawia NFS-e tylko dla usługodawców z Simples Nacional (MEI lub ME/EPP). Usługodawca spoza systemu musi wykazać IBS i CBS na nocie, czego tu jeszcze nie obsługujemy: wystaw przez krajowy system i powiąż notę."
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Esta visita não tem calibrações vinculadas."
 msgstr "Ta wizyta nie ma powiązanych wzorcowań."
@@ -17005,13 +17316,29 @@ msgstr "To urządzenie"
 msgid "Este documento já tem crédito: credite o restante por quantidade ou por valor."
 msgstr "Ten dokument ma już korektę: skoryguj resztę według ilości lub kwoty."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Este documento já tem uma NFS-e vinculada, emitida fora do sistema. Desvincule-a antes de emitir outra por aqui."
+msgstr "Ten dokument ma już powiązaną NFS-e wystawioną poza systemem. Usuń powiązanie, zanim wystawisz tu kolejną."
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Este documento não tem itens."
 msgstr "Ten dokument nie ma pozycji."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Este documento tem linhas com valor negativo (créditos ou abatimentos). A nota declara descontos em campo próprio, e como um abatimento entra nela é uma decisão fiscal do contador: fature sem a linha negativa, usando o desconto do documento, ou emita pelo emissor nacional e vincule a nota."
+msgstr "Ten dokument zawiera pozycje o ujemnej kwocie (uznania lub potrącenia). Nota deklaruje rabaty w osobnym polu, a sposób ujęcia potrącenia to decyzja podatkowa księgowego: zafakturuj bez ujemnej pozycji, stosując rabat dokumentu, albo wystaw przez krajowy system i powiąż notę."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Este documento tem linhas de material ou peça. Peças e partes aplicadas em manutenção ou conserto ficam sujeitas ao ICMS e vão em nota de mercadoria (NF-e), não na NFS-e, e este sistema não emite NF-e. Fature os serviços em um documento sem as linhas de material, ou emita a NFS-e pelo emissor nacional e vincule-a aqui. Insumos consumidos na própria calibração fazem parte do preço do serviço, não são uma linha à parte."
+msgstr "Ten dokument zawiera pozycje materiałów lub części. Części użyte przy konserwacji lub naprawie podlegają ICMS i trafiają na fakturę towarową (NF-e), a nie na NFS-e, a ten system nie wystawia NF-e. Zafakturuj usługi w dokumencie bez pozycji materiałowych albo wystaw NFS-e przez krajowy system i powiąż ją tutaj. Materiały zużyte podczas samego wzorcowania są częścią ceny usługi, a nie osobną pozycją."
+
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "Este documento tem serviços com códigos fiscais diferentes e vira {noteCount} notas, uma por código. Cada uma é conferida e confirmada à parte."
 msgstr "Ten dokument ma usługi z różnymi kodami podatkowymi i zostanie podzielony na noty ({noteCount}), po jednej na kod. Każda jest sprawdzana i potwierdzana osobno."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Este documento tem um desconto e linhas com códigos fiscais diferentes, que viram notas separadas. A nota tem um desconto só, e a qual delas ele pertence é uma decisão fiscal: fature os serviços em documentos separados ou emita pelo emissor nacional e vincule as notas."
+msgstr "Ten dokument ma rabat i pozycje z różnymi kodami podatkowymi, które stają się osobnymi notami. Nota ma tylko jeden rabat, a to, do której należy, jest decyzją podatkową: zafakturuj usługi w osobnych dokumentach albo wystaw przez krajowy system i powiąż noty."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "este domínio"
@@ -18340,6 +18667,10 @@ msgstr "Nie udało się zakończyć sesji"
 msgid "Falha ao encerrar sessões"
 msgstr "Nie udało się zakończyć sesji"
 
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Falha ao enfileirar a geração do certificado"
+msgstr "Nie udało się dodać generowania świadectwa do kolejki"
+
 #: apps/web/src/features/printing/browser-print.ts
 msgid "Falha ao enviar a etiqueta para o Browser Print"
 msgstr "Nie udało się wysłać etykiety do Browser Print"
@@ -18645,9 +18976,17 @@ msgstr "Nie powiodło się"
 msgid "falta"
 msgstr "brak"
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Falta a atividade do Simples Nacional do serviço (ME/EPP), que o sistema nacional passa a exigir. Informe-a nos códigos fiscais do serviço, em Configurações → NFS-e."
+msgstr "Brakuje działalności w Simples Nacional dla usługi (ME/EPP), której krajowy system teraz wymaga. Podaj ją w kodach podatkowych usługi, w Ustawienia → NFS-e."
+
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "Falta a especificação obrigatória “{label}”."
 msgstr "Brakuje wymaganej specyfikacji „{label}”."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Falta a forma de pagar o IBS e a CBS no Simples Nacional (ME/EPP), que o sistema nacional passa a exigir. Escolha-a com o contador em Configurações → NFS-e."
+msgstr "Brakuje sposobu płacenia IBS i CBS w Simples Nacional (ME/EPP), którego krajowy system teraz wymaga. Wybierz go z księgowym w Ustawienia → NFS-e."
 
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Falta a referência do comprador ou o número do pedido de compra: informe a referência no cadastro do cliente."
@@ -18698,6 +19037,10 @@ msgstr "Brak kraju laboratorium."
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Falta o país no cadastro do cliente."
 msgstr "Brak kraju w danych klienta."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Falta o regime de apuração do Simples Nacional (ME/EPP) nas configurações da NFS-e."
+msgstr "W ustawieniach NFS-e brakuje reżimu rozliczania Simples Nacional (ME/EPP)."
 
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Falta o total do imposto na moeda exigida pelo país: informe a taxa de câmbio antes de emitir."
@@ -19282,6 +19625,11 @@ msgstr "Poza kontrolą"
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgid "Fora de controle ({outOfControl})"
 msgstr "Poza kontrolą ({outOfControl})"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgctxt "non-conformity kind"
+msgid "fora de tolerância"
+msgstr "poza tolerancją"
 
 #: apps/web/src/features/assets/components/asset-oot-events.tsx
 #: apps/web/src/features/quality/labels.ts
@@ -19945,9 +20293,21 @@ msgstr "Są niezapisane odczyty w tym wzorcowaniu. Lokalna wersja robocza zostan
 msgid "Há leituras não salvas neste dispositivo"
 msgstr "Na tym urządzeniu są niezapisane odczyty"
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Há linhas sem códigos fiscais: o serviço delas não tem código de tributação nacional cadastrado e a unidade não definiu um serviço padrão. O sistema não escolhe um código fiscal: peça os códigos ao contador e cadastre-os em Configurações → NFS-e."
+msgstr "Niektóre pozycje nie mają kodów podatkowych: ich usługa nie ma zarejestrowanego krajowego kodu podatkowego, a oddział nie ustawił usługi domyślnej. System nie wybiera kodu podatkowego: poproś księgowego o kody i wprowadź je w Ustawienia → NFS-e."
+
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Há marcas com quem já saiu do laboratório"
 msgstr "Niektóre znaki są u osób, które odeszły z laboratorium"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "há um registro que nunca foi encadeado"
+msgstr "jeden rekord nigdy nie został włączony do łańcucha"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "há um registro removido da sequência"
+msgstr "z sekwencji usunięto rekord"
 
 #: apps/web/src/features/jobs/components/approved-record-amendment-banner.tsx
 msgid "Há uma retificação em andamento (<0>{amendmentCode}</0>). Este certificado <1>permanece válido</1> até a emissão da retificação."
@@ -21271,6 +21631,7 @@ msgstr "Przyrząd usunięty z wizyty"
 msgid "Instrumento sem nome"
 msgstr "Przyrząd bez nazwy"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Instrumento vencendo calibração"
 msgstr "Przyrząd z kończącym się terminem wzorcowania"
@@ -21983,9 +22344,14 @@ msgstr "Zarejestrowane odczyty"
 msgid "Lembrete antes de uma visita de calibração in loco agendada"
 msgstr "Przypomnienie przed zaplanowaną wizytą wzorcowania u klienta"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Lembrete de visita no local"
 msgstr "Przypomnienie o wizycie u klienta"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Lembrete: visita ao cliente {customer} em {date}."
+msgstr "Przypomnienie: wizyta u klienta {customer} w dniu {date}."
 
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Lente"
@@ -22198,6 +22564,10 @@ msgstr "Pozycja zakresu usunięta"
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Linha de escopo salva"
 msgstr "Pozycja zakresu zapisana"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Linha do escopo acreditado expirando"
+msgstr "Pozycja zakresu akredytacji wkrótce wygasa"
 
 #: apps/web/src/features/customers/info-page.tsx
 msgid "Linha do tempo financeira"
@@ -24873,6 +25243,7 @@ msgstr "NZ"
 msgid "NC {ncNumber} registrada com sucesso"
 msgstr "NZ {ncNumber} zapisana"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "NC escalada para CAPA"
 msgstr "NZ eskalowana do CAPA"
@@ -24970,6 +25341,10 @@ msgstr "Brak wystawionych świadectw"
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Nenhum certificado emitido ainda"
 msgstr "Nie wystawiono jeszcze świadectw"
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
+msgstr "Nie wybrano certyfikatu do podpisania i przesłania NFS-e."
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Nenhum certificado pendente de notificação no período selecionado."
@@ -26519,6 +26894,10 @@ msgstr "Poprzednie powiadomienie"
 msgid "Notificação ao cliente"
 msgstr "Powiadomienie klienta"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Notificação de fora de tolerância confirmada pelo cliente"
+msgstr "Klient potwierdził powiadomienie o przekroczeniu tolerancji"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/notifications/inbox-page.tsx
@@ -26586,6 +26965,10 @@ msgstr "Nowe upoważnienie"
 msgid "Nova calibração"
 msgstr "Nowe wzorcowanie"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Nova calibração atribuída"
+msgstr "Przypisano nowe wzorcowanie"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/capa-list-page.tsx
 msgid "Nova CAPA"
@@ -26644,6 +27027,10 @@ msgstr "Nowa pozycja"
 msgid "Nova linha de escopo"
 msgstr "Nowa pozycja zakresu"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Nova não conformidade registrada"
+msgstr "Zarejestrowano nową niezgodność"
+
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Nova ordem de serviço"
@@ -26674,7 +27061,12 @@ msgstr "Nowa rewizja"
 msgid "Nova revisão criada"
 msgstr "Utworzono nową rewizję"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Nova solicitação de calibração"
+msgstr "Nowe zapytanie o wzorcowanie"
+
 #: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/personnel/list-page.tsx
 #: apps/web/src/features/personnel/new-page.tsx
 msgid "Nova solicitação de competência"
@@ -26713,6 +27105,10 @@ msgstr "Utworzono nową wersję"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Nova versão do orçamento"
 msgstr "Nowa wersja oferty"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Nova visita no local"
+msgstr "Nowa wizyta u klienta"
 
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Novas credenciais"
@@ -27260,9 +27656,45 @@ msgstr "Katalog wskazuje {catalogName}"
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "Katalog oferowany w danych przyrządów, zbudowany na zatwierdzeniach typu Inmetro. Nowe modele pojawiają się w danych dopiero po zaakceptowaniu tutaj."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {jobCode} não foi emitido: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
+msgstr "Świadectwo {jobCode} nie zostało wydane: klucz podpisu platformy nie jest skonfigurowany. Wydanie bez podpisu zostało zablokowane."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {jobCode} não foi emitido: nenhum certificado de assinatura está definido como padrão na unidade e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Świadectwo {jobCode} nie zostało wydane: w oddziale nie ustawiono domyślnego certyfikatu podpisu, a wydanie bez podpisu zostało zablokowane. {renew}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Świadectwo {jobCode} nie zostało wydane: ostatni certyfikat podpisu oddziału wygasł, a wydanie bez podpisu zostało zablokowane. {renew}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou em {expiredOn} e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Świadectwo {jobCode} nie zostało wydane: ostatni certyfikat podpisu oddziału wygasł {expiredOn}, a wydanie bez podpisu zostało zablokowane. {renew}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade foi revogado e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Świadectwo {jobCode} nie zostało wydane: ostatni certyfikat podpisu oddziału został unieważniony, a wydanie bez podpisu zostało zablokowane. {renew}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}."
+msgstr "Świadectwo {original} zostało skorygowane. Nowe: {amended}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}. Motivo: {reason}"
+msgstr "Świadectwo {original} zostało skorygowane. Nowe: {amended}. Powód: {reason}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado da calibração {jobCode} foi emitido."
+msgstr "Wydano świadectwo wzorcowania {jobCode}."
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "O certificado da calibração {jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado)."
 msgstr "Świadectwo wzorcowania {jobCode} pozostaje ważne do wystawienia korekty (Działania w NZ › Skoryguj świadectwo)."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O certificado de assinatura {certificate} ({serial}) da unidade {unitName} expira em {days} ({validUntil}). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado."
+msgstr "Certyfikat podpisu {certificate} ({serial}) oddziału {unitName} wygasa za {days} ({validUntil}). Odnów certyfikat A1 ICP-Brasil przed terminem: później żadne świadectwo wzorcowania tego oddziału nie zostanie wydane, dopóki nie zostanie przesłany nowy certyfikat podpisu."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O certificado de isenção do cliente para este estado está vencido."
@@ -27364,6 +27796,10 @@ msgstr "Klient ma dostęp do świadectwa w portalu, gdy tylko wystawiona zostani
 msgid "O cliente aprovou o orçamento. A oficina inicia o reparo ou segue para calibração."
 msgstr "Klient zatwierdził ofertę. Warsztat rozpoczyna naprawę lub przechodzi do wzorcowania."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O cliente confirmou o recebimento da notificação de fora de tolerância da {ncNumber} (notificação #{notice})."
+msgstr "Klient potwierdził otrzymanie powiadomienia o przekroczeniu tolerancji dla {ncNumber} (powiadomienie nr {notice})."
+
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "O cliente mexicano não tem RFC no cadastro."
 msgstr "Klient meksykański nie ma RFC w danych."
@@ -27400,6 +27836,18 @@ msgstr "Klient odrzucił ofertę"
 msgid "O cliente recusou o orçamento. O instrumento volta ao cliente sem o serviço."
 msgstr "Klient odrzucił ofertę. Przyrząd wraca do klienta bez wykonanej usługi."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O CNPJ do laboratório (emitente) é inválido."
+msgstr "CNPJ laboratorium (wystawcy) jest nieprawidłowy."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O CNPJ do laboratório (ou da unidade) está em branco ou é inválido."
+msgstr "CNPJ laboratorium (lub oddziału) jest pusty albo nieprawidłowy."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O CNPJ ou CPF do cliente está em branco ou é inválido. Corrija o cadastro do cliente."
+msgstr "CNPJ lub CPF klienta jest pusty lub nieprawidłowy. Popraw dane klienta."
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "O CNPJ preenche razão social, endereço e contato."
 msgstr "CNPJ wypełnia nazwę firmy, adres i kontakt."
@@ -27413,6 +27861,10 @@ msgstr "kod podatkowy dla {0}"
 msgid "O código de pagamento que a fatura eletrônica leva."
 msgstr "Kod płatności zawarty w e-fakturze."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O código de tributação nacional do serviço é inválido."
+msgstr "Krajowy kod podatkowy usługi jest nieprawidłowy."
+
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "O código de tributação nacional, o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
 msgstr "Krajowy kod opodatkowania, NBS, stawka i zatrzymanie ISS każdej usługi, tak jak ustalił księgowy."
@@ -27420,6 +27872,10 @@ msgstr "Krajowy kod opodatkowania, NBS, stawka i zatrzymanie ISS każdej usługi
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "O código do catálogo do SAT para os serviços de calibração. Confirme com o seu contador."
 msgstr "Kod z katalogu SAT dla usług wzorcowania. Potwierdź go z księgowym."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O código IBGE do município do laboratório não existe na tabela nacional."
+msgstr "Kodu IBGE gminy laboratorium nie ma w tabeli krajowej."
 
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "O código postal tem 5 algarismos."
@@ -27487,6 +27943,10 @@ msgstr "DATEV otrzymuje eksport za okres, w Ustawienia → Integracje."
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "O desconto do documento vai na nota como desconto incondicionado, que reduz a base de cálculo do ISS. Um desconto que depende de algo futuro, como o pagamento em dia, é condicionado e não deve ser lançado como desconto do documento."
 msgstr "Rabat dokumentu trafia do noty jako rabat bezwarunkowy, który obniża podstawę obliczenia ISS. Rabat zależny od zdarzenia w przyszłości, na przykład terminowej płatności, jest warunkowy i nie powinien być ujmowany jako rabat dokumentu."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O desconto não pode ser maior ou igual ao valor do serviço."
+msgstr "Rabat nie może być większy ani równy kwocie usługi."
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está atualizando o cache local com os dados da nuvem."
@@ -27605,9 +28065,17 @@ msgstr "Wystawca pieczęci jest sprawdzany na europejskiej liście list zaufanyc
 msgid "O emissor não é um laboratório polonês."
 msgstr "Wystawca nie jest polskim laboratorium."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "o encadeamento entre dois registros não confere"
+msgstr "powiązanie między dwoma rekordami się nie zgadza"
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "O endereço base da API XP Z12-013 da plataforma, terminando em /v1."
 msgstr "Adres bazowy API XP Z12-013 platformy, zakończony na /v1."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O endereço do cliente está incompleto: são necessários CEP, logradouro, número, bairro e um município reconhecido."
+msgstr "Adres klienta jest niepełny: wymagane są kod pocztowy, ulica, numer, dzielnica i rozpoznana gmina."
 
 #: apps/web/src/features/finance/tax-display.ts
 msgid "O endereço do cliente não tem estado ou província; o imposto usa a região do laboratório."
@@ -27673,6 +28141,14 @@ msgstr "Wysłanie zostanie odrzucone"
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
 msgstr "Błąd został zapisany. Spróbuj ponownie; jeśli problem nie ustąpi, wróć na stronę główną."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O escopo “{scope}” está com a participação em ensaio de proficiência vencida desde {dueDate}."
+msgstr "Dla zakresu „{scope}” udział w badaniu biegłości jest po terminie od {dueDate}."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O escopo “{scope}” precisa de participação em ensaio de proficiência até {dueDate} ({days})."
+msgstr "Zakres „{scope}” wymaga udziału w badaniu biegłości do {dueDate} ({days})."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "o escopo acreditado"
@@ -27746,6 +28222,10 @@ msgstr "język świadectw"
 msgid "O idioma em que os certificados saem"
 msgstr "Język, w którym wychodzą świadectwa"
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O indicador da operação do IBS e da CBS tem 6 dígitos. Confira os códigos fiscais do serviço."
+msgstr "Wskaźnik operacji IBS i CBS ma 6 cyfr. Sprawdź kody podatkowe usługi."
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "O início da vigência não pode ser posterior ao fim"
 msgstr "Początek obowiązywania nie może być późniejszy niż koniec"
@@ -27753,6 +28233,18 @@ msgstr "Początek obowiązywania nie może być późniejszy niż koniec"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "o instrumento"
 msgstr "przyrząd"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O instrumento {asset} está com calibração vencendo em {days} ({dueDate})."
+msgstr "Termin wzorcowania przyrządu {asset} upływa za {days} ({dueDate})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica prevista para cerca de {dueDate} (aproximadamente {days}). A cadência é operacionalizada pelo Ipem: a data é indicativa, não é um prazo nacional fixo. Acompanhe o cronograma do órgão delegado."
+msgstr "Przyrząd {asset} podlega metrologii prawnej, a jego legalizacja jest przewidziana około {dueDate} (mniej więcej {days}). Harmonogram ustala Ipem: data jest orientacyjna, a nie stałym terminem krajowym. Śledź harmonogram upoważnionej jednostki."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica vencendo em {days} ({dueDate}). A periodicidade é fixada por regulamento (Inmetro/RBMLQ-I), não é definida pelo laboratório nem pelo cliente."
+msgstr "Przyrząd {asset} podlega metrologii prawnej, a termin jego legalizacji upływa za {days} ({dueDate}). Okresowość ustala przepis (Inmetro/RBMLQ-I), a nie laboratorium ani klient."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O instrumento desta calibração não foi encontrado na nuvem."
@@ -27785,6 +28277,10 @@ msgstr "Przyrząd otrzymuje regułę jako sugestię, ze źródłem; data zmienia
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 msgid "O instrumento veio até o laboratório."
 msgstr "Przyrząd został dostarczony do laboratorium."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O ISS deste serviço é devido no município do laboratório, e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso: nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador."
+msgstr "ISS za tę usługę jest należny w gminie laboratorium, a klient jest w innej gminie. Krajowy system odrzuca wtedy potrącenie przez klienta: w kodach podatkowych usługi użyj ISS niepotrącanego albo potwierdź klasyfikację z księgowym."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "O ISS e o IBS/CBS são informados na NFS-e. O documento de cobrança não leva linhas de imposto."
@@ -27885,6 +28381,10 @@ msgstr "LugarExpedicion w CFDI."
 #: apps/web/src/features/materials/list-page.tsx
 msgid "O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
 msgstr "Materiał przestaje być wyświetlany przy dodawaniu pozycji w nowych zleceniach. Zlecenia, które go już używają, i historia pozostają bez zmian, a można go aktywować ponownie w dowolnym momencie."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O MEI não informa retenção nem alíquota do ISS na nota."
+msgstr "MEI nie podaje na nocie potrącenia ani stawki ISS."
 
 #: apps/web/src/features/settings/integrations/legal-invoice-model.ts
 msgid "o meio de pagamento"
@@ -27995,6 +28495,14 @@ msgstr "Powód trafił do historii wzorcowania."
 msgid "O motivo pode ter no máximo 2000 caracteres."
 msgstr "Powód może mieć najwyżej 2000 znaków."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
+msgstr "Nie rozpoznano gminy klienta: sprawdź miasto i stan w danych klienta, które muszą odpowiadać tabeli IBGE."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O município do local da prestação não existe na tabela nacional."
+msgstr "Gminy miejsca świadczenia nie ma w tabeli krajowej."
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O navegador bloqueou a nova aba do comprovante"
 msgstr "Przeglądarka zablokowała nową kartę z potwierdzeniem"
@@ -28022,6 +28530,10 @@ msgstr "Nazwa i główny identyfikator laboratorium (kraj: {countryName}). Pozos
 #: apps/web/src/features/settings/organization-save.ts
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
 msgstr "Nazwa i slug zostały zapisane, ale dane laboratorium nie: {message}"
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O número da DPS é inválido."
+msgstr "Numer DPS jest nieprawidłowy."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "O número da empresa no Billit."
@@ -28091,6 +28603,14 @@ msgstr "Podmiot publiczny wpłaca VAT bezpośrednio do urzędu skarbowego; faktu
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "Wzorzec {name} nie ma jeszcze PDF oryginalnego świadectwa."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O padrão {standard} está com calibração vencendo em {days} ({dueDate})."
+msgstr "Termin wzorcowania wzorca {standard} upływa za {days} ({dueDate})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "O padrão {standard} venceu em {dueDate}. Atualize ou substitua antes de novas calibrações."
+msgstr "Wzorzec {standard} stracił ważność {dueDate}. Zaktualizuj go lub wymień przed kolejnymi wzorcowaniami."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "O padrão do país ({countryName}) é {defaultCurrency}; mude em Moeda, abaixo."
@@ -28639,6 +29159,10 @@ msgstr "wartość rekordu {recordType} ({recordName})"
 msgid "O valor do serviço na nota é diferente do total deste documento."
 msgstr "Kwota usługi w nocie różni się od sumy tego dokumentu."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "O valor dos serviços de uma das notas não é maior que zero."
+msgstr "Kwota usług jednej z not nie jest większa od zera."
+
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "Cała kwota jest już na fakturze korygującej, z czego jedna jest wciąż wersją roboczą. Wystaw lub odrzuć wersję roboczą."
@@ -29057,6 +29581,7 @@ msgstr "Oferta zatwierdzona — potwierdzenie"
 msgid "Orçamento aprovado manualmente"
 msgstr "Oferta zatwierdzona ręcznie"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento aprovado pelo cliente"
@@ -29104,6 +29629,7 @@ msgstr "Oferta odrzucona — potwierdzenie"
 msgid "Orçamento recusado manualmente"
 msgstr "Oferta odrzucona ręcznie"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/service-orders/detail-model.tsx
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Orçamento recusado pelo cliente"
@@ -29893,10 +30419,12 @@ msgstr "Wzorzec odniesienia {name}: "
 msgid "Padrão de referência utilizado (opcional)"
 msgstr "Użyty wzorzec odniesienia (opcjonalnie)"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Padrão de referência vencendo"
 msgstr "Wzorzec odniesienia z kończącym się terminem"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Padrão de referência vencido"
 msgstr "Wzorzec odniesienia po terminie"
@@ -30035,6 +30563,10 @@ msgstr "Wzorce i wyposażenie odniesienia laboratorium, z ważnością świadect
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões fora de tolerância"
 msgstr "Wzorce poza tolerancją"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Padrões julgados na data de execução ({performedAt}): {standards} venceu após essa data"
+msgstr "Wzorce ocenione na dzień wykonania ({performedAt}): {standards} stracił ważność po tej dacie"
 
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Padrões na data da execução"
@@ -30444,6 +30976,14 @@ msgstr "Uczestnictwo"
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "Participação em {participatedOn}"
 msgstr "Uczestnictwo: {participatedOn}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Participação em ensaio de proficiência vencendo"
+msgstr "Udział w badaniu biegłości wkrótce po terminie"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Participação em ensaio de proficiência vencida"
+msgstr "Udział w badaniu biegłości po terminie"
 
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "Participações em ensaios de proficiência e comparações interlaboratoriais."
@@ -34045,6 +34585,10 @@ msgstr "Powiązane zapisy"
 msgid "Registros sob retenção legal nunca são alterados."
 msgstr "Zapisy pod blokadą prawną nigdy nie są zmieniane."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "registros verificados anteriormente foram removidos do fim da trilha"
+msgstr "z końca ścieżki usunięto wcześniej zweryfikowane rekordy"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "registrou {action}"
 msgstr "zarejestrowano {action}"
@@ -34120,6 +34664,10 @@ msgstr "Regulowany"
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Regulamento (catálogo)"
 msgstr "Przepis (katalog)"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Regulamento: {reference}."
+msgstr "Przepis: {reference}."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "reiniciar"
@@ -35037,6 +35585,14 @@ msgstr "Blokady prawne"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "retificação"
 msgstr "korekta"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Retificação {code} aberta: o certificado original segue válido até a emissão da retificação"
+msgstr "Otwarto korektę {code}: pierwotne świadectwo pozostaje ważne do wydania korekty"
+
+#: apps/web/src/features/jobs/detail-model/activity.ts
+msgid "Retificação {code} cancelada: o certificado original segue válido"
+msgstr "Anulowano korektę {code}: pierwotne świadectwo pozostaje ważne"
 
 #: apps/web/src/components/record/audit-log-timeline.ts
 msgid "Retificação cancelada (o certificado segue válido)"
@@ -39071,6 +39627,10 @@ msgstr "Wszystkie wzorcowania"
 msgid "Todas as etapas desta OS foram concluídas."
 msgstr "Wszystkie etapy tego ZL zostały zakończone."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Todas as linhas deste documento já têm NFS-e (em rascunho, enviada ou autorizada)."
+msgstr "Wszystkie pozycje tego dokumentu mają już NFS-e (szkic, wysłaną lub zatwierdzoną)."
+
 #: apps/web/src/features/quality/overview-page.tsx
 msgid "Todas as não conformidades estão resolvidas."
 msgstr "Wszystkie niezgodności są rozwiązane."
@@ -39297,6 +39857,11 @@ msgstr "Suma przewidywana"
 msgid "Total sem opcionais"
 msgstr "Suma bez opcjonalnych"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgctxt "non-conformity kind"
+msgid "trabalho"
+msgstr "praca"
+
 #: apps/web/src/features/quality/labels.ts
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Trabalho"
@@ -39453,6 +40018,10 @@ msgstr "Ścieżka audytu"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Trilha de auditoria com eventos anteriores à cadeia · {events}"
 msgstr "Ścieżka audytu ze zdarzeniami sprzed łańcucha · {events}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Trilha de auditoria com inconsistência"
+msgstr "Niespójność ścieżki audytu"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Trilha de auditoria com quebra na posição #{at} · {events}"
@@ -39754,6 +40323,14 @@ msgstr "Przewodnik po głównych obszarach w niespełna minutę. Strzałki na kl
 msgid "Um peso ou massa padrão com um valor certificado."
 msgstr "Odważnik lub wzorzec masy z jedną wartością certyfikowaną."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "um registro foi alterado depois de gravado"
+msgstr "rekord został zmieniony po zapisaniu"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "um registro verificado anteriormente foi alterado ou substituído"
+msgstr "wcześniej zweryfikowany rekord został zmieniony lub zastąpiony"
+
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Um serviço entra aqui quando a primeira marca dele é registrada, ou quando se declara que nenhuma foi retirada."
 msgstr "Usługa pojawia się tutaj, gdy zostanie zapisany jej pierwszy znak albo gdy zadeklarowano, że żadnego nie zdjęto."
@@ -39766,6 +40343,10 @@ msgstr "Usługa bez kodów nie może być zafakturowana w NFS-e."
 msgid "Um subdomínio separa a reputação dos e-mails do sistema da do domínio que a sua equipe usa no dia a dia."
 msgstr "Subdomena oddziela reputację e-maili systemowych od reputacji domeny używanej na co dzień przez zespół."
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "um técnico"
+msgstr "technika"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Um técnico avalia o instrumento e define orçamento, calibração ou devolução."
 msgstr "Technik ocenia przyrząd i ustala ofertę, wzorcowanie lub zwrot."
@@ -39773,6 +40354,10 @@ msgstr "Technik ocenia przyrząd i ustala ofertę, wzorcowanie lub zwrot."
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Um tipo de instrumento que precisa de uma faixa própria substitui o padrão da unidade."
 msgstr "Typ przyrządu wymagający własnego zakresu zastępuje ustawienie domyślne oddziału."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Um usuário"
+msgstr "Ktoś"
 
 #: apps/web/src/features/settings/organization/currency-section.tsx
 msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
@@ -39834,9 +40419,17 @@ msgstr "Jedna pozycja na wielkość, zakres pomiarowy, typ przyrządu i metodę,
 msgid "Uma marca não estava íntegra antes do serviço. A comunicação ao órgão está preparada com o número; o gestor registra quando enviar."
 msgstr "Znak nie był nienaruszony przed usługą. Zawiadomienie dla organu jest przygotowane z numerem; kierownik zapisuje, kiedy je wysłał."
 
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Uma NFS-e deste documento foi substituída por outra, que já cobre o serviço. Vincule a nota substituta a este documento; emitir uma nova geraria uma terceira nota."
+msgstr "NFS-e tego dokumentu została zastąpiona inną, która już obejmuje usługę. Powiąż notę zastępczą z tym dokumentem; wystawienie nowej utworzyłoby trzecią notę."
+
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "Uma nota de crédito precisa da fatura que ela corrige."
 msgstr "Faktura korygująca wymaga faktury, którą koryguje."
+
+#: apps/web/src/features/nfse/blocker-text.ts
+msgid "Uma nota que declara IBS e CBS precisa do código NBS do serviço. Informe-o nos códigos fiscais do serviço, em Configurações → NFS-e."
+msgstr "Nota deklarująca IBS i CBS wymaga kodu NBS usługi. Podaj go w kodach podatkowych usługi, w Ustawienia → NFS-e."
 
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente."
@@ -41212,6 +41805,10 @@ msgstr "Legalizacja"
 msgid "Verificação legal até {legalVerificationDate}"
 msgstr "Legalizacja do {legalVerificationDate}"
 
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Verificação metrológica legal próxima"
+msgstr "Zbliża się legalizacja"
+
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Verificação registrada: a CAPA voltou para implementação"
 msgstr "Weryfikacja zapisana: CAPA wróciła do wdrożenia"
@@ -41576,6 +42173,7 @@ msgstr "Wizyta u klienta"
 msgid "Visita no local agendada"
 msgstr "Wizyta u klienta zaplanowana"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Visita no local cancelada"
 msgstr "Wizyta u klienta anulowana"
@@ -41584,6 +42182,7 @@ msgstr "Wizyta u klienta anulowana"
 msgid "Visita no local confirmada"
 msgstr "Wizyta u klienta potwierdzona"
 
+#: apps/web/src/features/notifications/notification-text.ts
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Visita no local reagendada"
 msgstr "Wizyta u klienta przełożona"
@@ -41654,6 +42253,14 @@ msgstr "Podgląd"
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Visualizar {certificateName}"
 msgstr "Podgląd: {certificateName}"
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Você assumiu a visita ao cliente {customer} ({date})."
+msgstr "Przejąłeś wizytę u klienta {customer} ({date})."
+
+#: apps/web/src/features/notifications/notification-text.ts
+msgid "Você atribuiu a calibração {jobCode} a si mesmo."
+msgstr "Przypisałeś sobie wzorcowanie {jobCode}."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Você digitou o domínio principal."
