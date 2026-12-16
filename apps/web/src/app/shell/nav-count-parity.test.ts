@@ -9,7 +9,7 @@ import {
 import {
   BREAKDOWN_JOB_STATUSES,
   type DashboardNavCountSource,
-} from '@/app/router/route-registry'
+} from '@/app/router/nav-registry'
 import { jobsListQueryInputFromUrl } from '@/features/jobs/queries'
 import { methodsListQueryInputFromUrl } from '@/features/methods/queries'
 import { competencesListQueryInputFromUrl } from '@/features/personnel/queries'
