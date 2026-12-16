@@ -113,7 +113,7 @@ export default defineConfig({
             },
             {
               name: 'vendor-react',
-              test: /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)\//,
+              test: /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)\/(?!server|cjs\/react-dom-server)/,
               priority: 50,
             },
             { name: 'vendor-tanstack', test: /\/@tanstack\//, priority: 40 },
