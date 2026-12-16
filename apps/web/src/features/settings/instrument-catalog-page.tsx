@@ -28,6 +28,7 @@ import {
   SettingsRow,
   SettingsSection,
 } from './settings-page'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const PAGE_TITLE = msg`Fabricantes e modelos`
 const PAGE_DESCRIPTION = msg`O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui.`
@@ -81,7 +82,7 @@ function PendingRow({
         approval ? (
           <span className="flex flex-wrap items-center gap-x-1.5">
             <span>{approval.name}</span>
-            <span aria-hidden>·</span>
+            <Middot />
             <span>{approvalStatusLabel(approval.status)}</span>
             {approval.pdfUrl ? (
               <a

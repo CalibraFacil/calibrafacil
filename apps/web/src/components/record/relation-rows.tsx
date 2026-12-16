@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react'
 
+import { Middot, SpokenGap } from '@calibra-facil/ui/spoken-separator'
+
 export function RelationSection({
   title,
   count,
@@ -24,6 +26,7 @@ export function RelationSection({
           className="font-semibold text-[0.9375rem] text-foreground leading-6"
         >
           {title}
+          {count !== undefined ? <SpokenGap /> : null}
           {count !== undefined ? (
             <span className="ms-2 font-normal text-muted-foreground text-sm tabular-nums">
               {count}
@@ -63,7 +66,7 @@ export function RelationRow({
         <span className="text-foreground">{title}</span>
         {meta ? (
           <span className="text-muted-foreground">
-            <span aria-hidden> · </span>
+            <Middot spaced />
             {meta}
           </span>
         ) : null}

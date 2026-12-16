@@ -19,6 +19,7 @@
     "./metrology-icons": "./src/icons/metrology.ts",
     "./tokens.css": "./src/styles/tokens.css",
     "./data-plate": "./src/components/data-plate.tsx",
+    "./spoken-separator": "./src/components/spoken-separator.tsx",
     "./readout": "./src/components/readout.tsx",
     "./revision-stamp": "./src/components/revision-stamp.tsx",
     "./stage-tracker": "./src/components/stage-tracker.tsx",

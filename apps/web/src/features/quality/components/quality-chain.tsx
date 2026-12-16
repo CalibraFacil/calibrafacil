@@ -22,6 +22,7 @@ import {
   type ChainNode,
   type ChainNodeState,
 } from '@/features/quality/chain-model'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const STATE_SPOKEN: Record<ChainNodeState, MessageDescriptor> = {
   done: msg`concluída`,
@@ -174,7 +175,7 @@ function ChainRow({
         {children}
         {detail ? (
           <span className="text-muted-foreground">
-            <span aria-hidden> · </span>
+            <Middot spaced />
             {detail}
           </span>
         ) : null}

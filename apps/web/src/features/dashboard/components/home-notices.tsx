@@ -20,6 +20,7 @@ import {
   useUnreadNotificationsData,
 } from '@/features/notifications/queries'
 import { calibraApi } from '@/utils/api'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 const NOTICES_SHOWN = 5
 
@@ -165,7 +166,7 @@ function HomeNoticeRow({
           </span>
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <span className="min-w-0 truncate">{notification.title}</span>
-            <span aria-hidden>·</span>
+            <Middot />
             <time
               dateTime={notification.createdAt}
               title={formatInstant(notification.createdAt, 'date-time')}

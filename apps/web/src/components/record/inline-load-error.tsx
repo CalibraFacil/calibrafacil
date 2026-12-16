@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { Middot } from '@calibra-facil/ui/spoken-separator'
 
 export function InlineLoadError({
   onRetry,
@@ -16,7 +17,7 @@ export function InlineLoadError({
       <span className={STATUS_TONE.warning.text}>
         {what ? t`Não foi possível carregar ${what}` : t`não carregou`}
       </span>
-      <span aria-hidden>·</span>
+      <Middot />
       <button
         type="button"
         disabled={pending}
