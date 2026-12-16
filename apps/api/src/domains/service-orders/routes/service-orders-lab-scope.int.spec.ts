@@ -550,6 +550,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       "nova_os",
       `orcamento_sent:${quoteId}`,
       "status_email:awaiting_tech_evaluation",
+      "status_email:under_evaluation",
     ]);
     expect(
       vi.mocked(enqueueBackgroundJob).mock.calls.map(([message]) => message),
