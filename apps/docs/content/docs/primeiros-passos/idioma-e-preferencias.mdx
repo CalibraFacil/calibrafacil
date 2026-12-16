@@ -50,6 +50,13 @@ tipografia de lá: **e-mail** em vez de **courriel**, **devis** em vez de **soum
 
 - menus, botões, títulos, mensagens, filas, avisos e legendas das telas;
 - os nomes dos status (por exemplo, **Em revisão** e **In review**) e dos papéis;
+- **as notificações** do sino, de **Avisos** e do início, no laboratório e no portal: o servidor
+  guarda só o tipo do aviso e os dados dele (código da calibração, nome do cliente, data), e cada
+  pessoa lê o texto no próprio idioma, com a data no formato dele;
+- **o histórico da calibração**: o que o sistema acrescenta a um evento (a retificação aberta, o
+  certificado que substituiu o anterior, um registro retroativo, um envio fora do escopo) aparece
+  no idioma da tela; o motivo escrito por uma pessoa aparece como ela escreveu;
+- **as pendências da NFS-e** ao emitir uma nota;
 - **datas, horas e números**, que seguem o idioma: em português, `1.234,5`; em inglês,
   `1,234.5`; em francês, `1 234,5`; em alemão, italiano e neerlandês, `1.234,5`; em polonês e
   no português de Portugal, `12 345,5` (sem separar os milhares de um número de quatro
@@ -71,7 +78,6 @@ tipografia de lá: **e-mail** em vez de **courriel**, **devis** em vez de **soum
   no formato desse idioma ([Idioma do certificado](../certificados/idioma.mdx)). Os demais
   documentos gerados no servidor saem em português;
 - **os e-mails** que o sistema envia (convites, códigos de acesso, notificações);
-- **o texto das notificações** no sino e em **Avisos**, que é escrito pelo servidor;
 - **as mensagens de erro da API**, que ainda chegam em português;
 - **o que as pessoas digitam ou importam**: nomes de clientes, de instrumentos, de métodos,
   descrições, observações, justificativas. Um método do catálogo, por exemplo, mantém o nome
