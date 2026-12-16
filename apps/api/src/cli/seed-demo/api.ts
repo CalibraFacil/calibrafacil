@@ -5,6 +5,7 @@ import { portalSession, session } from "@calibra-facil/db/schema";
 import { inArray } from "drizzle-orm";
 
 import { createApiApp } from "../../app";
+import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { isRecord } from "@calibra-facil/shared/record";
 import { BRAZIL_LAB, type Actor, type DemoLab } from "./labs";
 
@@ -155,7 +156,10 @@ export async function createSeedApi(
     if (!cookie) throw new Error(`No session for ${String(actor)}`);
     const headers: Record<string, string> = {
       cookie,
-      origin: process.env.APP_URL ?? "http://localhost:5173",
+      origin:
+        typeof actor === "string"
+          ? (process.env.APP_URL ?? "http://localhost:5173")
+          : portalBaseUrl(),
     };
     if (contentType) headers["content-type"] = contentType;
     const response = await app.request(path, { method, headers, body }, env);
