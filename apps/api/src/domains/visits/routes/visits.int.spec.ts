@@ -506,9 +506,12 @@ describe("visitJobsRouter — remove instrument audit trail (ISO/IEC 17025)", ()
     expect(auditRows[0]).toMatchObject({
       action: "cancel",
       performedBy: fx.userId,
-      changes: { status: { old: "DRAFT", new: "CANCELED" } },
+      changes: {
+        status: { old: "DRAFT", new: "CANCELED" },
+        removedFromVisitId: fx.visitId,
+      },
     });
-    expect(auditRows[0]?.reason).toContain(`visita #${fx.visitId}`);
+    expect(auditRows[0]?.reason).toBeNull();
   });
 
   it("REQ-VISITJOB-011: POST adding a job with a service that does not exist → 404 service_not_found (not 400 invalid_request), no job written", async () => {

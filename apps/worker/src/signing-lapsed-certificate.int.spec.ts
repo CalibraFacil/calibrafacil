@@ -340,7 +340,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     );
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /expirado\/ausente/,
+      /certificate_expired/,
     );
 
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
@@ -370,7 +370,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     await enableUnsignedIssuance(other, "Outra unidade deixou de assinar");
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /expirado\/ausente/,
+      /certificate_expired/,
     );
   });
 
@@ -381,7 +381,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     await insertCertificate(org, { name: "A1 vencido", validUntil: LONG_AGO });
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /chave de assinatura da plataforma/,
+      /master_key_missing/,
     );
 
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
@@ -413,7 +413,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     );
 
     await expect(issue(env, org, job.jobId)).rejects.toThrow(
-      /Assinatura obrigatória/,
+      /signature_required/,
     );
 
     expect((await jobRow(job.jobId)).status).toBe("RENDER_FAILED");
