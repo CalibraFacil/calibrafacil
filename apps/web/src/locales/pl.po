@@ -3407,6 +3407,10 @@ msgstr "ZL przechodzi do odbioru po zakończeniu przeglądu końcowego."
 msgid "A página do organismo com o escopo do laboratório, se houver."
 msgstr "Strona jednostki z zakresem laboratorium, jeśli istnieje."
 
+#: apps/web/src/app/router/route-boundaries.tsx
+msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
+msgstr "Nie udało się załadować strony. Sprawdź połączenie i spróbuj ponownie."
+
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
 msgstr "Strona wczyta się ponownie w wybranym języku. Świadectwa i e-maile do klientów pozostają po portugalsku."
@@ -7365,6 +7369,7 @@ msgstr "Pobieranie danych CNPJ."
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customers/components/customer-search-combobox.tsx
 #: apps/web/src/features/search/search-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Buscando…"
 msgstr "Wyszukiwanie…"
 
@@ -8455,6 +8460,7 @@ msgstr "Zdalne anulowanie, usuwanie i dezaktywacja."
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/shared/confirm-action-dialog.tsx
 #: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 #: apps/web/src/shared/record-action-dialog.tsx
 msgid "Cancelar"
 msgstr "Anuluj"
@@ -13060,7 +13066,7 @@ msgstr "Później"
 msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
 msgstr "Po autoryzacji notę można poprawić tylko przez anulowanie. Coś jest nie tak? Odrzuć wersję roboczą, popraw dane i przygotuj notę ponownie."
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Depois de liberada, a eliminação e a rotina de retenção voltam a valer para este registro."
 msgstr "Po zdjęciu blokady usuwanie i procedura przechowywania znowu obejmują ten zapis."
 
@@ -17025,8 +17031,8 @@ msgid "Este formato não vale para o país do laboratório."
 msgstr "Ten format nie obowiązuje w kraju laboratorium."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Este fuso não é de {countryName}."
-msgstr "Ta strefa czasowa nie jest strefą kraju: {countryName}."
+msgid "Este fuso não é do país ({countryName})."
+msgstr "Ta strefa czasowa nie należy do kraju ({countryName})."
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "Este grupo não existe ou foi removido."
@@ -17946,7 +17952,7 @@ msgstr "Wyjaśnij rejestrację z datą wsteczną"
 msgid "explique o registro retroativo."
 msgstr "wyjaśnij rejestrację z datą wsteczną."
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Explique por que a retenção pode ser liberada."
 msgstr "Wyjaśnij, dlaczego blokadę można zdjąć."
 
@@ -20645,8 +20651,8 @@ msgid "Indício de irregularidade"
 msgstr "Oznaka nieprawidłowości"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
-msgstr "Niedostępne w {countryName} i ukryte: {hiddenNames}. Włącz w Ustawienia → Moduły, jeśli potrzeba."
+msgid "Indisponíveis no país ({countryName}) e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
+msgstr "Niedostępne w kraju ({countryName}) i ukryte: {hiddenNames}. Włącz w Ustawienia → Moduły, jeśli potrzeba."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Indisponível"
@@ -20656,13 +20662,13 @@ msgstr "Niedostępne"
 msgid "indisponível agora"
 msgstr "chwilowo niedostępne"
 
-#: apps/web/src/features/settings/modules/modules-page.tsx
-msgid "Indisponível em {countryName}:"
-msgstr "Niedostępne w kraju {countryName}:"
-
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Indisponível no momento"
 msgstr "Chwilowo niedostępne"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Indisponível no país ({countryName}):"
+msgstr "Niedostępne w kraju ({countryName}):"
 
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 msgid "Indisponível:"
@@ -22020,11 +22026,13 @@ msgstr "Dopuszczony do użycia w pomiarach."
 msgid "Liberando..."
 msgstr "Udostępnianie..."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Liberar"
 msgstr "Zdejmij"
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Liberar a retenção legal?"
 msgstr "Zdjąć blokadę prawną?"
 
@@ -23434,9 +23442,9 @@ msgstr "Pokaż wszystkie odczyty ({count})"
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-#: apps/web/src/features/settings/retention-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 #: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Motivo"
 msgstr "Powód"
 
@@ -25398,6 +25406,10 @@ msgstr "Brak zapisanych typów przyrządów"
 #: apps/web/src/features/services/new-page.tsx
 msgid "Nenhum tipo encontrado"
 msgstr "Nie znaleziono typu"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Nenhum titular encontrado."
+msgstr "Nie znaleziono osoby, której dane dotyczą."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Nenhum treinamento vinculado"
@@ -27970,8 +27982,8 @@ msgid "o nome do registro {recordType} ({recordName})"
 msgstr "nazwę rekordu {recordType} ({recordName})"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
-msgid "O nome e o identificador principal em {countryName}. Os demais números ficam em Configurações."
-msgstr "Nazwa i główny identyfikator w: {countryName}. Pozostałe numery są w Ustawieniach."
+msgid "O nome e o identificador principal do laboratório (país: {countryName}). Os demais números ficam em Configurações."
+msgstr "Nazwa i główny identyfikator laboratorium (kraj: {countryName}). Pozostałe numery są w Ustawieniach."
 
 #: apps/web/src/features/settings/organization-save.ts
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
@@ -28046,13 +28058,13 @@ msgstr "Podmiot publiczny wpłaca VAT bezpośrednio do urzędu skarbowego; faktu
 msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "Wzorzec {name} nie ma jeszcze PDF oryginalnego świadectwa."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O padrão do país ({countryName}) é {defaultCurrency}; mude em Moeda, abaixo."
+msgstr "Domyślna waluta kraju ({countryName}) to {defaultCurrency}; zmień w sekcji Waluta poniżej."
+
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo."
 msgstr "Wzorzec jest poza tolerancją: zdecyduj o skutkach dla świadectw już z nim wystawionych, zanim go odnowisz."
-
-#: apps/web/src/features/settings/organization/region-section.tsx
-msgid "O padrão para {countryName} é {defaultCurrency}; mude em Moeda, abaixo."
-msgstr "Domyślna dla {countryName} to {defaultCurrency}; zmień w sekcji Waluta poniżej."
 
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
@@ -29872,6 +29884,18 @@ msgstr "Domyślnie dla szablonu: <0>{templateAssetType}</0>. Zmień, jeśli meto
 msgid "Padrão do país"
 msgstr "Domyślny dla kraju"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "padrão do país ({countryName})"
+msgstr "domyślnie dla kraju ({countryName})"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão do país ({countryName})"
+msgstr "Domyślne dla kraju ({countryName})"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Padrão do país ({countryName}): {defaultYears}."
+msgstr "Domyślnie dla kraju ({countryName}): {defaultYears}."
+
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Padrão do país ({defaultPaper})"
 msgstr "Domyślny dla kraju ({defaultPaper})"
@@ -29907,18 +29931,6 @@ msgstr "Wzorzec wielokanałowy"
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Padrão não encontrado"
 msgstr "Nie znaleziono wzorca"
-
-#: apps/web/src/features/settings/retention-page.tsx
-msgid "padrão para {countryName}"
-msgstr "domyślnie dla: {countryName}"
-
-#: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Padrão para {countryName}"
-msgstr "Domyślne dla {countryName}"
-
-#: apps/web/src/features/settings/retention-page.tsx
-msgid "Padrão para {countryName}: {defaultYears}."
-msgstr "Domyślnie dla: {countryName}: {defaultYears}."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Padrão rastreável"
@@ -34969,7 +34981,7 @@ msgstr "Blokada prawna"
 msgid "Retenção legal ativa"
 msgstr "Aktywna blokada prawna"
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Retenção legal liberada"
 msgstr "Blokada prawna zdjęta"
 
@@ -36272,6 +36284,10 @@ msgstr "Brak połączenia z chmurą"
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Sem conexão com a nuvem, a Entrada mostra só as ordens de serviço deste dispositivo. As contagens não incluem as solicitações."
 msgstr "Bez połączenia z chmurą Przyjęcie pokazuje tylko zlecenia z tego urządzenia. Liczby nie obejmują zapytań."
+
+#: apps/web/src/app/router/route-boundaries.tsx
+msgid "Sem conexão com o servidor"
+msgstr "Brak połączenia z serwerem"
 
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Sem consentimento registrado"
@@ -39012,8 +39028,8 @@ msgid "Todos os modelos entram como <0>Rascunho</0> e exigem a verificação do 
 msgstr "Każdy szablon trafia jako <0>Wersja robocza</0> i przed użyciem wymaga weryfikacji w Twoim laboratorium."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Todos os módulos ficam visíveis em {countryName}."
-msgstr "Wszystkie moduły są widoczne w {countryName}."
+msgid "Todos os módulos ficam visíveis no país ({countryName})."
+msgstr "Wszystkie moduły pozostają widoczne w kraju ({countryName})."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."
@@ -39321,7 +39337,6 @@ msgstr "Zmienianie organizacji…"
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
-#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Trocar"
 msgstr "Zmień"
 

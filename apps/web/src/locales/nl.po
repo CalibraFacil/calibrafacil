@@ -3407,6 +3407,10 @@ msgstr "De WO gaat naar ophalen zodra de eindbeoordeling is voltooid."
 msgid "A página do organismo com o escopo do laboratório, se houver."
 msgstr "De pagina van de instantie met de scope van het laboratorium, indien beschikbaar."
 
+#: apps/web/src/app/router/route-boundaries.tsx
+msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
+msgstr "De pagina kon niet worden geladen. Controleer de verbinding en probeer het opnieuw."
+
 #: apps/web/src/features/settings/appearance-page.tsx
 msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
 msgstr "De pagina wordt herladen in de gekozen taal. Certificaten en e-mails aan klanten blijven in het Portugees."
@@ -7365,6 +7369,7 @@ msgstr "CNPJ-gegevens ophalen."
 #: apps/web/src/features/command-palette/palette-root.tsx
 #: apps/web/src/features/customers/components/customer-search-combobox.tsx
 #: apps/web/src/features/search/search-page.tsx
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Buscando…"
 msgstr "Zoeken…"
 
@@ -8455,6 +8460,7 @@ msgstr "Externe annulering, verwijdering en inactivering."
 #: apps/web/src/features/sync/conflicts-page.tsx
 #: apps/web/src/shared/confirm-action-dialog.tsx
 #: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 #: apps/web/src/shared/record-action-dialog.tsx
 msgid "Cancelar"
 msgstr "Annuleren"
@@ -13060,7 +13066,7 @@ msgstr "Later"
 msgid "Depois de autorizada, uma nota só é corrigida com cancelamento. Algo errado? Descarte o rascunho, corrija o cadastro e prepare a nota de novo."
 msgstr "Een geautoriseerde NFS-e kan alleen worden gecorrigeerd door haar te annuleren. Klopt er iets niet? Verwerp het concept, corrigeer de stamgegevens en bereid de NFS-e opnieuw voor."
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Depois de liberada, a eliminação e a rotina de retenção voltam a valer para este registro."
 msgstr "Na opheffing gelden verwijdering en de bewaarroutine weer voor deze registratie."
 
@@ -17025,8 +17031,8 @@ msgid "Este formato não vale para o país do laboratório."
 msgstr "Dit formaat geldt niet in het land van het laboratorium."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Este fuso não é de {countryName}."
-msgstr "Deze tijdzone hoort niet bij {countryName}."
+msgid "Este fuso não é do país ({countryName})."
+msgstr "Deze tijdzone hoort niet bij het land ({countryName})."
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "Este grupo não existe ou foi removido."
@@ -17946,7 +17952,7 @@ msgstr "Licht de achterdatering toe"
 msgid "explique o registro retroativo."
 msgstr "licht de achterdatering toe."
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Explique por que a retenção pode ser liberada."
 msgstr "Licht toe waarom de bewaarplicht kan worden opgeheven."
 
@@ -20645,8 +20651,8 @@ msgid "Indício de irregularidade"
 msgstr "Aanwijzing van onregelmatigheid"
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Indisponíveis em {countryName} e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
-msgstr "Niet beschikbaar in {countryName} en verborgen: {hiddenNames}. Activeer ze in Instellingen → Modules als u ze nodig hebt."
+msgid "Indisponíveis no país ({countryName}) e escondidos: {hiddenNames}. Ative em Configurações → Módulos se precisar."
+msgstr "Niet beschikbaar in het land ({countryName}) en verborgen: {hiddenNames}. Activeer ze in Instellingen → Modules als u ze nodig hebt."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Indisponível"
@@ -20656,13 +20662,13 @@ msgstr "Niet beschikbaar"
 msgid "indisponível agora"
 msgstr "nu niet beschikbaar"
 
-#: apps/web/src/features/settings/modules/modules-page.tsx
-msgid "Indisponível em {countryName}:"
-msgstr "Niet beschikbaar in {countryName}:"
-
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Indisponível no momento"
 msgstr "Momenteel niet beschikbaar"
+
+#: apps/web/src/features/settings/modules/modules-page.tsx
+msgid "Indisponível no país ({countryName}):"
+msgstr "Niet beschikbaar in het land ({countryName}):"
 
 #: apps/web/src/features/command-palette/result-actions-page.tsx
 msgid "Indisponível:"
@@ -22020,11 +22026,13 @@ msgstr "Vrijgegeven voor gebruik bij metingen."
 msgid "Liberando..."
 msgstr "Beschikbaar stellen..."
 
+#: apps/web/src/features/settings/privacy-requests-page.tsx
 #: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Liberar"
 msgstr "Opheffen"
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Liberar a retenção legal?"
 msgstr "De juridische bewaarplicht opheffen?"
 
@@ -23434,9 +23442,9 @@ msgstr "Alle {count} aflezingen tonen"
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/close-held-nfse-dialog.tsx
-#: apps/web/src/features/settings/retention-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
 #: apps/web/src/shared/privacy/legal-hold-dialog.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Motivo"
 msgstr "Reden"
 
@@ -25398,6 +25406,10 @@ msgstr "Geen typen meetinstrument toegevoegd"
 #: apps/web/src/features/services/new-page.tsx
 msgid "Nenhum tipo encontrado"
 msgstr "Geen type gevonden"
+
+#: apps/web/src/features/settings/privacy-requests-page.tsx
+msgid "Nenhum titular encontrado."
+msgstr "Geen betrokkene gevonden."
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Nenhum treinamento vinculado"
@@ -27970,8 +27982,8 @@ msgid "o nome do registro {recordType} ({recordName})"
 msgstr "de naam van het {recordType}-record ({recordName})"
 
 #: apps/web/src/features/onboarding/organization-page.tsx
-msgid "O nome e o identificador principal em {countryName}. Os demais números ficam em Configurações."
-msgstr "De naam en het hoofdidentificatienummer in {countryName}. De overige nummers staan in Instellingen."
+msgid "O nome e o identificador principal do laboratório (país: {countryName}). Os demais números ficam em Configurações."
+msgstr "De naam en het hoofdidentificatienummer van het laboratorium (land: {countryName}). De overige nummers staan in Instellingen."
 
 #: apps/web/src/features/settings/organization-save.ts
 msgid "O nome e o slug foram salvos, mas os dados do laboratório não: {message}"
@@ -28046,13 +28058,13 @@ msgstr "De overheidsinstantie betaalt de btw rechtstreeks aan de fiscus; de fact
 msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "Voor normaal {name} is nog geen pdf van het oorspronkelijke certificaat beschikbaar."
 
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "O padrão do país ({countryName}) é {defaultCurrency}; mude em Moeda, abaixo."
+msgstr "De standaard van het land ({countryName}) is {defaultCurrency}; wijzig die onder Valuta, hieronder."
+
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo."
 msgstr "Het normaal is buiten tolerantie: bepaal de impact op de certificaten die er al mee zijn uitgegeven voordat u het vernieuwt."
-
-#: apps/web/src/features/settings/organization/region-section.tsx
-msgid "O padrão para {countryName} é {defaultCurrency}; mude em Moeda, abaixo."
-msgstr "De standaard voor {countryName} is {defaultCurrency}; wijzig die onder Valuta, hieronder."
 
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
@@ -29872,6 +29884,18 @@ msgstr "Standaard van het sjabloon: <0>{templateAssetType}</0>. Pas dit aan als 
 msgid "Padrão do país"
 msgstr "Standaard van het land"
 
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "padrão do país ({countryName})"
+msgstr "standaard van het land ({countryName})"
+
+#: apps/web/src/features/settings/organization/region-section.tsx
+msgid "Padrão do país ({countryName})"
+msgstr "Standaard van het land ({countryName})"
+
+#: apps/web/src/features/settings/retention-page.tsx
+msgid "Padrão do país ({countryName}): {defaultYears}."
+msgstr "Standaard van het land ({countryName}): {defaultYears}."
+
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "Padrão do país ({defaultPaper})"
 msgstr "Standaard van het land ({defaultPaper})"
@@ -29907,18 +29931,6 @@ msgstr "Meerkanaals normaal"
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Padrão não encontrado"
 msgstr "Normaal niet gevonden"
-
-#: apps/web/src/features/settings/retention-page.tsx
-msgid "padrão para {countryName}"
-msgstr "standaard voor {countryName}"
-
-#: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Padrão para {countryName}"
-msgstr "Standaard voor {countryName}"
-
-#: apps/web/src/features/settings/retention-page.tsx
-msgid "Padrão para {countryName}: {defaultYears}."
-msgstr "Standaard voor {countryName}: {defaultYears}."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Padrão rastreável"
@@ -34969,7 +34981,7 @@ msgstr "Juridische bewaarplicht"
 msgid "Retenção legal ativa"
 msgstr "Juridische bewaarplicht actief"
 
-#: apps/web/src/features/settings/retention-page.tsx
+#: apps/web/src/shared/privacy/release-hold-dialog.tsx
 msgid "Retenção legal liberada"
 msgstr "Juridische bewaarplicht opgeheven"
 
@@ -36272,6 +36284,10 @@ msgstr "Geen verbinding met de cloud"
 #: apps/web/src/features/intake/intake-page.tsx
 msgid "Sem conexão com a nuvem, a Entrada mostra só as ordens de serviço deste dispositivo. As contagens não incluem as solicitações."
 msgstr "Zonder verbinding met de cloud toont de intake alleen de werkorders van dit apparaat. De aantallen omvatten de aanvragen niet."
+
+#: apps/web/src/app/router/route-boundaries.tsx
+msgid "Sem conexão com o servidor"
+msgstr "Geen verbinding met de server"
 
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Sem consentimento registrado"
@@ -39012,8 +39028,8 @@ msgid "Todos os modelos entram como <0>Rascunho</0> e exigem a verificação do 
 msgstr "Alle sjablonen komen binnen als <0>Concept</0> en vereisen verificatie door uw laboratorium vóór gebruik."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
-msgid "Todos os módulos ficam visíveis em {countryName}."
-msgstr "Alle modules zijn zichtbaar in {countryName}."
+msgid "Todos os módulos ficam visíveis no país ({countryName})."
+msgstr "Alle modules blijven zichtbaar in het land ({countryName})."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta."
@@ -39321,7 +39337,6 @@ msgstr "Van organisatie wisselen..."
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
-#: apps/web/src/features/settings/privacy-requests-page.tsx
 msgid "Trocar"
 msgstr "Wisselen"
 
