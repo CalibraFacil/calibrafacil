@@ -65,10 +65,19 @@ export async function findPendingPortalInvitationTarget(params: {
       organization,
       eq(organization.id, portalInvitation.labOrganizationId),
     )
-    .leftJoin(customer, eq(customer.id, portalInvitation.customerId))
+    .leftJoin(
+      customer,
+      and(
+        eq(customer.id, portalInvitation.customerId),
+        eq(customer.labOrganizationId, portalInvitation.labOrganizationId),
+      ),
+    )
     .leftJoin(
       customerGroup,
-      eq(customerGroup.id, portalInvitation.customerGroupId),
+      and(
+        eq(customerGroup.id, portalInvitation.customerGroupId),
+        eq(customerGroup.labOrganizationId, portalInvitation.labOrganizationId),
+      ),
     )
     .where(
       and(
