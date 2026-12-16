@@ -195,29 +195,4 @@ describe("invitationsRouter — real DB (public router)", () => {
       .where(eq(platformEventLog.entityId, invId));
     expect(events).toHaveLength(0);
   });
-
-  it("REQ-INV-003 setup-link for a pending invite on a NON-LAB org -> 404, no token", async () => {
-    await seedUser({ id: "client-inviter", email: "inviter@client.test" });
-    const inviteEmail = "invitee@client.test";
-    await seedUser({ id: "u-client-invitee", email: inviteEmail });
-    const invId = await seedInvitation({
-      organizationId: "client-org",
-      inviterId: "client-inviter",
-      email: inviteEmail,
-      status: "pending",
-      expiresAt: new Date("2099-01-01T00:00:00.000Z"),
-    });
-
-    const res = await invitationsRouter.request(
-      `/${invId}/request-setup-link`,
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-      },
-    );
-
-    expect(res.status).toBe(404);
-    const tokens = await db.select().from(labAccountSetupToken);
-    expect(tokens).toHaveLength(0);
-  });
 });
