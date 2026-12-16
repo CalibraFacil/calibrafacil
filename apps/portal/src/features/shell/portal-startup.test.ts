@@ -4,6 +4,8 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
 
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
+
 import { loadPortalStartup, parsePortalSession } from "./portal-startup";
 
 type Deferred<T> = {
@@ -114,8 +116,8 @@ describe("portal startup", () => {
     });
   }
 
-  it("REQ-PORTAL-START-001: session, accesses and branding are requested concurrently", async () => {
-    const result = start();
+  it("REQ-PORTAL-START-001: on a device that signed in before, session, accesses and branding are requested concurrently", async () => {
+    const result = start(memoryStorage({ [PORTAL_ACCESS_KEY]: "11" }));
 
     expect(readSession).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => {
@@ -230,6 +232,17 @@ describe("portal startup", () => {
     const startup = await result;
     expect(startup.status).toBe("signed-out");
     expect(setActiveAccess).not.toHaveBeenCalled();
+  });
+
+  it("REQ-PORTAL-START-012: a first-time anonymous visitor never asks for accesses", async () => {
+    const result = start();
+    sessionRead.resolve({ data: null });
+
+    const startup = await result;
+    expect(startup.status).toBe("signed-out");
+    expect(
+      requestedUrls().some((url) => url.includes("/api/portal/accesses")),
+    ).toBe(false);
   });
 
   it("REQ-PORTAL-START-006: an accesses failure for a signed-in person surfaces instead of rendering the wrong customer", async () => {
