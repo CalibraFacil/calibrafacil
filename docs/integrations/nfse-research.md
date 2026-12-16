@@ -344,7 +344,7 @@ own pages; prices are list prices on the access date.
 ## 3. The certificate
 
 **What Calibra Fácil holds.** Each unit has a wallet of ICP-Brasil A1 certificates
-(`organization_signing_certificate`: encrypted PKCS#12, encrypted password, `subject_cpf_cnpj`,
+(`organization_signing_certificate`: encrypted PKCS#12, encrypted password, `subject_identifier`,
 validity), one of them the default that signs calibration certificates. Upload accepts a certificate
 whose chain reaches an ICP-Brasil root and whose key usage has digital signature **or**
 non-repudiation (`packages/signing/src/credential-validation.ts`). Nothing restricts it to an

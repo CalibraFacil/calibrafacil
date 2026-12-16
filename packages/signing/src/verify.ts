@@ -3,7 +3,10 @@ import * as asn1js from "asn1js";
 import { getDSSInfo } from "pdf-rfc3161";
 import * as pkijs from "pkijs";
 
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
+
 import { validatePkijsChain } from "./chain-validation.js";
+import { extractPkijsSubjectIdentifier } from "./subject-identifier.js";
 import {
   adjudicateRevocation,
   checkRevocation,
@@ -25,7 +28,7 @@ type VerifyOverall =
 
 interface VerifyPdfSigner {
   commonName: string | null;
-  cpfCnpj: string | null;
+  identifier: SubjectIdentifier | null;
   certificateSerial: string | null;
 }
 
@@ -62,8 +65,6 @@ export interface VerifyPdfOptions {
 }
 
 const OID_CN = "2.5.4.3";
-const OID_CPF = "2.16.76.1.3.1";
-const OID_CNPJ = "2.16.76.1.3.3";
 
 function sha256Hex(buffer: Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");
@@ -256,7 +257,7 @@ function serialHex(cert: pkijs.Certificate): string | null {
 }
 
 function emptySigner(): VerifyPdfSigner {
-  return { commonName: null, cpfCnpj: null, certificateSerial: null };
+  return { commonName: null, identifier: null, certificateSerial: null };
 }
 
 export async function verifyPdf(
@@ -350,9 +351,7 @@ export async function verifyPdf(
         if (signerCert) {
           signer = {
             commonName: subjectAttribute(signerCert, OID_CN),
-            cpfCnpj:
-              subjectAttribute(signerCert, OID_CPF) ??
-              subjectAttribute(signerCert, OID_CNPJ),
+            identifier: extractPkijsSubjectIdentifier(signerCert),
             certificateSerial: serialHex(signerCert),
           };
 

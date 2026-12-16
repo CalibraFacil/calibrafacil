@@ -44,6 +44,7 @@ import {
 import { type Env } from "./runtime-types.js";
 import { withOrgDbClient } from "./pdf-render.js";
 import { toRecord } from "@calibra-facil/shared/record";
+import { isSubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
@@ -67,14 +68,17 @@ export function parseSignatureMetadata(
   const signedAt = metadata.signedAt;
   const signerCertificateSerial = metadata.signerCertificateSerial;
   const signerName = metadata.signerName;
-  const signerCpfCnpj = metadata.signerCpfCnpj;
+  const recordedIdentifier = metadata.subjectIdentifier;
+  const subjectIdentifier = isSubjectIdentifier(recordedIdentifier)
+    ? recordedIdentifier
+    : null;
   const pdfHash = metadata.pdfHash;
   const ltvEnabled = metadata.ltvEnabled;
   if (
     typeof signedAt !== "string" ||
     typeof signerCertificateSerial !== "string" ||
     typeof signerName !== "string" ||
-    (signerCpfCnpj !== null && typeof signerCpfCnpj !== "string") ||
+    (recordedIdentifier !== null && subjectIdentifier === null) ||
     typeof pdfHash !== "string" ||
     typeof ltvEnabled !== "boolean"
   ) {
@@ -85,7 +89,7 @@ export function parseSignatureMetadata(
     signedAt,
     signerCertificateSerial,
     signerName,
-    signerCpfCnpj,
+    subjectIdentifier,
     pdfHash,
     ltvEnabled,
   };

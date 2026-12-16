@@ -1,5 +1,6 @@
 import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import { uiText, uiTextRecord } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
@@ -450,24 +451,12 @@ function refuse(code: NfseCertificateRefusal): NfseCertificateCheck {
   return { ok: false, code, message: NFSE_CERTIFICATE_REFUSAL_MESSAGES[code] };
 }
 
-function holderId(value: string | null | undefined): string {
-  return (value ?? "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
-}
-
-export function storedCertificateHolderId(input: {
-  subjectCpfCnpj: string | null | undefined;
-  subjectCn: string | null | undefined;
-}): string {
-  const recorded = holderId(input.subjectCpfCnpj);
-  if (recorded.length === 11 || recorded.length === 14) return recorded;
-  const named = /:\s*([0-9A-Za-z]{14}|[0-9]{11})\s*$/.exec(
-    input.subjectCn ?? "",
-  );
-  return named?.[1]?.toUpperCase() ?? "";
+function holderId(value: string): string {
+  return value.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
 }
 
 export function checkNfseCertificate(input: {
-  holderId: string | null | undefined;
+  holder: SubjectIdentifier | null | undefined;
   emitterCnpj: string | null | undefined;
   validFrom: Date;
   validUntil: Date;
@@ -484,9 +473,11 @@ export function checkNfseCertificate(input: {
   if (input.validFrom.getTime() > now.getTime()) {
     return refuse("certificate_not_yet_valid");
   }
-  const holder = holderId(input.holderId);
-  if (!holder) return refuse("certificate_without_holder_id");
-  if (holder.length === 11) return refuse("certificate_is_ecpf");
+  if (input.holder?.scheme === "BR_CPF") return refuse("certificate_is_ecpf");
+  if (input.holder?.scheme !== "BR_CNPJ") {
+    return refuse("certificate_without_holder_id");
+  }
+  const holder = holderId(input.holder.value);
   if (holder.length !== 14) return refuse("certificate_without_holder_id");
   if (holder.slice(0, 8) !== emitter.slice(0, 8)) {
     return refuse("certificate_of_another_company");

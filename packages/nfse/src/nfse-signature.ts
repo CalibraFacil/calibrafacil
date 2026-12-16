@@ -1,12 +1,13 @@
 import { createHash, createVerify } from "node:crypto";
 import {
+  extractSubjectIdentifier,
   getIcpBrasilTrustAnchors,
   parsePemCertificates,
   validateCertificateChain,
 } from "@calibra-facil/signing";
 import { XMLParser } from "fast-xml-parser";
 import forge from "node-forge";
-import { readCertificateHolder } from "./certificate";
+import { isBrazilianTaxId } from "@calibra-facil/shared/subject-identifier";
 import { NFSE_NAMESPACE, NFSE_XML_MAX_BYTES } from "./nfse-xml";
 import { XMLDSIG_NAMESPACE } from "./signature";
 
@@ -248,8 +249,8 @@ export async function verifyNfseSignature(
   });
   if (!chain.valid) return failed("untrusted_chain");
 
-  const holder = readCertificateHolder(certificate);
-  const signerId = holder.cnpj ?? holder.cpf;
+  const identifier = extractSubjectIdentifier(certificate);
+  const signerId = isBrazilianTaxId(identifier) ? identifier.value : null;
   const emitter = (options.emitterId ?? "").replace(/[^0-9A-Za-z]/g, "");
   if (signerId && emitter && signerId.slice(0, 8) === emitter.slice(0, 8)) {
     return failed("signed_by_emitter");

@@ -1,11 +1,5 @@
-export {
-  ICP_OID_COMPANY_CNPJ,
-  ICP_OID_PERSON_DATA,
-  inspectNfseCertificate,
-  keyUsageAllowsNfse,
-} from "./certificate";
+export { inspectNfseCertificate, keyUsageAllowsNfse } from "./certificate";
 export type {
-  NfseCertificateHolder,
   NfseCertificateInspection,
   NfseCertificateKeyUsage,
 } from "./certificate";

@@ -681,7 +681,7 @@ export function buildVerificationMatch(): VerificationMatchResponse {
       signerChainsToIcpRoot: true,
       certNotExpiredAtCheckDate: true,
       signaturePresent: true,
-      signer: { commonName: "Lab", cpfCnpj: null, certificateSerial: null },
+      signer: { commonName: "Lab", identifier: null, certificateSerial: null },
       overall: "VALID",
       details: [],
     },

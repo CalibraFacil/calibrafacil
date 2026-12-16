@@ -44,7 +44,11 @@ function validPayload(overrides: Record<string, unknown> = {}) {
       signed: true,
       signedAt: "2026-05-03T12:00:00.000Z",
       signerName: "Maria Souza",
-      signerCpfCnpj: "123.456.789-00",
+      signerIdentifier: {
+        scheme: "BR_CPF",
+        value: "***.456.789-**",
+        country: "BR",
+      },
       certificateSerial: "0A1B2C",
       pdfHash: "abc123",
       ltvEnabled: true,
@@ -74,7 +78,11 @@ function signaturePayload(overrides: Record<string, unknown> = {}) {
       signaturePresent: true,
       signer: {
         commonName: "Maria Souza",
-        cpfCnpj: "123.456.789-00",
+        identifier: {
+          scheme: "BR_CPF",
+          value: "***.456.789-**",
+          country: "BR",
+        },
         certificateSerial: "0A1B2C",
       },
       overall: "VALID",
@@ -139,6 +147,8 @@ describe("VerificationPage", () => {
     expect(screen.getByText("CAL-2026-0001")).toBeTruthy();
     expect(screen.getByText("Balança X")).toBeTruthy();
     expect(screen.getByText("Maria Souza")).toBeTruthy();
+    expect(screen.getByText("CPF/CNPJ")).toBeTruthy();
+    expect(screen.getByText("***.456.789-**")).toBeTruthy();
     expect(
       screen.getByText("Assinatura digital com certificado A1 (PAdES/PKCS#7)."),
     ).toBeTruthy();
@@ -228,7 +238,7 @@ describe("VerificationPage", () => {
           signaturePresent: true,
           signer: {
             commonName: "Maria Souza",
-            cpfCnpj: null,
+            identifier: null,
             certificateSerial: null,
           },
           overall: "ALTERED",
@@ -575,7 +585,11 @@ describe("VerificationPage", () => {
           signed: true,
           signedAt: "2026-05-03T12:00:00.000Z",
           signerName: "Laboratoire Exemple",
-          signerCpfCnpj: null,
+          signerIdentifier: {
+            scheme: "EU_VAT",
+            value: "FR12345678901",
+            country: "FR",
+          },
           certificateSerial: "0A1B2C",
           pdfHash: "abc123",
           ltvEnabled: true,
@@ -605,6 +619,7 @@ describe("VerificationPage", () => {
     expect(screen.getByText("Dados de validação")).toBeTruthy();
     expect(screen.queryByText("Cadeia ICP-Brasil")).toBeNull();
     expect(screen.queryByText("CPF/CNPJ")).toBeNull();
+    expect(screen.queryByText("FR12345678901")).toBeNull();
   });
 
   it("names the UK trusted list when a UK laboratory's seal was found there", async () => {
@@ -614,7 +629,7 @@ describe("VerificationPage", () => {
           signed: true,
           signedAt: "2026-05-03T12:00:00.000Z",
           signerName: "Example Calibration Ltd",
-          signerCpfCnpj: null,
+          signerIdentifier: null,
           certificateSerial: "0A1B2C",
           pdfHash: "abc123",
           ltvEnabled: true,

@@ -343,7 +343,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       signaturePresent: true,
       signer: {
         commonName: "FULANO DE TAL:12345678900",
-        cpfCnpj: "12345678900",
+        identifier: { scheme: "BR_CPF", value: "12345678900", country: "BR" },
         certificateSerial: "0A1B2C3D",
       },
       overall: "VALID",
@@ -361,7 +361,11 @@ describe("verifyRouter — real DB, public certificate verification", () => {
         signedAt: "2026-01-02T03:00:00.000Z",
         signerCertificateSerial: "0A1B2C3D",
         signerName: "FULANO DE TAL",
-        signerCpfCnpj: "12345678900",
+        subjectIdentifier: {
+          scheme: "BR_CPF",
+          value: "12345678900",
+          country: "BR",
+        },
         pdfHash:
           "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
         ltvEnabled: true,
@@ -383,9 +387,9 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.verdict.overall).toBe("VALID");
     expect(body.verdict.hashMatch).toBe(true);
     expect(body.verdict.signerChainsToIcpRoot).toBe(true);
-    expect(isRecord(body.verdict.signer) && body.verdict.signer.cpfCnpj).toBe(
-      "***.456.789-**",
-    );
+    expect(
+      isRecord(body.verdict.signer) && body.verdict.signer.identifier,
+    ).toEqual({ scheme: "BR_CPF", value: "***.456.789-**", country: "BR" });
     expect(body.verdict.computedAt).toBeUndefined();
   });
 
@@ -506,7 +510,11 @@ describe("verifyRouter — real DB, public certificate verification", () => {
         signedAt: "2026-01-02T03:00:00.000Z",
         signerCertificateSerial: "DEADBEEF",
         signerName: "SIGNER NAME",
-        signerCpfCnpj: "98765432100",
+        subjectIdentifier: {
+          scheme: "BR_CPF",
+          value: "98765432100",
+          country: "BR",
+        },
         pdfHash:
           "1111111111111111111111111111111111111111111111111111111111111111",
         ltvEnabled: true,
@@ -535,7 +543,11 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     if (!isRecord(body.digitalSignature)) throw new Error("unreachable");
     expect(body.digitalSignature.signed).toBe(true);
     expect(body.digitalSignature.signerName).toBe("SIGNER NAME");
-    expect(body.digitalSignature.signerCpfCnpj).toBe("***.654.321-**");
+    expect(body.digitalSignature.signerIdentifier).toEqual({
+      scheme: "BR_CPF",
+      value: "***.654.321-**",
+      country: "BR",
+    });
 
     expect(body.isSuperseded).toBe(false);
     expect(body.isAmendment).toBe(false);

@@ -1,4 +1,4 @@
-import type { SubjectIdentifier } from "./subject-identifier.js";
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 export interface SigningOptions {
   p12Buffer: Buffer;
   password: string;
@@ -17,14 +17,13 @@ export interface SignatureMetadata {
   signedAt: string;
   signerCertificateSerial: string;
   signerName: string;
-  signerCpfCnpj: string | null;
+  subjectIdentifier: SubjectIdentifier | null;
   pdfHash: string;
   ltvEnabled: boolean;
   timestamped?: boolean;
   timestampIcpBrasilConformant?: boolean;
   profile?: "icp_brasil" | "eu_seal_qualified_certificate" | "pades_advanced";
   level?: "B-B" | "B-T" | "B-LT";
-  subjectIdentifier?: SubjectIdentifier;
   validationDataComplete?: boolean;
   tsaName?: string;
 }
@@ -33,7 +32,7 @@ export interface CertificateInfo {
   serialNumber: string;
   issuerCn: string;
   subjectCn: string;
-  subjectCpfCnpj: string | null;
+  subjectIdentifier: SubjectIdentifier | null;
   validFrom: Date;
   validUntil: Date;
   certificate: forge.pki.Certificate;

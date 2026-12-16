@@ -267,7 +267,7 @@ describe("NFS-e fiscal settings", () => {
     }
   });
 
-  it("REQ-NFSE-SET-4: what only the certificate itself shows is checked when it is chosen: key usages and the ICP-Brasil holder extension", async () => {
+  it("REQ-NFSE-SET-4: key usages are checked when the certificate is chosen, and a holder named only in the common name is refused in the list too", async () => {
     const a = await lab();
     const signOnly = await seedWalletCertificate({
       ...a,
@@ -285,11 +285,21 @@ describe("NFS-e fiscal settings", () => {
       withoutHolderExtension: true,
     });
     const listed = await call(a, "/settings");
-    expect(
-      listed.body.certificates.every(
-        (certificate: { eligible: boolean }) => certificate.eligible,
+    const listedById = new Map(
+      listed.body.certificates.map(
+        (certificate: {
+          id: number;
+          eligible: boolean;
+          refusalCode: unknown;
+        }) => [certificate.id, certificate],
       ),
-    ).toBe(true);
+    );
+    expect(listedById.get(signOnly.id)).toMatchObject({ eligible: true });
+    expect(listedById.get(noClientAuth.id)).toMatchObject({ eligible: true });
+    expect(listedById.get(nameOnly.id)).toMatchObject({
+      eligible: false,
+      refusalCode: "certificate_without_holder_id",
+    });
 
     for (const [id, fragment] of [
       [signOnly.id, "não repúdio"],

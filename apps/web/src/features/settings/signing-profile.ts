@@ -4,6 +4,10 @@ import type {
   SigningTrustList,
 } from '@calibra-facil/shared/signing-profile'
 import { SIGNING_PROFILE_TRAITS } from '@calibra-facil/shared/signing-profile'
+import type {
+  SubjectIdentifier,
+  SubjectIdentifierScheme,
+} from '@calibra-facil/shared/subject-identifier'
 
 export type SigningProfileCopy = {
   name: string
@@ -158,13 +162,9 @@ export function uploadRejectionMessage(error: Error): string {
   return (code ? rejectionText(code) : null) ?? error.message
 }
 
-export type SubjectIdentifierView = {
-  scheme: string
-  value: string
-  country?: string | null
-}
-
-export function subjectIdentifierLabel(scheme: string): string {
+export function subjectIdentifierLabel(
+  scheme: SubjectIdentifierScheme,
+): string {
   switch (scheme) {
     case 'BR_CNPJ':
       return 'CNPJ'
@@ -180,14 +180,12 @@ export function subjectIdentifierLabel(scheme: string): string {
       return t`Autorização de serviços de pagamento`
     case 'LEI':
       return 'LEI'
-    default:
+    case 'VAT':
       return t`Número fiscal`
   }
 }
 
-export function subjectIdentifierText(
-  identifier: SubjectIdentifierView,
-): string {
+export function subjectIdentifierText(identifier: SubjectIdentifier): string {
   const label = subjectIdentifierLabel(identifier.scheme)
   const country =
     identifier.scheme === 'NTR' || identifier.scheme === 'PSD'

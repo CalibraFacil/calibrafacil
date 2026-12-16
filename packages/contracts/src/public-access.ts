@@ -11,7 +11,11 @@ import {
   SIGNING_TRUST_LISTS,
 } from "@calibra-facil/shared/signing-profile";
 
-import { nullableString, scopeVerdictSchema } from "./common";
+import {
+  nullableString,
+  scopeVerdictSchema,
+  subjectIdentifierSchema,
+} from "./common";
 
 const verificationLinkSchema = z.object({
   id: z.number(),
@@ -24,7 +28,7 @@ const digitalSignatureSchema = z.discriminatedUnion("signed", [
     signed: z.literal(true),
     signedAt: nullableString,
     signerName: nullableString,
-    signerCpfCnpj: nullableString,
+    signerIdentifier: subjectIdentifierSchema.nullable(),
     certificateSerial: nullableString,
     pdfHash: nullableString,
     ltvEnabled: z.boolean().nullable(),
@@ -79,7 +83,7 @@ export type VerificationResponse = z.infer<typeof verificationResponseSchema>;
 
 const verdictSignerSchema = z.object({
   commonName: nullableString,
-  cpfCnpj: nullableString,
+  identifier: subjectIdentifierSchema.nullable(),
   certificateSerial: nullableString,
 });
 

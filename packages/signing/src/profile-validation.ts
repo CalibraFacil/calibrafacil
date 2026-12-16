@@ -1,5 +1,6 @@
 import { formatInstant } from "@calibra-facil/shared/format";
 import { trustListsForCountry } from "@calibra-facil/shared/signing-profile";
+import { isBrazilianTaxId } from "@calibra-facil/shared/subject-identifier";
 import type * as pkijs from "pkijs";
 
 import { validateCertificateChain } from "./chain-validation.js";
@@ -11,10 +12,6 @@ import {
   keyUsageAllowsSigning,
   readQcStatements,
 } from "./qualified-certificate.js";
-import {
-  extractSubjectIdentifier,
-  type SubjectIdentifier,
-} from "./subject-identifier.js";
 import {
   shippedTrustListAnchors,
   trustListMatchOf,
@@ -46,7 +43,6 @@ export type QualifiedServiceMatch = TrustListMatch;
 export type ProfileValidationResult =
   | {
       ok: true;
-      subjectIdentifier: SubjectIdentifier | null;
       qualifiedService: QualifiedServiceMatch | null;
     }
   | { ok: false; code: ProfileRejectionCode; message: string };
@@ -117,8 +113,8 @@ async function validateQualifiedSealCertificate(
         : "O certificado não declara o tipo selo eletrônico (QcType eseal)",
     };
   }
-  const identifier = extractSubjectIdentifier(info.certificate);
-  if (!identifier || identifier.scheme.startsWith("BR_")) {
+  const identifier = info.subjectIdentifier;
+  if (!identifier || isBrazilianTaxId(identifier)) {
     return {
       ok: false,
       code: "MISSING_ORGANIZATION_IDENTIFIER",
@@ -158,7 +154,7 @@ async function validateQualifiedSealCertificate(
             "O emissor do certificado não consta como prestador qualificado de selos na lista de confiança da UE",
         };
   }
-  return { ok: true, subjectIdentifier: identifier, qualifiedService: match };
+  return { ok: true, qualifiedService: match };
 }
 
 export async function validateCredentialForProfile(
@@ -174,11 +170,7 @@ export async function validateCredentialForProfile(
       now,
     });
     if (!verdict.ok) return verdict;
-    return {
-      ok: true,
-      subjectIdentifier: extractSubjectIdentifier(info.certificate),
-      qualifiedService: null,
-    };
+    return { ok: true, qualifiedService: null };
   }
 
   const rejected = validity(info, now);
@@ -214,7 +206,6 @@ export async function validateCredentialForProfile(
   }
   return {
     ok: true,
-    subjectIdentifier: extractSubjectIdentifier(info.certificate),
     qualifiedService: trustListMatchOf(listed, chain.path ?? []),
   };
 }

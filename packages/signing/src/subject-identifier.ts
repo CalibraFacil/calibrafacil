@@ -1,24 +1,12 @@
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import forge from "node-forge";
-
-export type SubjectIdentifierScheme =
-  | "BR_CNPJ"
-  | "BR_CPF"
-  | "EU_VAT"
-  | "GB_VAT"
-  | "VAT"
-  | "NTR"
-  | "PSD"
-  | "LEI";
-
-export interface SubjectIdentifier {
-  scheme: SubjectIdentifierScheme;
-  value: string;
-  country: string | null;
-}
+import type * as pkijs from "pkijs";
 
 const OID_ORGANIZATION_IDENTIFIER = "2.5.4.97";
-const OID_CPF = "2.16.76.1.3.1";
-const OID_CNPJ = "2.16.76.1.3.3";
+const OID_SERIAL_NUMBER = "2.5.4.5";
+const OID_SUBJECT_ALT_NAME = "2.5.29.17";
+export const ICP_BRASIL_OID_PERSON_DATA = "2.16.76.1.3.1";
+export const ICP_BRASIL_OID_COMPANY_CNPJ = "2.16.76.1.3.3";
 
 const EU_VAT_PREFIXES = new Set([
   "AT",
@@ -53,10 +41,6 @@ const EU_VAT_PREFIXES = new Set([
 
 const ORGANIZATION_IDENTIFIER_PATTERN =
   /^(VAT|NTR|PSD|LEI)([A-Z]{2})-([A-Za-z0-9][A-Za-z0-9 ./:+-]{0,79})$/;
-
-function digits(value: string): string {
-  return value.replace(/\D/g, "");
-}
 
 export function parseOrganizationIdentifier(
   raw: string,
@@ -96,56 +80,118 @@ export function parseOrganizationIdentifier(
   return null;
 }
 
-function attributeValue(field: forge.pki.CertificateField): string {
-  const value: unknown = field.value;
-  return typeof value === "string" ? value : String(value ?? "");
+type NameAttribute = { oid: string; value: string };
+
+type CertificateNames = {
+  subject: NameAttribute[];
+  subjectAltNameDer: string | null;
+};
+
+function isAsn1(value: unknown): value is forge.asn1.Asn1 {
+  return typeof value === "object" && value !== null && "tagClass" in value;
+}
+
+function innerText(node: forge.asn1.Asn1): string {
+  let current: forge.asn1.Asn1 = node;
+  while (Array.isArray(current.value)) {
+    const [first] = current.value;
+    if (!isAsn1(first)) return "";
+    current = first;
+  }
+  return typeof current.value === "string" ? current.value : "";
+}
+
+function otherNamesOf(der: string | null): Map<string, string> {
+  const names = new Map<string, string>();
+  if (!der) return names;
+  let sequence: forge.asn1.Asn1;
+  try {
+    sequence = forge.asn1.fromDer(der);
+  } catch {
+    return names;
+  }
+  if (!Array.isArray(sequence.value)) return names;
+  for (const general of sequence.value) {
+    if (
+      !isAsn1(general) ||
+      general.tagClass !== forge.asn1.Class.CONTEXT_SPECIFIC ||
+      general.type !== 0 ||
+      !Array.isArray(general.value)
+    ) {
+      continue;
+    }
+    const [typeId, value] = general.value;
+    if (!isAsn1(typeId) || !isAsn1(value)) continue;
+    if (typeof typeId.value !== "string") continue;
+    names.set(forge.asn1.derToOid(typeId.value), innerText(value));
+  }
+  return names;
 }
 
 function icpBrasilIdentifier(
-  attributes: forge.pki.CertificateField[],
+  otherNames: Map<string, string>,
 ): SubjectIdentifier | null {
-  for (const attribute of attributes) {
-    if (attribute.type !== OID_CNPJ && attribute.type !== OID_CPF) continue;
-    const match = /(\d{11}|\d{14})$/.exec(attributeValue(attribute));
-    const number = match?.[1];
-    if (!number) continue;
-    return number.length === 14
-      ? { scheme: "BR_CNPJ", value: number, country: "BR" }
-      : { scheme: "BR_CPF", value: number, country: "BR" };
+  const cnpj = (otherNames.get(ICP_BRASIL_OID_COMPANY_CNPJ) ?? "")
+    .replace(/[^0-9A-Za-z]/g, "")
+    .toUpperCase();
+  if (cnpj.length === 14) {
+    return { scheme: "BR_CNPJ", value: cnpj, country: "BR" };
   }
-  const commonName = attributes.find(
-    (attribute) => attribute.shortName === "CN",
-  );
-  const cn = commonName ? attributeValue(commonName) : "";
-  const trailing = /:(\d{14})$/.exec(cn)?.[1];
-  if (trailing) return { scheme: "BR_CNPJ", value: trailing, country: "BR" };
+  const person = otherNames.get(ICP_BRASIL_OID_PERSON_DATA) ?? "";
+  const cpf = /^\d{8}(\d{11})/.exec(person)?.[1];
+  if (cpf) return { scheme: "BR_CPF", value: cpf, country: "BR" };
+  return null;
+}
+
+function subjectIdentifierOf(
+  names: CertificateNames,
+): SubjectIdentifier | null {
+  const brazilian = icpBrasilIdentifier(otherNamesOf(names.subjectAltNameDer));
+  if (brazilian) return brazilian;
+  for (const oid of [OID_ORGANIZATION_IDENTIFIER, OID_SERIAL_NUMBER]) {
+    for (const attribute of names.subject) {
+      if (attribute.oid !== oid) continue;
+      const parsed = parseOrganizationIdentifier(attribute.value);
+      if (parsed) return parsed;
+    }
+  }
   return null;
 }
 
 export function extractSubjectIdentifier(
   certificate: forge.pki.Certificate,
 ): SubjectIdentifier | null {
-  const attributes = certificate.subject.attributes;
-  for (const attribute of attributes) {
-    if (attribute.type !== OID_ORGANIZATION_IDENTIFIER) continue;
-    const parsed = parseOrganizationIdentifier(attributeValue(attribute));
-    if (parsed) return parsed;
-  }
-  return icpBrasilIdentifier(attributes);
+  const extension: unknown = certificate.getExtension("subjectAltName");
+  const der: unknown =
+    typeof extension === "object" && extension !== null
+      ? Reflect.get(extension, "value")
+      : null;
+  return subjectIdentifierOf({
+    subject: certificate.subject.attributes.flatMap((attribute) => {
+      const value: unknown = attribute.value;
+      return typeof attribute.type === "string" && typeof value === "string"
+        ? [{ oid: attribute.type, value }]
+        : [];
+    }),
+    subjectAltNameDer: typeof der === "string" && der.length > 0 ? der : null,
+  });
 }
 
-export function formatSubjectIdentifier(identifier: SubjectIdentifier): string {
-  if (identifier.scheme === "BR_CNPJ") {
-    const value = digits(identifier.value);
-    return value.length === 14
-      ? value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5")
-      : identifier.value;
-  }
-  if (identifier.scheme === "BR_CPF") {
-    const value = digits(identifier.value);
-    return value.length === 11
-      ? value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
-      : identifier.value;
-  }
-  return identifier.value;
+export function extractPkijsSubjectIdentifier(
+  certificate: pkijs.Certificate,
+): SubjectIdentifier | null {
+  const extension = certificate.extensions?.find(
+    (candidate) => candidate.extnID === OID_SUBJECT_ALT_NAME,
+  );
+  const bytes = extension?.extnValue.valueBlock.valueHexView;
+  return subjectIdentifierOf({
+    subject: certificate.subject.typesAndValues.flatMap((typeAndValue) => {
+      const value: unknown = typeAndValue.value.valueBlock.value;
+      return typeof value === "string"
+        ? [{ oid: typeAndValue.type, value }]
+        : [];
+    }),
+    subjectAltNameDer:
+      bytes && bytes.length > 0 ? Buffer.from(bytes).toString("binary") : null,
+  });
 }

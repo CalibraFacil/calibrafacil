@@ -55,7 +55,6 @@ const certificateOptionSchema = z.object({
   id: z.number(),
   name: z.string(),
   subjectCn: z.string(),
-  subjectCpfCnpj: nullableString,
   validUntil: z.string(),
   eligible: z.boolean(),
   refusalCode: z.enum(NFSE_CERTIFICATE_REFUSALS).nullable(),

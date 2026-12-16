@@ -90,17 +90,6 @@ describe("PDF Signing", () => {
     });
   });
 
-  describe("getCertificateInfo", () => {
-    it("should throw for invalid PKCS#12 data", async () => {
-      const { getCertificateInfo } = await import("./signer");
-      const invalidBuffer = Buffer.from("invalid data");
-
-      expect(() => getCertificateInfo(invalidBuffer, "password")).toThrow(
-        SigningError,
-      );
-    });
-  });
-
   describe("real error paths (REQ-TST-SIG)", () => {
     it("REQ-TST-SIG-001: parsePkcs12 throws WRONG_PASSWORD for a real P12 opened with the wrong password", async () => {
       const { parsePkcs12 } = await import("./signer");

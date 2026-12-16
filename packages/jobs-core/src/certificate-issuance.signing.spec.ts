@@ -93,7 +93,7 @@ const METADATA = {
   signedAt: "2026-12-14T10:00:00.000Z",
   signerCertificateSerial: "01",
   signerName: "Seal",
-  signerCpfCnpj: null,
+  subjectIdentifier: null,
   pdfHash: "abc",
   ltvEnabled: true,
 };

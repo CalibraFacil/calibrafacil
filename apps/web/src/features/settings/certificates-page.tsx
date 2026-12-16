@@ -78,6 +78,10 @@ import {
   walletCopy,
 } from '@/features/settings/signing-profile'
 import { formatInstant } from '@calibra-facil/shared/format'
+import {
+  formatSubjectIdentifier,
+  isBrazilianTaxId,
+} from '@calibra-facil/shared/subject-identifier'
 import { focusSettingsHeadingAfterRender, settingsFocusTarget } from './focus'
 import { buildUnsignedIssuancePayload } from '@/features/settings/unsigned-issuance-form'
 import { settingsKeys } from '@/features/settings/keys'
@@ -739,7 +743,7 @@ function CertificateRow({
         <span className="flex flex-col gap-0.5">
           <span className="truncate">{certificate.subjectCn}</span>
           {certificate.subjectIdentifier &&
-          !certificate.subjectIdentifier.scheme.startsWith('BR_') ? (
+          !isBrazilianTaxId(certificate.subjectIdentifier) ? (
             <span className="truncate" data-testid="subject-identifier">
               {subjectIdentifierText(certificate.subjectIdentifier)}
             </span>
@@ -983,19 +987,18 @@ function CertificateDetailDialog({
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </DetailsItem>
           <DetailsItem label={t`Titular`}>{certificate.subjectCn}</DetailsItem>
-          {certificate.subjectIdentifier &&
-          !certificate.subjectIdentifier.scheme.startsWith('BR_') ? (
+          {certificate.subjectIdentifier ? (
             <DetailsItem
               label={subjectIdentifierLabel(
                 certificate.subjectIdentifier.scheme,
               )}
               mono
             >
-              {certificate.subjectIdentifier.value}
+              {formatSubjectIdentifier(certificate.subjectIdentifier)}
             </DetailsItem>
           ) : (
             <DetailsItem label="CPF/CNPJ" mono>
-              {certificate.subjectCpfCnpj || t`Não informado`}
+              {t`Não informado`}
             </DetailsItem>
           )}
           {certificate.signingProfile ? (

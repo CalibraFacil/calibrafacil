@@ -24,7 +24,7 @@ const BASE_SIGN_RESULT = {
     signedAt: "2026-07-05T12:00:00.000Z",
     signerCertificateSerial: "01",
     signerName: "Lab Teste",
-    signerCpfCnpj: null,
+    subjectIdentifier: null,
     pdfHash: sha256Hex(SIGNED_BYTES),
     ltvEnabled: false,
   },

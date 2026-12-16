@@ -34,7 +34,11 @@ async function seedCert(params: {
       serialNumber: params.serialNumber,
       issuerCn: "AC Test",
       subjectCn: "LAB",
-      subjectCpfCnpj: "00000000000",
+      subjectIdentifier: {
+        scheme: "BR_CPF",
+        value: "00000000000",
+        country: "BR",
+      },
       validFrom: new Date("2026-01-01T00:00:00.000Z"),
       validUntil: new Date("2027-01-01T00:00:00.000Z"),
       encryptedP12: "SENTINEL_P12",

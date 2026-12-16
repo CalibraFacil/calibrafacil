@@ -36,7 +36,7 @@ import {
   findPublicAmendmentLink,
 } from "../public-certificate-verification";
 
-import { publicTaxId, withPublicSigner } from "../public-tax-id";
+import { publicSubjectIdentifier, withPublicSigner } from "../public-tax-id";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -169,7 +169,9 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
             signed: true,
             signedAt: job.signatureMetadata.signedAt,
             signerName: job.signatureMetadata.signerName,
-            signerCpfCnpj: publicTaxId(job.signatureMetadata.signerCpfCnpj),
+            signerIdentifier: publicSubjectIdentifier(
+              job.signatureMetadata.subjectIdentifier,
+            ),
             certificateSerial: job.signatureMetadata.signerCertificateSerial,
             pdfHash: job.signatureMetadata.pdfHash,
             ltvEnabled: job.signatureMetadata.ltvEnabled,
@@ -288,7 +290,9 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
         revocationTime: null,
         signer: {
           commonName: job.signatureMetadata.signerName,
-          cpfCnpj: publicTaxId(job.signatureMetadata.signerCpfCnpj),
+          identifier: publicSubjectIdentifier(
+            job.signatureMetadata.subjectIdentifier,
+          ),
           certificateSerial: job.signatureMetadata.signerCertificateSerial,
         },
         overall: "UNVERIFIABLE",

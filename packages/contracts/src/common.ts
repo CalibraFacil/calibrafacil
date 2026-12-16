@@ -1,10 +1,17 @@
 import { SCOPE_VERDICTS } from "@calibra-facil/shared/scope-verdict";
+import { SUBJECT_IDENTIFIER_SCHEMES } from "@calibra-facil/shared/subject-identifier";
 import { z } from "zod";
 
 export const nullableString = z.string().nullable();
 export const nullableNumber = z.number().nullable();
 
 export const scopeVerdictSchema = z.enum(SCOPE_VERDICTS);
+
+export const subjectIdentifierSchema = z.object({
+  scheme: z.enum(SUBJECT_IDENTIFIER_SCHEMES),
+  value: z.string(),
+  country: nullableString,
+});
 
 export const jsonRecordSchema = z.record(z.string(), z.unknown());
 

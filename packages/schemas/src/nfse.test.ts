@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import {
-  storedCertificateHolderId,
   NfseFiscalProfileInputSchema,
   ServiceFiscalCodeInputSchema,
   checkNfseCertificate,
@@ -14,6 +14,14 @@ import {
 } from "./nfse";
 
 const LAB_CNPJ = "11.222.333/0001-81";
+
+function cnpj(value: string): SubjectIdentifier {
+  return { scheme: "BR_CNPJ", value, country: "BR" };
+}
+
+function cpf(value: string): SubjectIdentifier {
+  return { scheme: "BR_CPF", value, country: "BR" };
+}
 const NOW = new Date("2026-12-13T12:00:00Z");
 const VALID = {
   emitterCnpj: LAB_CNPJ,
@@ -26,23 +34,23 @@ const VALID = {
 describe("checkNfseCertificate", () => {
   it("accepts the laboratory's own e-CNPJ, masked or not", () => {
     expect(
-      checkNfseCertificate({ ...VALID, holderId: "11222333000181" }),
+      checkNfseCertificate({ ...VALID, holder: cnpj("11222333000181") }),
     ).toEqual({ ok: true });
-    expect(checkNfseCertificate({ ...VALID, holderId: LAB_CNPJ })).toEqual({
+    expect(checkNfseCertificate({ ...VALID, holder: cnpj(LAB_CNPJ) })).toEqual({
       ok: true,
     });
   });
 
   it("accepts a certificate of the same CNPJ root (head office and branch)", () => {
     expect(
-      checkNfseCertificate({ ...VALID, holderId: "11222333000262" }),
+      checkNfseCertificate({ ...VALID, holder: cnpj("11222333000262") }),
     ).toEqual({ ok: true });
   });
 
   it("refuses an e-CPF and says to use the laboratory's e-CNPJ", () => {
     const check = checkNfseCertificate({
       ...VALID,
-      holderId: "529.982.247-25",
+      holder: cpf("529.982.247-25"),
     });
     expect(check.ok).toBe(false);
     if (check.ok) return;
@@ -54,7 +62,7 @@ describe("checkNfseCertificate", () => {
   it("refuses another company's e-CNPJ", () => {
     const check = checkNfseCertificate({
       ...VALID,
-      holderId: "45997418000153",
+      holder: cnpj("45997418000153"),
     });
     expect(check).toMatchObject({
       ok: false,
@@ -63,27 +71,33 @@ describe("checkNfseCertificate", () => {
   });
 
   it("refuses a certificate with no holder id, an expired, a future and a revoked one", () => {
-    expect(checkNfseCertificate({ ...VALID, holderId: null })).toMatchObject({
+    expect(checkNfseCertificate({ ...VALID, holder: null })).toMatchObject({
       code: "certificate_without_holder_id",
     });
     expect(
       checkNfseCertificate({
         ...VALID,
-        holderId: "11222333000181",
+        holder: { scheme: "EU_VAT", value: "FR12345678901", country: "FR" },
+      }),
+    ).toMatchObject({ code: "certificate_without_holder_id" });
+    expect(
+      checkNfseCertificate({
+        ...VALID,
+        holder: cnpj("11222333000181"),
         validUntil: new Date("2026-12-01T00:00:00Z"),
       }),
     ).toMatchObject({ code: "certificate_expired" });
     expect(
       checkNfseCertificate({
         ...VALID,
-        holderId: "11222333000181",
+        holder: cnpj("11222333000181"),
         validFrom: new Date("2026-12-20T00:00:00Z"),
       }),
     ).toMatchObject({ code: "certificate_not_yet_valid" });
     expect(
       checkNfseCertificate({
         ...VALID,
-        holderId: "11222333000181",
+        holder: cnpj("11222333000181"),
         revoked: true,
       }),
     ).toMatchObject({ code: "certificate_revoked" });
@@ -95,36 +109,10 @@ describe("checkNfseCertificate", () => {
         checkNfseCertificate({
           ...VALID,
           emitterCnpj,
-          holderId: "11222333000181",
+          holder: cnpj("11222333000181"),
         }),
       ).toMatchObject({ ok: false, code: "emitter_cnpj_missing" });
     }
-  });
-});
-
-describe("storedCertificateHolderId", () => {
-  it("prefers the recorded CPF/CNPJ and falls back to the id that closes the common name", () => {
-    expect(
-      storedCertificateHolderId({
-        subjectCpfCnpj: "11.222.333/0001-81",
-        subjectCn: "X",
-      }),
-    ).toBe("11222333000181");
-    expect(
-      storedCertificateHolderId({
-        subjectCpfCnpj: null,
-        subjectCn: "LABORATORIO TESTE LTDA:11222333000181",
-      }),
-    ).toBe("11222333000181");
-    expect(
-      storedCertificateHolderId({
-        subjectCpfCnpj: null,
-        subjectCn: "FULANO DE TAL:52998224725",
-      }),
-    ).toBe("52998224725");
-    expect(
-      storedCertificateHolderId({ subjectCpfCnpj: null, subjectCn: "Sem id" }),
-    ).toBe("");
   });
 });
 
@@ -149,7 +137,7 @@ describe("evaluateNfseProfile", () => {
   it("carries the refusal of the chosen certificate, and is empty when everything is in place", () => {
     const refused = checkNfseCertificate({
       ...VALID,
-      holderId: "52998224725",
+      holder: cpf("52998224725"),
     });
     const blockers = evaluateNfseProfile({
       hasProfile: true,

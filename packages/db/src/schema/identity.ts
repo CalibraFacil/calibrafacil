@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -763,12 +764,7 @@ export const organizationSigningCertificate = pgTable(
     serialNumber: text("serial_number").notNull(),
     issuerCn: text("issuer_cn").notNull(),
     subjectCn: text("subject_cn").notNull(),
-    subjectCpfCnpj: text("subject_cpf_cnpj"),
-    subjectIdentifier: jsonb("subject_identifier").$type<{
-      scheme: string;
-      value: string;
-      country?: string | null;
-    }>(),
+    subjectIdentifier: jsonb("subject_identifier").$type<SubjectIdentifier>(),
     signingProfile: text("signing_profile").$type<
       "icp_brasil" | "eu_seal_qualified_certificate" | "pades_advanced"
     >(),

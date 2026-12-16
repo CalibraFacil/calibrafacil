@@ -123,7 +123,11 @@ function verification(accreditation) {
       signed: true,
       signedAt: "2026-12-09T17:31:00.000Z",
       signerName: "Ana Aprovadora",
-      signerCpfCnpj: "***.456.789-**",
+      signerIdentifier: {
+        scheme: "BR_CPF",
+        value: "***.456.789-**",
+        country: "BR",
+      },
       certificateSerial: "4F2A91C3",
       pdfHash:
         "9b1f6c0e2d4a8b7c3e5f1a2b6c8d0e4f7a9b1c3d5e7f9a0b2c4d6e8f0a1b3c5d",
@@ -167,7 +171,11 @@ const SIGNATURE = publicAccess.signatureVerificationResponseSchema.parse({
     signaturePresent: true,
     signer: {
       commonName: "Ana Aprovadora",
-      cpfCnpj: "***.456.789-**",
+      identifier: {
+        scheme: "BR_CPF",
+        value: "***.456.789-**",
+        country: "BR",
+      },
       certificateSerial: "4F2A91C3",
     },
     overall: "VALID",
