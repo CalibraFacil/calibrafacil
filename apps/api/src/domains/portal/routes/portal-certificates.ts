@@ -42,7 +42,8 @@ import {
   loadPortalReleaseStatuses,
 } from "../portal-certificate-release-gate";
 import { buildPortalCertificateVerdict } from "../portal-certificate-verdict";
-import { resolvePortalAccessibleCustomers } from "../portal-customer-scope";
+import { resolvePortalCustomerScope } from "../portal-customer-scope";
+import type { PortalAccessData } from "../../../lib/portal-access";
 import { orgSetDb } from "../../../lib/org-db";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import type { OrgDb } from "@calibra-facil/db/for-org";
@@ -252,6 +253,22 @@ function sanitizeCertificateFilename(value: string) {
   return sanitized || "certificado";
 }
 
+async function selectedCustomerScope(
+  c: Parameters<typeof requirePortalLabScope>[0] & {
+    get: (key: "portalAccess") => PortalAccessData;
+  },
+): Promise<{ customerIds: number[]; labOrganizationIds: string[] }> {
+  const scope = await resolvePortalCustomerScope({
+    access: c.get("portalAccess"),
+    labScope: await requirePortalLabScope(c),
+  });
+  if (!scope) return { customerIds: [], labOrganizationIds: [] };
+  return {
+    customerIds: scope.customerIds,
+    labOrganizationIds: [scope.labOrganizationId],
+  };
+}
+
 const PREFIX = "/api/portal";
 
 export const portalCertificatesRouter = createRouter<{
@@ -265,9 +282,6 @@ mount(
   portalCertificateEndpoints.list,
   [...requirePortalProtected],
   async (c, { query }) => {
-    const session = c.get("session");
-    const portalLabScope = await requirePortalLabScope(c);
-
     const page = Math.max(1, Math.trunc(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Math.trunc(query.limit || 20)));
     const offset = (page - 1) * limit;
@@ -276,11 +290,7 @@ mount(
 
     const assetId = query.assetId || undefined;
 
-    const { customerIds, labOrganizationIds } =
-      await resolvePortalAccessibleCustomers({
-        userId: session.user.id,
-        labScope: portalLabScope,
-      });
+    const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
       return {
@@ -403,15 +413,9 @@ mount(
   portalCertificateEndpoints.get,
   [...requirePortalProtected],
   async (c, { params }) => {
-    const session = c.get("session");
-    const portalLabScope = await requirePortalLabScope(c);
     const certificateParam = params.id;
 
-    const { customerIds, labOrganizationIds } =
-      await resolvePortalAccessibleCustomers({
-        userId: session.user.id,
-        labScope: portalLabScope,
-      });
+    const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
       throw notFound("certificate_not_found", "Certificado nao encontrado");
@@ -592,15 +596,9 @@ mount(
   portalCertificateEndpoints.download,
   [...requirePortalProtected],
   async (c, { params }) => {
-    const session = c.get("session");
-    const portalLabScope = await requirePortalLabScope(c);
     const certificateParam = params.id;
 
-    const { customerIds, labOrganizationIds } =
-      await resolvePortalAccessibleCustomers({
-        userId: session.user.id,
-        labScope: portalLabScope,
-      });
+    const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
       throw notFound("certificate_not_found", "Certificado nao encontrado");
@@ -667,8 +665,6 @@ mount(
   portalCertificateEndpoints.referenceStandardDownload,
   [...requirePortalProtected],
   async (c, { params }) => {
-    const session = c.get("session");
-    const portalLabScope = await requirePortalLabScope(c);
     const certificateParam = params.id;
     const standardId = parseInt(params.standardId);
 
@@ -676,11 +672,7 @@ mount(
       throw invalid("invalid_request", "ID invalido");
     }
 
-    const { customerIds, labOrganizationIds } =
-      await resolvePortalAccessibleCustomers({
-        userId: session.user.id,
-        labScope: portalLabScope,
-      });
+    const { customerIds, labOrganizationIds } = await selectedCustomerScope(c);
 
     if (customerIds.length === 0) {
       throw notFound("certificate_not_found", "Certificado nao encontrado");
