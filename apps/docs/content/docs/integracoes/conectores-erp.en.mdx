@@ -132,9 +132,16 @@ the document page or under **Finance → ERP**.
 
 Each run is listed under **Recent runs**, with the target, how it was triggered (**Manual**,
 **Scheduled** or **Reprocessed**), the status (**Pending**, **In progress**, **Completed**,
-**Partial** or **Failed**), how many items succeeded and the error summary. **Items** opens the
-result of each record and **Reprocess** repeats the run. **Recent events** lists warnings and
-errors (**Error**, **Warning**, **Info**), with the record involved and the remote id.
+**Partial** or **Failed**), how many items succeeded and the last failure. **Items** opens the
+result of each record and **Reprocess** repeats the run. **Recent events** lists what happened
+(**Error**, **Warning**, **Info**), with the record involved.
+
+Events and failures read in the screen's language. A failure says what happened (for example,
+**The ERP refused the data sent.**) followed, in brackets, by the HTTP status and the remote
+system's error code when it sends one. If the remote system explains the refusal (in the
+`message`, `error` or `detail` field of its response), the explanation shows apart, under **The
+ERP's reply, in its original words**, as it wrote it. The technical detail of an unexpected error
+stays in the server log.
 
 ## Limits
 

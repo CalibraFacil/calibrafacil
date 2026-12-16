@@ -132,9 +132,16 @@ do documento ou em **Financeiro → ERP**.
 
 Cada execução fica em **Execuções recentes**, com o alvo, como foi disparada (**Manual**,
 **Agendado** ou **Reprocessado**), o status (**Pendente**, **Em execução**, **Concluída**,
-**Parcial** ou **Falhou**), quantos itens deram certo e o resumo do erro. **Itens** abre o resultado
-de cada registro e **Reprocessar** repete a execução. **Eventos recentes** lista os avisos e erros
-(**Erro**, **Aviso**, **Info**), com o registro envolvido e o id remoto.
+**Parcial** ou **Falhou**), quantos itens deram certo e a última falha. **Itens** abre o resultado
+de cada registro e **Reprocessar** repete a execução. **Eventos recentes** lista o que aconteceu
+(**Erro**, **Aviso**, **Info**), com o registro envolvido.
+
+Os eventos e as falhas aparecem no idioma da tela. Uma falha diz o que aconteceu (por exemplo,
+**O ERP recusou os dados enviados.**) e, entre parênteses, o código HTTP e o código de erro do
+sistema remoto, quando ele manda um. Se o sistema remoto explica a recusa (no campo `message`,
+`error` ou `detail` da resposta), a explicação aparece à parte, em **Resposta do ERP, no texto
+original**, como ele escreveu. O detalhe técnico de um erro inesperado fica só no registro do
+servidor.
 
 ## Limites
 

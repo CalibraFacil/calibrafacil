@@ -74,11 +74,11 @@ secret** e **Desconectar**.
 
 Na aba **Padrões**, escolha:
 
-| Campo                              | Para que serve                                                                       |
-| :--------------------------------- | :----------------------------------------------------------------------------------- |
-| **Categoria de receita**           | **Obrigatória.** A categoria das contas a receber e das ordens de serviço no Omie.   |
-| **Conta corrente**                 | Opcional. A conta em que os recebimentos caem.                                       |
-| **Como o faturamento vai ao Omie** | **Contas a receber** (padrão) ou **Ordem de serviço**.                               |
+| Campo                              | Para que serve                                                                     |
+| :--------------------------------- | :--------------------------------------------------------------------------------- |
+| **Categoria de receita**           | **Obrigatória.** A categoria das contas a receber e das ordens de serviço no Omie. |
+| **Conta corrente**                 | Opcional. A conta em que os recebimentos caem.                                     |
+| **Como o faturamento vai ao Omie** | **Contas a receber** (padrão) ou **Ordem de serviço**.                             |
 
 As listas de categorias e de contas vêm do próprio Omie.
 
@@ -164,13 +164,15 @@ ordem de serviço, as contas a receber que o Omie cria ao faturar a OS são reco
 ## Acompanhar a atividade
 
 A aba **Atividade** mostra as **Execuções recentes** e os **Eventos recentes**. **Itens** abre os
-registros de uma execução, com o motivo de cada falha dado pelo Omie; **Reprocessar** roda de novo
-uma execução que falhou.
+registros de uma execução; **Reprocessar** roda de novo uma execução que falhou.
 
-![Aba Atividade: uma execução parcial de documentos financeiros aberta, com o item que falhou (OMIE_REDUNDANT), e os eventos recentes](./omie-activity.webp)
+![Aba Atividade: uma execução parcial de documentos financeiros aberta, com o item que o Omie recusou, o código HTTP, o código do Omie e a resposta dele no texto original, e os eventos recentes](./omie-activity.webp)
 
-As mensagens dos eventos e das falhas são as que o servidor grava, em português, qualquer que seja o
-idioma da tela.
+Os eventos e as falhas aparecem no idioma da tela. Cada falha diz o que aconteceu (por exemplo,
+**O ERP recusou os dados enviados.**) e, entre parênteses, o código HTTP e o código do Omie,
+quando há. Quando o Omie explica a recusa, a explicação aparece à parte, em **Resposta do ERP, no
+texto original**, exatamente como o Omie escreveu: é ela que diz qual campo corrigir. O detalhe
+técnico de um erro inesperado fica só no registro do servidor.
 
 ## Corrigir divergências
 
@@ -200,24 +202,27 @@ apagam os vínculos da empresa anterior.
 
 ## Problemas e soluções
 
-| O que aparece                                                                                  | O que significa e o que fazer                                                                                                                                                          |
-| :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _O Omie recusou a app key / app secret_; a integração em **Reconexão necessária**             | O par foi recusado (trocado ou revogado no Omie). As execuções param. Cole o par atual em **Trocar app key e secret**.                                                                 |
-| _A API do Omie não está contratada ou ativa para este aplicativo_                              | O acesso à API não está ativo no plano da empresa. Ative-o no Omie e conecte de novo.                                                                                                  |
-| _Limite de chamadas do Omie atingido_                                                          | O Omie limitou a frequência. O CalibraFácil espera e tenta de novo, duas vezes; persistindo, o registro falha e entra na próxima execução.                                              |
-| _O Omie recusou uma chamada repetida em menos de 60 segundos_ (`OMIE_REDUNDANT`)               | O mesmo registro foi enviado duas vezes em menos de um minuto. Ele passa na próxima execução, ou em **Reprocessar** depois de um minuto.                                                |
-| _O Omie bloqueou temporariamente as chamadas deste aplicativo_                                 | Erros demais seguidos: o Omie bloqueia o aplicativo por até 30 minutos. A execução para inteira para não estender o bloqueio. Corrija a causa dos erros e sincronize depois do prazo.   |
-| _O Omie interrompeu a chamada (PROTO_BYEBYE)_                                                  | O registro pode ter sido gravado só em parte. Confira-o no Omie antes de reenviar.                                                                                                      |
-| Uma mensagem do Omie sobre um campo (por exemplo, _O preenchimento da tag [cep] é obrigatório_) | O Omie recusou um dado do registro. Corrija o cadastro aqui e reprocesse.                                                                                                              |
-| _Escolha a categoria de receita padrão do Omie antes de enviar o faturamento_                   | Falta a **Categoria de receita** na aba **Padrões**.                                                                                                                                   |
-| _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_ | Modo ordem de serviço: sincronize o catálogo ou preencha os dois códigos padrão.                                                                                                       |
-| _A integração … já está ativa para …_                                                          | Outra integração ativa já envia as cobranças dessa unidade. Desative-a ou escolha outra unidade (veja [Integrações por unidade](./unidades.mdx)).                                      |
-| _O Omie recebe valores em reais (BRL), e este registro está em CAD_                             | O serviço ou o documento está em outra moeda (veja [Moeda](../plataforma/organizacao-e-membros.mdx#moeda)). Ele não foi enviado e nenhum valor é convertido: lance-o no Omie à mão. |
+As mensagens em itálico são os avisos de uma ação que você inicia (validar, sincronizar), que ainda
+chegam do servidor em português. Na aba **Atividade**, as mesmas falhas aparecem no idioma da tela.
 
-Um documento em outra moeda aparece na aba **Atividade** como item que falhou, com o código
-`erp_currency_unsupported` e o motivo; os documentos em reais da mesma execução seguem normalmente.
+| O que aparece                                                                                   | O que significa e o que fazer                                                                                                                                                         |
+| :---------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| _O Omie recusou a app key / app secret_; a integração em **Reconexão necessária**               | O par foi recusado (trocado ou revogado no Omie). As execuções param. Cole o par atual em **Trocar app key e secret**.                                                                |
+| _A API do Omie não está contratada ou ativa para este aplicativo_                               | O acesso à API não está ativo no plano da empresa. Ative-o no Omie e conecte de novo.                                                                                                 |
+| _Limite de chamadas do Omie atingido_                                                           | O Omie limitou a frequência. O CalibraFácil espera e tenta de novo, duas vezes; persistindo, o registro falha e entra na próxima execução.                                            |
+| _O Omie recusou uma chamada repetida em menos de 60 segundos_ (`OMIE_REDUNDANT`)                | O mesmo registro foi enviado duas vezes em menos de um minuto. Ele passa na próxima execução, ou em **Reprocessar** depois de um minuto.                                              |
+| _O Omie bloqueou temporariamente as chamadas deste aplicativo_                                  | Erros demais seguidos: o Omie bloqueia o aplicativo por até 30 minutos. A execução para inteira para não estender o bloqueio. Corrija a causa dos erros e sincronize depois do prazo. |
+| _O Omie interrompeu a chamada (PROTO_BYEBYE)_                                                   | O registro pode ter sido gravado só em parte. Confira-o no Omie antes de reenviar.                                                                                                    |
+| Uma mensagem do Omie sobre um campo (por exemplo, _O preenchimento da tag [cep] é obrigatório_) | O Omie recusou um dado do registro. Corrija o cadastro aqui e reprocesse.                                                                                                             |
+| _Escolha a categoria de receita padrão do Omie antes de enviar o faturamento_                   | Falta a **Categoria de receita** na aba **Padrões**.                                                                                                                                  |
+| _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_ | Modo ordem de serviço: sincronize o catálogo ou preencha os dois códigos padrão.                                                                                                      |
+| _A integração … já está ativa para …_                                                           | Outra integração ativa já envia as cobranças dessa unidade. Desative-a ou escolha outra unidade (veja [Integrações por unidade](./unidades.mdx)).                                     |
+| _O Omie recebe valores em reais (BRL), e este registro está em CAD_                             | O serviço ou o documento está em outra moeda (veja [Moeda](../plataforma/organizacao-e-membros.mdx#moeda)). Ele não foi enviado e nenhum valor é convertido: lance-o no Omie à mão.   |
 
-![Aba Atividade do cartão Omie: uma execução Parcial de documentos financeiros em que billing_document:64 falhou com erp_currency_unsupported (está em CAD) e os documentos 63 e 62 foram concluídos](./omie-moeda.webp)
+Um documento em outra moeda aparece na aba **Atividade** como item que falhou, com **O ERP não
+aceita a moeda deste registro.**; os documentos em reais da mesma execução seguem normalmente.
+
+![Aba Atividade do cartão Omie: uma execução Parcial de documentos financeiros em que billing_document:64 falhou porque o ERP não aceita a moeda dele (está em CAD) e os documentos 63 e 62 foram concluídos](./omie-moeda.webp)
 
 O CalibraFácil espaça as chamadas ao Omie (uma por vez, por aplicativo), dentro dos limites que o
 Omie publica.

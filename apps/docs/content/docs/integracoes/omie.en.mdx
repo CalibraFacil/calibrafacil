@@ -73,11 +73,11 @@ secret** and **Disconnect**.
 
 On the **Defaults** tab, choose:
 
-| Field                        | What it is for                                                                |
-| :--------------------------- | :---------------------------------------------------------------------------- |
-| **Revenue category**         | **Required.** The category of the receivables and service orders in Omie.     |
-| **Bank account**             | Optional. The account payments land in.                                       |
-| **How billing goes to Omie** | **Receivables** (default) or **Service order**.                               |
+| Field                        | What it is for                                                            |
+| :--------------------------- | :------------------------------------------------------------------------ |
+| **Revenue category**         | **Required.** The category of the receivables and service orders in Omie. |
+| **Bank account**             | Optional. The account payments land in.                                   |
+| **How billing goes to Omie** | **Receivables** (default) or **Service order**.                           |
 
 The category and account lists come from Omie itself, so their names are the ones the company uses
 there.
@@ -137,13 +137,13 @@ instead of duplicating it.
 
 ## What syncs, and in which direction
 
-| Subject           | From CalibraFácil to Omie                                            | From Omie to CalibraFácil                                   |
-| :---------------- | :------------------------------------------------------------------- | :---------------------------------------------------------- |
-| **Customers**     | The record (company name, CNPJ/CPF, email, phone, address)           | —                                                           |
-| **Services**      | The catalog [services](../cadastros/servicos.mdx), with their price  | —                                                           |
-| **Billing**       | The billing document, as receivables or as a service order           | —                                                           |
-| **Payments**      | —                                                                    | Received, overdue or cancelled per installment; the receipt |
-| **Discrepancies** | —                                                                    | Receivables deleted in Omie                                 |
+| Subject           | From CalibraFácil to Omie                                           | From Omie to CalibraFácil                                   |
+| :---------------- | :------------------------------------------------------------------ | :---------------------------------------------------------- |
+| **Customers**     | The record (company name, CNPJ/CPF, email, phone, address)          | —                                                           |
+| **Services**      | The catalog [services](../cadastros/servicos.mdx), with their price | —                                                           |
+| **Billing**       | The billing document, as receivables or as a service order          | —                                                           |
+| **Payments**      | —                                                                   | Received, overdue or cancelled per installment; the receipt |
+| **Discrepancies** | —                                                                   | Receivables deleted in Omie                                 |
 
 Every **30 minutes**, CalibraFácil asks Omie for the receivables changed since the last check and
 applies each one's status to the installments here:
@@ -163,12 +163,15 @@ mode, the receivables Omie creates when it bills the SO are recognised by the SO
 ## Follow the activity
 
 The **Activity** tab shows the **Recent runs** and the **Recent events**. **Items** opens a run's
-records, with the reason Omie gave for each failure; **Reprocess** runs a failed run again.
+records; **Reprocess** runs a failed run again.
 
-![The Activity tab: a partial financial documents run opened, with the failed item (OMIE_REDUNDANT), and the recent events](./omie-activity.en.webp)
+![The Activity tab: a partial financial documents run opened, with the item Omie refused, the HTTP status, Omie's code and its reply in the original words, and the recent events](./omie-activity.en.webp)
 
-Event and failure messages are the ones the server records, in Portuguese, whatever the screen's
-language.
+Events and failures read in the screen's language. Each failure says what happened (for example,
+**The ERP refused the data sent.**) followed, in brackets, by the HTTP status and Omie's code when
+there is one. When Omie explains the refusal, its explanation shows apart, under **The ERP's reply,
+in its original words**, exactly as Omie wrote it (usually in Portuguese): it is what tells you
+which field to fix. The technical detail of an unexpected error stays in the server log.
 
 ## Fix discrepancies
 
@@ -199,26 +202,27 @@ erase the previous company's links.
 
 ## Troubleshooting
 
-The messages come from the server in Portuguese; the English below is what they mean.
+The messages in italics are the notices of an action you start (validate, sync), which still come
+from the server in Portuguese; the English below is what they mean. On the **Activity** tab the
+same failures read in your language.
 
-| What you see                                                                                          | What it means and what to do                                                                                                                             |
-| :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _O Omie recusou a app key / app secret_ (Omie refused the pair); the integration **Reconnection needed** | The pair was refused (changed or revoked in Omie). Runs stop. Paste the current pair in **Change app key and secret**.                                  |
-| _A API do Omie não está contratada ou ativa_ (the Omie API is not contracted or active)               | API access is not active on the company's plan. Turn it on in Omie and connect again.                                                                  |
-| _Limite de chamadas do Omie atingido_ (Omie rate limit reached)                                       | Omie throttled the calls. CalibraFácil waits and retries twice; if it persists, the record fails and goes in the next run.                              |
-| _O Omie recusou uma chamada repetida em menos de 60 segundos_ (`OMIE_REDUNDANT`)                      | The same record was sent twice within a minute. It goes through in the next run, or with **Reprocess** after a minute.                                  |
-| _O Omie bloqueou temporariamente as chamadas deste aplicativo_ (Omie blocked the app)                  | Too many errors in a row: Omie blocks the app for up to 30 minutes. The whole run stops so as not to extend the block. Fix the cause, sync after it ends. |
-| _O Omie interrompeu a chamada (PROTO_BYEBYE)_ (Omie cut the call)                                     | The record may have been saved only in part. Check it in Omie before sending again.                                                                     |
-| An Omie message about a field (for example, _O preenchimento da tag [cep] é obrigatório_)             | Omie refused a value of the record. Fix the record here and reprocess.                                                                                  |
-| _Escolha a categoria de receita padrão do Omie_ (choose the default revenue category)                 | The **Revenue category** is missing on the **Defaults** tab.                                                                                            |
-| _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_       | Service-order mode: sync the catalog or fill in both default codes.                                                                                     |
-| _A integração … já está ativa para …_ (the integration is already active for …)                       | Another active integration already receives that unit's billing. Disable it or choose another unit (see [Integrations per unit](./unidades.mdx)).       |
+| What you see                                                                                                  | What it means and what to do                                                                                                                                                             |
+| :------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _O Omie recusou a app key / app secret_ (Omie refused the pair); the integration **Reconnection needed**      | The pair was refused (changed or revoked in Omie). Runs stop. Paste the current pair in **Change app key and secret**.                                                                   |
+| _A API do Omie não está contratada ou ativa_ (the Omie API is not contracted or active)                       | API access is not active on the company's plan. Turn it on in Omie and connect again.                                                                                                    |
+| _Limite de chamadas do Omie atingido_ (Omie rate limit reached)                                               | Omie throttled the calls. CalibraFácil waits and retries twice; if it persists, the record fails and goes in the next run.                                                               |
+| _O Omie recusou uma chamada repetida em menos de 60 segundos_ (`OMIE_REDUNDANT`)                              | The same record was sent twice within a minute. It goes through in the next run, or with **Reprocess** after a minute.                                                                   |
+| _O Omie bloqueou temporariamente as chamadas deste aplicativo_ (Omie blocked the app)                         | Too many errors in a row: Omie blocks the app for up to 30 minutes. The whole run stops so as not to extend the block. Fix the cause, sync after it ends.                                |
+| _O Omie interrompeu a chamada (PROTO_BYEBYE)_ (Omie cut the call)                                             | The record may have been saved only in part. Check it in Omie before sending again.                                                                                                      |
+| An Omie message about a field (for example, _O preenchimento da tag [cep] é obrigatório_)                     | Omie refused a value of the record. Fix the record here and reprocess.                                                                                                                   |
+| _Escolha a categoria de receita padrão do Omie_ (choose the default revenue category)                         | The **Revenue category** is missing on the **Defaults** tab.                                                                                                                             |
+| _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_               | Service-order mode: sync the catalog or fill in both default codes.                                                                                                                      |
+| _A integração … já está ativa para …_ (the integration is already active for …)                               | Another active integration already receives that unit's billing. Disable it or choose another unit (see [Integrations per unit](./unidades.mdx)).                                        |
 | _O Omie recebe valores em reais (BRL), e este registro está em CAD_ (Omie takes reais; this record is in CAD) | The service or document is in another currency (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)). It was not sent and no amount is converted: enter it in Omie by hand. |
 
-A document in another currency shows on the **Activity** tab as a failed item, with the code
-`erp_currency_unsupported` and the reason (in Portuguese, like every server message); the documents
-in reais of the same run go through as usual.
+A document in another currency shows on the **Activity** tab as a failed item, with **The ERP does
+not accept this record's currency.**; the documents in reais of the same run go through as usual.
 
-![The Omie card's Activity tab: a Partial run of financial documents in which billing_document:64 failed with erp_currency_unsupported (it is in CAD) and documents 63 and 62 completed](./omie-moeda.en.webp)
+![The Omie card's Activity tab: a Partial run of financial documents in which billing_document:64 failed because the ERP does not accept its currency (it is in CAD) and documents 63 and 62 completed](./omie-moeda.en.webp)
 
 CalibraFácil paces its calls to Omie (one at a time per app), within the limits Omie publishes.
