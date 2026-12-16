@@ -57,6 +57,7 @@ import {
 } from '../review-model'
 import { CommandLabel } from '@/components/command-label'
 import { approveCommandLabel } from '@/features/jobs/approve-command'
+import { renderFailureText } from '@/features/jobs/render-failure-text'
 import { CertificateLanguageNote } from '@/features/certificates/certificate-language'
 
 type ReviewDecisionOutcome = 'approved' | 'returned' | 'retried'
@@ -348,8 +349,9 @@ export function CalibrationDecision({
       ) : renderFailed ? (
         <section aria-label={t`Decisão`} className="flex flex-col gap-3">
           <p className="text-pretty text-muted-foreground text-sm">
-            {job.rejectionReason ??
-              t`O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção.`}
+            {job.renderFailure
+              ? renderFailureText(job.renderFailure)
+              : t`O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção.`}
           </p>
           <OperationUnavailableNotice availability={retryAvailability} />
           {retryButton('w-full')}

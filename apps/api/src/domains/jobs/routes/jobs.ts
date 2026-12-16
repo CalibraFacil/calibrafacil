@@ -321,6 +321,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           rejectedBy: calibrationJob.rejectedBy,
           rejectedAt: calibrationJob.rejectedAt,
           rejectionReason: calibrationJob.rejectionReason,
+          renderFailure: calibrationJob.renderFailure,
           supersedesId: calibrationJob.supersedesId,
           supersedesPublicId: supersedesJob.publicId,
           supersededById: calibrationJob.supersededById,

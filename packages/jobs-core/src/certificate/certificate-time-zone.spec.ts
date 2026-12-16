@@ -111,7 +111,7 @@ function render(input: CertificateInput) {
     accredited: input.seal.accredited,
     verificationUrl: input.verificationUrl,
   });
-  if (!result.ok) throw new Error(result.reasons.join(" "));
+  if (!result.ok) throw new Error(JSON.stringify(result.reasons));
   return result.data;
 }
 

@@ -388,9 +388,9 @@ describe("runStaleJobBackstop dead-letter handling (real Postgres)", () => {
 
     const rejected = await jobRow(job.id);
     expect(rejected.status).toBe("RENDER_FAILED");
-    expect(rejected.rejectionReason).toMatch(/^Erro ao gerar certificado: .+/);
-    expect(rejected.rejectedBy).toBe(org.userId);
-    expect(rejected.rejectedAt).toBeInstanceOf(Date);
+    expect(rejected.renderFailure).toEqual({ code: "render_abandoned" });
+    expect(rejected.rejectionReason).toBeNull();
+    expect(rejected.rejectedBy).toBeNull();
 
     const audit = await auditRows(job.id);
     expect(audit).toHaveLength(1);
@@ -399,8 +399,8 @@ describe("runStaleJobBackstop dead-letter handling (real Postgres)", () => {
       performedBy: org.userId,
       changes: {
         status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "render_abandoned" },
         source: "queue-backstop",
-        reason: "dead-lettered",
         queueJobId: queued.id,
       },
     });
@@ -498,9 +498,11 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
     expect(await evidenceState()).toEqual(evidenceBefore);
     const rejected = await jobRow(job.id);
     expect(rejected.status).toBe("RENDER_FAILED");
-    expect(rejected.rejectionReason).toMatch(/^Erro ao gerar certificado: .+/);
-    expect(rejected.rejectedBy).toBe(org.userId);
-    expect(rejected.rejectedAt).toBeInstanceOf(Date);
+    expect(rejected.renderFailure).toEqual({
+      code: "render_stuck",
+      minutes: 60,
+    });
+    expect(rejected.rejectionReason).toBeNull();
     const audit = await auditRows(job.id);
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({
@@ -508,8 +510,8 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
       performedBy: org.userId,
       changes: {
         status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+        failure: { code: "render_stuck", minutes: 60 },
         source: "queue-backstop",
-        reason: "stuck-render",
       },
     });
   });
@@ -533,7 +535,6 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
     expect(result.stuckRendersRejected).toBe(1);
     const rejected = await jobRow(job.id);
     expect(rejected.status).toBe("RENDER_FAILED");
-    expect(rejected.rejectedBy).toBe("creator-1");
     const audit = await auditRows(job.id);
     expect(audit).toHaveLength(1);
     expect(audit[0]?.performedBy).toBe("creator-1");
@@ -554,7 +555,8 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
 
     await runStaleJobBackstop(backstopOverrides);
 
-    expect((await jobRow(job.id)).rejectedBy).toBe(org.userId);
+    const [audit] = await auditRows(job.id);
+    expect(audit?.performedBy).toBe(org.userId);
   });
 
   it("REQ-QDL-003 a job with a live PENDING or PROCESSING queue row is left alone", async () => {
@@ -628,9 +630,9 @@ describe("runStaleJobBackstop stuck-render sweep (real Postgres)", () => {
     const rejectedA = await jobRow(stuckA.id);
     const rejectedB = await jobRow(stuckB.id);
     expect(rejectedA.status).toBe("RENDER_FAILED");
-    expect(rejectedA.rejectedBy).toBe("user-a");
+    expect((await auditRows(stuckA.id))[0]?.performedBy).toBe("user-a");
     expect(rejectedB.status).toBe("RENDER_FAILED");
-    expect(rejectedB.rejectedBy).toBe("user-b");
+    expect((await auditRows(stuckB.id))[0]?.performedBy).toBe("user-b");
   });
 });
 
@@ -702,9 +704,8 @@ describe.each(NOT_GENERATING)(
         rejectCertificateRender({
           jobId: job.id,
           organizationId: org.orgId,
-          rejectedBy: org.userId,
-          reason: "teste",
-          trigger: "stuck-render",
+          onBehalfOf: org.userId,
+          failure: { code: "render_stuck", minutes: 60 },
         }),
       ).resolves.toBe(false);
 
@@ -718,9 +719,8 @@ describe("rejectCertificateRender guards (real Postgres)", () => {
   const request = (org: SeededOrg, jobId: number) => ({
     jobId,
     organizationId: org.orgId,
-    rejectedBy: org.userId,
-    reason: "teste",
-    trigger: "dead-lettered" as const,
+    onBehalfOf: org.userId,
+    failure: { code: "render_abandoned" } as const,
   });
 
   it("REQ-QDL-002 rejects a GENERATING_PDF job of the organization", async () => {

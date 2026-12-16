@@ -221,7 +221,9 @@ describe(
     it("refuses a PAdES profile when no timestamp authority is configured", async () => {
       lab.row = { country: "FR", signing_profile: null, signing_tsa_url: null };
       await expect(sign()).rejects.toBeInstanceOf(SigningPolicyError);
-      await expect(sign()).rejects.toThrow(/carimbo do tempo/);
+      await expect(sign()).rejects.toMatchObject({
+        failure: { code: "timestamp_authority_missing" },
+      });
       expect(signing.signPades).not.toHaveBeenCalled();
     });
 

@@ -420,7 +420,7 @@ async function captureCertificates() {
         verificationUrl: VERIFICATION_URL,
       },
     );
-    if (!layout.ok) throw new Error(layout.reasons.join(" "));
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     const html = renderToString(
       React.createElement(documents.CalibrationCertificateHtml, {
         data: layout.data,

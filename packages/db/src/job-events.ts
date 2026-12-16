@@ -1,3 +1,4 @@
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
 import { jobAuditLog } from "./schema.js";
 
 type Change<T = unknown> = { old: T; new: T };
@@ -18,8 +19,6 @@ export type JobEventActor =
       source: "worker" | "queue-backstop";
       onBehalfOf: string;
     };
-
-export type RenderRejectionTrigger = "dead-lettered" | "stuck-render";
 
 export type SubmissionScopeVerdict =
   | "outside"
@@ -213,9 +212,8 @@ export type JobEvent =
       action: "certificate_error";
       changes: {
         status: Change<string>;
-        source?: string;
-        reason?: RenderRejectionTrigger;
-        stuckAfterMinutes?: number;
+        failure: CertificateRenderFailure;
+        source?: "queue-backstop";
         queueJobId?: number;
       };
     })
@@ -223,7 +221,7 @@ export type JobEvent =
       action: "render_retried";
       changes: JobActorAuditFields & {
         status: Change<string>;
-        previousError: string | null;
+        previousFailure: CertificateRenderFailure | null;
       };
     })
   | (JobEventBase & {

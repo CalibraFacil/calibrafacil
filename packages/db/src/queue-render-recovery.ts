@@ -5,28 +5,16 @@ import {
 } from "@calibra-facil/schemas/job-transitions";
 import { db, systemDb } from "./db.js";
 import { forOrg } from "./for-org.js";
-import { appendJobEvent, type RenderRejectionTrigger } from "./job-events.js";
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
+import { appendJobEvent } from "./job-events.js";
 import { appQueueJob, calibrationJob } from "./schema.js";
 import type { DeadLetteredQueueJob } from "./queue.js";
 import { log } from "./log";
 
-const REASON_PREFIX = "Erro ao gerar certificado: ";
-
 const RENDERING_STATUS = "GENERATING_PDF";
-
-export type { RenderRejectionTrigger };
-
-const RENDER_REJECTION_SOURCE = "queue-backstop";
-
-const DEAD_LETTER_REASON =
-  "o processo de geração foi interrompido de forma inesperada na última tentativa e a fila desistiu do trabalho. Envie o certificado para aprovação novamente.";
 
 function stuckMinutes(stuckAfterMs: number): number {
   return Math.max(1, Math.round(stuckAfterMs / 60_000));
-}
-
-function stuckRenderReason(minutes: number): string {
-  return `a geração não foi concluída em ${minutes} min e não há trabalho de geração pendente na fila. Envie o certificado para aprovação novamente.`;
 }
 
 function liveRenderRowFor(jobId: number) {
@@ -45,10 +33,8 @@ function liveRenderRowFor(jobId: number) {
 export async function rejectCertificateRender(params: {
   jobId: number;
   organizationId: string;
-  rejectedBy: string;
-  reason: string;
-  trigger: RenderRejectionTrigger;
-  stuckAfterMinutes?: number;
+  onBehalfOf: string;
+  failure: CertificateRenderFailure;
   queueJobId?: number;
   notUpdatedSince?: Date;
 }): Promise<boolean> {
@@ -61,9 +47,7 @@ export async function rejectCertificateRender(params: {
       .update(calibrationJob)
       .set({
         status: failedStatus,
-        rejectionReason: `${REASON_PREFIX}${params.reason}`,
-        rejectedBy: params.rejectedBy,
-        rejectedAt: now,
+        renderFailure: params.failure,
         updatedAt: now,
       })
       .where(
@@ -88,15 +72,12 @@ export async function rejectCertificateRender(params: {
       actor: {
         kind: "system",
         source: "queue-backstop",
-        onBehalfOf: params.rejectedBy,
+        onBehalfOf: params.onBehalfOf,
       },
       changes: {
         status: { old: renderingStatus, new: failedStatus },
-        source: RENDER_REJECTION_SOURCE,
-        reason: params.trigger,
-        ...(params.stuckAfterMinutes === undefined
-          ? {}
-          : { stuckAfterMinutes: params.stuckAfterMinutes }),
+        failure: params.failure,
+        source: "queue-backstop",
         ...(params.queueJobId === undefined
           ? {}
           : { queueJobId: params.queueJobId }),
@@ -142,9 +123,8 @@ export async function rejectDeadLetteredCertificateRenders(
       const done = await rejectCertificateRender({
         jobId: payload.jobId,
         organizationId: job.organizationId,
-        rejectedBy: payload.userId,
-        reason: DEAD_LETTER_REASON,
-        trigger: "dead-lettered",
+        onBehalfOf: payload.userId,
+        failure: { code: "render_abandoned" },
         queueJobId: queueJob.id,
       });
       if (done) rejected += 1;
@@ -228,10 +208,8 @@ export async function rejectStuckCertificateRenders(
       const done = await rejectCertificateRender({
         jobId: candidate.id,
         organizationId: candidate.organizationId,
-        rejectedBy: candidate.actor,
-        reason: stuckRenderReason(minutes),
-        trigger: "stuck-render",
-        stuckAfterMinutes: minutes,
+        onBehalfOf: candidate.actor,
+        failure: { code: "render_stuck", minutes },
         notUpdatedSince: stuckBefore,
       });
       if (done) rejected += 1;

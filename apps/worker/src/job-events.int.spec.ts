@@ -124,7 +124,7 @@ describe("worker job events through appendJobEvent (real DB)", () => {
     });
   });
 
-  it("REQ-AUD-2 REQ-AUD-4: certificate_error is stored with the status move and the failure as the reason", async () => {
+  it("REQ-AUD-2 REQ-AUD-4: certificate_error is stored with the status move and the failure code, never the exception text", async () => {
     stubGotenberg({ fail: true });
     const { org, job } = await seed();
 
@@ -143,9 +143,9 @@ describe("worker job events through appendJobEvent (real DB)", () => {
     expect(field(row, "performed_by")).toBe(USER_ID);
     expect(field(row, "changes")).toEqual({
       status: { old: "GENERATING_PDF", new: "RENDER_FAILED" },
+      failure: { code: "pdf_conversion_failed" },
     });
-    expect(typeof field(row, "reason")).toBe("string");
-    expect(field(row, "reason")).not.toBe("");
+    expect(field(row, "reason")).toBeNull();
   });
 
   it("REQ-AUD-2 REQ-AUD-4: label_generated is stored with the label URL", async () => {

@@ -436,7 +436,7 @@ function renderGolden(
     verificationUrl: "https://verify.example.com/v/tok-golden",
     ...(language ? { language } : {}),
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   const html = renderToString(
     React.createElement(CalibrationCertificateHtml, { data: layout.data }),
   );
@@ -479,7 +479,7 @@ describe("golden pt-BR certificates (unchanged by the certificate languages)", (
       firstIssuance: true,
       language: "pt-BR",
     });
-    if (!layout.ok) throw new Error(layout.reasons.join("; "));
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     expect("language" in layout.data).toBe(false);
   });
 });
@@ -726,7 +726,7 @@ function renderScope(
     verificationUrl: "https://verify.example.com/v/tok-golden",
     language,
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   return [
     "<!-- header -->",
     certificateHeaderHtmlFor(layout.data),
@@ -855,7 +855,7 @@ describe("layout 1.3.0: what each certificate says about accreditation", () => {
         accredited: true,
         qrCodeDataUrl: QR,
       });
-      if (!built.ok) throw new Error(built.reasons.join("; "));
+      if (!built.ok) throw new Error(JSON.stringify(built.reasons));
       return built.data;
     };
     expect(layout("scope")).toEqual(layout("legacy"));

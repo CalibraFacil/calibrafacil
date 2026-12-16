@@ -97,9 +97,9 @@ describe("drainQueue dead-letters a worker crash on the final attempt", () => {
 
     const rejected = await jobRow(job.jobId);
     expect(rejected.status).toBe("RENDER_FAILED");
-    expect(rejected.rejectionReason).toMatch(/^Erro ao gerar certificado: /);
-    expect(rejected.rejectedBy).toBe(org.userId);
-    expect(rejected.rejectedAt).toBeInstanceOf(Date);
+    expect(rejected.renderFailure).toEqual({ code: "render_abandoned" });
+    expect(rejected.rejectionReason).toBeNull();
+    expect(rejected.rejectedBy).toBeNull();
 
     const audit = await db
       .select()

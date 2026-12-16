@@ -59,7 +59,7 @@ function field(row: unknown, key: string): unknown {
 
 async function jobRow(jobId: number) {
   const result = await db.execute(
-    sql`SELECT status, certificate_url, signature_metadata, rejection_reason
+    sql`SELECT status, certificate_url, signature_metadata, render_failure
         FROM calibration_job WHERE id = ${jobId}`,
   );
   const row = toRows(result)[0];
@@ -67,7 +67,7 @@ async function jobRow(jobId: number) {
     status: String(field(row, "status")),
     certificateUrl: field(row, "certificate_url"),
     signatureMetadata: field(row, "signature_metadata"),
-    rejectionReason: field(row, "rejection_reason"),
+    renderFailure: field(row, "render_failure"),
   };
 }
 
@@ -275,7 +275,10 @@ describe("RFC 3161 time-stamping reaches the certificate render (P2-16)", () => 
 
       const after = await jobRow(job.jobId);
       expect(after.status).toBe("RENDER_FAILED");
-      expect(String(after.rejectionReason)).toMatch(/carimbo do tempo/);
+      expect(after.renderFailure).toEqual({
+        code: "signing_failed",
+        cause: "timestamp",
+      });
       expect(after.certificateUrl).toBeNull();
       expect(stored.size).toBe(0);
       expect(await snapshotCount(job.jobId)).toBe(0);

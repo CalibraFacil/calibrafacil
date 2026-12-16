@@ -424,6 +424,7 @@ export async function approveJob(
           rejectedBy: null,
           rejectedAt: null,
           rejectionReason: null,
+          renderFailure: null,
         })
         .where(
           and(
@@ -600,6 +601,7 @@ async function revertApprovalAfterDispatchFailure(params: {
           rejectedBy: existing.rejectedBy,
           rejectedAt: existing.rejectedAt,
           rejectionReason: existing.rejectionReason,
+          renderFailure: existing.renderFailure,
         })
         .where(
           and(

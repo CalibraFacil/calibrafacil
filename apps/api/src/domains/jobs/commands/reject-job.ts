@@ -75,6 +75,7 @@ export async function rejectJobIn(
       rejectedBy: actor.userId,
       rejectedAt: new Date(),
       rejectionReason: command.reason,
+      renderFailure: null,
     })
     .where(
       and(

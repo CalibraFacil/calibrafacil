@@ -81,6 +81,7 @@ import {
   AssignTechnicianDialog,
 } from './components/job-action-dialogs'
 import { isApprovedJobRecordData } from './job-detail-guards'
+import { renderFailureText } from './render-failure-text'
 import { jobKeys } from '@/features/jobs/keys'
 
 type Availability = ReturnType<typeof useOperationAvailability>
@@ -380,8 +381,9 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       <NextActionCard
         title={t`A emissão falhou`}
         description={
-          job.rejectionReason ??
-          t`O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção.`
+          job.renderFailure
+            ? renderFailureText(job.renderFailure)
+            : t`O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção.`
         }
         primary={
           canRetryRender ? (

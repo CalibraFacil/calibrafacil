@@ -162,7 +162,7 @@ function render(
     seal: input.seal,
     verificationUrl: input.verificationUrl,
   });
-  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
   return {
     html: renderToString(
       React.createElement(CalibrationCertificateHtml, { data: layout.data }),

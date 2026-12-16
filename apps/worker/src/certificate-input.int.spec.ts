@@ -1239,7 +1239,7 @@ describe("the country and identifiers frozen at approval", () => {
       verificationUrl: input.verificationUrl,
       contentRules: certificateContentRulesFor(input.layout.version),
     });
-    if (!layout.ok) throw new Error(layout.reasons.join("; "));
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     expect(layout.data.lab).toMatchObject({
       cnpj: null,
       identifiers: [],

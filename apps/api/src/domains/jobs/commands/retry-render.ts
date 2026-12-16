@@ -79,9 +79,7 @@ export async function retryRenderIn(
     .update(calibrationJob)
     .set({
       status: renderingStatus,
-      rejectedBy: null,
-      rejectedAt: null,
-      rejectionReason: null,
+      renderFailure: null,
       updatedAt: now,
     })
     .where(
@@ -103,7 +101,7 @@ export async function retryRenderIn(
     changes: {
       ...jobActorAuditFields(actor),
       status: { old: existing.status, new: renderingStatus },
-      previousError: existing.rejectionReason,
+      previousFailure: existing.renderFailure,
     },
     ipAddress: actor.ipAddress ?? null,
   });

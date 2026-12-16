@@ -1,3 +1,4 @@
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import {
   calibratingBodyAddressText,
   certificateCustomerIdentifier,
@@ -72,7 +73,7 @@ import {
 
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
-  | { ok: false; reasons: string[] };
+  | { ok: false; reasons: CertificateLayoutGap[] };
 
 type Phase = "before" | "after";
 
@@ -669,16 +670,12 @@ function buildLayoutDataIn(
   language: CertificateLanguage,
 ): LayoutDataResult {
   const m = certificateMessages(language);
-  const reasons: string[] = [];
+  const reasons: CertificateLayoutGap[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
   const tableKey = resolveResultsTableKey(formulas);
   if (!tableKey) {
-    reasons.push(
-      "O método não declara nenhuma fórmula com role 'expanded_uncertainty' " +
-        "no grupo 'calibration_result' sobre uma tabela de pontos, então não " +
-        "há tabela de resultados a montar.",
-    );
+    reasons.push({ gap: "no_results_table" });
   }
 
   const accreditation = scopeAccreditationLayout(job, options, language, m);
@@ -687,28 +684,17 @@ function buildLayoutDataIn(
     : { tables: [], ambiguous: [] };
   const tables = built.tables;
   if (built.ambiguous.length > 0) {
-    reasons.push(
-      "O método declara mais de uma fórmula para a mesma coluna na mesma fase " +
-        `(${built.ambiguous.join("; ")}), então não é possível saber qual é ` +
-        "qual. Reexecute o job para congelar um snapshot do método atualizado.",
-    );
+    reasons.push({ gap: "ambiguous_formulas", columns: built.ambiguous });
   }
   if (tableKey && tables.length === 0 && built.ambiguous.length === 0) {
-    reasons.push(
-      "Nenhum ponto de resultado foi encontrado para a tabela declarada " +
-        `'${tableKey}'.`,
-    );
+    reasons.push({ gap: "no_result_points", tableKey });
   }
 
   if (!job.approvedAt) {
-    reasons.push(
-      "O job não tem data de aprovação, que o certificado traz como data de emissão.",
-    );
+    reasons.push({ gap: "missing_approval_date" });
   }
   if (!job.approverName) {
-    reasons.push(
-      "O job não tem aprovador, que o certificado identifica como quem o autoriza.",
-    );
+    reasons.push({ gap: "missing_approver" });
   }
 
   if (reasons.length > 0) return { ok: false, reasons };
@@ -726,7 +712,7 @@ function buildLayoutDataIn(
   if (!performedAtText || !issuedAtText) {
     return {
       ok: false,
-      reasons: ["Datas de calibração ou emissão inválidas."],
+      reasons: [{ gap: "invalid_dates" }],
     };
   }
 

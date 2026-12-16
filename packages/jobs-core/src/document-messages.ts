@@ -108,7 +108,9 @@ export async function processDocumentMessage(
             client,
             organizationId,
             body.jobId,
-            result.error || "Unknown error",
+            ("failure" in result ? result.failure : undefined) ?? {
+              code: "unexpected",
+            },
             body.userId,
           ),
         );

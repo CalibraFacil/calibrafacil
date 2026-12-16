@@ -4,10 +4,11 @@ import { db } from "@calibra-facil/db";
 import {
   appQueueJob,
   calibrationJob,
+  jobAuditLog,
   type JobStatus,
 } from "@calibra-facil/db/schema";
 import { JobStatusSchema } from "@calibra-facil/schemas";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
@@ -23,7 +24,7 @@ vi.mock("../../../lib/background-jobs", () => ({
 
 const ORG = "org-c5rf";
 const USER = "user-c5rf-admin";
-const RENDER_ERROR = "Erro ao gerar certificado: Gotenberg indisponível";
+const RENDER_FAILURE = { code: "pdf_conversion_failed" } as const;
 
 const actor: JobLifecycleActor = {
   kind: "user",
@@ -42,11 +43,7 @@ async function seedJob(status: JobStatus) {
   if (status === "RENDER_FAILED") {
     await db
       .update(calibrationJob)
-      .set({
-        rejectionReason: RENDER_ERROR,
-        rejectedBy: USER,
-        rejectedAt: new Date(),
-      })
+      .set({ renderFailure: RENDER_FAILURE })
       .where(eq(calibrationJob.id, jobId));
   }
   return jobId;
@@ -74,10 +71,21 @@ describe("retryRender (roadmap 2 C5)", () => {
     expect(result.status).toBe("ok");
     const after = await jobRow(jobId);
     expect(after.status).toBe("GENERATING_PDF");
-    expect(after.rejectionReason).toBeNull();
-    expect(after.rejectedBy).toBeNull();
-    expect(after.rejectedAt).toBeNull();
+    expect(after.renderFailure).toBeNull();
     expect((await auditActions(jobId)).at(-1)).toBe("render_retried");
+    const [retried] = await db
+      .select({ changes: jobAuditLog.changes, reason: jobAuditLog.reason })
+      .from(jobAuditLog)
+      .where(
+        and(
+          eq(jobAuditLog.jobId, jobId),
+          eq(jobAuditLog.action, "render_retried"),
+        ),
+      );
+    expect(retried?.changes).toMatchObject({
+      previousFailure: RENDER_FAILURE,
+    });
+    expect(retried?.reason).toBeNull();
     expect(enqueueBackgroundJob).toHaveBeenCalledWith({ jobId, userId: USER });
   });
 
@@ -142,6 +150,7 @@ describe("a failed render back to rework (roadmap 2 C5)", () => {
     const after = await jobRow(jobId);
     expect(after.status).toBe("REJECTED");
     expect(after.rejectionReason).toBe("Faixa do método incorreta");
+    expect(after.renderFailure).toBeNull();
   });
 });
 

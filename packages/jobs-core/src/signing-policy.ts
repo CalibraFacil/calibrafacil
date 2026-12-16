@@ -1,17 +1,11 @@
+import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
 import type { SigningLapse } from "@calibra-facil/schemas/notification-payloads";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { signingOutcome } from "@calibra-facil/shared/signing-outcome";
+import { CertificateRenderError } from "./certificate/render-failure.js";
 
 export type CertificateLapse = {
   kind: Exclude<SigningLapse["kind"], "master_key_missing">;
   expiredOn: string | null;
-};
-
-const LAPSE_TEXT: Record<CertificateLapse["kind"], string> = {
-  certificate_revoked: "o último certificado foi revogado",
-  certificate_expired: "o último certificado expirou",
-  no_default_certificate:
-    "nenhum certificado de assinatura está definido como padrão",
 };
 
 export type SigningPolicyDecision =
@@ -23,14 +17,14 @@ export type SigningPolicyDecision =
     }
   | {
       action: "FAIL";
-      reason: string;
       code: "SIGNING_CERTIFICATE_LAPSED";
       lapse: SigningLapse;
+      failure: CertificateRenderFailure;
     }
   | {
       action: "FAIL";
-      reason: string;
       code?: undefined;
+      failure: CertificateRenderFailure;
     };
 
 export function resolveSigningPolicy(input: {
@@ -58,31 +52,33 @@ export function resolveSigningPolicy(input: {
   if (outcome === "blocked_lapsed") {
     const icpBrasil =
       input.profile === undefined || input.profile === "icp_brasil";
-    const lapseText = input.lapse
-      ? `${LAPSE_TEXT[input.lapse.kind]}${input.lapse.expiredOn ? ` em ${formatCalendarDate(input.lapse.expiredOn)}` : ""}`
-      : null;
+    const lapse: SigningLapse = !hasMasterKey
+      ? { kind: "master_key_missing", expiredOn: null, icpBrasil }
+      : {
+          kind: input.lapse?.kind ?? "no_default_certificate",
+          expiredOn: input.lapse?.expiredOn ?? null,
+          icpBrasil,
+        };
     return {
       action: "FAIL",
       code: "SIGNING_CERTIFICATE_LAPSED",
-      lapse: !hasMasterKey
-        ? { kind: "master_key_missing", expiredOn: null, icpBrasil }
-        : {
-            kind: input.lapse?.kind ?? "no_default_certificate",
-            expiredOn: input.lapse?.expiredOn ?? null,
-            icpBrasil,
-          },
-      reason: !hasMasterKey
-        ? "Certificado de assinatura indisponível: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
-        : `Certificado de assinatura expirado/ausente${lapseText ? ` (${lapseText})` : ""}: esta unidade já teve certificado de assinatura e nenhum está válido. A emissão sem assinatura foi bloqueada; ${icpBrasil ? "envie um novo certificado A1 ICP-Brasil" : "envie um novo certificado de assinatura para o perfil do laboratório"} em Configurações > Assinatura.`,
+      lapse,
+      failure: {
+        code: "signing_certificate_lapsed",
+        lapse: lapse.kind,
+        expiredOn: lapse.expiredOn,
+        icpBrasil: lapse.icpBrasil,
+      },
     };
   }
 
   if (outcome === "blocked_required") {
     return {
       action: "FAIL",
-      reason: !hasMasterKey
-        ? "Assinatura obrigatória para esta unidade: chave de assinatura da plataforma não configurada."
-        : "Assinatura obrigatória para esta unidade: nenhum certificado de assinatura ativo configurado.",
+      failure: {
+        code: "signature_required",
+        cause: hasMasterKey ? "no_active_certificate" : "master_key_missing",
+      },
     };
   }
 
@@ -103,12 +99,13 @@ export function resolveSigningPolicy(input: {
   };
 }
 
-export class SigningPolicyError extends Error {
-  readonly permanent: boolean;
-
-  constructor(message: string, options: { permanent?: boolean } = {}) {
-    super(message);
+export class SigningPolicyError extends CertificateRenderError {
+  constructor(
+    failure: CertificateRenderFailure,
+    detail: string,
+    options: { permanent?: boolean; cause?: unknown } = {},
+  ) {
+    super(failure, detail, options);
     this.name = "SigningPolicyError";
-    this.permanent = options.permanent ?? true;
   }
 }
