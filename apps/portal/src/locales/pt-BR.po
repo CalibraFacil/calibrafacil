@@ -2813,6 +2813,10 @@ msgstr "Não confirmada"
 msgid "Não conforme"
 msgstr "Não conforme"
 
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Não emitido"
+msgstr "Não emitido"
+
 #: apps/portal/src/routes/_authenticated/route.tsx
 msgid "Não foi possível abrir o cliente selecionado."
 msgstr "Não foi possível abrir o cliente selecionado."
@@ -4422,6 +4426,14 @@ msgstr "Sem agenda"
 msgid "Sem assinatura"
 msgstr "Sem assinatura"
 
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Sem calibração"
+msgstr "Sem calibração"
+
+#: apps/portal/src/features/fleet/columns.tsx
+msgid "Sem certificado"
+msgstr "Sem certificado"
+
 #: apps/portal/src/features/reliability/reliability-page.tsx
 msgid "sem dados com parecer “como recebido”"
 msgstr "sem dados com parecer “como recebido”"
@@ -4431,6 +4443,7 @@ msgid "Sem dados com parecer “como recebido” no período: não há como dize
 msgstr "Sem dados com parecer “como recebido” no período: não há como dizer se algum instrumento reincide."
 
 #: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
 msgid "Sem data"
 msgstr "Sem data"
 
@@ -4441,6 +4454,10 @@ msgstr "Sem data de calibração"
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Sem data de validade informada"
 msgstr "Sem data de validade informada"
+
+#: apps/portal/src/features/fleet/columns.tsx
+msgid "Sem data prevista"
+msgstr "Sem data prevista"
 
 #: apps/portal/src/features/certificates/verdict.ts
 msgid "Sem declaração"
