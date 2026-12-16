@@ -34,7 +34,6 @@ import {
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
-import { notify } from "@calibra-facil/notifications";
 import { CALIBRATION_EXECUTOR_ROLES } from "@calibra-facil/auth/access";
 import { eq, and, isNull, desc, count, lte, gte, inArray } from "drizzle-orm";
 import { COMPETENCE_MACHINE } from "@calibra-facil/schemas/machines";
@@ -374,13 +373,11 @@ mount(
           },
         });
 
-        ctx.afterCommit(() =>
-          notify("COMPETENCE_REQUESTED", {
-            competenceId: row.id,
-            organizationId: memberData.organizationId,
-            requestedByUserId: session.user.id,
-          }),
-        );
+        await ctx.notify("COMPETENCE_REQUESTED", {
+          competenceId: row.id,
+          organizationId: memberData.organizationId,
+          requestedByUserId: session.user.id,
+        });
 
         return row;
       },
@@ -740,13 +737,11 @@ mount(
             reason: input.notes ?? null,
           });
 
-          ctx.afterCommit(() =>
-            notify("COMPETENCE_APPROVED", {
-              competenceId: id,
-              organizationId: memberData.organizationId,
-              approvedByUserId: session.user.id,
-            }),
-          );
+          await ctx.notify("COMPETENCE_APPROVED", {
+            competenceId: id,
+            organizationId: memberData.organizationId,
+            approvedByUserId: session.user.id,
+          });
 
           return approved;
         } else {

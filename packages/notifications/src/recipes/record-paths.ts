@@ -7,6 +7,7 @@ import {
   nonConformance,
   personnelCompetence,
   referenceStandard,
+  serviceOrder,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
@@ -55,6 +56,12 @@ const RECORD_ROUTES = {
     table: calibrationRequest,
     id: calibrationRequest.id,
     publicId: calibrationRequest.publicId,
+  },
+  "service-orders": {
+    path: "/dashboard/service-orders",
+    table: serviceOrder,
+    id: serviceOrder.id,
+    publicId: serviceOrder.publicId,
   },
   standards: {
     path: "/dashboard/standards",

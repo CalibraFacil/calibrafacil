@@ -883,6 +883,11 @@ export async function approveServiceOrderQuoteByPortalUser(
     variant: "approved",
     userId: ctx.actor.userId,
   });
+  await ctx.notify("SERVICE_ORDER_QUOTE_APPROVED", {
+    serviceOrderId,
+    quoteId,
+    organizationId: order.organizationId,
+  });
 }
 
 export async function rejectServiceOrderQuoteByPortalUser(
@@ -975,4 +980,9 @@ export async function rejectServiceOrderQuoteByPortalUser(
     },
     ctx.o,
   );
+  await ctx.notify("SERVICE_ORDER_QUOTE_REJECTED", {
+    serviceOrderId,
+    quoteId,
+    organizationId: order.organizationId,
+  });
 }

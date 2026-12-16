@@ -10,7 +10,6 @@ import {
   visitRescheduleRequest,
 } from "@calibra-facil/db/schema";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
-import { notify } from "@calibra-facil/notifications";
 import {
   requirePortalPermission,
   requirePortalProtected,
@@ -231,12 +230,10 @@ mount(
         },
       });
 
-      ctx.afterCommit(() =>
-        notify("VISIT_CUSTOMER_CONFIRMED", {
-          visitId: id,
-          actorUserId: ctx.actor.userId,
-        }),
-      );
+      await ctx.notify("VISIT_CUSTOMER_CONFIRMED", {
+        visitId: id,
+        actorUserId: ctx.actor.userId,
+      });
     });
 
     return {
@@ -311,12 +308,10 @@ mount(
             reason: input.reason ?? null,
           });
 
-          ctx.afterCommit(() =>
-            notify("VISIT_RESCHEDULE_REQUESTED", {
-              visitId: id,
-              actorUserId: ctx.actor.userId,
-            }),
-          );
+          await ctx.notify("VISIT_RESCHEDULE_REQUESTED", {
+            visitId: id,
+            actorUserId: ctx.actor.userId,
+          });
           return created.id;
         },
       );

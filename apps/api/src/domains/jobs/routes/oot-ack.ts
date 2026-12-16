@@ -1,10 +1,8 @@
 import { createRouter } from "../../../server/router";
-import { notify } from "@calibra-facil/notifications";
 import {
   findOotNotificationByAckToken,
   stampOotAcknowledgementByLink,
 } from "../oot/oot-acknowledgement";
-import { reportServerError } from "../../../lib/observability";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -132,22 +130,12 @@ export const ootAckRouter = createRouter()
       id: notification.id,
       organizationId: notification.organizationId,
       token,
+      ncId: notification.ncId,
+      ncNumber: notification.ncNumber,
     });
     if (!stamped) {
       return c.html(alreadyConfirmedPage(notification));
     }
-
-    notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
-      notificationId: notification.id,
-      ncId: notification.ncId,
-      ncNumber: notification.ncNumber,
-      organizationId: notification.organizationId,
-    }).catch((err) =>
-      reportServerError(err, {
-        surface: "oot-ack",
-        tags: { step: "notify-acknowledgement" },
-      }),
-    );
 
     return c.html(
       page(

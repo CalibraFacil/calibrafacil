@@ -15,7 +15,6 @@ import {
   standardRecall,
   user,
 } from "@calibra-facil/db/schema";
-import { notify } from "@calibra-facil/notifications";
 import {
   type AuthVariables,
   memberTimeZone,
@@ -640,17 +639,15 @@ mount(
           },
         });
 
-        ctx.afterCommit(() =>
-          notify("NC_ESCALATED_TO_CAPA", {
-            ncId: id,
-            ncNumber: existing.ncNumber,
-            capaId: newCapa.id,
-            capaNumber: newCapa.capaNumber,
-            description: existing.description,
-            organizationId: member.organizationId,
-            escalatedByUserId: session.user.id,
-          }),
-        );
+        await ctx.notify("NC_ESCALATED_TO_CAPA", {
+          ncId: id,
+          ncNumber: existing.ncNumber,
+          capaId: newCapa.id,
+          capaNumber: newCapa.capaNumber,
+          description: existing.description,
+          organizationId: member.organizationId,
+          escalatedByUserId: session.user.id,
+        });
 
         return {
           nc: { ...existing, capaId: newCapa.id },
@@ -777,14 +774,12 @@ mount(
           reason: input.note,
         });
 
-        ctx.afterCommit(() =>
-          notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
-            notificationId: row.id,
-            ncId: id,
-            ncNumber: existing.ncNumber,
-            organizationId: member.organizationId,
-          }),
-        );
+        await ctx.notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
+          notificationId: row.id,
+          ncId: id,
+          ncNumber: existing.ncNumber,
+          organizationId: member.organizationId,
+        });
 
         const { ackToken: _publicLinkToken, ...notificationWithoutToken } = row;
         return notificationWithoutToken;

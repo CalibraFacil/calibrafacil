@@ -28,6 +28,16 @@ const notifications = vi.hoisted(() => {
 });
 vi.mock("@calibra-facil/notifications", () => notifications);
 
+function delivered(type: string, times: number) {
+  return vi.waitFor(
+    () => expect(notifications.sent(type)).toHaveLength(times),
+    { timeout: 15_000 },
+  );
+}
+vi.mock("../../../lib/runtime-env", () => ({
+  createWorkerRuntimeEnv: vi.fn(() => ({})),
+}));
+
 const JSON_HEADERS = { "content-type": "application/json" } as const;
 const DETECTED_AT = "2026-01-15T10:00:00.000Z";
 
@@ -267,7 +277,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(nc.organizationId).toBe(a.orgId);
     expect(nc.jobId).toBe(ownJob.jobId);
     expect(await ncAuditActions(nc.id)).toEqual(["create"]);
-    expect(notifications.sent("NC_CREATED")).toHaveLength(1);
+    await delivered("NC_CREATED", 1);
     expect(notifications.sent("NC_CREATED")[0]?.[1]).toMatchObject({
       ncId: nc.id,
     });
@@ -348,7 +358,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     });
     expect(stamped?.acknowledgedAt).toBeInstanceOf(Date);
     expect(await ncAuditActions(ncA)).toEqual(["oot_acknowledged"]);
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
 
     const again = await ncRequest(`/${ncA}/oot-ack`, {
       method: "POST",
@@ -356,7 +366,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     });
     expect(again.status).toBe(409);
     expect((await again.json()).code).toBe("ALREADY_ACKNOWLEDGED");
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
 
     const refused = await ncRequest(`/${ncB}/oot-ack`, {
       method: "POST",
@@ -560,7 +570,7 @@ describe("non-conformances router: read and write handlers (P2-18e)", () => {
     expect(retry.status).toBe(201);
     expect((await ncRow(nc)).capaId).not.toBeNull();
     expect(await ncAuditActions(nc)).toEqual(["escalate_to_capa"]);
-    expect(notifications.sent("NC_ESCALATED_TO_CAPA")).toHaveLength(1);
+    await delivered("NC_ESCALATED_TO_CAPA", 1);
   });
 });
 
@@ -736,7 +746,7 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
       .where(eq(ootNotification.id, b.notification.id));
     expect(other?.status).toBe("SENT");
     expect(other?.acknowledgedAt).toBeNull();
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
     expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")[0]).toEqual([
       "OOT_NOTIFICATION_ACKNOWLEDGED",
       {
@@ -752,7 +762,7 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     });
     expect(again.status).toBe(200);
     expect(await again.text()).toContain("Recebimento já confirmado");
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
 
     const unknown = await ootAckRouter.request(
       "/00000000-0000-4000-8000-000000000000",
@@ -775,7 +785,7 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     expect(
       pages.filter((html) => html.includes("Recebimento já confirmado")),
     ).toHaveLength(2);
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
 
     const [stamped] = await db
       .select()
@@ -792,7 +802,7 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
       .from(ootNotification)
       .where(eq(ootNotification.id, a.notification.id));
     expect(after?.acknowledgedAt?.getTime()).toBe(firstStamp?.getTime());
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
   });
 
   it("REQ-18E-ACK-3 (Q34): a manual acknowledgement racing the public link stamps once and notifies once; a later manual one is a 409 and keeps the first timestamp", async () => {
@@ -814,7 +824,7 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     expect(stamped?.status).toBe("ACKNOWLEDGED");
     const firstStamp = stamped?.acknowledgedAt;
     expect(firstStamp).toBeInstanceOf(Date);
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
 
     expect(link.status).toBe(200);
     if (stamped?.acknowledgedVia === "manual") {
@@ -845,6 +855,6 @@ describe("public out-of-tolerance acknowledgement link (P2-18e)", () => {
     expect(after?.acknowledgedAt?.getTime()).toBe(firstStamp?.getTime());
     expect(after?.acknowledgedVia).toBe(stamped?.acknowledgedVia);
     expect(after?.acknowledgedNote).toBe(stamped?.acknowledgedNote);
-    expect(notifications.sent("OOT_NOTIFICATION_ACKNOWLEDGED")).toHaveLength(1);
+    await delivered("OOT_NOTIFICATION_ACKNOWLEDGED", 1);
   });
 });

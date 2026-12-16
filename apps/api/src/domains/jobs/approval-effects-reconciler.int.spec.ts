@@ -175,9 +175,9 @@ describe("post-approval notification handlers (REQ-B2-NOTIFY-1)", () => {
   it("delivers the technician notification for the approved job", async () => {
     await asApp(() =>
       processBackgroundJob(ENV, {
-        type: "JOB_APPROVED_NOTIFICATION",
-        jobId: 41,
-        userId: "approver-1",
+        type: "NOTIFICATION",
+        notificationType: "JOB_APPROVED",
+        payload: { jobId: 41, approvedByUserId: "approver-1" },
       }),
     );
 

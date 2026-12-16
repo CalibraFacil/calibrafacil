@@ -26,7 +26,6 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { requireScopedVisit } from "../visit-access";
 import { isAssignableTechnician } from "../../../lib/tenant-refs";
-import { notify } from "@calibra-facil/notifications";
 import { cancelJob, createCalibrationJob, jobStatusConflict } from "../../jobs";
 import { formatAddress } from "@calibra-facil/shared/address";
 import {
@@ -335,12 +334,10 @@ mount(
         }
 
         if (technicianId !== visit.technicianId) {
-          ctx.afterCommit(() =>
-            notify("VISIT_SCHEDULED", {
-              visitId: id,
-              actorUserId: ctx.actor.userId,
-            }),
-          );
+          await ctx.notify("VISIT_SCHEDULED", {
+            visitId: id,
+            actorUserId: ctx.actor.userId,
+          });
         }
         return updated;
       },
@@ -418,18 +415,16 @@ mount(
           await supersedePendingRescheduleRequests(ctx.o, id, ctx.actor.userId);
         }
 
-        ctx.afterCommit(async () => {
-          await notify("VISIT_CONFIRMED", {
+        await ctx.notify("VISIT_CONFIRMED", {
+          visitId: id,
+          actorUserId: ctx.actor.userId,
+        });
+        if (technicianId !== visit.technicianId) {
+          await ctx.notify("VISIT_SCHEDULED", {
             visitId: id,
             actorUserId: ctx.actor.userId,
           });
-          if (technicianId !== visit.technicianId) {
-            await notify("VISIT_SCHEDULED", {
-              visitId: id,
-              actorUserId: ctx.actor.userId,
-            });
-          }
-        });
+        }
         return updated;
       },
     );
@@ -484,12 +479,10 @@ mount(
 
         if (dateChanged) {
           await supersedePendingRescheduleRequests(ctx.o, id, ctx.actor.userId);
-          ctx.afterCommit(() =>
-            notify("VISIT_RESCHEDULED", {
-              visitId: id,
-              actorUserId: ctx.actor.userId,
-            }),
-          );
+          await ctx.notify("VISIT_RESCHEDULED", {
+            visitId: id,
+            actorUserId: ctx.actor.userId,
+          });
         }
         return updated;
       },
@@ -535,13 +528,11 @@ mount(
         }
         await supersedePendingRescheduleRequests(ctx.o, id, ctx.actor.userId);
 
-        ctx.afterCommit(() =>
-          notify("VISIT_CANCELLED", {
-            visitId: id,
-            actorUserId: ctx.actor.userId,
-            reason: reason ?? undefined,
-          }),
-        );
+        await ctx.notify("VISIT_CANCELLED", {
+          visitId: id,
+          actorUserId: ctx.actor.userId,
+          reason: reason ?? undefined,
+        });
         return updated;
       },
     );
@@ -836,12 +827,10 @@ mount(
           reason: input.resolutionNote ?? null,
         });
 
-        ctx.afterCommit(() =>
-          notify("VISIT_RESCHEDULED", {
-            visitId: id,
-            actorUserId: ctx.actor.userId,
-          }),
-        );
+        await ctx.notify("VISIT_RESCHEDULED", {
+          visitId: id,
+          actorUserId: ctx.actor.userId,
+        });
         return row;
       },
     );
@@ -913,13 +902,11 @@ mount(
           reason: input.resolutionNote ?? null,
         });
 
-        ctx.afterCommit(() =>
-          notify("VISIT_RESCHEDULE_DECLINED", {
-            visitId: id,
-            actorUserId: ctx.actor.userId,
-            reason: input.resolutionNote ?? undefined,
-          }),
-        );
+        await ctx.notify("VISIT_RESCHEDULE_DECLINED", {
+          visitId: id,
+          actorUserId: ctx.actor.userId,
+          reason: input.resolutionNote ?? undefined,
+        });
         return rows;
       },
     );

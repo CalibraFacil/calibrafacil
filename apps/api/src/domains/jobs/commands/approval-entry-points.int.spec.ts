@@ -649,14 +649,14 @@ describe("approval policy — one policy across every entry point", () => {
       const rows = await db.select().from(appQueueJob).orderBy(appQueueJob.id);
       expect(rows.map((row) => row.type)).toEqual([
         "CERTIFICATE",
-        "JOB_APPROVED_NOTIFICATION",
+        "NOTIFICATION",
       ]);
       expect(rows.every((row) => row.status === "PENDING")).toBe(true);
       expect(rows[0]?.payload).toMatchObject({ jobId, userId: CHECKER });
       expect(rows[1]?.payload).toMatchObject({
-        type: "JOB_APPROVED_NOTIFICATION",
-        jobId,
-        userId: CHECKER,
+        type: "NOTIFICATION",
+        notificationType: "JOB_APPROVED",
+        payload: { jobId, approvedByUserId: CHECKER },
       });
       expect(mocks.enqueue).not.toHaveBeenCalled();
     });
@@ -678,9 +678,9 @@ describe("approval policy — one policy across every entry point", () => {
       expect(queued.filter((row) => row.type === "CERTIFICATE")).toHaveLength(
         1,
       );
-      expect(
-        queued.filter((row) => row.type === "JOB_APPROVED_NOTIFICATION"),
-      ).toHaveLength(1);
+      expect(queued.filter((row) => row.type === "NOTIFICATION")).toHaveLength(
+        1,
+      );
     });
 
     it("REQ-APPROVAL-011: if the queue insert fails the whole approval rolls back (job stays REVIEW, no audit row)", async () => {
@@ -1185,7 +1185,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
     const types = mocks.enqueue.mock.calls.map(([message]) => message.type);
     expect(types).toEqual([
       undefined,
-      "JOB_APPROVED_NOTIFICATION",
+      "NOTIFICATION",
       "ASSET_OOT_NOTIFICATION",
     ]);
     expect(mocks.enqueue.mock.calls[2]?.[0]).toMatchObject({
@@ -1310,7 +1310,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
       const rows = await db.select().from(appQueueJob).orderBy(appQueueJob.id);
       expect(rows.map((row) => row.type)).toEqual([
         "CERTIFICATE",
-        "JOB_APPROVED_NOTIFICATION",
+        "NOTIFICATION",
         "ASSET_OOT_NOTIFICATION",
       ]);
       expect(rows[2]?.payload).toEqual({

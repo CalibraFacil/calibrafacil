@@ -41,6 +41,8 @@ vi.mock("@calibra-facil/db/schema", () => ({
     id: "id",
   },
   calibrationRequestItem: {},
+  serviceOrder: {},
+  serviceOrderQuote: {},
   calibrationVisit: {
     id: "id",
     organizationId: "organizationId",

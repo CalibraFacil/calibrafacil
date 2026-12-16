@@ -560,6 +560,7 @@ export async function notifyCertificateSuperseded(
 export async function notifyCertificateIssued(jobId: number): Promise<void> {
   try {
     await notify("CERTIFICATE_READY", { jobId });
+    await notify("CERTIFICATE_ISSUED", { jobId });
   } catch (error) {
     log.error(`[JOB ${jobId}] Failed to send certificate ready notification:`, {
       error,

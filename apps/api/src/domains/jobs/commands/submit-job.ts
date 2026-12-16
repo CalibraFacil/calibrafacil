@@ -254,7 +254,7 @@ async function runJobExecution(
 }
 
 async function runJobExecutionIn(
-  { o, afterCommit }: Pick<OrgContext, "o" | "afterCommit">,
+  { o, afterCommit, notify }: Pick<OrgContext, "o" | "afterCommit" | "notify">,
   command: RunCommand,
 ): Promise<JobExecutionResult> {
   const { actor, organizationId } = command;
@@ -754,6 +754,13 @@ async function runJobExecutionIn(
     return row;
   })(o);
   if (!updated) return { status: "concurrent_update" };
+
+  if (isSubmit) {
+    await notify("JOB_SUBMITTED_FOR_REVIEW", {
+      jobId: existing.id,
+      submittedByUserId: actor.userId,
+    });
+  }
 
   await syncJobStandardLinks(
     existing.id,

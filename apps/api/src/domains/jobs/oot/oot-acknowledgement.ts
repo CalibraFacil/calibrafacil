@@ -6,7 +6,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { OOT_NOTIFICATION_MACHINE } from "@calibra-facil/schemas/machines";
-import { orgDb } from "../../../lib/org-db";
+import { SYSTEM_ACTOR, withOrg } from "../../../lib/org-context";
 
 export async function findOotNotificationByAckToken(token: string) {
   const [row] = await systemDb
@@ -34,9 +34,11 @@ export async function stampOotAcknowledgementByLink(notification: {
   id: number;
   organizationId: string;
   token: string;
+  ncId: number;
+  ncNumber: string;
 }): Promise<boolean> {
-  return orgDb(notification.organizationId).transaction(async (o) => {
-    const [updated] = await o
+  return withOrg(notification.organizationId, SYSTEM_ACTOR, async (ctx) => {
+    const [updated] = await ctx.o
       .update(ootNotification)
       .set({
         status: "ACKNOWLEDGED",
@@ -55,6 +57,13 @@ export async function stampOotAcknowledgementByLink(notification: {
         ),
       )
       .returning({ id: ootNotification.id });
-    return updated !== undefined;
+    if (!updated) return false;
+    await ctx.notify("OOT_NOTIFICATION_ACKNOWLEDGED", {
+      notificationId: notification.id,
+      ncId: notification.ncId,
+      ncNumber: notification.ncNumber,
+      organizationId: notification.organizationId,
+    });
+    return true;
   });
 }

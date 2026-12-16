@@ -34,7 +34,7 @@ export const jobRecipes = {
         type: "JOB_SUBMITTED_FOR_REVIEW",
         priority: "HIGH",
         title: "Calibração aguardando revisão",
-        message: `${submitterName} submeteu a OS ${job.jobIdentifier} para revisão.`,
+        message: `${submitterName} enviou a calibração ${job.jobIdentifier} para revisão.`,
         relatedEntity: {
           entityType: "job",
           entityId: jobId,
@@ -69,7 +69,7 @@ export const jobRecipes = {
       type: "JOB_APPROVED",
       priority: "HIGH",
       title: "Calibração aprovada",
-      message: `${approverName} aprovou a OS ${job.jobIdentifier}. O certificado está sendo gerado.`,
+      message: `${approverName} aprovou a calibração ${job.jobIdentifier}.`,
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -84,6 +84,26 @@ export const jobRecipes = {
           actorName: approverName,
         },
       },
+    };
+  },
+
+  async *CERTIFICATE_ISSUED({ jobId }) {
+    const job = await getJobDetails(jobId);
+    if (!job) return;
+
+    yield {
+      recipientUserId: job.technicianId ?? job.createdBy,
+      organizationId: job.organizationId,
+      type: "CERTIFICATE_ISSUED",
+      priority: "MEDIUM",
+      title: "Certificado emitido",
+      message: `O certificado da calibração ${job.jobIdentifier} foi emitido.`,
+      relatedEntity: {
+        entityType: "job",
+        entityId: jobId,
+        jobId: job.jobIdentifier,
+      },
+      actionUrl: await recordPath(job.organizationId, "jobs", jobId),
     };
   },
 
@@ -103,7 +123,7 @@ export const jobRecipes = {
       type: "JOB_REJECTED",
       priority: "HIGH",
       title: "Calibração rejeitada",
-      message: `${rejectorName} rejeitou a OS ${job.jobIdentifier}. Motivo: ${reason}`,
+      message: `${rejectorName} rejeitou a calibração ${job.jobIdentifier}. Motivo: ${reason}`,
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -150,8 +170,8 @@ export const jobRecipes = {
       priority: "MEDIUM",
       title: "Nova calibração atribuída",
       message: isSelfAssignment
-        ? `Você atribuiu a OS ${job.jobIdentifier} para si mesmo.`
-        : `${assignerName} atribuiu a OS ${job.jobIdentifier} para você.`,
+        ? `Você atribuiu a calibração ${job.jobIdentifier} a si mesmo.`
+        : `${assignerName} atribuiu a calibração ${job.jobIdentifier} a você.`,
       relatedEntity: {
         entityType: "job",
         entityId: jobId,
@@ -213,7 +233,7 @@ export const jobRecipes = {
         type: "JOB_OVERDUE",
         priority: "HIGH",
         title: "Calibração atrasada",
-        message: `A OS ${jobData.jobIdentifier} está atrasada há ${daysOverdue} ${daysOverdue === 1 ? "dia" : "dias"} (vencimento: ${dueDate}).`,
+        message: `A calibração ${jobData.jobIdentifier} está atrasada há ${daysOverdue} ${daysOverdue === 1 ? "dia" : "dias"} (vencimento: ${dueDate}).`,
         relatedEntity: {
           entityType: "job",
           entityId: jobId,

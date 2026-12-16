@@ -16,8 +16,7 @@ import {
   tooManyRequests,
 } from "../../lib/domain-errors";
 import { orgDb } from "../../lib/org-db";
-import { enqueueBackgroundJob } from "../../lib/background-jobs";
-import { reportServerError } from "../../lib/observability";
+import { SYSTEM_ACTOR, withOrg, type OrgActor } from "../../lib/org-context";
 import {
   APPROVAL_CODE_ALPHABET,
   APPROVAL_CODE_LENGTH,
@@ -239,100 +238,98 @@ export async function approveQuoteWithPublicServiceOrderAccess(
   const quoteId = access.quoteId;
   if (!quoteId) throw publicLinkInvalid();
 
-  const rerender = await orgDb(access.organizationId).transaction(async (o) => {
-    const quote = await getQuoteForAction(
-      access.serviceOrderId,
-      quoteId,
-      access.organizationId,
-      o,
-      { lock: true },
-    );
-    const [order] = await o
-      .select()
-      .from(serviceOrder)
-      .where(eq(serviceOrder.id, access.serviceOrderId))
-      .limit(1)
-      .for("update");
-
-    if (!quote || !order || !canApproveServiceOrderQuote(quote.status)) {
-      throw conflict(
-        "service_order_quote_not_decidable",
-        "Orcamento nao pode ser aprovado",
+  await withOrg(
+    access.organizationId,
+    publicLinkActor(metadata),
+    async ({ o, emit, notify }) => {
+      const quote = await getQuoteForAction(
+        access.serviceOrderId,
+        quoteId,
+        access.organizationId,
+        o,
+        { lock: true },
       );
-    }
+      const [order] = await o
+        .select()
+        .from(serviceOrder)
+        .where(eq(serviceOrder.id, access.serviceOrderId))
+        .limit(1)
+        .for("update");
 
-    const terms = await resolveQuoteApproval(o, quote, input.optionalItemIds);
+      if (!quote || !order || !canApproveServiceOrderQuote(quote.status)) {
+        throw conflict(
+          "service_order_quote_not_decidable",
+          "Orcamento nao pode ser aprovado",
+        );
+      }
 
-    await o
-      .update(serviceOrderQuote)
-      .set({
-        status: "approved",
-        approvedAt: new Date(),
-        approvedOptionalItemIds: terms.approvedOptionalItemIds,
-      })
-      .where(
-        and(
-          eq(serviceOrderQuote.id, quote.id),
-          eq(serviceOrderQuote.organizationId, quote.organizationId),
-        ),
-      );
-    await revokeActiveTokensForQuote(o, {
-      organizationId: order.organizationId,
-      quoteId: quote.id,
-      reason: "decided",
-    });
-    await o
-      .update(serviceOrder)
-      .set({
-        ...(SERVICE_ORDER_MACHINE.canTransition(order.status, "approve_quote")
-          ? {
-              status: SERVICE_ORDER_MACHINE.requireTargetOf(
-                order.status,
-                "approve_quote",
-              ),
-            }
-          : {}),
-        approvedAt: new Date(),
-        totalApprovedCents: terms.totalApprovedCents,
-      })
-      .where(eq(serviceOrder.id, order.id));
-    await recordServiceOrderEvent(
-      {
+      const terms = await resolveQuoteApproval(o, quote, input.optionalItemIds);
+
+      await o
+        .update(serviceOrderQuote)
+        .set({
+          status: "approved",
+          approvedAt: new Date(),
+          approvedOptionalItemIds: terms.approvedOptionalItemIds,
+        })
+        .where(
+          and(
+            eq(serviceOrderQuote.id, quote.id),
+            eq(serviceOrderQuote.organizationId, quote.organizationId),
+          ),
+        );
+      await revokeActiveTokensForQuote(o, {
         organizationId: order.organizationId,
-        unitId: order.unitId,
-        serviceOrderId: order.id,
-        actorType: "public_token",
-        actorId: String(access.id),
-        eventType: "service_order.quote_approved_by_client",
-        metadata: {
-          quoteId: quote.id,
-          optionalItemIds: terms.approvedOptionalItemIds,
+        quoteId: quote.id,
+        reason: "decided",
+      });
+      await o
+        .update(serviceOrder)
+        .set({
+          ...(SERVICE_ORDER_MACHINE.canTransition(order.status, "approve_quote")
+            ? {
+                status: SERVICE_ORDER_MACHINE.requireTargetOf(
+                  order.status,
+                  "approve_quote",
+                ),
+              }
+            : {}),
+          approvedAt: new Date(),
+          totalApprovedCents: terms.totalApprovedCents,
+        })
+        .where(eq(serviceOrder.id, order.id));
+      await recordServiceOrderEvent(
+        {
+          organizationId: order.organizationId,
+          unitId: order.unitId,
+          serviceOrderId: order.id,
+          actorType: "public_token",
+          actorId: String(access.id),
+          eventType: "service_order.quote_approved_by_client",
+          metadata: {
+            quoteId: quote.id,
+            optionalItemIds: terms.approvedOptionalItemIds,
+          },
+          ipAddress: metadata.ipAddress ?? null,
+          userAgent: metadata.userAgent ?? null,
         },
-        ipAddress: metadata.ipAddress ?? null,
-        userAgent: metadata.userAgent ?? null,
-      },
-      o,
-    );
+        o,
+      );
 
-    return {
-      serviceOrderId: order.id,
-      quoteId: quote.id,
-      userId: quote.sentByUserId ?? quote.createdByUserId,
-    };
-  });
-
-  try {
-    await enqueueBackgroundJob({
-      type: "SERVICE_ORDER_QUOTE",
-      variant: "approved",
-      ...rerender,
-    });
-  } catch (error) {
-    reportServerError(error, {
-      surface: "service-order-quote",
-      tags: { step: "approved-quote-pdf" },
-    });
-  }
+      await emit({
+        type: "SERVICE_ORDER_QUOTE",
+        variant: "approved",
+        serviceOrderId: order.id,
+        quoteId: quote.id,
+        userId: quote.sentByUserId ?? quote.createdByUserId,
+      });
+      await notify("SERVICE_ORDER_QUOTE_APPROVED", {
+        serviceOrderId: order.id,
+        quoteId: quote.id,
+        organizationId: order.organizationId,
+      });
+    },
+  );
   return { ok: true as const };
 }
 
@@ -347,77 +344,94 @@ export async function rejectQuoteWithPublicServiceOrderAccess(
   const quoteId = access.quoteId;
   if (!quoteId) throw publicLinkInvalid();
 
-  return orgDb(access.organizationId).transaction(async (o) => {
-    const quote = await getQuoteForAction(
-      access.serviceOrderId,
-      quoteId,
-      access.organizationId,
-      o,
-      { lock: true },
-    );
-    const [order] = await o
-      .select()
-      .from(serviceOrder)
-      .where(eq(serviceOrder.id, access.serviceOrderId))
-      .limit(1)
-      .for("update");
-
-    if (!quote || !order) throw serviceOrderQuoteNotFound();
-
-    if (!canApproveServiceOrderQuote(quote.status)) {
-      throw conflict(
-        "service_order_quote_not_decidable",
-        "Orcamento nao pode ser recusado",
+  return withOrg(
+    access.organizationId,
+    publicLinkActor(metadata),
+    async ({ o, notify }) => {
+      const quote = await getQuoteForAction(
+        access.serviceOrderId,
+        quoteId,
+        access.organizationId,
+        o,
+        { lock: true },
       );
-    }
+      const [order] = await o
+        .select()
+        .from(serviceOrder)
+        .where(eq(serviceOrder.id, access.serviceOrderId))
+        .limit(1)
+        .for("update");
 
-    await o
-      .update(serviceOrderQuote)
-      .set({
-        status: "rejected",
-        rejectedAt: new Date(),
-        rejectionReason: input.rejectionReason ?? null,
-      })
-      .where(
-        and(
-          eq(serviceOrderQuote.id, quote.id),
-          eq(serviceOrderQuote.organizationId, quote.organizationId),
-        ),
-      );
-    await revokeActiveTokensForQuote(o, {
-      organizationId: order.organizationId,
-      quoteId: quote.id,
-      reason: "decided",
-    });
-    await o
-      .update(serviceOrder)
-      .set({
-        ...(SERVICE_ORDER_MACHINE.canTransition(order.status, "reject_quote")
-          ? {
-              status: SERVICE_ORDER_MACHINE.requireTargetOf(
-                order.status,
-                "reject_quote",
-              ),
-            }
-          : {}),
-        rejectedAt: new Date(),
-      })
-      .where(eq(serviceOrder.id, order.id));
-    await recordServiceOrderEvent(
-      {
+      if (!quote || !order) throw serviceOrderQuoteNotFound();
+
+      if (!canApproveServiceOrderQuote(quote.status)) {
+        throw conflict(
+          "service_order_quote_not_decidable",
+          "Orcamento nao pode ser recusado",
+        );
+      }
+
+      await o
+        .update(serviceOrderQuote)
+        .set({
+          status: "rejected",
+          rejectedAt: new Date(),
+          rejectionReason: input.rejectionReason ?? null,
+        })
+        .where(
+          and(
+            eq(serviceOrderQuote.id, quote.id),
+            eq(serviceOrderQuote.organizationId, quote.organizationId),
+          ),
+        );
+      await revokeActiveTokensForQuote(o, {
         organizationId: order.organizationId,
-        unitId: order.unitId,
+        quoteId: quote.id,
+        reason: "decided",
+      });
+      await o
+        .update(serviceOrder)
+        .set({
+          ...(SERVICE_ORDER_MACHINE.canTransition(order.status, "reject_quote")
+            ? {
+                status: SERVICE_ORDER_MACHINE.requireTargetOf(
+                  order.status,
+                  "reject_quote",
+                ),
+              }
+            : {}),
+          rejectedAt: new Date(),
+        })
+        .where(eq(serviceOrder.id, order.id));
+      await recordServiceOrderEvent(
+        {
+          organizationId: order.organizationId,
+          unitId: order.unitId,
+          serviceOrderId: order.id,
+          actorType: "public_token",
+          actorId: String(access.id),
+          eventType: "service_order.quote_rejected_by_client",
+          metadata: { quoteId: quote.id, reason: input.rejectionReason },
+          ipAddress: metadata.ipAddress ?? null,
+          userAgent: metadata.userAgent ?? null,
+        },
+        o,
+      );
+      await notify("SERVICE_ORDER_QUOTE_REJECTED", {
         serviceOrderId: order.id,
-        actorType: "public_token",
-        actorId: String(access.id),
-        eventType: "service_order.quote_rejected_by_client",
-        metadata: { quoteId: quote.id, reason: input.rejectionReason },
-        ipAddress: metadata.ipAddress ?? null,
-        userAgent: metadata.userAgent ?? null,
-      },
-      o,
-    );
+        quoteId: quote.id,
+        organizationId: order.organizationId,
+      });
 
-    return { ok: true as const };
-  });
+      return { ok: true as const };
+    },
+  );
+}
+
+function publicLinkActor(metadata: RequestMetadata): OrgActor {
+  return {
+    userId: SYSTEM_ACTOR.userId,
+    ipAddress: metadata.ipAddress ?? null,
+    userAgent: metadata.userAgent ?? null,
+  };
 }

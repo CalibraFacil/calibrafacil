@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
@@ -6,6 +6,7 @@ import {
   assetType,
   billingDocument,
   integrationObjectLink,
+  notification,
   organizationIntegration,
   receivableInstallment,
   serviceOrder,
@@ -20,7 +21,12 @@ import {
   seedPortalCustomer,
 } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { isRecord } from "@calibra-facil/shared/record";
+
+vi.mock("../../../lib/runtime-env", () => ({
+  createWorkerRuntimeEnv: vi.fn(() => ({})),
+}));
 
 const ORIGIN = { origin: "http://localhost" };
 const JSON_HEADERS = { ...ORIGIN, "content-type": "application/json" };
@@ -272,6 +278,46 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
       .from(serviceOrder)
       .where(eq(serviceOrder.id, world.order.id));
     expect(order?.status).toBe("quote_rejected");
+  });
+
+  it("QA-008: the lab's inbox hears that the customer approved or rejected a quote, outside the request", async () => {
+    await seedExtraMember({
+      orgId: world.ctx.labOrgId,
+      userId: "lab-admin-sa",
+      role: "admin",
+    });
+
+    const result = await request(
+      "POST",
+      `/${world.order.publicId}/quotes/${world.quoteId}/reject`,
+      { rejectionReason: "Fora do orcamento" },
+    );
+    expect(result.status).toBe(200);
+
+    await vi.waitFor(
+      async () => {
+        const rows = await db
+          .select({
+            recipient: notification.recipientUserId,
+            type: notification.type,
+            title: notification.title,
+            message: notification.message,
+            actionUrl: notification.actionUrl,
+          })
+          .from(notification)
+          .where(eq(notification.organizationId, world.ctx.labOrgId));
+        expect(rows).toEqual([
+          {
+            recipient: "lab-admin-sa",
+            type: "SERVICE_ORDER_QUOTE_REJECTED",
+            title: "Orçamento recusado pelo cliente",
+            message: `Cliente SA recusou o orçamento da OS-SA-1. Motivo: Fora do orcamento`,
+            actionUrl: `/dashboard/service-orders/${world.order.publicId}`,
+          },
+        ]);
+      },
+      { timeout: 15_000 },
+    );
   });
 
   it("rejecting without a reason queues the e-mail with a null reason", async () => {
