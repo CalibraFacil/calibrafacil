@@ -8,6 +8,7 @@ import {
   MARK_ENTRY_ORIGINS,
   MARK_ENTRY_SOURCES,
   MARK_FOUND_CONDITIONS,
+  MARK_JOB_NOT_APPLICABLE_REASONS,
   MARK_NOTICE_KINDS,
   MARK_NOTICE_STATUSES,
   MARK_NUMBER_MISSING_REASONS,
@@ -111,6 +112,8 @@ export type HeldMarkDto = z.infer<typeof heldMarkSchema>;
 
 export const jobMarksSchema = z.object({
   applicable: z.boolean(),
+  notApplicableReason: z.enum(MARK_JOB_NOT_APPLICABLE_REASONS).nullable(),
+  allowedActions: z.array(z.enum(MARK_ENTRY_ACTIONS)),
   job: z
     .object({
       kind: z.enum(["service_order", "calibration_job"]),

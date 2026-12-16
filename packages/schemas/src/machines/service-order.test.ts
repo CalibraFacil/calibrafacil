@@ -5,6 +5,7 @@ import {
   canSetServiceOrderStatus,
   isServiceOrderDecidingQuoteStatus,
   isServiceOrderWorkInProgressStatus,
+  serviceOrderMarkActions,
 } from "./service-order";
 import {
   SERVICE_ORDER_QUOTE_MACHINE,
@@ -122,5 +123,47 @@ describe("SERVICE_ORDER_QUOTE_MACHINE", () => {
     expect(canEditServiceOrderQuote("approved")).toBe(false);
     expect(canApproveServiceOrderQuote("sent")).toBe(true);
     expect(canApproveServiceOrderQuote("approved")).toBe(false);
+  });
+});
+
+describe("legal-metrology marks along the service order", () => {
+  it("records nothing before the technician has the instrument open", () => {
+    for (const status of [
+      "opened",
+      "awaiting_tech_evaluation",
+      "warranty_return",
+      "closed",
+      "canceled",
+    ] as const) {
+      expect(serviceOrderMarkActions(status)).toEqual([]);
+    }
+  });
+
+  it("lets the technician record removed marks while evaluating, but apply none", () => {
+    for (const status of [
+      "under_evaluation",
+      "awaiting_quote_approval",
+      "quote_approved",
+    ] as const) {
+      expect(serviceOrderMarkActions(status)).toEqual(["removed"]);
+    }
+  });
+
+  it("applies marks once the service is done or refused", () => {
+    for (const status of [
+      "repair_in_progress",
+      "awaiting_final_review",
+      "quote_rejected",
+      "ready_for_pickup",
+      "delivered",
+    ] as const) {
+      expect(serviceOrderMarkActions(status)).toContain("applied");
+    }
+  });
+
+  it("every status reachable from intake has a rule", () => {
+    for (const status of SERVICE_ORDER_STATUSES) {
+      expect(Array.isArray(serviceOrderMarkActions(status))).toBe(true);
+    }
   });
 });

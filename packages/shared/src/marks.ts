@@ -119,6 +119,14 @@ export const MARK_DELIVERY_WARNINGS = [
 ] as const;
 export type MarkDeliveryWarning = (typeof MARK_DELIVERY_WARNINGS)[number];
 
+export const MARK_JOB_NOT_APPLICABLE_REASONS = [
+  "not_legal",
+  "no_authorization",
+  "category_not_covered",
+] as const;
+export type MarkJobNotApplicableReason =
+  (typeof MARK_JOB_NOT_APPLICABLE_REASONS)[number];
+
 export const MARK_SEALING_POINT_SOURCES = ["approval", "laboratory"] as const;
 export type MarkSealingPointSource =
   (typeof MARK_SEALING_POINT_SOURCES)[number];

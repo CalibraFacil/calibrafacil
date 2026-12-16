@@ -266,6 +266,7 @@ export const API_ERROR_CODES = [
   "mark_already_reported",
   "mark_stock_empty",
   "mark_job_not_applicable",
+  "mark_service_not_started",
   "mark_holder_not_member",
   "mark_attachment_invalid",
   "billing_document_has_credit_notes",

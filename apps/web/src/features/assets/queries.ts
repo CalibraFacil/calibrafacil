@@ -36,6 +36,8 @@ import {
   type AssetsListQueryInput,
 } from './types'
 import { assetKeys } from '@/features/assets/keys'
+import { markKeys } from '@/features/marks/keys'
+import { serviceOrderKeys } from '@/features/service-orders/keys'
 import { customerKeys } from '@/features/customers/keys'
 import { customerPickerQueryOptions } from '@/features/customers/queries'
 import { RECORD_OPEN_JOB_STATUSES } from './record-model'
@@ -486,4 +488,20 @@ export function useInstrumentCatalogModel(id: string | null, enabled: boolean) {
     enabled: enabled && id !== null,
     staleTime: 5 * 60_000,
   })
+}
+
+export function invalidateAfterAssetSave(
+  queryClient: {
+    invalidateQueries: (filters: {
+      queryKey: readonly unknown[]
+    }) => Promise<void>
+  },
+  assetId: string,
+) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+    queryClient.invalidateQueries({ queryKey: assetKeys.detail(assetId) }),
+    queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all }),
+    queryClient.invalidateQueries({ queryKey: markKeys.all }),
+  ])
 }

@@ -33,13 +33,22 @@ const values = (overrides: Partial<JobSectionValues>): JobSectionValues => ({
 })
 
 const job = { serviceOrderId: 5, calibrationJobId: null }
-const initial = { noSealRemovedDeclared: false, servicePerformed: true }
+const initial = {
+  noSealRemovedDeclared: false,
+  servicePerformed: true,
+  allowedActions: ['removed', 'applied'] as const,
+}
 
 describe('REQ-MARK-092/093: receive form feedback', () => {
   it('shows the count and the recognised numbers of a range', () => {
     expect(
       rangeFeedback('BR_SEALING_SEAL', 'C12345676', 'C12345691', ''),
-    ).toEqual({ state: 'ok', count: 3, first: 'C12345676', last: 'C12345691' })
+    ).toEqual({
+      state: 'ok',
+      count: 3,
+      first: 'C1234567-6',
+      last: 'C1234569-1',
+    })
   })
 
   it('names the refusal of a wrong check digit next to the field', () => {
@@ -98,6 +107,20 @@ describe('REQ-MARK-105: the job section payload is parsed outside JSX', () => {
     )
     expect(parsed.ok && parsed.payload.entries).toEqual([])
     expect(parsed.ok && parsed.payload.noSealRemovedDeclared).toBe(true)
+  })
+
+  it('sends only removed marks while the service has not been done', () => {
+    const parsed = buildJobEntriesPayload(
+      job,
+      values({
+        repairNumber: '12.345.678-2',
+        rows: [row({ removedNumber: '4417722', appliedNumber: 'C12345676' })],
+      }),
+      { ...initial, allowedActions: ['removed'] },
+    )
+    expect(
+      parsed.ok && parsed.payload.entries.map((entry) => entry.action),
+    ).toEqual(['removed'])
   })
 
   it('refuses a typed number with a wrong check digit before sending', () => {

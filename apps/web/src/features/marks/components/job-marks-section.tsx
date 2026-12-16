@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowRightIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import {
+  ArrowRightIcon,
+  InfoIcon,
+  PlusIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import {
   MARK_TYPE_REGISTRY,
@@ -9,6 +15,7 @@ import {
 import {
   MARK_FOUND_CONDITIONS,
   MARK_NUMBER_MISSING_REASONS,
+  type MarkJobNotApplicableReason,
 } from '@calibra-facil/shared/marks'
 import { MARK_STATUS } from '@calibra-facil/shared/mark-labels'
 import type { JobMarksDto, MarkEntryDto } from '@calibra-facil/contracts'
@@ -44,6 +51,22 @@ import {
 } from '../forms'
 import { markKeys } from '../keys'
 import { useJobMarks, type JobMarksRef } from '../queries'
+
+function statusRestatesEntry(entry: MarkEntryDto): boolean {
+  if (entry.action === 'applied') return entry.markStatus === 'applied'
+  return entry.markStatus === 'removed' || entry.markStatus === 'found_broken'
+}
+
+function notApplicableText(
+  reason: Exclude<MarkJobNotApplicableReason, 'not_legal'>,
+): string {
+  switch (reason) {
+    case 'no_authorization':
+      return t`O instrumento é de metrologia legal, mas o laboratório não tem autorização cadastrada para reparar ou selar. Cadastre-a para registrar as marcas desta OS.`
+    case 'category_not_covered':
+      return t`A autorização do laboratório não cobre este tipo de instrumento, então esta OS não leva marcas. Confira os instrumentos marcados na autorização.`
+  }
+}
 
 function typesWith(data: JobMarksDto, test: (id: MarkTypeId) => boolean) {
   return data.markTypes.filter(test)
@@ -98,7 +121,9 @@ function initialValues(data: JobMarksDto, ref: JobMarksRef): JobSectionValues {
           label: point.label,
         }))
       : data.catalogPoints.map((point) => ({ id: null, label: point.label }))
-  const primary = primaryType(data, ref)
+  const primary = data.allowedActions.includes('applied')
+    ? primaryType(data, ref)
+    : ''
   const hasPrimary = data.entries.some(
     (entry) =>
       entry.action === 'applied' &&
@@ -183,7 +208,7 @@ function RecordedEntries({
               {foundConditionLabel(entry.foundCondition)}
             </StatusBadge>
           ) : null}
-          {entry.markStatus ? (
+          {entry.markStatus && !statusRestatesEntry(entry) ? (
             <StatusBadge tone={MARK_STATUS.tone(entry.markStatus)}>
               {MARK_STATUS.label(entry.markStatus)}
             </StatusBadge>
@@ -211,11 +236,13 @@ function SealingRowEditor({
   row,
   data,
   hideRemoved,
+  canApply,
   onChange,
 }: {
   row: SealingRow
   data: JobMarksDto
   hideRemoved: boolean
+  canApply: boolean
   onChange: (row: SealingRow) => void
 }) {
   const sealTypes = typesWith(
@@ -228,7 +255,13 @@ function SealingRowEditor({
     : null
   const suggestionNumber = suggestion?.displayNumber ?? ''
   return (
-    <div className="grid gap-3 border-t p-3 first:border-t-0 md:grid-cols-[10rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)]">
+    <div
+      className={
+        canApply
+          ? 'grid gap-3 border-t p-3 first:border-t-0 md:grid-cols-[10rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)]'
+          : 'grid gap-3 border-t p-3 first:border-t-0 md:grid-cols-[10rem_minmax(0,1fr)]'
+      }
+    >
       <div className="min-w-0">
         {row.key.startsWith('n') ? (
           <Input
@@ -332,61 +365,70 @@ function SealingRowEditor({
           </>
         )}
       </div>
-      <ArrowRightIcon
-        aria-hidden
-        className="hidden size-4 self-center text-muted-foreground md:block"
-      />
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex flex-wrap gap-1.5">
-          <NativeSelect
-            aria-label={t`Marca aposta`}
-            className="w-36 shrink-0"
-            value={row.appliedType}
-            onChange={(event) => {
-              const next = stockedTypes.find((id) => id === event.target.value)
-              onChange({ ...row, appliedType: next ?? '' })
-            }}
-          >
-            {stockedTypes.map((id) => (
-              <NativeSelectOption key={id} value={id}>
-                {markTypeLabel(id)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <Input
-            aria-label={t`Número da marca aposta`}
-            className="min-w-36 flex-1 font-mono"
-            disabled={row.pendingSupply}
-            placeholder={suggestionNumber}
-            value={row.appliedNumber}
-            onChange={(event) =>
-              onChange({ ...row, appliedNumber: event.target.value })
-            }
+      {canApply ? (
+        <>
+          <ArrowRightIcon
+            aria-hidden
+            className="hidden size-4 self-center text-muted-foreground md:block"
           />
-        </div>
-        {suggestion && row.appliedNumber === '' && !row.pendingSupply ? (
-          <button
-            type="button"
-            className="w-fit text-start text-muted-foreground text-xs"
-            onClick={() =>
-              onChange({ ...row, appliedNumber: suggestionNumber })
-            }
-          >
-            {t`A próxima das que estão com você:`}{' '}
-            <span className="font-mono">{suggestionNumber}</span>
-          </button>
-        ) : null}
-        <FeedbackLine markType={row.appliedType} value={row.appliedNumber} />
-        <label className="flex items-center gap-1.5 text-xs">
-          <Checkbox
-            checked={row.pendingSupply}
-            onCheckedChange={(checked) =>
-              onChange({ ...row, pendingSupply: Boolean(checked) })
-            }
-          />
-          {t`Sem marca disponível: apor depois`}
-        </label>
-      </div>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
+              <NativeSelect
+                aria-label={t`Marca aposta`}
+                className="w-36 shrink-0"
+                value={row.appliedType}
+                onChange={(event) => {
+                  const next = stockedTypes.find(
+                    (id) => id === event.target.value,
+                  )
+                  onChange({ ...row, appliedType: next ?? '' })
+                }}
+              >
+                {stockedTypes.map((id) => (
+                  <NativeSelectOption key={id} value={id}>
+                    {markTypeLabel(id)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <Input
+                aria-label={t`Número da marca aposta`}
+                className="min-w-36 flex-1 font-mono"
+                disabled={row.pendingSupply}
+                placeholder={suggestionNumber}
+                value={row.appliedNumber}
+                onChange={(event) =>
+                  onChange({ ...row, appliedNumber: event.target.value })
+                }
+              />
+            </div>
+            {suggestion && row.appliedNumber === '' && !row.pendingSupply ? (
+              <button
+                type="button"
+                className="w-fit text-start text-muted-foreground text-xs"
+                onClick={() =>
+                  onChange({ ...row, appliedNumber: suggestionNumber })
+                }
+              >
+                {t`A próxima das que estão com você:`}{' '}
+                <span className="font-mono">{suggestionNumber}</span>
+              </button>
+            ) : null}
+            <FeedbackLine
+              markType={row.appliedType}
+              value={row.appliedNumber}
+            />
+            <label className="flex items-center gap-1.5 text-xs">
+              <Checkbox
+                checked={row.pendingSupply}
+                onCheckedChange={(checked) =>
+                  onChange({ ...row, pendingSupply: Boolean(checked) })
+                }
+              />
+              {t`Sem marca disponível: apor depois`}
+            </label>
+          </div>
+        </>
+      ) : null}
     </div>
   )
 }
@@ -417,6 +459,7 @@ function SectionEditor({
         {
           noSealRemovedDeclared: data.noSealRemovedDeclared,
           servicePerformed: data.servicePerformed,
+          allowedActions: data.allowedActions,
         },
       )
       if (!parsed.ok) {
@@ -470,8 +513,31 @@ function SectionEditor({
   )
   const model = data.modelLabel ?? ''
   const plan = data.catalogPlan
+  const canApply = data.allowedActions.includes('applied')
+  if (data.allowedActions.length === 0) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-muted-foreground text-sm">
+          {t`As marcas são registradas quando o técnico abre o instrumento, na avaliação ou no reparo.`}
+        </p>
+        <RecordedEntries
+          entries={data.entries}
+          canRevert={false}
+          onRevert={() => undefined}
+        />
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-5">
+      {canApply ? null : (
+        <Alert variant="info">
+          <InfoIcon />
+          <AlertDescription>
+            {t`Registre agora as marcas retiradas. As novas marcas são apostas depois do serviço.`}
+          </AlertDescription>
+        </Alert>
+      )}
       {primary && !hasRepairEntry ? (
         <Card className="flex flex-col gap-3 p-4">
           <h3 className="font-medium text-sm">{primaryLabel}</h3>
@@ -542,6 +608,7 @@ function SectionEditor({
               row={row}
               data={data}
               hideRemoved={values.noSealRemoved}
+              canApply={canApply}
               onChange={(next) =>
                 setValues({
                   ...values,
@@ -614,10 +681,32 @@ function SectionEditor({
   )
 }
 
+function NotApplicable({ data }: { data: JobMarksDto }) {
+  const reason = data.notApplicableReason
+  if (reason === null || reason === 'not_legal') return null
+  return (
+    <RecordSection title={marksPageName(null)}>
+      <Alert variant="warning">
+        <TriangleAlertIcon />
+        <AlertDescription>
+          <span className="block">{notApplicableText(reason)}</span>
+          <Link
+            to="/dashboard/settings/legal-metrology"
+            className="text-link hover:underline"
+          >
+            {t`Ver as autorizações de metrologia legal`}
+          </Link>
+        </AlertDescription>
+      </Alert>
+    </RecordSection>
+  )
+}
+
 export function JobMarksSection({ jobRef }: { jobRef: JobMarksRef }) {
   const marks = useJobMarks(jobRef)
   const data = marks.data?.data
-  if (!data || !data.applicable) return null
+  if (!data) return null
+  if (!data.applicable) return <NotApplicable data={data} />
   const kind = data.authorization?.kind ?? null
   const signature = `${data.entries.length}:${data.noSealRemovedDeclared}:${data.sealingPoints.length}:${data.heldMarks.length}`
   return (
