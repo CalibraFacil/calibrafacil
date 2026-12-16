@@ -51,15 +51,27 @@ describe("SERVICE_ORDER_MACHINE", () => {
     ]);
     expect(
       SERVICE_ORDER_MACHINE.targetsOf("awaiting_tech_evaluation", "evaluate"),
-    ).toEqual([
-      "awaiting_quote_approval",
-      "awaiting_calibration",
-      "ready_for_pickup",
-    ]);
+    ).toEqual(["under_evaluation", "awaiting_calibration", "ready_for_pickup"]);
     for (const status of ["delivered", "closed", "repair_in_progress"]) {
       expect(SERVICE_ORDER_MACHINE.canTransition(status, "evaluate")).toBe(
         false,
       );
+    }
+  });
+
+  it("only a sent quote puts an order in wait for the customer's decision", () => {
+    for (const status of SERVICE_ORDER_STATUSES) {
+      if (status === "awaiting_quote_approval") continue;
+      for (const command of SERVICE_ORDER_MACHINE.commandsFrom(status)) {
+        if (command === "send_quote" || command === "reopen") continue;
+        expect(
+          SERVICE_ORDER_MACHINE.canTransition(
+            status,
+            command,
+            "awaiting_quote_approval",
+          ),
+        ).toBe(false);
+      }
     }
   });
 

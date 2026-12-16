@@ -106,7 +106,15 @@ async function openOrder(lab: Awaited<ReturnType<typeof seedLab>>) {
     }),
   );
   expect(evaluated.status).toBe(200);
+  expect(await orderStatus(body.data.id)).toBe("under_evaluation");
   return body.data.id;
+}
+
+async function orderStatus(orderId: number) {
+  const response = await serviceOrdersRouter.request(`/${orderId}`);
+  expect(response.status).toBe(200);
+  return serviceOrderEndpoints.get.response.parse(await response.json()).data
+    .status;
 }
 
 function quoteLines(partId: number) {
@@ -170,6 +178,7 @@ async function sentQuote(lab: Awaited<ReturnType<typeof seedLab>>) {
     { PORTAL_APP_URL: "https://portal.example.test" },
   );
   expect(sent.status).toBe(200);
+  expect(await orderStatus(orderId)).toBe("awaiting_quote_approval");
   const { publicUrl } = serviceOrderEndpoints.sendQuote.response.parse(
     await sent.json(),
   );

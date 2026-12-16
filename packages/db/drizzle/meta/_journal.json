@@ -1317,6 +1317,13 @@
       "when": 1798900000000,
       "tag": "0188_authorization_scope_and_mark_ranges",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1798900001000,
+      "tag": "0189_service_order_quote_wait_needs_a_quote",
+      "breakpoints": true
     }
   ]
 }

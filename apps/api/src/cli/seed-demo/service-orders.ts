@@ -259,7 +259,11 @@ export async function seedServiceOrders(
       }
       current = await status();
     }
-    if (current === "awaiting_quote_approval" && spec.quoteItems) {
+    if (
+      (current === "under_evaluation" ||
+        current === "awaiting_quote_approval") &&
+      spec.quoteItems
+    ) {
       let detail = recordOf(
         payload(await ctx.api.call("owner", "GET", base)),
         "service order",

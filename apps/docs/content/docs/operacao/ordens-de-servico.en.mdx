@@ -124,30 +124,33 @@ A **Closed** or **Canceled** order becomes read-only: every stage stays as a rec
 
 ## Statuses
 
-| Status                             | Meaning                                                                                                                |
-| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| **Opened**                         | Created with no status set. Orders opened at the counter start as **Awaiting technician evaluation**.                  |
-| **Awaiting technician evaluation** | The instrument is in; the evaluation still has to be recorded.                                                         |
-| **In technical evaluation**        | Evaluation under way. The app records an evaluation in one step, so an order only gets here if it is moved by the API. |
-| **Awaiting quote approval**        | The quote was issued and the order is waiting on the customer's decision.                                              |
-| **Quote approved**                 | The customer approved; the service can start.                                                                          |
-| **Quote declined**                 | The customer declined.                                                                                                 |
-| **Repair in progress**             | Execution was started.                                                                                                 |
-| **Waiting for calibration**        | The instrument is waiting for its calibration.                                                                         |
-| **Calibration in progress**        | The calibration is under way.                                                                                          |
-| **Awaiting final review**          | The service is done; the final check is pending.                                                                       |
-| **Ready for pickup**               | Released for the customer to collect or receive.                                                                       |
-| **Delivered to the customer**      | The delivery was recorded.                                                                                             |
-| **Closed**                         | End of the cycle.                                                                                                      |
-| **Canceled**                       | Canceled before the end.                                                                                               |
-| **Warranty return**                | An instrument that came back within warranty, waiting for evaluation.                                                  |
+| Status                             | Meaning                                                                                                |
+| :--------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| **Opened**                         | Created with no status set. Orders opened at the counter start as **Awaiting technician evaluation**.  |
+| **Awaiting technician evaluation** | The instrument is in; the evaluation still has to be recorded.                                         |
+| **In technical evaluation**        | Evaluation under way, or evaluated with the quote being put together and not yet sent to the customer. |
+| **Awaiting quote approval**        | The quote was issued and the order is waiting on the customer's decision.                              |
+| **Quote approved**                 | The customer approved; the service can start.                                                          |
+| **Quote declined**                 | The customer declined.                                                                                 |
+| **Repair in progress**             | Execution was started.                                                                                 |
+| **Waiting for calibration**        | The instrument is waiting for its calibration.                                                         |
+| **Calibration in progress**        | The calibration is under way.                                                                          |
+| **Awaiting final review**          | The service is done; the final check is pending.                                                       |
+| **Ready for pickup**               | Released for the customer to collect or receive.                                                       |
+| **Delivered to the customer**      | The delivery was recorded.                                                                             |
+| **Closed**                         | End of the cycle.                                                                                      |
+| **Canceled**                       | Canceled before the end.                                                                               |
+| **Warranty return**                | An instrument that came back within warranty, waiting for evaluation.                                  |
 
 This is the path the app walks with its buttons:
 
 ```text title="Diagram: the path of an SO in the app"
 Awaiting technician evaluation
         │ Record evaluation
-        ├── requires a quote ──► Awaiting quote approval
+        ├── requires a quote ──► In technical evaluation
+        │                          │ Send quote
+        │                          ▼
+        │                        Awaiting quote approval
         │                          ├── customer approves ──► Quote approved ──► Repair in progress
         │                          └── customer declines ──► Quote declined        │ Finish execution
         ├── calibration, no quote ─────────────────────────────┐                   │
@@ -180,7 +183,8 @@ This is the first stage. Fill in:
 - The boxes **Requires a quote**, **Requires approval** and **Calibration after repair**.
 
 Click **Record evaluation**. The **Requires a quote** box decides the destination: when checked,
-the order goes to **Awaiting quote approval**; when unchecked but **Calibration after repair** is
+the order stays **In technical evaluation** while the quote is put together, and moves to
+**Awaiting quote approval** only when the quote is sent to the customer; when unchecked but **Calibration after repair** is
 checked, it goes to **Waiting for calibration**; with neither, it goes to **Ready for pickup**.
 Operators, technicians, admins and owners can record an evaluation.
 
@@ -330,12 +334,12 @@ rules are in [Ready to bill](../financeiro/pronto-para-faturar.mdx).
 
 ## Documents
 
-| Document             | When                                                                                 |
-| :------------------- | :----------------------------------------------------------------------------------- |
-| **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it.           |
-| **Instrument tag**   | Generated when the order is opened.                                                  |
+| Document             | When                                                                                                        |
+| :------------------- | :---------------------------------------------------------------------------------------------------------- |
+| **Intake receipt**   | Generated when the order is opened; the instrument's data is frozen in it.                                  |
+| **Instrument tag**   | Generated when the order is opened.                                                                         |
 | **Quote** (PDF)      | Generated on each issue, in the format the customer receives; the approval produces a second, approved PDF. |
-| **Delivery receipt** | Generated on request, after the delivery is recorded.                                |
+| **Delivery receipt** | Generated on request, after the delivery is recorded.                                                       |
 
 SO documents are generated in Brazilian Portuguese, whatever language the screen is in.
 

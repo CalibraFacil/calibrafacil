@@ -27,7 +27,6 @@ const STATUS_GRAPH: Record<ServiceOrderStatus, ServiceOrderStatus[]> = {
   opened: ["awaiting_tech_evaluation", "canceled"],
   awaiting_tech_evaluation: ["under_evaluation", "canceled"],
   under_evaluation: [
-    "awaiting_quote_approval",
     "awaiting_calibration",
     "awaiting_final_review",
     "ready_for_pickup",
@@ -55,7 +54,7 @@ const SERVICE_ORDER_EVALUABLE_STATUSES = [
 ] as const satisfies readonly ServiceOrderStatus[];
 
 const SERVICE_ORDER_EVALUATION_OUTCOMES = [
-  "awaiting_quote_approval",
+  "under_evaluation",
   "awaiting_calibration",
   "ready_for_pickup",
 ] as const satisfies readonly ServiceOrderStatus[];

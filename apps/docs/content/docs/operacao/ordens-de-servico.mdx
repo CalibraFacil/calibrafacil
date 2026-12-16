@@ -121,30 +121,33 @@ Uma OS **Encerrada** ou **Cancelada** vira só consulta: todas as etapas ficam c
 
 ## Status
 
-| Status                                | Significado                                                                                                 |
-| :------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
-| **Aberta**                            | Criada sem status definido. As OS abertas pelo balcão já nascem em **Aguardando avaliação do técnico**.     |
-| **Aguardando avaliação do técnico**   | Entrou no laboratório; falta registrar a avaliação.                                                         |
-| **Em avaliação técnica**              | Avaliação em curso. O app registra a avaliação de uma vez, então a OS só chega aqui se for movida pela API. |
-| **Aguardando aprovação do orçamento** | O orçamento foi emitido e a OS espera a decisão do cliente.                                                 |
-| **Orçamento aprovado**                | O cliente aprovou; o serviço pode começar.                                                                  |
-| **Orçamento recusado**                | O cliente recusou.                                                                                          |
-| **Reparo em andamento**               | A execução foi iniciada.                                                                                    |
-| **Aguardando calibração**             | O instrumento espera a calibração.                                                                          |
-| **Calibração em andamento**           | A calibração está em curso.                                                                                 |
-| **Aguardando revisão final**          | O serviço terminou; falta a conferência final.                                                              |
-| **Pronta para retirada**              | Liberada para o cliente retirar ou receber.                                                                 |
-| **Entregue ao cliente**               | A entrega foi registrada.                                                                                   |
-| **Encerrada**                         | Fim do ciclo.                                                                                               |
-| **Cancelada**                         | Cancelada antes do fim.                                                                                     |
-| **Retorno em garantia**               | Instrumento que voltou dentro da garantia, à espera de avaliação.                                           |
+| Status                                | Significado                                                                                             |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| **Aberta**                            | Criada sem status definido. As OS abertas pelo balcão já nascem em **Aguardando avaliação do técnico**. |
+| **Aguardando avaliação do técnico**   | Entrou no laboratório; falta registrar a avaliação.                                                     |
+| **Em avaliação técnica**              | Avaliação em curso, ou avaliada e com o orçamento em montagem, ainda não enviado ao cliente.            |
+| **Aguardando aprovação do orçamento** | O orçamento foi emitido e a OS espera a decisão do cliente.                                             |
+| **Orçamento aprovado**                | O cliente aprovou; o serviço pode começar.                                                              |
+| **Orçamento recusado**                | O cliente recusou.                                                                                      |
+| **Reparo em andamento**               | A execução foi iniciada.                                                                                |
+| **Aguardando calibração**             | O instrumento espera a calibração.                                                                      |
+| **Calibração em andamento**           | A calibração está em curso.                                                                             |
+| **Aguardando revisão final**          | O serviço terminou; falta a conferência final.                                                          |
+| **Pronta para retirada**              | Liberada para o cliente retirar ou receber.                                                             |
+| **Entregue ao cliente**               | A entrega foi registrada.                                                                               |
+| **Encerrada**                         | Fim do ciclo.                                                                                           |
+| **Cancelada**                         | Cancelada antes do fim.                                                                                 |
+| **Retorno em garantia**               | Instrumento que voltou dentro da garantia, à espera de avaliação.                                       |
 
 O caminho que o app percorre, por botões, vai assim:
 
 ```text title="Diagrama: caminho de uma OS no app"
 Aguardando avaliação do técnico
         │ Registrar avaliação
-        ├── requer orçamento ──► Aguardando aprovação do orçamento
+        ├── requer orçamento ──► Em avaliação técnica
+        │                          │ Enviar orçamento
+        │                          ▼
+        │                        Aguardando aprovação do orçamento
         │                          ├── cliente aprova ──► Orçamento aprovado ──► Reparo em andamento
         │                          └── cliente recusa ──► Orçamento recusado        │ Finalizar execução
         ├── calibração, sem orçamento ─────────────────────────┐                    │
@@ -177,7 +180,8 @@ dela. Esses movimentos são feitos pela API de ordens de serviço, com uma atual
 - As caixas **Requer orçamento**, **Requer aprovação** e **Calibração após reparo**.
 
 Clique em **Registrar avaliação**. A caixa **Requer orçamento** decide o destino: com ela marcada, a
-OS vai para **Aguardando aprovação do orçamento**; sem ela, mas com **Calibração após reparo**
+OS continua **Em avaliação técnica** enquanto o orçamento é montado, e só passa a **Aguardando
+aprovação do orçamento** quando o orçamento é enviado ao cliente; sem ela, mas com **Calibração após reparo**
 marcada, vai para **Aguardando calibração**; sem nenhuma das duas, vai para **Pronta para
 retirada**. Registram avaliação operador, técnico, administrador e proprietário.
 
@@ -322,12 +326,12 @@ completas estão em [Pronto para faturar](../financeiro/pronto-para-faturar.mdx)
 
 ## Documentos
 
-| Documento                      | Quando                                                                          |
-| :----------------------------- | :------------------------------------------------------------------------------ |
-| **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele.            |
-| **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                           |
+| Documento                      | Quando                                                                                               |
+| :----------------------------- | :--------------------------------------------------------------------------------------------------- |
+| **Comprovante de recebimento** | Gerado ao abrir a OS; os dados do instrumento ficam congelados nele.                                 |
+| **Etiqueta do instrumento**    | Gerada ao abrir a OS.                                                                                |
 | **Orçamento** (PDF)            | Gerado a cada emissão, no formato que o cliente recebe; a aprovação gera um segundo PDF, o aprovado. |
-| **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                                 |
+| **Comprovante de entrega**     | Gerado a pedido, depois de registrar a entrega.                                                      |
 
 Os documentos da OS são gerados em português, qualquer que seja o idioma da tela.
 
