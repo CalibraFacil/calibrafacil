@@ -224,7 +224,7 @@ describe("an expired signing certificate fails closed (P0-8)", () => {
     expect(mocks.lapsed()).toHaveLength(1);
     expect(mocks.lapsed()[0]?.[1]).toMatchObject({ jobId: job.jobId });
     expect(mocks.lapsed()[0]?.[1]).toMatchObject({
-      reason: expect.stringMatching(/sem assinatura foi bloqueada/),
+      lapse: { kind: "certificate_expired", icpBrasil: true },
     });
   });
 
