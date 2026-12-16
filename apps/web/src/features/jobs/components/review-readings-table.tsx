@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import {
   TableBody,
@@ -101,6 +102,7 @@ export function ReviewReadingsTable({
               if (isEmptyReading(cellValue)) {
                 return (
                   <TableCell
+                    empty={t`Sem leitura`}
                     key={column.key}
                     numeric={column.type === 'number'}
                   >

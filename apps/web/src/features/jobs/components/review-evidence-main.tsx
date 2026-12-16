@@ -151,7 +151,7 @@ export function ReviewEvidenceMain({
                     <TableCell numeric className="font-mono">
                       {formatReviewValue(row.beforeError)}
                     </TableCell>
-                    <TableCell numeric>
+                    <TableCell empty={t`Sem tolerância`} numeric>
                       {renderMarginBadge(row.beforeMargin)}
                     </TableCell>
                     <TableCell
@@ -163,7 +163,7 @@ export function ReviewEvidenceMain({
                     <TableCell numeric className="font-mono">
                       {formatReviewValue(row.afterError)}
                     </TableCell>
-                    <TableCell numeric>
+                    <TableCell empty={t`Sem tolerância`} numeric>
                       {renderMarginBadge(row.afterMargin)}
                     </TableCell>
                   </TableRow>

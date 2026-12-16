@@ -156,7 +156,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
   {
     accessorKey: 'methodName',
     header: () => t`Método`,
-    meta: columnFit({ showFrom: '1440' }),
+    meta: { ...columnFit({ showFrom: '1440' }), empty: () => t`Sem método` },
     cell: ({ row }) => {
       const methodVersion = row.original.methodVersion ?? '—'
       return row.original.methodName ? (
@@ -173,6 +173,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
   {
     accessorKey: 'approvedAt',
     header: () => t`Aprovado em`,
+    meta: { empty: () => t`Não aprovado` },
     cell: ({ row }) =>
       row.original.approvedAt ? (
         <span className="tabular-nums">

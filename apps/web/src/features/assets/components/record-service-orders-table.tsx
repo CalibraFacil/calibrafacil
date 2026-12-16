@@ -62,11 +62,9 @@ function orderColumns(
     {
       accessorKey: 'responsibleTechnicianName',
       header: t`Técnico`,
-      meta: { truncate: 'xs' },
+      meta: { truncate: 'xs', empty: () => t`Sem técnico` },
       cell: ({ row }) =>
-        row.original.responsibleTechnicianName || (
-          <EmptyValue label={t`Sem técnico`} />
-        ),
+        row.original.responsibleTechnicianName || <EmptyValue />,
     },
   ]
 }

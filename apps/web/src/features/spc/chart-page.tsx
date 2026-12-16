@@ -741,7 +741,7 @@ function ReadingsSection({
                           )}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell empty={t`Sem sinal`}>
                         {signal ? (
                           <StatusBadge tone={SPC_STATUS.tone(signal)}>
                             {SPC_STATUS.label(signal)}

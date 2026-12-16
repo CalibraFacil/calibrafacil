@@ -684,7 +684,7 @@ function ImpactedCertificatesTable({
               <TableCell className="font-mono tabular-nums">
                 {formatStandardDate(row.approvedAt)}
               </TableCell>
-              <TableCell>
+              <TableCell empty={t`Não notificado`}>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {row.alreadyNotified ? (
                     <Badge variant="secondary">{t`já notificado`}</Badge>
@@ -824,7 +824,7 @@ function RecallNotificationsTable({
               <TableCell className="font-mono">
                 {notification.certificateNumber}
               </TableCell>
-              <TableCell>
+              <TableCell empty={t`Sem destinatário`}>
                 {notification.recipientName ?? <EmptyValue />}
               </TableCell>
               <TableCell>

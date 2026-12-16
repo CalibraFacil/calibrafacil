@@ -309,6 +309,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   {
     accessorKey: 'serialNumber',
     header: () => t`Nº de série`,
+    meta: { empty: () => t`Sem nº de série` },
     cell: ({ row }) =>
       row.original.serialNumber ? (
         <span className="font-mono">{row.original.serialNumber}</span>

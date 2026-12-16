@@ -147,7 +147,7 @@ export const methodsColumns: ColumnDef<Method>[] = [
   {
     accessorKey: 'assetTypeName',
     header: () => t`Tipo de instrumento`,
-    meta: { truncate: 'sm' },
+    meta: { truncate: 'sm', empty: () => t`Sem tipo de instrumento` },
     cell: ({ row }) => row.original.assetTypeName || <EmptyValue />,
   },
   {

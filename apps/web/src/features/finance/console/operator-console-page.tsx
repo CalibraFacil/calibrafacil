@@ -115,6 +115,7 @@ function makeRecentDocumentColumns(): ColumnDef<RecentDocument, unknown>[] {
       accessorKey: 'dueDate',
       id: 'dueDate',
       header: t`Vencimento`,
+      meta: { empty: () => t`Sem vencimento` },
       cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
     },
     {

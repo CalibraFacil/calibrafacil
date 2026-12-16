@@ -88,6 +88,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
   {
     accessorKey: 'sku',
     header: () => t`Código`,
+    meta: { empty: () => t`Sem código` },
     cell: ({ row }) =>
       row.original.sku ? (
         <span className="font-mono">{row.original.sku}</span>

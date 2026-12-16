@@ -166,18 +166,19 @@ const columns: ColumnDef<HistoryJob>[] = [
   {
     id: 'verdict',
     header: () => t`Veredito`,
+    meta: { empty: () => t`Sem veredito` },
     cell: ({ row }) => <VerdictCell job={row.original} />,
   },
   {
     id: 'uncertainty',
     header: () => t`U (expandida)`,
-    meta: { align: 'end' },
+    meta: { align: 'end', empty: () => t`Sem incerteza` },
     cell: ({ row }) => <UncertaintyCell job={row.original} />,
   },
   {
     id: 'certificate',
     header: () => t`Certificado`,
-    meta: { align: 'end' },
+    meta: { align: 'end', empty: () => t`Não emitido` },
     cell: ({ row }) =>
       row.original.status === 'APPROVED' ? (
         <CertificateDownloadButton job={row.original} />

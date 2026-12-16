@@ -358,7 +358,10 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   {
     id: 'metrology',
     header: () => t`Metrologia`,
-    meta: columnFit({ showFrom: '1440' }),
+    meta: {
+      ...columnFit({ showFrom: '1440' }),
+      empty: () => t`Sem dados metrológicos`,
+    },
     cell: ({ row }) => {
       const metrology = formatStandardMetrology(row.original)
       return metrology === '—' ? <EmptyValue /> : metrology

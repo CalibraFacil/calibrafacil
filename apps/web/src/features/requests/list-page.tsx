@@ -163,6 +163,7 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'requestedDueDate',
     header: () => t`Prazo pedido`,
+    meta: { empty: () => t`Sem prazo` },
     cell: ({ row }) =>
       row.original.requestedDueDate ? (
         formatCalendarDate(row.original.requestedDueDate, 'date')

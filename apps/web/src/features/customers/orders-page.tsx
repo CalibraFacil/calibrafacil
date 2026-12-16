@@ -81,7 +81,7 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'submittedByName',
     header: () => t`Enviada por`,
-    meta: { truncate: 'sm' },
+    meta: { truncate: 'sm', empty: () => t`Remetente não informado` },
     cell: ({ row }) => row.original.submittedByName || <EmptyValue />,
   },
 ]

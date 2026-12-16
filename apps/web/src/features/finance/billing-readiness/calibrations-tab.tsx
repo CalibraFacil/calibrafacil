@@ -138,7 +138,7 @@ function makeJobColumns({
       header: ({ column }) => (
         <SortHeader column={column} title={t`Aprovada`} />
       ),
-      meta: { label: t`Aprovada` },
+      meta: { label: t`Aprovada`, empty: () => t`Não aprovada` },
       cell: ({ row }) => <FinanceDateCell value={row.original.approvedAt} />,
     },
     {

@@ -64,6 +64,7 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
   {
     accessorKey: 'lastEvaluatedAt',
     header: () => t`Última avaliação`,
+    meta: { empty: () => t`Não avaliada` },
     cell: ({ row }) =>
       row.original.lastEvaluatedAt ? (
         formatInstant(row.original.lastEvaluatedAt, 'date-time')
@@ -74,6 +75,7 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
   {
     accessorKey: 'capaId',
     header: 'CAPA',
+    meta: { empty: () => t`Sem CAPA` },
     cell: ({ row }) =>
       row.original.capaId ? (
         <Link

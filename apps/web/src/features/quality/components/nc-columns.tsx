@@ -109,7 +109,10 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   {
     accessorKey: 'disposition',
     header: () => t`Disposição`,
-    meta: columnFit({ showFrom: '1440' }),
+    meta: {
+      ...columnFit({ showFrom: '1440' }),
+      empty: () => t`Sem disposição`,
+    },
     cell: ({ row }) =>
       row.original.disposition ? (
         labelOf(NC_DISPOSITION_LABELS, row.original.disposition)

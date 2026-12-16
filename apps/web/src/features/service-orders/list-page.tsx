@@ -198,7 +198,10 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   {
     accessorKey: 'customerName',
     header: () => t`Cliente`,
-    meta: columnFit({ flex: 'half-from-xl' }),
+    meta: {
+      ...columnFit({ flex: 'half-from-xl' }),
+      empty: () => t`Sem cliente`,
+    },
     cell: ({ row }) => (
       <TwoLineCell
         primary={
@@ -242,16 +245,17 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   {
     accessorKey: 'responsibleTechnicianName',
     header: () => t`Técnico`,
-    meta: columnFit({ showFrom: '1440' }),
-    cell: ({ row }) =>
-      row.original.responsibleTechnicianName || (
-        <EmptyValue label={t`Sem técnico`} />
-      ),
+    meta: { ...columnFit({ showFrom: '1440' }), empty: () => t`Sem técnico` },
+    cell: ({ row }) => row.original.responsibleTechnicianName || <EmptyValue />,
   },
   {
     accessorKey: 'totalQuotedCents',
     header: () => t`Valor`,
-    meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
+    meta: {
+      numeric: true,
+      ...columnFit({ showFrom: 'xl' }),
+      empty: () => t`Não orçada`,
+    },
     cell: ({ row }) => {
       const value = orderValue(row.original)
       return value > 0 ? (

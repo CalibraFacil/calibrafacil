@@ -635,7 +635,10 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                           <TableCell>
                             {formatFinanceDate(installment.dueDate)}
                           </TableCell>
-                          <TableCell className="text-muted-foreground">
+                          <TableCell
+                            empty={t`Não recebida`}
+                            className="text-muted-foreground"
+                          >
                             {installment.paidAt ? (
                               `${formatFinanceDate(installment.paidAt)}${
                                 installment.paymentMethod
@@ -643,7 +646,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                                   : ''
                               }`
                             ) : (
-                              <EmptyValue label={t`Não recebida`} />
+                              <EmptyValue />
                             )}
                           </TableCell>
                           <TableCell numeric>

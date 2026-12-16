@@ -281,14 +281,16 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                         <TableCell numeric className="font-mono">
                           {formatReferenceResult(point, false)}
                         </TableCell>
-                        <TableCell>{point.unit ?? <EmptyValue />}</TableCell>
+                        <TableCell empty={t`Sem unidade`}>
+                          {point.unit ?? <EmptyValue />}
+                        </TableCell>
                         <TableCell className="font-mono">
                           {SCORE_TYPE_LABELS[point.scoreType]}
                         </TableCell>
                         <TableCell numeric className="font-mono">
                           {formatNumber(point.score, { decimals: 2 })}
                         </TableCell>
-                        <TableCell>
+                        <TableCell empty={t`Sem avaliação`}>
                           {point.verdict ? (
                             <StatusBadge
                               tone={PT_OVERALL_STATUS.tone(point.verdict)}

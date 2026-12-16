@@ -126,7 +126,10 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                   <TableCell className="font-mono text-muted-foreground text-xs">
                     {field.type}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell
+                    empty={t`Sem unidade`}
+                    className="text-muted-foreground"
+                  >
                     {field.unit || <EmptyValue />}
                   </TableCell>
                   <TableCell>
@@ -278,7 +281,11 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                         <TableCell className="text-muted-foreground">
                           {component.distribution}
                         </TableCell>
-                        <TableCell numeric className={NUMERIC_CELL}>
+                        <TableCell
+                          empty={t`Sem graus de liberdade`}
+                          numeric
+                          className={NUMERIC_CELL}
+                        >
                           {component.degreesOfFreedom || <EmptyValue />}
                         </TableCell>
                       </TableRow>

@@ -249,7 +249,11 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                       <TableCell>
                         {term.unitId ? unitLabel(term.unitId) : t`Todas`}
                       </TableCell>
-                      <TableCell numeric className={NUMERIC_CELL}>
+                      <TableCell
+                        empty={t`Sem prazo`}
+                        numeric
+                        className={NUMERIC_CELL}
+                      >
                         {term.tatDays === null ? <EmptyValue /> : term.tatDays}
                       </TableCell>
                       <TableCell numeric>
