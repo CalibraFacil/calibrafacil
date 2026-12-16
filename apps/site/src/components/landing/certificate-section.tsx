@@ -77,7 +77,7 @@ export function CertificateSection() {
               }
             >
               <Trans>
-                O certificado CAL-2026-0093, em português, gerado pelo modelo de
+                O certificado CAL-2026-0054, em português, gerado pelo modelo de
                 certificado do sistema, que também o emite em inglês, francês e
                 espanhol.
               </Trans>

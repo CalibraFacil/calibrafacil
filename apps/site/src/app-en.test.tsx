@@ -93,7 +93,7 @@ describe("English home page", () => {
     expect(budget).toContain("±0.22 mg");
     expect(budget).toContain("0.109 mg");
     expect(budget).toContain("p ≈ 95.45%");
-    expect(budget).toContain("67.2%");
+    expect(budget).toContain("66.5%");
     expect(budget).not.toMatch(/\d,\d/);
     expect(BUDGET_POINT.nominal).toBe(10);
   });
@@ -111,19 +111,21 @@ describe("English home page", () => {
       expect(() => readFileSync(path), file).not.toThrow();
     }
     expect(text(section(HOME, "certificado"))).toContain(
-      "Certificate CAL-2026-0093 in English,",
+      "Certificate CAL-2026-0054 in English,",
     );
   });
 
   it("describes the pictures in English", () => {
     const record = alts(section(HOME, "produto"))[0] ?? "";
-    expect(record).toContain("The record of calibration CAL-2026-0093");
-    expect(record).toContain("10 g: error 0.00000 g, U 0.00022 g, k 2.02");
-    expect(record).toContain("50 g: error +0.00009 g, U 0.00090 g, k 2.00");
+    expect(record).toContain("The record of calibration CAL-2026-0054");
+    expect(record).toContain("10.0000 g: error 0.00000 g, U 0.00022 g, k 2.02");
+    expect(record).toContain(
+      "50.0000 g: error −0.00011 g, U 0.00092 g, k 2.00",
+    );
     const verification = alts(section(HOME, "certificado")).find((alt) =>
       alt.startsWith("The public verification page"),
     );
-    expect(verification).toContain("calibration of 12/03/2026");
+    expect(verification).toContain("calibration of 12/09/2026");
     expect(verification).toContain("the certificate language, English");
   });
 

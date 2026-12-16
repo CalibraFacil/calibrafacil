@@ -75,7 +75,7 @@ function CertificateVisual() {
     <div className="flex h-full flex-col">
       <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
         <MonitorIcon aria-hidden className="size-3.5" />
-        <Trans>Portal · Balança Analítica Marte AUY220</Trans>
+        <Trans>Portal · Balança Analítica Ohaus PX224</Trans>
       </p>
       <div className="flex flex-1 items-center overflow-hidden">
         <Shot spec={portalCertificateShot()} />

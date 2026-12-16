@@ -48,8 +48,8 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, scala logaritmica"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002."
-msgstr "L’elenco degli strumenti nel portale clienti di Laticínios Coxilha Branca Ltda, per prossima taratura: la bilancia LCB-BAL-030, in laboratorio; tre strumenti scaduti, la bilancia LCB-BAL-024, il termometro LCB-TLV-001 e il termoigrometro LCB-THG-004; e due in scadenza a breve, il manometro LCB-MAN-003 e la pipetta LCB-VID-002."
+msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029."
+msgstr "L’elenco degli strumenti nel portale clienti di Laticínios Coxilha Branca Ltda, per prossima taratura, a partire da quelli scaduti: il termometro LCB-TDG-001, il tachimetro LCB-TAC-001, la bilancia LCB-BAL-030, i termoigrometri LCB-THG-001 e LCB-THG-002 e la bilancia LCB-BAL-029."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "A moeda e o fuso horário do laboratório"
@@ -64,8 +64,8 @@ msgid "A página diz o que o PDF é"
 msgstr "La pagina dice cos’è il PDF"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
-msgstr "La pagina pubblica di verifica che si apre con il QR code del certificato: registrazione trovata, CAL-2026-0093, emesso dal Laboratório Modelo, taratura del {date}, con l’avviso che questo certificato non ha una firma digitale e il pulsante per scaricare il PDF originale; nell’identificazione, la Balança Analítica Marte AUY220, LCB-BAL-009, la cliente Laticínios Coxilha Branca Ltda, il servizio, la data, il laboratorio e la lingua del certificato, portoghese del Brasile (su un telefono, solo l’esito)."
+msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0054, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Ohaus PX224, LCB-BAL-018, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
+msgstr "La pagina pubblica di verifica che si apre con il QR code del certificato: registrazione trovata, CAL-2026-0054, emesso dal Laboratório Modelo, taratura del {date}, con l’avviso che questo certificato non ha una firma digitale e il pulsante per scaricare il PDF originale; nell’identificazione, la Balança Analítica Ohaus PX224, LCB-BAL-018, la cliente Laticínios Coxilha Branca Ltda, il servizio, la data, il laboratorio e la lingua del certificato, portoghese del Brasile (su un telefono, solo l’esito)."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página pública que o QR code do certificado abre."
@@ -80,8 +80,8 @@ msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a 
 msgstr "La policy tenant_isolation, generata per ogni tabella del laboratorio; quella sulla tabella calibration_job: {policy}"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "La prima pagina del certificato CAL-2026-0093, dal titolo ai risultati: cliente Laticínios Coxilha Branca Ltda; articolo Balança Analítica Marte AUY220, matricola UWRAZ1FHN, identificazione LCB-BAL-009; taratura il {date} presso il Laboratório Modelo; metodo di taratura di strumenti per pesare a funzionamento non automatico per errore di indicazione (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; il set di pesi campione E2, certificato LRM-0412/26, valido fino al {validUntil}; il QR code della verifica di autenticità, con l’indirizzo portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e la sezione 7, risultati della taratura in grammi: {results}."
+msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "La prima pagina del certificato CAL-2026-0054, dal titolo ai risultati: cliente Laticínios Coxilha Branca Ltda; articolo Balança Analítica Ohaus PX224, matricola GKKN33BSA, identificazione LCB-BAL-018; taratura il {date} presso il Laboratório Modelo; metodo di taratura di strumenti per pesare a funzionamento non automatico per errore di indicazione (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; il set di pesi campione E2, certificato LRM-0412/26, valido fino al {validUntil}; il QR code della verifica di autenticità, con l’indirizzo portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e la sezione 7, risultati della taratura in grammi: {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
@@ -394,8 +394,8 @@ msgid "No Brasil, Conta Azul e Omie"
 msgstr "In Brasile, Conta Azul e Omie"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de {date}, com os botões para baixar o PDF e copiar o link de verificação."
-msgstr "Nel portale, la cronologia della bilancia LCB-BAL-009: certificato emesso CAL-2026-0093, del {date}, con i pulsanti per scaricare il PDF e copiare il link di verifica."
+msgid "No portal, a linha do tempo da balança LCB-BAL-018: certificado emitido CAL-2026-0054, de {date}, com os botões para baixar o PDF e copiar o link de verificação."
+msgstr "Nel portale, la cronologia della bilancia LCB-BAL-018: certificato emesso CAL-2026-0054, del {date}, con i pulsanti per scaricare il PDF e copiare il link di verifica."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Normal"
@@ -414,8 +414,8 @@ msgid "O cálculo de incerteza sai pronto"
 msgstr "Il calcolo dell’incertezza è già pronto"
 
 #: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado CAL-2026-0093, em português, gerado pelo modelo de certificado do sistema, que também o emite em inglês, francês e espanhol."
-msgstr "Il certificato CAL-2026-0093, in portoghese, generato dal modello di certificato del sistema, che lo emette anche in inglese, francese e spagnolo."
+msgid "O certificado CAL-2026-0054, em português, gerado pelo modelo de certificado do sistema, que também o emite em inglês, francês e espanhol."
+msgstr "Il certificato CAL-2026-0054, in portoghese, generato dal modello di certificato del sistema, che lo emette anche in inglese, francese e spagnolo."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O certificado no idioma do cliente"
@@ -446,8 +446,8 @@ msgid "O próprio banco recusa toda consulta que não informe o laboratório."
 msgstr "Il database stesso rifiuta ogni query che non indichi il laboratorio."
 
 #: apps/site/src/components/landing/shots.ts
-msgid "O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
-msgstr "La registrazione della taratura CAL-2026-0093 nel sistema del laboratorio, alla fase del certificato: Balança Analítica Marte AUY220, LCB-BAL-009, matricola UWRAZ1FHN, di Laticínios Coxilha Branca Ltda, in vigore, con l’esecuzione conclusa, il riesame approvato e il certificato CAL-2026-0093 emesso; massima incertezza estesa ±{largest} g, nel punto da {largestNominal} g, con k da {kMin} a {kMax}. Risultati per punto: {results}."
+msgid "O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
+msgstr "La registrazione della taratura CAL-2026-0054 nel sistema del laboratorio, alla fase del certificato: Balança Analítica Ohaus PX224, LCB-BAL-018, matricola GKKN33BSA, di Laticínios Coxilha Branca Ltda, in vigore, con l’esecuzione conclusa, il riesame approvato e il certificato CAL-2026-0054 emesso; massima incertezza estesa ±{largest} g, nel punto da {largestNominal} g, con k da {kMin} a {kMax}. Risultati per punto: {results}."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
@@ -522,8 +522,8 @@ msgid "Portal"
 msgstr "Portale"
 
 #: apps/site/src/components/landing/field-section.tsx
-msgid "Portal · Balança Analítica Marte AUY220"
-msgstr "Portale · Balança Analítica Marte AUY220"
+msgid "Portal · Balança Analítica Ohaus PX224"
+msgstr "Portale · Balança Analítica Ohaus PX224"
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Português, inglês, francês canadense ou espanhol, também o do México, ou francês e inglês no mesmo certificado. Com o selo da Cgcre, as frases que ela prescreve ficam em português, com a tradução."
@@ -630,8 +630,8 @@ msgid "Tipo"
 msgstr "Tipo"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "Título do certificado: Certificado de Calibração, CAL-2026-0093."
-msgstr "Titolo del certificato: Certificato di taratura, CAL-2026-0093."
+msgid "Título do certificado: Certificado de Calibração, CAL-2026-0054."
+msgstr "Titolo del certificato: Certificato di taratura, CAL-2026-0054."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."

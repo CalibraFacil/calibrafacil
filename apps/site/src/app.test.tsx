@@ -68,8 +68,10 @@ function relative(actual: number, expected: number): number {
 }
 
 function alts(markup: string): string[] {
-  return [...markup.matchAll(/<img\s[^>]*>/g)].map(
-    (match) => match[0].match(/\salt="([^"]*)"/)?.[1] ?? "",
+  return [...markup.matchAll(/<img\s[^>]*>/g)].map((match) =>
+    (match[0].match(/\salt="([^"]*)"/)?.[1] ?? "")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&"),
   );
 }
 
@@ -287,7 +289,7 @@ describe("home page", () => {
     ]);
 
     const descriptions = alts(certificate);
-    expect(descriptions.some((alt) => alt.includes("CAL-2026-0093"))).toBe(
+    expect(descriptions.some((alt) => alt.includes("CAL-2026-0054"))).toBe(
       true,
     );
     const results = descriptions.find((alt) =>
@@ -308,8 +310,13 @@ describe("home page", () => {
         Math.abs(printedValue(row.error) - point.error / 1000),
       ).toBeLessThanOrEqual(halfUnit(row.error));
       expect(row.k).toBe(fixed(point.k, 2));
+      expect(row.point).toBe(`${point.mRef.toFixed(4).replace(".", ",")} g`);
       expect(row.veff).toBe(
-        point.veff >= 1e6 ? "∞" : String(Math.trunc(point.veff)),
+        point.veff >= 1e6
+          ? "∞"
+          : point.veff > 100
+            ? ">100"
+            : String(Math.trunc(point.veff)),
       );
     });
 
@@ -324,7 +331,7 @@ describe("home page", () => {
     const verification = alts(section(html, "certificado")).find((alt) =>
       alt.startsWith("A página pública de verificação"),
     );
-    expect(verification).toContain("registro encontrado, CAL-2026-0093");
+    expect(verification).toContain("registro encontrado, CAL-2026-0054");
     expect(verification).toContain("não tem assinatura digital");
     expect(verification).toContain(
       "o idioma do certificado, português do Brasil",
@@ -334,10 +341,10 @@ describe("home page", () => {
   it("follows one calibration from the record to the certificate and the portal", () => {
     for (const id of ["produto", "certificado", "portal"]) {
       expect(calibrations(section(html, id)), id).toEqual(
-        new Set(["CAL-2026-0093"]),
+        new Set(["CAL-2026-0054"]),
       );
       expect(section(html, id), id).toContain("Laticínios Coxilha Branca");
-      expect(section(html, id), id).toContain("LCB-BAL-009");
+      expect(section(html, id), id).toContain("LCB-BAL-018");
     }
   });
 
@@ -371,28 +378,28 @@ describe("home page", () => {
   it("describes the record's results as the lab app prints them", () => {
     const record = alts(section(html, "produto"))[0];
     for (const row of [
-      "10 g: erro 0,00000 g, U 0,00022 g, k 2,02",
-      "20 g: erro −0,00010 g, U 0,00040 g, k 2,01",
-      "50 g: erro +0,00009 g, U 0,00090 g, k 2,00",
-      "100 g: erro −0,0001 g, U 0,0018 g, k 2,00",
-      "200 g: erro 0,0000 g, U 0,0036 g, k 2,00",
+      "10,0000 g: erro 0,00000 g, U 0,00022 g, k 2,02",
+      "20,0000 g: erro 0,00000 g, U 0,00038 g, k 2,00",
+      "50,0000 g: erro −0,00011 g, U 0,00092 g, k 2,00",
+      "100,0000 g: erro 0,0000 g, U 0,0018 g, k 2,00",
+      "200,0000 g: erro −0,0001 g, U 0,0036 g, k 2,00",
     ]) {
       expect(record).toContain(row);
     }
-    expect(record).toContain("±0,0036 g");
+    expect(record).toContain("±0,0036 g, no ponto de 200,0000 g");
   });
 
   it("shows each component's type, distribution, ν, u and share in the budget's cells", () => {
     const budget = section(html, "incerteza");
     expect(bodyRows(budget.slice(0, budget.indexOf("</table>")))).toEqual([
-      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,045", "17,0 %"],
+      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,045", "16,8 %"],
       [
         "Arredondamento no zero u(δIdig0)",
         "B",
         "Retangular",
         "∞",
         "0,029",
-        "7,1 %",
+        "7,0 %",
       ],
       [
         "Arredondamento na carga u(δIdigL)",
@@ -400,18 +407,11 @@ describe("home page", () => {
         "Retangular",
         "∞",
         "0,029",
-        "7,1 %",
+        "7,0 %",
       ],
-      [
-        "Excentricidade u(δIecc)",
-        "B",
-        "Retangular",
-        "∞",
-        "0,000",
-        "zero neste ponto",
-      ],
+      ["Excentricidade u(δIecc)", "B", "Retangular", "∞", "0,012", "1,1 %"],
       ["Padrões (certificado) u(δmc)", "B", "Normal", "∞", "0,013", "1,5 %"],
-      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,089", "67,2 %"],
+      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,089", "66,5 %"],
       ["Deriva dos padrões u(δmD)", "B", "u informada", "∞", "0,004", "0,1 %"],
     ]);
   });
@@ -426,7 +426,7 @@ describe("home page", () => {
 
     expect(results).toEqual([
       ["uc", "0,109 mg"],
-      ["νeff", "138"],
+      ["νeff", "141"],
       ["k (p ≈ 95,45 %)", fixed(BUDGET_POINT.k, 2)],
       ["U = k·uc", "±0,22 mg"],
     ]);
