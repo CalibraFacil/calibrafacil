@@ -8,6 +8,7 @@ import {
 } from "@calibra-facil/schemas";
 
 import { nullableString, paginationSchema } from "../common";
+import { labNotificationContentSchema } from "../notification-content";
 import { endpoint, type EndpointGroup } from "./define";
 
 const notificationSchema = z.object({
@@ -17,8 +18,7 @@ const notificationSchema = z.object({
   type: z.string(),
   priority: z.string(),
   status: z.string(),
-  title: z.string(),
-  message: z.string(),
+  content: labNotificationContentSchema,
   relatedEntity: z.unknown().optional(),
   actionUrl: nullableString.optional(),
   channelsSent: z.array(z.string()).optional(),

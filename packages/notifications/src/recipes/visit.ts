@@ -16,7 +16,7 @@ import {
   getLabEmailBrand,
   getRecipientsByRole,
 } from "../delivery";
-import { getUserName } from "./lookups";
+import { findUserName } from "./lookups";
 import type { CustomerAddress } from "@calibra-facil/db/schema";
 import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
@@ -101,19 +101,27 @@ export const visitRecipes = {
     }
 
     const actorName = isSelfAssignment
-      ? "Você"
-      : await getUserName(actorUserId, "Um usuário");
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
+      ? null
+      : await findUserName(actorUserId);
+    const scheduledAt = visit.scheduledAt?.toISOString() ?? null;
 
     yield {
       recipientUserId: visit.technicianId,
       organizationId: visit.organizationId,
       type: "VISIT_SCHEDULED",
       priority: "MEDIUM",
-      title: "Nova visita no local",
-      message: isSelfAssignment
-        ? `Você assumiu a visita ao cliente ${visit.customerName} (${visitDate}).`
-        : `${actorName} agendou uma visita ao cliente ${visit.customerName} (${visitDate}) para você.`,
+      content: isSelfAssignment
+        ? {
+            key: "visit.scheduled_self",
+            customerName: visit.customerName,
+            scheduledAt,
+          }
+        : {
+            key: "visit.scheduled",
+            actorName,
+            customerName: visit.customerName,
+            scheduledAt,
+          },
       relatedEntity: {
         entityType: "visit",
         entityId: visitId,
@@ -131,17 +139,18 @@ export const visitRecipes = {
 
     const emailBrand = await getLabEmailBrand(visit.organizationId);
     const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
-    const technicianSuffix = visit.technicianName
-      ? ` com o técnico ${visit.technicianName}`
-      : "";
 
     yield {
       recipientUserId: visit.requestSubmittedBy,
       organizationId: visit.organizationId,
       type: "VISIT_CONFIRMED",
       priority: "HIGH",
-      title: "Visita no local confirmada",
-      message: `${visit.labName} confirmou a visita de calibração no local para ${visitDate}${technicianSuffix}.`,
+      content: {
+        key: "portal.visit.confirmed",
+        labName: visit.labName,
+        scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        technicianName: visit.technicianName,
+      },
       relatedEntity: {
         entityType: "visit",
         entityId: visitId,
@@ -175,8 +184,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_RESCHEDULED",
         priority: "MEDIUM",
-        title: "Visita no local reagendada",
-        message: `A visita ao cliente ${visit.customerName} foi reagendada para ${visitDate}.`,
+        content: {
+          key: "visit.rescheduled",
+          customerName: visit.customerName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: "/dashboard/visits",
       };
@@ -192,8 +204,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_RESCHEDULED",
         priority: "HIGH",
-        title: "Visita no local reagendada",
-        message: `${visit.labName} reagendou sua visita de calibração no local para ${visitDate}.`,
+        content: {
+          key: "portal.visit.rescheduled",
+          labName: visit.labName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: visit.sourceRequestId
           ? `/portal/requests/${visit.sourceRequestId}`
@@ -217,7 +232,7 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const reasonSuffix = reason?.trim() ? ` Motivo: ${reason.trim()}.` : "";
+    const cancelReason = reason?.trim() || null;
 
     if (visit.technicianId && visit.technicianId !== actorUserId) {
       yield {
@@ -225,8 +240,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_CANCELLED",
         priority: "MEDIUM",
-        title: "Visita no local cancelada",
-        message: `A visita ao cliente ${visit.customerName} foi cancelada.${reasonSuffix}`,
+        content: {
+          key: "visit.cancelled",
+          customerName: visit.customerName,
+          reason: cancelReason,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: "/dashboard/visits",
       };
@@ -242,8 +260,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_CANCELLED",
         priority: "HIGH",
-        title: "Visita no local cancelada",
-        message: `${visit.labName} cancelou sua visita de calibração no local.${reasonSuffix}`,
+        content: {
+          key: "portal.visit.cancelled",
+          labName: visit.labName,
+          reason: cancelReason,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: visit.sourceRequestId
           ? `/portal/requests/${visit.sourceRequestId}`
@@ -279,8 +300,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_REMINDER",
         priority: "MEDIUM",
-        title: "Lembrete de visita no local",
-        message: `Lembrete: visita ao cliente ${visit.customerName} em ${visitDate}.`,
+        content: {
+          key: "visit.reminder",
+          customerName: visit.customerName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: "/dashboard/visits",
       };
@@ -292,8 +316,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_REMINDER",
         priority: "MEDIUM",
-        title: "Lembrete de visita no local",
-        message: `Lembrete: ${visit.labName} fará a visita de calibração no local em ${visitDate}.`,
+        content: {
+          key: "portal.visit.reminder",
+          labName: visit.labName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: visit.sourceRequestId
           ? `/portal/requests/${visit.sourceRequestId}`
@@ -317,7 +344,6 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
     const recipients = await getRecipientsByRole(
       visit.organizationId,
       VISIT_LAB_STAFF_ROLES,
@@ -330,8 +356,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_CUSTOMER_CONFIRMED",
         priority: "MEDIUM",
-        title: "Cliente confirmou presença na visita",
-        message: `${visit.customerName} confirmou que estará pronto para receber o técnico em ${visitDate}.`,
+        content: {
+          key: "visit.customer_confirmed",
+          customerName: visit.customerName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: await recordPath(visit.organizationId, "visits", visitId),
       };
@@ -342,7 +371,6 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
     const recipients = await getRecipientsByRole(
       visit.organizationId,
       VISIT_LAB_STAFF_ROLES,
@@ -355,8 +383,11 @@ export const visitRecipes = {
         organizationId: visit.organizationId,
         type: "VISIT_RESCHEDULE_REQUESTED",
         priority: "HIGH",
-        title: "Cliente solicitou reagendamento de visita",
-        message: `${visit.customerName} solicitou o reagendamento da visita de ${visitDate}. Aceite ou recuse a solicitação.`,
+        content: {
+          key: "visit.reschedule_requested",
+          customerName: visit.customerName,
+          scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        },
         relatedEntity: { entityType: "visit", entityId: visitId },
         actionUrl: await recordPath(visit.organizationId, "visits", visitId),
       };
@@ -395,10 +426,12 @@ export const visitRecipes = {
       organizationId: visit.organizationId,
       type: "VISIT_RESCHEDULE_DECLINED",
       priority: "HIGH",
-      title: "Reagendamento não foi possível",
-      message: reason
-        ? `${visit.labName} não pôde reagendar a visita de ${visitDate}: ${reason}`
-        : `${visit.labName} não pôde reagendar a visita de ${visitDate}. A data original está mantida.`,
+      content: {
+        key: "portal.visit.reschedule_declined",
+        labName: visit.labName,
+        scheduledAt: visit.scheduledAt?.toISOString() ?? null,
+        reason: reason?.trim() || null,
+      },
       relatedEntity: { entityType: "visit", entityId: visitId },
       actionUrl: "/portal/assets?view=calendar",
       emailBrand: await getLabEmailBrand(visit.organizationId),

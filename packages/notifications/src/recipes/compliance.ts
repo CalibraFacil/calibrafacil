@@ -14,26 +14,15 @@ import {
   accreditationUsesSeal,
   quantityKindLabelPt,
 } from "@calibra-facil/shared";
+import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import {
   formatCalendarDate,
   formatInstant,
 } from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
-import { buildLegalVerificationMessage } from "../legal-verification-message";
 import { getDaysRemaining, getLabTimeZone, adminsAndOwners } from "./lookups";
 import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";
-
-const AUDIT_CHAIN_BREAK_LABEL: Record<string, string> = {
-  row_hash_mismatch: "um registro foi alterado depois de gravado",
-  prev_hash_mismatch: "o encadeamento entre dois registros não confere",
-  sequence_gap: "há um registro removido da sequência",
-  unchained_row: "há um registro que nunca foi encadeado",
-  checkpoint_missing:
-    "registros verificados anteriormente foram removidos do fim da trilha",
-  checkpoint_mismatch:
-    "um registro verificado anteriormente foi alterado ou substituído",
-};
 
 export const complianceRecipes = {
   async *ASSET_DUE_FOR_RECALIBRATION({ assetId, organizationId }) {
@@ -83,8 +72,12 @@ export const complianceRecipes = {
         organizationId,
         type: "ASSET_DUE_FOR_RECALIBRATION",
         priority: daysRemaining <= 3 ? "HIGH" : "MEDIUM",
-        title: "Instrumento vencendo calibração",
-        message: `O instrumento ${assetIdentifier} está com calibração vencendo em ${daysRemaining} dias (${dueDate}).`,
+        content: {
+          key: "asset.recalibration_due",
+          assetIdentifier,
+          daysRemaining,
+          dueDate: calendarDateKey(assetData.nextCalibrationDate, timeZone),
+        },
         relatedEntity: {
           entityType: "asset",
           entityId: assetId,
@@ -153,14 +146,6 @@ export const complianceRecipes = {
       ? `${assetData.name} (${customerData.name})`
       : assetData.name;
 
-    const message = buildLegalVerificationMessage({
-      assetIdentifier,
-      dueDate,
-      daysRemaining,
-      operationalizedByDelegate,
-      regulationReference,
-    });
-
     const recipients = await adminsAndOwners(organizationId);
 
     for (const recipientId of recipients) {
@@ -169,8 +154,17 @@ export const complianceRecipes = {
         organizationId,
         type: "ASSET_DUE_FOR_LEGAL_VERIFICATION",
         priority: daysRemaining <= 3 ? "HIGH" : "MEDIUM",
-        title: "Verificação metrológica legal próxima",
-        message,
+        content: {
+          key: "asset.legal_verification_due",
+          assetIdentifier,
+          daysRemaining,
+          dueDate: calendarDateKey(
+            assetData.nextLegalVerificationDate,
+            timeZone,
+          ),
+          operationalizedByDelegate,
+          regulationReference,
+        },
         relatedEntity: {
           entityType: "asset",
           entityId: assetId,
@@ -228,8 +222,12 @@ export const complianceRecipes = {
         organizationId,
         type: "STANDARD_EXPIRING",
         priority: daysRemaining <= 3 ? "HIGH" : "MEDIUM",
-        title: "Padrão de referência vencendo",
-        message: `O padrão ${standardIdentifier} está com calibração vencendo em ${daysRemaining} dias (${dueDate}).`,
+        content: {
+          key: "standard.expiring",
+          standardIdentifier,
+          daysRemaining,
+          dueDate: calendarDateKey(standardData.nextCalibrationDate, timeZone),
+        },
         relatedEntity: {
           entityType: "standard",
           entityId: standardId,
@@ -276,12 +274,18 @@ export const complianceRecipes = {
         organizationId,
         type: "PT_PLAN_DUE",
         priority: overdue ? "HIGH" : "MEDIUM",
-        title: overdue
-          ? "Participação em ensaio de proficiência vencida"
-          : "Participação em ensaio de proficiência vencendo",
-        message: overdue
-          ? `O escopo "${planItem.scopePart}" está com a participação em ensaio de proficiência vencida desde ${dueDate}.`
-          : `O escopo "${planItem.scopePart}" precisa de participação em ensaio de proficiência até ${dueDate} (${daysRemaining} dias).`,
+        content: overdue
+          ? {
+              key: "proficiency.overdue",
+              scopePart: planItem.scopePart,
+              dueDate: calendarDateKey(planItem.nextDueAt, timeZone),
+            }
+          : {
+              key: "proficiency.due",
+              scopePart: planItem.scopePart,
+              daysRemaining,
+              dueDate: calendarDateKey(planItem.nextDueAt, timeZone),
+            },
         relatedEntity: {
           entityType: "pt_plan_item",
           entityId: planItemId,
@@ -339,8 +343,11 @@ export const complianceRecipes = {
         organizationId,
         type: "STANDARD_EXPIRED",
         priority: "HIGH",
-        title: "Padrão de referência vencido",
-        message: `O padrão ${standardIdentifier} venceu em ${dueDate}. Atualize ou substitua antes de novas calibrações.`,
+        content: {
+          key: "standard.expired",
+          standardIdentifier,
+          dueDate: calendarDateKey(standardData.nextCalibrationDate, timeZone),
+        },
         relatedEntity: {
           entityType: "standard",
           entityId: standardId,
@@ -400,8 +407,14 @@ export const complianceRecipes = {
         organizationId,
         type: "SIGNING_CERTIFICATE_EXPIRING",
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
-        title: "Certificado de assinatura expirando",
-        message: `O certificado de assinatura ${certData.name} (${certData.serialNumber}) da unidade ${certData.unitName} expira em ${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"} (${dueDate}). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado.`,
+        content: {
+          key: "signing_certificate.expiring",
+          certificateName: certData.name,
+          serialNumber: certData.serialNumber,
+          unitName: certData.unitName,
+          daysRemaining,
+          validUntil: calendarDateKey(certData.validUntil, timeZone),
+        },
         actionUrl: "/dashboard/settings/certificates",
         emailContext: {
           type: "compliance",
@@ -417,14 +430,6 @@ export const complianceRecipes = {
 
   async *AUDIT_CHAIN_BROKEN({ organizationId, context }) {
     const recipients = await adminsAndOwners(organizationId);
-    const what =
-      AUDIT_CHAIN_BREAK_LABEL[context.kind] ?? "a trilha não confere";
-    const where =
-      context.chainSeq !== null
-        ? ` (posição ${context.chainSeq}${context.rowId !== null ? `, registro ${context.rowId}` : ""})`
-        : context.rowId !== null
-          ? ` (registro ${context.rowId})`
-          : "";
 
     for (const recipientId of recipients) {
       yield {
@@ -432,8 +437,13 @@ export const complianceRecipes = {
         organizationId,
         type: "AUDIT_CHAIN_BROKEN",
         priority: "HIGH",
-        title: "Trilha de auditoria com inconsistência",
-        message: `A verificação da trilha de auditoria de calibrações (${context.table}) encontrou uma inconsistência: ${what}${where}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.`,
+        content: {
+          key: "audit_chain.broken",
+          table: context.table,
+          kind: context.kind,
+          chainSeq: context.chainSeq,
+          rowId: context.rowId,
+        },
       };
     }
   },
@@ -450,13 +460,11 @@ export const complianceRecipes = {
     );
     const bodyCode = lab.accreditationBodyCode;
     const usesSeal = accreditationUsesSeal(bodyCode);
-    const bodyName = usesSeal
-      ? "Cgcre/RBC"
-      : (accreditationBodyName({
-          accreditationBodyCode: bodyCode,
-          accreditationBody: lab.accreditationBody,
-        }) ?? "do laboratório");
-    const days = `${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"}`;
+    const namedBody = accreditationBodyName({
+      accreditationBodyCode: bodyCode,
+      accreditationBody: lab.accreditationBody,
+    });
+    const bodyName = usesSeal ? "Cgcre/RBC" : (namedBody ?? "do laboratório");
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -466,10 +474,13 @@ export const complianceRecipes = {
         organizationId,
         type: "ACCREDITATION_EXPIRING",
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
-        title: "Acreditação com vigência expirando",
-        message: usesSeal
-          ? `A vigência da acreditação Cgcre/RBC do laboratório termina em ${days} (${dueDate}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.`
-          : `A vigência da acreditação do laboratório (${bodyName}) termina em ${days} (${dueDate}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.`,
+        content: {
+          key: "accreditation.expiring",
+          bodyName: usesSeal ? "Cgcre/RBC" : (namedBody ?? null),
+          usesSeal,
+          daysRemaining,
+          validUntil: calendarDateKey(context.validUntil, timeZone),
+        },
         actionUrl: "/dashboard/settings/organization",
         emailContext: {
           type: "compliance",
@@ -531,8 +542,17 @@ export const complianceRecipes = {
         organizationId,
         type: "ACCREDITED_SCOPE_LINE_EXPIRING",
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
-        title: "Linha do escopo acreditado expirando",
-        message: `A vigência da linha ${lineName} termina em ${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"} (${dueDate}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo.`,
+        content: {
+          key: "accredited_scope_line.expiring",
+          quantityKind: lineData.quantityKind,
+          rangeMin: lineData.rangeMin,
+          rangeMax: lineData.rangeMax,
+          rangeUnit: lineData.rangeUnit,
+          description: lineData.description ?? null,
+          unitName: lineData.unitName,
+          daysRemaining,
+          validUntil: calendarDateKey(lineData.validUntil, timeZone),
+        },
         actionUrl: "/dashboard/settings/accredited-scope",
         emailContext: {
           type: "compliance",

@@ -1,10 +1,10 @@
-import { user, personnelCompetence } from "@calibra-facil/db/schema";
+import { personnelCompetence } from "@calibra-facil/db/schema";
 import { eq, and } from "drizzle-orm";
-import { db } from "@calibra-facil/db";
+import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
 import {
-  getUserName,
+  findUserName,
   getDaysRemaining,
   getLabTimeZone,
   adminsAndOwners,
@@ -35,9 +35,10 @@ export const competenceRecipes = {
 
     if (!comp?.expiresAt || !comp.userId) return;
 
-    const techName = await getUserName(comp.userId, "Um técnico");
+    const techName = await findUserName(comp.userId);
     const daysRemaining = getDaysRemaining(comp.expiresAt, timeZone);
     const dueDate = formatCalendarDate(comp.expiresAt, "date", { timeZone });
+    const dueDay = calendarDateKey(comp.expiresAt, timeZone);
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -47,8 +48,13 @@ export const competenceRecipes = {
         organizationId,
         type: "COMPETENCE_EXPIRING",
         priority: daysRemaining <= 7 ? "HIGH" : "MEDIUM",
-        title: "Competência vencendo",
-        message: `A competência de ${techName} (${comp.scopeDescription}) vence em ${daysRemaining} dias (${dueDate}).`,
+        content: {
+          key: "competence.expiring",
+          technicianName: techName,
+          scope: comp.scopeDescription,
+          daysRemaining,
+          dueDate: dueDay,
+        },
         relatedEntity: {
           entityType: "competence",
           entityId: competenceId,
@@ -57,7 +63,7 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName,
+            subjectName: techName ?? "Um técnico",
             scopeDescription: comp.scopeDescription,
             dueDate,
             daysRemaining,
@@ -88,7 +94,7 @@ export const competenceRecipes = {
 
     if (!comp?.userId) return;
 
-    const techName = await getUserName(comp.userId, "Um técnico");
+    const techName = await findUserName(comp.userId);
     const dueDate = comp.expiresAt
       ? formatCalendarDate(comp.expiresAt, "date", { timeZone })
       : undefined;
@@ -101,8 +107,11 @@ export const competenceRecipes = {
         organizationId,
         type: "COMPETENCE_EXPIRED",
         priority: "HIGH",
-        title: "Competência EXPIRADA",
-        message: `A competência de ${techName} (${comp.scopeDescription}) expirou. Atribuições com este escopo estão bloqueadas.`,
+        content: {
+          key: "competence.expired",
+          technicianName: techName,
+          scope: comp.scopeDescription,
+        },
         relatedEntity: {
           entityType: "competence",
           entityId: competenceId,
@@ -111,7 +120,7 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName,
+            subjectName: techName ?? "Um técnico",
             scopeDescription: comp.scopeDescription,
             dueDate,
           },
@@ -143,20 +152,8 @@ export const competenceRecipes = {
 
     if (!comp?.userId) return;
 
-    const [requester] = await db
-      .select({ name: user.name })
-      .from(user)
-      .where(eq(user.id, requestedByUserId))
-      .limit(1);
-
-    const [technician] = await db
-      .select({ name: user.name })
-      .from(user)
-      .where(eq(user.id, comp.userId))
-      .limit(1);
-
-    const requesterName = requester?.name ?? "Um usuário";
-    const techName = technician?.name ?? "um técnico";
+    const requesterName = await findUserName(requestedByUserId);
+    const techName = await findUserName(comp.userId);
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -168,8 +165,12 @@ export const competenceRecipes = {
         organizationId,
         type: "COMPETENCE_REQUESTED",
         priority: "MEDIUM",
-        title: "Nova solicitação de competência",
-        message: `${requesterName} solicitou qualificação para ${techName}: ${comp.scopeDescription}.`,
+        content: {
+          key: "competence.requested",
+          actorName: requesterName,
+          technicianName: techName,
+          scope: comp.scopeDescription,
+        },
         relatedEntity: {
           entityType: "competence",
           entityId: competenceId,
@@ -178,9 +179,9 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName,
+            subjectName: techName ?? "um técnico",
             scopeDescription: comp.scopeDescription,
-            actorName: requesterName,
+            actorName: requesterName ?? "Um usuário",
           },
         },
       };
@@ -210,8 +211,8 @@ export const competenceRecipes = {
 
     if (!comp?.userId) return;
 
-    const approverName = await getUserName(approvedByUserId, "Um gestor");
-    const techName = await getUserName(comp.userId, "Você");
+    const approverName = await findUserName(approvedByUserId);
+    const techName = await findUserName(comp.userId);
 
     if (comp.userId === approvedByUserId) return;
 
@@ -220,8 +221,11 @@ export const competenceRecipes = {
       organizationId,
       type: "COMPETENCE_APPROVED",
       priority: "MEDIUM",
-      title: "Competência aprovada",
-      message: `${approverName} aprovou sua qualificação: ${comp.scopeDescription}.`,
+      content: {
+        key: "competence.approved",
+        actorName: approverName,
+        scope: comp.scopeDescription,
+      },
       relatedEntity: {
         entityType: "competence",
         entityId: competenceId,
@@ -230,9 +234,9 @@ export const competenceRecipes = {
       emailContext: {
         type: "competence",
         data: {
-          subjectName: techName,
+          subjectName: techName ?? "Você",
           scopeDescription: comp.scopeDescription,
-          actorName: approverName,
+          actorName: approverName ?? "Um gestor",
         },
       },
     };

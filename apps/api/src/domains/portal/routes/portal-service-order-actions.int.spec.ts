@@ -300,8 +300,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
           .select({
             recipient: notification.recipientUserId,
             type: notification.type,
-            title: notification.title,
-            message: notification.message,
+            content: notification.content,
             actionUrl: notification.actionUrl,
           })
           .from(notification)
@@ -310,8 +309,12 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
           {
             recipient: "lab-admin-sa",
             type: "SERVICE_ORDER_QUOTE_REJECTED",
-            title: "Orçamento recusado pelo cliente",
-            message: `Cliente SA recusou o orçamento da OS-SA-1. Motivo: Fora do orçamento`,
+            content: {
+              key: "service_order.quote_rejected",
+              customerName: "Cliente SA",
+              serviceOrderNumber: "OS-SA-1",
+              reason: "Fora do orçamento",
+            },
             actionUrl: `/dashboard/service-orders/${world.order.publicId}`,
           },
         ]);

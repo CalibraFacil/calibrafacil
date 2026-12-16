@@ -1,5 +1,8 @@
 import { Client } from "pg";
-import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
+import {
+  calendarDateKey,
+  resolveLabTimeZone,
+} from "@calibra-facil/shared/calendar-date";
 import { appendCertificateStatusEvent } from "@calibra-facil/db/certificate-status-events";
 import {
   appendJobEvent,
@@ -33,9 +36,12 @@ import {
   type SigningProfile,
 } from "@calibra-facil/shared/signing-profile";
 import { resolveTsaConfig } from "./tsa-config.js";
-import { resolveSigningPolicy, SigningPolicyError } from "./signing-policy.js";
+import {
+  resolveSigningPolicy,
+  SigningPolicyError,
+  type CertificateLapse,
+} from "./signing-policy.js";
 import { notify } from "@calibra-facil/notifications";
-import { formatInstant } from "@calibra-facil/shared/format";
 import {
   jobEventTransaction,
   jobOrganizationOf,
@@ -131,7 +137,7 @@ async function fetchSigningCertificateHistory(
   client: Client,
   organizationId: string,
   unitId: number,
-): Promise<{ hadCertificate: boolean; lapse: string | undefined }> {
+): Promise<{ hadCertificate: boolean; lapse: CertificateLapse | undefined }> {
   const result = await client.query<{
     valid_until: Date;
     is_active: boolean;
@@ -155,17 +161,26 @@ async function fetchSigningCertificateHistory(
   const latest = result.rows[0];
   if (!latest) return { hadCertificate: false, lapse: undefined };
   if (latest.revoked_at || !latest.is_active) {
-    return { hadCertificate: true, lapse: "o último certificado foi revogado" };
+    return {
+      hadCertificate: true,
+      lapse: { kind: "certificate_revoked", expiredOn: null },
+    };
   }
   if (latest.expired) {
     return {
       hadCertificate: true,
-      lapse: `o último certificado expirou em ${formatInstant(latest.valid_until, "date", { timeZone: resolveLabTimeZone(latest.lab_time_zone) })}`,
+      lapse: {
+        kind: "certificate_expired",
+        expiredOn: calendarDateKey(
+          latest.valid_until,
+          resolveLabTimeZone(latest.lab_time_zone),
+        ),
+      },
     };
   }
   return {
     hadCertificate: true,
-    lapse: "nenhum certificado de assinatura está definido como padrão",
+    lapse: { kind: "no_default_certificate", expiredOn: null },
   };
 }
 
@@ -547,7 +562,7 @@ export async function notifyCertificateSuperseded(
     await notify("CERTIFICATE_AMENDED", {
       originalJobId,
       amendedJobId: replacementJobId,
-      reason: reason ?? "Retificação do certificado",
+      reason,
     });
   } catch (error) {
     log.error(
@@ -679,7 +694,7 @@ export async function signPdfWithUnitCertificate(
       try {
         await notify("SIGNING_CERTIFICATE_LAPSED", {
           jobId,
-          reason: policy.reason,
+          lapse: policy.lapse,
         });
       } catch (notifyError) {
         log.error(

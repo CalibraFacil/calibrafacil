@@ -4,14 +4,14 @@ import type { NotificationSummary } from '@calibra-facil/client-runtime'
 import { calibraApi } from '@/utils/api'
 import { unreadNotificationsQueryOptions } from './queries'
 import { notificationKeys } from '@/features/notifications/keys'
+import { notificationText } from './notification-text'
 
 const PUBLISHED_ENTRY_LIMIT = 20
 
 export function toPublishedEntries(notifications: NotificationSummary[]) {
   return notifications.slice(0, PUBLISHED_ENTRY_LIMIT).map((notification) => ({
     id: notification.id,
-    title: notification.title,
-    message: notification.message,
+    ...notificationText(notification.content),
     status: notification.status,
     actionUrl: notification.actionUrl ?? null,
   }))

@@ -16,14 +16,14 @@ import { ServiceOrderStatusSchema } from "@calibra-facil/schemas/service-orders"
 import { z } from "zod";
 
 import { nullableNumber, nullableString, paginationSchema } from "./common";
+import { portalNotificationContentSchema } from "./notification-content";
 
 const portalNotificationItemSchema = z.object({
   id: z.number(),
   type: z.string(),
   priority: NotificationPrioritySchema,
   status: z.enum(NOTIFICATION_STATUSES),
-  title: z.string(),
-  message: z.string(),
+  content: portalNotificationContentSchema,
   actionUrl: nullableString,
   createdAt: z.string(),
   readAt: nullableString,

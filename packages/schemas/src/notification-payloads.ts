@@ -1,6 +1,30 @@
 import { z } from "zod";
 import type { NotificationType } from "./notification-types";
 
+export const AUDIT_CHAIN_BREAK_KINDS = [
+  "sequence_gap",
+  "prev_hash_mismatch",
+  "row_hash_mismatch",
+  "unchained_row",
+  "checkpoint_missing",
+  "checkpoint_mismatch",
+] as const;
+export type AuditChainBreakKind = (typeof AUDIT_CHAIN_BREAK_KINDS)[number];
+
+export const SIGNING_LAPSE_KINDS = [
+  "master_key_missing",
+  "certificate_revoked",
+  "certificate_expired",
+  "no_default_certificate",
+] as const;
+export type SigningLapseKind = (typeof SIGNING_LAPSE_KINDS)[number];
+
+export type SigningLapse = {
+  kind: SigningLapseKind;
+  expiredOn: string | null;
+  icpBrasil: boolean;
+};
+
 export interface NotificationPayloads {
   CALIBRATION_REQUEST_SUBMITTED: { requestId: number };
   CALIBRATION_REQUEST_UNDER_REVIEW: { requestId: number; actorUserId: string };
@@ -36,7 +60,7 @@ export interface NotificationPayloads {
     assignedByUserId: string;
   };
   JOB_OVERDUE: { jobId: number };
-  SIGNING_CERTIFICATE_LAPSED: { jobId: number; reason: string };
+  SIGNING_CERTIFICATE_LAPSED: { jobId: number; lapse: SigningLapse };
   CERTIFICATE_READY: { jobId: number };
   CERTIFICATE_ISSUED: { jobId: number };
   ASSET_FOUND_OUT_OF_TOLERANCE: { jobId: number };
@@ -44,7 +68,7 @@ export interface NotificationPayloads {
   CERTIFICATE_AMENDED: {
     originalJobId: number;
     amendedJobId: number;
-    reason: string;
+    reason: string | null;
   };
   ASSET_DUE_FOR_RECALIBRATION: { assetId: number; organizationId: string };
   ASSET_DUE_FOR_LEGAL_VERIFICATION: { assetId: number; organizationId: string };
@@ -60,7 +84,7 @@ export interface NotificationPayloads {
     organizationId: string;
     context: {
       table: string;
-      kind: string;
+      kind: AuditChainBreakKind;
       chainSeq: number | null;
       rowId: number | null;
     };
@@ -185,7 +209,14 @@ export const NOTIFICATION_PAYLOAD_SCHEMAS: {
     assignedByUserId: userId,
   }),
   JOB_OVERDUE: z.object({ jobId: id }),
-  SIGNING_CERTIFICATE_LAPSED: z.object({ jobId: id, reason: z.string() }),
+  SIGNING_CERTIFICATE_LAPSED: z.object({
+    jobId: id,
+    lapse: z.object({
+      kind: z.enum(SIGNING_LAPSE_KINDS),
+      expiredOn: z.iso.date().nullable(),
+      icpBrasil: z.boolean(),
+    }),
+  }),
   CERTIFICATE_READY: z.object({ jobId: id }),
   CERTIFICATE_ISSUED: z.object({ jobId: id }),
   ASSET_FOUND_OUT_OF_TOLERANCE: z.object({ jobId: id }),
@@ -193,7 +224,7 @@ export const NOTIFICATION_PAYLOAD_SCHEMAS: {
   CERTIFICATE_AMENDED: z.object({
     originalJobId: id,
     amendedJobId: id,
-    reason: z.string(),
+    reason: z.string().nullable(),
   }),
   ASSET_DUE_FOR_RECALIBRATION: z.object({ assetId: id, organizationId }),
   ASSET_DUE_FOR_LEGAL_VERIFICATION: z.object({ assetId: id, organizationId }),
@@ -209,7 +240,7 @@ export const NOTIFICATION_PAYLOAD_SCHEMAS: {
     organizationId,
     context: z.object({
       table: z.string(),
-      kind: z.string(),
+      kind: z.enum(AUDIT_CHAIN_BREAK_KINDS),
       chainSeq: z.number().nullable(),
       rowId: z.number().nullable(),
     }),

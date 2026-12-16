@@ -118,8 +118,7 @@ describe("portal engagement endpoints: real responses honor the contract schemas
         recipientUserId: ctx.portalUserId,
         organizationId: ctx.labOrgId,
         type: "CERTIFICATE_READY",
-        title: "Certificado disponível",
-        message: "O certificado está disponível.",
+        content: { key: "portal.certificate.ready", jobCode: "CAL-0001" },
         status: "UNREAD",
       }),
     );

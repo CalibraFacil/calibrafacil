@@ -1,4 +1,8 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import {
+  AUDIT_CHAIN_BREAK_KINDS,
+  type AuditChainBreakKind,
+} from "@calibra-facil/schemas/notification-payloads";
 import { systemDb } from "@calibra-facil/db";
 import { platformEventLog } from "@calibra-facil/db/schema";
 import { notify } from "@calibra-facil/notifications";
@@ -18,13 +22,6 @@ export const CHAIN_BROKEN_PLATFORM_ACTION = "audit.chain.broken";
 export const CHAIN_BROKEN_ORGANIZATION_ACTION = "audit.chain_broken";
 const CHAIN_ENTITY_TYPE = "audit_chain";
 
-type AuditChainBreakKind =
-  | "sequence_gap"
-  | "prev_hash_mismatch"
-  | "row_hash_mismatch"
-  | "unchained_row"
-  | "checkpoint_missing"
-  | "checkpoint_mismatch";
 
 type AuditChainBreak = {
   table: ChainedAuditTable;
@@ -60,17 +57,8 @@ export class AuditChainBrokenError extends Error {
   }
 }
 
-const BREAK_KINDS: readonly AuditChainBreakKind[] = [
-  "sequence_gap",
-  "prev_hash_mismatch",
-  "row_hash_mismatch",
-  "unchained_row",
-  "checkpoint_missing",
-  "checkpoint_mismatch",
-];
-
 function isBreakKind(value: unknown): value is AuditChainBreakKind {
-  return BREAK_KINDS.some((kind) => kind === value);
+  return AUDIT_CHAIN_BREAK_KINDS.some((kind) => kind === value);
 }
 
 function numberOrNull(value: unknown): number | null {

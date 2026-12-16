@@ -15,6 +15,8 @@ import { cn } from '@calibra-facil/ui/utils'
 
 import { notificationKeys } from '@/features/notifications/keys'
 import { openNotificationCenter } from '@/features/notifications/notification-item'
+import { notificationText } from '@/features/notifications/notification-text'
+import type { LabNotificationContent } from '@calibra-facil/contracts/notification-content'
 import {
   useNotificationCenterData,
   useUnreadNotificationsData,
@@ -115,8 +117,7 @@ type HomeNotice = {
   id: number
   priority: string
   status: string
-  title: string
-  message: string
+  content: LabNotificationContent
   actionUrl?: string | null
   createdAt: string
 }
@@ -162,10 +163,10 @@ function HomeNoticeRow({
               isUnread ? 'font-medium' : 'text-muted-foreground',
             )}
           >
-            {notification.message}
+            {notificationText(notification.content).message}
           </span>
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="min-w-0 truncate">{notification.title}</span>
+            <span className="min-w-0 truncate">{notificationText(notification.content).title}</span>
             <Middot />
             <time
               dateTime={notification.createdAt}

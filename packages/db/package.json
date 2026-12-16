@@ -53,6 +53,7 @@
   "license": "MIT",
   "dependencies": {
     "@calibra-facil/config": "workspace:^",
+    "@calibra-facil/contracts": "workspace:^",
     "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
@@ -63,7 +64,6 @@
     "postgres": "^3.4.9"
   },
   "devDependencies": {
-    "@calibra-facil/contracts": "workspace:^",
     "@calibra-facil/method-definition": "workspace:^",
     "@repo/typescript-config": "workspace:^",
     "@types/node": "^24.13.0",
