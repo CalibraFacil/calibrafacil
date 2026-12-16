@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { capacityWithUnit, stockForecast } from "./mark-reporting";
+import {
+  capacityWithUnit,
+  instrumentAuthorityNumber,
+  stockForecast,
+} from "./mark-reporting";
 
 describe("stock forecast", () => {
   it("says nothing was used when there is no use", () => {
@@ -47,5 +51,28 @@ describe("capacity with its unit", () => {
     expect(capacityWithUnit(15000, null)).toBe("15000");
     expect(capacityWithUnit(null, "g")).toBeNull();
     expect(capacityWithUnit("  ", "g")).toBeNull();
+  });
+});
+
+describe("instrument number at the authority", () => {
+  it("reads the registration the instrument types store", () => {
+    expect(
+      instrumentAuthorityNumber({
+        capacity: 15000,
+        portaria: "Portaria Inmetro nº 236/1994",
+        inmetroRegistration: " 12094417 ",
+      }),
+    ).toBe("12094417");
+    expect(instrumentAuthorityNumber({ inmetroRegistration: 5501 })).toBe(
+      "5501",
+    );
+  });
+
+  it("is empty when the instrument has no registration", () => {
+    expect(instrumentAuthorityNumber(null)).toBeNull();
+    expect(instrumentAuthorityNumber({ inmetroRegistration: "  " })).toBeNull();
+    expect(
+      instrumentAuthorityNumber({ portaria: "Portaria Inmetro nº 236/1994" }),
+    ).toBeNull();
   });
 });
