@@ -45,15 +45,36 @@ const jobsContract = await tsImport(
   "../../../packages/contracts/src/jobs.ts",
   import.meta.url,
 );
+const accreditationsContract = await tsImport(
+  "../../../packages/contracts/src/endpoints/accreditations.ts",
+  import.meta.url,
+);
 
-const CGCRE = {
-  accreditationActive: true,
-  accreditationBodyCode: "cgcre",
-  accreditationBody: null,
-  accreditationNumber: "0123",
-  accreditationValidFrom: "2025-03-01T03:00:00.000Z",
-  accreditationValidUntil: "2029-02-28T02:59:59.999Z",
-};
+const ACCREDITATIONS =
+  accreditationsContract.laboratoryAccreditationListSchema.parse({
+    accreditations: [
+      {
+        id: 1,
+        bodyCode: "cgcre",
+        bodyName: null,
+        number: "0123",
+        scopeLabel: null,
+        unitId: null,
+        grantedAt: null,
+        validFrom: "2025-03-01",
+        validUntil: "2029-02-27",
+        active: true,
+        position: 0,
+        scopeUrl: null,
+        markImageUrl: null,
+        combinedMarkImageUrl: null,
+        combinedMarkAuthorized: false,
+        markOnLabels: false,
+        status: "active",
+        scopeLineCount: 0,
+      },
+    ],
+  });
 
 const SCALE_TYPE = { id: 3, name: "Balança" };
 const THERMOMETER_TYPE = { id: 7, name: "Termômetro digital" };
@@ -155,7 +176,7 @@ async function waitForMail(to, since) {
   throw new Error(`no e-mail to ${to} arrived`);
 }
 
-const ACTIVE_ORG = /^\/api\/auth\/(lab\/)?organization\/get-full-organization$/;
+const ACCREDITATION_LIST = /^\/api\/organization\/accreditations$/;
 const SCOPE = /^\/api\/accredited-scope$/;
 const JOB = /^\/api\/jobs\/[^/]+$/;
 
@@ -164,13 +185,8 @@ async function guard(context) {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === "GET" && url.pathname.startsWith("/api/")) {
-      if (ACTIVE_ORG.test(url.pathname)) {
-        const response = await route.fetch();
-        const organization = await response.json();
-        return route.fulfill({
-          response,
-          json: organization ? { ...organization, ...CGCRE } : null,
-        });
+      if (ACCREDITATION_LIST.test(url.pathname)) {
+        return route.fulfill({ json: ACCREDITATIONS });
       }
       if (SCOPE.test(url.pathname)) {
         const response = await route.fetch();

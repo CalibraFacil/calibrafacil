@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import {
   customer as customerTable,
+  laboratoryAccreditation,
   member,
   organization,
   portalSession as portalSessionTable,
@@ -72,11 +73,6 @@ const CREATE_BODY = {
   name: "Lab Pirata",
   slug: "lab-pirata",
   cnpj: "11222333000181",
-  accreditationActive: true,
-  accreditationNumber: "CAL 0999",
-  accreditationBody: "Cgcre",
-  accreditationValidFrom: "2026-01-01T00:00:00.000Z",
-  accreditationValidUntil: "2099-01-01T00:00:00.000Z",
 };
 
 describe("Better Auth mount and organization plugin (P0-1)", () => {
@@ -403,11 +399,8 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
       .from(organization)
       .where(eq(organization.id, "lab-a"));
     expect(row?.name).toBe("Lab A renomeado");
-    expect(row?.accreditationActive).toBe(false);
-    expect(row?.accreditationNumber).toBeNull();
-    expect(row?.accreditationBody).toBeNull();
-    expect(row?.accreditationValidUntil).toBeNull();
     expect(row?.technicalManagerName).toBeNull();
+    expect(await db.select().from(laboratoryAccreditation)).toEqual([]);
   });
 });
 
@@ -459,8 +452,6 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
       slug: "lab-novo",
       phone: "11999990000",
       email: "contato@lab.test",
-      accreditationActive: false,
-      accreditationNumber: null,
     });
     const [owner] = await db
       .select({ role: member.role })

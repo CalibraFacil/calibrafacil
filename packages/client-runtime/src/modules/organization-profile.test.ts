@@ -8,17 +8,11 @@ import { CalibraApiError } from "../transport/errors";
 import { organizationProfileEndpoints } from "@calibra-facil/contracts";
 
 const storedProfile = {
-  accreditationNumber: "0123",
-  accreditationBodyCode: null,
-  accreditationBody: null,
-  accreditationActive: true,
-  accreditationValidFrom: null,
-  accreditationValidUntil: null,
   street: null,
   number: null,
   complement: null,
-  city: null,
-  postalCode: null,
+  city: "Campinas",
+  postalCode: "80010-000",
   subdivision: null,
   locality: null,
   cityCode: null,
@@ -55,8 +49,7 @@ describe("organizationProfile.update", () => {
     const result = await api.update({
       body: {
         postalCode: "80010-000",
-        accreditationActive: true,
-        accreditationNumber: "0123",
+        city: "Campinas",
       },
     });
 
@@ -66,12 +59,11 @@ describe("organizationProfile.update", () => {
     expect(requests[0]?.init?.method).toBe("PATCH");
     expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
       postalCode: "80010-000",
-      accreditationActive: true,
-      accreditationNumber: "0123",
+      city: "Campinas",
     });
     expect(result).toMatchObject({
-      accreditationActive: true,
-      accreditationNumber: "0123",
+      postalCode: "80010-000",
+      city: "Campinas",
     });
   });
 
@@ -81,7 +73,7 @@ describe("organizationProfile.update", () => {
     );
 
     const failure = await api
-      .update({ body: { accreditationActive: true } })
+      .update({ body: { city: "Campinas" } })
       .catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(CalibraApiError);

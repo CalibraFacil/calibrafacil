@@ -57,11 +57,11 @@ const JOB_QUERY = `
     -- §7.8.2.1(n)
     cj.method_deviations,
     o.name as lab_name,
-    o.accreditation_number as lab_accreditation_number,
-    o.accreditation_body as lab_accreditation_body,
-    o.accreditation_active as lab_accreditation_active,
-    o.accreditation_valid_from as lab_accreditation_valid_from,
-    o.accreditation_valid_until as lab_accreditation_valid_until,
+    NULLIF(primary_accreditation.number, '') as lab_accreditation_number,
+    primary_accreditation.body_name as lab_accreditation_body,
+    COALESCE(primary_accreditation.active, false) as lab_accreditation_active,
+    primary_accreditation.valid_from as lab_accreditation_valid_from,
+    primary_accreditation.valid_until as lab_accreditation_valid_until,
     o.street as lab_street,
     o.number as lab_number,
     o.complement as lab_complement,
@@ -99,6 +99,13 @@ const JOB_QUERY = `
     snapshot_method.accredited_scope as method_accredited_scope_current
   FROM calibration_job cj
   LEFT JOIN organization o ON cj.organization_id = o.id
+  LEFT JOIN LATERAL (
+    SELECT la.number, la.body_name, la.active, la.valid_from, la.valid_until
+    FROM laboratory_accreditation la
+    WHERE la.organization_id = cj.organization_id
+    ORDER BY la.active DESC, la.position ASC, la.id ASC
+    LIMIT 1
+  ) primary_accreditation ON true
   LEFT JOIN calibration_method snapshot_method
     ON snapshot_method.id = NULLIF(cj.method_snapshot->>'methodId', '')::int
     AND snapshot_method.organization_id = cj.organization_id

@@ -1,4 +1,5 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
 import {
   accreditedScopeLine,
   calibrationMethod,
@@ -74,21 +75,23 @@ export async function classifyJobScopeCompliance(
   },
   executor: Pick<OrgExecutor, "select">,
 ): Promise<JobScopeClassification> {
-  const [lab] = await executor
-    .select({
-      accreditationActive: organization.accreditationActive,
-      accreditationNumber: organization.accreditationNumber,
-      accreditationBodyCode: organization.accreditationBodyCode,
-      accreditationBody: organization.accreditationBody,
-      accreditationValidFrom: organization.accreditationValidFrom,
-      accreditationValidUntil: organization.accreditationValidUntil,
-      timeZone: organization.timeZone,
-    })
-    .from(organization)
-    .where(eq(organization.id, input.organizationId))
-    .limit(1);
+  const accreditation = await readPrimaryAccreditation(
+    executor,
+    input.organizationId,
+  );
+  const [lab] = accreditation.accreditationActive
+    ? await executor
+        .select({ timeZone: organization.timeZone })
+        .from(organization)
+        .where(eq(organization.id, input.organizationId))
+        .limit(1)
+    : [];
 
-  if (!lab || getAccreditationStatus(lab, input.atDate) !== "active") {
+  if (
+    !lab ||
+    getAccreditationStatus({ ...accreditation, ...lab }, input.atDate) !==
+      "active"
+  ) {
     return {
       compliance: null,
       verdict: "not_accredited",

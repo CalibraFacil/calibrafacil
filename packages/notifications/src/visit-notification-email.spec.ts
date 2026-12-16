@@ -54,8 +54,6 @@ vi.mock("@calibra-facil/db/schema", () => ({
     id: "id",
     name: "name",
     logo: "logo",
-    accreditationNumber: "accreditationNumber",
-    accreditationBody: "accreditationBody",
     street: "street",
     number: "number",
     complement: "complement",
@@ -87,6 +85,16 @@ const { dbMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@calibra-facil/db", () => ({ db: dbMock, systemDb: dbMock }));
+vi.mock("@calibra-facil/db/primary-accreditation", () => ({
+  readPrimaryAccreditation: async () => ({
+    accreditationNumber: null,
+    accreditationBodyCode: null,
+    accreditationBody: null,
+    accreditationActive: false,
+    accreditationValidFrom: null,
+    accreditationValidUntil: null,
+  }),
+}));
 vi.mock("./lab-scope", () => ({
   inOrg: (_organizationId: string, run: (tx: unknown) => unknown) =>
     run(dbMock),
@@ -168,8 +176,6 @@ const VISIT_ROW = {
 const ORG_ROW = {
   name: "Lab Acme",
   logo: null,
-  accreditationNumber: null,
-  accreditationBody: null,
   street: null,
   number: null,
   complement: null,

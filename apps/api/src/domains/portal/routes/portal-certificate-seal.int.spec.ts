@@ -1,18 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
-import {
-  asset,
-  assetType,
-  certificateInput,
-  organization,
-} from "@calibra-facil/db/schema";
+import { asset, assetType, certificateInput } from "@calibra-facil/db/schema";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { loginAsPortal } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import {
   seedPortalContext,
   seedService,
+  setLabAccreditation,
 } from "../../../../test/integration/seed";
 import { portalRouter } from "./portal";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -51,13 +47,10 @@ async function seedCertificate(options: {
     unitId: ctx.labUnitId,
     name: "Calibração",
   });
-  await db
-    .update(organization)
-    .set({
-      accreditationActive: options.liveEligible,
-      accreditationNumber: options.liveNumber ?? "9999",
-    })
-    .where(eq(organization.id, ctx.labOrgId));
+  await setLabAccreditation(ctx.labOrgId, {
+    active: options.liveEligible,
+    number: options.liveNumber ?? "9999",
+  });
   const [job] = await insertJobs({
     jobId: "CAL-SEAL-1",
     organizationId: ctx.labOrgId,

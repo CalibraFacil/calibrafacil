@@ -10,12 +10,6 @@ import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
 export const organizationProfileResponseSchema = z.object({
-  accreditationNumber: nullableString,
-  accreditationBodyCode: nullableString,
-  accreditationBody: nullableString,
-  accreditationActive: z.boolean(),
-  accreditationValidFrom: nullableString,
-  accreditationValidUntil: nullableString,
   street: nullableString,
   number: nullableString,
   complement: nullableString,

@@ -1,22 +1,44 @@
+import { useQuery } from '@tanstack/react-query'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
+import type { LaboratoryAccreditation } from '@calibra-facil/contracts'
 import { accreditationUsesSeal } from '@calibra-facil/shared'
 
-export function useLabAccreditationUsesSeal(): boolean {
+import { calibraApi } from '@/utils/api'
+
+export function labAccreditationsQueryKey(organizationId: string) {
+  return ['organization-accreditations', organizationId] as const
+}
+
+function primaryLabAccreditation(
+  accreditations: readonly LaboratoryAccreditation[],
+): LaboratoryAccreditation | null {
+  return (
+    accreditations.find((accreditation) => accreditation.active) ??
+    accreditations[0] ??
+    null
+  )
+}
+
+export function useLabPrimaryAccreditation(): LaboratoryAccreditation | null {
   const { data: activeOrg } = useActiveOrganization()
-  const organization: { accreditationBodyCode?: string | null } =
-    activeOrg ?? {}
-  return accreditationUsesSeal(organization.accreditationBodyCode ?? null)
+  const organizationId = activeOrg?.id ?? ''
+  const { data } = useQuery({
+    queryKey: labAccreditationsQueryKey(organizationId),
+    enabled: organizationId !== '',
+    queryFn: () => calibraApi.accreditations.list(),
+    retry: false,
+  })
+  return primaryLabAccreditation(data?.accreditations ?? [])
+}
+
+export function useLabAccreditationUsesSeal(): boolean {
+  return accreditationUsesSeal(useLabPrimaryAccreditation()?.bodyCode ?? null)
 }
 
 export function useLabAccreditationBodyCode(): string | null {
-  const { data: activeOrg } = useActiveOrganization()
-  const organization: { accreditationBodyCode?: string | null } =
-    activeOrg ?? {}
-  return organization.accreditationBodyCode ?? null
+  return useLabPrimaryAccreditation()?.bodyCode ?? null
 }
 
 export function useLabAccreditationActive(): boolean {
-  const { data: activeOrg } = useActiveOrganization()
-  const organization: { accreditationActive?: boolean | null } = activeOrg ?? {}
-  return organization.accreditationActive === true
+  return useLabPrimaryAccreditation()?.active === true
 }

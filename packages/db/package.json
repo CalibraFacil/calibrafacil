@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/db.ts",
     "./for-org": "./src/for-org.ts",
+    "./primary-accreditation": "./src/primary-accreditation.ts",
     "./certificate-status-events": "./src/certificate-status-events.ts",
     "./evidence-tables": "./src/evidence-tables.ts",
     "./job-events": "./src/job-events.ts",

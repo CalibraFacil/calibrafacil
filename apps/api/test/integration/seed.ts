@@ -13,12 +13,13 @@ import {
   asset,
   assetType,
   partyIdentifier,
+  laboratoryAccreditation,
 } from "@calibra-facil/db/schema";
 import {
   checkIdentifier,
   detectBrazilianTaxIdScheme,
 } from "@calibra-facil/shared/country";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { createApiKeySecret } from "../../src/lib/api-keys";
 import { withStatusRepair } from "./state-fixtures";
 
@@ -521,4 +522,36 @@ export async function setUnitCnpj(
     isPrimary: true,
     ...identifierRow(cnpj),
   });
+}
+
+export type LabAccreditationValues = Partial<
+  Pick<
+    typeof laboratoryAccreditation.$inferInsert,
+    "number" | "bodyCode" | "bodyName" | "active" | "validFrom" | "validUntil"
+  >
+>;
+
+export async function setLabAccreditation(
+  organizationId: string,
+  values: LabAccreditationValues,
+): Promise<void> {
+  const [primary] = await db
+    .select({ id: laboratoryAccreditation.id })
+    .from(laboratoryAccreditation)
+    .where(eq(laboratoryAccreditation.organizationId, organizationId))
+    .orderBy(
+      asc(laboratoryAccreditation.position),
+      asc(laboratoryAccreditation.id),
+    )
+    .limit(1);
+  if (primary) {
+    await db
+      .update(laboratoryAccreditation)
+      .set(values)
+      .where(eq(laboratoryAccreditation.id, primary.id));
+    return;
+  }
+  await db
+    .insert(laboratoryAccreditation)
+    .values({ organizationId, number: "", active: false, ...values });
 }

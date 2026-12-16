@@ -6,45 +6,33 @@ describe("UpdateOrganizationProfileSchema", () => {
   it("trims text, keeps absent fields absent and clears on null or empty", () => {
     const parsed = UpdateOrganizationProfileSchema.parse({
       postalCode: "  80010-000 ",
-      accreditationBody: "",
+      complement: "",
       website: null,
-      accreditationActive: true,
+      confirmCountry: true,
     });
 
     expect(parsed.postalCode).toBe("80010-000");
-    expect(parsed.accreditationBody).toBeNull();
+    expect(parsed.complement).toBeNull();
     expect(parsed.website).toBeNull();
-    expect(parsed.accreditationActive).toBe(true);
-    expect(parsed.accreditationNumber).toBeUndefined();
+    expect(parsed.confirmCountry).toBe(true);
     expect(parsed.street).toBeUndefined();
   });
 
-  it("accepts ISO vigência bounds, clears an empty one and refuses a non-date", () => {
-    const parsed = UpdateOrganizationProfileSchema.parse({
-      accreditationValidFrom: "2026-01-01T03:00:00.000Z",
-      accreditationValidUntil: "",
-    });
-    expect(parsed.accreditationValidFrom).toBe("2026-01-01T03:00:00.000Z");
-    expect(parsed.accreditationValidUntil).toBeNull();
-
-    expect(
-      UpdateOrganizationProfileSchema.safeParse({
-        accreditationValidFrom: "not-a-date",
-      }).success,
-    ).toBe(false);
-  });
-
-  it("does not carry fields it does not own (status, id, slug are not profile fields)", () => {
+  it("does not carry fields it does not own (status, id, slug and the accreditation are not profile fields)", () => {
     const parsed = UpdateOrganizationProfileSchema.parse({
       status: "SUSPENDED",
       id: "other-org",
       slug: "x",
       cnpj: "11222333000181",
+      accreditationActive: true,
+      accreditationNumber: "0123",
     });
     expect(Object.keys(parsed)).not.toContain("status");
     expect(Object.keys(parsed)).not.toContain("cnpj");
     expect(Object.keys(parsed)).not.toContain("id");
     expect(Object.keys(parsed)).not.toContain("slug");
+    expect(Object.keys(parsed)).not.toContain("accreditationActive");
+    expect(Object.keys(parsed)).not.toContain("accreditationNumber");
   });
 
   it("refuses text beyond its bound and a boolean that is not one", () => {
@@ -55,7 +43,7 @@ describe("UpdateOrganizationProfileSchema", () => {
     ).toBe(false);
     expect(
       UpdateOrganizationProfileSchema.safeParse({
-        accreditationActive: "yes",
+        confirmCountry: "yes",
       }).success,
     ).toBe(false);
   });
@@ -94,31 +82,6 @@ describe("UpdateOrganizationProfileSchema", () => {
         UpdateOrganizationProfileSchema.safeParse({ website }).success,
         website,
       ).toBe(false);
-    }
-  });
-
-  it("refuses a vigência that starts after it ends, and accepts equal or one-sided bounds", () => {
-    expect(
-      UpdateOrganizationProfileSchema.safeParse({
-        accreditationValidFrom: "2027-01-01T00:00:00.000Z",
-        accreditationValidUntil: "2026-01-01T00:00:00.000Z",
-      }).success,
-    ).toBe(false);
-    for (const window of [
-      {
-        accreditationValidFrom: "2026-01-01T00:00:00.000Z",
-        accreditationValidUntil: "2026-01-01T00:00:00.000Z",
-      },
-      { accreditationValidFrom: "2027-01-01T00:00:00.000Z" },
-      { accreditationValidUntil: "2026-01-01T00:00:00.000Z" },
-      {
-        accreditationValidFrom: "2027-01-01T00:00:00.000Z",
-        accreditationValidUntil: null,
-      },
-    ]) {
-      expect(UpdateOrganizationProfileSchema.safeParse(window).success).toBe(
-        true,
-      );
     }
   });
 });

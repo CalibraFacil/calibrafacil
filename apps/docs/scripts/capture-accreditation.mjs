@@ -56,50 +56,10 @@ const CLOCK = new Date("2026-12-12T15:00:00-03:00");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const profileContract = await tsImport(
-  "../../../packages/contracts/src/endpoints/organization-profile.ts",
-  import.meta.url,
-);
 const publicAccess = await tsImport(
   "../../../packages/contracts/src/public-access.ts",
   import.meta.url,
 );
-
-const ACCREDITATION = {
-  a2la: {
-    accreditationActive: true,
-    accreditationBodyCode: "a2la",
-    accreditationBody: null,
-    accreditationNumber: "7486.01",
-    accreditationValidFrom: "2025-03-01T03:00:00.000Z",
-    accreditationValidUntil: "2029-02-28T02:59:59.999Z",
-  },
-  cgcre: {
-    accreditationActive: true,
-    accreditationBodyCode: "cgcre",
-    accreditationBody: null,
-    accreditationNumber: "0123",
-    accreditationValidFrom: "2025-03-01T03:00:00.000Z",
-    accreditationValidUntil: "2029-02-28T02:59:59.999Z",
-  },
-  other: {
-    accreditationActive: true,
-    accreditationBodyCode: "other",
-    accreditationBody: "Organismo Exemplo de Acreditação",
-    accreditationNumber: "OEA-17025/12",
-    accreditationValidFrom: "2025-03-01T03:00:00.000Z",
-    accreditationValidUntil: "2029-02-28T02:59:59.999Z",
-  },
-};
-const profileFields = profileContract.organizationProfileResponseSchema.pick({
-  accreditationActive: true,
-  accreditationBodyCode: true,
-  accreditationBody: true,
-  accreditationNumber: true,
-  accreditationValidFrom: true,
-  accreditationValidUntil: true,
-});
-for (const state of Object.values(ACCREDITATION)) profileFields.parse(state);
 
 const VERIFY_TOKEN = "7c1e9a52-3f4b-4d1e-8a6c-2b9f0e5d7a31";
 const LAB_NAME = "Laboratório Exemplo de Metrologia Ltda";
@@ -200,23 +160,13 @@ async function waitForMail(to, since) {
   throw new Error(`no e-mail to ${to} arrived`);
 }
 
-const ACTIVE_ORG = /^\/api\/auth\/(lab\/)?organization\/get-full-organization$/;
-
-async function guard(context, { fixtures = [], accreditation } = {}) {
+async function guard(context, { fixtures = [] } = {}) {
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === "GET" && url.pathname.startsWith("/api/")) {
       const fixture = fixtures.find(([pattern]) => pattern.test(url.pathname));
       if (fixture) return route.fulfill({ json: fixture[1] });
-      if (accreditation && ACTIVE_ORG.test(url.pathname)) {
-        const response = await route.fetch();
-        const organization = await response.json();
-        return route.fulfill({
-          response,
-          json: organization ? { ...organization, ...accreditation } : null,
-        });
-      }
     }
     if (request.method() === "GET" || request.method() === "HEAD") {
       return route.continue();
@@ -295,7 +245,6 @@ async function capture(browser, storageState, locale, shot) {
     locale,
     storageState: shot.app === "web" ? storageState : undefined,
     fixtures: shot.fixtures,
-    accreditation: shot.accreditation,
   });
   const page = await context.newPage();
   const base = shot.app === "web" ? args.web : args.portal;

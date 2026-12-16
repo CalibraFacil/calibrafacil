@@ -5,9 +5,9 @@ import {
   referenceStandard,
   organizationSigningCertificate,
   organizationUnit,
-  organization,
   ptPlanItem,
 } from "@calibra-facil/db/schema";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
 import { eq, and } from "drizzle-orm";
 import {
   accreditationBodyName,
@@ -445,23 +445,16 @@ export const complianceRecipes = {
     });
     const daysRemaining = context.daysRemaining;
 
-    const [lab] = await inOrg(organizationId, (o) =>
-      o
-        .select({
-          accreditationBodyCode: organization.accreditationBodyCode,
-          accreditationBody: organization.accreditationBody,
-        })
-        .from(organization)
-        .where(eq(organization.id, organizationId))
-        .limit(1),
+    const lab = await inOrg(organizationId, (o) =>
+      readPrimaryAccreditation(o, organizationId),
     );
-    const bodyCode = lab?.accreditationBodyCode ?? null;
+    const bodyCode = lab.accreditationBodyCode;
     const usesSeal = accreditationUsesSeal(bodyCode);
     const bodyName = usesSeal
       ? "Cgcre/RBC"
       : (accreditationBodyName({
           accreditationBodyCode: bodyCode,
-          accreditationBody: lab?.accreditationBody ?? null,
+          accreditationBody: lab.accreditationBody,
         }) ?? "do laboratório");
     const days = `${daysRemaining} ${daysRemaining === 1 ? "dia" : "dias"}`;
 

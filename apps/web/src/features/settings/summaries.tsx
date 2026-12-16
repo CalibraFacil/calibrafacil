@@ -19,7 +19,7 @@ import {
   listPoliciesQueryOptions,
   listRulesQueryOptions,
 } from './finance-policy-queries'
-import type { ActiveOrganization } from './organization/shared'
+import { useLabPrimaryAccreditation } from './lab-accreditation'
 import {
   useAccreditedScopeData,
   useCertificateNumberingProfileData,
@@ -83,13 +83,13 @@ function PasskeysSummary() {
 function OrganizationSummary() {
   const { data: activeOrg } = useActiveOrganization()
   const currency = useLabCurrency()
+  const accreditation = useLabPrimaryAccreditation()
   if (!activeOrg) return null
-  const lab: ActiveOrganization = activeOrg
   const body =
-    lab.accreditationActive && lab.accreditationNumber?.trim()
+    accreditation?.active && accreditation.number.trim()
       ? accreditationBodyName({
-          accreditationBodyCode: lab.accreditationBodyCode ?? null,
-          accreditationBody: lab.accreditationBody ?? null,
+          accreditationBodyCode: accreditation.bodyCode,
+          accreditationBody: accreditation.bodyName,
         })
       : null
   const seal = body ? t`Selo: ${body}` : t`Sem acreditação`

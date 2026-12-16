@@ -1,6 +1,10 @@
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
 
 import { db } from "@calibra-facil/db";
+import {
+  readPrimaryAccreditation,
+  type LabAccreditationProfile,
+} from "@calibra-facil/db/primary-accreditation";
 
 import { inOrg } from "./lab-scope";
 import {
@@ -415,9 +419,6 @@ function createLabEmailBrand(
     typeof organization.$inferSelect,
     | "name"
     | "logo"
-    | "accreditationNumber"
-    | "accreditationBodyCode"
-    | "accreditationBody"
     | "street"
     | "number"
     | "complement"
@@ -429,6 +430,10 @@ function createLabEmailBrand(
     | "email"
     | "website"
   > &
+    Pick<
+      LabAccreditationProfile,
+      "accreditationNumber" | "accreditationBodyCode" | "accreditationBody"
+    > &
     Partial<Pick<typeof organization.$inferSelect, "timeZone">> & {
       cnpj: string | null;
     },
@@ -461,9 +466,6 @@ export async function getLabEmailBrand(
     .select({
       name: organization.name,
       logo: organization.logo,
-      accreditationNumber: organization.accreditationNumber,
-      accreditationBodyCode: organization.accreditationBodyCode,
-      accreditationBody: organization.accreditationBody,
       street: organization.street,
       number: organization.number,
       complement: organization.complement,
@@ -480,9 +482,12 @@ export async function getLabEmailBrand(
     .where(eq(organization.id, organizationId))
     .limit(1);
 
-  const cnpj = lab ? await inOrg(organizationId, labCnpjDisplay) : null;
-  const brand = lab ? createLabEmailBrand({ ...lab, cnpj }) : undefined;
-  if (!brand) return undefined;
+  if (!lab) return undefined;
+  const { cnpj, accreditation } = await inOrg(organizationId, async (o) => ({
+    cnpj: await labCnpjDisplay(o),
+    accreditation: await readPrimaryAccreditation(o, organizationId),
+  }));
+  const brand = createLabEmailBrand({ ...lab, ...accreditation, cnpj });
 
   const sender = await resolveLabEmailSender(organizationId);
   if (sender) {

@@ -46,6 +46,7 @@ import { resolvePortalAccessibleCustomers } from "../portal-customer-scope";
 import { orgSetDb } from "../../../lib/org-db";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
 
 function matchPortalCertificateParam(rawParam: string) {
   const numericId = Number(rawParam);
@@ -452,10 +453,6 @@ mount(
         labPhone: organization.phone,
         scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
         serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
-        labAccreditationActive: organization.accreditationActive,
-        labAccreditationNumber: organization.accreditationNumber,
-        labAccreditationValidFrom: organization.accreditationValidFrom,
-        labAccreditationValidUntil: organization.accreditationValidUntil,
       })
       .from(calibrationJob)
       .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
@@ -498,16 +495,20 @@ mount(
       id: certificate.id,
       organizationId: certificate.organizationId,
     });
+    const labAccreditation = await readPrimaryAccreditation(
+      o,
+      certificate.organizationId,
+    );
     const seal = issuedSealOf({
       frozenSeal: frozen.frozenSeal,
       frozenAccreditationNumber: frozen.frozenAccreditationNumber,
       frozenAccreditationBody: frozen.frozenAccreditationBody,
       legacy: {
         lab: {
-          accreditationActive: certificate.labAccreditationActive,
-          accreditationNumber: certificate.labAccreditationNumber,
-          accreditationValidFrom: certificate.labAccreditationValidFrom,
-          accreditationValidUntil: certificate.labAccreditationValidUntil,
+          accreditationActive: labAccreditation.accreditationActive,
+          accreditationNumber: labAccreditation.accreditationNumber,
+          accreditationValidFrom: labAccreditation.accreditationValidFrom,
+          accreditationValidUntil: labAccreditation.accreditationValidUntil,
         },
         methodAccreditedScope:
           certificate.methodSnapshot?.accreditedScope ??

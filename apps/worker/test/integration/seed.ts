@@ -8,7 +8,9 @@ import {
   integrationConnection,
   integrationSyncRun,
   partyIdentifier,
+  laboratoryAccreditation,
 } from "@calibra-facil/db/schema";
+import { asc, eq } from "drizzle-orm";
 import { encryptPassword } from "@calibra-facil/signing";
 import { normalizeGenericFinancialErpConfig } from "@calibra-facil/shared";
 import type { IntegrationSyncTarget } from "@calibra-facil/shared";
@@ -170,4 +172,36 @@ export async function seedSyncRun(params: {
     }),
   );
   return { runId: params.runId };
+}
+
+export type LabAccreditationValues = Partial<
+  Pick<
+    typeof laboratoryAccreditation.$inferInsert,
+    "number" | "bodyCode" | "bodyName" | "active" | "validFrom" | "validUntil"
+  >
+>;
+
+export async function setLabAccreditation(
+  organizationId: string,
+  values: LabAccreditationValues,
+): Promise<void> {
+  const [primary] = await db
+    .select({ id: laboratoryAccreditation.id })
+    .from(laboratoryAccreditation)
+    .where(eq(laboratoryAccreditation.organizationId, organizationId))
+    .orderBy(
+      asc(laboratoryAccreditation.position),
+      asc(laboratoryAccreditation.id),
+    )
+    .limit(1);
+  if (primary) {
+    await db
+      .update(laboratoryAccreditation)
+      .set(values)
+      .where(eq(laboratoryAccreditation.id, primary.id));
+    return;
+  }
+  await db
+    .insert(laboratoryAccreditation)
+    .values({ organizationId, number: "", active: false, ...values });
 }

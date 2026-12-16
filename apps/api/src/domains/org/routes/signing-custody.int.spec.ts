@@ -34,6 +34,7 @@ import { seedOrg, type SeededOrg } from "../../../../test/integration/seed";
 import { openAppRoleDb, sqlStateOf } from "../../../../test/integration/rls";
 import { signingRouter } from "./signing";
 import { organizationProfileRouter } from "./organization-profile";
+import { accreditationsRouter } from "./accreditations";
 
 const MASTER_KEY = Buffer.alloc(32, 7).toString("base64");
 const PASSWORD = "s3nha-do-p12-B4A";
@@ -432,24 +433,38 @@ describe("REQ-B4A-4: the compliance audit log", () => {
     });
   });
 
-  it("accreditation profile changes (number, active toggle, vigência = the seal settings) are audited with before/after", async () => {
+  it("accreditation changes (number, active toggle, vigência = the seal settings) are audited with before/after", async () => {
     const org = await seedOrg({ orgId: "org-accred", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    const first = await organizationProfileRouter.request("/profile", {
+    const first = await accreditationsRouter.request("/accreditations", {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        bodyCode: "cgcre",
+        number: "0123",
+        validUntil: "2030-12-31",
+      }),
+    });
+    expect(first.status).toBe(201);
+    const created: unknown = await first.json();
+    const id =
+      typeof created === "object" &&
+      created !== null &&
+      "id" in created &&
+      typeof created.id === "number"
+        ? created.id
+        : null;
+    if (id === null) throw new Error("no accreditation id");
+    const second = await accreditationsRouter.request(`/accreditations/${id}`, {
       method: "PATCH",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        accreditationNumber: "0123",
-        accreditationBody: "Cgcre",
-        accreditationActive: true,
+        bodyCode: "cgcre",
+        number: "0123",
+        validUntil: "2030-12-31",
+        active: false,
       }),
-    });
-    expect(first.status).toBe(200);
-    const second = await organizationProfileRouter.request("/profile", {
-      method: "PATCH",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ accreditationActive: false, city: "Campinas" }),
     });
     expect(second.status).toBe(200);
     const third = await organizationProfileRouter.request("/profile", {
@@ -461,29 +476,23 @@ describe("REQ-B4A-4: the compliance audit log", () => {
 
     const audit = await auditRows(org.orgId);
     expect(audit.map((row) => row.action)).toEqual([
-      "accreditation.profile_changed",
-      "accreditation.profile_changed",
+      "accreditation.list_changed",
+      "accreditation.list_changed",
     ]);
     expect(audit[0]).toMatchObject({
-      entityType: "organization",
-      entityId: org.orgId,
+      entityType: "organization_accreditation",
+      entityId: String(id),
       performedBy: org.userId,
     });
     expect(audit[0]?.changes).toMatchObject({
-      before: {
-        accreditationNumber: null,
-        accreditationBody: null,
-        accreditationActive: false,
-      },
-      after: {
-        accreditationNumber: "0123",
-        accreditationBody: "Cgcre",
-        accreditationActive: true,
-      },
+      change: "created",
+      before: null,
+      after: { bodyCode: "cgcre", number: "0123", active: true },
     });
     expect(audit[1]?.changes).toMatchObject({
-      before: { accreditationActive: true },
-      after: { accreditationActive: false },
+      change: "updated",
+      before: { active: true },
+      after: { active: false },
     });
   });
 

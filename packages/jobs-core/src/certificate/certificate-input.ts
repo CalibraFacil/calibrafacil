@@ -31,6 +31,7 @@ import {
 } from "./accreditations";
 import { and, asc, desc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import type { db } from "@calibra-facil/db";
+import { NO_LAB_ACCREDITATION } from "@calibra-facil/db/primary-accreditation";
 import {
   accreditedScopeLine,
   asset,
@@ -557,14 +558,7 @@ async function loadCertificateJobSource(
             accreditationValidFrom: certificateAccreditation.validFrom,
             accreditationValidUntil: certificateAccreditation.validUntil,
           }
-        : {
-            accreditationNumber: lab.accreditationNumber,
-            accreditationBodyCode: lab.accreditationBodyCode,
-            accreditationBody: lab.accreditationBody,
-            accreditationActive: lab.accreditationActive,
-            accreditationValidFrom: lab.accreditationValidFrom,
-            accreditationValidUntil: lab.accreditationValidUntil,
-          }),
+        : NO_LAB_ACCREDITATION),
       ...(accreditations ? { accreditations: accreditations.frozen } : {}),
       street: lab.street,
       number: lab.number,

@@ -288,7 +288,6 @@ describe("organization profile: international laboratories", () => {
       locality: "Centro",
       subdivision: "BR-SP",
       postalCode: "01310-100",
-      accreditationActive: false,
       timeZone: "America/Sao_Paulo",
     });
     for (const key of ["cnpj", "cep", "state", "neighbourhood"]) {

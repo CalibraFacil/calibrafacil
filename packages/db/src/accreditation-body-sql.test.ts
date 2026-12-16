@@ -8,20 +8,39 @@ function read(path: string): string {
 
 const MIGRATION = read("../drizzle/0147_accreditation_body_code.sql");
 const LATEST_CHECK = read("../drizzle/0168_laboratory_accreditation.sql");
+const DROP = read("../drizzle/0186_organization_accreditation_columns.sql");
 const EXTRAS = read("../sql/schema-extras.sql");
 
 function checkedCodes(sqlText: string): string[] {
-  const start = sqlText.indexOf("organization_accreditation_body_code_known");
+  const start = sqlText.indexOf("laboratory_accreditation_body_known");
   if (start === -1) throw new Error("the CHECK is missing");
   const list = /IN \(([^)]*)\)/.exec(sqlText.slice(start));
   if (!list?.[1]) throw new Error("the CHECK has no code list");
   return [...list[1].matchAll(/'([a-z0-9]+)'/g)].map((match) => match[1] ?? "");
 }
 
-describe("organization.accreditation_body_code", () => {
+describe("laboratory_accreditation.body_code", () => {
   it("the latest migration and schema-extras.sql check exactly ACCREDITATION_BODY_CODES", () => {
     expect(checkedCodes(LATEST_CHECK)).toEqual([...ACCREDITATION_BODY_CODES]);
     expect(checkedCodes(EXTRAS)).toEqual([...ACCREDITATION_BODY_CODES]);
+  });
+
+  it("the organization keeps no accreditation of its own", () => {
+    for (const column of [
+      "accreditation_number",
+      "accreditation_body_code",
+      "accreditation_body",
+      "accreditation_active",
+      "accreditation_valid_from",
+      "accreditation_valid_until",
+    ]) {
+      expect(DROP).toContain(`DROP COLUMN IF EXISTS "${column}"`);
+    }
+    expect(DROP).toContain(
+      `DROP CONSTRAINT IF EXISTS "organization_accreditation_body_code_known"`,
+    );
+    expect(EXTRAS).not.toContain("organization_accreditation_body_code_known");
+    expect(DROP).not.toMatch(/certificate_input|issued_certificate_snapshot/);
   });
 
   it("the migration marks only laboratories that declared an accreditation, and rewrites nothing else", () => {

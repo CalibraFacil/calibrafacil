@@ -14,7 +14,6 @@ export type LaboratoryAccreditationRow =
   typeof laboratoryAccreditation.$inferSelect;
 
 type Reader = Pick<OrgDb, "select">;
-type Writer = Pick<OrgDb, "select" | "update" | "insert">;
 
 function dayOrNull(value: Date | null): string | null {
   return value ? calendarDateKey(value) : null;
@@ -32,12 +31,6 @@ export async function readAccreditationRows(
       asc(laboratoryAccreditation.position),
       asc(laboratoryAccreditation.id),
     );
-}
-
-function primaryAccreditation(
-  rows: readonly LaboratoryAccreditationRow[],
-): LaboratoryAccreditationRow | null {
-  return rows.find((row) => row.active) ?? rows[0] ?? null;
 }
 
 function accreditationProfileOf(
@@ -145,92 +138,4 @@ export async function listAccreditationDtos(
       scopeLineCount: counts.get(row.id) ?? 0,
     }),
   );
-}
-
-export async function mirrorPrimaryAccreditation(
-  o: Writer,
-  organizationId: string,
-): Promise<void> {
-  const primary = primaryAccreditation(
-    await readAccreditationRows(o, organizationId),
-  );
-  await o
-    .update(organization)
-    .set(
-      primary
-        ? {
-            accreditationBodyCode: primary.bodyCode,
-            accreditationBody: primary.bodyName,
-            accreditationNumber: primary.number || null,
-            accreditationActive: primary.active,
-            accreditationValidFrom: primary.validFrom,
-            accreditationValidUntil: primary.validUntil,
-          }
-        : {
-            accreditationBodyCode: null,
-            accreditationBody: null,
-            accreditationNumber: null,
-            accreditationActive: false,
-            accreditationValidFrom: null,
-            accreditationValidUntil: null,
-          },
-    )
-    .where(eq(organization.id, organizationId));
-}
-
-export type LegacyAccreditationColumns = {
-  accreditationBodyCode: string | null;
-  accreditationBody: string | null;
-  accreditationNumber: string | null;
-  accreditationActive: boolean;
-  accreditationValidFrom: Date | null;
-  accreditationValidUntil: Date | null;
-};
-
-function declaresAccreditation(columns: LegacyAccreditationColumns): boolean {
-  return Boolean(
-    columns.accreditationNumber?.trim() ||
-    columns.accreditationBodyCode ||
-    columns.accreditationBody?.trim() ||
-    columns.accreditationActive ||
-    columns.accreditationValidFrom ||
-    columns.accreditationValidUntil,
-  );
-}
-
-export async function syncPrimaryAccreditationFromProfile(
-  o: Writer,
-  organizationId: string,
-  columns: LegacyAccreditationColumns,
-  userId: string | null,
-): Promise<void> {
-  const rows = await readAccreditationRows(o, organizationId);
-  const primary = primaryAccreditation(rows);
-  const values = {
-    bodyCode: columns.accreditationBodyCode,
-    bodyName: columns.accreditationBody,
-    number: columns.accreditationNumber ?? "",
-    active: columns.accreditationActive,
-    validFrom: columns.accreditationValidFrom,
-    validUntil: columns.accreditationValidUntil,
-  };
-  if (primary) {
-    await o
-      .update(laboratoryAccreditation)
-      .set(values)
-      .where(
-        and(
-          eq(laboratoryAccreditation.id, primary.id),
-          eq(laboratoryAccreditation.organizationId, organizationId),
-        ),
-      );
-    return;
-  }
-  if (!declaresAccreditation(columns)) return;
-  await o.insert(laboratoryAccreditation).values({
-    organizationId,
-    ...values,
-    position: 0,
-    createdBy: userId,
-  });
 }

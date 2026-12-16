@@ -9,6 +9,11 @@ import {
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
+import { inSequence } from "../../../../test/integration/in-sequence";
+import {
+  NO_LAB_ACCREDITATION,
+  readPrimaryAccreditation,
+} from "@calibra-facil/db/primary-accreditation";
 import { accreditationsRouter } from "./accreditations";
 import { organizationProfileRouter } from "./organization-profile";
 
@@ -79,7 +84,7 @@ describe("laboratory accreditations", () => {
     await truncateAll();
   });
 
-  it("a Mexican lab keeps one row per quantity, and the first active one stays in the organization columns", async () => {
+  it("a Mexican lab keeps one row per quantity, and the first active one is the lab's primary accreditation", async () => {
     const org = await seedOrg({ orgId: "lab-mx", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
@@ -104,7 +109,7 @@ describe("laboratory accreditations", () => {
       combinedMarkAuthorized: false,
     });
 
-    expect(await labRow(org.orgId)).toMatchObject({
+    expect(await readPrimaryAccreditation(db, org.orgId)).toMatchObject({
       accreditationBodyCode: "ema",
       accreditationNumber: "M-245",
       accreditationActive: true,
@@ -114,7 +119,7 @@ describe("laboratory accreditations", () => {
       ids: [temperatureId, massId],
     });
     expect(reorder.status).toBe(200);
-    expect(await labRow(org.orgId)).toMatchObject({
+    expect(await readPrimaryAccreditation(db, org.orgId)).toMatchObject({
       accreditationNumber: "T-171",
       accreditationValidFrom: null,
     });
@@ -122,17 +127,15 @@ describe("laboratory accreditations", () => {
     expect(
       (await send("DELETE", `/accreditations/${temperatureId}`)).status,
     ).toBe(200);
-    expect(await labRow(org.orgId)).toMatchObject({
+    expect(await readPrimaryAccreditation(db, org.orgId)).toMatchObject({
       accreditationNumber: "M-245",
     });
     expect((await send("DELETE", `/accreditations/${massId}`)).status).toBe(
       200,
     );
-    expect(await labRow(org.orgId)).toMatchObject({
-      accreditationBodyCode: null,
-      accreditationNumber: null,
-      accreditationActive: false,
-    });
+    expect(await readPrimaryAccreditation(db, org.orgId)).toEqual(
+      NO_LAB_ACCREDITATION,
+    );
 
     const audit = await db
       .select({ action: organizationComplianceAuditLog.action })
@@ -141,6 +144,54 @@ describe("laboratory accreditations", () => {
     expect(
       audit.filter((entry) => entry.action === "accreditation.list_changed"),
     ).toHaveLength(5);
+  });
+
+  it("[HIGH RISK] an A2LA laboratory stores 7486.01 as typed, and the body is on the compliance record", async () => {
+    const org = await seedOrg({ orgId: "lab-us-a2la", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+
+    const res = await send("POST", "/accreditations", {
+      bodyCode: "a2la",
+      number: " 7486.01 ",
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({
+      bodyCode: "a2la",
+      number: "7486.01",
+    });
+    expect(await rowsOf(org.orgId)).toMatchObject([
+      { bodyCode: "a2la", number: "7486.01", active: true },
+    ]);
+    const audit = await db
+      .select({ action: organizationComplianceAuditLog.action })
+      .from(organizationComplianceAuditLog)
+      .where(eq(organizationComplianceAuditLog.organizationId, org.orgId));
+    expect(audit.map((entry) => entry.action)).toEqual([
+      "accreditation.list_changed",
+    ]);
+  });
+
+  it("an unknown body, a number with markup or a window that ends before it starts is a 400 and writes nothing", async () => {
+    const org = await seedOrg({ orgId: "lab-refused", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+
+    const statuses = await inSequence(
+      [
+        { bodyCode: "inmetro", number: "0123" },
+        { bodyCode: "A2LA", number: "0123" },
+        { bodyCode: "a2la", number: "<b>7486</b>" },
+        { bodyCode: "a2la", number: "1".repeat(65) },
+        {
+          bodyCode: "cgcre",
+          number: "0123",
+          validFrom: "2027-01-01",
+          validUntil: "2026-01-01",
+        },
+      ],
+      async (bad) => (await send("POST", "/accreditations", bad)).status,
+    );
+    expect(statuses).toEqual([400, 400, 400, 400, 400]);
+    expect(await rowsOf(org.orgId)).toEqual([]);
   });
 
   it("refuses the mark on labels for a body that forbids it", async () => {
@@ -182,25 +233,18 @@ describe("laboratory accreditations", () => {
     expect(row?.number).toBe("M-245");
   });
 
-  it("an older client that saves the accreditation through the profile updates the principal row", async () => {
+  it("the profile carries no accreditation: its old fields write nothing", async () => {
     const org = await seedOrg({ orgId: "lab-br", role: "admin" });
     loginAs({ userId: org.userId, organizationId: org.orgId });
 
-    const first = await patchProfile({
+    const res = await patchProfile({
       accreditationBodyCode: "cgcre",
       accreditationNumber: "0123",
       accreditationActive: true,
     });
-    expect(first.status).toBe(200);
-    expect(await rowsOf(org.orgId)).toMatchObject([
-      { bodyCode: "cgcre", number: "0123", active: true },
-    ]);
-
-    const second = await patchProfile({ accreditationNumber: "0456" });
-    expect(second.status).toBe(200);
-    const rows = await rowsOf(org.orgId);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.number).toBe("0456");
+    expect(res.status).toBe(200);
+    expect(await res.json()).not.toHaveProperty("accreditationNumber");
+    expect(await rowsOf(org.orgId)).toEqual([]);
   });
 
   it("saves the paper size, and null follows the country again", async () => {

@@ -16,6 +16,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { sql } from "drizzle-orm";
 import { truncateAll } from "../../../../test/integration/db";
+import { setLabAccreditation } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -77,12 +78,14 @@ async function seedVerifiableLab(params: {
       name: labName,
       slug: orgId,
       status: "ACTIVE",
-      accreditationActive,
-      accreditationNumber,
-      accreditationValidUntil: params.accreditationValidUntil ?? null,
       createdAt: NOW,
     }),
   );
+  await setLabAccreditation(orgId, {
+    active: accreditationActive,
+    number: accreditationNumber ?? "",
+    validUntil: params.accreditationValidUntil ?? null,
+  });
 
   const [unit] = await withStatusRepair((tx) =>
     tx

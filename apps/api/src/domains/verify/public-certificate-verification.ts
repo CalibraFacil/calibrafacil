@@ -1,5 +1,6 @@
 import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
 import { systemDb } from "@calibra-facil/db";
+import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
 import {
   asset,
   calibrationJob,
@@ -42,10 +43,6 @@ export async function findCertificateByVerificationToken(token: string) {
       methodSnapshot: calibrationJob.methodSnapshot,
       scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
       serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
-      labAccreditationActive: organization.accreditationActive,
-      labAccreditationValidFrom: organization.accreditationValidFrom,
-      labAccreditationValidUntil: organization.accreditationValidUntil,
-      labAccreditationNumber: organization.accreditationNumber,
     })
     .from(calibrationJob)
     .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
@@ -61,8 +58,16 @@ export async function findCertificateByVerificationToken(token: string) {
     )
     .limit(1);
   if (!job) return null;
+  const accreditation = await readPrimaryAccreditation(
+    systemDb,
+    job.organizationId,
+  );
   return {
     ...job,
+    labAccreditationActive: accreditation.accreditationActive,
+    labAccreditationValidFrom: accreditation.accreditationValidFrom,
+    labAccreditationValidUntil: accreditation.accreditationValidUntil,
+    labAccreditationNumber: accreditation.accreditationNumber,
     ...(await loadFrozenSeal(systemDb, job)),
     certificateLanguage: await loadIssuedCertificateLanguage(systemDb, job),
     issuedSigning: await loadIssuedSigning(systemDb, job),

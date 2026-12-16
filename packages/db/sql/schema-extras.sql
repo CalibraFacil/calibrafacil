@@ -4642,15 +4642,6 @@ CREATE TRIGGER mark_event_append_only
   BEFORE UPDATE OR DELETE ON public.mark_event
   FOR EACH ROW EXECUTE FUNCTION calibra_append_only();
 
-ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
-ALTER TABLE organization
-  ADD CONSTRAINT organization_accreditation_body_code_known CHECK (
-    accreditation_body_code IS NULL OR accreditation_body_code IN (
-      'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'cala', 'ema', 'oaa',
-      'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'belac', 'inab',
-      'ipac', 'rva', 'pca', 'aa', 'other'
-    )
-  );
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_paper_size_known;
 ALTER TABLE organization
   ADD CONSTRAINT organization_paper_size_known CHECK (paper_size IS NULL OR paper_size IN ('A4', 'Letter'));

@@ -16,25 +16,6 @@ const organizationPluginConfig = organizationClient({
     organization: {
       additionalFields: {
         cnpj: { type: "string", input: false },
-        accreditationNumber: { type: "string", input: false },
-        accreditationBodyCode: { type: "string", input: false },
-        accreditationBody: { type: "string", input: false },
-        accreditationActive: {
-          type: "boolean",
-          input: false,
-          required: false,
-          defaultValue: false,
-        },
-        accreditationValidFrom: {
-          type: "string",
-          input: false,
-          required: false,
-        },
-        accreditationValidUntil: {
-          type: "string",
-          input: false,
-          required: false,
-        },
         street: { type: "string", input: false },
         number: { type: "string", input: false },
         complement: { type: "string", input: false },

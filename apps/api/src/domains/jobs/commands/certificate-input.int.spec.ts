@@ -36,6 +36,7 @@ import {
   setCustomerTaxId,
   setOrganizationCnpj,
   setUnitCnpj,
+  setLabAccreditation,
 } from "../../../../test/integration/seed";
 import { jobsRouter } from "../routes/jobs";
 import { certificateLanguageRouter } from "../../org/routes/certificate-language";
@@ -145,12 +146,6 @@ async function seedFixture() {
     .update(organization)
     .set({
       name: "Laboratório Um",
-      accreditationNumber: "0123",
-      accreditationBodyCode: "cgcre",
-      accreditationBody: "Cgcre",
-      accreditationActive: true,
-      accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
-      accreditationValidUntil: new Date("2099-12-31T00:00:00.000Z"),
       city: "Curitiba",
       subdivision: "BR-PR",
       technicalManagerName: "Maria Responsável",
@@ -159,6 +154,14 @@ async function seedFixture() {
     })
     .where(eq(organization.id, ORG));
   await setOrganizationCnpj(ORG, "12345678000199");
+  await setLabAccreditation(ORG, {
+    number: "0123",
+    bodyCode: "cgcre",
+    bodyName: "Cgcre",
+    active: true,
+    validFrom: new Date("2025-01-01T00:00:00.000Z"),
+    validUntil: new Date("2099-12-31T00:00:00.000Z"),
+  });
 
   const [cust] = await db
     .insert(customer)
@@ -510,10 +513,9 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
 
   it("REQ-CIN-1 a lab whose accreditation vigência has ended at approval is frozen without the seal", async () => {
     const fixture = await seedFixture();
-    await db
-      .update(organization)
-      .set({ accreditationValidUntil: new Date("2026-01-31T00:00:00.000Z") })
-      .where(eq(organization.id, ORG));
+    await setLabAccreditation(ORG, {
+      validUntil: new Date("2026-01-31T00:00:00.000Z"),
+    });
     const jobId = await seedReviewJob(fixture);
 
     expect((await approve(jobId)).status).toBe(200);
@@ -638,10 +640,7 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
     await db
       .delete(authorizedSignatory)
       .where(eq(authorizedSignatory.organizationId, ORG));
-    await db
-      .update(organization)
-      .set({ accreditationActive: false })
-      .where(eq(organization.id, ORG));
+    await setLabAccreditation(ORG, { active: false });
     const jobId = await seedReviewJob(fixture);
     expect((await approve(jobId)).status).toBe(200);
     expect(field(await frozenJob(jobId), "signatory")).toBeNull();
@@ -803,10 +802,10 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
           : previous?.(key),
     );
     const [row] = await db
-      .insert(laboratoryAccreditation)
-      .values({
-        organizationId: ORG,
+      .update(laboratoryAccreditation)
+      .set({
         bodyCode: "cgcre",
+        bodyName: null,
         number: "0123",
         active: true,
         grantedAt: new Date("2019-03-14T00:00:00.000Z"),
@@ -819,6 +818,7 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
         combinedMarkAuthorized: false,
         markOnLabels: true,
       })
+      .where(eq(laboratoryAccreditation.organizationId, ORG))
       .returning({ id: laboratoryAccreditation.id });
     await db
       .update(organization)
