@@ -114,8 +114,11 @@ export function CountryStep({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
-      <fieldset className="overflow-hidden rounded-xl border bg-card">
+    <div
+      className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start"
+      data-testid="onboarding-country-step"
+    >
+      <fieldset className="min-w-0 overflow-hidden rounded-xl border bg-card">
         <legend className="sr-only">{t`País do laboratório`}</legend>
         <div className="border-b p-3">
           <InputGroup>
@@ -131,7 +134,7 @@ export function CountryStep({
               data-testid="onboarding-country-search"
             />
             <InputGroupAddon align="inline-end">
-              <InputGroupText className="text-xs">
+              <InputGroupText className="shrink-0 whitespace-nowrap text-xs">
                 {plural(options.length, {
                   0: '0 países',
                   one: '# país',

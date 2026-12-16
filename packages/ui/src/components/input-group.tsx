@@ -100,7 +100,7 @@ export function InputGroupInput({
   return (
     <Input
       className={cn(
-        "flex-1 bg-transparent [--input-height:calc(--spacing(9)-2px)] sm:[--input-height:calc(--spacing(8)-2px)] data-[size=sm]:[--input-height:calc(--spacing(8)-2px)] sm:data-[size=sm]:[--input-height:calc(--spacing(7)-2px)] data-[size=lg]:[--input-height:calc(--spacing(10)-2px)] sm:data-[size=lg]:[--input-height:calc(--spacing(9)-2px)]",
+        "min-w-0 flex-1 bg-transparent outline-none [--input-height:calc(--spacing(9)-2px)] sm:[--input-height:calc(--spacing(8)-2px)] data-[size=sm]:[--input-height:calc(--spacing(8)-2px)] sm:data-[size=sm]:[--input-height:calc(--spacing(7)-2px)] data-[size=lg]:[--input-height:calc(--spacing(10)-2px)] sm:data-[size=lg]:[--input-height:calc(--spacing(9)-2px)]",
         className,
       )}
       data-slot="input-group-control"
@@ -116,7 +116,7 @@ export function InputGroupTextarea({
 }: TextareaProps): ReactElement {
   return (
     <Textarea
-      className={cn("flex-1 bg-transparent", className)}
+      className={cn("min-w-0 flex-1 bg-transparent outline-none", className)}
       data-slot="input-group-control"
       unstyled
       {...props}
