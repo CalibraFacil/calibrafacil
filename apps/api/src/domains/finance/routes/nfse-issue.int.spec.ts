@@ -784,7 +784,7 @@ describe("IBS and CBS from competence 2027-01-01", () => {
     expect(
       onSite.body.details.blockers.map((b: { code: string }) => b.code),
     ).toEqual(["ibscbs_settings_incomplete"]);
-    expect(onSite.body.error).toContain("indicador da operação");
+    expect(onSite.body.details.blockers[0].gaps).toContain("operation");
   });
 
   for (const place of ["provider", "customer"] as const) {
