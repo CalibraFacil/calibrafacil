@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { assetOotEvent, assetOotAuditLog } from "@calibra-facil/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -56,7 +57,7 @@ export async function withdrawAssetOotEvent(
     jobId: number;
     labOrganizationId: string;
     actorUserId: string;
-    reason: string;
+    fact: AuditFact;
   },
 ): Promise<void> {
   const deleted = await o
@@ -74,7 +75,7 @@ export async function withdrawAssetOotEvent(
     organizationId: params.labOrganizationId,
     eventId: params.eventId,
     action: "withdraw",
-    changes: { jobId: params.jobId, reason: params.reason },
+    changes: { jobId: params.jobId, fact: params.fact },
     performedBy: params.actorUserId,
   });
 }

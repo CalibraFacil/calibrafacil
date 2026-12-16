@@ -18,7 +18,8 @@ export type CancelJobCommand = {
   jobId: number;
   organizationId: string;
   unitScope: UnitScope | null;
-  reason: string;
+  reason: string | null;
+  removedFromVisitId?: number;
   expectedStatus?: JobStatus;
 };
 
@@ -76,6 +77,10 @@ export async function cancelJob(
   }
 
   const canceledStatus = requireTargetOf(existing.status, "cancel");
+  const visitRemoval =
+    command.removedFromVisitId === undefined
+      ? {}
+      : { removedFromVisitId: command.removedFromVisitId };
   const [updated] = await tx
     .update(calibrationJob)
     .set({ status: canceledStatus })
@@ -97,6 +102,7 @@ export async function cancelJob(
     changes: {
       ...jobActorAuditFields(actor),
       status: { old: existing.status, new: canceledStatus },
+      ...visitRemoval,
     },
     ipAddress: actor.ipAddress ?? null,
     reason: command.reason,
@@ -113,6 +119,7 @@ export async function cancelJob(
         amendedJobId: existing.id,
         amendedJobCode: existing.jobId,
         amendmentStatus: { old: existing.status, new: canceledStatus },
+        ...visitRemoval,
       },
       ipAddress: actor.ipAddress ?? null,
       reason: command.reason,

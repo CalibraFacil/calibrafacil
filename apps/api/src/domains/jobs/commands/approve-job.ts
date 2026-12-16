@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { canPerformCalibrationAction } from "@calibra-facil/auth/access";
 import type { OrgDb } from "@calibra-facil/db/for-org";
@@ -632,20 +633,23 @@ async function revertApprovalAfterDispatchFailure(params: {
         ipAddress: params.ipAddress,
       });
 
-      const undone = `Aprovação do job ${existing.id} revertida antes da emissão`;
+      const undone = {
+        key: "job_approval_reverted",
+        jobCode: existing.jobId,
+      } satisfies AuditFact;
       if (params.ootEventId !== null) {
         await withdrawAssetOotEvent(o, {
           eventId: params.ootEventId,
           jobId: existing.id,
           labOrganizationId: existing.organizationId,
           actorUserId: approverId,
-          reason: undone,
+          fact: undone,
         });
       }
       if (params.dateAdvance) {
         await revertAssetCalibrationAdvance(o, params.dateAdvance, {
           performedBy: approverId,
-          reason: undone,
+          fact: undone,
         });
       }
     });

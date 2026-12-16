@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
@@ -1079,7 +1080,7 @@ export async function preserveRegulatedRecordsOnUserDeletion(
 ): Promise<void> {
   const db = getSystemDb();
   const now = new Date();
-  const reason = "Usuário excluído";
+  const fact = { key: "user_deleted" } satisfies AuditFact;
   const identity = {
     userId: deletedUser.id,
     userName: deletedUser.name ?? null,
@@ -1107,9 +1108,9 @@ export async function preserveRegulatedRecordsOnUserDeletion(
         action: "delete",
         changes: {
           personnelCompetence: { old: { ...row, ...identity }, new: null },
+          fact,
         },
         performedBy: deletedUser.id,
-        reason,
       });
     }
 
@@ -1133,9 +1134,9 @@ export async function preserveRegulatedRecordsOnUserDeletion(
         action: "delete",
         changes: {
           trainingRecord: { old: { ...row, ...identity }, new: null },
+          fact,
         },
         performedBy: deletedUser.id,
-        reason,
       });
     }
 
@@ -1159,9 +1160,9 @@ export async function preserveRegulatedRecordsOnUserDeletion(
         action: "revoke",
         changes: {
           authorizedSignatory: { old: { ...row, ...identity }, new: null },
+          fact,
         },
         performedBy: deletedUser.id,
-        reason,
       });
     }
   });

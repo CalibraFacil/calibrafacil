@@ -213,7 +213,10 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     const compDeleteAudit = competenceAudits.find((r) => r.action === "delete");
     expect(compDeleteAudit).toBeDefined();
     expect(compDeleteAudit?.performedBy).toBe(subjectUserId);
-    expect(compDeleteAudit?.reason).toBe("Usuário excluído");
+    expect(compDeleteAudit?.reason).toBeNull();
+    expect(compDeleteAudit?.changes).toMatchObject({
+      fact: { key: "user_deleted" },
+    });
     expect(JSON.stringify(compDeleteAudit?.changes)).toContain(SUBJECT_NAME);
     expect(JSON.stringify(compDeleteAudit?.changes)).toContain(SUBJECT_EMAIL);
 
@@ -242,7 +245,10 @@ describe("Better Auth deleteUser — regulated-record preservation (CMP-07 #692)
     const sigRevokeAudit = signatoryAudits.find((r) => r.action === "revoke");
     expect(sigRevokeAudit).toBeDefined();
     expect(sigRevokeAudit?.performedBy).toBe(subjectUserId);
-    expect(sigRevokeAudit?.reason).toBe("Usuário excluído");
+    expect(sigRevokeAudit?.reason).toBeNull();
+    expect(sigRevokeAudit?.changes).toMatchObject({
+      fact: { key: "user_deleted" },
+    });
     expect(JSON.stringify(sigRevokeAudit?.changes)).toContain(SUBJECT_NAME);
     expect(JSON.stringify(sigRevokeAudit?.changes)).toContain(SUBJECT_EMAIL);
   });

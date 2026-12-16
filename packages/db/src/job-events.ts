@@ -141,7 +141,10 @@ export type JobEvent =
     })
   | (JobEventBase & {
       action: "cancel";
-      changes: JobActorAuditFields & { status: Change<string> };
+      changes: JobActorAuditFields & {
+        status: Change<string>;
+        removedFromVisitId?: number;
+      };
     })
   | (JobEventBase & {
       action: "assign";
@@ -183,6 +186,7 @@ export type JobEvent =
         amendedJobId: number;
         amendedJobCode: string;
         amendmentStatus: Change<string>;
+        removedFromVisitId?: number;
       };
     })
   | (JobEventBase & {

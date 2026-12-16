@@ -11,6 +11,7 @@
     "./desktop-bridge": "./src/desktop-bridge.ts",
     "./endpoint-client": "./src/endpoint-client.ts",
     "./fixtures": "./src/fixtures.ts",
+    "./audit-facts": "./src/audit-facts.ts",
     "./certificate-render-failure": "./src/certificate-render-failure.ts",
     "./nfse-blockers": "./src/nfse-blockers.ts",
     "./notification-content": "./src/notification-content.ts",

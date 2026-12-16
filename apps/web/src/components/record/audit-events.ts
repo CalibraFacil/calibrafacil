@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatInstant, formatLocale } from '@calibra-facil/shared/format'
 import { isRecord } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type {
@@ -8,6 +8,8 @@ import type {
   TimelineEvent,
   TimelineEventType,
 } from '@calibra-facil/ui/record-timeline'
+
+import { auditFactNote } from './audit-fact-text'
 
 export type AuditLogRow = {
   id: number
@@ -97,6 +99,13 @@ function readChanges(
 
 const COMMENT_AUDIT_ACTION = 'comment'
 
+function namedChangesMeta(named: ReadonlyArray<TimelineChange>): string {
+  const fields = named
+    .map((change) => change.field.toLocaleLowerCase(formatLocale()))
+    .join(', ')
+  return t`${fields} alterados`
+}
+
 export function buildRecordTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
   vocabulary: AuditEventVocabulary,
@@ -119,6 +128,12 @@ export function buildRecordTimelineEvents(
       const actor = log.performerName ?? log.performedByName ?? log.performedBy
       const tone = known?.tone ?? vocabulary.toneOf?.(raw)
       const reason = log.reason?.trim()
+      const detail = [
+        auditFactNote(log.changes),
+        reason ? t`Motivo: ${reason}` : null,
+      ]
+        .filter((part) => part !== null)
+        .join(' ')
       return {
         id: String(log.id),
         type: known?.type ?? 'other',
@@ -127,12 +142,8 @@ export function buildRecordTimelineEvents(
         ...(actor ? { actor } : {}),
         ...(tone ? { tone } : {}),
         ...(comparable.length > 0 ? { changes: comparable } : {}),
-        ...(named.length > 0
-          ? {
-              meta: `${named.map((change) => change.field.toLowerCase()).join(', ')} alterados`,
-            }
-          : {}),
-        ...(reason ? { detail: `Motivo: ${reason}` } : {}),
+        ...(named.length > 0 ? { meta: namedChangesMeta(named) } : {}),
+        ...(detail ? { detail } : {}),
       } satisfies TimelineEvent
     })
 }

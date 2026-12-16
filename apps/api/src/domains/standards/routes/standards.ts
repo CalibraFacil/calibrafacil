@@ -1,3 +1,4 @@
+import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
 import { createRouter } from "../../../server/router";
 import { requiredCalendarDate } from "../../../lib/lab-time-zone";
 import { labDayBound } from "@calibra-facil/shared/calendar-date";
@@ -1592,8 +1593,11 @@ mount(
             jobIds: input.jobIds,
             from: input.from ?? recall.fromDate?.toISOString() ?? null,
             to: input.to ?? null,
+            fact: {
+              key: "standard_recall_sent",
+              certificateCount: input.jobIds.length,
+            } satisfies AuditFact,
           },
-          reason: `Recall aprovado: ${input.jobIds.length} certificado(s) notificado(s)`,
         });
 
         return stamped ?? recall;

@@ -78,9 +78,6 @@
       "entry": ["scripts/capture-shots.mjs", "scripts/capture-certificate.mjs"],
       "ignoreDependencies": ["next", "@playwright/test"]
     },
-    "packages/auth": {
-      "ignoreDependencies": ["@calibra-facil/contracts"]
-    },
     "packages/config": {
       "entry": ["scripts/*.ts"],
       "project": ["src/**/*.ts", "scripts/*.ts"]
