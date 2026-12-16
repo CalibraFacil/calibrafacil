@@ -23,7 +23,6 @@ import { recordSkippedRow } from "./skipped-rows";
 import {
   mirroredCustomerCountry,
   mirroredCustomerIdentifiers,
-  primaryIdentifierDisplay,
 } from "./customers";
 import { toRecord } from "@calibra-facil/shared/record";
 
@@ -229,7 +228,6 @@ INSERT INTO customers (
   organization_id,
   unit_id,
   name,
-  tax_id,
   country,
   identifiers_json,
   email,
@@ -245,7 +243,6 @@ INSERT INTO customers (
   @organizationId,
   @unitId,
   @name,
-  @taxId,
   @country,
   @identifiersJson,
   @email,
@@ -259,7 +256,6 @@ ON CONFLICT(id) DO UPDATE SET
   public_id = COALESCE(excluded.public_id, public_id),
   deleted_at = NULL,
   name = excluded.name,
-  tax_id = excluded.tax_id,
   country = excluded.country,
   identifiers_json = excluded.identifiers_json,
   email = excluded.email,
@@ -277,9 +273,6 @@ ON CONFLICT(id) DO UPDATE SET
           organizationId,
           unitId: activeUnitId,
           name: getString(row, "name") ?? `Cliente ${id}`,
-          taxId:
-            getNullableString(row, "taxId") ??
-            primaryIdentifierDisplay(identifiers),
           country: mirroredCustomerCountry(row.country),
           identifiersJson: identifiers ? JSON.stringify(identifiers) : null,
           email: getNullableString(row, "email"),

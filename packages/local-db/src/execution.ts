@@ -28,6 +28,7 @@ import { getLocalEffectiveEnvironmentalLimits } from "./environmental-limits";
 import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import type { LocalJobStatus } from "./jobs";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
+import { customerPrimaryIdentifierSql } from "./customers";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -299,7 +300,7 @@ SELECT j.*,
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.remote_id AS asset_remote_id,
   a.public_id AS asset_public_id,
   a.name AS asset_name,
@@ -336,7 +337,7 @@ SELECT j.*,
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.remote_id AS asset_remote_id,
   a.public_id AS asset_public_id,
   a.name AS asset_name,
@@ -372,7 +373,7 @@ SELECT j.*,
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.remote_id AS asset_remote_id,
   a.public_id AS asset_public_id,
   a.name AS asset_name,

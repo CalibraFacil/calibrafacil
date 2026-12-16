@@ -85,7 +85,6 @@ function customerRow(name: string, updatedAt: string) {
   return {
     id: 123,
     name,
-    taxId: "12345678000199",
     email: "pull@example.com",
     phone: null,
     address: null,

@@ -597,7 +597,7 @@ INSERT INTO customers (
   organization_id,
   unit_id,
   name,
-  tax_id,
+  identifiers_json,
   email,
   updated_at,
   sync_state
@@ -607,14 +607,28 @@ INSERT INTO customers (
   'org-1',
   1,
   'Acme Lab',
-  '12345678000199',
+  @identifiers,
   'lab@example.com',
   @now,
   'synced'
 )
 `,
       )
-      .run({ now });
+      .run({
+        now,
+        identifiers: JSON.stringify([
+          {
+            id: 1,
+            scheme: "BR_CNPJ",
+            value: "12345678000199",
+            display: "12345678000199",
+            issuingCountry: "BR",
+            isPrimary: true,
+            validationState: "unchecked",
+            verification: null,
+          },
+        ]),
+      });
     database
       .prepare(
         `
@@ -676,7 +690,7 @@ INSERT INTO assets (
         {
           id: 123,
           name: "Acme Lab",
-          taxId: "12345678000199",
+          identifiers: [{ scheme: "BR_CNPJ", value: "12345678000199" }],
           email: "lab@example.com",
         },
       ],
@@ -695,7 +709,7 @@ INSERT INTO assets (
     await expect(customerDetailResponse.json()).resolves.toMatchObject({
       id: 123,
       name: "Acme Lab",
-      taxId: "12345678000199",
+      identifiers: [{ scheme: "BR_CNPJ", value: "12345678000199" }],
       email: "lab@example.com",
       phone: null,
       financialSummary: {
@@ -1630,7 +1644,6 @@ INSERT INTO sync_conflicts (
               {
                 id: 123,
                 name: "Synced Customer",
-                taxId: "12345678000199",
                 email: "sync@example.com",
                 phone: null,
                 address: null,

@@ -18,7 +18,6 @@ export type LocalCustomersListData = {
     id: number;
     publicId: string;
     name: string;
-    taxId: string | null;
     country: string | null;
     identifiers: PartyIdentifier[];
     email: string | null;
@@ -51,7 +50,6 @@ type LocalCustomerListRow = {
   remote_id: number | null;
   public_id: string | null;
   name: string;
-  tax_id: string | null;
   country: string | null;
   identifiers_json: string | null;
   email: string | null;
@@ -75,7 +73,6 @@ export function listLocalCustomers(
   if (input.query) {
     conditions.push(`(
       name LIKE @query OR
-      tax_id LIKE @query OR
       email LIKE @query OR
       EXISTS (
         SELECT 1
@@ -112,7 +109,6 @@ SELECT
   remote_id,
   public_id,
   name,
-  tax_id,
   country,
   identifiers_json,
   email,
@@ -170,7 +166,6 @@ SELECT
   remote_id,
   public_id,
   name,
-  tax_id,
   country,
   identifiers_json,
   email,
@@ -184,7 +179,17 @@ WHERE deleted_at IS NULL
   AND (
     id = @identifier OR
     public_id = @identifier OR
-    tax_id = @identifier OR
+    EXISTS (
+      SELECT 1
+      FROM json_each(
+        CASE WHEN json_valid(customers.identifiers_json)
+          THEN customers.identifiers_json
+          ELSE '[]'
+        END
+      ) AS identifier
+      WHERE json_extract(identifier.value, '$.value') = @identifier
+        OR json_extract(identifier.value, '$.display') = @identifier
+    ) OR
     (@hasNumericIdentifier = 1 AND remote_id = @numericIdentifier)
   )
 LIMIT 1
@@ -206,7 +211,6 @@ SELECT
   remote_id,
   public_id,
   name,
-  tax_id,
   country,
   identifiers_json,
   email,
@@ -221,12 +225,15 @@ WHERE deleted_at IS NULL
     )
     .all();
   const normalizedIdentifier = slugifyRouteIdentifier(identifier);
-  const slugMatch = rows.find(
-    (candidate) =>
+  const slugMatch = rows.find((candidate) => {
+    const taxId = primaryIdentifierDisplay(
+      mirroredCustomerIdentifiers(parseJson(candidate.identifiers_json)),
+    );
+    return (
       slugifyRouteIdentifier(candidate.name) === normalizedIdentifier ||
-      (candidate.tax_id &&
-        slugifyRouteIdentifier(candidate.tax_id) === normalizedIdentifier),
-  );
+      (taxId !== null && slugifyRouteIdentifier(taxId) === normalizedIdentifier)
+    );
+  });
   if (slugMatch) return slugMatch;
 
   if (!hasNumericIdentifier) return null;
@@ -247,7 +254,6 @@ function toLocalCustomer(row: LocalCustomerListRow): LocalCustomer {
       localId: row.id,
     }),
     name: row.name,
-    taxId: row.tax_id,
     country: row.country,
     identifiers:
       mirroredCustomerIdentifiers(parseJson(row.identifiers_json)) ?? [],
@@ -307,4 +313,18 @@ export function primaryIdentifierDisplay(
   const primary =
     identifiers.find((identifier) => identifier.isPrimary) ?? identifiers[0];
   return primary?.display ?? null;
+}
+
+export function customerPrimaryIdentifierSql(alias: string): string {
+  return `(
+    SELECT json_extract(identifier.value, '$.display')
+    FROM json_each(
+      CASE WHEN json_valid(${alias}.identifiers_json)
+        THEN ${alias}.identifiers_json
+        ELSE '[]'
+      END
+    ) AS identifier
+    ORDER BY json_extract(identifier.value, '$.isPrimary') DESC, identifier.key
+    LIMIT 1
+  )`;
 }

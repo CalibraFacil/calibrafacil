@@ -69,7 +69,6 @@ describe("record public ids offline", () => {
       id: 123,
       publicId: CUSTOMER_PUBLIC_ID,
       name: "Acme Lab",
-      taxId: null,
       email: null,
       phone: null,
       address: null,

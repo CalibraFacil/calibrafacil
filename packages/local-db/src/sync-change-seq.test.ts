@@ -137,7 +137,6 @@ function upsert(
 const customerRow = (name: string, updatedAt = BASE_UPDATED_AT) => ({
   id: 123,
   name,
-  taxId: "12345678000199",
   email: "c@example.com",
   phone: null,
   address: null,

@@ -154,7 +154,6 @@ describe("legal-metrology offline parity", () => {
         {
           id: 20,
           name: "Acme Lab",
-          taxId: null,
           email: null,
           phone: null,
           address: null,

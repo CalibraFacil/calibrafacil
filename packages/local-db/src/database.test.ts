@@ -206,7 +206,6 @@ describe("local database", () => {
           payload: {
             id: 123,
             name: "Pulled Customer",
-            taxId: "12345678000199",
             email: "pull@example.com",
             phone: null,
             address: null,
@@ -1937,7 +1936,6 @@ INSERT INTO asset_types (
       organizationId: "org-1",
       unitId: 1,
       name: "Cliente Offline",
-      taxId: "12345678000199",
       email: "offline@example.com",
       phone: "(11) 99999-9999",
       actorUserId: "user-1",

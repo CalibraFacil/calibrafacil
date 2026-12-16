@@ -6,6 +6,7 @@ import type { AssetStatus } from "@calibra-facil/schemas/machines";
 import type { LocalDatabase } from "./database";
 import { localRecordPublicId, stableLocalNumericId } from "./ids";
 import { LocalDomainError, LocalNotFoundError } from "./errors";
+import { customerPrimaryIdentifierSql } from "./customers";
 
 type LocalAssetStatus = AssetStatus;
 
@@ -332,7 +333,7 @@ SELECT
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.asset_type_id,
   at.remote_id AS asset_type_remote_id,
   at.name AS asset_type_name,
@@ -388,7 +389,7 @@ SELECT
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.asset_type_id,
   at.remote_id AS asset_type_remote_id,
   at.name AS asset_type_name,
@@ -448,7 +449,7 @@ SELECT
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.asset_type_id,
   at.remote_id AS asset_type_remote_id,
   at.name AS asset_type_name,
@@ -514,7 +515,7 @@ SELECT
   c.remote_id AS customer_remote_id,
   c.public_id AS customer_public_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   a.asset_type_id,
   at.remote_id AS asset_type_remote_id,
   at.name AS asset_type_name,

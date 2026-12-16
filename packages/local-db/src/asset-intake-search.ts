@@ -10,6 +10,7 @@ import {
 } from "@calibra-facil/shared/service-orders";
 import type { LocalDatabase } from "./database";
 import { stableLocalNumericId } from "./ids";
+import { customerPrimaryIdentifierSql } from "./customers";
 
 export type LocalAssetIntakeSearchInput = {
   query: string;
@@ -74,7 +75,7 @@ SELECT
   a.customer_id,
   c.remote_id AS customer_remote_id,
   c.name AS customer_name,
-  c.tax_id AS customer_tax_id,
+  ${customerPrimaryIdentifierSql("c")} AS customer_tax_id,
   json_extract(c.compliance_json, '$.qualificationStatus') AS customer_qualification_status
 FROM assets a
 LEFT JOIN customers c ON c.id = a.customer_id
