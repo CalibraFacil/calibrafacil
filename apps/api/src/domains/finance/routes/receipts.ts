@@ -1,7 +1,7 @@
 import { createRouter } from "../../../server/router";
 import { financeEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
   BILLING_DOCUMENT_MACHINE,
   RECEIVABLE_INSTALLMENT_MACHINE,
@@ -29,44 +29,79 @@ mount(
   financeReceiptsRouter,
   RECEIPTS_PREFIX,
   financeEndpoints.listReceipts,
-  async (c) => {
+  async (c, { query }) => {
     const member = c.get("member");
+    const conditions = [
+      eq(billingDocument.organizationId, member.organizationId),
+      buildUnitScopeCondition(billingDocument.unitId, member),
+    ];
+    if (query.status) {
+      conditions.push(eq(receivableInstallment.status, query.status));
+    }
+    if (query.query) {
+      const search = or(
+        ilike(billingDocument.documentNumber, `%${query.query}%`),
+        ilike(customer.name, `%${query.query}%`),
+      );
+      if (search) conditions.push(search);
+    }
+    const where = and(...conditions);
+    const settled = sql<boolean>`${receivableInstallment.status} in ('PAID', 'VOID')`;
 
-    const data = await orgDb(member.organizationId).transaction((o) =>
-      o
-        .select({
-          installmentId: receivableInstallment.id,
-          documentId: billingDocument.id,
-          documentNumber: billingDocument.documentNumber,
-          documentStatus: billingDocument.status,
-          customerName: customer.name,
-          dueDate: receivableInstallment.dueDate,
-          amountCents: receivableInstallment.amountCents,
-          currency: receivableInstallment.currency,
-          installmentStatus: receivableInstallment.status,
-          paidAt: receivableInstallment.paidAt,
-          paymentMethod: receivableInstallment.paymentMethod,
-          paymentReference: receivableInstallment.paymentReference,
-        })
-        .from(receivableInstallment)
-        .innerJoin(
-          billingDocument,
-          eq(receivableInstallment.documentId, billingDocument.id),
-        )
-        .innerJoin(customer, eq(billingDocument.customerId, customer.id))
-        .where(
-          and(
-            eq(billingDocument.organizationId, member.organizationId),
-            buildUnitScopeCondition(billingDocument.unitId, member),
-          ),
-        )
-        .orderBy(
-          desc(receivableInstallment.dueDate),
-          desc(receivableInstallment.id),
-        ),
+    const { data, summary } = await orgDb(member.organizationId).transaction(
+      async (o) => {
+        const [summary] = await o
+          .select({
+            total: count(),
+            overdueCents: sql<number>`coalesce(sum(${receivableInstallment.amountCents}) filter (where ${receivableInstallment.status} = 'OVERDUE'), 0)::int`,
+          })
+          .from(receivableInstallment)
+          .innerJoin(
+            billingDocument,
+            eq(receivableInstallment.documentId, billingDocument.id),
+          )
+          .innerJoin(customer, eq(billingDocument.customerId, customer.id))
+          .where(where);
+        const data = await o
+          .select({
+            installmentId: receivableInstallment.id,
+            documentId: billingDocument.id,
+            documentNumber: billingDocument.documentNumber,
+            documentStatus: billingDocument.status,
+            customerName: customer.name,
+            dueDate: receivableInstallment.dueDate,
+            amountCents: receivableInstallment.amountCents,
+            currency: receivableInstallment.currency,
+            installmentStatus: receivableInstallment.status,
+            paidAt: receivableInstallment.paidAt,
+            paymentMethod: receivableInstallment.paymentMethod,
+            paymentReference: receivableInstallment.paymentReference,
+          })
+          .from(receivableInstallment)
+          .innerJoin(
+            billingDocument,
+            eq(receivableInstallment.documentId, billingDocument.id),
+          )
+          .innerJoin(customer, eq(billingDocument.customerId, customer.id))
+          .where(where)
+          .orderBy(
+            settled,
+            desc(receivableInstallment.dueDate),
+            desc(receivableInstallment.id),
+          )
+          .limit(query.limit);
+        return { data, summary };
+      },
     );
 
-    return { data };
+    return {
+      data,
+      window: {
+        total: summary?.total ?? 0,
+        limit: query.limit,
+        overdueCents: summary?.overdueCents ?? 0,
+      },
+    };
   },
 );
 

@@ -17886,6 +17886,10 @@ msgstr "Beispiel"
 msgid "Exemplo de número"
 msgstr "Beispielnummer"
 
+#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+msgid "Exibindo os {shownLabel} mais urgentes"
+msgstr "Die {shownLabel} dringendsten werden angezeigt"
+
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Exibir"
 msgstr "Anzeigen"

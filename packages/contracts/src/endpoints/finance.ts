@@ -60,10 +60,31 @@ const ruleScopeSchema = z.enum([
   "organization",
 ]);
 
+export const FINANCE_LIST_MAX_ROWS = 500;
+
+const financeListLimit = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .max(FINANCE_LIST_MAX_ROWS)
+  .default(FINANCE_LIST_MAX_ROWS);
+
 export const ListDocumentsQuerySchema = z.object({
   query: z.string().trim().optional(),
   customerId: z.coerce.number().int().positive().optional(),
   status: z.enum(BILLING_DOCUMENT_STATUSES).optional(),
+  limit: financeListLimit,
+});
+
+const ListReceiptsQuerySchema = z.object({
+  query: z.string().trim().optional(),
+  status: z.enum(RECEIVABLE_INSTALLMENT_STATUSES).optional(),
+  limit: financeListLimit,
+});
+
+const financeWindowSchema = z.object({
+  total: z.number(),
+  limit: z.number(),
 });
 
 export const EligibleJobsQuerySchema = z.object({
@@ -1091,7 +1112,10 @@ export const financeEndpoints = {
     method: "get",
     path: "/api/finance/documents",
     query: ListDocumentsQuerySchema,
-    response: dataSchema(z.array(documentListItemSchema)),
+    response: z.object({
+      data: z.array(documentListItemSchema),
+      window: financeWindowSchema,
+    }),
     failure: uiText("Erro ao carregar documentos"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
@@ -1304,7 +1328,11 @@ export const financeEndpoints = {
   listReceipts: endpoint({
     method: "get",
     path: "/api/finance/receipts",
-    response: dataSchema(z.array(receiptRowSchema)),
+    query: ListReceiptsQuerySchema,
+    response: z.object({
+      data: z.array(receiptRowSchema),
+      window: financeWindowSchema.extend({ overdueCents: z.number() }),
+    }),
     failure: uiText("Erro ao carregar recebimentos"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,

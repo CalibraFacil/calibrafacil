@@ -5,7 +5,7 @@ import { mount } from "../../../lib/endpoint-mount";
 import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
 import { parseNumericRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
-import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import {
   BILLING_DOCUMENT_MACHINE,
@@ -105,40 +105,54 @@ mount(
       );
     }
 
-    const documents = await orgDb(member.organizationId).transaction((o) =>
-      o
-        .select({
-          id: billingDocument.id,
-          publicId: billingDocument.publicId,
-          documentNumber: billingDocument.documentNumber,
-          status: billingDocument.status,
-          customerId: billingDocument.customerId,
-          customerName: customer.name,
-          unitId: billingDocument.unitId,
-          unitName: organizationUnit.name,
-          issueDate: billingDocument.issueDate,
-          dueDate: billingDocument.dueDate,
-          subtotalCents: billingDocument.subtotalCents,
-          discountCents: billingDocument.discountCents,
-          taxCents: billingDocument.taxCents,
-          totalCents: billingDocument.totalCents,
-          currency: billingDocument.currency,
-          exportStatus: billingDocument.exportStatus,
-          exportedAt: billingDocument.exportedAt,
-          createdAt: billingDocument.createdAt,
-          updatedAt: billingDocument.updatedAt,
-        })
-        .from(billingDocument)
-        .innerJoin(customer, eq(billingDocument.customerId, customer.id))
-        .innerJoin(
-          organizationUnit,
-          eq(billingDocument.unitId, organizationUnit.id),
-        )
-        .where(and(...conditions))
-        .orderBy(desc(billingDocument.createdAt)),
+    const settled = sql<boolean>`${billingDocument.status} in ('PAID', 'VOID')`;
+    const { documents, total } = await orgDb(member.organizationId).transaction(
+      async (o) => {
+        const [counted] = await o
+          .select({ total: count() })
+          .from(billingDocument)
+          .innerJoin(customer, eq(billingDocument.customerId, customer.id))
+          .where(and(...conditions));
+        const documents = await o
+          .select({
+            id: billingDocument.id,
+            publicId: billingDocument.publicId,
+            documentNumber: billingDocument.documentNumber,
+            status: billingDocument.status,
+            customerId: billingDocument.customerId,
+            customerName: customer.name,
+            unitId: billingDocument.unitId,
+            unitName: organizationUnit.name,
+            issueDate: billingDocument.issueDate,
+            dueDate: billingDocument.dueDate,
+            subtotalCents: billingDocument.subtotalCents,
+            discountCents: billingDocument.discountCents,
+            taxCents: billingDocument.taxCents,
+            totalCents: billingDocument.totalCents,
+            currency: billingDocument.currency,
+            exportStatus: billingDocument.exportStatus,
+            exportedAt: billingDocument.exportedAt,
+            createdAt: billingDocument.createdAt,
+            updatedAt: billingDocument.updatedAt,
+          })
+          .from(billingDocument)
+          .innerJoin(customer, eq(billingDocument.customerId, customer.id))
+          .innerJoin(
+            organizationUnit,
+            eq(billingDocument.unitId, organizationUnit.id),
+          )
+          .where(and(...conditions))
+          .orderBy(
+            settled,
+            desc(billingDocument.dueDate),
+            desc(billingDocument.id),
+          )
+          .limit(query.limit);
+        return { documents, total: counted?.total ?? 0 };
+      },
     );
 
-    return { data: documents };
+    return { data: documents, window: { total, limit: query.limit } };
   },
 );
 const amendmentJob = alias(calibrationJob, "amendment_job");
