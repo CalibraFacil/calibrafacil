@@ -91,6 +91,7 @@ const nextCalibrationColumn: ColumnDef<FleetAsset> = {
   header: ({ column }) => (
     <DataTableColumnHeader column={column} title={t`Próx. calibração`} />
   ),
+  meta: { empty: () => t`Sem data prevista` },
   cell: ({ row }) => {
     const { nextCalibrationDate } = row.original;
     if (!nextCalibrationDate) return <EmptyValue />;
@@ -109,6 +110,7 @@ const lastCertificateColumn: ColumnDef<FleetAsset> = {
   header: ({ column }) => (
     <DataTableColumnHeader column={column} title={t`Último certificado`} />
   ),
+  meta: { empty: () => t`Sem certificado` },
   cell: ({ row }) => {
     const certificate = row.original.lastCertificate;
     if (!certificate) return <EmptyValue />;

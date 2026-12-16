@@ -163,7 +163,10 @@ const columns: ColumnDef<Certificate>[] = [
   {
     accessorKey: "approvedAt",
     header: () => t`Emitido em`,
-    meta: { cellClassName: "text-muted-foreground" },
+    meta: {
+      cellClassName: "text-muted-foreground",
+      empty: () => t`Não emitido`,
+    },
     cell: ({ row }) =>
       row.original.approvedAt ? (
         formatInstant(row.original.approvedAt, "date")

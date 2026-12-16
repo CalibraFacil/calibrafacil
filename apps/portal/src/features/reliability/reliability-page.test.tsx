@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -241,5 +241,49 @@ describe("ReliabilityView", () => {
     expect(
       await screen.findByText("Nenhuma reprovação “como recebido” no período."),
     ).toBeTruthy();
+  });
+
+  it("says what is missing in the empty cells of both tables", async () => {
+    stubFetch(
+      analyticsPayload({
+        byAssetType: [
+          {
+            assetTypeId: 1,
+            assetTypeName: "Manômetro",
+            ...rateFields({
+              known: 0,
+              conforming: 0,
+              nonConforming: 0,
+              unknown: 12,
+              ootRatePct: null,
+              coveragePct: 0,
+            }),
+          },
+        ],
+        worstOffenders: [
+          {
+            assetId: 10,
+            assetPublicId: "pub-asset-10",
+            tag: "MAN-001",
+            name: "Manômetro linha 2",
+            assetTypeName: "Manômetro",
+            jobs: 4,
+            known: 4,
+            nonConforming: 2,
+            failureRatePct: 50,
+            lastNonConformingAt: null,
+          },
+        ],
+      }),
+    );
+
+    renderPage();
+
+    const byType = await screen.findByRole("table", {
+      name: "Fora de tolerância por tipo de instrumento",
+    });
+    expect(within(byType).getAllByText("Sem parecer")).toHaveLength(2);
+    expect(screen.getByText("Sem data")).toBeTruthy();
+    expect(screen.queryByText("sem valor")).toBeNull();
   });
 });
