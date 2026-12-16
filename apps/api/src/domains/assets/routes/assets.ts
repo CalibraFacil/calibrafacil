@@ -41,6 +41,7 @@ import { orgDb } from "../../../lib/org-db";
 import { resolveTextSearch, textSearchCondition } from "../../../lib/search";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { deriveNextCalibrationDate } from "../portal-asset-interval";
+import { assetTextSearch } from "../asset-search";
 import {
   denormalizeAssetSpecificationsForResponse,
   normalizeAssetSpecificationsFromInput,
@@ -282,18 +283,7 @@ mount(
         conditions.push(eq(asset.status, status));
       }
 
-      const searchCondition = textSearchCondition(
-        await resolveTextSearch(o, "asset", query),
-        asset.id,
-        (pattern) =>
-          or(
-            ilike(asset.name, pattern),
-            ilike(asset.tag, pattern),
-            ilike(asset.serialNumber, pattern),
-            ilike(asset.manufacturer, pattern),
-            ilike(asset.model, pattern),
-          ),
-      );
+      const searchCondition = await assetTextSearch(o, query);
       if (searchCondition) {
         conditions.push(searchCondition);
       }

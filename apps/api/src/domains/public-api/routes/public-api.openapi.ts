@@ -19,6 +19,15 @@ function buildPathParameter(
   };
 }
 
+function searchParameter(fields: string): OpenApiParameter {
+  return {
+    name: "query",
+    in: "query",
+    description: `Busca por trecho, sem diferenciar maiúsculas, em: ${fields}. Os mesmos campos e a mesma regra das buscas da lista correspondente no sistema do laboratório.`,
+    schema: { type: "string" },
+  };
+}
+
 function buildListOperation(
   summary: string,
   tag: string,
@@ -173,19 +182,15 @@ export function buildPublicApiOpenApiDocument(origin: string) {
     openapi: "3.1.0",
     info: {
       title: "CalibraFácil Public API",
-      version: "2.0.0",
+      version: "1.0.0",
       description:
-        "API pública resource-first para integrações e conectores operacionais do CalibraFácil.\n\n" +
-        "## Mudanças\n\n" +
-        "**2026-10-22: `POST /jobs/{id}/results`** aceita um padrão que a OS já tem salvo e que deixou de ser válido (vencido, inativo ou excluído) e responde `warnings` (`code` `standard_no_longer_valid`, `reason`, `standardIds`, `standardNames`) em vez de perder os dados; " +
-        "um padrão novo inválido continua recusado e `POST /jobs/{id}/submit` continua recusando qualquer padrão inválido. " +
-        "**2026-10-21: `POST /jobs/{id}/results` e `POST /jobs/{id}/submit`** passam a seguir as mesmas regras da aplicação. " +
-        "`results` é calculado pelo servidor a partir de `data` (a resposta inclui `__compiledExecution`) e o valor enviado é ignorado; " +
-        "uma OS `REJECTED` continua `REJECTED` ao salvar resultados; `data` é normalizado (unidade base do ativo, chaves de especificação do ativo removidas); " +
-        "`selectedStandardIds`, `environment`, `calibrationLocation`, `calibrationPhases`, `performedAt`, `backdateReason` e `methodDeviations` passam a ser respeitados; " +
-        "novas recusas 4xx: `performed_at_invalid`, `performed_at_future`, `backdate_reason_required`, `calibration_record_incomplete`, `asset_specification_missing` (400), " +
-        "`official_execution_failed`, `technician_competence_missing` e `standard_*` (422). " +
-        "Detalhes em Integrações > API > Mudanças da API.",
+        "API pública resource-first para integrações e conectores operacionais do CalibraFácil, servida em `/api/v1`.\n\n" +
+        "## Busca\n\n" +
+        "O parâmetro `query` das listas busca por trecho, sem diferenciar maiúsculas, nos mesmos campos e com a mesma regra das listas do sistema do laboratório: " +
+        "clientes por nome e nome fantasia (sem diferenciar acentos), e-mail e identificadores fiscais com ou sem pontuação; " +
+        "ativos por nome, tag, número de série, fabricante e modelo; ordens de serviço e certificados por código da OS e nome do certificado; " +
+        "solicitações por número e observações; serviços por nome e descrição. " +
+        "Mudanças de comportamento ficam em Integrações > API > Mudanças da API.",
     },
     servers: [
       {
@@ -288,7 +293,9 @@ export function buildPublicApiOpenApiDocument(origin: string) {
     paths: {
       "/customers": {
         get: buildListOperation("Listar clientes", "Customers", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter(
+            "nome e nome fantasia (sem diferenciar acentos), e-mail e identificadores fiscais, com ou sem pontuação",
+          ),
         ]),
         post: buildMutationOperation({
           summary: "Criar cliente",
@@ -345,7 +352,7 @@ export function buildPublicApiOpenApiDocument(origin: string) {
       },
       "/assets": {
         get: buildListOperation("Listar ativos", "Assets", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter("nome, tag, número de série, fabricante e modelo"),
           { name: "unitId", in: "query", schema: { type: "integer" } },
           { name: "customerId", in: "query", schema: { type: "integer" } },
           {
@@ -409,7 +416,7 @@ export function buildPublicApiOpenApiDocument(origin: string) {
       },
       "/services": {
         get: buildListOperation("Listar serviços", "Services", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter("nome e descrição"),
           { name: "isActive", in: "query", schema: { type: "string" } },
         ]),
       },
@@ -507,7 +514,7 @@ export function buildPublicApiOpenApiDocument(origin: string) {
       },
       "/certificates": {
         get: buildListOperation("Listar certificados", "Certificates", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter("código da OS e nome do certificado"),
           { name: "unitId", in: "query", schema: { type: "integer" } },
         ]),
       },
@@ -542,7 +549,7 @@ export function buildPublicApiOpenApiDocument(origin: string) {
       },
       "/requests": {
         get: buildListOperation("Listar solicitações", "Requests", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter("número da solicitação e observações"),
           { name: "status", in: "query", schema: { type: "string" } },
           { name: "customerId", in: "query", schema: { type: "integer" } },
           {
@@ -585,7 +592,7 @@ export function buildPublicApiOpenApiDocument(origin: string) {
       },
       "/jobs": {
         get: buildListOperation("Listar ordens de serviço", "Jobs", [
-          { name: "query", in: "query", schema: { type: "string" } },
+          searchParameter("código da OS e nome do certificado"),
           { name: "status", in: "query", schema: { type: "string" } },
           { name: "customerId", in: "query", schema: { type: "integer" } },
           {

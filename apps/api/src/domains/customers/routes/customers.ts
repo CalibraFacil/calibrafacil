@@ -11,15 +11,13 @@ import {
   assetOotEvent,
   assetOotImpactAssessment,
   calibrationJob,
-  partyIdentifier,
 } from "@calibra-facil/db/schema";
 import {
-  customerIdentifierLike,
   customerPrimaryIdentifier,
   listIdentifiersByOwner,
   listPartyIdentifiers,
 } from "../../../lib/party-identifiers";
-import { eq, ilike, or, count, and, desc, inArray, sql } from "drizzle-orm";
+import { eq, count, and, desc, inArray } from "drizzle-orm";
 import {
   withLabPermission,
   type AuthVariables,
@@ -55,43 +53,14 @@ import {
   listPortalMembers,
   revokePortalAccess,
 } from "../portal-access-admin";
-import type { OrgDb } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../../lib/org-db";
-import { resolveTextSearch, textSearchCondition } from "../../../lib/search";
+import { customerTextSearch } from "../customer-search";
 import { reportServerError } from "../../../lib/observability";
 
 const CommandPaletteCustomerSearchQuerySchema = z.object({
   query: z.string().trim().min(2),
   limit: z.coerce.number().min(1).max(10).default(5),
 });
-
-const IDENTIFIER_SEARCH_MIN_LENGTH = 3;
-
-function normalizedIdentifierQuery(query: string): string {
-  return query.toUpperCase().replace(/[^0-9A-Z]/g, "");
-}
-
-function customerSearchCondition(query: string, organizationId: string) {
-  const pattern = `%${query}%`;
-  const identifierQuery = normalizedIdentifierQuery(query);
-  return or(
-    sql`lower(immutable_unaccent(${customer.name})) like lower(immutable_unaccent(${pattern}))`,
-    sql`lower(immutable_unaccent(${customer.tradeName})) like lower(immutable_unaccent(${pattern}))`,
-    customerIdentifierLike(pattern),
-    ilike(customer.email, pattern),
-    identifierQuery.length >= IDENTIFIER_SEARCH_MIN_LENGTH
-      ? sql`${customer.id} in (select ${partyIdentifier.customerId} from ${partyIdentifier} where ${partyIdentifier.organizationId} = ${organizationId} and ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.value} like ${`%${identifierQuery}%`})`
-      : undefined,
-  );
-}
-
-async function customerSearch(o: OrgDb, query: string, organizationId: string) {
-  return textSearchCondition(
-    await resolveTextSearch(o, "customer", query),
-    customer.id,
-    () => customerSearchCondition(query, organizationId),
-  );
-}
 
 const PREFIX = "/api/customers";
 
@@ -163,7 +132,7 @@ customersRouter.get(
           .where(
             and(
               eq(customer.labOrganizationId, memberData.organizationId),
-              await customerSearch(o, query, memberData.organizationId),
+              await customerTextSearch(o, query),
             ),
           )
           .orderBy(customer.name)
@@ -214,11 +183,7 @@ mount(
         eq(customer.labOrganizationId, memberData.organizationId),
       ];
       if (query) {
-        const searchCondition = await customerSearch(
-          o,
-          query,
-          memberData.organizationId,
-        );
+        const searchCondition = await customerTextSearch(o, query);
         if (searchCondition) conditions.push(searchCondition);
       }
 

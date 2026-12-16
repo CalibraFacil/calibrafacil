@@ -16,10 +16,12 @@ import {
   type Tenant,
 } from "../../test/integration/tenancy-fixture";
 import { insertJob } from "../../test/integration/job-fixtures";
+import { seedApiKey } from "../../test/integration/seed";
 import { assetsRouter } from "../domains/assets/routes/assets";
 import { customersRouter } from "../domains/customers/routes/customers";
 import { jobListCondition } from "../domains/jobs/job-list-condition";
 import { jobsRouter } from "../domains/jobs/routes/jobs";
+import { publicApiRouter } from "../domains/public-api/routes/public-api";
 import { serviceOrdersRouter } from "../domains/service-orders/routes/service-orders";
 import { orgDb } from "./org-db";
 import { resolveTextSearch } from "./search";
@@ -162,6 +164,72 @@ describe("search candidates under row-level security", () => {
       for (const [name, response, expected] of checks) {
         expect(response.status, name).toBe(200);
         expect(idsOf(await response.json()), name).toEqual([expected]);
+      }
+    }
+  });
+
+  it("REQ-SEARCH-6 [HIGH RISK]: the public API list searches match like the lab's and answer only the API key's laboratory", async () => {
+    const issued = new Map<string, number>();
+    for (const tenant of [a, b]) {
+      const [original] = await db
+        .select()
+        .from(calibrationJob)
+        .where(eq(calibrationJob.id, tenant.jobId));
+      if (!original) throw new Error("no job");
+      const approved = await insertJob({
+        ...original,
+        id: undefined,
+        publicId: undefined,
+        verificationToken: undefined,
+        status: "APPROVED",
+        approvedAt: new Date("2026-03-01T12:00:00.000Z"),
+        jobId: `${original.jobId}-issued`,
+        certificateName: `${TERM} issued`,
+      });
+      issued.set(tenant.orgId, approved.id);
+    }
+
+    for (const tenant of [a, b]) {
+      const { rawKey } = await seedApiKey({
+        organizationId: tenant.orgId,
+        createdBy: tenant.userId,
+        keyId: `key-search-${tenant.orgId}`,
+        scopes: [
+          "customers:read",
+          "assets:read",
+          "jobs:read",
+          "certificates:read",
+        ],
+      });
+      const issuedId = issued.get(tenant.orgId);
+      const get = (path: string) =>
+        publicApiRouter.request(path, { headers: { "x-api-key": rawKey } });
+      const query = `query=${encodeURIComponent(TERM)}`;
+      const checks: Array<[string, Response, number[]]> = [
+        ["customers", await get(`/customers?${query}`), [tenant.customerId]],
+        [
+          "customers, accents folded",
+          await get(`/customers?query=${encodeURIComponent("Zébrafino")}`),
+          [tenant.customerId],
+        ],
+        ["assets", await get(`/assets?${query}`), [tenant.assetId]],
+        [
+          "jobs by certificate name",
+          await get(`/jobs?${query}`),
+          [tenant.jobId, Number(issuedId)].toSorted((x, y) => x - y),
+        ],
+        [
+          "certificates",
+          await get(`/certificates?${query}`),
+          [Number(issuedId)],
+        ],
+      ];
+      for (const [name, response, expected] of checks) {
+        expect(response.status, name).toBe(200);
+        expect(
+          idsOf(await response.json()).toSorted((x, y) => x - y),
+          name,
+        ).toEqual(expected);
       }
     }
   });

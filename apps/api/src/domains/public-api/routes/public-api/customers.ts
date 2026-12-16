@@ -6,7 +6,7 @@ import {
   CreateCustomerSchema,
   UpdateCustomerSchema,
 } from "@calibra-facil/schemas";
-import { and, count, eq, ilike, or } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import {
   buildListMeta,
   buildPublicApiError,
@@ -21,6 +21,7 @@ import { orgDb } from "../../../../lib/org-db";
 import { requireApiScope } from "../../../../middleware/api-key-auth";
 import {
   createLabCustomer,
+  customerTextSearch,
   deleteLabCustomer,
   updateLabCustomer,
 } from "../../../customers";
@@ -35,7 +36,6 @@ import {
 import { apiKeyActor } from "./actor";
 import { answeringRefusals } from "./refusals";
 import {
-  customerIdentifierLike,
   listIdentifiersByOwner,
   listPartyIdentifiers,
 } from "../../../../lib/party-identifiers";
@@ -49,22 +49,13 @@ export const customerRoutes = createRouter<PublicApiRouteEnv>()
       const apiKey = c.get("apiKey");
       const { page, limit, query } = c.req.valid("query");
       const offset = (page - 1) * limit;
-      const conditions = [
-        eq(customer.labOrganizationId, apiKey.organizationId),
-      ];
-      if (query) {
-        conditions.push(
-          or(
-            ilike(customer.name, `%${query}%`),
-            customerIdentifierLike(`%${query}%`),
-            ilike(customer.email, `%${query}%`),
-          )!,
-        );
-      }
-
       const { countResult, rows, externalIds } = await orgDb(
         apiKey.organizationId,
       ).transaction(async (o) => {
+        const conditions = [
+          eq(customer.labOrganizationId, apiKey.organizationId),
+          await customerTextSearch(o, query),
+        ];
         const [countResult, rows] = await Promise.all([
           o
             .select({ total: count() })
