@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import { InfoIcon } from 'lucide-react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -137,12 +138,16 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
     const parsed = parseJobForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        e.currentTarget,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 

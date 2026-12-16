@@ -262,7 +262,7 @@ export function AssetCreateForm({
       )
       const firstError = parsed.fieldErrors[0]
       if (firstError) focusField(firstError.field)
-      toast.error(parsed.message)
+      else toast.error(parsed.message)
       return
     }
 

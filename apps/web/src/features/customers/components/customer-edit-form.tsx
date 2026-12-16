@@ -160,7 +160,6 @@ export function CustomerEditForm({
       )
       if (identifiers) setIdentifiersError(identifiers.message)
       else setFormError(parsed.message)
-      toast.error(parsed.message)
       return
     }
 

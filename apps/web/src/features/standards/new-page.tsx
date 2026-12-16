@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 
 import { FormActions } from '@calibra-facil/ui/form-actions'
 import { PageContainer } from '@calibra-facil/ui/page-container'
@@ -47,12 +48,16 @@ export function NewStandardPage() {
 
     const parsed = parseStandardForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        event.currentTarget,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 

@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import { PencilLineIcon, PlusIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
@@ -356,12 +357,16 @@ export function NewServiceOrderPage({
           : '',
     })
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        null,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 

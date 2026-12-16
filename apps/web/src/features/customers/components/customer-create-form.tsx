@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import type { CreateCustomerInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -102,12 +103,16 @@ export function CustomerCreateForm({
 
     const parsed = parseCustomerForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        e.currentTarget,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 

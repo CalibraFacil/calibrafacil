@@ -170,10 +170,14 @@ function NewNCForm({
   const onSubmit = (data: NonConformanceFormData) => {
     const parsed = parseNonConformanceForm(data, detectedDate, detectedTime)
     if (!parsed.success) {
-      for (const issue of parsed.fieldErrors) {
-        setError(issue.field, { type: 'validate', message: issue.message })
-      }
-      toast.error(parsed.message)
+      parsed.fieldErrors.forEach((issue, index) => {
+        setError(
+          issue.field,
+          { type: 'validate', message: issue.message },
+          { shouldFocus: index === 0 },
+        )
+      })
+      if (parsed.fieldErrors.length === 0) toast.error(parsed.message)
       return
     }
     createMutation.mutate(parsed.data)

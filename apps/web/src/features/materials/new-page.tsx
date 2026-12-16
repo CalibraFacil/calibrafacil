@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { currencySymbol, formatNumber } from '@calibra-facil/shared/format'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import { showFieldErrors } from '@calibra-facil/ui/field-errors'
 import type { CreateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -74,12 +75,16 @@ export function NewMaterialPage() {
 
     const parsed = parseMaterialForm(formData)
     if (!parsed.success) {
-      setErrors(
-        Object.fromEntries(
-          parsed.fieldErrors.map((error) => [error.field, error.message]),
-        ),
+      showFieldErrors(
+        e.currentTarget,
+        () =>
+          setErrors(
+            Object.fromEntries(
+              parsed.fieldErrors.map((error) => [error.field, error.message]),
+            ),
+          ),
+        parsed.message,
       )
-      toast.error(parsed.message)
       return
     }
 
