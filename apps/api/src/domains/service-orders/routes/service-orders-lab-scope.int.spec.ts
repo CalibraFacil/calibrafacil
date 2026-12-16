@@ -444,7 +444,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
     });
     expect(evaluated.status).toBe(200);
     expect(evaluated.body.data.technicianId).toBe(technicianA.userId);
-    expect((await orderRow(opened.id))?.status).toBe("awaiting_quote_approval");
+    expect((await orderRow(opened.id))?.status).toBe("under_evaluation");
     const duplicate = await call({
       path: `/${opened.id}/evaluations`,
       method: "POST",
@@ -530,6 +530,7 @@ describe("service orders (lab routes) — success paths and cross-laboratory neg
       .from(serviceOrderQuote)
       .where(eq(serviceOrderQuote.id, quoteId));
     expect(quoteRow?.status).toBe("sent");
+    expect((await orderRow(opened.id))?.status).toBe("awaiting_quote_approval");
     const tokens = await db
       .select({
         organizationId: serviceOrderPublicAccessToken.organizationId,

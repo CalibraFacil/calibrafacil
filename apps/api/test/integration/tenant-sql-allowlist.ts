@@ -184,6 +184,14 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   {
     category: "public-token",
     file: "apps/api/src/domains/org/identity.ts",
+    tables: ["portal_invitation", "customer", "customer_group"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): the magic-link preview of a portal invitation (findPendingPortalInvitationTarget) reads one pending invitation by its unguessable id, answers only when the address matches the invited e-mail, and joins the invited customer or group inside the invitation's own laboratory; it returns only that customer's name and the laboratory logo.",
+  },
+  {
+    category: "public-token",
+    file: "apps/api/src/domains/org/identity.ts",
     tables: ["invitation"],
     kinds: ["select"],
     reason:
