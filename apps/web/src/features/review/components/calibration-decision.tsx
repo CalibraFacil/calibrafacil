@@ -270,7 +270,7 @@ export function CalibrationDecision({
                 {blockedReason ??
                   (inReview
                     ? canApprove
-                      ? t`Você pode aprovar; o certificado é emitido e assinado.`
+                      ? t`Você pode aprovar; o certificado é emitido.`
                       : null
                     : t`A aprovação já foi registrada; falta emitir o certificado.`)}
               </>
@@ -324,9 +324,10 @@ export function CalibrationDecision({
         <section aria-label={t`Decisão`} className="flex flex-col gap-3">
           <p className="text-pretty text-muted-foreground text-sm">
             <Trans>
-              Ao aprovar, o certificado desta calibração é emitido e assinado
-              conforme a política de assinatura do laboratório. Depois disso não
-              pode ser editado; correções só por retificação.
+              Ao aprovar, o certificado desta calibração é emitido. Ele só sai
+              com assinatura digital se a unidade tiver um certificado de
+              assinatura válido. Depois disso não pode ser editado; correções só
+              por retificação.
             </Trans>
           </p>
           {job.certificateLanguage ? (

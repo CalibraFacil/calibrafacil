@@ -59,13 +59,14 @@ describe('DecisionReceipt', () => {
     expect(screen.queryByText('Baixar PDF')).toBeNull()
   })
 
-  it('once the server says APPROVED with a PDF: thumbnail and "Baixar PDF"', () => {
+  it('once the server says APPROVED with a signed PDF: thumbnail and "Baixar PDF"', () => {
     queries.detail = {
       data: {
         id: 1,
         jobId: 'CAL-0001',
         status: 'APPROVED',
         certificateUrl: 'org/cal-0001.pdf',
+        certificateSigned: true,
       },
     }
     queries.link = { data: 'https://files.test/cal-0001.pdf', isError: false }
@@ -81,6 +82,24 @@ describe('DecisionReceipt', () => {
     ).toBe('https://files.test/cal-0001.pdf')
   })
 
+  it('never claims a signature the PDF does not carry', () => {
+    queries.detail = {
+      data: {
+        id: 1,
+        jobId: 'CAL-0001',
+        status: 'APPROVED',
+        certificateUrl: 'org/cal-0001.pdf',
+        certificateSigned: false,
+      },
+    }
+    queries.link = { data: 'https://files.test/cal-0001.pdf', isError: false }
+    render(<DecisionReceipt decision={decision} onDismiss={() => {}} />)
+    expect(
+      screen.getByText('Certificado pronto: emitido sem assinatura digital.'),
+    ).toBeTruthy()
+    expect(screen.queryByText(/assinado/)).toBeNull()
+  })
+
   it('a PDF link that fails leaves the preview out instead of a broken thumbnail', () => {
     queries.detail = {
       data: {
@@ -88,6 +107,7 @@ describe('DecisionReceipt', () => {
         jobId: 'CAL-0001',
         status: 'APPROVED',
         certificateUrl: 'org/cal-0001.pdf',
+        certificateSigned: true,
       },
     }
     queries.link = { data: undefined, isError: true }

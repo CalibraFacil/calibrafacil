@@ -34,6 +34,14 @@ export function outcomeSentence(
   }
 }
 
+function issuedSentence(signed: boolean | undefined): string {
+  if (signed === true) return t`Certificado pronto: emitido e assinado.`
+  if (signed === false) {
+    return t`Certificado pronto: emitido sem assinatura digital.`
+  }
+  return t`Certificado emitido.`
+}
+
 function OutcomeTitle({
   code,
   outcome,
@@ -140,8 +148,8 @@ export function DecisionReceipt({
               <span className="flex items-center gap-2">
                 <Spinner aria-label={t`Emitindo o certificado`} />
                 <Trans>
-                  Aprovação registrada. O certificado está sendo gerado e
-                  assinado; este aviso muda quando o servidor confirmar.
+                  Aprovação registrada. O certificado está sendo gerado; este
+                  aviso muda quando o servidor confirmar.
                 </Trans>
               </span>
               <span className="text-muted-foreground">
@@ -152,11 +160,7 @@ export function DecisionReceipt({
               </span>
             </>
           ) : issued ? (
-            <span>
-              {certificateUrl
-                ? t`Certificado pronto: emitido e assinado.`
-                : t`Certificado emitido e assinado.`}
-            </span>
+            <span>{issuedSentence(job?.certificateSigned)}</span>
           ) : failed ? (
             <span>
               <Trans>
