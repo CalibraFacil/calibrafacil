@@ -98,8 +98,7 @@ pnpm --dir apps/api init
 ```
 
 `init` prepares the database, loads the reference catalogs (instrument types and legal-metrology
-regulations), creates the two buckets when they are missing, and the portal service account. For
-the database alone, use `pnpm --dir packages/db db:bootstrap`. The API image runs the same `init`
+regulations), and creates the two buckets when they are missing. For the database alone, use `pnpm --dir packages/db db:bootstrap`. The API image runs the same `init`
 as `bun src/cli/init.ts`.
 
 To check, connected as `calibra_app`: `select count(*) from calibration_job;` returns `0`. Inside

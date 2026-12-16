@@ -133,7 +133,6 @@ também fora de produção.
 | `PASSKEY_RP_ID` | texto | — | API | não | Passkeys: id da parte confiável (derivado de APP_URL quando vazio). |
 | `PASSKEY_EXTRA_ORIGINS` | lista | — | API | não | Passkeys: origens extras, separadas por vírgula. |
 | `SSO_DEFAULT_ORGANIZATION` | texto | — | API | não | Slug do único laboratório que a instalação atende: o provedor SSO dele (com domínio verificado) vira um botão na tela de entrada, **Entrar com** e o nome do provedor, sem slug nem e-mail. Deixe vazio numa instalação com vários laboratórios. |
-| `PORTAL_SERVICE_USER_ID` | texto | — | API | API | Legada: a conta de serviço dona das antigas organizações do portal (o `init` a cria). Fica sem uso até uma versão futura removê-la; mantenha-a definida até lá. |
 | `PORTAL_INVITATION_EXPIRES_IN` | inteiro | `604800` (7 dias) | API | não | Segundos de validade de um convite do portal. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | texto | — | API | API | Pepper dos códigos de aprovação de orçamento. Trocar invalida os códigos em aberto. |
 

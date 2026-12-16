@@ -34,7 +34,7 @@ inline errors and the two assertions. Purely additive; no behavior change to the
   malformed `regulatedInterval` (e.g. empty `regulationReference`, or `valueMonths` outside
   `[1,600]`), the API SHALL reject with `400` and persist no `regulated_interval` /
   `next_legal_verification_date` — an integration test SHALL assert this (REQ-MLR-012). [HIGH RISK]
-- REQ-POLISH-003: WHEN a portal `client_user` PUTs the calibration interval on a LEGAL asset
+- REQ-POLISH-003: WHEN a portal user PUTs the calibration interval on a LEGAL asset
   that has a `regulated_interval` + `next_legal_verification_date`, the API SHALL leave both
   Track-2 columns byte-unchanged (only Track-1 `calibration_interval_months` /
   `next_calibration_date` change) — an integration test SHALL assert this (REQ-MLR-042). [HIGH RISK]

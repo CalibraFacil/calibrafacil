@@ -55,7 +55,7 @@ route-local `-components` folders or grow a route file past an adapter.
 
 `components/`, `lib/`, `utils/` and `hooks/` are low layers and never import
 `features/*` (`calibra/no-features-import-from-low-layers`, empty baseline, same
-rule as the web app). The shell chrome (sidebar, header, nav, org switcher,
+rule as the web app). The shell chrome (sidebar, header, nav, access switcher,
 command menu) is under `features/shell`; `Brand` is in `features/branding`.
 
 ## Route registry
@@ -223,9 +223,8 @@ twelve groups put every portal schema on every page.
   the portal. The portal never runs on the desktop, so every portal definition is
   `cloud-only`.
 
-**Session and organization state are the exception:** those go through the Better
-Auth client (`portalAuthClient` — `usePortalSession`, `usePortalActiveOrganization`,
-magic-link sign-in), not raw `fetch`. That client is distinct from
+**Session state is the exception:** it goes through the Better Auth client
+(`portalAuthClient` — `usePortalSession`, magic-link sign-in), not raw `fetch`. That client is distinct from
 `@calibra-facil/client-runtime`, so the rule above still holds: the portal never
 imports `client-runtime` or `@calibra-facil/api`. Only business data under
 `/api/portal/*` uses raw `fetch`.
@@ -233,30 +232,32 @@ imports `client-runtime` or `@calibra-facil/api`. Only business data under
 - `getApiBaseUrl()` (`lib/api-fetch.ts`, over `resolveApiBaseUrl` in `@calibra-facil/shared/api-base-url`, which the lab app uses too) resolves the API origin per host
   (localhost:3000 in dev, `VITE_API_URL` when set, else the same origin). Always go through it; never hardcode the origin.
 - Wrap reads in `useQuery` with a stable `queryKey` and a sensible `staleTime`.
-- **Authenticated query keys carry the active client organization; the switch is
-  what guarantees tenant scope.** The API answers for whichever org the _session_
-  names (a customer can belong to several), never for the org in a key, so a key
-  cannot make a request answer for an org. The guarantee is the switch path
-  (`handleSetActiveOrganization` in `features/shell/portal-org-switcher.tsx`): it
-  cancels in-flight portal queries, calls `setActive` (a failure keeps the old
-  organization, its cache and its stored choice), then removes every portal entry
-  of the other orgs. Startup clears the whole cache only when a different user
-  signs in (`loadPortalStartup`). The org in the key keeps an entry fetched for
-  one org from being read under another's key and scopes `placeholderData`. The
-  lab app has the same rule with a different mechanism (a full reset on switch,
+- **Authenticated query keys carry the active portal access; the switch is
+  what guarantees tenant scope.** The API answers for whichever access the
+  _session_ names (`portal_session.active_access_id`; a person can have access to
+  several customers, at several laboratories), never for the access in a key, so a
+  key cannot make a request answer for another customer. The guarantee is the
+  switch path (`handleSwitch` in `features/shell/portal-access-switcher.tsx`): it
+  cancels in-flight portal queries, calls `POST /api/portal/accesses/active` (a
+  failure keeps the old access, its cache and its stored choice), then
+  `adoptActiveAccess` (`lib/portal-access-sync.ts`) removes every portal entry of
+  the other accesses. Startup clears the whole cache only when a different user
+  signs in (`loadPortalStartup`). The access in the key keeps an entry fetched for
+  one customer from being read under another's key and scopes `placeholderData`.
+  The lab app has the same rule with a different mechanism (a full reset on switch,
   `apps/web/src/lib/switch-scope.ts`, see `web-frontend-architecture.md`). A
   second portal tab follows a switch made in another one: the switcher stores
-  `portal-active-org`, the `storage` event reaches only the other tabs, and
-  `watchOtherTabOrganization` (`lib/portal-org-sync.ts`, mounted by
-  `CrossTabOrgSync` in the layout) cancels the portal queries, re-applies the
-  organization to its own session atom and removes the other organizations'
+  `portal-active-access`, the `storage` event reaches only the other tabs, and
+  `watchOtherTabAccess` (`lib/portal-access-sync.ts`, mounted by
+  `CrossTabAccessSync` in the layout) cancels the portal queries, applies the
+  access to its own session and removes the other accesses'
   entries. Keys are built only by the factory in `lib/portal-keys.ts` (`usePortalKeys()`:
-  `keys.asset(id)`, `keys.requests`, ...), which prepends the org through
+  `keys.asset(id)`, `keys.requests`, ...), which prepends the access through
   `portalQueryKey` (`lib/portal-query-keys.ts`) — for `useQuery`,
   `invalidateQueries`, `setQueryData` and placeholder scopes alike; never a
   literal array or a retyped `key("portal-...")` string at a call site. Public
   and pre-auth queries (verification, invites, magic link, branding) and the
-  user-level org list stay unscoped, under `portalPublicKeys`.
+  user-level access list stay unscoped, under `portalPublicKeys`.
 - **Contracts come from `@calibra-facil/contracts/portal-client`, never the
   barrel** (`packages/contracts/src/portal-client.ts`, a lint error otherwise).
   The barrel builds every Zod schema of the lab app, the sync protocol and the
@@ -310,12 +311,11 @@ imports `client-runtime` or `@calibra-facil/api`. Only business data under
 
 - **Startup is parallel.** `_authenticated`'s `beforeLoad` calls
   `loadPortalStartup` (`features/shell/portal-startup.ts`), which starts the session read,
-  the client-organizations query (`ensureQueryData`, user-level key
-  `["portal-organizations"]`) and the branding prefetch together. The active
-  organization is read off the session, so the only dependent request is
-  `setActive`, and only when the session does not already name the target
-  organization. Do not add a request that waits on another without a real
-  data dependency, and do not move the org switch back into a mount effect.
+  the accesses query (`ensureQueryData`, user-level key `["portal-accesses"]`) and the
+  branding prefetch together. The active access is read off the session, so the only
+  dependent request is `POST /api/portal/accesses/active`, and only when the session does
+  not already name the stored access. Do not add a request that waits on another without a
+  real data dependency, and do not move the access switch back into a mount effect.
 - **Branding never blocks.** The root route kicks the branding request first
   thing and its loader waits at most `BRANDING_FIRST_PAINT_WAIT_MS`; a failed
   or slow request leaves the CalibraFácil default brand, which swaps to the
@@ -332,8 +332,8 @@ imports `client-runtime` or `@calibra-facil/api`. Only business data under
 - **Paginated lists keep their rows while the next page loads**: pass
   `placeholderData: keepPreviousDataInScope(key("portal-<list>"))`
   (from `@calibra-facil/shared/query-scope`). The scope guard (portal root + active
-  organization + list name) stops one organization's rows from showing under
-  another after a switch, which plain `keepPreviousData` would allow.
+  access + list name) stops one customer's rows from showing under another after
+  a switch, which plain `keepPreviousData` would allow.
 
 ## Opaque Identifiers
 

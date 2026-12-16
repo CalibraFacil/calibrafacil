@@ -1,112 +1,53 @@
 # Tenant Auth and Role Flows
 
-This document explains how identity, organizations, and roles work after the
-portal ownership hardening (3A + 3B).
+How identity, laboratories, roles and portal access fit together (portal identity since
+migration 0167; the old client-organization model removed in migration 0183).
 
-## 1) Core model
+## 1) Two identities, two sign-ins
 
-- One person = one `user` record in Better Auth.
-- Role is **not global**. Role is per membership (`member.role`) per organization.
-- A user can have different roles in different orgs at the same time.
+- **Laboratory staff** are `user` rows, signed in by the lab Better Auth instance
+  (`/api/auth/lab/*`, `lab.session_token`). A staff person's role is per membership
+  (`member.role`) per laboratory.
+- **Customer contacts** are `portal_user` rows, signed in by the portal Better Auth instance
+  (`/api/auth/portal/*`, its own secret and cookie). Each portal user has a 1:1 actor mirror in
+  `user` (same id, `<id>@portal-actor.invalid`) used only to name them in audit trails; the
+  database refuses an account, passkey, session or membership for a mirror.
 
-Example:
+A session from one surface is never read by the other (`session-surface.int.spec.ts`).
 
-- Same user email can be:
-  - `technician` in LAB org `A`
-  - `owner` in LAB org `B`
-  - `client_user` in CLIENT org `C`
+## 2) Every organization is a laboratory
 
-This is valid and expected.
+- `organization` has no type: each row is a laboratory, the tenant root of every lab table.
+- Member and invitation roles are only `owner`, `admin`, `technician`, `operator`, `member`
+  (comma-separated when several). The database refuses any other value
+  (`member_role_known`, `invitation_role_known`) and the membership hooks refuse it before the
+  write.
 
-## 2) Organization types
+Example: the same staff e-mail can be `technician` in laboratory `A` and `owner` in laboratory
+`B`. The active laboratory of the session decides which membership applies.
 
-- `LAB`: internal operations org (dashboard/web).
-- `CLIENT`: customer portal org (portal app access).
+## 3) Portal access
 
-Business ownership between LAB and CLIENT is modeled by
-`customer.labOrganizationId` and `customer.authOrganizationId`.
+- A portal user reaches a customer (or a customer group) only through a
+  `customer_portal_access` row, whose tenant column is the laboratory. Invitations are
+  `portal_invitation` rows of the laboratory.
+- The portal session names one access (`portal_session.active_access_id`); the API checks it
+  against the person's active accesses on every request (`requirePortalProtected`) and binds
+  every statement to that access's laboratory.
+- A person can hold accesses to several customers, at several laboratories, and switches between
+  them in the portal.
 
-## 3) What changed with 3B
+## 4) Authorization
 
-- CLIENT orgs are created by a dedicated service account user id
-  (`PORTAL_SERVICE_USER_ID`).
-- Human LAB users are no longer required to be members/owners of CLIENT orgs to
-  manage portal access.
-- Portal user management uses business ownership (`customer.labOrganizationId`)
-  and not leaked Better Auth owner memberships.
+- Lab routes: lab session + membership of the active laboratory (`requireLabProtected`), then
+  `requirePermission` / `requireRole` on the member's role. A portal session never passes them.
+- Portal routes: portal session + active access (`requirePortalProtected`), then
+  `requirePortalPermission`, which checks `portalPermissions`: an access-control role that is not
+  one of the member roles, so no member can hold it.
 
-## 4) Why this matters
+## 5) Mental model
 
-Before:
-
-- Lab user creates CLIENT org and becomes `owner` in that CLIENT org.
-- That internal owner could appear in customer portal users and be targeted by
-  remove actions.
-
-Now:
-
-- Service account is technical owner of CLIENT org.
-- Customer portal users list and management are restricted to external portal
-  roles.
-
-## 5) External vs internal roles
-
-- External portal roles (visible/manageable in customer portal users):
-  - `client_user`
-- Internal roles (LAB side):
-  - `owner`, `admin`, `technician`, `member`
-
-If a role is internal, it is not shown or removable in customer portal user
-management.
-
-## 6) Cross-org identity scenarios
-
-### Scenario A: Technician in one lab, owner in another lab
-
-- Works naturally because role is per org membership.
-- Permission checks use the active org membership for the current app/session.
-
-### Scenario B: Same user is lab technician and also client user somewhere else
-
-- Also valid.
-- In web/lab routes, LAB auth + LAB org type checks apply.
-- In portal routes, portal auth + CLIENT access role checks apply.
-
-### Scenario C: Same user belongs to many CLIENT orgs
-
-- Valid.
-- Portal org list returns only CLIENT orgs where user has external access role.
-
-## 7) Reconciliation and migration behavior
-
-- A reconciliation operation can enforce CLIENT org boundary rules:
-  - service account exists as owner
-  - leaked internal memberships are removed from CLIENT orgs
-- This is intentionally treated as a one-off migration step and is not exposed
-  as a permanent public API route.
-
-## 8) Operational guidance
-
-- Create a dedicated service user (recommended email pattern:
-  `portal@calibrafacil.com` or `portal-service@calibrafacil.com`).
-- Set `PORTAL_SERVICE_USER_ID` to that user `id` in API environment.
-- Keep this service user out of normal LAB memberships.
-- Do not use a personal founder/admin identity long term for
-  `PORTAL_SERVICE_USER_ID`.
-
-## 9) Known caveats and guardrails
-
-- Better Auth organization operations are sensitive to session headers and actor
-  context. 3B avoids coupling CLIENT ownership to logged-in LAB users.
-- Tenant safety depends on always scoping customer operations by
-  `customer.labOrganizationId`.
-- If `PORTAL_SERVICE_USER_ID` is missing/invalid, CLIENT org provisioning should
-  fail fast.
-
-## 10) Mental model to remember
-
-- Identity answers: "who is this person?"
-- Membership answers: "what can they do in this org?"
-- Customer ownership answers: "which LAB controls this CLIENT?"
-
-Those three are intentionally separate.
+- Identity answers "who is this person?" (`user` for staff, `portal_user` for customers).
+- Membership answers "what can this person do in this laboratory?" (`member.role`).
+- Access answers "which customer of which laboratory may this portal user see?"
+  (`customer_portal_access`).

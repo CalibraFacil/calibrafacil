@@ -28,7 +28,7 @@ is computed for future reliability analysis — all test-backed.
   path is **removed outright** (no legacy flags, no backfill, no dual-state UI).
 - **Reuse the RBAC layer, never inline rules.** The portal endpoint reuses
   `requirePortalProtected` + the portal customer-scope resolution
-  (`asset.customerId → customer.authOrganizationId === session org`, the existing
+  (`asset.customerId` ∈ the customers of the session's active portal access, the existing
   `portal.ts` scoping pattern). Lab asset routes keep
   `withLabPermission({ equipment: [...] })` (`apps/api/src/middleware/permission.ts`).
 - **Preserve `organizationId` + `unitId` tenant scoping.** Never read/write a row
@@ -94,7 +94,7 @@ per-job **as-found** conformity verdict from frozen `results`. The metrology rul
 binds the real portal scope; tenant isolation tested.
 
 - REQ-ACCESS-INT-001: WHEN an authenticated portal user PUTs the endpoint for an asset
-  whose `customerId` resolves to the caller's `authOrganizationId` with a valid body,
+  whose `customerId` is one of the customers of the caller's active portal access with a valid body,
   the API SHALL set `calibration_interval_months`, `interval_set_by='customer_confirmed'`,
   `interval_set_by_user_id`, `interval_set_at`, recompute `next_calibration_date`, and
   return `200`.

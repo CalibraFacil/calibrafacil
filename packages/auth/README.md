@@ -57,13 +57,17 @@ const canApprove = ac.hasPermission(userRole, "calibration", "approve");
 
 ## Roles
 
-| Role          | Description                                 |
-| ------------- | ------------------------------------------- |
-| `owner`       | Full admin control, can delete organization |
-| `admin`       | Full operational control, can approve jobs  |
-| `technician`  | Execute calibrations, submit for review     |
-| `member`      | Read-only access (default)                  |
-| `client_user` | External portal access                      |
+| Role         | Description                                 |
+| ------------ | ------------------------------------------- |
+| `owner`      | Full admin control, can delete organization |
+| `admin`      | Full operational control, can approve jobs  |
+| `technician` | Execute calibrations, submit for review     |
+| `operator`   | Transcribe calibration work, open orders    |
+| `member`     | Read-only access (default)                  |
+
+Portal users have no member role: they sign in on the portal's own Better Auth instance, reach a
+customer through `customer_portal_access`, and every portal route checks `portalPermissions` (a
+permission set that is not in `roles`, so no member can hold it) through `requirePortalPermission`.
 
 ## Permissions
 

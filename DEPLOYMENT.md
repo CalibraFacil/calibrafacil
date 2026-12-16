@@ -38,8 +38,8 @@ laboratory's administrator. Invite the rest of the team from the app. Run `creat
 for each further laboratory.
 
 Caddy obtains the HTTPS certificates on its own. On every start, the `init` service brings the
-database schema up to date, loads the reference catalogs and creates the storage buckets and the
-portal service account, and only then do the API and the worker start. The API runs the scheduled
+database schema up to date, loads the reference catalogs and creates the storage buckets, and only
+then do the API and the worker start. The API runs the scheduled
 jobs itself (`CRON_SCHEDULER=internal`).
 
 | Service     | What it does                                                            |
@@ -299,7 +299,6 @@ below are a summary.
 | `SIGNING_TSA_URL` (+ `SIGNING_TSA_AUTH`, `SIGNING_TSA_ICP_CONFORMANT`, `SIGNING_TSA_TIMEOUT_MS`)    | Optional RFC 3161 time-stamping of certificates: see _Certificate time-stamping_                               |
 | `SIGNING_MASTER_KEY_ID`, `SIGNING_MASTER_KEY_PREVIOUS`, `SIGNING_TRUST_STORE_FILE`                  | Optional: key rotation and the upload trust store: see _Signing certificate custody_                           |
 | `QUOTE_APPROVAL_CODE_PEPPER`, `CRON_SECRET`                                                         | Random strings                                                                                                 |
-| `PORTAL_SERVICE_USER_ID`                                                                            | Legacy: the account that owned the old client-portal organizations (`init` creates it); keep it set            |
 | `BACKGROUND_JOBS_MODE`                                                                              | `local` (inside the API process, development) or `queue` (a separate worker)                                   |
 | `STUCK_RENDER_AFTER_MS`                                                                             | Optional, default `3600000` (60 min): see _Certificates stuck in generation_ below                             |
 | `QUEUE_RECEIPTS_MODE`                                                                               | Optional, default `enforce`; `shadow`/`off` opt out: see _Queue idempotency_ below                             |
@@ -538,7 +537,7 @@ browser's PDF frame.
 ### Database and first laboratory
 
 ```bash
-pnpm --dir apps/api init        # schema, data migrations, catalogs, buckets, portal service account
+pnpm --dir apps/api init        # schema, catalogs, buckets
 pnpm --dir apps/api create-lab --name "Laboratório Exemplo" --email voce@laboratorio.com.br
 ```
 

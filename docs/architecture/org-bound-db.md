@@ -160,9 +160,9 @@ added or removed without a migration.
 - **Master data (P2-18c).** Assets, customers, customer groups, services, units, visits (lab side),
   calibration requests, materials, environmental limits and certificate numbering run every statement in
   `orgDb(lab).transaction(...)`; their raw-`db` baseline entries are gone. Details worth knowing:
-  - The `member` and `invitation` rows of a customer's or group's CLIENT organization carry that organization
-    as their tenant column, so reading them is a transaction that names the CLIENT organization
-    (`orgDb(customer.authOrganizationId).transaction`), after the lab-scoped lookup proved the customer is its own.
+  - A customer's or group's portal people are `customer_portal_access` and `portal_invitation` rows, whose tenant
+    column is the laboratory (`lab_organization_id`), so the lab-side portal-user screens read and write them in
+    the laboratory's own transaction. No organization other than the laboratory is involved.
   - A lib function that reads for a handler takes an optional `executor` (the handler's `o`) or opens its own
     transaction (`inOrgTransaction`, `lib/org-transaction.ts`); `asset_type` is a global catalog and is read
     through `domains/assets/asset-types.ts` on the plain handle.
@@ -244,8 +244,8 @@ added or removed without a migration.
   - Notifications: a sender is called with the id of an entity its caller just operated on, or with the laboratory.
     `packages/notifications/src/lab-scope.ts` learns the laboratory of a job / calibration request / visit / audit
     pack id with a one-column system-path lookup, and everything after runs in `inOrg(organization)`: the entity reads in
-    the laboratory, the notification rows in the RECIPIENT's organization (a portal user's belong to the CLIENT
-    organization), and no transaction is held across the e-mail. Global tables (`user`, `organization`,
+    the laboratory, the notification rows in the laboratory too (a portal user's included, since migration 0167),
+    and no transaction is held across the e-mail. Global tables (`user`, `organization`,
     `notification_preference`) are read on the plain handle. The portal due-digest enumerates the opted-in users of every
     laboratory on the system path (`listPortalDigestRecipients`) and reads each customer's instruments in its own
     laboratory. A reminder asked with a laboratory that does not own the entity finds nothing.
@@ -342,8 +342,7 @@ added or removed without a migration.
     they are scoped without a second transaction and cannot break the atomicity of the event.
   - **Before the event's transaction.** The pre-phase (`prepareDesktopEventSideEffects`) and the actor check
     (`validateSyncActorScope`) read the audit log and `member` in a short `orgDb(lab).transaction`
-    (`withOrgReader`). The client organization of a `create_local_customer` is still created by better-auth
-    before the event (its own connection; see "Not done here").
+    (`withOrgReader`).
   - **Pull and bootstrap.** The protocol 3 pull page and each bootstrap page run in one `orgDb(lab).transaction` (READ COMMITTED: each statement still takes its
     own snapshot, so the horizon of the pull and the `xmin` of the bootstrap are computed exactly as before; the
     read-only transaction has no id and is never the "oldest in flight"). A cursor is a position in the shared
@@ -353,16 +352,14 @@ added or removed without a migration.
     an entry of its own organization, which the `sync_change_log` policy accepts, so no migration was needed. A
     write that fans out to every laboratory (the global `asset_type` catalog, the seed) is refused for
     `calibra_app` and stays on `systemDb` (above).
-  - **System path.** None: the one statement of the retired `create_local_customer` pre-phase ("is another
-    laboratory's customer attached to this client organization") went with the operation (Q69).
+  - **System path.** None: the one statement of the retired `create_local_customer` pre-phase went with the
+    operation (Q69).
   - **One behaviour change (a closed hole).** An attachment id is the object key in base64 and carried no
     authority: any device could be handed a download URL for any `org/.../sync-attachments/...` key it could
     name. `GET /attachments/:id/download` and `POST /attachments/complete-upload` now answer 400 (as for an
     invalid id) unless the key is under the device's own laboratory partition
     (`syncAttachmentObjectKeyBelongsToOrganization`).
-  - **Not done here.** `createClientOrganizationAsServiceOwner` (better-auth's own adapter creates the CLIENT
-    organization and its owner `member` row without a laboratory named; the online customer, customer-group and
-    public-API customer routes call it the same way): the pre-org identity slice. The job commands defer their
+  - **After the commit.** The job commands defer their
     derived bookkeeping (`job_standard` projection, visit roll-forward, `afterCommitQueue`) to "after the
     commit" of their own transaction, which inside a sync event is a savepoint of the event: it still runs
     before the event commits, exactly as it did before this slice.
@@ -374,8 +371,8 @@ added or removed without a migration.
     (`createTransactionScopeRunner` / `currentTransactionScope` from `@calibra-facil/db/testing`).
   - **Measured** (`rls:shadow-report` over the 11 sync specs plus the four job entry-point specs, with the
     corrected harness): before, 147 of 424 tests broke as `calibra_app` and 125 distinct statements (655 runs)
-    reached a tenant table with no organization; after, 0 of 435 break and the one remaining statement is
-    better-auth creating the CLIENT organization (`packages/auth/src/auth.ts`, the pre-org identity slice).
+    reached a tenant table with no organization; after, 0 of 435 break and no statement remains (the
+    last one, better-auth creating a customer's portal organization, went with that model in migration 0183).
   - Specs: `sync-lab-scope.int.spec.ts` (a device of laboratory A cannot push into, execute on or read from
     laboratory B by ids in payloads, by event organization or unit, by local-id mapping, by cursor or by
     attachment id; the ledger is per laboratory; the bootstrap pages never contain laboratory B's rows; the
@@ -398,8 +395,8 @@ added or removed without a migration.
     token of laboratory A that points at laboratory B's invitation finds none: `invitation_invalid`).
     System-path statements of the package, each one row and on the allowlist: the sign-in gate by e-mail
     (`hasActiveLabMembership`, `hasPendingLabInvitation`), the session's default laboratory
-    (`findDefaultActiveOrganizationId`), the portal magic-link sender (pending invitation, existing client
-    membership, the laboratory behind a client organization), the CORS check of a portal custom domain, and
+    (`findDefaultActiveOrganizationId`), the portal magic-link sender (the pending portal invitation and the
+    laboratory that sent it), the CORS check of a portal custom domain, and
     `deleteUser`, which preserves the regulated records of a person in EVERY laboratory in one transaction (so one
     system-path transaction, bound to that user id, keeps it atomic).
   - **Routes.** `domains/org/identity.ts` holds what the pre-organization routes need: global-table reads
@@ -426,10 +423,8 @@ added or removed without a migration.
     predicate), one failing laboratory does not stop the others and the run reports it at the end.
     `runCertificateDriftCheck` lists the newest snapshots of every laboratory on the system path and writes each
     finding's audit event in `orgDb(snapshot.organizationId)`. `runRecordsPurge` / `evaluatePurgeCandidates`
-    run WHOLE on the system path: erasing a laboratory deletes the organization root and its portal-login CLIENT
-    organizations (rows that belong to other organizations, and "does another laboratory's customer still use this
-    client organization" looks across laboratories), which no single `calibra.organization_id` can name; the
-    erasure of one laboratory stays one transaction. `cleanupExpiredAuthRecords` only touches the global
+    run WHOLE on the system path: the delete guard of the `organization` row yields only to the table owner with
+    `calibra.allow_org_purge`, and the erasure of one laboratory stays one transaction. `cleanupExpiredAuthRecords` only touches the global
     `session` / `verification` tables and needs nothing.
   - **Worker (`packages/jobs-core`).** Every raw-`pg` handler that was left on the owner now names the laboratory:
     the compliance sweep (`scheduled/*`: the laboratories are listed once on the system path, then every step runs

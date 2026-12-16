@@ -106,9 +106,10 @@ for the session's access, checked on the server.
   laboratory, never holds a laboratory membership or session, and never receives email.
 - **Notifications.** Notifications meant for portal users are kept under the laboratory.
 
-The old customer organizations, their memberships and the portal service account
-(`PORTAL_SERVICE_USER_ID`) stay in the database, unused, until a later release removes them;
-nothing reads them any more.
+On the laboratory side every organization is a laboratory and every membership holds a
+laboratory role (owner, admin, technician, operator or member): the database refuses any other.
+A portal person is never a member of an organization; their access is only the access to a
+customer.
 
 ### Corporate sign-in (SSO)
 
