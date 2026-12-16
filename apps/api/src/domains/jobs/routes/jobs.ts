@@ -71,7 +71,7 @@ import {
   type AuthVariables,
 } from "../../../middleware/permission";
 import { isCalendarDatePast, labDaysUntil } from "@calibra-facil/shared";
-import { eq, and, desc, count, ne, sql } from "drizzle-orm";
+import { eq, and, desc, count, inArray, ne, sql } from "drizzle-orm";
 import { assignableMemberCondition } from "../../../lib/tenant-refs";
 import {
   createR2Client,
@@ -184,40 +184,54 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
       .from(calibrationJob)
       .where(whereCondition);
 
-    const jobs = await o
-      .select({
-        id: calibrationJob.id,
-        publicId: calibrationJob.publicId,
-        jobId: calibrationJob.jobId,
-        certificateName: calibrationJob.certificateName,
-        status: calibrationJob.status,
-        dueDate: calibrationJob.dueDate,
-        performedAt: calibrationJob.performedAt,
-        createdAt: calibrationJob.createdAt,
-        updatedAt: calibrationJob.updatedAt,
-        approvedAt: calibrationJob.approvedAt,
-        customerId: calibrationJob.customerId,
-        customerPublicId: customer.publicId,
-        customerName: customer.name,
-        assetId: calibrationJob.assetId,
-        assetPublicId: asset.publicId,
-        assetName: asset.name,
-        assetTag: asset.tag,
-        serviceId: calibrationJob.serviceId,
-        serviceName: service.name,
-        technicianId: calibrationJob.technicianId,
-        technicianName: user.name,
-        methodSnapshot: calibrationJob.methodSnapshot,
-      })
+    const pageRows = await o
+      .select({ id: calibrationJob.id })
       .from(calibrationJob)
-      .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
-      .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
-      .leftJoin(service, eq(calibrationJob.serviceId, service.id))
-      .leftJoin(user, eq(calibrationJob.technicianId, user.id))
       .where(whereCondition)
-      .orderBy(desc(calibrationJob.createdAt))
+      .orderBy(desc(calibrationJob.createdAt), desc(calibrationJob.id))
       .limit(limit)
       .offset(offset);
+    const pageIds = pageRows.map((row) => row.id);
+
+    const rows =
+      pageIds.length === 0
+        ? []
+        : await o
+            .select({
+              id: calibrationJob.id,
+              publicId: calibrationJob.publicId,
+              jobId: calibrationJob.jobId,
+              certificateName: calibrationJob.certificateName,
+              status: calibrationJob.status,
+              dueDate: calibrationJob.dueDate,
+              performedAt: calibrationJob.performedAt,
+              createdAt: calibrationJob.createdAt,
+              updatedAt: calibrationJob.updatedAt,
+              approvedAt: calibrationJob.approvedAt,
+              customerId: calibrationJob.customerId,
+              customerPublicId: customer.publicId,
+              customerName: customer.name,
+              assetId: calibrationJob.assetId,
+              assetPublicId: asset.publicId,
+              assetName: asset.name,
+              assetTag: asset.tag,
+              serviceId: calibrationJob.serviceId,
+              serviceName: service.name,
+              technicianId: calibrationJob.technicianId,
+              technicianName: user.name,
+              methodSnapshot: sql<unknown>`jsonb_build_object('methodName', ${calibrationJob.methodSnapshot} -> 'methodName', 'methodVersion', ${calibrationJob.methodSnapshot} -> 'methodVersion')`,
+            })
+            .from(calibrationJob)
+            .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
+            .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
+            .leftJoin(service, eq(calibrationJob.serviceId, service.id))
+            .leftJoin(user, eq(calibrationJob.technicianId, user.id))
+            .where(inArray(calibrationJob.id, pageIds));
+    const rowsById = new Map(rows.map((row) => [row.id, row]));
+    const jobs = pageIds.flatMap((id) => {
+      const row = rowsById.get(id);
+      return row ? [row] : [];
+    });
 
     const financialContexts = await loadJobFinancialContexts(
       memberData.organizationId,
@@ -228,15 +242,14 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   });
 
   const now = new Date();
-  const jobsWithComputedFields = jobs.map((job) => ({
+  const jobsWithComputedFields = jobs.map(({ methodSnapshot, ...job }) => ({
     ...job,
     isOverdue: job.dueDate
       ? isCalendarDatePast(job.dueDate, now, timeZone) &&
         isOneOf(OPEN_JOB_STATUSES, job.status)
       : null,
     daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now, timeZone) : null,
-    methodName: methodSnapshotDisplay(job.methodSnapshot).methodName,
-    methodVersion: methodSnapshotDisplay(job.methodSnapshot).methodVersion,
+    ...methodSnapshotDisplay(methodSnapshot),
     ...financialContexts.get(job.id),
   }));
 
