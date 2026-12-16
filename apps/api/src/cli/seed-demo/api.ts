@@ -6,16 +6,17 @@ import { inArray } from "drizzle-orm";
 
 import { createApiApp } from "../../app";
 import { isRecord } from "@calibra-facil/shared/record";
+import { BRAZIL_LAB, type Actor, type DemoLab } from "./labs";
 
-export const LAB_ID = "demo-lab";
+export type { Actor } from "./labs";
 
-export const DEMO_ACTORS = {
-  owner: { userId: "demo-admin", cookiePrefix: "lab" },
-  reviewer: { userId: "demo-reviewer", cookiePrefix: "lab" },
-  technician: { userId: "demo-technician", cookiePrefix: "lab" },
-} as const;
+export const LAB_ID = BRAZIL_LAB.id;
 
-export type Actor = keyof typeof DEMO_ACTORS;
+export const DEMO_ACTORS: Record<Actor, { userId: string }> = {
+  owner: { userId: BRAZIL_LAB.people.owner.userId },
+  reviewer: { userId: BRAZIL_LAB.people.reviewer.userId },
+  technician: { userId: BRAZIL_LAB.people.technician.userId },
+};
 
 type ApiResult = {
   status: number;
@@ -93,27 +94,29 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function createSeedApi(): Promise<SeedApi> {
+export async function createSeedApi(
+  lab: DemoLab = BRAZIL_LAB,
+): Promise<SeedApi> {
   const app = createApiApp();
   const env = runtimeEnv();
   const cookies = new Map<Actor, string>();
   const tokens: string[] = [];
 
-  for (const [actor, { userId, cookiePrefix }] of Object.entries(DEMO_ACTORS)) {
+  for (const [actor, { userId }] of Object.entries(lab.people)) {
     const token = randomBytes(24).toString("base64url");
     const now = new Date();
     await ownerDb.insert(session).values({
       id: randomBytes(12).toString("hex"),
       token,
       userId,
-      activeOrganizationId: LAB_ID,
+      activeOrganizationId: lab.id,
       expiresAt: new Date(now.getTime() + 6 * 3600_000),
       createdAt: now,
       updatedAt: now,
     });
     tokens.push(token);
     if (actor === "owner" || actor === "reviewer" || actor === "technician") {
-      cookies.set(actor, signedCookie(cookiePrefix, token, labSecret()));
+      cookies.set(actor, signedCookie("lab", token, labSecret()));
     }
   }
 

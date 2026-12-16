@@ -165,23 +165,33 @@ export async function demoPortalAccessId(
   return row.id;
 }
 
-async function ensurePortalUser(
+export const SHARED_PORTAL_USER = {
+  id: "portal-grupo-horizonte",
+  name: "Marina Couto",
+  email: "compras@grupohorizonte.example",
+  customerCodes: ["MHA", "UPT"],
+} as const;
+
+async function grantPortalAccess(
   ctx: SeedContext,
-  entry: DemoCustomer,
+  person: { id: string; name: string; email: string },
   customerId: number,
 ): Promise<void> {
-  const userId = portalUserId(entry);
-  const name = `Responsável da qualidade (${entry.tradeName})`;
   await ownerDb
     .insert(portalUser)
-    .values({ id: userId, name, email: entry.email, emailVerified: true })
+    .values({
+      id: person.id,
+      name: person.name,
+      email: person.email,
+      emailVerified: true,
+    })
     .onConflictDoNothing();
   await ownerDb
     .insert(user)
     .values({
-      id: userId,
-      name,
-      email: `${userId}@portal-actor.invalid`,
+      id: person.id,
+      name: person.name,
+      email: `${person.id}@portal-actor.invalid`,
       emailVerified: true,
     })
     .onConflictDoNothing();
@@ -190,7 +200,7 @@ async function ensurePortalUser(
     .from(customerPortalAccess)
     .where(
       and(
-        eq(customerPortalAccess.portalUserId, userId),
+        eq(customerPortalAccess.portalUserId, person.id),
         eq(customerPortalAccess.customerId, customerId),
         eq(customerPortalAccess.status, "active"),
       ),
@@ -200,12 +210,28 @@ async function ensurePortalUser(
   await ownerDb.insert(customerPortalAccess).values({
     labOrganizationId: LAB_ID,
     customerId,
-    portalUserId: userId,
+    portalUserId: person.id,
     status: "active",
     invitedAt: ctx.now,
     acceptedAt: ctx.now,
     createdAt: ctx.now,
   });
+}
+
+async function ensurePortalUser(
+  ctx: SeedContext,
+  entry: DemoCustomer,
+  customerId: number,
+): Promise<void> {
+  await grantPortalAccess(
+    ctx,
+    {
+      id: portalUserId(entry),
+      name: `Responsável da qualidade (${entry.tradeName})`,
+      email: entry.email,
+    },
+    customerId,
+  );
 }
 
 export type CustomerIds = Map<string, number>;
@@ -254,5 +280,13 @@ export async function seedCustomers(ctx: SeedContext): Promise<CustomerIds> {
     await ensurePortalUser(ctx, entry, id);
     ctx.log(`  customer ${entry.code} -> #${id} ${entry.name}`);
   }
+  for (const code of SHARED_PORTAL_USER.customerCodes) {
+    const customerId = ids.get(code);
+    if (!customerId) throw new Error(`Unknown customer ${code}`);
+    await grantPortalAccess(ctx, SHARED_PORTAL_USER, customerId);
+  }
+  ctx.log(
+    `  portal: ${SHARED_PORTAL_USER.email} sees ${SHARED_PORTAL_USER.customerCodes.join(" and ")}`,
+  );
   return ids;
 }

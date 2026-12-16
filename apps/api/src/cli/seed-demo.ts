@@ -5,13 +5,23 @@ import { eq, sql } from "drizzle-orm";
 
 import { createSeedApi, LAB_ID } from "./seed-demo/api";
 import { ageFoundations, seedAssetCalibrationDates } from "./seed-demo/aging";
+import { seedAmendment } from "./seed-demo/amendment";
 import { seedAssets } from "./seed-demo/assets";
 import { seedCompetences } from "./seed-demo/competences";
 import type { SeedContext, SeedRefs } from "./seed-demo/context";
 import { seedCustomers } from "./seed-demo/customers";
 import { renderServiceOrderDocuments } from "./seed-demo/documents";
+import { seedInvoices } from "./seed-demo/invoices";
+import { seedGermanLab } from "./seed-demo/german-lab";
 import { seedJobs, tidyNotifications } from "./seed-demo/jobs";
-import { seedLabProfile } from "./seed-demo/lab-profile";
+import {
+  BRAZIL_LAB,
+  defaultUnitId,
+  DEMO_LABS,
+  ensureLab,
+  GERMAN_LAB,
+} from "./seed-demo/labs";
+import { seedLegalMetrologyOrder } from "./seed-demo/marks";
 import { seedMethods } from "./seed-demo/methods";
 import { createRng } from "./seed-demo/prng";
 import { seedQuality } from "./seed-demo/quality";
@@ -19,8 +29,9 @@ import { seedRequests } from "./seed-demo/requests";
 import { seedServiceOrders } from "./seed-demo/service-orders";
 import { seedServices } from "./seed-demo/services";
 import { seedStandards } from "./seed-demo/standards";
+import { SHARED_PORTAL_USER } from "./seed-demo/customers";
 
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 
 function assertLocalDatabase() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -38,12 +49,12 @@ function assertLocalDatabase() {
 
 function muteExpectedWarnings(): { unsignedCertificates: () => number } {
   let unsigned = 0;
-  const { warn, error } = console;
+  const { warn, error, log } = console;
   console.warn = (...args: unknown[]) => {
     const [first] = args;
     if (
       typeof first === "string" &&
-      /^\[JOB \d+\] No signing certificate/.test(first)
+      first.includes("No signing certificate configured")
     ) {
       unsigned += 1;
       return;
@@ -56,6 +67,17 @@ function muteExpectedWarnings(): { unsignedCertificates: () => number } {
       return;
     }
     error(...args);
+  };
+  console.log = (...args: unknown[]) => {
+    const [first] = args;
+    if (
+      typeof first === "string" &&
+      (first.includes('"event":"http_request"') ||
+        /^\[JOB \d+\] Rendering from the frozen/.test(first))
+    ) {
+      return;
+    }
+    log(...args);
   };
   return { unsignedCertificates: () => unsigned };
 }
@@ -76,22 +98,41 @@ function isSeeded(metadata: string | null): boolean {
   }
 }
 
+function printSignIns(): void {
+  console.log("\nSign in (passwordless: the link arrives in the inbox):");
+  for (const lab of DEMO_LABS) {
+    console.log(`  ${lab.name}`);
+    for (const person of Object.values(lab.people)) {
+      console.log(`    ${person.email.padEnd(32)} ${person.role}`);
+    }
+  }
+  console.log("  Client portal");
+  console.log(
+    `    ${SHARED_PORTAL_USER.email.padEnd(32)} ${SHARED_PORTAL_USER.customerCodes.length} customers`,
+  );
+}
+
 async function main() {
   const startedAt = Date.now();
   assertLocalDatabase();
+  const now = new Date();
+
+  await seedAssetTypes();
+  for (const lab of DEMO_LABS) await ensureLab(lab, now);
+  if (process.argv.includes("--lab-only")) {
+    console.log("Demo laboratories created, without sample work.");
+    printSignIns();
+    return;
+  }
 
   const [lab] = await ownerDb
-    .select({ id: organization.id, metadata: organization.metadata })
+    .select({ metadata: organization.metadata })
     .from(organization)
     .where(eq(organization.id, LAB_ID))
     .limit(1);
-  if (!lab) {
-    throw new Error(
-      `Laboratory "${LAB_ID}" not found: run packages/db/scripts/seed-dev-lab.ts first (pnpm setup:dev does).`,
-    );
-  }
-  if (isSeeded(lab.metadata)) {
+  if (isSeeded(lab?.metadata ?? null)) {
     console.log("Demo data is already in place: nothing to do.");
+    printSignIns();
     return;
   }
 
@@ -99,28 +140,26 @@ async function main() {
   for (const key of ["SMTP_HOST", "RESEND_API_KEY"]) delete process.env[key];
   const warnings = muteExpectedWarnings();
 
-  const quick = process.argv.includes("--quick");
-  const api = await createSeedApi();
+  const api = await createSeedApi(BRAZIL_LAB);
+  const germanApi = await createSeedApi(GERMAN_LAB);
   const ctx: SeedContext = {
     api,
-    rng: createRng("calibra-facil-demo-v1"),
-    now: new Date(),
+    rng: createRng("calibra-facil-demo-v2"),
+    now,
     log: (message) => console.log(message),
   };
 
   try {
-    console.log(`Seeding the demo laboratory${quick ? " (quick)" : ""}`);
-    await seedAssetTypes();
+    console.log(`Seeding ${BRAZIL_LAB.name}`);
     const types = await ownerDb
       .select({ id: assetType.id, slug: assetType.slug })
       .from(assetType);
     const refs: SeedRefs = {
-      unitId: 1,
+      unitId: await defaultUnitId(BRAZIL_LAB),
       assetTypeIds: new Map(types.map((row) => [row.slug, row.id])),
     };
 
-    console.log("Laboratory, methods and catalog");
-    await seedLabProfile();
+    console.log("Methods, services and reference standards");
     const methodIds = await seedMethods(ctx, refs);
     const serviceIds = await seedServices(ctx, refs, methodIds);
     const standardIds = await seedStandards(ctx);
@@ -132,10 +171,10 @@ async function main() {
 
     console.log("Calibrations and certificates");
     const jobs = await seedJobs(ctx, assets, serviceIds, standardIds, {
-      quick,
       concurrency: 5,
-      certificates: process.argv.includes("--all-certificates") ? "all" : 40,
+      certificates: 16,
     });
+    await seedAmendment(ctx, jobs);
     const unsigned = warnings.unsignedCertificates();
     if (unsigned > 0) {
       ctx.log(
@@ -147,10 +186,14 @@ async function main() {
     await seedQuality(ctx, jobs);
     await tidyNotifications(jobs);
 
-    console.log("Service orders, requests and visits");
+    console.log("Service orders, marks, requests and visits");
     await seedServiceOrders(ctx, assets, customerIds);
+    await seedLegalMetrologyOrder(ctx, refs, customerIds);
     await seedRequests(ctx, assets, customerIds, serviceIds);
     await renderServiceOrderDocuments(ctx);
+
+    console.log("Invoices");
+    await seedInvoices(ctx, jobs, customerIds);
 
     console.log("Finishing touches");
     await seedAssetCalibrationDates(ctx, assets);
@@ -159,6 +202,9 @@ async function main() {
     await ownerDb.execute(
       sql`select calibra_audit_chain_backfill('job_audit_log', ${LAB_ID}, true)`,
     );
+
+    console.log(`Seeding ${GERMAN_LAB.name}`);
+    await seedGermanLab({ ...ctx, api: germanApi, rng: ctx.rng.fork("de") });
 
     await ownerDb
       .update(organization)
@@ -173,10 +219,12 @@ async function main() {
       .where(eq(organization.id, LAB_ID));
   } finally {
     await api.close();
+    await germanApi.close();
   }
   console.log(
-    `Demo laboratory ready in ${Math.round((Date.now() - startedAt) / 1000)}s. Sign in as admin@laboratorio.test.`,
+    `\nDemo laboratories ready in ${Math.round((Date.now() - startedAt) / 1000)}s.`,
   );
+  printSignIns();
 }
 
 main()

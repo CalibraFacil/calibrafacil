@@ -6,15 +6,20 @@ import { processBackgroundJob } from "@calibra-facil/jobs-core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { createWorkerRuntimeEnv } from "../../lib/runtime-env";
-import { DEMO_ACTORS, LAB_ID, numberField, stringField } from "./api";
+import {
+  DEMO_ACTORS,
+  LAB_ID,
+  numberField,
+  stringField,
+  type SeedApi,
+} from "./api";
 import { createRng } from "./prng";
 import type { SeededAsset } from "./assets";
 import type { SeedContext } from "./context";
 import { buildExecutionData } from "./job-data";
 import {
   buildJobPlan,
-  FULL_PLAN,
-  QUICK_PLAN,
+  DEMO_PLAN,
   REJECTION_REASONS,
   type PlannedJob,
 } from "./job-plan";
@@ -102,13 +107,16 @@ export async function seedJobs(
   serviceIds: ServiceIds,
   standardIds: StandardIds,
   options: {
-    quick: boolean;
     concurrency: number;
-    certificates: number | "all";
+    certificates: number;
   },
 ): Promise<SeedJob[]> {
-  const size = options.quick ? QUICK_PLAN : FULL_PLAN;
-  const plan = buildJobPlan(ctx.now, assets, size, ctx.rng.fork("job-plan"));
+  const plan = buildJobPlan(
+    ctx.now,
+    assets,
+    DEMO_PLAN,
+    ctx.rng.fork("job-plan"),
+  );
   const assetByTag = new Map(assets.map((asset) => [asset.tag, asset]));
 
   const dataRng = ctx.rng.fork("job-data");
@@ -178,11 +186,11 @@ export async function seedJobs(
         (a.planned.decidedAt?.getTime() ?? 0),
     );
   const renderSlots = new Set(
-    (options.certificates === "all"
-      ? approvedNewestFirst
-      : approvedNewestFirst.slice(0, options.certificates)
-    ).map((slot) => slot.planned.slot),
+    approvedNewestFirst
+      .slice(0, options.certificates)
+      .map((slot) => slot.planned.slot),
   );
+  const renders = createLimiter(2);
 
   const advance = async (slot: Slot): Promise<SeedJob> => {
     const { planned, asset, jobId } = slot;
@@ -310,10 +318,9 @@ export async function seedJobs(
       planned.reviewer
     ) {
       if (renderSlots.has(planned.slot)) {
-        await renderCertificate(
-          workerEnv,
-          jobId,
-          DEMO_ACTORS[planned.reviewer].userId,
+        const reviewerId = DEMO_ACTORS[planned.reviewer].userId;
+        await renders(() =>
+          renderCertificate(ctx.api, workerEnv, jobId, reviewerId),
         );
       } else {
         await markIssuedWithoutRender(jobId);
@@ -387,27 +394,61 @@ async function completeQueuedCertificate(jobId: number): Promise<void> {
   }
 }
 
-async function renderCertificate(
-  env: ReturnType<typeof createWorkerRuntimeEnv>,
-  jobId: number,
-  userId: string,
-): Promise<void> {
+function createLimiter(
+  size: number,
+): <T>(task: () => Promise<T>) => Promise<T> {
+  let running = 0;
+  const waiting: Array<() => void> = [];
+  return async (task) => {
+    if (running >= size) {
+      await new Promise<void>((resolve) => waiting.push(resolve));
+    }
+    running += 1;
+    try {
+      return await task();
+    } finally {
+      running -= 1;
+      waiting.shift()?.();
+    }
+  };
+}
+
+async function jobStatus(jobId: number): Promise<string | undefined> {
   const [job] = await ownerDb
     .select({ status: calibrationJob.status })
     .from(calibrationJob)
     .where(eq(calibrationJob.id, jobId))
     .limit(1);
-  if (job?.status !== "GENERATING_PDF") return;
-  await processBackgroundJob(env, { jobId, userId });
+  return job?.status;
+}
+
+const RENDER_ATTEMPTS = 5;
+
+export async function renderCertificate(
+  api: SeedApi,
+  env: ReturnType<typeof createWorkerRuntimeEnv>,
+  jobId: number,
+  userId: string,
+): Promise<void> {
+  for (let attempt = 1; attempt <= RENDER_ATTEMPTS; attempt += 1) {
+    const status = await jobStatus(jobId);
+    if (status === "RENDER_FAILED") {
+      await new Promise((resolve) => setTimeout(resolve, attempt * 4000));
+      await api.call("reviewer", "POST", `/api/jobs/${jobId}/retry-render`);
+      continue;
+    }
+    if (status !== "GENERATING_PDF") break;
+    try {
+      await processBackgroundJob(env, { jobId, userId });
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, attempt * 4000));
+    }
+  }
   await completeQueuedCertificate(jobId);
-  const [after] = await ownerDb
-    .select({ status: calibrationJob.status })
-    .from(calibrationJob)
-    .where(eq(calibrationJob.id, jobId))
-    .limit(1);
-  if (after?.status !== "APPROVED") {
+  const status = await jobStatus(jobId);
+  if (status !== "APPROVED") {
     throw new Error(
-      `Certificate for job ${jobId} did not issue (status ${after?.status})`,
+      `Certificate for job ${jobId} did not issue after ${RENDER_ATTEMPTS} attempts (status ${status}); is Gotenberg reachable?`,
     );
   }
 }

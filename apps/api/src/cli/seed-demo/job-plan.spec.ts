@@ -3,9 +3,8 @@ import { describe, expect, it } from "vitest";
 import { buildAssetPlan } from "./asset-plan";
 import {
   buildJobPlan,
-  FULL_PLAN,
+  DEMO_PLAN,
   OPEN_PIPELINE,
-  QUICK_PLAN,
   REJECTED_COUNT,
 } from "./job-plan";
 import { createRng } from "./prng";
@@ -13,7 +12,7 @@ import { createRng } from "./prng";
 const NOW = new Date("2026-10-14T18:00:00.000Z");
 const assets = buildAssetPlan(createRng("plan-assets"));
 
-function planFor(size = FULL_PLAN, now = NOW) {
+function planFor(size = DEMO_PLAN, now = NOW) {
   return buildJobPlan(now, assets, size, createRng("plan"));
 }
 
@@ -23,7 +22,7 @@ describe("buildJobPlan", () => {
   it("covers every pipeline stage with the intended number of jobs", () => {
     const count = (state: string) =>
       plan.filter((job) => job.final === state).length;
-    expect(count("APPROVED")).toBe(FULL_PLAN.approved);
+    expect(count("APPROVED")).toBe(DEMO_PLAN.approved);
     expect(count("REJECTED")).toBe(REJECTED_COUNT);
     expect(count("DRAFT")).toBe(OPEN_PIPELINE.DRAFT);
     expect(count("IN_PROGRESS")).toBe(OPEN_PIPELINE.IN_PROGRESS);
@@ -49,7 +48,7 @@ describe("buildJobPlan", () => {
     "2026-11-01T03:10:00.000Z",
   ])("keeps every timeline in order and in the past (now = %s)", (iso) => {
     const now = new Date(iso);
-    for (const job of planFor(FULL_PLAN, now)) {
+    for (const job of planFor(DEMO_PLAN, now)) {
       expect(job.createdAt.getTime()).toBeLessThan(now.getTime());
       if (job.performedAt && job.submittedAt) {
         expect(job.createdAt.getTime()).toBeLessThan(job.performedAt.getTime());
@@ -88,19 +87,13 @@ describe("buildJobPlan", () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
-  it("scales down for the quick profile", () => {
-    expect(
-      planFor(QUICK_PLAN).filter((job) => job.final === "APPROVED"),
-    ).toHaveLength(QUICK_PLAN.approved);
-  });
-
   it("is reproducible", () => {
     expect(planFor()).toEqual(plan);
   });
 
   it("refuses a pool that is too small", () => {
     expect(() =>
-      buildJobPlan(NOW, assets.slice(0, 20), FULL_PLAN, createRng("x")),
+      buildJobPlan(NOW, assets.slice(0, 20), DEMO_PLAN, createRng("x")),
     ).toThrow();
   });
 });

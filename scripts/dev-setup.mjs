@@ -230,38 +230,32 @@ step("Creating storage buckets");
   }
 }
 
-step("Seeding catalogs and the demo laboratory");
-const seedEnv = {
-  ...process.env,
-  DATABASE_URL: ownerUrl,
-  DATABASE_OWNER_URL: ownerUrl,
-};
-run("bun", ["src/seed-asset-types.ts"], {
-  cwd: path.join(root, "packages/db"),
-  env: seedEnv,
-});
-run("bun", ["scripts/seed-dev-lab.ts"], {
-  cwd: path.join(root, "packages/db"),
-  env: seedEnv,
-});
-
-if (skipDemo) {
-  console.log("  --no-demo: leaving the demo laboratory empty.");
-} else {
-  step("Filling the demo laboratory with sample work (about two minutes)");
-  const demo = spawnSync("bun", ["src/cli/seed-demo.ts"], {
+step(
+  skipDemo
+    ? "Creating the demo laboratories (--no-demo: without sample work)"
+    : "Seeding the demo laboratories (about a minute)",
+);
+const demo = spawnSync(
+  "bun",
+  ["src/cli/seed-demo.ts", ...(skipDemo ? ["--lab-only"] : [])],
+  {
     cwd: path.join(root, "apps/api"),
-    env: { ...seedEnv, DATABASE_URL: apiEnv.DATABASE_URL || ownerUrl },
+    env: {
+      ...process.env,
+      DATABASE_URL: apiEnv.DATABASE_URL || ownerUrl,
+      DATABASE_OWNER_URL: ownerUrl,
+    },
     stdio: "inherit",
     shell: isWindows,
-  });
-  if (demo.status !== 0) {
-    if (process.env.CI) fail("The sample data could not be created.");
-    console.warn(
-      "\n! The sample data could not be created; the laboratory is still usable, just empty.\n" +
-        "  Retry with: pnpm --dir apps/api seed:demo",
-    );
-  }
+  },
+);
+if (demo.status !== 0) {
+  if (process.env.CI || skipDemo)
+    fail("The demo laboratories could not be created.");
+  console.warn(
+    "\n! The sample data could not be created; the laboratories are still usable, just empty.\n" +
+      "  Retry with: pnpm --dir apps/api seed:demo",
+  );
 }
 
 console.log(`
