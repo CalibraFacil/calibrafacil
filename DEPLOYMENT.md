@@ -1,7 +1,7 @@
 # Deploying Calibra Fácil
 
 This guide covers running your own production instance. For local development, see the
-[Quick start](./README.md#quick-start) instead.
+[Develop](./README.md#develop) section of the README instead.
 
 > Whoever operates an instance is responsible for it: infrastructure, backups, updates,
 > data protection (LGPD) and any terms or privacy notice owed to its users. The software
@@ -63,6 +63,16 @@ has statement and idle-transaction timeouts. The details and the settings are in
 
 ### Trying it on your own computer
 
+From the repository root, one command builds the images, starts the stack and fills two demo
+laboratories:
+
+```bash
+./deploy/demo.sh
+```
+
+It prints the addresses and who to sign in as; `./deploy/smoke.sh --demo` checks every part. For an
+empty laboratory of your own instead:
+
 ```bash
 cd deploy
 ./setup.sh --local
@@ -72,12 +82,9 @@ docker compose exec api bun src/cli/create-lab.ts --name "Laboratório Teste" --
 
 The addresses become `http://app.localhost`, `http://portal.localhost` and
 `http://files.localhost`, and every e-mail lands in a test inbox at <http://localhost:8025>
-instead of being delivered.
-
-If port 443 is taken on that computer (a CI runner, another proxy), add `HTTPS_BIND=8443` to
-`deploy/.env`: the trial addresses are plain `http://` and never use the HTTPS port. The
-Safety net workflow does this for its self-hosted job, where `docker compose up` failed
-intermittently with `failed to bind host port 0.0.0.0:443/tcp: address already in use`.
+instead of being delivered. A local trial publishes Caddy on 127.0.0.1 only: HTTP on port 80 and,
+since the trial addresses are plain `http://` and never use it, HTTPS on 8443, so a taken port 443
+(a CI runner, another proxy) does not get in the way.
 
 ### Images
 

@@ -45,7 +45,7 @@ if [ "${1:-}" = "--local" ]; then
   set_value SMTP_PORT 1025
   set_value COMPOSE_PROFILES mailpit
   set_value HTTP_BIND 127.0.0.1:80
-  set_value HTTPS_BIND 127.0.0.1:443
+  set_value HTTPS_BIND 127.0.0.1:8443
 fi
 
 mv .env.tmp .env
