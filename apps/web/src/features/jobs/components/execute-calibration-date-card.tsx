@@ -58,9 +58,7 @@ export function ExecuteCalibrationDateCard({
     >
       {part === 'deviations' ? null : (
         <Field>
-          <FieldLabel>
-            <Trans>Data realizada</Trans>
-          </FieldLabel>
+          <FieldLabel>{t`Data realizada`}</FieldLabel>
           <DateInput
             value={
               performedDate && !Number.isNaN(performedDate.getTime())

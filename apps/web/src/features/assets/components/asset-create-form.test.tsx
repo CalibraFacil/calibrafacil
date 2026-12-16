@@ -119,6 +119,8 @@ vi.mock('@calibra-facil/ui/combobox', () => {
     ComboboxContent: shell.Passthrough,
     ComboboxList: shell.Passthrough,
     ComboboxEmpty: () => null,
+    ComboboxStatus: () => null,
+    ComboboxSeparator: () => null,
     ComboboxItem: shell.Item,
   }
 })
@@ -250,7 +252,7 @@ describe('AssetCreateForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /Criar instrumento/ }))
 
     expect(mocks.create).not.toHaveBeenCalled()
-    expect(mocks.toastError).toHaveBeenCalledWith('Cliente é obrigatório')
+    expect(mocks.toastError).not.toHaveBeenCalled()
     expect(screen.getByText('Cliente é obrigatório')).toBeTruthy()
     expect(screen.getByText('Tipo de instrumento é obrigatório')).toBeTruthy()
     expect(screen.getByText('Nome é obrigatório')).toBeTruthy()
