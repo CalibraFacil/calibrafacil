@@ -208,7 +208,7 @@ export async function seedLegalMetrologyOrder(
     });
     current = await status();
   }
-  if (current === "awaiting_quote_approval") {
+  if (current === "under_evaluation" || current === "awaiting_quote_approval") {
     let detail = recordOf(
       payload(await ctx.api.call("owner", "GET", base)),
       "service order",

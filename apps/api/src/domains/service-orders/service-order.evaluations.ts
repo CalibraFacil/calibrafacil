@@ -78,7 +78,7 @@ export async function createServiceOrderEvaluation(
 
   const technicianId = values.technicianId ?? ctx.actor.userId;
   const nextStatus = values.requiresQuote
-    ? "awaiting_quote_approval"
+    ? "under_evaluation"
     : values.calibrationRecommended
       ? "awaiting_calibration"
       : "ready_for_pickup";
