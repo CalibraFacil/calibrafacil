@@ -1,4 +1,4 @@
-import { isRegulatedSyncOperation } from "./sync-protocol";
+import { isRegulatedSyncOperation } from "./sync-operations";
 
 export type OutboxRejectionClass = "permanent" | "transient";
 

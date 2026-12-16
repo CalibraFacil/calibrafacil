@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./desktop-runtime": "./src/transport/desktop.ts",
     "./einvoice-delivery": "./src/einvoice-delivery.ts"
   },
   "scripts": {

@@ -13,7 +13,7 @@ import {
   type RetiredSyncEntityType,
   type SyncCommandEntityType,
   syncOperationLabel,
-} from '@calibra-facil/contracts/sync-protocol'
+} from '@calibra-facil/contracts/sync-operations'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 const GENERIC_REASON = msg`A nuvem recusou esta alteração e ela não será reenviada sozinha.`

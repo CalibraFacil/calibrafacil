@@ -1,11 +1,11 @@
-import { VISIT_STATUS } from '@calibra-facil/schemas/machines'
+import { VISIT_STATUSES } from '@calibra-facil/schemas/machines/visits'
 
 export const VISIT_LIST_SCOPES = ['mine', 'unit'] as const
 export type VisitListScope = (typeof VISIT_LIST_SCOPES)[number]
 
 export type VisitsListSearch = {
   page?: number
-  status?: (typeof VISIT_STATUS.states)[number]
+  status?: (typeof VISIT_STATUSES)[number]
   scope?: VisitListScope
   reschedule?: boolean
 }
@@ -24,7 +24,7 @@ export function parseVisitsListSearch(
   const page = toPage(input.page)
   if (page !== undefined) search.page = page
 
-  const status = VISIT_STATUS.states.find((state) => state === input.status)
+  const status = VISIT_STATUSES.find((state) => state === input.status)
   if (status !== undefined) search.status = status
 
   const scope = VISIT_LIST_SCOPES.find((value) => value === input.scope)
