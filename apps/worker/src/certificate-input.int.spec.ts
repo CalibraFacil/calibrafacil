@@ -1101,6 +1101,9 @@ describe("the country and identifiers frozen at approval", () => {
       })
       .returning({ id: customer.id });
     if (!otherCustomer) throw new Error("other customer not seeded");
+    await db
+      .delete(partyIdentifier)
+      .where(eq(partyIdentifier.customerId, job.customerId));
     const identifier = {
       organizationId: org.orgId,
       validationState: "valid",
