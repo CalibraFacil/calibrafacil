@@ -131,10 +131,7 @@ const LINES_HELD = {
   environment: 'restricted_production',
   noteCount: 0,
   blockers: [
-    {
-      code: 'nothing_to_invoice',
-      message: 'Todas as linhas deste documento já têm NFS-e.',
-    },
+    { code: 'nothing_to_invoice' },
   ],
 }
 
@@ -156,15 +153,8 @@ describe('issuing an NFS-e', () => {
       noteCount: 0,
       ibsCbs: IBSCBS_READY,
       blockers: [
-        {
-          code: 'lines_without_codes',
-          message:
-            'Há linhas sem códigos fiscais. O sistema não escolhe um código fiscal: peça os códigos ao contador.',
-        },
-        {
-          code: 'customer_tax_id_invalid',
-          message: 'O cliente não tem um CNPJ ou CPF válido.',
-        },
+        { code: 'lines_without_codes' },
+        { code: 'customer_tax_id_invalid' },
       ],
     })
     renderSection()
@@ -192,7 +182,9 @@ describe('issuing an NFS-e', () => {
       blockers: [
         {
           code: 'erp_issues_notes',
-          message: 'As cobranças desta unidade vão para o Omie.',
+          erpName: 'Omie',
+          scope: 'unit',
+          unitName: null,
         },
       ],
     })
@@ -203,7 +195,7 @@ describe('issuing an NFS-e', () => {
       ),
     ).toBeTruthy()
     expect(
-      screen.getByText('As cobranças desta unidade vão para o Omie.'),
+      screen.getByText(/^As cobranças desta unidade vão para o Omie/),
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Emitir NFS-e' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Vincular NFS-e' })).toBeTruthy()

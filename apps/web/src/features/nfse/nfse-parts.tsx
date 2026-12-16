@@ -14,6 +14,7 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
 import { CopyButton } from '@/shared/copy-button'
+import type { BlockerLine } from './blocker-text'
 
 import {
   blockerFix,
@@ -146,7 +147,7 @@ export function BlockerList({
   customerId,
   label,
 }: {
-  blockers: ReadonlyArray<{ code: string; message: string }>
+  blockers: ReadonlyArray<BlockerLine>
   customerId?: number
   label: string
 }) {
@@ -169,7 +170,7 @@ export function BlockerList({
               className={cn('mt-0.5 size-4 shrink-0', STATUS_TONE.warning.icon)}
             />
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-pretty text-sm">{blocker.message}</p>
+              <p className="text-pretty text-sm">{blocker.text}</p>
               {fix ? <FixLink fix={fix} customerId={customerId} /> : null}
             </div>
           </li>

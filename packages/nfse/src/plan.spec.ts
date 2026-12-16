@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  NFSE_PLAN_BLOCKERS,
-  NFSE_PLAN_BLOCKER_MESSAGES,
   planNfse,
   type NfseBillingLine,
   type NfseServiceCodes,
@@ -129,13 +127,8 @@ describe("planning the NFS-e of a billing document", () => {
     expect(planned.ok).toBe(false);
     if (planned.ok) return;
     expect(planned.blockers).toEqual([
-      {
-        code: "lines_without_codes",
-        message: NFSE_PLAN_BLOCKER_MESSAGES.lines_without_codes,
-        itemIds: [2],
-      },
+      { code: "lines_without_codes", itemIds: [2] },
     ]);
-    expect(planned.blockers[0]?.message).toContain("contador");
   });
 
   it("a material line is refused and sent to the accountant", () => {
@@ -210,7 +203,6 @@ describe("planning the NFS-e of a billing document", () => {
     expect(result.blockers.map((entry) => [entry.code, entry.itemIds])).toEqual(
       [["negative_lines", [2]]],
     );
-    expect(result.blockers[0]?.message).toContain("contador");
   });
 
   it("the notes must add up to the document total when they cover the whole document", () => {
@@ -246,9 +238,15 @@ describe("planning the NFS-e of a billing document", () => {
     ).toEqual([]);
   });
 
-  it("every blocker has its message", () => {
-    for (const code of NFSE_PLAN_BLOCKERS) {
-      expect(NFSE_PLAN_BLOCKER_MESSAGES[code].length).toBeGreaterThan(20);
+  it("QA-042: a blocker carries its code and lines, never a sentence", () => {
+    const result = plan({
+      lines: [line(1, { codes: null })],
+      documentDiscountCents: 0,
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    for (const blocker of result.blockers) {
+      expect(Object.keys(blocker).sort()).toEqual(["code", "itemIds"]);
     }
   });
 });

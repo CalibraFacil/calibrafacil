@@ -85,7 +85,6 @@ export {
 export type { Municipality } from "./municipalities";
 export {
   NFSE_PLAN_BLOCKERS,
-  NFSE_PLAN_BLOCKER_MESSAGES,
   planNfse,
 } from "./plan";
 export type {

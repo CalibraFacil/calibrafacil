@@ -1,4 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import type { NfseIssueBlocker } from "@calibra-facil/contracts/nfse-blockers";
 import {
   billingDocumentItem,
   calibrationJob,
@@ -30,7 +31,6 @@ import {
   type PlannedNfse,
 } from "@calibra-facil/nfse";
 import {
-  NFSE_IBSCBS_GAP_LABELS,
   NFSE_IBSCBS_REQUIRED_FROM,
   NFSE_SERVICE_PLACES,
   NfseDpsDraftSchema,
@@ -40,6 +40,7 @@ import {
   nfseIbsCbsOperationFor,
   type NfseDpsDraft,
   type NfseIbsCbsGap,
+  type NfseProfileBlocker,
   type NfseServicePlace,
   type PrepareNfseInput,
 } from "@calibra-facil/schemas";
@@ -70,7 +71,7 @@ import {
 import { lockBillingDocument, nfseOfBillingDocument } from "./guards";
 import { readCustomerTaxId } from "../../../lib/party-identifiers";
 
-export type IssueBlocker = { code: string; message: string };
+export type IssueBlocker = NfseIssueBlocker;
 
 export type NfseDpsReadingEnv = {
   NFSE_DPS_SIMPLES_FIELDS?: string;
@@ -90,11 +91,13 @@ function brasiliaDay(instant: Date): string {
 }
 
 function ibsCbsSettingsIncomplete(gaps: NfseIbsCbsGap[]): IssueBlocker {
-  const missing = gaps.map((gap) => NFSE_IBSCBS_GAP_LABELS[gap]).join("; ");
-  return {
-    code: "ibscbs_settings_incomplete",
-    message: `A partir da data de competência 01/01/2027, a NFS-e precisa declarar IBS e CBS. Complete as configurações de IBS e CBS em Configurações → NFS-e (falta ${missing}), ou emita esta nota pelo Emissor Nacional e depois use "Vincular NFS-e" neste documento.`,
-  };
+  return { code: "ibscbs_settings_incomplete", gaps };
+}
+
+function profileBlocker(blocker: NfseProfileBlocker): IssueBlocker {
+  return blocker.code === "certificate_refused"
+    ? { code: "certificate_refused", refusal: blocker.refusal }
+    : { code: blocker.code };
 }
 
 type IssueLine = {
@@ -380,57 +383,34 @@ function evaluateIssue(
 ): Evaluation {
   const { settings, document } = context;
   const { profile, emitter } = settings;
-  const blockers: IssueBlocker[] = settings.blockers.map((blocker) => ({
-    code: blocker.code,
-    message: blocker.message,
-  }));
+  const blockers: IssueBlocker[] = settings.blockers.map(profileBlocker);
   const environment = profile?.environment ?? null;
 
   if (profile?.environment === "production" && !profile.productionEnabledAt) {
-    blockers.push({
-      code: "production_not_enabled",
-      message:
-        "A unidade está em produção sem a confirmação de um administrador. Confirme o ambiente em Configurações → NFS-e.",
-    });
+    blockers.push({ code: "production_not_enabled" });
   }
   if (profile?.simplesOption === "not_optant") {
-    blockers.push({
-      code: "provider_not_in_simples",
-      message: DPS_PROBLEM_MESSAGES.provider_not_in_simples,
-    });
+    blockers.push({ code: "provider_not_in_simples" });
   }
   if (document.currency !== "BRL") {
-    blockers.push({
-      code: "currency_not_brl",
-      message:
-        "A NFS-e é emitida em reais e este documento está em outra moeda. A conversão é uma decisão fiscal do contador: emita pelo emissor nacional e vincule a nota.",
-    });
+    blockers.push({ code: "currency_not_brl" });
   }
   if (context.erpIssuingNotes) {
     blockers.push({
       code: "erp_issues_notes",
-      message: erpIssuesNotesMessage(context.erpIssuingNotes),
+      erpName: context.erpIssuingNotes.erpName,
+      scope: context.erpIssuingNotes.scope,
+      unitName: context.erpIssuingNotes.unitName ?? null,
     });
   }
   if (context.hasSubstitutedNote) {
-    blockers.push({
-      code: "substitute_not_linked",
-      message:
-        "Uma NFS-e deste documento foi substituída por outra, que já cobre o serviço. Vincule a nota substituta a este documento; emitir uma nova geraria uma terceira nota.",
-    });
+    blockers.push({ code: "substitute_not_linked" });
   }
   if (context.hasLinkedNote) {
-    blockers.push({
-      code: "already_linked",
-      message:
-        "Este documento já tem uma NFS-e vinculada, emitida fora do sistema. Desvincule-a antes de emitir outra por aqui.",
-    });
+    blockers.push({ code: "already_linked" });
   }
   if (!customerRegistration(context.customer.taxId)) {
-    blockers.push({
-      code: "customer_tax_id_invalid",
-      message: `${DPS_PROBLEM_MESSAGES.customer_tax_id_invalid} Corrija o cadastro do cliente.`,
-    });
+    blockers.push({ code: "customer_tax_id_invalid" });
   }
 
   const plan = planNfse({
@@ -443,10 +423,7 @@ function evaluateIssue(
   });
   if (!plan.ok) {
     blockers.push(
-      ...plan.blockers.map((blocker) => ({
-        code: blocker.code,
-        message: blocker.message,
-      })),
+      ...plan.blockers.map((blocker): IssueBlocker => ({ code: blocker.code })),
     );
   }
   const planned = plan.ok ? plan.notes : [];
@@ -460,16 +437,10 @@ function evaluateIssue(
     ),
   );
   if (releaseGaps.has("simples_regime")) {
-    blockers.push({
-      code: "ibscbs_simples_regime_missing",
-      message: DPS_PROBLEM_MESSAGES.ibscbs_simples_regime_missing,
-    });
+    blockers.push({ code: "ibscbs_simples_regime_missing" });
   }
   if (releaseGaps.has("simples_activity")) {
-    blockers.push({
-      code: "simples_activity_missing",
-      message: DPS_PROBLEM_MESSAGES.simples_activity_missing,
-    });
+    blockers.push({ code: "simples_activity_missing" });
   }
 
   const drafts: Evaluation["drafts"] = [];
@@ -484,10 +455,7 @@ function evaluateIssue(
     if (!place) {
       blockers.push({
         code: "place_municipality_unknown",
-        message:
-          input.servicePlace === "customer"
-            ? "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
-            : DPS_PROBLEM_MESSAGES.provider_municipality_unknown,
+        servicePlace: input.servicePlace,
       });
     } else if (
       nfseCompetenceRequiresIbsCbs(input.competenceDate) &&
@@ -575,10 +543,11 @@ function evaluateIssue(
         );
         for (const problem of problems) {
           if (blockers.some((blocker) => blocker.code === problem)) continue;
-          blockers.push({
-            code: problem,
-            message: DPS_PROBLEM_MESSAGES[problem],
-          });
+          blockers.push(
+            problem === "place_municipality_unknown"
+              ? { code: problem, servicePlace: null }
+              : { code: problem },
+          );
         }
         drafts.push({ note, draft });
       }
@@ -637,7 +606,7 @@ function dpsNumberTaken(series: number, number: number) {
 function cannotIssue(blockers: IssueBlocker[]) {
   return unprocessable(
     "nfse_cannot_issue",
-    blockers.map((blocker) => blocker.message).join(" "),
+    "A NFS-e não pode ser emitida: resolva as pendências da lista.",
     { details: { blockers } },
   );
 }

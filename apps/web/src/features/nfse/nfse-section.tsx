@@ -25,6 +25,7 @@ import {
   notesSummary,
 } from './forms'
 import { NfseNoteCard, type NoteActions } from './nfse-note-card'
+import { blockerLines, nfseBlockerText } from './blocker-text'
 import { BlockerList, EnvironmentLine } from './nfse-parts'
 import {
   nfseIssueCheckQueryOptions,
@@ -336,7 +337,7 @@ export function NfseSection({
                 {t`As notas desta unidade são emitidas pela integração financeira`}
               </AlertTitle>
               <AlertDescription>
-                <p>{erpBlocker.message}</p>
+                <p>{nfseBlockerText(erpBlocker)}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Button
                     type="button"
@@ -371,7 +372,7 @@ export function NfseSection({
                 </p>
               </div>
               <BlockerList
-                blockers={blockers}
+                blockers={blockerLines(blockers)}
                 customerId={customerId}
                 label={t`O que falta para emitir`}
               />

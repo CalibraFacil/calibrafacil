@@ -33,25 +33,7 @@ export type NfsePlanBlockerCode = (typeof NFSE_PLAN_BLOCKERS)[number];
 
 export type NfsePlanBlocker = {
   code: NfsePlanBlockerCode;
-  message: string;
   itemIds: number[];
-};
-
-export const NFSE_PLAN_BLOCKER_MESSAGES: Record<NfsePlanBlockerCode, string> = {
-  nothing_to_invoice:
-    "Todas as linhas deste documento já têm NFS-e (em rascunho, enviada ou autorizada).",
-  material_lines:
-    "Este documento tem linhas de material ou peça. Peças e partes aplicadas em manutenção ou conserto ficam sujeitas ao ICMS e vão em nota de mercadoria (NF-e), não na NFS-e, e este sistema não emite NF-e. Fature os serviços em um documento sem as linhas de material, ou emita a NFS-e pelo emissor nacional e vincule-a aqui. Insumos consumidos na própria calibração fazem parte do preço do serviço, não são uma linha à parte.",
-  lines_without_codes:
-    "Há linhas sem códigos fiscais: o serviço delas não tem código de tributação nacional cadastrado e a unidade não definiu um serviço padrão. O sistema não escolhe um código fiscal: peça os códigos ao contador e cadastre-os em Configurações → NFS-e.",
-  discount_with_mixed_codes:
-    "Este documento tem um desconto e linhas com códigos fiscais diferentes, que viram notas separadas. A nota tem um desconto só, e a qual delas ele pertence é uma decisão fiscal: fature os serviços em documentos separados ou emita pelo emissor nacional e vincule as notas.",
-  amount_not_positive:
-    "O valor dos serviços de uma das notas não é maior que zero.",
-  negative_lines:
-    "Este documento tem linhas com valor negativo (créditos ou abatimentos). A nota declara descontos em campo próprio, e como um abatimento entra nela é uma decisão fiscal do contador: fature sem a linha negativa, usando o desconto do documento, ou emita pelo emissor nacional e vincule a nota.",
-  total_mismatch:
-    "A soma das notas preparadas não fecha com o total do documento de cobrança. Nada foi preparado: confira os itens e o desconto do documento.",
 };
 
 export type PlannedNfse = {
@@ -92,7 +74,6 @@ function blocker(
 ): NfsePlanBlocker {
   return {
     code,
-    message: NFSE_PLAN_BLOCKER_MESSAGES[code],
     itemIds: lines.map((line) => line.itemId),
   };
 }
