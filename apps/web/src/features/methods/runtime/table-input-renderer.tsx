@@ -131,6 +131,17 @@ function pointName(loadPoint: string, rowIndex: number): string {
   return t`Ponto ${position}`
 }
 
+function cellName(col: TableColumn, point: string): string {
+  const column = col.unit ? `${col.label} (${col.unit})` : col.label
+  const phase =
+    col.phase === 'before'
+      ? t`Antes do ajuste`
+      : col.phase === 'after'
+        ? t`Após o ajuste`
+        : null
+  return [column, phase, point].filter(Boolean).join(', ')
+}
+
 function pasteNoticeText(notice: PasteNotice): string {
   const range = pointRangeText(notice.startRowIndex, notice.reading.pointCount)
   const columnsText = columnRangeText(notice.reading.columns)
@@ -1192,6 +1203,10 @@ export function TableInputRenderer({
       eccentricityLoadPointConfig?.pointColumn === col.key
     const isInactivePhaseColumn = !isColumnPhaseActive(col, phaseMode)
     const cellValue = row[col.key]
+    const cellLoadPoint = eccentricityLoadPointConfig
+      ? String(row[eccentricityLoadPointConfig.pointColumn] ?? '')
+      : ''
+    const ariaLabel = cellName(col, pointName(cellLoadPoint, rowIndex))
     const showPicker =
       col.type === 'number' &&
       hasCertifiedValues &&
@@ -1201,6 +1216,7 @@ export function TableInputRenderer({
       const displayUnit = resolveDisplayUnit(assetBaseUnit, col.unit)
       return (
         <StandardValueCell
+          aria-label={ariaLabel}
           value={row[col.key]}
           onCommit={(val) => updateCell(rowIndex, col.key, val)}
           onPick={(option) => fillStandardValue(rowIndex, col.key, option)}
@@ -1261,6 +1277,7 @@ export function TableInputRenderer({
     if (isInactivePhaseColumn) {
       return (
         <Input
+          aria-label={ariaLabel}
           type="text"
           value="x"
           disabled
@@ -1287,6 +1304,7 @@ export function TableInputRenderer({
 
       return (
         <MeasurementNumberCell
+          aria-label={ariaLabel}
           value={row[col.key]}
           onCommit={(val) => updateCell(rowIndex, col.key, val)}
           onRestore={(val) => updateCell(rowIndex, col.key, val)}
@@ -1312,6 +1330,7 @@ export function TableInputRenderer({
 
     return (
       <Input
+        aria-label={ariaLabel}
         type={col.type}
         value={
           isMassCompositionValue(cellValue)

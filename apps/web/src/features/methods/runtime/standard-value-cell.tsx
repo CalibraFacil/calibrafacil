@@ -35,6 +35,7 @@ interface StandardValueCellProps {
   disabled?: boolean
   className?: string
   title?: string
+  'aria-label'?: string
   onRestore?: (value: unknown) => void
   presentation?: 'cell' | 'field'
 }
@@ -49,6 +50,7 @@ export function StandardValueCell({
   disabled = false,
   className,
   title,
+  'aria-label': ariaLabel,
   onRestore,
   presentation = 'cell',
 }: StandardValueCellProps) {
@@ -127,6 +129,7 @@ export function StandardValueCell({
     <Input
       type="text"
       inputMode="decimal"
+      aria-label={ariaLabel}
       value={inputValue}
       onFocus={() => {
         const seed = restingText

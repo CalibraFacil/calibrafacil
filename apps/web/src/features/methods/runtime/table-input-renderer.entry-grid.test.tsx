@@ -157,6 +157,35 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('readings grid names', () => {
+  it('names every reading by its column, phase and point', () => {
+    render(<Harness field={WORKSHEET} initial={pointRows(2)} />)
+    useGridLayout()
+
+    expect(
+      screen.getByRole('textbox', { name: 'Leitura 2 (g), Ponto 2' }),
+    ).toBeTruthy()
+
+    cleanup()
+    render(
+      <Harness
+        field={PHASED}
+        initial={[{ carga: 100, antes_1: null, apos_1: null }]}
+      />,
+    )
+    expect(
+      screen.getByRole('textbox', {
+        name: 'Leitura 1, Antes do ajuste, Ponto 1',
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('textbox', {
+        name: 'Leitura 1, Após o ajuste, Ponto 1',
+      }),
+    ).toBeTruthy()
+  })
+})
+
 describe('readings grid keyboard model (point table)', () => {
   it('arrows move between cells; a cell reached by the keyboard selects its value', () => {
     render(<Harness field={POINT_TABLE} initial={pointRows(3)} />)
