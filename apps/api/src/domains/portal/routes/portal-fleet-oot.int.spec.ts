@@ -439,7 +439,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
       portalUserId: "user-b",
       customerName: "Customer B",
     });
-    loginAsPortal({ userId: "user-b", organizationId: "client-b" });
+    loginAsPortal({ userId: "user-b" });
 
     const listRes = await portalRouter.request("/oot-events", {
       headers: LOCAL_ORIGIN,

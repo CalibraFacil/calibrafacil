@@ -297,7 +297,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
       portalUserId: "user-sb",
       customerName: "Cliente SB",
     });
-    loginAsPortal({ userId: "user-sb", organizationId: "client-sb" });
+    loginAsPortal({ userId: "user-sb" });
 
     const approve = await request(
       "POST",

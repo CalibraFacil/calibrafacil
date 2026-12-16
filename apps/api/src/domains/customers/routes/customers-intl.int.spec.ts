@@ -71,14 +71,6 @@ const US_CUSTOMER = {
 describe("customers: country and identifiers", () => {
   beforeEach(async () => {
     await truncateAll();
-    let next = 0;
-    portalService.createClientOrganizationAsServiceOwner.mockImplementation(
-      async () => {
-        next += 1;
-        const id = `client-intl-${next}`;
-        return { id };
-      },
-    );
   });
 
   it("creates a German and a US customer and reads them back with country, identifiers and address", async () => {

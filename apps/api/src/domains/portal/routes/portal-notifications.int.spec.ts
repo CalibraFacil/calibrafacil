@@ -17,6 +17,7 @@ import {
 import { truncateAll } from "../../../../test/integration/db";
 import {
   grantPortalAccess,
+  seedOrg,
   seedPortalContext,
   seedPortalCustomer,
 } from "../../../../test/integration/seed";
@@ -82,9 +83,10 @@ describe("portalNotificationsRouter — real DB + real portal middleware", () =>
       type: "CERTIFICATE_READY",
       title: "LEAK other-user",
     });
+    const foreignLab = await seedOrg({ orgId: "portal-lab-foreign" });
     await seedNotification({
       recipientUserId: ctx.portalUserId,
-      organizationId: "portal-client-b",
+      organizationId: foreignLab.orgId,
       type: "CERTIFICATE_READY",
       title: "LEAK foreign-org",
     });

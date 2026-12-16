@@ -3,7 +3,12 @@ import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { eq, sql } from "drizzle-orm";
 import { portalRouter } from "./portal";
 import { db } from "@calibra-facil/db";
-import { asset, assetType, organization } from "@calibra-facil/db/schema";
+import {
+  asset,
+  assetType,
+  customerPortalAccess,
+  organization,
+} from "@calibra-facil/db/schema";
 import { loginAsPortal } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import {
@@ -16,8 +21,29 @@ import {
   loginAsPortalUser,
   seedAccessFor,
 } from "../../../../test/integration/portal-world";
+import { seedUser } from "../../../../test/integration/identity-fixtures";
+import { revokePortalAccess } from "../../customers/portal-access-admin";
 
 const LOCAL_ORIGIN = { origin: "http://localhost" };
+
+async function revokeAsTheLab(params: {
+  labOrgId: string;
+  customerId: number;
+  accessId: number;
+}) {
+  const staff = await seedUser(`staff-${params.accessId}`);
+  await revokePortalAccess({
+    labOrganizationId: params.labOrgId,
+    target: { customerId: params.customerId },
+    accessId: String(params.accessId),
+    revokedByUserId: staff.id,
+  });
+  const [row] = await db
+    .select({ status: customerPortalAccess.status })
+    .from(customerPortalAccess)
+    .where(eq(customerPortalAccess.id, params.accessId));
+  expect(row?.status).toBe("revoked");
+}
 
 async function seedAssetType(): Promise<number> {
   const [row] = await db
@@ -116,14 +142,13 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
       createdBy: ctx.portalUserId,
       jobId: "CAL-SUSP-1",
     });
-    await seedAccessFor({
-      portalUserId: ctx.portalUserId,
-      labOrganizationId: ctx.labOrgId,
+    await revokeAsTheLab({
+      labOrgId: ctx.labOrgId,
       customerId: ctx.customerId,
-      status: "revoked",
+      accessId: ctx.accessId,
     });
 
-    loginAsPortalUser(ctx.portalUserId);
+    loginAsPortalUser(ctx.portalUserId, ctx.accessId);
 
     const paths = [
       "/certificates",
@@ -230,20 +255,18 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
       createdBy: ctx.portalUserId,
       jobId: "CAL-KEPT-1",
     });
-    const revoked = await seedAccessFor({
-      portalUserId: ctx.portalUserId,
-      labOrganizationId: ctx.labOrgId,
-      customerId: ctx.customerId,
-      status: "revoked",
-    });
     await seedAccessFor({
       portalUserId: ctx.portalUserId,
       labOrganizationId: ctx.labOrgId,
       customerId: customerCId,
     });
-    expect(revoked.customerId).toBe(ctx.customerId);
+    await revokeAsTheLab({
+      labOrgId: ctx.labOrgId,
+      customerId: ctx.customerId,
+      accessId: ctx.accessId,
+    });
 
-    loginAsPortalUser(ctx.portalUserId);
+    loginAsPortalUser(ctx.portalUserId, ctx.accessId);
 
     const listRes = await portalRouter.request("/certificates", {
       headers: LOCAL_ORIGIN,
